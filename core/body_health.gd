@@ -35,6 +35,7 @@ const People := preload("res://core/people.gd")
 
 static var pain_ignored := _broken("numb")     # tests only (tools/body_health.gd --bodyhealth-break=numb): no pain, nobody goes down, the break
 static var unshared := _broken("unshared")     # tests only (--bodyhealth-break=unshared): downed and the caps are not sent to guests, the break
+static var lastblow := _broken("lastblow")     # tests only (--bodyhealth-break=lastblow): bled out, whoever hit them last gets it, as before
 static var unbound := _broken("unbound")       # tests only (--bodyhealth-break=unbound): help leaves an open wound bleeding
 static var parts_ignored := _broken("whole")   # tests only (--bodyhealth-break=whole): a hurt part works as a whole one, the break
 static var unrecorded := OS.get_cmdline_user_args().has("--medical-break")   # tests only (tools/medical.gd): nothing is written in the history, as before item 434
@@ -161,6 +162,49 @@ static func go_down(s: Dictionary) -> void:
 	s["help"] = 0.0
 	if not unrecorded:
 		_history(s)["downed"] = int(_history(s)["downed"]) + 1
+
+
+## The wounds a body bleeds from, each with whose it is: {kind: "limb" (a stump), "open" (laid open) or "cut",
+## rate: health a second, by: the player, who: the person}. A new cut takes the old one's place.
+static func wound(wounds: Array, kind: String, rate: float, by: int, who: int = 0) -> void:
+	if kind == "cut":
+		for w in wounds.duplicate():
+			if w["kind"] == "cut":
+				wounds.erase(w)
+	if rate > 0.0:
+		wounds.append({"kind": kind, "rate": rate, "by": by, "who": who})
+
+
+## Bound by whoever helps: what is laid open and what is cut. Returns what the stumps go on bleeding a second.
+static func bind(wounds: Array) -> float:
+	var left := 0.0
+	for w in wounds.duplicate():
+		if w["kind"] == "limb":
+			left += float(w["rate"])
+		else:
+			wounds.erase(w)
+	return left
+
+
+## Whose it is if they bleed out now, [player, person], by the rule in the data (body.json "bled_out": whoever's
+## wounds bleed the most, or whoever wounded them last). `by` and `who`, the last to do it, when no wound is known.
+static func bleeder(wounds: Array, by: int, who: int = 0) -> Array:
+	var rule := part("bled_out")
+	if lastblow or str(rule.get("kill_to", "most")) == "last":
+		return [by, who]
+	var first := str(rule.get("ties", "last")) == "first"
+	var sums: Dictionary = {}
+	for w in wounds:
+		var key := "%d %d" % [w["by"], w["who"]]
+		sums[key] = float(sums.get(key, 0.0)) + float(w["rate"])
+	var out := [by, who]
+	var most := 0.0
+	for w in wounds:
+		var sum: float = sums["%d %d" % [w["by"], w["who"]]]
+		if sum > most or (sum == most and not first):
+			most = sum
+			out = [int(w["by"]), int(w["who"])]
+	return out
 
 
 ## Helped up: wounds bound, pain eased. Returns the health they should have at least.

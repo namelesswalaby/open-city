@@ -171,6 +171,7 @@ var bodies: Dictionary = {}        # host: peer id -> pain, wound bleeding, bloo
 var _caps_sent: Dictionary = {}    # host: the last "body" shared (peer -> [pace share, hands share, downed])
 var helps := 0                     # host: players helped up by another (for the checks)
 var _bleed: Dictionary = {}        # peer id -> health lost per second
+var _wounds: Dictionary = {}       # ...and what of it comes from which wound, and whose that is (BodyHealth.wound)
 var _bled_by: Dictionary = {}      # peer id -> who to blame if they bleed out
 var _bleed_wait := 0.0
 var _cuts: Dictionary = {}         # peer id -> [health lost per second, the time it stops, who did it]: a cut from a weapon that "bleeds"
@@ -398,6 +399,7 @@ func _whole_again(peer: int) -> void:
 	_wear.erase(peer)
 	bodies.erase(peer)
 	_bleed.erase(peer)
+	_wounds.erase(peer)
 	_bled_by.erase(peer)
 	_cuts.erase(peer)
 	if lost.has(peer):
@@ -467,6 +469,9 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 				Hooks.emit("limb_severed", {"id": peer, "part": part_name, "by": by})
 		if r["bleed"] > 0.0:
 			_bleed[peer] = float(_bleed.get(peer, 0.0)) + float(r["bleed"])
+			var limb: float = float(p.figure.def["parts"].get(str(r["severed"]), {}).get("bleed", 0.0)) if str(r["severed"]) != "" else 0.0
+			BodyHealth.wound(_wounds.get_or_add(peer, []), "limb", limb, by)
+			BodyHealth.wound(_wounds[peer], "open", float(r["bleed"]) - limb, by)
 			_bled_by[peer] = by
 		if r["fatal"]:
 			amount = float(health[peer])
@@ -502,6 +507,7 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 		_dead[peer] = _now() + float(Rules.get_value("base:respawn_time", 3.0))
 		_asked.erase(peer)
 		_bleed.erase(peer)
+		_wounds.erase(peer)
 		_cuts.erase(peer)
 		for e in main.entities.get_children():      # let go of everything
 			if e is Prop and e.holder == peer:
@@ -799,7 +805,7 @@ func _physics_process(delta: float) -> void:
 		var rate := float(Rules.get_value("base:bleeding", 1.0))
 		for peer in _bleed.keys():
 			if rate > 0.0 and not _dead.has(peer):
-				_hurt_player(peer, float(_bleed[peer]) * rate * 0.5, int(_bled_by.get(peer, 0)), {"bleeding": true})
+				_hurt_player(peer, float(_bleed[peer]) * rate * 0.5, _bleeder(peer), {"bleeding": true})
 		for peer in _cuts.keys():
 			if _now() >= float(_cuts[peer][1]):
 				_cuts.erase(peer)
@@ -927,6 +933,11 @@ func try_stand() -> void:
 	state["stand_requested"] = true
 
 
+## Host: which player a player dies by, bled out now.
+func _bleeder(peer: int) -> int:
+	return int(BodyHealth.bleeder(_wounds.get(peer, []), int(_bled_by.get(peer, 0)))[0])
+
+
 ## Host, every half second (item 319): each player's pain fades and wounds bleed; a downed one
 ## bleeds more, comes round once the pain is low, or is helped up by another player who stands by
 ## them ("help_reach", "help_secs"). What a guest needs (their pace and hands, downed) is shared.
@@ -940,7 +951,7 @@ func _body_step(step: float) -> void:
 			BodyHealth.wake(s)
 		var loss := BodyHealth.step(s, step)
 		if loss > 0.0:
-			_hurt_player(peer, loss, int(_bled_by.get(peer, 0)), {"bleeding": true})
+			_hurt_player(peer, loss, _bleeder(peer), {"bleeding": true})
 		if _dead.has(peer) or not bodies.has(peer) or not bool(s["downed"]):
 			continue
 		var me: Node3D = main.players.get_node_or_null(str(peer))
@@ -956,6 +967,13 @@ func _body_step(step: float) -> void:
 		if by_them != 0 and float(s["help"]) >= float(d.get("help_secs", 2.0)):
 			health[peer] = maxf(float(health[peer]), BodyHealth.help_up(s))
 			helps += 1
+			if not BodyHealth.unbound:             # (what is laid open and what is cut is bound; a stump goes on: core/npc.gd help_up)
+				_cuts.erase(peer)
+				var stump := BodyHealth.bind(_wounds.get(peer, []))
+				if stump > 0.0:
+					_bleed[peer] = stump
+				else:
+					_bleed.erase(peer)
 			Hooks.emit("player_helped_up", {"id": peer, "by": by_them})
 		elif bool(s.get("stand_requested", false)) and float(s["down_for"]) >= float(d.get("least_secs", 6.0)):
 			# No free HP or regrown limbs. Get ordinary wound clotting moving again.

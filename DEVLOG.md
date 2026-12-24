@@ -87221,6 +87221,37 @@ written by `python3 tools/sound_files.py --write`, which now knows the maker.
 **Verified.** `CONTRIBUTING: PASS` (before: FAIL, that one name). `SOUND_FILES: PASS` (before: FAIL, 1 fault).
 Load check on the merged result: `LOAD fixed=311 roaming=75`, no errors, exit 0.
 
+## Iteration 1087 (2026-12-23 21:50): a player helped up by another player stops bleeding from their open wounds
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.965
+
+**What a player sees.** Laid open by a close shotgun blast and helped up by a friend, you live. Until now you stood up and bled to death within seconds. It binds a knife's cut too. A lost limb goes on bleeding.
+
+**What was found.** The same fault as a person in the street had (Iteration 1043), in the players' own code. On the code as it was, a guest helped up by the host with 49 health was dead within five seconds, bleeding 8 a second, and so was the host.
+
+**What changed.**
+- `core/combat.gd`: each bleeding wound a player has is kept with what kind it is and whose it is. Being helped up stops what is laid open and what is cut; the stump goes on.
+- Until now it was whoever hit them last, even if that wound had been bound. The rule and its tie-break are data: `mods/base/people/body.json`, "bled_out" ("kill_to" most or last, "ties" last or first).
+
+**A choice (E).** When a player bleeds to death, the kill goes to whoever caused the wound that bleeds most.
+
+**Verified.** Headless on the Mac, a host and a guest, `tools/body_health.gd`.
+- `BODYHEALTH: PASS` on the host and `BODYHEALTH guest: PASS`. Each in turn is laid open and cut, goes down, and is helped up by the other. Both keep their 49 health for the 5 seconds after.
+- With a forearm off as well, bleeding goes from 11 a second to the stump's 3, and health goes on falling (25 to 19 in 2 seconds).
+- Made fault: `--bodyhealth-break=unbound` fails six lines on the host, and the guest's half too. `--bodyhealth-break=lastblow` (whoever hit last gets it, as before) fails two.
+- Two attackers: one takes the guest's forearm, the other lays them open. Helped up and bled out from the stump, it is the first one's; left alone, it is the one's who laid them open, though the other came last. On the code as it was both were wrong.
+- The rule by each of its settings in the data, a tie as well: one line, on the host alone, which passes. `LOAD fixed=311 roaming=77`.
+
+**The check changed.** `body_health_guest` is stricter: five more cases: three of being helped up, both ways round, and two of whose death it is.
+
+**How much it saves.** The players in this check have 150 health. With the usual 100, all eight pellets in the hips from close by leave 12 health, bleeding over 12 a second, and helping takes two seconds: nobody can be helped in time. A lighter wound leaves longer. It is being measured with the real shotgun; neither the bleeding nor the helping is changed here.
+
+**Not verified.** Windows, a window, three players, a slow line.
+
+**Backlog.** The corrections to Undo (Iteration 1030) and to helping a person up (1043). The fire hose's walls and height.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

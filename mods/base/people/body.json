@@ -53,6 +53,11 @@
       "helped_health": 25,
       "friend_within": 25,
       "dies_outright": 0.15
+    },
+    "bled_out": {
+      "about": "Who gets the kill when somebody bleeds to death. kill_to: most (whoever's wounds are bleeding the most at that moment) or last (whoever wounded them last). ties, when two bleed them equally: last (the later wound) or first.",
+      "kill_to": "most",
+      "ties": "last"
     }
   }
 }

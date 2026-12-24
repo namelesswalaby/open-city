@@ -23,6 +23,7 @@ extends Node
 ## downed (its trigger refused, its pace a crawl), and a downed person in the street. The host
 ## stands off for three seconds (still down), then by the guest: the guest is helped up. The host
 ## ends BODYHEALTH: PASS or FAIL, the guest BODYHEALTH guest: PASS or FAIL.
+## Then each player in turn is laid open at the hip and helped up by the other: they live, and only a stump bleeds on.
 ## --bodyhealth-break=unshared (downed not sent to guests) must FAIL.
 
 const FLOOR := 340.0
@@ -128,6 +129,7 @@ func run(m: Node, mode: String = "") -> void:
 	await _clear([hurt, friend, alone])
 	await _opened_wound()
 	await _rescue_controls()
+	_whose_rule()
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(0.5)
 	main.quit_quietly()
@@ -158,9 +160,9 @@ func _opened_wound() -> void:
 	await _clear([aided, alone])
 
 
-func _open_hip(victim: Node3D) -> void:
+func _open_hip(victim: Node3D, by: int = 0) -> void:
 	var at: Vector3 = victim.figure.parts["hips"].global_position
-	main.combat.damage(victim, 72.0, 0, {"weapon": "base:shotgun", "at": at,
+	main.combat.damage(victim, 72.0, by, {"weapon": "base:shotgun", "at": at,
 		"dir": Vector3.FORWARD, "opens": true, "blow": {}})
 
 
@@ -208,9 +210,9 @@ func _rescue_controls() -> void:
 		await _clear([helped, alone])
 
 
-func _shoot(who: Node3D, part: String, amount: float) -> void:
+func _shoot(who: Node3D, part: String, amount: float, by: int = 0) -> void:
 	var at: Vector3 = who.figure.parts[part].global_position
-	main.combat.damage(who, amount, 0, {"weapon": "base:pistol", "at": at, "dir": Vector3.FORWARD})
+	main.combat.damage(who, amount, by, {"weapon": "base:pistol", "at": at, "dir": Vector3.FORWARD})
 
 
 func _someone(at: Vector3, more: Dictionary) -> Node3D:
@@ -304,9 +306,117 @@ func _host_of_guest() -> void:
 	await _wait(4.0)
 	_say(treated and is_instance_valid(lying) and not lying.downed and not lying.dead and is_equal_approx(lying.health, aided_health),
 		"the host still sees the aided NPC up and alive at %.2f health" % aided_health)
+	# Players laid open, the guest and then the host, each helped up by the other.
+	await _open_player(guest, gid, me, false)
+	await _open_player(me, 1, guest, false)
+	await _open_player(guest, gid, me, true)
+	await _whose_player(guest, gid, me)
+	Net.share("bodyhealth_done", true)
+	await _wait(1.0)
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(1.0)
 	main.quit_quietly()
+
+
+## Host: one player is laid open at the hip (and has a forearm off, with `stump`) and cut with a knife, the other
+## stands by and helps them up. The open wound and the cut must stop with that; the stump must not.
+func _open_player(who: Node3D, id: int, helper: Node3D, stump: bool) -> void:
+	var said := "%s laid open%s, helped by %s" % ["the host" if id == 1 else "the guest", " with a forearm off" if stump else "", "the guest" if id == 1 else "the host"]
+	main.combat.heal(id)
+	await _wait(0.6)
+	if helper == me:
+		me.global_position = who.global_position + Vector3(1.0, 0.3, 0.0)
+	else:
+		helper.teleport.rpc_id(int(helper.peer_id), who.global_position + Vector3(1.0, 0.3, 0.0))
+	await _wait(0.6)
+	main.combat.health[id] = 150.0          # (enough that nobody dies of it in the two seconds help takes)
+	if stump:
+		_shoot(who, "forearm_r", 34.0)
+	var limb: float = float(main.combat._bleed.get(id, 0.0))
+	_open_hip(who)
+	main.combat.damage(who, 1.0, 0, {"weapon": "base:knife", "bleeds": {"rate": 2.0, "time": 20.0}})
+	var rate: float = float(main.combat._bleed.get(id, 0.0))
+	var down: bool = main.combat.is_downed(id) and who.figure.opened.has("hips")
+	var had: int = main.combat.helps
+	var t := 0.0
+	while t < 5.0 and main.combat.helps == had and not main.combat.is_dead(id):
+		await _wait(0.1)
+		t += 0.1
+	var up: bool = main.combat.helps == had + 1 and not main.combat.is_dead(id)
+	_say(down and up and rate > limb and (limb > 0.0) == stump, "%s: down %s, bleeding %.1f a second (%.1f of it the stump's), up after %.1f s %s" % [said, down, rate, limb, t, up])
+	var hp: float = main.combat.health_of(id)
+	var after: float = float(main.combat._bleed.get(id, 0.0))
+	var least := hp
+	var died := false
+	t = 0.0
+	while t < (2.0 if stump else 5.0):
+		await _wait(0.1)
+		t += 0.1
+		died = died or main.combat.is_dead(id)
+		least = minf(least, main.combat.health_of(id))
+	if stump:
+		_say(up and not died and is_equal_approx(after, limb) and least < hp - 1.0, "...the stump goes on bleeding: %.1f a second, %.1f health to %.1f in 2 s" % [after, hp, least])
+	else:
+		_say(up and not died and after == 0.0 and least >= hp - 0.01, "...and lives: %.1f health when helped, %.1f at the least in the 5 s after, bleeding %.1f a second, dead %s" % [hp, least, after, died])
+
+
+## Who gets the kill, by the data: three wounds of two attackers, then a tie, by each setting of body.json "bled_out".
+func _whose_rule() -> void:
+	var wounds: Array = []
+	BodyHealth.wound(wounds, "limb", 3.0, 71)
+	BodyHealth.wound(wounds, "open", 8.0, 72)
+	BodyHealth.wound(wounds, "cut", 6.0, 71)
+	var tie: Array = []
+	BodyHealth.wound(tie, "limb", 3.0, 71)
+	BodyHealth.wound(tie, "limb", 3.0, 72)
+	var shipped: Dictionary = BodyHealth.part("bled_out").duplicate()
+	var got: Array = [BodyHealth.bleeder(wounds, 72)[0], BodyHealth.bleeder(tie, 72)[0]]
+	People.body["bled_out"] = {"kill_to": "most", "ties": "first"}
+	got.append(BodyHealth.bleeder(tie, 72)[0])
+	People.body["bled_out"] = {"kill_to": "last"}
+	got.append(BodyHealth.bleeder(wounds, 72)[0])
+	People.body["bled_out"] = shipped
+	_say(got == [71, 72, 71, 72] and shipped.get("kill_to") == "most" and shipped.get("ties") == "last",
+		"who gets the kill is in the data (%s): most %d, a tie %d, a tie with ties first %d, kill_to last %d" % [shipped.get("kill_to"), got[0], got[1], got[2], got[3]])
+
+
+## Host: two attackers. 71 takes the guest's forearm, then 72 lays them open; helped up, only 71's wound bleeds, and
+## if they die of it, it is 71's. Then, not helped, 72 lays them open and 71 takes the forearm: the open wound
+## bleeds more, so it is 72's though 71 came last.
+func _whose_player(who: Node3D, id: int, helper: Node3D) -> void:
+	Net.share("bodyhealth_whose", true)          # (from here the guest does die, twice)
+	var said: Array = []
+	Hooks.on("player_killed", func(info: Dictionary): said.append([int(info.get("id", 0)), int(info.get("by", 0))]))
+	Rules.set_value("base:respawn_on_click", false)
+	for helped in [true, false]:
+		var back := 0.0
+		while main.combat.is_dead(id) and back < 10.0:
+			await _wait(0.2)
+			back += 0.2
+		main.combat.heal(id)
+		await _wait(0.6)
+		helper.global_position = who.global_position + Vector3(1.0 if helped else 12.0, 0.3, 0.0)
+		main.combat.health[id] = 150.0
+		said.clear()
+		if helped:
+			_shoot(who, "forearm_r", 34.0, 71)
+		_open_hip(who, 72)
+		if not helped:
+			_shoot(who, "forearm_r", 34.0, 71)
+		var had: int = main.combat.helps
+		var t := 0.0
+		while helped and t < 4.0 and main.combat.helps == had:
+			await _wait(0.1)
+			t += 0.1
+		var up: bool = main.combat.helps == had + (1 if helped else 0)
+		main.combat.health[id] = 2.0
+		t = 0.0
+		while t < 6.0 and said.is_empty():
+			await _wait(0.1)
+			t += 0.1
+		var want := 71 if helped else 72
+		_say(up and said == [[id, want]], "two attackers, %s: the guest bleeds out by player %d (%s)" % ["helped up, only the first one's stump bleeds" if helped else "not helped, the first one's open wound bleeds the most", want, said])
+		await _wait(0.5)
 
 
 ## The guest's half: see itself downed and helped up, and a downed person in the street.
@@ -347,12 +457,22 @@ func _guest() -> void:
 			break
 		await _wait(0.1)
 		t += 0.1
+	var opened := false
+	var died := false
 	await _wait(0.5)
 	var upright := absf(me.body_mesh.position.y - 0.9) < 0.05 and absf(me.body_mesh.rotation.x) < 0.05
 	print("BODYHEALTH guest: down at ground level ", grounded, ", upright on recovery ", upright)
 	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and saw_npc_recovered and up_after and grounded and upright
 	print("BODYHEALTH guest: saw the aided NPC down %s and back up alive %s" % [saw_npc, saw_npc_recovered])
 	print("BODYHEALTH guest: saw itself down %s, its trigger refused %s, its pace %.2f m/s, a downed person seen %s, helped up %s" % [saw_down, refused, crawl, saw_npc, up_after])
+	t = 0.0
+	while not Net.shared.get("bodyhealth_done", false) and t < 60.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		opened = opened or main.combat.is_downed(own)
+		died = died or (main.combat.is_dead(own) and not Net.shared.get("bodyhealth_whose", false))
+		await _wait(0.1)
+		t += 0.1
+	print("BODYHEALTH guest: laid open, it saw itself down again %s, and dead %s" % [opened, died])
+	ok = ok and opened and not died
 	print("BODYHEALTH guest: %s" % ("PASS" if ok else "FAIL"))
 	await _wait(3.0)
 	get_tree().quit()
