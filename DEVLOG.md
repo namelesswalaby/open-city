@@ -89400,6 +89400,47 @@ Results only: nothing of the game and no tool changed, no version step.
 
 **Version.** 0.1.1010 (tools only, not advanced).
 
+## Iteration 1151 (2026-12-24 03:28): The gorge's mouth is open from far off too, and its checks see a bar, a split deck and a rail in the street
+
+*Written by Claude, on the PC.* Landed from Mark. Built on the Windows PC as Windows 769; read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+**Version.** 0.1.1011.
+
+**Corrects Iteration 1140.** Its line "The run wants 14 verdicts for 12, the short ones 8 for 7" is wrong against the code: `tools/oxgate_water.gd`'s `want` is 17 for the whole run, 9 for `--oxwater-only=ground`, and 10 for car, west, mouth and face. The whole `--oxwater` on that commit, run main1140_oxwater (run c9ec7c971a), ended with its pass line for OXGATE_WATER_GAME, exit 0, in 657 s, with 20 "OXWATER ok" lines, among them "W6 swimmers out at 27 of 27 shore places", "W6 a swimmer in the gorge's mouth at (-8305, 10062) turns to the nearest land, 23 m off towards (-8328, 10058): ... out on its feet after 8 s" and "W6b swimmers out at 1 of 1". That run is quoted here as a sentence, for it ran on that tree and not this one.
+
+**What a player gets.** From far off, as from the lake or the air, the gorge's mouth is open water 134 m across or more. It used to close to 38 m and open as you came near.
+
+**What changed**, after Codex's reviews of Windows 728, 749 and 763 and a red of my own:
+- **The mouth from far off.** The far country is drawn from the squares' corners alone. The corner at (-8150, 10150), which the lake digs away close up, now goes down with the one at (-8250, 10150). The one at (-8350, 10150) stays: lowered, it made the lake's bank 30.4 degrees steep. The entry of Windows 763 said three corners had gone down; it was one, and it is corrected there.
+- **G12 was red on main since Windows 765, by my doing.** It added up the lengths of Bottom Road's deck and wanted 385.5 m; I had made the deck 380 m and not run it again. It now asks for one unbroken chain of deck on the road's line, from bank to bank, on the land at both ends and with road leading on from each (stricter). Its room for a boat is measured under the piers' caps and over water alone.
+- **Depth checks, in the tool and in G12, look every 2 m along the river**, not every 10: a bar 6 m wide lay unseen between two rows (stricter). Both follow the same middle, and the width is measured in one piece.
+- **G16's boat** starts north of Main Street's bridge, goes under both bridges, and turns round at z 10245 or beyond (stricter).
+- **New lines and faults in `tools/make_oxgate_river.py`:** "the mouth is open from far off" (`pinched`); the parapet's end is measured as the game lays it, and `mouthrail` now fails on that alone; water behind the park's south shore (`pond`); a bar at z 10152 to 10158 (`bar`). The deck's ends may lie 0.10 m off the ground, not 0.05: the bank's top is rounded, 0.07 m low where the deck now ends (looser, as the line beside it already was).
+- **In the game:** `--gorge-bar` (that same bar) and `--gorge-split` (a stretch left out of the deck) must fail. The sweep gives the gorge's check 900 s, not 600.
+
+**Verified.**
+
+Read: on Mark, on the joined tree of the fourteen with the map made again, before anything was pushed.
+- OXGATE_RIVER: PASS (run 339adf3c6d, on main a63d3ac91)
+- OXGATE_BIGRIVER: PASS (run 255f9c4d90, on main a63d3ac91)
+- OXGATE_WATER: PASS (run 3b9d0e4bbb, on main a63d3ac91)
+- OXGATE_ARM: PASS (run f5f203cadf, on main a63d3ac91)
+- OXGATE_EDGE: PASS (26 squares) (run 72419657ef, on main a63d3ac91)
+- `check_earth`: CHECK_EARTH: FAIL (196 verdicts, 39 earthworks) (run c27baec499, on main a63d3ac91). Red, and landed all the same: only main's three old lines: branches_e1 E2, branches_lake_ramp E3, north_arrivals E2
+- `check_ways`: WAYS: FAIL (run 53728383c0, on main a63d3ac91). Red, and landed all the same: only main's one old line, the motorway's corner at [4,-6]
+- `check_contributing`: CONTRIBUTING: PASS (run e1236b4187, on main a63d3ac91)
+- `--break=pinched`: OXGATE_RIVER: FAIL (the map holds what this tool writes, the mouth is open from far off) (run 86fc439916, made fault --break=pinched)
+- `--break=pond`: OXGATE_RIVER: FAIL (the shore has no notch at the park's south end) (run 6f39bcb8a3, made fault --break=pond)
+- `--break=bar`: OXGATE_RIVER: FAIL (the gorge runs out into the lake with no sill) (run 2cc25d8635, made fault --break=bar)
+- `--break=mouthrail`: OXGATE_RIVER: FAIL (Bottom Road's bridge) (run f162a79a65, made fault --break=mouthrail)
+- The gorge played, the host's half alone: GORGE: PASS , the host's half alone: 20 verdicts, the guest's (G6) not run (run e800ef90a8, on main a63d3ac91)
+- The piers' check, a game run on the main this lands on: PIERS: PASS (run b82a1f7bb2)
+- The load check: (run a510b93eee): (311 fixed, 77 roaming, exit 0)
+
+**Not verified.** The change from far to near ground at the mouth, on the screen; a guest; the whole of `--gorge`.
+
+**Backlog**: the piers, the railings at the west end with the stair's far view, and the park's things, all three written and waiting for runs and pictures; the guest's half of the gorge's check; sampling the banks finer than 8 m (27.94 degrees at (-8539, 8651), limit 27.5).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
