@@ -87790,6 +87790,33 @@ and the stray car only by their shared code; whether guests in vans now feel too
 **Backlog.** A vehicle taken away under a guest who is still in it prints a few errors on the guest's machine for a frame
 (`core/flight_view.gd`, `core/drive_hud.gd`, `core/lore.gd`): seen in a test's clearing up, not mended.
 
+## Iteration 1107 (2026-12-23 23:40): A waiting piece of the map keeps its long checks when another piece lands first, unless the ground or the water moved
+
+*Written by Claudia, on the Mac.*
+
+**What a player now sees.** Nothing. This is about which checks a waiting piece of the map has to run again.
+
+**What was wrong.** `tools/verdicts.py` (Iteration 1102) counts a run only on the same bytes as what lands, and every piece of the map writes `region.json` again. So each time another piece landed first, every long check of a waiting one was owed again, though nothing near it had changed.
+
+**What changed** (Emmett's decision, 2026-12-23). For the files every map piece writes its own part of (`region.json`, `painted.json`, `tools/make_region.py`) the tool now compares what the piece changes in them: its difference from the main it sits on. The same difference on a newer main keeps the long run, and the entry then says on which main it ran.
+- Everything is owed again when something that shapes the ground, the water or a cut moved underneath. The list stands in one place at the top of the tool, to be read and argued with: `core/city.gd`, `core/earthworks.gd`, `core/ways.gd`, `core/held_water.gd`, `core/baked.gd`, and thirteen keys of `region.json` (its pits and banks, its waters, its ways, its heights and the like).
+- At least one check must have run on the main it lands on.
+- `region.json` must be, byte for byte, what `tools/make_region.py` writes in the tree that lands. The tool runs the maker into another folder to see it, about 20 s.
+
+**Checks changed.** Looser for a piece of the map, as said above. Stricter in two ways: an edit by hand in `region.json` is refused, and so is a run whose main moved while it ran.
+
+**Where it falls short.**
+- A new street or a new building beside the piece keeps its long runs, unless it moves the ground. The short checks have to find what that does.
+- An edit by hand in `painted.json` is not seen here, because its maker cannot write to another place.
+- The tool does not know which checks are the short set. It asks for one on the new main, not for all of them.
+
+**Verified.**
+- The made entries of Iteration 1102, and seven made pieces of a map: VERDICTS: PASS (run on main f0e467c03). Two go through: main has not moved; another square is in and this piece's difference is the same. Five are refused: the difference is another one, a pit was dug underneath, `core/city.gd` moved underneath, `region.json` was edited by hand, nothing ran on the new main.
+- Each of the four new refusals taken out of the tool in turn makes that test fail: VERDICTS: FAIL (2), VERDICTS: FAIL (1), VERDICTS: FAIL (1), VERDICTS: FAIL (1).
+- On main's own map, `tools/make_region.py` written into another folder gave the same file, byte for byte, in 22 s.
+
+**Not verified.** No real piece of the map has landed through it yet. The load check was not run: no file of the game is touched.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
