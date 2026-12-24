@@ -90339,6 +90339,23 @@ Read: on Mark, on the commit rebased onto Iteration 1177, with the park's earthw
 **Not verified.** Pictures of the new bank. A guest swimmer there.
 **Backlog.** The pier line's depth half needs a fault of its own (the gorge builder's). The west bank's dry 32.3 degrees, and the park side's 36.2 under water, are held as known shortfalls in the next tools landing.
 
+## Iteration 1181 (2026-12-24 05:34): The bridge check counts a car that turns right after the deck as off it
+*Written by Claudia, on the Mac.* Landed from Mark.
+Tools only: no new version.
+**What was wrong.** `bridges` was red on main at row_5_1, in the whole row (4ca280fdb9). The game was right and the check wrong. Iteration 1162's end test wanted the car past the deck's end line. A car that turns right there keeps to the near lane of the cross street, short of that line, so it was never counted as off. Which way a car turns is chance, so the check went either way by chance.
+**What changed.**
+- A car 10 m or more to the side of the deck's line is off the deck too (looser, for a car that has turned off; no other car is judged differently).
+- `--bridges-turn=left`, `on` or `right` chooses the road after the deck. `--bridges-old-end` judges the end as Iteration 1162 did, and is the made fault of a new sweep row, `bridges_turn_right`.
+- `--bridges-break=end` lets the car fall through the road (stricter). It took the deck away before, and failed only the rails (6337f3ed65), never the drive it was written for: the deck's end lies on the bank, so the car hardly dropped.
+**Verified.**
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1b9dfbc4dc, on main 5f5743e22)
+- BRIDGES: PASS (14 verdicts) (run da7151d144), the whole row
+- BRIDGES: PASS (2 verdicts) (run 13365e051e, on main 5f5743e22), row_5_1 turning right and BRIDGES: PASS (2 verdicts) (run e9a9f3234e, with --bridges-only=row_5_1 --bridges-turn=left, on main 5f5743e22), row_5_1 turning left
+- BRIDGES: FAIL : row_5_1 (run 997361d7fd, made fault --bridges-old-end): "did NOT leave the far end"
+- BRIDGES: FAIL : row_5_1; row_6_1 (run 9849b77adf, made fault --bridges-break=end): both drives, with the rails ok. row_6_1's car fell 4.71 m under the road. row_5_1's was taken out of the traffic 52 s after, so its fall was not measured.
+**Not verified.** `--bridges-turn=on`. Windows. Which way the car turned in the red run 4ca280fdb9 was not recorded: the forced right turn gives the same failure, and that is the evidence.
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
