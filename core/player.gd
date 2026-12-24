@@ -547,8 +547,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("unweld"):
 		var target := _aim()
 		if target and target.collider is RigidBody3D:
-			get_tree().current_scene.rpc_id(1, "request_unweld", target.collider.name)
-			get_tree().current_scene.toast("Unwelded")
+			get_tree().current_scene.rpc_id(1, "request_unweld", target.collider.name)      # (the host says what came of it)
+			if Net.hole("early"):                  # made fault (tools/troll.gd): said before the host has answered
+				get_tree().current_scene.toast("Unwelded")
 	elif event.is_action_pressed("undo"):
 		get_tree().current_scene.rpc_id(1, "request_undo")
 	elif event.is_action_pressed("remove"):
@@ -3377,9 +3378,10 @@ func _weld_click() -> void:
 		weld_first = hit.collider.name
 		scene.toast(Controls.say_keys("Weld: now aim at the second object and press <weld>"))
 	else:
-		scene.rpc_id(1, "request_weld", weld_first, hit.collider.name)
+		scene.rpc_id(1, "request_weld", weld_first, hit.collider.name)      # (the host says what came of it)
 		weld_first = ""
-		scene.toast("Welded")
+		if Net.hole("early"):
+			scene.toast("Welded")
 
 
 ## Dead, and the respawn time is up: ask the host to come back. The host does nothing
