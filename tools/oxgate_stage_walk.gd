@@ -37,7 +37,7 @@ const REACH := 0.5
 const TIME := 8.0
 const STALL := 2.0
 const FEET := 0.04
-const TREADS := [0.20, 0.40]      # the two treads' tops over the commons floor: the feet must stand at each on the way up
+const TREADS := [0.20, 0.40]      # the two treads' tops over the commons floor: the feet must stand at one of them at least on the way up
 const AT_TREAD := 0.03
 const ONE_RISE := 0.40            # the most the feet may rise in one physics step on the way up. Not 0.25: core/player.gd's
                                   # _step_up lifts the body to where its round bottom rests on the next edge ahead, which from
@@ -147,7 +147,10 @@ func run() -> void:
 			"the %s flight at x %.2f: floor %.3f, stage %.3f (%.3f over the floor), felt rises %.2f, %.2f, %.2f" % [side, x, floor_y, stage_y, stage_y - floor_y, rises[0], rises[1], rises[2]])
 		var up: Dictionary = await _walk(Vector3(x, floor_y, DOWN_Z), Vector3(x, stage_y, UP_Z), floor_y)
 		var on := _on_stage(up["end"])
-		var by_steps: bool = float(up["most_up"]) <= ONE_RISE and not (up["treads"] as Array).has(false)
+		# (Mark's run on a221e2e28: a good walk's round body steps from the floor past the first tread's edge onto the second,
+		# feet at 0.40 but never at 0.20, biggest rise 0.338; with the flights gone the one lift is 0.495. So the verdict is
+		# no rise over ONE_RISE and the feet at one tread's height at least, not at every tread.)
+		var by_steps: bool = float(up["most_up"]) <= ONE_RISE and (up["treads"] as Array).has(true)
 		_say(up["got"] and not up["climbed"] and absf(up["feet"] - floor_y - RISE) < FEET and on and by_steps,
 			"up the %s flight: feet from %.3f to %.3f over the commons floor (want %.2f within %.2f), %s, %.2f s (limit %.0f), held up %.2f s at most, ends at (%.2f, %.2f) in the model, %s%s%s" % [
 				side, up["start"] - floor_y, up["feet"] - floor_y, RISE, FEET, "got there" if up["got"] else "did not get there", up["t"], TIME, up["stall"],

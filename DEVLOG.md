@@ -85429,6 +85429,16 @@ is built and waits for its last check.
 
 **Backlog.** As above. If the lifts printed show a good walk rising more than 0.40 at once, the limit is wrong, not the steps.
 
+## Windows WNUM (2026-12-24, night): the stage walk asks for one tread, not both, as a round body really climbs two steps
+
+*Written by Claude, on the PC.*
+
+**What changed.** Mark's run of this branch on main a221e2e28: STAGE_WALK FAIL (2 of 7), both walk-ups "the feet at the treads' heights 0.20 NO, 0.40 yes, the body's step-ups [0.318, 0.196] ... NOT up the steps", biggest one-step rise 0.338 m; the walks down passed; the made fault failed too (biggest rise 0.495 m). The stage's steps work: the walker is up in 0.72 s. The check asked too much: a capsule of radius 0.35 meeting a 0.30 m deep tread steps from the floor past the first tread's edge onto the second. The verdict is now: no rise over ONE_RISE (0.40) and the feet at one tread's height at least. By Mark's numbers the good walk passes (0.338 m, 0.40 yes) and the made fault still fails (0.495 m). This loosens the check from "every tread" to "one tread"; it is still stricter than the first version, which the made fault passed.
+
+**Verified.** Nothing run here (written on the PC, its queue full). Owed on Mark: STAGE_WALK PASS (7 verdicts) on main, and with `--stage-walk-break=step` FAIL.
+
+**Version.** not advanced on this branch: the build takes its number at landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
