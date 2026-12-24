@@ -10,6 +10,10 @@ extends Node
 ##                                         barrier 3 m behind, 0.3 x 0.75 x 16 m), so the check can be tried before the water
 ##     ... --riverahead-break=nosolid      a made fault: every solid shape within 8 m of each closed end taken away before the
 ##                                         car is sent at it: C1 must FAIL
+##     ... --riverahead-only=reef          R1 alone
+##     ... --riverahead-reef-at=x,z        R1 at the river's place nearest x, z instead of the seam (to try it on water dug today)
+##     ... --riverahead-break=reef         a made fault: a bar of ground 0.5 m over the water, 40 m wide, across the river at the
+##                                         seam (or at --riverahead-reef-at), added to the map before the city is built: R1 must FAIL
 ## Checks:
 ##   C1 each closed end of a road the river cuts (R02 and R03, "Done when": a car driven at each closed end of the road is stopped
 ##      by the barrier, short of the drop). A closed end is the first or last place of the road, or of a way named after it
@@ -18,6 +22,9 @@ extends Node
 ##      throttle with its wheel straight for 9 s. It must never pass the end by more than 3 m, never drop more than 1.5 m under
 ##      the end's height, and stay on its wheels. Where the road runs whole over the crossing on a deck, C1 says so and has
 ##      nothing to try. Where the river is not dug yet and the road is whole on the land, C1 FAILS: there is no closure.
+##   R1 no reef at the seam where W3 opens W2's end (card R03: "a reef left at (-8772, 5579)" must FAIL): along the river's middle
+##      150 m each way from (-8772.1, 5578.9), every 5 m, the game's ground under the water by 2.5 m, and across the water at the
+##      seam every 5 m to 60 m each side, by 0.5 m (tools/oxgate_bigriver.gd B1's figures). It FAILS until W3 is dug.
 ## Ends with OXGATE_RIVER_AHEAD: PASS or FAIL, and exits nonzero on FAIL.
 
 ## The plan's crossings of the big river by ordinary roads (docs/cards/data/oxgate_ring.json "crossings" 2 and 1): the road, the
@@ -28,6 +35,23 @@ const BACK := 45.0           # the car starts this far back from the end, on the
 const PAST := 3.0            # its middle may pass the end's place by this much (the barricades stand at or just past it)
 const DROP := 1.5            # and never fall this far under the end's height
 const ROW := 1 << 20         # a made place's key is (its number, ROW) (core/ways.gd)
+## The big river's middle, the plan's own places (docs/cards/data/oxgate_ring.json), the way up from the gorge's north end: W1 to
+## place 23 (-8607.7, 6672.0), W2 to place 46, the split (-8772.1, 5578.9), W3 to place 73 at the map's west edge.
+const RIVER := [Vector2(-8300.0, 7750.0), Vector2(-8300.0, 7700.0), Vector2(-8300.0, 7650.0), Vector2(-8300.0, 7600.0), Vector2(-8301.1, 7551.1), Vector2(-8302.2, 7501.1),
+	Vector2(-8303.7, 7451.1), Vector2(-8305.9, 7401.2), Vector2(-8309.8, 7351.4), Vector2(-8315.9, 7301.7), Vector2(-8324.7, 7252.5), Vector2(-8336.1, 7203.8),
+	Vector2(-8349.7, 7155.7), Vector2(-8365.6, 7108.3), Vector2(-8383.7, 7061.7), Vector2(-8404.2, 7016.1), Vector2(-8426.8, 6971.5), Vector2(-8450.7, 6927.6),
+	Vector2(-8475.8, 6884.4), Vector2(-8502.3, 6842.0), Vector2(-8529.0, 6799.7), Vector2(-8555.4, 6757.3), Vector2(-8582.1, 6715.0), Vector2(-8607.7, 6672.0),
+	Vector2(-8630.4, 6627.5), Vector2(-8650.9, 6581.9), Vector2(-8668.6, 6535.1), Vector2(-8682.0, 6487.0), Vector2(-8690.7, 6437.8), Vector2(-8695.5, 6388.0),
+	Vector2(-8697.0, 6338.1), Vector2(-8694.3, 6288.2), Vector2(-8688.2, 6238.5), Vector2(-8680.7, 6189.1), Vector2(-8672.4, 6139.8), Vector2(-8662.7, 6090.8),
+	Vector2(-8653.8, 6041.6), Vector2(-8647.6, 5992.0), Vector2(-8642.6, 5942.2), Vector2(-8640.7, 5892.3), Vector2(-8643.9, 5842.4), Vector2(-8651.6, 5793.0),
+	Vector2(-8664.1, 5744.6), Vector2(-8682.8, 5698.3), Vector2(-8707.6, 5654.9), Vector2(-8737.3, 5614.8), Vector2(-8772.1, 5578.9), Vector2(-8787.5, 5566.1),
+	Vector2(-8828.8, 5538.1), Vector2(-8873.4, 5515.6), Vector2(-8920.4, 5498.6), Vector2(-8969.3, 5488.3), Vector2(-9019.1, 5483.7), Vector2(-9069.0, 5483.0),
+	Vector2(-9118.9, 5486.8), Vector2(-9168.2, 5494.9), Vector2(-9217.2, 5504.8), Vector2(-9266.0, 5515.9), Vector2(-9314.2, 5529.0), Vector2(-9362.5, 5542.1),
+	Vector2(-9411.2, 5553.3), Vector2(-9460.1, 5563.8), Vector2(-9509.3, 5572.8), Vector2(-9558.9, 5579.0), Vector2(-9608.7, 5582.9), Vector2(-9658.7, 5584.1),
+	Vector2(-9708.6, 5582.3), Vector2(-9758.3, 5577.0), Vector2(-9807.7, 5569.0), Vector2(-9856.7, 5559.1), Vector2(-9905.2, 5546.8), Vector2(-9953.1, 5532.6),
+	Vector2(-10000.9, 5518.0), Vector2(-10048.9, 5503.9)]
+const SEAM := Vector2(-8772.1, 5578.9)      # W2's end, which W3 opens (card R03: "a reef left at (-8772, 5579)")
+const SEAM_REACH := 150.0                    # the middle is looked at this far each way from the seam
 
 var main: Node
 var me: Node3D
@@ -35,6 +59,37 @@ var city: Node
 var failed := 0
 var said := 0
 var _hold := Vector3.INF
+
+
+## --riverahead-break=reef: a bar of ground across the river at the seam (or at --riverahead-reef-at), added to the map before the
+## city is built (core/main.gd _ready).
+static func made_map(m: Dictionary) -> Dictionary:
+	var out := m.duplicate(true)
+	var k := _seam_index()
+	var at: Vector2 = RIVER[k]
+	var t: Vector2 = ((RIVER[mini(k + 1, RIVER.size() - 1)] as Vector2) - (RIVER[maxi(k - 1, 0)] as Vector2)).normalized()
+	var across := Vector2(-t.y, t.x)
+	var bar: Array = []
+	for c in [[-20.0, -120.0], [20.0, -120.0], [20.0, 120.0], [-20.0, 120.0]]:
+		var p: Vector2 = at + t * float(c[0]) + across * float(c[1])
+		bar.append([p.x, p.y])
+	out["earthworks"].append({"name": "riverahead_break_reef", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": bar}]})
+	print("RIVERAHEAD --riverahead-break=reef: a bar 0.5 m over the water, 40 m wide, across the river at (%.0f, %.0f)" % [at.x, at.y])
+	return out
+
+
+## The river's place R1 looks at: the seam, or the one nearest --riverahead-reef-at=x,z.
+static func _seam_index() -> int:
+	var k := RIVER.find(SEAM)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--riverahead-reef-at="):
+			var xz := a.get_slice("=", 1).split(",")
+			var want := Vector2(float(xz[0]), float(xz[1]))
+			k = 0
+			for i in RIVER.size():
+				if (RIVER[i] as Vector2).distance_to(want) < (RIVER[k] as Vector2).distance_to(want):
+					k = i
+	return k
 
 
 func run(m: Node) -> void:
@@ -53,6 +108,8 @@ func run(m: Node) -> void:
 			only = a.get_slice("=", 1)
 	if only == "" or only == "closed":
 		await _closed()
+	if only == "" or only == "reef":
+		await _reef()
 	_end()
 
 
@@ -156,6 +213,47 @@ func _closed() -> void:
 				e["way"], e["end"].x, e["end"].z, e["end"].y, r["top"], absf(r["past"]), "PAST" if r["past"] > 0.0 else "short of", r["drop"],
 				"on its wheels" if r["up"] > 0.7 else "NOT on its wheels", "; %d solid shapes taken away (--riverahead-break=nosolid)" % r["taken"] if nosolid else ""])
 		_say(good, "C1 crossing %d, %s, %d closed ends: %s" % [n, c["way"], ends.size(), "; ".join(notes)])
+
+
+# ---- R1: no reef at the seam ------------------------------------------------------------------------------------------------
+## Along the river's middle from SEAM_REACH m before the seam to as far past it, every 5 m, the game's ground under the water by
+## 2.5 m; across the water at the seam, every 5 m out to 60 m each side of the middle, by 0.5 m (tools/oxgate_bigriver.gd B1's
+## figures). The seam is W2's end, where W3 opens it, (-8772.1, 5578.9), unless --riverahead-reef-at=x,z names another place on
+## the river's middle (the places of RIVER, in order: it must be one of them).
+func _reef() -> void:
+	var k := _seam_index()
+	var seam: Vector2 = RIVER[k]
+	await _put_near(Vector3(seam.x, 0.0, seam.y))
+	var worst := -INF
+	var worst_at := Vector2.ZERO
+	var n := 0
+	var pts: Array = []
+	for i in range(maxi(0, k - 8), mini(RIVER.size() - 1, k + 8)):
+		var a: Vector2 = RIVER[i]
+		var b: Vector2 = RIVER[i + 1]
+		var steps := int(a.distance_to(b) / 5.0)
+		for s in steps:
+			var p := a.lerp(b, float(s) / float(steps))
+			if p.distance_to(seam) <= SEAM_REACH:
+				pts.append(p)
+	for p: Vector2 in pts:
+		var d := _h(p.x, p.y) - float(city.water_at(p.x, p.y))
+		n += 1
+		if d > worst:
+			worst = d
+			worst_at = p
+	var t: Vector2 = ((RIVER[mini(k + 1, RIVER.size() - 1)] as Vector2) - (RIVER[maxi(k - 1, 0)] as Vector2)).normalized()
+	var across := Vector2(-t.y, t.x)
+	var worst_x := -INF
+	var worst_x_at := Vector2.ZERO
+	for s in range(-60, 61, 5):
+		var p := seam + across * float(s)
+		var d := _h(p.x, p.y) - float(city.water_at(p.x, p.y))
+		if d > worst_x:
+			worst_x = d
+			worst_x_at = p
+	_say(n >= 40 and worst <= -2.5 and worst_x <= -0.5, "R1 no reef at the seam at (%.0f, %.0f): %d places along the middle %.0f m each way, the highest %.2f m against the water at (%.0f, %.0f) (2.5 under wanted); across it every 5 m to 60 m each side, the highest %.2f m at (%.0f, %.0f) (0.5 under wanted)%s" % [
+		seam.x, seam.y, n, SEAM_REACH, worst, worst_at.x, worst_at.y, worst_x, worst_x_at.x, worst_x_at.y, "; --riverahead-break=reef: a bar 0.5 m over the water across it" if "--riverahead-break=reef" in OS.get_cmdline_user_args() else ""])
 
 
 func _put_near(at: Vector3) -> void:

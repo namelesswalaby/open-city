@@ -85220,6 +85220,28 @@ racks that came after they were last written; it does so without this change too
 
 **Backlog**: the runs owed above; when W2 lands with its closures, C1 on them.
 
+## Windows 762 (2026-12-23 19:50): the reef test at W2 and W3's seam, (-8772, 5579), written ahead (branch pc/river-decks)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.912 (the next build on main at 80a0b9b7b; renumbered at landing if another build lands first)
+
+**What it is for.** Card R03, "Shown to fail": "a reef left at (-8772, 5579)". The generator's own map fault `seamreef` covers the Python half once `BUILT` is 3. This is the half played in the game.
+
+**What changed.**
+- `tools/oxgate_river_ahead.gd` gains R1. Along the river's middle, 150 m each way from the seam (-8772.1, 5578.9), every 5 m, the game's ground must be 2.5 m under the water. Across the water at the seam, every 5 m out to 60 m each side, it must be 0.5 m under. These are B1's figures from `tools/oxgate_bigriver.gd`.
+- The middle is the plan's own 74 places (`RIVER`), from the gorge's north end to the map's west edge. The boat trip uses them too.
+- `--riverahead-break=reef` adds a bar of ground across the river before the city is built: 0.5 m over the water, 40 m wide, 240 m across. `core/main.gd` gains the two lines that add it.
+- `--riverahead-reef-at=x,z` moves R1, and the bar with it, to the river's place nearest x, z. So it can be tried today on W1's water.
+
+**Verified.** Nothing in the game (no copy after 19:40). Not parsed by Godot. Read through by hand.
+
+**Not verified (owed).**
+- `--riverahead --riverahead-only=reef --riverahead-reef-at=-8350,7156` should PASS on W1 as it is on main.
+- The same with `--riverahead-break=reef` must FAIL.
+- At the seam itself, R1 FAILS until W3 is dug.
+
+**Backlog**: the runs owed above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
