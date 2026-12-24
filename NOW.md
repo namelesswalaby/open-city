@@ -2,6 +2,10 @@
 
 The short work list. Emmett keeps it and hands out every job as a job card (`docs/cards/`). A worker reads its card, `CLAUDE.md` and `CONTRIBUTING.md`. Lines marked (E) are Emmett's decision; walaby strikes any. What stood here before, word for word, with the old queues: `docs/archive/now_2026-12-23.md`.
 
+## STOP (2026-12-24 07:54)
+
+**walaby has stopped all work: "stop everything right now."** Nothing is started, built, run, landed or pushed by anyone, on any machine, until walaby lifts this stop himself, or Emmett on his word. Discussion, agreement on a rule and a handoff do not lift it. Leave every tree and branch as it is. This stands above the standing orders below.
+
 ## Standing orders
 
 1. **One manager.** Emmett, the manager chat on the Windows PC, hands out the work. When Emmett gives a job, do it.
