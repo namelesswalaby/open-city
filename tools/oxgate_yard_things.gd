@@ -2,11 +2,12 @@ extends "res://tools/oxgate_field_gate.gd"
 ## Check: a yard sale's tables, a bike rack and the compost bins stop a person, and can be got up on (card Q20). In the
 ## real game, both halves, for the painted and the plain model of each:
 ##   Y1 the thing stands on its square;
-##   Y2 a person who walks at it (the walk key held) stops at its face: a table, the row of hoops, the bins' back board;
+##   Y2 a person who walks at it (the walk key held) stops 0.35 m (the body's half width) from each face: both tables, the row
+##      of hoops, the bins' back board from behind and the four side walls, each walked at on its own;
 ##   Y3 the open bay of the compost bins is walked into, as far as the back board;
 ##   Y4 a person climbs onto the table from its end with the jump key and stands on its top; set down on the rack they
 ##      stand on the hoops;
-##   Y5 a guest does Y2 to Y4 on its own machine (the painted ones), and the host sees it stand where it says.
+##   Y5 a guest does Y2 to Y4 on its own machine (all six), and the host sees it stand where it says.
 ##     godot --headless --path . tools/oxgate_yard_things.tscn -- --host --map=base:region --port=N
 ##     godot --headless --path . tools/oxgate_yard_things.tscn -- --join=127.0.0.1 --map=base:region --port=N   (beside it, for Y5)
 ##     ... --yard-things-alone         no guest: Y5 is said to be not run, and is not a pass of it
@@ -19,21 +20,82 @@ const THINGS := [
 	["sale", Vector2i(-67, 77), "Sale*", true], ["sale", Vector2i(-70, 86), "Sale*", false],
 	["rack", Vector2i(-70, 81), "Bikes*", true], ["rack", Vector2i(-66, 80), "*bike_rack", false],
 	["bins", Vector2i(-70, 84), "Compost*", true], ["bins", Vector2i(-67, 79), "*compost_bins", false]]
-# In the thing's own metres: walked at from, towards, and where its face is along the way.
-const PUSH := {
-	"sale": [Vector3(1.0, 0, 2.2), Vector3(1.0, 0, -0.9), 0.12],
-	"rack": [Vector3(0.4, 0, 2.2), Vector3(0.4, 0, -1.5), 0.28],
-	"bins": [Vector3(1.185, 0, 2.4), Vector3(1.185, 0, -1.6), -0.44]}
-const TABLE_END := [Vector3(3.2, 0, -0.25), Vector3(1.0, 0, -0.25)]
-const BODY_MOST := 0.75          # m: a person who is stopped has their middle this close to the face, and not past it
+# In the thing's own metres, each walk: its name, walked at from, towards, where the face it should stop at is, along which axis.
+# The five solids of the compost bins and both tables are each walked at (Codex, 6e71011ca): taking any one of them away fails its walk.
+const FACES := {
+	"sale": [["Y2 east table", Vector3(1.0, 0, 2.2), Vector3(1.0, 0, -0.9), 0.12, "z"],
+		["Y2 west table", Vector3(-1.1, 0, 2.2), Vector3(-1.1, 0, -0.9), 0.02, "z"]],
+	"rack": [["Y2 hoops", Vector3(0.4, 0, 2.2), Vector3(0.4, 0, -1.5), 0.28, "z"]],
+	"bins": [["Y3 open bay to its back board", Vector3(1.185, 0, 2.4), Vector3(1.185, 0, -1.6), -0.44, "z"],
+		["Y2 back board from behind, at a bay's middle", Vector3(0.0, 0, -2.4), Vector3(0.0, 0, 1.6), -0.56, "z"],
+		["Y2 left end wall", Vector3(-3.4, 0, 0.1), Vector3(0.0, 0, 0.1), -1.825, "x"],
+		["Y2 left divider, from the middle bay", Vector3(0.0, 0, 0.1), Vector3(-1.2, 0, 0.1), -0.545, "x"],
+		["Y2 right divider, from the middle bay", Vector3(0.0, 0, 0.1), Vector3(1.2, 0, 0.1), 0.545, "x"],
+		["Y2 right end wall", Vector3(3.4, 0, 0.1), Vector3(0.0, 0, 0.1), 1.825, "x"]]}
+# Climbed onto, from the end of each table, with the jump key.
+const TABLES := [["east table", Vector3(3.2, 0, -0.25), Vector3(1.0, 0, -0.25)], ["west table", Vector3(-3.2, 0, -0.35), Vector3(-1.1, 0, -0.35)]]
+const STOP := 0.35               # m: a person who is stopped has their middle this far from the face (the body is 0.70 m across)...
+const STOP_TOL := 0.06           # ...to within this: a solid 0.20 m out, or 0.10 m, is a fault, not a pass
+const TOP_TOL := 0.03            # m: feet this close to the drawn top (the gate check's 0.15 would let a table 13 cm low pass)
 
 
 func _ready() -> void:
 	tag = "YARD_THINGS"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--yard-things-break="):
-			broke.append(a.get_slice("=", 1))
+			broke.append(a.split("=", true, 1)[1])
 	call_deferred("run")
+
+
+## A made fault on the solids of one thing, for the checks to be seen failing. `what` is one of: "back" (the bins' back
+## board gone), "wall1" to "wall4" (a side wall of the bins gone, left to right), "table2" (the yard sale's west table
+## gone), "far" (every solid 0.20 m further out along +Z), "low" (every solid squashed to 0.82 of its height: a
+## 0.73 m top is at 0.60 m). Returns false if the thing is not the kind it hurts.
+func _fault(thing: Node3D, kind: String, what: String) -> bool:
+	if (what == "back" or what.begins_with("wall")) and kind != "bins":
+		return false
+	if what == "table2" and kind != "sale":
+		return false
+	if what == "low" and kind != "sale":
+		return false
+	var changed := 0
+	for body: CollisionObject3D in thing.find_children("*", "CollisionObject3D", true, false):
+		for node in body.get_children():
+			var cs := node as CollisionShape3D
+			if cs == null or not cs.shape is ConcavePolygonShape3D:
+				continue
+			var faces: PackedVector3Array = (cs.shape as ConcavePolygonShape3D).get_faces()
+			var out := PackedVector3Array()
+			var to_thing := thing.global_transform.affine_inverse() * cs.global_transform
+			for i in range(0, faces.size(), 3):
+				var tri := [to_thing * faces[i], to_thing * faces[i + 1], to_thing * faces[i + 2]]
+				var drop := false
+				match what:
+					"back":
+						drop = tri.any(func(v: Vector3): return v.z < -0.45 or v.y > 0.91)
+					"wall1", "wall2", "wall3", "wall4":
+						var px: float = [-1.78, -0.59, 0.59, 1.78][int(what.right(1)) - 1]
+						drop = tri.all(func(v: Vector3): return absf(v.x - px) < 0.05)
+					"table2":
+						drop = tri.all(func(v: Vector3): return v.x < -0.2)
+				if drop:
+					changed += 1
+					continue
+				for v: Vector3 in tri:
+					if what == "far":
+						v.z += 0.2
+					elif what == "low":
+						v.y *= 0.82
+					out.append(to_thing.affine_inverse() * v)
+			if out.size() != faces.size():
+				changed += 1
+			var shape := ConcavePolygonShape3D.new()
+			shape.set_faces(out)
+			cs.shape = shape
+			if what == "far" or what == "low":
+				changed += 1
+	print("YARD_THINGS note: made fault '%s' on a %s: %d solid shape(s) changed" % [what, kind, changed])
+	return changed > 0
 
 
 func _set_at(thing: Node3D, local: Vector3) -> void:
@@ -77,31 +139,32 @@ func _push(thing: Node3D, from: Vector3, to: Vector3, secs: float, jump := false
 
 ## Y2 to Y4 on one thing: how many failed. what: which it is, for the words.
 func _one(kind: String, thing: Node3D, what: String) -> void:
-	var push: Array = PUSH[kind]
-	var end: Vector3 = await _push(thing, push[0], push[1], 3.0)
-	var short: float = end.z - float(push[2])
-	_say(short > 0.1 and short < BODY_MOST and absf(end.x - push[0].x) < 0.5, "%s %s: walked at from %.1f m off, stopped %.2f m from its face (at %s)" % [
-		"Y3" if kind == "bins" else "Y2", what, push[0].z - float(push[2]), short, end.snapped(Vector3.ONE * 0.01)])
-	if kind == "bins":                                         # the back board from behind
-		end = await _push(thing, Vector3(0.6, 0, -2.4), Vector3(0.6, 0, 1.6), 3.0)
-		short = -0.56 - end.z
-		_say(short > 0.1 and short < BODY_MOST, "Y2 %s: walked at from behind, stopped %.2f m from its back board" % [what, short])
+	for w: Array in FACES[kind]:
+		var axis: int = 0 if w[4] == "x" else 2
+		var end: Vector3 = await _push(thing, w[1], w[2], 3.0)
+		var face: float = w[3]
+		var short := absf(end[axis] - face)
+		var same_side: bool = signf(end[axis] - face) == signf(w[1][axis] - face)       # (not through it and out the far side)
+		var drift := absf(end[2 - axis] - float(w[1][2 - axis]))
+		_say(same_side and absf(short - STOP) < STOP_TOL and drift < 0.5, "%s, %s: walked at from %.1f m off, stopped %.2f m from its face (wanted %.2f, at %s)" % [
+			w[0], what, absf(w[1][axis] - face), short, STOP, end.snapped(Vector3.ONE * 0.01)])
+	if kind == "bins":
 		return
-	var top := 0.73 if kind == "sale" else 0.86
 	if kind == "sale":
-		end = await _push(thing, TABLE_END[0], TABLE_END[1], 4.0, true)
-	else:
-		_hold(thing.to_global(Vector3(0, top + 0.3, 0)))
-		await _wait(1.2)
-		end = thing.to_local(me.global_position)
-	var on: bool = absf(end.y - top) < NEAR and absf(end.x - (1.0 if kind == "sale" else 0.0)) < 1.0 and absf(end.z - (-0.25 if kind == "sale" else 0.0)) < 0.5
-	_say(on and me.is_on_floor(), "Y4 %s: %s, feet %.2f m up on a top of %.2f m (at %s)" % [what, "climbed onto from its end" if kind == "sale" else "set down on", end.y, top, end.snapped(Vector3.ONE * 0.01)])
+		for table: Array in TABLES:
+			var end: Vector3 = await _push(thing, table[1], table[2], 4.0, true)
+			var on: bool = absf(end.y - 0.73) < TOP_TOL and absf(end.x - table[2].x) < 1.0 and absf(end.z - table[2].z) < 0.5
+			_say(on and me.is_on_floor(), "Y4 %s, %s: climbed onto from its end, feet %.2f m up on a top of 0.73 m (at %s)" % [table[0], what, end.y, end.snapped(Vector3.ONE * 0.01)])
+		return
+	_hold(thing.to_global(Vector3(0, 0.86 + 0.3, 0)))
+	await _wait(1.2)
+	var end := thing.to_local(me.global_position)
+	var on: bool = absf(end.y - 0.86) < TOP_TOL and absf(end.x) < 1.0 and absf(end.z) < 0.5
+	_say(on and me.is_on_floor(), "Y4 %s: set down on, feet %.2f m up on a top of 0.86 m (at %s)" % [what, end.y, end.snapped(Vector3.ONE * 0.01)])
 
 
 func _all(guest := false) -> void:
 	for one: Array in THINGS:
-		if guest and not one[3]:
-			continue
 		var k: Vector2i = one[1]
 		var what: String = "%s %s" % ["painted" if one[3] else "plain", {"sale": "yard sale", "rack": "bike rack", "bins": "compost bins"}[one[0]]]
 		var root: Node = await _go(k, Vector2(0, -46))
@@ -109,8 +172,11 @@ func _all(guest := false) -> void:
 		if not _say(not found.is_empty(), "Y1 %d %s on square %s" % [found.size(), what, k]):
 			continue
 		var thing: Node3D = found[0]
-		if "soft" in broke or "guestsoft" in broke:
+		if "soft" in broke or "guestsoft" in broke or ("guestplain" in broke and not one[3]):
 			_soften(thing)
+		for b: String in broke:
+			if b.begins_with("fault="):
+				_fault(thing, one[0], b.get_slice("=", 1))
 		if "shut" in broke and one[0] == "bins":
 			var wall := StaticBody3D.new()
 			var shape := CollisionShape3D.new()
@@ -169,7 +235,7 @@ func run() -> void:
 			worst = maxf(worst, body.global_position.distance_to(guest_seen["stands"]) if body != null else 99.0)
 			stood += 1
 			guest_seen.erase("stands")
-	_say(guest_seen.get("end", 99) == 0 and stood == 3 and worst < 0.3, "Y5 the guest's own half: %s; at %d things the host sees it within %.2f m of where it says it stands" % ["never ended" if not guest_seen.has("end") else "%d failed" % guest_seen["end"], stood, worst])
+	_say(guest_seen.get("end", 99) == 0 and stood == THINGS.size() and worst < 0.15, "Y5 the guest's own half: %s; at %d things the host sees it within %.2f m of where it says it stands" % ["never ended" if not guest_seen.has("end") else "%d failed" % guest_seen["end"], stood, worst])
 	_done()
 
 
