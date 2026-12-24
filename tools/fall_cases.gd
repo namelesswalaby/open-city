@@ -40,6 +40,7 @@ extends Node
 ##                                        (thrown three times as hard), H gun and umbrella (the hand emptied; it kept up)
 ##   --npc-break=prop      D wall, corner          --npc-break=room     U under
 ##   --npc-break=loose     U bench                 --npc-break=edge     U edge (stood up over the drop)
+##   --npc-break=float    U gap, U step (stood up on nothing; stood up 0.25 m over the lower floor)
 ##   --npc-break=lift      U shove, crowd, all who get up                --npc-break=seat     C seat_car (thrown 22 m, unhurt)
 ##   --rule=base:run_down=0    C slow_car, fast_car (and U: it gets up)  --rule=base:gore=0   L leg
 ##   --stagger-break=leg --fall-rule=on   L leg_mid                       --npc-break=untold --fall-rule=on, a guest   G2, G3
@@ -61,6 +62,7 @@ const FAULTS := [
 	{"npc": "loose", "only": "bench", "red": ["U bench"]},
 	{"npc": "edge", "only": "edge", "red": ["U edge"]},
 	{"npc": "lift", "only": "shove", "red": ["U shove"]},
+	{"npc": "float", "only": "gap,step", "red": ["U gap", "U step"]},
 	{"npc": "seat", "only": "seat_car", "red": ["C seat_car"]},
 	{"rule": "base:run_down", "only": "slow_car,fast_car", "red": ["C slow_car", "C fast_car"]},
 	{"rule": "base:gore", "only": "leg", "red": ["L leg"]},
@@ -430,14 +432,26 @@ func _cases(rain: bool) -> void:
 		var n := _person(top + Vector3(0, 0, -0.3), 404 + i)
 		_watch(w, n, {"hit": 4.0, "lean": 45.0, "drop": 0.18 * steps})
 		due.append([0.0, _shove.bind(n, Vector3(0, 0, -1 if broke.contains("reverse") else 1))])
-	for w in ["under", "bench", "edge"]:
+	for w in ["under", "bench", "edge", "gap", "step"]:
 		if not _wants(w):
 			continue
 		# Lying under a shelf 0.9 m up: they get up beside it, not through it. "bench": a loose thing is over them, held
 		# still. "edge": the floor ends 0.4 m to the side they would try first.
-		var i: int = {"under": 14, "bench": 15, "edge": 16}[w]
+		var i: int = {"under": 14, "bench": 15, "edge": 16, "gap": 17, "step": 18}[w]
 		if w == "edge":
 			_pad(i, Vector3(0, 0, 3.6), Vector3(8, 1, 8))
+		elif w == "gap":
+			# "gap": they lie across a hole 1 m wide (no ground under their middle): they get up beside it, not over it.
+			for sx in [-1, 1]:
+				_pad(i, Vector3(sx * 4.5, 0, 0), Vector3(8, 1, 8))
+			for sz in [-1, 1]:
+				_pad(i, Vector3(0, 0, sz * 4.5), Vector3(1, 1, 8))
+		elif w == "step":
+			# "step": a strip of floor 0.9 m wide under them and the floor 0.25 m lower either side of it, a shelf over the strip:
+			# the nearest room to stand up in is on the lower floor, with their feet on it.
+			_pad(i, Vector3(0, 0, 0), Vector3(8, 1, 0.9))
+			for sz in [-1, 1]:
+				_pad(i, Vector3(0, -0.25, sz * 4.45), Vector3(8, 1, 8))
 		else:
 			_pad(i)
 		var n := _person(_spot(i), 398 + i)
@@ -448,6 +462,8 @@ func _cases(rain: bool) -> void:
 				var over: RigidBody3D = main.spawn_entity({"id": "base:bench", "xform": Transform3D(Basis(), _spot(i) + Vector3(0, 1.36, 0)), "transient": true})
 				over.freeze = true
 				things.append(over)
+			elif w == "gap":
+				pass
 			else:
 				_box(_spot(i) + Vector3(0, 1.0, 0), Vector3(3, 0.2, 0.5))])
 	for w in ["wall", "corner"]:
