@@ -13,6 +13,7 @@ extends Node
 const CarLights := preload("res://core/car_lights.gd")
 const Weather := preload("res://core/weather.gd")
 const STAND := [["base:sedan", 0.0], ["base:sedan", 4.5], ["base:police_car", 9.0], ["base:motorcycle", 13.5]]
+const OUT := 4.5                       # metres out from the kerb, clear of what is parked there
 const LAMP := "headlight_l"
 
 var main: Node
@@ -44,7 +45,7 @@ func run(m: Node) -> void:
 		while multiplayer.get_peers().is_empty() and Time.get_ticks_msec() - t0 < 60000 and not "--beams-shots" in OS.get_cmdline_user_args():
 			await _wait(0.5)
 		for spec in STAND:
-			var v: Node = main.spawn_entity({"id": spec[0], "xform": Transform3D(Basis(), home + Vector3(6.0 + spec[1], 0.6, 0)), "transient": true, "color": "#a02c2c"})
+			var v: Node = main.spawn_entity({"id": spec[0], "xform": Transform3D(Basis(), home + Vector3(6.0 + spec[1], 0.1, OUT)), "transient": true, "color": "#a02c2c"})
 			v.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 			v.freeze = true
 			v.autopilot = true
@@ -99,7 +100,7 @@ func _cars(home: Vector3) -> Array:
 	var out: Array = []
 	for spec in STAND:
 		for v in get_tree().get_nodes_in_group("vehicles"):
-			var off: Vector3 = v.global_position - home - Vector3(6.0 + spec[1], 0, 0)
+			var off: Vector3 = v.global_position - home - Vector3(6.0 + spec[1], 0, OUT)
 			if v.def_id == spec[0] and Vector2(off.x, off.z).length() < 1.0 and v.lights_on and v.lights_look != null:
 				out.append(v)
 				break
@@ -130,7 +131,7 @@ func _shoot(home: Vector3, name: String) -> void:
 	cam.fov = 60.0
 	main.add_child(cam)
 	main.local_player().visible = false
-	cam.look_at_from_position(home + Vector3(-1.0, 2.6, 13.0), home + Vector3(10.0, 0.4, 2.0), Vector3.UP)
+	cam.look_at_from_position(home + Vector3(1.0, 2.4, 14.5), home + Vector3(10.5, 0.5, 5.0), Vector3.UP)
 	cam.current = true
 	await _wait(1.0)
 	await RenderingServer.frame_post_draw
