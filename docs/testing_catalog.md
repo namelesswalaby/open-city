@@ -341,6 +341,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--alive` (`alive_wanted`, `alive_siren`, `alive_searchlight`, `alive_idlecam`, `alive_mask`, `alive_temper`, `alive_traffic`, `alive_crowd`; `tools/alive.gd`): Small things that make the city feel alive, one part a run: wanted, siren, searchlight, idlecam, mask, traffic (item 298).
 - `--arterial` (`arterial`; `tools/arterial.gd`): The arterial road's look, mast-arm signals by the map's rule, the avenues' utility poles (item 282).
 - `--bakestamp` (`bakestamp`; `tools/bake_stamp.gd`): A comment-only update keeps the kept city, a code change rebuilds it (item 372).
+- `--bake --bake-only=k9 --map=base:region` (`bakek9`; `tools/bake.gd`): Squares whose buildings light their windows, glow or stand at a height of their own are kept, and come back from their files the same as built. `tools/kept_scripts.gd` (`kept_scripts`) is the same on three blocks, in seconds.
 - `--barks` (`barks`, `barks_guest`; `tools/barks.gd`): Barks over the head: the table draws a line that fits the answer and names the other (docs/people.md Job 7; =guest).
 - `--bodyhealth` (`body_health`, `body_health_guest`; `tools/body_health.gd`): Health by body part, pain and being downed (item 319; =guest).
 - `--bumps` (`bumps`, `bumps_guest`; `tools/bumps.gd`): Walking into people, a nudge; running, down; and how they answer (item 214; =guest).
