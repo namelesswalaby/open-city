@@ -12,18 +12,29 @@ earlier version than their scripts wanted; thirteen that came with Iteration 110
     python3 tools/check_models_built.py --only=<model or script>[,...]     those alone (kit_shed or art/kit_shed.py's name)
     python3 tools/check_models_built.py --break=model     the made fault: one committed .glb's first mesh moved 10 mm in the
                                                           copy before it is compared; it must FAIL naming that model
+    python3 tools/check_models_built.py --break=empty     the made fault: every .glb taken out of the copy (as a sparse
+                                                          checkout once left it): it must FAIL on M0, never PASS over nothing
     python3 tools/check_models_built.py --blender=PATH --limit=S --total=S --keep --list
 
-THE CHEAP PART (no Blender: Python's own parser, reading only).
+THE CHEAP PART (no Blender: Python's own parser, reading only). Runs on Python 3.9 (the Macs' python3) and later; a module
+that uses words newer than this Python knows (Blender's is 3.11) is listed as not read, not failed.
+  M0 the copy is whole (it is made with sparse checkout off, and any file git still leaves out fails it), and it has at
+     least one model and one model script: a run over nothing is a FAIL, not a PASS;
   M1 every .glb under mods/*/models/ has a script that names it: art/<name>.py; or the same without _far, or a painted
      model's letter (kit_x_painted_b_far: art/kit_x_painted.py); or, failing those, a script in art/ whose text has the
      name, or the name with its last parts taken off one at a time while two are left, as a string, or a string that
      starts it and is followed by %s, %d or { or ends in _ (a name made in the script: "branches_" + site);
   M2 every module a model script imports, and every module those import, is in art/, art/lib/, art/map/ or tools/, or is Python's
-     own or Blender's (bpy, bmesh, mathutils, numpy and the rest of BLENDER below); a missing one is named;
+     own or Blender's (bpy, bmesh, mathutils, numpy and the rest of BLENDER below); a missing one is named. A module in
+     art/ or art/lib/ is judged on every import it has; one in tools/ or art/map/ (tables an art script borrows, beside
+     drawing code that imports Pillow inside its functions) only on those that run when it is imported;
   M3 what a script takes from one of art's own modules is there: `from M import a` and `m.a` name something M defines at
      its top level, and a call of one of M's functions or classes uses no keyword it does not take and no more
-     positional arguments than it takes. An earlier version of a library shows here, without building anything.
+     positional arguments than it takes. An earlier version of a library shows here, without building anything. A name
+     the script first asks about with hasattr(module, "name") is not judged.
+  M1's way of finding a script is said with it (file, made, call, said, joined, stem, borrowed): only "file" and "made"
+  (the name handed to export, Build, build, done, make or save) are sure enough that a build which does not write the
+  model fails; for the rest that is said, not failed.
 
 THE BUILD PART (Blender, in a copy). A `git worktree add --detach` of B under $TMPDIR (on Windows never on C:), removed
 afterwards, pass or fail, as tools/check_makers_clean.py makes its copy. Each script that builds a chosen model runs as
@@ -62,6 +73,23 @@ import check_makers_clean as MC  # noqa: E402  (git, low priority, the temporary
 # What Blender's own Python has besides the standard library (Blender 4 and 5 ship numpy).
 BLENDER = {"bpy", "bmesh", "mathutils", "bpy_extras", "bpy_types", "gpu", "gpu_extras", "bl_math", "bl_ui", "bl_operators",
            "idprop", "imbuf", "aud", "freestyle", "numpy", "addon_utils", "rna_info", "bgl", "blf", "_bpy"}
+# Python's own top-level modules, 3.9 to 3.11 (Blender's Python is 3.11): sys.stdlib_module_names, which says this, is
+# new in 3.10, and the Macs' python3 is 3.9. Where it is there it is added to this.
+STDLIB = set("""__future__ _thread _collections_abc _weakrefset abc aifc argparse array ast asynchat asyncio asyncore atexit
+audioop base64 bdb binascii binhex bisect builtins bz2 calendar cgi cgitb chunk cmath cmd code codecs codeop collections
+colorsys compileall concurrent configparser contextlib contextvars copy copyreg cProfile crypt csv ctypes curses dataclasses
+datetime dbm decimal difflib dis distutils doctest email encodings ensurepip enum errno faulthandler fcntl filecmp fileinput
+fnmatch formatter fractions ftplib functools gc genericpath getopt getpass gettext glob graphlib grp gzip hashlib heapq hmac
+html http imaplib imghdr imp importlib inspect io ipaddress itertools json keyword lib2to3 linecache locale logging lzma
+mailbox mailcap marshal math mimetypes mmap modulefinder msilib msvcrt multiprocessing netrc nis nntplib ntpath nturl2path
+numbers opcode operator optparse os ossaudiodev parser pathlib pdb pickle pickletools pipes pkgutil platform plistlib
+poplib posix posixpath pprint profile pstats pty pwd py_compile pyclbr pydoc pydoc_data pyexpat queue quopri random re
+readline reprlib resource rlcompleter runpy sched secrets select selectors shelve shlex shutil signal site smtpd smtplib
+sndhdr socket socketserver spwd sqlite3 sre_compile sre_constants sre_parse ssl stat statistics string stringprep struct
+subprocess sunau symbol symtable sys sysconfig syslog tabnanny tarfile telnetlib tempfile termios test textwrap threading
+time timeit tkinter token tokenize tomllib trace traceback tracemalloc tty turtle turtledemo types typing unicodedata
+unittest urllib uu uuid venv warnings wave weakref webbrowser winreg winsound wsgiref xdrlib xml xmlrpc zipapp zipfile
+zipimport zlib zoneinfo""".split())
 NOT_MODELS = {"build.py"}                     # art/build.py runs the others
 TOL = 0.001                                   # m: how far a box's side may move between machines
 
@@ -149,12 +177,39 @@ def call_fault(sig, call):
     return None
 
 
+def imports_of(tree, everywhere):
+    """The import statements of a module: all of them, or only those that run when it is imported (not inside a function)."""
+    if everywhere:
+        return [n for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))]
+    out, todo = [], list(tree.body)
+    while todo:
+        n = todo.pop()
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            out.append(n)
+        elif not isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            todo += [c for c in ast.iter_child_nodes(n) if isinstance(c, ast.stmt) or isinstance(c, ast.excepthandler)]
+    return out
+
+
+def guarded(tree):
+    """{(name, attribute)} that the module asks about with hasattr(name, "attribute") before it uses it."""
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "hasattr" and len(n.args) == 2 \
+                and isinstance(n.args[0], ast.Name) and isinstance(n.args[1], ast.Constant) and isinstance(n.args[1].value, str):
+            out.add((n.args[0].id, n.args[1].value))
+    return out
+
+
 def cheap(root, rel, only_scripts=None):
-    """[fault lines] of M2 and M3 for every model script (or those named) and what they import."""
+    """([fault lines] of M2 and M3, modules read, [modules this Python cannot read]) for every model script and what it imports.
+    A module in art/ or art/lib/ is judged on every import it has, since Blender runs its functions; one in tools/ or art/map/
+    (tables an art script borrows, and the drawing code beside them) only on the imports that run when it is imported."""
     mods = art_modules(root)
-    std = set(getattr(sys, "stdlib_module_names", ())) | set(sys.builtin_module_names)
-    parsed, faults, todo = {}, [], [f for f in model_scripts(root) if only_scripts is None or f in only_scripts]
+    std = STDLIB | set(getattr(sys, "stdlib_module_names", ())) | set(sys.builtin_module_names)
+    parsed, faults, unread, todo = {}, [], [], [f for f in model_scripts(root) if only_scripts is None or f in only_scripts]
     seen = set()
+    planning = (os.path.join(root, "tools") + os.sep, os.path.join(root, "art", "map") + os.sep)
 
     def load(path):
         if path not in parsed:
@@ -162,7 +217,10 @@ def cheap(root, rel, only_scripts=None):
                 parsed[path] = Mod(path)
             except SyntaxError as e:
                 parsed[path] = None
-                faults.append("M2 %s does not parse: %s" % (rel(path), e))
+                if sys.version_info < (3, 11):            # Blender's Python is 3.11: newer words than this Python knows are not a fault
+                    unread.append(rel(path))
+                else:
+                    faults.append("M2 %s does not parse: %s" % (rel(path), e))
         return parsed[path]
 
     while todo:
@@ -175,7 +233,8 @@ def cheap(root, rel, only_scripts=None):
             continue
         alias = {}                                        # name in this file -> the art module it stands for
         taken = {}                                        # name imported from an art module -> (module, its name there)
-        for n in ast.walk(m.tree):
+        asked = guarded(m.tree)
+        for n in imports_of(m.tree, not path.startswith(planning)):
             if isinstance(n, ast.Import):
                 for a in n.names:
                     top = a.name.split(".")[0]
@@ -202,7 +261,7 @@ def cheap(root, rel, only_scripts=None):
             if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in alias:
                 lib = load(mods[alias[n.value.id]])
                 key = (alias[n.value.id], n.attr)
-                if lib is not None and not lib.open and n.attr not in lib.names and key not in reported:
+                if lib is not None and not lib.open and n.attr not in lib.names and key not in reported and (n.value.id, n.attr) not in asked:
                     reported.add(key)
                     faults.append("M3 %s: %s has no %s (used as %s.%s)" % (rel(path), rel(mods[key[0]]), n.attr, n.value.id, n.attr))
             if isinstance(n, ast.Call):
@@ -211,43 +270,79 @@ def cheap(root, rel, only_scripts=None):
                     lib_name, what = alias[f.value.id], f.attr
                 elif isinstance(f, ast.Name) and f.id in taken:
                     lib_name, what = taken[f.id]
-                if lib_name:
+                if lib_name and not (isinstance(f, ast.Attribute) and (f.value.id, f.attr) in asked):
                     lib = load(mods[lib_name])
                     sig = lib.sigs.get(what) if lib is not None else None
                     bad = call_fault(sig, n) if sig is not None else None
                     if bad:
                         faults.append("M3 %s line %d: %s(...) of %s with %s" % (rel(path), n.lineno, what, rel(mods[lib_name]), bad))
-    return faults, len(seen)
+    return faults, len(seen), unread
+
+
+# How sure M1 is of a model's script. "file" (the script's own name) and "made" (the name handed to export, Build, build,
+# done, make or save) are sure enough that a build which does not write the model fails; the rest ("call": a first
+# argument anywhere, such as oc.Part("sign"); "said": a string anywhere; "joined", "stem", "borrowed") only name it, for
+# M1, and a build that does not write it is said, not failed.
+SURE = ("file", "made")
 
 
 def script_namer(root):
-    """name -> the script that names it, or None (rule M1)."""
+    """name -> (the script that names it, how M1 found it), or (None, None) (rule M1)."""
     scripts = {os.path.basename(f)[:-3]: f for f in model_scripts(root)}
-    said, stems = {}, set()
+    tools = {os.path.basename(f)[:-3]: f for f in glob.glob(os.path.join(root, "tools", "*.py"))}
+    made, call, said, borrowed, stems, paints = {}, {}, {}, {}, set(), set()
     for name, f in scripts.items():
         text = open(f, encoding="utf-8", errors="replace").read()
-        for s in set(re.findall(r"[\"']([a-z0-9_]+)[\"']", text)):
-            said.setdefault(s, name)
+        if "painted" in text:
+            paints.add(name)                             # it makes painted versions (oxgate_county_signs.py: m.build, then export_painted)
+        for s in re.findall(r"\b(?:export|Build|build|done|make|save)\(\s*[\"']([a-z0-9_]+)[\"']", text):     # export("m4", ...), done("table", ...)
+            made.setdefault(s, set()).add(name)
+        for s in re.findall(r"(?:\(|=)\s*[\"']([a-z0-9_]+)[\"']", text):         # oc.Part("sign"), NAME = "station"
+            call.setdefault(s, set()).add(name)
+        for s in re.findall(r"[\"']([a-z0-9_]+)[\"']", text):
+            said.setdefault(s, set()).add(name)
         for s in re.findall(r"[\"']([a-z0-9_]{5,})(?:%[0-9.]*[sd]|\{)", text):
             stems.add((s, name))
         for s in re.findall(r"[\"']([a-z0-9_]{4,}_)[\"']", text):
             stems.add((s, name))
+        for t in re.findall(r"^\s*(?:import|from)\s+([A-Za-z_0-9]+)", text, re.M):    # a table borrowed from tools/ (make_oxgate_campus.BOARDS)
+            if t in tools:
+                for s in re.findall(r"[\"']([a-z0-9_]+)[\"']", open(tools[t], encoding="utf-8", errors="replace").read()):
+                    borrowed.setdefault(s, set()).add(name)
     stems = sorted(stems, key=lambda p: -len(p[0]))
+
+    def best(model, names):
+        """Of several scripts, the one whose name shares the most with the model's, then the first."""
+        common = lambda n: len(os.path.commonprefix([n, model]))
+        return scripts[sorted(names, key=lambda n: (-common(n), n))[0]]
 
     def of(model):
         base = re.sub(r"_far$", "", model)
         for c in (model, base, re.sub(r"_painted_[a-z]$", "_painted", base)):
             if c in scripts:
-                return scripts[c]
+                return scripts[c], "file"
         x = base
-        while x.count("_") >= 1:
-            if x in scripts:
-                return scripts[x]
-            if x in said:
-                return scripts[said[x]]
+        while True:                                      # the name, then less of it while two parts are left
+            cut = base[len(x):]
+            keep = (lambda names: {n for n in names if n in paints}) if "painted" in cut else (lambda names: set(names))
+            part = lambda how: how if x == base else "part"      # a name found only shortened is never sure
+            if x in scripts and keep([x]):
+                return scripts[x], part("file")              # (sedan_painted is not art/sedan.py's: that script paints nothing)
+            for how, table in (("made", made), ("call", call), ("said", said), ("borrowed", borrowed)):
+                if keep(table.get(x, ())):
+                    return best(model, keep(table[x])), part(how)
+            if x.count("_") < 2:
+                break
             x = x.rsplit("_", 1)[0]
-        hit = next((n for s, n in stems if base.startswith(s)), None)
-        return scripts[hit] if hit else None
+        for k in [i for i, ch in enumerate(base) if ch == "_" and i > 0]:     # NAME + "_hall", both in one script
+            head, tail = base[:k], base[k:]
+            both = set(said.get(head, ())) & set(said.get(tail, ()))
+            if both:
+                return best(model, both), "joined"
+        hit = [n for s, n in stems if base.startswith(s)]
+        if hit:
+            return scripts[hit[0]], "stem"
+        return None, None
     return of
 
 
@@ -462,8 +557,8 @@ def main():
     lst, cheap_only, every = "--list" in sys.argv[1:], "--cheap" in sys.argv[1:] or "--list" in sys.argv[1:], "--all" in sys.argv[1:]
     brk, only, keep = arg("--break", ""), arg("--only", ""), "--keep" in sys.argv[1:]
     limit, total = float(arg("--limit", "900")), float(arg("--total", "14400"))
-    if brk not in ("", "model"):
-        print("MODELS_BUILT: REFUSED, --break=%s is not a made fault this check has (it has model)" % brk)
+    if brk not in ("", "model", "empty"):
+        print("MODELS_BUILT: REFUSED, --break=%s is not a made fault this check has (it has model and empty)" % brk)
         return 2
     try:
         dirty = [l for l in MC.git("status", "--porcelain", "--untracked-files=no").splitlines() if l.strip()]
@@ -485,23 +580,36 @@ def main():
     top = tempfile.mkdtemp(prefix="models_built_", dir=MC.scratch())
     copy = os.path.join(top, "copy")
     try:
-        MC.git("worktree", "add", "--detach", "--quiet", copy, b)
+        MC.whole_copy(copy, b)
         rel = lambda p: os.path.relpath(p, copy).replace(os.sep, "/")
         print("MODELS_BUILT: %s, read in a copy at %s" % (b[:9], copy))
+        left_out = MC.left_out(copy)
+        if left_out:
+            faults.append("M0 the copy is not whole: %d committed files are left out of it (a sparse checkout?), %s ..." % (len(left_out), ", ".join(left_out[:3])))
+        if brk == "empty":                               # the made fault: a copy with no models in it, as a sparse checkout made one
+            for g in glob.glob(os.path.join(copy, "mods", "*", "models", "*.glb")):
+                os.remove(g)
+            print("MODELS_BUILT: made fault: every .glb taken out of the copy")
         # the cheap part, on B as committed
         of = script_namer(copy)
         glbs = sorted(glob.glob(os.path.join(copy, "mods", "*", "models", "*.glb")))
-        owner = {}
+        if not glbs:
+            faults.append("M0 the copy has no models at all (mods/*/models/*.glb): nothing would be judged, and that is not a pass")
+        owner, how = {}, {}
         for g in glbs:
             name = os.path.basename(g)[:-4]
-            s = of(name)
-            owner[name] = s
-            if s is None:
+            owner[name], how[name] = of(name)
+            if owner[name] is None:
                 faults.append("M1 %s has no script in art/ that names it" % rel(g))
-        found, nscripts = cheap(copy, rel)
+        found, nscripts, unread = cheap(copy, rel)
         faults += found
         print("MODELS_BUILT cheap: %d models, %d without a script; %d modules read, %d faults in what they import" % (
             len(glbs), sum(1 for s in owner.values() if s is None), nscripts, len(found)))
+        if unread:
+            print("MODELS_BUILT cheap: %d modules this Python (%d.%d) cannot read and Blender's can, not judged: %s" % (
+                len(unread), sys.version_info[0], sys.version_info[1], ", ".join(sorted(unread)[:10]) + (" ..." if len(unread) > 10 else "")))
+        if not nscripts:
+            faults.append("M0 no model script was read: nothing would be judged, and that is not a pass")
         # which models to build
         owners = {s for s in owner.values() if s}           # a script no model is given to (a helper such as kit_repaint.py) is not run
         if every:
@@ -548,7 +656,8 @@ def main():
                 if s and (("mods/base/models/%s.glb" % name) in changed or ("art/data/%s.json" % name) in changed):
                     scripts.add(s)
             print("MODELS_BUILT: %d files changed in %s..%s; %d scripts to run" % (len(changed), a[:9], b[:9], len(scripts)))
-        wanted = {n: s for n, s in owner.items() if s in scripts}
+        wanted = {n: s for n, s in owner.items() if s in scripts and how[n] in SURE}
+        maybe = {n: s for n, s in owner.items() if s in scripts and how[n] not in SURE}
         blender = blender_path() if scripts else None
         if scripts and not blender:
             print("MODELS_BUILT: REFUSED, Blender was not found: --blender=PATH or OC_BLENDER")
@@ -573,7 +682,10 @@ def main():
                 made[os.path.basename(g)[:-4]] = (g, s)
             for name in sorted(n for n, o in wanted.items() if o == s):
                 if name not in made and not over and code == 0:
-                    faults.append("%s did not write %s.glb, which M1 gives it" % (rel(s), name))
+                    faults.append("%s did not write %s.glb, which M1 gives it by its %s" % (rel(s), name, how[name]))
+            for name in sorted(n for n, o in maybe.items() if o == s):
+                if name not in made and not over and code == 0:
+                    print("MODELS_BUILT note: %s did not write %s.glb, which M1 found only as a name in its text (%s)" % (rel(s), name, how[name]))
         if brk == "model":                               # the made fault, in the copy only
             pick = sorted(made) or [os.path.basename(g)[:-4] for g in glbs]
             name = pick[0]
@@ -605,7 +717,7 @@ def main():
             faults.append("the made fault did not show: %s compares the same" % broken)
         if lst:
             for name in sorted(owner):
-                print("MODELS_BUILT model %s: %s" % (name, rel(owner[name]) if owner[name] else "NO SCRIPT"))
+                print("MODELS_BUILT model %s: %s" % (name, "%s (%s)" % (rel(owner[name]), how[name]) if owner[name] else "NO SCRIPT"))
     except (RuntimeError, OSError) as e:
         faults.append("the copy could not be made or read: %s" % e)
     finally:

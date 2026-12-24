@@ -235,6 +235,17 @@ def snapshot(copy):
     return out
 
 
+def whole_copy(copy, rev):
+    """The worktree, every committed file in it: a clone with a sparse checkout would leave most of them out of a new
+    worktree (a run on Push Main Street's Mac read 0 models and passed), so sparse checkout is off for this one command."""
+    git("-c", "core.sparseCheckout=false", "worktree", "add", "--detach", "--quiet", copy, rev)
+
+
+def left_out(copy):
+    """The committed files git has left out of the copy (marked skip-worktree): none, in a whole copy."""
+    return [l[2:] for l in git("ls-files", "-v", cwd=copy).splitlines() if l.startswith("S ")]
+
+
 def stop(p):
     """Stops a maker and whatever it started, by its process id."""
     try:
@@ -317,7 +328,10 @@ def main():
     copy = os.path.join(top, "copy")
     faults, ran = [], 0
     try:
-        git("worktree", "add", "--detach", "--quiet", copy, sha)
+        whole_copy(copy, sha)
+        gone = left_out(copy)
+        if gone:
+            faults.append("the copy is not whole: %d committed files are left out of it (a sparse checkout?), %s ..." % (len(gone), ", ".join(gone[:3])))
         print("MAKERS_CLEAN: the makers of %s run in a copy at %s" % (sha[:9], copy))
         have = sorted(f for f in os.listdir(os.path.join(copy, "tools")) if re.match(r"make_.*\.py$", f))
         if not only:                            # every maker is in one list or the other, and every name listed is there
