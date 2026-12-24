@@ -326,7 +326,7 @@ SQUARES = {k: t or "%s, Oxgate's south side" % next(sides(k)[q] for q in "snew" 
 PIECES["bottom_west"] = {k: PIECES["heron"].pop(k) for k in ((-74, 95), (-73, 95), (-73, 96), (-72, 95), (-72, 96), (-71, 96))}
 
 # The pieces on the map so far. Every square is drawn and checked each time, so none changes when its neighbours come; only these are written.
-ON_THE_MAP = ("bottom_east", "east",)
+ON_THE_MAP = ("bottom_east", "east", "west", "bottom_west",)
 HERE_NOW = [k for k in SQUARES if any(k in PIECES[p] for p in ON_THE_MAP)]
 WAY_OF = {"oxgate_fair_oval": "fair", "oxgate_fair_lane": "fair", "oxgate_heron_lane": "heron", "oxgate_withy_lane": "heron", "oxgate_kiln_end": "west", "oxgate_bottom_street": "west"}
 

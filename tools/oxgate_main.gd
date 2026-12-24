@@ -125,7 +125,7 @@ func _underfoot(node: Node3D, x: float, from: float, to: float, front: float) ->
 	return [most, gone]
 
 
-func _block(at: Transform3D, size: Vector3) -> void:
+func _block(at: Transform3D, size: Vector3) -> RID:
 	var b := StaticBody3D.new()
 	b.collision_layer = FIXED
 	var c := CollisionShape3D.new()
@@ -134,6 +134,7 @@ func _block(at: Transform3D, size: Vector3) -> void:
 	b.add_child(c)
 	main.add_child(b)
 	b.global_transform = at
+	return b.get_rid()
 
 
 func run() -> void:

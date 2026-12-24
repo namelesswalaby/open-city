@@ -88920,6 +88920,41 @@ Not advanced: a check and its catalog line only, no game file changes.
 
 **Backlog.** `tools/model_holes.py` over every model is red on main for 34 others (the gorge bridge, the row of five, the self storage and the sedan among them), none of them these. The four want their places: a square each in Oxgate's plan.
 
+## Iteration 1137 (2026-12-24 01:43): Oxgate's south side, the west: Viaduct Park and its ballfield, the shops on Viaduct Street, and two old lanes down to Bottom Road
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1001
+
+**What a player now sees.** Oxgate's south side runs on west to the works: 55 squares more, 315 homes, 151 parked cars, 68 lamps. Viaduct Park has a ballfield with a backstop and bleachers, a playground and picnic tables. The Viaduct Street shops stand beside it. Sixth Street, College Avenue, Brine Street, Hatter Street and Chandler Street are new, and Viaduct, Saddler and Turner Streets run on west. Two lanes bend on their way down to Bottom Road: Kiln End, by the works, and Bottom Street. With Iteration 1101 the south side has 102 squares and 577 homes. Eight drawn lots here are open grass: seven apartment houses that are not painted yet, and one house.
+
+**The map.** 55 squares, five new streets, three made longer, two lanes, and two places on Bottom Road where the lanes meet it. Nothing of main's is lost or changed otherwise, and the ground's heights are the same to the number. No model comes with this piece: every building in it was on main already.
+
+**What it costs at the first start.** Read in `core/baked.gd`, not measured: squares, streets and ways are not in the part of the stamp that all kept squares share, so only the new squares and those near them are built again.
+
+**The stricter walk: points 9 and 10 of the review of Iteration 1101.** `tools/oxgate_south.gd` ran here for the first time in this form, over all 102 squares.
+- *A car's step.* The walk let a car over steps of 0.35 m, and its header said another number. It is 0.25 m now in both, the height of the underside of a car's body. The biggest step any of 336 drives met is under 0.01 m; a person's, 0.04 m.
+- *Parked cars* were looked past. Every drive is now driven a second time with them there. **Looser on one thing:** a household's second car, behind its first in the same drive, is let be, because they can shift it. Six drives are like that, and the walk prints the number. The rule that tells it from a car in the way: within 0.4 m of the drive's middle line, pointing along it, in its first 8 m. The first run was red on those six and on nothing else: OXGATE_SOUTH_WALK: FAIL (102 squares, 359 buildings, 427 walks, 336 drives, 258 stretches of pavement, 13905 m of street, 6 failed).
+- *Every street is driven,* 13 of them end to end on both sides of the middle, and the two lanes: 13.9 km, nothing in the way.
+- *The number of squares is held:* 102 on the map and 102 scenes, or the walk fails.
+- *Sheds.* A scene marks sheds and garages `walk_in`. In the game that holds the ground at their floor; it does not promise a way in. All three garage models are open at the front, 2.6 m wide. Both shed models are shut.
+
+**Verified.**
+- The south side's maker: OXGATE_SOUTH: PASS (0 faults) (run on main 5b03e200d). A street taken out: Saddler Street OXGATE_SOUTH: FAIL (1 faults), Turner Street OXGATE_SOUTH: FAIL (1 faults), Viaduct Street OXGATE_SOUTH: FAIL (1 faults). A lane through a square that is not listed for it: OXGATE_SOUTH: FAIL (5 faults). A square off the map: OXGATE_SOUTH: FAIL (1 faults). A path across a street: OXGATE_SOUTH: FAIL (2 faults). A street end in the air: OXGATE_SOUTH: FAIL (1 faults). A shed on the pavement: OXGATE_SOUTH: FAIL (1 faults).
+- The map against main's: MAP_CMP: PASS.
+- The walk over the south side: OXGATE_SOUTH_WALK: PASS (102 squares, 359 buildings, 427 walks, 336 drives, 258 stretches of pavement, 13905 m of street, 0 failed) (run on main 5b03e200d).
+- The walk's made faults: a pane across a house's front OXGATE_SOUTH_WALK: FAIL (2 squares, 6 buildings, 6 walks, 6 drives, 8 stretches of pavement, 392 m of street, 2 failed); a wall before a door OXGATE_SOUTH_WALK: FAIL (2 squares, 6 buildings, 6 walks, 6 drives, 8 stretches of pavement, 392 m of street, 1 failed); a post in a drive OXGATE_SOUTH_WALK: FAIL (2 squares, 6 buildings, 6 walks, 6 drives, 8 stretches of pavement, 392 m of street, 1 failed); a block 0.3 m high across a drive OXGATE_SOUTH_WALK: FAIL (2 squares, 6 buildings, 6 walks, 6 drives, 8 stretches of pavement, 392 m of street, 1 failed); a car's box across a drive OXGATE_SOUTH_WALK: FAIL (2 squares, 6 buildings, 6 walks, 6 drives, 8 stretches of pavement, 392 m of street, 1 failed); a post on a pavement OXGATE_SOUTH_WALK: FAIL (2 squares, 6 buildings, 6 walks, 6 drives, 8 stretches of pavement, 392 m of street, 1 failed); a wall across Saddler Street OXGATE_SOUTH_WALK: FAIL (2 squares, 5 buildings, 12 walks, 5 drives, 8 stretches of pavement, 392 m of street, 2 failed); a square fewer than there should be OXGATE_SOUTH_WALK: FAIL (1 squares, 4 buildings, 4 walks, 4 drives, 4 stretches of pavement, 196 m of street, 1 failed).
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+- Two of the town's plans: `plan_town` PLAN_TOWN: PASS (run on main 5b03e200d), `plan_edges` PLAN_EDGES: PASS (run on main 5b03e200d).
+
+**Not verified.** Run on main straight after the push, and given by name in the next entry: the lake's whole check in the game, the floors, the pavements' net. Not run: a guest, frame time and memory with 55 squares more, pictures by day and by night.
+
+**The districts' plan is red from this landing on.** `plan_districts`: PLAN_DISTRICTS: FAIL (duplexes, fourplexes and apartments in every part) (run on main 5b03e200d). Red, and landed all the same: no apartment house stands in the south; there are only open lots drawn for them. The line is "duplexes, fourplexes and apartments in every part". Main passed it before: apartment lots of the south that lay outside the built squares still counted as planned. Nine such lots are drawn in the south, and with the west in all nine lie in built squares as open grass, which Iteration 1124 stopped counting. The west breaks nothing here, it uncovers this. Every other line of that plan is good. It goes green when the first apartment houses are built there, or when the manager rules otherwise on what the line should ask.
+
+**Not a fault, a question of taste.** 58 sheds stand in these 55 squares, and nobody can go into one: both models have a painted front with no way in. Nothing is changed.
+
+**Backlog.** Heron Lane and the fairgrounds, 46 squares, are parked on their branch. The apartment houses for the open lots.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
