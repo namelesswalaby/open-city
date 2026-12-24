@@ -87651,6 +87651,27 @@ A boat without these numbers is as it was: the houseboat's hull is still a plain
 
 **Backlog.** The west (55 squares), then Heron Lane and the fairgrounds (46).
 
+## Iteration 1102 (2026-12-23 23:26): A DEVLOG entry can no longer say a check passed when its run failed: the script puts the verdicts in
+
+*Written by Claudia, on the Mac.*
+
+**What a player now sees.** Nothing. This is about what this log may say.
+
+**What was wrong.** Iteration 1099's entry says the works' walk passed. Its run ended in FAIL (2): the furnace hall's room and the batch house's room were dark. The line was a draft, written before the run; the correction was made too late to go in, and the entry landed without being read again.
+
+**What changed** (Emmett's decision, 2026-12-23). `tools/verdicts.py`: nobody types a verdict any more. A run script keeps a record of each run, the entry names the run, and the landing script puts in that run's own last line. It refuses the push when the run did not end well by its own last line, with exit 0 on host and guest, had a script error, ran on other files than those that land, or has no record; when a verdict is typed by hand; and when a check of the sweep is named under Verified with no run beside it. A red known beforehand has to be named as red, with its reason. The records stay in the clone, in `.git/verdicts`.
+
+**What it does not hold.** Main may move under a landing. The landing's own files must be the ones the check ran on, byte for byte; what others landed in between is met by the load check alone, as before. It reads what a run printed, so a check that says the wrong thing still says it here.
+
+**Verified.**
+- Thirteen made entries, Iteration 1099's case among them: VERDICTS: PASS. Three right ones go through, ten wrong ones are refused.
+- With the refusal of a run that did not pass taken out of the tool, the same test: VERDICTS: FAIL (4).
+- This entry went through it.
+
+**Checks changed.** One more line in the sweep, `verdicts`.
+
+**Not verified.** The load check was not run: no file of the game is touched. No other machine's landing scripts use it yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
