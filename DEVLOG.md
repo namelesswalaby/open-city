@@ -88440,6 +88440,46 @@ would also cover a change to the scripts that shape a square, which this one doe
 
 **Backlog.** The same check for the open country's squares that are partly wet (the shore branch), if anyone sees a painted shore off.
 
+## Iteration 1122 (2026-12-24 00:37): getting into a van beside the police, step by step, and two claims of Iteration 1106 put right
+
+*Written by Claudia, on the Mac.*
+
+**What this is.** A reader went through Iteration 1106 and asked for what it said without a run. Tests only; the game is as it was.
+
+**Correction to Iteration 1106.** Two of its claims were wrong:
+- "in a van the police could stand 7 m away and not see them, so the chase lost them". They did not see them, but the chase was not lost at
+  7 m: any officer within 35 m keeps it up, seen or not. It was lost with the police further off than that. In plain words, before 1106 a guest
+  in a van shook off police who stood 45 m away in the open looking at the van; now they do not.
+- "from the helicopter's belly (`_air_line`)", as something a player gains. The helicopter's look has gone past any vehicle since item 697,
+  so it saw a guest in a van before 1106 as well. That line changed only the older look, which nothing but a test's made fault uses.
+
+It also said the helicopter was "run with a guest" and named no run. That run is below.
+
+**What was added** (`tools/arrest.gd --arrest-steps`, in the sweep as `arreststeps`). For the host's own player and then for a guest: getting into
+a van and out of it beside an officer, printed step by step (`in_car`, the van's `driver_id`, which vehicle the police find for them,
+who sees them); then the van standing with police 7 m and 45 m off; then the helicopter's look.
+
+**Verified**
+- `arreststeps`, two copies: ARREST: PASS (run on main 825441104). Getting in, the host's own player has the wheel 2 steps before
+  their body is in the van, a guest 1 to 4 steps, from run to run; getting out, both change in the same step. The officer beside them sees them at every one of the 90
+  steps each way, the host's player and the guest alike. Police 45 m off keep both (heat 1.90 to 1.90 in 3 s).
+- `arreststeps` with `--arrest-break=owncar`, the police as they were before 1106: ARREST: FAIL (3). The guest is out of sight from the step they are in
+  the van until the step they are out of it; police 7 m off do not lose them, police 45 m off do (heat 1.90 to 1.40); the helicopter sees them.
+- `arreststeps` with `--arrest-break=between`, the officers blind for just the steps in which `driver_id` and `in_car` disagree: ARREST: FAIL (2)
+  (getting in, the host's player and the guest).
+- `arrestguest` again: ARREST: PASS (run on main 825441104).
+- `arrest` again: ARREST: PASS (run on main 825441104).
+- `pursuitguest`, a guest flying off from the police helicopter at level seven: PURSUIT: FAIL (1) (run on main 825441104). Red, and landed all the same: the host's half held, which is what 1106 claimed; the guest's own screen did not, and this entry changes nothing in the game
+  The host's half: it followed the guest at 104 to 110 m for all of the last 50 s and saw them in 91% of looks. The guest's half: the helicopter
+  jumped 13.6 m between two frames on the guest's screen, where under 5 is wanted. A run of the same game earlier the same night gave 9.7 m; three
+  runs earlier the same evening, on an older main, gave 1.1 to 2.9 m. The cause is not known yet and is being looked for.
+- Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+
+**Not verified.** A slow network was not tried: both copies ran on one machine, so the steps between the seat and the body are the fewest there can be. The
+passenger's seat step by step. A van that is moving. On screen; Windows.
+
+**Backlog.** None from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

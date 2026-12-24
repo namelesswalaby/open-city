@@ -20,9 +20,11 @@ extends Node
 ## With --arrest-guest on the host and a guest beside it (-- --join=127.0.0.1 --arrest), a guest then drives
 ## past them, stops and is arrested at the wheel; pulls away; and is arrested in the passenger's seat of a stopped
 ## car the host drives. It says what its own screen showed. (These alone: the cases above are run without it.)
+## With --arrest-steps as well: only a van, for the host's own player and then for a guest: getting in and out of it beside an
+## officer, step by step, and whether the police 7 m and 45 m off, and the helicopter, see who sits in it.
 ## Made fault: --arrest-break=owncar (police.gd asks the player's own "vehicle", which a guest's is not known by
 ## on the host: no guest is arrested in a car, as before) must FAIL. So must --arrest-break=grab
-## (core/npc.gd: they go straight at the car, moving or not).
+## (core/npc.gd: they go straight at the car, moving or not), and with --arrest-steps --arrest-break=between.
 ## Ends with ARREST: PASS or FAIL.
 
 var main: Node
@@ -418,6 +420,22 @@ func _guest_drives() -> void:
 		await _wait(0.5)
 	await _wait(3.0)
 	var them: Node3D = main.players.get_node(str(id))
+	if OS.get_cmdline_user_args().has("--arrest-steps"):
+		for one: Array in [[me, "the host's own player"], [them, "a guest"]]:
+			if one[0] == them:
+				me.global_position = Vector3(60, FLOOR + 1.0, 60)
+				await _wait(1.0)
+			else:
+				them.teleport.rpc_id(id, Vector3(-60, FLOOR + 1.0, 60))
+				await _wait(1.0)
+			await _steps(one[0], one[1])
+			await _from_above(one[0], one[1])
+			await _van_chase(one[0], one[1], 7.0)
+			var kept: bool = await _van_chase(one[0], one[1], 45.0)
+			_say(kept, "%s in a van that stands, police 45 m off with nothing between: not lost" % one[1])
+		_end.rpc_id(id)
+		await _wait(0.5)
+		return
 	me.global_position = Vector3(60, FLOOR + 1.0, 60)
 	for plan: Array in [["past", "a guest drives past them, then stops", [Vector3(3.5, 0, 0), Vector3(-3.5, 0, 4)], -30.0, 25.0],
 			["away", "a guest pulls away with an officer at each door", [Vector3(1.6, 0, 0.3), Vector3(-1.6, 0, 0.3)], 0.0, 6.0]]:
@@ -469,6 +487,103 @@ func _guest_was_taken(id: int, where: String) -> void:
 
 ## The van a guest sits in does not hide them (its box stands between them and any eye, as a saloon's low one does
 ## not): each officer's own line to them, and what the police see.
+## Getting into a van and out of it beside an officer, step by step (--arrest-steps): what the host knows of `who`
+## (in_car, the van's driver_id, the vehicle the police find for them), and whether the police see them. One officer
+## stands 7 m off on the side they get in from, one 7 m off beyond the van.
+func _steps(who: Node3D, called: String) -> void:
+	var id := int(who.peer_id)
+	var v: Node3D = main.spawn_entity({"id": "base:van", "xform": Transform3D(Basis(), Vector3(0, FLOOR + 0.6, 0)), "transient": true})
+	if who == me:
+		me.velocity = Vector3.ZERO
+		me.global_position = Vector3(2.5, FLOOR + 1.0, 0)
+	else:
+		who.teleport.rpc_id(id, Vector3(2.5, FLOOR + 1.0, 0))
+	await _wait(1.5)
+	var crew := _crew(id, [Vector3(7.0, 0, 0), Vector3(-7.0, 0, 0)], false)
+	_pin(crew)
+	await _wait(0.5)
+	for way in ["in", "out"]:
+		if who == me:
+			if way == "in":
+				me.pending_vehicle = v
+				v.request_enter()
+			else:
+				me._use()
+		elif way == "in":
+			_take_wheel.rpc_id(id, str(v.name))
+		else:
+			_leave.rpc_id(id)
+		var was := ""
+		var since := 0
+		var hidden := 0
+		var between := 0
+		for i in 90:
+			# (--arrest-break=between: the officers are no eyes of the police for just the steps in which the two disagree: must FAIL)
+			if OS.get_cmdline_user_args().has("--arrest-break=between"):
+				for o in crew:
+					o.freeze = bool(who.in_car) != (int(v.driver_id) == id)
+			var row := "in_car %s, driver_id %s, the police's word for their vehicle %s, %.1f m from the van's middle; seen by the officer beside %s, by the one beyond the van %s, by the police %s" % [who.in_car,
+				"them" if int(v.driver_id) == id else str(v.driver_id), "the van" if cops._car_of(who) == v else "none", who.global_position.distance_to(v.global_position),
+				cops._line(crew[0], who), cops._line(crew[1], who), cops.sees(who, id)]
+			hidden += 0 if cops._line(crew[0], who) and cops.sees(who, id) else 1
+			between += 1 if bool(who.in_car) != (int(v.driver_id) == id) else 0
+			if row != was:
+				print("ARREST steps, %s getting %s, step %d: %s" % [called, way, i, row])
+				was = row
+				since = i
+			await get_tree().physics_frame
+		print("ARREST steps, %s getting %s: of 90 steps, in_car and driver_id disagree in %d, the officer beside or the police do not see them in %d; settled at step %d" % [called, way, between, hidden, since])
+		_say(hidden == 0, "%s getting %s a van beside an officer is seen at every step" % [called, "into" if way == "in" else "out of"])
+	_pinned.clear()
+	await _clear_case(who, v, crew)
+
+
+## Officers held on their spots, awake: a frozen one is no eye of the police (police.gd `_able`).
+var _pinned: Dictionary = {}
+func _pin(crew: Array) -> void:
+	for o in crew:
+		_pinned[o] = o.global_position
+
+
+func _physics_process(_delta: float) -> void:
+	for o in _pinned:
+		if is_instance_valid(o):
+			o.global_position = _pinned[o]
+			o.linear_velocity = Vector3.ZERO
+
+
+## A wanted player in a van that stands, officers `off` metres away on both sides, nothing new done: are they lost?
+func _van_chase(who: Node3D, called: String, off: float) -> bool:
+	var id := int(who.peer_id)
+	var v := await _wheel(who, 0.0, "base:van")
+	var crew := _crew(id, [Vector3(off, 0, 0), Vector3(-off, 0, 3)], false)
+	_pin(crew)
+	cops.heat[id] = 1.9
+	cops._last_crime[id] = cops._now() - 100.0
+	await _wait(1.0)
+	cops.heat[id] = 1.9
+	var lost := 0
+	for i in 180:
+		lost += 1 if bool(cops.lost.get(id, false)) else 0
+		await get_tree().physics_frame
+	var left := float(cops.heat.get(id, 0.0))
+	print("ARREST chase, %s in a van, officers %.0f m off: seen %s, lost in %d of 180 steps, heat 1.90 to %.2f" % [called, off, cops.sees(who, id), lost, left])
+	_pinned.clear()
+	await _clear_case(who, v, crew)
+	return bool(lost == 0)
+
+
+## The helicopter's own look (`_air_line`) at a player in a van, from its place 90 m up and 50 m back; and the look it had before item 697.
+func _from_above(who: Node3D, called: String) -> void:
+	var v := await _wheel(who, 0.0, "base:van")
+	var heli: Node3D = main.spawn_entity({"id": "base:police_helicopter", "xform": Transform3D(Basis(), Vector3(0, FLOOR + 90.0, -50.0)), "transient": true})
+	heli.freeze = true
+	await _wait(0.3)
+	print("ARREST above, %s in a van: the helicopter has a clear line %s (its look before item 697: %s)" % [called, cops._air_line(heli, who, 180.0, false), cops._air_line(heli, who, 180.0, true)])
+	heli.queue_free()
+	await _clear_case(who, v, [])
+
+
 func _guest_in_a_van(them: Node3D, id: int) -> void:
 	var v := await _wheel(them, 0.0, "base:van")
 	var crew := _crew(id, [Vector3(7.0, 0, 0), Vector3(-7.0, 0, 3)], false)
