@@ -5,6 +5,7 @@ extends Node
 ##     -- --host --boat --boat-alone                  the host's checks only (the guest's fail)
 ##     -- --host --boat --boat-break                  the water lifts nothing: it must sink, and FAIL
 ##     -- --host --boat --boat-past-edge             a made fault: the check's own boat put past the map's edge, as before: its beam draws it out of the water, FAIL
+##     -- --host --boat --boat-aground               a made fault: every boat of the check's own is put on the shore behind its place: B2 and B3 must FAIL
 ## In the map's own sea (found as tools/swim.gd finds it). Checks:
 ##   B1 asked for from the spawn menu while standing on land, it is put on the nearest water deep enough
 ##   B1b and there it stays, the map edge's beam on, and the host gets in
@@ -314,7 +315,14 @@ func _inside(beam: Node) -> Array:
 ## A boat put down on the water at `at`, facing `dir`, settled.
 func _boat_at(at: Vector3, dir: Vector3) -> Node3D:
 	_spawned.clear()
-	var v: Node3D = main.spawn_entity({"id": ID, "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), Vector3(at.x, level + 0.3, at.z)), "transient": true})
+	var high := level + 0.3
+	if OS.get_cmdline_user_args().has("--boat-aground"):
+		for i in 400:
+			high = maxf(high, float(main.city.height(at.x, at.z)) + 0.6)
+			if high > level + 1.2:
+				break
+			at -= dir
+	var v: Node3D = main.spawn_entity({"id": ID, "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), Vector3(at.x, high, at.z)), "transient": true})
 	await _wait(0.5)
 	return v
 
