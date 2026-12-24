@@ -90142,6 +90142,18 @@ On the host the very long steps are gone, but as many steps of 12 ms or more are
 
 **Backlog.** Nothing new.
 
+## Iteration 1175 (2026-12-24 04:43): The motorboat check runs its boats inside the map's edge, and leaves the menu's boat alone there
+*Written by Claudia, on the Mac.* Landed from Mark.
+Tools only: no new version.
+**What was wrong.** `boat` was red on main. The check put its own boat at (0, 760) on the city's map, 10 m past the map's south edge. Since Iteration 1079 the perimeter's beam draws a boat back from every edge, so it was lifted 5.7 m out of the water and nobody could get in. The game's own menu puts a player's boat 53 m inside the edge, where the beam does not reach.
+**What changed** (stricter). B1b, new: the menu's boat is left alone for 6 s with the beam on, must stay on its waterline and where it was put, and the host gets in. From B2 on the check's own boats run in the bay at (600, 475), 40 m or more inside the edge. The beam is on throughout. New fault `--boat-past-edge`: the old place.
+**Verified.**
+- BOAT: PASS (run eb64fd1349), host and guest
+- BOAT: FAIL (2) (run fcd092c581, made fault --boat-past-edge --boat-past-edge), on B2 and B3, with B1b ok
+- BOAT: FAIL (1) (run 2e66ca58ec, made fault --boat-break --boat-break), on B2
+**Not verified.** What a player who drives a boat out to the edge meets: Sherry's D has that question. Windows. In lower case, from other trees: the old check failed on d05009962 and on c9411d7ed the same way, so the fault is older than the gorge's fourteen.
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
