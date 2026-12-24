@@ -175,6 +175,15 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/armored_diesel.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/bat.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/beam_hum.wav`: `tools/make_beam_sound.py`; synthesised
+- `mods/base/sounds/bodyfall/bodyfall_hard_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/bodyfall/bodyfall_hard_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/bodyfall/bodyfall_hard_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/bodyfall/bodyfall_metal_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/bodyfall/bodyfall_metal_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/bodyfall/bodyfall_metal_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/bodyfall/bodyfall_soft_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/bodyfall/bodyfall_soft_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/bodyfall/bodyfall_soft_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
 - `mods/base/sounds/borg_v8.wav`: `tools/make_borg_v8.py`; synthesised
 - `mods/base/sounds/branches/branches_air.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_birds.wav`: `tools/make_branches_sounds.py`; synthesised
@@ -192,10 +201,16 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/branches/branches_wood_1.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_wood_2.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_wood_3.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/car_door_close.wav`: `tools/make_foley_sounds.py`; synthesised
+- `mods/base/sounds/car_door_open.wav`: `tools/make_foley_sounds.py`; synthesised
 - `mods/base/sounds/crash_1.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/crash_2.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/crash_3.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/door_close.wav`: `tools/make_foley_sounds.py`; synthesised
+- `mods/base/sounds/door_locked.wav`: `tools/make_foley_sounds.py`; synthesised
+- `mods/base/sounds/door_open.wav`: `tools/make_foley_sounds.py`; synthesised
 - `mods/base/sounds/engine.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/engine_start.wav`: `tools/make_foley_sounds.py`; synthesised
 - `mods/base/sounds/explosion.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/fire.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/glass.wav`: `tools/make_sounds.py`; synthesised
@@ -337,5 +352,11 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/truck_diesel.wav`: `tools/make_truck_diesel.py`; synthesised
 - `mods/base/sounds/tyres_wet.wav`: `tools/make_weather_sounds.py`; synthesised
 - `mods/base/sounds/vtol_ducted.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
+- `mods/base/sounds/weapons/casing_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/weapons/casing_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/weapons/casing_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
+- `mods/base/sounds/weapons/draw.wav`: `tools/make_foley_sounds.py`; synthesised
+- `mods/base/sounds/weapons/holster.wav`: `tools/make_foley_sounds.py`; synthesised
+- `mods/base/sounds/weapons/swing.wav`: `tools/make_foley_sounds.py`; synthesised
 - `mods/base/sounds/wind.wav`: `tools/make_weather_sounds.py`; synthesised
 <!-- end of sound files -->
