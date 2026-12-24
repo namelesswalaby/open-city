@@ -87977,6 +87977,33 @@ Load check: `LOAD fixed=311 roaming=77`
 
 **Backlog.** Mark: `--cheap` again on Python 3.9, which should now list two M1 orphans and the `oc_bay` import, then `--break=empty`. Emmett: the painted sedan (land its script from `oxgate/car-sedan`, or take the two models off main) and `oc_bay` (land `art/lib/oc_bay.py` from `ready/oxgate-painted-models`, or take the warehouse bay's script back).
 
+## Windows WNUM6 (2026-12-24, night): the models check gives a painted model only to a script that makes painted models
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.983 (tools only, not advanced)
+
+**Why.** Mark's `--cheap` on main 5abeb5403 (Python 3.9.6) named the four `kit_backyard_wide_b_painted*` models as orphans, rightly: their script is only on `origin/oxgate/porch-houses` (a50e8ec14), and the models came with Iteration 964. But `art/kit_backyard_wide_a_painted.py` is only on that branch too, and its four models were not named. Under WNUM5's rule a painted name could be shortened and then matched to any script that mentions painting. `kit_backyard_wide_a` is in a table in `tools/make_oxgate_main.py`, and an art script that imports that table and paints was given the four models.
+
+**What changed.** In `tools/check_models_built.py`, M1 gives a model with `_painted` in its name only to:
+- a script named for it (the file rules);
+- a script that hands that exact name to export, Build, build, done, make or save;
+- its family's painted script, `art/<head>_painted.py`, where the head is the part before `_painted`, shortened while two parts are left (`kit_shopfront_narrow_20_painted_glass` goes to `art/kit_shopfront_narrow_painted.py`);
+- the script that makes the plain model of the same head, but only when that script exports painted versions: `export_painted` in its own text, or in an art module it imports. That is the 24 painted Oxgate boards, made by `art/oxgate_campus_signs.py` and `art/oxgate_county_signs.py` through `art/oxgate_main_signs.py`.
+
+A string found elsewhere no longer counts for a painted model, and neither does a plain kit's script. "family" is sure enough to fail a build that does not write the model; "painter" only says so. New: `--selftest`, M1 on a made-up tree of ten models. A plain kit's painted model whose script is elsewhere must be an orphan, and the family and painter rules must hold. `--selftest --break=loose` puts the old rule back and must FAIL, on the borrowed name exactly as on main. Catalogue line updated.
+
+**What `--cheap` should print on main 5abeb5403, worked out by hand with the same rules in awk over main's files (not run):** `1463 models, 10 without a script`.
+- M1: `kit_backyard_wide_a_painted`, `_painted_b`, `_painted_b_far` and `_painted_far`; the same four of `kit_backyard_wide_b`; `sedan_painted` and `sedan_painted_far`.
+- M2: `oc_bay` in `art/kit_warehouse_bay_painted.py`.
+- FAIL 11. Of the 469 painted models, the 128 that no file rule names were checked one by one: 94 go to their family's painted script, 24 to the sign scripts, and 10 are orphans. Nothing else changes.
+
+**Verified.** Only by reading: the file parses as Python 3.9; the selftest's ten cases and its made fault were followed through the code by hand; the counts above come from awk over `git ls-tree` and `git grep` of 5abeb5403.
+
+**Not verified.** The selftest and `--cheap` were not run.
+
+**Backlog.** Mark: `--selftest`, `--selftest --break=loose`, then `--cheap` on main (expect FAIL 11 as above). Emmett: the eight backyard models and their two scripts on `oxgate/porch-houses`, the painted sedan, and `oc_bay`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

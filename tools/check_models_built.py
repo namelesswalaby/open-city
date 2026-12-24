@@ -14,6 +14,8 @@ earlier version than their scripts wanted; thirteen that came with Iteration 110
                                                           copy before it is compared; it must FAIL naming that model
     python3 tools/check_models_built.py --break=empty     the made fault: every .glb taken out of the copy (as a sparse
                                                           checkout once left it): it must FAIL on M0, never PASS over nothing
+    python3 tools/check_models_built.py --selftest        M1 on a small made-up tree (MODELS_BUILT selftest: PASS); with
+                                                          --break=loose, the old loose rule for painted models: must FAIL
     python3 tools/check_models_built.py --blender=PATH --limit=S --total=S --keep --list
 
 THE CHEAP PART (no Blender: Python's own parser, reading only). Runs on Python 3.9 (the Macs' python3) and later; a module
@@ -283,18 +285,34 @@ def cheap(root, rel, only_scripts=None):
 # done, make or save) are sure enough that a build which does not write the model fails; the rest ("call": a first
 # argument anywhere, such as oc.Part("sign"); "said": a string anywhere; "joined", "stem", "borrowed") only name it, for
 # M1, and a build that does not write it is said, not failed.
-SURE = ("file", "made")
+SURE = ("file", "made", "family")
+
+
+LOOSE = False                                 # --selftest --break=loose: the painted models judged by the loose rules again
 
 
 def script_namer(root):
-    """name -> (the script that names it, how M1 found it), or (None, None) (rule M1)."""
+    """name -> (the script that names it, how M1 found it), or (None, None) (rule M1).
+
+    A painted model (a name with _painted in it) is given only to: a script named for it (the file rules); a script that
+    hands that exact name to export, Build, build, done, make or save; the painted script of its family, art/<head>_painted.py
+    with the head before _painted shortened while two parts are left (kit_shopfront_narrow_20_painted_glass:
+    art/kit_shopfront_narrow_painted.py); or the script that makes the plain model of the same head, when that script
+    exports painted versions itself (export_painted in its own text or in an art module it imports: oxgate_county_signs.py,
+    through oxgate_main_signs.py). Never by a string found elsewhere, nor to a plain kit's script: on main 5abeb5403 the old
+    rule gave kit_backyard_wide_a_painted to a script that only borrowed the name kit_backyard_wide_a from a table, while its
+    own painted script is on a branch."""
     scripts = {os.path.basename(f)[:-3]: f for f in model_scripts(root)}
     tools = {os.path.basename(f)[:-3]: f for f in glob.glob(os.path.join(root, "tools", "*.py"))}
-    made, call, said, borrowed, stems, paints = {}, {}, {}, {}, set(), set()
+    libs = art_modules(root)
+    made, call, said, borrowed, stems, paints, exporters = {}, {}, {}, {}, set(), set(), set()
     for name, f in scripts.items():
         text = open(f, encoding="utf-8", errors="replace").read()
         if "painted" in text:
-            paints.add(name)                             # it makes painted versions (oxgate_county_signs.py: m.build, then export_painted)
+            paints.add(name)                             # (the loose rule, kept for --break=loose)
+        own = re.findall(r"^\s*(?:import|from)\s+([A-Za-z_0-9]+)", text, re.M)
+        if "export_painted" in text or any(m in libs and "export_painted" in open(libs[m], encoding="utf-8", errors="replace").read() for m in own):
+            exporters.add(name)
         for s in re.findall(r"\b(?:export|Build|build|done|make|save)\(\s*[\"']([a-z0-9_]+)[\"']", text):     # export("m4", ...), done("table", ...)
             made.setdefault(s, set()).add(name)
         for s in re.findall(r"(?:\(|=)\s*[\"']([a-z0-9_]+)[\"']", text):         # oc.Part("sign"), NAME = "station"
@@ -321,6 +339,21 @@ def script_namer(root):
         for c in (model, base, re.sub(r"_painted_[a-z]$", "_painted", base)):
             if c in scripts:
                 return scripts[c], "file"
+        if "_painted" in base and not LOOSE:
+            if base in made:
+                return best(model, made[base]), "made"
+            head = base[:base.index("_painted")]
+            h = head
+            while h:
+                if h + "_painted" in scripts:
+                    return scripts[h + "_painted"], "family"
+                if h.count("_") < 2:
+                    break
+                h = h.rsplit("_", 1)[0]
+            plain, _ = of(head) if head else (None, None)
+            if plain and os.path.basename(plain)[:-3] in exporters:
+                return plain, "painter"
+            return None, None
         x = base
         while True:                                      # the name, then less of it while two parts are left
             cut = base[len(x):]
@@ -553,7 +586,52 @@ def last(copy, path):
     return (int(t[0]), t[1], t[2]) if t else None
 
 
+# --selftest: M1 on a small made-up tree, each model with the script it must be given (None: an orphan).
+FIXTURE = {
+    "art/kit_yard.py": 'import oc_build as oc\nb = Build("kit_yard")\n# its other version is on a branch\n',
+    "art/kit_shop_painted.py": 'import oc_painter as op\nfor w in ("", "_20"):\n    op.export_painted("kit_shop" + w)\n',
+    "art/car.py": 'import oc_build as oc\noc.export("car", [])\n',
+    "art/street.py": 'import oc_painter as op\nimport plan_table as P\nfor k in P.LOTS:\n    op.export_painted("lot_" + k)\n',
+    "art/signs.py": 'import painter_signs as S\nimport table_maker as C\nfor name in C.BOARDS:\n    S.build(name)\n',
+    "art/lib/oc_build.py": 'def export(name, parts):\n    pass\n',
+    "art/lib/oc_painter.py": 'def export_painted(name):\n    pass\n',
+    "art/painter_signs.py": 'import oc_painter as op\ndef build(name):\n    op.export_painted(name)\n',
+    "tools/table_maker.py": 'BOARDS = {"town_boards": 1}\n',
+    "tools/plan_table.py": 'LOTS = ["a"]\nKITS = ["kit_yard"]\n',
+}
+EXPECT = {"kit_yard": "kit_yard", "kit_yard_painted": None, "kit_yard_painted_b_far": None, "car": "car", "car_painted": None,
+          "kit_shop_painted": "kit_shop_painted", "kit_shop_20_painted_glass_far": "kit_shop_painted",
+          "town_boards": "signs", "town_boards_painted": "signs", "town_boards_painted_far": "signs"}
+
+
+def selftest():
+    """MODELS_BUILT selftest: PASS when M1 gives each made-up model the script EXPECT says. --break=loose must FAIL: the
+    old rule gave kit_yard_painted to art/street.py, which only borrows the name kit_yard from a table and paints, as it
+    gave kit_backyard_wide_a_painted on main 5abeb5403."""
+    global LOOSE
+    LOOSE = arg("--break", "") == "loose"
+    top = tempfile.mkdtemp(prefix="models_built_selftest_", dir=MC.scratch())
+    try:
+        for path, text in FIXTURE.items():
+            f = os.path.join(top, *path.split("/"))
+            os.makedirs(os.path.dirname(f), exist_ok=True)
+            open(f, "w", encoding="utf-8", newline="\n").write(text)
+        of, bad = script_namer(top), 0
+        for model, want in sorted(EXPECT.items()):
+            got, how = of(model)
+            got = os.path.basename(got)[:-3] if got else None
+            ok = got == want
+            bad += not ok
+            print("  %-4s %-30s %s (%s)%s" % ("ok" if ok else "FAIL", model, got or "no script", how or "-", "" if ok else ", wanted %s" % (want or "no script")))
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+    print("MODELS_BUILT selftest: %s" % ("FAIL (%d)" % bad if bad else "PASS (%d models)" % len(EXPECT)))
+    return 1 if bad else 0
+
+
 def main():
+    if "--selftest" in sys.argv[1:]:
+        return selftest()
     lst, cheap_only, every = "--list" in sys.argv[1:], "--cheap" in sys.argv[1:] or "--list" in sys.argv[1:], "--all" in sys.argv[1:]
     brk, only, keep = arg("--break", ""), arg("--only", ""), "--keep" in sys.argv[1:]
     limit, total = float(arg("--limit", "900")), float(arg("--total", "14400"))
