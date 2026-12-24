@@ -9,7 +9,7 @@ models in mods/base/models/) stood in a block of its own, and the road's places 
     python3 tools/make_oxgate_arm_bridges.py --scratch=NAME  a map with that bridge's water dug and its road open, written over region.json
                                                            for a car's drive (`--host --bridges --bridges-only=<way>`); never committed
     python3 tools/make_oxgate_arm_bridges.py --break=NAME  a made fault, which must FAIL:
-        samename (the road's row asked by its name, as before: two crossings on one road mixed), reachblock (another block in a square the model covers: the reach line judges the squares, not a number), solidbeam (the same beam in the collision mesh only: the clearance judges the solid as well as the drawn), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
+        samename (the road's row asked by its name, as before: two crossings on one road mixed), farlow (a beam in the far model across the opening: the far model's clearance is judged too), reachblock (another block in a square the model covers: the reach line judges the squares, not a number), solidbeam (the same beam in the collision mesh only: the clearance judges the solid as well as the drawn), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
         than it is), straydeck (a deck left in the road while the bridge is inert), sunk (the deck so low a boat has under 7.5 m), pier (a column put in the model's solid at its middle; the same as piermid, with pierother 16 m out on the far side and pierout 12 m out: each must FAIL the opening line), nolook (the road's own
         piers and rails left on under the model), nocell (the block left out of the map's cells)
 
@@ -261,9 +261,10 @@ metadata/about = "Ring crossing %(crossing)d over the smaller arm, %(way)s: the 
        "r": ", ".join("%.6f" % t for t in (u[0], v[0], w[0], u[1], v[1], w[1], u[2], v[2], w[2]))}
 
 
-def model(b):
-    """The kit's model, read from its .glb: {mesh name: [triangles of three (x, y, z)]}, metres, the deck's top at y 0."""
-    path = os.path.join(ROOT, "mods", "base", "models", b["kit"] + ".glb")
+def model(b, far=False):
+    """The kit's model, read from its .glb: {mesh name: [triangles of three (x, y, z)]}, metres, the deck's top at y 0. far: the model
+    drawn from a distance beside it (<kit>_far.glb, which core/block_scene.gd attach_far swaps in), which has no collision mesh."""
+    path = os.path.join(ROOT, "mods", "base", "models", b["kit"] + ("_far" if far else "") + ".glb")
     with open(path, "rb") as f:
         data = f.read()
     n = struct.unpack("<I", data[12:16])[0]
@@ -346,25 +347,25 @@ def clip_strip(poly, f, half):
     return poly
 
 
-def lowest_over(b, half, cross, slope, deck_y=12.0):
+def lowest_over(b, half, cross, slope, deck_y=12.0, far=False):
     """The lowest point of the model's visible and solid meshes over the water: every triangle cut to the strip the boats use, `half` metres each side
     of the arm's middle line (square to the arm: the arm crosses the road `cross` degrees from it, so the strip lies slantwise over the
     road, wider along it than `half`), y taken up by the deck's fall (slope) along the road. A beam across the opening whose ends are
     outside it is found. BREAK beam adds one."""
     c, s = math.cos(math.radians(cross)), math.sin(math.radians(cross))
     f = lambda q: q[0] * s - q[2] * c
-    tris = list(model(b)[b["kit"]])
+    tris = list(model(b, far)[b["kit"] + ("_far" if far else "")])
     if BREAK == "solidbeam":       # a made fault: a beam in the collision mesh only, across the opening (the drawn mesh shows nothing)
         d = 3.0 - deck_y
         w = half / math.sin(math.radians(cross)) + 20.0
         solid_extra = [[(-w, d, 0.0), (w, d, 0.0), (w, d, 1.0)]]
     else:
         solid_extra = []
-    if BREAK == "beam":
+    if BREAK == "beam" or (BREAK == "farlow" and far):
         d = 3.0 - deck_y           # (3 m over the water)
         w = half / s + 20.0
         tris.append([(-w, d, 0.0), (w, d, 0.0), (w, d, 1.0)])
-    tris += model(b)["solid-colonly"] + solid_extra      # (the collision mesh too: an unseen piece hanging lower is as much in a boat's way)
+    tris += ([] if far else model(b)["solid-colonly"]) + solid_extra      # (the collision mesh too: an unseen piece hanging lower is as much in a boat's way)
     low = 1e9
     for t in tris:
         for q in clip_strip(list(t), f, half):
@@ -430,6 +431,14 @@ def check():
         under = y + low
         full = y + lowest_over(b, wa, cross, slope, y)
         verdict(tag + " clearance", under >= BOAT, "deck %.1f m up; the lowest of the model over the boats' channel (the middle %.0f m, every triangle cut to it, not its corners) is %.1f m under the deck, %.1f m over the water (a boat needs %.1f); across all %.0f m of water the lowest is %.1f m over it" % (y, 2 * chan, -low, under, BOAT, 2 * wa, full))
+        # The far model (what a player sees from a distance, swapped in by core/block_scene.gd attach_far): the same length and height as the
+        # near one, and the same room for a boat under it.
+        nx = [q[0] for t in model(b)[b["kit"]] for q in t]
+        fx = [q[0] for t in model(b, True)[b["kit"] + "_far"] for q in t]
+        ny = max(q[1] for t in model(b)[b["kit"]] for q in t)
+        fy = max(q[1] for t in model(b, True)[b["kit"] + "_far"] for q in t)
+        far_under = y + lowest_over(b, chan, cross, slope, y, far=True)
+        verdict(tag + " far", abs(min(fx) - min(nx)) <= 2.0 and abs(max(fx) - max(nx)) <= 2.0 and far_under >= BOAT, "the far model runs %.1f to %.1f m along the road against the near one's %.1f to %.1f, stands %.1f m over the deck against the near one's %.1f (not judged: the kit's, and a difference of %.1f m the eye sees at the swap), and leaves %.1f m over the water in the boats' strip (a boat needs %.1f)" % (min(fx), max(fx), min(nx), max(nx), fy, ny, ny - fy, far_under, BOAT))
         clear_p, box = pier_clear(b, cross, width, y)
         near = clear_p + width / 2.0       # the nearest solid's distance from the channel's middle line, across the arm, in the band the boats use (the piers are alike each side)
         verdict(tag + " opening", near >= CHANNEL / 2.0, "as built, the nearest column (the model's solid, from the water up to %.1f m over it: %.1f to %.1f m along the road) stands %.1f m from the channel's middle, so the clear width between the columns is %.1f m, %s the boats' %.0f m channel; the water's edge is %.1f m out, so it stands %s" % (BOAT, box[0], box[1], near, 2 * near, "over" if near >= CHANNEL / 2.0 else "UNDER", CHANNEL, width / 2.0, "%.1f m into the water's edge, outside the channel" % -clear_p if clear_p < 0.0 else "%.1f m clear of the water" % clear_p))
