@@ -3,6 +3,7 @@ extends Node
 ## 30), driven by mods/base/scripts/ambient.gd.
 ##     -- --host --bridges --map=base:region          (no window; about three minutes)
 ##     ... --bridges-only=east_bridge                  one bridge
+##     ... --bridges-at=x,z                            the bridge of a way that has several: the deck run within 120 m of that place (none: no bridge)
 ##     ... --bridges-back                              the car driven the other way, from the way's
 ##                                                     last place towards its first
 ##     ... --bridges-no-kerbs                          kerbs built with no shapes (core/ways.gd kerb_solid)
@@ -107,6 +108,30 @@ func run(m: Node) -> void:
 	get_tree().quit()
 
 
+## The deck stretches of one bridge of a way: a run of deck stretches with no other between. A way may hold several bridges
+## (Q34's, an arm's): the first run is the bridge, or, with --bridges-at=x,z, the run that comes within 120 m of that place.
+func _deck_run(keys: Array) -> Array:
+	var runs: Array = [[]]
+	for i in keys.size() - 1:
+		if city.ways.is_deck(keys[i], keys[i + 1]):
+			runs[-1].append(i)
+		elif not runs[-1].is_empty():
+			runs.append([])
+	runs = runs.filter(func(r): return not r.is_empty())
+	if runs.is_empty():
+		return []
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bridges-at="):
+			var xz := arg.get_slice("=", 1).split(",")
+			var want := Vector2(float(xz[0]), float(xz[1]))
+			for r: Array in runs:
+				for i in r:
+					if city.corner_flat(keys[i]).distance_to(want) <= 120.0 or city.corner_flat(keys[i + 1]).distance_to(want) <= 120.0:
+						return r
+			return []
+	return runs[0]
+
+
 ## One bridge: a car over it, then the way underneath.
 func _bridge(way: Dictionary) -> void:
 	Rules.set_value("base:traffic", 0)
@@ -116,10 +141,7 @@ func _bridge(way: Dictionary) -> void:
 	if back:
 		keys = keys.duplicate()
 		keys.reverse()
-	var decks: Array = []            # indices i of keys whose stretch i -> i + 1 is a deck
-	for i in keys.size() - 1:
-		if city.ways.is_deck(keys[i], keys[i + 1]):
-			decks.append(i)
+	var decks: Array = _deck_run(keys)      # indices i of keys whose stretch i -> i + 1 is a deck, of one bridge
 	if decks.is_empty():
 		_verdict(way["name"], false, "the way has no deck stretch")
 		return
@@ -266,12 +288,10 @@ func _bridge(way: Dictionary) -> void:
 func _rails(way: Dictionary) -> void:
 	Rules.set_value("base:traffic", 0)
 	var keys: Array = way["keys"]
-	var decks: Array = []
+	var decks: Array = _deck_run(keys)
 	var total := 0.0
-	for i in keys.size() - 1:
-		if city.ways.is_deck(keys[i], keys[i + 1]):
-			decks.append(i)
-			total += city.ways.length(keys[i], keys[i + 1])
+	for i in decks:
+		total += city.ways.length(keys[i], keys[i + 1])
 	if decks.is_empty():
 		_verdict(way["name"] + " rails", false, "the way has no deck stretch")
 		return
