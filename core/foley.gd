@@ -222,7 +222,12 @@ static func car(main: Node, body: Node3D, getting_in: bool) -> void:
 	count("car_door_open")
 	play(main, c.get("_open", []), body.global_position, float(c.get("gain_db", -6.0)) + float(c.get("open_gain_db", 0.0)), c)
 	var may_start: bool = getting_in and not was_running
-	main.get_tree().create_timer(float(c.get("close_after", 0.55))).timeout.connect(func(): _car_shut(main, v, body, may_start))
+	# (weak references: a lambda that holds a node freed before it runs errors "Lambda capture ... was freed",
+	# seen with a guest in --hands; the car or the body may be gone by the time the door shuts)
+	var mw := weakref(main)
+	var vw := weakref(v)
+	var bw := weakref(body)
+	main.get_tree().create_timer(float(c.get("close_after", 0.55))).timeout.connect(func(): _car_shut(mw.get_ref(), vw.get_ref(), bw.get_ref(), may_start))
 
 
 static func _car_shut(main: Node, v, body, may_start: bool) -> void:      # (v, body untyped: either may be gone by now)
@@ -358,11 +363,13 @@ static func _casing(main: Node, def: Dictionary, from: Vector3) -> void:
 	var c: Dictionary = conf().get("weapon", {})
 	var d: Array = c.get("casing_delay", [0.35, 0.5])
 	var at := from + Vector3.DOWN * float(c.get("casing_drop", 1.3))
+	var mw := weakref(main)              # (weak: main may be freed before the case lands, as a game quits)
 	main.get_tree().create_timer(_rng.randf_range(float(d[0]), float(d[1]))).timeout.connect(func():
-		if main == null or not is_instance_valid(main) or not main.is_inside_tree():
+		var m = mw.get_ref()
+		if m == null or not m.is_inside_tree():
 			return
 		count("casing")
-		play(main, c.get("_casing", []), at, float(c.get("gain_db", -6.0)) + float(c.get("casing_gain_db", 0.0)), c))
+		play(m, c.get("_casing", []), at, float(c.get("gain_db", -6.0)) + float(c.get("casing_gain_db", 0.0)), c))
 
 
 # --- A body meets the ground ---------------------------------------------------------------------
