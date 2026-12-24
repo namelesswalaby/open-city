@@ -3,7 +3,8 @@
 - kit_water_lifeguard_chair · claimed 2026-12-24 00:28 · done 2026-12-24 00:37 (4e084b642)
 - mend kit_bridge_rail_130 · claimed 2026-12-24 00:38 · done 2026-12-24 00:47 (697c44f4f; deck choice: added visible longitudinal timber deck boards y = -0.04..0.00 m between and beside the rails matching the solid deck over cross-ties, because closely-spaced solid ties narrow enough to stop a wheel across 130 m would exceed both the 3,700 seen and 1,750 solid ceilings)
 - mend kit_bridge_road_180 · claimed 2026-12-24 00:48 · done 2026-12-24 00:53 (c5d1a2cf6)
-- mend kit_bridge_road_130 · claimed 2026-12-24 00:54
+- mend kit_bridge_road_130 · claimed 2026-12-24 00:54 · done 2026-12-24 01:03 (befc5e3ab)
+- mend kit_bridge_road_300 · claimed 2026-12-24 01:04
 
 # Oxgate's waterside kit · 23 December (PACK.md)
 - kit_water_steps · claimed 2026-12-23 17:53 · done 2026-12-23 18:01 (92775e572)
