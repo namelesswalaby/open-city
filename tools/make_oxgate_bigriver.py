@@ -416,8 +416,9 @@ def check():
     ground = Ground(got_h)
     after = [e for k, e in enumerate(works) if k != mine and e["name"] != NAME + "_roll" and (k < mine or BREAK in TOOL_FAULTS)]
     # (the earthworks before mine, then mine, then any fault bar; the earthworks after mine in the map are the lake's, far off)
-    before = [e for k, e in enumerate(works) if k < mine]
-    chain = before + [got] + extra
+    # (the park's north shore, "oxgate_park_shore", is laid again after this cut by tools/make_oxgate_river.py: it is in what is made, not in the land before)
+    before = [e for k, e in enumerate(works) if k < mine and e["name"] != "oxgate_park_shore"]
+    chain = before + [got] + [e for e in works if e["name"] == "oxgate_park_shore"] + extra
     made = Works(ground, chain, where).at
     bank = Works(ground, before, where).at          # (the land before the river's cut: the gorge's own, the natural land elsewhere)
 
@@ -484,6 +485,34 @@ def check():
        else "%d places of the middle up (the first (%.0f, %.0f) at %.1f m); %d across the water (the first (%.0f, %.0f) at %.1f m); the join's highest %.1f m" % (
            len(high), high[0][0][0] if high else 0, high[0][0][1] if high else 0, high[0][1] if high else 0.0,
            len(across), across[0][0][0] if across else 0, across[0][0][1] if across else 0, across[0][1] if across else 0.0, max(seam)))
+    # 4b. the ground outside the river's own cut stands (Codex on 80a0b9b7b: the join lowered 945 places of the park's north shore, 70 under
+    #     the water): on a 2 m lattice over the park's north end (z 7560 to 7750, the gorge's own shore) no dry place is lowered by more than
+    #     2 cm and none goes under the water; on a 10 m lattice over the box 300 m round the line, no place outside the line is changed at all
+    lowered, wetted, n_park = [], [], 0
+    for iz in range(7560, 7752, 2):
+        for ix in range(-8460, -8118, 2):
+            q = (float(ix), float(iz))
+            n_park += 1
+            b0, m0 = bank(q), made(q)
+            if b0 > 0.02 and m0 < b0 - 0.02:
+                lowered.append((q, b0, m0))
+                if m0 <= 0.0:
+                    wetted.append((q, b0, m0))
+    moved, n_out = [], 0
+    cut_only = Works(ground, before + [got], where).at       # (this river's own cut: the park's shore, laid again after it, raises the ground north of the park on purpose)
+    for iz in range(int(min(zs) - 300), int(max(zs) + 301), 10):
+        for ix in range(int(min(xs) - 300), int(max(xs) + 301), 10):
+            q = (float(ix), float(iz))
+            if line.depth(q) > -1.0:
+                continue
+            n_out += 1
+            if abs(cut_only(q) - bank(q)) > 0.02:
+                moved.append((q, bank(q), cut_only(q)))
+    ok("the ground outside the river's cut stands, the park's shore too", not lowered and not wetted and not moved and n_park > 10000,
+       "%d places of the park's north end (z 7560 to 7750) every 2 m: none lowered, none under the water; %d places outside the line every 10 m: none moved" % (n_park, n_out) if not lowered and not wetted and not moved
+       else "%d places of the park lowered, %d of them under the water (the first (%.0f, %.0f): %.2f m to %.2f m); %d places outside the line moved%s" % (
+           len(lowered), len(wetted), lowered[0][0][0] if lowered else 0, lowered[0][0][1] if lowered else 0, lowered[0][1] if lowered else 0, lowered[0][2] if lowered else 0,
+           len(moved), (" (the first (%.0f, %.0f): %.2f m to %.2f m)" % (moved[0][0][0], moved[0][0][1], moved[0][1], moved[0][2])) if moved else ""))
     # 5. the water is as wide as the plan's: at every station the water between the banks (the ground at or under 0) is within 25 m of the plan's width
     narrow, widest, thinnest = [], 0.0, 1e9
     for s in st[6:-4]:
