@@ -88670,6 +88670,39 @@ No other script holds that copy. Rebuilt unchanged first, each gave the model on
 
 **Backlog.** Nothing new.
 
+## Iteration 1130 (2026-12-24 01:07): the engine's places: what a refused thing looks like, and the count against the engine's own
+
+*Written by Claudia, on the Mac.*
+
+*Written by Claude, on the Mac.*
+
+**What was asked.** The last open points of Iterations 1042 to 1062: the trip in a window on main, the engine's own count of its room against the check's, what a refused thing looks like, and whether a refusal before the probe now fails the check.
+
+**What it looks like when the room runs out.** The picture is `docs/pictures/shader_places/refused.png`: the left column got its room, the right column was made when there was none. From the top:
+- a wall with a tint of its own is drawn in its plain colour;
+- a broken window is drawn as a whole dark pane, with no hole;
+- a head that should be hidden from its owner's own eyes is drawn (on the left there is nothing, as there should be).
+
+So a player would meet windows that look unbroken after a shot, or the inside of their own head. On Oxgate's Main Street nothing looked wrong, because no wall there wears a tint of its own.
+
+**Measured in a window on main (Metal).**
+- The trip that brought the errors (from the college side to Main Street): 4,723 places wanted, no error of either kind. The mean frame was 9.8 ms, as before.
+- The engine was filled until it refused. The check had counted 5,105 places, and about 27,659 more went in: 32,764 of the 32,768, so the two agree to 4 places (the filling goes in steps of 32).
+- All of Oxgate kept in memory at once: 7,689 places, 23 in 100 of the room.
+
+**A refusal before the probe.** With the engine's old room put back (4,096 places), the tour of Main Street wanted 5,144, and the engine refused 1,050 before the probe began. The run ended red and names those refusals as a reason of their own, beside the count over the mark. So a refusal that is not the probe's own doing is not excused, and the check needed no mend for it.
+
+**The tint, left as it is.** Only 3 in 100 of the painted models have a wall that can take a tint, so most of the places are not needed. They cost no frame time that could be measured, and fewer would give a player nothing, so nothing is changed.
+
+**Changed.** `tools/shader_places.gd`: the panes the probe adds itself are no longer counted as the town's highest. Before this, a probe run ended red on its own panes (32,791 places). Neither stricter nor looser for the sweep, which does not use the probe.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 68696b310c).
+
+**Not verified.** Windows and Direct3D 12. The measurements above were taken in a window before this landing, on main at 0.1.948 and 0.1.969, and are not in the record of runs; they were not taken again on today's main.
+
+**Backlog.** None from this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

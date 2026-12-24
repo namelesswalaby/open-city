@@ -440,6 +440,7 @@ func _probe(limit: int) -> void:
 	var c := _say("probe")
 	var before := refused
 	var fitted := 0
+	get_tree().process_frame.disconnect(_frame)      # (what the probe adds itself is not the town's)
 	if before == 0:
 		for many in [500]:      # (what giving out places costs a frame with this many taken, against the same nodes with no such value)
 			var ms := []
