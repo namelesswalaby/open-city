@@ -20,6 +20,8 @@ blocks' counts above are m2 of the 21 places as the check measures each block al
    with no solid. They stand 0.12 to 0.36 m out past the solid riser, their tops 0.57, 1.14 and 1.71 m over the next shelf, so nothing
    could be stood on them; no terrace's floor was wrong. `branches_e4` (6809,-4771) y 12.5; (6759,-4767) y 8.0; (6837,-4785) y 18.7;
    (6817,-4776) y 13.8. `branches_w4` (6261,-4762) y 10.5; (6259,-4767) y 12.2; (6267,-4774) y 11.7; (6253,-4763) y 11.6.
+   One of the eight, `branches_w4` (6253,-4763) y 11.6, is not a course: it is a willow shrub on the lowest shelf, seen only, as
+   planting is, and it stays. The check counts it under terraces, so it cannot say PASS while that stands.
 2. **gallery, 8 places, up in the towers (lift only). Parked.** Not the slabs: those are solid. They are the window boxes hung
    outside the gallery rails (`art/branches_rings.py`, the tile box and its brass lip, 0.66 m over the walk, over a drop of some
    40 m), drawn with no solid. `branches_e4` y 90.7 to 91.1 (four); `branches_w4` y 85.5 to 86.0 (four). Built solid on the local
