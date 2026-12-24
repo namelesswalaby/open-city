@@ -156,7 +156,8 @@ def write(site,x,z):
                 put("approach",row+"Landing"+str(i+1),side*74.8,30*i-45)
                 continue
             put("b",row+"Family"+str(i+1),side*65,30*i-45+side*15,49.59,0,side)
-    (BLOCKS/f"branches_{key}.tscn").write_text("\n".join(lines)+"\n",encoding="utf-8",newline="\n")
+    with open((BLOCKS/f"branches_{key}.tscn"), "w", encoding="utf-8", newline="\n") as _f:      # (not Path.write_text(newline=): that is Python 3.10+, and a Mac's python3 is 3.9)
+        _f.write("\n".join(lines)+"\n")
     print(site,cell_x,cell_z)
 
 

@@ -29,9 +29,8 @@ def save(name, faces):
                       f'material_override = SubResource("paint_{key}")',
                       f'transform = Transform3D({values})', 'cast_shadow = 0',
                       'visibility_range_end = 110.0', f'mesh = SubResource("face{i}")'])
-    (SETS/(name+".tscn")).write_text("\n".join(lines)+"\n", encoding="utf-8", newline="\n")
-
-
+    with open((SETS/(name+".tscn")), "w", encoding="utf-8", newline="\n") as _f:      # (not Path.write_text(newline=): that is Python 3.10+, and a Mac's python3 is 3.9)
+        _f.write("\n".join(lines)+"\n")
 def portal():
     faces = []
     for d,station,head,floor,key in ((-1,160,8,5.30,"parking"),(1,172,8.85,6.12,"riverwalk")):

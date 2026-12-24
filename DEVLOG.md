@@ -88872,6 +88872,22 @@ Not advanced: a check and its catalog line only, no game file changes.
 
 **Backlog.** Say whether the wide back yards should be solid, and whether main should take the sedan as its script makes it.
 
+## Windows 774 (2026-12-24 01:30): The Branches' three makers run on a Mac's Python 3.9 (they stopped at their first file)
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/make_branches.py:159`, `tools/make_branches_faces.py:32` and `tools/make_branches_spans.py:116` wrote their scenes with `Path.write_text(..., newline="\n")`, which exists only from Python 3.10. On the Macs' `python3` (3.9.6) each stopped with "write_text() got an unexpected keyword argument 'newline'" (found by Mark's run of the makers-clean check, pc/makers-clean). Each now opens the file with the same encoding and line ending and writes the same text. Nothing else changed.
+
+**Verified.** The three files parse as Python 3.9 (`ast.parse(feature_version=(3, 9))`). Run on the PC (Python 3.14): all three exit 0.
+
+**Found, not mended: The Branches' makers no longer write what is committed.** Run today, the three makers rewrite four committed scenes (`branches_e1`, `branches_e4`, `branches_w1`, `branches_w4`: 4 lines in, 44 out). They drop the trail access (`mods/base/sets/branches_trail_access.tscn`) and the paving script (`mods/base/sets/branches_paving.gd`) that Windows 542 (3767a312a, 19 December) put into those scenes without putting them into the maker. Running the makers would take the trail access and the paving out of the game. The scenes are left as committed; the makers need those nodes added. Owner: the PC's (Windows 542 was the PC's).
+
+**Not verified.** A run on a Mac (Mark's runner reruns the makers-clean check).
+
+**Version.** 0.1.999 (tools only, not advanced).
+
+**Backlog.** The Branches' makers to write the trail access and paving that Windows 542 added by hand.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

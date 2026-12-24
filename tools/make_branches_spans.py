@@ -113,9 +113,8 @@ def write(south):
                 put("stair",suffix+"Stair",side*151-out*4,0,out*6,out)
                 lift(suffix+"Shared",side*151+out*2.5,out*11.19,out,False)
     path = ROOT/f"mods/base/blocks/branches_{key}.tscn"
-    path.write_text("\n".join(lines)+"\n",encoding="utf-8",newline="\n")
-
-
+    with open(path, "w", encoding="utf-8", newline="\n") as _f:      # (not Path.write_text(newline=): that is Python 3.10+, and a Mac's python3 is 3.9)
+        _f.write("\n".join(lines)+"\n")
 if __name__=="__main__":
     write(False)
     write(True)
