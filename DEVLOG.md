@@ -89816,6 +89816,37 @@ Read: on Mark, on the tree with the fourteen in.
 
 **Backlog**: nothing new.
 
+## Iteration 1166 (2026-12-24 03:39): The lake shore's maker holds what is built to the map and to the ground (Wren's read of Iteration 1098, mended)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1018 (carried over, not advanced: tools, docs and a check only)
+
+**What a player sees.** Nothing: no map file and no game file changes.
+
+**What changed.**
+- `tools/make_oxgate_lakeside.py` holds what is built to the map. `BUILT` must name exactly the lakeside blocks that `region.json` holds and that `mods/base/blocks/` holds: a lakeside block in either that `BUILT` does not name now makes it FAIL, loudly, with the three lists printed. Iteration 1098 had loosened `set(P) == set(BUILT)` to `set(BUILT) <= set(P)` and put nothing in its place; that loosening is named here and is gone.
+- It holds what is built to the ground. `lot_footprint()` reads the ground under a built place's lot on a 1 m grid from the map's heights and the water's earthwork, as `tools/oxgate_lakeside.gd`'s L6 does in the game, and fails if the ground is over the lot's top by more than 0.05 m anywhere or under it by more than 0.3 m at the lot's edge. Asked of the withdrawn launch (`--break=buried`) it finds 480 of 720 places over the top, up to 12.84 m. Iteration 1098's maker tested only the horizontal fit, so `BUILT = ("launch",)` would have passed buried. Its limit, said in its own docstring: from the corners alone it cannot see the land's roll (the game's L6 is the last word, see below).
+- Three more made faults: `--break=buried`, `region` (a lakeside block in `region.json` that `BUILT` does not name) and `stale` (a block file in `mods/base/blocks` it does not name). The sweep's `oxgate_lakeside_blocks` runs them. With `BUILT` empty the six older faults guard no block on the map, only what a place must be before it is built; the new ones are what guards the map.
+- `tools/make_region.py` does not delete or flag a stale block file: it only writes cells. The new `stale` check is what catches one. (Iteration 1098's entry did not say so.)
+- The docstring and `docs/testing_catalog.md` no longer name the removed sweep entry `oxgate_lakeside_game`: `tools/oxgate_lakeside.gd` and its scene are on main with no sweep entry while nothing is built; its L6 is on branch `oxgate/lakeside_lot`.
+
+**Corrections to Iteration 1098's entry.**
+- Its "Not verified" repeated the verified runs. What was unknown was only the whole `--oxwater`: it was cut by the helper's own alarm, was run again on the pushed tree, and ended red on W6 at (-8305, 10052) alone, 26 of 27 swimmers out, the named red on main owned by the gorge builder (Emmett's ruling (E)). Nothing on the launch's square failed there.
+- The figures in it, 3.29 m against the lot's 0.86 m, 476 of 702 places and 11.88 m, come from L6 on branch `oxgate/lakeside_lot` (01f3aaabd), run in the game. The maker's own count from the map's heights is 480 of 720 and 12.84 m, close and not the same.
+- The commit subject of 7dcc6ced2 ("Iteration 1098: …") has no time in it; the DEVLOG heading has. It is pushed and is not amended.
+
+**The launch's return, place 1 measured in the game.** A read-only run of L6's 1 m grid on the lot at the lake's water edge (-3215, 9769), bearing 86, 39 x 18 m (741 places) read the game's ground at 14.90 to 18.48 m, mean 16.73 m, relief 3.58 m, where Mark's python search said 0.43 m (the land's roll). A lot top that passes L6 would have to be at least 18.43 m and at most 15.20 m: no single top fits, so a flat earthwork under the lot is needed (even a lot at the mean would stand 1.7 m over and 1.8 m under its edges). The tool is not committed.
+
+**Verified.**
+- `python3 tools/make_oxgate_lakeside.py`: OXGATE_LAKESIDE: PASS (1 places held to their checks, 0 built) (run 0ada732b3a).
+- The made faults, each must fail: shift OXGATE_LAKESIDE: FAIL (1 places held to their checks, 0 built) (run 8e7f30218b, made fault --break=shift); cell OXGATE_LAKESIDE: FAIL (2 places held to their checks, 0 built) (run 3503da9f56, made fault --break=cell); far OXGATE_LAKESIDE: FAIL (1 places held to their checks, 0 built) (run f21ee5cb6a, made fault --break=far); model OXGATE_LAKESIDE: FAIL (1 places held to their checks, 0 built) (run b6fa6fa30d, made fault --break=model); reason OXGATE_LAKESIDE: FAIL (1 places held to their checks, 0 built) (run dae0ad4670, made fault --break=reason); reason2 OXGATE_LAKESIDE: FAIL (1 places held to their checks, 0 built) (run 734aefa113, made fault --break=reason2); buried OXGATE_LAKESIDE: FAIL (1 places held to their checks, 0 built) (run 3c0de59de6, made fault --break=buried); region OXGATE_LAKESIDE: FAIL (1 places held to their checks, 0 built) (run d3d474a484, made fault --break=region); stale OXGATE_LAKESIDE: FAIL (1 places held to their checks, 0 built) (run 7b0a28fc64, made fault --break=stale).
+- `python3 tools/check_contributing.py`: CONTRIBUTING: PASS (run 2043b5a8c8).
+
+**Not verified.** No game run: nothing a game could see changes. The sweep's entry for the maker was edited (three faults added) and not run by the sweep.
+
+**Backlog.** The launch at place 1 needs its lot graded flat (an earthwork under the footprint) and the boat ramp model without its built-in lot; the water helper and the art lane have those.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

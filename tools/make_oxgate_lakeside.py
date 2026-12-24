@@ -20,9 +20,15 @@ tools/make_oxgate_water.py digs them; this puts things on what it dug.
         model   a place lists a model that is not built
         reason  a place with no reason said
         reason2 a model beyond the first with no reason said
+        buried  the launch asked for as built: its lot lies under a hillside (lot_footprint)
+        region  a lakeside block in region.json that BUILT does not name
+        stale   a lakeside block file in mods/base/blocks that BUILT does not name
 
-tools/make_region.py reads cells() and puts the squares on the map. The game check is tools/oxgate_lakeside.gd (the sweep's
-oxgate_lakeside_game).
+tools/make_region.py reads cells() and puts the squares on the map. The game check, tools/oxgate_lakeside.gd (and its scene),
+is on main with no sweep entry while nothing is built (BUILT empty, Iteration 1098); its L6 (on branch oxgate/lakeside_lot) is the
+game's footprint check, and lot_footprint() below is this tool's own, from the map's heights. The sweep's oxgate_lakeside_blocks
+runs this tool: with BUILT empty its made faults guard no block on the map, only what a place must be before it is built, and
+region.json or blocks/ holding a lakeside block that BUILT does not name makes it FAIL.
 """
 import json
 import math
@@ -180,6 +186,48 @@ def near_line(line, p):
     return best
 
 
+def lot_footprint(S, mi, fill):
+    """The ground under a lot's footprint, 1 m apart, as the map's heights and the water's earthwork make it, against the lot's top
+    (tools/oxgate_lakeside.gd L6, from the heights alone: the game's own land has a roll these corners do not, so this can fail
+    a place the game would pass, and pass one it fails by up to about 2.5 m; the game's L6 is the last word). Fails if the ground
+    is more than 0.05 m over the top anywhere, or more than 0.3 m under it at the footprint's edge."""
+    sys.path.insert(0, HERE)
+    import check_earth as E
+    m = json.load(open(MAP, encoding="utf-8"))
+    e = [q for q in m["earthworks"] if q["name"] == "oxgate_water"][0]
+    land = E.Land(m)
+    _, _, wx, wz, yaw, y_world, _ = S["models"][mi]
+    top = y_world + 0.02
+    cx, cy, cz = fill[2]
+    sx, sy, sz = fill[3]
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    over = under = n = 0
+    hi, lo = -1e9, 1e9
+    for i in range(int(sx) + 1):
+        for j in range(int(sz) + 1):
+            u, v = cx - sx / 2 + i, cz - sz / 2 + j
+            g = E.shaped(land, e, (wx + u * c + v * s, wz - u * s + v * c), len(e["levels"]))
+            n += 1
+            hi, lo = max(hi, g), min(lo, g)
+            if g > top + 0.05:
+                over += 1
+            if g < top - 0.3 and (i in (0, int(sx)) or j in (0, int(sz))):
+                under += 1
+    return n, over, under, hi, lo, top
+
+
+def blocks_held():
+    """(the lakeside blocks the map holds, the lakeside block files there are)."""
+    m = json.load(open(MAP, encoding="utf-8"))
+    cells = sorted(c["block"] for c in m["cells"] if c["block"].startswith("base:lakeside_"))
+    files = sorted("base:" + f[:-5] for f in os.listdir(OUT) if f.startswith("lakeside_") and f.endswith(".tscn"))
+    if BREAK == "region":
+        cells.append("base:lakeside_launch")
+    if BREAK == "stale":
+        files.append("base:lakeside_launch")
+    return cells, files
+
+
 def check():
     ok = True
     P = places()
@@ -220,7 +268,21 @@ def check():
         ok = ok and not bad
         if not bad and key in BUILT:
             pending[key] = render(key, S)
-    ok = ok and set(BUILT) <= set(P)
+    if BREAK == "buried":
+        built = ("launch",)
+    else:
+        built = BUILT
+    for key in built:
+        S = P[key]
+        for fill in S.get("fills", [])[:1]:
+            n, over, under, hi, lo, top = lot_footprint(S, fill[1], fill)
+            print("  %s lot: %d places on a 1 m grid, ground %.2f to %.2f m against its top %.2f m; over it at %d, edge under it at %d" % (name_of(key), n, lo, hi, top, over, under))
+            if over or under:
+                ok = False
+    want = sorted("base:" + name_of(k) for k in BUILT)
+    cells_held, files_held = blocks_held()
+    print("  lakeside blocks: BUILT names %s, region.json holds %s, blocks/ holds %s" % (want or "none", cells_held or "none", files_held or "none"))
+    ok = ok and cells_held == want and files_held == want and set(BUILT) <= set(P)
     if ok:
         for key, (nm, text) in pending.items():
             open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
