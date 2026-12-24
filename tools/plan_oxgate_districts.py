@@ -177,7 +177,13 @@ BUILT_AS = {"The second college": ("base:oxgate_college_",), "College shops": ("
             "Farm machinery dealer": ("base:oxgate_edge_n2",),
             # and its self-storage (n3): the model's bounds, its car park by the gate and the drive out to Rail Street; the planned
             # freight line's corner at the highway was moved 11 m north to keep 14 m from it (tools/make_town_plan.py, item 15)
-            "Self-storage": ("base:oxgate_edge_n3",)}
+            "Self-storage": ("base:oxgate_edge_n3",),
+            # the south side's own places, each on the squares tools/make_oxgate_south.py builds it on
+            "Viaduct Street shops": ("base:oxgate_south_68_88", "base:oxgate_south_69_88"),
+            "South School and Viaduct Park": ("base:oxgate_south_68_90", "base:oxgate_south_68_89", "base:oxgate_south_69_90", "base:oxgate_south_69_89"),
+            "Bottom Road stores": ("base:oxgate_south_69_95",),
+            "South side church": ("base:oxgate_south_70_92", "base:oxgate_south_71_92"),
+            "Fairgrounds": ("base:oxgate_south_57_98", "base:oxgate_south_57_97", "base:oxgate_south_58_97", "base:oxgate_south_58_96", "base:oxgate_south_60_97", "base:oxgate_south_61_97", "base:oxgate_south_61_96", "base:oxgate_south_62_99", "base:oxgate_south_62_98", "base:oxgate_south_62_97", "base:oxgate_south_63_99", "base:oxgate_south_63_98", "base:oxgate_south_63_97")}
 # Six sites drawn where squares have since been built were moved, each by the least that clears every built square, road, drawn place,
 # drive and home, keeping its size, its road and what is behind it (Emmett's ruling (E), 2026-12-23; was, west and north corners):
 # Self-storage on to the square it is built on, oxgate_edge_n3 (-6655, 5400); Garden centre's yard 40 m west and 25 m south, behind its shop (-4060, 7970); Farm machinery
@@ -427,9 +433,14 @@ def study():
         kinds.setdefault(h["d"], {}).setdefault(h["kind"], [0, 0])
         kinds[h["d"]][h["kind"]][0] += 1
         kinds[h["d"]][h["kind"]][1] += h["n"]
-    total = sum(h["n"] for h in homes)
-    shared = sum(h["n"] for h in homes if h["n"] > 1) / total
-    want = [d for d in ("north", "east", "south") for k in ("duplex", "fourplex", "apartments") if k not in kinds.get(d, {})]
+    # The south side's lots whose square the game has are no longer in `homes`: they count here as they were drawn (tools/oxgate_south_lots.json), or a part would lose its fourplexes by having them built.
+    import make_oxgate_south as south
+    on_map = {tuple(c["at"]) for c in G.MAP["cells"] if "oxgate_south_" in c.get("block", "")}
+    since = [KINDS[q["kind"]][0] for q in south.lots() if q["kind"] in KINDS and south.square_of(q) in on_map and BREAK != "houses"]
+    here = {q["kind"] for q in south.lots() if south.square_of(q) in on_map and BREAK != "houses"}
+    total = sum(h["n"] for h in homes) + sum(since)
+    shared = (sum(h["n"] for h in homes if h["n"] > 1) + sum(n for n in since if n > 1)) / total
+    want = [d for d in ("north", "east", "south") for k in ("duplex", "fourplex", "apartments") if k not in kinds.get(d, {}) and not (d == "south" and k in here)]
     ok("duplexes, fourplexes and apartments in every part", not want and .35 < shared < .8, "%d homes; %.0f%% of them share a building" % (total, 100 * shared))
     for d, v in kinds.items():
         print("    %-8s %s" % (d, ", ".join("%d %s (%d homes)" % (v[k][0], k, v[k][1]) for k in KINDS if k in v)))

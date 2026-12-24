@@ -34,7 +34,8 @@ MOVED = "import sys, make_oxgate_edge as M\nk = next(k for k, S in M.EDGE.items(
 # a maker that puts its scenes in place with all_or_nothing.put(): what its blocks' names start with, a fault for it (none: an empty light list), and what it says when it is that fault it refuses
 MAKERS = {"make_oxgate_works_west.py": ("oxgate_glass_", "", r"^OXGATE_WORKS_WEST: FAIL \(every painting's windows are listed\)$"),
           "make_oxgate_edge.py": ("oxgate_edge_", MOVED, r"outside or on the highway's side \['[^']+'\]"),
-          "make_oxgate_crossroads.py": ("oxgate_strip_", "", r"no window lit at night: \S+ .*no window list")}
+          "make_oxgate_crossroads.py": ("oxgate_strip_", "", r"no window lit at night: \S+ .*no window list"),
+          "make_oxgate_south.py": ("oxgate_south_", "", r"would be dark all night")}
 UNDRESSED = 4               # blocks P4 takes the paintings off
 SPOIL = {"table": ("make_oxgate_works_west.py", 'if BREAK != "dark" else {}', "if False else dict.fromkeys(placed | {g + '_far' for g in placed}, {'lit': {'windows': [1]}})"), "early": ("oxgate_painted.py", 'NEEDS = ("numpy", "PIL.Image")', "NEEDS = ()"), "keep": ("all_or_nothing.py", 'if not done and BREAK != "back" else ():', "if False else ():"),
          "all": ("oxgate_painted.py", "if not mains(n) and own(n))", "if not mains(n))"), "seed": ("oxgate_painted.py", "n = zlib.crc32(key.encode()) % len(looks)", "n = hash(key) % len(looks)"),

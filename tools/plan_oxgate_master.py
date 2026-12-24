@@ -9,6 +9,7 @@ it in. A drawing and numbers: nothing in the game reads it. x is east, z is sout
 """
 import contextlib
 import io
+import json
 import math
 import os
 import sys
@@ -41,6 +42,8 @@ MOVED = {
     (25, (-5220, 5850)): [-6300, 5850, -6120, 6000], (26, (-5020, 5850)): [-6100, 5850, -5980, 6000],
     (22, (-6530, 8100)): [-6530, 8100, -6370, 8700],
 }
+# Built since, where they were first agreed and not where this plan would have moved them: the South School and Viaduct Park. The move of each is over once its square is on the map.
+SETTLED = {(26, (-6920, 8900)): "base:oxgate_south_68_89", (25, (-7100, 8900)): "base:oxgate_south_70_89"}
 if BREAK == "park":
     del MOVED[(25, (-7100, 8900))]
 PARK = [-8230, 7560, -8150, 8320]           # the riverside park, flat, 2 m over the water; the bank climbs behind it to Water Street
@@ -156,13 +159,15 @@ def study():
     ok("every agreed place is dry, 20 m from a bank", near[0][0] >= 20, "%d places; nearest is item %d, %.0f m" % (len(near), near[0][1], near[0][0]))
     lots = sorted((bank(b["poly"]), d) for d, b in W.detail_buildings())
     ok("every signed building and lot is dry, 20 m from a bank", lots[0][0] >= 20, "%d of them; the nearest is %.0f m, %s" % (len(lots), lots[0][0], lots[0][1]))
-    shut = [q for q in MOVED.items() if q[0][0] != 22]
+    on_map = {c.get("block") for c in json.load(open(os.path.join(ROOT, "mods", "base", "maps", "region.json"), encoding="utf-8"))["cells"]}
+    settled = [k for k in MOVED if SETTLED.get(k) in on_map]
+    shut = [q for q in MOVED.items() if q[0][0] != 22 and q[0] not in settled]
     hit = [(k, n) for k, m in shut for n, p, q in PLACED if n not in (3, 25, 26) for c in [[[m[0], m[1]], [m[2], m[1]], [m[2], m[3]], [m[0], m[3]]]]
            if min(p2[0] for p2 in q) < m[2] and max(p2[0] for p2 in q) > m[0] and min(p2[1] for p2 in q) < m[3] and max(p2[1] for p2 in q) > m[1]]
     over = [d for _, m in shut for d, b in W.detail_buildings() if m[0] < sum(p[0] for p in b["poly"]) / len(b["poly"]) < m[2] and m[1] < sum(p[1] for p in b["poly"]) / len(b["poly"]) < m[3]]
     built = {q for v in G.blocks().values() for q in v}
     over += ["a built block" for _, m in shut for i, j in built if i * 100 - 50 < m[2] and i * 100 + 50 > m[0] and j * 100 - 50 < m[3] and j * 100 + 50 > m[1]]
-    ok("what moved stands on nothing else", not hit and not over, "2 parks and 2 schools moved" if not hit and not over else str((hit, sorted(set(over)))))
+    ok("what moved stands on nothing else", not hit and not over, "2 parks and 2 schools moved%s" % ("; %d of them built since where first agreed" % len(settled) if settled else "") if not hit and not over else str((hit, sorted(set(over)))))
     ok("the riverside park has its room", PARK[0] - (WEST + W.W_CHANNEL / 2) >= 10 and -8057 - PARK[2] >= 80, "%.0f m wide and flat, then a bank %.0f m long up %.0f m to Water Street" % (PARK[2] - PARK[0], -8057 - PARK[2], g.at(-8057, 7950) - 2))
     line, radii = railway()
     cut, long, level, bridge = profile(g, line)

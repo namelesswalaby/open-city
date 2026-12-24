@@ -1,0 +1,47 @@
+{
+  "bytes": 712680,
+  "triangles_drawn": 2950,
+  "surfaces_drawn": 4,
+  "triangles_solid": 1452,
+  "vertices_drawn": 5950,
+  "images": [
+    {
+      "size": [
+        1024,
+        1472
+      ],
+      "png_bytes": 374418,
+      "video_memory_rgba8_kb": 7851,
+      "video_memory_bc1_kb": 981
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.791,
+      0.701,
+      0.479
+    ]
+  },
+  "model": "oxgate_viaduct_shops",
+  "file": "mods/base/models/oxgate_viaduct_shops.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate south side: the Viaduct Street shops on a lot of 50 x 25 m. The bakery (24 x 15.5 m, 5.4 m, cream glazed brick, a rounded glass-block corner, a green sign fin to 9.7 m, an oven stack to 13 m): step-free double doors, a shop, and a bakehouse seen through its own window; two van shutters behind, a flour silo in the yard. A brown brick pawnshop (stepped front, barred window, three gilt balls, a cage, a back room) and the tax man's narrow office with a shingled hood and a seven-metre pencil on the roof. All three walkable, front and back. The vans' drive is at the east end. One image, 1024 across, painted by the script; the pawnshop's and the tax man's fronts are each one piece of it. The bakery's glazed brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    50.3,
+    25.0,
+    13.0
+  ],
+  "triangles_outside": 1254,
+  "triangles_inside": 1696
+}
