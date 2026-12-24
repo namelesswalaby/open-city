@@ -1986,6 +1986,10 @@ func _ready() -> void:
 			var footsteps_tool: Node = load("res://tools/footsteps.gd").new()
 			add_child(footsteps_tool)
 			footsteps_tool.run(self)
+		elif arg == "--foley":           # check: the foley's hooks (card S01: a round meeting a surface...), counted with no screen, and on a guest (tools/foley.gd), then quit
+			var foley_tool: Node = load("res://tools/foley.gd").new()
+			add_child(foley_tool)
+			foley_tool.run(self)
 		elif arg == "--pavementbell":    # check: item 289, downtown's pavements walked past ten shopfronts: no shop bell, no ringing step (tools/pavement_bell.gd), then quit
 			var pavement_bell_tool: Node = load("res://tools/pavement_bell.gd").new()
 			add_child(pavement_bell_tool)

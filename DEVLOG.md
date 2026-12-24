@@ -86406,6 +86406,37 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the park's north shore; then every pier meets its deck and its ground, the railings at the west end and the stair's far view, and the park's things.
 
+## Windows 766 (2026-12-23 19:43): A round that hits something is heard where it lands
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.946
+
+**What a player gets.** A round from a gun now makes a sound where it lands, chosen by what it hit: asphalt, pavement, stone, tiles, wood, metal, gravel, grass, water, glass, a car's body or a person, three takes of each. A round that glances off a hard surface (under 20 degrees) whines off as a ricochet. Until now the only sound of a shot was the gun itself (card S01, group 1 of 5). Every machine plays it from the shot it already gets, so nothing new is sent. These are stand-ins: walaby records his own to the same names.
+
+**What changed.**
+- `core/foley.gd` (new) plays these sounds and counts them for the checks. It finds the surface as a footstep does (`core/footsteps.gd` `surface_of`) and adds three of its own: glass (a node named in the data, a prop made of glass, or a building's painted pane from `core/windows.gd`), car (a vehicle's body) and body (a person). No more than 12 sound at once; past that the oldest is cut off. With no screen nothing plays, but each sound is still counted.
+- `mods/base/sounds/foley.json` (new) holds every number: gains, reach, the ricochet angle (20), which surfaces count as hard, at most 3 sounds a shot (a shotgun's pellets), and the takes. A mod's `sounds/foley.json` is laid over the base's key by key.
+- `mods/base/sounds/impacts/`: 39 stand-ins, `impact_<surface>_1..3.wav` for the 12 surfaces and `ricochet_1..3.wav`, made by `tools/make_foley_sounds.py` (new). Mono, 44.1 kHz, 16-bit, RMS -18 to -25 dBFS, peaks no higher than -1 dBFS.
+- `core/combat.gd`: one line in `_show_shot`, before its no-screen return, calls `core/foley.gd`. Who is hit, what a hit does and what is sent are unchanged. Told to Spare on Sherry before landing.
+- `core/main.gd`: one new switch, `--foley`, that runs `tools/foley.gd` (a file in the Mac's lane: only the switch).
+- `tools/sounds.py`: the new files are in the "one-shot: hit" kind, and the mix check has two new cases: your round meeting metal or asphalt 10 m away, on the Foley bus. `docs/sounds.md` is rewritten from it.
+
+**Verified, with numbers.**
+- Load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, exit 0. The worktree's import cache came from the main folder's and lacked some newer Oxgate and kit models, so the log has `No loader found` / `[ext_resource] referenced non-existent resource` errors for `oxgate_arm_walls_*`, `oxgate_big_70_81` and `kit_*_painted*`. None of them is in a file this change touches. **Not** rechecked in a fully imported copy.
+- `FOLEY_IMPACT: PASS` (`-- --host --foley`). I1: every one of the 12 surfaces and the ricochet has a take that loads. I2: one pistol round into each wall in the air counts exactly one impact of that wall's surface: wood and metal (by a `step` meta), glass (by its name), car (a VehicleBody3D). I3: a round that glances 6 degrees off an asphalt floor counts one `ricochet:asphalt`; one fired straight down counts one `impact:asphalt`; one into the empty sky counts nothing.
+- The check fails with the hook taken out: `--foley-break=impact` gives `FOLEY_IMPACT: FAIL (6)`, all four I2 walls and both I3 hits counted nothing.
+- `SOUNDS: PASS (337 files, 357 named, 0 faults)`, run with `--write`. The 39 new files are in the "one-shot: hit" kind, which now has 51 files and a median of -19.8 dBFS (it was -18.1 with 12). The mix check: your round meeting metal 10 m away is heard at -36.4, and asphalt at -34.2, both under every gun as its rule requires.
+
+**Not verified.**
+- **Heard by ear: nothing.** Every result above is a count taken with no screen. No take has been listened to in the game, the 12-voice limit has not run with a screen, and the levels against the guns are only the mix check's figures.
+- The guest check (I4: a guest counts the same impacts of the host's shots, within one) is written but was **not run**: room.py had no space for two copies before tonight's 19:40 stop. Owed.
+- The window test the card asks for (100 rounds from the automatic rifle into a wall, worst frame against the same run before the change) is **owed**.
+- The combat checks that already exist were not rerun. Left to the sweep.
+- A person (`body`) and water were never hit in the check: both come only from reading the code.
+
+**Backlog.** Card S01, still to do, in its order: 2 car doors and the engine start; 3 building doors (front, garage and Gully's glass pair open and close; a locked home's door rattles when a player tries it); 4 the weapon in hand (draw, holster, a casing after each shot, and `weapons/swing.wav` as every swing starts, with the weapon's own sound only when the swing meets something; no reload exists, so no `reload.wav`); 5 bodies meeting the ground (ragdolls, limp and downed bodies, people going down, severed limbs at a lower gain from the data; the player's own `land.wav` stays). Each group lands on its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
