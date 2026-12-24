@@ -239,6 +239,7 @@ var downs := 0                   # host: times gone down (for the checks)
 var helped := 0                  # host: times helped up (for the checks)
 var _helping: Node3D = null      # host: the downed friend they are going to help up
 var _help_t := 0.0
+var _ask_left := 0.0             # host: downed, seconds until a helper is asked for again ("ask_again")
 var _help_friend := false        # host: helping one they know who was hurt (friend_hurt), for at most _help_left seconds
 var _help_left := 0.0
 var friend_answer := ""          # host: how they last answered one they know being hurt (reactions.json "friend_hurt"; for checks)
@@ -2534,6 +2535,8 @@ func friend_hurt(victim: Node3D, knows: String, by: int, by_who: int, doer: Node
 				_call_about = by
 				_watch_at = victim.global_position
 		"help":
+			if victim.downed and victim.being_helped():       # (one helper is enough for somebody downed)
+				return
 			_helping = victim
 			_help_t = 0.0
 			_help_friend = true
@@ -3629,12 +3632,19 @@ func _go_down(by: int) -> void:
 		_die(by)
 		return
 	_call_helper()
+	_ask_left = float(BodyHealth.part("downed").get("ask_again", 1.0)) * randf_range(0.5, 1.0)      # (many floored in one step do not all ask in one step)
 
 
 ## Lying downed: crawling for a while, bleeding, coming round once the pain is low enough. Host.
 func _downed_step(delta: float) -> void:
 	knocked = maxf(knocked, 0.5)
 	var d := BodyHealth.part("downed")
+	# Nobody free to help as they went down (a partner in a fight, a friend running from the shot), or whoever came
+	# has let go: somebody is asked for again every "ask_again" seconds (0: only the once).
+	_ask_left -= delta
+	if _ask_left <= 0.0 and float(d.get("ask_again", 1.0)) > 0.0 and not BodyHealth.ask_once:
+		_ask_left = float(d.get("ask_again", 1.0))
+		_call_helper()
 	# (not while still flying or sliding from what floored them: the crawl set the speed outright and
 	# stopped a thrown body dead in the air, item 409)
 	var still := Vector2(linear_velocity.x, linear_velocity.z).length() < maxf(1.5, float(d.get("crawl", 0.35)) * 3.0) and absf(linear_velocity.y) < 1.5
@@ -3671,14 +3681,21 @@ func help_up(_by: Node = null) -> bool:
 
 
 ## Send the nearest friend on their feet to help: one of their party, or for an officer the nearest
-## other officer (their partner kneels by them). Host.
+## other officer (their partner kneels by them). Not one who is angry, frightened or held up, and nobody while
+## somebody is already on the way or kneeling. Host.
 func _call_helper() -> void:
 	var within := float(BodyHealth.part("downed").get("friend_within", 25.0))
 	var officer := has_meta("police_unit") or str(def_id).contains("officer")
+	if party == "" and not officer:
+		return                         # (nobody here is theirs: nobody to look for. A fright ends a party, _party_over)
 	var best: Node3D = null
 	var best_d := within * within
 	for o in get_tree().get_nodes_in_group("npcs"):
-		if o == self or o.dead or o.downed or o.knocked > 0.0 or o.angry > 0.0 or o.holder != 0 or o.aboard != "" or o._helping != null:
+		if o == self or o.dead or o.downed or o.knocked > 0.0 or o.angry > 0.0 or o.scared > 0.0 or o.hands_up > 0.0 or o.holder != 0 or o.aboard != "":
+			continue
+		if o._helping == self:
+			return
+		if o._helping != null:
 			continue
 		var friend: bool = (party != "" and o.party == party) or (officer and (o.has_meta("police_unit") or str(o.def_id).contains("officer")))
 		var dd: float = o.global_position.distance_squared_to(global_position)
@@ -3688,6 +3705,14 @@ func _call_helper() -> void:
 	if best != null:
 		best._helping = self
 		best._help_t = 0.0
+
+
+## Somebody able to is on the way to them or kneeling by them. Host.
+func being_helped() -> bool:
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if o._helping == self and not (o.dead or o.downed or o.knocked > 0.0 or o.angry > 0.0 or o.scared > 0.0 or o.holder != 0):
+			return true
+	return false
 
 
 ## No longer helping: off their knees. Host.

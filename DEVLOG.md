@@ -89214,6 +89214,56 @@ Codex's review owed after Saturday's reset.
 - Somebody standing on a houseboat's deck, not in its seat, when the beam draws the boat back from the map's edge is run over by the boat they stand on (`_run_over` in core/combat.gd): thrown down, and dead within a few hits. Seen on the city map and at the region's south edge. The mend is written and is being tested; with it this check gets lines that switch the beam on again.
 - In that same region run (one run, seven tries at the edge) the houseboat itself was once thrown 957 m into the air, the host dead aboard. In the other four tries with a houseboat, one of them the same start with the host standing, it stayed within 0.02 m of its waterline. How the boat got up there is not proven.
 
+## Iteration 1146 (2026-12-24 02:54): somebody lying downed is helped once the danger is past, not only in the moment they fall
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1008
+
+**What a player sees.** Shoot an officer down beside their partner and get away: the partner kneels and gets them up. Until now the partner stood beside them until they bled to death. So more officers get up again after a fight. While the shooter stays, the partner fights and helps nobody, as before. A friend in the street still does not come back after a shot (below).
+
+**A correction to Iteration 1043** ("helping somebody up binds their open wounds"). It said that a person helped by a friend, or by an officer's partner, lives. That was only tried on a wound with nobody to blame. After a real shotgun nobody came at all: of 20 officers who went down none was helped by a partner standing 1.2 m away, and of 64 people shot in the street none by a friend as near (measured on the code before this, on the way to it).
+
+**What was found.** Somebody downed asked for a helper once, as they fell. In that moment a partner is angry and a friend is frightened, and either lets go of the help. Nobody asked again. A frightened friend could also be the one picked, though they dropped it at once.
+
+**What changed**, file by file, and what each reaches.
+- `core/npc.gd`: everybody on foot, officers too. While somebody lies downed, a helper is asked for again every `ask_again` seconds. Not one who is angry, frightened or held up, and nobody while a helper is on the way. Somebody with no friends about them and no badge has nobody to ask, and does not look. People floored in the same step do not all ask in the same step. One helper at a time: a friend who comes by their own answer to a friend hurt no longer kneels beside one already helping somebody downed.
+- `mods/base/people/body.json`: the number `ask_again`, 1.0 s, beside `help_secs`. A mod can change it; 0 asks only once, as before.
+- `core/body_health.gd`: one line, the made fault's switch. Nothing in play.
+- `tools/body_health.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: the new check.
+
+How long helping takes (2.0 s), how fast people bleed and how far off a helper is looked for (25 m) are as they were.
+
+**New check.** `--bodyhealth=partner`, a host and a guest.
+
+**Verified.**
+- With the change: BODYHEALTH_PARTNER: PASS (run 1ac9f79ddf, on main a63d3ac91). An officer shot down with the shotgun, the shooter gone at once: the partner has them up after 3.43 s. The shooter staying: the partner is angry for all 8 s and helps nobody. Nobody to blame: up after 2.07 s, as before. A helper killed, frightened or angered on their knees: the other officer comes, up after 4.67, 4.50 and 4.45 s. Never more than one helper at once. Friends in the street: none of eight came back (below). The guest sees the first three the same way.
+- The same check on the code before it, host and guest: BODYHEALTH_PARTNER guest: FAIL (run 4c7df7c507, the code before this change). The four cases that need a second asking fail, and on the guest the officer shot down is never helped.
+- Nobody asks again: BODYHEALTH_PARTNER guest: FAIL (run f195e7033c, made fault --bodyhealth-break=once). The same four, and the guest.
+- What asking costs, from the first run (run 1ac9f79ddf, on main a63d3ac91): 12 people lying downed with friends, 93 people about: 95 millionths of a second each time one of them asks, once a second each. All twelve in one step would be 1.2 thousandths of a second, and they are spread over about half a second. Strangers who are downed cost nothing measurable. One run, on a machine with other work on it; two earlier ones gave 68 and 76.
+- `fight`: FIGHT: PASS (run b8e0834581, on main a63d3ac91)
+- `police`: POLICE: PASS (run 5d3f34836e, on main a63d3ac91)
+- `wounds`: WOUNDS: PASS (run 32397ae873, on main a63d3ac91)
+- `limp`: LIMP: PASS (run 7c24672995, on main a63d3ac91)
+- `body_health_guest`, a host and a guest: BODYHEALTH: PASS (run c9f9e61c2c, on main a63d3ac91)
+- `body_health`: BODYHEALTH: PASS (run 1be251bef9, on main a63d3ac91)
+- `friend_hurt`: FRIENDHURT: PASS (run a2828ab5df, on main a63d3ac91)
+- `cops_panic`, on the main it lands on: COPSPANIC: PASS (run 21bb2f2f33)
+- The load check, on the main it lands on: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 321c5e359d)
+
+**Known shortfall: friends in the street, 0 of 8 come back after a fright, because a fright ends the party.** The check first asked that they do, and that line was changed. Shot at with the real shotgun, four bold ones (nerve 0.95) were calm after 3.4 to 4.3 s and 13 to 17 m off, four of middling nerve (0.50) after 6.1 to 9.0 s and 25 to 38 m off. The rule is Iteration 606's: once calm they are nobody's friend. That rule is not changed here. The line now asks for what the game does: only one who still is a friend, and within 25 m, has them up. With today's rule nobody is, so it does not show a friend coming back; it would notice if that changed.
+
+**Another line made stricter.** The helper angered on their knees first had their enemy 140 m away, so the anger was over at once. Every one of the three (killed, frightened, angered) is now asked to be so still as the second helper is asked.
+
+**How often a rescue can come in time.** The real shotgun at people with 100 health, four shots a row, nobody helping: of 37 who went down within 4 m, 31 lived longer than the 2 s helping takes. This is calculated from the bleeding, not played. Laid open at the hip they have about a second, and cannot be saved.
+
+**Not verified.** Fight, police, wounds and limp have no guest half of their own; what a guest sees comes from the two checks with a guest above. All of this ran on a Mac with no window. Every officer in the check has the same nerve (0.51). They were put there by the check, and are not a crew under the police script's orders. "Gone" means the shooter was moved 140 m away in an instant. An officer put down with a knife by somebody known was not run. The friends in the street were shot at three times a person's health, to live long enough to be reached. A helper who cannot reach the person, behind a wall say, still counts as on the way, so nobody else is asked. Windows, a window, three players, a slow line.
+
+**Backlog.** For Emmett: should people remember who they were with after a fright? Who is named when a person bleeds to death (the rest of the review of Iteration 1043). The fire hose's walls and height.
+
+**Known on plain main.**
+- Nothing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

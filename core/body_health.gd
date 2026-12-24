@@ -37,6 +37,7 @@ static var pain_ignored := _broken("numb")     # tests only (tools/body_health.g
 static var unshared := _broken("unshared")     # tests only (--bodyhealth-break=unshared): downed and the caps are not sent to guests, the break
 static var lastblow := _broken("lastblow")     # tests only (--bodyhealth-break=lastblow): bled out, whoever hit them last gets it, as before
 static var unbound := _broken("unbound")       # tests only (--bodyhealth-break=unbound): help leaves an open wound bleeding
+static var ask_once := _broken("once")          # tests only (--bodyhealth-break=once): a helper is asked for only as they go down
 static var parts_ignored := _broken("whole")   # tests only (--bodyhealth-break=whole): a hurt part works as a whole one, the break
 static var unrecorded := OS.get_cmdline_user_args().has("--medical-break")   # tests only (tools/medical.gd): nothing is written in the history, as before item 434
 
