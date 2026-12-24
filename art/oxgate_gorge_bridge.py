@@ -422,7 +422,7 @@ def haunches(s, girders, solid=False):
 def near(s):
     # Girders, the beams between them and the brackets under the walks
     for z in GIRDERS:
-        s.box((W_END + 6.0, E_END - 6.0), (GIRD_BOT, GIRD_TOP), (z - 0.20, z + 0.20), "web", "NSD", under="steel", solid=True)
+        s.box((W_END + 6.0, E_END - 6.0), (GIRD_BOT, GIRD_TOP), (z - 0.20, z + 0.20), "web", "NSUD", top="steel", under="steel", solid=True)      # (its top is under the slab; without it tools/land_solid.gd looks down into a hollow girder)
     haunches(s, GIRDERS, True)
     bays = 29
     for i in range(1, bays):
