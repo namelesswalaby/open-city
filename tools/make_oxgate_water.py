@@ -64,10 +64,17 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = True       # The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep", "benchtown")
+CHECK_FAULTS = ("face", "face2")      # made in check 7b only: the named face gets steeper, and a second face appears
 MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ridge", "nobench")
 
 NAME = "oxgate_water"
 CELL = 100.0
+# The lake's one named shortfall (Emmett's ruling, 2026-12-24): the face at the launch ramp's wet end, found by check 7b on every 2 m square
+# and read by no section. Owner: the water helper; removed by the launch's return (item 1085's ramp, withdrawn by 1098 from the blocks).
+# The check fails if this face gets steeper or a second face over the limit appears.
+NAMED_FACE = (-3130.0, 9790.0)
+NAMED_DEG = 31.4                  # (31.3 degrees on main, to a tenth)
+NAMED_RADIUS = 8.0
 BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the map's rivers: RIVER_BED)
 FACE = 20.0 if BREAK == "steep" else 66.0       # the land comes down to the bed over this, inside the line
 STEEPEST = math.tan(math.radians(27.5))         # no bank steeper (the brief: about 27 degrees; a person climbs 50)
@@ -525,7 +532,7 @@ def alike(a, b):
 
 
 def check():
-    if BREAK and BREAK not in TOOL_FAULTS + MAP_FAULTS:
+    if BREAK and BREAK not in TOOL_FAULTS + MAP_FAULTS + CHECK_FAULTS:
         print("no such fault: %s" % BREAK)
         return 2
     m = json.load(open(MAP, encoding="utf-8"))
@@ -791,6 +798,46 @@ def check():
             steep5, where5 = s, a
     ok("no bank steeper than a swimmer walks out over", steep <= STEEPEST and steep > 0.05,
        "the steepest falls %.2f m in a metre (%.1f degrees) at (%.0f, %.0f); piece 2's steepest %.1f degrees at (%.0f, %.0f); piece 3's %.1f degrees at (%.0f, %.0f); piece 4's %.1f degrees at (%.0f, %.0f); piece 5's %.1f degrees at (%.0f, %.0f); %d places across the face" % (steep, math.degrees(math.atan(steep)), where[0], where[1], math.degrees(math.atan(steep2)), where2[0] if where2 else 0, where2[1] if where2 else 0, math.degrees(math.atan(steep3)), where3[0] if where3 else 0, where3[1] if where3 else 0, math.degrees(math.atan(steep4)), where4[0] if where4 else 0, where4[1] if where4 else 0, math.degrees(math.atan(steep5)), where5[0] if where5 else 0, where5[1] if where5 else 0, len(ss)))
+    # 7b. every face of the game's ground (core/square.gd _ground_faces: 2 m squares on even metres, the diagonal from the near corner to the
+    #     far one, two triangles) across the whole bank is under 27.5 degrees, except the one named shortfall (NAMED_FACE): every square the
+    #     shore's band touches, not a section every 10 m (check 7 reads one line across the bank each 10 m: a face between two of them, or
+    #     along the shore, is never read). The shore is walked every 1 m and each point's line across the face every 1 m.
+    def made7(q):
+        y = made(q)
+        if BREAK == "face" and math.dist(q, NAMED_FACE) < 3.0:
+            y -= 1.5               # (a made fault: the named face steeper)
+        if BREAK == "face2" and math.dist(q, (-3500.0, 9930.0)) < 3.0:
+            y -= 1.5               # (a made fault: a second face)
+        return y
+    worst_out, worst_out_at, worst_named, n_tri, seen_sq, over = 0.0, None, 0.0, 0, set(), []
+    rim = [q for q in E.along(shore_pts, 1.0) if q[0] >= EDGE_X]
+    for a, b in zip(rim, rim[1:]):
+        L = math.dist(a, b)
+        if L < 0.2:
+            continue
+        nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        if not line.inside((a[0] + nx * 3.0, a[1] + nz * 3.0)):
+            nx, nz = -nx, -nz
+        for t in range(-4, int(face) + 8):
+            gx, gz = int(math.floor((a[0] + nx * t) / 2.0)) * 2, int(math.floor((a[1] + nz * t) / 2.0)) * 2
+            if (gx, gz) in seen_sq:
+                continue
+            seen_sq.add((gx, gz))
+            ha, hb, hc, hd = made7((gx, gz)), made7((gx + 2, gz)), made7((gx + 2, gz + 2)), made7((gx, gz + 2))
+            n_tri += 1
+            sl = 0.0
+            for p0, p1, p2 in (((0, 0, ha), (2, 0, hb), (2, 2, hc)), ((0, 0, ha), (2, 2, hc), (0, 2, hd))):
+                det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1])
+                gxs = ((p1[2] - p0[2]) * (p2[1] - p0[1]) - (p2[2] - p0[2]) * (p1[1] - p0[1])) / det
+                gzs = ((p2[2] - p0[2]) * (p1[0] - p0[0]) - (p1[2] - p0[2]) * (p2[0] - p0[0])) / det
+                sl = max(sl, math.hypot(gxs, gzs))
+            if math.dist((gx + 1, gz + 1), NAMED_FACE) <= NAMED_RADIUS:
+                worst_named = max(worst_named, sl)
+            elif sl > worst_out:
+                worst_out, worst_out_at = sl, (gx, gz)
+    ok("no face of the game's ground steeper than 27.5 degrees but the named one", n_tri > 100 and worst_out <= STEEPEST and math.degrees(math.atan(worst_named)) <= NAMED_DEG,
+       "%d squares of 2 m across the whole bank, both triangles of each: the steepest elsewhere is %.1f degrees at %s; the named shortfall at (%.0f, %.0f), %.0f m round, is %.1f degrees (31.4 at most; owner the water helper, removed by the launch's return)" % (
+           n_tri, math.degrees(math.atan(worst_out)), worst_out_at, NAMED_FACE[0], NAMED_FACE[1], NAMED_RADIUS, math.degrees(math.atan(worst_named))))
     # 8. the shore is not ruled and not a mirror (walaby: "the more things dont feel symmetrical the more its going to feel
     #    like it was made by humans")
     straight = ruled(shore_pts)
