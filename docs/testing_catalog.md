@@ -353,6 +353,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--arterial` (`arterial`; `tools/arterial.gd`): The arterial road's look, mast-arm signals by the map's rule, the avenues' utility poles (item 282).
 - `--bakestamp` (`bakestamp`; `tools/bake_stamp.gd`): A comment-only update keeps the kept city, a code change rebuilds it (item 372).
 - `--bake --bake-only=k9 --map=base:region` (`bakek9`; `tools/bake.gd`): Squares whose buildings light their windows, glow or stand at a height of their own are kept, and come back from their files the same as built. `tools/kept_scripts.gd` (`kept_scripts`) is the same on three blocks, in seconds.
+- `tools/stamp_moves.py` (`stamp_moves`; no game started): How many commits on main made every player's kept city out of date, and what in them did (card H03).
 - `--barks` (`barks`, `barks_guest`; `tools/barks.gd`): Barks over the head: the table draws a line that fits the answer and names the other (docs/people.md Job 7; =guest).
 - `--bodyhealth` (`body_health`, `body_health_guest`; `tools/body_health.gd`): Health by body part, pain, being downed and being helped up, which binds an open wound but not a stump (item 319; =guest). `--bodyhealth-break=unbound` must fail.
 - `--bumps` (`bumps`, `bumps_guest`; `tools/bumps.gd`): Walking into people, a nudge; running, down; and how they answer (item 214; =guest).
