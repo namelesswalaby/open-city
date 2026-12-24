@@ -86616,6 +86616,40 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** Codex points 1, 3, 5, 7 (then 2 after Sherry's helper C, and the cost note).
 
+## Iteration 1062 (2026-12-23 21:03): The check on the engine's room for painted buildings looks at every frame, and at whether the town is there
+
+*Written by Claudia, on the Mac.*
+
+*Written by Claude, on the Mac.*
+
+**What was asked.** Codex reviewed the landing of Iteration 1042 (`staging/codex_sherry/281c48f7f.md`). Its first point, the buffer's line missing from `project.godot`, was mended in Iteration 1050. The rest was about the check, `tools/shader_places.gd`. Each point was looked at first, and each held.
+
+**What was wrong, and what changed.**
+- With `--shaderplaces-probe` a refusal from before the probe was printed and not judged. Now only the refusals the probe brings about itself are excused.
+- A town that never came would have passed. Now every square of Oxgate's within 600 m of a stop must stand, and the first three stops must have at least 400 squares and 2,400 places taken in the tree (472 to 474 and 3,064 to 3,205 measured).
+- It counted only once things had settled. Now it counts at every frame, so squares coming and squares going are counted together. At each stop that running count is held against a count of everything from nothing.
+- Its made faults could hide each other. There are four now, one a run: `limit`, `passing` (many panes up and down again between two stops), `leak` and `missing`. The sweep puts all of a check's breaks in one run, so it has `leak` for the host's check and `missing` on the guest; `limit` and `passing` are run by hand.
+- A lost setting is named in the failure.
+
+**The highest count, put right.** Iteration 1042 said 7,517 places at most over the whole town. Looked at in every frame (11,620 of them) on main as it is now, with two more stops in the tour, it is 7,654: 23 in 100 of the 32,768, far under the mark of 19,660. The highest came at a stop, not between two.
+
+**Long frames, put right.** Iteration 1042 said the long frames come from the squares being built. That was not measured. What was: on this Mac, frames with these errors in them were not the long ones (36 frames, the longest 27 ms), and there were about as many frames over 50 ms with the errors as without. What made those frames long is not known.
+
+**Verified**, headless on the Mac.
+- A host over the whole town with a guest beside it at the three stops: both `SHADERPLACES: PASS`, no errors (250 s). The guest's highest was 5,104.
+- `passing`: FAIL, 22,869 places in a frame on the way to the campus, though the count at the campus itself was 5,042.
+- `leak`: FAIL for that reason alone, 5,104 at the middle where 3,205 stood before.
+- `limit`: FAIL, 5,104 places over a mark of 2,457, and it asks whether the setting is lost.
+- `missing`, on the guest: FAIL on the guest while the host passed: one square of the town within 600 m does not stand, at each stop.
+- With the setting lost, as pushed in 1042: FAIL, 5,104 places wanted of 4,096.
+- The load check: `LOAD fixed=311 roaming=77`, no errors.
+
+**Checks changed.** `shader_places` and `shader_places_guest` are stricter in all of the ways above. None is looser. The fault `crowd` is replaced by `passing`, which is harder to see.
+
+**Not verified.** That a refusal before the probe now fails: it needs a window and a small buffer, and is still to be run. Windows and Direct3D 12.
+
+**Backlog.** The same trip in a window on main, and a picture of what a refused thing looks like. Then, on a branch and measured first: only walls that take a tint hold the value.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
