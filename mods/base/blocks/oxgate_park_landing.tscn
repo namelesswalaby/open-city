@@ -7,8 +7,6 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_boat_ramp.glb" id="kit_boat_ramp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_bait_stall.glb" id="oxgate_bait_stall"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_river_dock.glb" id="oxgate_river_dock"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_river_rail.glb" id="oxgate_river_rail"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_river_rail_ladder.glb" id="oxgate_river_rail_ladder"]
 
 [node name="oxgate_park_landing" type="Node3D"]
 script = ExtResource("block")
@@ -26,26 +24,6 @@ height = 0.9
 metadata/pad = false
 
 [node name="Model" parent="Dock" instance=ExtResource("oxgate_river_dock")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
-metadata/pad = false
-
-[node name="RailNorth" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.1, 0, -37)
-script = ExtResource("stand_at")
-height = 1
-metadata/pad = false
-
-[node name="Model" parent="RailNorth" instance=ExtResource("oxgate_river_rail")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
-metadata/pad = false
-
-[node name="LadderSouth" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.1, 0, -27)
-script = ExtResource("stand_at")
-height = 1
-metadata/pad = false
-
-[node name="Model" parent="LadderSouth" instance=ExtResource("oxgate_river_rail_ladder")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
 metadata/pad = false
 

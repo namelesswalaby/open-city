@@ -18,6 +18,8 @@ extends Node
 ##     ... --gorge-only=shelf   G15 alone
 ##     ... --gorge-no-swim      a made fault: the swimmer at the shelf never swims; G15 must FAIL
 ##     ... --gorge-only=park    G18 to G21 alone (the riverside park's dock, hire boats and landing, and the raft)
+##     ... --gorge-only=under   G22 alone
+##     ... --gorge-no-beams     a made fault: the bridge's cross beams drawn and not solid, as they were before Iteration 1155: G22 must FAIL
 ##     ... --gorge-high-raft    a made fault: the raft lifted 1.2 m, its deck out of a swimmer's reach: G21 must FAIL
 ##     ... --gorge-no-dock      a made fault: the park's dock and the raft taken away before G18 and G21 (must FAIL)
 ##     ... --gorge-bar          a made fault: 6 m of ground across the mouth at z 10155, which G12 and G16 must FAIL
@@ -58,6 +60,10 @@ extends Node
 ##   G19 its two hire boats afloat; one stepped into from the float and taken out into the river, up to the landing
 ##   G20 a swimmer up the landing's steps, forward alone, into the park
 ##   G21 a swimmer out to the bathers' raft off the shelf, and up onto it with Space (it has no steps: its deck is 0.45 m over the water)
+##   G22 under Main Street's deck: a body meets each of the bridge's 28 cross beams in each of the three bays between its girders
+##       (it went through all of them before Iteration 1155), and the four girders from the side
+##   G23 a swimmer out where the park's bank is steepest: its north shore at z 7753, beside the dock at z 7857, and in the dock's own berth
+##     ... --gorge-walled       a made fault: a wall along the bank at each place; G23 must FAIL
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -80,8 +86,16 @@ const SHELF_Z := 8900.0              # the middle of the shelf
 const FLATS_WERE := {-8000: [29.18, 29.07, 28.95, 28.82, 28.65, 28.47, 28.27, 28.05, 27.83, 27.58, 27.30, 27.00], -7900: [29.43, 29.32, 29.18, 29.05, 28.90, 28.70, 28.50, 28.30, 28.08, 27.83, 27.55, 27.25]}
 const DOCK := Vector2(-8240.3, 7868.0)      # the middle of the park's dock, and of the landing's wall (tools/make_oxgate_park.py)
 const LANDING := Vector2(-8234.9, 7826.0)
+# x to be past, metres back to start from, z: the park's north shore where it is steepest (29 degrees); beside the dock; in the dock's own berth, where who falls off its walkway is
+const STEEP_OUT := [Vector3(-8233.0, 16.0, 7753.0), Vector3(-8235.0, 16.0, 7857.0), Vector3(-8233.5, 6.5, 7864.0)]
 const RAFT := Vector2(-8431.0, 8930.0)      # the bathers' raft off the shelf
 const BOAT := "base:motorboat"
+const BRIDGE_X := -8253.5            # the bridge's model stands here (art/oxgate_gorge_bridge.py): its cross beams and girders, from its middle
+const BEAMS := 28
+const BEAM_FIRST := -184.5           # W_END + 6 ... E_END - 6 in 29 bays
+const BEAM_BAY := 369.0 / 29.0
+const BEAM_Y := Vector2(27.21, 28.31)
+const GIRDERS := [-8.60, -2.90, 2.90, 8.60]
 const PROBES := [Vector2(-8190.0, 7930.0), Vector2(-8300.0, 7970.0), Vector2(-8100.0, 7990.0), Vector2(-8380.0, 7910.0), Vector2(-8236.0, 7950.0), Vector2(-8056.0, 7900.0)]
 
 var main: Node
@@ -142,6 +156,10 @@ func run(m: Node) -> void:
 		return
 	if only == "park":
 		await _park(water)
+		_end()
+		return
+	if only == "under":
+		await _under()
 		_end()
 		return
 	if only == "south":
@@ -427,6 +445,7 @@ func run(m: Node) -> void:
 	await _south(water)
 	await _line_b(water)
 	await _park(water)
+	await _under()
 	await _guest_part(water)
 	_end()
 
@@ -720,6 +739,122 @@ func _park(water: float) -> void:
 	var up_on: Vector3 = me.global_position
 	_say(swam and me.stance != "swim" and up_on.y > water + 0.3 and Vector2(up_on.x, up_on.z).distance_to(RAFT) < 5.0,
 		"G21 a swimmer onto the bathers' raft, forward and Space: in the water '%s'; after %.1f s '%s', %.2f m over the water, %.1f m from its middle" % ["swim" if swam else "no", t, me.stance, up_on.y - water, Vector2(up_on.x, up_on.z).distance_to(RAFT)])
+	await _steep_out(water)
+
+
+# G23: a swimmer straight at the park's bank where its face is steepest: the north shore's worst place, and beside the dock's dug berth. Forward alone; one who
+# has not walked out in 20 s presses Space as well, as at any bank, and the line says so.
+func _steep_out(water: float) -> void:
+	var s: Dictionary = Movement.conf()["swim"]
+	var outs: Array = []
+	var good := 0
+	for place: Vector3 in STEEP_OUT:
+		var at := Vector2(place.x, place.z)
+		if OS.get_cmdline_user_args().has("--gorge-walled"):       # (the made fault: a wall 6 m high along the bank, too high to pull out over)
+			var body := StaticBody3D.new()
+			var shape := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(1.0, 12.0, 40.0)
+			shape.shape = box
+			body.add_child(shape)
+			add_child(body)
+			body.global_position = Vector3(at.x - 4.0, water, at.y)
+		await _put(Vector3(at.x - place.y, water - float(s["float"]), at.y), Vector3(1, 0, 0))
+		await _wait(1.0)
+		var swam: bool = me.stance == "swim"
+		Input.action_press("move_fwd")
+		var t := 0.0
+		var jumps := 0
+		while t < 40.0 and not (me.is_on_floor() and me.stance != "swim" and me.global_position.y > water + 0.8 and me.global_position.x > at.x):
+			if t > 20.0 and int(t * 60.0) % 60 == 0:
+				Input.action_press("jump")
+				jumps += 1
+			elif int(t * 60.0) % 60 == 6:
+				Input.action_release("jump")
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+		Input.action_release("jump")
+		Input.action_release("move_fwd")
+		await _wait(0.5)
+		var here: Vector3 = me.global_position
+		var ok: bool = swam and me.is_on_floor() and me.stance != "swim" and here.y > water + 0.8 and here.x > at.x
+		good += int(ok)
+		outs.append("(%.0f, %.0f): in the water '%s', %s after %.1f s at (%.1f, %.1f), %.2f m over the water, %s" % [at.x, at.y, "swim" if swam else me.stance,
+			"out on their feet" if ok else "STILL IN ('%s')" % me.stance, t, here.x, here.z, here.y - water, "forward alone" if jumps == 0 else "forward and Space, %d presses" % jumps])
+	_say(good == STEEP_OUT.size(), "G23 a swimmer out where the park's bank is steepest: %s" % "; ".join(outs))
+
+
+# G22: under Main Street's deck. Nobody can stand there without climbing, so a body of a crouched person's size is sent along the bay at each beam, and
+# across at each girder: what it meets is what a climber's hands and head would.
+func _under() -> void:
+	await _put(Vector3(-8190.0, 3.0, MAIN - 30.0), Vector3(-1, 0, 0))
+	await _built(20.0)
+	await _wait(1.0)
+	var off := 0
+	if OS.get_cmdline_user_args().has("--gorge-no-beams"):
+		off = _no_beams()
+		await _wait(0.5)
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.2
+	var y := (BEAM_Y.x + BEAM_Y.y) * 0.5
+	var met := 0
+	var through: Array = []
+	for i in range(1, BEAMS + 1):
+		var x := BRIDGE_X + BEAM_FIRST + i * BEAM_BAY
+		for g in GIRDERS.size() - 1:
+			var z: float = MAIN + (GIRDERS[g] + GIRDERS[g + 1]) * 0.5
+			var gone := _sweep(body, Vector3(x - 1.5, y, z), Vector3(3.0, 0.0, 0.0))
+			if absf(gone - (1.5 - 0.12 - 0.3)) < 0.1:
+				met += 1
+			else:
+				through.append("%d at x %.1f, z %.1f (%s)" % [i, x, z, "through" if gone >= 2.99 else "stopped after %.2f m" % gone])
+	var sides := 0
+	for g: float in GIRDERS:             # (half a bay along, clear of the beams; the middle of the bridge)
+		var gone := _sweep(body, Vector3(BRIDGE_X + BEAM_FIRST + 14.5 * BEAM_BAY, y, MAIN + g - 1.5), Vector3(0.0, 0.0, 3.0))
+		sides += int(absf(gone - (1.5 - 0.2 - 0.3)) < 0.1)
+	_say(met == BEAMS * (GIRDERS.size() - 1) and sides == GIRDERS.size(), "G22 under Main Street's deck, a body 1.2 m tall at %.1f m up: it meets a cross beam at %d of %d places (%d beams, 3 bays) and %d of 4 girders%s%s" % [
+		y, met, BEAMS * (GIRDERS.size() - 1), BEAMS, sides, "" if through.is_empty() else "; NOT at beam %s" % ", ".join(through.slice(0, 6)), "; --gorge-no-beams: %d faces taken away" % off if off > 0 or OS.get_cmdline_user_args().has("--gorge-no-beams") else ""])
+
+
+## How far a body goes along `way` from `at` before the world stops it, in metres (all of it when nothing does; 0 when it starts inside something).
+func _sweep(body: Shape3D, at: Vector3, way: Vector3) -> float:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = body
+	q.transform = Transform3D(Basis.IDENTITY, at)
+	q.motion = way
+	q.collision_mask = me.collision_mask
+	q.exclude = [me.get_rid()]
+	var space := me.get_world_3d().direct_space_state
+	if not space.intersect_shape(q, 1).is_empty():
+		return 0.0
+	return way.length() * space.cast_motion(q)[0]
+
+
+## --gorge-no-beams: the faces of the bridge's solid that are its cross beams' taken out of it; how many.
+func _no_beams() -> int:
+	var n_out := 0
+	for cs in get_tree().root.find_children("*", "CollisionShape3D", true, false):
+		var shape := (cs as CollisionShape3D).shape as ConcavePolygonShape3D
+		if shape == null or (cs as Node3D).global_position.distance_to(Vector3(BRIDGE_X, 0.0, MAIN)) > 1.0:
+			continue
+		var kept := PackedVector3Array()
+		var faces := shape.get_faces()
+		for f in range(0, faces.size(), 3):
+			var beam := true
+			for v in 3:
+				var at: Vector3 = (cs as Node3D).global_transform * faces[f + v] - Vector3(BRIDGE_X, 0.0, MAIN)
+				var nth := (at.x - BEAM_FIRST) / BEAM_BAY
+				beam = beam and at.y > BEAM_Y.x - 0.02 and at.y < BEAM_Y.y + 0.02 and absf(nth - roundf(nth)) * BEAM_BAY < 0.13 and absf(at.z) < 8.7
+			if beam:
+				n_out += 1
+			else:
+				kept.append_array([faces[f], faces[f + 1], faces[f + 2]])
+		if kept.size() != faces.size():
+			var made := ConcavePolygonShape3D.new()
+			made.set_faces(kept)
+			(cs as CollisionShape3D).shape = made
+	return n_out
 
 
 # G16: a motorboat from north of Main Street's bridge, under both bridges, out onto the lake and back.
@@ -1104,7 +1239,7 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	if multiplayer.is_server():
 		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
-		var want := {"": 20 if alone else 21, "road": 1, "south": 5, "park": 4}.get(only, 1) as int
+		var want := {"": 22 if alone else 23, "road": 1, "south": 5, "park": 5}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)
