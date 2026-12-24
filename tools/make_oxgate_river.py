@@ -168,6 +168,9 @@ WALK = 29.43                                    # the bridge's walks, as the gam
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
 STAIR_AT = (-8104.0, -2.0 if BREAK == "stair" else PARK, 7966.5)    # the stair's middle, and its foot's height (art/oxgate_gorge_stair.py)
 STAIR_LEN, STAIR_RISE = 84.0, 28.43             # its length, and its rise from the park to the walk; 3 m level at each end
+STAIR_FLIGHTS = (22, 21, 22, 21, 21, 22, 22, 22)                 # its flights, in steps of 0.33 m, and the landings between them
+STAIR_LANDINGS = (2.80, 2.60, 3.60, 2.70, 3.00, 3.40, 2.81)
+STAIR_TREAD = 0.33
 LANDING = (-8063.0, -8061.0, 7961.0, 7968.46)   # the stone landing at the stair's head, part of the bridge's model: x west to east, z north to south
 BRIDGE_AT = (-8253.5, 0.0, MAIN)                # where the bridge's model stands: the water's level under the bridge's middle (art/oxgate_gorge_bridge.py)
 BRIDGE_ENDS = (-8444.0, -8063.0)                # its railings, land to land
@@ -598,9 +601,19 @@ def bridge(ways, land):
 
 
 def stair_y(x):
-    """The stair's walking line at x: level for 3 m at each end, straight between (its landings and flights are within 0.6 m of that)."""
-    u = (x - (STAIR_AT[0] - STAIR_LEN / 2 + 3.0)) / (STAIR_LEN - 6.0)
-    return STAIR_AT[1] + STAIR_RISE * min(1.0, max(0.0, u))
+    """The stair's walking line at x: level for 3 m at each end, and its flights and landings between, as art/oxgate_gorge_stair.py builds them."""
+    at, y = STAIR_AT[0] - STAIR_LEN / 2 + 3.0, STAIR_AT[1]
+    if x <= at:
+        return y
+    for n, level in zip(STAIR_FLIGHTS, STAIR_LANDINGS + (3.0,)):
+        run, up = n * STAIR_TREAD, n * STAIR_RISE / sum(STAIR_FLIGHTS)
+        if x < at + run:
+            return y + up * (x - at) / run
+        at, y = at + run, y + up
+        if x < at + level:
+            return y
+        at += level
+    return y
 
 
 def cells():

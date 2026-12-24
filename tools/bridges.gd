@@ -49,6 +49,7 @@ const BESIDE := 0.6                # a deck's end over the land: the land beside
 const CRASH_ANGLE := 30.0        # degrees off the road's line
 const CRASH_RUN := 9.0           # metres the car runs before the rail
 const CRASH_WATCH := 3.0         # seconds watched after it is sent
+const TOUCH := 2.3                 # a sedan's middle within this of the rail's line has touched it: its corner is 1.9 m ahead of its middle at CRASH_ANGLE, and the rail's face stands inside the line
 const RAIL_END := 2.0            # metres from each end of the deck for the end crashes
 const TRAFFIC := 12
 const UNDER_TRAFFIC := 20         # the crowd while the way underneath is watched
@@ -386,7 +387,8 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 			where_low = v.global_position
 	# (Codex, Crucible 948: a car that comes to within 3 m of the rail's line at a crawl, or stopped, has crashed into
 	# nothing. It reached the rail only at half the crash's speed or more; under that the crash is tried again.)
-	var reached := at_rail >= CRASH_SPEED * 0.5
+	# (Codex, be55c8b52: nor has one that came on at speed and stopped 2 m short of it.)
+	var reached := at_rail >= CRASH_SPEED * 0.5 and out > -TOUCH
 	# Windows 674: a deck's end may lie over the land (Oxgate's bridge at Main runs 13 m on from its abutment to Water
 	# Street). A car that leaves the road there is on the ground beside it, as beside any road: no drop, so no rail is
 	# asked for. BESIDE is the most the land may lie under the deck's top for that.

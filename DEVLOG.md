@@ -86625,9 +86625,10 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 **What changed** (Codex's reviews of Windows 728 to 763):
 - `tools/bridges.gd` drives Main Street's bridge (`row_5_1`) and Bottom Road's (`row_6_1`) in its regular list, with the five it had. The sweep's second row, now `bridges_gorge_back`, drives both the other way; it had only Bottom Road's.
 - **A drive ends 10 m past the deck, on the land**, never more than 0.5 m under the road there. It used to end when the car turned to its next road, up to 9 m before the deck did (stricter). Fault `--bridges-break=end`: the deck is taken away in those last metres.
-- **The rails.** A car that leaves a deck's end onto land beside it was counted with those the rail stopped. The line now says how many the rail itself stopped over a drop, and wants one at least on each side (stricter). `--bridges-no-rails` joins the sweep.
+- **The rails.** A car that leaves a deck's end onto land beside it was counted with those the rail stopped. The line now says how many the rail itself stopped over a drop, and wants one at least on each side (stricter). `--bridges-no-rails` joins the sweep. A car that came on at speed and stopped 2 m short of the rail passed; its middle must now come within 2.3 m of the rail's line, which is its corner on the rail (stricter).
+- `tools/make_oxgate_river.py` measures the bluff stair over its bank along its eight flights and seven landings, not along a straight slope up to 1.1 m off them: 0.00 to 2.88 m over the bank.
 
-**Verified.** OWED: nothing of this has been run in the game yet.
+**Verified.** The stair's line in `OXGATE_RIVER` passes, and fails with `stair`. The bridge check is OWED: it has not been run in the game yet.
 
 **Not verified.** The sweep's longer limits (1200 s and 600 s) are estimates.
 
