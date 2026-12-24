@@ -647,9 +647,12 @@ func _deck() -> void:
 	var walked: bool = legs[0]["arrived"] and legs[1]["arrived"]
 	var worst: float = minf(legs[0]["worst"], legs[1]["worst"])
 	var most: float = maxf(legs[0]["most"], legs[1]["most"])
-	_say(walked and absf(decked - 500.0) < 1.0 and low > 7.5 and worst > -0.5 and most < 0.6,
+	_say(walked and absf(decked - 500.0) < 1.0 and low > 7.5 and worst > -DECK_OFF and most < DECK_OFF,
 		"B7 row_4_1 over the river on a plain deck: %.0f m of deck in %d spans, %.1f m clear over the water at the least (a boat wants 7.5); a person runs it from 20 m before one end to 20 m past the other: east to (%.0f), %.0f s, west to (%.0f), %.0f s, %.2f to %.2f m against its surface and the land's at the joins" % [
 			decked, spans, low, legs[0]["x"], legs[0]["t"], legs[1]["x"], legs[1]["t"], worst, most])
+
+
+const DECK_OFF := 0.1                # a runner's feet are this near the road's own height all the way over, metres (measured: 0.01)
 
 
 ## A run over row_4_1's deck, east (1) or west (-1), its feet against the road's own height all the way: over the deck the straight line
@@ -673,6 +676,7 @@ func _cross_deck(way: float) -> Dictionary:
 	Input.action_press("move_fwd")
 	Input.action_press("sprint")
 	var got := {"arrived": false, "t": 0.0, "x": 0.0, "worst": INF, "most": -INF}
+	var fell := false
 	while got["t"] < 140.0:
 		await get_tree().physics_frame
 		got["t"] += 1.0 / 60.0
@@ -680,12 +684,13 @@ func _cross_deck(way: float) -> Dictionary:
 		if (px - stop) * way > 0.0:
 			got["arrived"] = true
 			break
-		if "--bigriver-break=gap" in OS.get_cmdline_user_args() and int(got["t"] * 60.0) % 30 == 1:
+		if "--bigriver-break=gap" in OS.get_cmdline_user_args() and (px - start) * way > 60.0 and not fell:      # (at a place, 40 m out on the deck, never at a time: from there on whatever stands of it goes, every step)
 			for d: Node in main.get_tree().root.find_children("WayDecks", "", true, false):
 				d.get_parent().remove_child(d)
 				d.queue_free()
 		var want: float = lerpf(y0, y1, (px + 8950.0) / 500.0) if px > -8950.0 and px < -8450.0 else float(city.height(px, 6350.0))
 		var over: float = me.global_position.y - want
+		fell = fell or over < -2.0
 		if me.is_on_floor() or over < -0.5:
 			got["worst"] = minf(got["worst"], over)
 			got["most"] = maxf(got["most"], over)
@@ -710,13 +715,15 @@ func _pictures() -> void:
 	cam.far = 4000.0
 	cam.fov = 65.0
 	main.add_child(cam)
-	var views := [["r02_to_the_split", Vector3(-8520.0, 44.0, 6000.0), Vector3(-8730.0, 0.0, 5620.0)],
+	var views := [["r02_bridge_from_the_water", Vector3(-8697.0, 1.8, 6200.0), Vector3(-8697.0, 14.0, 6350.0)],
+		["r02_bridge_from_the_bank", Vector3(-8600.0, 0.0, 6400.0), Vector3(-8690.0, 12.0, 6350.0)],
+		["r02_to_the_split", Vector3(-8520.0, 44.0, 6000.0), Vector3(-8730.0, 0.0, 5620.0)],
 		["r02_the_deck", Vector3(-8990.0, 48.0, 6470.0), Vector3(-8560.0, 16.0, 6330.0)],
 		["r01_up_the_river", Vector3(-8226.0, 30.0, 7660.0), Vector3(-8440.0, 0.0, 6960.0)],
 		["r01_the_bend", Vector3(-8330.0, 38.0, 7290.0), Vector3(-8560.0, 0.0, 6760.0)]]
 	for v: Array in views:
 		var at: Vector3 = v[1]
-		await _put(Vector3(at.x, _h(at.x, at.z) + 1.0, at.z), Vector3(0, 0, -1))
+		await _put(Vector3(at.x, maxf(_h(at.x, at.z) + 1.0, 0.2), at.z), Vector3(0, 0, -1))
 		me.visible = false
 		cam.look_at_from_position(Vector3(at.x, maxf(at.y, _h(at.x, at.z) + 3.0), at.z), v[2], Vector3.UP)
 		cam.current = true

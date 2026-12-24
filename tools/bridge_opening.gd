@@ -6,12 +6,15 @@ extends Node
 ##     ... --opening-all                 every road's deck over water on the map, only measured
 ##     ... --opening-break=column        a made fault: a column 1.4 m thick stood in the middle of each channel: must FAIL
 ##     ... --opening-break=west, =east   the same 20 m back or on along the deck from the middle: each must FAIL
+##     ... --opening-break=ghost         a made fault: the same column with a solid and nothing drawn, 10 m past the last one: must FAIL
 ## Along a deck, every half metre: is the water under it (over its whole width) open from 0.4 m to 6 m over the surface
 ## (under a low deck to 1.6 m below its road, and that height is said)? A place is
 ## shut where a solid of the world stands in it, or where the ground comes up through the water. The open runs lie between columns and banks.
+## And each column in the water is as solid as it is drawn: level rays along the deck, 3 m over the water, meet the solid and the drawn
+## mesh at the same place, or neither.
 ## Ends with OPENING: PASS or FAIL.
 
-const WANT := [["row_4_1", Vector2(-8697.0, 6350.0), 83.0]]      # the road, where its channel's middle is, the metres it must be open, half of them each way
+const WANT := [["row_4_1", Vector2(-8697.0, 6350.0), 87.0, 43.0]]      # the road, where its channel's middle is, the metres it must be open there from column to column, and the metres on its narrow side
 const STEP := 0.5
 const LOW := 0.4
 const HIGH := 6.0
@@ -35,7 +38,7 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
-	var jobs: Array = []             # [road, its deck (x, y, z each), the channel's middle or INF, the width wanted or 0]
+	var jobs: Array = []             # [road, its deck (x, y, z each), the channel's middle or INF, the width wanted or 0, and on its narrow side]
 	var all := "--opening-all" in OS.get_cmdline_user_args()
 	var places: Array = []
 	for arg in OS.get_cmdline_user_args():
@@ -55,9 +58,9 @@ func run(m: Node) -> void:
 			if places.is_empty():
 				for t: Array in WANT:
 					if t[0] == w["name"] and _off(deck, t[1]) < 30.0:
-						jobs.append([w["name"], deck, t[1], t[2]])
+						jobs.append([w["name"], deck, t[1], t[2], t[3]])
 	for j: Array in jobs:
-		await _measure(j[0], j[1], j[2], j[3])
+		await _measure(j[0], j[1], j[2], j[3], j[4] if j.size() > 4 else 0.0)
 	var want: int = WANT.size() if places.is_empty() and not all else 1
 	print("OPENING: %s" % ("PASS (%d bridges)" % said if failed == 0 and said >= want else "FAIL (%d failed, %d of %d bridges)" % [failed, said, want]))
 	await get_tree().create_timer(0.3).timeout
@@ -100,7 +103,7 @@ func _deep(p: Vector2) -> bool:
 	return float(city.height(p.x, p.y)) < float(city.water_at(p.x, p.y)) - DEEP
 
 
-func _measure(road: String, deck: Array, channel: Vector2, wanted: float) -> void:
+func _measure(road: String, deck: Array, channel: Vector2, wanted: float, wanted_side: float) -> void:
 	var line: Array = []             # [metres along, the place (Vector3), the way on]
 	var total := 0.0
 	for n in deck.size() - 1:
@@ -180,6 +183,23 @@ func _measure(road: String, deck: Array, channel: Vector2, wanted: float) -> voi
 		open.append([from, last])
 	if has_node("Made"):
 		get_node("Made").free()
+	var apart := 0.0                 # the most a column's solid and its drawing are from each other, along the rays
+	var apart_at := Vector2.ZERO
+	var rays := 0
+	if channel != Vector2.INF:
+		for c: Array in columns:
+			var one := await _as_drawn(line, (c[0] + c[1]) / 2.0)
+			rays += int(one[1])
+			if one[0] >= apart:
+				apart = one[0]
+				apart_at = c[2]
+		if "--opening-break=ghost" in OS.get_cmdline_user_args():
+			_column(line, float(columns[-1][1]) + 10.0)
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			var one := await _as_drawn(line, float(columns[-1][1]) + 10.0)
+			rays += int(one[1])
+			apart = maxf(apart, one[0])
 	var widest := [0.0, 0.0]
 	var here := [middle, middle]
 	for o: Array in open:
@@ -188,7 +208,8 @@ func _measure(road: String, deck: Array, channel: Vector2, wanted: float) -> voi
 		if o[0] <= middle and middle <= o[1]:
 			here = o
 	var even := 2.0 * minf(middle - here[0], here[1] - middle)
-	var ok := wanted <= 0.0 or (bare == 0 and even >= wanted)
+	var solid_ok := apart <= 0.05 and (columns.is_empty() or rays > 0)
+	var ok: bool = wanted <= 0.0 or (bare == 0 and here[1] - here[0] >= wanted and even / 2.0 >= wanted_side and solid_ok)
 	said += 1
 	failed += int(not ok)
 	var where := func(d: float) -> String:
@@ -196,10 +217,45 @@ func _measure(road: String, deck: Array, channel: Vector2, wanted: float) -> voi
 			if q[0] >= d:
 				return "(%.0f, %.0f)" % [q[1].x, q[1].z]
 		return "the end"
+	if channel != Vector2.INF:
+		print("OPENING %s the columns are as solid as they are drawn: %d rays met one, the solid and the drawing at most %.2f m apart, at (%.0f, %.0f)" % ["ok" if solid_ok else "FAIL", rays, apart, apart_at.x, apart_at.y])
 	print("OPENING %s %s at %s: %.0f m of deep water under the deck, %d columns in it%s; the widest open run %.1f m, from %s to %s; about the channel's middle at %s it is open %.1f m, %.1f m on its narrow side%s%s" % ["measured" if wanted <= 0.0 else "ok" if ok else "FAIL",
 		road, where.call(middle), last - first, columns.size(), "" if columns.is_empty() else " (at %s)" % ", ".join(columns.map(func(c): return "(%.0f, %.0f) %.1f m thick" % [c[2].x, c[2].y, c[1] - c[0] + STEP])),
 		widest[1] - widest[0], where.call(widest[0]), where.call(widest[1]), where.call(middle), here[1] - here[0], even / 2.0,
-		("" if wanted <= 0.0 else " (%.1f m wanted, half of it each way)" % wanted) + "; %.1f m of height at the least" % room, "" if bare == 0 else "; %d places WITH NO DECK overhead" % bare])
+		("" if wanted <= 0.0 else " (%.1f m wanted, and %.1f m on the narrow side)" % [wanted, wanted_side]) + "; %.1f m of height at the least" % room, "" if bare == 0 else "; %d places WITH NO DECK overhead" % bare])
+
+
+## Level rays along the deck at a column, every 0.25 m across it: [the most the solid and the drawn are apart, how many rays met either].
+func _as_drawn(line: Array, d: float) -> Array:
+	var at: Array = line[0]
+	for q: Array in line:
+		if q[0] <= d:
+			at = q
+	await _stand(at[1])
+	var way := Vector3(at[2].x, 0.0, at[2].y)
+	var side := Vector3(-at[2].y, 0.0, at[2].x)
+	var from := Vector3(at[1].x, float(city.water_at(at[1].x, at[1].z)) + 3.0, at[1].z) - way * 6.0
+	var drawn: Array = []            # [the mesh's triangles, from the world to its own place]
+	for m: MeshInstance3D in main.get_tree().root.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh != null and m.is_visible_in_tree() and (m.global_transform * m.get_aabb()).grow(0.1).has_point(from + way * 6.0):
+			drawn.append([m.mesh.generate_triangle_mesh(), m.global_transform.affine_inverse()])
+	var most := 0.0
+	var met := 0
+	for i in range(-20, 21):
+		var a := from + side * (i * 0.25 + 0.01)
+		var hit: Dictionary = me.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, a + way * 12.0, 1, [me.get_rid()]))
+		var solid: float = (hit["position"] as Vector3).distance_to(a) if not hit.is_empty() else 99.0
+		var seen := 99.0
+		for one: Array in drawn:
+			if one[0] == null:
+				continue
+			var there: Dictionary = (one[0] as TriangleMesh).intersect_segment(one[1] * a, one[1] * (a + way * 12.0))
+			if not there.is_empty():
+				seen = minf(seen, ((one[1] as Transform3D).affine_inverse() * (there["position"] as Vector3)).distance_to(a))
+		if solid < 90.0 or seen < 90.0:
+			met += 1
+			most = maxf(most, absf(solid - seen))
+	return [most, met]
 
 
 func _column(line: Array, middle: float) -> void:
