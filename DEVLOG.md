@@ -88556,6 +88556,32 @@ These are points 3 to 6 of the independent review of Iteration 1101, by its numb
 
 **Not verified.** The 35 older guards were not taken out one at a time again since Iteration 1120. Windows.
 
+## Iteration 1126 (2026-12-24 00:55): Every model of Oxgate's south side can be built again from the repository
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.994
+
+**What a player sees.** On seven buildings of Oxgate, some corners are shaded otherwise: the bank on the east side, the garden centre, the main bar, the Mile Road grocery, the pawn shop, the Post Street shops and the roadside bar. The largest change is on the garden centre, where the strip of wall between the sign HAY AND FEED and the door is light now and was dark. The plain farmhouse's small board reads PICK UP AT 7 for COLLECT AT 7. From far off the seven wear pictures made again, different by a few levels, and the far-view colour of a few buildings moves by one or two levels. Nothing else is meant to look different.
+
+**What was wrong.** Iterations 1101, 954 and 964 brought models, and not the scripts that had made them. `art/build.py` on main made older buildings than the ones that stand, or stopped.
+- Of the 28 model files Iteration 1101 brought, 15 were what main's scripts make and 13 were newer: the painted ranch house in its three looks and the farmhouse's far model (seven files), and the South School, the Viaduct shops and the Bottom Road stores, near and far. None was older.
+- **Iteration 1111 is wrong on this.** Its backlog says that seven house models are older than main's. The scripts were the older half; the models stay.
+- Eight models could not be built at all, because `art/lib/oc_painter_civic.py` was an earlier version: the bait stall, the boat and caravan sales, the chicken drive-thru, the filling garage, the filling station, the main bar, the pawn shop and the roadside bar. With the later one the first five come out byte for byte as on main. The other three are among the seven above and are built again here.
+
+**What came.** New: `art/kit_fair_stand_painted.py`, `art/oxgate_fair_barn_painted.py`, `art/oxgate_fair_gate_painted.py`, `art/lib/oc_bits.py`, `art/lib/oc_cutout.py`. Later versions: `art/lib/oc_painter_civic.py`, `art/oxgate_south_school.py`, `art/kit_ranch_house_painted.py`, `art/kit_farmhouse_painted.py`. Three files that Iteration 1101 brought and did not name as new: `art/lib/oxgate_paint.py`, `art/lib/look_paint.py`, and `art/oxgate_mill_church_hall.py`, which the south church, the grandstand and the two fair barns take parts from.
+
+**The far view.** `tools/make_painted_json.py` was run again, so `mods/base/painted.json` follows. The far-view colour moves by one or two levels on the bank, the grocery and the pawn shop, and on three that main had left out of date: the glass works' batch house, the 1920s office block and the east side's school. The Post Street shops' far windows are the same 31, written for a picture four times the size, like the other far lists.
+
+**Verified.**
+- The seven models, their far ones and the farmhouse against main's, corner by corner: SAME_SHAPE: PASS (run on main 5ccabad33). Shape, solid parts and places on the sheet are the same. In the seven, 553 of 20,109 corners have another shade, by 0.71 of full light at most, and 106 flat faces are cut along the other diagonal. No corner of their far versions or of the farmhouse changed shade; their pictures did. With one corner moved 1 cm: SAME_SHAPE: FAIL (1 models).
+- The painted windows and far colours: PAINTED WINDOWS: PASS , 434 models, and all 159 placed in blocks (run on main 5ccabad33).
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** How it looks in play. A picture before and after of the garden centre was made in Blender, not in the game. The rebuilds behind "What was wrong" were made and compared by hand before this landing, with no record of a run; after Iteration 1110 changed `art/lib/oc_build.py`, only the garden centre, the South School and the ranch house were built again. It is not yet true that every model on main builds again from main: the east side's school (`oxgate_southeast_school`, Windows 770 to 772) comes out with 213 of its 5,942 corners shaded otherwise, cause not known.
+
+**Backlog.** The east side's school does not build again as it stands on main: find out why. A check that a model on main is what its script on main makes: Wren's makers-clean check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

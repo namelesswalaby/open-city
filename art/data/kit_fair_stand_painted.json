@@ -1,0 +1,35 @@
+{
+  "bytes": 147428,
+  "triangles_drawn": 152,
+  "surfaces_drawn": 2,
+  "triangles_solid": 144,
+  "vertices_drawn": 304,
+  "images": [
+    {
+      "size": [
+        1024,
+        448
+      ],
+      "png_bytes": 123431,
+      "video_memory_rgba8_kb": 2389,
+      "video_memory_bc1_kb": 299
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_fair_stand_painted",
+  "file": "mods/base/models/kit_fair_stand_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The county fair food stand, painted: red boards and cream trim, the serving flap with lit bulbs, counter, fryer and drink cooler, a tin shed roof, back door and a blank menu board. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_fair_stand."
+}

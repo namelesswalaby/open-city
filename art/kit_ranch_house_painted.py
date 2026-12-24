@@ -159,7 +159,7 @@ def front(w, st):
             jar(r, w.x(-3.55 + i * 0.44), y + 0.62, 0.20)
         r.fill("#8a5d38", w.box(-3.92, -1.18, SILL + 0.62, SILL + 0.66))
         jar(r, w.x(-6.85), y, 0.2)
-        notice(w, -0.42, 1.72, 1.30, 0.66, (("HONEY", 0.26), ("PAY IN TIN", 0.13)), "#f6dc7a")
+        notice(w, -0.42, 1.72, 1.30, 0.66, (("HONEY", 0.26), ("PAY IN JAR", 0.13)), "#f6dc7a")
         x = w.x(2.22)                                                            # the suit, hung to air, and its veil
         r.shade(r.poly([(x - 0.26, 0.55), (x + 0.36, 0.55), (x + 0.30, 1.85), (x - 0.20, 1.85)]), SOOT, 0.35)
         for d in (-1, 1):
@@ -577,12 +577,12 @@ def outside(k, p, st, far, hits):
     # what is left outside
     if who == "bees":
         for z0, top in ((3.55, 0.90), (2.55, 0.63), (1.55, 0.90)):
-            k.box(8.86, 9.36, 0.0, top, z0, z0 + 0.5, p["hive"].uv(0, 0.9 - top, 0.55, 0.9), "SE" if far else "NSEU", uvs={"U": p["top"].uv()})
-            hits.append(((9.11, top / 2, z0 + 0.25), (0.50, top, 0.50)))
-        k.box(3.45, 4.00, 0.0, 0.90, GZ1 + 0.04, GZ1 + 0.50, p["hive"].uv(), "SU" if far else "SEWU", uvs={"U": p["top"].uv()})
-        hits.append(((3.725, 0.45, GZ1 + 0.27), (0.55, 0.90, 0.46)))
+            k.box(8.80, 9.24, 0.0, top, z0, z0 + 0.5, p["hive"].uv(0, 0.9 - top, 0.55, 0.9), "SE" if far else "NSEU", uvs={"U": p["top"].uv()})
+            hits.append(((9.02, top / 2, z0 + 0.25), (0.44, top, 0.50)))
+        k.box(3.45, 4.00, 0.0, 0.90, GZ1 + 0.01, GZ1 + 0.47, p["hive"].uv(), "SU" if far else "SEWU", uvs={"U": p["top"].uv()})
+        hits.append(((3.725, 0.45, GZ1 + 0.24), (0.55, 0.90, 0.46)))
     elif who == "trains":
-        x, z = 9.25, 5.55
+        x, z = 8.70, 5.55
         k.box(x - 0.07, x + 0.07, 0.0, 2.30, z - 0.07, z + 0.07, p["post"].uv(), "S" if far else "NSEW")
         hits.append(((x, 1.15, z), (0.14, 2.30, 0.14)))
         for i, d in enumerate((1, -1)):                                          # the two boards of the sign, crossed
@@ -594,9 +594,9 @@ def outside(k, p, st, far, hits):
                 k.quad([q[1], q[0], q[3], q[2]], p["top"].uv())
         k.south(x - 0.30, x + 0.30, 1.25, 1.55, z + 0.08, p["lamp"].uv())
     else:
-        x0, x1, z0, z1 = 8.95, 9.95, 2.90, 4.10
+        x0, x1, z0, z1 = -7.90, -6.90, 4.15, 5.25
         m = (x0 + x1) / 2
-        k.box(x0, x1, 0.0, 0.70, z0, z1, p["kennel"].uv(0, 0, 1.0, 0.70), "SE" if far else "NSE", uvs={"N": p["dark"].uv()})
+        k.box(x0, x1, 0.0, 0.70, z0, z1, p["kennel"].uv(0, 0, 1.0, 0.70), "SE" if far else "NSEW", uvs={"N": p["dark"].uv()})
         k.quad([(x0, 0.70, z1), (x1, 0.70, z1), (m + 0.01, 0.95, z1), (m - 0.01, 0.95, z1)], p["kennel"].uv(0, 0.70, 1.0, 0.95))
         for d in (-1, 1):
             a, b = (z1 + 0.06, z0) if d > 0 else (z0, z1 + 0.06)
@@ -633,10 +633,10 @@ def inside(k, p, st, hits):
     cup, top, sofa = p["cupboard"].uv(), p["top"].uv(), p["sofa"].uv()
     k.box(-0.35, 2.05, y0, 1.18, -2.56, -1.84, cup, "NSEW")
     k.box(-0.40, 2.10, 1.18, 1.24, -2.60, -1.80, top, "NSEWU")
-    k.box(-3.6, -1.6, 0.94, 1.02, 0.20, 1.30, tm, "NSEWUD", uvs={"U": p["table"].uv()})
-    for x in (-3.45, -1.75):
+    k.box(-3.25, -1.25, 0.94, 1.02, 0.20, 1.30, tm, "NSEWUD", uvs={"U": p["table"].uv()})
+    for x in (-3.10, -1.40):
         k.box(x - 0.05, x + 0.05, y0, 0.94, 0.35, 1.15, tm, "NSEW")
-    hits.append(((-2.6, 0.65, 0.75), (2.0, 0.76, 1.1)))
+    hits.append(((-2.25, 0.65, 0.75), (2.0, 0.76, 1.1)))
     k.box(-3.9, -1.5, y0, 0.70, 2.60, 3.30, sofa, "NEWU")
     k.box(-3.9, -1.5, 0.70, 1.15, 3.10, 3.30, sofa, "NEWU")
     hits.append(((-2.7, 0.60, 2.95), (2.4, 0.66, 0.70)))

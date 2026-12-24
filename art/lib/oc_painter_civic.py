@@ -967,6 +967,33 @@ class Civic(Build):
                     seen[key] = c
                 out.append(np.clip(seen[key] * rgb([p.tint] * 3 if isinstance(p.tint, (int, float)) else p.tint), 0, 1))
             p.shade = out
+        self._joined()
+
+    def _joined(self):
+        """Where a short piece of wall (over a door, under a window) meets a taller one beside it, it takes the shade the
+        taller one has at that height, so the two read as one wall."""
+        edges = {}
+        for p in self.polys:
+            n = _normal(p.pts)
+            if abs(n[1]) > 0.1:
+                continue
+            for i, q in enumerate(p.pts):
+                w, j = p.pts[(i + 1) % len(p.pts)], (i + 1) % len(p.pts)
+                if abs(q[0] - w[0]) + abs(q[2] - w[2]) < 0.002 and abs(q[1] - w[1]) > 0.05:
+                    key = (round(q[0], 2), round(q[2], 2), round(n[0], 1), round(n[2], 1), p.inside)
+                    edges.setdefault(key, []).append((abs(q[1] - w[1]), q[1], w[1], p, i, j))
+        for some in edges.values():
+            some.sort(key=lambda e: -e[0])
+            for _, _, _, p, i, j in some[1:]:
+                for v in (i, j):
+                    y = p.pts[v][1]
+                    for _, y0, y1, r, a, c in some:
+                        if r is p:
+                            break
+                        if min(y0, y1) + 0.01 < y < max(y0, y1) - 0.01 and r.tint == p.tint:
+                            t = (y - y0) / (y1 - y0)
+                            p.shade[v] = np.array(r.shade[a]) * (1 - t) + np.array(r.shade[c]) * t
+                            break
 
     @staticmethod
     def _apart(polys):
@@ -1025,6 +1052,57 @@ class Civic(Build):
             obj.data.materials.append(op.painted_material(role, image, (tints or {}).get(role)))
         return obj
 
+    def _unflicker(self, step=0.004, rounds=5):
+        """Where two seen faces lie in one place and look the same way, the smaller stands a few millimetres proud,
+        so the two no longer flicker. Only the painted faces move: the solid shape, its doors and floors are not touched."""
+        def cut(poly, a, b):
+            side = [(b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) for p in poly]
+            out = []
+            for i, p in enumerate(poly):
+                j = (i + 1) % len(poly)
+                if side[i] >= 0:
+                    out.append(p)
+                if side[i] * side[j] < 0:
+                    t = side[i] / (side[i] - side[j])
+                    out.append(tuple(p[k] + t * (poly[j][k] - p[k]) for k in (0, 1)))
+            return out
+
+        def area(p):
+            return sum(p[i - 1][0] * p[i][1] - p[i][0] * p[i - 1][1] for i in range(len(p))) / 2
+
+        for _ in range(rounds):
+            planes = {}
+            for p in self.polys:
+                n = _normal(p.pts)
+                n = n / np.linalg.norm(n)
+                drop = int(np.argmax(np.abs(n)))
+                flat = [tuple(float(q[k]) for k in range(3) if k != drop) for q in p.pts]
+                flat = flat if area(flat) > 0 else flat[::-1]
+                tris = [[flat[0], flat[i], flat[i + 1]] for i in range(1, len(flat) - 1)]
+                planes.setdefault(tuple(np.round(n, 2) + 0.0), []).append((float(np.dot(n, p.pts[0])), abs(area(flat)), n, tris, p))
+            lift = {}
+            for group in planes.values():
+                group.sort(key=lambda g: g[0])
+                for i, a in enumerate(group):
+                    for b in group[i + 1:]:
+                        if b[0] - a[0] > 0.002:
+                            break
+                        over = 0.0
+                        for s in a[3]:
+                            for t in b[3]:
+                                c = s if area(s) > 0 else s[::-1]
+                                t = t if area(t) > 0 else t[::-1]
+                                for j in range(3):
+                                    c = cut(c, t[j - 1], t[j]) if c else c
+                                over += abs(area(c)) if len(c) > 2 else 0.0
+                        if over > 0.002:
+                            small = a if a[1] <= b[1] else b
+                            lift[id(small[4])] = (small[4], small[2])
+            if not lift:
+                return
+            for p, n in lift.values():
+                p.pts = [tuple(float(q[k] + step * n[k]) for k in range(3)) for q in p.pts]
+
     def finish(self, notes, tints=None, shots=(("front", 35, 14), ("back", 205, 18)), middle=None, zoom=1.0, far=None, far_size=(512, 256), inside="inside", tint_at=None, eyes=()):
         """Everything after the last shape: paint, shade, the .glb and its record, the two pictures, the far model."""
         import bpy
@@ -1036,6 +1114,8 @@ class Civic(Build):
         used = sum((r.w + (0 if r.wrap else 16)) * (r.h + 16) for r in self.sheet.pieces) / self.sheet.w
         self.sheet.save(png)
         self.bake(tint_at=tint_at)
+        if getattr(self, "unflicker", False):
+            self._unflicker()
         seen = [self._object(self.name, [p for p in self.polys if not p.inside], self.sheet, png, tints)]
         if any(p.inside for p in self.polys):
             seen.append(self._object(inside, [p for p in self.polys if p.inside], self.sheet, png, tints))
@@ -1993,6 +2073,20 @@ def rack_of(r, goods, rows=4, steel="#b4b9ba", dark="#2e2c2a"):
         r.fill(steel, r.box(x, 0.05, x + 0.045, r.mh))
 
 
+def stained(r, x0, y0, x1, y1, cols, rows, tones=("#e0a43a", "#d98a2e", "#e8c060", "#c9702c", "#efd58a"), odd="#5f8f8a", within=1.0, lead="#2a2420"):
+    """Coloured glass in lead: small panes of `tones`, and here and there an `odd` one. within: a mask to keep to."""
+    w, h = (x1 - x0) / cols, (y1 - y0) / rows
+    for i in range(cols):
+        for j in range(rows):
+            a, c = x0 + w * i, y0 + h * j
+            r.fill(odd if r.rng.random() < 0.08 else tones[int(r.rng.integers(len(tones)))], r.box(a, c, a + w, c + h) * within)
+            r.light(r.poly([(a, c), (a + w * 0.4, c), (a + w, c + h), (a + w * 0.6, c + h)]) * within, "#fff6d8", r.rng.uniform(0.0, 0.35))
+    for i in range(cols + 1):
+        r.fill(lead, r.box(x0 + w * i - 0.012, y0, x0 + w * i + 0.012, y1) * within)
+    for j in range(rows + 1):
+        r.fill(lead, r.box(x0, y0 + h * j - 0.012, x1, y0 + h * j + 0.012) * within)
+
+
 def drawers(r, colour="#8d9490", cols=5, rows=4, handle="#d5d8d4"):
     """Filing cabinets, side by side."""
     w, h = r.mw / cols, r.mh / rows
@@ -2036,7 +2130,8 @@ class old:
         return tuple(gap) + (out, in_)
 
     @staticmethod
-    def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=0.3, line=None, out=1, solid=True, seen=True, glazed=(), base=0.0, skip_out=()):
+    def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=0.3, line=None, out=1, solid=True, seen=True, glazed=(), base=0.0, skip_out=(), line_top=None):
+        """line_top: where the inner face stops, at the ceiling, when a parapet carries the outer one up past a flat roof."""
         gaps = [old.pics(b, tuple(g)) if g in glazed else tuple(g) for g in gaps]
         mat, line = _n(mat), _n(line)
         slope = isinstance(top, (list, tuple))
@@ -2069,7 +2164,7 @@ class old:
         if low > bottom:
             b.wall(along, at, a, c, bottom, low, out, mat, gaps=flat, t=t, solid=solid, base=base, skip_out=skip_out)
             if line:
-                for y0, y1, foot in bands(bottom, low):
+                for y0, y1, foot in bands(bottom, min(low, line_top or low)):
                     b.wall(along, at, a, c, y0, y1, out, None, line, gaps=flat, t=t, solid=False, reveal=None, line_base=foot)
         if slope:
             P = [q for q in top if a - 1e-6 <= q[0] <= c + 1e-6]

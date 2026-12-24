@@ -199,7 +199,7 @@ def ell_wall(w, st, which):
         w.doorway(2.60, 1.05, 0.0, 2.60, st, "mudroom doorway", hall=mix(st["paper2"], "#3a2a1c", 0.5))
         oh.lantern(w, 1.55, 2.20)
         if who == "eggs":
-            board(r, w.x(4.2), 1.75, 1.05, 0.45, (("COLLECT AT 7", 0.10),), "#f8e8b8", "#5a2a1c")
+            board(r, w.x(4.2), 1.75, 1.05, 0.45, (("PICK UP AT 7", 0.10),), "#f8e8b8", "#5a2a1c")
         else:
             kite(r, w.x(4.25), 2.0, 0.55, BRIGHT[2], BRIGHT[0])
     elif which == "east":

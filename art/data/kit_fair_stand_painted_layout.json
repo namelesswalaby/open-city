@@ -1,0 +1,18 @@
+{"size": [1024, 448], "pieces": [
+{"name": "front", "rect": [8, 40, 360, 205], "wrap": false, "metres": [5.0, 2.85]},
+{"name": "west side", "rect": [384, 40, 168, 160], "wrap": false, "metres": [3.0, 2.85]},
+{"name": "east side", "rect": [568, 40, 168, 160], "wrap": false, "metres": [3.0, 2.85]},
+{"name": "back", "rect": [384, 216, 280, 134], "wrap": false, "metres": [5.0, 2.4]},
+{"name": "cream wood", "rect": [0, 8, 1024, 15], "wrap": true, "metres": [8.0, 0.24]},
+{"name": "counter top", "rect": [584, 384, 295, 39], "wrap": false, "metres": [4.1, 0.54]},
+{"name": "flap top", "rect": [408, 368, 156, 48], "wrap": false, "metres": [3.9, 1.2]},
+{"name": "flap underside", "rect": [168, 368, 218, 67], "wrap": false, "metres": [3.9, 1.2]},
+{"name": "tin roof", "rect": [680, 216, 224, 150], "wrap": false, "metres": [5.6, 3.75]},
+{"name": "menu board", "rect": [8, 264, 308, 62], "wrap": false, "metres": [4.4, 0.88]},
+{"name": "inside boards", "rect": [752, 40, 264, 159], "wrap": false, "metres": [4.72, 2.85]},
+{"name": "inside floor", "rect": [8, 344, 142, 82], "wrap": false, "metres": [4.72, 2.72]},
+{"name": "steel", "rect": [896, 400, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "fryer top", "rect": [920, 328, 77, 50], "wrap": false, "metres": [1.1, 0.72]},
+{"name": "drink cooler", "rect": [920, 216, 61, 93], "wrap": false, "metres": [0.95, 1.45]},
+{"name": "under counter", "rect": [960, 400, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}
