@@ -76,9 +76,9 @@ script = ExtResource("night_glass")
 target = NodePath("..")
 role = "sign_panel"
 share = 1.0
-glass = Color(0.922, 0.898, 0.847, 1)
+glass = Color(1, 0.957, 0.863, 1)
 lamp = Color(1, 0.93, 0.8, 1)
-power = 1.4
+power = 1.0
 
 [node name="Vehicles" type="Node3D" parent="."]
 
