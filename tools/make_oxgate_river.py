@@ -20,7 +20,7 @@
         the bridge's railing left open over the drop)
       and on line B, south of JOIN: steepb (its banks given a 60 m face), noshelf (the inside of the big bend as steep as
         its outside), notch (the shore left stepped back at the park's south end), even (one width all the way, each bank the other's copy), short (the water stopped 180 m early),
-        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
+        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), mound (that shore filled to 6 m, too steep to climb), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
         and in a copy of the map: ruled (the straight strip of Windows 724 put back), drown (a corner of the flats'
         squares and Water Street set at the bed), noground (the lowered corners not filled back beside the banks),
         reef (the bed's own cut gone)
@@ -143,9 +143,12 @@ BOTTOM_Z = 9550.0
 BOTTOM_ENDS = (-8450.0, -8056.0 if BREAK == "mouthrail" else -8076.0 if BREAK == "offbank" else -8070.0)     # (20 m from the crossing, the least between a road's places: tools/check_ways.py)
 RAIL_ON, STREET_HALF = 8.0, 6.0                  # (8 m at the least: on past that while the ground beside the road is a metre under it or there is water: rail_on())
 FAR_OPEN = 100                                  # the mouth's water, as the far country draws it
+BOTTOM_ON = -8050.5                              # east of this the road's places are Water Street's, not the deck's
 BOTTOM_DECK = [-8408.0, -8366.0, -8324.0, -8282.0, -8240.0, -8196.0, -8158.0, -8120.0, -8092.0]    # its places between, west to east: a pier stands at each, and 44 m over the river's middle has none
 if BREAK == "deck6":
     BOTTOM_DECK[6] = -8150.0                    # (a made fault: a place on a corner of the squares)
+if BREAK == "offbank":
+    BOTTOM_DECK[-1] = -8098.0                   # (its last place moves with the end, so the bank's own line is all that fails)
 BOTTOM_SPAN = 50.0                              # no more than this from a pier to the next, or to where the bank holds the deck (they stand 40 m apart, and one may move)
 DECK_HALF6 = 4.1                                # half the deck's width: a country road's two lanes and its shoulders
 BOTTOM_LOOK = {"name": "country_bridge", "within": [-8250.0, BOTTOM_Z, 201.0]}      # a country road's own look with its piers 44 m apart, not 22 (mods/base/ways/ways_look.json)
@@ -162,7 +165,7 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "offbank", "bar", "slab", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "noshelf", "even", "notch", "pond")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "noshelf", "even", "notch", "pond")
 MAP_FAULTS = ("prior", "pinched", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
@@ -455,7 +458,7 @@ def north_shore():
         return []
     zs = [NORTH_Z[0] + (NORTH_Z[1] - NORTH_Z[0]) * k / 28.0 for k in range(29)]
     line = [[round(shore(z) - SLOPE, 1), round(z, 1)] for z in zs] + [[FOOT + 10.0, NORTH_Z[1]], [FOOT + 10.0, NORTH_Z[0]]]
-    return [{"name": NORTH, "kind": "works", "ways": OWN_WAYS + [ROAD], "face": SLOPE, "bare": True, "levels": [{"how": "fill", "y": PARK, "line": line}], "ramps": []}]
+    return [{"name": NORTH, "kind": "works", "ways": OWN_WAYS + [ROAD], "face": SLOPE, "bare": True, "levels": [{"how": "fill", "y": 6.0 if BREAK == "mound" else PARK, "line": line}], "ramps": []}]
 
 
 def lower(H):
@@ -859,7 +862,7 @@ def bottom_bridge(ways, land):
     x0, x1 = BOTTOM_ENDS
     y0, y1 = land((x0, BOTTOM_Z)), land((x1, BOTTOM_Z))
     w["run"] = [p for p in w["run"] if p[0] < x0 - 0.1] + [[x, BOTTOM_Z, round(y0 + (y1 - y0) * (x - x0) / (x1 - x0), 2)] for x in [x0] + BOTTOM_DECK + [x1]] \
-        + [p[:2] for p in w["run"] if p[0] > x1 + 0.1]
+        + [p[:2] for p in w["run"] if p[0] > max(x1 + 0.1, BOTTOM_ON)]      # (a place an older deck ended at goes)
     had = w.get("look")
     w["look"] = [v for v in (had if isinstance(had, list) else [had] if isinstance(had, dict) else []) if not (isinstance(v, dict) and v.get("within") == BOTTOM_LOOK["within"])] + [BOTTOM_LOOK]
     return w
@@ -1276,6 +1279,11 @@ def check():
         return x
     run_n = [north_edge(float(z)) for z in range(7440, 7801, 5)]
     jump_n = max((abs(b - a), 7440 + 5 * k) for k, (a, b) in enumerate(zip(run_n, run_n[1:])))
+    # (and a person walks up it out of the water, onto a flat park: the finished ground, not the gorge's alone)
+    climb_n = max((now((x + 1.0, z)) - now((x, z)), x, z) for z in map(float, range(7500, 7761, 4)) for x in [north_edge(z) - 4.0 + 0.5 * k for k in range(60)])
+    flat_n = [now((x, z)) for z in range(7570, 7760, 6) for x in range(-8205, -8155, 5)]
+    ok("the park's north shore is a bank to walk up, and flat behind", climb_n[0] <= 1 / 1.2 and max(flat_n) - min(flat_n) <= 0.05 and max(flat_n) <= 1.1,
+       "z 7500 to 7760: it rises %.2f m in a metre at the most, at (%.0f, %.0f); the park behind it %.2f to %.2f m over the water" % (climb_n + (min(flat_n), max(flat_n))))
     ok("the park's north shore stands, with no slab at its end", len(lost) > 5000 and max(lost)[0] <= 0.02 and jump_n[0] <= 8.0,
        "%d dry places, z 7560 to 7760: %d lowered by the river's cut, %d under water, the worst %.2f m at (%d, %d); from z 7440 to 7800 the east shore moves %.1f m at the most in 5 m, at z %d, x %.0f to %.0f" % (
            len(lost), sum(l[0] > 0.02 for l in lost), sum(l[3] <= 0.0 for l in lost), max(0.0, max(lost)[0]), max(lost)[1], max(lost)[2], jump_n[0], jump_n[1], min(run_n), max(run_n)))

@@ -52,7 +52,7 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = True       # Oxgate's big river, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "noedge")
-MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge", "parklow", "westwet")
+MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge", "parklow", "westwet", "inwet", "order")
 
 NAME = "oxgate_bigriver"
 CELL = 100.0
@@ -411,6 +411,8 @@ def check():
         extra.append({"name": "bigriver_break", "face": 0.5, "levels": [{"how": "cut", "y": 0.7, "line": [[-8181.0, 7649.0], [-8179.0, 7649.0], [-8179.0, 7651.0], [-8181.0, 7651.0]]}]})
     if BREAK == "westwet":             # a pool dug in the bank over the water, west of the river's line
         extra.append({"name": "bigriver_break", "face": 1.0, "levels": [{"how": "cut", "y": -1.0, "line": [[-8480.0, 7640.0], [-8460.0, 7640.0], [-8460.0, 7660.0], [-8480.0, 7660.0]]}]})
+    if BREAK == "inwet":               # a pool dug in the bank inside the river's line, behind its shore
+        extra.append({"name": "bigriver_break", "face": 1.0, "levels": [{"how": "cut", "y": -1.0, "line": [[-8386.0, 7635.0], [-8380.0, 7635.0], [-8380.0, 7655.0], [-8386.0, 7655.0]]}]})
     if BREAK == "wet":
         got_h[max(town)] = BED
     if BREAK == "ridge":
@@ -423,7 +425,10 @@ def check():
     # (the earthworks before mine, then mine, then any fault bar; the earthworks after mine in the map are the lake's, far off)
     # (the park's north shore, "oxgate_park_shore", is laid again after this cut by tools/make_oxgate_river.py: it is in what is made, not in the land before)
     before = [e for k, e in enumerate(works) if k < mine and e["name"] != "oxgate_park_shore"]
-    chain = before + [got] + [e for e in works if e["name"] == "oxgate_park_shore"] + extra
+    # (in the order the map holds them: laid before the cut, the shore is cut away again)
+    shore = [(k, e) for k, e in enumerate(works) if e["name"] == "oxgate_park_shore"]
+    late = [e for k, e in shore if k > mine and BREAK != "order"]
+    chain = [e for k, e in enumerate(works) if k < mine] + ([e for k, e in shore if k > mine] if BREAK == "order" else []) + [got] + late + extra
     made = Works(ground, chain, where).at
     bank = Works(ground, before, where).at          # (the land before the river's cut: the gorge's own, the natural land elsewhere)
 
@@ -520,6 +525,7 @@ def check():
            len(moved), (" (the first (%.0f, %.0f): %.2f m to %.2f m)" % (moved[0][0][0], moved[0][0][1], moved[0][1], moved[0][2])) if moved else ""))
     # 4c. and over the water from the park the river keeps to its line: no dry place west of it goes under
     under_w, n_w, eased = [], 0, 0.0
+    n_in, in_wet = 0, []
     for iz in range(7560, 7752, 2):
         for ix in range(-8500, -8300, 2):
             q = (float(ix), float(iz))
@@ -527,10 +533,16 @@ def check():
                 continue
             if line.depth(q) > 0.0:
                 eased = max(eased, bank(q) - made(q))
+                n_in += 1
+                if made(q) <= 0.0:
+                    in_wet.append(q)
                 continue
             n_w += 1
             if made(q) <= 0.0:
                 under_w.append(q)
+    lost_in = [q for q in in_wet if not (q[0] >= -8374.0 and q[1] <= 7568.0)]      # (the water's edge itself moves 2 m west where the cut meets the gorge: x -8374, z 7560 to 7568, since the river was dug)
+    ok("no bank inside the river's line is lost but its edge", not lost_in and len(in_wet) <= 5 and n_in > 500,
+       "%d dry places inside the line, z 7560 to 7750: %d at the water's edge go under (x -8374, z 7560 to 7568), %d others%s" % (n_in, len(in_wet) - len(lost_in), len(lost_in), " (the first (%.0f, %.0f))" % lost_in[0] if lost_in else ""))
     ok("no ground west of the river's line is under the water", not under_w and n_w > 1000,
        "%d dry places west of the line, z 7560 to 7750: %d under the water%s; inside the line the cut eases the bank by %.2f m at the most" % (
            n_w, len(under_w), " (the first (%.0f, %.0f))" % under_w[0] if under_w else "", eased))
