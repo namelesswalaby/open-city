@@ -17,6 +17,9 @@ extends Node
 ##   bridge   the middle of each bridge's deck
 ##   boat     a houseboat's roof, afloat
 ##   bus      a bus's roof, standing; and the bus driven along at 8 m/s under it
+##   skids    twelve landings on each of two flat roofs (SKID_ROOFS), each from a millimetre or so higher,
+##            so that the skids meet the roof at another moment of the physics step: none may end with a
+##            skid through it (2026-12-23: 2 in 61 did, a skid 40 to 52 cm under the roof). A sweep line of its own
 ## Each landing is judged at rest: every corner of both skids within 5 cm of what is under it
 ## (the drawn surface, and the solid), moving under 0.3 m/s against what it stands on, and
 ## no part of its body inside a solid. A guest flying it (--join=... --helland=guest) does
@@ -27,6 +30,7 @@ const ALL := ["ground", "slope", "roofs", "bridge", "boat", "bus"]
 const NEAR := 0.05                    # how near the skids must stand to the surface (m)
 const SINK_MOST := 8.0                # (m/s) let down with the rotor turning it sinks slower than this; a free fall from 12 m is 15 (item 439)
 const FLAT := 2.6                    # half the width of the flat place a landing needs (m)
+const SKID_ROOFS := {"the showroom (oxgate_mainnorth_c1)": Vector3(-6026, 0, 7902), "the library (oxgate_college_quad)": Vector3(-7014, 0, 7702)}
 const SKIP_KINDS := ["base:park", "base:sports_ground", "base:village_green", "base:circle_green", "base:walled_field", "base:quarry_bench", "base:quarry_leap", "base:quarry_slip", "base:old_pit_track", "base:home_plot", "base:house_plot", "base:mill_falls"]
 
 var main: Node
@@ -77,6 +81,8 @@ func run(m: Node, which: String) -> void:
 				await _roofs(kinds, which == "guest")
 			"bridge":
 				await _bridges(which == "guest")
+			"skids":
+				await _skids()
 			"boat":
 				await _boat()
 			"bus":
@@ -335,6 +341,34 @@ func _deck_spot(a, b) -> Vector3:
 	return Vector3.INF
 
 
+func _skids() -> void:
+	for place in SKID_ROOFS:
+		var at: Vector3 = SKID_ROOFS[place]
+		await _hold_over(at)
+		var top := _drawn_down(Vector3(at.x, main.ground(at).y + 80.0, at.z), 100.0)
+		if top == Vector3.INF or top.y < main.ground(at).y + 3.0:
+			_verdict("skids on %s" % place, false, "no roof drawn at %s" % str(at))
+			continue
+		var bad: Array = []
+		var deepest := 0.0
+		for n in 12:
+			await _put(top + Vector3(0, 12.0 + 0.0013 * n, 0), 0.0)
+			await _hold_still(2.0)
+			var t := 0.0
+			while t < 25.0 and not (t > 1.0 and _grounded() and craft.linear_velocity.length() < 0.2):
+				_fly(-1.0, 0.0, 0.0, 0.0)
+				await get_tree().physics_frame
+				t += _dt
+			await _for(1.0, -1.0)
+			var low := 0.0
+			for c in _skid_corners():
+				low = minf(low, craft.to_global(c).y - top.y)
+			deepest = minf(deepest, low)
+			if low < -NEAR or absf(craft.global_position.y - top.y) > 0.5:
+				bad.append(n)
+		_verdict("skids on %s" % place, bad.is_empty(), "12 landings, the lowest a skid ended %+.2f m from the roof (%.2f allowed); those that sank: %s" % [deepest, -NEAR, str(bad) if not bad.is_empty() else "none"])
+
+
 func _boat() -> void:
 	# The houseboat is a home, not in the spawn menu: one is moored at each place in the map's
 	# homes list that names it (core/home.gd). The nearest to the one on the Wend.
@@ -451,8 +485,8 @@ func _judge(top: Vector3, mover: Node3D) -> Dictionary:
 func _skid_corners() -> Array:
 	var out: Array = []
 	for s in craft.get_children():
-		if s is CollisionShape3D and s.shape is BoxShape3D:
-			var size: Vector3 = s.shape.size
+		if s is CollisionShape3D and (s.shape is BoxShape3D or s.shape is CapsuleShape3D):
+			var size: Vector3 = s.shape.size if s.shape is BoxShape3D else Vector3(s.shape.radius * 2.0, s.shape.radius * 2.0, s.shape.height)
 			if size.z > 2.0 and size.x < 0.3 and size.y < 0.3 and s.position.y < 0.5:
 				for e in [-0.45, 0.45]:
 					out.append(s.position + Vector3(0, -size.y * 0.5, size.z * e))
@@ -464,12 +498,18 @@ func _skid_corners() -> Array:
 func _inside(space: PhysicsDirectSpaceState3D, skip: Array[RID]) -> Array:
 	var out: Array = []
 	for s in craft.get_children():
-		if not (s is CollisionShape3D) or s.disabled or not (s.shape is BoxShape3D):
+		if not (s is CollisionShape3D) or s.disabled or not (s.shape is BoxShape3D or s.shape is CapsuleShape3D):
 			continue
-		var box := BoxShape3D.new()
-		box.size = (s.shape.size - Vector3.ONE * 0.06).max(Vector3.ONE * 0.02)
+		var small: Shape3D
+		if s.shape is CapsuleShape3D:
+			small = CapsuleShape3D.new()
+			small.radius = maxf(s.shape.radius - 0.03, 0.01)
+			small.height = s.shape.height - 0.06
+		else:
+			small = BoxShape3D.new()
+			small.size = (s.shape.size - Vector3.ONE * 0.06).max(Vector3.ONE * 0.02)
 		var q := PhysicsShapeQueryParameters3D.new()
-		q.shape = box
+		q.shape = small
 		q.transform = s.global_transform
 		q.exclude = skip
 		q.collision_mask = craft.collision_mask
@@ -761,6 +801,14 @@ func _board() -> bool:
 	craft = await _spawn("base:helicopter", where + Vector3(0, 0.6, 0), 0.0)
 	if craft == null:
 		return false
+	if OS.get_cmdline_user_args().has("--helland-break=squareskids"):     # (shows "skids" fails: the skids as they were, square bars 10 cm thick)
+		for c in craft.get_children():
+			if c is CollisionShape3D and c.shape is CapsuleShape3D and c.position.y < 0.5:
+				var bar := BoxShape3D.new()
+				bar.size = Vector3(0.1, 0.1, 3.4)
+				c.shape = bar
+				c.rotation = Vector3.ZERO
+				c.position.y = 0.08
 	me.pending_vehicle = craft
 	craft.rpc_id(1, "request_enter")
 	await _wait(1.0)
