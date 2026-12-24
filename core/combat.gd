@@ -1540,7 +1540,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 			_tracer(start, end)
 		if end.distance_to(from) < float(def.get("range", 60.0)) - 0.01:
 			_puff(end, float(def.get("puff", 0.10 if gun else 0.16)))
-	var stream: AudioStream = Mods.sound(file_of(def, "sound"))
+	var stream: AudioStream = Mods.sound(file_of(def, "sound")) if preload("res://core/foley.gd").own_sound(def, from, ends) else null      # (a hand weapon's blow that met nothing is its swing alone: card S01)
 	if stream:
 		# One held voice per shooter (item 641): a flame's pulse every eighth of a second does not start a
 		# new layered one-shot; the one sounding follows the muzzle and the next starts when it ends.

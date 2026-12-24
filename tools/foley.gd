@@ -24,6 +24,12 @@ extends Node
 ##   D3  the same for a garage door (core/homes/garage_door.gd, "garage");
 ##   D4  core/foley.gd `locked`: a body found at a locked door twice in a row rattles once; after
 ##       "locked_gap" away, once more. (The call in front_door.gd's `wanted` is not driven here.)
+## Group 4, a weapon in the hand (FOLEY_WEAPON), host:
+##   W1  the takes load (draw, holster, swing, casing);
+##   W2  the player takes the pistol out (its number key): one draw; back to bare hands: one put away;
+##   W3  a pistol round into the sky: one casing, a little after the shot;
+##   W4  a bat swung at nothing: one swing and no hit; at a wall: one swing, and a hit (only then does the
+##       bat's own sound play, with a screen; that is not counted here).
 ## Each group ends with its own line, NAME: PASS or FAIL (n); a guest's say "guest".
 
 const Foley := preload("res://core/foley.gd")
@@ -101,6 +107,7 @@ func run(m: Node) -> void:
 
 	await _car()
 	await _door()
+	await _weapon()
 	group = "FOLEY_IMPACT"
 
 	if args.has("--foley-guest"):
@@ -190,6 +197,49 @@ func _door() -> void:
 	got = _diff(before)
 	_say(got == {"door_locked": 1}, "D4 come back after the gap: one more: %s" % got)
 	marker.queue_free()
+
+
+## Group 4: the pistol drawn and put away, its casing, the bat swung.
+func _weapon() -> void:
+	group = "FOLEY_WEAPON"
+	var c: Dictionary = Foley.conf().get("weapon", {})
+	for key in ["_draw", "_holster", "_swing", "_casing"]:
+		_say(not Foley.streams(c.get(key, [])).is_empty(), "W1 a take for %s loads" % key.substr(1))
+	var me: Node3D = main.local_player()
+	var slot: int = main.combat.order.find(pistol) + 1
+	var before := Foley.counts.duplicate()
+	me._select(slot)
+	await get_tree().create_timer(0.5).timeout
+	var got := _diff(before)
+	_say(me.weapon == pistol and got == {"draw": 1}, "W2 the pistol taken out (slot %d, holding %s): %s" % [slot, me.weapon, got])
+	before = Foley.counts.duplicate()
+	me._select(0)
+	await get_tree().create_timer(0.5).timeout
+	got = _diff(before)
+	_say(me.weapon == "" and got == {"holster": 1}, "W2 back to bare hands: %s" % got)
+	before = Foley.counts.duplicate()
+	main.combat.shoot(pistol, _base() + Vector3(0, FLOOR + 40.0, 0), _base() + Vector3(0, FLOOR + 140.0, 0))
+	got = _diff(before)
+	_say(got.is_empty(), "W3 at the shot, no casing yet: %s" % got)
+	await get_tree().create_timer(float((c.get("casing_delay", [0.35, 0.55]) as Array)[1]) + 0.3).timeout
+	got = _diff(before)
+	_say(got == {"casing": 1}, "W3 a moment later, one casing: %s" % got)
+	var bat := ""
+	for id: String in main.combat.weapons:
+		if id.get_slice(":", 1) == "bat":
+			bat = id
+	_say(bat != "", "W4 a bat to swing (%s)" % bat)
+	if bat == "":
+		return
+	before = Foley.counts.duplicate()
+	main.combat.shoot(bat, _base() + Vector3(0, FLOOR + 40.0, 0), _base() + Vector3(0, FLOOR + 42.0, 0))
+	got = _diff(before)
+	_say(got == {"swing": 1}, "W4 the bat swung at nothing: a swing and no hit: %s" % got)
+	var wall: Vector3 = _walls()[0]["at"]
+	before = Foley.counts.duplicate()
+	main.combat.shoot(bat, wall + Vector3(0, 0, -1.5), wall)
+	got = _diff(before)
+	_say(got == {"swing": 1, "swing_hit": 1}, "W4 the bat swung at the wood wall: a swing and a hit: %s" % got)
 
 
 func _guest() -> void:

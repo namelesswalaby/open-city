@@ -604,6 +604,7 @@ func _physics_process(delta: float) -> void:
 		set_hands(true)                  # a weapon taken out (by a key or a script) is drawn: combat
 	var in_combat := armed()
 	if weapon != _weapon_shown or int(in_combat) != _armed_shown:
+		preload("res://core/foley.gd").hands(_main, self, _weapon_shown != "" and _armed_shown == 1, weapon != "" and in_combat, weapon != _weapon_shown)      # drawn or put away (card S01)
 		_weapon_shown = weapon
 		_armed_shown = int(in_combat)
 		_show_weapon()
