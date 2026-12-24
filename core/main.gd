@@ -477,7 +477,7 @@ func _ready() -> void:
 			Net.no_capture = true
 		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxtownguest" or arg == "--oxarm" or arg == "--oxarmguest" or arg == "--gorgeguest":
 			Net.no_capture = true
-		elif arg == "--bigriver" or arg == "--opening":
+		elif arg == "--bigriver" or arg == "--opening" or arg == "--riverahead":
 			Net.no_capture = true
 		elif arg == "--farwater":
 			Net.no_capture = true
@@ -1969,6 +1969,10 @@ func _ready() -> void:
 			var farwater_tool: Node = load("res://tools/far_water.gd").new()
 			add_child(farwater_tool)
 			farwater_tool.run(self)
+		elif arg == "--riverahead":      # check, written ahead of the water: Oxgate's big river once W2 and W3 are dug, a car at each closed end of a road it cuts (tools/oxgate_river_ahead.gd; with --map=base:region), then quit
+			var ahead_tool: Node = load("res://tools/oxgate_river_ahead.gd").new()
+			add_child(ahead_tool)
+			ahead_tool.run(self)
 		elif arg == "--bigriver":        # check: Oxgate's big river, played: the land, the banks, a boat up from the gorge and back, swimmers out, a walk up the steepest bank (tools/oxgate_bigriver.gd; with --map=base:region), then quit
 			var bigriver_tool: Node = load("res://tools/oxgate_bigriver.gd").new()
 			add_child(bigriver_tool)
