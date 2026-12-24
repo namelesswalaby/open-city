@@ -50,6 +50,7 @@ extends Node3D
 ##     else:
 ##         f.free()
 
+const Clock := preload("res://core/made_clock.gd")
 const HumanRig := preload("res://core/human_rig.gd")
 const PersonMotion := preload("res://core/person_motion.gd")
 const Look := preload("res://core/look.gd")
@@ -125,6 +126,7 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	var model: Node3D = Mods.model(Mods.dir_of(figure_id.get_slice(":", 0)).path_join(str(def.get("model", ""))))
 	if model == null:
 		return false
+	Clock.lap("model copied")
 	name = "Figure"
 	pick = int(o.get("pick", 0))
 	mod_dir = Mods.dir_of(figure_id.get_slice(":", 0))
@@ -151,6 +153,7 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 			n.get_parent().remove_child(n)
 			n.free()
 	roles = Look.convert(model, colors)
+	Clock.lap("model painted")
 	for n in model.find_children("*", "Node3D", true, false):
 		if extras.has(str(n.name)):
 			continue

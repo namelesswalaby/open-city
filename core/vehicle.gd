@@ -124,6 +124,7 @@ extends VehicleBody3D
 ## mods/base/scripts/ambient.gd livery_roll). The data travels with the spawn, so every machine
 ## draws the same vehicle the same way.
 
+const Clock := preload("res://core/made_clock.gd")
 const NetBody := preload("res://core/net_body.gd")
 const Look := preload("res://core/look.gd")
 const Daylight := preload("res://core/daylight.gd")
@@ -651,6 +652,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		figure = null
 	if livery != "":
 		_wear_livery(liv)
+	Clock.lap("model")
 	# "body_at": how high the underside of the body box is (0.25, a car's sill). An aircraft's
 	# belly is higher than that, and a box that long and that low stops it lifting its nose.
 	var body_at := float(def.get("body_at", 0.25))
@@ -744,6 +746,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		add_child(lamp)
 		_lamps.append(lamp)
 
+	Clock.lap("solid boxes, panels, signs")
 	# Headlights at the front (+Z), tail lights at the back. "headlights": false leaves them off.
 	if def.get("headlights", true):
 		var y := 0.25 + body_size.y * 0.62
@@ -772,10 +775,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		_beam.visible = false
 		add_child(_beam)
 		# Brake lights, the beams' cones in the air, the wet paint (the PC's look: core/car_lights.gd, Windows 124).
+		Clock.lap("headlights")
 		lights_look = CarLights.new()
 		lights_look.setup(self, _lamp_mats, y, x, body_size.z * 0.5)
 		add_child(lights_look)
 
+	Clock.lap("brake lights and beams")
 	var radius := float(def.get("wheel_radius", 0.34))
 	var half_track := float(def.get("track", 1.5)) * 0.5
 	var half_base := float(def.get("wheel_base", 2.6)) * 0.5
@@ -833,6 +838,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 				w.add_child(tyre)
 			add_child(w)
 
+	Clock.lap("wheels")
 	if figure and not tank.is_empty():
 		_turret = figure.parts.get("turret")
 		_gun = figure.parts.get("gun")
@@ -945,6 +951,7 @@ func _wear_livery(liv: Dictionary) -> void:
 
 
 func _ready() -> void:
+	Clock.lap("into the world")
 	# The guest passenger's chase camera follows the seat in player._physics_process.
 	# Apply the remote vehicle pose first, like the train under a rider's feet.
 	# NetBody skips the local driver's predicted body.

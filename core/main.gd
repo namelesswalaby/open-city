@@ -2,6 +2,7 @@ extends Node3D
 ## The game itself: builds the map, starts or joins a session, spawns players and things,
 ## and draws the menus.
 
+const Clock := preload("res://core/made_clock.gd")
 const Bodies := preload("res://core/bodies.gd")
 const Player := preload("res://core/player.gd")
 const FadeIn := preload("res://core/fade_in.gd")
@@ -2267,6 +2268,10 @@ func _ready() -> void:
 			var body_shapes: Node = load("res://tools/body_shapes.gd").new()
 			add_child(body_shapes)
 			body_shapes.run(self)
+		elif arg == "--beams":           # check, both halves (host and guest): one car's broken headlamp darkens no other car, and no mesh is read back from the card for each car (tools/beams.gd)
+			var beams: Node = load("res://tools/beams.gd").new()
+			add_child(beams)
+			beams.run(self)
 		elif arg == "--shaderplaces":    # check, both halves (host and guest): the engine's places for per-instance shader values do not run out in Oxgate (tools/shader_places.gd; with --map=base:region)
 			var shader_places: Node = load("res://tools/shader_places.gd").new()
 			add_child(shader_places)
@@ -2542,6 +2547,7 @@ func _spawn_entity(data: Variant) -> Node:
 		_:
 			node = Prop.new()
 	node.setup(def, data)
+	Clock.lap("network body")
 	node.set_meta("data", data)
 	if float(data.get("fade_in", 0.0)) > 0.0 and not (node is Vehicle):    # (a car fades itself) it comes in see-through, the same on every machine (item 162)
 		var fader: Node = FadeIn.new()
@@ -2565,8 +2571,12 @@ func _add_player(id: int) -> void:
 func _server_spawn(data: Dictionary, by: int = 0) -> Node:
 	if not Mods.defs.has(data.get("id", "")):
 		return null
+	Clock.open(str(data["id"]))
 	var node := entity_spawner.spawn(data)
+	Clock.lap("told to the guests")
 	Hooks.emit("entity_spawned", {"entity": node, "def": Mods.defs[data["id"]], "by": by})
+	Clock.lap("scripts told of it")
+	Clock.close()
 	return node
 
 

@@ -383,6 +383,7 @@
     {"name": "script_docs", "cmd": ["python3", "tools/script_docs.py", "--parse={godot}"], "pass": "^SCRIPT_DOCS: PASS", "secs": 120, "break": ["--break=event", "--break=ghost", "--break=stale"]},
     {"name": "mod_scripts", "cmd": ["python3", "tools/mod_scripts.py", "mods/example", "--godot={godot}", "--port={port}"], "pass": "^MOD_SCRIPTS: PASS", "secs": 300},
     {"name": "mod_docs", "cmd": ["python3", "tools/mod_docs.py"], "pass": "^MOD_DOCS: PASS", "secs": 60, "break": ["--break=row", "--break=ghost"]},
+    {"name": "beams", "_about": "every car's headlight beams share one mesh: one lamp shot out darkens that lamp alone, and the mesh is read back from the graphics card once, not twice a car (0.9 ms each in a window until 2026-12-24, nothing headless). Counts, so the load does not matter; host and guest", "args": ["--host", "--beams"], "guest": ["--beams"], "pass": "^BEAMS: PASS", "guest_pass": "^BEAMS: PASS", "fail": "BEAMS: FAIL|SCRIPT ERROR|Parse Error", "exit0": true, "secs": 300, "weight": 2, "break": ["--beams-break=town"]},
     {"name": "carnight", "args": ["--host", "--carnight"], "pass": "^CARNIGHT: PASS", "secs": 150, "weight": 1, "break": ["--carnight-break"]},
     {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},
     {"name": "nightten", "args": ["--host", "--map=base:region", "--nightten"], "pass": "^NIGHTTEN: PASS", "secs": 120, "weight": 1, "break": ["--nightten-break=hall"]},
