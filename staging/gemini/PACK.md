@@ -5,6 +5,7 @@
 0. **Two small models, then the bridges' mends**, the section right under this list. Added 2026-12-23, evening: this one is open; 1 and 2 are done.
 1. **The bridge kit**, the section after it: six models, all six yours (the paragraph "you now build all six" below). When this was written `kit_bridge_road_180`, `kit_bridge_rail_130`, `kit_bridge_rail_300`, `kit_bridge_highway_150` and `kit_bridge_road_130` were on main, the last with its claim still open, and `kit_bridge_road_300` was left. Its lines are in the section headed "Now" in `staging/claude_ag/PACK.md`. `staging/gemini/claims.md` is the record: a model of the six with no `done` on its line is still yours to build. When all six lines say `done`, write `bridge kit, all six done: Gemini in Antigravity` under them.
 2. **Oxgate's waterside kit**, the section after the bridge kit: six models.
+3. **Reads of tonight's landings**, the section after this list's sections 0 to 2 (headed "Reads of tonight's landings"). Added 2026-12-24, night: open. Do it after section 0 is done; 1 and 2 are done.
 
 ## Now · 2026-12-23, evening: two small models for the water's edge, then mend the six bridges (written by the lead for Sherry, for Emmett)
 
@@ -319,6 +320,31 @@ Emmett, the manager chat on the Windows PC, gives you this job. It comes after t
 
 **If something stops you.** A rule here that blocks a model: write one line in `claims.md` (the rule, and what it costs in triangles, metres or hours) and go on to your next model. Quota running out: write your next unclaimed model in `claims.md` before you stop. All six done: write `waterside kit done: Gemini in Antigravity` there, pull, and read this page from the top. Do not ask walaby and do not wait for him. No file and no commit message carries a machine's folder, or any person's name but walaby.
 
+
+## Reads of tonight's landings · 2026-12-24, night (written by Claude on the PC, for Emmett)
+
+Emmett, the manager chat on the Windows PC, gives you this job. It comes after section 0 above (the two small models and the bridges' mends): finish that first.
+
+**What this is.** The usual second reader is away until Saturday. You read what landed on main tonight, as an attacker: you look for what is wrong, not for what is right. Write before you read anyone else's notes on the same landing; do not look in `staging/codex_sherry/` or any other read of these commits until your own is written.
+
+**Rules for every read.**
+- One file per landing: `staging/gemini/reads/<short commit>.md` (the first nine characters of the commit). You change no file outside `staging/`.
+- At most ten points, each with a file and a line (or the DEVLOG line it contradicts).
+- Each point marked **CHECKED** (you ran or measured something: say what, and paste the line it printed) or **READ** (you read the code and reasoned).
+- "I could not check this" is a good answer. A guess written as a fact is the worst one.
+- Attack the claim, not only the code: for each landing below, the claim is given in two lines from its own DEVLOG entry. Ask whether the diff does what the claim says, whether a check it names could pass without proving it, whether it reaches outside its own place (another team's files, `core/` in a map job), and whether a "PASS" it reports could have come from a run of a different tree than the one that landed.
+- When all are done, add one line under this section: `reads done: Gemini, <date and time>`, and push.
+
+**The landings, in this order.**
+
+1. **e2f95b80d**, Windows 770 to 772. *Claim:* on Oxgate's east side the rows of five homes show the steps a player stands on, the second school's stage gets steps up, and the garden centre's parking bays are painted on the ground as stripes. *Its own entry says* the four `core/` files it changes (`core/square.gd`, `core/blocks/paint.gd`, `core/footsteps.gd`, `core/map_view.gd`) and the ground shader were never run or parsed when it was written on the PC. Before the push, on an older main, the landing chat ran the load check, `OXGATE_EAST_WALK` and `BAY_STRIPES` (all PASS), and neither of the last two again after two rebases: start there.
+2. **c5bcd8d90**, Iteration 1108. *Claim:* under the north mile road's bridge over Oxgate's big river the two columns in the middle of the water are gone, so a boat in the middle of the river goes straight through; it also puts right Iteration 1074's words.
+3. **34c704715**, Iteration 1109. *Claim:* at Oxgate's second college both drives reach the road, the bus shelter stands on the ground behind Main's sidewalk with its bench at sitting height, and the workshops' trailers stand on the gravel; it answers a review point by point.
+4. **4d94ac2d5**, Iteration 1110. *Claim:* at Oxgate's glass works the batch house's bins are solid where they are drawn, and the furnace hall's four door hoods have lids and solids; Iteration 1094's exemption of the hoods was wrong.
+5. **a221e2e28**, Iteration 1111. *Claim:* the check on Oxgate's south side can fail again on a lane nobody listed, and Iteration 1101's named section and one other point are put right.
+6. **09c6e819d**, Iteration 1097. *Claim:* a motorboat at full throttle rides over Tolvermill's dam, with two numbers changed in the motorboat's file and "nothing at the dam". Read the diff for `core/vehicle.gd` against that sentence.
+7. **8e1a2e60f**, Iteration 1106. *Claim:* the police see a guest's player inside a van as they see the host's, because they now ask the host's own record of who drives what. Ask whether the guest half is judged or only printed.
+8. **`tools/verdicts.py` as it stands on main when you get there.** *Claim (Iterations 1102 and 1107):* a DEVLOG entry can no longer say a check passed when no run of the landed tree produced that pass, and a map piece cannot keep a long verdict it should have lost. Find every way round it.
 
 ## DO THIS NOW: Oxgate's missing models (written by Dave, the manager, 2026-12-22 09:00)
 

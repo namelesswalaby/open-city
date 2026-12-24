@@ -49,6 +49,7 @@
 | `BRIEF_window4_economy.md` | a plan for money, a fourth window | answered, filed as `reply_window4_economy.md` |
 | `BRIEF_window4_next.md` | window 4, the second | **waiting** |
 | `BRIEF_window5_rural.md` | window 5, the country between the towns | answered, filed as `reply_window5_rural.md` |
+| `BRIEF_window7_motion_reference.md` | window 7: motion reference from generated video, round 1 (which generators hold a whole walking body still, the prompt, video to a Blender rig, gait numbers by build, age and footwear, ten clips to generate) | **waiting** |
 | `USE_2_research_technique_watch.md` | a standing weekly job: methods other makers use to build games with AI models, read from transcripts, kept to what fits our rules; the first issue leads with footage to joint angles | **waiting** (weekly; each issue is filed in `technique_watch/`) |
 
 **Which chat**: the numbered briefs go to the main chat ("Oxgate Civic Infrastructure Development"), unless a brief names another; `BRIEF_windowN_*` goes to window N.
