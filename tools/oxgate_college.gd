@@ -4,24 +4,25 @@ extends Node
 ##   C1 each square and each building stands;
 ##   C2 every walk and worn short cut: a person's own capsule goes the length of it, half a metre at a time, with nothing in the
 ##      way, a floor under every step, and no step up or down over STEP;
-##   C3 every door: the same, from outside it to 3 m inside (the north hall's passage, through it);
+##   C3 every door that stands open: the same, from outside it to 3 m past the wall it is in (the north hall's passage, through it);
 ##   C4 every drive: a pickup's box goes the length of it and meets nothing that stays put;
 ##   C5 the truck's way, once the yard stands: an articulated truck's outline goes in by one gate, round the yard and out by the other;
 ##   C6 what is laid on the land lies on it: no corner of it under the ground or more than HIGH over it;
 ##   C7 at night each building's own windows light, near and far off, and nothing of its rooms does: their paint is a second picture,
 ##      which the windows' places mean nothing on (core/blocks/night_glass.gd, paint_windows, leaves out a surface called "inside").
-##   C8 Main's crossing by the students' path: striped from curb to curb, the stripes on top of the road, and a person goes
+##   C8 Main's crossing by the students' path: striped from curb to curb, every stripe there and on top of the road as it is drawn, and a person goes
 ##      from sidewalk to sidewalk on either edge and down the middle of it, nothing in the way, no step over the curb's own.
 ##     godot --headless --path . tools/oxgate_college.tscn -- --solo --map=base:region
 ## Ends with OXGATE_COLLEGE: PASS or FAIL. To see it fail: --break=wall (a wall across the first walk, C2), --break=shut (a pane across
-## the first door, C3), --break=post (a post in the first drive, C4), --break=sunk (the laid ground read 0.2 m lower, C6),
-## --break=gate (a car's length of wall in the truck's way, C5), --break=dark (the lists of windows read as empty, C7), --break=crossing
+## the first door, C3), --break=inside (a low wall a metre inside every door, C3: each of them must be named), --break=post (a post in the first drive, C4), --break=sunk (the laid ground read 0.2 m lower, C6),
+## --break=gate (a car's length of wall in the truck's way, C5), --break=dark (the lists of windows read as empty, C7), --break=bars (all but the outer stripes of Main's crossing left out, C8), --break=under (its stripes read 0.05 m lower, C8), --break=crossing
 ## (a post in the middle of Main's crossing, C8).
 
 const STEP := 0.3
 const HIGH := 0.14
 const FIXED := 1
 const CURB := 0.2                    # the curb as built, 0.19 on foot: no ramp can be had there (core/ways.gd drops curbs only at junctions)
+const ROAD_OVER := 0.08              # how far over the land a road is drawn (core/ways.gd): a stripe lower than that is under it
 const CROSSING := Rect2(-3212.0, 7943.3, 4.0, 14.0)
 
 var main: Node
@@ -37,6 +38,7 @@ var lit_near := 0
 var lit_far := 0
 var curb := 0.0
 var stripes := Vector2(INF, -INF)
+var bars := {}                      # Main's crossing: the stripes seen, by where each begins, a quarter of a metre to a place
 
 
 func _ready() -> void:
@@ -113,8 +115,8 @@ func _places(line: Array, step: float) -> Array:
 ## Follows one line on foot, only where it lies in square k.
 func _walk(kind: String, nm: String, line: Array, k: Vector2i) -> void:
 	var body := CapsuleShape3D.new()
-	body.radius = 0.3
-	body.height = 1.7
+	body.radius = 0.35                              # (the player's own: core/player.gd)
+	body.height = 1.8
 	var last := Vector3.INF
 	for p: Vector2 in _places(line, 0.25):
 		if Vector2i(roundi(p.x / 100.0), roundi(p.y / 100.0)) != k and not kind in ["C3", "C8"]:
@@ -135,7 +137,7 @@ func _walk(kind: String, nm: String, line: Array, k: Vector2i) -> void:
 				curb = maxf(curb, absf(here.y - last.y))
 				if absf(here.y - last.y) > CURB:
 					_fault(kind, "%s: a step of %.2f m, over the curb's, at (%.1f, %.1f)" % [nm, here.y - last.y, p.x, p.y])
-			var up := maxf(here.y, last.y) + 1.15 + 0.05
+			var up := maxf(here.y, last.y) + STEP + body.height * 0.5      # (its feet a step up: what is lower is stepped on)
 			var met := _goes(body, Vector3(last.x, up, last.z), Vector3(here.x, up, here.z))
 			if met != "":
 				_fault(kind, "%s: %s" % [nm, met])
@@ -243,6 +245,14 @@ func run() -> void:
 			_walk("C2", "short cut %d" % (i + 1), plan["cuts"][i], k)
 		for d: String in plan["doors"]:
 			if Vector2i(plan["doors"][d]["square"][0], plan["doors"][d]["square"][1]) == k:
+				if broke == "inside":
+					var q: Array = plan["doors"][d]["line"]
+					var end := Vector2(q[-1][0], q[-1][1])
+					var back := (Vector2(q[-2][0], q[-2][1]) - end).normalized()
+					var spot := end + back * 2.0
+					_wall(Vector3(spot.x, _floor(spot.x, spot.y, main.ground(Vector3(spot.x, 0, spot.y)).y + 1.0) + 0.4, spot.y), Vector3(0.6, 0.8, 0.6))
+					await get_tree().physics_frame
+					await get_tree().physics_frame
 				_walk("C3", d, plan["doors"][d]["line"], k)
 		for i in plan["drives"].size():
 			_drive(plan["drives"][i], k, i + 1)
@@ -277,7 +287,13 @@ func run() -> void:
 				lowest_laid = minf(lowest_laid, over)
 				highest_laid = maxf(highest_laid, over)
 				if crossing and CROSSING.grow(0.05).has_point(Vector2(w.x, w.z)):
+					var inner: bool = w.z > CROSSING.position.y + 1.0 and w.z < CROSSING.end.y - 1.0
+					if broke == "bars" and inner:
+						continue
 					stripes = Vector2(minf(stripes.x, w.z), maxf(stripes.y, w.z))
+					bars[roundi(w.z * 4.0)] = w.z
+					if over - (0.05 if broke == "under" else 0.0) < ROAD_OVER + 0.003:
+						_fault("C8", "a stripe is %.3f m over the land at (%.1f, %.1f), under the road's own surface" % [over, w.x, w.z])
 					if w.y < _floor(w.x, w.z, w.y) + 0.003:
 						_fault("C8", "a stripe is under the road at (%.1f, %.1f): %.3f m" % [w.x, w.z, w.y - _floor(w.x, w.z, w.y)])
 				if over < 0.005 or over > HIGH:
@@ -285,6 +301,11 @@ func run() -> void:
 	_say(built == plan["squares"].size() and standing.size() == plan["houses"].size(), "C1 %d of %d squares and %d of %d buildings stand" % [built, plan["squares"].size(), standing.size(), plan["houses"].size()])
 	if stripes.x > CROSSING.position.y + 0.1 or stripes.y < CROSSING.end.y - 0.1:
 		_fault("C8", "striped from z %.1f to %.1f only" % [stripes.x, stripes.y])
+	var edges: Array = bars.values()
+	edges.sort()
+	for i in edges.size() - 1:
+		if edges[i + 1] - edges[i] > 1.0:                # (0.8 m of paint, 0.85 m between)
+			_fault("C8", "no stripe from z %.1f to %.1f" % [edges[i], edges[i + 1]])
 	var words := {"C8": "Main's crossing, striped z %.1f to %.1f, the highest step %.2f m" % [stripes.x, stripes.y, curb], "C2": "the walks", "C3": "the %d doors" % plan["doors"].size(), "C4": "the drives", "C5": "the truck's way", "C6": "what is laid, %.3f to %.3f m over the land" % [lowest_laid, highest_laid], "C7": "the windows at night, %d near surfaces and %d far" % [lit_near, lit_far]}
 	for kind: String in words:
 		if kind == "C5" and rolled.is_empty():

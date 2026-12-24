@@ -87862,6 +87862,46 @@ Load check: `LOAD fixed=311 roaming=77`
 
 **Backlog.** The column at x -8652. The gorge's builder: the 37 squares. Then the smaller arm's second piece, with row_4_1's bridge open over it.
 
+## Iteration 1109 (2026-12-23 23:59): Oxgate's second college: both drives reach the road, the bus shelter stands on the ground behind Main's sidewalk, and the yard's trailers stand on the gravel
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.983
+
+**What a player now sees.** At Oxgate's second college the delivery drive and the east parking exit run right up to the road; there was a strip of grass at the end of each. The bus shelter on Main stands behind the sidewalk with its bench at sitting height, not sunk 23 cm into the pavement. In the workshops' yard the four trailers stand on the gravel and the three steel boxes no longer float, the concrete apron shows as concrete, and the fence is no longer doubled along its runs.
+
+**Codex's review of the second college (staging/codex_sherry/9e7042929.md), point by point.** Each was measured again here first.
+- 1, a crossing that was never built: half true. The plan has a zebra at z 7984 and none is painted there, but the students' path is not on the ground there either. As built it crosses the mile road at 7818, on a painted zebra, so a player meets nothing missing. The plan's check now reads the stripes and the path as built, and says that the one at 7984 is only drawn.
+- 2, two drives stop short: true, mended. They ended 6.89 m and 5.29 m from the road's middle; the road's edge is at 3.7 m. Both now go 2 m under it.
+- 3, the door check stops in the doorway: true of the main hall, mended. Doors are walked to 3 m past the wall's face, measured from the model, and eight more open doors are walked (the hall's east door, the assembly hall's way out, the shops' two other fronts, the students' hall's east door, a dormitory's front, the hangar's side door and the carpenters').
+- 4, a smaller, raised body: true, mended. The check walks the player's own 0.35 m by 1.8 m, feet on the floor.
+- 5, trailers sink and boxes float: true, mended. Each thing in the yard has its own height.
+- 6, the shelter in the sidewalk: true, mended. The northern one stands clear of a road with no kerb and is left as it is.
+- 7, gravel over the apron: true, mended. The gravel is cut out from under it.
+- 8, two fence panels on one another: true, mended. 43 panels are now 41, and an opening of up to half a metre is left rather than doubled. One corner still overlaps by 3.5 m.
+- 9, the zebra check can miss seven stripes: true, mended. Every stripe is counted, and each must lie over the road as it is drawn.
+- 10, the road's length: true. It is 1,620 m, not the "about 1.9 km" that its entry says.
+
+**What changed.** `tools/make_oxgate_college.py` and the 14 squares it writes, `art/oxgate_college_yard_things.py` and its model, `tools/oxgate_college_ways.json`.
+
+**Checks changed.** All stricter.
+- `tools/make_oxgate_college.py` has five new made faults: `bars`, `short`, `sill`, `double`, `yard`.
+- `tools/oxgate_college.gd` has the player's body and three new made faults: `inside` (something stands 1 m inside a door), `bars` (stripes missing), `under` (stripes below the drawn road).
+- `tools/plan_oxgate_edges.py` has `stripes`.
+
+**Verified.**
+- Iterations 1105, 1099 and 1094, put right. Iteration 1099's entry says that the works' walk passes, and no run of the tree that landed was made. Iteration 1105 put that right wrongly: the red run it names was made in a working folder that already held 1105's stricter walk, and 1099's own walk does not ask about rooms at all. Its words "everything else in the run was in order" have no record either and are struck. Iteration 1094's entry makes the same claim as 1099's, also with no run of the tree that landed. The walks of the three trees as they landed (1093, 1094, 1099) are being run now, and their lines come in the next entry.
+- The walk in the game, `oxgate_college`, all 20 doors walked in at: OXGATE_COLLEGE: PASS (run on main edf85ed4d). Its three new made faults: `inside` OXGATE_COLLEGE: FAIL (1); `bars` OXGATE_COLLEGE: FAIL (1); `under` OXGATE_COLLEGE: FAIL (1).
+- The maker, `tools/make_oxgate_college.py`: OXGATE_COLLEGE_BLOCKS: PASS (run on main edf85ed4d). Its ten made faults: `road` OXGATE_COLLEGE_BLOCKS: FAIL (dorm_west stands 10.5 m into the road's room; dorm_north stands 3.4 m into the road's room; shops stands 24.6 m into the road's room; Visitors' lot stands 6.3 m into the road's room; Halls' lot stands 42.7 m into the road's room); `air` OXGATE_COLLEGE_BLOCKS: FAIL (the students' path ends in the air at (-3250, 7816); gate path ends in the air at (-3073, 7590); gate path ends in the air at (-3013, 7808); Lab Street gate ends in the air at (-3250, 7703); Lab Street gate ends in the air at (-3046, 7692); `mouth` OXGATE_COLLEGE_BLOCKS: FAIL (a marker post stands in the coal road at (-2951.7, 7587.1)); `dark` OXGATE_COLLEGE_BLOCKS: FAIL (oxgate_college_main_hall has no windows in mods/base/painted.json: dark at night; oxgate_college_main_hall_far has no windows in mods/base/painted.json: dark at night; oxgate_college_classroom_wing has no windows in mods/base/painted.json:; `zebra` OXGATE_COLLEGE_BLOCKS: FAIL (Main's crossing is not striped from curb to curb: 0 stripes, 14.00 m between two); and the five new ones, `bars` OXGATE_COLLEGE_BLOCKS: FAIL (Main's crossing is not striped from curb to curb: 2 stripes, 12.40 m between two); `short` OXGATE_COLLEGE_BLOCKS: FAIL (drive 1 stops 0.1 m short of the road at (-2968, 7588); drive 3 stops 1.6 m short of the road at (-2586, 7800); drive 7 stops 3.2 m short of the road at (-2848, 7587)); `sill` OXGATE_COLLEGE_BLOCKS: FAIL (the way in at hall ends in its doorway, or has no wall beside it (5.4 m); the way in at wing ends in its doorway, or has no wall beside it (3.0 m); the way in at wing_north ends in its doorway, or has no wall beside it (2.4 m); the way in ; `double` OXGATE_COLLEGE_BLOCKS: FAIL (two panels of the yard's fence stand in one place at (-2800, 7603); two panels of the yard's fence stand in one place at (-2790, 7604); two panels of the yard's fence stand in one place at (-2780, 7604); two panels of the yard's fence stan; `yard` OXGATE_COLLEGE_BLOCKS: FAIL (a thing in the yard at (-2722, 7664) stands 0.26 m off the gravel; a thing in the yard at (-2711, 7612) stands 0.05 m off the gravel; a thing in the yard at (-2789, 7617) stands 0.15 m off the gravel; a thing in the yard at (-2767, 7615) s.
+- The plan's check, `tools/plan_oxgate_edges.py`: PLAN_EDGES: PASS (run on main edf85ed4d). Its new made fault, `stripes`: PLAN_EDGES: FAIL (where the path is built, its zebras are striped).
+- `landsolid` on the workshops' two squares: LAND_SOLID: PASS (1 squares, 2497 walkable points, 0 small gaps not failed) (run on main edf85ed4d); LAND_SOLID: PASS (1 squares, 2500 walkable points, 0 small gaps not failed) (run on main edf85ed4d).
+- `walknet_region`: WALKNET: PASS (run on main edf85ed4d).
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** On screen, on Windows, a guest. The dormitory's front door is walked to about 2 m past its wall, not 3: the check takes a post beside it for the wall. The walk's seven older made faults (`wall`, `shut`, `post`, `sunk`, `gate`, `dark`, `crossing`) were run between 22:13 and 22:23 with these mends in the tree, before the runs were kept on record; each ended in a fault, as it must.
+
+**Backlog.** Oxgate's second college: a post of the students' hall's timber frame stands right behind the middle of its east door. A person gets in beside it (1.03 m clear), and it looks like a mistake. It wants the door or the post moved in `art/oxgate_college_library.py`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

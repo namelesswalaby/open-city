@@ -5,11 +5,13 @@ each part of the town comes to, for the build order. A drawing: nothing in the g
 
     python tools/plan_oxgate_edges.py            the checks (PLAN_EDGES: PASS or FAIL)
     python tools/plan_oxgate_edges.py --draw     and art/map/oxgate_{plots,lane,river_homes,newer_bridge,theme_park,path}.png
-    --break=small | bare | zebra | sealed | dark | low | steep | flood | pile | squeeze | open | unguarded | bell | lots | stall     made faults, each must FAIL
+    --break=small | bare | zebra | sealed | dark | low | steep | flood | pile | squeeze | open | unguarded | bell | lots | stall | stripes     made faults, each must FAIL
 """
+import json
 import math
 import os
 import random
+import re
 import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -267,7 +269,8 @@ def roads():
 LIGHTS, RAISED, ZEBRA = "its own lights", "a raised crossing", "a zebra crossing"
 # The second college's three were lights in the drawing; the college built zebra stripes at (-3210, 7950) on Main Street East and on
 # col_-2_2 at z 7703, 7818 and 7942 (tools/make_oxgate_college.py, CROSSINGS), and the plan takes them as built (Emmett's ruling, 2026-12-23).
-# The path's meeting at z 7984 is drawn 42 m from the built zebra at 7942: it stays a zebra where the drawing has it.
+# The path's meeting at z 7984 is drawn 42 m from the built zebra at 7942: it stays a zebra where the drawing has it. built_zebras() below
+# holds every zebra against the squares as built: where the path is on the ground, its stripes must be too.
 PROTECTED = [
     ("Cemetery Lane", -4349, 8049, RAISED), ("Cemetery Lane", -3697, 9263, RAISED), ("Court Street", -6348, 8054, RAISED),
     ("Lab Street", -3574, 7801, RAISED), ("Main Street East", -3210, 7950, ZEBRA), ("Mall Drive", -6348, 8250, LIGHTS),
@@ -279,6 +282,26 @@ PROTECTED = [
     ("col_-3_2", -4850, 7844, LIGHTS), ("col_-3_2", -4850, 8072, LIGHTS), ("col_-3_2", -4850, 9501, LIGHTS),
     ("row_5_1", -6348, 7950, LIGHTS), ("row_6_1", -6140, 9550, LIGHTS), ("row_6_1", -5926, 9550, LIGHTS),
 ]
+def laid(colour):
+    """The middles of the triangles of one colour that the built squares have laid on the ground (mods/base/ways/laid_ground.gd): world metres."""
+    out = []
+    at = {c["block"][5:]: c["at"] for c in json.load(open(os.path.join(ROOT, "mods", "base", "maps", "region.json"), encoding="utf-8"))["cells"] if str(c.get("block", "")).startswith("base:oxgate_")}
+    for name, (i, j) in at.items():
+        f = os.path.join(ROOT, "mods", "base", "blocks", name + ".tscn")
+        text = open(f, encoding="utf-8").read() if os.path.exists(f) else ""
+        for m in re.finditer(r'"color": "%s",\s*"lift": [0-9.]+,\s*"at": PackedVector2Array\(([^)]*)\)' % colour, text):
+            v = [float(x) for x in m.group(1).split(",")]
+            out += [(i * 100 + sum(v[k:k + 6:2]) / 3, j * 100 + sum(v[k + 1:k + 6:2]) / 3) for k in range(0, len(v) - 5, 6)]
+    return out
+
+
+def built_zebras():
+    """[(place, how many triangles of stripes lie there, is the path itself laid there)] for each zebra of the list, off the squares as built."""
+    stripes, path = laid("#e7e7e7") if BREAK != "stripes" else [], laid("#2f6f5e")
+    near = lambda p, all_, r: sum(math.dist(p[1:3], q) < r for q in all_)
+    return [("%s at (%d, %d)" % p[:3], near(p, stripes, 12), near(p, path, 14) > 0) for p in PROTECTED if p[3] == ZEBRA]
+
+
 if BREAK == "zebra":                        # the college's zebra over Main Street East left out: the built main_street_east must come up bare
     PROTECTED = [p for p in PROTECTED if p[0] != "Main Street East"]
 if BREAK == "unguarded":                    # Codex's: the crossing of Main by Gully's left out
@@ -436,6 +459,9 @@ def study():
     ok("the signed car parks keep their edges and their bays", not out and len(lots) == 31, "%d car parks; %d give up a 2.5 m strip to the path, and none of the %d bays in the game today is on it" % (len(lots), len(held), len(bays)) if not out else "%d bays on the strip, the first at (%d, %d)" % (len(out), out[0][0], out[0][1]))
     lights = [k for k, v in cross.items() if "lights" in v]
     ok("every road it meets has a protected crossing", met and not bare and not idle, "it meets a road %d times: %d with their own lights, %d zebras, %d raised" % (len(met), len(lights), sum(v == ZEBRA for v in cross.values()), sum(v == RAISED for v in cross.values())) if not bare and not idle else "; ".join(["bare: " + b for b in bare] + ["no road there: " + b for b in idle])[:300])
+    zebras = built_zebras()
+    ok("where the path is built, its zebras are striped", not [z for z in zebras if z[2] and not z[1]], "%d striped; drawn, with no path there yet: %s" % (sum(z[1] > 0 for z in zebras), ", ".join(z[0] for z in zebras if not z[2]) or "none")
+       if not [z for z in zebras if z[2] and not z[1]] else "no stripes at %s" % ", ".join(z[0] for z in zebras if z[2] and not z[1]))
     ok("5 m between it and any car, but at a crossing", near[0] >= 5, "least %.1f m, by %s (%d, %d)" % near)
     print("    lights at: " + "; ".join("%s (%d, %d)" % k for k in sorted(lights)))
     homes, _, _, _, _, _ = D.layout()
