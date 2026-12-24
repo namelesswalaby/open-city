@@ -72,7 +72,7 @@ func _physics_process(_delta: float) -> void:
 		_own = car
 		if car != null:
 			car.contact_monitor = true
-			car.max_contacts_reported = 16
+			car.max_contacts_reported = car.touches(car.list_of)
 			car.body_shape_entered.connect(_own_met)
 	if car != null:
 		_own_vel = car.linear_velocity

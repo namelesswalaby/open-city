@@ -25,6 +25,7 @@
     0.2,
     0
   ],
+  "touches": 64,
   "health": 440,
   "engine_force": 5400,
   "brake": 50,
