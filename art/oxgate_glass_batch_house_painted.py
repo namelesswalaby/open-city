@@ -204,12 +204,13 @@ def paint(s, st):
 
 
 def mixhouse(t, p, far):
-    t.face("south", -18, 18, 0, 9.6, -2.0, p["mix south"], whole=True)
-    t.face("north", -18, 18, 0, 9.6, -28.0, p["mix north"], whole=True)
+    top = 9.92 if far else 9.6                                                   # (from far off the walls go up to the roof's lip, which has no strip of its own)
+    t.face("south", -18, 18, 0, top, -2.0, p["mix south"], whole=True)
+    t.face("north", -18, 18, 0, top, -28.0, p["mix north"], whole=True)
     for way, x in (("east", 18.0), ("west", -18.0)):
-        t.face(way, -28.0, -2.0, 0, 9.6, x, p["mix end"], whole=True)
+        t.face(way, -28.0, -2.0, 0, top, x, p["mix end"], whole=True)
     if far:
-        t.flat_up(-18, 18, -28, -2, 9.6, p["deck"], whole=True)
+        t.flat_up(-18, 18, -28, -2, top, p["deck"], whole=True)
     else:
         for way, a, b, z in (("south", -18.3, 18.3, -1.7), ("north", -18.3, 18.3, -28.3), ("east", -28.3, -1.7, 18.3), ("west", -28.3, -1.7, -18.3)):
             t.face(way, a, b, 9.58, 9.92, z, p["cope"], whole=True, ground=False)
@@ -226,11 +227,9 @@ def mixhouse(t, p, far):
             top = [(4.9 + 0.4 * np.sin(c), 4.9 - 0.4 * np.cos(c)) for c in (b, a)]
             sh.shape(t, p["cone"], lo + hi, at + top, 0.95 + 0.05 * np.cos((a + b) / 2 - 0.4))
     t.box((0.0, 28.2, -15.0), (28.0, 3.2, 4.4), p["pent"], sides="SNEW", per={"E": p["pent end"], "W": p["pent end"]})
-    if far:
-        t.flat_up(-14, 14, -17.2, -12.8, 29.8, p["cap"], whole=True)
-    else:
+    if not far:
         t.flat_up(-14, 14, -17.2, -12.8, 26.6, p["cap"], down=True, whole=True)
-        t.box((0.0, 29.95, -15.0), (28.6, 0.3, 5.0), p["cap"], sides="SNEWUD")
+    t.box((0.0, 29.95, -15.0), (28.6, 0.3, 5.0), p["cap"], sides="SNEWU" if far else "SNEWUD")
 
 
 def shed(t, p, far):
@@ -250,7 +249,7 @@ def shed(t, p, far):
 
 def leg(t, p, far):
     t.box((17.2, 15.1, 2.0), (2.4, 30.2, 2.6), p["leg"], sides="SNEW")
-    t.box((17.2, 30.45, 2.0), (3.1, 0.9, 3.2), p["cap"], sides="SNEW" if far else "SNEWUD")
+    t.box((17.2, 30.45, 2.0), (3.1, 0.9, 3.2), p["cap"], sides="SNEWU" if far else "SNEWUD")
     sh.beam(t, p["duct"], (17.2, 29.6, 2.0), (10.5, 27.4, -15.0), 1.1, 1.1)
     if far:
         return

@@ -90,8 +90,8 @@ def build():
     # Feed conveyor bridge from receiving shed pit (+17.2, 2.0, +16.0) to elevator boot
     b.beam((0.0, 1.80, SZ - 6.0), (EX, 2.20, EZ), 1.60, 1.40, m["steel_dark"], solid=True)
     # Steep steel distributor chute from top of bucket elevator (29.8 m) into top penthouse (27.4 m)
-    b.beam((EX, 29.60, EZ), (10.5, 27.40, -15.0), 1.10, 1.10, m["steel_light"])
-    b.beam((EX, 29.60, EZ), (0.0, 27.60, -15.0), 0.95, 0.95, m["steel_light"])
+    b.beam((EX, 29.60, EZ), (10.5, 27.40, -15.0), 1.10, 1.10, m["steel_light"], solid=True)
+    b.beam((EX, 29.60, EZ), (0.0, 27.60, -15.0), 0.95, 0.95, m["steel_light"], solid=True)
 
     # --- 4. Elevated 5.0..9.3 m Open Batch Conveyor Collar on West (-X) Wall (<= 0.95 m proud, clear below 9.60 m roof cap!) ---
     # West wall is at local x = -18.0 (world x = -7639.0); collar opens cleanly 5.00..9.30 m x 3.96 m wide!

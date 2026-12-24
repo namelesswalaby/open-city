@@ -87553,6 +87553,32 @@ A boat without these numbers is as it was: the houseboat's hull is still a plain
 
 **Version.** 0.1.975
 
+## Iteration 1099 (2026-12-23 23:01): Oxgate's glass works: the batch house's chutes hold you and are drawn right side out
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.976
+
+**What a player now sees.** On the batch house at Oxgate's glass works the two big chutes from the bucket lift to the gallery look solid. They, the lift's braces and the feed conveyor were painted inside out, so you looked into them. Step off the gallery's lid and you land on a chute, where you used to fall through it. From far off the building keeps its height: the lid, the lower roof and the lift's top are where they are close by.
+
+**What was wrong.** Two faults seen by the chat that mends roofs, and a third found while measuring them.
+- The chutes had no solid. They pass 1.8 m under the edge of the lid, which a player can stand on.
+- The far model drew the lid at 29.80 m and the lower roof at 9.60 m, where the near one has 30.10 and 9.92, and the lift had no top to it.
+- `beam` in `art/lib/oc_shape.py` turned its four long sides to face inwards. The library came to main in Iteration 1055 as it was when the model was made. On main only the batch house uses it.
+
+**What changed.** `art/lib/oc_shape.py`, the batch house's two scripts and its three models. Near by, only the beams' sides turn round. The far model goes from 128 to 138 triangles.
+
+**Checks changed.** None.
+
+**Verified.**
+- Read from the models: over both chutes and over the top brace the drawn top and the solid meet (29.05, 29.08 and 29.32 m). Before, it was the beams' undersides that looked up. The far model's lid, lower roof and lift stand at 30.10, 9.92 and 30.90 m, the same as the near one's.
+- `landsolid` on `oxgate_glass_76_85`: PASS. OXGATE_WORKS_WEST_WALK: PASS, the sand truck through the shed among it.
+- The load check on this main: `LOAD fixed=311 roaming=76`, no ERROR, exit 0.
+
+**Not verified.** On screen, on Windows, a guest.
+
+**Backlog.** Five painters on `ready/oxgate-painted-models` use the same `beam` (the coke site, the engine house, the ice house, the scrapyard and the batch house): they take `art/lib/oc_shape.py` from main and are built again before they land.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

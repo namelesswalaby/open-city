@@ -1,11 +1,11 @@
 {
   "model": "oxgate_glass_batch_house",
   "file": "mods/base/models/oxgate_glass_batch_house.glb",
-  "bytes": 83496,
+  "bytes": 84792,
   "blender": "5.3.0",
   "built": "2026-12-23",
   "build_seconds": 0.1,
-  "triangles": 1488,
+  "triangles": 1512,
   "size_m": [
     37.7,
     57.41,
@@ -57,7 +57,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 432,
+      "triangles": 456,
       "roles": [
         "steel",
         "bin_sand",

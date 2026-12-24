@@ -99,7 +99,7 @@ def beam(t, r, a, b, w, h, ends=False):
     for i in range(4):
         p, q = ring[i], ring[(i + 1) % 4]
         high = min(r.mh, h if i % 2 == 0 else w)
-        shape(t, r, [tuple(a + p), tuple(b + p), tuple(b + q), tuple(a + q)], [(0, 0), (run, 0), (run, high), (0, high)])
+        shape(t, r, [tuple(a + q), tuple(b + q), tuple(b + p), tuple(a + p)], [(0, high), (run, high), (run, 0), (0, 0)])
     if ends:
         for at, order in ((b, (0, 1, 2, 3)), (a, (3, 2, 1, 0))):
             shape(t, r, [tuple(at + ring[i]) for i in order], [(0, 0), (min(r.mw, w), 0), (min(r.mw, w), min(r.mh, h)), (0, min(r.mh, h))])
