@@ -6,7 +6,7 @@
       made in a copy of the map, the tool left right (what a stale or damaged region.json looks like):
         whole (a cut road left lying across the water), open (one end of a cut road without its barricades),
         reef (a bar of land left across the mouth, where the arm opens the lake's shore),
-        nocut (the arm's cut gone), nowall (the walls' ground left out: the water stops at the first bend), noroll (its second earthwork, that takes the land's roll out along it, gone),
+        lip (the filled ground at the bridges' last corners dug 0.5 m under the road), nocut (the arm's cut gone), nowall (the walls' ground left out: the water stops at the first bend), noroll (its second earthwork, that takes the land's roll out along it, gone),
         short (the walls' bed ends 2 m past them and not 3: the outermost metre is shallower), turned (one square of wall half round),
         bump (a hump of land on the bank straight ahead of the far end),
         ridge (the land along the arm stands 20 m higher: a bank too steep to walk),
@@ -55,14 +55,14 @@ IN_THE_MAP = True       # The arm's water, put in the map by tools/make_region.p
 NAME = "oxgate_arm"     # Earthworks of the arm are named oxgate_arm_* (the lake's are oxgate_water_*).
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "nopath", "nofill")
-MAP_FAULTS = ("whole", "open", "reef", "nocut", "nowall", "noroll", "short", "turned", "bump", "step", "heap", "sums", "ridge", "wet")
+MAP_FAULTS = ("whole", "open", "reef", "lip", "nocut", "nowall", "noroll", "short", "turned", "bump", "step", "heap", "sums", "ridge", "wet")
 
 CELL = 100.0
 BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the ring's own, and the lake's)
 FACES = {"mouth": 66.0, "north": 88.0}          # the land comes down to the bed over this, inside the line: the mouth's as the lake's; wider upstream, where the land climbs to 23 m
 if BREAK == "steep":
     FACES = {name: 20.0 for name in FACES}
-FILL_FACE, FILL_UP, FILL_STEP, FILL_DEEP = 6.0, 0.40, 1.0, 8.0      # the ground filled up to a road at a bridge's end: low steps, one FILL_STEP under the other down to FILL_DEEP, 0.40 m down for each metre out, each with this face
+FILL_FACE, FILL_UP, FILL_STEP, FILL_DEEP = 6.0, 0.40, 1.0, 15.0      # the ground filled up to a road at a bridge's end: low steps, one FILL_STEP under the other down to FILL_DEEP, 0.40 m down for each metre out, each with this face
 END_DROP = 0.3                                  # a road past a bridge's end stands no more than this over the ground beside it
 ROLL_FACE = 24.0                                # the land's roll comes out over this many metres inside the line
 TONGUE = 426.4                                  # the land between the arm and today's river, waterline to waterline, as first dug (the card asks for 430): no later cut may narrow it
@@ -74,7 +74,7 @@ MOUTH_ON = [(-2084.0, 8190.0), (-2058.0, 8222.0)]     # the mouth's line goes on
 # its far end as the pieces are dug.
 MOUTH, NORTH = "mouth", "north"
 NATURAL = {MOUTH: ("smaller arm, mouth", (-2100.0, 8150.0), (-2085.0, 8000.0)),
-           NORTH: ("smaller arm, north and east", (-2085.0, 7119.9), (-2439.0, 5693.0))}
+           NORTH: ("smaller arm, north and east", (-2085.0, 7119.9), (-3489.0, 5082.0))}
 # The stretch between concrete walls: straight, along one line of the squares' own 2 m steps, so the game's ground stands true to it.
 WALLS = {
     "x": -2085.0, "z": (7125.0, 8000.0),        # its middle line, and from where to where along it the walls stand
@@ -93,9 +93,8 @@ BLOCK = "oxgate_arm_walls_%s"                   # the walls' block scenes: "mid"
 SCENES = os.path.join(ROOT, "mods", "base", "blocks")
 # The roads the arm cuts, from the lake up: the road, where it crosses, its two ends (corners of the squares, clear of the bank), which
 # of its two parts takes a name of its own (the shorter), and that name. A road is cut once the arm is dug as far as its crossing.
-# A road with a bridge over the arm is not here: tools/make_oxgate_arm_bridges.py has row_4_1's.
+# A road with a bridge over the arm is not here: tools/make_oxgate_arm_bridges.py has row_4_1's and col_-2_2's.
 ROADS = [
-    {"way": "col_-2_2", "at": (-3250.0, 5254.0), "axis": 1, "ends": (5050.0, 5450.0), "new": "low", "name": "col_-2_2_north"},
     {"way": "row_3_1", "at": (-4101.0, 4750.0), "axis": 0, "ends": (-4250.0, -3950.0), "new": "low", "name": "row_3_1_west"},
     {"way": "col_-4_2", "at": (-6450.0, 4274.0), "axis": 1, "ends": (4150.0, 4450.0), "new": "low", "name": "col_-4_2_north"},
     {"way": "row_3_1_west", "at": (-7022.0, 4750.0), "axis": 0, "ends": (-7250.0, -6850.0), "new": "low", "name": "row_3_1_far_west"},
@@ -362,10 +361,10 @@ def fills(made, land):
                     for (u, v), t0 in (((d0, -5.0), 270), ((d0, 5.0), 180), ((d1, 5.0), 90), ((d1, -5.0), 0)) for k in range(4)]
             return {"how": "fill", "y": round(y, 2), "line": [[round(x, 2), round(z, 2)] for x, z in line]}
         low = min(deck(H), deck(H + 8.0)) - 0.05
-        levels = [step(H, H + 8.0, n * FILL_STEP / FILL_UP + FILL_FACE, low - n * FILL_STEP) for n in range(int(FILL_DEEP / FILL_STEP), 0, -1)]
+        levels = [step(H, H + 8.0, n * FILL_STEP / FILL_UP + FILL_FACE, low - n * FILL_STEP) for n in range(int(FILL_DEEP / FILL_STEP), 0, -1) if low - n * FILL_STEP >= 1.0]      # (none so low that it could stand in the water)
         d = H
-        while d < far - 7.0:
-            e = min(d + 8.0, far - 7.0)
+        while d < far:
+            e = min(d + 8.0, far)
             levels.append(step(d, e, FILL_FACE, min(deck(d), deck(e)) - 0.05))
             d = e
         name = "%s_fill_%s" % (b["name"].replace("_bridge", ""), end)
@@ -654,6 +653,9 @@ def check():
     elif BREAK == "reef":
         x, z = ring("smaller arm, mouth")[1][:2]
         works = works + [{"name": "made_reef", "face": 4.0, "levels": [{"how": "fill", "y": 2.0, "line": [[x - 60, z - 15], [x + 60, z - 15], [x + 60, z + 15], [x - 60, z + 15]]}]}]
+    elif BREAK == "lip":
+        tops = [e["levels"][-1] for e in works if e["name"].startswith(NAME) and "_fill_" in e["name"] and not e["name"].endswith("_roll")]
+        works = works + [{"name": "made_lip", "face": 1.0, "levels": [{"how": "cut", "y": l["y"] - 0.5, "line": l["line"]}]} for l in tops]
     elif BREAK == "nocut":
         works = [e for e in works if e["name"] != works_name(MOUTH)]
     elif BREAK == "nowall":
@@ -816,9 +818,12 @@ def check():
     ok("the town stays dry", not moved and len(town) >= 185, "%d Oxgate squares, the nearest %.0f m from the water" % (len(town), near_town) if not moved
        else "wet or moved: %s" % ", ".join("[%d, %d] %.1f m" % (k[0], k[1], got_h[k]) for k in moved[:4]))
     wrong, near_way = [], (1e9, "")
+    corners = [at(reach_of(b, end), 0.0) + (deck(reach_of(b, end)),) for b, end, at, deck in bridge_ends(land)]
     for w in m["ways"] + m.get("lines", []):
         over = decks(w["run"])
-        for p in E.along(w["run"], 10.0):
+        for p in E.along(w["run"], 5.0):
+            if any(math.dist(p, c[:2]) <= 8.0 and abs(made.at(p) - c[2]) <= 0.2 for c in corners):      # (the cut's lip by a bridge's last corner, filled up to the road)
+                continue
             for name, line in list(lines.items()) + [("slope", slope)]:
                 if line.inside(p) and not any(math.dist(p, a) + math.dist(p, b) - math.dist(a, b) < 0.01 for a, b in over):
                     wrong.append("%s at (%.0f, %.0f)" % (w["name"], p[0], p[1]))
@@ -901,9 +906,14 @@ def check():
     # (and every 2 m square of the ground on the banks, both ways its two triangles can lie: the places above are 10 m apart)
     asked, face, face_at = 0, 0.0, None
     for name in NATURAL:
-        line = next(e for e in got if e["name"] == works_name(name))["levels"][0]["line"]
-        for gx in range(int(min(p[0] for p in line) // 2) * 2, int(max(p[0] for p in line)) + 2, 2):
-            for gz in range(int(min(p[1] for p in line) // 2) * 2, int(max(p[1] for p in line)) + 2, 2):
+        rows = {}      # (the squares a bank can lie in, by row: within the water's half and the face of the middle line)
+        for x, z, w, _, _, _ in mids[name]:
+            r = w / 2 + FACES[name] + 12.0
+            for gz in range(int((z - r) // 2) * 2, int(z + r) + 2, 2):
+                half = math.sqrt(max(0.0, r * r - (gz - z) ** 2))
+                rows.setdefault(gz, set()).update(range(int((x - half) // 2) * 2, int(x + half) + 2, 2))
+        for gz, row in rows.items():
+            for gx in row:
                 mid_ = (gx + 1.0, gz + 1.0)
                 if not 0.0 <= lines[name].depth(mid_) < FACES[name] or slope.depth(mid_) > -3.0 or channel_line.depth(mid_) > -3.0:
                     continue
