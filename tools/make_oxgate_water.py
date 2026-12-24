@@ -64,7 +64,7 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = os.environ.get("OXGATE_WATER_OFF") is None       # (set OXGATE_WATER_OFF: the map made without the lake, for prelake() below)
 # The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep", "benchtown")
+TOOL_FAULTS = ("benchplace", "dry", "ruled", "mirror", "step", "steep", "benchtown")
 MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ringland", "townlow", "ridge", "nobench")
 
 NAME = "oxgate_water"
@@ -433,6 +433,32 @@ def town_corners():
     return _TOWN[0]
 
 
+_PLACES = []
+
+
+def place_corners():
+    """The corners of the fairgrounds and Shore Park (plan_oxgate_town PLACES): inside their outline or within 40 m of its edge, as the
+    check's guard has them. The bench leaves them as they are: nobody meant it to lower the fairgrounds' ground (Emmett's ruling; Sherry
+    measured nine corners down, (-6250, 9950) from 24.8 to 19.58 m)."""
+    if not _PLACES:
+        out = set()
+        try:
+            import plan_oxgate_town as T
+            for n, _, q in T.PLACES:
+                if n in ("Fairgrounds", "Shore Park"):
+                    xs = [p[0] for p in q]
+                    zs = [p[1] for p in q]
+                    for i in range(int(min(xs) // CELL), int(max(xs) // CELL) + 3):
+                        for j in range(int(min(zs) // CELL), int(max(zs) // CELL) + 3):
+                            pt = ((i - 0.5) * CELL, (j - 0.5) * CELL)
+                            if E.inside(pt, q) or min(E.seg_dist(pt, a, b) for a, b in E.edges(q)) <= 40.0:
+                                out.add((i, j))
+        except Exception:
+            pass
+        _PLACES.append(out)
+    return _PLACES[0]
+
+
 def bench(run, H):
     """Piece 3's bench: the corners west of x -4900 that are inside the water's line or within the land's rise of it, and the height each is
     brought down to (the land as it was, if lower): BENCH_Y up to BENCH_FROM metres outside the line, then rising BENCH_RISE a metre. Piece 2's
@@ -441,7 +467,7 @@ def bench(run, H):
     out = {}
     for (i, j), h in H.items():
         x, z = (i - 0.5) * CELL, (j - 0.5) * CELL
-        if x >= SEAM2 - 50.0 or z > EDGE_Z or h < BENCH_Y - 0.005 or ((i, j) in town_corners() and BREAK != "benchtown"):
+        if x >= SEAM2 - 50.0 or z > EDGE_Z or h < BENCH_Y - 0.005 or ((i, j) in town_corners() and BREAK != "benchtown") or ((i, j) in place_corners() and BREAK != "benchplace"):
             continue
         d = -line.depth((x, z))                   # (outside: metres off the line; inside: negative)
         if d >= 399.0:
@@ -713,7 +739,9 @@ def check():
     wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
     before = prelake()
     moved_town = sorted(k for k in town_corners() if k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (no corner of an Oxgate square is other than the map made without the lake made it)
-    wet = sorted(set(wet) | set(moved_town))
+    named = set(places) | {"the river homes"}
+    moved_places = sorted(k for k in guard if guard[k] in named and k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (the fairgrounds', Shore Park's and the river homes' corners are the ground before the lake, to 5 mm)
+    wet = sorted(set(wet) | set(moved_town) | set(moved_places))
     nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
     ok("the town, the parks and the river homes stay dry", not wet and len(town) > 0,
        "%d Oxgate squares; %d corners of theirs, the fairgrounds', Shore Park's and the river homes', the lowest %.1f m, none nearer the water's line than %s m" % (
