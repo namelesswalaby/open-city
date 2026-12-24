@@ -4,7 +4,7 @@
     python3 tools/make_oxgate_park.py                 checks the park as the map and its block scenes hold it (OXGATE_PARK: PASS / FAIL)
     python3 tools/make_oxgate_park.py --write         writes the block scenes (mods/base/blocks/oxgate_park_*.tscn)
     python3 tools/make_oxgate_park.py --break=NAME    a made fault, which must FAIL:
-        dryberth (no basin under the dock: its boats lie on the bank), berthed (the boats in its inner berths, walled in by its float), hung (no ground brought up under the ramp and the landing),
+        dryberth (no basin under the dock: its boats lie on the bank), berthed (the boats in its inner berths, walled in by its float), hung (no ground brought up under the ramp and the landing), shortfoot (the ground past the ramp's foot left as it was: a step, then a drop),
         inroad (the bait stall set down on the drive), twice (two things in one place), stale (a block scene not what this writes),
         onbank (the shelter set down 90 m east, on the bank), dugpier (a hole 8 m deep under the fishing pier), spill (ground heaped on the shore away from the dock, the ramp and the landing),
         steepberth (the bank under the dock as it was until 2026-12-24, 3.2 m in 2 m),
@@ -34,7 +34,7 @@ sys.argv = _argv
 import check_earth as E  # noqa: E402
 
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-FAULTS = ("dryberth", "berthed", "hung", "inroad", "twice", "stale", "gauge", "midraft", "onbank", "dugpier", "spill", "steepberth")
+FAULTS = ("dryberth", "berthed", "hung", "inroad", "twice", "stale", "gauge", "midraft", "onbank", "dugpier", "spill", "steepberth", "shortfoot")
 CELL = 100.0
 MAP = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 BLOCKS = os.path.join(ROOT, "mods", "base", "blocks")
@@ -104,9 +104,12 @@ def earthworks():
     box = lambda x0, z0, x1, z1: [[round(x0, 1), round(z0, 1)], [round(x1, 1), round(z0, 1)], [round(x1, 1), round(z1, 1)], [round(x0, 1), round(z1, 1)]]
     basin = {"how": "set", "y": BASIN, "line": box(DOCK_X - 14.0, DOCK_Z - 12.0, DOCK_X + (6.3 if BREAK == "steepberth" else 1.3), DOCK_Z + 10.0)}      # (for the outer float's piles; until 2026-12-24 it ran on under the shore, whose bank fell 3.2 m in 2 m: a swimmer could not get out)
     berth = {"how": "cut", "y": BERTH, "line": box(DOCK_X - 6.0, DOCK_Z - 15.0, DOCK_X + 8.3, DOCK_Z + 15.0)}
-    under = {"how": "fill", "y": -1.25, "line": box(RAMP_X - 18.0, RAMP_Z + 7.0, RAMP_X - 1.0, RAMP_Z + 20.5)}
+    under = {"how": "fill", "y": -1.25, "line": box(RAMP_X - (18.0 if BREAK == "shortfoot" else 22.0), RAMP_Z + 7.0, RAMP_X - 1.0, RAMP_Z + 20.5)}
+    # past the ramp's foot (x RAMP_X - 14.6, 0.8 m under the water) the ground carries on down as the ramp does, 1 in 7 or so, for a car that rolls off its end; it was a step of
+    # 0.45 m and then 2.75 m down in 3 until 2026-12-24, and the car was lost
+    foot = {"how": "fill", "y": -0.85, "line": box(RAMP_X - 18.1, RAMP_Z + 7.0, RAMP_X - 1.0, RAMP_Z + 20.5)}
     behind = {"how": "fill", "y": 1.0, "line": box(STEPS_X - 3.7, STEPS_Z - 11.0, STEPS_X + 9.0, STEPS_Z + 11.0)}
-    levels = ([] if BREAK == "dryberth" else [basin]) + ([] if BREAK == "hung" else [under])
+    levels = ([] if BREAK == "dryberth" else [basin]) + ([] if BREAK == "hung" else [under] if BREAK == "shortfoot" else [under, foot])
     out = [{"name": WORKS, "kind": "works", "ways": R.OWN_WAYS + [R.ROAD], "face": FACE, "bare": True, "levels": levels, "ramps": []}]
     if BREAK not in ("dryberth", "steepberth"):
         out.append({"name": WORKS + "_berth", "kind": "works", "ways": R.OWN_WAYS + [R.ROAD], "face": BERTH_FACE, "bare": True, "levels": [berth], "ramps": []})
@@ -301,7 +304,14 @@ def check():
     deep = min(ground(spot("E", (pier[2], pier[3]), (a, -b))) for a in (-2.8, 0.0, 6.4) for b in range(0, 25, 3))
     moved = [(x, z) for z in range(7700, 8200, 2) for x in range(-8260, -8140, 2) if abs(ground((x, z)) - before((x, z))) > 0.02
              and not (abs(z - DOCK_Z) <= 15.1 or RAMP_Z + 7 <= z <= RAMP_Z + 20.5 or abs(z - STEPS_Z) <= 11)]
-    ok("the fishing pier stands on the bed", deep > -5.5 and not moved, "the bed %.1f m down at the deepest, its piles 5.5 m; ground moved anywhere but at the dock, the ramp and the landing: %d places" % (-deep, len(moved)))
+    ok("the fishing pier stands on the bed", deep > -5.5, "the bed %.1f m down at the deepest, its piles 5.5 m" % -deep)
+    ok("no ground moved but at the dock, the ramp and the landing", not moved, "%d places moved elsewhere%s" % (len(moved), ", the first (%d, %d)" % moved[0] if moved else ""))
+    # 5b. past the ramp's foot: no step off the concrete, and no steeper than 1 in 4 for the next 4 m, across the ramp's width
+    foot = by["Ramp"][2] - 14.6
+    step = max(1.0 - 1.8 - ground((foot - 0.1, z)) for z in (7926.5, 7928.5, 7930.5))
+    falls = [(ground((foot - a / 4.0, z)) - ground((foot - (a + 2) / 4.0, z))) / 0.5 for a in range(0, 15) for z in (7926.5, 7928.5, 7930.5)]
+    ok("a car can roll off the ramp's foot and back on", step <= 0.15 and max(falls) <= 0.25,
+       "a step of %.2f m off the concrete (0.15 at most); the 4 m past it fall 1 in %.1f at the steepest (1 in 4), to %.2f m under the water" % (step, 1.0 / max(max(falls), 0.001), -ground((foot - 4.0, 7928.5))))
     # 6. down the gorge: the drain's stair and wall meet the ground, the gauge's walk comes out level on the bank, the raft floats over water to dive in, every pile
     #    reaches the bed, and a boat on the river's middle passes the raft and the daymark
     out, raft, gauge, mark = by["Outfall"], by["Raft"], by["Gauge"], by["Daymark"]

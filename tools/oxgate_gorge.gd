@@ -21,6 +21,7 @@ extends Node
 ##     ... --gorge-only=under   G22 alone
 ##     ... --gorge-no-beams     a made fault: the bridge's cross beams drawn and not solid, as they were before Iteration 1155: G22 must FAIL
 ##     ... --gorge-only=ramp    G24 to G26 alone (the park's boat ramp: cars down it and out again, a boat up to it)
+##     ... --gorge-short-foot   a made fault: the ground past the boat ramp's foot as it was before 2026-12-24, a step and a drop: G25 must FAIL
 ##     ... --gorge-high-raft    a made fault: the raft lifted 1.2 m, its deck out of a swimmer's reach: G21 must FAIL
 ##     ... --gorge-no-dock      a made fault: the park's dock and the raft taken away before G18 and G21 (must FAIL)
 ##     ... --gorge-bar          a made fault: 6 m of ground across the mouth at z 10155, which G12 and G16 must FAIL
@@ -116,6 +117,17 @@ const RAN_SPEED := 2.5         # ...and this fast, m/s, or the railing has not b
 ## --gorge-bar: 6 m of ground right across the gorge's mouth, 0.5 m out of the water, added to the map before the city is built (core/main.gd _ready).
 static func made_map(m: Dictionary) -> Dictionary:
 	var out := m.duplicate(true)
+	if OS.get_cmdline_user_args().has("--gorge-short-foot"):      # (a made fault: the ground past the boat ramp's foot as it was, a step and then a drop)
+		for e: Dictionary in out["earthworks"]:
+			if e["name"] == "oxgate_park_ground":
+				e["levels"] = e["levels"].filter(func(l): return float(l["y"]) != -0.85)
+				for l: Dictionary in e["levels"]:
+					if float(l["y"]) == -1.25:
+						for p: Array in l["line"]:
+							if float(p[0]) < -8249.0:
+								p[0] = -8246.4
+	if not OS.get_cmdline_user_args().has("--gorge-bar"):
+		return out
 	out["earthworks"].append({"name": "gorge_break_bar", "face": 1.0, "levels": [{"how": "fill", "y": 0.5,
 		"line": [[-8380.0, 10152.0], [-8080.0, 10152.0], [-8080.0, 10158.0], [-8380.0, 10158.0]]}]})
 	return out
@@ -929,10 +941,18 @@ func _ramp() -> void:
 			if not got["out"] or got["wheels"] < RAMP_FOOT:
 				stuck.append(told[-1])
 	_say(stuck.is_empty(), "G24 a car stopped on the boat ramp's concrete backs out again: %s" % "; ".join(told))
+	var lost: Array = []
+	var rolled: Array = []
 	for past in [1.0, 2.0, 4.0]:
 		for kind: String in ["base:sedan", "base:pickup"]:
 			var got: Dictionary = await _down(kind, RAMP_FOOT - past)
-			print("GORGE note: G25 a %s rolled %.0f m past the ramp's foot: %s" % [kind.get_slice(":", 1), past, got["told"]])
+			if past < 1.5:
+				rolled.append("%s %s" % [kind.get_slice(":", 1), got["told"]])
+				if not got["out"] or got["wheels"] > RAMP_FOOT:
+					lost.append(rolled[-1])
+			else:
+				print("GORGE note: a %s rolled %.0f m past the ramp's foot: %s" % [kind.get_slice(":", 1), past, got["told"]])
+	_say(lost.is_empty(), "G25 a car rolled 1 m past the ramp's foot backs out again: %s" % "; ".join(rolled))
 	# G26: the boat.
 	await _put(Vector3(-8296.0, 0.3 - float(s["float"]), RAMP_LINE), Vector3(1, 0, 0))
 	var v: Node3D = main.spawn_entity({"id": BOAT, "xform": Transform3D(Basis.looking_at(Vector3(-1, 0, 0), Vector3.UP), Vector3(-8290.0, 0.3, RAMP_LINE)), "transient": true})
@@ -1385,7 +1405,7 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	if multiplayer.is_server():
 		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
-		var want := {"": 22 if alone else 23, "road": 1, "south": 5, "park": 5, "ramp": 2}.get(only, 1) as int
+		var want := {"": 22 if alone else 23, "road": 1, "south": 5, "park": 5, "ramp": 3}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)
