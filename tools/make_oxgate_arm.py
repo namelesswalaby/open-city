@@ -98,6 +98,7 @@ CLOSED = "oxgate_arm_closed"                    # the one block at every end: ba
 BARS_ON, RAIL_ON = 2.2, 5.2                     # they stand this far past the road's last place (the land is level 7 m round a corner of the squares)
 BARS, CLOSED_W = (-2.6, 0.0, 2.6), 16.0         # the barricades across the road (2.44 m each), and the rail's length across road and shoulders
 SPLIT = (-8771.0, 5577.0)                       # the ring's last place, in the middle of the big river (tools/make_oxgate_bigriver.py's cut)
+SPLIT_BOAT = ((-8718.0, 5550.0), (-8715.0, 5680.0))     # a boat's way out of the arm: from its middle to the river's own bed
 SPLIT_STOP, SPLIT_WIDE = 0.6, 14.0              # the arm's line stops this far along its last stretch of the ring, so its round end takes little of the river's far bank; and its north bank stands this much further out by the split, where the two cuts' faces meet at a corner (28.3 degrees without it)
 STRAY = 2.5                                     # a bank strays this far, at most, from the ring's width
 
@@ -707,9 +708,11 @@ def check():
         ux, uz = (x - a[0]) / L, (z - a[1]) / L
         ends.append((name, made.at((x + ux * 100.0, z + uz * 100.0)), next((d for d in range(0, 101) if made.at((x + ux * d, z + uz * d)) >= 0.0), 101)))
     if at_split():
-        x, z, w, nx, nz, s = mids[far][-1]
-        sill = max((made.at((x + (SPLIT[0] - x) * k / 20 + nx * d, z + (SPLIT[1] - z) * k / 20 + nz * d)), d) for k in range(26) for d in (-10.0, -5.0, 0.0, 5.0, 10.0))      # (on to a few metres past the river's middle)
-        ok("the arm opens into the big river", sill[0] <= -2.0 and before.at(SPLIT) <= -3.9, "from the arm's last place to past the river's middle the shallowest is %.2f m; the river's own bed there %.2f m" % (sill[0], before.at(SPLIT)))
+        q0, q1 = SPLIT_BOAT
+        L = math.dist(q0, q1)
+        ux, uz = (q1[0] - q0[0]) / L, (q1[1] - q0[1]) / L
+        sill = max((made.at((q0[0] + ux * d - uz * o, q0[1] + uz * d + ux * o)), d) for d in range(0, int(L) + 1, 5) for o in (-10.0, -5.0, 0.0, 5.0, 10.0))
+        ok("the arm opens into the big river", sill[0] <= -2.0 and before.at(q1) <= -3.9 and made.at(q0) <= -3.0, "from (%.0f, %.0f) in the arm to (%.0f, %.0f) in the river's own bed, %.2f m, and 10 m either side: the shallowest %.2f m" % (q0 + q1 + (before.at(q1), sill[0])))
     else:
         ok("the far end is a bank", all(y > 3.0 and d <= 45 for _, y, d in ends), "; ".join("%s: the water ends %d m past the last place, the land 100 m past it %.1f m" % (n, d, y) for n, y, d in ends))
     # 3b. the walls' stretch: the bed from wall to wall, the walk level behind each, no slope over it a person cannot climb, and a
