@@ -1785,7 +1785,11 @@ func _seat_struck() -> bool:
 			if absf(p.x) <= half.x and absf(p.z) <= half.z and absf(p.y) <= half.y + _half:
 				var push: Vector3 = v.linear_velocity
 				_struck_by = v
+				var was_seat := seat
 				stand_up("run down", false)
+				var keeper := _seats()
+				if keeper != null:
+					keeper.struck_by(was_seat, v)          # (what they sat on goes with the car, not held still for it to stop against)
 				global_position.y += 0.35          # (clear of the seat)
 				linear_velocity = push + Vector3.UP * 1.0
 				angular_velocity = push.cross(Vector3.DOWN) * 0.4

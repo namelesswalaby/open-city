@@ -87072,6 +87072,27 @@ faces and the small gaps.
 
 **Backlog**, after this:
 - The hospital maker's lights read materials too (Wren's).
+## Iteration 1081 (2026-12-23 21:35): a car that runs down somebody on a bench takes the bench with it, and does not stop dead against it (Codex point 1 on Iteration 973)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** A car driving into a bench with somebody on it knocks them off and carries the bench along, as it does when it touches the bench with the sitter still on it. It used to stop dead against the bench, which stayed held still for half a second after the sitter left. Version 0.1.961.
+
+**What changed.** `core/npc.gd` `_seat_struck` (a sitter the car is about to reach is taken off the seat a few frames early, so the car never touches a bench with somebody on it): it now tells the seats, `core/seats.gd` `struck_by`, which lets the thing go with the car's way if nobody else is on it (what `car_touched` does for a touched bench). `tools/fall_cases.gd`: the `seat_car` case records the first 12 frames after the hit (fastest speed, the bench's movement, the car's speed half a second on) and a new verdict B: the bench moved at least 0.3 m and the car is still going at 0.5 m/s or more.
+
+**Verified.** Headless on Mark.
+- Before: FAIL, "the bench moved 0.00 m, the car 0.0 m/s half a second later" (the car stopped dead against the held bench).
+- After: PASS: the bench moved 1.58 m, the car 1.2 m/s (after the test's own braking from the hit, which takes 8 m/s² from 0.1 s on), the person 7.9 m/s at most in those frames.
+- `--fall-all`: PASS, 470 verdicts, every made fault red.
+- Load check `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `sitpeople` with a guest has one red, P2 "the guest sees X ... 9.878 m from the host's X", which fails identically with and without this change (run both ways on this machine), so it is not this change's.
+
+**Not verified.** A bench with two sitters hit by the car (point 3's ground); the person's pose in the first frame after release (they are lifted 0.35 m, middle 0.83 m, inside the bench's 0.88 m height; the collision exception is dropped at once: only the speeds were measured); Windows.
+
+**Version.** 0.1.961.
+
+**Backlog.** Codex point 3, then 2 after Sherry's helper C, and the cost note; the sitpeople P2 red.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

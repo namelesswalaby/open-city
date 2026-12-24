@@ -519,7 +519,7 @@ func _cases(rain: bool) -> void:
 		n.seat = seat
 		if w == "seat_car":
 			n._dive_till = INF                 # (they never see it coming; seeing it, they get up and out of its way: tools/sit_people.gd P6)
-		_watch(w, n, {"hit": 4.0 if w == "seat_shot" else 8.0, "seat": bench, "car": w == "seat_car"})
+		_watch(w, n, {"hit": 4.0 if w == "seat_shot" else 8.0, "seat": bench, "car": w == "seat_car", "bench0": bench.global_position})
 		if w == "seat_shot":
 			due.append([0.0, func(): main.combat.damage(n, 12.0, 0, {"at": n.global_position + Vector3(0, 0.3, 0), "dir": x.basis.z, "floors": true, "sever": false})])
 		else:
@@ -640,6 +640,14 @@ func _step_row(r: Dictionary, delta: float) -> void:
 	if r["last"] != Vector3.INF:
 		r["jump"] = maxf(r["jump"], (n.global_position - r["last"]).length() - n.linear_velocity.length() * delta * 1.5)
 	r["last"] = n.global_position
+	if r.has("seat") and r.get("car", false) and n.stood_for == "run down":
+		r["hit_f"] = int(r.get("hit_f", 0)) + 1
+		if r["hit_f"] <= 12:
+			r["first_v"] = maxf(float(r.get("first_v", 0.0)), n.linear_velocity.length())
+			r["bench_moved"] = maxf(float(r.get("bench_moved", 0.0)), (r["seat"] as Node3D).global_position.distance_to(r["bench0"]))
+		for c in cars:
+			if c["to"] == n and is_instance_valid(c["car"]) and r["hit_f"] == 30:
+				r["car_after"] = (c["car"] as RigidBody3D).linear_velocity.length()
 	if r.has("shin") and is_instance_valid(r["shin"]):             # (the made fault: a shin held 0.10 m through the floor, its middle 0.05 m over it, or in the bench)
 		var shin: RigidBody3D = r["shin"]
 		shin.freeze = true
@@ -828,6 +836,10 @@ func _judge() -> void:
 			_say(n.health < 100.0 and not n.dead, "C %s: the car hurt them and they lived (health %.0f)" % [w, n.health])
 		if w == "fast_car":
 			_say(n.lost != "", "C fast_car: it took a limb (lost: %s)" % (n.lost if n.lost != "" else "nothing"))
+		if r.has("hit_f") and w == "seat_car":
+			_say(float(r.get("car_after", -1.0)) >= 0.5 and float(r.get("bench_moved", 0.0)) > 0.3, "B seat_car: the bench they sat on goes with the car (moved %.2f m, at least 0.3) and the car goes on (%.1f m/s half a second later, at least 0.5 after the test's own braking from the hit)" % [r.get("bench_moved", 0.0), r.get("car_after", -1.0)])
+		if r.has("hit_f"):
+			print("FALL_CASES note: %s in the first 12 frames after the hit: fastest %.1f m/s (the car's 8.0 pushed them), the bench moved %.2f m; 0.5 s on the car goes at %.1f m/s" % [w, r.get("first_v", 0.0), r.get("bench_moved", 0.0), r.get("car_after", -1.0)])
 		if r.get("car", false):
 			print("FALL_CASES note: %s health %.0f, lost %s, %.1f m from where they stood, the hit read as %.1f m/s" % [w, n.health, n.lost if n.lost != "" else "nothing", n.global_position.distance_to(r["at0"]), n.last_run_down])
 

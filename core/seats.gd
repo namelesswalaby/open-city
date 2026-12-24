@@ -460,6 +460,26 @@ func car_touched(v: Node, other: Node, vel: Vector3) -> bool:
 	return true
 
 
+## Host, from core/npc.gd _seat_struck: a car `v` has run down the sitter of `seat` before it touched the thing they sat on. With
+## nobody else on it, the thing is let go with the car's way, as car_touched does (it was held still for half a second more,
+## and the car stopped dead against it: car_touched declines a thing with nobody sitting on it).
+func struck_by(seat: String, v: Node) -> void:
+	if breaks.has("loose") or not v is RigidBody3D:
+		return
+	var e := _thing(seat)
+	if not e is RigidBody3D:
+		return
+	var head := seat.substr(0, seat.rfind(":") + 1)
+	for s in taken:
+		if str(s).begins_with(head):
+			return
+	if not _held.has(str(e.name)):
+		return
+	_let_go(e)
+	var way: Vector3 = (v as RigidBody3D).linear_velocity
+	(e as RigidBody3D).linear_velocity = way * 1.1 + Vector3.UP * 1.0
+
+
 ## Host: a car (`v`, going `speed`) has knocked a seat's thing loose. Every sitter on that thing is
 ## thrown off by the run-down push and harm for that speed, and freed in the table; a loose thing is
 ## let go with the car's way. A street thing stays where it is until objects job 8 (anchored things
