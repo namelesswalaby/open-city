@@ -615,6 +615,16 @@ func _shelf(water: float) -> void:
 
 # G18 to G20: the riverside park's things (tools/make_oxgate_park.py), the way a player meets them: out along the dock, off in a hire boat, back in
 # the water to the landing's steps and up them.
+## Takes every standing copy of a model out of the world, solid and all: how many there were.
+func _take_away(glb: String) -> int:
+	var n_gone := 0
+	for n in get_tree().root.find_children("*", "Node3D", true, false):
+		if str(n.scene_file_path).ends_with(glb) and not n.is_queued_for_deletion():
+			n.queue_free()
+			n_gone += 1
+	return n_gone
+
+
 func _park(water: float) -> void:
 	var args := OS.get_cmdline_user_args()
 	var lost := 0
@@ -622,10 +632,7 @@ func _park(water: float) -> void:
 	await _put(Vector3(-8212.0, PARK + 0.3, DOCK.y), Vector3(-1, 0, 0))
 	await _wait(2.0)
 	if args.has("--gorge-no-dock"):              # (a made fault: the dock taken away)
-		for n: Node in city.find_children("Dock", "", true, false):
-			n.get_parent().remove_child(n)
-			n.queue_free()
-			lost += 1
+		lost += _take_away("oxgate_river_dock.glb")
 		await _wait(0.5)
 	var low := INF
 	Input.action_press("move_fwd")
@@ -689,10 +696,8 @@ func _park(water: float) -> void:
 	await _put(Vector3(RAFT.x + 12.0, water - float(s["float"]), RAFT.y), Vector3(-1, 0, 0))
 	await _wait(1.0)
 	if args.has("--gorge-no-dock"):
-		for n: Node in city.find_children("Raft", "", true, false):
-			n.get_parent().remove_child(n)
-			n.queue_free()
-			lost += 1
+		lost += _take_away("kit_water_swim_raft.glb")
+		await _wait(0.5)
 	swam = me.stance == "swim"
 	Input.action_press("move_fwd")
 	t = 0.0

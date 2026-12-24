@@ -86671,6 +86671,22 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the guest's half of the gorge's check.
 
+## Windows 780 (2026-12-23 23:05): A swimmer can walk up steps that begin under the water
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.954.
+
+**What a player gets.** Swim at a stair that goes down into the water and you come up it with forward alone. Before, the first riser stopped a swimmer dead, 15 cm high and out of sight: their feet ride 1.3 m down, they begin to wade at 1.05 m, and only a walker could step up.
+
+**What changed.**
+- `core/player.gd`: a swimmer at the surface, not diving, uses the walker's own step up (the same height, the same tests). Under the water nothing changes. The host and a guest run the same code for their own body.
+- `tools/oxgate_gorge.gd`: `--gorge-no-dock` took nothing away, so it proved nothing (0 taken away on Mark). It takes the dock's and the raft's models out now, solid and all.
+
+**Verified.** On Mark, before this: G20, the swimmer up the park landing's steps, failed: still swimming after 40 s, 6.6 m from the wall. OWED after it: G18 to G21 and `--gorge-no-dock`; the load check; `--swim`, `--waterbar`, `--onfoot`, `--footing`.
+
+**Not verified.** Not checked on Windows, pictures owed. A guest up the steps.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

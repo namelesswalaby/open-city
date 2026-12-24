@@ -1358,6 +1358,9 @@ func _swim_step(delta: float, swim: Dictionary, depth: float) -> void:
 		velocity.y = _knock.y
 		_knock.y = 0.0
 	_knock = _knock.move_toward(Vector3.ZERO, delta * 18.0)
+	if not under and up_down >= 0.0:         # (a stair or a sill under the water stops the feet, which ride deeper than a body begins to wade at: up it like a walker)
+		_off_floor = 0.0
+		_step_up(delta)
 	move_and_slide()
 	stance = "dive" if under else "swim"
 	_trigger = false
