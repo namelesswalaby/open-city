@@ -88269,6 +88269,40 @@ players' squares were hit; the checks had to work round it, and that workaround 
 
 **The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
 
+## Iteration 1117 (2026-12-24 00:30): Squares whose windows light up at night are kept like the others, and no longer built anew at every visit
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.991
+
+**What a player gets.** Each square of the city is kept as a file once it is built, and read back at the next visit. A block with a
+building that lights its own windows was never kept: its buildings were built live at every visit, on the main thread, and most of Oxgate is
+such blocks. The same went for a block with a lit sign and for one with things that stand at their own height on sloping ground. Now they are kept.
+
+**What was wrong.** A kept file refused any node with a script, but for one kind of street piece. `core/blocks/night_glass.gd`, `glow.gd`, `stand_at.gd` and
+`mods/base/ways/laid_ground.gd` are such scripts.
+
+**What changed** (`core/baked.gd`). Of the two ways, the glass put back after the read was the cheap one:
+- What `stand_at` and `laid_ground` do is done before the square is read, so their nodes are kept as they stand, without the script.
+- `night_glass` and `glow` are kept as their own settings, and do their work again once the whole piece is back.
+- The lit material is one for each colour and strength, no longer one for each building, so they are drawn together.
+- A house's far version no longer joins the group a mill's drive looks through because its file's name begins with "mill_".
+
+**Verified** on the big map (the counts and times are from an earlier tree of tonight), one square of each kind of block, live against read back from its file:
+- 115 kinds of block carry one of these scripts. 95 come back node for node the same, none differs. Before: none of them was kept.
+- The other 20 are still built live, each for something else in them: nine `branches_*` (their people's script), `branches_e1` (its paving), three ferry
+  landings (a written label), `mill_falls` (its banks), `walabys_store` (its booths), `omni_mart_quarry_road` (its night light), `circle_monument` (its spray),
+  the bank's block (a marker), `oxgate_strip_3e` (Gully's) and `walabys_forecourt` (a material this file cannot name).
+- Buildings, on the main thread, all 115 together: 3.0 to 3.7 s built live, 0.37 to 0.46 s from their files (three runs); the slowest single square 348 to 455 ms
+  live, 109 to 122 ms from its file.
+- `kept_scripts` (new, three blocks), on the files that land: KEPT_SCRIPTS: PASS (run on main 825441104); as before (`--keptscripts-break=refused`): KEPT_SCRIPTS: FAIL (1); the lights not done again (`=dark`): KEPT_SCRIPTS: FAIL (8)
+- `bakek9` (new, the 115), on the files that land: BAKE: PASS (1 verdicts) (run on main 825441104); with `=refused`: BAKE: FAIL (1 of 1): K9 blocks with scripts
+- The other checks of the kept city are in tonight's entry about a slow disk.
+
+**Not checked.** Windows, a window (how the lit glass looks when it comes from a file beside one built live), and a guest.
+
+**The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

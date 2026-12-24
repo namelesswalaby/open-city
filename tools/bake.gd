@@ -145,6 +145,8 @@ func run(m: Node) -> void:
 		await _title()
 	if only == "k7":
 		_k7()
+	if only == "k9":
+		await _k9()
 	city.set_physics_process(true)
 	OS.remove_logger(_logger)
 	if only == "k0":
@@ -1246,6 +1248,105 @@ func _title() -> void:
 ## other (a guest builds from its own file with the same shared list). Then the same square built
 ## live with the kept city off: gone too. Fault: --bake-fault=k7 (the file's things put back
 ## without the list) must FAIL it.
+## K9, block scenes with scripts of their own (2026-12-23). One square of every block whose pieces light their windows, glow,
+## stand at a height of their own or are laid on the ground (Baked.SCRIPTS_DONE, SCRIPTS_AGAIN): built live, its file kept
+## by the loader, taken down and built again. Two frames later its buildings piece must have come from the file and be the
+## same as live, lit panes and all. A block with another script besides may be refused; it is named and counted.
+## `--keptscripts-break=refused` (as before) must FAIL. The times are of the main thread: the piece, and the frame its glass is lit in.
+func _k9() -> void:
+	var old_tag := Baked.tag
+	Baked.tag = "k9_%d" % Time.get_ticks_usec()
+	Baked.forget()
+	city.bake = true
+	var seen := {}
+	var keys: Array = city.cells.keys()
+	keys.sort()
+	for k: Vector2i in keys:
+		var path := str(city.cell_at(k)["block"].get("scene", ""))
+		if path == "" or seen.has(path):
+			continue
+		var text := FileAccess.get_file_as_string(path)
+		for s: String in Baked.SCRIPTS_DONE + Baked.SCRIPTS_AGAIN:
+			var at := text.find(s)
+			if at >= 0:
+				var id := text.substr(text.find(" id=\"", at) + 5).get_slice("\"", 0)
+				if text.contains("script = ExtResource(\"%s\")" % id) and _make_free(k):
+					seen[path] = k
+	var good := 0
+	var refused := {}
+	var differ: Array = []
+	var ms := [0.0, 0.0, 0.0, 0.0]      # live, its lighting, kept, its lighting
+	var most := [0.0, 0.0, 0.0, 0.0]
+	for path: String in seen:
+		var k: Vector2i = seen[path]
+		var name := path.get_file().get_basename()
+		if not _make_free(k):
+			refused["busy"] = refused.get("busy", []) + [name]
+			continue
+		var sigs: Array = []
+		var held: Array = []                 # (the live pieces' meshes, so that a far version let go of and loaded again is the same one)
+		var why := ""
+		for turn in 2:
+			var read0 := int(city.bake_stats.get("buildings_read", 0))
+			var a := Time.get_ticks_usec()
+			var built := _build(k)
+			var tops: Array = []
+			var spent := 0.0
+			for b: Array in built:
+				if b[0] == "buildings":
+					tops.append_array(b[2])
+					spent += float(b[1])
+			a = Time.get_ticks_usec()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			for w: Array in [[turn * 2, spent], [turn * 2 + 1, _ms(a)]]:
+				ms[w[0]] += w[1]
+				most[w[0]] = maxf(most[w[0]], w[1])
+			sigs.append(Baked.signature(tops))
+			for t: Node in tops:
+				for mi: MeshInstance3D in t.find_children("*", "MeshInstance3D", true, false):
+					held.append(mi.mesh)
+			if turn == 0:
+				var got = Baked._read_nodes(city, k, city.cell_at(k)["root"], tops)
+				why = got if got is String else ""
+				if why == "a surface's material nobody can name":
+					var every := {}
+					_every_why(tops, every)
+					print("BAKE K9 %s: %s" % [name, every])
+			elif why == "" and int(city.bake_stats.get("buildings_read", 0)) == read0:
+				why = "kept, and not put back from its file (%s)" % city.cell_at(k).get("building", {}).get("live_why", city.bake_stats["refused"])
+			city._unload(k)
+			while not city._to_free.is_empty():
+				city._free_one()
+		if why != "":
+			refused[why] = refused.get(why, []) + [name]
+			continue
+		var d := Baked.differ(sigs[0], sigs[1])
+		if d == "":
+			good += 1
+		else:
+			differ.append("%s: %s" % [name, d.left(300)])
+	var ours := 0
+	var others := 0
+	for why: String in refused:
+		print("BAKE K9 refused: %s: %d (%s)" % [why, refused[why].size(), ", ".join(refused[why].slice(0, 12))])
+		others += refused[why].size()
+		for s: String in Baked.SCRIPTS_DONE + Baked.SCRIPTS_AGAIN:
+			if why.contains(s) or why.begins_with("kept, and not"):
+				ours += refused[why].size()
+				break
+	print("BAKE K9 the buildings piece on the main thread, ms in all (most of one square): live %.0f (%.1f), the two frames after %.0f (%.1f); from the file %.0f (%.1f), the two frames after %.0f (%.1f)" % [ms[0], most[0], ms[1], most[1], ms[2], most[2], ms[3], most[3]])
+	_verdict("K9 blocks with scripts", good >= 90 and differ.is_empty() and ours == 0,
+		"%d blocks light, glow, stand or lie by a script; %d kept and put back the same (at least 90), %d refused for one of those scripts, %d for something else besides, %d differ%s" % [seen.size(), good, ours, others - ours, differ.size(), (": " + "; ".join(differ.slice(0, 4))) if not differ.is_empty() else ""])
+	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
+	for fname in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(fname))
+	DirAccess.remove_absolute(dir)
+	Baked.tag = old_tag
+	Baked.forget()
+	city.bake = false
+
+
 func _k7() -> void:
 	var old_tag := Baked.tag
 	Baked.tag = "k7_%d" % Time.get_ticks_usec()

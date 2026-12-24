@@ -375,4 +375,5 @@ static func _mark_grinds(node: Node) -> void:
 	if String(node.name).begins_with("mill_") or String(node.name).begins_with("quarry_"):
 		node.add_to_group("drive_parts")         # (item 154: a mill drive turns the ones it knows by name, core/blocks/mill_drive.gd; P55, the quarry's, core/blocks/quarry_drive.gd)
 	for c in node.get_children():
-		_mark_grinds(c)
+		if not c.has_meta("far_path"):           # (a far version has no parts to grind or drive, and comes back from a kept file without them)
+			_mark_grinds(c)

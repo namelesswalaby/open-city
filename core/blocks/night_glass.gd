@@ -61,13 +61,7 @@ func _light() -> void:
 	if model == null:
 		push_warning("night_glass: no model at %s" % target)
 		return
-	var shader := Shader.new()
-	shader.code = SHADER
-	var mat := ShaderMaterial.new()
-	mat.shader = shader
-	mat.set_shader_parameter("glass", glass)
-	mat.set_shader_parameter("lamp", lamp)
-	mat.set_shader_parameter("power", power)
+	var mat := _glass_mat()
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		if not (mi.mesh is ArrayMesh):
 			continue
@@ -84,12 +78,29 @@ func _light() -> void:
 			out.surface_set_material(out.get_surface_count() - 1, mat if m != null and str(m.resource_name) == role else m)
 		if changed:
 			_was[mi] = src
+			out.set_meta("glass_was", src.get_meta("glass_was", src))      # (the kept city keeps the model's own mesh, by its name, and lights it again: core/baked.gd _record)
 			mi.mesh = out
 			# The game's look (core/look.gd) draws a model's surfaces through overrides of its own,
 			# which win over the mesh's material: the glass's override is the night glass too.
 			for i in out.get_surface_count():
 				if out.surface_get_material(i) == mat:
 					mi.set_surface_override_material(i, mat)
+
+
+## One material for every copy with the same glass, lamp and power (until 2026-12-23 each node made its own, shader and all).
+static var _mats := {}
+func _glass_mat() -> ShaderMaterial:
+	var key := [glass, lamp, power]
+	if not _mats.has(key):
+		var shader := Shader.new()
+		shader.code = SHADER
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		mat.set_shader_parameter("glass", glass)
+		mat.set_shader_parameter("lamp", lamp)
+		mat.set_shader_parameter("power", power)
+		_mats[key] = mat
+	return _mats[key]
 
 
 ## Per corner: (1, brightness) on a lit pane's corners, (0, 0) on a dark one's. A pane is a set

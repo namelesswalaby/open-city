@@ -57,7 +57,8 @@ extends Resource
 const FORM := 9                    # (8: no stamp in the file's first line. 1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees. 6: no buildings. 7: no shaped banks)
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/earthworks.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
-	"res://core/city_shape.gd", "res://core/baked.gd", "res://core/batch.gd", "res://core/shopfront.gd"]   # (not core/city.gd since item 392: what it shaped is in city_shape.gd)
+	"res://core/city_shape.gd", "res://core/baked.gd", "res://core/batch.gd", "res://core/shopfront.gd",
+	"res://core/blocks/stand_at.gd", "res://mods/base/ways/laid_ground.gd"]   # (not core/city.gd since item 392: what it shaped is in city_shape.gd)
 ## (Item 811: "legend" and "cells", which block stands where, are read by the squares' own parts too:
 ## each stamps its own and its eight neighbours' blocks (inputs_of), and a block's reach past them
 ## (a compound's fence, a district's dress) is written into its own cell's block, which is stamped.
@@ -90,6 +91,15 @@ const BlockScene := preload("res://core/block_scene.gd")
 ## look it was made from) -> a name or "", and kept_material(name, look) -> that material or null.
 ## Item 819's signs add theirs here.
 const PAINTED_KINDS := [NightGlass]
+## The scripts a block scene's piece may carry into a kept file (2026-12-23: a square with a building of Oxgate's that
+## lights its own windows was refused its buildings every time, and built live at every visit).
+## DONE: what the script does is done once, before the square is read, and stands in the nodes it left: kept without it.
+## AGAIN: kept as its own settings, and what it does (its _ready) is done again once its whole piece is back: it works on
+## the piece's other nodes, so not before they are there.
+const SCRIPTS_DONE := ["res://core/blocks/stand_at.gd", "res://mods/base/ways/laid_ground.gd"]
+const SCRIPTS_AGAIN := ["res://core/blocks/night_glass.gd", "res://core/blocks/glow.gd"]
+static var fault_scripts := "--keptscripts-break=refused" in OS.get_cmdline_user_args()    # any script but a street piece's refuses the square, as before (tools/kept_scripts.gd must FAIL)
+static var fault_again := "--keptscripts-break=dark" in OS.get_cmdline_user_args()          # what a kept script does is not done again (it must FAIL)
 
 @export var form := 0               # (set to FORM when written: Godot does not write a value that is its default, so an old file would read as new)
 @export var square := Vector2i.ZERO
@@ -1014,6 +1024,7 @@ static func put_more(city: Node, job: Dictionary, usec: int) -> bool:
 	for n: Node in nodes:
 		if is_instance_valid(n) and n.has_meta("far_lost"):
 			_near_alone(n)
+	_again(recs, nodes)
 	return true
 
 
@@ -1096,9 +1107,14 @@ static func _record(city: Node, n: Node):
 	rec["meta"] = meta
 	if n is Node3D and n.has_meta("far_path") and str(n.name) == "Far":
 		return _record_far(n as Node3D, rec)
-	if n.get_script() != null:
+	var own: String = n.get_script().resource_path if n.get_script() != null else ""
+	if own != "" and not fault_scripts and rec["kind"] == "Node3D" and (own in SCRIPTS_DONE or own in SCRIPTS_AGAIN):
+		if own in SCRIPTS_AGAIN:
+			rec["script"] = own
+			rec["settings"] = _settings(n)
+	elif own != "":
 		if n.get_script() != StreetPiece:
-			return "a node with a script (%s)" % n.get_script().resource_path
+			return "a node with a script (%s)" % own
 		rec["piece"] = {"key": n.key, "thing_id": n.thing_id, "health": n.health, "body_size": n.body_size}
 	if n is CollisionObject3D:
 		rec["layer"] = n.collision_layer
@@ -1117,19 +1133,21 @@ static func _record(city: Node, n: Node):
 			var tint = mi.get_instance_shader_parameter("wall_tint")
 			if tint is Color:
 				rec["wall_tint"] = tint              # (item 809: a painted copy's own wall colour, kept with it)
-			var named := _res_name(mi.mesh)
+			var glass_lit: bool = mi.mesh != null and mi.mesh.has_meta("glass_was") and not fault_scripts
+			var whole: Mesh = mi.mesh.get_meta("glass_was") if glass_lit else mi.mesh       # (a model's whose window glass is lit: its mesh as the model has it, lit again by night_glass.gd: SCRIPTS_AGAIN)
+			var named := _res_name(whole)
 			if named != "":
 				# A block scene's piece (Iteration 205): its mesh is its file's, named; the materials
 				# inside it are the file's too; each surface wears Look's shared one, or nothing.
 				rec["mesh"] = named
 				var over: Array = []
-				for s in mi.mesh.get_surface_count():
+				for s in whole.get_surface_count():
 					var o := mi.get_surface_override_material(s)
-					var base := _look_of(mi.mesh.surface_get_material(s), false)
+					var base := _look_of(whole.surface_get_material(s), false)
 					if o == null:
 						over.append("-")
-					elif o == base:
-						over.append("look")
+					elif o == base or (glass_lit and o == mi.mesh.surface_get_material(s)) or (not fault_scripts and _glows(mi, s)):
+						over.append("look")           # (one that glows is lit again by its script: SCRIPTS_AGAIN)
 					else:
 						var painted := _painted_name(o, base)
 						if painted == "":
@@ -1181,6 +1199,40 @@ static func _record(city: Node, n: Node):
 		_:
 			return "a node of a kind not kept (%s)" % rec["kind"]
 	return rec
+
+
+## A script's own exported settings on `n`: name -> value.
+static func _settings(n: Node) -> Dictionary:
+	var out := {}
+	for p: Dictionary in n.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE and int(p["usage"]) & PROPERTY_USAGE_STORAGE:
+			out[str(p["name"])] = n.get(p["name"])
+	return out
+
+
+## Does surface s of `mi` glow by a glow.gd above it?
+static func _glows(mi: MeshInstance3D, s: int) -> bool:
+	var src := mi.mesh.surface_get_material(s)
+	var role := str(src.resource_name) if src != null else ""
+	var at := mi.get_parent()
+	while at != null:
+		if at.get_script() != null and at.get_script().resource_path == "res://core/blocks/glow.gd" and at.roles.has(role):
+			return true
+		at = at.get_parent()
+	return false
+
+
+## The kept scripts of a piece that is wholly back, set to work (SCRIPTS_AGAIN).
+static func _again(recs: Array, nodes: Array) -> void:
+	for i in recs.size():
+		if not (recs[i] as Dictionary).has("script") or not is_instance_valid(nodes[i]):
+			continue
+		var n: Node = nodes[i]
+		n.set_script(load(recs[i]["script"]))
+		for key: String in recs[i]["settings"]:
+			n.set(key, recs[i]["settings"][key])
+		if not fault_again:
+			n.call("_ready")           # (Godot calls it only for a node that has its script when it is added)
 
 
 ## The file on disk (Iteration 230, item 84): a line of text, then the resource as Godot wrote it.
@@ -1632,6 +1684,7 @@ static func _put_nodes(city: Node, recs: Array, rows: Dictionary, root: Node3D) 
 	for n: Node in nodes:
 		if n.has_meta("far_lost"):
 			_near_alone(n)
+	_again(recs, nodes)
 	if not rows.is_empty():
 		var pieces: Dictionary = root.get_meta("street_pieces", {})     # (added to: the street's and the street things' share it)
 		for key: String in rows:
@@ -1869,8 +1922,14 @@ static func signature(top: Array) -> Array:
 			line.append(n.visible)
 		if n is CollisionObject3D:
 			line.append([n.collision_layer, n.collision_mask])
-		if n.get_script() != null:
-			line.append([n.get_script().resource_path, n.key, n.thing_id, n.health, n.body_size])
+		var own: String = n.get_script().resource_path if n.get_script() != null else ""
+		if own in SCRIPTS_AGAIN:
+			line.append([own, var_to_str(_settings(n))])
+		elif own != "" and n.get_script() != StreetPiece:
+			if not own in SCRIPTS_DONE:
+				line.append(own)
+		elif own != "":
+			line.append([own, n.key, n.thing_id, n.health, n.body_size])
 		if n is MeshInstance3D:
 			var am: Mesh = n.mesh
 			line.append([n.material_override.get_instance_id() if n.material_override else 0, n.cast_shadow])
