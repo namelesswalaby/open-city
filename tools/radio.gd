@@ -6,6 +6,9 @@ extends Node
 ## far the player was from where the broadcast was, and the loudest the "Radio" bus got
 ## (so "is anything coming out?" has an answer without ears).
 ## Claude Radio is off the dial (walaby, 2026-12-23), and a car asked to tune to it is left as it was.
+## The car it sits in is the one it asked for, by the host's own list of what each player spawned (the host's
+## half; a guest has no such list and takes the nearest new one). --radio-decoy puts another sedan nearer
+## while it waits, and must still PASS; --radio-break=nearest does that and takes the nearest: must FAIL.
 ## Then it checks one track ending and the next starting, and another car's radio heard
 ## from the street. Ends with RADIO: PASS or FAIL.
 
@@ -28,8 +31,12 @@ func run(m: Node) -> void:
 	var at: Vector3 = main.ground(Vector3(me.global_position.x + 4.0, 0.6, me.global_position.z))      # (main.ground adds the ground's height)
 	var had: Array = get_tree().get_nodes_in_group("vehicles")
 	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(), at))
+	if OS.get_cmdline_user_args().has("--radio-decoy") or OS.get_cmdline_user_args().has("--radio-break=nearest"):
+		main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), main.ground(me.global_position + Vector3(0, 1.0, 2.6)))})
 	await _wait(1.0)
 	var car: Node3D = _asked_for(had, me)
+	if multiplayer.is_server():
+		_say(car != null and int(car.get_meta("spawned_by", 0)) == multiplayer.get_unique_id(), "the car is the one it asked for")
 	if car == null:
 		print("RADIO FAIL: no car")
 		print("RADIO: FAIL")
@@ -201,10 +208,15 @@ func run(m: Node) -> void:
 	get_tree().quit()
 
 
-## The sedan just asked for: the nearest that was not there before (`had`). It may stand to any side of the
+## The sedan just asked for: on the host the one in its list; on a guest the nearest that was not there before (`had`). It may stand to any side of the
 ## asker (core/vehicle.gd find_near). Never the town's parked sedan 7 m from the start: taking that is
 ## theft, and the police took the driver out of it part way through.
 func _asked_for(had: Array, me: Node3D) -> Node3D:
+	if multiplayer.is_server() and not OS.get_cmdline_user_args().has("--radio-break=nearest"):
+		for e in main.spawned_by.get(multiplayer.get_unique_id(), []):
+			if is_instance_valid(e) and not had.has(e) and e.get("def_id") == "base:sedan":
+				return e
+		return null
 	var best: Node3D = null
 	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
 		if not had.has(v) and v.get("def_id") == "base:sedan" and v.position.distance_to(me.global_position) < 12.0 \

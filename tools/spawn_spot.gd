@@ -28,6 +28,9 @@ extends Node
 ## --spawn-break=middle (the ground under the middle is not compared with the corners', as a700263c5 had it),
 ## --spawn-break=near (no other place is looked for close by: refused in an empty street, as before),
 ## --spawn-break=through (a wall between the asker and that other place is not looked for),
+## --spawn-break=ray (it is looked for with one ray 1.2 m up, over a 1 m wall, as Iteration 1049 had it),
+## --spawn-break=skids (an aircraft's skids and engines may stand in something, as Iteration 1049 had it),
+## --spawn-break=shallows (that other place may be in the water, as Iteration 1049 had it),
 ## --spawn-break=short (an aircraft's step falls 3 m short, its rotor back in the wall; item 716 run 3:
 ## the wall was compared in its local z with the world's z, so a rotor in the wall passed).
 
@@ -89,14 +92,21 @@ func _put(me: Node3D, at: Vector3) -> void:
 
 ## Asked for at `at` by the asker facing -z, with room near: made once, all of it clear of them (`clear` m from
 ## its middle, an aircraft's whole sweep), upright, on the asker's side of what is ahead, and they are
-## told `line` (its beginning) or nothing. Then taken away.
-func _near_ask(id: String, what: String, me: Node3D, at: Vector3, clear: float, line: String) -> void:
+## told `line` (its beginning) or nothing. `face` is where a wall ahead begins (its near face's z): the whole
+## body must be on the asker's side of it. Nothing it is made of may stand in a solid. Then taken away.
+func _near_ask(id: String, what: String, me: Node3D, at: Vector3, clear: float, line: String, face := -INF) -> void:
 	var had := {}
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		had[v] = true
 	var made0 := _made()
 	var told0 := told.size()
 	main.request_spawn(id, Transform3D(Basis(), at))
+	var stuck: Array = []
+	var ends := Vector2(INF, -INF)
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if not had.has(v) and v.has_meta("spawned_by"):       # (as it is made, before it falls)
+			stuck = _stands_in(v, Mods.defs[id])
+			ends = _ends(v, Mods.defs[id])
 	for i in 3:
 		await get_tree().physics_frame
 	var got: Node3D = null
@@ -115,11 +125,144 @@ func _near_ask(id: String, what: String, me: Node3D, at: Vector3, clear: float, 
 		var mine: Vector3 = got.global_transform.affine_inverse() * me.global_position
 		free = free and (absf(mine.x - sweep.get_center().x) > sweep.size.x * 0.5 or absf(mine.z - sweep.get_center().z) > sweep.size.z * 0.5)
 	_ok(_made() == made0 + 1 and free and got.global_basis.y.y > 0.9 and heard, "%s: made once (%d), %.1f m ahead and %.1f m to the side, clear of the asker (%s), told %s" % [what, _made() - made0, -to.z, absf(to.x), free, str(said)])
+	_ok(stuck.is_empty(), "%s: no part of it is made inside a solid (%s)" % [what, str(stuck)])
+	if face > -INF:
+		_ok(ends.x > face, "%s: all of it on the asker's side of the wall (its far edge %.2f m short of the face, its near edge %.2f m)" % [what, ends.x - face, ends.y - face])
 	if line == "":
 		_ok(-to.z > 0.0, "%s: it stands in front (%.1f m ahead)" % [what, -to.z])
 	got.queue_free()
 	for i in 3:
 		await get_tree().physics_frame
+
+## Which of a vehicle's boxes (its body, and the "solid" list of its file: skids, engines, tail) stand in something.
+func _stands_in(v: Node3D, def: Dictionary) -> Array:
+	var body := _v3(def["body"])
+	var parts: Array = [["body", body, Vector3(0, float(def.get("body_at", 0.25)) + body.y * 0.5, 0)]]
+	for sb in def.get("solid", []):
+		parts.append(["solid at %s" % str(sb["pos"]), _v3(sb["size"]), _v3(sb["pos"])])
+	var out: Array = []
+	for p in parts:
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = BoxShape3D.new()
+		q.shape.size = p[1]
+		q.transform = v.global_transform * Transform3D(Basis(), p[2])
+		q.exclude = [(v as CollisionObject3D).get_rid()]
+		if not main.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+			out.append(p[0])
+	return out
+
+## The farthest and nearest z of a vehicle's body, by its four corners (the asker looks along -z).
+func _ends(v: Node3D, def: Dictionary) -> Vector2:
+	var half := _v3(def["body"]) * 0.5
+	var out := Vector2(INF, -INF)
+	for c in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
+		var z: float = (v.global_transform * (half * c)).z
+		out = Vector2(minf(out.x, z), maxf(out.y, z))
+	return out
+
+func _v3(a) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+
+## A fresh piece of level ground of its own, 60 m across: its middle.
+var _yards := 0
+func _yard() -> Vector3:
+	_yards += 1
+	var y := Vector3(5000, 800, 5000) + Vector3(-300 - 90 * _yards, 0, 600)
+	_box(y + Vector3(0, -0.5, 0), Vector3(60, 1, 60))
+	return y
+
+## Close by, but not there (Codex on 86bc8370f): a railing under one skid, a wall lower than the asker's
+## chest, the shallows; and what a refusal costs.
+func _codex(me: Node3D) -> void:
+	for side in [-1.0, 1.0]:                          # a 1.15 m railing where one skid would stand, the menu's place and an aimed one
+		for ahead in [[4.0, 1.5, "the menu's place"], [8.0, 1.0, "aimed at 8 m"]]:
+			var y := _yard()
+			_box(y + Vector3(side, 0.575, -7.5), Vector3(0.1, 1.15, 9.0))
+			await _put(me, y)
+			await _near_ask("base:helicopter", "a helicopter, a railing where its %s skid would be, %s" % ["left" if side < 0 else "right", ahead[2]], me, y + Vector3(0, ahead[1], -ahead[0]), 4.5, "")
+	var low := _yard()
+	_box(low + Vector3(0, 0.5, -2.5), Vector3(50, 1.0, 0.4))
+	await _put(me, low)
+	await _near_ask("base:sedan", "a sedan, a long wall 1 m high 2.3 m ahead", me, low + Vector3(0, 1.5, -4), 2.8, "No room ahead: the Sedan is ", low.z - 2.3)
+	var pen := _yard()
+	for side in 4:
+		var way := Vector3(0, 0, -2.7).rotated(Vector3.UP, side * PI * 0.5)
+		_box(pen + way + Vector3.UP * 0.5, Vector3(5.8, 1.0, 0.4) if side % 2 == 0 else Vector3(0.4, 1.0, 5.8))
+	await _put(me, pen)
+	var made0 := _made()
+	var told0 := told.size()
+	await _ask("base:sedan", Transform3D(Basis(), pen + Vector3(0, 1.5, -2)))
+	var out := 0
+	for v in main.spawned_by.get(multiplayer.get_unique_id(), []).duplicate():
+		if is_instance_valid(v) and v.is_in_group("vehicles") and v.global_position.distance_to(pen) < 30.0:
+			var e: Vector3 = (v as Node3D).global_position - pen
+			if maxf(absf(e.x), absf(e.z)) > 2.5:
+				out += 1
+			v.free()
+	_ok(out == 0 and (_made() > made0 or (told.size() - told0 == 1 and told.back().begins_with("No room for"))), "a sedan asked for in a pen of 1 m walls: not made beyond them (%d outside, told %s)" % [out, str(told.slice(told0))])
+	# Under a low ceiling nothing that flies fits anywhere: every place is tried. What that costs the host.
+	var hall := _yard()
+	_box(hall + Vector3(0, 3.5, 0), Vector3(60, 1, 60))
+	await _put(me, hall)
+	for one in [["base:helicopter", hall + Vector3(0, 1.5, -4)], ["base:airliner", hall + Vector3(0, 1.5, -4)]]:
+		var took: Array = []
+		told0 = told.size()
+		for i in 15:
+			var t := Time.get_ticks_usec()
+			main.request_spawn(one[0], Transform3D(Basis(), one[1]))
+			took.append((Time.get_ticks_usec() - t) / 1000.0)
+			await get_tree().physics_frame
+		took.sort()
+		_ok(told.size() - told0 == 15, "%s under a 3 m ceiling: refused (%d of 15 told)" % [one[0], told.size() - told0])
+		print("SPOT cost: one refused %s: %.2f ms median, %.2f most, of 15" % [one[0], took[7], took[14]])
+	await _shore(me)
+
+## On a shore, asked for at the asker's own feet as they face the water: not in it. Real shores of the map.
+func _shore(me: Node3D) -> void:
+	var city = main.city
+	var found := 0
+	var made := 0
+	for way in 16:
+		var d := Vector3(sin(way * TAU / 16.0), 0, cos(way * TAU / 16.0))
+		var line := Vector3.INF
+		var was := false
+		for i in range(20, 4000):                    # (outwards: the last dry metre before water that gets 0.3 to 1 m deep in 3.5 m)
+			var p := d * float(i)
+			var dry: bool = city.surface(p.x, p.z) > city.water_at(p.x, p.z) + 0.05
+			var q := p + d * 3.5
+			var deep: float = city.water_at(q.x, q.z) - city.surface(q.x, q.z)
+			if dry and deep > 0.3 and deep < 1.0:
+				line = p
+				was = true
+				break
+		if not was:
+			continue
+		found += 1
+		me.global_position = Vector3(line.x, city.surface(line.x, line.z) + 0.3, line.z)
+		if "velocity" in me:
+			me.velocity = Vector3.ZERO
+		await get_tree().create_timer(3.0).timeout
+		var had := {}
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			had[v] = true
+		var told0 := told.size()
+		main.request_spawn("base:sedan", Transform3D(Basis.looking_at(d, Vector3.UP), me.global_position + d * 0.5 + Vector3.UP))
+		var got: Node3D = null
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			if not had.has(v) and v.has_meta("spawned_by"):
+				got = v
+		var wet := -INF
+		if got != null:
+			made += 1
+			var half := _v3(Mods.defs["base:sedan"]["body"]) * 0.5
+			for c in [Vector3.ZERO, Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
+				var p: Vector3 = got.global_transform * (half * c)
+				wet = maxf(wet, city.water_at(p.x, p.z) - city.surface(p.x, p.z))
+			got.queue_free()
+		_ok(got == null or wet <= 0.0, "a sedan on the shore at (%.0f, %.0f), facing the water: %s (told %s)" % [line.x, line.z, "refused" if got == null else "in water %.2f m deep" % wet if wet > 0.0 else "on dry land", str(told.slice(told0))])
+		if found >= 5:
+			break
+	_ok(found > 0 and made > 0, "shores tried: %d, cars made: %d" % [found, made])
 
 func run(m: Node) -> void:
 	main = m
@@ -361,7 +504,7 @@ func run(m: Node) -> void:
 	await _near_ask("base:sedan", "a sedan, a lamp post 3 m ahead", me, menu_at, 2.8, "")
 	_box(yard + Vector3(0, 3, -2.5), Vector3(40, 6, 0.4))
 	await _put(me, yard)
-	await _near_ask("base:sedan", "a sedan, a long wall 2.3 m ahead", me, menu_at, 2.8, "No room ahead: the Sedan is ")
+	await _near_ask("base:sedan", "a sedan, a long wall 2.3 m ahead", me, menu_at, 2.8, "No room ahead: the Sedan is ", yard.z - 2.3)
 	# A pen 5 m across: no room in it, all the room in the world outside.
 	var pen := yard + Vector3(25, 0, 25)
 	for side in 4:
@@ -418,6 +561,7 @@ func run(m: Node) -> void:
 			car.queue_free()
 			await get_tree().physics_frame
 			await get_tree().physics_frame
+	await _codex(me)
 	_end()
 
 func _end() -> void:

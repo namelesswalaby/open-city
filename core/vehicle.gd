@@ -1990,10 +1990,14 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var box := BoxShape3D.new()
 	var near := body.z * 0.5 + 0.8                   # the nearest the middle may be to the asker
 	var sweep := AABB()
+	var hung := AABB()                               # an aircraft's skids or engines, under its sweep
+	var feet := BoxShape3D.new()
 	if flies:
 		sweep = air_reach(def).grow(0.3)
 		near = 0.0                                   # (the asker is kept out of the sweep itself, below)
 		box.size = sweep.size
+		hung = low_reach(def)
+		feet.size = hung.size
 	else:
 		box.size = Vector3(maxf(body.x, cabin.x) + 0.2, body.y + cabin.y, body.z + 0.2)
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -2018,6 +2022,13 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 		if not space.intersect_shape(q, 1).is_empty():
 			continue
 		if flies:
+			if hung.has_volume() and not OS.get_cmdline_user_args().has("--spawn-break=skids"):     # (made fault: what hangs under the body is not looked at)
+				q.shape = feet
+				q.transform = Transform3D(xform.basis, at + xform.basis * hung.get_center())
+				var stands := space.intersect_shape(q, 1)
+				q.shape = box
+				if not stands.is_empty():
+					continue
 			if OS.get_cmdline_user_args().has("--spawn-break=short"):    # made fault (tools/spawn_spot.gd): the aircraft's step falls 3 m short, back into the wall
 				at -= back * 3.0
 			return Transform3D(xform.basis, at)
@@ -2059,12 +2070,15 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 
 
 ## Asked for within NEAR m of the asker (the menu asks 4 m ahead when the aim hits nothing) and find_spot
-## has no answer: the nearest clear ground round them, straight ahead first, then to either side, last
-## behind. A helicopter asked for 4 m ahead had its blades over the asker, so it was refused in an empty
-## street, and a car was for one lamp post. Each place is find_spot's own verdict on it, the ground there
-## within 1.5 m of the asker's, nothing between them and it (never through a wall). Null when none is.
+## has no answer: clear ground round them. The way they face counts for more than the distance: all five
+## places straight ahead (4 m of them) are tried before the first to either side, and behind comes last. A
+## helicopter asked for 4 m ahead had its blades over the asker, so it was refused in an empty street, and a
+## car was for one lamp post. Each place is find_spot's own verdict on it, the ground there
+## within 1.5 m of the asker's, and nothing between them and it that is higher than they step over (`step`,
+## movement/on_foot.json): never beyond a wall, high or low. `water` (x, z) gives the height the
+## water stands at: a place with any of it over the ground is passed by. Null when none is.
 const NEAR := 12.0
-static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3):
+static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, step := 0.5, water := Callable()):
 	var ahead := Vector3(xform.origin.x - toward.x, 0.0, xform.origin.z - toward.z)
 	if ahead.length() > NEAR or OS.get_cmdline_user_args().has("--spawn-break=near"):     # (made fault: refused at once, as before)
 		return null
@@ -2073,6 +2087,17 @@ static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
 	var small: bool = def.get("bike") is Dictionary and not (def["bike"] as Dictionary).is_empty()      # (a walkable boat's deck is ground for a bike: _loose)
 	var sweep := air_reach(def).grow(0.3)
+	var under := body                                # what comes down on the ground: the body, and an aircraft's skids or engines beside it
+	var hung := low_reach(def)
+	if flies and hung.has_volume() and not OS.get_cmdline_user_args().has("--spawn-break=skids"):
+		under.x = maxf(body.x, 2.0 * maxf(-hung.position.x, hung.end.x))
+		under.z = maxf(body.z, 2.0 * maxf(-hung.position.z, hung.end.z))
+	var own: Array[RID] = []                         # the asker's own body, and what they sit in
+	for up in [0.3, 1.0]:
+		var here := PhysicsPointQueryParameters3D.new()
+		here.position = toward + Vector3.UP * up
+		for h in space.intersect_point(here, 4):
+			own.append(h["rid"])
 	for turn in [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]:
 		var way := ahead.rotated(Vector3.UP, deg_to_rad(turn))
 		var off := body.z * 0.5 + 0.8                # the nearest its middle may be: find_spot's own margins
@@ -2088,16 +2113,50 @@ static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 			if hit.is_empty() or _loose(hit["collider"], small):
 				continue
 			at.y = hit["position"].y + 1.0
-			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(toward + Vector3.UP * 1.2, at + Vector3.UP * 0.2)).is_empty() \
-					and not OS.get_cmdline_user_args().has("--spawn-break=through"):     # (made fault: a wall between is not looked for)
+			if water.is_valid() and not OS.get_cmdline_user_args().has("--spawn-break=shallows") and _in_shallows(space, under, Transform3D(xform.basis, at), water):     # (made fault: water is not looked at)
+				continue
+			if not _way_clear(space, toward, hit["position"], step, own):
 				break                                    # (a wall that way: further out is behind it)
 			var there := Transform3D(xform.basis, at)
-			if flies and not falls_clear(space, body, float(def.get("body_at", 0.25)), there):
-				continue
-			var spot = find_spot(space, def, there, toward, 0.0)
-			if spot != null:
+			var spot = find_spot(space, def, there, toward, 0.0)     # (first: one or two questions, where the fall asks six)
+			if spot != null and (not flies or falls_clear(space, under, float(def.get("body_at", 0.25)), there)):
 				return spot
 	return null
+
+
+## Does water stand over the ground under the middle or a corner of a body set down at `at` (1 m over the ground)?
+static func _in_shallows(space: PhysicsDirectSpaceState3D, body: Vector3, at: Transform3D, water: Callable) -> bool:
+	for c in [Vector3.ZERO, Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
+		var p: Vector3 = at * (Vector3(body.x, 0.0, body.z) * 0.5 * c)
+		var level := float(water.call(p.x, p.z))
+		if level < p.y - 3.0:
+			continue                                     # far below: dry, and no need to look for the ground
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 3.0))
+		if hit.is_empty() or hit["position"].y < level + 0.05:
+			return true
+	return false
+
+
+## Is there nothing between someone standing at `from` and the ground at `to` that they could not step over?
+## A thin upright sheet along the way, from just over their step to 1.3 m up, meets a wall of any height,
+## and a rail (one ray 1.2 m up passed over a wall 1 m high). It leans with the ground.
+static func _way_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, step: float, own: Array[RID]) -> bool:
+	if OS.get_cmdline_user_args().has("--spawn-break=through"):     # (made fault: a wall between is not looked for)
+		return true
+	if OS.get_cmdline_user_args().has("--spawn-break=ray"):         # (made fault: the one ray, as Iteration 1049 had it)
+		return space.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP * 1.2, to + Vector3.UP * 1.2)).is_empty()
+	var way := to - from
+	if way.length() < 0.1:
+		return true
+	var sheet := BoxShape3D.new()
+	var least := minf(step + 0.05, 1.2)
+	sheet.size = Vector3(0.1, 1.3 - least, way.length())
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = sheet
+	q.transform = Transform3D(Basis.looking_at(way, Vector3.UP), (from + to) * 0.5 + Vector3.UP * (least + 1.3) * 0.5)
+	q.collision_mask = 0xFFFFFFFF
+	q.exclude = own
+	return space.intersect_shape(q, 1).is_empty()
 
 
 ## Not ground to set a vehicle down on: a person, a car (one held still for the network is a car all the
@@ -2176,6 +2235,20 @@ static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at
 	q.shape = fall
 	q.collision_mask = 0xFFFFFFFF
 	return space.intersect_shape(q, 1).is_empty()
+
+
+## What hangs lower than an aircraft's body, in its own frame: every "solid" box of its file that begins
+## under body_at (a helicopter's skids, an airliner's engines), as one box. Without volume when none does.
+## air_reach leaves it out, so that its wide box clears the ground.
+static func low_reach(def: Dictionary) -> AABB:
+	var out := AABB()
+	for sb in def.get("solid", []):
+		if sb is Dictionary:
+			var sz := _v3(sb.get("size"), Vector3.ZERO)
+			var one := AABB(_v3(sb.get("pos"), Vector3.ZERO) - sz * 0.5, sz)
+			if one.position.y < float(def.get("body_at", 0.25)):
+				out = out.merge(one) if out.has_volume() else one
+	return out
 
 
 ## Everything an aircraft sweeps, in its own frame, from its file (item 716): the body and cabin from

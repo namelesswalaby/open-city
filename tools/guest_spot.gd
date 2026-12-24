@@ -19,7 +19,9 @@ extends Node
 ## Ends with GUESTSPOT: PASS or FAIL (n).
 ## Made faults, on the host: --spawn-break=anyway (refused, told, then made all the same) must FAIL
 ## "pen"; --spawn-break=near (no other place close by is looked for) must FAIL "feet" and "menu"; --spawn-break=level (only level ground at the height aimed at will do) must FAIL "hill";
-## --guestspot-break=lift on the guest alone (every car shown 3 m too high) must FAIL "open" and, on the hill, the same-place line.
+## --guestspot-break=lift on the guest alone (every car shown 3 m too high) must FAIL "open", "feet", "menu" and, on the
+## hill, the same-place line; --guestspot-break=blades on the host (the helicopter put 4.5 m behind the guest, where
+## the middle passes and the blades reach over them) must FAIL "menu".
 
 var main: Node
 var failed := 0
@@ -46,6 +48,7 @@ func run(m: Node) -> void:
 		_finish(0)
 		return
 	var guest := int(multiplayer.get_peers()[0])
+	Hooks.on("entity_spawned", _made_one)
 	_build(Vector3(5000, 800, 5000))
 	waited = 0.0
 	while not _there and waited < 60.0:
@@ -97,8 +100,11 @@ func run(m: Node) -> void:
 		await _stand(guest, gp, o + Vector3(0, 0.3, 5))
 		at = gp.global_position
 		var made3 := _made(guest)
+		# (Held where it is made: a helicopter on this slab glides off, Iteration 883, and two copies cannot be compared.)
+		_hold = [one[0], at, guest]
 		await _ask(guest, one[1], at + one[2], 0.0)
 		await _wait(1.0)
+		_hold = []
 		var g3 := await _look(guest, o)
 		var h3 := _near(o)
 		_say(_made(guest) == made3 + 1 and h3["cars"].size() == 1 and g3["cars"].size() == 1, "%s: the %s is made once and both copies show it (%d made, %d and %d near)" % [one[0], one[1], _made(guest) - made3, h3["cars"].size(), g3["cars"].size()])
@@ -107,6 +113,12 @@ func run(m: Node) -> void:
 			clear = clear and Vector2(c[1] - at.x, c[3] - at.z).length() >= one[3]
 		_say(clear and _upright(h3["cars"]) and _upright(g3["cars"]) and gp.global_position.distance_to(at) < 0.3, "%s: %.1f m clear of the guest on both, upright, the guest not moved (%s, %s)" % [one[0], one[3], str(h3["cars"]), str(g3["cars"])])
 		_say(g3["told"] == ([] if one[4] == "" else [one[4]]), "%s: the guest is told %s" % [one[0], str(g3["told"])])
+
+		_say(_agree(h3["cars"], g3["cars"], 1.0), "%s: the same place on both copies (%s, %s)" % [one[0], str(h3["cars"]), str(g3["cars"])])
+		if one[0] == "menu":
+			for copy: Array in [["the host's", h3], ["the guest's", g3]]:
+				var free := _blades(copy[1]["xf"], one[1], at)
+				_say(free.x > 0.0 and free.y > 0.0, "menu: %s copy: the blades' edge %.2f m from the guest, its body, skids and tail %.2f m" % [copy[0], free.x, free.y])
 
 	# hill: a sedan along and a sedan across
 	var top := o + Vector3(400, 0, 0)
@@ -126,6 +138,17 @@ func run(m: Node) -> void:
 		_say(gh1["told"].is_empty(), "hill, %s: the guest is told nothing (%s)" % [what, str(gh1["told"])])
 		await _clear_near(top)
 	_finish(guest)
+
+
+var _hold: Array = []             # [the case, where the guest stands, the guest]: what it asks for now is held still
+
+func _made_one(info: Dictionary) -> void:
+	var e = info.get("entity")
+	if _hold.is_empty() or not e is VehicleBody3D or int(info.get("by", 0)) != _hold[2]:
+		return
+	if _hold[0] == "menu" and "--guestspot-break=blades" in OS.get_cmdline_user_args():
+		e.global_position = _hold[1] + Vector3(0, 1.0, 4.501)
+	e.freeze = true
 
 
 func _finish(guest: int) -> void:
@@ -177,14 +200,34 @@ func _made(guest: int) -> int:
 func _near(o: Vector3) -> Dictionary:
 	var cars: Array = []
 	var nodes: Array = []
+	var xf := {}
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		if is_instance_valid(v) and not v.is_queued_for_deletion() and (v as Node3D).global_position.distance_to(o) < 60.0:
 			var p := (v as Node3D).global_position
 			var lift := 3.0 if (not multiplayer.is_server() and OS.get_cmdline_user_args().has("--guestspot-break=lift")) else 0.0     # made fault: the guest shows every car 3 m too high
 			cars.append([str(v.name), snappedf(p.x, 0.01), snappedf(p.y + lift, 0.01), snappedf(p.z, 0.01), snappedf((v as Node3D).global_basis.y.y, 0.01)])
 			nodes.append(v)
+			xf[str(v.name)] = (v as Node3D).global_transform
 	cars.sort()
-	return {"cars": cars, "nodes": nodes, "told": told.duplicate()}
+	return {"cars": cars, "nodes": nodes, "xf": xf, "told": told.duplicate()}
+
+
+## How far the one helicopter's rotor disc, and the nearest of its boxes (body and "solid": tail, skids), are
+## from the guest standing at `at`, seen from above. Its own file's numbers; 0 or less is over them.
+func _blades(xfs: Dictionary, id: String, at: Vector3) -> Vector2:
+	if xfs.size() != 1:
+		return Vector2(-1, -1)
+	var xf: Transform3D = xfs.values()[0]
+	var def: Dictionary = Mods.defs[id]
+	var rotor: Dictionary = def["flight"]["rotor"]
+	var hub: Vector3 = xf * Vector3(rotor["hub"][0], rotor["hub"][1], rotor["hub"][2])
+	var mine: Vector3 = xf.affine_inverse() * at
+	var near := INF
+	for b: Array in [[def["body"], [0, 0, 0]]] + def.get("solid", []).map(func(s): return [s["size"], s["pos"]]):
+		var dx: float = maxf(absf(mine.x - float(b[1][0])) - float(b[0][0]) * 0.5, 0.0)
+		var dz: float = maxf(absf(mine.z - float(b[1][2])) - float(b[0][2]) * 0.5, 0.0)
+		near = minf(near, Vector2(dx, dz).length())
+	return Vector2(Vector2(hub.x - at.x, hub.z - at.z).length() - float(rotor["radius"]), near)
 
 
 func _clear_near(o: Vector3) -> void:
@@ -239,8 +282,8 @@ func _look(guest: int, o: Vector3) -> Dictionary:
 		t += 0.1
 	if _report == null:
 		_say(false, "the guest answered")
-		return {"cars": [], "told": []}
-	return {"cars": _report["cars"], "told": _report["told"]}
+		return {"cars": [], "told": [], "xf": {}}
+	return {"cars": _report["cars"], "told": _report["told"], "xf": _report["xf"]}
 
 
 func _ask(guest: int, id: String, at: Vector3, yaw: float) -> void:
@@ -251,7 +294,7 @@ func _ask(guest: int, id: String, at: Vector3, yaw: float) -> void:
 @rpc("authority", "reliable")
 func _show(o: Vector3) -> void:
 	var here := _near(o)
-	_answer.rpc_id(1, {"cars": here["cars"], "told": told.duplicate()})
+	_answer.rpc_id(1, {"cars": here["cars"], "told": told.duplicate(), "xf": here["xf"]})
 
 
 @rpc("any_peer", "reliable")
