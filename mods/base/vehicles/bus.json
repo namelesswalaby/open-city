@@ -8,6 +8,7 @@
   "roof_color": "#e8e4d8",
   "mass": 8000,
   "center_of_mass": [0, 0.3, 0],
+  "touches": 128,
   "health": 1600,
   "burn": {"time": 9, "blast": {"radius": 11, "damage": 800}},
   "engine_force": 11500,

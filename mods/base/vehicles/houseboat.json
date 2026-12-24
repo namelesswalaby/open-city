@@ -9,6 +9,7 @@
   "mass": 9000,
   "center_of_mass": [0, -0.25, 0],
   "max_steer": 0.3,
+  "touches": 192,
   "health": 3000,
   "burn": false,
   "crash_from": 30.0,

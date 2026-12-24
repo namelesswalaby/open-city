@@ -361,6 +361,7 @@ var _blurred := false
 var figure: Node3D                # the modelled body in parts, if the data file names one ("figure": "base:sedan")
 var lost := ""                    # parts that have come off, comma separated. Set by the host, shared with everyone.
 var tyres := 1.0                  # share of its tyres' grip left (item 481: a spike strip at the perimeter, mods/base/scripts/perimeter.gd). Set by the host, shared with everyone.
+var list_of := 0                  # "touches" in its own file: how many touches at once it is told of, when its kind needs more than the rest (0: the rule's, touches())
 var crash_from := 3.5             # a knock that changes the speed by more than this (m/s) along the touch's normal, from the side (a wall, a car, a post), does damage
 var crash_damage := 12.0          # damage per m/s over that
 ## "land_from": a landing, a touch of anything (wheels or body) that stops a fall, hurts only
@@ -590,6 +591,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		center_of_mass = Vector3(0, 0.45, 0)
 		inertia = _v3(bike.get("inertia"), Vector3(0.35, 0.35, 0.12)) * mass      # given, because _balance's sums count on it
 	crash_from = float(def.get("crash_from", 3.5))
+	list_of = int(def.get("touches", 0))
 	crash_damage = float(def.get("crash_damage", 12.0))
 	land_from = float(def.get("land_from", 5.5))
 	land_damage = float(def.get("land_damage", crash_damage * 1.5))
@@ -967,10 +969,16 @@ func _ready() -> void:
 			if not p.is_multiplayer_authority():
 				add_collision_exception_with(p)
 		contact_monitor = true          # so a crash can be told from hard braking
-		max_contacts_reported = 4 if OS.get_cmdline_user_args().has("--crash-any-contact") else 16     # (16 since item 176: room for a wall's touch beside the road's under a grounded body, so its normal is seen)
+		max_contacts_reported = 4 if OS.get_cmdline_user_args().has("--crash-any-contact") else touches(list_of)
 		body_entered.connect(_on_touched)
 	if lost != "":                      # arrived already missing something
 		_show_lost(true)
+
+
+## How many touches at once a vehicle is told of: "touches" in rules/vehicle_damage.json, or in its own file
+## when its kind needs another number. Past it the engine tells of no more, and what is left out may be the post.
+static func touches(own := 0) -> int:
+	return own if own > 0 else int(Mods.rules.get("base:vehicle_damage", {}).get("touches", 48))
 
 
 func _on_touched(other: Node) -> void:
