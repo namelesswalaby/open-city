@@ -77,6 +77,7 @@ func run(m: Node) -> void:
 		var med := await _place(str(place))
 		if place == "downtown":
 			down = med
+	await _stamps_out()
 	var same := _same_walk()
 	var why: Array = []              # (every reason it fails, so one run with every made fault shows each)
 	if not same:
@@ -96,6 +97,26 @@ func run(m: Node) -> void:
 	else:
 		print("STEPCOST: FAIL (%s)" % "; ".join(why))
 	main.quit_quietly()
+
+
+## The map has grown past what the stops give the idle bake from an empty folder (5,634 of 6,003 stamps, on
+## the Mac): stand on until they have run out, so that its slowest piece, the index's writing, is measured.
+## It counts as played: the same idle bake, the same ceiling. Not out by OUT_MOST, the verdict still fails.
+const OUT_MOST := 90000          # ms
+func _stamps_out() -> void:
+	var b = city.bake_ahead
+	if b == null:
+		return
+	var t0 := Time.get_ticks_msec()
+	var at0: int = b.at
+	while b.stage == "stamps" and Time.get_ticks_msec() - t0 < OUT_MOST:
+		await get_tree().process_frame
+	for i in 120:                  # (the index is written once they are out)
+		await get_tree().process_frame
+	_bake_most = maxf(_bake_most, float(b.stats["idle_most"]))
+	if b.stage == "idle":
+		_bake_done = true
+	print("STEPCOST: STAMPS stood on %.1f s for the last %d: stage=%s idle_most=%.1f at %s" % [(Time.get_ticks_msec() - t0) / 1000.0, b.every.size() - at0, b.stage, b.stats["idle_most"], b.stats.get("idle_most_at", "")])
 
 
 func _place(place: String) -> float:
