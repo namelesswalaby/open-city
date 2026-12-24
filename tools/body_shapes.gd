@@ -395,6 +395,9 @@ func _bad_ones() -> void:
 		var here: Array = out.get(kind, []).filter(func(n: Variant) -> bool: return is_instance_valid(n))
 		var plain := here.filter(func(n: Node) -> bool: return not n.figure.body_to_come() and n.figure.human == null and n.figure._model.is_visible_in_tree()).size()
 		print("BODYSHAPES %s: %s (%s): %d put down, %d of them drawn as the plain model; the shape tried %d times on another thread" % [who, kind, BAD[kind], here.size(), plain, tried.get(kind, 0)])
+		for n: Node in here:
+			if n.figure.body_to_come() or n.figure.human != null or not n.figure._model.is_visible_in_tree():
+				print("BODYSHAPES %s: not so: %s, still to come %s, a body %s, model shown %s, person shown %s, %.0f m off" % [who, n.name, n.figure.body_to_come(), n.figure.human != null, n.figure._model.visible, n.visible, n.global_position.distance_to(me.global_position)])
 		if here.size() != 3 or plain != 3:
 			fails.append("%d of 3 people whose outfit cannot be made (%s) are not drawn at all" % [3 - plain, BAD[kind]])
 		if tried.get(kind, 0) > 1:
