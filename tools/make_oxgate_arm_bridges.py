@@ -9,7 +9,7 @@ models in mods/base/models/) stood in a block of its own, and the road's places 
     python3 tools/make_oxgate_arm_bridges.py --scratch=NAME  a map with that bridge's water dug and its road open, written over region.json
                                                            for a car's drive (`--host --bridges --bridges-only=<way>`); never committed
     python3 tools/make_oxgate_arm_bridges.py --break=NAME  a made fault, which must FAIL:
-        samename (the road's row asked by its name, as before: two crossings on one road mixed), solidbeam (the same beam in the collision mesh only: the clearance judges the solid as well as the drawn), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
+        samename (the road's row asked by its name, as before: two crossings on one road mixed), reachblock (another block in a square the model covers: the reach line judges the squares, not a number), solidbeam (the same beam in the collision mesh only: the clearance judges the solid as well as the drawn), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
         than it is), straydeck (a deck left in the road while the bridge is inert), sunk (the deck so low a boat has under 7.5 m), pier (a column put in the model's solid at its middle; the same as piermid, with pierother 16 m out on the far side and pierout 12 m out: each must FAIL the opening line), nolook (the road's own
         piers and rails left on under the model), nocell (the block left out of the map's cells)
 
@@ -440,8 +440,19 @@ def check():
         m_at = b["at"][b["axis"]]
         s_at = 100.0 * b["cell"][b["axis"]]
         lo_over, hi_over = (s_at - 50.0) - (m_at - b["half"]), (m_at + b["half"]) - (s_at + 50.0)
-        across = abs(b["at"][1 - b["axis"]] - 100.0 * b["cell"][1 - b["axis"]]) + 7.0
-        verdict(tag + " reach", abs(m_at - s_at) <= 50.0 and across <= 57.0, "the model's middle %.0f m from its square's, and it runs %.0f m past the square on the %s side and %.0f m on the %s (the kit is %.0f m long): %s" % (m_at - s_at, lo_over, "west" if b["axis"] == 0 else "south", hi_over, "east" if b["axis"] == 0 else "north", 2 * b["half"], "a player on a short view sees the deck before the model; the deck ends are the road's, the model stays in its own square's blocks" ))
+                # The squares the model's footprint covers (a square is 100 m, its middle at the cell's 100 m): the model's bar along the road, `half`
+        # each side of its middle, 6.5 m wide across it. None but its own may hold another block, or the two models would stand through
+        # each other (the overhang is drawn with the model's own square: a player on a short view sees the deck before the model).
+        lo_a, hi_a = m_at - b["half"], m_at + b["half"]
+        o_at = b["at"][1 - b["axis"]]
+        cov = sorted({(int(math.floor((p + 50.0) / 100.0)), int(math.floor((q + 50.0) / 100.0))) if b["axis"] == 0 else (int(math.floor((q + 50.0) / 100.0)), int(math.floor((p + 50.0) / 100.0)))
+                      for p in (lo_a, lo_a + 50, m_at, hi_a - 50, hi_a - 0.01) for q in (o_at - 6.5, o_at + 6.5)} | {tuple(b["cell"])})
+        if BREAK == "reachblock":      # a made fault: another block in the nearest covered square that is not the bridge's own
+            other = next(k for k in cov if k != tuple(b["cell"]))
+            cellmap = dict(cellmap)
+            cellmap[other] = {"at": list(other), "block": "base:somebody_elses"}
+        held_by = [k for k in cov if k != tuple(b["cell"]) and k in cellmap]
+        verdict(tag + " reach", abs(m_at - s_at) <= 50.0 and not held_by, "the model's middle %.0f m from its square's; it runs %.0f m past the square on the %s side and %.0f m on the %s (the kit is %.0f m long) and covers squares %s, %s" % (m_at - s_at, lo_over, "west" if b["axis"] == 0 else "south", hi_over, "east" if b["axis"] == 0 else "north", 2 * b["half"], cov, "none of the others holds a block" if not held_by else "but %s hold(s) another block" % held_by))
         others = [k for k, v in cellmap.items() if k == tuple(b["cell"]) and v.get("block") != "base:" + b["name"]]
         verdict(tag + " square", not others, "square %s holds no other block" % (tuple(b["cell"]),))
         if active(b):
