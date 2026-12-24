@@ -454,8 +454,10 @@ def north_shore():
     """The park's ground laid again after the big river's cut: tools/make_region.py puts it behind that river's own."""
     if BREAK == "slab":
         return []
-    zs = [NORTH_Z[0] + (NORTH_Z[1] - NORTH_Z[0]) * k / 28.0 for k in range(29)]
-    line = [[round(shore(z) - NORTH_FACE, 1), round(z, 1)] for z in zs] + [[FOOT + 10.0, NORTH_Z[1]], [FOOT + 10.0, NORTH_Z[0]]]
+    out = NORTH_FACE - SLOPE            # (further out on every side than a SLOPE wide face would have it, so the ground is nowhere lower than that one laid it)
+    z0, z1, x1 = NORTH_Z[0] - out, NORTH_Z[1] + out, FOOT + 10.0 + out
+    zs = [z0 + (z1 - z0) * k / 28.0 for k in range(29)]
+    line = [[round(shore(z) - NORTH_FACE, 1), round(z, 1)] for z in zs] + [[x1, z1], [x1, z0]]
     return [{"name": NORTH, "kind": "works", "ways": OWN_WAYS + [ROAD], "face": NORTH_FACE, "bare": True, "levels": [{"how": "fill", "y": 6.0 if BREAK == "mound" else PARK, "line": line}], "ramps": []}]
 
 

@@ -86677,9 +86677,9 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **UNFINISHED: `region.json` is not regenerated yet, so `OXGATE_RIVER` is red on this commit.**
 
-**What a player gets.** At the north end of Oxgate's riverside park, z 7500 to 7575, the bank under the waterline falls at 25 degrees and no longer at 32. The top of the bank stays where it was; the water's edge moves about a metre out.
+**What a player gets.** At the north end of Oxgate's riverside park, z 7532 to 7560, the bank at the waterline falls at 25 degrees and no longer at 32. The top of the bank stays where it was; the water's edge moves about a metre out.
 
-**What changed.** The park's north shore (`oxgate_park_shore`, Windows 765) rises 5 m from the bed over a 12 m face, which is 32.0 degrees at its steepest. Sherry's helper measured 31.9 there, at 37 squares, where the big river's banks are held to 27.5. In `tools/make_oxgate_river.py` its face is 16 m, laid out from the same top, so no dry place of the park is lowered.
+**What changed.** The park's north shore (`oxgate_park_shore`, Windows 765) rises 5 m from the bed over a 12 m face, which is 32.0 degrees at its steepest. Sherry's helper measured 31.93 there, at 37 squares in three columns (x -8242, -8240, -8238), where the big river's banks are held to 27.5. In `tools/make_oxgate_river.py` its face is 16 m, its line 4 m further out on all four sides, so its top stays and no dry place of the park is lowered. (The first draft moved the river side alone, and the park's own line failed at the fill's south end.)
 
 **Verified.** By arithmetic alone: 1.5 x 5 / 16 is 25.1 degrees. OWED, on the Mac: the map made again; `OXGATE_RIVER`, `OXGATE_BIGRIVER` (with its exception for this strip deleted), `OXGATE_PARK`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE`, `check_earth`, `check_ways`; the load check; `--bigriver-only=ground`; the gorge's own run.
 
