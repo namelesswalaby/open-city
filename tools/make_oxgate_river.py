@@ -1020,7 +1020,7 @@ def check():
     low = []
     for c in got["cells"]:
         i, j = c["at"]
-        if c["block"].startswith("base:oxgate_gorge"):      # (the river's own things stand in it)
+        if c["block"].startswith(("base:oxgate_gorge", "base:oxgate_park_")):      # (the river's own things stand in it; the park's have tools/make_oxgate_park.py)
             continue
         if any((i + a, j + b) in now for a in (0, 1) for b in (0, 1)):
             low.append(c["block"])
@@ -1121,7 +1121,7 @@ def check():
                     y = a[2] + (b[2] - a[2]) * t
                     air.append(y - benched(p))
                     dug.append(cut(p) - y)
-        near = [c["block"] for c in got["cells"] if not c["block"].startswith("base:oxgate_gorge") and
+        near = [c["block"] for c in got["cells"] if not c["block"].startswith(("base:oxgate_gorge", "base:oxgate_park_")) and
                 any(abs(c["at"][0] * CELL - p[0]) < CELL / 2 + 12.0 and abs(c["at"][1] * CELL - p[1]) < CELL / 2 + 12.0 for p in run[1:-1])]
         whole = rd.get("cut") in (True, [[0, len(run) - 1]])
         half = rd.get("lanes", 2) * 3.5 / 2 + 0.3                      # (core/ways.gd: LANE 3.5, the country look's shoulder 0.3)
