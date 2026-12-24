@@ -100,8 +100,9 @@ PIECES = ("W1", "W2", "W3")
 # (E): a deck, like Bottom Road's over the gorge in tools/make_oxgate_river.py, so no road is left cut and no car meets a dead end).
 # (way, the line it runs on, which axis, its two deck ends: corners of the squares on the banks' tops, the water's middle on it, which piece cuts it)
 CROSSINGS = [("row_4_1", 6350.0, "x", (-8950.0, -8450.0), -8697.0, 1)]     # (crossing 1, col_-6_1 at (-9650, 5584), runs north to south: W3 writes it, and deck() with it)
-DECK_STEP = 500.0 / 12                          # a pier at each place of the deck, 41.7 m apart; the two places nearest the water's middle are left out, so 125 m is open there
+DECK_STEP = 500.0 / 12                          # a pier at each place of the deck, 41.7 m apart; the two places nearest the water's middle are left out
 DECK_OPEN = 40.0                                # no place of the deck within this of the water's middle
+DECK_COLUMN = 45.0                              # ... and one stands this far east of the water's middle instead: 90 m from the one west of it, and the boats' way between them
 DECK_LOOK = "country_bridge_open"               # a country road's own look, with a pier only at the deck's own places: country_bridge's 44 m stood two more in the opening (mods/base/ways/ways_look.json)
 BOAT, DECK_DEPTH = 7.5, 1.6                     # the room a boat has under a bridge, and how deep a deck is, top to underside
 
@@ -326,6 +327,7 @@ def deck(ways, land):
         w = next(v for v in ways if v["name"] == name)
         y0, y1 = land((a, at)), land((b, at))
         xs = [a] + [round(a + k * DECK_STEP, 1) for k in range(1, 12) if abs(a + k * DECK_STEP - mid) >= DECK_OPEN] + [b]
+        xs = sorted(xs + [mid + DECK_COLUMN])
         w["run"] = [p for p in w["run"] if p[0] < a - 0.1] + [[x, at, round(y0 + (y1 - y0) * (x - a) / (b - a), 2)] for x in xs] + [p for p in w["run"] if p[0] > b + 0.1]
         look = w.get("look")
         look = [v for v in (look if isinstance(look, list) else [look] if isinstance(look, dict) else []) if not (isinstance(v, dict) and v.get("name") in (DECK_LOOK, "country_bridge") and v.get("within", [0, 0])[1] == at)]

@@ -5,8 +5,11 @@ extends Node
 ##     ... --opening-at=x,z[;x,z...]     the decks within 150 m of these places, only measured
 ##     ... --opening-all                 every road's deck over water on the map, only measured
 ##     ... --opening-break=column        a made fault: a column 1.4 m thick stood in the middle of each channel: must FAIL
+##     ... --opening-break=ghost         a made fault: the same column with a solid and nothing drawn, 10 m past the last one: must FAIL
 ## Along a deck, every half metre: is the water under it (over its whole width) open from 0.4 m to 6 m over the surface? A place is
 ## shut where a solid of the world stands in it, or where the ground comes up through the water. The open runs lie between columns and banks.
+## And each column in the water is as solid as it is drawn: level rays along the deck, 3 m over the water, meet the solid and the drawn
+## mesh at the same place, or neither.
 ## Ends with OPENING: PASS or FAIL.
 
 const WANT := [["row_4_1", Vector2(-8697.0, 6350.0), 83.0]]      # the road, where its channel's middle is, the metres it must be open, half of them each way
@@ -172,6 +175,23 @@ func _measure(road: String, deck: Array, channel: Vector2, wanted: float) -> voi
 		open.append([from, last])
 	if has_node("Made"):
 		get_node("Made").free()
+	var apart := 0.0                 # the most a column's solid and its drawing are from each other, along the rays
+	var apart_at := Vector2.ZERO
+	var rays := 0
+	if channel != Vector2.INF:
+		for c: Array in columns:
+			var one := await _as_drawn(line, (c[0] + c[1]) / 2.0)
+			rays += int(one[1])
+			if one[0] >= apart:
+				apart = one[0]
+				apart_at = c[2]
+		if "--opening-break=ghost" in OS.get_cmdline_user_args():
+			_column(line, float(columns[-1][1]) + 10.0)
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			var one := await _as_drawn(line, float(columns[-1][1]) + 10.0)
+			rays += int(one[1])
+			apart = maxf(apart, one[0])
 	var widest := [0.0, 0.0]
 	var here := [middle, middle]
 	for o: Array in open:
@@ -180,7 +200,7 @@ func _measure(road: String, deck: Array, channel: Vector2, wanted: float) -> voi
 		if o[0] <= middle and middle <= o[1]:
 			here = o
 	var even := 2.0 * minf(middle - here[0], here[1] - middle)
-	var ok := bare == 0 and (wanted <= 0.0 or even >= wanted)
+	var ok := bare == 0 and (wanted <= 0.0 or even >= wanted) and apart <= 0.05 and (channel == Vector2.INF or columns.is_empty() or rays > 0)
 	said += 1
 	failed += int(not ok)
 	var where := func(d: float) -> String:
@@ -188,10 +208,45 @@ func _measure(road: String, deck: Array, channel: Vector2, wanted: float) -> voi
 			if q[0] >= d:
 				return "(%.0f, %.0f)" % [q[1].x, q[1].z]
 		return "the end"
+	if channel != Vector2.INF:
+		print("OPENING %s the columns are as solid as they are drawn: %d rays met one, the solid and the drawing at most %.2f m apart, at (%.0f, %.0f)" % ["ok" if apart <= 0.05 else "FAIL", rays, apart, apart_at.x, apart_at.y])
 	print("OPENING %s %s at %s: %.0f m of deep water under the deck, %d columns in it%s; the widest open run %.1f m, from %s to %s; about the channel's middle at %s it is open %.1f m, %.1f m on its narrow side%s%s" % ["ok" if ok else "FAIL",
 		road, where.call(middle), last - first, columns.size(), "" if columns.is_empty() else " (at %s)" % ", ".join(columns.map(func(c): return "(%.0f, %.0f) %.1f m thick" % [c[2].x, c[2].y, c[1] - c[0] + STEP])),
 		widest[1] - widest[0], where.call(widest[0]), where.call(widest[1]), where.call(middle), here[1] - here[0], even / 2.0,
 		"" if wanted <= 0.0 else " (%.1f m wanted, half of it each way)" % wanted, "" if bare == 0 else "; %d places WITH NO DECK overhead" % bare])
+
+
+## Level rays along the deck at a column, every 0.25 m across it: [the most the solid and the drawn are apart, how many rays met either].
+func _as_drawn(line: Array, d: float) -> Array:
+	var at: Array = line[0]
+	for q: Array in line:
+		if q[0] <= d:
+			at = q
+	await _stand(at[1])
+	var way := Vector3(at[2].x, 0.0, at[2].y)
+	var side := Vector3(-at[2].y, 0.0, at[2].x)
+	var from := Vector3(at[1].x, float(city.water_at(at[1].x, at[1].z)) + 3.0, at[1].z) - way * 6.0
+	var drawn: Array = []            # [the mesh's triangles, from the world to its own place]
+	for m: MeshInstance3D in main.get_tree().root.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh != null and m.is_visible_in_tree() and (m.global_transform * m.get_aabb()).grow(0.1).has_point(from + way * 6.0):
+			drawn.append([m.mesh.generate_triangle_mesh(), m.global_transform.affine_inverse()])
+	var most := 0.0
+	var met := 0
+	for i in range(-20, 21):
+		var a := from + side * (i * 0.25 + 0.01)
+		var hit: Dictionary = me.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, a + way * 12.0, 1, [me.get_rid()]))
+		var solid: float = (hit["position"] as Vector3).distance_to(a) if not hit.is_empty() else 99.0
+		var seen := 99.0
+		for one: Array in drawn:
+			if one[0] == null:
+				continue
+			var there: Dictionary = (one[0] as TriangleMesh).intersect_segment(one[1] * a, one[1] * (a + way * 12.0))
+			if not there.is_empty():
+				seen = minf(seen, ((one[1] as Transform3D).affine_inverse() * (there["position"] as Vector3)).distance_to(a))
+		if solid < 90.0 or seen < 90.0:
+			met += 1
+			most = maxf(most, absf(solid - seen))
+	return [most, met]
 
 
 func _column(line: Array, middle: float) -> void:
