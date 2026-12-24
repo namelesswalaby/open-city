@@ -23,7 +23,8 @@ park specification; zero `.tscn` references existed for the earlier model):
     (x = -9.2..+19.6 m, z = +1.8..+13.8 m) marked by timber wheel stops and crushed-stone
     divider stripes, plus a grounded steel fee pay post with blank `sign_panel` at the lot's
     +Z entry (x = -9.6, z = +13.6 m).
-  * Collider (`solid-colonly`): strictly the concrete ramp (with top apron & rubbing-rail
+  * The stone bank either side is solid too, and its toe goes down into the bed (2026-12-24: a player sank to the knee in it, and it hung over the water).
+  * Collider (`solid-colonly`): besides that, the concrete ramp (with top apron & rubbing-rail
     kerb), the floating dock, the gangway (with rail guards & bank abutment), and the steel
     pay post.
 
@@ -79,13 +80,13 @@ def build():
     # Riprap limestone bank armour descending from bank crest (z = -2.0, y = 0.0) into river (z = -9.0, y = -1.35)
     # East shoreline beside dock/gangway (x = -9.95..+19.80)
     rip_e = [(-9.95, -2.00), (19.80, -2.00), (19.80, -9.00), (-9.95, -9.00)]
-    b.slab(rip_e, -1.60, 0.02, m["riprap_stone"], solid=False,
-           bottom_y=[-1.60, -1.60, -1.60, -1.60],
+    b.slab(rip_e, -3.40, 0.02, m["riprap_stone"], solid=True,
+           bottom_y=[-1.60, -1.60, -3.40, -3.40],
            top_y=[0.02, 0.02, -1.35, -1.35])
     # West shoreline flanking the boat ramp (x = -19.80..-17.05)
     rip_w = [(-19.80, -2.00), (-17.05, -2.00), (-17.05, -9.00), (-19.80, -9.00)]
-    b.slab(rip_w, -1.60, 0.02, m["riprap_stone"], solid=False,
-           bottom_y=[-1.60, -1.60, -1.60, -1.60],
+    b.slab(rip_w, -3.40, 0.02, m["riprap_stone"], solid=True,
+           bottom_y=[-1.60, -1.60, -3.40, -3.40],
            top_y=[0.02, 0.02, -1.35, -1.35])
 
     # Eight side-by-side 3.60 x 12.0 m car-and-trailer bays (x = -9.20..+19.60, z = +1.80..+13.80)
