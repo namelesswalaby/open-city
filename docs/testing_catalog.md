@@ -35,6 +35,12 @@ window is open (`CHECKS: HELD`, exit 2). `tools/check.sh selftest` ends `CHECKSH
 or `OC_CHECK_BREAK=1`, failures reported as passes, must end FAIL). A builder (`tools/roles.json`, Bea)
 runs checks this way, so Godot's whole output never sits in the session's context.
 
+**A timing run leaves out `--time=` and `--weather=`, and any switch that names an output folder** (Mark's bisect, 2026-12-23): none of them is in `ARGS_KEPT_OUT` (`core/baked.gd`), so each moves every kept square's stamp and the run starts with
+hundreds of squares stale and built live (197 to 285 at 0.1.961). A tool run already stands 13:00 under a clear
+sky (`core/main.gd`, `plays_only()`), so `--time=13 --weather=clear` change nothing; take the output folder from
+the environment, not a switch. `--seed=`, `--throttle` and `--bake-dir=` are in the stamp too. Measure a stand
+only once squares waiting has been 0 for several seconds.
+
 **The core set is the gate.** The checks marked `"core": true` in `tools/sweep.json` (41 of them, 45 at most: the load
 check, a first start, driving, fighting, bodies, a door walked through, a guest in step, the city streamed,
 a train ride, an old save, a mod and a broken mod) guard what a player does. A red in it is a job; a red
