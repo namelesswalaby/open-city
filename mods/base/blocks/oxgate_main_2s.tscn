@@ -7,8 +7,8 @@
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12.glb" id="kit_bay_row_single_12"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_b.glb" id="kit_garden_flats_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_b_painted.glb" id="kit_garden_flats_b_painted"]
 
 [node name="oxgate_main_2s" type="Node3D"]
 script = ExtResource("block")
@@ -137,23 +137,14 @@ color = Color(0.86, 0.86, 0.83, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Flats" parent="Buildings" instance=ExtResource("kit_garden_flats_b")]
+[node name="Flats" parent="Buildings" instance=ExtResource("kit_garden_flats_b_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -27.6)
 metadata/pad = "flats"
 metadata/height = 11.9
 metadata/walk_in = true
 metadata/front = 7.1
 
-[node name="Lit" type="Node3D" parent="Buildings/Flats"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Yard1_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Yard1_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, -17.8)
 metadata/pad = false
 

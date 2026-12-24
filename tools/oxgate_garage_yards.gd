@@ -6,8 +6,10 @@ extends "res://tools/oxgate_field_gate.gd"
 ##      beds: their painted plants are not good enough yet, tools/make_oxgate_main.py);
 ##   W1 every yard thing the square's file places as a model is found in the game, and has a solid (painted ground
 ##      is named "Yard..." too and is not a thing to walk against: it is listed as not looked at);
-##      A side whose start would put the body inside a solid (asked with a shape of the body's own) is not tried,
-##      and is printed with what it met; each square says how many sides were tried and how many not;
+##      A side whose start would put the body inside a solid (asked with a shape of the body's own, 10 cm thinner) is started
+##      from the nearest free place farther out on the same side, up to 1.5 m; with none it is not tried, and is printed with
+##      what it met; each square says how many sides were tried and how many not;
+##   W5 no square has more sides not tried than its ceiling: the count it landed with, by name, or a third of its sides;
 ##   W2 each part of a thing's solid that stands in a walker's way (from under 1.2 m to over 0.45 m) is walked at with the walk
 ##      key, a garage from all four sides and a yard's part from two: the body never crosses a face of the thing's solid...
 ##   W3 ...and comes up against that part from at least one side (so it was really tried, not stopped short by a neighbor);
@@ -17,7 +19,8 @@ extends "res://tools/oxgate_field_gate.gd"
 ## Ends GARAGE_YARDS: PASS or FAIL. To see it fail: --yards-break=soft (every one drawn and not solid: W2, W4),
 ## --yards-break=plain (the square's file is read as naming the plain ones: W0), --yards-break=missing (the first
 ## yard thing is taken out of the game before it is looked for: W1, by name), --yards-break=walled (a solid stands
-## round one part of the first yard thing, so that no side of it can be tried: W3).
+## round one part of the first yard thing, so that no side of it can be walked at: W3), --yards-break=ceiling (every other
+## start is taken to be inside a solid: W5).
 
 var squares: Array = [Vector2i(-66, 79), Vector2i(-66, 80), Vector2i(-68, 79), Vector2i(-68, 80), Vector2i(-69, 80),
 	Vector2i(-70, 79), Vector2i(-71, 79), Vector2i(-71, 80), Vector2i(-72, 79), Vector2i(-80, 79)]
@@ -37,10 +40,15 @@ func _ready() -> void:
 
 
 var sides := [0, 0]                 # tried, and not tried, on the square in hand
+## How many sides may go untried: the count the square had when it landed. A square with no number here may have a third of its
+## sides; one that needs more is given its number here, with why.
+const CEILINGS := {Vector2i(-68, 79): 9, Vector2i(-70, 79): 13, Vector2i(-71, 80): 15, Vector2i(-80, 79): 8}
 
 
 ## What the body would be inside if it were put down there: the names of what it meets.
 func _met(at: Vector3) -> Array:
+	if "ceiling" in broke and (sides[0] + sides[1]) % 2 == 0:
+		return ["nothing (the made fault --yards-break=ceiling)"]
 	var ask := PhysicsShapeQueryParameters3D.new()
 	var thin: CapsuleShape3D = me.col.shape.duplicate()
 	thin.radius -= 0.1                  # a start that only grazes something is still tried: the body slides off it
@@ -114,9 +122,19 @@ func _at(thing: Node3D, faces: PackedVector3Array, part: AABB, way: Vector3) -> 
 	var mid := part.get_center()
 	mid.y = 0.0
 	var half := absf(way.x) * part.size.x / 2.0 + absf(way.z) * part.size.z / 2.0
-	var from: Vector3 = thing.to_global(mid + way * (half + 1.3))
-	from = main.ground(Vector3(from.x, 0, from.z)) + Vector3.UP * 0.15
-	var met := _met(from)
+	var from := Vector3.ZERO
+	var met: Array = []
+	for out in [0.0, 0.3, 0.6, 0.9, 1.2, 1.5]:
+		var at: Vector3 = thing.to_global(mid + way * (half + 1.3 + out))
+		at = main.ground(Vector3(at.x, 0, at.z)) + Vector3.UP * 0.15
+		var there := _met(at)
+		if out == 0.0:
+			from = at
+			met = there
+		if there.is_empty():
+			from = at
+			met = []
+			break
 	if not met.is_empty():
 		sides[1] += 1
 		print("%s note: not tried: %s part %s from %s: the start is inside %s" % [tag, thing.name, part.get_center().snapped(Vector3.ONE * 0.1), way, ", ".join(met)])
@@ -147,7 +165,7 @@ func _at(thing: Node3D, faces: PackedVector3Array, part: AABB, way: Vector3) -> 
 ## The names of the yard things a square's file places (not its painted ground, some of which is named "Yard..." too);
 ## and W0, which of them are written plain though a painted model of them is there.
 func _named(k: Vector2i) -> Array:
-	var names := {-66: 1, -68: 3, -69: 4, -70: 5, -71: 6, -72: 7, -80: 15}
+	var names := {-66: 1, -67: 2, -68: 3, -69: 4, -70: 5, -71: 6, -72: 7, -80: 15}
 	var block: SceneState = (load("res://mods/base/blocks/oxgate_main_%d%s.tscn" % [names[k.x], "n" if k.y == 79 else "s"]) as PackedScene).get_state()
 	var out: Array = []
 	var all: Array = []
@@ -257,4 +275,6 @@ func run() -> void:
 					_say(absf(feet) < NEAR and me.global_position.y - thing.global_position.y > 2.0, "W4 %s: let go over its roof (%+.1f), feet %.2f m from what is drawn, %.2f m up" % [
 						what, side, feet, me.global_position.y - thing.global_position.y])
 		print("%s note: %s sides tried %d, not tried %d" % [tag, k, sides[0], sides[1]])
+		var most: int = CEILINGS.get(k, (sides[0] + sides[1]) / 3)
+		_say(sides[1] <= most, "W5 %s: %d of %d sides not tried, at most %d" % [k, sides[1], sides[0] + sides[1], most])
 	_done()
