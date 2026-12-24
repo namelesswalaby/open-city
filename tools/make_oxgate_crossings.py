@@ -57,9 +57,11 @@ INF_ = float("inf")
 # The crossings, by the plan's number: the road, which way it runs, and the square whose block holds the kit.
 CROSSINGS = {
     2: {"way": "row_4_1", "along": "x", "cell": (-87, 63)},       # over W2, east to west along z 6350
-    1: {"way": "col_-6_1", "along": "z", "cell": (-96, 56)},      # over W3, north to south along x -9650
+    1: {"way": "col_-6_1", "along": "z", "cell": (-96, 56), "fill_from": 4.0},   # over W3, north to south along x -9650 (its fills full
+    # from 4 m past the abutment: its deck stands 0.7 m over the plan's land and from 8 m the road's underside stood 0.77 m over the
+    # ground W3 leaves; from 4 m, 0.43 m and 24.1 degrees at the steepest)
 }
-IN_THE_MAP = {2: True, 1: False}      # (pc/river-decks: ahead of the water; main takes each only with its piece of the river)
+IN_THE_MAP = {2: True, 1: True}      # (pc/river-decks: ahead of the water; main takes each only with its piece of the river)
 LOOK_NAME = "country_kit_bridge"
 
 # The kit (art/kit_bridge_road_300.py), in its own axes: length along X, zero on top of the road at the middle.
@@ -122,9 +124,10 @@ def frame(n, land=None):
     plan's 25.1 the road at row_4_1's east bank top would lie 0.3 m in the ground), to the 5 cm over."""
     mid, u = axis(n)
     p = plan()[n]
-    land = land or map_land()
+    land = map_land()       # (always the map's own: the map writer hands in its land a centimetre off it, and a deck may not
+                            # stand on a rounding's edge; the corners near the crossings are no tool's to change)
     high = max(land(on(n, s)) for s in (-HALF, HALF, -p["bank_to_bank_m"] / 2.0, p["bank_to_bank_m"] / 2.0))
-    return mid, u, math.ceil(round(max(float(p["land_m"]), high), 1) * 20.0 - 1e-6) / 20.0 - DROP      # (to 0.1 m first, as the corners are: the map writer hands in its land a centimetre off the map's own)
+    return mid, u, math.ceil(round(max(float(p["land_m"]), high), 2) * 20.0 - 1e-6) / 20.0 - DROP
 
 
 def active():
@@ -179,7 +182,7 @@ def deck_at(n, run, s):
     """The road's height over the crossing at s along it (from its run's places)."""
     mid, u, _ = frame(n)
     key = 0 if CROSSINGS[n]["along"] == "x" else 1
-    pts = sorted(((p[key] - mid[key], p[2]) for p in run if len(p) > 2), key=lambda q: q[0])
+    pts = sorted(((p[key] - mid[key], p[2]) for p in run if len(p) > 2 and abs(p[key] - mid[key]) <= HALF + 300.0), key=lambda q: q[0])
     if s <= pts[0][0]:
         return pts[0][1]           # (past the deck's ends the road is on the land: the end's own height)
     for (s0, y0), (s1, y1) in zip(pts, pts[1:]):
@@ -203,7 +206,7 @@ def earthworks(ways):
         w = next(v for v in ways if v["name"] == CROSSINGS[n]["way"])
         nx, nz = -u[1], u[0]
         for side, name in ((-1, "a"), (1, "b")):
-            s0, s1 = side * (HALF + FILL_FROM - FILL_FACE), side * (HALF + FILL_TO + FILL_FACE)
+            s0, s1 = side * (HALF + CROSSINGS[n].get("fill_from", FILL_FROM) - FILL_FACE), side * (HALF + FILL_TO + FILL_FACE)
             h = FILL_HALF + FILL_FACE
             corners = [on(n, s0), on(n, s1)]
             line = [[round(corners[0][0] + nx * h, 1), round(corners[0][1] + nz * h, 1)], [round(corners[1][0] + nx * h, 1), round(corners[1][1] + nz * h, 1)],
@@ -339,7 +342,7 @@ def check():
         behind = HALF - p["bank_to_bank_m"] / 2.0
         ok("  %d the abutments stand behind the plan's bank tops" % n, behind >= 0.0, "%.1f m behind each (the plan's banks %d m apart)" % (behind, p["bank_to_bank_m"]))
         # K5 the road off the kit: straight to the corners, no steeper than a country road takes (6 in 100)
-        offk = sorted(((q[key] - mid[key], q[2]) for q in w["run"] if len(q) > 2), key=lambda q: q[0])
+        offk = sorted(((q[key] - mid[key], q[2]) for q in w["run"] if len(q) > 2 and abs(q[key] - mid[key]) <= HALF + 300.0), key=lambda q: q[0])
         grades = [abs(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(offk, offk[1:]) if b[0] > a[0]]
         corner_ok = all(abs(q[1] - land(on(n, q[0]))) < 0.02 for q in (offk[0], offk[-1]))
         ok("  %d the road comes off the kit to the land at both corners" % n, corner_ok and max(grades) <= 0.06,
