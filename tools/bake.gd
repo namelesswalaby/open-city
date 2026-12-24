@@ -155,7 +155,7 @@ func run(m: Node) -> void:
 		print("BAKE: K0 only, nothing judged")
 	else:
 		print("BAKE: %s" % ("FAIL (0 of 0): nothing was judged" if said == 0 else "PASS (%d verdicts)" % said if failed.is_empty() else "FAIL (%d of %d): %s" % [failed.size(), said, "; ".join(failed)]))
-	get_tree().quit()
+	get_tree().quit(0 if only == "k0" or (said > 0 and failed.is_empty()) else 1)
 
 
 func _verdict(name: String, ok: bool, detail: String) -> void:

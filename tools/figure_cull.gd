@@ -75,4 +75,4 @@ func run() -> void:
 
 func _end() -> void:
 	print("FIGURECULL: FAIL" if failed else "FIGURECULL: PASS")
-	main.quit_quietly()
+	main.quit_quietly(1 if failed else 0)

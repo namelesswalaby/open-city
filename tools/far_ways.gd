@@ -91,7 +91,7 @@ func run(m: Node) -> void:
 	_strips(fw)
 	_lines(fw)
 	print("FARWAYS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
-	get_tree().quit()
+	get_tree().quit(0 if failed.is_empty() else 1)
 
 
 ## 3. (item 348) the strips carry their widths and the surface under them.

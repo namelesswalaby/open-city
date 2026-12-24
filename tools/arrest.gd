@@ -58,14 +58,14 @@ func run(m: Node) -> void:
 	_say(not rule.is_empty() and cops.has_method("hold_refused"), "the police file says when someone in a vehicle can be taken: %s" % [rule])
 	if not cops.has_method("hold_refused"):
 		print("ARREST: FAIL (%d)" % failed)
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 
 	if OS.get_cmdline_user_args().has("--arrest-guest"):
 		_floor()
 		await _guest_drives()
 		print("ARREST: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-		get_tree().quit()
+		get_tree().quit(0 if failed == 0 else 1)
 		return
 
 	# --- the rule, case by case ---
@@ -117,7 +117,7 @@ func run(m: Node) -> void:
 	await _on_the_move(me)
 
 	print("ARREST: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)
 
 
 ## The player in a vehicle of this kind, wanted at level 1, two officers put at its door

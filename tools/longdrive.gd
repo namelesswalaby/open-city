@@ -302,7 +302,7 @@ func _report() -> void:
 	_verdict("D2 the whole way", (reached_east or not could) and _clock >= secs - 0.5, "east end %s, %.0f of %.0f s" % ["reached" if reached_east else ("NOT reached" if could else "not in reach of this run"), _clock, secs])
 	print("LONGDRIVE: %s" % (("PASS (%d verdicts)" % (7 if route.size() >= 2 else 5)) if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), ", ".join(failed)]))
 	await get_tree().create_timer(0.3).timeout
-	get_tree().quit(0)
+	get_tree().quit(0 if failed.is_empty() else 1)
 
 
 ## D3: the roads near a place, as the traffic asks every half second (ambient.gd, its "far" and

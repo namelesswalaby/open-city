@@ -90668,6 +90668,29 @@ Tools only: no new version.
 
 **Backlog.** The two checks in the sweep (a line each, with measured times: the makers run took 683 s on this Mac with the sweep's work going on beside it). The three makers on a machine with numpy and Pillow.
 
+## Windows 781 (2026-12-24 07:00): five game checks that printed FAIL and quit 0 now quit 1, longdrive (a core row) among them
+
+*Written by Claude, on the PC.*
+
+**What changed** (tools only; the second of the exit-code mends after Windows 778 and 780: each check below could print its FAIL verdict and then quit 0, so a runner trusting the exit code saw green; the core set on Mark had `LONGDRIVE: FAIL (1): D1 the city's step` exit 0).
+- `tools/longdrive.gd` 305: `quit(0)` becomes `quit(0 if failed.is_empty() else 1)`, the list its verdict line reads (117 already quit 1).
+- `tools/arrest.gd`: 61 (after a failed verdict) quits 1; 68 and 120 quit 1 when any verdict failed.
+- `tools/bake.gd` 158: quits 1 unless verdicts were said and none failed, the same test as its line 157; the `--bake-part` worker's quit is left at 0 (`tools/bake.py` judges it by its BAKE PART line), and the k0 measure-only run still exits 0.
+- `tools/far_ways.gd` 94: quits 1 when any verdict failed.
+- `tools/figure_cull.gd` 78: `quit_quietly(1 if failed else 0)`.
+Each change was read by a second agent looking for a failing path still quitting 0 or a passing path now quitting 1; none found. `tools/bridges.gd`, on the list read at 856c168e3, already quit 1 on main.
+
+**Verified** (before: main as it was; after: this change on the same tree, each run named by its switch).
+- longdrive, `--longdrive-fault`: before LONGDRIVE: FAIL (2): D3 roads near, the cost, D1 the city's step (run 709f8d29a9, made fault --longdrive-fault) exit 0; after LONGDRIVE: FAIL (2): D3 roads near, the cost, D1 the city's step (run 31446f5810, made fault --longdrive-fault) exit 1; the sweep's own run, after: LONGDRIVE: PASS (5 verdicts) (run 1acbd6d7d7) exit 0.
+- bake k7, `--bake-fault=k7`: before BAKE: FAIL (1 of 1): K7 breaking (run 7ab4e21f15, made fault --bake-fault=k7) exit 0; after BAKE: FAIL (1 of 1): K7 breaking (run 13063d6fb3, made fault --bake-fault=k7) exit 1.
+- farways, `--farways-break=mesh`: before FARWAYS: FAIL : heights; strips; lines (run fbcf13df7b, made fault --farways-break=mesh) exit 0; after FARWAYS: FAIL : heights; strips; lines (run b3ba6c1a1c, made fault --farways-break=mesh) exit 1.
+- arrest, `--arrest-break=grab`: before ARREST: FAIL (5) (run 08a9a8217a, made fault --arrest-break=grab) exit 0; after ARREST: FAIL (5) (run 6504e6dcc5, made fault --arrest-break=grab) exit 1.
+- The load check after: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 283d1ea594).
+
+**Not verified.** `tools/figure_cull.gd` was not run: it needs a window (`--figure-cull-off` is its made fault). The passing side of bake, farways and arrest was not run here (their sweep rows run them). On this PC the made-fault longdrive also failed D1, the city's step, beside D3, so D1 is a timing verdict on a loaded PC, not the fault's.
+
+**Version.** 0.1.1033 (tools only, not advanced).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
