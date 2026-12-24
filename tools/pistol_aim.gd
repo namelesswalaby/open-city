@@ -347,7 +347,7 @@ func _states() -> void:
 		if which == "sitting down":
 			bench = main.spawn_entity({"id": "base:bench", "xform": Transform3D(Basis(), lane + Vector3(0, 0.05, 3.0)), "transient": true})
 			bench.freeze = true
-		var low := which == "climbing"
+		var low: bool = which == "climbing"
 		var wall := _box(lane + (Vector3(0, 0.75, -0.75) if low else Vector3(-2.0, 1.5, -1.15)), Vector3(6, 1.5, 0.3) if low else Vector3(4, 3, 0.3))
 		await _take("hip", lane, lane + Vector3(0.5, 1.6, -20.0))
 		var up: bool = me.shot_stopped
