@@ -8,6 +8,7 @@ extends Node
 ##     ... --bigriver-break=seamreef    the same bar 160 m before the river's last built place: B1 must FAIL
 ##     ... --bigriver-break=wettown     an ordinary Oxgate square dug under the sea: B2 must FAIL (the arm's walls and the park's own squares are left out of B2)
 ##     ... --bigriver-break=ridge       the land beside the river's west bank stands 25 m higher (a fill added): B3 must FAIL
+##     ... --bigriver-break=armlow   the deck over the smaller arm lowered to 7 m: B2 must FAIL; =armpool a pool dug 44 m outside that arm's cut: B1 must FAIL; =armwide the corners of its mouth dug away: B5 must FAIL
 ## Checks:
 ##   B1 no reef, no dry pocket: along the river's middle from the gorge below Main to 120 m short of the end, and across the water
 ##      at five places, the game's ground is under the water by 2.5 m (the middle) or 0.5 m (across); the lattice every 40 m over the
@@ -26,6 +27,7 @@ extends Node
 
 const Movement := preload("res://core/movement.gd")
 const NAME := "oxgate_bigriver"
+const ARM_ROAD := "col_-5_1"     # the road over the smaller arm's last bridge, 600 m from this river (tools/make_oxgate_arm_bridges.py)
 const BOAT := "base:motorboat"
 ## The river's middle, the way up from the gorge (the final plan's own places, tools/make_oxgate_bigriver.py ARM, reversed): the boat's route.
 const MIDDLE := [Vector2(-8300, 7750), Vector2(-8300, 7700), Vector2(-8300, 7650), Vector2(-8300, 7600), Vector2(-8301.1, 7551.1), Vector2(-8302.2, 7501.1), Vector2(-8303.7, 7451.1), Vector2(-8305.9, 7401.2),
@@ -46,6 +48,7 @@ var city: Node
 var failed := 0
 var said := 0
 var line := PackedVector2Array()
+var smaller: Array = []         # the smaller arm's cuts to the bed (tools/make_oxgate_arm.py): its water is no pit, and its own check's (tools/oxgate_arm.gd)
 var face := 96.0
 var bed := -4.0
 var _spawned: Array = []
@@ -67,6 +70,27 @@ static func made_map(m: Dictionary) -> Dictionary:
 		out["earthworks"].append({"name": "bigriver_break_ridge", "face": 30.0, "levels": [{"how": "fill", "y": 60.0,
 			"line": [[-8700.0, 6700.0], [-8450.0, 6700.0], [-8450.0, 7300.0], [-8700.0, 7300.0]]}]})
 		print("BIGRIVER --bigriver-break=ridge: the land west of the river at x -8700 to -8450, z 6700 to 7300 filled to 60 m")
+		return out
+	if "--bigriver-break=armlow" in args:
+		for w in out["ways"]:
+			if str(w["name"]) == ARM_ROAD:
+				for q: Array in w["run"]:
+					if q.size() > 2 and float(q[1]) > 5000.0 and float(q[1]) < 5600.0:
+						q[2] = minf(float(q[2]), 7.0)
+		print("BIGRIVER --bigriver-break=armlow: the deck over the smaller arm 7 m over the water, 7.5 wanted")
+		return out
+	if "--bigriver-break=armpool" in args:
+		out["earthworks"].append({"name": "bigriver_break_armpool", "face": 2.0, "levels": [{"how": "cut", "y": -4.0,
+			"line": [[-8180.0, 5410.0], [-8080.0, 5410.0], [-8080.0, 5500.0], [-8180.0, 5500.0]]}]})
+		print("BIGRIVER --bigriver-break=armpool: a pool dug 44 m outside the smaller arm's cut, x -8180 to -8080, z 5410 to 5500")
+		return out
+	if "--bigriver-break=armwide" in args:
+		var half: Array = []                # (half a circle of 135 m about the swimmers' place at the split, on the arm's side)
+		for a in range(-95, 100, 10):
+			var q := Vector2(-8737.3, 5614.8) + Vector2(0.7, -0.714).rotated(deg_to_rad(a)) * 135.0
+			half.append([q.x, q.y])
+		out["earthworks"].append({"name": "bigriver_break_armwide", "face": 2.0, "levels": [{"how": "cut", "y": -4.0, "line": half}]})
+		print("BIGRIVER --bigriver-break=armwide: both corners of the smaller arm's mouth dug away, no bank on that side within 120 m of (-8737, 5615)")
 		return out
 	if "--bigriver-break=wettown" in args:
 		# an ordinary Oxgate square dug 12 m under the sea: B2 must still FAIL on a wet town square (not the arm's walls, not the park's)
@@ -120,6 +144,8 @@ func run(m: Node) -> void:
 	var args := OS.get_cmdline_user_args()
 	var rec: Dictionary = {}
 	for e in city.map.get("earthworks", []):
+		if str(e.get("name", "")).begins_with("oxgate_arm") and str(e["levels"][0]["how"]) == "cut" and float(e["levels"][0]["y"]) <= bed:
+			smaller.append(PackedVector2Array(e["levels"][0]["line"].map(func(q): return Vector2(q[0], q[1]))))
 		if str(e.get("name", "")) == NAME:
 			rec = e
 	if rec.is_empty():
@@ -188,6 +214,10 @@ func _depth(p: Vector2) -> float:
 	return sqrt(best) if votes >= 2 else -sqrt(best)
 
 
+func _over_arm(p: Vector2) -> bool:
+	return smaller.any(func(l): return Geometry2D.is_point_in_polygon(p, l))
+
+
 func _tangent(k: int) -> Vector2:
 	var a: Vector2 = MIDDLE[maxi(0, k - 1)]
 	var b: Vector2 = MIDDLE[mini(MIDDLE.size() - 1, k + 1)]
@@ -253,7 +283,7 @@ func _ground() -> void:
 			var d := _depth(Vector2(x, z))
 			var h := _h(x, z)
 			looked += 1
-			if d < -2.0 and h < 0.0 and z < 7550.0 and x > -10050.0:      # (past the map's west edge the game's world is its sea: the water runs on there as the lake's does; the check holds the map's own ground)
+			if d < -2.0 and h < 0.0 and z < 7550.0 and x > -10050.0 and not _over_arm(Vector2(x, z)):      # (past the map's west edge the game's world is its sea: the water runs on there as the lake's does; the check holds the map's own ground)
 				pits.append("(%.0f, %.0f) %.1f m, %.0f m outside" % [x, z, h, -d])
 			if d >= face + 1.0 and h > bed + 0.05:
 				up_in.append("(%.0f, %.0f) %.2f m" % [x, z, h])
@@ -301,6 +331,8 @@ func _dry() -> void:
 			var steps := maxi(1, int(a.distance_to(b) / 5.0))
 			for s in steps:
 				var p := a.lerp(b, float(s) / steps)
+				if str(w.get("name", "")) == ARM_ROAD and r[n].size() > 2 and n + 1 < r.size() and r[n + 1].size() > 2 and minf(r[n][2], r[n + 1][2]) >= 7.5 and _over_arm(p):
+					continue            # (its deck over the smaller arm, high enough for a boat)
 				ways += 1
 				var d := _depth(p)
 				if -d < way_close:
@@ -555,11 +587,24 @@ func _swimmers() -> void:
 			var t := _tangent(k)
 			var nrm := Vector2(-t.y, t.x) * sgn
 			var start := Vector2.INF
+			var corner := 0                      # (how far the nearest bank is, where a swimmer was sent to it)
 			for d in range(20, 120, 2):          # the water's edge on this side, then 20 m back in
 				var q: Vector2 = MIDDLE[k] + nrm * d
 				if float(city.water_at(q.x, q.y)) - _h(q.x, q.y) < 0.3:
 					start = MIDDLE[k] + nrm * (d - 20.0)
 					break
+			if start == Vector2.INF and _over_arm(MIDDLE[k] + nrm * 118.0):      # (that way lies the smaller arm's mouth: to the nearest bank on that side, a corner of the mouth, as a player goes)
+				var least := 120
+				for a in range(-85, 90, 5):
+					var way := (Vector2(-t.y, t.x) * sgn).rotated(deg_to_rad(a))
+					for d in range(20, least, 2):
+						var q: Vector2 = MIDDLE[k] + way * d
+						if float(city.water_at(q.x, q.y)) - _h(q.x, q.y) < 0.3:
+							least = d
+							nrm = way
+							start = MIDDLE[k] + way * (d - 20.0)
+							break
+				corner = least
 			if start == Vector2.INF:
 				outs.append("(%.0f, %.0f) side %d: no shore within 120 m" % [MIDDLE[k].x, MIDDLE[k].y, int(sgn)])
 				tried += 1                  # (a missing shore is a place tried and failed, not a place skipped)
@@ -582,6 +627,8 @@ func _swimmers() -> void:
 			var out_ok: bool = swam and me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0
 			good += int(out_ok)
 			outs.append("(%.0f, %.0f) %s: %s, %s after %.0f s, %.1f m over the water" % [MIDDLE[k].x, MIDDLE[k].y, "east" if sgn > 0 else "west", "swam" if swam else "NOT swimming ('%s')" % me.stance, "out on its feet" if out_ok else "STILL IN ('%s')" % me.stance, tt, _h(here.x, here.y) - water])
+			if corner > 0:                       # (said each time, so that a second one sent this way shows)
+				outs[-1] += " (SENT TO THE NEAREST BANK, %d m off at a corner of the smaller arm's mouth: from 20 m short of it, %.0f m to where they stand)" % [corner, start.distance_to(here)]
 			print("BIGRIVER B5 %s" % outs[-1])
 	_say(good == tried and tried == SWIM_AT.size() * 2, "B5 swimmers out at %d of %d bank places tried (all %d wanted): %s" % [good, tried, SWIM_AT.size() * 2, "; ".join(outs)])
 

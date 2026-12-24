@@ -74,7 +74,7 @@ MOUTH_ON = [(-2084.0, 8190.0), (-2058.0, 8222.0)]     # the mouth's line goes on
 # its far end as the pieces are dug.
 MOUTH, NORTH = "mouth", "north"
 NATURAL = {MOUTH: ("smaller arm, mouth", (-2100.0, 8150.0), (-2085.0, 8000.0)),
-           NORTH: ("smaller arm, north and east", (-2085.0, 7119.9), (-7603.0, 5127.0))}
+           NORTH: ("smaller arm, north and east", (-2085.0, 7119.9), (-8771.0, 5577.0))}
 # The stretch between concrete walls: straight, along one line of the squares' own 2 m steps, so the game's ground stands true to it.
 WALLS = {
     "x": -2085.0, "z": (7125.0, 8000.0),        # its middle line, and from where to where along it the walls stand
@@ -93,13 +93,15 @@ BLOCK = "oxgate_arm_walls_%s"                   # the walls' block scenes: "mid"
 SCENES = os.path.join(ROOT, "mods", "base", "blocks")
 # The roads the arm cuts, from the lake up: the road, where it crosses, its two ends (corners of the squares, clear of the bank), which
 # of its two parts takes a name of its own (the shorter), and that name. A road is cut once the arm is dug as far as its crossing.
-# A road with a bridge over the arm is not here: tools/make_oxgate_arm_bridges.py has row_4_1's, col_-2_2's, row_3_1's two and col_-4_2's.
+# A road with a bridge over the arm is not here: tools/make_oxgate_arm_bridges.py has all six.
 ROADS = [
-    {"way": "col_-5_1", "at": (-8050.0, 5273.0), "axis": 1, "ends": (5150.0, 5450.0), "new": "low", "name": "col_-5_1_north"},
 ]
 CLOSED = "oxgate_arm_closed"                    # the one block at every end: barricades and a rail, turned to the traffic
 BARS_ON, RAIL_ON = 2.2, 5.2                     # they stand this far past the road's last place (the land is level 7 m round a corner of the squares)
 BARS, CLOSED_W = (-2.6, 0.0, 2.6), 16.0         # the barricades across the road (2.44 m each), and the rail's length across road and shoulders
+SPLIT = (-8771.0, 5577.0)                       # the ring's last place, in the middle of the big river (tools/make_oxgate_bigriver.py's cut)
+SPLIT_BOAT = ((-8718.0, 5550.0), (-8715.0, 5680.0))     # a boat's way out of the arm: from its middle to the river's own bed
+SPLIT_STOP, SPLIT_WIDE = 0.6, 14.0              # the arm's line stops this far along its last stretch of the ring, so its round end takes little of the river's far bank; and its north bank stands this much further out by the split, where the two cuts' faces meet at a corner (28.3 degrees without it)
 STRAY = 2.5                                     # a bank strays this far, at most, from the ring's width
 
 
@@ -110,12 +112,20 @@ def ring(name):
         return [list(map(float, p)) for p in next(s for s in json.load(f)["stretches"] if s["name"] == name)["points"]][::-1]
 
 
+def at_split():
+    """Is the arm dug all the way, open into the big river?"""
+    return NATURAL[NORTH][2] == SPLIT
+
+
 def middle(name):
     """The middle line of a natural stretch as dug so far, lake's end first: [[x, z, width]]."""
     of, a, b = NATURAL[name]
     pts = ring(of)
     at = [min(range(len(pts)), key=lambda n: math.dist(pts[n][:2], q)) for q in (a, b)]
     out = pts[at[0]:at[1] + 1]
+    if at_split() and name == NORTH:
+        p, q = out[-2], out[-1]
+        out[-1] = [p[k] + (q[k] - p[k]) * SPLIT_STOP for k in range(len(p))]
     if name == MOUTH:
         out = [[x, z, out[0][2]] for x, z in MOUTH_ON[::-1]] + out
     return out
@@ -156,6 +166,7 @@ class Line:
     def __init__(self, line, reach=80.0):
         self.reach = reach
         self.near, self.rows = {}, {}
+        self.box = [f(p[k] for p in line) for k in (0, 1) for f in (min, max)]
         for a, b in E.edges([tuple(p[:2]) for p in line]):
             for j in range(int(math.floor(min(a[1], b[1]) / CELL)), int(math.floor(max(a[1], b[1]) / CELL)) + 1):
                 self.rows.setdefault(j, []).append((a, b))
@@ -196,6 +207,9 @@ class Made:
                 t = max(0.0, min(1.0, ((p[0] - x0) * (x1 - x0) + (p[1] - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2)))
                 d = math.dist(p, (x0 + (x1 - x0) * t, z0 + (z1 - z0) * t))
                 h += (y0 + (y1 - y0) * t - h) * (1.0 - E.smoothstep(face, face + RAMP_BLEND, d))
+                continue
+            # (nothing outside a level's line is moved by it: eleven kilometres have too many levels to measure each for every place)
+            if not (line.box[0] <= p[0] <= line.box[1] and line.box[2] <= p[1] <= line.box[3] and line.inside(p)):
                 continue
             t = E.smoothstep(0.0, face, line.depth(p))
             h += ((min(h, y) if how == "cut" else (max(h, y) if how == "fill" else y)) - h) * t
@@ -253,7 +267,8 @@ def banks(name, land):
         row = []
         for side in (1.0, -1.0):
             q = (p[0] + ways[-1][0] * side * p[2] / 2, p[1] + ways[-1][1] * side * p[2] / 2)
-            row.append(p[2] / 2 + FACES[name] * share(max(land.at(q), 0.5)) + (0.0 if BREAK == "ruled" else stray(ss[n] + far, side)))
+            wide = SPLIT_WIDE * E.smoothstep(ss[-1] - 220.0, ss[-1] - 30.0, ss[n]) if side > 0 and name == NORTH and at_split() and BREAK != "corner" else 0.0
+            row.append(p[2] / 2 + FACES[name] * share(max(land.at(q), 0.5)) + wide + (0.0 if BREAK == "ruled" else stray(ss[n] + far, side)))
         offs.append(row)
     sides = ([], [])
     for n, p in enumerate(mid):
@@ -711,8 +726,11 @@ def check():
     worst, where, n_wide, least_wide = 0.0, None, 0, 1e9
     lake = lake_shore(works)
     lake_line = Line(lake, 400.0)
+    river_line = Line(next(e for e in works if e["name"] == "oxgate_bigriver")["levels"][0]["line"], 200.0) if at_split() else None
     for name, mid in mids.items():
         for x, z, w, nx, nz, s in mid:
+            if river_line is not None and any(river_line.depth((x + nx * side * w / 2, z + nz * side * w / 2)) > -25.0 for side in (1.0, -1.0)):      # (by the split the big river's own cut takes the banks down too)
+                continue
             if s > mid[-1][5] - 15.0 or (WALLS and WALLS["z"][0] - 15.0 < z < WALLS["z"][1] + 15.0):      # (at the end the round bank closes in; at the walls they stand)
                 continue
             wide, both = 0.0, 0
@@ -735,7 +753,7 @@ def check():
     high, n_mid = (-1e9, None), 0
     for name, mid in mids.items():
         for x, z, w, nx, nz, s in mid:
-            if name == far and s > mid[-1][5] - 15.0:
+            if name == far and s > mid[-1][5] - 15.0 and not at_split():
                 continue
             for d in (-10.0, -5.0, 0.0, 5.0, 10.0):
                 n_mid += 1
@@ -758,7 +776,14 @@ def check():
         L = math.dist(a[:2], (x, z))
         ux, uz = (x - a[0]) / L, (z - a[1]) / L
         ends.append((name, made.at((x + ux * 100.0, z + uz * 100.0)), next((d for d in range(0, 101) if made.at((x + ux * d, z + uz * d)) >= 0.0), 101)))
-    ok("the far end is a bank", all(y > 3.0 and d <= 45 for _, y, d in ends), "; ".join("%s: the water ends %d m past the last place, the land 100 m past it %.1f m" % (n, d, y) for n, y, d in ends))
+    if at_split():
+        q0, q1 = SPLIT_BOAT
+        L = math.dist(q0, q1)
+        ux, uz = (q1[0] - q0[0]) / L, (q1[1] - q0[1]) / L
+        sill = max((made.at((q0[0] + ux * d - uz * o, q0[1] + uz * d + ux * o)), d) for d in range(0, int(L) + 1, 5) for o in (-10.0, -5.0, 0.0, 5.0, 10.0))
+        ok("the arm opens into the big river", sill[0] <= -2.0 and before.at(q1) <= -3.9 and made.at(q0) <= -3.0, "from (%.0f, %.0f) in the arm to (%.0f, %.0f) in the river's own bed, %.2f m, and 10 m either side: the shallowest %.2f m" % (q0 + q1 + (before.at(q1), sill[0])))
+    else:
+        ok("the far end is a bank", all(y > 3.0 and d <= 45 for _, y, d in ends), "; ".join("%s: the water ends %d m past the last place, the land 100 m past it %.1f m" % (n, d, y) for n, y, d in ends))
     # 3b. the walls' stretch: the bed from wall to wall, the walk level behind each, no slope over it a person cannot climb, and a
     #     block standing in every square of it, as this tool writes it
     if WALLS:

@@ -13,7 +13,9 @@ place where it splits (W2), and the river before the split, out past the map's w
         across the river at the end of the last piece but one, where the next piece opens it), wet (a corner of an Oxgate square
         lowered to the bed), nocut (the earthwork gone), noroll (the roll's earthwork gone), ridge (the land beside the river
         stands 25 m higher: a bank too steep to walk), parklow (one place of the park 0.3 m lower), westwet (a pool
-        in the bank west of the river's line)
+        in the bank west of the river's line); and by the smaller arm's mouth: armflat (the road over the arm without a deck),
+        armlow (that deck 7 m over the water, where a boat wants 7.5), armroad (a road in the river's own water beside the arm's
+        cut), armnarrow (45 m of the river filled up across the arm's mouth)
       made in the tool (the map is built from it, not read):
         dry (the bed raised over the water), steep (a 30 m face: a bank nobody walks out over), ruled (the banks straight lines
         between the plan's places), mirror (one bank the other's twin), noedge (no wander at all)
@@ -55,7 +57,7 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = True       # Oxgate's big river, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "noedge")
-MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge", "nodeck", "lowdeck", "cutroad", "nearroad", "spill", "steepcell", "gorgereef", "parklow", "westwet", "inwet", "order", "splitreef")
+MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge", "nodeck", "lowdeck", "cutroad", "nearroad", "armflat", "armlow", "armroad", "armnarrow", "spill", "steepcell", "gorgereef", "parklow", "westwet", "inwet", "order", "splitreef")
 
 NAME = "oxgate_bigriver"
 CELL = 100.0
@@ -66,6 +68,9 @@ ROLL_FACE = 24.0                                # the roll comes out over this m
 FLAT_Y = 200.0                                  # a cut so high that it moves no ground
 STEEPEST = math.tan(math.radians(27.5))         # no bank steeper (a person climbs 50)
 STEP = 20.0                                     # the line's places are this far apart along the river
+ARM_ROAD = "col_-5_1"                           # the road over the smaller arm's last bridge (tools/make_oxgate_arm_bridges.py), 600 m from this river
+MOUTH = (-8780.0, -8700.0, 5570.0, 5660.0)       # and the river's stations from the split down to the last one whose section looks into the arm's mouth: x, z
+MOUTH_WIDER = 130.0                             # there the water is as much as this wider than the plan's river, for the arm's own is in it (127 m measured)
 BACK_JOIN = 10.0                                # at the gorge a bank's top is this far behind the water's edge (W1's join, unchanged: Codex found it lowers the park's shore, which is the gorge builder's to put back, see the DEVLOG)...
 JOIN_HOLD = 0.0                                 # (the line opens from its start)
 JOIN_LEN = (170.0, 170.0)                       # a bank's top comes back from BACK_JOIN to its full distance over 170 m, so the park's north end (z 7560) and the west spur stand and the full cut starts at z 7580
@@ -478,6 +483,8 @@ def check():
         extra.append({"name": "bigriver_break", "face": 1.0, "levels": [{"how": "cut", "y": -1.0, "line": [[-8480.0, 7640.0], [-8460.0, 7640.0], [-8460.0, 7660.0], [-8480.0, 7660.0]]}]})
     if BREAK == "inwet":               # a pool dug in the bank inside the river's line, behind its shore
         extra.append({"name": "bigriver_break", "face": 1.0, "levels": [{"how": "cut", "y": -1.0, "line": [[-8386.0, 7635.0], [-8380.0, 7635.0], [-8380.0, 7655.0], [-8386.0, 7655.0]]}]})
+    if BREAK == "armnarrow":           # the river's side at the arm's mouth, from 35 m off its middle to 85 m
+        extra.append({"name": "bigriver_break", "face": 1.0, "levels": [{"how": "fill", "y": 3.0, "line": [[-8709.0, 5594.0], [-8668.0, 5565.0], [-8614.0, 5648.0], [-8655.0, 5677.0]]}]})
     if BREAK == "wet":
         got_h[max(town)] = BED
     if BREAK == "ridge":
@@ -498,6 +505,12 @@ def check():
     chain = laid + extra                     # (every earthwork of the map in its order, the park's shore and those after mine too: a reef put in by a later one is seen)
     made = Works(ground, chain, where).at
     bank = Works(ground, before, where).at          # (the land before the river's cut: the gorge's own, the natural land elsewhere)
+    # (the smaller arm of the ring, tools/make_oxgate_arm.py, opens into this river's side: its water and the bridges over it are its own check's)
+    smaller = [Line(l["line"], 1.0) for e in works if e["name"].startswith("oxgate_arm") for l in e["levels"] if l["how"] == "cut" and l["y"] <= BED]
+    alone = Works(ground, [e for e in chain if not e["name"].startswith("oxgate_arm")], where).at      # (the ground if the arm had never been dug)
+
+    def over_arm(q):
+        return any(l.inside(q) for l in smaller)
 
     # 1. the line is the plan's: the places of the plan's river this piece digs, and its bounds
     try:
@@ -544,6 +557,12 @@ def check():
         """How far inside the line a place is, uncapped (negative outside): the line's whole outline, not only the face."""
         far = min(E.seg_dist(q, a, b) for a, b in segs)
         return far if line.inside(q) else -far
+    if BREAK in ("armflat", "armlow"):
+        for p in next(v for v in ways_now if v["name"] == "col_-5_1")["run"]:
+            if len(p) > 2 and 5000.0 < p[1] < 5600.0:
+                p[2:] = [] if BREAK == "armflat" else [min(p[2], 7.0)]
+    elif BREAK == "armroad":
+        ways_now.append({"name": "bigriver_break_road", "run": [[-8800.0, 5620.0], [-8740.0, 5700.0]]})
     if BREAK == "nearroad":
         k = next(i for i, p in enumerate(line_pts) if p[1] < 6900 and p[0] > -8700)        # a road 59 m outside the line on the river's west bank
         a, b = line_pts[k], line_pts[k + 1]
@@ -568,6 +587,8 @@ def check():
                     continue
                 if (w.get("name"), round(a[AXI.get(w.get("name"), 0)], 1)) in deck_places and (w.get("name"), round(b[AXI.get(w.get("name"), 0)], 1)) in deck_places and len(a) > 2:
                     continue
+                if w.get("name") == ARM_ROAD and len(a) > 2 and len(b) > 2 and min(a[2], b[2]) >= 7.5 and over_arm(q):
+                    continue                    # (the one road over the smaller arm near this river, where it is a deck high enough for a boat)
                 n_way += 1
                 d = -sdist(q)
                 if d < near_way[0]:
@@ -724,15 +745,27 @@ def check():
            n_w, len(under_w), " (the first (%.0f, %.0f))" % under_w[0] if under_w else "", eased))
     # 5. the water is as wide as the plan's: at every station the water between the banks (the ground at or under 0) is within 25 m of the plan's width
     narrow, widest, thinnest, measured = [], 0.0, 1e9, []
+    n_mouth, mouth = 0, 0.0
     for s in st[6:-4]:
-        lo, hi = None, None
+        lo, hi, own = None, None, [1e9, -1e9]
         for d in range(-int(s["w"]) - 40, int(s["w"]) + 41, 2):
             q = (s["c"][0] + s["n"][0] * d, s["c"][1] + s["n"][1] * d)
             if made(q) <= 0.0:
                 lo = d if lo is None else lo
                 hi = d
+                if not (over_arm(q) and alone(q) > 0.0):
+                    own = [min(own[0], d), max(own[1], d)]          # (this river's own water, without what the smaller arm adds)
         wide = (hi - lo) if lo is not None else 0.0
         if s["c"][1] > 7540.0:                  # (z 7540 and north is the gorge's own water and park shore: the park check holds that, not this)
+            continue
+        if smaller and MOUTH[0] <= s["c"][0] <= MOUTH[1] and MOUTH[2] <= s["c"][1] <= MOUTH[3]:
+            own = own if own[0] <= own[1] else [0, 0]
+            n_mouth += 1                        # (between these two the smaller arm opens into the river's side: the river's own water is held to the plan as everywhere, and all of it to a figure of its own)
+            mouth = max(mouth, wide - s["w"])
+            if abs(own[1] - own[0] - s["w"]) > 25.0 or wide - s["w"] > MOUTH_WIDER:
+                narrow.append((s["c"], own[1] - own[0] if abs(own[1] - own[0] - s["w"]) > 25.0 else wide, s["w"]))
+            wide = own[1] - own[0]
+            measured.append(wide)
             continue
         measured.append(wide)
         widest, thinnest = max(widest, wide - s["w"]), min(thinnest, wide - s["w"])
@@ -740,8 +773,9 @@ def check():
         if abs(wide - s["w"]) > slack:          # (too narrow or too wide: both fail)
             narrow.append((s["c"], wide, s["w"]))
     ok("the water is as wide as the plan's", not narrow,
-       "%d widths measured, %.0f to %.0f m of water; the plan's are %.0f to %.0f m; from %.0f m narrower to %.0f m wider than the plan's, never 25 m off (36 m on the gorge's closing slope)" % (
-           len(measured), min(measured), max(measured), min(s["w"] for s in st), max(s["w"] for s in st), -thinnest, widest) if not narrow
+       "%d widths measured, %.0f to %.0f m of water; the plan's are %.0f to %.0f m; from %.0f m narrower to %.0f m wider than the plan's, never 25 m off (36 m on the gorge's closing slope)%s" % (
+           len(measured), min(measured), max(measured), min(s["w"] for s in st), max(s["w"] for s in st), -thinnest, widest,
+           "; at %d of them the smaller arm opens into its side, and with the arm's own water it is %.0f m wider at the most (%.0f there)" % (n_mouth, mouth, MOUTH_WIDER) if n_mouth else "") if not narrow
        else "%d places off, the first (%.0f, %.0f): %.0f m for the plan's %.0f" % (len(narrow), narrow[0][0][0], narrow[0][0][1], narrow[0][1], narrow[0][2]))
     # 6. a bank a person walks out over: across the face from the water's edge to the top, metre by metre, every 20 m of the river on
     #    both banks, and round the end
