@@ -85943,6 +85943,35 @@ Nothing was wrong with the ground. The walls stand on their bank by design, and 
 
 **Backlog.** Unchanged: the arm's next piece is the dig to (-2439, 5693).
 
+## Windows 759 (2026-12-23 19:18): the mall's entrances light up at night: the sign boards over them, and every pane of its glass (version 0.1.909)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.932
+
+**What a player sees.** At night the blank sign boards glow over the mall's four entrances and its two anchors. Every pane of the mall's glass is lit: the entrance vestibules, the vitrines by the anchors' doors, and the shop fronts inside. Before this the north and south faces were a dark slab, with the hall seen through the doors as the only light (the checker's night pictures, Windows 757). Pictures: `docs/pictures/windows759/` (the south entrance from its car park, and the north face from 7 m up), at 22:00, clear, 1920x1080, on the Windows PC.
+
+**What changed.**
+- `tools/make_oxgate_hospital.py` gives the mall two night lights, both from the model's own parts:
+  - its glass at a share of 1.0, where the other plain buildings take the default 0.45 (`SHARE`);
+  - a second `NightGlass`, `NightSign`, on its `sign_panel` part, every board, warm white (`NIGHT_LIT`).
+- The model has no canopy, so there is none to light. The entrance glass is the same part as the shop glass inside, so one share lights both.
+- No new model.
+- A new verdict, "the mall's night lights", wants each listed light on a part the built model has (its glTF materials) and the glass at its share. `--break=dark` writes them out and the run ends FAIL, writing nothing.
+- One block changes: `oxgate_mall_b2`.
+
+**Scripted nodes.** This adds 1 (`NightSign`). The mall's `NightGlass` was already there (Windows 745).
+
+**Verified.**
+- Python: `--break=dark`: "1 wanted, oxgate_mall_b2 Buildings/Mall: no sign_panel light", `OXGATE_HOSPITAL: FAIL, nothing written`. The real run: "all there", PASS. The other 34 scenes come out byte-identical.
+- In the game, windowed, on main at d95991efe with this block, `--oxgatecost --oxgate-views` at 22:00: the boards over the south and north entrances and the anchors glow; the south entrance's portal shows the lit hall. Frame time there: 7.1 to 10.4 ms middle frame, 908 to 2,360 draws.
+
+**Not verified.**
+- Whether the entrance glass reads as lit: in these views the north entrance is behind a tree, and the south's panes are small at that distance. A closer picture was queued, not taken by the cut-off.
+- The car park lamps' pools. In the south picture the nearest lamp's head glows but throws no pool. The game switches a street lamp's light on only near a player (`core/square.gd`, `_light_cell`), and the picture tool stood the player 210 m away at the north car park. So that picture cannot judge it, and neither, probably, can the checker's. Not settled.
+- A guest. A second reader.
+
+**Backlog.** The mall's car park lamps at night, judged with the player standing there; a closer look at the entrance glass.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
