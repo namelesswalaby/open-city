@@ -261,7 +261,7 @@ def sleeve(b, ids):
     P0 = np.array([b.p[i] for i in loop])
     grid, pts = [loop], [P0]
     side, back = unit(V(1, 0, 0) - UP * UP[0]), V(0, 0, -1)
-    t_all = [.060, .110, .185, .250, .280, .305, .338, .380, .465, .566]
+    t_all = [.060, .110, .185, .255, .292, .334, .380, .465, .566]
     first = P0 - S
     a0 = np.unwrap(np.arctan2(first @ back, -(first @ side)))
     even = np.arange(10) * 2 * math.pi / 10
