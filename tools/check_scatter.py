@@ -170,6 +170,8 @@ def inside(pt, poly):
             hit = not hit
     return hit
 
+FIELD_RECT = {}      # a field's least corner -> (width, height) of its own rectangle in its layout
+
 def field_in(e, i, j, c):
     """Item 556, the copy of core/square.gd's _laid_field: ("field", i0, j0) (its field's least corner), ("rough",)
     when no field of the section's layout holds the square, () outside every "fields_within" box."""
@@ -193,6 +195,7 @@ def field_in(e, i, j, c):
                 if turn & 2:
                     y = every - y - rh
                 if ox + x <= i < ox + x + rw and oy + y <= j < oy + y + rh:
+                    FIELD_RECT[(ox + x, oy + y)] = (rw, rh)      # Iteration 1192: its own rectangle, what the check sorts a cut field by
                     return ("field", ox + x, oy + y)
             return ("rough",)
     return ()
@@ -490,19 +493,19 @@ def field_verdict(boxes, land_of, open_at):
         return False, "no field inside the boxes is a laid rectangle (%d open squares)" % inside
     area = {"large": 0, "medium": 0}
     size_of = {}
+    thin = 0      # fields with under half of their rectangle left open (a campus eating most of one)
     for f, sq in fields.items():
         if len(sq) < 2:
             bad.append("%s is one square" % (f,))
-        got = None
-        for w, h in sorted(FIELD_SIZES, key=lambda d: d[0] * d[1]):
-            if all(f[1] <= i < f[1] + w and f[2] <= j < f[2] + h for i, j in sq) and all(
-                    tuple(land_of(i, j)[1] or ()) == f or cut(i, j) for i in range(f[1], f[1] + w) for j in range(f[2], f[2] + h)):
-                got = (w, h)
-                break
-        if got is None:
+        got = FIELD_RECT.get(f[1:])      # Iteration 1192: a cut field is sorted by its own layout rectangle, not by what is left of it
+        if got is None or got not in FIELD_SIZES or not all(
+                tuple(land_of(i, j)[1] or ()) == f or cut(i, j) or land_of(i, j)[0] == "rough"
+                for i in range(f[1], f[1] + got[0]) for j in range(f[2], f[2] + got[1])):
             bad.append("%s (%d squares) is no listed rectangle" % (f, len(sq)))
             continue
         size_of[f] = got
+        if 2 * len(sq) < got[0] * got[1]:
+            thin += 1
         area["large" if got[0] * got[1] >= 32 else "medium"] += len(sq)
     woven = []
     for b in boxes:
@@ -518,8 +521,9 @@ def field_verdict(boxes, land_of, open_at):
     share["rough"] = 100.0 - share["large"] - share["medium"]
     off = [k for k in FIELD_MIX if abs(share[k] - FIELD_MIX[k]) > 8]
     ok = not bad and not woven and not off
-    return ok, "%d fields over %d open squares: %s (want %s, within 8)%s%s%s%s" % (
+    return ok, "%d fields over %d open squares: %s (want %s, within 8)%s%s%s%s%s" % (
         len(fields), inside, ", ".join("%s %.1f%%" % (k, share[k]) for k in FIELD_MIX), FIELD_MIX,
+        "; %d fields with under half left open" % thin,
         "; other lands among them %s" % cut_names if cut_names else "", "; WRONG: " + "; ".join(bad[:4]) if bad else "",
         "; WOVEN: " + ", ".join(woven[:4]) if woven else "", "; OFF: " + ", ".join(off) if off else "")
 

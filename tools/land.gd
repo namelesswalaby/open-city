@@ -418,7 +418,7 @@ func _crops() -> void:
 ## Job 2): every field is one of the listed sizes (cut only by a square that is not open country or another land took),
 ## none is one square, by area 45 / 35 / 20 in 100 large / 4 by 4 and 2 by 4 / rough, each within 8 points, and in each
 ## 8 by 8 quarter from the box's corner the 2 by 4 fields lie the same way. The same verdict as tools/check_scatter.py's.
-## --land-break=fields takes the key off first, so the fields inside are the old squares again.
+## --land-break=fields takes the key off first, so the fields inside are the old squares again. --land-break=weave lays a quarter's 2 by 4 fields two ways (Iteration 1192).
 const FIELD_SIZES := [Vector2i(2, 4), Vector2i(4, 2), Vector2i(4, 4), Vector2i(4, 8), Vector2i(8, 4), Vector2i(8, 8), Vector2i(4, 12), Vector2i(12, 4)]
 func _fields() -> void:
 	var entry: Dictionary = {}
@@ -428,9 +428,29 @@ func _fields() -> void:
 	if entry.is_empty():
 		_verdict("fields", false, "no land entry has \"fields_within\"")
 		return
-	var kept: Array = entry["fields_within"]
+	var kept: Array = (entry["fields_within"] as Array).duplicate(true)      # (the made faults below spoil a copy; the entry is put back at the end)
+	var given: Array = entry["fields_within"]
 	if "--land-break=fields" in OS.get_cmdline_user_args():
 		entry.erase("fields_within")
+	if "--land-break=weave" in OS.get_cmdline_user_args():      # a quarter truly laid two ways: in each layout two 2 by 4 fields turned across the others (as check_scatter.py --break=weave)
+		for w in kept:
+			for lay: Array in w["layouts"]:
+				var strips: Array = []
+				for r: Array in lay:
+					if int(r[2]) * int(r[3]) == 8:
+						strips.append(r)
+				var x := mini(int(strips[0][0]), int(strips[1][0]))
+				var y := mini(int(strips[0][1]), int(strips[1][1]))
+				var wide := int(strips[0][2]) == 4
+				strips[0][0] = x
+				strips[0][1] = y
+				strips[0][2] = 2 if wide else 4
+				strips[0][3] = 4 if wide else 2
+				strips[1][0] = x + 2 if wide else x
+				strips[1][1] = y if wide else y + 2
+				strips[1][2] = 2 if wide else 4
+				strips[1][3] = 4 if wide else 2
+		entry["fields_within"] = kept
 	city._lands.clear()
 	var cut := func(k: Vector2i) -> bool:
 		return not city.is_open_country(k) or not ["field", "rough"].has(city.land_at(k)["name"])
@@ -457,35 +477,31 @@ func _fields() -> void:
 					bad.append("%s is a field of plot %s" % [k, plot])
 	var large := 0
 	var medium := 0
+	var thin := 0       # fields with under half of their rectangle left open (a campus eating most of one)
 	var size_of: Dictionary = {}
 	for f in fields:
 		var sq: Array = fields[f]
 		if sq.size() < 2:
 			bad.append("%s is one square" % [f])
-		var corner := Vector2i(int(f[1]), int(f[2]))
-		var got := Vector2i.ZERO
-		var sizes := FIELD_SIZES.duplicate()
-		sizes.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x * a.y < b.x * b.y)
-		for d: Vector2i in sizes:
-			var fits := true
-			for k: Vector2i in sq:
-				if k.x < corner.x or k.y < corner.y or k.x >= corner.x + d.x or k.y >= corner.y + d.y:
-					fits = false
-					break
-			if fits:
-				for i in range(corner.x, corner.x + d.x):
-					for j in range(corner.y, corner.y + d.y):
-						var k := Vector2i(i, j)
-						if city.land_at(k)["plot"] != f and not cut.call(k):
-							fits = false
-			if fits:
-				got = d
-				break
+		# Iteration 1192: a cut field is sorted by its own layout rectangle, not by what is left of it (the leftover of a 4 by 4
+		# cut to 4 by 2 read as a 2 by 4 lying the other way, and a quarter was called woven that never was).
+		var r: Array = city.field_rect(sq[0])
+		var got := Vector2i(int(r[2]), int(r[3])) if r.size() == 4 else Vector2i.ZERO
+		if got != Vector2i.ZERO and not FIELD_SIZES.has(got):
+			got = Vector2i.ZERO
+		if got != Vector2i.ZERO:
+			for i in range(int(f[1]), int(f[1]) + got.x):
+				for j in range(int(f[2]), int(f[2]) + got.y):
+					var k := Vector2i(i, j)
+					if city.land_at(k)["plot"] != f and not cut.call(k) and city.land_at(k)["name"] != "rough":
+						got = Vector2i.ZERO
 		if got == Vector2i.ZERO:
 			if bad.size() < 4:
 				bad.append("%s (%d squares) is no listed rectangle" % [f, sq.size()])
 			continue
 		size_of[f] = got
+		if 2 * sq.size() < got.x * got.y:
+			thin += 1
 		if got.x * got.y >= 32:
 			large += sq.size()
 		else:
@@ -510,11 +526,11 @@ func _fields() -> void:
 	var mp := 100.0 * medium / maxi(1, inside)
 	var rp := 100.0 - lp - mp
 	var in_mix := absf(lp - 45.0) <= 8.0 and absf(mp - 35.0) <= 8.0 and absf(rp - 20.0) <= 8.0
-	entry["fields_within"] = kept
+	entry["fields_within"] = given
 	city._lands.clear()
 	_verdict("fields", not fields.is_empty() and bad.is_empty() and woven.is_empty() and in_mix,
-		"%d fields over %d open squares in %s: large %.1f%%, 4 by 4 and 2 by 4 %.1f%%, rough %.1f%% (want 45, 35, 20, within 8)%s%s" % [
-			fields.size(), inside, str(boxes), lp, mp, rp, (" WRONG: " + "; ".join(bad)) if not bad.is_empty() else "",
+		"%d fields over %d open squares in %s: large %.1f%%, 4 by 4 and 2 by 4 %.1f%%, rough %.1f%% (want 45, 35, 20, within 8); %d fields with under half left open%s%s" % [
+			fields.size(), inside, str(boxes), lp, mp, rp, thin, (" WRONG: " + "; ".join(bad)) if not bad.is_empty() else "",
 			(" WOVEN: quarters at " + ", ".join(woven)) if not woven.is_empty() else ""])
 
 

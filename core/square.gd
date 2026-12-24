@@ -279,6 +279,15 @@ func land_at(k: Vector2i) -> Dictionary:
 ## turns and mirrors of it (c + 8). Square k's answer: ["field", i, j] (the world square at its field's least corner), or
 ## ["rough"] when no field of the layout holds it; [] outside every box (land_at as before). tools/check_scatter.py, field_in.
 func _laid_field(e: Dictionary, k: Vector2i, c: int) -> Array:
+	var r := _laid_rect(e, k, c)
+	if r.size() == 4:
+		return ["field", r[0], r[1]]
+	return r
+
+
+## Square k's field as its layout rectangle: [i, j, width, height] (the field's least corner and size, whole, as laid,
+## before any built square cuts it), ["rough"], or [] outside every box.
+func _laid_rect(e: Dictionary, k: Vector2i, c: int) -> Array:
 	for w in e.get("fields_within", []):
 		if not w is Dictionary:
 			continue
@@ -308,8 +317,20 @@ func _laid_field(e: Dictionary, k: Vector2i, c: int) -> Array:
 				if turn & 2:
 					y = every - y - rh
 				if k.x >= ox + x and k.x < ox + x + rw and k.y >= oy + y and k.y < oy + y + rh:
-					return ["field", ox + x, oy + y]
+					return [ox + x, oy + y, rw, rh]
 			return ["rough"]
+	return []
+
+
+## The layout rectangle of the field square k lies in, [i, j, width, height] (tools/land.gd sorts a cut field by it), or
+## [] when k is in no field of a "fields_within" box.
+func field_rect(k: Vector2i) -> Array:
+	for e in country.get("scatter", []):
+		if str(e.get("kind", "")) == "land" and not (e.get("fields_within", []) as Array).is_empty():
+			var c := (int(country.get("seed", 0)) * 1000 + int(e.get("seed", 0))) * 16
+			var r := _laid_rect(e, k, c)
+			if r.size() == 4:
+				return r
 	return []
 
 
