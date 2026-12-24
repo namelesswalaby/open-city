@@ -153,9 +153,37 @@ GUARDS = {
 }
 
 
+LIMIT_S = 180          # the whole write-out and checks of one pushed tip; past it the push is REFUSED, never passed (Emmett, Windows 770)
+LOW = getattr(subprocess, "IDLE_PRIORITY_CLASS", 0)   # Windows: the checks run at idle priority beside walaby's game
+
+
+class TooSlow(Exception):
+    """The pushed tip's checks ran past LIMIT_S."""
+
+
+def low_priority():
+    """This process (the write-out) at low priority: Windows' background mode (lower processor and disk priority), nice 10 elsewhere."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            k = ctypes.windll.kernel32
+            k.SetPriorityClass(k.GetCurrentProcess(), 0x00100000)   # PROCESS_MODE_BACKGROUND_BEGIN
+        else:
+            os.nice(10)
+    except Exception:                    # a priority that cannot be lowered is not a reason to refuse a push
+        pass
+
+
 def scratch():
     """(folder for temporary files, a line to say or None). $TMPDIR when it is set; on Windows never the system's
     folder on C: (walaby's rule for the PC): this repository's .test/tmp instead, which git ignores."""
+    try:
+        own = subprocess.run(["git", "-C", ROOT, "config", "--get", "opencity.prepushTmp"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        own = ""
+    if own:                              # set per clone (git config opencity.prepushTmp <folder>): wins over TMPDIR
+        os.makedirs(own, exist_ok=True)
+        return own, None
     t = os.environ.get("TMPDIR", "")
     if os.name != "nt":
         return (t, None) if t else (tempfile.gettempdir(), "PREPUSH_CHECKS: TMPDIR is not set, so the temporary folder is %s" % tempfile.gettempdir())
@@ -198,7 +226,7 @@ def guarded(path, starts):
     return any(path.startswith(s) if s.endswith("/") else path == s for s in starts)
 
 
-def materialise(tip, dest, names):
+def materialise(tip, dest, names, deadline=None):
     """Write what the checks `names` read of commit `tip` into dest: `git archive` of what they read whole, empty files
     for the rest of the folders whose files need only exist."""
     whole, stubs = set(), set()
@@ -221,6 +249,9 @@ def materialise(tip, dest, names):
         a = subprocess.Popen(["git", "-C", ROOT, "archive", "--format=tar", tip, "--", *specs], stdout=subprocess.PIPE)
         with tarfile.open(fileobj=a.stdout, mode="r|") as t:
             for m in t:
+                if deadline and time.time() > deadline:
+                    a.kill()
+                    raise TooSlow("writing out the pushed tip")
                 t.extract(m, dest, filter="data")
                 have.add(m.name.rstrip("/"))
                 if m.isdir():
@@ -228,7 +259,9 @@ def materialise(tip, dest, names):
         if a.wait():
             raise RuntimeError("git archive %s failed" % tip[:9])
     made = 0
-    for p in listed:
+    for i, p in enumerate(listed):
+        if deadline and i % 500 == 0 and time.time() > deadline:
+            raise TooSlow("writing out the files that need only exist")
         if p.split("/")[0] in stubs and p not in have:
             up = p.rsplit("/", 1)[0] + "/"
             if up not in have:
@@ -268,32 +301,50 @@ def run_guards(pushes):
     if not want:
         return []
     refused = []
+    low_priority()
     root, note = scratch()
     if note:
         print(note, file=sys.stderr)
     for tip in dict.fromkeys(t for t, _, _ in pushes):
         t0 = time.time()
+        deadline = t0 + LIMIT_S
         d = tempfile.mkdtemp(prefix="prepush_tip_", dir=root)
         try:
             try:
-                stubs = materialise(tip, d, want)
+                stubs = materialise(tip, d, want, deadline)
+            except TooSlow as e:
+                refused.append("PREPUSH_CHECKS: FAIL, the push is refused: %s did not finish in %d s on %s (%s); this machine is too "
+                               "busy to check it now: push again when it is quiet, or from another machine" % (" and ".join(want), LIMIT_S, tip[:9], e))
+                continue
             except (RuntimeError, OSError, tarfile.TarError, subprocess.CalledProcessError) as e:
                 refused.append("PREPUSH_CHECKS: FAIL, the push is refused: the pushed tip %s could not be written out to check (%s)" % (tip[:9], e))
                 continue
             took = time.time() - t0
             env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
 
-            def one(n):                  # the checks run side by side, each timed on its own
+            def one(n):                  # the checks run side by side, each timed on its own, at low priority, inside the limit
                 s = time.time()
-                r = subprocess.run([sys.executable, os.path.join(d, GUARDS[n][0])], cwd=d, env=env,
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                return r.returncode, r.stdout.decode("utf-8", "replace"), time.time() - s
+                pre = None if os.name == "nt" else (lambda: os.nice(10))
+                pr = subprocess.Popen([sys.executable, os.path.join(d, GUARDS[n][0])], cwd=d, env=env, creationflags=LOW,
+                                      preexec_fn=pre, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                try:
+                    out, _ = pr.communicate(timeout=max(1.0, deadline - time.time()))
+                except subprocess.TimeoutExpired:
+                    pr.kill()
+                    pr.communicate()
+                    return None, "", time.time() - s
+                return pr.returncode, out.decode("utf-8", "replace"), time.time() - s
             with ThreadPoolExecutor(len(want)) as pool:
                 got = dict(zip(want, pool.map(one, want)))
             print("PREPUSH_CHECKS: the tip %s written out for %s in %.1f s (%d files that only need to exist, written empty)"
                   % (tip[:9], " and ".join(want), took, stubs), file=sys.stderr)
             for n in want:
                 code, out, secs = got[n]
+                if code is None:
+                    print("PREPUSH_CHECKS: %s on %s: stopped at the %d s limit" % (n, tip[:9], LIMIT_S), file=sys.stderr)
+                    refused.append("PREPUSH_CHECKS: FAIL, the push is refused: %s did not finish in %d s on %s; this machine is too busy "
+                                   "to check it now: push again when it is quiet, or from another machine (run python3 %s)" % (n, LIMIT_S, tip[:9], GUARDS[n][0]))
+                    continue
                 ok = code == 0 and ("%s: PASS" % GUARDS[n][1]) in out
                 print("PREPUSH_CHECKS: %s on %s: %s in %.1f s" % (n, tip[:9], "PASS" if ok else "FAIL", secs), file=sys.stderr)
                 if not ok:

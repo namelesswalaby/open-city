@@ -86921,6 +86921,13 @@ Run again with the relative limit while the PC was busy: PREPUSH_RANGE: PASS (DE
 **Version.** 0.1.960 (tools only, not advanced).
 
 **Backlog.** Most game commits touch `tools/`, so most pushes now take about 15 s more; making check_contributing cheaper would cut that; where its time goes inside it was not measured. `tools/sound_files.py` also reads `mods/base/radio/` and every data file naming a sound; a push changing only those does not start it, as ruled.
+
+**Mended before landing, on the manager's ruling (Windows 770's push from the PC, 21:37 to 22:05).** The first push of this change from the Windows PC, while walaby played, ran 1,673 s and was stopped by its id with nothing pushed: the hook had printed "check_contributing runs" and never the line that times the write-out, so whether the 28 minutes went in writing the pushed tip out (to G:, a spinning disk, through TMPDIR, with the objects read from the main clone's .git on G: too) or in the check itself is NOT known; the folder was removed before it could be measured. Three changes, written with no run on the PC (it was closed to every check):
+- **A limit:** the write-out and the checks of one pushed tip get 180 s together (LIMIT_S). Past it the push is REFUSED with one line naming the check and saying the machine is too busy to check it now: push again when it is quiet, or from another machine. A slow guard never waves a push through.
+- **Low priority:** the hook's write-out runs in Windows' background mode (lower processor and disk priority; nice 10 elsewhere) and the checks start at idle priority (nice 10 on the Macs).
+- **Where the tip is written:** a per-clone `git config opencity.prepushTmp <folder>` wins over TMPDIR, so a machine can keep the write-out off a busy disk without its folder being named in the repository.
+**Owed:** the made faults TA, TS, TD, TM again, and a timing of a tools push on a Mac and on the PC when it is quiet, written beside this entry's.
+
 ## Iteration 1074 (2026-12-23 21:24): Oxgate's big river, W2: the west arm runs on to the place where it splits, at (-8772, 5579), with the north mile road carried over it on a plain deck
 
 *Written by Claudia, on the Mac.*
