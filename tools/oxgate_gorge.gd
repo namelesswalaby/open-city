@@ -8,6 +8,7 @@ extends Node
 ##     ... --gorge-no-stair     a made fault: the stair's model taken away before G8, which must FAIL
 ##     ... --gorge-no-bridge    a made fault: the bridge's model taken away before G8, its landing with it (must FAIL)
 ##     ... --gorge-no-gate      a made fault: the gate at the lift's opening taken away before G10 (must FAIL)
+##     ... --gorge-no-lamps     a made fault: the lamps' light taken off before G13 (must FAIL)
 ##     ... --gorge-no-west      a made fault: the west end's solid railings taken away before G11 (must FAIL)
 ##     ... --gorge-no-run       a made fault: the runner at the two railings stands still; G10 and G11 must FAIL
 ##     ... --far-break          core's own made fault, no far copies: G8 must FAIL (the stair's is gone)
@@ -41,7 +42,7 @@ extends Node
 ##   G12 south of the park (Windows 724; on line B since 727): the bed under the water along the river's middle to the shore, the south end closed
 ##       by the land, Water Street's ground and the older flats' squares dry and up where they were, and Bottom Road the
 ##       one other way over the gorge, on a deck from bank to bank, 7.5 m or more over the water
-##   (G13, Bottom Road's two closed ends, went with them when the bridge was built)
+##   G13 the bridge's lamps are lit at night, all of them (until its bridge was built G13 was Bottom Road's two closed ends)
 ##   G14 the water's width on line B at ten places: 140 to 190 m, no two neighbours the same (no ruled strip)
 ##   G15 a swimmer off the shelf, the gentle inside of the big bend, comes out onto it with forward alone, goes over 40 m of
 ##       flat ground beside the water and on up the slope to Water Street
@@ -260,6 +261,27 @@ func run(m: Node) -> void:
 	var gate_ran: bool = gate[2] >= RAN_M and gate[3] >= RAN_SPEED
 	_say(gate_ran and gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 and bridge_far >= 400.0, "G10 the bridge's model (its far copy from %s) and the lift's opening in its railing: a person running at it from the walk %s (%.2f m run, %.1f m/s at their fastest; no further than z %.2f, the railing's line %.2f; their feet at %.2f m at the lowest, the walk %.2f)%s" % [
 		("%.0f m" % bridge_far) if bridge_far >= 0.0 else "NOWHERE, it has none", "NEVER RAN at it" if not gate_ran else "is stopped" if gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 else "goes THROUGH", gate[2], gate[3], gate[0], MAIN + 10.82, gate[1], walk_y, "; --gorge-no-gate: %d taken away" % no_gate if OS.get_cmdline_user_args().has("--gorge-no-gate") else ""])
+
+	# G13: the bridge's lamps at night: its block lights the model's surface "lamp" (core/blocks/night_glass.gd), every piece of
+	# it, and the surface as drawn, over the game's own look, wears the light that comes up with the night.
+	var night: Node = null
+	for n in get_tree().root.find_children("NightLit", "Node3D", true, false):
+		if n.get_parent().scene_file_path.ends_with("oxgate_gorge_bridge.glb"):
+			night = n
+	if night != null and OS.get_cmdline_user_args().has("--gorge-no-lamps"):       # (a made fault: the light taken off again; G13 must FAIL)
+		night.undo()
+	var worn := 0                       # the drawn surfaces that wear it
+	var power := 0.0
+	if night != null:
+		for mi: MeshInstance3D in night.get_parent().find_children("*", "MeshInstance3D", true, false):
+			for k in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+				var mat: Material = mi.get_active_material(k)
+				if mat is ShaderMaterial and mat.shader != null and mat.shader.code == night.SHADER:
+					worn += 1
+					power = float(mat.get_shader_parameter("power"))
+	_say(night != null and night.panes >= 12 and night.lit == night.panes and worn == 1 and power > 0.0,
+		"G13 the bridge's lamps at night: %s, %d of %d pieces lit, on %d drawn surface, at %.1f of a lamp's light at full night" % [
+			"their light is there" if night != null else "NOTHING lights them", night.lit if night != null else 0, night.panes if night != null else 0, worn, power])
 
 	# G11: the bridge's west end on the shortest view the game allows. The model, whose railing keeps people and cars on
 	# the deck, is built with a square 194 m from that end: a player coming from the west has the deck under them 34 m
@@ -914,7 +936,7 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	if multiplayer.is_server():
 		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
-		var want := {"": 15 if alone else 16, "road": 1, "south": 5}.get(only, 1) as int
+		var want := {"": 16 if alone else 17, "road": 1, "south": 5}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)

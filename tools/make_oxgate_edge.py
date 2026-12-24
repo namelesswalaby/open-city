@@ -291,7 +291,8 @@ def name_of(key):
     return "oxgate_edge_" + key
 
 
-def write(key):
+def render(key):
+    """The text of an edge square's scene, written nowhere."""
     S = EDGE[key]
     nm = name_of(key)
     out = ['[gd_scene format=3]', '',
@@ -322,7 +323,12 @@ def write(key):
         out += ['']
         if lights(MODELS[model][0]) and model not in CLUTTER:   # its glass lit at night; a painted model's own window list does it
             night_glass_tscn.child(lambda line: out.extend(line.split("\n")), "Buildings/" + label)      # instead (dress drops this)
-    open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
+    return nm, oxgate_painted.dress(nm, "\n".join(out))
+
+
+def write(key):
+    nm, text = render(key)
+    open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
     return nm
 
 
@@ -342,11 +348,10 @@ def lights(g):
     return "glass" in roles(g) and not any(k in g for k in DARK)
 
 
-def unlit(nm):
+def unlit(text):
     """The buildings of a written scene with glass that light no window at night: no window list for a painted model in
     mods/base/painted.json ("lit"), and no NightGlass (core/blocks/night_glass.gd) on a part its model has. A kind in DARK
     and a model with no glass are not counted."""
-    text = open(os.path.join(OUT, nm + ".tscn"), encoding="utf-8").read()
     lit = json.load(open(PAINTED, encoding="utf-8"))["models"]
     out = []
     for path, g, _, _ in oxgate_painted.buildings(text):
@@ -367,6 +372,7 @@ def check():
     """Every model inside its square and off the highway's side, none overlapping, each on its gravel where it has a
     yard; no two squares in one place; at most 40 painted rectangles; no side of town built to one depth."""
     ok = True
+    pending = {}
     hit = lambda a, b: a[0] < b[2] - 0.05 and b[0] < a[2] - 0.05 and a[1] < b[3] - 0.05 and b[1] < a[3] - 0.05
     places = [S["at"] for S in EDGE.values()]
     twice = sorted({p for p in places if places.count(p) > 1})
@@ -383,8 +389,8 @@ def check():
         off_yard = [n for n, b in boxes if n in held and yards and not any(y[0] <= b[0] and y[1] <= b[1] and b[2] <= y[2] and b[3] <= y[3] for y in yards)]
         in_trees = [n for n, b in boxes for t in S["trees"] if hit(b, t["area"])
                     and not any(len(c) == 4 and c[0] <= b[0] and c[1] <= b[1] and b[2] <= c[2] and b[3] <= c[3] for c in t["clear"])]
-        write(key)
-        dark = unlit(name_of(key))
+        pending[key] = render(key)[1]       # (nothing is written until every check has passed)
+        dark = unlit(pending[key])
         good = not outside and not over and not off_yard and not in_trees and len(S["paint"]) <= 40 and not dark
         print("  %s %s: %d models, %d painted, %d trees tried; outside or on the highway's side %s, overlapping %s, off its yard %s, in its trees %s; glass and no window lit at night %s"
               % (name_of(key), S["at"], len(boxes), len(S["paint"]), sum(t["count"] for t in S["trees"]),
@@ -407,6 +413,9 @@ def check():
     shared = sorted(theirs & set(places))
     print("  on a square of the strip, the hospital quarter, Main, the mall or the flats: %s" % (shared or "none"))
     ok = ok and not shared
+    if ok:      # the scenes are written only when every check has passed: a failing check leaves the files as they were
+        for key in EDGE:
+            write(key)
     print("OXGATE_EDGE: %s (%d squares%s)" % ("PASS" if ok else "FAIL", len(EDGE), (", TWICE: %s" % twice) if twice else ""))
     return ok
 

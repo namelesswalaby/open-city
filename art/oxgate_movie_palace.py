@@ -89,7 +89,7 @@ def build():
     # Auditorium solid mass (behind the walkable lobby; z = -17.50 .. +5.40, y = 0.08 .. 15.60)
     aud_d = LOBBY_BACK_Z - N       # 22.90 m
     b.box((0.0, (FLOOR_Y + AUD_TOP_Y) / 2, (N + LOBBY_BACK_Z) / 2), (WX, AUD_TOP_Y - FLOOR_Y, aud_d), m["brick"], solid=True)
-    b.box((0.0, AUD_TOP_Y + 0.14, (N + LOBBY_BACK_Z) / 2), (WX - 0.80, 0.24, aud_d - 0.80), m["roof"])
+    b.box((0.0, AUD_TOP_Y + 0.14, (N + LOBBY_BACK_Z) / 2), (WX - 0.80, 0.24, aud_d - 0.80), m["roof"], solid=True)
     # Brick side-wall pilasters & fire exit doors along East and West auditorium walls
     for sgn, xf in ((-1, W), (1, E)):
         for pz in (-15.0, -10.5, -6.0, -1.5, 3.0):
@@ -101,10 +101,10 @@ def build():
     # Rear alley stage loading doors & coping (-Z = -17.50)
     b.box((0.0, FLOOR_Y + 1.75, N - 0.04), (3.40, 3.50, 0.14), m["steel"])
     b.box((0.0, FLOOR_Y + 3.62, N - 0.08), (3.80, 0.24, 0.24), m["terracotta_dark"])
-    b.box((0.0, AUD_TOP_Y + 0.12, N + 0.24), (WX + 0.16, 0.24, 0.56), m["terracotta_dark"])
+    b.box((0.0, AUD_TOP_Y + 0.12, N + 0.24), (WX + 0.16, 0.24, 0.56), m["terracotta_dark"], solid=True)
     # Tall Stage Fly-Tower rising above rear of auditorium (x = -10.8 .. +10.8, z = -17.3 .. -11.3, y = 15.6 .. 22.6)
     b.box((0.0, (AUD_TOP_Y + FLY_TOP_Y) / 2, -14.30), (21.60, FLY_TOP_Y - AUD_TOP_Y, 6.00), m["brick_dark"], solid=True)
-    b.box((0.0, FLY_TOP_Y + 0.14, -14.30), (22.00, 0.28, 6.40), m["terracotta_dark"])
+    b.box((0.0, FLY_TOP_Y + 0.14, -14.30), (22.00, 0.28, 6.40), m["terracotta_dark"], solid=True)
     b.box((0.0, FLY_TOP_Y + 0.20, -14.30), (20.80, 0.14, 5.20), m["roof"])
     for lx in (-6.0, 0.0, 6.0):
         b.box((lx, 19.60, -17.34), (2.20, 2.00, 0.14), m["steel"])
@@ -116,7 +116,7 @@ def build():
         b.box((xf - sgn * (T / 2), (FLOOR_Y + FACADE_TOP_Y + 0.45) / 2, (LOBBY_BACK_Z + S) / 2),
               (T, FACADE_TOP_Y + 0.45 - FLOOR_Y, S - LOBBY_BACK_Z), m["terracotta"], solid=True)
         b.box((xf - sgn * (T / 2), FACADE_TOP_Y + 0.50, (LOBBY_BACK_Z + S) / 2),
-              (T + 0.14, 0.14, S - LOBBY_BACK_Z + 0.10), m["terracotta_light"])
+              (T + 0.14, 0.14, S - LOBBY_BACK_Z + 0.10), m["terracotta_light"], solid=True)
         # Side upper windows on lobby block (floors 2-4)
         for wy in (7.80, 11.40):
             for wz in (8.60, 12.80):
@@ -126,7 +126,7 @@ def build():
     b.box((0.0, LOBBY_CEIL_Y, (LOBBY_BACK_Z + S) / 2), (WX - 2 * T, 0.36, S - LOBBY_BACK_Z), m["plaster"], solid=True)
     b.box((0.0, (LOBBY_CEIL_Y + 0.18 + FACADE_TOP_Y) / 2, (LOBBY_BACK_Z + S - 0.50) / 2),
           (WX - 0.88, FACADE_TOP_Y - LOBBY_CEIL_Y - 0.18, S - LOBBY_BACK_Z - 0.50), m["terracotta"], solid=True)
-    b.box((0.0, FACADE_TOP_Y + 0.10, (LOBBY_BACK_Z + S - 0.40) / 2), (WX - 0.90, 0.20, S - LOBBY_BACK_Z - 0.60), m["roof"])
+    b.box((0.0, FACADE_TOP_Y + 0.10, (LOBBY_BACK_Z + S - 0.40) / 2), (WX - 0.90, 0.20, S - LOBBY_BACK_Z - 0.60), m["roof"], solid=True)
 
     # --- Ground Floor Main Street Facade (+Z = +17.50): Flanking Poster Wings + Open Ticket Vestibule ---
     # West (-16.0 .. -7.6) & East (+7.6 .. +16.0) ground-floor terracotta wings with brass poster cases
@@ -187,7 +187,7 @@ def build():
     marq_trim = [(-9.60, S), (-7.18, S + 3.74), (7.18, S + 3.74), (9.60, S)]
     b.slab(marq_trim, MARQ_Y0 - 0.10, MARQ_Y0 + 0.18, m["brass"])
     b.slab(marq_trim, MARQ_Y1 - 0.18, MARQ_Y1 + 0.16, m["brass"])
-    b.slab([(-9.48, S), (-7.06, S + 3.64), (7.06, S + 3.64), (9.48, S)], MARQ_Y1 + 0.16, MARQ_Y1 + 0.36, m["teal"])
+    b.slab([(-9.48, S), (-7.06, S + 3.64), (7.06, S + 3.64), (9.48, S)], MARQ_Y1 + 0.16, MARQ_Y1 + 0.36, m["teal"], solid=True)
     # BLANK cream backlit marquee readerboard panels: front face + left & right angled side faces!
     b.box((0.0, (MARQ_Y0 + MARQ_Y1) / 2, S + 3.63), (12.80, 1.28, 0.08), m["sign_panel"])
     # Left angled marquee blank sign panel (along (-9.40, S) -> (-7.00, S+3.60))
@@ -233,11 +233,11 @@ def build():
         b.box((cx, 11.40, S - 0.08), (1.60, 9.80, 0.12), m["teal"])
         b.box((cx, 11.40, S - 0.01), (0.24, 9.40, 0.10), m["brass"])
     # Stepped Art Deco parapet crown (y = 16.20 .. 18.60 m)
-    b.box((0.0, 16.40, S - 0.05), (WX + 0.30, 0.44, 0.62), m["terracotta_light"])
+    b.box((0.0, 16.40, S - 0.05), (WX + 0.30, 0.44, 0.62), m["terracotta_light"], solid=True)
     b.box((0.0, 17.05, S - 0.06), (17.20, 0.90, 0.56), m["terracotta_light"], solid=True)
     b.box((0.0, 17.90, S - 0.06), (9.40, 0.90, 0.58), m["terracotta_light"], solid=True)
-    b.box((0.0, 18.48, S - 0.02), (9.80, 0.24, 0.68), m["brass"])
-    b.box((0.0, 17.56, S - 0.02), (17.60, 0.18, 0.64), m["brass"])
+    b.box((0.0, 18.48, S - 0.02), (9.80, 0.24, 0.68), m["brass"], solid=True)
+    b.box((0.0, 17.56, S - 0.02), (17.60, 0.18, 0.64), m["brass"], solid=True)
 
     # --- Walkable Grand Lobby Interior (z = +5.40 .. +13.40, y = 0.08 .. 6.80 m) ---
     # Interior coffered ceiling gold trim strips

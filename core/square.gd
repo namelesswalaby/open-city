@@ -2416,8 +2416,21 @@ func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 			if where_share(s, k, at.x, at.y) < 0.5:
 				continue                             # a way across the line, or the water's edge
 			var piece := gate_id if n == gate_at else id
+			if piece == gate_id and _gate_leaf_in_way(s, k, at, turn):
+				piece = id                           # (Q63: its open leaf, 3.7 m of it, would stand in a way's lane; a hedge's own length stands here)
 			out.append({"id": piece, "xform": _stood(kinds[piece], o, at, turn), "tint": tint, "placed": "hedge"})
 	return out
+
+
+## Q63: a field gate's open leaf swings out along the line (the thing's own +x, "field_gate.json": 2.0 to 5.7 m from its middle).
+## Is any of that over a place `s`'s "where" keeps clear of ways?
+func _gate_leaf_in_way(s: Dictionary, k: Vector2i, at: Vector2, turn: float) -> bool:
+	var along := Vector2(cos(turn), -sin(turn))
+	for d in [2.0, 3.85, 5.7]:
+		var p: Vector2 = at + along * d
+		if where_share(s, k, p.x, p.y) < 0.5:
+			return true
+	return false
 
 
 ## Does a street of the squares (not a way) meet this corner?

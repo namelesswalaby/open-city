@@ -180,6 +180,8 @@ func _ready() -> void:
 		map = load("res://tools/town_traffic.gd").made_map(map)    # a town's streets with its blocks lent (tools/town_traffic.gd; item 102)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--tighten-make=")):
 		map = load("res://tools/tighten.gd").made_map(map)    # the tightening tool's made faults (tools/tighten.gd)
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--bigriver-break=")):
+		map = load("res://tools/oxgate_bigriver.gd").made_map(map)   # tools/oxgate_bigriver.gd's made faults: a bar across the big river, a ridge beside it
 	if Array(OS.get_cmdline_user_args()).has("--oxwater-break=reef"):
 		map = load("res://tools/oxgate_water.gd").made_map(map)   # tools/oxgate_water.gd's made fault: a bar of land across the channel
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--oxarm-break=")):
@@ -465,6 +467,8 @@ func _ready() -> void:
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
 		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest":
+			Net.no_capture = true
+		elif arg == "--bigriver":
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -1938,6 +1942,10 @@ func _ready() -> void:
 			var oxwg_tool: Node = load("res://tools/oxwater_guest.gd").new()
 			add_child(oxwg_tool)
 			oxwg_tool.run(self)
+		elif arg == "--bigriver":        # check: Oxgate's big river, played: the land, the banks, a boat up from the gorge and back, swimmers out, a walk up the steepest bank (tools/oxgate_bigriver.gd; with --map=base:region), then quit
+			var bigriver_tool: Node = load("res://tools/oxgate_bigriver.gd").new()
+			add_child(bigriver_tool)
+			bigriver_tool.run(self)
 		elif arg == "--oxwater":         # check: Oxgate's open water, piece 1, played: the land, the far view, a boat from the launch to the main river and back, swimmers out, a car down the ramp (tools/oxgate_water.gd; with --map=base:region), then quit
 			var oxwater_tool: Node = load("res://tools/oxgate_water.gd").new()
 			add_child(oxwater_tool)
@@ -2587,8 +2595,17 @@ func in_use_by_other(e: Node, who: int) -> bool:
 		if (v is int) and v != 0 and v != who:
 			return true
 	var r = e.get("riders")
-	if r is Array and r.any(func(x): return int(x) != 0 and int(x) != who):
-		return true
+	if r is Array or r is PackedInt32Array:
+		for rider in r:
+			if int(rider) != 0 and int(rider) != who:
+				return true
+	if seats != null and e is Prop:
+		var prefix := "p:%s:" % e.name
+		for seat: String in seats.taken:
+			if seat.begins_with(prefix):
+				var sitter := Seats.peer_in(seats.taken[seat])
+				if sitter > 0 and sitter != who:
+					return true
 	var by := int(e.get_meta("spawned_by", 0))
 	return by != 0 and by != who and players.get_node_or_null(str(by)) != null
 
@@ -6031,13 +6048,20 @@ func request_unweld(entity_name: String) -> void:
 func request_undo() -> void:
 	if not multiplayer.is_server():
 		return
-	var mine: Array = spawned_by.get(Net.sender(), [])
+	var who := Net.sender()
+	var mine: Array = spawned_by.get(who, [])
 	while not mine.is_empty():
-		var node = mine.pop_back()
-		if is_instance_valid(node) and not node.is_queued_for_deletion():
-			Hooks.emit("entity_removed", {"entity": node, "by": Net.sender(), "undo": true})
-			node.queue_free()
+		var node = mine.back()
+		if not is_instance_valid(node) or node.is_queued_for_deletion():
+			mine.pop_back()
+			continue
+		if in_use_by_other(node, who) and not Net.hole("undo"):      # (it stays the next to go, once they let it go)
+			tell.rpc_id(who, "Someone else is using the last thing you spawned.")
 			return
+		mine.pop_back()
+		Hooks.emit("entity_removed", {"entity": node, "by": who, "undo": true})
+		node.queue_free()
+		return
 
 
 ## The host tells one player something, in one short line at the top of their screen. `line` may name keys

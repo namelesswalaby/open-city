@@ -4,6 +4,10 @@ extends Node
 ##     -- --host --oxarm --map=base:region
 ##     ... --oxarm-only=ground    the land, the banks, the far view and the corner map only (no boat, swimmer or walk)
 ##     ... --oxarm-break=reef     a made fault: a bar of land over the water across the mouth, where the arm meets the lake: A1 and A5 must FAIL
+##     ... --oxarm-break=nostair  a made fault: the stairs' solid shapes are taken away: A3 must FAIL
+##     ... --oxarm-break=open     a made fault: the barricades' solid shapes are taken away: A8 must FAIL
+##     ... --oxarm-only=walls     the walled stretch only (A3)
+##     ... --oxarm-only=roads     the closed roads only (A8, A8t)
 ##     ... --oxarm-break=steep    a made fault: every bank of the arm cut over 20 m, not 66: A9 must FAIL
 ## The arm's middle line is the ring's (docs/cards/data/oxgate_ring.json), as far as the map's own cuts (oxgate_arm_*) hold it,
 ## so a new piece needs no new number here. The numbers are the lake check's (W1 to W9; W3 and W8 are its launch's: none here).
@@ -12,9 +16,13 @@ extends Node
 ##   A2 nothing wet that was dry: no place of an Oxgate square, and no place of a road or railway, is in the cut or wet beside it
 ##   A4 the far view: no dry place by the arm is called wet by the map's corners (that they do not show the arm is said, not judged)
 ##   A4m the corner map paints the arm's water as water and its banks as land (the lake's W4m, its rule for the painting's own edge too)
+##   A3 the stretch between concrete walls: 4 m deep from wall to wall, a wall a swimmer cannot get through, and on both sides
+##      the stairs out: a swimmer goes from the middle of the water to a stair, up it and on up the slope behind to open ground
 ##   A5 a motorboat goes from the lake up the arm to within 55 m of its far end, and back, never aground
-##   A6 swimmers climb out along both banks with no key but forward
+##   A6 swimmers climb out along both natural banks with no key but forward
 ##   A7 a person walks up the steepest bank from the water
+##   A8 each road the water cuts: at each closed end a car driven at it and a person walking at it are stopped by the barricades, short
+##      of the bank; A8t traffic sent to a closed end turns round there, and no car or walker comes past it
 ##   A9 the banks: every 10 m of both, across the face metre by metre, none steeper than 27.5 degrees
 ## Ends with OXGATE_ARM_GAME: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -23,8 +31,14 @@ const RING := "res://docs/cards/data/oxgate_ring.json"
 const STRETCHES := ["smaller arm, mouth", "smaller arm, between walls", "smaller arm, north and east"]      # from the lake up
 const NAME := "oxgate_arm"
 const BOAT := "base:motorboat"
+const CAR := "base:sedan"
+const CLOSED := "oxgate_arm_closed"
 const LAKE_AT := [Vector2(-1960, 8330), Vector2(-2058, 8222), Vector2(-2084, 8190)]       # the boat's start on the lake, and its way in to the mouth's first place
 const STOP_SHORT := 55.0         # the boat turns this far from the far end (the cards)
+const WALLS_X := -2085.0         # the walled stretch (tools/make_oxgate_arm.py WALLS): its middle, half the water's width
+const WALLS_HALF := 20.0
+const STAIR_AT := {-1.0: -25.0, 1.0: 25.0}        # and, in each whole square of it, the stair of each side
+const WALLS_MID := "oxgate_arm_walls_mid"
 const SWIM_EVERY := 160.0        # a swimmer this often along the arm, on one bank and then the other
 
 var main: Node
@@ -37,6 +51,8 @@ var mid: Array = []              # the arm's middle as dug, every 5 m, from the 
 var length := 0.0
 var steepest_at := Vector2.ZERO
 var steepest_way := Vector2.ZERO
+var closed: Array = []           # each closed end of a road: [its last place, the way the traffic comes at it]
+var walls: Array = []            # the walled stretch's squares with stairs in them, their middles
 
 
 static func made_map(m: Dictionary) -> Dictionary:
@@ -48,7 +64,7 @@ static func made_map(m: Dictionary) -> Dictionary:
 		print("OXARM --oxarm-break=reef: a bar of land 0.5 m over the water across the mouth, z 8135 to 8165")
 	if "--oxarm-break=steep" in args:
 		for e in out["earthworks"]:
-			if str(e.get("name", "")).begins_with(NAME) and float(e["levels"][0]["y"]) < 0.0:
+			if str(e.get("name", "")).begins_with(NAME) and float(e["levels"][0]["y"]) < 0.0 and float(e["face"]) > 20.0:
 				e["face"] = 20.0
 		print("OXARM --oxarm-break=steep: the arm's banks come down over 20 m")
 	return out
@@ -73,12 +89,27 @@ func run(m: Node) -> void:
 			for p in pts:
 				box = box.expand(p)
 			cuts.append({"name": str(e["name"]), "face": float(e["face"]), "line": pts, "box": box})
+	for c in city.map.get("cells", []):
+		if CLOSED in str(c.get("block", "")):
+			var turn := int(c.get("turn", 0))
+			var corner: Vector2 = [Vector2(-50, -50), Vector2(50, -50), Vector2(50, 50), Vector2(-50, 50)][turn]
+			closed.append([Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size) + corner, [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)][turn]])
+		if WALLS_MID in str(c.get("block", "")):
+			walls.append(Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size))
 	_read_middle()
 	if cuts.is_empty() or mid.size() < 20:
 		_say(false, "A0 the map has the arm's cut and the ring's middle line in it (map %s: %d cuts, %d places)" % [main.map_id, cuts.size(), mid.size()])
 		_end()
 		return
 	print("OXARM the arm as dug: %.0f m from (%.0f, %.0f) to (%.0f, %.0f), %d cuts" % [length, mid[0][0].x, mid[0][0].y, mid[-1][0].x, mid[-1][0].y, cuts.size()])
+	if "--oxarm-only=walls" in OS.get_cmdline_user_args():
+		await _between_walls()
+		_end()
+		return
+	if "--oxarm-only=roads" in OS.get_cmdline_user_args():
+		await _roads()
+		_end()
+		return
 	await _put(Vector3(LAKE_AT[0].x, 1.0, LAKE_AT[0].y), Vector3(0, 0, -1))
 	_reef()
 	_dry()
@@ -87,7 +118,9 @@ func run(m: Node) -> void:
 	if not "--oxarm-only=ground" in OS.get_cmdline_user_args():
 		await _boat()
 		await _swimmers()
+		await _between_walls()
 		await _walk_up()
+		await _roads()
 	_end()
 
 
@@ -128,10 +161,21 @@ func _read_middle() -> void:
 
 
 func _face_reach(v: Vector3) -> float:
-	return v.z / 2.0 + 30.0 if _walls_at(Vector2(v.x, v.y)) == "" else 0.0
+	var p := Vector2(v.x, v.y)
+	if _walls_at(p) != "":
+		return 0.0
+	var face := 66.0                 # (the bank's face there: the water's edge lies in proportion to it, some 30 m inside the line of a 66 m one)
+	for c in cuts:
+		if float(c["face"]) > 40.0 and (c["box"] as Rect2).has_point(p):
+			face = float(c["face"])
+	return v.z / 2.0 + 30.0 * face / 66.0
 
 
-func _walls_at(_p: Vector2) -> String:
+## The name of the cut whose walls stand at a place, "" on a natural stretch.
+func _walls_at(p: Vector2) -> String:
+	for c in cuts:
+		if float(c["face"]) < 5.0 and (c["box"] as Rect2).grow(14.0).has_point(p):
+			return c["name"]
 	return ""
 
 
@@ -462,7 +506,7 @@ func _swimmers() -> void:
 	var side := 1.0
 	var at := 40.0
 	for q in mid:
-		if q[3] < at or q[3] > length - 10.0:
+		if q[3] < at or q[3] > length - 10.0 or _walls_at(q[0]) != "":
 			continue
 		at += SWIM_EVERY if length > 400.0 else 35.0
 		side = -side
@@ -496,6 +540,69 @@ func _swim_out(from: Vector2, way: Vector2) -> String:
 	return "" if swam and out else "from (%.0f, %.0f) %s at (%.0f, %.0f)" % [from.x, from.y, "never swam" if not swam else "still in", here.x, here.y]
 
 
+# ---- A3: between the walls -----------------------------------------------------------------------------------------------
+func _between_walls() -> void:
+	if walls.is_empty():
+		return
+	var deep_least := INF
+	for at: Vector2 in walls:
+		for dz in range(-45, 50, 10):
+			for d in [-WALLS_HALF + 0.3, -10.0, 0.0, 10.0, WALLS_HALF - 0.3]:
+				deep_least = minf(deep_least, _water(at) - _h(WALLS_X + d, at.y + dz))
+	var held := 0
+	var up := 0
+	var tried := 0
+	var bad: Array = []
+	for at: Vector2 in [walls[0], walls[walls.size() / 2], walls[-1]]:
+		for side: float in [-1.0, 1.0]:
+			tried += 1
+			var z := at.y - float(STAIR_AT[side])          # (the square's other half: bare wall)
+			await _swim_at(Vector2(WALLS_X, z), Vector2(side, 0.0))
+			await _along([Vector2(WALLS_X + side * 40.0, z)], 25.0)
+			var reach := absf(me.global_position.x - WALLS_X)
+			if reach > WALLS_HALF - 3.0 and reach < WALLS_HALF and me.global_position.y < 1.0:
+				held += 1
+			else:
+				bad.append("the wall at (%.0f, %.0f): got to %.1f m from the middle, %.1f m up" % [WALLS_X + side * WALLS_HALF, z, reach, me.global_position.y])
+			var c := at.y + float(STAIR_AT[side])
+			var x := WALLS_X + side * (WALLS_HALF - 1.0)
+			await _swim_at(Vector2(WALLS_X, c - side * 9.0), Vector2(side, 0.0))
+			if "--oxarm-break=nostair" in OS.get_cmdline_user_args():
+				for n in get_tree().root.find_children("*_stair", "CollisionShape3D", true, false) + get_tree().root.find_children("*_landing", "CollisionShape3D", true, false):
+					(n as CollisionShape3D).disabled = true
+			var got := await _along([Vector2(x, c - side * 7.0), Vector2(x, c + side * 4.8), Vector2(WALLS_X + side * 24.0, c + side * 4.8), Vector2(WALLS_X + side * 46.0, c + side * 4.8)], 90.0)
+			print("OXARM A3 the stair at (%.0f, %.0f): %s at (%.1f, %.1f), %.1f m up, '%s'" % [x, c, "up it and over the slope" if got else "SHORT", me.global_position.x, me.global_position.z, me.global_position.y, me.stance])
+			if got and me.global_position.y > 6.0:
+				up += 1
+			else:
+				bad.append("the stair at (%.0f, %.0f): stopped at (%.0f, %.0f), %.1f m up" % [x, c, me.global_position.x, me.global_position.z, me.global_position.y])
+	_say(deep_least >= 3.9 and held == tried and up == tried, "A3 between the walls: %.2f m of water or more from wall to wall in %d squares; a swimmer straight at the wall is held at %d of %d places, and gets out by the stair and up the slope behind at %d of %d%s" % [
+		deep_least, walls.size(), held, tried, up, tried, "" if bad.is_empty() else ": " + "; ".join(bad)])
+
+
+## The player put afloat at a place, facing a way.
+func _swim_at(at: Vector2, way: Vector2) -> void:
+	await _put(Vector3(at.x, _water(at) - float((Movement.conf()["swim"] as Dictionary)["float"]), at.y), Vector3(way.x, 0, way.y))
+	await _wait(1.0)
+
+
+## Goes through the places in turn, forward held and turned toward each; true when it got to the last in time.
+func _along(places: Array, seconds: float) -> bool:
+	var t := 0.0
+	var next := 0
+	Input.action_press("move_fwd")
+	while t < seconds and next < places.size():
+		var to: Vector2 = places[next] - Vector2(me.global_position.x, me.global_position.z)
+		if to.length() < 0.7:
+			next += 1
+			continue
+		me.rotation.y = atan2(-to.x, -to.y)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release("move_fwd")
+	return next >= places.size()
+
+
 # ---- A7: up the steepest bank --------------------------------------------------------------------------------------------
 func _walk_up() -> void:
 	var foot := steepest_at
@@ -519,6 +626,129 @@ func _walk_up() -> void:
 		there = Vector2(me.global_position.x, me.global_position.z).distance_to(foot) >= foot.distance_to(top) - 1.0
 	Input.action_release("move_fwd")
 	_say(there and me.global_position.y > _hp(top) - 1.5, "A7 up the steepest bank from the water at (%.0f, %.0f) to its top %.0f m off, %.1f m up: %s after %.0f s" % [foot.x, foot.y, foot.distance_to(top), _hp(top), "at the top" if there else "SHORT", t])
+
+
+# ---- A8: the closed roads --------------------------------------------------------------------------------------------------
+func _roads() -> void:
+	if closed.is_empty():
+		return
+	var bad: Array = []
+	var notes: Array = []
+	for e: Array in closed:
+		var c: Vector2 = e[0]
+		var way: Vector2 = e[1]
+		var from := c - way * 60.0
+		await _put(Vector3(from.x, _hp(from) + 0.5, from.y), Vector3(way.x, 0, way.y))
+		if "--oxarm-break=open" in OS.get_cmdline_user_args():
+			for n in get_tree().root.find_children("*", "CollisionShape3D", true, false):
+				if n.name in ["Bars", "Rail"] and (n as Node3D).global_position.distance_to(Vector3(c.x, _hp(c), c.y)) < 20.0:
+					(n as CollisionShape3D).disabled = true
+		var bank := 0.0                   # (from the road's last place on to the bank's top)
+		while bank < 150.0 and _in_cut(c + way * bank) <= 0.0:
+			bank += 1.0
+		# someone on foot, forward held
+		var near := c - way * 12.0
+		await _put(Vector3(near.x, _hp(near) + 0.2, near.y), Vector3(way.x, 0, way.y))
+		await _wait(0.5)
+		Input.action_press("move_fwd")
+		await _wait(14.0)
+		Input.action_release("move_fwd")
+		var walked := (Vector2(me.global_position.x, me.global_position.z) - c).dot(way)
+		# a car, straight at it
+		var car: Node3D = main._server_spawn({"id": CAR, "xform": Transform3D(Basis.looking_at(-Vector3(way.x, 0, way.y), Vector3.UP), Vector3(from.x, _hp(from) + 0.8, from.y))}, 1)
+		await _wait(1.5)
+		for side in [-1.8, 1.8, -2.4, 2.4]:
+			me.velocity = Vector3.ZERO
+			me.global_position = car.to_global(Vector3(side, 0.5, 0.0))
+			await _wait(0.5)
+			me._use()
+			await _wait(1.0)
+			if me.vehicle == car:
+				break
+		var got_in: bool = me.vehicle == car
+		var drove := -INF
+		var t := 0.0
+		while got_in and t < 14.0:
+			var pos := Vector2(car.global_position.x, car.global_position.z)
+			var on: float = (pos - c).dot(way)
+			drove = maxf(drove, on)
+			var want := (c + way * (on + 25.0) - pos).normalized()
+			var err := atan2(want.dot(Vector2(car.global_basis.x.x, car.global_basis.x.z).normalized()), want.dot(Vector2(car.global_basis.z.x, car.global_basis.z.z).normalized()))
+			me.auto_drive = Vector3(0.7 if car.linear_velocity.length() < 13.0 else 0.0, clampf(err * 2.0, -1.0, 1.0), 0.0)
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+		me.auto_drive = Vector3.ZERO
+		if me.vehicle != null:
+			me._use()
+			await _wait(1.0)
+		car.queue_free()
+		var ok := got_in and walked > -2.0 and walked < 2.2 and drove > -6.0 and drove < 5.0 and bank >= 12.0
+		var note := "(%.0f, %.0f): on foot to %.1f m, a car to %.1f m of the road's end, the bank's top %.0f m on%s" % [c.x, c.y, walked, drove, bank, "" if got_in else ", NEVER IN THE CAR"]
+		notes.append(note)
+		if not ok:
+			bad.append(note)
+	_say(bad.is_empty(), "A8 the closed roads: %d ends of %d stop a car and a person: %s" % [closed.size() - bad.size(), closed.size(), "; ".join(notes)])
+	await _traffic()
+
+
+## Traffic and people let onto the roads beside each closed end in turn: whoever comes to it must turn back there.
+func _traffic() -> void:
+	var past: Array = []
+	var came := 0
+	var back := 0
+	var seen_n := 0
+	var walkers_n := 0
+	for e: Array in closed:
+		var c: Vector2 = e[0]
+		var way: Vector2 = e[1]
+		var stand := c - way * 45.0 + Vector2(-way.y, way.x) * 14.0
+		await _put(Vector3(stand.x, _hp(stand) + 0.3, stand.y), Vector3(way.x, 0, way.y))
+		Rules.set_value("base:traffic", 10)
+		Rules.set_value("base:pedestrians", 10)
+		var to_it := {}
+		var turned := {}
+		var seen := {}
+		var t := 0.0
+		while t < 240.0 and turned.size() < 2:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			for a: Dictionary in Hooks.get_node("base_ambient").cars:
+				var v: Node3D = a["node"]
+				if not is_instance_valid(v):
+					continue
+				var p := Vector2(v.global_position.x, v.global_position.z)
+				if p.distance_to(c) > 250.0:
+					continue
+				var id := v.get_instance_id()
+				seen[id] = true
+				var on := (p - c).dot(way)
+				if _in_cut(p) > 0.0 or (on > 4.0 and absf((p - c).dot(Vector2(-way.y, way.x))) < 8.0 and on < 60.0):
+					if past.size() < 5:
+						past.append("a car at (%.0f, %.0f)" % [p.x, p.y])
+				if a["b"] == _corner(c) and on > -30.0:
+					to_it[id] = true
+				if to_it.has(id) and a["a"] == _corner(c) and on < -30.0:
+					turned[id] = true
+			if int(t * 60.0) % 30 == 0:
+				for w in get_tree().get_nodes_in_group("npcs"):
+					var p := Vector2(w.global_position.x, w.global_position.z)
+					if p.distance_to(c) < 250.0:
+						walkers_n += 1
+						if _in_cut(p) > 0.0 and past.size() < 5:
+							past.append("a walker at (%.0f, %.0f)" % [p.x, p.y])
+		Rules.set_value("base:traffic", 0)
+		Rules.set_value("base:pedestrians", 0)
+		await _wait(3.0)
+		print("OXARM A8t at (%.0f, %.0f): %d cars seen, %d came to the end, %d turned back, in %.0f s" % [c.x, c.y, seen.size(), to_it.size(), turned.size(), t])
+		came += to_it.size()
+		back += turned.size()
+		seen_n += seen.size()
+	_say(past.is_empty() and came >= 1 and back >= 1, "A8t traffic at the closed ends: %d cars seen, %d came to an end, %d of them seen driving back; %d sights of people near; past an end or in the water: %s" % [
+		seen_n, came, back, walkers_n, "none" if past.is_empty() else "; ".join(past)])
+
+
+func _corner(p: Vector2) -> Vector2i:
+	return Vector2i(roundi(p.x / city.cell_size + 0.5), roundi(p.y / city.cell_size + 0.5))
 
 
 # ---- the rest -----------------------------------------------------------------------------------------------------------
@@ -559,7 +789,11 @@ func _wait(seconds: float) -> void:
 
 
 func _end() -> void:
-	var want := 5 if "--oxarm-only=ground" in OS.get_cmdline_user_args() else 8
+	var want := 5 if "--oxarm-only=ground" in OS.get_cmdline_user_args() else 8 + int(not walls.is_empty()) + 2 * int(not closed.is_empty())
+	if "--oxarm-only=roads" in OS.get_cmdline_user_args():
+		want = 2
+	if "--oxarm-only=walls" in OS.get_cmdline_user_args():
+		want = 1
 	print("OXGATE_ARM_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)

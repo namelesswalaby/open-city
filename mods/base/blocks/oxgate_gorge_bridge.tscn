@@ -1,8 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gorge_bridge.glb" id="bridge"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 
 [sub_resource type="StandardMaterial3D" id="gate_mat"]
 albedo_color = Color(0.168627, 0.188235, 0.2, 1)
@@ -29,6 +30,15 @@ height = 0.0
 metadata/pad = false
 metadata/deck_rail = true
 metadata/about = "Main Street's bridge, all the road does not draw: girders, piers, railings, lamps and the stone landing at the stair's head (art/oxgate_gorge_bridge.py). The road's own rail and piers are off there (the look main_street_bridge), so this is what keeps a car on the deck."
+
+[node name="NightLit" type="Node3D" parent="Bridge"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "lamp"
+share = 1.0
+glass = Color(0.953, 0.894, 0.698, 1)
+lamp = Color(1, 0.93, 0.8, 1)
+power = 1.6
 
 [node name="LiftGate" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.0, 0, -39.18000000000029)

@@ -319,7 +319,8 @@ def porch_square(at):
                 elif e == "grass":
                     q["cars"].append((x - 4.0, s * (LOT - 2.2), "e", (no + at[0]) % 6))
                 elif e == "sale":
-                    q["extras"].append(("Sale%d" % no, "kit_yard_sale", x - 3.6, s * (LOT - 2.6), side))
+                    # (on a north lot it is turned round, its long side to the walk: half a metre more, the tables being solid)
+                    q["extras"].append(("Sale%d" % no, "kit_yard_sale", x - (4.1 if side == "n" else 3.6), s * (LOT - 2.6), side))
                 elif e == "bed" and at in PORCH_SOUTH:       # dug in the ground: the painted raised bed is on the painters' hold list
                     lay("Bed%d" % no, lot - 5.2, s * 8.0, lot - 1.9, s * 10.2, SOIL)
                 else:

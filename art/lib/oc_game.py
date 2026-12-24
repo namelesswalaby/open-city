@@ -70,6 +70,24 @@ class Build:
         """Something solid that is not drawn."""
         self.box(c, s, self.first, solid=True, seen=False)
 
+    def hit_gable(self, w, d, foot, eave, ridge, run, y_top, y_bot, thick, end):
+        """The solid of a small shut house with its ridge along z: the walls and gables as one body (w x d metres, its
+        walls to `eave`, its gables to `ridge`), and the two slopes of its roof where they are drawn, so a person stands
+        on the tiles and not on a flat lid over them. Each slope is the beam drawn from (0, y_top) to (run, y_bot), `thick`
+        through; end: how far it reaches each way along z."""
+        w, d = w / 2.0, d / 2.0
+        fall, long = (y_top - y_bot) / run, math.hypot(run, y_top - y_bot)
+        up = thick / 2.0 * long / run                        # from the beam's middle to its top, straight up
+        half = run + thick / 2.0 * (y_top - y_bot) / long
+        top, tip = y_top + up, y_top + up - fall * half
+        self.extrude([(0.0, d), (0.0, -d)], [(-w, foot), (w, foot), (w, eave), (0.0, ridge), (-w, eave)], self.first, solid=True, seen=False)
+        for s in (-1, 1):
+            edge = [(0.0, -end), (s * half, -end), (s * half, end), (0.0, end)]
+            ys = [top, tip, tip, top]
+            if s > 0:
+                edge, ys = edge[::-1], ys[::-1]
+            self.slab(edge, 0, 0, self.first, solid=True, seen=False, top_y=ys, bottom_y=[y - 2.0 * up for y in ys])
+
     def beam(self, a, b, width, height, material, solid=False, seen=True):
         """A box between two game points; `width` is across and level, `height` the other way."""
         self.first = self.first or material

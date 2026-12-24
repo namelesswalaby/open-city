@@ -1,7 +1,7 @@
 """Saturday's yard sale, painted: two folding tables of somebody's things, the clothes rack, a bike and the sign.
 
 Today's size (art/kit_yard_sale.py). The household is clearing out: baby things, records, a lamp, coats nobody will wear.
-The cardboard sign is lettered by hand, with a price gone down once. No solid shape.
+The cardboard sign is lettered by hand, with a price gone down once. Solid as today's: the two tables.
 
 Run with:  python3 art/build.py kit_yard_sale_painted
 """
@@ -153,4 +153,4 @@ def model(t, p, st, far):
 
 ot.build(__file__, "kit_yard_sale", {"": dict(seed=659)}, paint, model,
          "A yard sale: two folding tables of things, moving boxes, a lamp, a rack of coats, a bicycle and a hand-lettered "
-         "cardboard sign (+Z to road).", solid_shape=False)
+         "cardboard sign (+Z to road).")

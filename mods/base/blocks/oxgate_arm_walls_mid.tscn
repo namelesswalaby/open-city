@@ -1,0 +1,98 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_arm_wall_stair.glb" id="stair"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_arm_wall.glb" id="wall"]
+
+[sub_resource type="ConvexPolygonShape3D" id="West_wall"]
+points = PackedVector3Array(-5.000, -4.700, -50.000, -5.000, 4.100, -50.000, -5.000, -4.700, 50.000, -5.000, 4.100, 50.000, -5.700, -4.700, -50.000, -5.700, 4.100, -50.000, -5.700, -4.700, 50.000, -5.700, 4.100, 50.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="West_top"]
+points = PackedVector3Array(-4.880, 3.820, -50.000, -4.880, 4.100, -50.000, -4.880, 3.820, 50.000, -4.880, 4.100, 50.000, -8.500, 3.820, -50.000, -8.500, 4.100, -50.000, -8.500, 3.820, 50.000, -8.500, 4.100, 50.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="West_stair"]
+points = PackedVector3Array(-3.000, -4.700, -19.350, -3.000, -1.700, -19.350, -3.000, -4.700, -28.650, -3.000, 4.100, -28.650, -5.000, -4.700, -19.350, -5.000, -1.700, -19.350, -5.000, -4.700, -28.650, -5.000, 4.100, -28.650)
+
+[sub_resource type="ConvexPolygonShape3D" id="West_landing"]
+points = PackedVector3Array(-3.000, -4.700, -30.650, -3.000, 4.100, -30.650, -3.000, -4.700, -28.650, -3.000, 4.100, -28.650, -5.000, -4.700, -30.650, -5.000, 4.100, -30.650, -5.000, -4.700, -28.650, -5.000, 4.100, -28.650)
+
+[sub_resource type="ConvexPolygonShape3D" id="East_wall"]
+points = PackedVector3Array(35.000, -4.700, -50.000, 35.000, 4.100, -50.000, 35.000, -4.700, 50.000, 35.000, 4.100, 50.000, 35.700, -4.700, -50.000, 35.700, 4.100, -50.000, 35.700, -4.700, 50.000, 35.700, 4.100, 50.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="East_top"]
+points = PackedVector3Array(34.880, 3.820, -50.000, 34.880, 4.100, -50.000, 34.880, 3.820, 50.000, 34.880, 4.100, 50.000, 38.500, 3.820, -50.000, 38.500, 4.100, -50.000, 38.500, 3.820, 50.000, 38.500, 4.100, 50.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="East_stair"]
+points = PackedVector3Array(33.000, -4.700, 19.350, 33.000, -1.700, 19.350, 33.000, -4.700, 28.650, 33.000, 4.100, 28.650, 35.000, -4.700, 19.350, 35.000, -1.700, 19.350, 35.000, -4.700, 28.650, 35.000, 4.100, 28.650)
+
+[sub_resource type="ConvexPolygonShape3D" id="East_landing"]
+points = PackedVector3Array(33.000, -4.700, 28.650, 33.000, 4.100, 28.650, 33.000, -4.700, 30.650, 33.000, 4.100, 30.650, 35.000, -4.700, 28.650, 35.000, 4.100, 28.650, 35.000, -4.700, 30.650, 35.000, 4.100, 30.650)
+
+[node name="oxgate_arm_walls_mid" type="Node3D"]
+script = ExtResource("block")
+title = "The smaller arm, between its walls"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false, "ways_through": true}
+metadata/about = "Written by tools/make_oxgate_arm.py: change the tool and run it with --write."
+
+[node name="Walls" type="Node3D" parent="."]
+script = ExtResource("stand_at")
+height = 0.0
+metadata/pad = false
+
+[node name="West1" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.00, 0, -37.50)
+
+[node name="West2" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.00, 0, -12.50)
+
+[node name="West3" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.00, 0, 12.50)
+
+[node name="West4" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.00, 0, 37.50)
+
+[node name="WestStair" parent="Walls" instance=ExtResource("stair")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.00, 0, -25.00)
+
+[node name="East6" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.00, 0, -37.50)
+
+[node name="East7" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.00, 0, -12.50)
+
+[node name="East8" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.00, 0, 12.50)
+
+[node name="East9" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.00, 0, 37.50)
+
+[node name="EastStair" parent="Walls" instance=ExtResource("stair")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.00, 0, 25.00)
+
+[node name="Solid" type="StaticBody3D" parent="Walls"]
+
+[node name="West_wall" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("West_wall")
+
+[node name="West_top" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("West_top")
+
+[node name="West_stair" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("West_stair")
+
+[node name="West_landing" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("West_landing")
+
+[node name="East_wall" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("East_wall")
+
+[node name="East_top" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("East_top")
+
+[node name="East_stair" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("East_stair")
+
+[node name="East_landing" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("East_landing")

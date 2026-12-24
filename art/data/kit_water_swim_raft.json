@@ -1,0 +1,57 @@
+{
+  "model": "kit_water_swim_raft",
+  "file": "mods/base/models/kit_water_swim_raft.glb",
+  "bytes": 56444,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.13,
+  "triangles": 1096,
+  "size_m": [
+    8.162,
+    7.481,
+    9.556
+  ],
+  "roles": [
+    "board_white",
+    "drum_blue",
+    "iron",
+    "plank",
+    "timber_dark"
+  ],
+  "notes": "Oxgate lake swimming raft (`kit_water_swim_raft`, zero on water's surface under deck middle): 6.00 x 4.80 m plank deck at y = +0.45 m on eight smooth round 12-sided steel drums (0.58 x 0.88 m, half under water; two solid boxes), asymmetric 1.80 m square diving stand at y = +3.00 m on four posts (railed on three sides, open over +X water) reached by a 10-step stair (0.255 m rise, 0.25 m out), 0.50 m springboard projecting 1.80 m over -Z water at y = +0.60 m, and two 4.5 cm slanted anchor-chain bars to y = -5.50 m.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_swim_raft",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 832,
+      "roles": [
+        "timber_dark",
+        "plank",
+        "drum_blue",
+        "board_white",
+        "iron"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "plank"
+      ]
+    }
+  ]
+}

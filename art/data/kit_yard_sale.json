@@ -1,11 +1,11 @@
 {
   "model": "kit_yard_sale",
   "file": "mods/base/models/kit_yard_sale.glb",
-  "bytes": 30116,
+  "bytes": 31752,
   "blender": "5.3.0",
-  "built": "2026-12-16",
+  "built": "2026-12-23",
   "build_seconds": 0.08,
-  "triangles": 400,
+  "triangles": 424,
   "size_m": [
     3.98,
     2.424,
@@ -26,7 +26,7 @@
     "table_top",
     "wood_stake"
   ],
-  "notes": "Oxgate edge cul-de-sac yard sale (`kit_yard_sale`): two plastic-top folding tables on steel legs, four cardboard moving boxes, ceramic lamp with flared shade, tubular clothes rack with three hanging garments, upright bicycle, and a staked blank cardboard yard-sale sign (`sign_panel`). Origin on ground at middle, +Z to road. One seen part, NO collider.",
+  "notes": "Oxgate edge cul-de-sac yard sale (`kit_yard_sale`): two plastic-top folding tables on steel legs, four cardboard moving boxes, ceramic lamp with flared shade, tubular clothes rack with three hanging garments, upright bicycle, and a staked blank cardboard yard-sale sign (`sign_panel`). Origin on ground at middle, +Z to road. The two tables are solid, a plain box each.",
   "markers": [],
   "parts": [
     {
@@ -53,6 +53,20 @@
         "bike_frame",
         "wood_stake",
         "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "table_top"
       ]
     }
   ]

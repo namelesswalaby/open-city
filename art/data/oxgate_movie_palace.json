@@ -1,11 +1,11 @@
 {
   "model": "oxgate_movie_palace",
   "file": "mods/base/models/oxgate_movie_palace.glb",
-  "bytes": 183008,
+  "bytes": 189536,
   "blender": "5.3.0",
-  "built": "2026-12-14",
-  "build_seconds": 0.14,
-  "triangles": 3108,
+  "built": "2026-12-23",
+  "build_seconds": 0.1,
+  "triangles": 3228,
   "size_m": [
     32.4,
     38.94,
@@ -80,7 +80,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 468,
+      "triangles": 588,
       "roles": [
         "terracotta"
       ]

@@ -12,7 +12,7 @@ everything in a table is in the map's own metres. To add a piece: its table, and
       The bottling hall (a later piece) starts at z 8543: BOTTLING stays bare. The works lane goes on south from z 8550 with it.
 
     python tools/make_oxgate_works_west.py      writes the squares and their checks: OXGATE_WORKS_WEST: PASS or FAIL
-    --break=lot | overlap | lane | door | landing | rail | cars | street | cell | bridge | truck | conveyor | level | post      made faults: each must
+    --break=lot | overlap | lane | door | landing | rail | cars | street | cell | bridge | truck | conveyor | level | post | dark      made faults: each must
                                                   FAIL, and nothing is written
 
 tools/make_region.py puts the squares, their streets and their level ground on the map. A model with no painting yet is named once,
@@ -27,6 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_oxgate_main as M                                # noqa: E402  (its colours, how a thing is put in a scene)
+import all_or_nothing  # noqa: E402
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 import plan_oxgate_flats as F                               # noqa: E402
 
@@ -269,7 +270,8 @@ def square(nm):
     return q
 
 
-def write(nm):
+def scene(nm):
+    """A square as text, dressed in its paintings, and what it costs as first made and painted. Nothing is written here."""
     (at, n), q = squares()[nm], square(nm)
     P, no = PIECES[n], list(squares()).index(nm)
     one = lambda v: ("%.2f" % v).rstrip("0").rstrip(".")
@@ -309,8 +311,7 @@ def write(nm):
     for k, (g, x, z, f) in enumerate(q["things"]):
         o += ['[node name="Thing%d" type="Node3D" parent="Vehicles"]' % (k + 1), put(f, x, z, 0.1), 'script = ExtResource("spawn")', 'thing = "%s"' % g, '']
     text = oxgate_painted.dress(nm, "\n".join(o))
-    open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
-    return [oxgate_painted.cost(b[1] for b in oxgate_painted.buildings(t)) for t in ("\n".join(o), text)]
+    return text, [oxgate_painted.cost(b[1] for b in oxgate_painted.buildings(t)) for t in ("\n".join(o), text)]
 
 
 def from_line(b, line):
@@ -448,18 +449,20 @@ def check():
         ok("at most %d parked cars a square" % CARS_MOST, max(many.values(), default=0) <= CARS_MOST, "%d in all" % len(cars))
         most = max(len(square(nm)["paint"]) for nm, (_, k) in squares().items() if k == n)
         ok("at most 40 painted rectangles a square", most <= 40, "%d" % most)
+    if not bad:                                             # every painting's windows light at night, near and far: asked of the scenes before one is put in place
+        made = {nm: scene(nm) for nm in squares()}
+        placed = {b[1] for text, _ in made.values() for b in oxgate_painted.buildings(text) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row", "glass_warehouse"))}
+        listed = json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"] if BREAK != "dark" else {}
+        dark = sorted(g for p in placed for g in (p, p + "_far") if not listed.get(g, {}).get("lit", {}).get("windows"))
+        ok("every painting's windows are listed", not dark, "%d paintings, near and far" % len(placed) if not dark else "%s: run tools/make_painted_json.py --add" % dark)
     if not bad and not BREAK:
+        bad += all_or_nothing.put({os.path.join(OUT, nm + ".tscn"): text for nm, (text, _) in made.items()})
         for n in ON:
-            cost = [write(nm) for nm, (_, k) in squares().items() if k == n]
+            cost = [made[nm][1] for nm, (_, k) in squares().items() if k == n]
             P = PIECES[n]
             print("piece %d: %d squares, %d buildings, %d homes, %d marked spaces, %d vehicles; %d triangles in %d surfaces as first made, %d in %d painted" % (
                 n, len(cost), len(P["buildings"]), P.get("homes", 0), 12 * sum(p[0] == BAYS for p in P["props"]), len(P["cars"]),
                 sum(c[0][0] for c in cost), sum(c[0][1] for c in cost), sum(c[1][0] for c in cost), sum(c[1][1] for c in cost)))
-    if not bad:                                             # as the scenes are on disk: every painting's windows light at night, near and far
-        placed = {b[1] for nm in squares() for b in oxgate_painted.buildings(oxgate_painted.read(nm)) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row", "glass_warehouse"))}
-        listed = json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"]
-        dark = sorted(g for p in placed for g in (p, p + "_far") if not listed.get(g, {}).get("lit", {}).get("windows"))
-        ok("every painting's windows are listed", not dark, "%d paintings, near and far" % len(placed) if not dark else "%s: run tools/make_painted_json.py --add" % dark)
     print("OXGATE_WORKS_WEST: %s" % ("PASS (%d squares)" % len(ours) if not bad else "FAIL (%s)" % "; ".join(sorted(set(bad)))))
     return not bad
 

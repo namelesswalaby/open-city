@@ -157,15 +157,15 @@ def build():
 
     # Prominent BLANK SIGN BAND (`sign_panel`, 7.60 x 0.90 m) directly above the front canopy & door!
     b.box((0.0, 3.84, FRONT_Z + 0.06), (7.60, 0.84, 0.10), m["sign_panel"])
-    b.box((0.0, PARAPET_Y + 0.07, FRONT_Z - T / 2.0), (WX + 0.08, 0.14, T + 0.10), m["chrome"])
-    b.box((0.0, PARAPET_Y + 0.07, N + T / 2.0), (WX + 0.08, 0.14, T + 0.10), m["chrome"])
+    b.box((0.0, PARAPET_Y + 0.07, FRONT_Z - T / 2.0), (WX + 0.08, 0.14, T + 0.10), m["chrome"], solid=True)
+    b.box((0.0, PARAPET_Y + 0.07, N + T / 2.0), (WX + 0.08, 0.14, T + 0.10), m["chrome"], solid=True)
     for sx in (W + T / 2.0, E - T / 2.0):
-        b.box((sx, PARAPET_Y + 0.07, (N + FRONT_Z) / 2.0), (T + 0.10, 0.14, FRONT_Z - N), m["chrome"])
+        b.box((sx, PARAPET_Y + 0.07, (N + FRONT_Z) / 2.0), (T + 0.10, 0.14, FRONT_Z - N), m["chrome"], solid=True)
 
     # Flat Roof inside Parapets + Streamlined Clerestory/Vent Hood & Rooftop HVAC
     b.box((0.0, ROOF_Y - 0.10, (N + FRONT_Z) / 2.0), (WX - 2 * T, 0.24, FRONT_Z - N - 2 * T), m["roof"], solid=True)
-    b.box((0.0, ROOF_Y + 0.50, -5.60), (2.40, 0.95, 1.90), m["steel_dark"])
-    b.box((0.0, ROOF_Y + 0.35, 1.50), (3.20, 0.65, 8.60), m["steel"])
+    b.box((0.0, ROOF_Y + 0.50, -5.60), (2.40, 0.95, 1.90), m["steel_dark"], solid=True)
+    b.box((0.0, ROOF_Y + 0.35, 1.50), (3.20, 0.65, 8.60), m["steel"], solid=True)
 
     # --- 4. Walkable Diner Interior: Corner Booths, Long Lunch Counter + Stools, Clear 2.70 m Aisle ---
     # Overhead warm fluorescent diner ceiling fixtures

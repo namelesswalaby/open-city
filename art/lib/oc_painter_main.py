@@ -2253,6 +2253,32 @@ def plug(solid, x0, x1, y0, y1, z0, z1):
 NOW_GLASS = False                                            # what the next Front is
 
 
+def roof_level(faces, low=3.0):
+    """The highest flat level that covers a good part of the plan: faces is [(height, area)] of what looks straight up."""
+    sums = {}
+    for y, area in faces:
+        if y > low:
+            sums[round(y, 2)] = sums.get(round(y, 2), 0.0) + area
+    big = max(sums.values(), default=0.0)
+    return max((y for y, area in sums.items() if area > 0.5 * big), default=None)
+
+
+def level_with(k, solid, name):
+    """The roof that is seen must lie on the solid's, or people stand over it or sink in it (2026-12-23: five shops drew
+    theirs 12 cm low, at the middle of the old model's roof slab instead of its top)."""
+    drawn = []
+    for pts, _uv, _tint, _role in k.quads:
+        ys = [q[1] for q in pts]
+        if max(ys) - min(ys) < 0.001:
+            area = 0.5 * sum(pts[i][2] * pts[(i + 1) % 4][0] - pts[(i + 1) % 4][2] * pts[i][0] for i in range(4))
+            if area > 0:
+                drawn.append((ys[0], area))
+    below = [(sum(solid.data.vertices[v].co.z for v in q.vertices) / len(q.vertices), q.area) for q in solid.data.polygons if q.normal.z > 0.99]
+    seen, stood = roof_level(drawn), roof_level(below)
+    if seen is None or stood is None or abs(seen - stood) > 0.03:
+        raise SystemExit("%s: its roof is drawn at %s m and its solid is at %s m. Draw it on the solid." % (name, seen, stood))
+
+
 def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, strength=0.58, far=None, tail="", mirror=False, west=False, block=None, own=None, plugs=(), usual=30):
     """Everything one front is: for each depth the shop and its far version, painted and see-through (KINDS).
     west: the old model has its side street on the west already: the shape is made the first way round and turned over, the
@@ -2285,6 +2311,7 @@ def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, s
                 plug(solid, *q)
             NOW_GLASS = glass
             k = shape(sheet, p, name, deep, turn)
+            level_with(k, solid, name)
             if glass:
                 k.open_up()
             k.bake(strength=strength)

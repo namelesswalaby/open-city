@@ -106,6 +106,7 @@ import make_oxgate_streets  # noqa: E402  (Oxgate's streets of homes, each a lin
 import make_oxgate_works_west  # noqa: E402  (Oxgate's glass works' way out and the dark mills: docs/towns/oxgate.md, detail drawings 2 and 3)
 import make_oxgate_river  # noqa: E402  (Oxgate's river at Main: the gorge and Main Street's bridge over it, docs/towns/oxgate_slice.md section 3)
 import make_oxgate_water  # noqa: E402  (Oxgate's open water along the south, a piece at a time: docs/towns/oxgate_brief.md section 1)
+import make_oxgate_bigriver  # noqa: E402  (Oxgate's big river, W1 to W3, dug from the gorge's north end: cards R01 to R03)
 import make_oxgate_arm  # noqa: E402  (Oxgate's smaller arm of water, S1 to S8, dug beside the lake on a branch of its own)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
@@ -3436,6 +3437,9 @@ def build():
     arm = make_oxgate_arm.IN_THE_MAP
     if arm:
         make_oxgate_arm.lower(H, out_rivers)  # (Oxgate's smaller arm: after the lake's, so a seam between them is the arm's to dig)
+    bigriver = make_oxgate_bigriver.IN_THE_MAP
+    if bigriver:
+        make_oxgate_bigriver.lower(H, out_rivers)  # (Oxgate's big river: no corner goes down, see its docstring)
     rows = [[H[(i, j)] for i in range(i_lo, i_hi + 1)] for j in range(j_lo, j_hi + 1)]
     squares =[(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
     squares += [tuple(c["at"]) for c in HAND_CELLS]
@@ -3501,7 +3505,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads() + make_oxgate_campus.roads() + make_oxgate_works_west.roads() + make_oxgate_quad.roads() + make_oxgate_streets.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks(river_road["run"], land) if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + make_oxgate_college.earthworks() + make_oxgate_highway.earthworks(),
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks(river_road["run"], land) if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + (make_oxgate_bigriver.earthworks(H, out_rivers) if bigriver else []) + make_oxgate_college.earthworks() + make_oxgate_highway.earthworks(),
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],

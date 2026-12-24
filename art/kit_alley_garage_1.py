@@ -92,8 +92,9 @@ def build():
         for sz in (N, S):
             b.box((sx, (FLOOR_Y + EAVE_Y) / 2.0, sz), (0.12, EAVE_Y - FLOOR_Y, 0.12), m["trim"])
 
-    # Single compact solid bounding collider (`solid-colonly`)
-    b.hit((0.0, 1.85, 0.0), (WX + 0.08, 3.80, WZ + 0.08))
+    # The solid (`solid-colonly`): the shut walls and gables, and the two slopes where they are drawn. (Until 2026-12-23 one
+    # box as tall as the ridge: a person on the roof stood on a flat lid, a metre over the eaves.)
+    b.hit_gable(WX + 0.08, WZ + 0.08, -0.05, EAVE_Y, RIDGE_Y, run_x, y_top, y_bot, 0.14, WZ / 2.0 + 0.24)
 
     notes = (
         "Back-Alley Yard Kit: One-Car Detached Alley Garage (`kit_alley_garage_1`, 3.60 x 6.50 m, "

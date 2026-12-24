@@ -1,5 +1,7 @@
 # The Gemini desktop app's standing pack
 
+**From 2026-12-23 the manager is Emmett**, the chat on the Windows PC (`CLAUDE.md`, "How work reaches you"). Where this file says Dave, read Emmett. Emmett's standing job for the researcher: `USE_2_research_technique_watch.md`.
+
 ## Who hands you work (walaby, 2026-12-22: "Yes, you run it", to Dave)
 
 The full stop of 20 December is over. **Dave, the manager, hands out the work**: a row to you in the New Crucible's Log, or a section of this file that Dave wrote. That comes before anything older below. Nothing for you there: say so in the Log, and don't sit still.

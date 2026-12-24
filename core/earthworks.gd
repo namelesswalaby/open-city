@@ -119,14 +119,15 @@ static func depth_in(line: PackedVector2Array, p: Vector2) -> float:
 	for i in n:
 		best = minf(best, p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[(i + 1) % n])))
 	var d := sqrt(best)
-	return d if Geometry2D.is_point_in_polygon(p, line) else -d
+	return d if inside(line, p) else -d
 
 
 ## Square k's plan: [any bare (bool), [[bare, first level's step, level steps, ramp steps, the
 ## first level's place in the steps or -1], ...]], only what reaches the square. A level's step:
 ## [how, y, face, line, near edges, whole, tiles, tiles' near edges, the square's corner, a
-## tile's size]: whole is t for the whole square, or -1; each tile's the same for the tile, its
-## near edges the edges within `face` of it. A ramp's: [half, run, near segment indices].
+## tile's size, tiles' sides, tiles' own edges]: whole is t for the whole square, or -1; each tile's the
+## same for the tile, its near edges the edges within `face` of it; its side is 1 when its middle is inside
+## the line, its own edges the near ones that come into it. A ramp's: [half, run, near segment indices].
 func plan(k: Vector2i) -> Array:
 	var got = _plans.get(k)
 	if got != null:
@@ -273,36 +274,85 @@ static func _level_step(l: Dictionary, face: float, rect: Rect2) -> Array:
 	var whole := -1.0
 	var tiles := PackedFloat32Array()
 	var tile_near: Array = []
+	var sides := PackedByteArray()
+	var tile_own: Array = []
 	var size := rect.size.x / TILES
 	if near.is_empty():           # no edge within face of the square: all of it inside (1) or outside (0)
-		whole = 1.0 if _inside(rect.get_center(), rect.size.x, line) else 0.0
+		whole = 1.0 if inside(line, rect.get_center()) else 0.0
 	else:
 		tiles.resize(TILES * TILES)
+		sides.resize(TILES * TILES)
+		# (the edges sorted out by row and then by column before one is asked of a tile: a plan is made on the main
+		# thread, and where many lines come near a square, as in the gorge, this is most of its cost)
+		var m := near.size() >> 1
+		var x_lo := PackedFloat64Array()
+		var x_hi := PackedFloat64Array()
+		var z_lo := PackedFloat64Array()
+		var z_hi := PackedFloat64Array()
+		for e in m:
+			var a := near[e * 2]
+			var b := near[e * 2 + 1]
+			x_lo.append(minf(a.x, b.x))
+			x_hi.append(maxf(a.x, b.x))
+			z_lo.append(minf(a.y, b.y))
+			z_hi.append(maxf(a.y, b.y))
+		var off := face + 0.02
 		for j in TILES:
+			var across := crossings(line, rect.position.y + (j + 0.5) * size)
+			var z0 := rect.position.y + j * size
+			var row := PackedInt32Array()
+			for e in m:
+				if z_hi[e] >= z0 - off and z_lo[e] <= z0 + size + off:
+					row.append(e)
 			for i in TILES:
+				var x0 := rect.position.x + i * size
 				var tile := Rect2(rect.position + Vector2(i, j) * size, Vector2(size, size))
 				var grown_tile := tile.grow(face + 0.01)
+				var own_tile := tile.grow(0.01)
 				var mine := PackedVector2Array()
-				for n2 in range(0, near.size(), 2):
-					var a := near[n2]
-					var b := near[n2 + 1]
+				var own := PackedVector2Array()
+				for e in row:
+					if x_hi[e] < x0 - off or x_lo[e] > x0 + size + off:
+						continue
+					var a := near[e * 2]
+					var b := near[e * 2 + 1]
 					if _segment_meets(a, b, grown_tile):
 						mine.append(a)
 						mine.append(b)
+						if x_hi[e] >= x0 - 0.02 and x_lo[e] <= x0 + size + 0.02 and _segment_meets(a, b, own_tile):
+							own.append(a)
+							own.append(b)
 				tile_near.append(mine)
-				tiles[j * TILES + i] = -1.0 if not mine.is_empty() else (1.0 if _inside(tile.get_center(), size, line) else 0.0)
-	return [l["how"], l["y"], face, line, near, whole, tiles, tile_near, rect.position, size]
+				tile_own.append(own)
+				var past := 0
+				for x in across:
+					past += int(x > rect.position.x + (i + 0.5) * size)
+				sides[j * TILES + i] = past & 1
+				# (no edge in the tile: all of it is on its middle's side, and outside nothing is to be worked out)
+				tiles[j * TILES + i] = -1.0 if not own.is_empty() or (past & 1 == 1 and not mine.is_empty()) else float(past & 1)
+	return [l["how"], l["y"], face, line, near, whole, tiles, tile_near, rect.position, size, sides, tile_own]
 
 
-## Is a place of a tile that no edge comes near inside the line? Geometry2D.is_point_in_polygon triangulates the
-## polygon, and on a long line (the Oxgate water's, 397 places) the triangulation can hold a sliver outside it, so
-## that one tile in a thousand answered "inside" (a dry place painted as water on the big map, at (-3580, 9780)).
-## All of such a tile is on one side, so two other places of it are asked too, and the answer is the two that agree.
-static func _inside(c: Vector2, size: float, line: PackedVector2Array) -> bool:
-	var a := Geometry2D.is_point_in_polygon(c, line)
-	if a == Geometry2D.is_point_in_polygon(c + Vector2(0.31, 0.17) * size, line):
-		return a
-	return Geometry2D.is_point_in_polygon(c + Vector2(-0.23, 0.29) * size, line)
+## Where a closed line crosses the level z: the x of each crossing. An edge has its lower end and not its upper one, so
+## a corner exactly at z is crossed once or not at all. (Not Geometry2D.is_point_in_polygon, which is wrong at the odd
+## place: one such answer left a corner of the ground at the height of the land before the cut, or cut dry land to the bed.)
+static func crossings(line: PackedVector2Array, z: float) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	var a := line[line.size() - 1]
+	for b in line:
+		if (a.y > z) != (b.y > z):
+			out.append(a.x + (z - a.y) * (b.x - a.x) / (b.y - a.y))
+		a = b
+	return out
+
+
+## Is p inside a closed line? (The whole line is gone through, some 30 microseconds for 500 places: not for every
+## place of the ground; _t() asks its tile.)
+static func inside(line: PackedVector2Array, p: Vector2) -> bool:
+	var past := 0
+	for x in crossings(line, p.y):
+		past += int(x > p.x)
+	return past & 1 == 1
 
 
 ## Does a segment come into a rectangle (or within it)? Clipped against it, Liang-Barsky.
@@ -343,8 +393,23 @@ static func _t(step: Array, p: Vector2) -> float:
 	var tiles: PackedFloat32Array = step[6]
 	if tiles[at] >= 0.0:
 		return tiles[at]
-	var line: PackedVector2Array = step[3]
-	if not Geometry2D.is_point_in_polygon(p, line):
+	# The side p is on: its tile's middle's, turned over at each of the tile's own edges met on the way there, along x
+	# and then along z.
+	var side: int = step[10][at]
+	var own: PackedVector2Array = step[11][at]
+	if not own.is_empty():
+		var mx := corner.x + (at % TILES + 0.5) * size
+		var mz := corner.y + (at / TILES + 0.5) * size
+		for i in range(0, own.size(), 2):
+			var a := own[i]
+			var b := own[i + 1]
+			if (a.y > p.y) != (b.y > p.y):
+				var x := a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y)
+				side ^= int((x > p.x) != (x > mx))
+			if (a.x > mx) != (b.x > mx):
+				var z := a.y + (mx - a.x) * (b.y - a.y) / (b.x - a.x)
+				side ^= int((z > p.y) != (z > mz))
+	if side == 0:
 		return 0.0
 	var near: PackedVector2Array = step[7][at]
 	var best := INF
@@ -405,17 +470,16 @@ func bare_at(x: float, z: float) -> bool:
 	var k := Vector2i(roundi(x / cs), roundi(z / cs))
 	if not touch.has(k):
 		return false
-	for e: Dictionary in list:
-		if e["bare"] and Geometry2D.is_point_in_polygon(Vector2(x, z), e["levels"][0]["line"]):
-			return true
-	return false
+	return bare_t(plan(k), x, z) > 0.0      # (asked for each planted thing: the plan knows it, the line is not gone through)
 
 
 ## The bare earthwork whose first line holds square k's middle, or {}: its land takes the field.
 func bare_square(k: Vector2i) -> Dictionary:
 	if not touch.has(k):
 		return {}
+	var mid := Vector2(k.x * cs, k.y * cs)
 	for e: Dictionary in list:
-		if e["bare"] and Geometry2D.is_point_in_polygon(Vector2(k.x * cs, k.y * cs), e["levels"][0]["line"]):
+		var l: Dictionary = e["levels"][0] if e["bare"] else {}
+		if e["bare"] and mid.x >= l["lo"].x and mid.x <= l["hi"].x and mid.y >= l["lo"].y and mid.y <= l["hi"].y and inside(l["line"], mid):
 			return e
 	return {}

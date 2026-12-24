@@ -446,7 +446,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.8, 0, -5.0)
 metadata/pad = false
 
 [node name="Sale6" parent="Buildings" instance=ExtResource("kit_yard_sale")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.9, 0, -36.4)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.4, 0, -36.4)
 metadata/pad = false
 
 [node name="Yard8" parent="Buildings" instance=ExtResource("kit_backyard_c_painted")]

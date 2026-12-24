@@ -119,8 +119,8 @@ def bookshop(b):
     b.slab(roof, AH - 0.75, AH - 0.5, "roof", solid=True)
     b.quad([(x, AH - 0.79, z) for x, z in roof], "ceiling", (0, -1, 0))
     b.box((-20.6, AH + 0.1, -3.0), (2.2, 1.2, 1.6), "steel", solid=True)
-    b.box((-10.4, AH - 0.1, 2.0), (3.0, 0.9, 3.0), "chrome")
-    b.box((-10.4, AH + 0.42, 2.0), (2.7, 0.16, 2.7), "glass")
+    b.box((-10.4, AH - 0.1, 2.0), (3.0, 0.9, 3.0), "chrome", solid=True)
+    b.box((-10.4, AH + 0.42, 2.0), (2.7, 0.16, 2.7), "glass", solid=True)
 
     # inside: shelves round the walls, islands, the till, term books on tables in the round window
     top = AH - 0.75
@@ -153,9 +153,9 @@ def copy_shop(b):
     b.face("z", x1 - T / 2, 1, z0 + T, z1 - T, Y0, BH + 0.5, "buff_brick", thick=T)
     b.face("z", x0 + 0.1, -1, z0 + T, z1 - T, AH - 0.1, AH + 0.02, "buff_brick", thick=0.2, inner=None)
     b.floor(x0, x1 - T, z0 + T, z1 - T, BH, "roof", thick=0.3)
-    b.box(((x0 + x1) / 2, BH + 0.57, z1 - T / 2), (x1 - x0 - 0.02, 0.14, T + 0.14), "concrete")
-    b.box(((x0 + x1) / 2, BH + 0.57, z0 + T / 2), (x1 - x0 - 0.02, 0.14, T + 0.14), "concrete")
-    b.box((x1 - T / 2, BH + 0.57, (z0 + z1) / 2), (T + 0.1, 0.13, z1 - z0 - 2 * T - 0.16), "concrete")
+    b.box(((x0 + x1) / 2, BH + 0.57, z1 - T / 2), (x1 - x0 - 0.02, 0.14, T + 0.14), "concrete", solid=True)
+    b.box(((x0 + x1) / 2, BH + 0.57, z0 + T / 2), (x1 - x0 - 0.02, 0.14, T + 0.14), "concrete", solid=True)
+    b.box((x1 - T / 2, BH + 0.57, (z0 + z1) / 2), (T + 0.1, 0.13, z1 - z0 - 2 * T - 0.16), "concrete", solid=True)
     b.slab([(-5.4, z1), (2.2, z1), (2.2, z1 + 1.5), (-5.4, z1 + 1.5)], 2.95, 3.1, "canopy", solid=True, top_y=[3.25, 3.25, 3.0, 3.0], bottom_y=[3.1, 3.1, 2.86, 2.86])
     b.box((2.4, 3.56, z1 + 0.06), (6.2, 0.5, 0.08), "sign_panel")
     b.box((4.6, BH + 0.5, -3.4), (1.7, 1.0, 1.4), "steel", solid=True)
@@ -189,11 +189,11 @@ def pizza(b):
     b.hip(x0 + 0.02, x1 + 0.7, z0 - 0.5, z1 + 0.9, CH, 2.5, x1 - x0 - 2.4, z1 - z0 - 2.2, "shingle", dx=-0.3)
     tx, tz = (x0 + 0.02 + x1 + 0.7) / 2 - 0.3, (z0 - 0.5 + z1 + 0.9) / 2
     b.box(((x0 + x1) / 2, CH - 0.03, (z0 + z1) / 2), (x1 - x0 - 2 * T, 0.05, z1 - z0 - 2 * T), "ceiling")
-    b.box((tx, CH + 2.52, tz), (x1 - x0 - 2.6, 0.12, z1 - z0 - 2.4), "roof")
+    b.box((tx, CH + 2.52, tz), (x1 - x0 - 2.6, 0.12, z1 - z0 - 2.4), "roof", solid=True)
     b.box(((x0 + x1 + 0.7) / 2, CH - 0.02, z1 + 0.84), (x1 - x0 + 0.7, 0.24, 0.14), "red")
     b.box((x1 + 0.64, CH - 0.02, (z0 + z1) / 2 + 0.2), (0.14, 0.24, z1 - z0 + 1.2), "red")
     b.box((17.4, CH + 1.15, z1 + 0.62), (6.0, 1.5, 0.12), "sign_panel")
-    b.box((17.4, CH + 1.15, z1 + 0.34), (6.3, 1.8, 0.5), "red")
+    b.box((17.4, CH + 1.15, z1 + 0.34), (6.3, 1.8, 0.5), "red", solid=True)
     b.drum((11.0, -4.8), [(CH + 1.8, 0.42), (CH + 4.4, 0.42), (CH + 4.45, 0.62), (CH + 4.75, 0.62), (CH + 5.0, 0.0)], 8, "steel")
     b.box((18.6, CH + 3.0, -2.0), (1.8, 1.0, 1.4), "steel", solid=True)
     # inside: the counter, the oven, booths under the windows, tables

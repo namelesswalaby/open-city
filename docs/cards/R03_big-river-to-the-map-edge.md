@@ -4,7 +4,7 @@
 **Starts when:** R02 is on main.
 **Lands on:** main, as soon as it loads and its own checks pass.
 
-**Touches:** `tools/make_oxgate_river.py`, `tools/oxgate_gorge.gd`, the river's line in `tools/plan_oxgate_town.py`, `mods/base/maps/region.json` (made again, never merged by hand).
+**Touches:** `tools/make_oxgate_bigriver.py` (the big river's generator, on `origin/oxgate/bigriver-w1` until R01 lands; one line dug from the gorge upstream, so R03 is `BUILT = 3` and its rows fill `RIVER_BEFORE_SPLIT`; R03 cannot be dug from the map edge inward before R02), `tools/oxgate_bigriver.gd`, the river's line in `tools/plan_oxgate_town.py`, `mods/base/maps/region.json` (made again, never merged by hand).
 **Must not touch:** any square, any road or railway outside the cut, the park, Main Street's bridge, the lake's tool, `tools/make_oxgate_arm.py`, the other pieces' numbers, `core/`. No bridge.
 
 **What is true today** (from the manager's notes unless another place is named)
@@ -26,7 +26,7 @@
 **Done when**
 - A boat goes from the lake to the map's west edge, and the water goes on past it. Swimmers walk out on natural banks.
 - A car driven at each closed end of the road is stopped by the barrier, short of the drop.
-- **Check:** `python3 tools/make_oxgate_river.py` prints `OXGATE_RIVER: PASS`. `-- --host --gorge --map=base:region --gorge-alone` prints `GORGE: PASS`. `python3 tools/plan_oxgate_town.py` prints `PLAN_TOWN: PASS`.
+- **Check:** `python3 tools/make_oxgate_bigriver.py` prints `OXGATE_BIGRIVER: PASS`, and its `seamreef` fault at R02's end FAILs. `-- --host --gorge --map=base:region --gorge-alone` prints `GORGE: PASS`. `python3 tools/plan_oxgate_town.py` prints `PLAN_TOWN: PASS`.
 - The lake still passes: `python3 tools/make_oxgate_water.py` prints `OXGATE_WATER: PASS`.
 - `tools/check_earth.py` and `tools/check_ways.py`: count the failing lines before and after, and write both counts in the DEVLOG. No new line may fail. On main at 8d600d382 they were 5 (from the manager's notes, not counted again) and 1 (counted).
 - **Shown to fail:** a reef left at (-8772, 5579), and a bank too steep to walk, each FAIL. The barrier's solid shapes taken away FAILs the car's line.
