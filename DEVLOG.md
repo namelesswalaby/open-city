@@ -85812,6 +85812,18 @@ is built and waits for its last check.
 
 **Backlog.** The rest of the Street places, then the field-ground rule and the bridge deck.
 
+## Iteration 1037 (2026-12-23 19:11): Q63: the Street place at (9547.7, -1449.9) is clear of its lane
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Card Q63, a Street place leaves the list: (9547.7, -1449.9) on way `col_6_2`. It is the same field gate leaf as Iteration 1031 (a 3.7 by 0.08 by 1.2 m box standing in the lane), mended by that commit's rule in `core/square.gd`; this entry is the place's own check and its line leaving `docs/cards/data/lanes_places.txt`. Notes only: no game change, no version step. 21 places are left in the list.
+
+**Verified.** `--lanes --lanes-at=<the place> --lanes-shapes`, before the mend: `LANES: FAIL (1 things in lanes over 1 squares; biggest: Street of open country at square (95, -14) at (9548, -`; after: `LANES: PASS (1 squares, 200 lane points, nothing in a lane; 0 things at a lane's edge on 0 roads and 0 low ove`.
+
+**Not verified.** The whole-region `lanes` (415 s, the sweep's); a picture; a guest's walk.
+
+**Backlog.** The rest of the Street places, then the field-ground rule and the bridge deck.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
