@@ -40,7 +40,8 @@ SQUARES = {(-82, 78): ("oxgate_park_north", "The riverside park, the shelter"), 
            (-82, 81): ("oxgate_park_south", "The riverside park, the fishing pier"),
            (-82, 85): ("oxgate_park_drain", "The storm drain"), (-83, 89): ("oxgate_park_beach", "The shelf, the bathers' trees"), (-84, 89): ("oxgate_park_raft", "The shelf, the swimming raft"),
            (-82, 94): ("oxgate_park_gauge", "The river gauge"), (-83, 102): ("oxgate_park_daymark", "The gorge's mouth, the daymark")}
-WORKS, FACE = "oxgate_park_ground", 2.0
+WORKS, FACE = "oxgate_park_ground", 3.0           # (no step of the ground is taller than its face is wide: tools/check_earth.py, E3)
+LANDING_FACE = 5.0
 
 DOCK_Z, RAMP_Z, STEPS_Z, PIER_Z = 7868.0, 7914.0, 7826.0, 8092.0
 DOCK_X = round(R.shore(DOCK_Z) - 6.3, 1)            # (its concrete head on the shore's edge, 6.3 m in from its middle)
@@ -101,12 +102,12 @@ def earthworks():
     """The ground the things at the water need: a basin the dock's boats float in, and ground up under the ramp's foot and behind the landing's wall."""
     box = lambda x0, z0, x1, z1: [[round(x0, 1), round(z0, 1)], [round(x1, 1), round(z0, 1)], [round(x1, 1), round(z1, 1)], [round(x0, 1), round(z1, 1)]]
     basin = {"how": "set", "y": BASIN, "line": box(DOCK_X - 14.0, DOCK_Z - 12.0, DOCK_X + 6.3, DOCK_Z + 10.0)}
-    under = {"how": "fill", "y": -1.25, "line": box(RAMP_X - 17.0, RAMP_Z + 8.0, RAMP_X - 1.0, RAMP_Z + 19.5)}
-    behind = {"how": "fill", "y": 1.0, "line": box(STEPS_X, STEPS_Z - 6.9, STEPS_X + 8.0, STEPS_Z + 6.9)}
+    under = {"how": "fill", "y": -1.25, "line": box(RAMP_X - 18.0, RAMP_Z + 7.0, RAMP_X - 1.0, RAMP_Z + 20.5)}
+    behind = {"how": "fill", "y": 1.0, "line": box(STEPS_X - 3.7, STEPS_Z - 11.0, STEPS_X + 9.0, STEPS_Z + 11.0)}
     levels = ([] if BREAK == "dryberth" else [basin]) + ([] if BREAK == "hung" else [under])
     out = [{"name": WORKS, "kind": "works", "ways": R.OWN_WAYS + [R.ROAD], "face": FACE, "bare": True, "levels": levels, "ramps": []}]
     if BREAK != "hung":
-        out.append({"name": WORKS + "_landing", "kind": "works", "ways": R.OWN_WAYS + [R.ROAD], "face": 1.0, "bare": True, "levels": [behind], "ramps": []})
+        out.append({"name": WORKS + "_landing", "kind": "works", "ways": R.OWN_WAYS + [R.ROAD], "face": LANDING_FACE, "bare": True, "levels": [behind], "ramps": []})
     return out
 
 
@@ -281,7 +282,7 @@ def check():
     pier = by["Pier"]
     deep = min(ground(spot("E", (pier[2], pier[3]), (a, -b))) for a in (-2.8, 0.0, 6.4) for b in range(0, 25, 3))
     moved = [(x, z) for z in range(7700, 8200, 2) for x in range(-8260, -8140, 2) if abs(ground((x, z)) - before((x, z))) > 0.02
-             and not (abs(z - DOCK_Z) <= 12.1 or RAMP_Z + 8 <= z <= RAMP_Z + 19.5 or abs(z - STEPS_Z) <= 7)]
+             and not (abs(z - DOCK_Z) <= 12.1 or RAMP_Z + 7 <= z <= RAMP_Z + 20.5 or abs(z - STEPS_Z) <= 11)]
     ok("the fishing pier stands on the bed", deep > -5.5 and not moved, "the bed %.1f m down at the deepest, its piles 5.5 m; ground moved anywhere but at the dock, the ramp and the landing: %d places" % (-deep, len(moved)))
     # 6. down the gorge: the drain's stair and wall meet the ground, the gauge's walk comes out level on the bank, the raft floats over water to dive in, every pile
     #    reaches the bed, and a boat on the river's middle passes the raft and the daymark
