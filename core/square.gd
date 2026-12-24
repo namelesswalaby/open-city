@@ -286,7 +286,8 @@ func _laid_field(e: Dictionary, k: Vector2i, c: int) -> Array:
 
 
 ## Square k's field as its layout rectangle: [i, j, width, height] (the field's least corner and size, whole, as laid,
-## before any built square cuts it), ["rough"], or [] outside every box.
+## before any built square cuts it), ["rough"], or [] outside every box. A square the box lists in "rough_squares"
+## (Iteration 1192: open country with no open neighbour in its field, tools/make_region.py) is ["rough"].
 func _laid_rect(e: Dictionary, k: Vector2i, c: int) -> Array:
 	for w in e.get("fields_within", []):
 		if not w is Dictionary:
@@ -317,6 +318,9 @@ func _laid_rect(e: Dictionary, k: Vector2i, c: int) -> Array:
 				if turn & 2:
 					y = every - y - rh
 				if k.x >= ox + x and k.x < ox + x + rw and k.y >= oy + y and k.y < oy + y + rh:
+					for q in w.get("rough_squares", []):
+						if int(q[0]) == k.x and int(q[1]) == k.y:
+							return ["rough"]
 					return [ox + x, oy + y, rw, rh]
 			return ["rough"]
 	return []

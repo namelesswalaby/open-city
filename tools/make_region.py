@@ -86,6 +86,7 @@ OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 import sys
 sys.path.insert(0, HERE)
 import north_arrivals
+import field_layout  # noqa: E402  (Iteration 1192: where the fields lie, to find the squares built cells leave alone in a field)
 import damhead_lake
 import make_pharma_works  # noqa: E402  (Wendwater's works north of the city, the PC's item 287: its squares and scenes)
 import make_mrmc  # noqa: E402  (Megacorp's robot works west of the ring, the PC's item 320: its squares and scenes)
@@ -3908,11 +3909,41 @@ def check_walabys_site(cells):
             raise ValueError(f"Cell ({x}, {z}) is reserved for Walaby's Road Stop at Exit 204")
 
 
+def add_rough_squares(m):
+    """Iteration 1192. Built squares (the map's "cells") cut the fields of a "fields_within" box. A square of open
+    country left with no open neighbour in its own field is not a field of one square: it is listed in the box's
+    "rough_squares" and the game holds it as rough ground (core/square.gd, _laid_field; tools/check_scatter.py). A rule for
+    any cells, not for the campus: the list is worked out from the cells every time."""
+    ext = m["extent"]
+    listed = set()
+    g0 = m.get("grid", {}).get("origin", [0, 0])
+    legend = m.get("legend", {})
+    for j, row in enumerate(m.get("grid", {}).get("rows", [])):
+        for i, ch in enumerate(row):
+            if ch in legend:
+                listed.add((g0[0] + i, g0[1] + j))
+    for c in m["cells"]:
+        listed.add((c["at"][0], c["at"][1]))
+    is_open = lambda i, j: ext[0] <= i <= ext[2] and ext[1] <= j <= ext[3] and (i, j) not in listed
+    seed = int(m["country"].get("seed", 0))
+    for e in m["country"]["scatter"]:
+        if e.get("kind") != "land":
+            continue
+        c = (seed * 1000 + int(e.get("seed", 0))) * 16
+        for w in e.get("fields_within", []):
+            lone = field_layout.lone_squares(w, c, is_open)
+            if lone:
+                w["rough_squares"] = lone
+            else:
+                w.pop("rough_squares", None)
+
+
 def write():
     global OUT
     if not RING_1968:
         OUT = ELLIPSE_OUT
     m, notes = build()
+    add_rough_squares(m)
     if RING_1968:
         check_walabys_site(m["cells"])
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)

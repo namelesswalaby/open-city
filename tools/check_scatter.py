@@ -9,7 +9,7 @@ the move of part 6, step 3); until then from "region_rules"."scatter", where
 tools/make_region.py keeps them, written exactly as they will stand in "country".
 
 Run:  python tools/check_scatter.py [mods/base/maps/region.json] [--break=NAME] [--show]
-      --break=hash | floor | order | seed | band | share | across | moor | hedge | lots | earth | fields | weave  spoil one thing, to see the check fail
+      --break=hash | floor | order | seed | band | share | across | moor | hedge | lots | earth | fields | weave | roughsq  spoil one thing, to see the check fail
       (earth: forget the map's bare earthworks; only tools/land_compare.py can see that one)
       --show   also print a piece of the land as letters (as in Windows 28, part 4)
 Ends with "SCATTER: PASS" or "SCATTER: FAIL" (and exits 1).
@@ -171,6 +171,7 @@ def inside(pt, poly):
     return hit
 
 FIELD_RECT = {}      # a field's least corner -> (width, height) of its own rectangle in its layout
+ROUGH_SQ = {}        # id(a "fields_within" entry) -> {(i, j)}: its "rough_squares", written by tools/make_region.py
 
 def field_in(e, i, j, c):
     """Item 556, the copy of core/square.gd's _laid_field: ("field", i0, j0) (its field's least corner), ("rough",)
@@ -196,6 +197,11 @@ def field_in(e, i, j, c):
                     y = every - y - rh
                 if ox + x <= i < ox + x + rw and oy + y <= j < oy + y + rh:
                     FIELD_RECT[(ox + x, oy + y)] = (rw, rh)      # Iteration 1192: its own rectangle, what the check sorts a cut field by
+                    rs = ROUGH_SQ.get(id(w))
+                    if rs is None:
+                        rs = ROUGH_SQ[id(w)] = {tuple(q) for q in w.get("rough_squares", [])}
+                    if (i, j) in rs and BREAK != "roughsq":
+                        return ("rough",)      # a square the maker listed: what was left of a field with no open neighbour
                     return ("field", ox + x, oy + y)
             return ("rough",)
     return ()

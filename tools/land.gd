@@ -418,7 +418,8 @@ func _crops() -> void:
 ## Job 2): every field is one of the listed sizes (cut only by a square that is not open country or another land took),
 ## none is one square, by area 45 / 35 / 20 in 100 large / 4 by 4 and 2 by 4 / rough, each within 8 points, and in each
 ## 8 by 8 quarter from the box's corner the 2 by 4 fields lie the same way. The same verdict as tools/check_scatter.py's.
-## --land-break=fields takes the key off first, so the fields inside are the old squares again. --land-break=weave lays a quarter's 2 by 4 fields two ways (Iteration 1192).
+## --land-break=fields takes the key off first, so the fields inside are the old squares again. --land-break=roughsq ignores the
+## maker's "rough_squares"; --land-break=weave lays a quarter's 2 by 4 fields two ways (Iteration 1192).
 const FIELD_SIZES := [Vector2i(2, 4), Vector2i(4, 2), Vector2i(4, 4), Vector2i(4, 8), Vector2i(8, 4), Vector2i(8, 8), Vector2i(4, 12), Vector2i(12, 4)]
 func _fields() -> void:
 	var entry: Dictionary = {}
@@ -432,6 +433,10 @@ func _fields() -> void:
 	var given: Array = entry["fields_within"]
 	if "--land-break=fields" in OS.get_cmdline_user_args():
 		entry.erase("fields_within")
+	if "--land-break=roughsq" in OS.get_cmdline_user_args():      # Iteration 1192: the maker's "rough_squares" ignored: the lone square is a field of one again
+		for w in kept:
+			(w as Dictionary).erase("rough_squares")
+		entry["fields_within"] = kept
 	if "--land-break=weave" in OS.get_cmdline_user_args():      # a quarter truly laid two ways: in each layout two 2 by 4 fields turned across the others (as check_scatter.py --break=weave)
 		for w in kept:
 			for lay: Array in w["layouts"]:
