@@ -420,10 +420,14 @@ func _boat() -> void:
 		return
 	print("BIGRIVER B4 the boat at (%.0f, %.0f), %.2f m of water under its middle" % [v.global_position.x, v.global_position.z, float(city.water_at(at.x, at.y)) - _h(at.x, at.y)])
 	var legs: Array = [Vector2(-8335.0, 7950.0)]
-	var end: Vector2 = MIDDLE[MIDDLE.size() - 1]
-	var before: Vector2 = MIDDLE[MIDDLE.size() - 2]
+	var last := 0                                       # (the boat goes up to the map's west edge, x -10049, 120 m short of it: past it the water runs on as the sea's, where a boat is held by the world's edge)
+	for k in MIDDLE.size():
+		if MIDDLE[k].distance_to(Vector2(-10048.9, 5503.9)) < MIDDLE[last].distance_to(Vector2(-10048.9, 5503.9)):
+			last = k
+	var end: Vector2 = MIDDLE[last]
+	var before: Vector2 = MIDDLE[last - 1]
 	var stop := end + (before - end).normalized() * NORTH_END
-	for k in MIDDLE.size() - 1:
+	for k in last:
 		if MIDDLE[k].distance_to(end) > NORTH_END + 20.0:         # (no place inside the stop's 120 m: the boat turns back there, not at the slope)
 			legs.append(MIDDLE[k])
 	legs.append(stop)
@@ -746,7 +750,7 @@ func _wait(seconds: float) -> void:
 
 
 func _end() -> void:
-	var want := 4 if "--bigriver-only=ground" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=boat" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=swim" in OS.get_cmdline_user_args() else 9))
+	var want := 4 if "--bigriver-only=ground" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=boat" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=swim" in OS.get_cmdline_user_args() else 10))
 	print("OXGATE_BIGRIVER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)
