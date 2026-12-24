@@ -434,8 +434,8 @@ def write_center(row, side):
                 'transform = ' + (FACE_E if cx > center(row, side)[1][0] else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
-    print("OXGATE_STRIP: wrote %s (%s: %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), spec["title"],
+    STAGED[nm] = oxgate_painted.dress(nm, "\n".join(out))      # (put in place, all together, only once every check has passed)
+    print("OXGATE_STRIP: made %s (%s: %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), spec["title"],
           ", ".join("%s%s" % (b[0], " x%d" % b[5] if b[5] > 1 else "") for b in builds)))
 
 
@@ -553,8 +553,8 @@ def write(row, side):
                 'transform = ' + (FACE_E if (i + row // 100) % 2 else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
-    print("OXGATE_STRIP: wrote %s (the %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), name))
+    STAGED[nm] = oxgate_painted.dress(nm, "\n".join(out))      # (put in place, all together, only once every check has passed)
+    print("OXGATE_STRIP: made %s (the %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), name))
 
 
 def cells():
@@ -614,7 +614,7 @@ def glass_lit():
     dark = []
     for row, side in ORDER[:BUILT]:
         nm = block_name(row, side)
-        text = open(os.path.join(OUT, nm + ".tscn"), encoding="utf-8").read()
+        text = scene(nm)
         for path, g, _, _ in oxgate_painted.buildings(text):
             if not path.startswith("Buildings/") or not lights(oxgate_painted.kit_of(g)):
                 continue
@@ -635,7 +635,7 @@ def no_dead_glass():
     dead = []
     for row, side in ORDER[:BUILT]:
         nm = block_name(row, side)
-        text = open(os.path.join(OUT, nm + ".tscn"), encoding="utf-8").read()
+        text = scene(nm)
         models = {q[0]: q[1] for q in oxgate_painted.buildings(text)}
         for q in re.split(r"\n(?=\[)", text):
             head = re.match(r'\[node name="NightGlass" type="Node3D" parent="([^"]+)"\]', q)
@@ -652,8 +652,8 @@ def dressed():
     good = True
     for (row, side), table in DRESS.items():
         for label, (model, suffix, _) in table.items():
-            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for g in re.findall(r'instance=ExtResource\("([^"]+)"\)', open(f, encoding="utf-8").read()) if oxgate_painted.kit_of(g) == model]
-            text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
+            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for g in re.findall(r'instance=ExtResource\("([^"]+)"\)', scene(os.path.basename(f)[:-5])) if oxgate_painted.kit_of(g) == model]
+            text = scene(block_name(row, side))
             at = {n: t for n, t in re.findall(r'\[node name="(%s(?:%s)?)" parent="Buildings"[^\n]*\ntransform = ([^\n]*)' % (label, suffix), text)}
             one = where == [block_name(row, side)] and len(at) == 2 and len(set(at.values())) == 1
             print("  the dress %s: in %s; on %s's %s at its own place and turn: %s" % (model, where or "NO SCENE", block_name(row, side), label, "yes" if one else "NO"))
@@ -687,7 +687,7 @@ def lit_at_night():
         return ""
     good = True
     for (row, side), table in NIGHT_LIT.items():
-        text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
+        text = scene(block_name(row, side))
         for node, (role, _, _) in table.items():
             m = re.search(r'\[node name="%s" parent="Buildings" instance=ExtResource\("([^"]+)"\)\]' % node, text)
             how = light(m.group(1), role) if m else ""
@@ -697,6 +697,14 @@ def lit_at_night():
             print("  %s's %s lit at night by %s: %s" % (block_name(row, side), node, how or "its " + role, "yes" if lit else "NO (no such node or model, or neither the role nor a light picture)"))
             good = good and lit
     return good
+
+
+STAGED = {}                                                 # block name -> its scene, made and dressed, not yet in place
+
+
+def scene(nm):
+    """A block's scene as this run made it, or as it is on disk."""
+    return STAGED[nm] if nm in STAGED else open(os.path.join(OUT, nm + ".tscn"), encoding="utf-8").read()
 
 
 def last_view():
@@ -714,7 +722,11 @@ def last_view():
 
 
 if __name__ == "__main__":
+    import all_or_nothing                                   # noqa: E402  (every scene in place together, or none: Gemini's audit of Windows 753)
     for r, s in ORDER[:BUILT]:
         write(r, s)
     last_view()
-    sys.exit(0 if check() else 1)
+    why = all_or_nothing.put({os.path.join(OUT, nm + ".tscn"): t for nm, t in STAGED.items()}, lambda files: [] if check() else ["a check above failed"])
+    if why:
+        print("OXGATE_STRIP: nothing written: %s" % "; ".join(why))
+    sys.exit(1 if why else 0)
