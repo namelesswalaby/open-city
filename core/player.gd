@@ -591,9 +591,8 @@ func _physics_process(delta: float) -> void:
 			_aim_key = aim_test > 0.0
 			_aim_depth = clampf(aim_test, 0.35, 1.0) if aim_test > 0.0 else _aim_depth
 		aiming = _aim_key and can_aim()
-		if (not _looked and not stopped_stays) or vehicle != null or in_car or dead:
-			_show_stopped(false)         # (the last step did not try the line: seated, climbing, swimming, thrown down: nothing can be fired)
-		_looked = false
+		if vehicle != null or in_car or dead:
+			_show_stopped(false)
 	if aiming != _aim_shown:
 		_aim_shown = aiming
 		Hooks.emit("player_aiming", {"id": peer_id, "aiming": aiming})
@@ -2920,11 +2919,7 @@ func _aim_shot(def: Dictionary) -> Dictionary:
 var shot_stopped := false               # the mark is up (this machine's own player)
 var stopped_off := false                # tests: the line is not tried (tools/pistol_aim.gd --pistolaim-break=nocast)
 
-var _looked := false                    # the line was tried in the last step
-static var stopped_stays := OS.get_cmdline_user_args().has("--pistolaim-break=stays")     # made fault: the mark is left as it was where nothing can be fired
-
 func _look_stopped() -> void:
-	_looked = true
 	_show_stopped(_would_stop())
 
 
@@ -2938,7 +2933,7 @@ func _show_stopped(on: bool) -> void:
 
 
 func _would_stop() -> bool:
-	if stopped_off or not is_local or weapon == "" or cam == null or dead or _main == null or not armed() or downed_now():
+	if stopped_off or not is_local or weapon == "" or cam == null or dead or _main == null or not armed():
 		return false
 	var def: Dictionary = _main.combat.weapons.get(weapon, {})
 	var kind := str(def.get("kind", "hitscan"))
