@@ -90514,6 +90514,44 @@ Tools only: no new version.
 
 **Backlog.** As in Iteration 1184.
 
+## Iteration 1186 (2026-12-24 06:17): Oxgate's big river: the PC's kit bridges over both roads that cross it, and the checks written ahead for them (built on the PC, landed from Mark)
+
+*Written by Claudia, on the Mac.* Read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+**Version.** 0.1.1032
+
+**Built on the Windows PC as Wren's `river-decks-2` (branch `pc/river-decks-2`, headed there Windows 759, 760, 761, 762, 763 and 771; those numbers have since been taken on main for other entries), and landed from Mark** on top of R03 (W3). Six pieces, each named by its title:
+1. *Windows 759: row_4_1's bridge over the big river*: the kit's `kit_bridge_road_300`, a 300 m deck truss on four piers, the road level on it at 25.4 m (about 24.8 m over the water), a fill at each end. `tools/make_oxgate_crossings.py` (new; check `OXGATE_CROSSINGS`) writes the block `oxgate_crossing_2`, the road's deck and the fills; its look is `country_kit_bridge`. It replaces R02's plain deck of `tools/make_oxgate_bigriver.py` where the two meet.
+2. *Windows 760: col_-6_1's bridge*: the same kit and tool turned north to south at (-9650, 5584), the block `oxgate_crossing_1`, the road level at 20.3 m, two fills (full from 4 m past the abutment). It replaces R03's plain deck on `col_-6_1`.
+3. *Windows 761: a car at each closed end*: `tools/oxgate_river_ahead.gd` (new, `--riverahead`, C1): where a road crosses whole on a deck there is no closed end to try; where the water is undug it fails. `core/main.gd` gets the lines that start it.
+4. *Windows 762: the reef test at the seam* (R1 in the same tool): along the middle 150 m each way from (-8772, 5579) the game's ground 2.5 m under the water, across it 0.5 m; `--riverahead-break=reef` the made fault.
+5. *Windows 763: the boat trip* (T1): a motorboat from the gorge up the whole river to the map's west edge; `--riverahead-trip-to=N` stops it at place N (46 is the split).
+6. *Windows 771: the mend of row_4_1's pier*: R02's plain deck's `country_bridge` look (piers every 44 m) took the deck over the kit's (`core/districts.gd` takes the first look that fits), so a pier stood in the boats' channel and the boat stuck at (-8697, 6355). The tool now drops other looks within 60 m of a crossing.
+
+**Plus two mends made from Mark:** `tools/plan_oxgate_town.py`'s built list leaves out blocks named `base:oxgate_crossing_` (as Iteration 1084 does in the big river's tool); CONTRIBUTING.md has a row for `oxgate_crossing_*` naming `tools/make_oxgate_crossings.py` and OXGATE_CROSSINGS with its made faults. Also corrected here: Iteration 1084's version is 0.1.963 (unchanged: tools only), not 0.1.964 as a message said.
+
+**What a player sees.** The two country roads that cross the big river cross it on the kit's steel truss, level, with railings, on piers that leave a boat the middle 66 m clear. A boat goes up the whole river, under both, to the map's west edge.
+
+**The shared look (E).** Main already had a `country_kit_bridge` look, Sherry's, for the arm's kit bridge (R05). The PC's branch defines the same name for the big river's. One look for one kit: main's is kept unchanged, so the big river's bridges take corner 4.5 m and marker posts on the land beside the deck, not the PC's 6.0 and no posts. Over the water nothing differs. A corner of 6.0 on the big river is a one-line data change in `mods/base/ways/ways_look.json` if walaby or Emmett want it (Wren's ruling).
+
+**Verified.** Read: every run below is on this tree, made by `tools/verdicts.py run`:
+- OXGATE_CROSSINGS: PASS (run ae7812df61, on main bdbdd001d)
+- OXGATE_BIGRIVER: PASS (run 95b21fbf9a, on main bdbdd001d)
+- OXGATE_RIVER: PASS (run f041922ea3, on main bdbdd001d)
+- OXGATE_WATER: PASS (run ee5abac1c6, on main bdbdd001d)
+- PLAN_TOWN: PASS (run 0c0d723a56, on main bdbdd001d)
+- CONTRIBUTING: PASS (run 6598d6e32b, on main bdbdd001d)
+- ARM_BRIDGES: PASS (run 163fbf0233, on main bdbdd001d)
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e61f3452b0, on main bdbdd001d)
+- OXGATE_RIVER_AHEAD: PASS (run 8d8386fc59, on main bdbdd001d)
+- BRIDGES: PASS (14 verdicts) (run cd077d99a3, on main ada0a5e48)
+- The made faults of the crossings, each by its switch: OXGATE_CROSSINGS: FAIL (1 the kit stands square over the plan's crossing; 1 a boat's room: 7.5 m over the water, no pier in the middle 40 m; 1 the dug bank meets the deck's ends, walkable; 1 no solid of the crossing in the [cut: 230 characters more in its log] (run fd862754f6, made fault --break=off); OXGATE_CROSSINGS: FAIL (1 a boat's room: 7.5 m over the water, no pier in the middle 40 m; 1 the road comes off the kit to the land at both corners; 1 the road is nowhere in the ground; 1 no solid of the crossing in the boa [cut: 224 characters more in its log] (run faea6d76c3, made fault --break=low); OXGATE_CROSSINGS: FAIL (1 the road is level on the kit, from end to end; 2 the road is level on the kit, from end to end) (run 329b6d3601, made fault --break=tilt); OXGATE_CROSSINGS: FAIL (1 a fill at each end, under the road's underside; 1 the dug bank meets the deck's ends, walkable; 2 a fill at each end, under the road's underside; 2 the dug bank meets the deck's ends, walkable) (run 7b45578f69, made fault --break=nofill); OXGATE_CROSSINGS: FAIL (1 the abutments stand behind the plan's bank tops; 1 the dug bank meets the deck's ends, walkable; 2 the abutments stand behind the plan's bank tops; 2 the dug bank meets the deck's ends, walkable) (run a2728d7075, made fault --break=short); OXGATE_CROSSINGS: FAIL (the map holds what this tool writes; 1 the road is level on the kit, from end to end) (run 5918eecd0f, made fault --break=stale); OXGATE_CROSSINGS: FAIL (1 no solid of the crossing in the boats' channel; 2 no solid of the crossing in the boats' channel) (run 44612654da, made fault --break=pier).
+- Read: with the Windows 771 commit reverted, the boat trip to place 46 (`--riverahead-only=trip --riverahead-trip-to=46`) stuck at (-8697, 6355) after 149 s on an earlier tree (run d_trip_old, before the verdicts tool's newest rules); not rerun on this tree.
+
+**Not verified.** A guest's view of the kit bridges; the look of the truss at the PC (a look is judged only on the PC's pictures); the whole `--oxwater` and `check_section` after the push, per the landing rule.
+
+**Backlog.** The kit's look judged on matched PC pictures.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

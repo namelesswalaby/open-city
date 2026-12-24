@@ -241,7 +241,7 @@ def study():
     # (the water's own blocks stand on its bank by design: the gorge's bridge and stair, tools/make_oxgate_river.py; the
     # smaller arm's walls and the block that closes a road it cuts, tools/make_oxgate_arm.py: these and no other; row_4_1's bridge over it, tools/make_oxgate_arm_bridges.py; the
     # daymark on its pile in the gorge's mouth, tools/make_oxgate_park.py)
-    built = [(tuple(c["at"]), c["block"]) for c in G.MAP["cells"] if not c["block"].startswith("base:oxgate_gorge_") and c["block"] not in ARM_BLOCKS and c["block"] != "base:oxgate_park_daymark"]
+    built = [(tuple(c["at"]), c["block"]) for c in G.MAP["cells"] if not c["block"].startswith("base:oxgate_gorge_") and not c["block"].startswith("base:oxgate_crossing_") and c["block"] not in ARM_BLOCKS and c["block"] != "base:oxgate_park_daymark"]
     wet = [(at, b) for at, b in built for i, j in [at] if any((i + a, j + c) in moved for a in (0, 1) for c in (0, 1))]
     ok("no square already built is wet or lowered", not wet, "%d squares on the map" % len(built) if not wet else str(wet[:4]))
     lots = min((bank(p), d) for d, b in W.detail_buildings() for p in b["poly"])
