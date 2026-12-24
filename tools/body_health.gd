@@ -475,10 +475,11 @@ func _asking_costs() -> void:
 		var where := Vector3(-60 + (i % 20) * 3, FLOOR + 0.95, -90 - int(i / 20.0) * 3)
 		street.append(main.spawn_entity({"id": KIND, "xform": Transform3D(Basis(), where), "path": [where], "transient": true}))
 	await _wait(0.5)
+	lying = lying.filter(func(w: Variant) -> bool: return is_instance_valid(w))      # (the street may have cleared one away by now)
 	for who in lying:
 		_blameless(who)
 	await get_tree().physics_frame
-	lying = lying.filter(func(w: Node3D) -> bool: return w.downed)
+	lying = lying.filter(func(w: Variant) -> bool: return is_instance_valid(w) and w.downed)
 	if lying.is_empty() or lying[0].get("_ask_left") == null:
 		print("BODYHEALTH      what asking costs: nobody asks again here")
 		return
