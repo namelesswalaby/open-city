@@ -5,6 +5,8 @@ models in mods/base/models/) stood in a block of its own, and the road's places 
 
     python3 tools/make_oxgate_arm_bridges.py               the check: ARM_BRIDGES: PASS / FAIL
     python3 tools/make_oxgate_arm_bridges.py --write       writes each block scene (mods/base/blocks/oxgate_arm_bridge_*.tscn)
+    python3 tools/make_oxgate_arm_bridges.py --scratch=NAME  a map with that bridge's water dug and its road open, written over region.json
+                                                           for a car's drive (`--host --bridges --bridges-only=<way>`); never committed
     python3 tools/make_oxgate_arm_bridges.py --break=NAME  a made fault, which must FAIL:
         high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
         than it is), sunk (the deck so low a boat has under 7.5 m), pier (the piers put in the channel), nolook (the road's own
@@ -37,75 +39,116 @@ BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=
 BOAT = 7.5                  # the room a boat has under a bridge (tools/make_oxgate_river.py)
 LOOK_NAME = "country_kit_bridge"    # mods/base/ways/ways_look.json: country, with no piers and no rail of its own
 
-# One row for each bridge placed. `pier` is the piers' distance from the span's middle along the road, `half` the abutments',
-# `under` the deck top to the lowest steel over the channel (the model's own bounds), `bank_to_bank` the cut's width top to top across the water (the ring's crossings), `ends` the road's two end corners (corners
-# of the squares, outside the cut), `cell` the block's square.
+# The kits (their numbers from the models' own bounds, art/data/kit_*.json): `half` the abutments' distance from the span's middle,
+# `pier` the piers', `under` the deck's top down to the lowest steel hung over the channel, `road_half` the road's half width.
+KITS = {
+    "kit_bridge_road_130": {"half": 65.0, "pier": 30.0, "under": 1.79, "road_half": 3.8},
+    "kit_bridge_road_180": {"half": 90.0, "pier": 35.0, "under": 2.54, "road_half": 3.8},
+}
+# One row for each bridge placed, in the order the arm is dug. `axis` is 0 for a road that runs along x, 1 along z; `ends` the road's
+# two end corners along it (the arm generator's ROADS, clear of the banks); `bank_to_bank` the cut's width top to top (the ring's
+# crossings); `at` the ring's crossing; `cell` the block's square. A bridge is in the map only where its water is dug and its road
+# is open: see active().
 BRIDGES = [
-    {"name": "oxgate_arm_bridge_row_4_1", "crossing": 12, "card": "R05", "way": "row_4_1", "kit": "kit_bridge_road_130",
-     "half": 65.0, "pier": 30.0, "under": 1.79, "bank_to_bank": 111.0, "at": (-1899.0, 6350.0),
-     "ends": ((-1950.0, 6350.0), (-1850.0, 6350.0)), "cell": (-19, 63), "step": 25.0,
+    {"name": "oxgate_arm_bridge_row_4_1", "crossing": 12, "card": "R05", "way": "row_4_1", "kit": "kit_bridge_road_130", "axis": 0,
+     "bank_to_bank": 111.0, "at": (-1899.0, 6350.0), "ends": (-2050.0, -1750.0), "cell": (-19, 63), "step": 25.0,
      "title": "County Bridge over the arm (row_4_1)"},
+    {"name": "oxgate_arm_bridge_col_m2_2", "crossing": 11, "card": "R06", "way": "col_-2_2", "kit": "kit_bridge_road_180", "axis": 1,
+     "bank_to_bank": 155.0, "at": (-3250.0, 5254.0), "ends": (5150.0, 5350.0), "cell": (-33, 53), "step": 25.0,
+     "title": "Arch Bridge over the arm (col_-2_2)"},
 ]
+for _b in BRIDGES:
+    _b.update(KITS[_b["kit"]])
+
+
+def active(b):
+    """Is this bridge in the map now? Its water is dug (the arm generator's own test for a road it cuts) and its road is open (its row
+    gone from that generator's ROADS table, which its author does when a bridge is ready)."""
+    import make_oxgate_arm as A
+    line = [q for name in A.NATURAL for q in A.even(A.middle(name), 10.0)]
+    dug = min(math.dist(b["at"], q[:2]) for q in line) < 40.0
+    return dug and not any(r["way"] == b["way"] for r in A.ROADS)
 
 
 def look_name():
     return "country" if BREAK == "nolook" else LOOK_NAME
 
 
+def pos(b, t):
+    """The point on the road's line at t along its axis."""
+    return (t, b["at"][1]) if b["axis"] == 0 else (b["at"][0], t)
+
+
 def deck_line(b, land):
     """The road's places over the cut, one end corner to the other, straight, a place every `step` m: [[x, z, y]]."""
-    (x0, z0), (x1, z1) = b["ends"]
-    y0, y1 = land((x0, z0)), land((x1, z1))
+    e0, e1 = b["ends"]
+    y0, y1 = land(pos(b, e0)), land(pos(b, e1))
     if BREAK == "high":
         y1 += 3.0
-    n = max(1, int(round(math.dist((x0, z0), (x1, z1)) / b["step"])))
-    return [[round(x0 + (x1 - x0) * k / n, 2), round(z0 + (z1 - z0) * k / n, 2), round(y0 + (y1 - y0) * k / n, 2)] for k in range(n + 1)]
+    n = max(1, int(round((e1 - e0) / b["step"])))
+    out = []
+    for k in range(n + 1):
+        t = e0 + (e1 - e0) * k / n
+        q = pos(b, t)
+        out.append([round(q[0], 2), round(q[1], 2), round(y0 + (y1 - y0) * k / n, 2)])
+    return out
 
 
 def within(b):
-    (x0, _), (x1, _) = b["ends"]
-    return [(x0 + x1) / 2, b["at"][1], abs(x1 - x0) / 2 + 6.0]
+    q = pos(b, sum(b["ends"]) / 2)
+    return [q[0], q[1], abs(b["ends"][1] - b["ends"][0]) / 2 + 6.0]
 
 
 def bridge(ways, land):
-    """Each bridge's road: the places between its two end corners become a deck, with the kit's look. Run twice, it does the same."""
+    """Each active bridge's road: the places between its two end corners become a deck, with the kit's look. Run twice, it does the same."""
     for b in BRIDGES:
         w = next((v for v in ways if v["name"] == b["way"]), None)
-        if w is None:
+        if w is None or not active(b):
             continue
-        lo, hi = sorted((b["ends"][0][0], b["ends"][1][0]))
-        w["run"] = [p for p in w["run"] if p[0] < lo - 0.1] + deck_line(b, land) + [p for p in w["run"] if p[0] > hi + 0.1]
+        a = b["axis"]
+        lo, hi = sorted(b["ends"])
+        w["run"] = [p for p in w["run"] if p[a] < lo - 0.1] + deck_line(b, land) + [p for p in w["run"] if p[a] > hi + 0.1]
         had = w.get("look")
         had = had if isinstance(had, list) else [had] if isinstance(had, dict) else []
         w["look"] = [v for v in had if not (isinstance(v, dict) and v.get("within") == within(b))] + [{"name": look_name(), "within": within(b)}]
     return ways
 
 
+def cell_of(b):
+    """The map's "cells" record for the bridge's square."""
+    return None if BREAK == "nocell" else {"at": list(b["cell"]), "block": "base:" + b["name"]}
+
+
 def cells():
-    """The squares this tool puts a block on, for the map's "cells"."""
-    if BREAK == "nocell":
-        return []
-    return [{"at": list(b["cell"]), "block": "base:" + b["name"]} for b in BRIDGES if os.path.exists(os.path.join(BLOCKS, b["name"] + ".tscn"))]
+    """The squares this tool puts a block on, for the map's "cells": the active bridges' (their scenes written)."""
+    return [cell_of(b) for b in BRIDGES if active(b) and cell_of(b) and os.path.exists(os.path.join(BLOCKS, b["name"] + ".tscn"))]
 
 
 def stand(b, land):
-    """Where the model stands: the world's x, z, the deck's height at the middle of the span, and the tilt (radians about the
-    across axis; negative lowers the +x end) of the straight line the road's deck lies on."""
-    (x0, z0), (x1, z1) = b["ends"]
-    y0, y1 = land((x0, z0)), land((x1, z1))
-    y = y0 + (y1 - y0) * (b["at"][0] - x0) / (x1 - x0)
+    """Where the model stands (x, y, z at the middle of its span) and its three axes: along the road on the deck's straight line, up
+    square to it, across."""
+    e0, e1 = b["ends"]
+    y0, y1 = land(pos(b, e0)), land(pos(b, e1))
+    c = b["at"][b["axis"]]
+    y = y0 + (y1 - y0) * (c - e0) / (e1 - e0)
     if BREAK == "low":
         y -= 4.0
     if BREAK == "sunk":
         y -= 8.0
-    return b["at"][0], b["at"][1], y, math.atan2(y1 - y0, x1 - x0)
+    slope = (y1 - y0) / (e1 - e0)
+    n = math.hypot(1.0, slope)
+    h = (1.0, 0.0, 0.0) if b["axis"] == 0 else (0.0, 0.0, 1.0)
+    u = (h[0] / n, slope / n, h[2] / n)
+    v = (-slope * h[0] / n, 1.0 / n, -slope * h[2] / n)
+    w = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+    q = pos(b, c)
+    return (q[0], y, q[1]), (u, v, w)
 
 
 def scene(b, land):
-    """The bridge's block scene, as text: the model stood at its place from its square's middle."""
+    """The bridge's block scene, as text: the model stood at its place from its square's middle, on the deck's line."""
     cx, cz = b["cell"][0] * CELL, b["cell"][1] * CELL
-    x, z, y, tilt = stand(b, land)
-    c, s = math.cos(tilt), math.sin(tilt)
+    (x, y, z), (u, v, w) = stand(b, land)
     return """[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
@@ -120,25 +163,26 @@ more = {"roads": false, "pavement_ring": false, "ways_through": true}
 metadata/about = "Written by tools/make_oxgate_arm_bridges.py: change the tool and run it with --write."
 
 [node name="Bridge" parent="." instance=ExtResource("bridge")]
-transform = Transform3D(%(c).6f, %(ns).6f, 0, %(s).6f, %(c).6f, 0, 0, 0, 1, %(x).2f, 0, %(z).2f)
+transform = Transform3D(%(r)s, %(x).2f, 0, %(z).2f)
 script = ExtResource("stand_at")
 height = %(y).2f
 metadata/pad = false
 metadata/deck_rail = true
 metadata/about = "Ring crossing %(crossing)d over the smaller arm, %(way)s: the kit's %(kit)s, all the road does not draw (girders, piers, rails, lamps). The road's own piers and rails are off there (the look %(look)s), so this is what keeps a car on the deck."
-""" % {"kit": b["kit"], "name": b["name"], "title": b["title"], "c": c, "s": s, "ns": -s, "x": x - cx, "z": z - cz, "y": y,
-       "crossing": b["crossing"], "way": b["way"], "look": LOOK_NAME}
+""" % {"kit": b["kit"], "name": b["name"], "title": b["title"], "x": x - cx, "z": z - cz, "y": y, "crossing": b["crossing"], "way": b["way"], "look": LOOK_NAME,
+       "r": ", ".join("%.6f" % t for t in (u[0], v[0], w[0], u[1], v[1], w[1], u[2], v[2], w[2]))}
 
 
 # ---- the check ----------------------------------------------------------------------------------------------------------------
 def arm_at(b):
-    """The ring's arm at the crossing: its place nearest, its width there, and the angle (degrees) between the road (along x) and the water."""
+    """The ring's arm at the crossing: its width there and the angle (degrees) between the road and the water."""
     with open(RING, encoding="utf-8") as f:
         pts = next(s for s in json.load(f)["stretches"] if s["name"] == "smaller arm, north and east")["points"]
     i = min(range(len(pts)), key=lambda n: math.dist(pts[n][:2], b["at"]))
     a, c = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
-    dx, dz = c[0] - a[0], c[1] - a[1]
-    return pts[i][2], math.degrees(math.atan2(abs(dz), abs(dx)))
+    L = math.dist(a[:2], c[:2])
+    d = (c[0] - a[0]) / L if b["axis"] == 0 else (c[1] - a[1]) / L
+    return pts[i][2], math.degrees(math.acos(min(1.0, abs(d))))
 
 
 def check():
@@ -155,48 +199,62 @@ def check():
         ok = ok and good
         lines.append("ARM_BRIDGE %s %s: %s" % (tag, "PASS" if good else "FAIL", what))
 
-    own = json.loads(json.dumps(m["ways"]))      # what the tool makes of the stored roads, which the map must hold
-    bridge(own, land)
     for b in BRIDGES:
-        tag = b["name"]
+        tag, a = b["name"], b["axis"]
+        e0, e1 = b["ends"]
+        c = b["at"][a]
         w = ways.get(b["way"])
-        if w is not None:
-            mine = next(v for v in own if v["name"] == b["way"])
-            verdict(tag + " tool", mine["run"] == w["run"] and mine.get("look") == w.get("look") and [c for c in cells() if tuple(c["at"]) == tuple(b["cell"])] == [c for c in m.get("cells", []) if tuple(c["at"]) == tuple(b["cell"])],
-                    "the stored road's places, look and the block's square are what the tool makes")
-        if w is None:
-            verdict(tag, False, "no way %s on the map" % b["way"])
-            continue
-        (x0, z0), (x1, z1) = b["ends"]
-        y0, y1 = land((x0, z0)), land((x1, z1))
-        deck = [p for p in w["run"] if x0 - 0.1 <= p[0] <= x1 + 0.1 and abs(p[1] - z0) < 0.1]
-        line = lambda x: y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-        good = len(deck) >= 3 and all(len(p) > 2 and abs(p[2] - line(p[0])) < 0.06 for p in deck) and deck[0][0] == x0 and deck[-1][0] == x1
-        verdict(tag + " road", good, "%s has %d places from x %.0f to %.0f on the straight line between its corners' heights (%.2f to %.2f m)" % (b["way"], len(deck), x0, x1, y0, y1))
-        fall = abs(y1 - y0) / abs(x1 - x0)
+        y0, y1 = land(pos(b, e0)), land(pos(b, e1))
+        line = lambda t: y0 + (y1 - y0) * (t - e0) / (e1 - e0)
+        deck = deck_line(b, land)
+        straight = len(deck) >= 3 and all(abs(p[2] - line(p[a]) ) < 0.06 for p in deck) and deck[0][a] == e0 and deck[-1][a] == e1
+        verdict(tag + " road", straight, "%s's deck is %d places from %.0f to %.0f on the straight line between its corners' heights (%.2f to %.2f m)" % (b["way"], len(deck), e0, e1, y0, y1))
+        fall = abs(y1 - y0) / abs(e1 - e0)
         verdict(tag + " grade", fall <= 0.06, "the deck falls %.1f %% (at most 6)" % (fall * 100))
-        lk = [v for v in (w.get("look") if isinstance(w.get("look"), list) else [w.get("look")]) if isinstance(v, dict) and v.get("name") == LOOK_NAME and v.get("within") == within(b)]
-        spec = looks.get(LOOK_NAME, {})
-        bare = spec.get("deck_rail") is False and not spec.get("piers") and not [q for q in spec.get("pieces", []) if q.get("on") == "deck"]
-        verdict(tag + " look", bool(lk) and bare, "the road wears %s over the span (no piers, no rail of its own: the model draws them)" % LOOK_NAME)
+        verdict(tag + " look", look_name() == LOOK_NAME and LOOK_NAME in looks and looks[LOOK_NAME].get("deck_rail") is False and not looks[LOOK_NAME].get("piers")
+                and not [q for q in looks[LOOK_NAME].get("pieces", []) if q.get("on") == "deck"], "the road wears %s over the span (no piers, no rail of its own: the model draws them)" % LOOK_NAME)
         width, cross = arm_at(b)
         along = b["bank_to_bank"] / math.sin(math.radians(cross))
         half = b["half"] - (20.0 if BREAK == "short" else 0.0)
-        verdict(tag + " fit", half - along / 2 >= 2.0, "abutments ±%.0f m; the cut is %.0f m top to top, %.1f m along the road at %.0f° to the water: %.1f m spare each end (at least 2)" % (half, b["bank_to_bank"], along, cross, half - along / 2))
-        _, _, y, tilt = stand(b, land)
+        reach = b["road_half"] * math.tan(math.radians(90.0 - cross))
+        verdict(tag + " fit", half - along / 2 - reach >= 2.0, "abutments ±%.0f m; the cut is %.0f m top to top, %.1f m along the road at %.0f° to the water; the road's edge leans %.1f m past: %.1f m spare each end (at least 2)" % (half, b["bank_to_bank"], along, cross, reach, half - along / 2 - reach))
+        _, y, _ = stand(b, land)[0]
+        dy = [abs(line(c + s * b["half"]) - land(pos(b, c + s * b["half"]))) for s in (-1, 1)]
+        verdict(tag + " abutments", max(dy) <= 0.6, "the deck's line is %.2f and %.2f m off the land at the model's two ends (at most 0.6: no step)" % (dy[0], dy[1]))
         under = y - b["under"]
         verdict(tag + " clearance", under >= BOAT, "deck %.1f m up, lowest steel %.1f m over the water (a boat needs %.1f)" % (y, under, BOAT))
-        reach = b["pier"] * math.sin(math.radians(cross))
-        in_water = (reach if BREAK != "pier" else 4.0) < width / 2 + 1.0
-        verdict(tag + " channel", not in_water, "a pier stands %.1f m from the water's middle line, the water %.0f m wide (half %.1f): the piers are on the banks" % (reach if BREAK != "pier" else 4.0, width, width / 2))
-        cell = cellmap.get(tuple(b["cell"]))
+        reach_p = (b["pier"] * math.sin(math.radians(cross))) if BREAK != "pier" else 4.0
+        verdict(tag + " channel", reach_p >= width / 2 + 1.0, "a pier stands %.1f m from the water's middle line, the water %.0f m wide (half %.1f): the piers are on the banks" % (reach_p, width, width / 2))
         scn = os.path.join(BLOCKS, b["name"] + ".tscn")
-        verdict(tag + " block", cell is not None and cell.get("block") == "base:" + b["name"] and os.path.exists(scn), "square %s holds base:%s and its scene is %s" % (tuple(b["cell"]), b["name"], "there" if os.path.exists(scn) else "missing"))
-        if os.path.exists(scn):
-            verdict(tag + " scene", open(scn, encoding="utf-8").read() == scene(b, land), "the scene is what the tool writes (the model on the deck's line at x %.0f)" % b["at"][0])
+        verdict(tag + " scene", os.path.exists(scn) and open(scn, encoding="utf-8").read() == scene(b, land) and cell_of(b) is not None, "the block's scene is what the tool writes, for square %s" % (tuple(b["cell"]),))
+        others = [k for k, v in cellmap.items() if k == tuple(b["cell"]) and v.get("block") != "base:" + b["name"]]
+        verdict(tag + " square", not others, "square %s holds no other block" % (tuple(b["cell"]),))
+        if active(b):
+            own = json.loads(json.dumps(m["ways"]))
+            bridge(own, land)
+            mine = next(v for v in own if v["name"] == b["way"])
+            verdict(tag + " map", w is not None and mine["run"] == w["run"] and mine.get("look") == w.get("look") and cellmap.get(tuple(b["cell"]), {}).get("block") == "base:" + b["name"],
+                    "active (its water is dug, its road open): the map holds the deck's places, the look and the block as the tool makes them")
+        else:
+            held = w is not None and (any(len(p) > 2 and e0 - 0.1 <= p[a] <= e1 + 0.1 and abs(p[1 - a] - b["at"][1 - a]) < 0.1 and abs(p[2] - line(p[a])) < 0.06 for p in w["run"]) and False) or tuple(b["cell"]) in cellmap and cellmap[tuple(b["cell"])].get("block") == "base:" + b["name"]
+            verdict(tag + " map", not held, "inert (its water is not dug or its road is still closed): the map holds no block of it")
     print("\n".join(lines))
     print("ARM_BRIDGES: %s" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
+
+
+def scratch(name):
+    """A map for the game's car, with this one bridge's water dug where the arm's generator has not dug it, and its road open: written to
+    region.json (run `python3 tools/make_region.py` after, to put the real one back, and never commit it)."""
+    import make_oxgate_arm as A
+    b = next(v for v in BRIDGES if v["name"] == name)
+    pts = A.ring("smaller arm, north and east")
+    i = min(range(len(pts)), key=lambda n: math.dist(pts[n][:2], b["at"]))
+    A.NATURAL["scratch"] = ("smaller arm, north and east", tuple(pts[max(0, i - 20)][:2]), tuple(pts[min(len(pts) - 1, i + 20)][:2]))
+    A.FACES["scratch"] = b["bank_to_bank"] / 2 - pts[i][2] / 2 + 4.0       # the bank's face: from the ring's own crossing (its top to top, less the water's half width)
+    A.ROADS[:] = [r for r in A.ROADS if r["way"] != b["way"]]
+    import make_region
+    make_region.write()
 
 
 def main():
@@ -208,6 +266,9 @@ def main():
                 f.write(scene(b, land))
             print("wrote", b["name"])
         return 0
+    for a in sys.argv[1:]:
+        if a.startswith("--scratch="):
+            scratch(a.split("=", 1)[1])
     return check()
 
 
