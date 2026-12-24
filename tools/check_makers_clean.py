@@ -181,12 +181,12 @@ PART = {
 AFTER_CORE = "after the core"
 MAINS_82 = "Mark's scenes remake, after its 82"
 KNOWN_LAG = {
-    "make_prison.py": {"count": 20, "files": [], "reason": "stale prison squares; remade " + AFTER_CORE},
+    "make_prison.py": {"count": 20, "files": ["mods/base/blocks/prison_a1.tscn", "mods/base/blocks/prison_a2.tscn", "mods/base/blocks/prison_b1.tscn", "mods/base/blocks/prison_b2.tscn", "mods/base/blocks/prison_b3.tscn", "mods/base/blocks/prison_b4.tscn", "mods/base/blocks/prison_c1.tscn", "mods/base/blocks/prison_c2.tscn", "mods/base/blocks/prison_c3.tscn", "mods/base/blocks/prison_c4.tscn", "mods/base/blocks/prison_d1.tscn", "mods/base/blocks/prison_d2.tscn", "mods/base/blocks/prison_d3.tscn", "mods/base/blocks/prison_d4.tscn", "mods/base/blocks/prison_e1.tscn", "mods/base/blocks/prison_e2.tscn", "mods/base/blocks/prison_e3.tscn", "mods/base/blocks/prison_e4.tscn", "mods/base/blocks/prison_f3.tscn", "mods/base/blocks/prison_f4.tscn"], "reason": "stale prison squares; remade " + AFTER_CORE},
     "make_town_plan.py:damhead": {"count": 1, "files": ["art/map/plan_damhead.svg"], "reason": "Damhead's plan drawing; remade " + AFTER_CORE},
     "make_omni_mart.py": {"count": 1, "files": ["mods/base/blocks/omni_mart_quarry_road.tscn"], "reason": "the quarry road's filling station; remade " + AFTER_CORE},
     "make_stanehollow_station.py": {"count": 1, "files": ["mods/base/blocks/stanehollow_station.tscn"], "reason": "Stanehollow's station; remade " + AFTER_CORE},
-    "make_oxgate_main.py": {"count": 16, "files": [], "reason": "Push Main Street's own landing: painted garages and back yards, walked and pictured; the four near wide yards first"},
-    "make_oxgate_county.py": {"count": 2, "files": [], "reason": MAINS_82},
+    "make_oxgate_main.py": {"count": 16, "files": ["mods/base/blocks/oxgate_main_10s.tscn", "mods/base/blocks/oxgate_main_15n.tscn", "mods/base/blocks/oxgate_main_1n.tscn", "mods/base/blocks/oxgate_main_1s.tscn", "mods/base/blocks/oxgate_main_2n.tscn", "mods/base/blocks/oxgate_main_2s.tscn", "mods/base/blocks/oxgate_main_3n.tscn", "mods/base/blocks/oxgate_main_3s.tscn", "mods/base/blocks/oxgate_main_4n.tscn", "mods/base/blocks/oxgate_main_4s.tscn", "mods/base/blocks/oxgate_main_5n.tscn", "mods/base/blocks/oxgate_main_5s.tscn", "mods/base/blocks/oxgate_main_6n.tscn", "mods/base/blocks/oxgate_main_6s.tscn", "mods/base/blocks/oxgate_main_7n.tscn", "mods/base/blocks/oxgate_main_7s.tscn"], "reason": "Push Main Street's own landing: painted garages and back yards, walked and pictured; the four near wide yards first"},
+    "make_oxgate_county.py": {"count": 2, "files": ["mods/base/blocks/oxgate_county_75_81.tscn", "mods/base/blocks/oxgate_county_77_82.tscn"], "reason": MAINS_82},
     "make_town_plan.py:oxgate": {"count": 1, "files": ["art/map/plan_oxgate.svg"], "reason": MAINS_82},
 }
 
