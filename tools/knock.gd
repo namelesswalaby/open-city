@@ -184,10 +184,11 @@ func run(m: Node) -> void:
 	else:
 		_say(false, "K5 not asked: nothing came loose")
 	await _close_pair()
-	await _one_of_each(fast[2].origin)
 	await _no_model(runs[2])
 	await _told_each_time(slow)
 	await _many(10, runs[2][0])                    # (not that one: the guest drives at it later, and it must still stand)
+	await _be(fast[2].origin + Vector3(3, 0, 0), fast[3])
+	await _one_of_each(fast[2].origin)             # (last: put out before those drives they were tidied away, and the guest found none)
 	if OS.get_cmdline_user_args().has("--knock-alone"):
 		print("KNOCK note: K6, the guest's half, NOT RUN (--knock-alone): unknown, not a pass")
 		_end()
