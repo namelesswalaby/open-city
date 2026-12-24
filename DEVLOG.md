@@ -89796,6 +89796,26 @@ Read: on Mark, on the joined tree of the fourteen.
 
 **Backlog**: if the bridge's models are built again for another reason, move the column at x -8347.5 3 m west.
 
+## Iteration 1165 (2026-12-24 03:36): --break=buildings of the section check now stands its terrace in a square a way runs over
+
+*Written by Claude, on the PC.* Landed from Mark. Built on the Windows PC on a branch of its own; read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+Tools only: no new version.
+
+**The red.** Iteration 1163's note said `check_section country_south_west --break=buildings` did not bite: it put its terrace on the section's middle place, which no way crosses, so B1 stayed green.
+
+**What changed**, in `tools/check_section.py` alone: the made fault stands its terrace in a listed square that a way runs over.
+
+**Verified.**
+
+Read: on Mark, on the tree with the fourteen in.
+- The section, quick: SECTION country_south_west: PASS (4 owed: K1, S2, D2, A1) (run 0aaa968573); its B1 line reads 546 listed squares, 0 under a way.
+- `--break=buildings`: SECTION country_south_west: FAIL (1: B1) (4 owed: K1, S2, D2, A1) (run df4d8c4865, made fault --break=buildings); its B1 line reads 547 listed squares, 1 under a way.
+
+**Not verified.** No game run: Python only.
+
+**Backlog**: nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

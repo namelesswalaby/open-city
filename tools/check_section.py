@@ -41,7 +41,7 @@ Prints one line a part and ends with "SECTION <name>: PASS" or "SECTION <name>: 
 
 An OWED part fails nothing: it is listed in the verdict, so a section is never called done while one
 is owed for the item that owns it. --break= spoils one thing in memory to show that a part can fail:
-buildings stands a terrace on a way's place in the section (B1), stations puts a station on one (S1),
+buildings stands a terrace in a square of the section that a way runs over (B1), stations puts a station on one (S1),
 ways feeds R1 a FAIL line placed in the section, junctions feeds R3 a fault placed in it.
 """
 import json
@@ -258,13 +258,35 @@ def part_junctions(name, secs, m, brk, say):
         + ("\n        (and %d more)" % (len(r2_mine) - 12) if len(r2_mine) > 12 else "")))
 
 
+def terrace_places(name, secs, m, look):
+    """For --break=buildings: the section's own squares that a way runs over inside the ground their buildings take
+    (or, where there is none, one that a way's paving reaches a metre into).
+    (The middle place of a section's ways would not do: a way along a square's edge lies in its street's strip,
+    or in a square of another section, and a terrace there is under no way.)"""
+    core = CELL / 2 - STREET_TAKES
+    out, edge = [], []
+    for w in m["ways"]:
+        for x, z in samples(w["run"]):
+            s = sq_of(x, z)
+            if s in out or secs.square_owner(s) != name:
+                continue
+            dx, dz = abs(x - s[0] * CELL), abs(z - s[1] * CELL)
+            if max(dx, dz) <= core:
+                out.append(s)
+            elif s not in edge and math.hypot(max(dx - core, 0), max(dz - core, 0)) <= half_width(w, look) - 1.0:
+                edge.append(s)
+    return out or edge
+
+
 def part_buildings(name, secs, m, look, cfg, brk, say):
     """B1: no building of a listed square of the section within a way's paved half of its middle line."""
     sq = listed_squares(m)
     if brk == "buildings":
-        pl = [p for p in section_places(name, secs, m)]
-        if pl:
-            sq[sq_of(pl[len(pl) // 2][1], pl[len(pl) // 2][2])] = "base:terrace (--break)"
+        on = terrace_places(name, secs, m, look)
+        if on:
+            sq[on[len(on) // 2]] = "base:terrace (--break)"
+        else:
+            print("  NOT PROVED: --break=buildings found no way over the building ground of a square of this section: nothing was spoiled")
     carry = set(cfg.get("carry_ways", []))
     mine = {s: b for s, b in sq.items() if secs.square_owner(s) == name and b not in carry}
     hits = {}
