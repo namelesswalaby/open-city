@@ -85,6 +85,7 @@ const CLOSE_FADE := 40.0         # item 676: metres over which a car on a way fa
 var closed_old := OS.get_cmdline_user_args().has("--closed-old")
 const KEEP_FROM := 90.0          # metres from every player: nearer, a far car in the ring goes even in sight
 const MERGE := 7.0               # metres: a far car the ring takes with a real one this near goes into it, even in sight
+const STREET_SPEED := 12.0       # metres a second: the fastest a far car goes on a street of the squares (the slowest, 4 less)
 const HAND_LOOK := 0.8          # seconds ahead the host looks for far cars about to cross into a ring (its looks are 0.5 s apart)
 var _going: Array = []           # each anchor's metres a second, for the hand-over's look ahead
 var view_old := OS.get_cmdline_user_args().has("--view-old")
@@ -362,7 +363,7 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 			_roads += 1
 			var lane: float = city.LANE
 			for way: int in [1, -1]:
-				_lanes.append([line * 2 + (1 if way > 0 else 0), low, shape, along.cross(Vector3.UP) * (lane * way), way, 8.0 + 4.0 * _h(line, way, 11), _h(line, way, 12) * CAR_SLOT])
+				_lanes.append([line * 2 + (1 if way > 0 else 0), low, shape, along.cross(Vector3.UP) * (lane * way), way, STREET_SPEED - 4.0 + 4.0 * _h(line, way, 11), _h(line, way, 12) * CAR_SLOT])
 		# A way: each of its lanes is a line of cars along the whole run, round and round,
 		# drawn where its stretches are in range. (They follow its bends and its decks.)
 		for w: int in way_near:
@@ -824,15 +825,22 @@ func _road_near(a: Vector3, b: Vector3, anchors: Array, speed: float, more: floa
 		var at: Vector3 = anchors[i]
 		var p := Vector2(at.x, at.z)
 		var reach := _hand_reach(i, speed) + more
+		if (a.x > p.x + reach and b.x > p.x + reach) or (a.x < p.x - reach and b.x < p.x - reach) or (a.z > p.y + reach and b.z > p.y + reach) or (a.z < p.y - reach and b.z < p.y - reach):
+			continue             # (most roads: wholly to one side)
 		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, Vector2(a.x, a.z), Vector2(b.x, b.z))) < reach * reach:
 			return true
 	return false
 
 
 func _lanes_near(anchors: Array) -> Array:
-	return _lanes.filter(func(l: Array) -> bool:
+	var out: Array = []
+	for i in range(0, _lanes.size(), 2):      # (the two sides of a stretch stand next to each other: _look_round)
+		var l: Array = _lanes[i]
 		var pts: PackedVector3Array = l[2]
-		return _road_near(pts[0], pts[pts.size() - 1], anchors, l[5], (l[3] as Vector3).length()))
+		if _road_near(pts[0], pts[pts.size() - 1], anchors, STREET_SPEED, (l[3] as Vector3).length()):
+			out.append(l)
+			out.append(_lanes[i + 1])
+	return out
 
 
 ## A way's lanes run on for kilometres: of each only the stretches near a ring, next ones joined.

@@ -27,6 +27,8 @@ var other := 0                        # asked for a ring that is not the host's
 var wrong := 0
 var first_wrong := ""
 var usec := [0, 0]                    # all, near
+var bits := [0, 0, 0, 0]              # the near look: real cars that came of far ones, streets, ways, who is high up
+var roads := [0, 0]                   # lanes in range, and near a ring
 var last := {}                        # far car id -> [place, when] as this machine last had it
 var twins := {}                       # far car id -> true: its real car has been looked at
 var gaps: Array = []
@@ -64,6 +66,7 @@ func run(m: Node) -> void:
 			await _part("moved to %.0f, %.0f at once" % [at.x, at.y], 8.0, [], 0.0)
 		print("HANDNEAR host: %d moments, %d hand-overs asked for, %d of them for the guest's ring alone; %d moments differ" % [looks, asked, other, wrong])
 		print("HANDNEAR host: one look through all took %.2f ms, near a ring only %.2f ms (script, the mean)" % [usec[0] / 1000.0 / maxi(1, looks), usec[1] / 1000.0 / maxi(1, looks)])
+		print("HANDNEAR host: of the near look: real cars that came of far ones %.2f, streets near %.2f, ways near %.2f, who is high up %.2f ms; %d of %d lanes walked" % (bits.map(func(b: int) -> float: return b / 1000.0 / maxi(1, looks)) + [roads[1] / maxi(1, looks), roads[0] / maxi(1, looks)]))
 		print("HANDNEAR host: the street itself handed over %d in this time, %d cars out, %d wanted" % [int(amb.stats.get("handed_over", 0)), amb.cars.size(), int(amb.stats.get("cars_wanted", 0))])
 		if wrong > 0:
 			fails.append("in %d of %d moments the look near a ring did not find what the look through all does: %s" % [wrong, looks, first_wrong])
@@ -121,6 +124,19 @@ func _both() -> void:
 		var was := int(far.stats.get("hand_usec", 0))
 		got.append(far.hand_overs(anchors, t, going))
 		usec[0 if all else 1] += int(far.stats["hand_usec"]) - was
+	var at := [Time.get_ticks_usec()]     # (what the near look is made of)
+	far._gather_twins()
+	at.append(Time.get_ticks_usec())
+	var streets: int = far._lanes_near(anchors).size()
+	at.append(Time.get_ticks_usec())
+	var ways: int = far._way_lanes_near(anchors).size()
+	at.append(Time.get_ticks_usec())
+	far._gather_real(anchors)
+	at.append(Time.get_ticks_usec())
+	for i in 4:
+		bits[i] += at[i + 1] - at[i]
+	roads[0] += far._lanes.size() + far._way_lanes.size()
+	roads[1] += streets + ways
 	looks += 1
 	asked += got[0].size()
 	for h: Array in got[0]:
