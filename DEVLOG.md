@@ -87182,6 +87182,32 @@ Iteration 995 and Windows 734 (it was red on main for those three). `sounds`: th
 **Not verified.** The game check (`--bigriver`) on the kit's map; the kit landing over `col_-6_1` (W3 is not on main yet); a kit road with a look but no bridge model drawn.
 
 **Backlog.** R03 (W3) next; then `oxgate/gorge-codex-767`'s edits to this file are joined.
+## Iteration 1085 (2026-12-23 21:47): Oxgate's lake has a boat launch: a boat ramp and dock at the foot of the road, a boat to board, a picnic table and a daymark
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.964.
+
+**What a player sees.** At the foot of the road's ramp on Oxgate's lake, at about (-3164, 9774), stands a boat launch: a gravel lot with a pay post and a picnic table by the gangway's foot, a grooved concrete boat ramp, and a floating dock with a gangway and a timber extension. A motorboat lies at the dock's end. You can walk the gangway and get in, or drive a car down the ground ramp onto the concrete ramp. A daymark stands on the shoal on the inlet's east side, off the line a boat takes out to the lake.
+
+**Changed.**
+- New `tools/make_oxgate_lakeside.py` writes `mods/base/blocks/lakeside_launch.tscn` on square (-31, 98); `tools/make_region.py` gives it the square, and `region.json` gains one cell. No earthwork was cut.
+- The model's gravel lot stands on a solid fill, because this shore's ground is 0.85 m lower than the model's bank. The dock has a 3.2 m extension so the boat can lie inside its square's 42 m limit (core/main.gd: no thing of the game's farther than 42 m from a square's middle).
+- New check `tools/oxgate_lakeside.gd` and `.tscn` (sweep `oxgate_lakeside_game`), and `oxgate_lakeside_blocks` for the generator; both in `docs/testing_catalog.md`.
+- Places, each with its reason: the launch (the road to the lake ends at (-3250, 9550) and the water tool cuts a ramp down the draw from it: a boat ramp belongs at the foot of a road like that); the picnic table at (-3159.4, 9770.1) on the lot by the gangway's foot (the one place at a launch to sit and wait for a turn or a boat); the daymark at (-3106, 9794) on the shoal 18 m off the boats' line out (a channel marker for the boats the launch puts on the water).
+- Named `lakeside_launch` because `tools/map_sections.json` puts square (-31, 98) in country_south_west, not an Oxgate section; a block is never named to get past a check. (`tools/oxgate_water.gd` W2 holds every block with "oxgate" in its name dry.)
+- Departure from the order, accepted (E): the order said the lake's shore from x -4900 west; no road reaches it there, so the launch at the road's foot, x -3250, is the place.
+
+**Verified.** On B = 247e08f23 (a clean worktree, fresh import):
+- `LAKESIDE: PASS`, 8 verdicts: the lot, gangway and boarding; the boat out 86 m and back, 0 steps aground, 0.96 m under it at the least; a car down the ground ramp in 12.1 s, 4.0 m/s at its slowest; the table walked to; the daymark in 0.76 m of water, 18.4 m off the boat's track.
+- Made faults fail: `lifted`, `noramp`, `notable`, `nodaymark`, `noboat`, `adrift`; the generator's `shift`, `cell`, `far`, `model`, `reason`, `reason2`.
+- Load: `LOAD fixed=311 roaming=77`, exit 0, no ERROR or Parse Error. `check_contributing` PASS. `check_section country_south_west`: R2 and B1 red with the same lines as on main (B1 counts 443 listed squares here against 442: my one square); R1, R3, S1, D1, P1 ok. oxgate_water ground-only (`--oxwater-only=ground`): `OXGATE_WATER_GAME: PASS`, W2 included (486 Oxgate squares, none wet). Lanes at the road's end (-3250, 9550): PASS, 250 points, nothing in a lane. `tools/map_sections.json` rechecked on B: (-31, 98) is in country_south_west only. The section, oxgate_water and lanes runs were made on 179a05e51 and d66cbbbd9; nothing under them changed since but earthworks.gd's boat edges (Iteration 1079, which the LAKESIDE run on the final tree passes).
+
+**Not verified.** The full oxgate_water run (boat west to x -8700 and back, swimmers, the car): only the ground-only run was made; a full run before the rebase failed W2 on an Oxgate square of `d38003523` that main has since mended, and was cut short before its verdict. The look on the Windows PC (two pictures of the launch, before the table and the daymark, are in `pictures/lakeside/`); the guest half; the lot's gravel sheet over the fill from every angle.
+
+**Built, not placed (no fitting place yet; no earthwork is cut for a prop, and the 27 degree bank from x -7900 to -4900 stays bare until a road reaches it):** `oxgate_river_dock`, `oxgate_park_shelter`, `kit_water_steps`, `kit_water_fishing_pier`, `kit_water_outfall`, `kit_water_gauge`, `kit_water_swim_raft`.
+
+**Backlog.** The seven models above wait for a road or a path to the water; the pictures wait for the PC's judgement.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
