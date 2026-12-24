@@ -5,6 +5,7 @@ extends Node
 ## car among the traffic or a person on foot, siren going, and chases them through the streets; at
 ## the end the quarry is stopped and arrested (an officer gets out and takes them down), or gets
 ## away (the car gives up, its siren off). Nobody's heat changes: it is the city's, not the player's.
+## A player who gets into the police car has it from then on: the chase lets go of it, never takes it away.
 ## An ordinary script mod; everything is the host's, and a guest sees it through the cars and people
 ## the host puts on (their places, the siren and the stop come with them).
 ##
@@ -13,8 +14,9 @@ extends Node
 ## turns these off with the rest of the police; so does "on": false.
 ##
 ## For tools: chases (the ones going), stats, start_on(node, kind) to begin one on that car or
-## person now, conf. Made fault (tools/chases.gd): --chases-break=still (the police car never moves:
-## the check's "follows" must FAIL).
+## person now, conf. Made faults (tools/chases.gd): --chases-break=still (the police car never moves:
+## the check's "follows" must FAIL), --chases-break=take (a car a player is driving is taken away, as
+## it was until 2026-12-24: "take" and "guest" must FAIL).
 
 const DEF := {"on": true, "every": [120.0, 300.0], "first_after": 60.0, "most": 1, "near": [60.0, 150.0],
 	"runner_share": 0.35, "flee_speed": 1.6, "behind": 26.0, "lasts": [25.0, 55.0], "arrest_share": 0.55,
@@ -26,6 +28,7 @@ var chases: Array = []
 var stats := {"started": 0, "cars": 0, "runners": 0, "arrests": 0, "escapes": 0, "lost": 0, "no_place": 0}
 var _next := -1.0
 var break_still := OS.get_cmdline_user_args().has("--chases-break=still")
+var break_take := OS.get_cmdline_user_args().has("--chases-break=take")
 
 
 func _ready() -> void:
@@ -183,7 +186,15 @@ func _behind(q: Node3D) -> Variant:
 func _step(main: Node, ch: Dictionary, delta: float) -> void:
 	var q = ch["quarry"]
 	var car = ch["car"]
-	if not is_instance_valid(car) or car.wrecked or car.driver_id != 0:
+	if ch.has("left_at"):       # a player has the police car: the officer and the one arrested are still here
+		ch["ended"] = float(ch["ended"]) + delta
+		_clear_away(main, ch, ch["left_at"])
+		return
+	# Its driver now, or has had it: getting in is the only thing that takes a chase car's autopilot off.
+	if not break_take and is_instance_valid(car) and (car.driver_id != 0 or not car.autopilot):
+		_release(ch, car)
+		return
+	if not is_instance_valid(car) or car.wrecked or (break_take and car.driver_id != 0):
 		_end(ch, "lost")
 		_forget(ch)
 		return
@@ -195,9 +206,7 @@ func _step(main: Node, ch: Dictionary, delta: float) -> void:
 		car.in_brake = 1.0
 		if float(ch["ended"]) > 3.0:
 			car.siren = false
-		if float(ch["ended"]) > float(conf["stays"]) and _nearest_player(main, car.global_position) > 60.0 \
-				or _nearest_player(main, car.global_position) > float(conf["gone"]):
-			_forget(ch)
+		_clear_away(main, ch, car.global_position)
 		return
 	if not is_instance_valid(q) or q.get("dead") == true or q.get("wrecked") == true:
 		_end(ch, "lost")
@@ -246,6 +255,7 @@ func _step(main: Node, ch: Dictionary, delta: float) -> void:
 				o.hold_fire = true
 				o.set_meta("chase", true)
 				ch["officer"] = o
+				car.seat_left = true          # out on foot: nobody at the wheel to see, or to throw out
 			if ch["kind"] == "runner":
 				q.thrown(at, Vector3.ZERO, 8.0, 0.0)      # taken down and held
 			else:
@@ -313,11 +323,35 @@ func _end(ch: Dictionary, how: String) -> void:
 	Hooks.emit("police_chase_ended", {"kind": ch["kind"], "how": how, "quarry": q, "vehicle": ch["car"]})
 
 
-## Takes the chase's police car and officer away (once nobody is near), and an arrested quarry with them.
+## The police car is a player's: it is dropped from the chase as it is, its pedals up and wheel straight
+## for them, its siren theirs to switch. An officer already out, and the one arrested, stay until nobody is near.
+func _release(ch: Dictionary, car: Node) -> void:
+	_end(ch, "lost")
+	ch["car"] = null
+	car.in_throttle = 0.0
+	car.in_steer = 0.0
+	car.in_brake = 0.0
+	# No longer one put on in passing: kept where it is left when its square is put away, as a taken traffic car is.
+	car.set_meta("data", {"id": car.def_id, "xform": car.transform})
+	if ch["how"] == "arrest":
+		ch["left_at"] = car.global_position
+	else:
+		_forget(ch)
+
+
+## Once nobody is near `at` (or everybody is far), the chase is cleared away.
+func _clear_away(main: Node, ch: Dictionary, at: Vector3) -> void:
+	var d := _nearest_player(main, at)
+	if float(ch["ended"]) > float(conf["stays"]) and d > 60.0 or d > float(conf["gone"]):
+		_forget(ch)
+
+
+## Takes the chase's police car (if it still has it) and officer away, and an arrested quarry with them.
+## A car with a passenger aboard is left standing: nothing is taken from under a player.
 func _forget(ch: Dictionary) -> void:
 	chases.erase(ch)
 	for key in ["car", "officer"]:
-		if is_instance_valid(ch[key]):
+		if is_instance_valid(ch[key]) and not (key == "car" and Array(ch[key].riders).any(func(r): return int(r) != 0)):
 			ch[key].queue_free()
 	if ch["how"] == "arrest" and is_instance_valid(ch["quarry"]):
 		var amb: Node = Hooks.get_node_or_null("base_ambient")

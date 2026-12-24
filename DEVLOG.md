@@ -90876,6 +90876,37 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 
 **Backlog.** The rest of the stash "aside_20261224" (a 3D-resolution option in `core/options.gd`, the crash bus in `core/knock.gd`, synthesised footstep swaps) is still set aside and not verified. From the Windows 782 review, in order: getting into a street chase's police car deletes it; a climb is not cancelled by a knock-down; a full disk can replace the save with a cut-off one; Tag's walking speed stays after leaving Tag.
 
+## Windows 785 (2026-12-24 16:21): A police car a player takes out of a street chase stays theirs
+
+*Written by Claude, on the PC.*
+
+**What was wrong.** Getting into the police car of a street chase (the police after somebody else) deleted it from under the player: the chase counted it lost and freed it. After an arrest, with the officer out on the road, a driver was also thrown out of the seat on the way in. And because the car was put on as one in passing, it was put away for good with its map square once a player had driven off and left it.
+
+**What changed.**
+- `mods/base/scripts/chases.gd`: when a player has the car, the chase lets it go: throttle, wheel and brake are zeroed once, and it is never freed. Its spawn record is rewritten, as `ambient.gd` does for a taken traffic car, so it is kept where it is left. An officer already out, and the one arrested, stay until nobody is near. The officer getting out sets `seat_left`. A chase car with a passenger aboard is not freed when the chase is cleared. New made fault `--chases-break=take`.
+- `tools/chases.gd`: two new parts, `--chases=take` and `--chases=guest` (host and guest). The tool now exits 1 when a line fails.
+- `docs/testing_catalog.md`: names the two parts.
+
+**Version.** 0.1.1038
+
+**Checks changed.** Stricter. The `car` and `runner` lines ask what they asked before; only the exit code is new. The two new parts are not in `tools/sweep.json`: the edit was refused by the session's permission settings, so the sweep does not run them.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 99c2b9ac7a)
+- The player takes it mid-chase, after an arrest, after an escape, and rides it as it is wrecked: CHASES TAKE: PASS (run bcc79fe262)
+- A guest takes it, drives it, leaves it and comes back to it, on both machines' copies: CHASES GUEST: PASS (run 6d3cf305ed)
+- The other parts: CHASES CAR: PASS (run 73b52767a1)
+- CHASES RUNNER: PASS (run 2f37bc2aa8)
+- TAKECAR: PASS (run be2ba40d22)
+- With the made fault: CHASES TAKE: FAIL (8) (run 4885b0b6cf, made fault --chases-break=take)
+- With the made fault, host and guest: CHASES FAIL: FAIL (run f16b97f279, made fault --chases-break=take)
+- The first form of the new part against `chases.gd` as it was: CHASES TAKE: FAIL (9) (run 7a88564a42, mods/base/scripts/chases.gd as it was before this change)
+- The part as it now leaves and comes back, with the car let go but its spawn record not rewritten: CHASES TAKE: FAIL (3) (run dee47d257d, chases.gd without the line that rewrites the taken car's spawn record)
+
+**Not verified.** Nobody has driven it by hand and nothing was looked at in a window. A passenger aboard was tried on the host only. A guest as passenger was not tried. A chase car that is wrecked with nobody aboard still vanishes at once, as before (read, not changed).
+
+**Backlog.** From the Windows 782 review, in order: a climb is not cancelled by a knock-down; a full disk can replace the save with a cut-off one; Tag's walking speed stays after leaving Tag. Seen here and not changed: a police unit's car or a patrol car that a player takes is still marked as one in passing (`core/city.gd` `_stash`), so by the same reading it is put away for good once left far behind; `tools/sweep.json` should get `chases_take` and `chases_guest`; by the same reading, after an arrest the chase still frees the arrested driver's car (`chases.gd` `_forget`) even if a player has got into it; and a police car taken while the other car is pulling over may leave that car braked with nothing driving it. The rest of the stash "aside_20261224" is still set aside and not verified.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
