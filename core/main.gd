@@ -2596,21 +2596,41 @@ func guest_may(who: int, at, reach: float, what: String, per_second: int, big: f
 
 
 ## The thing a guest names for `what` (remove, weld): a direct child of the entities, never a path;
-## within a hand's reach of the asker; and not in another player's use: driven, ridden, held, or
-## spawned by another player who is still here. The host may name anything.
+## within a hand's reach of the asker; not driven, ridden, sat on or held by another player, whoever asks,
+## the host too; and, for a guest, not spawned by another player who is still here. Refused, the asker is told why.
 func entity_for(who: int, entity_name, what: String) -> Node:
 	var e: Node = entities.get_node_or_null(str(entity_name)) if Net.hole("names") else Net.child_named(entities, entity_name)
-	if e == null or e.is_queued_for_deletion() or who == multiplayer.get_unique_id() or Net.hole("others"):
+	var hosts := who == multiplayer.get_unique_id()
+	if Net.hole("others") or (hosts and Net.hole("hostmay")):
 		return e
+	if e == null or e.is_queued_for_deletion():
+		_answer(who, "There is nothing there to %s." % what)
+		return null
 	if in_use_by_other(e, who):
+		_answer(who, IN_USE)
+		return null
+	if hosts:
+		return e
+	var by := int(e.get_meta("spawned_by", 0))
+	if by != 0 and by != who and players.get_node_or_null(str(by)) != null:
+		_answer(who, "That is another player's.")
 		return null
 	var p := players.get_node_or_null(str(who)) as Node3D
 	if p == null or not e is Node3D or p.global_position.distance_to((e as Node3D).global_position) > HAND_REACH:
+		_answer(who, "That is too far away.")
 		return null
 	return e
 
 
-## True if `e` is in the use of a player other than `who`.
+const IN_USE := "Someone else is using that."
+
+## What came of a player's asking, said to them alone (`tell`), and no faster than a person can ask.
+func _answer(who: int, line: String) -> void:
+	if guest_may(who, Vector3.ZERO, 0.0, "answer", 8):
+		tell.rpc_id(who, line)
+
+
+## True if a player other than `who` drives, rides, sits on or holds `e`.
 func in_use_by_other(e: Node, who: int) -> bool:
 	for key in ["driver_id", "holder", "rider"]:
 		var v = e.get(key)
@@ -2628,8 +2648,7 @@ func in_use_by_other(e: Node, who: int) -> bool:
 				var sitter := Seats.peer_in(seats.taken[seat])
 				if sitter > 0 and sitter != who:
 					return true
-	var by := int(e.get_meta("spawned_by", 0))
-	return by != 0 and by != who and players.get_node_or_null(str(by)) != null
+	return false
 
 
 ## A player asks the host to create something.
@@ -6025,9 +6044,16 @@ var _car_volume_db := -3.0        # --car-volume=DB
 func request_weld(a_name: String, b_name: String) -> void:
 	if not multiplayer.is_server():
 		return
-	var a := entity_for(Net.sender(), a_name, "weld") as RigidBody3D
-	var b := entity_for(Net.sender(), b_name, "weld") as RigidBody3D
+	var ends_asked: Array = []
+	for one in [a_name, b_name]:
+		var e := entity_for(Net.sender(), one, "weld")
+		if e == null:
+			return                    # (they were told why)
+		ends_asked.append(e)
+	var a := ends_asked[0] as RigidBody3D
+	var b := ends_asked[1] as RigidBody3D
 	if a == null or b == null or a == b:
+		_answer(Net.sender(), "Those cannot be welded.")
 		return
 	if not Net.hole("weld"):
 		if not guest_may(Net.sender(), Vector3.ZERO, 0.0, "weld", 8):
@@ -6035,6 +6061,7 @@ func request_weld(a_name: String, b_name: String) -> void:
 		for j in welds.get_children():            # (the same two again: a hundred clicks made a hundred joints)
 			var ends: Array = j.get_meta("ends", [])
 			if a in ends and b in ends and not j.is_queued_for_deletion():
+				_answer(Net.sender(), "Those are welded already.")
 				return
 	var joint := Generic6DOFJoint3D.new()
 	welds.add_child(joint)
@@ -6053,6 +6080,7 @@ func request_weld(a_name: String, b_name: String) -> void:
 	a.sleeping = false
 	b.sleeping = false
 	Hooks.emit("props_welded", {"a": a, "b": b, "by": Net.sender()})
+	_answer(Net.sender(), "Welded")
 
 
 ## Remove every weld touching this object.
@@ -6063,12 +6091,15 @@ func request_unweld(entity_name: String) -> void:
 	var e := entity_for(Net.sender(), entity_name, "weld")
 	if e == null:
 		return
+	var undone := false
 	for joint in welds.get_children():
-		if e in joint.get_meta("ends", []):
+		if e in joint.get_meta("ends", []) and not joint.is_queued_for_deletion():
+			undone = true
 			joint.queue_free()
 			if e is RigidBody3D:
 				e.sleeping = false
 			Hooks.emit("props_unwelded", {"entity": e, "by": Net.sender()})
+	_answer(Net.sender(), "Unwelded" if undone else "Nothing is welded to that.")
 
 
 ## Remove the last thing this player spawned.
@@ -6084,7 +6115,7 @@ func request_undo() -> void:
 			mine.pop_back()
 			continue
 		if in_use_by_other(node, who) and not Net.hole("undo"):      # (it stays the next to go, once they let it go)
-			tell.rpc_id(who, "Someone else is using the last thing you spawned.")
+			_answer(who, "Someone else is using the last thing you spawned.")
 			return
 		mine.pop_back()
 		Hooks.emit("entity_removed", {"entity": node, "by": who, "undo": true})
