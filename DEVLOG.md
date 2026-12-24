@@ -88816,6 +88816,32 @@ Not advanced: a check and its catalog line only, no game file changes.
 
 **Backlog.** 15 other painted models have lights that lie only on their rooms and no list of rooms, so those stay dark. The far batch house lacks the second chute.
 
+## Iteration 1134 (2026-12-24 01:26): A helicopter no longer sinks a skid through a flat roof it has landed on: its skids are round
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.999
+
+**What a player now sees.** A helicopter let down on a flat roof stands on it. Now and then one skid went half a metre under a sound roof, and the machine leaned 12 to 15 degrees.
+
+**What was wrong.** On the showroom's roof in Oxgate (`oxgate_mainnorth_c1`) it was 2 landings in 61, and the library's roof did it too. Both roofs are sound: an ordinary slab, 30 cm thick. The skids were square bars 10 cm thick. As they meet the roof, the physics engine picks which way to push each one out, and now and then it picked down. That skid went through the slab and stayed there. The same landing from a millimetre higher or lower was fine. A thicker square bar (30 cm) did it too.
+
+**What changed.** The skids of both helicopters are round bars, 20 cm thick, with their undersides where they were. A vehicle's file can now say `"round": true` on one of its `"solid"` boxes (`core/vehicle.gd`), so a mod's own helicopter can have them too. What is drawn is unchanged.
+
+**Checks changed.** `helland_skids` is new in the sweep: twelve landings on each of the two roofs. The landing check reads round skids as well as square; what it allows is the same but for this:
+- **Looser on a bridge's deck** (Emmett's decision, 2026-12-23). The road there is drawn 8 cm over the deck's solid (`core/ways.gd`, `LIFT`), so skids of either shape stand 8 cm deep in it. The check names it as a known shortfall: 6 to 10 cm goes through there, where the skid is on the deck's solid. A gap that grows still fails.
+- **The guest's pair could not start.** It asked for its helicopter 10 m east of its start, where a roof stands by now. It looks for open ground, goes there, and asks. It is not in the sweep.
+
+**Verified.**
+- Twelve landings on each of the two roofs, `helland_skids`: HELLAND: PASS (run 046dd1a54a, on main b3e6e4b61). With the old square skids: HELLAND: FAIL (1): skids on the library (oxgate_college_quad) (run 94c080629a, made fault --helland-break=squareskids).
+- What Iteration 1113 brought, asked again with these skids: `spawn_spot`: SPAWNSPOT: PASS (run d3278274e4); `guestspot`, a host and a guest: GUESTSPOT: PASS (run 76519d894b, on main b3e6e4b61).
+- Counted: 122 landings with round skids on the two roofs on an earlier main, from heights 1.3 mm apart, and none sank. The drops that sank with square ones are among them.
+- The load check on this main: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 924f993c8c).
+
+**Not verified.** `flight`, `helistill`, `vehicles`, `crash` and a guest's own landings run on these same files straight after the push, as the landing rule of 2026-12-24 has it; the next entry of this work gives their results. The whole map's landing check did not finish within its limit. Five places in it fail the same way with round skids and with square ones: `shops`, `megacorp_tower`, `branches_w1`, `oxgate_gorge_bridge_west`, `oxgate_strip_7e`; on `shops` the helicopter slides off the edge and falls 9 m. Not looked at: a screen, Windows, a landing faster than 2.9 m/s on a thin roof, other vehicles with thin square bars.
+
+**Backlog.** Skids and tyres stand 8 cm deep in the road drawn on a bridge: a short slope in the solid at each deck's end, one bridge first, after Oxgate's roads. The five places above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
