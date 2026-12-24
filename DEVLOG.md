@@ -86334,6 +86334,56 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** Unchanged.
 
+## Windows 764 (2026-12-23 19:44): Oxgate's painted buildings that are not called "painted" have their own colour from far off, not white
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.944
+
+**What a player now sees.** From far off and on the paper map, eight buildings of Oxgate's east side are no longer white boxes: the bank, the church hall, the garden centre, the grocery, Post Street's shops, the filling station and its garage, and the bar. Each wears the mean colour of its own outside walls. So do South-east School and the college's seven buildings, which by the code were white boxes too: `tools/painted.gd` looks only at blocks that place a `_painted` model, and theirs place none. A node's own `far_color` still wins, so the five on the highway with one do not change (table below).
+
+**What was wrong.** A painted model's first surface is a white sheet with its picture on it, so its far colour comes from `mods/base/painted.json`. `tools/make_painted_json.py` gave a colour only to models named `*_painted*` (and the pylons). The east side's models are painted the same way under plain names, so none had a colour. Sherry's helper F found it with the `painted` check, and it is confirmed here.
+
+**What changed.**
+- `tools/make_painted_json.py` (the maker): every model a block scene places that wears a picture is given its colour, whatever its name. Its own check, "placed in a block, and white from far off", now holds them as well.
+- `mods/base/painted.json` written again by it: 22 models gain a `color` (the eight above and 14 more), and 50 more entries (the signs on Main and downtown, and the old Main boards: too small to be buildings, so their colour is not used for a box). It also moves `oxgate_office_block_1920s_painted` by one step (#856d5a to #866d5b), the same drift Windows WNUM (the row of five) left out. This is the tool's output and is kept as written.
+- `tools/painted.gd` names every white building it finds, not the first five.
+
+**The 22 models, before and after.** "Before" is what `core/block_scene.gd` (`_piece`) drew far off: the first surface's own colour, white (`#ffffff`, the glTF base colour of a painted sheet), unless the node has `far_color`. "After" is the new `color` in `mods/base/painted.json`. Of the 22, 16 change what is drawn: the east side's eight, the school and the college's seven. The five on the highway keep their node's `far_color`, and the gorge bridge is not drawn as a far box at all. The school and the college's blocks hold no `_painted` model, so `painted` never looked at them. That they were white comes from reading the code; it was not seen in the game.
+
+| Group | Model | Block | Far colour drawn before | After (painted.json) | Far colour drawn after |
+|---|---|---|---|---|---|
+| east 8 | `oxgate_east_bank` | `oxgate_east_bank` | #ffffff (255, 255, 255) | #84725e (132, 114, 94) | #84725e (132, 114, 94) |
+| east 8 | `oxgate_filling_garage` | `oxgate_east_station` | #ffffff (255, 255, 255) | #807463 (128, 116, 99) | #807463 (128, 116, 99) |
+| east 8 | `oxgate_filling_station` | `oxgate_east_station` | #ffffff (255, 255, 255) | #817163 (129, 113, 99) | #817163 (129, 113, 99) |
+| east 8 | `oxgate_garden_centre` | `oxgate_east_garden` | #ffffff (255, 255, 255) | #6f5e58 (111, 94, 88) | #6f5e58 (111, 94, 88) |
+| east 8 | `oxgate_main_bar` | `oxgate_east_wash` | #ffffff (255, 255, 255) | #52372d (82, 55, 45) | #52372d (82, 55, 45) |
+| east 8 | `oxgate_mile_road_grocery` | `oxgate_east_grocery` | #ffffff (255, 255, 255) | #827565 (130, 117, 101) | #827565 (130, 117, 101) |
+| east 8 | `oxgate_post_street_shops` | `oxgate_east_shops` | #ffffff (255, 255, 255) | #7c5443 (124, 84, 67) | #7c5443 (124, 84, 67) |
+| east 8 | `oxgate_tern_church_hall` | `oxgate_east_church` | #ffffff (255, 255, 255) | #66503d (102, 80, 61) | #66503d (102, 80, 61) |
+| east, the school | `oxgate_southeast_school` | `oxgate_east_school` | #ffffff (255, 255, 255) | #764a3a (118, 74, 58) | #764a3a (118, 74, 58) |
+| college 7 | `oxgate_college_classroom_wing` | `oxgate_college_d3` | #ffffff (255, 255, 255) | #88775e (136, 119, 94) | #88775e (136, 119, 94) |
+| college 7 | `oxgate_college_dorm_north` | `oxgate_college_c2` | #ffffff (255, 255, 255) | #776b5b (119, 107, 91) | #776b5b (119, 107, 91) |
+| college 7 | `oxgate_college_dorm_west` | `oxgate_college_c2` | #ffffff (255, 255, 255) | #8d7d64 (141, 125, 100) | #8d7d64 (141, 125, 100) |
+| college 7 | `oxgate_college_library` | `oxgate_college_e3` | #ffffff (255, 255, 255) | #867a68 (134, 122, 104) | #867a68 (134, 122, 104) |
+| college 7 | `oxgate_college_main_hall` | `oxgate_college_d4` | #ffffff (255, 255, 255) | #918067 (145, 128, 103) | #918067 (145, 128, 103) |
+| college 7 | `oxgate_college_shops` | `oxgate_college_a4` | #ffffff (255, 255, 255) | #7f725f (127, 114, 95) | #7f725f (127, 114, 95) |
+| college 7 | `oxgate_college_workshops` | `oxgate_college_f2` | #ffffff (255, 255, 255) | #827562 (130, 117, 98) | #827562 (130, 117, 98) |
+| highway 5 | `oxgate_bait_stall` | `oxgate_highway_64_94` | #b5ab90 (181, 171, 144), its node's `far_color` | #796d5e (121, 109, 94) | #b5ab90 (181, 171, 144), its node's `far_color` |
+| highway 5 | `oxgate_boat_caravan_sales` | `oxgate_highway_64_88` | #b8ad8e (184, 173, 142), its node's `far_color` | #8b8171 (139, 129, 113) | #b8ad8e (184, 173, 142), its node's `far_color` |
+| highway 5 | `oxgate_chicken_drive_thru` | `oxgate_highway_65_70` | #8c8474 (140, 132, 116), its node's `far_color` | #937d67 (147, 125, 103) | #8c8474 (140, 132, 116), its node's `far_color` |
+| highway 5 | `oxgate_pawn_loans` | `oxgate_highway_64_74` | #9a7d43 (154, 125, 67), its node's `far_color` | #7b6f58 (123, 111, 88) | #9a7d43 (154, 125, 67), its node's `far_color` |
+| highway 5 | `oxgate_roadside_bar` | `oxgate_highway_65_91` | #7e8877 (126, 136, 119), its node's `far_color` | #665c4b (102, 92, 75) | #7e8877 (126, 136, 119), its node's `far_color` |
+| gorge bridge | `oxgate_gorge_bridge` | `oxgate_gorge_bridge` | none: `pad = false`, so no far box | #918d81 (145, 141, 129) | none: `pad = false`, so no far box |
+
+**Verified.**
+- `painted` on main, on the Windows PC: `PAINTED: FAIL`, "8 buildings are white boxes far off": oxgate_east_bank Bank, oxgate_east_church Hall, oxgate_east_garden Store, oxgate_east_grocery Grocery, oxgate_east_shops Shops, oxgate_east_station Station, oxgate_east_station Garage, oxgate_east_wash Bar (2,088 buildings in 346 painted blocks looked at).
+- `make_painted_json.py`: PASS, 414 models, all 159 placed. `--break=color` FAILs and writes nothing, naming the east side's eight among the rest.
+
+**Not verified.** `painted` after the change, and the load check, owed: walaby played from 20:00 and no test copy was started after 19:40. Pictures from far off and on the paper map, by day and night. Whether the school and the college's seven looked white in the game before.
+
+**Backlog.** Run `painted` and the load check on this commit before it is pushed. `painted` could look at every block, not only those with a `_painted` model.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
