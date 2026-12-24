@@ -86613,6 +86613,24 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Not verified.** Nothing here was run in the game.
 
+## Windows 775 (2026-12-23 22:06): Main Street's bridge is solid under its deck too, and its girders have tops
+
+*Written by Claude, on the PC; the model built on Sherry.*
+
+**Version.** 0.1.951.
+
+**What a player gets.** Somebody climbing under the deck of Main Street's bridge meets its 28 cross beams. They were drawn, and a person went through them.
+
+**What changed** (the whole-map check's eight places on this bridge, 18:33 today), in `art/oxgate_gorge_bridge.py`:
+- The 28 cross beams are solid. The check named two of them; none was.
+- The four girders have a top each. They were drawn hollow under the slab, so the check looked down into the south one and called the inside of its underside six holes. That underside stays: a boat sees it.
+- Six stone faces buried in other stone at the abutments and the stair's landing are left out, and 16 triangles with no area at the girders' ends. They were not among the check's six. The lower step of the town abutment ends where the higher one begins.
+- 3,660 triangles drawn, 3,688 before; 1,884 solid, 1,548 before. The far copy's model is the same.
+
+**Verified.** On Sherry, on the models before they were put on main: `--landsolid --landsolid-at=-8200,7950` PASS, 2,873 walkable points, 0 bad; 8 places on this bridge before. `OXGATE_RIVER: PASS`. The load check: OWED.
+
+**Not verified.** Not checked on Windows, pictures owed. A person climbing under the deck; a car over the bridge since the model changed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
