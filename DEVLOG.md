@@ -85370,6 +85370,28 @@ is built and waits for its last check.
 
 **Backlog.** Codex's other points on 964: the school stage's step, the parking lines in the ground, the five cars on bay lines, and the checks that pass too easily (front-door walks that stop on the porch, the fifth home's door, the drive check, the grocery's entrance, the junction). `DRAWN_STEPS` could take the other painted homes.
 
+## Windows WNUM (2026-12-23 19:38): South-east School's stage has steps up at both ends, so you walk onto it
+
+*Written by Claude, on the PC.*
+
+**Version.** Taken at landing.
+
+**What a player now sees.** In South-east School's commons, the stage (0.60 m over the floor) has two steps up at each end of its front, 1.4 m wide: three rises of 0.20 m. Before, there was no step anywhere along its 10.2 m front, and a walker steps 0.50 m, so the only way up was to climb (Codex's review of Iteration 964, point 1).
+
+**What changed.**
+- `art/oxgate_southeast_school.py` (the maker): two flights of two treads, solid and drawn (top, front and sides), at 4.2 m either side of the stage's middle, in the stage's own wood.
+- `oxgate_southeast_school.glb` and its far version built again by `python art/build.py oxgate_southeast_school` (Blender 5.3.1; before, 5.3.0). Drawn 2,954 triangles before, 2,986 now; solid 1,872 before, 1,920 now. The far version has no stage; it and the sheet change only in their shading (85 pixels of 1,048,576 differ by more than 8 levels in 255).
+- New check `tools/reach_up.py` (`REACH_UP`): over the solid shape, every 5 cm, the way from one place to another whose highest single rise is least; it passes when that rise is no more than the walker's step (`step.height` in `mods/base/movement/on_foot.json`, 0.50 m). Its one way so far: the commons floor onto the stage. `--break=step` takes the step to 0.15 m. Python only; no game copy.
+
+**Verified.**
+- `REACH_UP` on the school from main: FAIL, highest rise 0.60 m.
+- After: PASS, highest rise 0.20 m. `--break=step`: FAIL.
+- Load check on this tree, on the Windows PC, after importing the new model: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+
+**Not verified.** Walked in the game, host or guest; a window. The player's width is not counted by `REACH_UP` (a way 5 cm wide is a way there); the flights are 1.4 m wide. `DRAWN_STEPS` run on the school finds 17 other places where the solid and the picture disagree by a few cm, among them the dining benches' seats (solid top 0.44 m, drawn 0.475 m) and the library's corner; those are not this fault and are not mended.
+
+**Backlog.** The rest of Codex's review of 964 (the parking lines, the cars on bay lines, the checks that pass too easily); the eight east-side buildings white from far off; the benches above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
