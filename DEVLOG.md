@@ -89600,6 +89600,32 @@ Read: on Mark, on the joined tree of the fourteen with the map made again.
 
 **Backlog**: the shelf's things (the outfall, the gauge, the boardwalk, the raft); the regular bridge check to take in Main Street's bridge and Bottom Road, and to follow a car past the deck's end.
 
+## Iteration 1158 (2026-12-24 03:28): Down the gorge: a storm drain, a swimming raft off the shelf, the county's river gauge and a daymark at the mouth
+
+*Written by Claude, on the PC.* Landed from Mark. Built on the Windows PC as Windows 775; read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+**Version.** 0.1.1017.
+
+**What a player gets.** Boating or swimming down Oxgate's gorge you pass the mouth of the town's storm drain, with a stair down to it. 450 m on, off the flat shelf in the big bend, lies a swimming raft with a diving stand, and two tables, benches and oaks on the grass behind it. North of Bottom Road's bridge stands the county's river gauge, on a walk out from the bank. A daymark stands in the lake off the gorge's mouth. The drain comes out upstream of where the town swims, as they do.
+
+**What changed.** `tools/make_oxgate_park.py` holds five more squares (`oxgate_park_drain`, `_beach`, `_raft`, `_gauge`, `_daymark`) and places the last four of the waterside kit's six models. No ground is moved. Left out: `kit_boardwalk` and `kit_water_edge_rail`, because the shelf is a dry grass beach. New line in its check: the drain's stair and the gauge's walk meet the ground, every pile reaches the bed, there is water to dive in, and boats pass the raft and the daymark by 53 and 64 m; faults `gauge`, `midraft`. In the game G21: a swimmer out to the raft and onto it.
+
+**Verified.**
+
+Read: on Mark, on the joined tree of the fourteen with the map made again.
+- OXGATE_PARK: PASS (run bb76765d4f, on main a63d3ac91), OXGATE_RIVER: PASS (run 339adf3c6d, on main a63d3ac91), OXGATE_BIGRIVER: PASS (run 255f9c4d90, on main a63d3ac91), OXGATE_WATER: PASS (run 3b9d0e4bbb, on main a63d3ac91), OXGATE_ARM: PASS (run f5f203cadf, on main a63d3ac91), OXGATE_EDGE: PASS (26 squares) (run 72419657ef, on main a63d3ac91)
+- The shelf's faults: `gauge` OXGATE_PARK: FAIL (the shelf's and the mouth's things meet the ground and the bed) (run 31e020f1a9, made fault --break=gauge); `midraft` OXGATE_PARK: FAIL (the shelf's and the mouth's things meet the ground and the bed) (run 183e5c3d87, made fault --break=midraft)
+- The gorge's park, G18 to G21: GORGE: PASS , the host's half alone: 4 verdicts, the guest's (G6) not run (run f0fa911318, on main a63d3ac91)
+- With `--gorge-no-dock`: GORGE: FAIL (2 failed, 4 of 4 verdicts) (run c5bb72824d, the dock taken away with --gorge-no-dock)
+- The gorge played, the host's half alone: GORGE: PASS , the host's half alone: 20 verdicts, the guest's (G6) not run (run e800ef90a8, on main a63d3ac91)
+- Read: Made faults on the PC, quoted: on the PC `--oxwater-stray` failed W2 ("25 wet: an Oxgate square [-90, 102] at (-9050, 10150), -4.00 m") and `--oxwater-farwet` on the new file failed W4 ("5 dry ones inside the line wet"); both ran 9 of 9 with 1 failed. `--gorge-high-raft`, `--gorge-no-dock` and `--oxwater-flood` also failed there.
+- The piers' check, a game run on the main this lands on: PIERS: PASS (run b82a1f7bb2)
+- The load check: (run a510b93eee): (311 fixed, 77 roaming, exit 0)
+
+**Not verified.** Whether the gauge's and the daymark's lamps are lit at night; what the five squares cost to draw; pictures.
+
+**Backlog**: the guest's half of the gorge's check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

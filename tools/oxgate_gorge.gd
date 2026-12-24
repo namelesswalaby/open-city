@@ -17,8 +17,9 @@ extends Node
 ##     ... --gorge-only=south   G12 and G14 to G17 alone (the gorge south of the park on line B, with Bottom Road's bridge)
 ##     ... --gorge-only=shelf   G15 alone
 ##     ... --gorge-no-swim      a made fault: the swimmer at the shelf never swims; G15 must FAIL
-##     ... --gorge-only=park    G18 to G20 alone (the riverside park's dock, hire boats and landing)
-##     ... --gorge-no-dock      a made fault: the park's dock taken away before G18 (must FAIL)
+##     ... --gorge-only=park    G18 to G21 alone (the riverside park's dock, hire boats and landing, and the raft)
+##     ... --gorge-high-raft    a made fault: the raft lifted 1.2 m, its deck out of a swimmer's reach: G21 must FAIL
+##     ... --gorge-no-dock      a made fault: the park's dock and the raft taken away before G18 and G21 (must FAIL)
 ##     ... --gorge-bar          a made fault: 6 m of ground across the mouth at z 10155, which G12 and G16 must FAIL
 ##     ... --gorge-split        a made fault: a stretch of Bottom Road's deck left out of G12's count, which must FAIL
 ##     ... --gorge-boom         a made fault: a boom across the water at z 9000 before G16, which must FAIL
@@ -56,6 +57,7 @@ extends Node
 ##   G18 the riverside park's dock: out onto its float from the park, forward alone
 ##   G19 its two hire boats afloat; one stepped into from the float and taken out into the river, up to the landing
 ##   G20 a swimmer up the landing's steps, forward alone, into the park
+##   G21 a swimmer out to the bathers' raft off the shelf, and up onto it with Space (it has no steps: its deck is 0.45 m over the water)
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -78,6 +80,7 @@ const SHELF_Z := 8900.0              # the middle of the shelf
 const FLATS_WERE := {-8000: [29.18, 29.07, 28.95, 28.82, 28.65, 28.47, 28.27, 28.05, 27.83, 27.58, 27.30, 27.00], -7900: [29.43, 29.32, 29.18, 29.05, 28.90, 28.70, 28.50, 28.30, 28.08, 27.83, 27.55, 27.25]}
 const DOCK := Vector2(-8240.3, 7868.0)      # the middle of the park's dock, and of the landing's wall (tools/make_oxgate_park.py)
 const LANDING := Vector2(-8234.9, 7826.0)
+const RAFT := Vector2(-8431.0, 8930.0)      # the bathers' raft off the shelf
 const BOAT := "base:motorboat"
 const PROBES := [Vector2(-8190.0, 7930.0), Vector2(-8300.0, 7970.0), Vector2(-8100.0, 7990.0), Vector2(-8380.0, 7910.0), Vector2(-8236.0, 7950.0), Vector2(-8056.0, 7900.0)]
 
@@ -690,6 +693,33 @@ func _park(water: float) -> void:
 	var out: Vector3 = me.global_position
 	_say(swam and out.x >= LANDING.x + 3.8 and me.stance != "swim" and absf(out.y - PARK) < 0.3 and absf(out.z - LANDING.y - 1.5) < 1.5,
 		"G20 a swimmer up the landing's steps, forward alone: in the water '%s'; after %.1f s '%s' at x %.1f (the wall at %.1f), %.2f m up, %.1f m off their line" % ["swim" if swam else me.stance, t, me.stance, out.x, LANDING.x, out.y, absf(out.z - LANDING.y - 1.5)])
+	# G21: out from the shelf to the bathers' raft, forward, and up onto its deck with Space, as at any bank
+	await _put(Vector3(RAFT.x + 12.0, water - float(s["float"]), RAFT.y), Vector3(-1, 0, 0))
+	await _wait(1.0)
+	if args.has("--gorge-no-dock"):
+		lost += _take_away("kit_water_swim_raft.glb")
+		await _wait(0.5)
+	if args.has("--gorge-high-raft"):
+		for n in get_tree().root.find_children("*", "Node3D", true, false):
+			if str(n.scene_file_path).ends_with("kit_water_swim_raft.glb"):
+				n.position.y += 1.2
+		await _wait(0.5)
+	swam = me.stance == "swim"
+	Input.action_press("move_fwd")
+	t = 0.0
+	while t < 30.0 and not (me.is_on_floor() and me.global_position.y > water + 0.3 and me.stance != "swim"):
+		if me.stance == "swim" and int(t * 60.0) % 30 == 0 and Vector2(me.global_position.x, me.global_position.z).distance_to(RAFT) < 4.0:
+			Input.action_press("jump")
+		elif int(t * 60.0) % 30 == 4:
+			Input.action_release("jump")
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release("jump")
+	Input.action_release("move_fwd")
+	await _wait(0.5)
+	var up_on: Vector3 = me.global_position
+	_say(swam and me.stance != "swim" and up_on.y > water + 0.3 and Vector2(up_on.x, up_on.z).distance_to(RAFT) < 5.0,
+		"G21 a swimmer onto the bathers' raft, forward and Space: in the water '%s'; after %.1f s '%s', %.2f m over the water, %.1f m from its middle" % ["swim" if swam else "no", t, me.stance, up_on.y - water, Vector2(up_on.x, up_on.z).distance_to(RAFT)])
 
 
 # G16: a motorboat from north of Main Street's bridge, under both bridges, out onto the lake and back.
@@ -1074,7 +1104,7 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	if multiplayer.is_server():
 		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
-		var want := {"": 19 if alone else 20, "road": 1, "south": 5, "park": 3}.get(only, 1) as int
+		var want := {"": 20 if alone else 21, "road": 1, "south": 5, "park": 4}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)
