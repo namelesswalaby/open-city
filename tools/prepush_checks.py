@@ -226,6 +226,25 @@ def guarded(path, starts):
     return any(path.startswith(s) if s.endswith("/") else path == s for s in starts)
 
 
+def safe_extract(t, m, dest):
+    """One member of git's own archive into dest. Python 3.12+ checks it with tarfile's "data" filter; older Pythons (a Mac's
+    /usr/bin/python3 is 3.9, Mark's run of Windows 770) have no filter argument, so the same refusals are made here: no
+    absolute path, no "..", no link, nothing but files and folders."""
+    try:
+        t.extract(m, dest, filter="data")
+        return
+    except TypeError:                    # (no filter= in this Python)
+        pass
+    name = m.name.replace("\\", "/")
+    if name.startswith("/") or os.path.isabs(name) or ".." in name.split("/") or not (m.isfile() or m.isdir()):
+        raise RuntimeError("the archive holds %r, which is not written out" % m.name)
+    target = os.path.realpath(os.path.join(dest, name))
+    if os.path.commonpath([target, os.path.realpath(dest)]) != os.path.realpath(dest):
+        raise RuntimeError("the archive's %r would land outside the folder" % m.name)
+    m.mode = (m.mode | 0o600) & 0o755    # (no set-id bits, readable and writable by its owner, as the filter does)
+    t.extract(m, dest)
+
+
 def materialise(tip, dest, names, deadline=None):
     """Write what the checks `names` read of commit `tip` into dest: `git archive` of what they read whole, empty files
     for the rest of the folders whose files need only exist."""
@@ -252,7 +271,7 @@ def materialise(tip, dest, names, deadline=None):
                 if deadline and time.time() > deadline:
                     a.kill()
                     raise TooSlow("writing out the pushed tip")
-                t.extract(m, dest, filter="data")
+                safe_extract(t, m, dest)
                 have.add(m.name.rstrip("/"))
                 if m.isdir():
                     have.add(m.name.rstrip("/") + "/")
