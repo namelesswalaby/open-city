@@ -85392,6 +85392,52 @@ is built and waits for its last check.
 
 **Backlog.** The rest of Codex's review of 964 (the parking lines, the cars on bay lines, the checks that pass too easily); the eight east-side buildings white from far off; the benches above.
 
+## Windows WNUM (2026-12-23 20:09): The garden centre's first row of parking bays is painted on the ground as stripes, so its lines follow it
+
+*Written by Claude, on the PC.*
+
+**Version.** Taken at landing.
+
+**What a player now sees.** On the garden centre's car park, the 24 bays nearest the street (the row whose east end is 46.2 m out) are painted on the asphalt itself. Every line lies on the ground along its whole length. Before, the row was a flat model stood at one height on land that falls: its west end was up to 0.16 m under the ground and its east end 0.07 m in the air (Codex's review of Iteration 964, point 3). The other 17 rows are as they were. Emmett's ruling (E): one method for all 18, lines laid on the ground; one row first; a paint kind of stripes, so a row is two rectangles, not 14.
+
+**How the lines are laid.** A block's paint (`core/blocks/paint.gd`, whose note says "a parking bay's line") is drawn by the ground itself in `core/square.gd`'s shader. It therefore has the ground's own height at every pixel, needs no lift, and can neither sink nor float. A road's lines (`core/ways.gd`, `_ribbon`, 0.02 m over the strip) serve only the map's ways (E, agreed by Emmett).
+
+**What changed.**
+- `core/blocks/paint.gd`: a rectangle of paint can be **stripes**. `stripes` is the period in metres (0, the default, is a solid rectangle as before) and `stripe_width` is each line's width. The lines run across the rectangle's longer side, the first on its first edge; between them, whatever is under the rectangle shows. Only a rectangle that has them carries the two numbers, as `"stripes": [period, width]`. Every other paint is unchanged.
+- `core/square.gd`: the ground shader takes a second array beside the rectangles, `rect_lines[40]` (period, width, which way). It draws a striped rectangle's colour only on its lines. A solid rectangle is drawn as before. Still 40 rectangles a square.
+- `tools/make_oxgate_east.py` (the maker): the row named in `TO_LINE` (`garden`, its first row) is written as two rectangles. One is stripes, 32.4 by 10.8 m, a 0.12 m line every 2.70 m: the 13 dividers, the two end ones half inside the row as the model has them. The other is the 0.12 m line down its middle. Both take the model's line colour (#e4e1d4). The `kit_bay_rows_painted` model goes from that row; its two oil spots are not carried over.
+- The maker's checks:
+  - The ground under every row's lines, every 0.5 m. A `TO_LINE` row more than 0.03 m off fails; any other row is printed as `OWED`.
+  - A place may not hold more than the 40 rectangles the ground draws.
+  - The stripes must make the row's own number of bays with a line on its far end.
+  - Made faults: `--break=sunk` writes the row as the model again; `--break=period` makes the stripes 0.2 m too far apart.
+- `mods/base/blocks/oxgate_east_garden.tscn`, written by the maker: the `Row1` model is replaced by `Row1Bays` (stripes) and `Row1Middle`, after the asphalt so they lie on it.
+- Two other readers of a block's paint took every rectangle as solid. Each now passes over a striped one, one line each, on Emmett's word:
+  - `core/map_view.gd`: the paper map does not fill it, so the lot shows as it did, its asphalt.
+  - `core/footsteps.gd`: a step there is on whatever is under it, here the asphalt.
+- New check `tools/bay_stripes.gd` (`BAY_STRIPES`, run as `godot --headless --path . tools/bay_stripes.tscn -- --solo --map=base:region`): on the garden's lot, three things.
+  - The block's paint holds one striped rectangle, within the 40.
+  - The paper map's colour inside the row, between its lines and on one, is the asphalt's beside it.
+  - A step there is on the asphalt's surface.
+
+**Verified** (Python, with the map's heights, `mods/base/maps/region.json`):
+- The fall along the whole row, every 0.5 m: as the model, up to 0.16 m under the ground and 0.07 m over it. Now 0.00 under and 0.00 over: the lines are the ground's own colour, at its height.
+- `--break=sunk`: `OXGATE_EAST: FAIL`, "the lines of the bays at (30, -24) are up to 0.16 m under the ground and 0.07 m over it".
+- `--break=period`: `OXGATE_EAST: FAIL`, "the bays painted at (30, -24) are 11 across with no line on the far end, the row has 12".
+- The other nine made faults (`door`, `drive`, `path`, `even`, `bays`, `dark`, `lane`, `apart`, `post`) still FAIL. Now: `OXGATE_EAST: PASS (12 places drawn, 12 written; 1 rows of bays painted on the ground, 16 still a model on a slope)`. One more row, the shops' east row, is already within 0.03 m.
+- The two pickups the maker parks on this row stand at bay centres: (17.8, -21.3) in bay 2 of the south half, (39.4, -26.7) in bay 10 of the north half.
+- Cost of the row: 60 triangles in 1 surface (a draw) before, none now. The garden's square is 1,818 triangles in 5 surfaces against 1,878 in 6. Its ground draws 6 rectangles of paint against 4.
+
+**Not verified.** Nothing in the game: no Godot and no Blender while walaby played, not even a parse check of the four `core/` files or the shader. Owed, in a script ready to run and not run, `run_owed.sh` (with `views.json` beside it) in the working-copies folder on the Windows PC:
+- the load check, which also catches a shader error;
+- pictures near and from 80 m, by day and by night, and one from above with the parked pickups;
+- the mean frame time from the same views, before (9375728b2) and after, each run twice, alternated.
+
+Whether the 0.12 m lines shimmer or vanish far off will be said with the pictures. Also owed: `BAY_STRIPES` on this commit, and again with the two one-line mends taken out, where its paper-map and footstep lines must FAIL; the script does both. OXGATE_EAST_WALK is owed too.
+
+
+**Backlog.** The other 17 rows the same way, on Emmett's word: two rectangles each; the garden with both its rows would hold 8 of its 40.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

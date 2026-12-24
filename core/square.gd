@@ -1785,6 +1785,7 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	# The block's "paint": flat coloured rectangles, later ones on top.
 	var rects := PackedVector4Array()
 	var colours := PackedColorArray()
+	var lines := PackedVector4Array()      # each slab's stripes, if it has them: (period, line width, 1 if they repeat along x, 0)
 	for slab in block.get("paint", []):
 		if rects.size() >= MAX_PAINT:
 			push_warning("City: block '%s' has more than %d paint slabs; the rest are skipped." % [cell_at(k)["block_id"], MAX_PAINT])
@@ -1793,11 +1794,15 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 		var size: Array = slab.get("size", [1, 0, 1])
 		rects.append(Vector4(at[0], at[2], size[0] * 0.5, size[2] * 0.5))
 		colours.append(_rgb(slab.get("color", "#8d8d88")))
+		var st = slab.get("stripes")       # [period, line width]: lines across the slab's longer side, one every period, from its first edge (core/blocks/paint.gd)
+		lines.append(Vector4(float(st[0]), float(st[1]), 1.0 if float(size[0]) >= float(size[2]) else 0.0, 0.0) if st is Array and st.size() >= 2 and float(st[0]) > 0.0 else Vector4())
 	m["rect_count"] = (rects.size())
 	rects.resize(MAX_PAINT)
 	colours.resize(MAX_PAINT)
+	lines.resize(MAX_PAINT)
 	m["rects"] = (rects)
 	m["rect_cols"] = (colours)
+	m["rect_lines"] = (lines)
 	return m
 
 
@@ -1828,6 +1833,7 @@ uniform float water_y = 0.0;
 uniform int rect_count = 0;
 uniform vec4 rects[40];
 uniform vec4 rect_cols[40] : source_color;
+uniform vec4 rect_lines[40];   // a slab's stripes: (period, line width, 1 along x / 0 along z, -); period 0 is a plain slab
 varying vec3 lp;
 
 void vertex() {
@@ -1845,7 +1851,16 @@ void fragment() {
 		for (int i = 0; i < rect_count; i++) {
 			vec4 r = rects[i];
 			if (abs(p.x - r.x) < r.z && abs(p.y - r.y) < r.w) {
-				col = rect_cols[i].rgb;
+				vec4 stripe = rect_lines[i];
+				if (stripe.x > 0.0) {
+					// stripes: a line stripe.y wide every stripe.x metres from the slab's first edge, and what is under it between them
+					float t = stripe.z > 0.5 ? p.x - (r.x - r.z) : p.y - (r.y - r.w);
+					if (abs(t - stripe.x * round(t / stripe.x)) < stripe.y * 0.5) {
+						col = rect_cols[i].rgb;
+					}
+				} else {
+					col = rect_cols[i].rgb;
+				}
 			}
 		}
 	} else if (ring > 0.5 && m < half_size - road_half) {
