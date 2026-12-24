@@ -86437,6 +86437,30 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** Card S01, still to do, in its order: 2 car doors and the engine start; 3 building doors (front, garage and Gully's glass pair open and close; a locked home's door rattles when a player tries it); 4 the weapon in hand (draw, holster, a casing after each shot, and `weapons/swing.wav` as every swing starts, with the weapon's own sound only when the swing meets something; no reload exists, so no `reload.wav`); 5 bodies meeting the ground (ragdolls, limp and downed bodies, people going down, severed limbs at a lower gain from the data; the player's own `land.wav` stays). Each group lands on its own.
 
+## Windows 767 (2026-12-23 20:25): Oxgate's park has its north shore back, and the big river goes round it
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.947.
+
+**What a player gets.** The north end of Oxgate's riverside park is grass at the water's edge again. The big river's cut (Iteration 1009) had put it under water.
+
+**What changed.**
+- `north_shore()` in `tools/make_oxgate_river.py` writes one fill, `oxgate_park_shore`: the park at 1.0 m from z 7488 to 7752, its edge on the gorge's own shore line. `tools/make_region.py` puts it after the big river's works, which are dug first and stay as they were.
+- **Checks.** New in the gorge's: "the park's north shore stands, with no slab at its end", fault `slab`. In `tools/make_oxgate_bigriver.py`, its digger's check of the park is taken in, and I changed its reach: it covers the park's own ground, from x -8300 east, not from -8460. **That part got narrower**, by the strip x -8460 to -8300, which lies west of the river's own line and is the far bank, not the park. A new line, "no ground west of the river's line is under the water", counts that strip and fails on any wet place. New faults `parklow` and `westwet`.
+
+**Verified**, on the Windows PC. The load check and the map tools are on what lands; the two runs in the game were 15 minutes earlier, on this same shore with Bottom Road's deck end where Windows 763 had it:
+- Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `OXGATE_RIVER`, `OXGATE_BIGRIVER`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE`, `OXGATE_STREETS`: PASS. Before the fill the park had 944 places lowered and 69 wet; now none of either. The channel stays 4.0 m deep, and 128 m wide or less where the fill meets it (134 before) at z 7520.
+- `--gorge --gorge-alone`: `GORGE: PASS, the host's half alone: 16 verdicts, the guest's (G6) not run`
+- `--bigriver` in the game, which asks for the river with the shore in place: 5 of its 6 lines pass. The boat goes from z 8120 under Main's bridge up the river in 109 s and back in 107 s, aground in 0 steps, 3.42 m under its keel at the least; swimmers get out at 12 of 12 places.
+- **Its line B2 is red, and it is main's own.** It names one Oxgate square as wet, [-21, 71], about 6 km from here: the smaller arm's own walls, which stand in water. Plain main at Windows 765 without this fails with the same list, word for word. The map checks and the lake's game check (Iteration 1052) leave that square out; this one does not yet.
+- The made faults were seen to FAIL on the branch, before it was set on today's main.
+
+**Not verified.** A guest; `--oxwater` in the game; how it looks from the Windows PC on this exact ground (pictures were taken on the branch).
+
+**Backlog**: B2's list of squares leaves out the arm's walls, as the lake's check does; every pier meets its deck and its ground (Codex's review of Windows 749); the invisible railings at the west end and the stair's far view (its review of Windows 741); then the park's landing, dock, ramp, shelter and pier, which are placed on a branch and wait for a run in the game.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
