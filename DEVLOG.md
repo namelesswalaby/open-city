@@ -88098,6 +88098,8 @@ A string found elsewhere no longer counts for a painted model, and neither does 
 
 **Verified.** M4 on main 360eb18d0 before this (the PC, and Mark's run alike): FAIL (8): police_garage_painted 12, the four alley garages 12 each, kit_raised_bed_painted 28, oxgate_bowling_alley_painted 840, oxgate_grain_elevator_painted 888. `--break=solid` FAIL (Mark). After: see below.
 
+**And:** "painted" may be a list of paintings (the file on main, c9411d7ed, lists each alley garage's two), each getting the entry.
+
 **Version.** not advanced on this branch: tools only.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)

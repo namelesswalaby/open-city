@@ -590,12 +590,14 @@ def parse_known(data):
     out = {}
     for r in rows:
         plain = r.get("plain") or r.get("model") or r.get("kit")
-        key = r.get("painted") or plain
+        names = r.get("painted") or plain                  # one painting, or a list of them (c9411d7ed lists the _b too)
+        keys = list(names) if isinstance(names, (list, tuple)) else [names]
         why = r.get("why") or r.get("reason") or ""
-        if not key:
+        if not keys or not all(keys):
             raise ValueError("an entry without its model: %s" % json.dumps(r)[:120])
         if r.get("whole") is True:
-            out[key] = {"whole": True, "box": None, "missing": None, "why": why}
+            for key in keys:
+                out[key] = {"whole": True, "box": None, "missing": None, "why": why}
             continue
         box = r.get("box")
         if isinstance(box, dict):
@@ -603,7 +605,8 @@ def parse_known(data):
         count = r.get("missing", r.get("count", r.get("triangles")))
         if not box or count is None:
             raise ValueError("an entry without its box or count (or \"whole\": true): %s" % json.dumps(r)[:120])
-        out[key] = {"whole": False, "box": (tuple(float(v) for v in box[0]), tuple(float(v) for v in box[1])), "missing": int(count), "why": why}
+        for key in keys:
+            out[key] = {"whole": False, "box": (tuple(float(v) for v in box[0]), tuple(float(v) for v in box[1])), "missing": int(count), "why": why}
     return out
 
 
