@@ -608,6 +608,9 @@ def check():
         return {(i0 + a, j0 + b): y for b, row in enumerate(rows) for a, y in enumerate(row)}
     stored = table(h["rows"])
     keys = corners(run)
+    if BREAK == "benchsunk":     # the STORED map has one corner of piece 3's bench inland at -4 m (Codex: it excluded itself from the expected bench and the check passed)
+        _sk = sorted(k for k in bench(run, stored) if k[0] > -80 and stored[k] > 10.0)[0]
+        stored[_sk] = -4.0
     before = prelake()                      # (the ground before the lake's cut: the expected bench and corners come from it, never from the stored heights the bench may have moved: Codex, piece 3)
     benched = bench(run, before)
     # What this tool writes, on this map.
@@ -646,9 +649,6 @@ def check():
             for k in keys:
                 if abs((k[0] - 0.5) * CELL - SEAM4) <= 100.0 and 10200.0 <= (k[1] - 0.5) * CELL <= 10400.0:
                     got_h[k] = 2.0
-        elif BREAK == "benchsunk":     # one corner of piece 3's bench inland put at -4 m (Codex: it excluded itself from the expected bench and the check passed)
-            sk = sorted(k for k in benched if k[0] > -80 and got_h[k] > 10.0)[0]
-            got_h[sk] = -4.0
         elif BREAK == "townlow":       # one corner of the Flats' furnace, already lowered in the stored map by 9.7 m (Codex: this tool's own lower() leaves it as it finds it)
             tk = sorted(k for k in town_corners() if k in got_h and got_h[k] > 20.0)[0]
             got_h[tk] -= 9.7
