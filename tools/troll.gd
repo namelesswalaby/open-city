@@ -399,6 +399,10 @@ func _start_guest() -> int:
 
 
 func _ask(step: String, limit: float) -> Dictionary:
+	if step == "undo-observe" and Net.hole("mute") and not _muted:
+		_muted = true
+		await _wait(limit)
+		return {}
 	said.erase(step)
 	guest_step.rpc_id(guest, step)
 	var t := 0.0
@@ -450,15 +454,29 @@ func guest_step(step: String) -> void:
 	guest_says.rpc_id(1, step, r)
 
 
-## The same two copies, using ordinary boarding, holding and Undo. Start each with
-## --troll --troll-undo=all (or driver, passenger, held, bench or disconnect).
+## The same two copies, with ordinary boarding, holding, build keys and Undo. Start each with
+## --troll --troll-undo=all (or one of UNDO_CASES).
+## Made faults (--troll-break= on the host; it tells the guest): undo (Undo asks nobody), hostmay (the host may
+## remove and weld what a guest is using), early (the keys say "Welded" before the host has answered), words (another
+## line than the right one), mute (one of the guest's answers is lost: a FAIL and an ordinary end), staying (the guest
+## only leaves the seat instead of the game).
+const UNDO_CASES := ["driver", "passenger", "held", "bench", "guests", "keys", "disconnect"]
+const USING := "Someone else is using that."
+const USING_LAST := "Someone else is using the last thing you spawned."
+var _muted := false
+var _undo_spawns := 0
+
+
 func _undo_host() -> void:
-	get_tree().create_timer(270.0).timeout.connect(get_tree().quit.bind(2))
+	get_tree().create_timer(290.0).timeout.connect(get_tree().quit.bind(2))
+	get_tree().create_timer(270.0).timeout.connect(func():
+		_check(false, "out of time")
+		_undo_end())
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	for rule in ["base:police", "base:traffic", "base:pedestrians"]:
 		Rules.set_value(rule, 0)
-	Hooks.on("player_told", func(info: Dictionary): _told = str(info.text))
+	_hear()
 	for i in 480:
 		for p in main.players.get_children():
 			if p.peer_id != 1:
@@ -468,18 +486,51 @@ func _undo_host() -> void:
 		await _wait(0.25)
 	_check(guest != 0, "Undo owner is host 1, guest is %d" % guest)
 	if guest != 0:
-		var cases: Array = ["driver", "passenger", "held", "bench", "guests", "disconnect"] if _undo_mode == "all" else [_undo_mode]
-		for which: String in cases:
+		for which: String in (UNDO_CASES if _undo_mode == "all" else [_undo_mode]):
 			var on := true
-			if which == "guests":
-				on = await _undo_guests()
-			else:
-				on = await _undo_case(which)
+			match which:
+				"guests":
+					on = await _undo_guests()
+				"keys":
+					on = await _undo_keys()
+				_:
+					on = await _undo_case(which)
 			if not on:
 				break
+	_undo_end()
+
+
+func _undo_end() -> void:
+	if _ended:
+		return
 	_ended = true
 	print("UNDO: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(1 if failed else 0)
+
+
+## Keep the last line the game told this machine's player.
+func _hear() -> void:
+	if _hearing:
+		return
+	_hearing = true
+	Hooks.on("player_told", func(info: Dictionary): _told = "x" if Net.hole("words") else str(info.text))
+
+
+func _undo_share(target: Node, older: Node) -> void:
+	Net.share("troll_things", {"undo_target": str(target.name), "undo_older": str(older.name), "hole": Net.troll_hole})
+
+
+func _joints() -> int:
+	return main.welds.get_children().filter(func(j): return not j.is_queued_for_deletion()).size()
+
+
+## A case that failed half way: its things go straight away, whatever Undo would say.
+func _undo_clear(mine: Array) -> void:
+	for n in mine:
+		if is_instance_valid(n) and not n.is_queued_for_deletion():
+			n.queue_free()
+	mine.clear()
+	await _wait(1.0)
 
 
 func _undo_case(which: String) -> bool:
@@ -496,8 +547,7 @@ func _undo_case(which: String) -> bool:
 	stale.queue_free()
 	var mine: Array = main.spawned_by[1]
 	var other: Node3D = main.players.get_node(str(guest))
-	var name_at := {"undo_target": str(target.name), "undo_older": str(older.name)}
-	Net.share("troll_things", name_at)
+	_undo_share(target, older)
 	await _wait(0.6)
 	var beside: Vector3 = target.global_position + Vector3(1.6, 0.35, 0.0)
 	if which == "bench":
@@ -509,10 +559,9 @@ func _undo_case(which: String) -> bool:
 	var boarded := await _ask("undo-" + property, 12.0)
 	var has_other: bool = boarded.get(property, 0) == guest and _undo_occupant(target, property) == guest
 	_check(has_other and int(target.get_meta("spawned_by")) == 1,
-		"%s fixture: host owns %s, guest uses it, both report %s" % [which, name_at["undo_target"], boarded])
+		"%s fixture: host owns %s, guest uses it, both report %s" % [which, target.name, boarded])
 	if not has_other:
 		return false
-	_check(main.in_use_by_other(target, 1), "%s: in_use_by_other, which guards remove and weld as well, says so" % which)
 	_told = ""
 	main.request_undo()
 	await _wait(0.4)
@@ -520,18 +569,24 @@ func _undo_case(which: String) -> bool:
 	var blocked: bool = is_instance_valid(target) and not target.is_queued_for_deletion() and mine == [older, target] \
 		and view.get(property, 0) == guest and view.get("older", false)
 	_check(blocked, "%s Undo blocked with occupied target and older entry still in order: %s, guest sees %s" % [which, mine, view])
-	_check(not _told.is_empty(), "%s: the owner is told why (%s)" % [which, _told])
+	_check(_told == USING_LAST and main.toast_label.text == USING_LAST and view.get("told", "") != USING_LAST,
+		"%s: the owner is told why on their screen (%s; %s), and the guest is not (%s)" % [which, _told, main.toast_label.text, view.get("told", "")])
+	if blocked:
+		blocked = await _host_tries(which, target, older, property)
 	if not blocked:
-		while not mine.is_empty():          # (what is left of this case, out of the way of the next)
-			main.request_undo()
-		await _wait(1.0)
+		if is_instance_valid(target):
+			await _ask("undo-" + release, 12.0)
+		await _undo_clear(mine)
 		return which != "disconnect"
+	var gone := true
 	if which == "disconnect":
-		await _ask("undo-disconnect", 12.0)
-		for i in 80:
-			if not main.players.has_node(str(guest)):
+		await _ask("undo-unseat" if Net.hole("staying") else "undo-disconnect", 12.0)
+		for i in 120:
+			gone = not main.players.has_node(str(guest)) and not multiplayer.get_peers().has(guest)
+			if gone:
 				break
 			await _wait(0.1)
+		_check(gone, "disconnect: the guest has left the game, body and connection")
 	else:
 		await _ask("undo-" + release, 12.0)
 	var free := _undo_occupant(target, property) == 0
@@ -545,31 +600,104 @@ func _undo_case(which: String) -> bool:
 	main.request_undo()
 	await _wait(0.2)
 	_check(mine.is_empty() and not is_instance_valid(older), "%s ordinary Undo removes the remaining empty object" % which)
-	return free and removed
+	if not mine.is_empty():
+		await _undo_clear(mine)
+	return free and removed and gone
+
+
+## The host's own Remove, Weld and Unweld on the thing the guest is using, as the host's keys ask for them.
+func _host_tries(which: String, target: Node3D, older: Node3D, property: String) -> bool:
+	var t_name := str(target.name)
+	var o_name := str(older.name)
+	var joints := _joints()
+	var told: Array = []
+	for what in ["remove", "weld", "unweld"]:
+		_told = ""
+		match what:
+			"remove":
+				main.request_remove(t_name)
+			"weld":
+				main.request_weld(o_name, t_name)
+			"unweld":
+				main.request_unweld(t_name)
+		await _wait(0.25)
+		told.append(_told)
+	var view := await _ask("undo-observe", 12.0)
+	var stays: bool = is_instance_valid(target) and _undo_occupant(target, property) == guest and view.get(property, 0) == guest and _joints() == joints
+	_check(stays, "%s: the host's Remove, Weld and Unweld leave it to the guest: there %s, guest sees %s, joints %d to %d" % [which, is_instance_valid(target), view, joints, _joints()])
+	_check(told == [USING, USING, USING], "%s: ...and the host is told why each time %s" % [which, told])
+	return stays
+
+
+## Two crates of the guest's own, side by side and before it: [older, newer], or nothing.
+func _undo_theirs(which: String) -> Array:
+	(main.players.get_node(str(guest)) as Node3D).teleport.rpc_id(guest, main.local_player().global_position + Vector3(0, 0.2, 5))
+	await _wait(0.8)
+	for i in 2:
+		await _ask("undo-spawn", 12.0)
+	var theirs: Array = main.spawned_by.get(guest, [])
+	_check(theirs.size() == 2, "%s: the guest spawned two crates (%d)" % [which, theirs.size()])
+	if theirs.size() == 2:
+		_undo_share(theirs[1], theirs[0])
+		await _wait(0.4)
+	return theirs
 
 
 ## The other way round: the guest's own crate, in the host's hands, and the guest's Undo.
 func _undo_guests() -> bool:
-	(main.players.get_node(str(guest)) as Node3D).teleport.rpc_id(guest, main.local_player().global_position + Vector3(0, 0.2, 3))
-	await _wait(0.6)
-	await _ask("undo-spawn", 12.0)
-	var theirs: Array = main.spawned_by.get(guest, [])
-	if theirs.is_empty():
-		_check(false, "guests: the guest spawned a crate")
+	var theirs := await _undo_theirs("guests")
+	if theirs.size() != 2:
 		return false
-	var crate = theirs.back()
-	Net.share("troll_things", {"undo_target": str(crate.name)})
-	await _wait(0.4)
+	var older = theirs[0]
+	var crate = theirs[1]
 	crate.grab_begin()
 	var held: bool = int(crate.holder) == 1
+	_told = ""
 	var after := await _ask("undo-ask", 12.0)
-	_check(held and is_instance_valid(crate) and not crate.is_queued_for_deletion() and after.get("exists", false) and str(after.get("told", "")) != "",
-		"guests: the guest's Undo leaves its crate in the host's hands (held %s), and the guest is told why (%s)" % [held, after.get("told", "")])
-	if is_instance_valid(crate):
-		crate.grab_end(false)
+	var keeps: bool = is_instance_valid(crate) and is_instance_valid(older) and theirs == [older, crate] and int(crate.holder) == 1
+	_check(held and keeps and after.get("exists", false) and after.get("older", false) and after.get("holder", 0) == 1,
+		"guests: the guest's Undo leaves both its crates, the newer still in the host's hands (held %s, kept %s), guest sees %s" % [held, keeps, after])
+	_check(after.get("told", "") == USING_LAST and after.get("label", "") == USING_LAST and _told == "",
+		"guests: the guest is told why on its screen (%s), and the host is not (%s)" % [after.get("label", ""), _told])
+	if not keeps:
+		await _undo_clear(theirs)
+		return true
+	crate.grab_end(false)
 	await _wait(0.4)
 	after = await _ask("undo-ask", 12.0)
-	_check(not is_instance_valid(crate) and not after.get("exists", true), "guests: let go of, the guest's Undo takes it away")
+	_check(not is_instance_valid(crate) and theirs == [older] and not after.get("exists", true) and after.get("older", false), "guests: let go of, the guest's Undo takes the newer away and leaves the older")
+	after = await _ask("undo-ask", 12.0)
+	_check(not is_instance_valid(older) and theirs.is_empty() and not after.get("older", true), "guests: ...and the next Undo takes the older")
+	await _undo_clear(theirs)
+	return true
+
+
+## The guest's own Weld, Unweld and Remove keys, aimed at its own two crates: what its screen says must be what
+## the host did, while the host holds one of them and when nobody does.
+func _undo_keys() -> bool:
+	var theirs := await _undo_theirs("keys")
+	if theirs.size() != 2:
+		return false
+	var crate = theirs[1]
+	var start := _joints()
+	var r := await _ask("undo-key-weld", 20.0)
+	_check(r.get("aimed", false) and _joints() == start + 1 and "Welded" in r.get("shown", []), "keys: free, the guest welds its two crates: %d joint, its screen %s" % [_joints() - start, r])
+	crate.grab_begin()
+	for what in ["unweld", "weld", "remove"]:
+		r = await _ask("undo-key-" + what, 20.0)
+		var shown: Array = r.get("shown", [])
+		_check(is_instance_valid(crate) and int(crate.holder) == 1 and r.get("aimed", false) and _joints() == start + 1 and USING in shown and not "Welded" in shown and not "Unwelded" in shown,
+			"keys: in the host's hands, the guest's %s changes nothing (%d joint) and its screen says so: %s" % [what, _joints() - start, r])
+		if not is_instance_valid(crate):
+			break
+	if is_instance_valid(crate):
+		crate.grab_end(false)
+		await _wait(0.8)
+		r = await _ask("undo-key-unweld", 20.0)
+		_check(_joints() == start and "Unwelded" in r.get("shown", []), "keys: let go of, the guest unwelds them: %d joints, its screen %s" % [_joints() - start, r])
+		r = await _ask("undo-key-remove", 20.0)
+		_check(not is_instance_valid(crate), "keys: ...and removes one: its screen %s" % r)
+	await _undo_clear(theirs)
 	return true
 
 
@@ -591,18 +719,59 @@ func _undo_occupant(node: Node, property: String) -> int:
 	return int(node.get("driver_id" if property == "driver" else property))
 
 
+## The guest turns until its crosshair is on `target`, as the mouse would. True when it is.
+func _undo_aim(target: Node3D) -> bool:
+	var body: Node = main.local_player()
+	for i in 60:
+		await get_tree().physics_frame
+		if target == null or not is_instance_valid(target):
+			return false
+		var hit: Dictionary = body._aim()
+		if i > 8 and hit and hit.collider == target:
+			return true
+		var want: Vector3 = target.global_position - body.cam.global_position
+		var look: Vector3 = -body.cam.global_basis.z
+		body.rotate_y(atan2(-want.x, -want.z) - atan2(-look.x, -look.z))
+		body.pitch = clampf(body.pitch + asin(want.normalized().y) - asin(look.y), -1.4, 1.2)
+		body.pivot.rotation.x = body.pitch
+	return false
+
+
+func _undo_press(action: String) -> void:
+	var ev := InputEventAction.new()
+	ev.action = action
+	ev.pressed = true
+	main.local_player()._unhandled_input(ev)
+
+
 func _undo_guest_step(step: String) -> Dictionary:
+	_hear()
+	Net.troll_hole = str(_names.get("hole", ""))
 	var target := _thing("undo_target")
 	if step == "undo-disconnect":
 		get_tree().create_timer(0.5).timeout.connect(get_tree().quit.bind(0))
 		return {"leaving": true}
 	if step == "undo-spawn":
-		main.request_spawn.rpc_id(1, CRATE, Transform3D(Basis(), main.local_player().global_position + Vector3(0, 0.6, 2)))
-	if step == "undo-ask":
-		if not _hearing:
-			_hearing = true
-			Hooks.on("player_told", func(info: Dictionary): _told = str(info.text))
+		main.request_spawn.rpc_id(1, CRATE, Transform3D(Basis(), main.local_player().global_position + Vector3(-1.0 if _undo_spawns % 2 == 0 else 1.0, 0.6, 3)))
+		_undo_spawns += 1
+	if step.begins_with("undo-key-"):
+		var what := step.get_slice("-", 2)
+		main.toast_label.text = ""
+		main.local_player().weld_first = ""
+		var aimed := await _undo_aim(target)
+		_undo_press(what)
+		if what == "weld":
+			aimed = await _undo_aim(_thing("undo_older")) and aimed
+			_undo_press(what)
+		var shown: Array = []
+		for i in 20:
+			if main.toast_label.text != "" and not main.toast_label.text in shown:
+				shown.append(main.toast_label.text)
+			await _wait(0.05)
+		return {"aimed": aimed, "shown": shown}
+	if step != "undo-observe":
 		_told = ""
+	if step == "undo-ask":
 		main.request_undo.rpc_id(1)
 	if target != null:
 		match step:
@@ -631,7 +800,7 @@ func _undo_guest_step(step: String) -> Dictionary:
 				main.local_player().unseat()
 	await _wait(0.6)
 	target = _thing("undo_target")
-	var seen := {"told": _told, "exists": target != null, "older": _thing("undo_older") != null}
+	var seen := {"told": _told, "label": main.toast_label.text, "exists": target != null, "older": _thing("undo_older") != null}
 	if target != null:
 		if target.get("riders") is PackedInt32Array:
 			seen["driver"] = _undo_occupant(target, "driver")
