@@ -86384,6 +86384,28 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** Run `painted` and the load check on this commit before it is pushed. `painted` could look at every block, not only those with a `_painted` model.
 
+## Windows 765 (2026-12-23 20:21): Bottom Road's bridge ends 20 m from Water Street, as the check of the roads wants
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.945.
+
+**What a player gets.** Nothing to see but the end of a parapet: Bottom Road's deck stops 5.5 m sooner on the east bank. It mends a red I put on main with Windows 763, whose checks I ran without `tools/check_ways.py`. Sherry found it.
+
+**What changed**, in `tools/make_oxgate_river.py` and what it writes:
+- The deck's east end is at x -8070, 20 m from the crossing (it was 14.5 m; a road's places are 20 to 150 m apart), and the pier's place before it at -8092 (it was -8085).
+- **The check "Bottom Road's deck reaches over both bank tops" measures the ground now**, across the deck's width at both ends and along 10 m of road beyond them, and allows 0.10 m. It used to compare the ends with the line the bank's top is drawn from; the ground is rounded there, and stands 0.08 m low at the new end. Looser by that line, stricter in what it looks at. New fault `offbank` fails.
+
+**Verified**, on the Windows PC, on what lands:
+- `check_ways.py`: "places are 20 to 150 m apart" fails before (row_6_1, 14.5 m) and passes now (20.0 m at the least). Its last line, a motorway's distance from corners [4, -6] and [4, -5], is red as it was: not this ground.
+- `OXGATE_RIVER: PASS`, 9 piers; `mouthrail`, `offbank` and `pier6` fail.
+- Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Cars over the bridge in the game, east: `BRIDGES: PASS (2 verdicts)`; and back: `BRIDGES: PASS (2 verdicts)`
+
+**Not verified.** The lanes check in the game at Water Street on this deck: the parapet ends 5.5 m further from the street than when it passed. A picture.
+
+**Backlog**: the park's north shore; then every pier meets its deck and its ground, the railings at the west end and the stair's far view, and the park's things.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

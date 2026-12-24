@@ -135,9 +135,9 @@ BOTTOM = "row_6_1"                              # Bottom Road crosses the gorge 
 BOTTOM_Z = 9550.0
 # Its deck's two ends, on the banks' tops: the west one a corner of the squares; the east one short of Water Street's crossing, for a deck's parapet runs on
 # RAIL_ON metres past its end (core/ways.gd, approach), and at the crossing itself it stood across the mouth of the street south (tools/lanes.gd, Iteration 1002)
-BOTTOM_ENDS = (-8450.0, -8050.0 if BREAK == "mouthrail" else -8064.5)
+BOTTOM_ENDS = (-8450.0, -8050.0 if BREAK == "mouthrail" else -8076.0 if BREAK == "offbank" else -8070.0)     # (20 m from the crossing, the least between a road's places: tools/check_ways.py)
 RAIL_ON, STREET_HALF = 8.0, 6.0
-BOTTOM_DECK = [-8408.0, -8366.0, -8324.0, -8282.0, -8240.0, -8196.0, -8158.0, -8120.0, -8085.0]    # its places between, west to east: a pier stands at each, and 44 m over the river's middle has none
+BOTTOM_DECK = [-8408.0, -8366.0, -8324.0, -8282.0, -8240.0, -8196.0, -8158.0, -8120.0, -8092.0]    # its places between, west to east: a pier stands at each, and 44 m over the river's middle has none
 if BREAK == "deck6":
     BOTTOM_DECK[6] = -8150.0                    # (a made fault: a place on a corner of the squares)
 BOTTOM_LOOK = {"name": "country_bridge", "within": [-8250.0, BOTTOM_Z, 201.0]}      # a country road's own look with its piers 44 m apart, not 22 (mods/base/ways/ways_look.json)
@@ -154,7 +154,7 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "short", "sill", "bared", "steepb", "noshelf", "even", "notch")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "offbank", "short", "sill", "bared", "steepb", "noshelf", "even", "notch")
 MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
@@ -1189,10 +1189,10 @@ def check():
     broad = [(4 * sum(open_((x * 1.0, z * 1.0)) < -2.0 for x in range(-8420, -8040, 4)), z) for z in range(9950, int(SHORE_Z) + 201, 20)]
     ok("the gorge runs out into the lake with no sill", max(mouth)[0] <= -3.0 and min(broad)[0] >= 100,
        "from z %d to %d the channel is %.1f m deep at the least within 30 m of the middle, at z %d; over 2 m deep for %d m across or more, the least at z %d" % (mouth[0][1], mouth[-1][1], -max(mouth)[0], max(mouth)[1], min(broad)[0], min(broad)[1]))
-    rims = [max((p for p in next((e["levels"][0]["line"] for e in works if e["name"] == name), [[0.0, 0.0]]) if abs(p[1] - BOTTOM_Z) <= 25.0), key=lambda p: sgn * p[0], default=[sgn * 1e9, 0.0])[0]
-            for name, sgn in (("oxgate_gorge_point", -1.0), ("oxgate_gorge_south", 1.0))]
-    ok("Bottom Road's deck reaches over both bank tops", rims[0] > BOTTOM_ENDS[0] + 2.0 and rims[1] < BOTTOM_ENDS[1] - 2.0,
-       "at z 9550 the bank tops are at x %.0f and %.0f, %.0f and %.0f m inside the deck's two ends" % (rims[0], rims[1], rims[0] - BOTTOM_ENDS[0], BOTTOM_ENDS[1] - rims[1]))
+    rims = [max(abs(cut((x, BOTTOM_Z + d)) - land.at((x, BOTTOM_Z + d))) for d in (-4.1, 0.0, 4.1)) for x in BOTTOM_ENDS]          # (4.1: half the deck's width)
+    under = [min(cut((x + d, BOTTOM_Z)) - land.at((x + d, BOTTOM_Z)) for d in range(0, 11)) * -1.0 for x in (BOTTOM_ENDS[0] - 10.0, BOTTOM_ENDS[1])]
+    ok("Bottom Road's deck reaches over both bank tops", max(rims + under) <= 0.10,
+       "the ground under its two ends is %.2f and %.2f m off what it was before the river, and %.2f and %.2f m lower at the most in the 10 m of road beyond them" % (rims[0], rims[1], under[0], under[1]))
     # 11. Bottom Road goes over the gorge on a deck: every place from one bank's top to the other has a height of its own, the two
     #     ends on the land, the rest on the straight line between them, none on a corner of the squares; a boat has the plan's room
     #     under it over all the water, and no pier stands in the middle BOTTOM_OPEN m of the river (the piers counted as
