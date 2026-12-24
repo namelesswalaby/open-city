@@ -88643,6 +88643,33 @@ No other script holds that copy. Rebuilt unchanged first, each gave the model on
 
 **Backlog.** The makers that write when they are given a switch they do not know.
 
+## Iteration 1129 (2026-12-24 01:00): The old banks on Oxgate's Main lose the deep block over the corner door
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.997
+
+**What a player now sees.** The twelve old banks on Main's corners lose the deep block of stone over the corner door. The stone is 0.72 m thick now and lies between its two columns. Before, it was 5.7 m thick: it juted about 2.5 m over the sidewalk, and as far into the banking hall.
+
+**Who decided.** The manager, 2026-12-24: a fault in the script, not a look somebody chose. It is walaby's to strike. To bring the old look back, put the two lines in `art/kit_shopfront_corner_b_painted.py` back and build it again.
+
+**What was wrong.** One letter used twice. `n` was half the stone's thickness, and further down the same script used `n` again to pick a window's curtains. The stone was drawn after that, with the last curtain's number.
+
+**What changed.** The curtains' number has a name of its own, `pick`. Both banks, the one with its side street on the left too, with and without glass, and their four far models are built again by their script. Apart from that stone, the only things that change are the far models' pictures, which are pictures of the front.
+
+**The solid.** Nothing to add. The stone always had a solid 0.72 m thick in the right place, from 3.45 to 5.40 m up. The drawing fits it now. A player walks in under it with 3.37 m clear.
+
+**Checks changed.** Stricter. The two rows that let the stone off are gone from `tools/roof_known.json`, a landing after they came. No place on the four painted banks is off its solid now.
+
+**Verified.**
+- `roof_solids` with those rows gone, on the old models: ROOF_SOLIDS: FAIL (4) (50 models, 250 pieces); on the new ones: ROOF_SOLIDS: PASS (50 models, 250 pieces) (run on main 2339c8b16). `roof_solids_prove`: ROOF_SOLIDS prove: PASS (250 pieces taken out one at a time; without its name the grid would have let 34 pass) (run on main 2339c8b16).
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+- Looked at: the script's own pictures of the front, before and after.
+
+**Not verified.** In the game on screen, on Windows, a guest.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

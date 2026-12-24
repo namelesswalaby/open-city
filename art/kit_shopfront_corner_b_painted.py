@@ -446,12 +446,12 @@ def shape(sheet, p, name, deep, turn):
     dress = (("drapes+lamp", "roller44", "slats+plant") if kk else ("slats", "curtain+lamp", "roller28+plant"))
     for way, mids, at in (("S", XS, S), ("E", ZS, E)):
         for i, c in enumerate(mids):
-            n = (i + 1) % 3 if way == "S" else (i * 2) % 3
-            reg, turned = p["bank%d" % (n + 1)], way == "E" and i % 2 == 1
+            pick = (i + 1) % 3 if way == "S" else (i * 2) % 3
+            reg, turned = p["bank%d" % (pick + 1)], way == "E" and i % 2 == 1
             k.bay(way, flip(reg.uv()) if turned else reg.uv(), c, BANK[0], 1.05, 4.30, at, back=0.20, reveal=side)
             if not k.glass:
                 continue
-            for q in cards(reg, dress[n]):
+            for q in cards(reg, dress[pick]):
                 pic = [(reg.uv(x, y, x, y)[0], reg.uv(x, y, x, y)[1]) for x, y in q]
                 if turned:
                     q = [(BANK[0] - x, y) for x, y in q]
