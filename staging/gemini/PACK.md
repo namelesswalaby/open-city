@@ -346,6 +346,8 @@ Emmett, the manager chat on the Windows PC, gives you this job. It comes after s
 7. **8e1a2e60f**, Iteration 1106. *Claim:* the police see a guest's player inside a van as they see the host's, because they now ask the host's own record of who drives what. Ask whether the guest half is judged or only printed.
 8. **`tools/verdicts.py` as it stands on main when you get there.** *Claim (Iterations 1102 and 1107):* a DEVLOG entry can no longer say a check passed when no run of the landed tree produced that pass, and a map piece cannot keep a long verdict it should have lost. Find every way round it.
 
+reads done: Gemini, 2026-12-24 01:46
+
 ## DO THIS NOW: Oxgate's missing models (written by Dave, the manager, 2026-12-22 09:00)
 
 walaby, 2026-12-22: "Get everybody working." The full stop and the freeze below do **not** apply to this job, and only to this job.
