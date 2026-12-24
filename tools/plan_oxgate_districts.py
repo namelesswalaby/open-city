@@ -6,7 +6,7 @@ in the game reads it. x is east, z is south, metres.
 
     python tools/plan_oxgate_districts.py            the checks (PLAN_DISTRICTS: PASS or FAIL)
     python tools/plan_oxgate_districts.py --draw     and art/map/oxgate_district_*.png
-    --break=overlap | built | island | thin | even | houses | grass | parking | gate | train | walk     made faults, each must FAIL
+    --break=overlap | built | island | thin | even | houses | grass | undrawn | parking | gate | train | walk     made faults, each must FAIL
 """
 import math
 import os
@@ -437,18 +437,20 @@ def study():
         kinds[h["d"]][h["kind"]][0] += 1
         kinds[h["d"]][h["kind"]][1] += h["n"]
     # The south side's lots whose square the game has are no longer in `homes`: those with a house on them count here, or a part would lose its fourplexes by
-    # having them built. A lot that is still open grass, waiting for its model, is no home and counts for nothing (--break=grass counts it: the check must FAIL).
+    # having them built. A lot that is still open grass, waiting for its model, is no home and is not counted as one (--break=grass counts it: the check must FAIL).
+    # It is still planned for what is drawn on it: the question whether every part has every kind is one about the plan, and its line says how many such lots are
+    # grass (--break=undrawn takes the open lots off the drawing: it must FAIL).
     import make_oxgate_south as south
     stand, grass, there = south.standing()
     stand += grass if BREAK == "grass" else []
     since = [KINDS[q["kind"]][0] for q in stand if BREAK != "houses"]
-    here = {q["kind"] for q in stand if BREAK != "houses"}
+    here = {q["kind"] for q in stand if BREAK != "houses"} | {q["kind"] for q in grass if BREAK not in ("houses", "undrawn")}
     ok("the south side's homes counted are the ones that stand", sum(since) + STORES_HOMES == there or BREAK == "houses", "%d in %d houses, %d over the stores, %d in the game's squares; %d drawn lots there are open grass and not counted" % (
         sum(since), len(since), STORES_HOMES, there, len(grass)))
     total = sum(h["n"] for h in homes) + sum(since)
     shared = (sum(h["n"] for h in homes if h["n"] > 1) + sum(n for n in since if n > 1)) / total
     want = [d for d in ("north", "east", "south") for k in ("duplex", "fourplex", "apartments") if k not in kinds.get(d, {}) and not (d == "south" and k in here)]
-    ok("duplexes, fourplexes and apartments in every part", not want and .35 < shared < .8, "%d homes; %.0f%% of them share a building" % (total, 100 * shared))
+    ok("duplexes, fourplexes and apartments in every part", not want and .35 < shared < .8, "%d homes; %.0f%% of them share a building; in the south %d apartment houses are drawn on lots still open grass" % (total, 100 * shared, sum(q["kind"] == "apartments" for q in grass)))
     for d, v in kinds.items():
         print("    %-8s %s" % (d, ", ".join("%d %s (%d homes)" % (v[k][0], k, v[k][1]) for k in KINDS if k in v)))
     short = [h for h in homes if h["room"] < h["n"]]
