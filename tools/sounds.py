@@ -46,6 +46,11 @@ Verdicts (each fault names the file):
                 the engine
 A file on disk that nothing names is reported, not judged (a mod may add one for later).
 
+A stand-in swapped for a recording is listed in mods/base/sounds/recordings.json (recordings() below):
+it is judged like any other file here, its kind is the one of the stand-in it took the name of (or the
+"kind" its entry gives, for a take with a new name), and the table says it is a recording. The list
+itself is not a use of the file: a recording nothing plays is still an orphan to tools/sound_files.py.
+
     python3 tools/sounds.py [--godot=<path>] [--jobs=4] [--write] [--break=missing|silent|loud|join|over|mix]
         --write  writes the table into docs/sounds.md
         --break  makes a fault on purpose, which must turn it red: a name in the data with no
@@ -75,6 +80,7 @@ def sumsq(a):
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXTS = (".wav", ".ogg", ".mp3")
 STANDINS = "mods/base/sounds/"
+RECORDINGS = STANDINS + "recordings.json"
 SILENT_PEAK = -50.0
 SILENT_LOUD = -60.0
 SPREAD_DB = 10.0
@@ -142,12 +148,33 @@ def generator_of(name):
     return ""
 
 
+_recordings = None
+
+
+def recordings():
+    """{path from the root: its entry} for each sound of the base game that is a recording and not made
+    by a script (mods/base/sounds/recordings.json). An entry is the file's own line there ("source",
+    "at", "seconds", "gain_db", perhaps "kind") with "from" added: its source's line ("by", "title",
+    "site", "id", "licence", perhaps "note"). The makers (tools/make_step_sounds.py and the others)
+    leave a file named here alone; tools/sound_files.py writes its credit from it."""
+    global _recordings
+    if _recordings is None:
+        _recordings = {}
+        p = os.path.join(ROOT, RECORDINGS)
+        if os.path.isfile(p):
+            with open(p, encoding="utf-8") as fh:
+                d = json.load(fh)
+            for name, entry in d.get("files", {}).items():
+                _recordings["mods/base/" + name] = dict(entry, **{"from": d.get("sources", {}).get(str(entry.get("source", "")), {})})
+    return _recordings
+
+
 def kind_of(path):
     name = os.path.basename(path)
     if path.startswith(STANDINS + "announce/"):
         return "voice: announcement"          # the metro's spoken words (tools/make_announcements.py)
     if path.startswith(STANDINS):
-        return KIND_OF.get(name, "")
+        return KIND_OF.get(name) or recordings().get(path, {}).get("kind", "")
     if "/radio/" in path:
         return "radio: talk" if re.match(r"(host|story|notice)", name) else "radio: song"
     return "mod"
@@ -182,6 +209,8 @@ def references(broken):
                 continue
             p = os.path.join(r, f)
             where = rel(p)
+            if where == RECORDINGS:
+                continue                  # the list of recordings says where a file came from; it plays nothing
             with open(p, errors="ignore") as fh:
                 text = fh.read()
             # a station's track named from outside its folder ("station": "<mod>:<id>", "file": "<name>", as
@@ -793,11 +822,13 @@ def write_doc(rows, medians, by_kind, notes, faults, refs, mix=(), mix_rules=(),
                 continue
             name = p[len(STANDINS):] if p.startswith(STANDINS) else p[len("mods/"):]
             gen = generator_of(os.path.basename(p)) if p.startswith(STANDINS) else ""
+            if p in recordings():
+                gen = "a recording: credits.md"
             if r is None:
                 out.append("| %s | | %s | unreadable | | | | | | | |" % (name, gen))
                 continue
             out.append("| %s | %s | %s | %.1f | %.1f | %.1f | %+.1f | %d | %.2f | %d | %d |" % (
-                name, r.get("kind", ""), gen and "`%s`" % gen, r["peak"], r["rms"], r["loud"], r.get("off", 0.0),
+                name, r.get("kind", ""), gen and ("`%s`" % gen if gen.startswith("tools/") else gen), r["peak"], r["rms"], r["loud"], r.get("off", 0.0),
                 r["clips"] + r["overs"], r["length"], r["channels"], r["rate"]))
     out += ["", "## Faults", ""] + (["- " + f for f in faults] or ["None."])
     out += ["", "## Notes", ""] + (["- " + n for n in notes] or ["None."])

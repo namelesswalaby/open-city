@@ -40,6 +40,11 @@ recording put in place of a stand-in is best near its kind's level there.
 A new file here needs a use (a data file or script that names it) and a line in docs/credits.md
 (python3 tools/sound_files.py --write); tools/sound_files.py fails on one without either.
 
+Some files here are recordings, not made by a script: recordings.json lists each one, where it
+came from and its licence (not the project's own: see docs/credits.md, "Sound"). The scripts
+that make the stand-ins leave a file named there alone. If you put your own recording in a
+file's place, give it a line there, or take the old line out.
+
 Mono files are placed in the world (louder when closer). 44.1 kHz or 48 kHz, 16-bit is fine.
 
 The car files, and what a replacement needs to be:

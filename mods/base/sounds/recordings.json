@@ -1,0 +1,35 @@
+{
+  "_about": "The sounds of the base game that are recordings, not made by a script. tools/sounds.py reads this (recordings()): the makers (tools/make_step_sounds.py and the others) leave a file named here alone, tools/sound_files.py writes each one's line in docs/credits.md from its source, and docs/sounds.md says it is a recording. 'sources' is where each came from: who published it, its title, the site and its number there, its licence. 'files' is each file of this mod (a path from the mod's folder): its source, 'at' the seconds into the source where the cut starts, 'seconds' its length, 'gain_db' the gain given to the cut, and 'kind' for a take whose name no stand-in had (tools/sounds.py's kinds). Each cut is the source summed to mono at 44.1 kHz, 16 bits, starting 5 ms before its onset, faded in over 2 ms and out over its last 20 ms; nothing else was done to it. These files are not under the project's own licence; they are used under the Pixabay Content License, which does not allow passing them on as files on their own. To put your own recording in a file's place, replace the file and its line here; to have the stand-in back, take the line out and run the file's maker.",
+  "sources": {
+    "6265": {"by": "freesound_community", "title": "concrete footsteps 1", "site": "Pixabay", "id": 6265, "licence": "Pixabay Content License"},
+    "6748": {"by": "freesound_community", "title": "stone steps", "site": "Pixabay", "id": 6748, "licence": "Pixabay Content License"},
+    "6752": {"by": "freesound_community", "title": "concrete footsteps", "site": "Pixabay", "id": 6752, "licence": "Pixabay Content License"},
+    "291984": {"by": "joentnt", "title": "walk on grass 1", "site": "Pixabay", "id": 291984, "licence": "Pixabay Content License"},
+    "356919": {"by": "oxidvideos", "title": "footsteps on hard floor", "site": "Pixabay", "id": 356919, "licence": "Pixabay Content License"}
+  },
+  "files": {
+    "sounds/steps/step_asphalt_1.wav": {"source": "6265", "at": 0.985, "seconds": 0.331, "gain_db": 19.8},
+    "sounds/steps/step_asphalt_2.wav": {"source": "6265", "at": 1.643, "seconds": 0.288, "gain_db": 16.2},
+    "sounds/steps/step_asphalt_3.wav": {"source": "6265", "at": 2.101, "seconds": 0.244, "gain_db": 19.1},
+    "sounds/steps/step_asphalt_4.wav": {"source": "6265", "at": 6.09, "seconds": 0.256, "gain_db": 7.5, "kind": "one-shot: step"},
+    "sounds/steps/step_grass_4.wav": {"source": "291984", "at": 0.026, "seconds": 0.382, "gain_db": 9.9, "kind": "one-shot: step"},
+    "sounds/steps/step_pavement_1.wav": {"source": "6752", "at": 7.985, "seconds": 0.23, "gain_db": 1.4},
+    "sounds/steps/step_pavement_2.wav": {"source": "6752", "at": 11.97, "seconds": 0.391, "gain_db": -0.2},
+    "sounds/steps/step_pavement_3.wav": {"source": "6752", "at": 27.007, "seconds": 0.293, "gain_db": -0.5},
+    "sounds/steps/step_pavement_4.wav": {"source": "6752", "at": 31.26, "seconds": 0.294, "gain_db": -0.1, "kind": "one-shot: step"},
+    "sounds/steps/step_pavement_5.wav": {"source": "6752", "at": 40.573, "seconds": 0.405, "gain_db": 3.4, "kind": "one-shot: step"},
+    "sounds/steps/step_pavement_6.wav": {"source": "6752", "at": 55.394, "seconds": 0.273, "gain_db": 1.7, "kind": "one-shot: step"},
+    "sounds/steps/step_stone_1.wav": {"source": "6748", "at": 1.798, "seconds": 0.158, "gain_db": 8.4},
+    "sounds/steps/step_stone_2.wav": {"source": "6748", "at": 2.349, "seconds": 0.146, "gain_db": 9.9},
+    "sounds/steps/step_stone_3.wav": {"source": "6748", "at": 2.976, "seconds": 0.125, "gain_db": 6.6},
+    "sounds/steps/step_stone_4.wav": {"source": "6748", "at": 4.019, "seconds": 0.148, "gain_db": -1.5, "kind": "one-shot: step"},
+    "sounds/steps/step_stone_5.wav": {"source": "6748", "at": 5.137, "seconds": 0.181, "gain_db": 6.6, "kind": "one-shot: step"},
+    "sounds/steps/step_stone_6.wav": {"source": "6748", "at": 5.675, "seconds": 0.172, "gain_db": 6.7, "kind": "one-shot: step"},
+    "sounds/steps/step_tiles_1.wav": {"source": "356919", "at": 0.24, "seconds": 0.2, "gain_db": 15.4},
+    "sounds/steps/step_tiles_2.wav": {"source": "356919", "at": 4.496, "seconds": 0.129, "gain_db": 13.6},
+    "sounds/steps/step_tiles_3.wav": {"source": "356919", "at": 6.376, "seconds": 0.279, "gain_db": 15.6},
+    "sounds/steps/step_tiles_4.wav": {"source": "356919", "at": 8.76, "seconds": 0.228, "gain_db": 15.8, "kind": "one-shot: step"},
+    "sounds/steps/step_tiles_5.wav": {"source": "356919", "at": 10.027, "seconds": 0.279, "gain_db": 15.6, "kind": "one-shot: step"},
+    "sounds/steps/step_tiles_6.wav": {"source": "356919", "at": 12.628, "seconds": 0.157, "gain_db": 10.9, "kind": "one-shot: step"}
+  }
+}

@@ -22,12 +22,20 @@ Plain Python (no numpy). 22.05 kHz, mono, 16-bit, 0.35 to 0.5 s. Each take is a 
 of the same recipe, a little apart in pitch and timing, so that a walk does not machine-gun.
 Every file's peak is set to -6 dBFS (a landing is the same file played louder and lower:
 "land" in steps.json).
+
+A take that has been swapped for a recording (it is named in mods/base/sounds/recordings.json) is
+left alone: this script does not write over it. To have the stand-in back, take the file's line out
+of that list and run this again.
 """
 import array
 import math
 import os
 import random
+import sys
 import wave
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sounds as S  # noqa: E402  (recordings(): the files that are recordings)
 
 RATE = 22050
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -186,8 +194,12 @@ def write(path, sig):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    recorded = S.recordings()
     for n, (surface, names) in enumerate(FILES.items()):
         for take, name in enumerate(names, 1):
+            if "mods/base/sounds/steps/" + name in recorded:
+                print("kept mods/base/sounds/steps/%s: a recording (mods/base/sounds/recordings.json)" % name)
+                continue
             rng = random.Random(9100 + n * 10 + take)
             write(os.path.join(OUT, name), footfall(surface, rng, take))
             print("wrote mods/base/sounds/steps/" + name)
