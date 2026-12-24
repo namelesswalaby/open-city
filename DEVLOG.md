@@ -90539,6 +90539,63 @@ Tools only: no new version.
 
 **Backlog.** The painted corner with its side street on the left (`kit_shopfront_corner_b_w_painted`) draws the tops of both its cornices, 6.2 and 14.1 m2 at 13.74 m, with no solid: the builder asks only inside the walls, so it does not stop on it. The far roofs of the other 14 scripts' fronts have not been compared with their near ones.
 
+## Iteration 1187 (2026-12-24 06:48): Corrections to the gorge's fourteen entries (Iterations 1151 to 1164), and the checks that could not fail now can
+
+*Written by Claudia, on the Mac.* Built on the PC, landed from Mark. After Wren's read of the fourteen.
+
+Tools only: no new version.
+
+**What a player gets.** Nothing new to see.
+
+**True of all fourteen.** Every verdict they quote came from one set of runs, on the fourteen joined together over main a63d3ac91. None was run on a landing's own tree, nor on the main they landed on. That was Emmett's ruling for the night. Their headings all say 03:28, which is when they were put together. They carry the Mac's Iteration numbers because Mark landed them, and were written on the PC. "Windows 775", which Iterations 1155 and 1158 give as their own number, is another entry's: the east side's two checks.
+
+**By entry.**
+- **Iteration 1156.** Its line "`--swim`: SWIM_LINE" was never filled in: no swim check had been run. It has now (at the end). Its second point, that `--gorge-no-dock` takes the dock and the raft away, came with Iterations 1157 and 1158 and not with it. Its step up acts on every swimmer in the game, not only at the park.
+- **Iteration 1158 loosened three checks and did not say so.** W2 of `tools/oxgate_water.gd` lets the daymark's square be wet. `tools/plan_oxgate_town.py` leaves the daymark out of "no square already built is wet". And the four dry checks that cover `oxgate_park_` squares cover eight of them now, not three.
+- **Iteration 1159's title is wrong.** It says the river's banks are held to 27.5 degrees at every 2 m square. That holds from z 8352 south, but for the seven squares it names, held at 29.3. North of there, z 7440 to 8352, on the big river's side, nothing held them. The 37 squares at the park's north end are eased: 25.22 degrees at the steepest, measured over every 2 m square. The other banks there are not, and the table says what they are.
+- **Iteration 1161** landed before its own new lines had been run. They have now (at the end).
+- **Iteration 1162** also changed how `tools/make_oxgate_river.py` reads the bluff stair: along its flights and landings, not a straight line between its ends (stricter). Its numbers are copied by hand from `art/oxgate_gorge_stair.py`.
+- **Iteration 1162's** fault `--bridges-break=end` never failed the drive it was written for, only the rails: the deck's end lies on the bank, so taking the deck away hardly drops a car. Iteration 1181 mends that.
+- **Iteration 1163** landed with its made fault not biting. Iteration 1165 mended that.
+- **Iteration 1157** dug a berth by the park's dock that a swimmer could not get out of. Iteration 1180 mends that. Straight in from beside the dock and from inside its berth, forward and then Space for 20 s, they were still in the water; from z 7850 and z 7885, a few metres along the shore, they walked out. Whether somebody in the berth could have climbed onto the float was not tried.
+- **Iteration 1155.** The girders' tops are 2 cm inside the slab, so nobody can stand on them. What a climber meets is the beams, and the girders' sides.
+
+**The banks from z 7440 to 8352**, every 2 m square, both faces, worked out from the map and not measured in the game:
+
+| Plain bank | Steepest | Squares over 27.5 degrees | Held at |
+|---|---|---|---|
+| West bank, dry | 32.29 at (-8404, 7966) | 745 of 20,009 | 32.3 |
+| Park's side, at the waterline | 30.71 at (-8238, 8310) | 152 of 470 | 30.8 |
+| Park's side, under the water | 36.22 at (-8240, 8316) | 686 of 14,477 | 36.3 |
+| Every other bank | 27.35 at (-8184, 7468) | none | 27.5 |
+
+These are known shortfalls, not limits. The squares made for the park's landing, dock and ramp are counted apart and not held.
+
+**What changed in the checks.**
+- `tools/make_oxgate_river.py`: the table is a line of its own; fault `shoresteep` (stricter).
+- `tools/make_oxgate_bigriver.py` and `tools/oxgate_bigriver.gd`: the 37 squares let through at up to 32 degrees are held to 27.5 like the rest (stricter).
+- `tools/piers.gd`: a bent planned, not stood and with no reason given fails; it only printed. Fault `--piers-break=lost` (stricter).
+- `tools/land_solid.gd`: exits 1 on its fail line; it exited 0. It looks from above and never sees under a deck; its header says so.
+G22, G23 and the park's own faults came with Iteration 1180. The sweep gives the big river's map check 420 s; it had 60 and needs about two minutes.
+
+**Verified.**
+
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1cce86253e, on main 114ff1e87)
+- `tools/make_oxgate_river.py`: OXGATE_RIVER: PASS (run 575319edd3, on main 114ff1e87). With `--break=shoresteep`: OXGATE_RIVER: FAIL (north of line B each bank is no steeper than its named figure) (run 13e1b57423, made fault --break=shoresteep)
+- `tools/make_oxgate_bigriver.py`: OXGATE_BIGRIVER: PASS (run 478f5b4bf9, on main 114ff1e87). With `--break=steepcell`: OXGATE_BIGRIVER: FAIL (the ground outside the river's cut stands, the park's shore too, no bank steeper than a swimmer walks out over, no face of the game's ground steeper than 27.5 degrees) (run 055629df24, made fault --break=steepcell)
+- The big river in the game: OXGATE_BIGRIVER_GAME: PASS (run 1aeacd0325, on main 114ff1e87)
+- `--piers`: PIERS: PASS (run 983a896d46). With `--piers-break=lost`: PIERS: FAIL (1) (run 25ae17f2c3, made fault --piers-break=lost)
+- `--landsolid --landsolid-fault`: LAND_SOLID: FAIL (24 places, 10176 m2 not solid, over 1535 squares; biggest: base:oxgate_edge_w4 at (-8700, 7900)) (run 4f15ed8252, made fault --landsolid-fault)
+
+**Known red.**
+- The whole-map floor check on plain main's ground: LAND_SOLID: FAIL (23 places, 248 m2 not solid, over 1535 squares; biggest: base:oxgate_park_landing at (-8236, 7915)) (run 59f3517a53, known red, plain main's ground). 23 places, 21 of them in the Branches and two at the park's boat ramp (Iteration 1157's, the gorge builder's, being mended). It was red before this too, and exited 0; from now on it exits 1. The places are old ones, listed in `docs/known/land_solid_2026-12-24.md`; this landing made none of them.
+
+From other trees: the swim check Iteration 1156 owed was run on main a81dc4348 and met everything it asks (262b014274), as did the on-foot check (3cf9b97c63). Iteration 1161's lines were met in the whole gorge run with a guest, on main 76b444ff6 (cbee0caed6).
+
+**Not verified.** The banks' figures in the game: they are worked out from the map.
+
+**Backlog.** The stone bank beside the park's boat ramp has no solid. The three plain banks over 27.5 degrees north of z 8352. The Branches' 21 places.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

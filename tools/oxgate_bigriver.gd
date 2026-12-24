@@ -51,12 +51,7 @@ var bed := -4.0
 var _spawned: Array = []
 var steep_at := Vector2.ZERO
 var steep_dir := Vector2.ZERO
-# A KNOWN SHORTFALL, not a limit: 37 squares of 2 m, by their near corner, at the waterline on the gorge's own edge are steeper than 27.5
-# degrees: x, and from which z to which. Owner: the gorge's builder, who eases them as a piece of its own; that commit empties JOIN here and in
-# tools/make_oxgate_bigriver.py. Until then no worse than 32, and B6b walks a person up the steepest of them.
-const JOIN := {-8242: [7540.0, 7560.0], -8240: [7532.0, 7560.0], -8238: [7534.0, 7554.0]}
 var tri_slope := 0.0            # the steepest face of the game's ground (a triangle of a 2 m square), where, and which way is uphill
-var tri_else := 0.0             # the same, but for the squares of JOIN
 var tri_at := Vector2.ZERO
 var tri_up := Vector2.ZERO
 var tri_h: Array = []
@@ -419,17 +414,14 @@ func _triangles() -> void:
 		# a-b-c: (0,0) (2,0) (2,2); a-c-d: (0,0) (2,2) (0,2): the gradient of each plane in x and z
 		var g1 := Vector2((hb - ha) / 2.0, (hc - hb) / 2.0)
 		var g2 := Vector2((hc - hd) / 2.0, (hd - ha) / 2.0)
-		var join: bool = JOIN.has(key.x) and gz >= JOIN[key.x][0] and gz <= JOIN[key.x][1]
 		for g: Vector2 in [g1, g2]:
-			if not join:
-				tri_else = maxf(tri_else, g.length())
 			if g.length() > tri_slope:
 				tri_slope = g.length()
 				tri_at = Vector2(gx + 1.0, gz + 1.0)
 				tri_up = g.normalized()
 				tri_h = [ha, hb, hc, hd]
 	print("BIGRIVER B3 the steepest triangle of the ground at (%.0f, %.0f): %.1f degrees, %d squares looked at; its corners a b c d: %s" % [tri_at.x, tri_at.y, rad_to_deg(atan(tri_slope)), n, tri_h])
-	_say(tri_else <= tan(deg_to_rad(27.5)) and tri_else > 0.05 and tri_slope <= tan(deg_to_rad(32.0)), "B3b no face of the game's ground steeper than 27.5 degrees: both triangles of all %d squares of the face, the steepest %.1f degrees, but for the 37 named at the waterline by the gorge (32 at most), and with them %.2f degrees at (%.0f, %.0f)" % [n, rad_to_deg(atan(tri_else)), rad_to_deg(atan(tri_slope)), tri_at.x, tri_at.y])
+	_say(tri_slope <= tan(deg_to_rad(27.5)) and tri_slope > 0.05, "B3b no face of the game's ground steeper than 27.5 degrees: both triangles of all %d squares of the face, the steepest %.2f degrees at (%.0f, %.0f)" % [n, rad_to_deg(atan(tri_slope)), tri_at.x, tri_at.y])
 
 
 # ---- B4: the boat ------------------------------------------------------------------------------------------------------------

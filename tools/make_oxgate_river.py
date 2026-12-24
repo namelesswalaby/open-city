@@ -20,7 +20,7 @@
         the bridge's railing left open over the drop)
       and on line B, south of JOIN: steepb (its banks given a 60 m face), noshelf (the inside of the big bend as steep as
         its outside), notch (the shore left stepped back at the park's south end), even (one width all the way, each bank the other's copy), short (the water stopped 180 m early),
-        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), mound (that shore filled to 6 m, too steep to climb), fold (a knoll 5 m wide on line B's bank, between the places the old check looked at), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
+        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), shoresteep (that shore's slope as steep as before Iteration 1159), mound (that shore filled to 6 m, too steep to climb), fold (a knoll 5 m wide on line B's bank, between the places the old check looked at), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
         and in a copy of the map: ruled (the straight strip of Windows 724 put back), drown (a corner of the flats'
         squares and Water Street set at the bed), noground (the lowered corners not filled back beside the banks),
         reef (the bed's own cut gone)
@@ -144,7 +144,10 @@ CORNER_Z, CORNER_BOX = (8296.0, 8320.0, 8380.0, 8490.0), (-8262.0, -8138.0, 8295
 # The park's north shore: the big river (tools/make_oxgate_bigriver.py) comes down to the gorge there and its cut's face takes ground from the park, so this one
 # goes into the map after it. The flat laid again to its own shoreline and slope, and on north past its ruled end (z 7560) into the foot of the river's bank.
 NORTH, NORTH_Z, AFTER = "oxgate_park_shore", (7488.0, 7752.0), "oxgate_bigriver_roll"
-NORTH_FACE = 16.0                               # its slope: 5 m of height over this is 25.1 degrees at the steepest (a smoothstep is 1.5 times its mean); over SLOPE it was 32.0, more than any bank of the big river's may be
+NORTH_FACE = SLOPE if BREAK == "shoresteep" else 16.0                               # its slope: 5 m of height over this is 25.1 degrees at the steepest (a smoothstep is 1.5 times its mean); over SLOPE it was 32.0, more than any bank of the big river's may be
+# KNOWN SHORTFALLS, not limits (measured at every 2 m square on 2026-12-24; Iteration 1159's title said 27.5 for all of it): north of line B's own check
+# (z 7440 to 8350) these banks are steeper than STEEPEST_B, and none may pass its figure here, degrees. Dry ground on the park's side is held to STEEPEST_B itself.
+NORTH_HELD = {"the west bank, dry": 32.3, "the park's side at the waterline": 30.8, "the park's side under the water": 36.3}
 BED_FACE, BED_IN = 36.0, 5.0                    # the bed's own cut, all under water: this far inside the water's edges, to its depth over this. Off a gentle bank the river's cut is not deep enough by itself
 BOTTOM = "row_6_1"                              # Bottom Road crosses the gorge on the line z 9550 (a corner row of the squares), on a plain deck of the road's own
 BOTTOM_Z = 9550.0
@@ -178,7 +181,7 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "stairfoot", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shortleg", "nopiers", "midpier", "column", "short", "sill", "bared", "steepb", "fold", "noshelf", "even", "notch", "pond")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "stairfoot", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shoresteep", "shortleg", "nopiers", "midpier", "column", "short", "sill", "bared", "steepb", "fold", "noshelf", "even", "notch", "pond")
 MAP_FAULTS = ("prior", "pinched", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
@@ -1306,6 +1309,28 @@ def check():
     ok("the park's north shore stands, with no slab at its end", len(lost) > 5000 and max(lost)[0] <= 0.02 and jump_n[0] <= 8.0,
        "%d dry places, z 7560 to 7760: %d lowered by the river's cut, %d under water, the worst %.2f m at (%d, %d); from z 7440 to 7800 the east shore moves %.1f m at the most in 5 m, at z %d, x %.0f to %.0f" % (
            len(lost), sum(l[0] > 0.02 for l in lost), sum(l[3] <= 0.0 for l in lost), max(0.0, max(lost)[0]), max(lost)[1], max(lost)[2], jump_n[0], jump_n[1], min(run_n), max(run_n)))
+    # 10j. north of that check, from the big river to line B, every square of 2 m on both banks: the figures of today held, by name. A square the park's landing, dock and
+    #      ramp have made for them stands behind a wall or under a float, steep by design (tools/make_oxgate_park.py): those are counted apart, and not held here
+    whole = Cut(land.at, every).at
+    plain = Cut(land.at, [e for e in every if not e["name"].startswith("oxgate_park_ground")]).at
+    kinds_n, built, last = {}, [0, 0, (0.0, 0, 0)], None
+    for z in range(7440, 8354, 2):
+        row = [(whole((float(x), float(z))), plain((float(x), float(z)))) for x in range(-8460, -8098, 2)]
+        for x, (a, a0), (b, b0), (d, d0), (c, c0) in zip(range(-8460, -8100, 2), last, last[1:], row, row[1:]) if last else ():
+            g = math.degrees(math.atan(max(math.hypot(b - a, c - b), math.hypot(c - d, d - a)) / 2.0))
+            over = int(g > math.degrees(math.atan(STEEPEST_B)) + 0.005)
+            if max(abs(a - a0), abs(b - b0), abs(c - c0), abs(d - d0)) > 0.005:
+                built = [built[0] + 1, built[1] + over, max(built[2], (g, x, z - 2))]
+                continue
+            low, high = min(a, b, c, d), max(a, b, c, d)
+            kind = ("the west bank" if x < -8300 else "the park's side") + (", dry" if low >= 0.0 else " under the water" if high <= 0.0 else " at the waterline")
+            n_k, over_k, worst_k = kinds_n.get(kind, (0, 0, (0.0, 0, 0)))
+            kinds_n[kind] = (n_k + 1, over_k + over, max(worst_k, (g, x, z - 2)))
+        last = row
+    ok("north of line B each bank is no steeper than its named figure", len(kinds_n) == 6 and all(q[2][0] <= NORTH_HELD.get(k, 27.5) + 0.005 and q[0] > 100 for k, q in kinds_n.items()) and built[0] < 3000,
+       "z 7440 to 8352, %d squares of 2 m of plain bank, both faces of each: %s. Apart, and not held: %d squares made for the park's landing, dock and ramp, %d over 27.5, the steepest %.2f at (%d, %d)" % (sum(q[0] for q in kinds_n.values()), "; ".join(
+           "%s %.2f degrees at the steepest, at (%d, %d), %s" % (k, q[2][0], q[2][1], q[2][2], "KNOWN SHORTFALL, %d of %d squares over 27.5, held at %.1f" % (q[1], q[0], NORTH_HELD[k]) if k in NORTH_HELD else "27.5 at most") for k, q in sorted(kinds_n.items())),
+           built[0], built[1], built[2][0], built[2][1], built[2][2]))
     # 10c. every bank of line B is one a person walks out over: every face of the game's own ground there, wet or dry (core/square.gd _ground_faces: squares of
     #      2 m on even metres, each two triangles, the diagonal from the near corner to the far one). A place every 8 m, as it was, missed what lay between
     faces = Cut(land.at, works + [{"name": "fold", "face": 1.0, "levels": [{"how": "fill", "y": 40.0, "line": [[-8542, 8650], [-8537, 8650], [-8537, 8655], [-8542, 8655]]}]}]).at if BREAK == "fold" else cut
