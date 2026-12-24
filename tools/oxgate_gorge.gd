@@ -1039,6 +1039,7 @@ func _walls_left_out() -> void:
 	var kept: bool = city.walls_off_pavements
 	var out := {true: [], false: []}
 	var verge: Array = []
+	var still: Array = []            # on a pavement, and standing: the map's "off_pavements" does not name their squares
 	var seen := 0
 	for k: Vector2i in squares:
 		if not city.is_open_country(k):
@@ -1060,16 +1061,18 @@ func _walls_left_out() -> void:
 			for p: Dictionary in before:
 				var x: Transform3D = p["xform"]
 				var on_map: Vector3 = x.origin + city.origin(k)      # (a piece's place is from its square's middle)
+				var half := Vector2(x.basis.x.x, x.basis.x.z).normalized() * float(e.get("every", 5.0)) * 0.5
 				if not stands.has(x.origin):
 					out[oxgate].append("%s (%.0f, %.0f)" % [p["id"], on_map.x, on_map.z])
+				elif city._on_pavement(k, Vector2(x.origin.x, x.origin.z), half):
+					still.append("%s (%.0f, %.0f)" % [p["id"], on_map.x, on_map.z])
 				elif oxgate:
-					var half := Vector2(x.basis.x.x, x.basis.x.z).normalized() * float(e.get("every", 5.0)) * 0.5
 					var on := _on_verge(k, Vector2(on_map.x, on_map.z), half)
 					if on != "":
 						verge.append("%s (%.0f, %.0f) on %s" % [p["id"], on_map.x, on_map.z, on])
 	city.walls_off_pavements = kept
-	print("GORGE note: field walls and hedges in the %d open squares by a road: %d lengths left out of Oxgate for standing on a pavement: %s; %d elsewhere: %s; %d of Oxgate's stand on a road's verge: %s" % [
-		seen, out[true].size(), ", ".join(out[true]), out[false].size(), ", ".join(out[false].slice(0, 30)), verge.size(), ", ".join(verge.slice(0, 30))])
+	print("GORGE note: field walls and hedges in the %d open squares by a road: %d lengths left out of Oxgate for standing on a pavement: %s; %d elsewhere: %s; %d still stand on a pavement: %s; %d of Oxgate's stand on a road's verge: %s" % [
+		seen, out[true].size(), ", ".join(out[true]), out[false].size(), ", ".join(out[false].slice(0, 30)), still.size(), ", ".join(still.slice(0, 30)), verge.size(), ", ".join(verge.slice(0, 30))])
 
 
 # The road whose verge a length of wall stands on, if any.

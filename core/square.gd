@@ -2379,7 +2379,7 @@ func _scattered_things(k: Vector2i) -> Array:
 ## hedged when the squares either side are both open country, are not one plot of one land,
 ## one of them is a land in "lands", neither is water, and the line's hash is under "share"
 ## (Windows 28, part 2). It is cell_size / "every" pieces end to end along the line, less
-## those where "where" is under 0.5 and one in "holes"; with "gate"'s chance one piece is
+## those where "where" is under 0.5, one in "holes", and in the boxes of squares "off_pavements" names those on a kerbed way's pavement; with "gate"'s chance one piece is
 ## that thing instead. A line that ends at a street's corner stops at the edge of its junction (item
 ## 826: a dry wall crossed the lanes at the corners of Oxgate's river flats; "ways" only knows the ways).
 ## Returns the same as street_things.
@@ -2430,7 +2430,7 @@ func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 				continue                             # it would stand in a street's junction
 			if where_share(s, k, at.x, at.y) < 0.5:
 				continue                             # a way across the line, or the water's edge
-			if walls_off_pavements and _on_pavement(k, at, Vector2(cos(turn), -sin(turn)) * every * 0.5):
+			if walls_off_pavements and _in_boxes(s.get("off_pavements", []), k) and _on_pavement(k, at, Vector2(cos(turn), -sin(turn)) * every * 0.5):
 				continue                             # it would stand across a pavement
 			var piece := gate_id if n == gate_at else id
 			if piece == gate_id and _gate_leaf_in_way(s, k, at, turn):
