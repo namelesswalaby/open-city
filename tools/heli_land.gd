@@ -37,6 +37,9 @@ var failed: Array = []
 var said := 0
 var _dt := 1.0 / 60.0
 var _tri: Dictionary = {}             # Mesh -> TriangleMesh (cached)
+var _faces: Dictionary = {}           # Mesh -> its triangles' corners (cached)
+var _stood: Array = []                # what stood up in the flat places of the square being scanned
+var _no_room: Array = []              # the roofs with no room to land: named and counted at the end, and never a pass
 var _guest := false
 
 
@@ -91,6 +94,8 @@ func _end() -> void:
 	if not is_inside_tree():
 		return
 	print("HELLAND %s: %d landings judged" % ["guest" if _guest else "host", said])
+	if not _no_room.is_empty():
+		print("HELLAND NO ROOM on %d roofs, not judged: %s" % [_no_room.size(), ", ".join(_no_room)])
 	print("HELLAND: %s" % ("PASS" if failed.is_empty() else "FAIL (%d): %s" % [failed.size(), "; ".join(failed)]))
 	main.quit_quietly()
 
@@ -245,7 +250,6 @@ func _roofs(only: Array, guest: bool) -> void:
 			kinds.append(kind)
 	if guest:
 		kinds = ["base:towers"] if only.is_empty() else only
-	var no_room: Array = []
 	for kind: String in kinds:
 		var k = _nearest_cell(kind)
 		if k == null:
@@ -264,15 +268,16 @@ func _roofs(only: Array, guest: bool) -> void:
 		else:
 			_verdict("%s roof solid" % kind.trim_prefix("base:"), true, "%d drawn tops looked at, every flat one has its solid" % scan["looked"])
 		var top: Vector3 = scan["best"]
-		if top == Vector3.INF and scan["tight"] > 0:
-			no_room.append(kind.trim_prefix("base:"))
-			print("HELLAND note: %s: no room to land here (%d flat places, each with something over 1 m high within 7 m behind it, where the tail goes)" % [kind, scan["tight"]])
+		if not _stood.is_empty():
+			print("HELLAND note: %s: %d flat places passed over, something stands up between the points looked at, first %s" % [kind, _stood.size(), _stood[0]])
+		if top == Vector3.INF and scan["tight"] + _stood.size() > 0:
+			_no_room.append(kind.trim_prefix("base:"))
+			print("HELLAND NO ROOM: %s roof: not landed on, so not judged (%d flat places: %d with something over 1 m high within 7 m behind, where the tail goes, %d with something standing up in them)" % [kind.trim_prefix("base:"), scan["tight"] + _stood.size(), scan["tight"], _stood.size()])
 			continue
 		if top == Vector3.INF:
 			print("HELLAND note: %s has no flat roof 5 m across (%d drawn tops looked at)" % [kind, scan["looked"]])
 			continue
 		await _land("%s roof" % kind.trim_prefix("base:"), top, null)
-	print("HELLAND note: no room to land on %d roofs: %s" % [no_room.size(), ", ".join(no_room)])
 
 
 ## Wait until a square is built to the end (its buildings, trees and the rest: core/city.gd BUILD_PIECES).
@@ -559,6 +564,7 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 	var best := Vector3.INF
 	var looked := 0
 	var tight := 0
+	_stood.clear()
 	var x := -half + 2.0
 	while x < half:
 		var z := -half + 2.0
@@ -589,7 +595,7 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 						no_solid = false
 				if flat and no_solid:
 					bare.append({"at": d, "solid": "%.2f" % solid_y, "mesh": mesh_name})
-				if flat and (best == Vector3.INF or d.y > best.y):
+				if flat and (best == Vector3.INF or d.y > best.y) and _nothing_stands_up(meshes, d):
 					if _tail_room(meshes, d, land):
 						best = d
 					else:
@@ -597,6 +603,56 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 			z += 4.0
 		x += 4.0
 	return {"bare": bare, "best": best, "looked": looked, "tight": tight}
+
+
+## The second look at a place the footprint's points found flat. False, and noted, when something stands up in it.
+func _nothing_stands_up(meshes: Array, d: Vector3) -> bool:
+	if OS.get_cmdline_user_args().has("--helland-break=onelook"):      # (as it was: the shops and oxgate_strip_7e must FAIL)
+		return true
+	var up := _stands_up(meshes, d)
+	if up != "":
+		_stood.append(up)
+	return up == ""
+
+
+## What stands up out of a place the footprint's points found flat, or "": they are 1.3 by 1.8 m apart, and the shops' box
+## (1.02 m high) and the wall between the tyre centre's two roofs (24 cm thick) slipped between them (2026-12-23). So the
+## whole room the helicopter comes down through, 5.2 by 7.2 m and 12 m high, is asked for every drawn triangle that reaches
+## into it, however thin. It starts as far over the place as the points may differ (0.15 m). Only what is DRAWN counts: a
+## solid nobody can see must go on failing the landing.
+func _stands_up(meshes: Array, d: Vector3) -> String:
+	var room := AABB(d + Vector3(-FLAT, 0.15, -3.6), Vector3(FLAT * 2.0, 11.85, 7.2))
+	var sides: Array[Plane] = [Plane(Vector3.RIGHT, room.end.x), Plane(Vector3.LEFT, -room.position.x), Plane(Vector3.UP, room.end.y),
+			Plane(Vector3.DOWN, -room.position.y), Plane(Vector3.BACK, room.end.z), Plane(Vector3.FORWARD, -room.position.z)]
+	for pair in meshes:
+		if not room.intersects(pair[1]):
+			continue
+		var mi: MeshInstance3D = pair[0]
+		var faces: PackedVector3Array = _faces.get(mi.mesh, PackedVector3Array())
+		if faces.is_empty():
+			faces = mi.mesh.get_faces()
+			_faces[mi.mesh] = faces
+		var near: AABB = mi.global_transform.affine_inverse() * room
+		var lo := near.position
+		var hi := near.end
+		for i in range(0, faces.size() - 2, 3):
+			var a := faces[i]
+			var b := faces[i + 1]
+			var c := faces[i + 2]
+			if (a.y < lo.y and b.y < lo.y and c.y < lo.y) or (a.x < lo.x and b.x < lo.x and c.x < lo.x) or (a.x > hi.x and b.x > hi.x and c.x > hi.x) \
+					or (a.z < lo.z and b.z < lo.z and c.z < lo.z) or (a.z > hi.z and b.z > hi.z and c.z > hi.z) or (a.y > hi.y and b.y > hi.y and c.y > hi.y):
+				continue
+			var part := PackedVector3Array([mi.global_transform * a, mi.global_transform * b, mi.global_transform * c])
+			for side in sides:
+				part = Geometry3D.clip_polygon(part, side)
+				if part.size() < 3:
+					break
+			if part.size() >= 3:
+				var top := part[0]
+				for q in part:
+					top = q if q.y > top.y else top
+				return "%s, drawn %.2f m over it at (%+.1f, %+.1f)" % [str(mi.get_path()).right(60), top.y - d.y, top.x - d.x, top.z - d.z]
+	return ""
 
 
 ## Room for the tail behind a landing place: it reaches 6.5 m back, its boom 1.4 m over the skids and its fin 1.15 m.
