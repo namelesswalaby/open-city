@@ -16,6 +16,8 @@ extends Node
 ##                                                     the drive must FAIL
 ##     ... --bridges-no-rails                          every built square's WayThings (the rails'
 ##                                                     bodies) taken away: the rail check must FAIL
+##     ... --bridges-turn=left|on|right             the road the car takes at the deck's far end (it chooses by chance without)
+##     ... --bridges-old-end                        the end judged as before Iteration 1169: with --bridges-turn=right row_5_1 must FAIL
 ##     ... --bridges-rails-only                        the rail check alone, no drive over
 ##     ... --bridges-crash-say                         every step of every crash printed
 ## And the rails (the bridge rule, B6, Iteration 135 Part 3): on each bridge a car with nobody
@@ -240,6 +242,17 @@ func _bridge(way: Dictionary) -> void:
 	var route: Array = [from]        # every junction the car is to pass, in order, to the end of the deck and one beyond
 	for i in range(i0, mini(i1 + 2, keys.size())):
 		route.append(keys[i])
+	# --bridges-turn=left|on|right: the road it takes where the deck's way ends, by its side of the deck's line (without it the car chooses, by chance)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bridges-turn=") and i1 + 2 >= keys.size():
+			var end: Vector2i = keys[i1 + 1]
+			var out_way: Vector2 = (city.corner_flat(end) - city.corner_flat(keys[i1])).normalized()
+			var side := out_way.rotated({"left": -PI / 2.0, "right": PI / 2.0}.get(a.get_slice("=", 1), 0.0) as float)
+			for n: Vector2i in city.arms(end):
+				if n != keys[i1] and city.roads.get(end, []).has(n) and (city.corner_flat(n) - city.corner_flat(end)).normalized().dot(side) > 0.8:
+					route.append(n)
+					break
+			print("BRIDGES turn %s at %s: %s" % [a.get_slice("=", 1), end, route[-1] if route[-1] != end else "NO SUCH ROAD, by chance"])
 	var flat: Vector3 = (city.corner_pos(into) - city.corner_pos(from)) * Vector3(1, 0, 1)
 	var start_t := clampf(1.0 - 30.0 / maxf(flat.length(), 1.0), 0.15, 0.6)      # (30 m before the junction, or as far back as the stretch allows)
 	var spot: Vector3 = Vector3(1, 0, 1) * city.corner_pos(from) + flat * start_t + ambient._right(flat.normalized()) * ambient._lane_off(city, from, into, 0)
@@ -319,9 +332,11 @@ func _bridge(way: Dictionary) -> void:
 			if end_gone and not got.has("cut"):
 				got["cut"] = true
 				_strip_decks()
-			var road_y: float = city.ways.height_on(keys[i1], keys[i1 + 1], here_flat.x, here_flat.y) if (here_flat - last_flat).dot(ahead_flat) < 0.0 else city.road_height(car["a"], car["b"], here_flat.x, here_flat.y)
+			var on := (here_flat - last_flat).dot(ahead_flat)
+			var aside := absf((here_flat - last_flat).cross(ahead_flat))      # (a car that turns right keeps to the near lane of the cross street, short of the deck's end line but off to its side: it has left the deck too)
+			var road_y: float = city.ways.height_on(keys[i1], keys[i1 + 1], here_flat.x, here_flat.y) if on < 0.0 and aside < OFF_ON else city.road_height(car["a"], car["b"], here_flat.x, here_flat.y)
 			got["off_least"] = minf(got["off_least"], v.global_position.y - road_y)
-			if here_flat.distance_to(last_flat) >= OFF_ON and (here_flat - last_flat).dot(ahead_flat) > -1.0:
+			if here_flat.distance_to(last_flat) >= OFF_ON and (on > -1.0 or (aside >= OFF_ON and not "--bridges-old-end" in OS.get_cmdline_user_args())):
 				got["off_end"] = got["off_least"] > -OFF_LOW
 				got["secs"] = clock - t0
 				if not got["off_end"]:
