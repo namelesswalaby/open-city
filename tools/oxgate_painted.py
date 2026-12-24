@@ -46,6 +46,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLOCKS = os.path.join(ROOT, "mods", "base", "blocks")
 MODELS = os.path.join(ROOT, "mods", "base", "models")
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
+# Solid a painting is known to leave out, and may: which of the plain model's triangles, how many, and why.
+KNOWN = os.path.join(ROOT, "art", "data", "painted_solid_known.json")
 WAY = 0.8                                                   # m kept clear at doors, through rooms and to the front door
 SPILL = 0.15                                                # m a painting may stick out past the old one (a rake against a wall)
 # Painted, and not to be placed yet: take a line out when it is settled, and run this again.
@@ -271,6 +273,16 @@ IN_REACH = {}
 _fits = {}
 
 
+def left_out(kit, painted, gone):
+    """Whether the triangles a painting is without are just the ones art/data/painted_solid_known.json says it may be: all inside the box, and that many."""
+    with open(KNOWN, encoding="utf-8") as f:
+        for e in json.load(f)["entries"]:
+            if "box" in e and e["plain"] == kit and painted in e["painted"]:       # (an entry "whole": a building with walls of its own; not for here)
+                lo, hi = e["box"]
+                return len(gone) == e["missing"] and all(lo[i] - .005 <= p[i] <= hi[i] + .005 for t in gone for p in t for i in range(3))
+    return False
+
+
 def fits(kit, painted):
     """Whether a painting can stand where the old model does: (yes or no, why not, what to look at once)."""
     if painted not in _fits:
@@ -278,6 +290,9 @@ def fits(kit, painted):
         why, note = [], []
         why += ["held: " + v for k, v in HOLD.items() if k in kit]
         gone, added = a["solid"] - b["solid"], b["solid"] - a["solid"]
+        if gone and left_out(kit, painted, gone):
+            note.append("without %d solid triangles, as painted_solid_known.json says" % len(gone))
+            gone = set()
         if gone or added and not a["solid"]:
             why.append("%d triangles of the old solid shape are gone" % len(gone) if gone else "the old one has no solid shape")
         elif added:

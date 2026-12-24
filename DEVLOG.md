@@ -89316,6 +89316,29 @@ Results only: nothing of the game and no tool changed, no version step.
 
 **Backlog.** The nine other squares of yards and garages. The six with homes and the church, on a decision.
 
+## Iteration 1149 (2026-12-24 03:06): A remade square of Oxgate can keep its painted alley garages: the roof patch they paint flat is listed by name
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing by itself. The next time a square of Oxgate is made again, its alley garages can stay painted.
+
+**What was wrong.** Iteration 1144 gave the plain alley garages a solid raised repair patch on the roof. The painted ones paint that patch flat, so they are without those 12 triangles, as built. `fits()` in `tools/oxgate_painted.py` refused all four painted alley garages for it, so a remake of any square would have turned its garages plain.
+
+**What changed.** `art/data/painted_solid_known.json` (new, data) says which solid triangles a painting may be without: for each of the two garages, the box round the patch, the count (12) and the reason. `fits()` reads it and lets by exactly that many, all inside the box; any other missing triangle refuses as before. The file also names the bowling alley and the grain elevator, buildings with walls of their own, as `whole` entries, which `fits()` does not take.
+
+**Checks changed.** `fits()` is looser by exactly these 12 triangles of each plain alley garage, and why is above (ruled by Emmett, 2026-12-24). New: `tools/check_painted_solid_known.py`.
+
+**Verified:**
+- PAINTED_SOLID_KNOWN: PASS (4 garages and 2 buildings with walls of their own, 0 faults) (run 94854727c0)
+- PAINTED_SOLID_KNOWN: FAIL (4 garages and 2 buildings with walls of their own, 4 faults) (run 2dbff7e107, made fault --break=nolist)
+- PAINTED_SOLID_KNOWN: FAIL (4 garages and 2 buildings with walls of their own, 12 faults) (run 27f435b63a, made fault --break=loose)
+- PAINTED_SOLID_KNOWN: FAIL (4 garages and 2 buildings with walls of their own, 2 faults) (run 55300f562a, made fault --break=whole)
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f162eecb2d)
+
+**Not verified.** No square was made again with it. No model was rebuilt.
+
+**Backlog.** The nine other squares of yards and garages. The six with homes and the church, on a decision.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -1,0 +1,6 @@
+{"entries": [
+  {"plain": "kit_alley_garage_1", "painted": ["kit_alley_garage_1_painted", "kit_alley_garage_1_painted_b"], "box": [[-1.62, 2.81, -0.18], [-0.44, 3.62, 1.78]], "missing": 12, "why": "the plain garage's raised repair patch on the roof; the paintings paint it flat (Emmett, 2026-12-24)"},
+  {"plain": "kit_alley_garage_2", "painted": ["kit_alley_garage_2_painted", "kit_alley_garage_2_painted_b"], "box": [[0.66, 3.04, -2.26], [2.61, 4.10, 0.06]], "missing": 12, "why": "the plain garage's raised repair patch on the roof; the paintings paint it flat (Emmett, 2026-12-24)"},
+  {"plain": "oxgate_bowling_alley", "painted": ["oxgate_bowling_alley_painted"], "whole": true, "why": "a building you walk into, with solid walls of its own; it shares no triangle with the plain one (Emmett, 2026-12-24)"},
+  {"plain": "oxgate_grain_elevator", "painted": ["oxgate_grain_elevator_painted"], "whole": true, "why": "a building you walk into, with solid walls of its own; it shares no triangle with the plain one (Emmett, 2026-12-24)"}
+]}
