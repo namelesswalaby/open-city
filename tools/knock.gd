@@ -187,7 +187,7 @@ func run(m: Node) -> void:
 	await _one_of_each(fast[2].origin)
 	await _no_model(runs[2])
 	await _told_each_time(slow)
-	await _many(10)
+	await _many(10, runs[2][0])                    # (not that one: the guest drives at it later, and it must still stand)
 	if OS.get_cmdline_user_args().has("--knock-alone"):
 		print("KNOCK note: K6, the guest's half, NOT RUN (--knock-alone): unknown, not a pass")
 		_end()
@@ -234,8 +234,8 @@ func _told_each_time(one: Array) -> void:
 
 
 ## K11: ten of the kind, each at a steady 9 m/s from wherever a car can come (over a kerb too): none stops it.
-func _many(most: int) -> void:
-	var runs := await _runs(most)
+func _many(most: int, not_this := "") -> void:
+	var runs := (await _runs(most + 1)).filter(func(one): return one[0] != not_this).slice(0, most)
 	var stopped: Array = []
 	var fullest := 0
 	for one in runs:
@@ -404,6 +404,7 @@ func _guest_drives(to: Dictionary) -> void:
 	var trace: Array = []
 	var t := 0.0
 	var let: int = city.knock.told.get("let", 0)
+	_say(not city.broken_things.has(to["key"]), "K9 the sign the guest drives at still stands before it sets off")
 	while t < (6.0 if long < 6.0 else 12.0) and past < 4.0:
 		me.auto_drive = Vector3(1, 0, 0)
 		await get_tree().physics_frame
