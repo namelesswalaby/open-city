@@ -60,6 +60,7 @@ func _go() -> void:
 		return
 	guest = multiplayer.get_peers()[0]
 	await _until(func(): return main.players.get_node_or_null(str(guest)) != null, 20.0)
+	await _wait(4.0)                      # (its own half is up)
 	_level = spot["level"]
 	for kind: String in ["dock", "bank", "quay"]:
 		var edge_at: Vector3 = spot["at"] if kind != "quay" else Vector3(0.0, 0.0, per.edge.end.y)
