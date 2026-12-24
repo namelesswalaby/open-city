@@ -66,8 +66,13 @@ def f_yoke(p):
     return smin(f_trunk(p), limb(sides(p), (.030, 1.504, -.028), S + V(-.018, -.022, -.006), .042, .048), .05)
 
 
+NECK = ob.Table([(1.42, .098, .034, -.106, 2.0), (1.46, .0900, .038, -.096, 2.0), (1.49, .0795, .042, -.087, 2.0), (1.51, .0720, .045, -.0805, 2.05), (1.535, .0628, .049, -.0720, 2.1),
+                 (1.56, .0568, .053, -.0650, 2.15), (1.585, .0560, .057, -.0610, 2.15), (1.61, .0590, .060, -.0600, 2.1)])
+
+
 def f_neck(p):
-    return limb(p, V(0, 1.44, -.030), J + V(0, .055, -.022), .0660, .0585)
+    """Wide where it comes out of the shoulders, narrowest just under the skull."""
+    return trunk(p, NECK)
 
 
 def f_head(p):
@@ -76,7 +81,7 @@ def f_head(p):
     d = trunk(h, HEAD)
     d = smin(d, egg(q, (.044, .088, .052), (.025, .024, .022)), .035)                        # cheekbones, set low and wide
     d = smin(d, egg(h, (0, .0120, .0720), (.022, .015, .015)), .016)                          # a square chin
-    d = smin(d, egg(q, (.027, .1390, .0755), (.033, .0095, .0155)), .016)                     # a heavy brow
+    d = smin(d, egg(q, (.022, .1390, .0735), (.031, .0100, .0145)), .022)                     # a heavy brow
     d = smax(d, -egg(q, (.0335, .1190, .1020), (.0230, .0125, .0170)), .014)
     d = smin(d, egg(q, (.0335, .1175, .0665), (.0158, .0130, .0150)), .003)
     d = smin(d, limb(h, (0, .130, .0790), (0, .0855, .0985), .0078, .0104), .012)
@@ -94,56 +99,8 @@ def f_hair(p):
     return np.maximum(trunk(h, HAIR), np.interp(a, EDGE_A, EDGE_Y) - h[..., 1])
 
 
-# ------------------------------------------------------------------ what only he has
 def hair(b):
-    """Short: from the crown out to an edge that dips at the temples, clears the ears and stops at the nape."""
-    first_t = len(b.tris)
-    ang = EDGE_A + [360 - a for a in EDGE_A[-2:0:-1]]
-    low = EDGE_Y + EDGE_Y[-2:0:-1]
-    n = len(ang)
-    order = [(n // 2 + i) % n for i in range(n)]                          # the seam behind
-    ang, low = np.array(ang, float)[order], np.array(low)[order]
-    steps = [0, .09, .23, .44, .72, 1.0]
-    grid = []
-    for r, s in enumerate(steps):
-        y = .2435 - (.2435 - low) * s
-        c = J + np.stack([np.zeros(n), y, np.full(n, -.012)], 1)
-        way = around(ang)
-        q = ob.cast(lambda p: trunk(p - J, HAIR), c, way, 0, .2)
-        skin = ob.cast(kit.f_face, c, way, 0, .2)
-        k = {len(steps) - 1: 1.0, len(steps) - 2: .08}.get(r, 0)
-        q = q * (1 - k) + (skin - way * .0015) * k
-        grid.append(b.add(q, [tidy({"head": 1 - .3 * float(ease(-(i[1] - J[1]), -.05, .0)), "neck": .3 * float(ease(-(i[1] - J[1]), -.05, .0))}) for i in q], "hair"))
-    u = np.arange(n + 1) / n
-    b.sheet(grid, [u] * len(grid), [[.03 + .92 * s] * (n + 1) for s in steps], "hair", closed=True)
-    top_ = b.add([J + V(0, .2495, -.016)], [{"head": 1.0}], "hair")[0]
-    for i in range(n):
-        b.tri([grid[0][i], grid[0][(i + 1) % n], top_], [(u[i], .03), (u[i + 1], .03), ((u[i] + u[i + 1]) / 2, 0)], "hair")
-    b.orient(first_t)
-    ears(b)
-
-
-def ears(b):
-    b.islands["ear"] = (290, 402, 100, 44)
-    p0, t0 = len(b.p), len(b.tris)
-    c = J + V(0, .110, -.020)
-    foot, rim = [], []
-    for a in np.arange(9) * 40:
-        s, k = math.sin(math.radians(a)), math.cos(math.radians(a))           # 0 up, 90 behind
-        y, z = k * .032 * (1.0 if k > 0 else .95), -s * (.019 if s > 0 else .012) * (1 + .25 * k) - k * .006
-        o = c + V(0, y, z)
-        h = ob.cast(kit.f_face, o * V(0, 1, 1), V(1, 0, 0), 0, .2)
-        foot.append(o * V(0, 1, 1) + V(h[0] - .004, 0, 0) + V(0, -y * .18, -(z) * .25))
-        rim.append(o * V(0, 1, 1) + V(h[0] + .006 + .013 * max(s, 0) + .004 * max(k, 0), 0, 0))
-    w = [{"head": 1.0}]
-    f, r = b.add(foot, w * 9, "ear"), b.add(rim, w * 9, "ear")
-    m = b.add([np.mean(rim, 0) + V(-.007, 0, .003)], w, "ear")[0]
-    u = np.arange(10) / 9
-    b.sheet([f, r], [u, u], [[.0] * 10, [.45] * 10], "ear", closed=True)
-    for i in range(9):
-        b.tri([r[i], r[(i + 1) % 9], m], [(u[i], .45), (u[i + 1], .45), ((u[i] + u[i + 1]) / 2, 1.0)], "ear")
-    b.orient(t0)
-    b.mirror(p0, t0)
+    kit.short_hair(b, EDGE_A, EDGE_Y)
 
 
 # ------------------------------------------------------------------ his paint
@@ -275,6 +232,60 @@ def paint_other(isle, P, N, iu, iv):
     return c
 
 
+def paint_shoe(c, p, n):
+    """A laced work shoe: a thick pale-edged sole with a heel, a toe cap, four rows of lace."""
+    x, y, z = np.abs(np.abs(p[:, 0]) - HIP[0] - .012 * ease(p[:, 2], .02, .16)), p[:, 1], p[:, 2]
+    c.times(1 + .08 * ob.noise(p, .01, 41))
+    up = np.clip(n[:, 1], 0, 1)
+    c.lay(up ** 2 * (z > .10), kit.TOE, .40)
+    c.lay(band(z - .10 * x, .148, .1505, .0012) * (y > .02), kit.SOLE, .7)                          # the cap's seam
+    c.lay(band(z - .10 * x, .1435, .1448, .0010) * (y > .02), kit.WELT, .5)
+    c.lay(np.clip((.030 - x) / .002 + .5, 0, 1) * band(z, .036, .112, .002) * (up > .2), kit.SOLE, .22)     # the tongue's side
+    for z0 in (.048, .064, .080, .096):
+        c.lay(np.clip((.025 - x) / .002 + .5, 0, 1) * band(z + .25 * x, z0, z0 + .0045, .0012) * (up > .1), "#c9b48f", .85)
+    c.lay(band(x, .026, .0275, .001) * band(z, .036, .112, .002) * (up > .1), kit.SOLE, .6)
+    c.lay(np.clip((.0195 - y) / .0015 + .5, 0, 1), kit.SOLE)
+    c.lay(band(y, .0180, .0215, .001), kit.WELT, .65)
+    c.lay(band(z, -.004, .034, .002) * (y < .010), "#120d0a", .8)                                    # in front of the heel
+    return c
+
+
+def paint_back(c, iu, iv):
+    """Four knuckles, the hollows between them, the cords running back to the wrist."""
+    for u in (.120, .208, .292, .378):
+        c.lay(oval(iu, iv, u, .500, .026, .030, 1.0), "#d09c7c", .45)
+        c.lay(band(iu - (u - .25) * (.45 - iv) * -.9, u - .006, u + .006, .010) * band(iv, .27, .47, .05), "#cf9a79", .30)
+    for u in (.164, .250, .335):
+        c.lay(oval(iu, iv, u, .520, .014, .050, 1.2), SKIN_DARK, .55)
+    c.lay(band(iu, .06, .44, .03) * band(iv, .555, .59, .01), SKIN_DARK, .35)
+    return c
+
+
+def paint_nape(c, x, hy, fwd):
+    """The hollow under the skull, a cord each side of it, a crease above the collar, hair clipped short down to nothing."""
+    back = np.clip((-fwd - .03) / .02, 0, 1)
+    ax = np.abs(x)
+    c.lay(back * oval(x, hy, 0, -.004, .011, .038, 1.4), SKIN_DARK, .42)
+    c.lay(back * band(ax, .017, .027, .008) * band(hy, -.06, .03, .02), "#d3a182", .30)
+    c.lay(back * band(hy + 1.4 * x * x, -.0275, -.0250, .002) * (ax < .045), SKIN_DARK, .38)
+    c.lay(back * np.clip((hy + .012) / .040, 0, 1) * np.clip(.75 + .5 * ob.noise(np.stack([x, hy, fwd], 1), .0016, 19), 0, 1), kit.HAIR_C, .55)
+    return c
+
+
+def far_keep(P):
+    """Past 15 m the jaw and the collar are what is left of him from in front."""
+    h = P - J
+    jaw = np.exp(-((h[:, 1] - .025) / .035) ** 2) * (h[:, 2] > -.045)
+    collar = band(P[:, 1], 1.375, 1.54, .02) * (np.abs(P[:, 0]) < .115) * np.where(P[:, 2] > -.02, 1, .75)
+    cap = np.exp(-(np.linalg.norm(sides(P) - S - V(.01, 0, 0), axis=1) / .075) ** 2)                 # and the round of the shoulder
+    a = np.degrees(np.arctan2(np.abs(h[:, 0]), h[:, 2] + .012))
+    edge = np.exp(-((h[:, 1] - np.interp(a, EDGE_A, EDGE_Y)) / .012) ** 2)                            # where his hair ends
+    ear = (np.abs(h[:, 0]) > .074) * band(h[:, 1], .070, .145, .01) * band(h[:, 2], -.060, .010, .01)
+    nose = (np.abs(h[:, 0]) < .020) * band(h[:, 1], .072, .135, .01) * (h[:, 2] > .06)
+    hem = band(P[:, 1], .845, .935, .02) * (np.abs(P[:, 0]) < .20)                                    # and where the shirt lies over the trousers
+    return np.clip(np.max([.65 * jaw, .65 * collar, .55 * cap, .60 * edge, .75 * ear, .25 * (h[:, 1] > .15), .75 * nose, .50 * hem], 0), 0, 1)
+
+
 # ------------------------------------------------------------------ handed to the kit
 HEM = .885
 kit.NAME, kit.LEAN, kit.CLEARANCE, kit.STANCE, kit.R = NAME, LEAN, CLEARANCE, STANCE, R
@@ -285,17 +296,25 @@ kit.HEM, kit.ROWS = HEM, [HEM, .930, .980, 1.035, 1.090, 1.145, 1.195, 1.238, 1.
 kit.NECK, kit.DIP = ((.188, .080, -.106, 0), (.128, .068, -.101, 0), (.075, .052, -.093, .007)), .030
 kit.LAID, kit.HANG = .007, .13
 kit.SEAT, kit.TUCK, kit.BUTTOCK = (.925, .900, .882, .866, .850), (.890, .925), ((.070, .870, -.050), (.072, .078, .060))
-kit.BOOT, kit.HAND = (1.15, 1.13, .007), 1.16
+kit.BOOT, kit.HAND = (1, 1, 0), 1.0
+kit.ARMPIT = .003
+kit.PALM = [(.043, .0215, .0270, 0, -.002), (-.020, .0235, .0365, .001, .001), (-.054, .0225, .0455, .003, .003), (-.090, .0185, .0480, .001, .001), (-.108, .0150, .0465, -.002, .000)]
+kit.FINGERS = ((.0352, .078, .0117, .06), (.0118, .086, .0121, .01), (-.0116, .080, .0117, -.03), (-.0342, .063, .0106, -.09))
+kit.TIP = (1.08, 1, 1.0, .82)
+kit.THUMB = ((-.008, -.028, .025), (.033, .029, .022), (.0168, .0145, .0132, .0098))
+kit.SHOE = [(-.056, .029, .078, .004), (-.046, .0385, .112, .000), (-.008, .0405, .128, .000), (.040, .0415, .112, .009), (.086, .0480, .090, .007),
+            (.134, .0545, .0745, .000), (.180, .0530, .0660, .000), (.213, .0390, .0530, .004), (.226, .0190, .0340, .012)]
 kit.EDGE = ob.Table([(-.10, 200, 200), (.012, 200, 200), (.030, 168, 168), (.045, 134, 134), (.070, 122, 122), (.116, 113, 113), (.135, 100, 100), (.147, 60, 60), (.170, 53, 53), (.186, 46, 46), (.196, 20, 20), (.202, 0, 0), (.26, 0, 0)])
 kit.NAPE, kit.SHADE = .150, .46
 kit.OPEN = (1.378, .55, .046)
 kit.CLOTH, kit.DENIM, kit.SKIN, kit.SKIN_DARK, kit.BLUSH = CLOTH, CHINO, SKIN, SKIN_DARK, "#b4604e"
 kit.HAIR_C = "#4a3c33"
 kit.LEATHER, kit.SOLE, kit.WELT, kit.TOE = "#5a3a26", "#241a15", "#8f7354", "#7f5a3c"
-kit.FACE = dict(blush=.55, lash=.55, lash_wide=.0005, open=.0050, shut=.0034, brow=[(-.0225, .1350), (-.0120, .1376), (.0010, .1392), (.0130, .1384), (.0230, .1345)],
+kit.FACE = dict(kit.FACE, blush=.55, lash=.55, lash_wide=.0005, open=.0050, shut=.0034, brow=[(-.0225, .1350), (-.0120, .1376), (.0010, .1392), (.0130, .1384), (.0230, .1345)],
                 brow_wide=[.0062, .0062, .0024], brow_colour="#4b3f37", iris=("#26323a", "#4f6672", "#7a93a0"), lips=("#94594c", "#a5685a", "#bf8a78"), lip=(.0040, .0068, .70),
                 stubble=.34, stubble_colour="#5b534e", lines=1.0)
 kit.jacket_creases, kit.jeans_creases, kit.paint_cloth, kit.paint_denim, kit.paint_hair, kit.paint_other = shirt_creases, trouser_creases, paint_shirt, paint_chino, paint_hair, paint_other
+kit.paint_boot, kit.paint_back, kit.paint_nape, kit.far_keep = paint_shoe, paint_back, paint_nape, far_keep
 
 build, hidden, paint = kit.build, kit.hidden, kit.paint
 main = kit.main

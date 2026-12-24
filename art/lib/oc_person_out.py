@@ -76,7 +76,10 @@ def bounds(b, rest):
     return out
 
 
-def far_model(b, share):
+KEEP_INVERT, KEEP_FACTOR = True, 1.0
+
+
+def far_model(b, share, keep=None):
     """The same body in about a third of the triangles: Blender takes edges out, keeping the image's seams and the bones."""
     import bpy
     me = bpy.data.meshes.new("far")
@@ -93,11 +96,16 @@ def far_model(b, share):
     mod = o.modifiers.new("less", "DECIMATE")
     mod.ratio = share
     mod.use_symmetry, mod.symmetry_axis = True, "X"
+    if keep is not None:                                               # hold on to these points' shape: the rest gives more
+        g = o.vertex_groups.new(name="keep")
+        for i, v in enumerate(keep(b.P)):
+            g.add([i], float(v), "REPLACE")
+        mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = "keep", KEEP_INVERT, KEEP_FACTOR
     done = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
     done.calc_loop_triangles()
     P = np.array([v.co[:] for v in done.vertices])
     names = [g.name for g in o.vertex_groups]
-    weights = [{names[g.group]: g.weight for g in v.groups if g.weight > 0.004} or {"hips": 1.0} for v in done.vertices]
+    weights = [{names[g.group]: g.weight for g in v.groups if g.weight > 0.004 and names[g.group] != "keep"} or {"hips": 1.0} for v in done.vertices]
     luv = done.uv_layers[0].data
     T = np.array([t.vertices[:] for t in done.loop_triangles])
     U = np.array([[luv[l].uv[:] for l in t.loops] for t in done.loop_triangles])
@@ -228,7 +236,7 @@ def finish(b, tw):
     sheet = os.path.join(ROOT, "art", "data", name + "_sheet.png")
     ob.write_png(sheet, img)
     near = split(b.P, b.N, b.T, b.U, b.w)
-    far = far_model(b, FAR_SHARE)
+    far = far_model(b, FAR_SHARE, getattr(tw, "far_keep", None))
     skin = {"what": "A painted person's smooth skin (art/%s.py): points tied to up to four bones, for core/painted_rig.gd." % name,
             "bones": BONES, "rest": rest.record(), "image_size": [b.W, b.H],
             "body": {"leg": rest.leg, "hips": rest.hips, "span": rest.span, "slope": rest.slope, "lean": tw.LEAN, "clearance": tw.CLEARANCE, "stance": tw.STANCE},

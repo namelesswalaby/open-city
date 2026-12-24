@@ -150,11 +150,19 @@ DIP = .034                                                            # how far 
 LAID = .005                                                           # how far the hem stands off the hip
 HANG = 0.0                                                            # metres above the hem over which a long shirt goes over to following the thighs
 SLEEVE = [.060, .110, .185, .255, .292, .334, .380, .465, .566]       # the sleeve's rings, metres down the arm
+ARMPIT = None                                                         # how far the inside of the arm keeps from the trunk, or None: as it falls
 SEAT = (1.012, .966, .928, .888, .850)                                # the trousers' rings above the fork
 TUCK = (.966, 1.008)                                                  # where they draw in under the hem
 BUTTOCK = ((.076, .880, -.058), (.084, .088, .066))
 BOOT = (1.06, 1.09, 0.0)                                              # the shoe's width and length, and how far forward it sits
-HAND = 1.0                                                            # the size of the hand
+HAND = 1.0                                                            # the size of the hand, and its own form:
+PALM = [(.038, .0190, .0215, 0, -.002), (-.018, .0190, .0290, 0, .000), (-.050, .0175, .0375, .001, .002), (-.082, .0150, .0405, .000, .001), (-.098, .0125, .0395, -.002, .000)]
+FINGERS = ((.0290, .072, .0092, .05), (.0098, .080, .0095, .01), (-.0095, .075, .0092, -.02), (-.0275, .059, .0082, -.06))      # where, how long, how thick, how splayed
+TIP = (1.05, 1, .92, .66)                                             # how a finger tapers, knuckle to end
+THUMB = ((-.007, -.026, .019), (.028, .025, .019), (.0130, .0115, .0100, .0065))
+#        z     half width  top   sole of it
+SHOE = [(-.053, .020, .080, .004), (-.043, .031, .115, .000), (-.012, .034, .130, .000), (.030, .035, .112, .012), (.070, .040, .083, .010),
+        (.115, .045, .062, .001), (.155, .042, .048, .000), (.184, .028, .037, .003), (.196, .012, .026, .008)]
 OPEN = (1.262, .40, .068)                                             # the opening at the neck: its foot, how fast it widens, how wide
 
 
@@ -290,8 +298,15 @@ def sleeve(b, ids):
         a = a0 * (1 - k) + even * k
         way = -np.cos(a)[:, None] * sd + np.sin(a)[:, None] * bk
         if t < .12:                                                    # leaning back towards the hole it left
-            way = unit(way + ax * (-.55 * (1 - k)))
+            back_ = -.55 * (1 - k)
+            if ARMPIT is not None:                                     # (the inside of the arm leans the other way, down out of the armpit)
+                back_ = back_ + (.3 - back_) * ease(-(way @ sd), -.2, .7)[:, None]
+            way = unit(way + ax * back_)
         q = ob.cast(f_arm, np.tile(c, (10, 1)), way, 0, .16)
+        if ARMPIT is not None and t < .20:                             # the inside of the arm stays outside the trunk: no fold at the armpit
+            for _ in range(5):
+                d = f_trunk(q)
+                q = q + ob.gradient(f_trunk, q) * np.maximum(ARMPIT - d, 0)[:, None]
         for _ in range(4 if t < .15 else 0):                           # the cap of the shoulder lies on the melted form, or it is painted as a hollow
             d = f_top(q)
             q = q - ob.gradient(f_top, q) * np.where((d < 0) & (d > -.013), d, 0)[:, None]
@@ -303,7 +318,10 @@ def sleeve(b, ids):
     # between the seam and the first ring, one more laid on the melted shoulder, so the cap of it is round
     q = (pts[0] + pts[1]) / 2
     for _ in range(4):
-        q = q - ob.gradient(f_top, q) * f_top(q)[:, None]
+        if ARMPIT is None:
+            q = q - ob.gradient(f_top, q) * f_top(q)[:, None]
+        else:                                                          # only out on to it, never drawn back in under the arm
+            q = q + ob.gradient(f_top, q) * np.maximum(-f_top(q), 0)[:, None]
     mix = [{k: (b.w[i].get(k, 0) + b.w[j].get(k, 0)) / 2 for k in {**b.w[i], **b.w[j]}} for i, j in zip(grid[0], grid[1])]
     grid.insert(1, b.add(q, [tidy(w) for w in mix], "sleeve"))
     pts.insert(1, q)
@@ -375,9 +393,7 @@ def jeans(b):
 
 
 def boot(b):
-    #        z     half width  top   sole of it
-    rows = [(-.053, .020, .080, .004), (-.043, .031, .115, .000), (-.012, .034, .130, .000), (.030, .035, .112, .012), (.070, .040, .083, .010),
-            (.115, .045, .062, .001), (.155, .042, .048, .000), (.184, .028, .037, .003), (.196, .012, .026, .008)]
+    rows = SHOE
     grid, pts = [], []
     x0 = HIP[0]
     for z, h, t, s in rows:
@@ -402,7 +418,7 @@ def hand(b):
     B = R.turn["hand_l"]
     O = W + FO * .004
     put = lambda q: O + B @ (V(*q) * HAND)                                      # x out from the thigh, y up the arm, z towards the front
-    palm = [(.038, .0190, .0215, 0, -.002), (-.018, .0190, .0290, 0, .000), (-.050, .0175, .0375, .001, .002), (-.082, .0150, .0405, .000, .001), (-.098, .0125, .0395, -.002, .000)]
+    palm = PALM
     grid = []
     for y, tx, tz, ox, oz in palm:
         q = [put((ox + tx * math.sin(a) * (1 if abs(math.sin(a)) > .8 else 1.15), y - .010 * (oz * 0 + math.cos(a) < -.5), oz + tz * math.cos(a))) for a in np.radians(np.arange(8) * 45)]
@@ -436,11 +452,11 @@ def hand(b):
         t = g[-1]
         for tr in ((0, 1, 2), (0, 2, 3)):
             b.tri([t[i] for i in tr], [(uu[i], uv1[1]) for i in tr], "hand")
-    for i, (z, ln, r, lean) in enumerate(((.0290, .072, .0092, .05), (.0098, .080, .0095, .01), (-.0095, .075, .0092, -.02), (-.0275, .059, .0082, -.06))):
+    for i, (z, ln, r, lean) in enumerate(FINGERS):
         k = i * 4.0
-        finger((-.002, -.090 - (.004 if i in (1, 2) else 0), z), (0, -1, lean), (-14 - k, -20 - k, -16), (ln * .44, ln * .32, ln * .24), (r * 1.05, r, r * .92, r * .66),
+        finger((-.002, -.090 - (.004 if i in (1, 2) else 0), z), (0, -1, lean), (-14 - k, -20 - k, -16), (ln * .44, ln * .32, ln * .24), (r * TIP[0], r, r * TIP[2], r * TIP[3]),
                (0, 0, 1), (i / 5, .58), (i / 5 + .19, 1.0))
-    finger((-.007, -.026, .019), (-.34, -.80, .46), (-4, -8, -10), (.028, .025, .019), (.0130, .0115, .0100, .0065), (.62, 0, .55), (.80, .58), (.99, 1.0))
+    finger(THUMB[0], (-.34, -.80, .46), (-4, -8, -10), THUMB[1], THUMB[2], (.62, 0, .55), (.80, .58), (.99, 1.0))
     return first_p, first_t
 
 
@@ -538,6 +554,57 @@ def hair(b):
     b.orient(first_t)
 
 
+def short_hair(b, edge_a, edge_y, steps=(0, .09, .23, .44, .72, 1.0), crown=(.2435, .2495), flat=.08):
+    """Short hair with ears: from the crown out to an edge: edge_a degrees round from the front, edge_y how high it ends there."""
+    first_t = len(b.tris)
+    ang = edge_a + [360 - a for a in edge_a[-2:0:-1]]
+    low = edge_y + edge_y[-2:0:-1]
+    n = len(ang)
+    order = [(n // 2 + i) % n for i in range(n)]                          # the seam behind
+    ang, low = np.array(ang, float)[order], np.array(low)[order]
+    grid = []
+    for r, s in enumerate(steps):
+        y = crown[0] - (crown[0] - low) * s
+        c = J + np.stack([np.zeros(n), y, np.full(n, -.012)], 1)
+        way = around(ang)
+        q = ob.cast(lambda p: trunk(p - J, HAIR), c, way, 0, .2)
+        skin = ob.cast(f_face, c, way, 0, .2)
+        k = {len(steps) - 1: 1.0, len(steps) - 2: flat}.get(r, 0)
+        q = q * (1 - k) + (skin - way * .0015) * k
+        grid.append(b.add(q, [tidy({"head": 1 - .3 * float(ease(-(i[1] - J[1]), -.05, .0)), "neck": .3 * float(ease(-(i[1] - J[1]), -.05, .0))}) for i in q], "hair"))
+    u = np.arange(n + 1) / n
+    b.sheet(grid, [u] * len(grid), [[.03 + .92 * s] * (n + 1) for s in steps], "hair", closed=True)
+    top_ = b.add([J + V(0, crown[1], -.016)], [{"head": 1.0}], "hair")[0]
+    for i in range(n):
+        b.tri([grid[0][i], grid[0][(i + 1) % n], top_], [(u[i], .03), (u[i + 1], .03), ((u[i] + u[i + 1]) / 2, 0)], "hair")
+    b.orient(first_t)
+    ears(b)
+
+
+def ears(b):
+    """A pair, on an island of their own."""
+    b.islands["ear"] = (290, 402, 100, 44)
+    p0, t0 = len(b.p), len(b.tris)
+    c = J + V(0, .110, -.020)
+    foot, rim = [], []
+    for a in np.arange(9) * 40:
+        s, k = math.sin(math.radians(a)), math.cos(math.radians(a))           # 0 up, 90 behind
+        y, z = k * .032 * (1.0 if k > 0 else .95), -s * (.019 if s > 0 else .012) * (1 + .25 * k) - k * .006
+        o = c + V(0, y, z)
+        h = ob.cast(f_face, o * V(0, 1, 1), V(1, 0, 0), 0, .2)
+        foot.append(o * V(0, 1, 1) + V(h[0] - .004, 0, 0) + V(0, -y * .18, -(z) * .25))
+        rim.append(o * V(0, 1, 1) + V(h[0] + .006 + .013 * max(s, 0) + .004 * max(k, 0), 0, 0))
+    w = [{"head": 1.0}]
+    f, r = b.add(foot, w * 9, "ear"), b.add(rim, w * 9, "ear")
+    m = b.add([np.mean(rim, 0) + V(-.007, 0, .003)], w, "ear")[0]
+    u = np.arange(10) / 9
+    b.sheet([f, r], [u, u], [[.0] * 10, [.45] * 10], "ear", closed=True)
+    for i in range(9):
+        b.tri([r[i], r[(i + 1) % 9], m], [(u[i], .45), (u[i + 1], .45), ((u[i] + u[i + 1]) / 2, 1.0)], "ear")
+    b.orient(t0)
+    b.mirror(p0, t0)
+
+
 def build():
     b = ob.Body(SIZE, SIZE)
     b.island("top", 4, 4, 296, 206)
@@ -570,6 +637,9 @@ def build():
     return b
 
 
+far_keep = None                                                       # points -> 0 to 1: where the far model must not lose its shape (None: nowhere more than elsewhere)
+
+
 def hidden(isle, q):
     """What nothing can see: scalp under the hair, jeans under the jacket, the boot's shaft up inside the leg."""
     if isle == "boot":
@@ -590,10 +660,12 @@ CLOTH, CLOTH_DARK, THREAD = "#a87642", "#74502c", "#d0a878"
 TEE, DENIM, DENIM_LIGHT, DENIM_DARK, GOLD = "#e6dfcc", "#3f5a86", "#7f9bbf", "#273a5c", "#b98b4c"
 LEATHER, SOLE, WELT, TOE = "#4b2e1f", "#1c1512", "#8a6a4a", "#7a5236"
 SHADE = .60                                                           # the most a sleeve or a hem is darkened
+NAIL = "#e3b7a2"
 NAPE = 0.0                                                            # behind the ears the scalp is hair-coloured down to here
 FACE = dict(blush=1.0, lash=.95, lash_wide=.0011, open=.0060, shut=.0036, brow=[(-.0215, .1368), (-.0120, .1398), (.0010, .1418), (.0125, .1405), (.0215, .1362)],
             brow_wide=[.0046, .0044, .0012], brow_colour="#33201a", iris=("#2e1d12", "#6a4a2a", "#8c6a3a"), lips=("#a2554f", "#b4665c", "#d79486"), lip=(.0052, .0082, .92),
-            stubble=0.0, stubble_colour="#4a3a34", lines=0.0)            # what differs from one painted face to the next
+            stubble=0.0, stubble_colour="#4a3a34", lines=0.0,
+            under="#9a6a5c", light="#e2b592", bridge="#e6bc9a", crease="#7a4c3c", lid="#d9a583", rim="#5a3a2e", nostril="#4f2a20")            # what differs from one painted face to the next
 
 
 def f_all(p):
@@ -816,11 +888,11 @@ def paint_face(c, P, N, iu, iv):
     c.lay(fr * oval(ax, hy, .046, .087, .030, .024, 1.6), BLUSH, .30 * FACE["blush"])                        # cheeks
     c.lay(fr * oval(x, hy, 0, .090, .012, .010, 1.5), BLUSH, .16 * FACE["blush"])                            # the nose's end
     c.lay(fr * oval(ax, hy, .0335, .121, .026, .017, 1.3), SKIN_DARK, .30)                   # the sockets
-    c.lay(fr * oval(ax, hy, .0335, .108, .020, .008, 1.5), "#9a6a5c", .22)                   # under the eyes
-    c.lay(fr * oval(x, hy, 0, .168, .050, .028, 1.6), "#e2b592", .30)                        # the forehead catches light
-    c.lay(fr * band(ax, -1, .0045, .004) * band(hy, .094, .132, .01), "#e6bc9a", .28)        # and the bridge of the nose
+    c.lay(fr * oval(ax, hy, .0335, .108, .020, .008, 1.5), FACE["under"], .22)                   # under the eyes
+    c.lay(fr * oval(x, hy, 0, .168, .050, .028, 1.6), FACE["light"], .30)                        # the forehead catches light
+    c.lay(fr * band(ax, -1, .0045, .004) * band(hy, .094, .132, .01), FACE["bridge"], .28)        # and the bridge of the nose
     c.lay(fr * band(ax, .0075, .016, .005) * band(hy, .088, .126, .012), SKIN_DARK, .20)     # its sides
-    c.lay(fr * oval(ax, hy, .0088, .0778, .0040, .0024, .5), "#4f2a20", .9)                  # nostrils
+    c.lay(fr * oval(ax, hy, .0088, .0778, .0040, .0024, .5), FACE["nostril"], .9)                  # nostrils
     c.lay(fr * lines(np.stack([ax, hy], 1), curve(V(.0105, .0920), V(.0152, .0855), V(.0148, .0790), V(.0105, .0755)), .0016, .003), SKIN_DARK, .5)
     c.lay(fr * lines(np.stack([ax, hy], 1), [V(.019, .080), V(.027, .064), V(.029, .052)], .0025, .008), SKIN_DARK, .16)       # the line from nose to mouth
     c.lay(fr * band(ax, -1, .0035, .003) * band(hy, .0600, .0740, .004), SKIN_DARK, .13)     # under the nose
@@ -845,10 +917,10 @@ def paint_face(c, P, N, iu, iv):
         lash = fr * (ex > -.0150) * (ex < .0172) * band(hy - (.1178 + tilt + FACE["open"] * np.clip(1 - (np.clip(ex, -.0142, .0142) / .0142) ** 2, 0, 1) ** .75 - np.clip(ex - .0142, 0, 1) * -.25),
                                                          -.0003, FACE["lash_wide"] + .0007 * np.clip(ex / .0142 + .5, 0, 1.4), .0006)
         c.lay(lash, "#1d120d", FACE["lash"])
-        c.lay(fr * (k > 0) * band(hy - lo_, -.0009, .0001, .0006) * np.clip(ex / .0142 + .6, 0, 1), "#5a3a2e", .55)
+        c.lay(fr * (k > 0) * band(hy - lo_, -.0009, .0001, .0006) * np.clip(ex / .0142 + .6, 0, 1), FACE["rim"], .55)
         crease = .1178 + tilt + FACE["open"] * k ** .75 + .0034 + .0010 * k
-        c.lay(fr * (np.abs(ex) < .0150) * band(hy - crease, -.0006, .0006, .0012), "#7a4c3c", .50)
-        c.lay(fr * (np.abs(ex) < .0140) * band(hy, up_ + .0012, crease - .0006, .001) * (k > 0), "#d9a583", .30)     # the lid itself
+        c.lay(fr * (np.abs(ex) < .0150) * band(hy - crease, -.0006, .0006, .0012), FACE["crease"], .50)
+        c.lay(fr * (np.abs(ex) < .0140) * band(hy, up_ + .0012, crease - .0006, .001) * (k > 0), FACE["lid"], .30)     # the lid itself
         # brows
         b0 = curve(*[V(*i) for i in FACE["brow"]])
         wd = np.interp(np.linspace(0, 1, len(b0)), [0, .3, 1], FACE["brow_wide"])
@@ -880,6 +952,7 @@ def paint_face(c, P, N, iu, iv):
     c.lay(fr * oval(ax, hy, .0240, .0520, .0030, .0022, 1.0), SKIN_DARK, .45)                # the corners
     c.lay(fr * oval(x, hy, 0, lower.min() - .0048, .014, .0036, 1.4), SKIN_DARK, .28)        # under the lower lip
     c.lay(fr * oval(x, hy, 0, .0660, .0032, .0060, 1.5), SKIN_DARK, .18)                     # the groove over the upper lip
+    c = paint_nape(c, x, hy, fwd)
     # past the hairline the scalp is hair-coloured, so no bare skin shows through
     ang = np.degrees(np.arctan2(ax, fwd + .012))
     lim = np.array(EDGE.at(np.clip(hy, -.1, .26)))[0]
@@ -902,6 +975,24 @@ def paint_hair(c, P, N, iu, iv):
     part = np.exp(-((x - PART) / .0022) ** 2) * (hy > .185) * (z > J[2] - .075)
     c.lay(part, "#8a6450", .6)
     c.lay(iv > .93, "#150d0a", .45)                                                           # its underside
+    return c
+
+
+def paint_boot(c, p, n):
+    c.times(1 + .08 * ob.noise(p, .01, 41))
+    c.lay(np.clip((.013 - p[:, 1] + .06 * np.clip(-p[:, 2] - .03, 0, 1)) / .002 + .5, 0, 1), SOLE)
+    c.lay(band(p[:, 1], .013, .017, .001), WELT, .5)
+    c.lay(np.clip(n[:, 1], 0, 1) ** 2 * (p[:, 2] > .08), TOE, .45)
+    return c
+
+
+def paint_back(c, iu, iv):
+    """The back of the hand, for someone whose bones show."""
+    return c
+
+
+def paint_nape(c, x, hy, fwd):
+    """What is behind the neck, for someone whose hair leaves it bare."""
     return c
 
 
@@ -944,14 +1035,11 @@ def paint(b, ss=2):
             c = ob.Coat(len(s), SKIN)
             c.times(1 + .03 * ob.noise(p, .005, 31))
             c.lay((iv > .58) * (np.abs(((iv - .58) / .42) - .30) < .03) + (iv > .58) * (np.abs(((iv - .58) / .42) - .60) < .025), SKIN_DARK, .30)    # knuckles
-            c.lay((iv > .925) * (iu % .2 > .02) * (iu % .2 < .11), "#e3b7a2", .8)                                                                    # nails
+            c.lay((iv > .925) * (iu % .2 > .02) * (iu % .2 < .11), NAIL, .8)                                                                    # nails
             c.lay((iv < .08), SKIN_DARK, .25)
+            c = paint_back(c, iu, iv)
         elif isle == "boot":
-            c = ob.Coat(len(s), LEATHER)
-            c.times(1 + .08 * ob.noise(p, .01, 41))
-            c.lay(np.clip((.013 - p[:, 1] + .06 * np.clip(-p[:, 2] - .03, 0, 1)) / .002 + .5, 0, 1), SOLE)
-            c.lay(band(p[:, 1], .013, .017, .001), WELT, .5)
-            c.lay(np.clip(n[:, 1], 0, 1) ** 2 * (p[:, 2] > .08), TOE, .45)
+            c = paint_boot(ob.Coat(len(s), LEATHER), p, n)
         else:
             c = paint_other(isle, p, n, iu, iv)
         out[s] = c.c
