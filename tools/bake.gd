@@ -96,6 +96,8 @@ func run(m: Node) -> void:
 			Baked.fault_k3 = true
 		elif a == "--bake-fault=map":
 			Baked.fault_map = true
+		elif a == "--bake-fault=dig":
+			Baked.fault_dig = true
 		elif a == "--bake-fault=names":
 			Baked.fault_names = true
 		elif a == "--bake-fault=pieces":
@@ -795,6 +797,16 @@ func _stamps_and_streets(squares: Array) -> Dictionary:
 	return out
 
 
+## Square k's land with no way on it, every 5 m to 15 m past its edge (its ground's grid goes 6 m past).
+func _land_sig(k: Vector2i) -> int:
+	var out := PackedFloat64Array()
+	var o := Vector2(k) * float(city.cell_size)
+	for j in range(-13, 14):
+		for i in range(-13, 14):
+			out.append(city.base_height(o.x + i * 5.0, o.y + j * 5.0))
+	return hash(out)
+
+
 ## One change judged: every square whose street changed has a new stamp (no stale square);
 ## `want` (if given) is the set the stamps must move in, exactly. Returns [stale, moved, changed].
 func _judge(before: Dictionary, after: Dictionary) -> Array:
@@ -957,6 +969,78 @@ func _k3() -> void:
 	lines.append("a block placed in the map file: %d stamps moved of the %d it stands by (%s), %d stale" % [r[1].size(), want_block.size(), "exactly those" if placed_exact else "NOT those", r[0].size()])
 	stale_all += r[0].size()
 	block_exact = block_exact and placed_exact
+	# 2d. A dig, and a district (card H03): the map's "earthworks" gains a cut inside one square, as a new
+	# stretch of water does; then one square goes to another district. Each must move the stamps of the
+	# squares within two of it, whose ground or street can read it, and of no other: before, both were in
+	# the world part, and every square of the map went stale.
+	var dig_ok := true
+	for what: String in ["a dig", "a line drawn further at its far end", "a district"]:
+		var old_works = city.map.get("earthworks", [])
+		var old_part = city.map.get("districts", {})
+		var had_of: Dictionary = city.districts._of.duplicate()
+		var mid := Vector2(bk) * float(city.cell_size)
+		var line: Array = [[mid.x - 30, mid.y - 30], [mid.x + 30, mid.y - 30], [mid.x + 30, mid.y + 30], [mid.x - 30, mid.y + 30]]
+		var dug := {"name": "k3_dig", "levels": [{"y": city.base_height(mid.x, mid.y) + 6.0, "how": "set", "line": line}]}
+		var near_by: Array = [bk]
+		if what == "a line drawn further at its far end":     # a long canal, 60 m wide, from ten squares west: it is already dug, and its west end goes on by one square
+			var west := mid.x - 1000.0
+			var there: Array = []               # (its places 100 m apart, as a dug river's are: an edge whose end moves is another edge all along it)
+			var back: Array = []
+			for n in 11:
+				there.append([west + n * 100.0, mid.y - 30])
+				back.append([west + (10 - n) * 100.0, mid.y + 30])
+			dug["levels"][0]["line"] = there + back
+			city.map["earthworks"] = (old_works as Array) + [dug]
+			city.earth.setup(city.map["earthworks"], city.cell_size)
+			Baked.forget()
+			near_by = [bk + Vector2i(-10, 0), bk + Vector2i(-11, 0)]
+		before = _stamps_and_streets(squares)
+		var land_before := {}
+		for k: Vector2i in squares:
+			land_before[k] = _land_sig(k)
+		if what == "a district":
+			var other := ""
+			for id: String in city.districts.defs:
+				if id != city.districts.of_square(bk):
+					other = id
+					break
+			city.districts._of[bk] = other
+			var np: Dictionary = (old_part as Dictionary).duplicate()
+			np["k3_mark"] = other
+			city.map["districts"] = np
+		else:
+			if near_by.size() > 1:
+				dug = dug.duplicate(true)
+				for n in [0, 21]:
+					dug["levels"][0]["line"][n][0] -= 100.0
+			city.map["earthworks"] = (old_works as Array) + [dug]
+			city.earth.setup(city.map["earthworks"], city.cell_size)
+		Baked.forget()
+		after = _stamps_and_streets(squares)
+		var unseen: Array = []
+		var ground := 0
+		for k: Vector2i in squares:
+			if _land_sig(k) != land_before[k]:
+				ground += 1
+				if before[k][0] == after[k][0]:
+					unseen.append(k)
+		city.map["earthworks"] = old_works
+		city.map["districts"] = old_part
+		city.earth.setup(old_works, city.cell_size)
+		city.districts._of = had_of
+		Baked.forget()
+		r = _judge(before, after)
+		var want: Array = []
+		for k: Vector2i in squares:
+			for q: Vector2i in near_by:
+				if maxi(absi(k.x - q.x), absi(k.y - q.y)) <= 2 and not want.has(k):
+					want.append(k)
+		var exact: bool = r[1].size() == want.size()
+		for k in r[1]:
+			exact = exact and want.has(k)
+		dig_ok = dig_ok and exact and (what != "a dig" or ground > 0)
+		stale_all += r[0].size() + unseen.size()
+		lines.append("%s: %d stamps moved of the %d within two squares of it (%s) and %d looked at, %d grounds and %d streets changed, %d stale" % [what, r[1].size(), want.size(), "exactly those" if exact else "NOT those", squares.size(), ground, r[2].size(), r[0].size() + unseen.size()])
 	# 2b. A neighbour's land: for each square of the patch with a street, the square next to it that
 	# one of its ways runs on into is raised 2 m, and only the first square is judged (its street
 	# meets the neighbour's land where the way crosses between them, so its stamp must move).
@@ -1043,7 +1127,7 @@ func _k3() -> void:
 	Baked.forget()
 	var st: Array = Baked.stamp_stats()
 	print("BAKE K3 stamps: %d worked out, %.2f ms each, most %.2f" % [st[0], float(st[1]) / maxi(1, st[0]), st[2]])
-	_verdict("K3 never stale", stale_all == 0 and line_ok and land_ok and block_exact and model_ok and look_ok, "; ".join(lines))
+	_verdict("K3 never stale", stale_all == 0 and line_ok and land_ok and block_exact and dig_ok and model_ok and look_ok, "; ".join(lines))
 
 
 ## K5, kept as built, and the index: a line of squares built with no cache (each street kept as

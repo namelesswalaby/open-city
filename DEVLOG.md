@@ -88353,6 +88353,42 @@ From each: the `LONGDRIVE frames`, `LONGDRIVE squares` (new here: the frames a s
 
 **The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
 
+## Iteration 1119 (2026-12-24 00:30): Digging a river in Oxgate no longer throws away the kept squares of the whole map (card H03, step 5, the small cure)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.992
+
+**What a player gets.** After an update that digs a stretch of water or gives a square another district, only the squares there are built again on the first drive.
+Before, every kept square of the map was, 10 km away too: 20 of the last week's 59 such updates were of this kind and no other.
+
+**What changed.** The stamp of a kept square has a part that is the same for all of them. The map's `earthworks` and `districts` were in it. Now each square's own part
+says what of them reaches it (`core/earthworks.gd` and `core/districts.gd`, `part_of`; `core/baked.gd`, `inputs_of`): of a cut, its height and the edges of its line that come near the square, and whether
+the square lies inside; of a district, its name, its year, the looks it gives its ways and the family names its shops bear. A district's file was in no stamp at all before: its looks could change
+and a kept square kept the old ones.
+
+**How far a dig reaches.** Two squares, 250 m from the middle of the square dug: a square's ground is made from its own land and the eight round it, and a way's edge reads the land of the
+square next door. So a dig in one square outdates 25. That is the same reach the stamp already had for the land's corners.
+
+**Verified** (`tools/bake.gd` K3; the counts are from an earlier tree of tonight, 62 squares of the big map: 49 round one place and 13 far away; each change made in memory, stamps and ground before and after):
+- A dig in one square: 25 stamps moved, the 25 within two squares of it, of 62 looked at; its ground changed and 0 were stale.
+- A shore line drawn on at its far end: 0 of 62 stamps moved, 0 grounds changed.
+- One square given to another district: 25 moved, the same 25. Every case K3 had before is as it was.
+- `bakek3` on the files that land: BAKE: PASS (1 verdicts) (run on main 825441104)
+- Made faults: `--bake-fault=dig` (no square's stamp says what is dug there; 0 moved and 1 stale): BAKE: FAIL (1 of 1): K3 never stale. `--bake-fault=map` (the whole map in every stamp, as before;
+  62 moved for each of the three): BAKE: FAIL (1 of 1): K3 never stale
+- A stamp takes 2.7 ms on average on this Mac, the first of a run 68 ms: the part all squares share, the shaping scripts read and hashed once while the game loads.
+- The load check is run by the landing script on the tree that lands, and nothing is pushed if it is red.
+
+**The second cure, not built** (a kept city sent with each update): some 95 MB to fetch at each such build (measured in Iteration 226 and not since), a place to host it, and a bake made on Windows for every build. It
+would also cover a change to the scripts that shape a square, which this one does not: those were 24 of the week's 59.
+
+**Every kept city is made again once by this landing**, with the changes before it: they go up together for that reason.
+
+**Not checked.** Windows; a guest; the next real stretch of water, which is the test that counts.
+
+**The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

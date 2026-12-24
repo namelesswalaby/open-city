@@ -43,7 +43,8 @@ extends Resource
 ##   the square's own part (inputs_of, the design's _bake_inputs): the land of the 5 x 5
 ##     squares round it (corners, levels, pads, roughness, water: a way's edge reads the land of
 ##     the square next door, whose heights read the square next to that), the blocks and turns
-##     of the nine, every stretch of way that crosses or shapes those 25 (its numbers, its ends'
+##     of the nine, what the map's earthworks cut there and which district each of the 25 is in (card
+##     H03: core/earthworks.gd and core/districts.gd, part_of), every stretch of way that crosses or shapes those 25 (its numbers, its ends'
 ##     places, its way's lanes and widths, the junction records at both its ends and the ways
 ##     their arms belong to), the junction records drawn in the nine, the ways' switches that a
 ##     check may turn off while the game runs, and the hash of every model file the ways' looks
@@ -63,7 +64,8 @@ const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/m
 ## each stamps its own and its eight neighbours' blocks (inputs_of), and a block's reach past them
 ## (a compound's fence, a district's dress) is written into its own cell's block, which is stamped.
 ## Before, every block placed made every kept square of the city stale.)
-const MAP_PLACES := ["grid", "legend", "cells", "roads", "main_roads", "waters", "rivers", "canals", "ways", "heights", "spawn", "extent"]
+const MAP_PLACES := ["grid", "legend", "cells", "roads", "main_roads", "waters", "rivers", "canals", "ways", "heights", "spawn", "extent",
+	"earthworks", "districts"]   # (2026-12-23, card H03: the land's cuts and the districts, which the squares' own parts read too, inputs_of. Before, every stretch of water dug made every kept square of every player's map stale)
 ## The map's settings no shaping script reads (item 811): the big map's look and places
 ## (core/map_view.gd), the way a new player faces (core/main.gd) and the PC's notes of its region's
 ## rules (tools/make_region.py: "nothing reads it"). A shaping script that comes to read one takes it off here.
@@ -139,6 +141,7 @@ static var fault_kept_lit := "--keptpaint-break=lit" in OS.get_cmdline_user_args
 static var fault_kept_far := "--keptpaint-break=far" in OS.get_cmdline_user_args()   # (tools/kept_painted.gd: the draw distances and box dropped, as before item 817)
 static var fault_far_lost := "--keptpaint-break=lost" in OS.get_cmdline_user_args()   # (tools/kept_painted.gd: a far version whose file cannot be read leaves the near cut off at its switch, as before item 817 run 2)
 static var fault_pieces := false    # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
+static var fault_dig := false        # --bake-fault=dig: a square's own part says nothing of the earthworks and districts (K3 must FAIL)
 static var fault_code := false       # --bakestamp-break: a shaping script's code left out of the stamp (tools/bake_stamp.gd must FAIL)
 static var edits: Dictionary = {}     # tools/bake_stamp.gd: a script path -> [[text, its replacement ("" before it: added at the end)], ...] read as if the file said so
 static var _owners: Dictionary = {}   # a model or block scene file -> itself, held so that the parts named in it ("res:") stay loaded
@@ -566,6 +569,9 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 				cell = city.cell_at(q)
 			if not _cache_cell.has(q):
 				var e: Array = [q, city.water_of(q), city._lake_banks.get(q)]
+				if not fault_dig:
+					e.append(city.earth.part_of(q) if city.earth != null else [])
+					e.append(city.districts.part_of(q) if city.districts != null else [])
 				if cell != null:
 					if float(cell["rough"]) > 0.0 and not cell.has("rough_at"):
 						city._make_rough(q)
