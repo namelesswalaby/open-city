@@ -24,6 +24,7 @@ extends Node
 
 const LEAVE_M := 1600.0
 const WAIT_CAP_MS := 120000
+const MORE_RINGS := 12.0        # the rings the idle bake gets on top of its own for the count (--keptback-stale)
 const IDLE_S := 40       # (item 420: seconds standing still for the idle bake's tally)
 
 var main: Node
@@ -172,6 +173,14 @@ func _tally_checks(home: Vector3, away: Vector3) -> void:
 		await get_tree().process_frame
 		_put(home)
 	print("KEPTBACK: the idle bake's stage %s after %d ms" % [str(city.bake_ahead.stage) if city.bake_ahead != null else "none", Time.get_ticks_msec() - w0])
+	# On a quick machine the idle bake is through its last ring (STREAM.idle_rings) before the count begins, and there is
+	# nothing left to count (2026-12-24, 00:00: ring 11, 122 squares done, 0 built in the 40 s). It gets MORE_RINGS further out:
+	# this run emptied its folder at the start, so those squares have no file yet. --keptback-break=dry leaves it as it was.
+	if city.bake_ahead != null and not OS.get_cmdline_user_args().has("--keptback-break=dry"):
+		city.stream["idle_rings"] = float(city.stream.get("idle_rings", 0.0)) + MORE_RINGS if float(city.stream.get("idle_rings", 0.0)) > 0.0 else 0.0
+	elif city.bake_ahead != null:
+		city.stream["idle_rings"] = 1.0
+	print("KEPTBACK: the count begins with the idle bake at ring %d of %d" % [city.bake_ahead._ring if city.bake_ahead != null else -1, int(city.stream.get("idle_rings", 0.0))])
 	var live0 := _sum(city.bake_stats.get("live", {}))
 	var idle0 := _sum(city.bake_stats.get("idle_live", {})) + int(city.bake_stats.get("idle_read", 0))
 	var baked0 := int(city.bake_ahead.stats["idle_baked"]) if city.bake_ahead != null else 0

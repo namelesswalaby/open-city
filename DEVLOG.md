@@ -90116,6 +90116,32 @@ On the host the very long steps are gone, but as many steps of 12 ms or more are
 
 **Version.** 0.1.1024
 
+## Iteration 1174 (2026-12-24 04:38): the kept city's check has something to count on a quick disk too, and a bake check that judged nothing says so
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** Two checks, not the game.
+- `keptback_stale` stands still for 40 s and counts the far squares the idle bake builds meanwhile. On a quick disk the idle bake was past its last ring before the count began (Iteration 1115: ring 11, 122 squares done, 0 left), so there was nothing to count and the check was red.
+- `--bake-only=` with a name that no part of the bake check has ended as a success with "0 verdicts".
+
+**What changed.** The game is as it was, and so is its version. No limit moved.
+- `keptback_stale` gives the idle bake twelve rings more before it counts. The run empties its folder at the start, so those squares have no file yet. It prints the ring the count begins at.
+- A new made fault, `--keptback-break=dry`, leaves the idle bake with nothing to do.
+- The bake check says "FAIL (0 of 0): nothing was judged". Stricter.
+
+**Verified.**
+- The stale check of the kept city, on a quick disk: KEPTBACK: PASS (run 243898e345, on main 8b9b64d3f). The count began at ring 0 of 22 and the idle bake was at ring 14 when it ended, past the old last ring of 10; in the 40 s it finished 203 far squares. The old check was not run beside it: that it had nothing left to count on a quick disk is from Iteration 1115.
+- The same on a slow disk: KEPTBACK: PASS (run 5cf38be49d, on main 58e4da846). The count began at ring 0 there, below the old last ring, so this run does not tell the old check from the new: it shows only that the change does no harm.
+- Nothing left to count: KEPTBACK: FAIL : the idle bake finished only 0 squares in 40 s standing still: the tally was not tried (run f828850b9a, made fault --keptback-break=dry)
+- The fault the count is there for, far squares put down to the player: KEPTBACK: FAIL : standing still with everything near up, the lag report's squares built live rose by 76 (the idle bake finished 76 far off): its far squares are counted as the player's (run 43ddc86160, made fault --keptback-break=idle)
+- A name no part has: BAKE: FAIL (0 of 0): nothing was judged (run 9a0c13cc92, a part of the bake check that does not exist)
+- A name a part has, on the main this lands on: BAKE: PASS (1 verdicts) (run 09084ef5d4)
+- The load check on the merged result: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 4a75e78fc4)
+
+**Not verified.** Windows. No guest: the kept city's files are each machine's own.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
