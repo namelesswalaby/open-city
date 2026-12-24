@@ -298,7 +298,16 @@ static func _level_step(l: Dictionary, face: float, rect: Rect2) -> Array:
 			z_hi.append(maxf(a.y, b.y))
 		var off := face + 0.02
 		for j in TILES:
-			var across := crossings(line, rect.position.y + (j + 0.5) * size)
+			var mz := rect.position.y + (j + 0.5) * size
+			var across := PackedFloat64Array()
+			var met := PackedVector2Array()              # (the edge of each)
+			var last := line[n - 1]
+			for b in line:
+				if (last.y > mz) != (b.y > mz):
+					across.append(last.x + (mz - last.y) * (b.x - last.x) / (b.y - last.y))
+					met.append(last)
+					met.append(b)
+				last = b
 			var z0 := rect.position.y + j * size
 			var row := PackedInt32Array()
 			for e in m:
@@ -325,8 +334,12 @@ static func _level_step(l: Dictionary, face: float, rect: Rect2) -> Array:
 				tile_near.append(mine)
 				tile_own.append(own)
 				var past := 0
-				for x in across:
-					past += int(x > rect.position.x + (i + 0.5) * size)
+				var mx := rect.position.x + (i + 0.5) * size
+				for c in across.size():
+					if absf(across[c] - mx) > 1e-6:
+						past += int(across[c] > mx)
+					else:        # (an edge through the middle itself: the side _t() will take it for)
+						past += int(_left_of(met[c * 2], met[c * 2 + 1], mx, mz) == (met[c * 2 + 1].y > met[c * 2].y))
 				sides[j * TILES + i] = past & 1
 				# (no edge in the tile: all of it is on its middle's side, and outside nothing is to be worked out)
 				tiles[j * TILES + i] = -1.0 if not own.is_empty() or (past & 1 == 1 and not mine.is_empty()) else float(past & 1)
@@ -382,6 +395,17 @@ static func _segment_meets(a: Vector2, b: Vector2, r: Rect2) -> bool:
 	return true
 
 
+## Which side of the edge a to b is (x, z) on? A place exactly on it is taken a hair on along x, and a far smaller hair
+## along z, as crossings() takes it.
+static func _left_of(a: Vector2, b: Vector2, x: float, z: float) -> bool:
+	var dx: float = b.x - a.x
+	var dz: float = b.y - a.y
+	var c := dx * (z - a.y) - dz * (x - a.x)
+	if c != 0.0:
+		return c > 0.0
+	return dz < 0.0 or (dz == 0.0 and dx > 0.0)
+
+
 ## How far a level's step takes a point: t of rule 2.
 static func _t(step: Array, p: Vector2) -> float:
 	var whole: float = step[5]
@@ -394,7 +418,10 @@ static func _t(step: Array, p: Vector2) -> float:
 	if tiles[at] >= 0.0:
 		return tiles[at]
 	# The side p is on: its tile's middle's, turned over at each of the tile's own edges met on the way there, along x
-	# and then along z.
+	# to the turn and then along z. An edge is met on a leg when the leg's two ends are on two sides of it, and the turn
+	# is asked once for both legs: a line that runs exactly through the turn is then met on one of them, never on both or
+	# on neither. (Two crossings worked out apart, the x on one leg and the z on the other, each took the turn for a
+	# place a hair to a different side: the quarry's edges at 45 degrees go through such turns.)
 	var side: int = step[10][at]
 	var own: PackedVector2Array = step[11][at]
 	if not own.is_empty():
@@ -403,12 +430,14 @@ static func _t(step: Array, p: Vector2) -> float:
 		for i in range(0, own.size(), 2):
 			var a := own[i]
 			var b := own[i + 1]
-			if (a.y > p.y) != (b.y > p.y):
-				var x := a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y)
-				side ^= int((x > p.x) != (x > mx))
-			if (a.x > mx) != (b.x > mx):
-				var z := a.y + (mx - a.x) * (b.y - a.y) / (b.x - a.x)
-				side ^= int((z > p.y) != (z > mz))
+			var on_x := (a.y > p.y) != (b.y > p.y)
+			var on_z := (a.x > mx) != (b.x > mx)
+			if on_x or on_z:
+				var turn := _left_of(a, b, mx, p.y)
+				if on_x:
+					side ^= int(_left_of(a, b, p.x, p.y) != turn)
+				if on_z:
+					side ^= int(_left_of(a, b, mx, mz) != turn)
 	if side == 0:
 		return 0.0
 	var near: PackedVector2Array = step[7][at]

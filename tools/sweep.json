@@ -556,7 +556,7 @@
     {"name": "bakek7", "args": ["--host", "--bake", "--bake-only=k7"], "pass": "^BAKE: PASS", "weight": 1, "secs": 180, "break": ["--bake-fault=k7"]},
     {"name": "bakek3", "args": ["--host", "--bake", "--bake-only=k3", "--map=base:region"], "pass": "^BAKE: PASS", "fail": "BAKE: FAIL|SCRIPT ERROR|Parse Error","weight": 1, "secs": 300, "break": ["--bake-fault=k3", "--bake-fault=map"]},
     {"name": "heights", "args": ["--host", "--heights", "--map=base:region"], "pass": "^HEIGHTS: PASS", "weight": 2, "break": ["--heights-fault"]},
-    {"name": "earth", "args": ["--host", "--earth"], "pass": "^EARTH: PASS", "secs": 240, "break": ["--earth-break=flat", "--earth-break=wide", "--earth-break=side"], "alone": true},
+    {"name": "earth", "args": ["--host", "--earth"], "pass": "^EARTH: PASS", "secs": 240, "break": ["--earth-break=flat", "--earth-break=wide", "--earth-break=side", "--earth-break=place"], "alone": true},
     {"name": "lines", "args": ["--host", "--lines"], "pass": "^LINES: PASS", "weight": 2, "break": ["--lines-break=road", "--lines-break=land", "--lines-break=lift", "--lines-break=box", "--lines-break=hole"], "alone": true},
     {"name": "station", "core": true, "args": ["--host", "--station", "--map=base:region"], "pass": "^STATION: PASS", "secs": 420, "break": ["--station-break=fit", "--station-break=oneside", "--station-break=things", "--station-break=sign", "--station-break=gates", "--station-break=liftdoor", "--station-break=built"]},
     {"name": "fare_gates", "args": ["--host", "--faregates", "--map=base:region"], "pass": "^FARE_GATES: PASS", "secs": 300, "break": ["--faregates-break=deadend", "--faregates-break=shut"]},

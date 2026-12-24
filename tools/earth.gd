@@ -32,6 +32,7 @@ extends Node
 ##     --earth-break=flat    the levels and ramps are read and left out (E2, E4, E6, E8 fail)
 ##     --earth-break=wide    every face 20 m (E3 fails)
 ##     --earth-break=side    each tile's own edges forgotten, so that all of a tile is on its middle's side (E10 fails)
+##     --earth-break=place   one more named place, far from every line: it is not tested, and E10 says so and fails
 ## Ends with EARTH: PASS or EARTH: FAIL.
 
 const WaysTool := preload("res://tools/ways.gd")
@@ -49,11 +50,13 @@ const RAMP := [[680.0, 100.0, 9.0], [740.0, 100.0, 4.0]]
 const RAMP_WIDTH := 8.0
 const VERDICTS := 10
 const REGION := "res://mods/base/maps/region.json"
-## Corners of the ground that Geometry2D.is_point_in_polygon had put on the wrong side of a line: the lake's six, the
-## gorge's six, the smaller arm's two.
+## Corners of the ground that had been put on the wrong side of a line: by Geometry2D.is_point_in_polygon the lake's six
+## and the gorge's six; by Iteration 1029's own count, where a line runs through a tile's turn, the quarry's four and the
+## lake's three more. Each must have a line near it on the map as it is.
 const SPIKES := [[-6502.0, 10004.0], [-7032.0, 10042.0], [-7010.0, 10050.0], [-8260.0, 10036.0], [-6988.0, 10058.0], [-8702.0, 10060.0],
 	[-8598.0, 8818.0], [-8158.0, 9852.0], [-8246.0, 9358.0], [-8244.0, 9292.0], [-8342.0, 9832.0], [-8238.0, 9916.0],
-	[-2248.0, 5606.0], [-1874.0, 6248.0]]
+	[7798.0, 5306.0], [7802.0, 5306.0], [7598.0, 5756.0], [7602.0, 5756.0],
+	[-8698.0, 10060.0], [-6702.0, 10060.0], [-6698.0, 10060.0]]
 
 var main: Node
 var city: Node
@@ -346,53 +349,65 @@ func _sides() -> void:
 	var all: RefCounted = Earthworks.new()
 	all.setup((JSON.parse_string(FileAccess.get_file_as_string(REGION)) as Dictionary).get("earthworks", []), 100.0)
 	var forget := "--earth-break=side" in OS.get_cmdline_user_args()
+	var names := {}                   # (a plan's step holds its line and not whose it is)
+	for e: Dictionary in all.list:
+		for l: Dictionary in e["levels"]:
+			names[l["line"]] = e["name"]
 	var asked := 0
 	var wrong := 0
 	var where := ""
-	var spikes := 0
-	var spikes_wrong := 0
-	for e: Dictionary in all.list:
-		for l: Dictionary in e["levels"]:
-			var line: PackedVector2Array = l["line"]
-			var box := Rect2(l["lo"], l["hi"] - l["lo"]).grow(float(e["face"]))
-			for j in range(roundi(box.position.y / 100.0), roundi(box.end.y / 100.0) + 1):
-				for i in range(roundi(box.position.x / 100.0), roundi(box.end.x / 100.0) + 1):
-					var rect := Rect2(i * 100.0 - 50.01, j * 100.0 - 50.01, 100.02, 100.02)
-					var step: Array = Earthworks._level_step(l, e["face"], rect)
-					if float(step[5]) >= 0.0:
-						continue                     # (no edge within `face` of the square)
-					if forget:
-						for t in (step[11] as Array).size():
-							step[11][t] = PackedVector2Array()
-					for n in 51:
-						var z := j * 100.0 - 50.0 + n * 2.0
-						var across := PackedFloat64Array()
-						var a := line[line.size() - 1]
-						for b in line:
-							if (a.y > z) != (b.y > z):
-								across.append(a.x + (z - a.y) * (b.x - a.x) / (b.y - a.y))
-							a = b
-						for m in 51:
-							var x := i * 100.0 - 50.0 + m * 2.0
-							var past := 0
-							for c in across:
-								past += int(c > x)
-							asked += 1
-							if (Earthworks._t(step, Vector2(x, z)) > 0.0) == (past & 1 == 1) or _off_line(line, Vector2(x, z)) < 0.001:
-								continue             # (on the line itself both sides are the same height)
-							wrong += 1
-							if where == "":
-								where = "; the first (%.0f, %.0f), %s" % [x, z, e["name"]]
-			for s: Array in SPIKES:
-				var p := Vector2(s[0], s[1])
-				if box.has_point(p):
-					var at := Vector2(roundi(p.x / 100.0), roundi(p.y / 100.0)) * 100.0
-					var one: Array = Earthworks._level_step(l, e["face"], Rect2(at - Vector2.ONE * 50.01, Vector2.ONE * 100.02))
-					spikes += 1
-					spikes_wrong += int((Earthworks._t(one, p) > 0.0) != (Earthworks.depth_in(line, p) > 0.0))
-	_verdict("E10 sides", asked > 500000 and wrong == 0 and spikes >= 12 and spikes_wrong == 0,
-		"the region's %d earthworks: %d corners of the ground asked near their lines, %d on the wrong side%s; the spikes' places asked %d times, %d wrong" % [
-			all.list.size(), asked, wrong, where, spikes, spikes_wrong])
+	# (the game's own plan of each square: a rectangle worked out here a hair wider than the game's had hidden twelve
+	# wrong answers, Iteration 1029)
+	for k: Vector2i in all.touch:
+		for e: Array in all.plan(k)[1]:
+			for step: Array in e[2]:
+				if float(step[5]) >= 0.0:
+					continue                     # (no edge within the face of the square)
+				var line: PackedVector2Array = step[3]
+				if forget:
+					for t in (step[11] as Array).size():
+						step[11][t] = PackedVector2Array()
+				for n in 51:
+					var z := k.y * 100.0 - 50.0 + n * 2.0
+					var across := PackedFloat64Array()
+					var a := line[line.size() - 1]
+					for b in line:
+						if (a.y > z) != (b.y > z):
+							across.append(a.x + (z - a.y) * (b.x - a.x) / (b.y - a.y))
+						a = b
+					for m in 51:
+						var x := k.x * 100.0 - 50.0 + m * 2.0
+						var past := 0
+						for c in across:
+							past += int(c > x)
+						asked += 1
+						if (Earthworks._t(step, Vector2(x, z)) > 0.0) == (past & 1 == 1) or _off_line(line, Vector2(x, z)) < 0.001:
+							continue             # (on the line itself both sides are the same height)
+						wrong += 1
+						if where == "":
+							where = "; the first (%.0f, %.0f), %s" % [x, z, names.get(line, "?")]
+	# The named places, each on its own: one that no line comes near is not a place that passed.
+	var places: Array = SPIKES.duplicate()
+	if "--earth-break=place" in OS.get_cmdline_user_args():
+		places.append([5000.0, -5000.0])
+	var untested: Array = []
+	var astray: Array = []
+	for s: Array in places:
+		var p := Vector2(s[0], s[1])
+		var met := 0
+		for e: Array in all.plan(Vector2i(roundi(p.x / 100.0), roundi(p.y / 100.0)))[1]:
+			for step: Array in e[2]:
+				if float(step[5]) >= 0.0:
+					continue
+				met += 1
+				if (Earthworks._t(step, p) > 0.0) != (Earthworks.depth_in(step[3], p) > 0.0) and not s in astray:
+					astray.append(s)
+		if met == 0:
+			untested.append(s)
+	_verdict("E10 sides", asked > 500000 and wrong == 0 and untested.is_empty() and astray.is_empty(),
+		"the region's %d earthworks: %d corners of the ground asked near their lines, %d on the wrong side%s; the named places: %d of %d tested%s, %d wrong%s" % [
+			all.list.size(), asked, wrong, where, places.size() - untested.size(), places.size(),
+			"" if untested.is_empty() else " (near no line: %s)" % str(untested), astray.size(), "" if astray.is_empty() else " " + str(astray)])
 
 
 func _off_line(line: PackedVector2Array, p: Vector2) -> float:

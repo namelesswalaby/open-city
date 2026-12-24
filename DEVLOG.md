@@ -87093,6 +87093,33 @@ faces and the small gaps.
 
 **Backlog.** Codex point 3, then 2 after Sherry's helper C, and the cost note; the sitpeople P2 red.
 
+## Iteration 1082 (2026-12-23 21:41): four corners of the quarry's rim are put right, and what Iteration 1029 got wrong
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.962
+
+**Correction.** Codex reviewed Iteration 1029 (`staging/codex_sherry/ac8ee5f1a.md`) and is right on each of these:
+
+- That mend took away the pit on the lake's shore and brought in new faults of its own: 12 wrong answers at 8 corners of the ground. Four are on the rim of the quarry at Stanehollow, (7798, 5306), (7802, 5306), (7598, 5756) and (7602, 5756), up to 4.2 m too high or too low. The other four are by the lake at z 10060, by centimetres.
+- Its entry calls (-8702, 10060) a lake correction. It was one of the new faults.
+- Its check, E10, passed because it worked out each square's rectangle for itself, a hair wider than the game's, and so never met the case.
+- Two of its fourteen named places lie near no line on main's map, so they were never tested. The entry says 28 earthworks; the map has 34.
+- Its count of what moved, nine corners by more than 1 cm, was taken over land at 20 m. The quarry's levels lie higher than that, so nothing there could show. Taken again on today's map over land at 100 m, from the code before 1029 to this one: 19 corners by more than 1 cm and 1,056 by less than 7 mm. None of the 19 is at the quarry, so its four were right before 1029. The largest besides the lake's named ones are at (-4170, 9956), (-1564, 7646), (-9750, 10024) and (-9576, 10020), all by Oxgate's water; three are by centimetres near (6700, -5250).
+- It says that E7 and `HEIGHTS` show another machine makes the same ground. They do not: both compare two threads of one machine.
+
+**What a player sees.** The quarry's rim is as it was drawn at those four places: no notch and no spike.
+
+**What was wrong.** Which side of a line a corner is on is found by walking from the middle of its tile, along x and then along z, and counting the edges met. Where an edge runs exactly through the turn of that walk, each leg took the turn to be a hair to a different side, and the count was one out. The quarry's edges at a slant do that on the 2 m grid.
+
+**What changed.** `core/earthworks.gd`: the turn is asked once, for both legs, and so is an edge through a tile's own middle. `tools/earth.gd`, E10: **stricter.** It reads the plan the game itself makes of each square, counts each named place, and fails if one of them has no line near it. The eight corners are named now. The smaller arm's two places left the list; they come back with the piece of the arm that has them.
+
+**Verified.** The new E10 on main's code: FAIL, 12 of 8,065,701 on the wrong side, 8 of 19 named places wrong. With the mend: `EARTH: PASS (10 verdicts)`, 0 and 0. `HEIGHTS: PASS`, 428,868 points the same on both threads. Faults `side` and the new `place` FAIL E10. Every ground corner near an earthwork, 3,592,661 of them, worked out by main's code and by this one over land taken as 100 m high, so that every cut shows: they differ by more than 1 cm at the quarry's four and nowhere else, and at four more by a millimetre. The cost, best of three, over the 3,238 squares the earthworks touch: a square's plan made cold takes 3.3 ms on average and 57.6 ms at worst, as on main within the measure's noise (3.3 and 54.6; before 1029, 4.7 and 183.0). For the nine squares round (95, -4), one step of a drive there, the plans take 261 ms and the copies handed to the other thread 9 ms (before 1029: 817 and 5). Load check: `LOAD fixed=311 roaming=77`
+
+**Not verified.** Windows, a window, and that a host and a guest on two machines agree at these corners. Every kept city is made again once at the next start.
+
+**Backlog.** The plans are still made on the main thread, 57.6 ms at worst, over three frames at 60 a second. Making them on the heights' thread is written and tried on its own, and comes next as a commit of its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
