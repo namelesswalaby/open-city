@@ -252,12 +252,37 @@ func _roofs(only: Array, guest: bool) -> void:
 	if guest:
 		kinds = ["base:towers"] if only.is_empty() else only
 	var no_room: Array = []
+	# Every kind's square is scanned (a twentieth of a second). Flying there and setting down are what take the time
+	# (3 s and 4 s), and there were 375 kinds on 2026-12-23, most of Oxgate's squares being one each: 900 s was not
+	# enough. So the squares round one hover are scanned from it, and a model whose roof has been landed on is not
+	# landed on again (the same mesh, with its solid at the same height against it).
+	var at := {}                     # kind -> its square
 	for kind: String in kinds:
-		var k = _nearest_cell(kind)
-		if k == null:
-			continue
+		var c = _nearest_cell(kind)
+		if c != null:
+			at[kind] = c
+	var order: Array = []
+	var hovers := {}                 # kind -> the square to hover over before it
+	while order.size() < at.size():
+		var first = at.keys().filter(func(o): return not order.has(o))[0]
+		var most: Array = []
+		var over: Vector2i = at[first]
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				var c: Vector2i = at[first] + Vector2i(dx, dz)
+				var round_it: Array = at.keys().filter(func(o): return not order.has(o) and maxi(absi(at[o].x - c.x), absi(at[o].y - c.y)) <= 1)
+				if round_it.size() > most.size():
+					most = round_it
+					over = c
+		hovers[most[0]] = over
+		order.append_array(most)
+	var landed := {}
+	var again := 0
+	for kind: String in order:
+		var k: Vector2i = at[kind]
 		var mid: Vector3 = main.city.origin(k)
-		await _hold_over(mid)
+		if hovers.has(kind):
+			await _hold_over(main.city.origin(hovers[kind]))
 		if not await _square_built(k):
 			_verdict("%s roof solid" % kind.trim_prefix("base:"), false, "its square %s was not built in 60 s" % str(k))
 			continue
@@ -277,7 +302,12 @@ func _roofs(only: Array, guest: bool) -> void:
 		if top == Vector3.INF:
 			print("HELLAND note: %s has no flat roof 5 m across (%d drawn tops looked at)" % [kind, scan["looked"]])
 			continue
+		if landed.has(scan["model"]):
+			again += 1
+			continue
+		landed[scan["model"]] = kind
 		await _land("%s roof" % kind.trim_prefix("base:"), top, null)
+	print("HELLAND note: %d kinds of square looked at from %d hovers; %d roof models landed on, %d squares' highest roof a model landed on before" % [order.size(), hovers.size(), landed.size(), again])
 	print("HELLAND note: no room to land on %d roofs: %s" % [no_room.size(), ", ".join(no_room)])
 
 
@@ -597,6 +627,7 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 	var meshes := _meshes_near(mid, half + 10.0)
 	var bare: Array = []
 	var best := Vector3.INF
+	var model := ""                  # the mesh of the best place, and how high its solid is against it
 	var looked := 0
 	var tight := 0
 	var x := -half + 2.0
@@ -632,11 +663,13 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 				if flat and (best == Vector3.INF or d.y > best.y):
 					if _tail_room(meshes, d, land):
 						best = d
+						_drawn_down_in(meshes, Vector3(p.x, land + 300.0, p.z), 400.0)
+						model = "%d %.2f" % [_last_mi.mesh.get_instance_id(), solid_y - d.y]
 					else:
 						tight += 1
 			z += 4.0
 		x += 4.0
-	return {"bare": bare, "best": best, "looked": looked, "tight": tight}
+	return {"bare": bare, "best": best, "looked": looked, "tight": tight, "model": model}
 
 
 ## Room for the tail behind a landing place: it reaches 6.5 m back, its boom 1.4 m over the skids and its fin 1.15 m.
@@ -661,6 +694,7 @@ func _footprint() -> Array:
 
 
 var _last_mesh := ""
+var _last_mi: MeshInstance3D = null
 var _square_roots: Dictionary = {}      # the built squares' roots, by instance id
 var _under := ""
 
@@ -749,6 +783,7 @@ func _drawn_down_in(meshes: Array, from: Vector3, length: float) -> Vector3:
 		var at: Vector3 = mi.global_transform * Vector3(hit["position"])
 		if best == Vector3.INF or at.y > best.y:
 			best = at
+			_last_mi = mi
 			_last_mesh = "%s" % mi.get_path().get_concatenated_names().right(60)
 	return best
 
