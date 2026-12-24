@@ -19,6 +19,12 @@ A round meeting a surface (mods/base/sounds/impacts/):
   impact_body_1..3.wav      a wet thud: noise under 350 Hz, a slap round 1.2 kHz
   ricochet_1..3.wav         a crack, then a whine falling from about 3.6 kHz to 1.1 kHz
 
+A car's door and its engine (mods/base/sounds/):
+  car_door_open.wav         the handle's two clicks (2.5 and 3.4 kHz), the seal letting go, a hinge's creak
+  car_door_close.wav        a thunk (noise under 260 Hz, the door's modes at 95, 190 and 430 Hz), the latch after
+  engine_start.wav          a starter whirring (a buzz round 180 Hz pulsing 11 times a second), then the engine
+                            catching: firing pulses rising from 14 to 28 a second, settling at idle
+
 Run:  python tools/make_foley_sounds.py
 
 Plain Python (no numpy). 44.1 kHz, mono, 16-bit. Each file is set to an RMS of LEVEL dBFS (the
@@ -187,6 +193,49 @@ def ricochet(rng, take):
     return s
 
 
+def car_door_open(rng):
+    s = blank(0.6)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 2500, 2.0)]), 0.0, 0.9)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 3400, 2.0)]), 0.045, 0.7)
+    add(s, burst(rng, 0.12, 0.01, 0.03, [("lp", 700, 0.7)]), 0.07, 0.5)          # the seal
+    creak = [v * (0.6 + 0.4 * math.sin(2 * math.pi * 31 * i / RATE)) for i, v in enumerate(sweep(620, 410, 0.32, 0.22))]
+    add(s, creak, 0.13)
+    add(s, burst(rng, 0.35, 0.05, 0.12, [("bp", 900, 0.5)]), 0.12, 0.12)         # air
+    return s
+
+
+def car_door_close(rng):
+    s = blank(0.5)
+    add(s, burst(rng, 0.2, 0.001, 0.045, [("lp", 260, 0.8)]), 0.004, 1.6)
+    add(s, modes([95, 190, 430], [0.07, 0.05, 0.03], [0.7, 0.45, 0.25], 0.4, rng), 0.004, 1.0)
+    add(s, burst(rng, 0.03, 0.0002, 0.004, [("bp", 3000, 1.5)]), 0.02, 0.5)       # the latch
+    add(s, burst(rng, 0.2, 0.002, 0.04, [("bp", 1200, 0.8)]), 0.006, 0.2)         # the glass and trim
+    return s
+
+
+def engine_start(rng):
+    s = blank(1.9)
+    crank = 0.75
+    n = int(crank * RATE)
+    buzz = Biquad("bp", 180, 1.2).run([rng.uniform(-1, 1) for _ in range(n)])
+    for i in range(n):
+        t = i / RATE
+        pulse = 0.55 + 0.45 * math.sin(2 * math.pi * 11 * t) ** 2
+        tone = 0.5 * math.sin(2 * math.pi * 180 * t) + 0.25 * math.sin(2 * math.pi * 360 * t)
+        s[i] += (tone + 1.5 * buzz[i]) * pulse * min(1.0, t / 0.02) * 0.6
+    # the engine catches: firing pulses, faster then settling at idle
+    t = 0.0
+    k = 0
+    while crank + t < 1.85:
+        rate = 14 + 14 * min(1.0, t / 0.25) + 8 * math.exp(-((t - 0.3) / 0.15) ** 2)
+        g = min(1.0, t / 0.05 + 0.4) * (0.9 if t < 0.6 else 0.9 - 0.4 * (t - 0.6) / 0.5)
+        add(s, burst(rng, 0.06, 0.0005, 0.012, [("lp", 420, 0.9)]), crank + t, g * (1.1 if k % 2 else 0.9))
+        add(s, modes([62, 124], [0.02, 0.015], [0.5, 0.3], 0.06, rng), crank + t, g)
+        t += 1.0 / rate
+        k += 1
+    return s
+
+
 def trim(s):
     """Cut the tail once it stays under -60 dB of the peak (keeps a 10 ms fade)."""
     p = max(abs(v) for v in s) or 1.0
@@ -235,6 +284,9 @@ def main():
             made["impacts/impact_%s_%d.wav" % (surface, take)] = impact(surface, rng, take)
     for take in (1, 2, 3):
         made["impacts/ricochet_%d.wav" % take] = ricochet(random.Random(2000 + take), take)
+    made["car_door_open.wav"] = car_door_open(random.Random(3001))
+    made["car_door_close.wav"] = car_door_close(random.Random(3002))
+    made["engine_start.wav"] = engine_start(random.Random(3003))
     for name, s in made.items():
         path = os.path.join(OUT, name)
         s = level(trim(s))

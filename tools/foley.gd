@@ -12,7 +12,12 @@ extends Node
 ##   I3  a round that glances off a hard floor (6 degrees) is a ricochet; one straight down into the same
 ##       floor an impact of its surface; one into the empty sky, nothing;
 ##   I4  (guest) the guest counts the impacts of the host's shots at the same walls within one.
-## The host ends FOLEY_IMPACT: PASS or FAIL (n); the guest FOLEY_IMPACT guest: PASS or FAIL (n).
+## Group 2, a car's door and its engine (FOLEY_CAR), host:
+##   C1  the door's two takes and the engine's start load;
+##   C2  getting in to drive a sedan (whose file has "doors"): its door opens, then shuts, then the engine
+##       starts, once each;
+##   C3  getting out: the door opens and shuts once each, and no engine start.
+## Each group ends with its own line, NAME: PASS or FAIL (n); a guest's say "guest".
 
 const Foley := preload("res://core/foley.gd")
 
@@ -23,6 +28,8 @@ const WATCH := 90.0
 
 var main: Node
 var failed := 0
+var group := "FOLEY_IMPACT"
+var fails := {}                  # group -> faults
 var guest := false
 var pistol := ""
 
@@ -85,6 +92,9 @@ func run(m: Node) -> void:
 	got = _diff(before)
 	_say(got.is_empty(), "I3 a round into the empty sky sounds nothing: %s" % got)
 
+	await _car()
+	group = "FOLEY_IMPACT"
+
 	if args.has("--foley-guest"):
 		var waited := 0.0
 		while multiplayer.get_peers().is_empty() and waited < WATCH:
@@ -101,6 +111,34 @@ func run(m: Node) -> void:
 		print("FOLEY_IMPACT I4 the host shot %d rounds at the walls for the guest" % sent)
 		await get_tree().create_timer(4.0).timeout
 	_end()
+
+
+## Group 2: get in a sedan to drive it, then out.
+func _car() -> void:
+	group = "FOLEY_CAR"
+	var c: Dictionary = Foley.conf().get("car", {})
+	for key in ["_open", "_close", "_engine_start"]:
+		_say(not Foley.streams(c.get(key, [])).is_empty(), "C1 a take for %s loads" % key.substr(1))
+	var me: Node3D = main.local_player()
+	var where: Vector3 = main.ground(me.global_position + Vector3(5.0, 0.6, 0.0))
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), where), "transient": true})
+	await get_tree().create_timer(1.0).timeout
+	_say(car != null and not (car.get("doors") as Dictionary).is_empty(), "C2 a sedan to get into, with doors in its file")
+	if car == null:
+		return
+	var before := Foley.counts.duplicate()
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	await get_tree().create_timer(1.5).timeout
+	var got := _diff(before)
+	_say(me.get("vehicle") == car, "C2 the player is in it, driving")
+	_say(got == {"car_door_open": 1, "car_door_close": 1, "engine_start": 1}, "C2 getting in: the door opens, shuts, the engine starts: %s" % got)
+	before = Foley.counts.duplicate()
+	car.rpc_id(1, "request_exit")
+	await get_tree().create_timer(1.5).timeout
+	got = _diff(before)
+	_say(me.get("vehicle") == null, "C3 the player is out")
+	_say(got == {"car_door_open": 1, "car_door_close": 1}, "C3 getting out: the door opens and shuts, no engine start: %s" % got)
 
 
 func _guest() -> void:
@@ -181,11 +219,13 @@ func _box(body: Node3D, size: Vector3) -> void:
 
 
 func _say(ok: bool, text: String) -> void:
+	fails[group] = int(fails.get(group, 0)) + (0 if ok else 1)
 	if not ok:
 		failed += 1
-	print("FOLEY_IMPACT%s %s %s" % [" guest" if guest else "", "ok  " if ok else "FAIL", text])
+	print("%s%s %s %s" % [group, " guest" if guest else "", "ok  " if ok else "FAIL", text])
 
 
 func _end() -> void:
-	print("FOLEY_IMPACT%s: %s" % [" guest" if guest else "", "PASS" if failed == 0 else "FAIL (%d)" % failed])
+	for g: String in fails:
+		print("%s%s: %s" % [g, " guest" if guest else "", "PASS" if int(fails[g]) == 0 else "FAIL (%d)" % int(fails[g])])
 	main.get_tree().quit()
