@@ -53,8 +53,8 @@ def beam(k, a, b, w, h, uv, caps=False, end_uv=None):
         k.quad([pa + c[i], pb + c[i], pb + c[j], pa + c[j]], uv)
     if caps:
         cu = end_uv or uv
-        k.quad([pa + c[0], pa + c[3], pa + c[2], pa + c[1]], cu)
-        k.quad([pb + c[1], pb + c[2], pb + c[3], pb + c[0]], cu)
+        k.quad([pa + c[0], pa + c[1], pa + c[2], pa + c[3]], cu)
+        k.quad([pb + c[1], pb + c[0], pb + c[3], pb + c[2]], cu)
 
 
 def sloped_slab(k, outline, lo, hi, uv_top, uv_under, uv_edge, far=False):
