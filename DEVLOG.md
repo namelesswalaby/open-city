@@ -85262,6 +85262,50 @@ racks that came after they were last written; it does so without this change too
 
 **Backlog**: the runs owed above. When the lake end is written, join it to T1's start.
 
+## Windows 771 (2026-12-23 21:01): row_4_1's road stands no pier of its own in the boats' channel under the kit (branch pc/river-decks-2)
+*Written by Claude, on the PC.*
+
+**The fault.** Mark merged `pc/river-decks` (5b350baf6) with R02 (`oxgate/bigriver-w2`) on a scratch copy. The boat trip (`--riverahead-only=trip`) stuck at (-8697, 6355), the river's middle under row_4_1's deck, after 149 s, 0 steps aground, health 183.
+
+**What stood in the water.** The road's own pier, not the kit.
+- The merged map's row_4_1 wore two looks: R02's plain deck's `{"name": "country_bridge", "within": [-8700, 6350, 251]}` first, then the kit's `country_kit_bridge` within 151 m.
+  - `core/districts.gd` own_look takes the first look that fits, so `country_bridge` (piers every 44 m) took the deck over the kit.
+  - `core/ways.gd` _piers then stood a bent at each of the deck's places, 30 m apart: at x -8757, -8727, -8697, -8667 and -8637, all in the water.
+  - The bent at x -8697 is the river's middle. Its two 1 x 1 m columns stand at about z 6350 +/- 2.3, from the bed up to the deck. The motorboat is 5.2 m long, so its middle stopped at z 6355.
+- The kit itself has nothing there. Its glTF solid (`solid-colonly`, 39 boxes) under the middle 60 m is only the parapets, 0 to 1.24 m over the road. Nothing of the truss is solid.
+  - Its two water piers stand at +/-35 m, their faces 33.1 m from the middle, from -7.4 m up (row_4_1, deck 25.4). That is the kit's design (art/kit_bridge_road_300.py: three 70 m spans, the middle clear of +/-20 m). The boats' channel is the middle 66 m between them.
+- The fills begin 134 m from the middle, past the water (+/-84 m).
+
+**The mend, in `tools/make_oxgate_crossings.py` alone.** (E) `decks()` puts the kit's look first in the road's list. It drops any other look of the road whose `within` is centred within 60 m of the crossing, which takes out R02's plain deck look along with the plain deck's places it already replaced. Past the kit's ends the road wears its own look again, as the tool's notes always said. This was the cheapest mend: no kit, core or R02 file changes, and the map on this branch is the same byte for byte (row_4_1 had one look).
+
+**The new check line, K9: "no solid of the crossing in the boats' channel".**
+- The channel is the water's middle +/-20 m along the road (CHANNEL, PACK.md rule 8), from the bed up to 7.5 m over the map's water level (CLEAR). The motorboat stands 1.2 m (`mods/base/vehicles/motorboat.json`: body 0.9 + cabin 0.3), and the line fails if a boat stands taller than CLEAR.
+- Counted in the channel: the kit's solid triangles, read from its .glb (tried both ways along); the road's own bents by core/ways.gd's rule (every look's `piers.every` per stretch, the look found as districts.gd finds it); and the crossing's fills.
+- On this branch: both crossings have 0 kit solid (nearest 33.1 m), 0 of 8 bents and 0 fills in the channel. PASS.
+- New made fault `--break=pier` (made in the tool) puts the plain deck's look first as on the merge. It FAILS: crossing 2 "the road's bents 1 in it of 13 (it wears country_bridge over the water, one at +0.0 m)", and the same at crossing 1.
+- K9 also FAILS on `--break=off` (152 and 176 kit triangles in the channel).
+
+**col_-6_1 (crossing 1).** Its kit has the same piers at +/-35 m, out of the channel. R03 has not written its plain deck yet. If R03 leaves a `country_bridge` look centred on the crossing, the same mend takes it out, and K9 checks it.
+
+**Verified (Python only; the PC is closed to Godot tonight).**
+- `python tools/make_oxgate_crossings.py`: PASS, exit 0. The made faults off, low, tilt, nofill, short, stale and pier each FAIL with exit 1.
+- On a scratch merge with R02 (a scratch copy, not pushed), the map made by the old tool, checked by the new, FAILS: crossing 2, one bent at +0.0 m. This is the old fault shown failing.
+  - After `python tools/make_region.py` with the mended tool, row_4_1's look is `[country_kit_bridge within 151]` alone, and OXGATE_CROSSINGS PASSES.
+
+**Not verified (owed, Mark).**
+- The boat trip on the R02 merge with this branch. Nothing was run in Godot, and no load check was run.
+- K9 reproduces ways.gd's bent rule in Python (`look_taking` by the stretch's middle, not the square piece's). Only the trip shows the water is clear in the game.
+- On that merge R02's own check `python tools/make_oxgate_bigriver.py` FAILS two lines, the same as before this mend:
+  - "each road the river crosses is a plain deck": the kit replaces the plain deck.
+  - "the town stays dry": square [-87, 63], the kit's block, is counted as town.
+  - Both are R02's tool's to exempt the crossing blocks. They were not touched here.
+
+**Version.** 0.1.912 (not advanced: a tool and its check alone, and the map this branch writes is the same; the merged build takes its number at landing). Not run in Godot.
+
+**Backlog**:
+- Mark: the trip on the merge (commands in the report to Emmett).
+- R02/R03: exempt the kit's crossing blocks and decks in `make_oxgate_bigriver.py`'s checks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
