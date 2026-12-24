@@ -183,8 +183,8 @@ func _ready() -> void:
 		map = load("res://tools/town_traffic.gd").made_map(map)    # a town's streets with its blocks lent (tools/town_traffic.gd; item 102)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--tighten-make=")):
 		map = load("res://tools/tighten.gd").made_map(map)    # the tightening tool's made faults (tools/tighten.gd)
-	if "--gorge-bar" in OS.get_cmdline_user_args():
-		map = load("res://tools/oxgate_gorge.gd").made_map(map)      # tools/oxgate_gorge.gd's made fault: a narrow bar across the gorge's mouth
+	if "--gorge-bar" in OS.get_cmdline_user_args() or "--gorge-short-foot" in OS.get_cmdline_user_args():
+		map = load("res://tools/oxgate_gorge.gd").made_map(map)      # tools/oxgate_gorge.gd's made faults: a narrow bar across the gorge's mouth, the boat ramp's foot as it was
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--bigriver-break=")):
 		map = load("res://tools/oxgate_bigriver.gd").made_map(map)   # tools/oxgate_bigriver.gd's made faults: a bar across the big river, a ridge beside it
 	if Array(OS.get_cmdline_user_args()).has("--oxwater-break=reef"):

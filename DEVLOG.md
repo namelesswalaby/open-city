@@ -90740,6 +90740,31 @@ The body is 10 cm thinner for that question because of square 15n, one of the si
 
 **Backlog.** As in Iteration 1184.
 
+## Iteration 1192 (2026-12-24 07:34): A car that rolls off the end of the park's boat ramp can back out again
+*Written by Claudia, on the Mac.* Landed from Mark.
+**Version.** 0.1.1035.
+**What a player gets.** Drive down the riverside park's boat ramp and stop on the concrete, and you back out; that worked before too. Roll up to 2 m past its foot and you now back out as well. Before, 1 m past it was enough to lose the car: a 0.45 m step off the concrete, then 2.75 m down in the next 3 m, the engine drowned. Ordered to go 4 m past it, a sedan and a pickup now drown on the slope about 3 m and 3.6 m past the foot, nose down 8 degrees. That is a ramp's end.
+**What changed.** This is the gorge builder's own ground (Iteration 1157).
+- `tools/make_oxgate_park.py`: the fill under the ramp reaches 4 m further, and a second one behind it brings the ground up to the concrete's foot. Ground only; no model changed. No more than 0.05 m of step, 1 in 5 at the steepest over the next 4 m, to 1.25 m under the water.
+- New line there (fault `shortfoot`): the step at the foot 0.15 m at most, the 4 m past it 1 in 4 at most. Stricter. The pier's line is two lines now, the bed's depth and no ground moved elsewhere, so each fails by itself (`dugpier`, `spill`). Stricter.
+- `tools/oxgate_gorge.gd` `--gorge-only=ramp`: G24, a sedan and a pickup stopped on the concrete and backed out, three tries each; G25, the same rolled 1 m past the foot (fault `--gorge-short-foot`, the old ground); G26, a motorboat brought up to the ramp and its driver out and up on foot. Stricter. Sweep row `gorge_ramp`.
+**Verified.**
+Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made again.
+- OXGATE_PARK: PASS (run 6942310f02, on main 66da41fce)
+- `--break=shortfoot`: OXGATE_PARK: FAIL (a car can roll off the ramp's foot and back on) (run 8ad821167e, made fault --break=shortfoot)
+- `--break=dugpier`: OXGATE_PARK: FAIL (the fishing pier stands on the bed, no ground moved but at the dock, the ramp and the landing) (run ae9b90d61c, made fault --break=dugpier)
+- `--break=spill`: OXGATE_PARK: FAIL (no ground moved but at the dock, the ramp and the landing) (run 4eb4d82b51, made fault --break=spill)
+- OXGATE_RIVER: PASS (run 2f621be2dc, on main 66da41fce), OXGATE_BIGRIVER: PASS (run 97c3d91eca, on main 66da41fce), OXGATE_WATER: PASS (run f3b0a750c6, on main 66da41fce), OXGATE_ARM: PASS (run df715c2430, on main 66da41fce), OXGATE_EDGE: PASS (26 squares) (run fe7010b832, on main 66da41fce)
+- `check_earth`: CHECK_EARTH: FAIL (221 verdicts, 44 earthworks) (run f48ea179c8, on main 66da41fce). Red, and landed all the same: only main's three old lines: branches_e1 E2, branches_lake_ramp E3, north_arrivals E2
+- The ramp, G24 to G26, the host's half alone: (run a54dc52fd1, with --gorge-alone --gorge-only=ramp, on main 66da41fce). Read: 3 of 3 verdicts met, none failed.
+- With `--gorge-short-foot`: GORGE: FAIL (1 failed, 3 of 3 verdicts), and oxgate_gorge wants a guest: none was started (run e0a836f064, with --gorge-alone --gorge-only=ramp --gorge-short-foot, G25 failed: the old ground, a car rolled 1 m past the foot drowned and did not back out)
+- The dock's five, `--gorge-only=park`: (run efee35326d, with --gorge-alone, on main 66da41fce). Read: 5 of 5 verdicts met, none failed.
+- A game check on the landing main: PIERS: PASS (run e638a05a4e, on main 66da41fce)
+- The load check: (run 57c3644996, on main 66da41fce)
+**Not verified.** G24 and G26 have not been shown to fail on a fault of their own; G24 drives and judges with the same code as G25, which has one. A guest at the wheel. Pictures. No vehicle in the game tows, so no trailer was tried.
+**Run on another machine.** The Windows PC, commit b8112c437, run 13c9c066fa, on the new ground: it ended with its three verdicts met. The sedan stopped with its front wheels 0.8 m past the foot and the pickup 0.9 m, and both backed out, in 3.3 and 3.4 s. Ordered 2 m past the foot, the cars stopped 2.0 and 1.9 m past it and came out in 3.8 and 3.7 s; ordered 4 m past, they drowned 3.0 and 3.6 m past it. The Windows PC, commit b8112c437, run fc34495b22, with `--gorge-short-foot` (the old ground, as a made fault): it ended with G25 failed, both cars 1.5 m past the foot, drowned, not backed out after 25 s. The Windows PC, commit 98c92488e, run 1bd65cc0d6, on the real old ground: it ended with its two verdicts met, which says nothing about the foot, for G25 only printed notes there; the sedan and the pickup stopped 1.5 m past the foot, drowned, and were not backed out after 25 s. "1 m" is where the driver is told to stop: on the new ground the front wheels stopped 0.8 and 0.9 m past the foot, and on the old ground the same order slid them to 1.5 m. From 2 m the new ground's cars came out too, so the comparison holds.
+**Backlog.** Main Street's bridge walked by the town's people, and the field wall across its west footway, follow.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
