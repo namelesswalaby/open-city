@@ -277,6 +277,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/launcher.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/lockon.wav`: `tools/make_lockon_sound.py`; synthesised
 - `mods/base/sounds/m4.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
+- `mods/base/sounds/materials/metal_break.wav`: `tools/make_knock_sounds.py`; synthesised stand-in (card B02)
 - `mods/base/sounds/metro_arrive_open.wav`: `tools/make_metro_voice_sounds.py`; synthesised
 - `mods/base/sounds/metro_arrive_under.wav`: `tools/make_metro_voice_sounds.py`; synthesised
 - `mods/base/sounds/metro_closing_open.wav`: `tools/make_metro_voice_sounds.py`; synthesised
