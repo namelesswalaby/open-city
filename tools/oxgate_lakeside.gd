@@ -6,11 +6,13 @@ extends Node
 ##   L1 a person put on the launch's lot walks the gangway on the walk key alone, stands on the dock (not in the water)
 ##      and gets into the boat
 ##   L2 the boat goes out from the dock to open water, 60 m and more, never aground, and comes back to the dock
+##   L4 the picnic table by the gangway's foot is on the lot's fill (its foot within 0.2 m of a person's feet beside it) and a
+##      person walks to it from the lot on the walk key alone
 ##   L3 a car put 70 m up the ground ramp and driven down it gets onto the model's concrete ramp and to the water's edge
 ##      (the last, so that it does not shove the boat), never stopped
 ## Ends LAKESIDE: PASS or FAIL.
 ## Made faults, which must FAIL: --lakeside-break=lifted (the ramp model 2.5 m up: L3, and L1's walk), =noramp
-## (the model taken away: L0), =noboat (the boat taken away: L0), =adrift (the boat 40 m out in the lake: L1).
+## (the model taken away: L0), =notable (the table taken away: L4), =noboat (the boat taken away: L0), =adrift (the boat 40 m out in the lake: L1).
 
 const SQUARE := Vector2i(-31, 98)
 const CAR := "base:sedan"
@@ -58,8 +60,8 @@ func _done() -> void:
 	Input.action_release("move_fwd")
 	if is_instance_valid(me):
 		me.auto_drive = Vector3.ZERO
-	var ok := failed == 0 and said >= 6
-	print("LAKESIDE: %s" % ("PASS" if ok else "FAIL (%d failed, %d of 6 verdicts)" % [failed, said]))
+	var ok := failed == 0 and said >= 7
+	print("LAKESIDE: %s" % ("PASS" if ok else "FAIL (%d failed, %d of 7 verdicts)" % [failed, said]))
 	get_tree().quit(0 if ok else 1)
 
 
@@ -122,6 +124,13 @@ func run() -> void:
 			_say(false, "L1 to L3 NOT RUN (L0 failed)")
 			break
 		return _done()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lakeside-ground="):       # a way to read the game's land at places: x,z/x,z (the generator's table is made from it)
+			for pair in a.get_slice("=", 1).split("/"):
+				var xz := pair.split(",")
+				print("LAKESIDE ground (%s, %s): %.3f, the water %.2f" % [xz[0], xz[1], _ground(Vector2(float(xz[0]), float(xz[1]))), float(main.city.water_at(float(xz[0]), float(xz[1])))])
+			get_tree().quit(0)
+			return
 	if "--lakeside-pictures" in OS.get_cmdline_user_args():
 		await _pictures()
 		get_tree().quit(0)
@@ -134,6 +143,7 @@ func run() -> void:
 		ramp.global_position.y += 2.5
 		await get_tree().physics_frame
 		await get_tree().physics_frame
+	await _table(root)
 	await _walk_and_board()
 	if me.vehicle == boat:
 		await _sail()
@@ -327,3 +337,25 @@ func _pictures() -> void:
 		print("LAKESIDE picture %s: %s" % [v[0], "saved" if err == OK else "NOT SAVED (%d)" % err])
 	cam.current = false
 	cam.queue_free()
+
+
+## L4
+func _table(root: Node) -> void:
+	var found: Array = root.find_children("PicnicTable", "Node3D", true, false)
+	if "notable" in broke:
+		for n in found:
+			n.queue_free()
+		found = []
+		await get_tree().physics_frame
+	if found.is_empty():
+		_say(false, "L4 the picnic table by the launch is NOT THERE")
+		return
+	var table: Node3D = found[0]
+	var at := _flat(table.global_position)
+	var lot := ramp.to_global(LOT)
+	await _go(Vector3(lot.x, _ground(_flat(lot)) + 0.6, lot.z))
+	var stuck: String = await _walk(at + (_flat(lot) - at).normalized() * 1.8)
+	await _wait(0.5)
+	var feet := me.global_position.y
+	_say(stuck == "" and absf(table.global_position.y - feet) < 0.2, "L4 the picnic table at %s stands %.2f m from where a person standing by it has their feet; a person walks to it from the lot: %s, standing %.2f m" % [at.snapped(Vector2(0.1, 0.1)), table.global_position.y - feet, "walked" if stuck == "" else stuck, feet])
+

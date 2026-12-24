@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_boat_ramp.glb" id="kit_boat_ramp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table.glb" id="oxgate_picnic_table"]
 
 [sub_resource type="StandardMaterial3D" id="fill_mat_0"]
 albedo_color = Color(0.45, 0.42, 0.36, 1)
@@ -31,12 +32,16 @@ script = ExtResource("block")
 title = "The boat launch, Oxgate's lake"
 ground_color = Color(0.36, 0.40, 0.28, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true}
-metadata/_about = "Written by tools/make_oxgate_lakeside.py: do not edit by hand. Why it stands here: the road to the lake ends at this corner (row_6_1 and col_-2_2 meet at (-3250, 9550)) and the water's tool cuts a ramp down the draw from it to the shore: a boat ramp belongs at the foot of a road like that, with a dock beside it for the boats that are not on trailers."
+metadata/_about = "Written by tools/make_oxgate_lakeside.py: do not edit by hand. Why it stands here: the road to the lake ends at this corner (row_6_1 and col_-2_2 meet at (-3250, 9550)) and the water's tool cuts a ramp down the draw from it to the shore: a boat ramp belongs at the foot of a road like that, with a dock beside it for the boats that are not on trailers. PicnicTable: on the launch's lot by the gangway's foot (on the lot's fill, whose top is 0.86 m, 12 cm over the land there, so it stands level and a person walks to it from the lot): the one place at a launch to sit and wait for a turn on the ramp or for a boat, five metres from the dock, with the ramp and the dock in front of it."
 
 [node name="Models" type="Node3D" parent="."]
 
 [node name="BoatRamp" parent="Models" instance=ExtResource("kit_boat_ramp")]
 transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, -64.0, -2.44, -26.0)
+metadata/pad = false
+
+[node name="PicnicTable" parent="Models" instance=ExtResource("oxgate_picnic_table")]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, -59.4, 0.12, -29.9)
 metadata/pad = false
 
 [node name="LotFill" type="StaticBody3D" parent="Models"]

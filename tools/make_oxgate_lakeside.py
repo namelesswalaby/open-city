@@ -13,12 +13,13 @@ tools/make_oxgate_water.py digs them; this puts things on what it dug.
               dock and the boat under water): the check holds the model's ramp to the earthwork's ramp.
 
     python3 tools/make_oxgate_lakeside.py        writes the scenes, checks them: OXGATE_LAKESIDE: PASS or FAIL
-    --break=shift | cell | far | model | reason      made faults, each must FAIL and write nothing:
+    --break=shift | cell | far | model | reason | reason2      made faults, each must FAIL and write nothing:
         shift   the ramp model moved 12 m off the ground ramp's line
         cell    two places on one square
         far     the boat's place more than 42 m from its square's middle (core/main.gd: "no block puts a thing in the street")
         model   a place lists a model that is not built
         reason  a place with no reason said
+        reason2 a model beyond the first with no reason said
 
 tools/make_region.py reads cells() and puts the squares on the map. The game check is tools/oxgate_lakeside.gd (the sweep's
 oxgate_lakeside_game).
@@ -51,7 +52,12 @@ PLACES = {
         "reason": "the road to the lake ends at this corner (row_6_1 and col_-2_2 meet at (-3250, 9550)) and the water's tool cuts a ramp down "
                   "the draw from it to the shore: a boat ramp belongs at the foot of a road like that, with a dock beside it for the boats "
                   "that are not on trailers",
-        "models": [("BoatRamp", "kit_boat_ramp", -3164.0, 9774.0, 225.0, WATER - WATERLINE, 3.29)],
+        "models": [("BoatRamp", "kit_boat_ramp", -3164.0, 9774.0, 225.0, WATER - WATERLINE, 3.29),
+                   # the land under each origin is read from the game (`oxgate_lakeside.tscn -- --lakeside-ground=x,z`)
+                   ("PicnicTable", "oxgate_picnic_table", -3159.4, 9770.1, 225.0, 0.86, 0.737)],
+        "reasons": {"PicnicTable": "on the launch's lot by the gangway's foot (on the lot's fill, whose top is 0.86 m, 12 cm over the land there, so it stands "
+                                   "level and a person walks to it from the lot): the one place at a launch to sit and wait for a turn on the ramp or for a boat, "
+                                   "five metres from the dock, with the ramp and the dock in front of it"},
         # The model's gravel lot is a flat sheet 0.04 m thick at the bank's level, 0.85 m over this shore's own ground, and its
         # bank is not solid. The lot's fill is what the lot is on: a solid block under it, as the model's own (x -19.8..19.8 and
         # z -2..15, its top 1 cm under the sheet), in the model's own metres from the model's origin.
@@ -96,6 +102,8 @@ def places():
         out["twin"] = dict(out["launch"], title="twin")
     if BREAK == "reason":
         out["launch"]["reason"] = ""
+    if BREAK == "reason2":
+        out["launch"]["reasons"] = {}
     return out
 
 
@@ -113,7 +121,7 @@ def render(key, S):
                 '', '[sub_resource type="BoxMesh" id="fill_mesh_%d"]' % n, 'size = Vector3%s' % (tuple(f[3]),), 'material = SubResource("fill_mat_%d")' % n]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % S["title"], 'ground_color = %s' % GROUND,
             'more = ' + json.dumps({"roads": False, "pavement_ring": False, "land_ground": True}),
-            'metadata/_about = "Written by tools/make_oxgate_lakeside.py: do not edit by hand. Why it stands here: %s."' % S["reason"].replace('"', "'"), '']
+            'metadata/_about = "Written by tools/make_oxgate_lakeside.py: do not edit by hand. Why it stands here: %s. %s"' % (S["reason"].replace('"', "'"), " ".join("%s: %s." % (k, v) for k, v in S.get("reasons", {}).items()).replace('"', "'")), '']
     out += ['[node name="Models" type="Node3D" parent="."]', '']
     for label, model, wx, wz, yaw, y_world, land in S["models"]:
         x, z = local(S, wx, wz)
@@ -186,6 +194,9 @@ def check():
                 bad.append("%s %.1f m, %.1f m from its square's middle" % (label, x, z))
         if not S["reason"].strip():
             bad.append("no reason said")
+        for label, *_ in S["models"][1:]:
+            if not S.get("reasons", {}).get(label, "").strip():
+                bad.append("%s: no reason said" % label)
         if key == "launch":
             # the model's ramp (its middle line, x -14.5 m, from the crest z -2 to the wet end z -14.6) must lie on the ground ramp
             _, _, wx, wz, yaw, _, _ = S["models"][0]
