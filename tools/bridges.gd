@@ -12,7 +12,7 @@ extends Node
 ##     ... --bridges-no-kerbs                          kerbs built with no shapes (core/ways.gd kerb_solid)
 ##     ... --bridges-no-deck                           every deck's solid body taken away as
 ##                                                     its square is built: it must FAIL
-##     ... --bridges-break=end                     the deck taken away under the car in its last metres:
+##     ... --bridges-break=end                      the car falls through the road from its last metres on the deck:
 ##                                                     the drive must FAIL
 ##     ... --bridges-no-rails                          every built square's WayThings (the rails'
 ##                                                     bodies) taken away: the rail check must FAIL
@@ -72,7 +72,7 @@ var no_deck := false
 var no_rails := false
 var stop_short := false
 var touch := TOUCH                # how near the rail's line a car's middle counts as touching, on the bridge of the last crash
-var end_gone := false            # --bridges-break=end: the deck's body taken away under the car as it turns to its next road, 9 m or less before the deck's end
+var end_gone := false            # --bridges-break=end: the car falls through the road from where it turns to its next road, 9 m or less before the deck's end
 var rails_only := false
 var angle := CRASH_ANGLE          # --bridges-angle=N: the rail crashes at N degrees off the road's line (a harder one: 45)
 var back := false                # the car over each bridge driven against the way's order of places
@@ -244,7 +244,7 @@ func _bridge(way: Dictionary) -> void:
 		route.append(keys[i])
 	# --bridges-turn=left|on|right: the road it takes where the deck's way ends, by its side of the deck's line (without it the car chooses, by chance)
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--bridges-turn=") and i1 + 2 >= keys.size():
+		if a.begins_with("--bridges-turn="):
 			var end: Vector2i = keys[i1 + 1]
 			var out_way: Vector2 = (city.corner_flat(end) - city.corner_flat(keys[i1])).normalized()
 			var side := out_way.rotated({"left": -PI / 2.0, "right": PI / 2.0}.get(a.get_slice("=", 1), 0.0) as float)
@@ -331,7 +331,8 @@ func _bridge(way: Dictionary) -> void:
 			var here_flat := Vector2(v.global_position.x, v.global_position.z)
 			if end_gone and not got.has("cut"):
 				got["cut"] = true
-				_strip_decks()
+				(v as CollisionObject3D).collision_layer = 0      # (nothing holds it from here: taking the deck away alone dropped it by next to nothing, its end lies on the bank)
+				(v as CollisionObject3D).collision_mask = 0
 			var on := (here_flat - last_flat).dot(ahead_flat)
 			var aside := absf((here_flat - last_flat).cross(ahead_flat))      # (a car that turns right keeps to the near lane of the cross street, short of the deck's end line but off to its side: it has left the deck too)
 			var road_y: float = city.ways.height_on(keys[i1], keys[i1 + 1], here_flat.x, here_flat.y) if on < 0.0 and aside < OFF_ON else city.road_height(car["a"], car["b"], here_flat.x, here_flat.y)
