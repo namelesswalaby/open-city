@@ -29,7 +29,8 @@ extends Node
 ## Bad points next to each other (eight ways) make one bad place; a place smaller than SMALL
 ## points is counted but not failed (a gap a foot cannot find: a drawn kerb's lip, a seam).
 ## Prints LAND_SOLID lines, each bad place with its block, kind, size in square metres, middle
-## (x, z), the drawn mesh most of it is, biggest first, and ends LAND_SOLID: PASS or FAIL (n).
+## (x, z), the drawn mesh most of it is, biggest first, and ends LAND_SOLID: PASS or FAIL (n), and exits 1 on FAIL.
+## It asks the topmost drawn surface from above: what is under a deck it never sees (tools/oxgate_gorge.gd G22 does, at Main).
 
 const STEP := 2.0           # metres between rays
 const NEAR := 0.5           # a solid this far under (or over) the drawn surface at most
@@ -95,7 +96,7 @@ func run(m: Node) -> void:
 	print("LAND_SOLID squares: %d asked (map %s)" % [jobs.size(), main.map_id])
 	if jobs.is_empty():
 		print("LAND_SOLID: FAIL (no square to ask)")
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 	city.set_physics_process(false)          # the loader held: nothing builds or takes down a square but this tool
 	me.global_position = Vector3(0, 2000, 0)
@@ -562,4 +563,4 @@ func _end() -> void:
 		for p: Dictionary in failing:
 			total += int(p["n"])
 		print("LAND_SOLID: FAIL (%d places, %d m2 not solid, over %d squares; biggest: %s at (%.0f, %.0f))" % [failing.size(), int(total * STEP * STEP), stats["squares"], failing[0]["what"], failing[0]["mid"].x, failing[0]["mid"].y])
-	get_tree().quit()
+	get_tree().quit(0 if failing.is_empty() else 1)

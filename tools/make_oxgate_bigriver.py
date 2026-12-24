@@ -65,11 +65,6 @@ FACE = 30.0 if BREAK == "steep" else 112.0       # the land comes down to the be
 ROLL_FACE = 24.0                                # the roll comes out over this many metres inside the line
 FLAT_Y = 200.0                                  # a cut so high that it moves no ground
 STEEPEST = math.tan(math.radians(27.5))         # no bank steeper (a person climbs 50)
-JOIN = {(-8242, z) for z in range(7540, 7562, 2)} | {(-8240, z) for z in range(7532, 7562, 2)} | {(-8238, z) for z in [7534, 7536, 7538, 7540, 7542, 7544, 7546, 7548, 7550, 7552, 7554]}
-#   A KNOWN SHORTFALL, not a limit: these 37 squares of 2 m, by their near corner, at the waterline on the gorge's own edge are up to 31.93
-#   degrees. Owner: the gorge's builder, who eases them as a piece of its own; that commit empties JOIN here and in tools/oxgate_bigriver.gd
-#   (JOIN there too), and all is 27.5 again. Until then no worse than 32, and the game's check walks a person up the steepest of them (B6b).
-JOIN_STEEPEST = math.tan(math.radians(32.0))
 STEP = 20.0                                     # the line's places are this far apart along the river
 BACK_JOIN = 10.0                                # at the gorge a bank's top is this far behind the water's edge (W1's join, unchanged: Codex found it lowers the park's shore, which is the gorge builder's to put back, see the DEVLOG)...
 JOIN_HOLD = 0.0                                 # (the line opens from its start)
@@ -780,7 +775,6 @@ def check():
     #     (Codex: one direction across the bank misses the slope along the river). Every square of the face is asked: the sections stand 1 m
     #     apart and a square between two of them is found from its neighbours (every 10 m missed the steepest, at (-8182, 7468))
     worst_tri, worst_at, n_tri, seen = 0.0, None, 0, set()
-    join_tri, join_at, n_join = 0.0, (0, 0), 0
     for k in range(len(line_pts)):
         a, b = line_pts[k], line_pts[(k + 1) % len(line_pts)]
         L = math.dist(a, b)
@@ -823,14 +817,11 @@ def check():
                     gxs = ((p1[2] - p0[2]) * (p2[1] - p0[1]) - (p2[2] - p0[2]) * (p1[1] - p0[1])) / det
                     gzs = ((p2[2] - p0[2]) * (p1[0] - p0[0]) - (p1[2] - p0[2]) * (p2[0] - p0[0])) / det
                     sl = math.hypot(gxs, gzs)
-                    if (gx, gz) in JOIN:
-                        n_join += int(sl > STEEPEST)
-                        join_tri, join_at = max((join_tri, join_at), (sl, (gx, gz)))
-                    elif sl > worst_tri:
+                    if sl > worst_tri:
                         worst_tri, worst_at = sl, (gx, gz)
-    ok("no face of the game's ground steeper than 27.5 degrees", worst_tri <= STEEPEST and worst_tri > 0.05 and join_tri <= JOIN_STEEPEST,
-       "every square of 2 m on the face, %d of them, both triangles of each: the steepest is %.3f degrees at (%d, %d); in the %d squares named at the waterline where the cut meets the gorge's, %d faces are over that, the steepest %.2f at (%d, %d) (32 at most)" % (
-           n_tri, math.degrees(math.atan(worst_tri)), worst_at[0], worst_at[1], len(JOIN), n_join, math.degrees(math.atan(join_tri)), join_at[0], join_at[1]))
+    ok("no face of the game's ground steeper than 27.5 degrees", worst_tri <= STEEPEST and worst_tri > 0.05,
+       "every square of 2 m on the face, %d of them, both triangles of each: the steepest is %.3f degrees at (%d, %d)" % (
+           n_tri, math.degrees(math.atan(worst_tri)), worst_at[0], worst_at[1]))
     # 7. the end is a slope, not a wall: the ground one face past the water's last place is a metre over it at most per metre
     end = st[-1]
     ends = [made((end["c"][0] + end["t"][0] * d, end["c"][1] + end["t"][1] * d)) for d in range(-120, int(END_DEEP + FACE) + 4, 4)]

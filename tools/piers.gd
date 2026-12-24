@@ -15,7 +15,9 @@ extends Node
 ##      frame), and that body is the square's "WayDecks": a pier adds shapes, never a body;
 ##   4. every deck stretch long enough for a bent (twice its kind's "every") has one, unless
 ##      every place along it was kept clear of a road or too low;
-##   5. planned: each bent the look plans is stood, or left out for a reason that is printed.
+##   5. planned: each bent the look plans is stood, or left out for a reason that is printed: on each deck stretch the
+##      bents stood and the bents left out add up to the number its length and its look's "every" ask for, counted here
+##      (--piers-break=lost: one bent forgotten: FAIL);
 ##      ... --piers-way=row_6_1    one way's squares alone (4. is then not asked)
 ## Prints how many columns and shapes each bridge has, and the bodies a pier adds (none).
 ## Ends PIERS: PASS or PIERS: FAIL (n), and exits 1 on FAIL.
@@ -55,11 +57,14 @@ func run(m: Node) -> void:
 	var decks_long := 0
 	var squares := 0
 	var all: Array = []
+	var asked: Dictionary = {}       # deck stretch -> [the bents its look plans, its columns to a bent, its way]
 	for k: Vector2i in keys:
 		var list: Array = W.strips(k)
 		var any_deck := false
 		for p: Dictionary in list:
 			any_deck = any_deck or (p["deck"] and (only == "" or str(p["name"]) == only))
+			if p["deck"] and (only == "" or str(p["name"]) == only):
+				_plan(p, asked)
 		if not any_deck:
 			continue
 		var root := Node3D.new()
@@ -95,6 +100,9 @@ func run(m: Node) -> void:
 		# (bodies: the square's StaticBody3D count does not depend on piers; WayDecks exists for any deck)
 		root.free()
 	W.keep_piers = false
+	if OS.get_cmdline_user_args().has("--piers-break=lost"):      # (the made fault: a bent nobody stood and nobody spoke of)
+		for c: Dictionary in all.filter(func(x): return asked.has(x["own"])).slice(-1):
+			all = all.filter(func(x): return x["own"] != c["own"] or absf((x["at"] - c["at"]).dot(c["along"])) > 1.0)
 	for c: Dictionary in all:
 		by_way[c["name"]] = by_way.get(c["name"], 0) + 1
 		_lanes(c)
@@ -136,6 +144,18 @@ func run(m: Node) -> void:
 		if only != "" or left.size() <= 40:
 			print("PIERS left out: %s at (%.0f, %.0f): %s" % [c["name"], c["at"].x, c["at"].z, c["why"]])
 	print("PIERS bents planned and left out: %d" % left.size())
+	# 5. planned: stood and left out are all there are
+	var planned := 0
+	var stood_all := 0
+	for id: int in asked:
+		var stood: int = all.filter(func(c): return c["own"] == id).size() / int(asked[id][1])
+		var out: Array = left.filter(func(c): return c["own"] == id)
+		planned += int(asked[id][0])
+		stood_all += stood
+		if stood + out.size() != int(asked[id][0]):
+			var s: PackedFloat32Array = W.seg[id]
+			_fail("planned", {"name": asked[id][2], "at": Vector3((s[0] + s[2]) * 0.5, 0.0, (s[1] + s[3]) * 0.5)}, "%d bents planned on this stretch, %d stood and %d left out" % [asked[id][0], stood, out.size()])
+	print("PIERS planned: %d bents on %d deck stretches, %d stood, %d left out for a reason" % [planned, asked.size(), stood_all, left.filter(func(c): return asked.has(c["own"])).size()])
 	if (decks_long > 0 or only != "") and all.is_empty():
 		_fail("none", {}, "no pier on any deck")
 	print("PIERS a column's top is %.4f m off its deck's underside at the most" % gap_most)
@@ -203,6 +223,20 @@ func _stands(c: Dictionary) -> void:
 		gap_most = maxf(gap_most, absf(under - float(c["top"])))
 		if absf(under - float(c["top"])) > 0.005:
 			_fail("meets", c, "its top is %.3f m from the deck's underside as drawn" % (under - float(c["top"])))
+
+
+# 5. how many bents the look plans on this deck stretch, from its length, its "every" and whether the way's next stretch is a deck too
+# (then the bent at their joint is this one's), worked out here and not by core/ways.gd's own loop.
+func _plan(p: Dictionary, asked: Dictionary) -> void:
+	var look: Dictionary = W.look_of(city.districts.look_name(p) if city.districts != null else str(p["kind"]))
+	var id: int = W.edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+	if id < 0 or asked.has(id) or not look.get("piers") is Dictionary:
+		return
+	var length: float = W.flat(p["ends"][0]).distance_to(W.flat(p["ends"][1]))
+	var n := maxi(1, roundi(length / maxf(4.0, float(look["piers"].get("every", 30.0)))))
+	var after: int = W._next_of_way(id, 1)
+	var across: Array = look["piers"].get("across", [0.0])
+	asked[id] = [n - 1 + (1 if after >= 0 and W.seg[after][7] > 0.5 else 0), across.size(), str(p["name"])]
 
 
 func _fail(what: String, c: Dictionary, why: String) -> void:
