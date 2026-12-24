@@ -184,6 +184,9 @@ func _edge(tag: String, peer: int, spot: Vector3, level: float) -> void:
 	var had: float = main.combat.health_of(peer)
 	var began: Vector3 = hull.global_transform.affine_inverse() * p.global_position
 	_hits.clear()
+	var person: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": hull.global_transform * Transform3D(Basis(), Vector3(0.75, 0.5, 5.6)), "transient": true})
+	await _wait(1.0)
+	print("BIKEBOAT person %s before: %s, health %s, limp %s, aboard '%s'" % [tag, _where(person), person.get("health"), person.get("limp"), person.get("aboard")])
 	Rules.set_value("base:perimeter", true)
 	var fast := 0.0
 	var off := 0.0
@@ -201,8 +204,12 @@ func _edge(tag: String, peer: int, spot: Vector3, level: float) -> void:
 			off = hull.global_position.y - _rest(level)
 		least = minf(least, main.combat.health_of(peer))
 		down = down or str(p.stance) == "bail"
+		if fmod(t, 0.5) < 1.0 / 60.0:
+			print("BIKEBOAT person %s %.1f s: %s, health %s, dead %s, limp %s, knocked %s, run down at %s m/s | host/guest at %s aboard '%s' floor %s | boat %.1f m/s" % [tag, t, _where(person), person.get("health"), person.get("dead"), person.get("limp"), person.get("knocked"), person.get("last_run_down"), (hull.global_transform.affine_inverse() * p.global_position).snapped(Vector3.ONE * 0.01), p.aboard, p.is_on_floor(), hull.linear_velocity.length()])
 	var now: Vector3 = hull.global_transform.affine_inverse() * p.global_position
 	Rules.set_value("base:perimeter", false)
+	if is_instance_valid(person):
+		person.queue_free()
 	_check(on and fast > 10.0 and _hits.is_empty() and least >= had and not down and p.aboard == String(hull.name) and now.distance_to(began) < 1.0 and absf(off) <= 0.3,
 		"%s the beam draws the boat back (up to %.1f m/s) with the %s standing on its deck: aboard before %s, after %s, moved %.2f m on it, run over %d times, thrown down %s, health %.0f, at the least %.0f; the boat at most %+.2f m off the height it floats at (0.3)" % [
 		tag, fast, "host" if peer == 1 else "guest", on, p.aboard == String(hull.name), now.distance_to(began), _hits.size(), down, had, least, off] + ("" if peer == 1 else "; the host never nearer than %.0f m" % near))
