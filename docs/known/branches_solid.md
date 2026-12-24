@@ -20,9 +20,10 @@ blocks' counts above are m2 of the 21 places as the check measures each block al
    with no solid. They stand 0.12 to 0.36 m out past the solid riser, their tops 0.57, 1.14 and 1.71 m over the next shelf, so nothing
    could be stood on them; no terrace's floor was wrong. `branches_e4` (6809,-4771) y 12.5; (6759,-4767) y 8.0; (6837,-4785) y 18.7;
    (6817,-4776) y 13.8. `branches_w4` (6261,-4762) y 10.5; (6259,-4767) y 12.2; (6267,-4774) y 11.7; (6253,-4763) y 11.6.
-2. **gallery, 8 places, up in the towers (lift only).** `art/branches_rings.py`, `gallery_ring` (line 23, Shell "GalleryRing"):
-   the soffit boxes (`paving` and the projecting-room box) are made without the solid flag where the stone ones have it, so the
-   next solid is 31 to 43 m below. `branches_e4` y 90.7 to 91.1 (four); `branches_w4` y 85.5 to 86.0 (four).
+2. **gallery, 8 places, up in the towers (lift only). Parked.** Not the slabs: those are solid. They are the window boxes hung
+   outside the gallery rails (`art/branches_rings.py`, the tile box and its brass lip, 0.66 m over the walk, over a drop of some
+   40 m), drawn with no solid. `branches_e4` y 90.7 to 91.1 (four); `branches_w4` y 85.5 to 86.0 (four). Built solid on the local
+   branch `sherry/h-gal` (not checked; `branches_school_r1` not rebuilt).
 3. **furniture and a lift core, 5 places, inside upper floors.** `EstateFurniture` (`art/branches_estate.py`, line 522; its
    solids come from `s.hit(...)`) at `branches_south` (6577,-4899) and (6577,-4882) y 75.8; `FamilyFurniture`
    (`art/branches_family.py`) at `branches_e2` (6785,-5157) y 85.4 and (6660,-5138) y 87.2; `TwinCores` (`art/branches_rings.py`
