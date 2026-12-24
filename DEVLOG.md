@@ -86573,6 +86573,28 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the railings at the west end with the stair's far view, and the park's things, both written and waiting for a build in Blender, runs and pictures.
 
+## Windows 771 (2026-12-23 21:01): Main Street's bridge has a railing you can see at its west end, and the bluff stair is whole from far off
+
+*Written by Claude, on the PC; the stair's models built on Sherry, the runs in the game made on Mark.*
+
+**Version.** 0.1.950.
+
+**What a player gets.** Walking onto Main Street's bridge from the west you see the railing that stops you. On the shortest view distance (160 m) up to 34 m of it stood there solid and not drawn. The long stair down the bluff has no gaps in it when seen from far off; it had eight, 2.50 m in all.
+
+**What changed** (Codex's reviews of Windows 723, 741):
+- `tools/make_oxgate_river.py`, `west_scene()`: the west end's block draws a wall, a cope and a rail each side, and the posts in one batch, where it was only solid before. They lie 1 cm inside the model's own stone, so when the bridge's model arrives it covers them.
+- `art/oxgate_gorge_stair.py`: in the far copy each landing begins where the flight before it ends. In the near one the solid at each flight's last tread no longer starts early, which put a hidden rise of 9.5 cm under a walker's foot.
+- **Checks.** New: "the bluff stair is whole from far off, and walks true", read from the built models: no gap in the far copy, no more than 2 cm of rise in 5 mm underfoot, no more than 9.5 cm from the solid to the steps as drawn. It fails on the old models: 8 gaps, 9.5 cm, 16.4 cm. In the game G11 wants the 7 pieces of the west railings drawn as well as solid (stricter); `--gorge-west-bare` must fail.
+- **The gorge check's guest** left after 600 s, before the host reached G6, so the paired run could not pass. It stays until the host has gone, and the sweep gives the pair 2400 s.
+
+**Verified.**
+- On Sherry, with the stair's models built (Blender 5.3): `OXGATE_RIVER: PASS`; the far stair has no gap, and the steps drawn lie 8.7 cm at the most from the solid.
+- On Mark: OWED, the load check and the gorge's own run with `--gorge-west-bare`.
+
+**Not verified.** Not checked on Windows, pictures owed: the west end at a view of 160 m as the model takes over, and the stair from across the river.
+
+**Backlog**: the park's things (written, waiting for runs and pictures); the regular bridge check to take in Main Street's bridge and Bottom Road, and to follow a car past the deck's end.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

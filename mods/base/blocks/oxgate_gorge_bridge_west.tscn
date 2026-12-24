@@ -1,10 +1,44 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
 
 [sub_resource type="BoxShape3D" id="rail_shape"]
 size = Vector3(94.0, 1.2, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="stone_mat"]
+albedo_color = Color(0.549, 0.533, 0.494, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="cope_mat"]
+albedo_color = Color(0.753, 0.719, 0.638, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="iron_mat"]
+albedo_color = Color(0.184, 0.202, 0.21, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+material = SubResource("stone_mat")
+size = Vector3(94.0, 0.78, 0.34)
+
+[sub_resource type="BoxMesh" id="cope_mesh"]
+material = SubResource("cope_mat")
+size = Vector3(94.0, 0.07, 0.4)
+
+[sub_resource type="BoxMesh" id="rail_mesh"]
+material = SubResource("iron_mat")
+size = Vector3(94.0, 0.04, 0.06)
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+material = SubResource("iron_mat")
+size = Vector3(0.06, 0.22, 0.06)
+
+[sub_resource type="MultiMesh" id="posts"]
+transform_format = 1
+instance_count = 29
+mesh = SubResource("post_mesh")
+buffer = PackedFloat32Array(1, 0, 0, -42.803, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, -35.610, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, -28.417, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, -21.112, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, -14.976, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, -8.840, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, -2.704, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, 3.432, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, 9.568, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, 15.704, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, 21.840, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, 27.976, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, 34.112, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, 40.888, 0, 1, 0, 0.96, 0, 0, 1, -10.82, 1, 0, 0, -43.114, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, -36.541, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, -29.969, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, -23.396, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, -16.824, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, -10.251, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, -3.679, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, 2.894, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, 9.888, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, 16.024, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, 22.160, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, 28.296, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, 34.432, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, 40.568, 0, 1, 0, 0.96, 0, 0, 1, 10.82, 1, 0, 0, 46.704, 0, 1, 0, 0.96, 0, 0, 1, 10.82)
 
 [node name="oxgate_gorge_bridge_west" type="Node3D"]
 script = ExtResource("block")
@@ -19,7 +53,7 @@ script = ExtResource("stand_at")
 height = 29.43
 metadata/pad = false
 metadata/deck_rail = true
-metadata/about = "The west end's railings as solid shapes alone, nothing drawn: the bridge's model, which draws them, is built with the square two east of this one."
+metadata/about = "The west end's railings, solid and drawn, for a view too short to have the bridge's model yet: it is built with the square two east of this one. What is drawn lies 1 cm inside the model's own railing."
 
 [node name="Body" type="StaticBody3D" parent="BridgeWestRails"]
 
@@ -30,3 +64,37 @@ shape = SubResource("rail_shape")
 [node name="South" type="CollisionShape3D" parent="BridgeWestRails/Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 10.82)
 shape = SubResource("rail_shape")
+
+[node name="NorthWall" type="MeshInstance3D" parent="BridgeWestRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, -10.82)
+visibility_range_end = 400.0
+mesh = SubResource("wall_mesh")
+
+[node name="NorthCope" type="MeshInstance3D" parent="BridgeWestRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.815, -10.82)
+visibility_range_end = 400.0
+mesh = SubResource("cope_mesh")
+
+[node name="NorthRail" type="MeshInstance3D" parent="BridgeWestRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.09, -10.82)
+visibility_range_end = 400.0
+mesh = SubResource("rail_mesh")
+
+[node name="SouthWall" type="MeshInstance3D" parent="BridgeWestRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 10.82)
+visibility_range_end = 400.0
+mesh = SubResource("wall_mesh")
+
+[node name="SouthCope" type="MeshInstance3D" parent="BridgeWestRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.815, 10.82)
+visibility_range_end = 400.0
+mesh = SubResource("cope_mesh")
+
+[node name="SouthRail" type="MeshInstance3D" parent="BridgeWestRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.09, 10.82)
+visibility_range_end = 400.0
+mesh = SubResource("rail_mesh")
+
+[node name="Posts" type="MultiMeshInstance3D" parent="BridgeWestRails"]
+visibility_range_end = 400.0
+multimesh = SubResource("posts")
