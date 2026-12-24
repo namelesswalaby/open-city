@@ -169,6 +169,11 @@ func put_down(kinds: Array) -> void:
 	var side := face.cross(Vector3.UP).normalized()
 	look(spot + face * 9.5 + Vector3.UP * 4.2, spot + Vector3.UP * 0.6, 50.0)
 	await get_tree().create_timer(12.0).timeout
+	for i in 20:                                         # until the city has finished arriving, or a minute has gone
+		var quiet: Array = await steps(3.0)
+		if quiet.max() < 20.0:
+			break
+	print("PERSON_LOOK the empty street before the first of them: ", said(await steps(3.0)), "; the screen shows ", DisplayServer.screen_get_refresh_rate(), " pictures a second")
 	for turn in 2:
 		for kind in kinds:
 			var before: Dictionary = await measure()
@@ -247,8 +252,9 @@ func crowd() -> void:
 					var mesh: Mesh = w.figure.human.surface.mesh
 					var n := 0
 					for f in mesh.get_surface_count():
-						var inside: PackedInt32Array = mesh.surface_get_arrays(f)[Mesh.ARRAY_INDEX]
-						n += int(inside.size() / 3.0)
+						var arrays := mesh.surface_get_arrays(f)       # (some of today's bodies are kept without an index)
+						var corners = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else arrays[Mesh.ARRAY_VERTEX]
+						n += int(corners.size() / 3.0)
 					drawn[n] = int(drawn.get(n, 0)) + 1
 				print("PERSON_LOOK crowd %s %s run %d: %d of 60 on the far model; triangles of the models measured (how many people wear each): %s; with 60: %s; empty: %s; over the empty street: %+.2f ms frame, %+.2f ms renderer on the processor, %+.2f ms on the card, %+d draw calls, %+d triangles" % [
 					view[0], kind[0], turn + 1, far, drawn, m, empty, m.frame_ms - empty.frame_ms, m.render_cpu_ms - empty.render_cpu_ms, m.render_gpu_ms - empty.render_gpu_ms, m.calls - empty.calls, m.triangles - empty.triangles])
