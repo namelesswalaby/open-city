@@ -259,32 +259,16 @@ func _two_attackers() -> void:
 			await _clear([victim])
 
 
-## --bodyhealth=rescue: no verdict, only numbers. The real shotgun fired at the hips from three distances: how long a
-## person has, and whether a friend already beside them (the best case there is) gets them up in time.
+## --bodyhealth=rescue: no verdict, only numbers. The real shotgun fired at a part from seven distances, four people at a
+## time: the health each has left, how fast it goes, and when they die with nobody by. Then the same with a friend
+## 1.2 m off, as the files are and with one or two of their values changed for this run only: who is saved.
 func _rescue_numbers() -> void:
-	for dist: float in [1.0, 2.0, 3.0, 3.9]:
-		for with_friend in [false, true]:
-			var line: Array = []
-			for i in 6:
-				var more := {"nerve": 0.5, "temper": 0.5}
-				if with_friend:
-					more["party"] = "bh_rescue"
-				var victim: Node3D = await _someone(Vector3(0, 0, 0), more)
-				var friend: Node3D = null
-				if with_friend:
-					friend = await _someone(Vector3(1.2, 0, 0), more)
-				var hips: Vector3 = victim.figure.parts["hips"].global_position
-				main.combat.shoot("base:shotgun", hips + Vector3(0, 0.5, dist), hips, 1, [me.get_rid()])
-				var left: float = victim.health
-				var state := "dead at once" if victim.dead else ("open" if victim.figure.opened.has("hips") else ("down" if victim.downed else "standing"))
-				var t := 0.0
-				while t < 8.0 and is_instance_valid(victim) and not victim.dead and victim.downed:
-					await get_tree().physics_frame
-					t += get_physics_process_delta_time()
-				var end := "gone" if not is_instance_valid(victim) else ("died" if victim.dead else ("helped" if victim.helped > 0 else ("up" if not victim.downed else "still down")))
-				line.append("%.0f left, %s, %s at %.2f s%s" % [left, state, end, t, (", the friend %s" % ("scared" if friend.scared > 0.0 else "not scared")) if friend != null and is_instance_valid(friend) else ""])
-				await _clear([victim, friend] if friend != null else [victim])
-			print("BODYHEALTH rescue, %.1f m, %s: %s" % [dist, "a friend beside" if with_friend else "alone", " | ".join(line)])
+	for part_name in ["hips", "thigh_l", "torso"]:
+		for dist: float in [1.0, 2.0, 3.0, 3.9, 5.0, 8.0, 12.0]:
+			await _rescue_row("alone", part_name, dist, false, {})
+	for with in [{}, {"open": 4.0}, {"open": 2.0}, {"secs": 1.0}, {"secs": 0.5}, {"open": 4.0, "secs": 1.0}, {"open": 2.0, "secs": 1.0}, {"health": 120.0}]:
+		for dist: float in [1.0, 3.0]:
+			await _rescue_row("friend", "hips", dist, true, with)
 	for n in [7, 8]:
 		main.combat.heal(1)
 		await _wait(0.6)
@@ -294,11 +278,69 @@ func _rescue_numbers() -> void:
 		while t < 8.0 and not main.combat.is_dead(1):
 			await get_tree().physics_frame
 			t += get_physics_process_delta_time()
-		print("BODYHEALTH rescue, a player, %d pellets: %.0f left, down %s, dead %s after %.2f s" % [n, had, main.combat.is_downed(1), main.combat.is_dead(1), t])
+		print("RESCUE player hips %d pellets: %.0f left, down %s, dead %s after %.2f s" % [n, had, main.combat.is_downed(1), main.combat.is_dead(1), t])
 		while main.combat.is_dead(1):
 			await _wait(0.5)
 		me.global_position = Vector3(0, FLOOR + 1.0, 40)
 	print("BODYHEALTH: MEASURED")
+
+
+func _rescue_row(what: String, part_name: String, dist: float, friends: bool, with: Dictionary) -> void:
+	var opens: Dictionary = {}
+	var kept := 0.0
+	BodyHealth.conf()
+	var downed: Dictionary = (People.body["downed"] as Dictionary).duplicate()
+	if with.has("secs"):
+		People.body["downed"] = downed.duplicate()
+		People.body["downed"]["help_secs"] = with["secs"]
+	var rows: Array = []
+	for i in 4:
+		var more := {"nerve": 0.5, "temper": 0.5}
+		if friends:
+			more["party"] = "bh_rescue%d" % i
+		var x := -30.0 + i * 20.0
+		var victim: Node3D = await _someone(Vector3(x, 0, 0), more)
+		victim.health = float(with.get("health", 100.0))
+		opens = victim.figure.def["parts"]["hips"]["opens"]
+		if with.has("open"):
+			kept = float(opens["bleed"]) if kept == 0.0 else kept
+			opens["bleed"] = with["open"]
+		var friend: Node3D = null
+		if friends:
+			friend = await _someone(Vector3(x + 1.2, 0, 0), more)
+		rows.append({"who": victim, "friend": friend, "end": "", "t": 0.0})
+	for r in rows:
+		var mark: Vector3 = r.who.figure.parts[part_name].global_position
+		main.combat.shoot("base:shotgun", mark + Vector3(0, 0.5, dist), mark, 1, [me.get_rid()])
+		r["left"] = r.who.health
+		r["state"] = "dead" if r.who.dead else (("open" if not r.who.figure.opened.is_empty() else "down") if r.who.downed else "standing")
+		r["lost"] = r.who.lost
+		if r.who.dead:
+			r["end"] = "died"
+	var t := 0.0
+	while t < 10.0 and rows.any(func(r: Dictionary) -> bool: return r.end == ""):
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		for r in rows:
+			if r.end != "":
+				continue
+			var gone: bool = not is_instance_valid(r.who)
+			if not gone and not r.has("rate") and t >= 0.25:
+				r["rate"] = (float(r.left) - r.who.health) / t
+			if gone or r.who.dead or (r.who.helped > 0 and not r.who.downed):
+				r["end"] = "died" if gone or r.who.dead else "helped"
+				r["t"] = t
+	var said: Array = []
+	for r in rows:
+		said.append("%.0f left %s%s, %.1f/s, %s %.2f" % [r.left, r.state, " (off: %s)" % r.lost if r.lost != "" else "", r.get("rate", 0.0), r.end if r.end != "" else "alive", r.t])
+	print("RESCUE %s %s %.1f m %s: %s" % [what, part_name, dist, with if not with.is_empty() else "as shipped", " | ".join(said)])
+	if with.has("open"):
+		opens["bleed"] = kept
+	People.body["downed"] = downed
+	var all: Array = []
+	for r in rows:
+		all.append_array([r.who, r.friend])
+	await _clear(all)
 
 
 func _someone(at: Vector3, more: Dictionary) -> Node3D:
