@@ -74,7 +74,7 @@ MOUTH_ON = [(-2084.0, 8190.0), (-2058.0, 8222.0)]     # the mouth's line goes on
 # its far end as the pieces are dug.
 MOUTH, NORTH = "mouth", "north"
 NATURAL = {MOUTH: ("smaller arm, mouth", (-2100.0, 8150.0), (-2085.0, 8000.0)),
-           NORTH: ("smaller arm, north and east", (-2085.0, 7119.9), (-3489.0, 5082.0))}
+           NORTH: ("smaller arm, north and east", (-2085.0, 7119.9), (-4212.0, 4559.0))}
 # The stretch between concrete walls: straight, along one line of the squares' own 2 m steps, so the game's ground stands true to it.
 WALLS = {
     "x": -2085.0, "z": (7125.0, 8000.0),        # its middle line, and from where to where along it the walls stand
@@ -93,9 +93,8 @@ BLOCK = "oxgate_arm_walls_%s"                   # the walls' block scenes: "mid"
 SCENES = os.path.join(ROOT, "mods", "base", "blocks")
 # The roads the arm cuts, from the lake up: the road, where it crosses, its two ends (corners of the squares, clear of the bank), which
 # of its two parts takes a name of its own (the shorter), and that name. A road is cut once the arm is dug as far as its crossing.
-# A road with a bridge over the arm is not here: tools/make_oxgate_arm_bridges.py has row_4_1's and col_-2_2's.
+# A road with a bridge over the arm is not here: tools/make_oxgate_arm_bridges.py has row_4_1's, col_-2_2's and row_3_1's first.
 ROADS = [
-    {"way": "row_3_1", "at": (-4101.0, 4750.0), "axis": 0, "ends": (-4250.0, -3950.0), "new": "low", "name": "row_3_1_west"},
     {"way": "col_-4_2", "at": (-6450.0, 4274.0), "axis": 1, "ends": (4150.0, 4450.0), "new": "low", "name": "col_-4_2_north"},
     {"way": "row_3_1_west", "at": (-7022.0, 4750.0), "axis": 0, "ends": (-7250.0, -6850.0), "new": "low", "name": "row_3_1_far_west"},
     {"way": "col_-5_1", "at": (-8050.0, 5273.0), "axis": 1, "ends": (5150.0, 5450.0), "new": "low", "name": "col_-5_1_north"},
