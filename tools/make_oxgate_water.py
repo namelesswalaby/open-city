@@ -65,7 +65,7 @@ IN_THE_MAP = os.environ.get("OXGATE_WATER_OFF") is None       # (set OXGATE_WATE
 # The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("benchplace", "dry", "ruled", "mirror", "step", "steep", "benchtown")
-MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ringland", "townlow", "ridge", "nobench")
+MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ringland", "townlow", "benchsunk", "ridge", "nobench")
 
 NAME = "oxgate_water"
 CELL = 100.0
@@ -608,9 +608,11 @@ def check():
         return {(i0 + a, j0 + b): y for b, row in enumerate(rows) for a, y in enumerate(row)}
     stored = table(h["rows"])
     keys = corners(run)
-    benched = bench(run, stored)
+    before = prelake()                      # (the ground before the lake's cut: the expected bench and corners come from it, never from the stored heights the bench may have moved: Codex, piece 3)
+    benched = bench(run, before)
     # What this tool writes, on this map.
     told_h = lower(dict(stored), m["rivers"])
+    expect_h = lower(dict(before), m["rivers"])
     told_all = earthworks(told_h, m["rivers"])
     told_e, told_flat, told_roll = told_all[0], told_all[1], told_all[2]
     # What is checked: the map as stored, unless the fault is one made in the tool.
@@ -644,6 +646,9 @@ def check():
             for k in keys:
                 if abs((k[0] - 0.5) * CELL - SEAM4) <= 100.0 and 10200.0 <= (k[1] - 0.5) * CELL <= 10400.0:
                     got_h[k] = 2.0
+        elif BREAK == "benchsunk":     # one corner of piece 3's bench inland put at -4 m (Codex: it excluded itself from the expected bench and the check passed)
+            sk = sorted(k for k in benched if k[0] > -80 and got_h[k] > 10.0)[0]
+            got_h[sk] = -4.0
         elif BREAK == "townlow":       # one corner of the Flats' furnace, already lowered in the stored map by 9.7 m (Codex: this tool's own lower() leaves it as it finds it)
             tk = sorted(k for k in town_corners() if k in got_h and got_h[k] > 20.0)[0]
             got_h[tk] -= 9.7
@@ -687,7 +692,7 @@ def check():
             bad.append(name)
     # 0. the map holds what this tool writes: the corners at the bed, the earthwork to 5 cm
     if BREAK not in TOOL_FAULTS:
-        off = [k for k in keys + list(benched) if abs(got_h[k] - told_h[k]) > 0.05]
+        off = [k for k in keys + list(benched) if abs(got_h[k] - expect_h[k]) > 0.05]
         ok("the map holds what this tool writes", not off and got_e is not None and same(told_e, got_e) and got_flat is not None and same(told_flat, got_flat) and got_roll is not None and same(told_roll, got_roll),
            "%d corners at the bed and %d on piece 3's bench, the earthwork's %d places and its ramp's %d, the launch's flat %d, the roll's %d" % (len(keys), len(benched), len(told_e["levels"][0]["line"]), len(told_e["ramps"][0]["run"]), len(told_flat["levels"][0]["line"]), len(told_roll["levels"][0]["line"])) if not off and got_e is not None and same(told_e, got_e) and got_flat is not None and same(told_flat, got_flat) and got_roll is not None and same(told_roll, got_roll)
            else "%d corners off; the earthwork %s; the launch's flat %s; the roll's %s" % (len(off), "not in the map" if got_e is None else ("as written" if same(told_e, got_e) else "not what the tool writes"), "not in the map" if got_flat is None else ("as written" if same(told_flat, got_flat) else "not what the tool writes"), "not in the map" if got_roll is None else ("as written" if same(told_roll, got_roll) else "not what the tool writes")))
@@ -737,7 +742,6 @@ def check():
             if abs(p[0] - poly[0][0]) < 3000 and abs(p[1] - poly[0][1]) < 4000 and (E.inside(p, poly) or min(E.seg_dist(p, a, b) for a, b in E.edges(poly)) <= 40.0):
                 guard.setdefault(k, name)
     wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
-    before = prelake()
     moved_town = sorted(k for k in town_corners() if k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (no corner of an Oxgate square is other than the map made without the lake made it)
     named = set(places) | {"the river homes"}
     moved_places = sorted(k for k in guard if guard[k] in named and k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (the fairgrounds', Shore Park's and the river homes' corners are the ground before the lake, to 5 mm)
