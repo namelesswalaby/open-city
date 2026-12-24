@@ -576,7 +576,7 @@ def check():
     told = earthworks(stored, m["rivers"])
     got_h = dict(stored)
     works = [e for e in m.get("earthworks", [])]
-    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_arm" not in c["block"] and "oxgate_gorge" not in c["block"])     # (the gorge's own bridge, stair and closures stand over its cut)
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_arm" not in c["block"] and "oxgate_gorge" not in c["block"] and "oxgate_park_" not in c["block"])     # (the gorge's own bridge, stair and closures stand over its cut)
     if BREAK in TOOL_FAULTS:
         print("  (a fault made in the tool: the map is built from it, not read)")
         works = [e for e in works if not e["name"].startswith(NAME)] + told
