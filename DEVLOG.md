@@ -87696,6 +87696,29 @@ A boat without these numbers is as it was: the houseboat's hull is still a plain
 
 **Backlog.** Nothing new.
 
+## Iteration 1104 (2026-12-23 23:34): the movie palace's upright sign and marquee rim are solid where they are drawn
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.979
+
+**What a player sees.** On the Oxgate movie palace you stand on top of the upright sign, and a thing that lands on the marquee's brass rim rests there. Before, feet sank 1.11 m into the sign's red crown and 0.40 m into its brass cap, and the brass rim round the marquee let things through.
+
+**What changed.** Found by Codex (its review of Iteration 1057).
+- `art/oxgate_movie_palace.py`: the sign's brass cap, its red crown and both of the marquee's brass rims are solid. The hall's roof plate sat 2 cm above its walls; it now rests on them, its top where it was (15.86 m).
+- Drawn: 2,640 triangles, as before; the only drawn change is that 2 cm. Solid: 588 triangles, now 636.
+- `tools/roof_pieces.json` names seven new pieces; the palace's mended patches and its "to mend" line are out of `tools/roof_known.json`.
+
+**Verified.**
+- The old model with the new names, ROOF_SOLIDS: FAIL (8) (44 models, 202 pieces): the seven pieces, and 42 of the palace's 4,793 places.
+- The mended model, `roof_solids` ROOF_SOLIDS: PASS (44 models, 202 pieces), and `roof_solids_prove` ROOF_SOLIDS prove: PASS (202 pieces taken out one at a time; without its name the grid would have let 29 pass)
+- The check's five made faults: 30 cm down ROOF_SOLIDS: FAIL (1) (44 models, 202 pieces); 5.4 cm down ROOF_SOLIDS: FAIL (1) (44 models, 202 pieces); the tower's crown ROOF_SOLIDS: FAIL (1) (44 models, 197 pieces); the lantern's body ROOF_SOLIDS: FAIL (5) (44 models, 202 pieces); a side open ROOF_SOLIDS: FAIL (1) (44 models, 202 pieces)
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** Windows, a window, a guest, a walk or a helicopter's landing up there in the game. Codex's review owed after Saturday's reset.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
