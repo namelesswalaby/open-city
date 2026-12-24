@@ -19,6 +19,7 @@ NAMES = re.compile(r"^oxgate_strip_\d[we]$")
 CHANGED = {"oxgate_clinic_a1", "oxgate_clinic_a2", "oxgate_hospital_a2", "oxgate_hospital_b1", "oxgate_hospital_b2", "oxgate_hospital_c2",
            "oxgate_medical_a1", "oxgate_medical_b1", "oxgate_medical_c1"} | {"oxgate_mall_%s%d" % (c, n) for c in "abcd" for n in (1, 3, 4)}
 STEP_OUT = 1.2          # m either side of the door's middle
+SHUT_BEHIND = 0.05      # m: a door whose step out or step in is inside a wall (or this near its face) is a shut one; 0 turns the rule off
 LOW = 1.0               # m: only a door at the foot of the building
 
 
@@ -30,12 +31,15 @@ def doors_of(g):
     floors = [f for f in floors if f < LOW]
     out = []
     for f in floors[:1]:
+        body = P.shadow(solid, f + 0.25, f + 1.75)
         for x0, z0, x1, z1 in P.doorways(solid, f):
             mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
             if x1 - x0 > z1 - z0:        # the opening runs along x: walked through along z
                 a, b = (mx, f, mz - STEP_OUT), (mx, f, mz + STEP_OUT)
             else:
                 a, b = (mx - STEP_OUT, f, mz), (mx + STEP_OUT, f, mz)
+            if SHUT_BEHIND and any(P.apart((c[0], c[2]), sh) < SHUT_BEHIND for c in (a, b) for sh in body):
+                continue                 # a body-height solid stands right at an end: a painted door on a wall (the motor court's shut rooms), not a way in
             out.append([[round(c, 3) for c in a], [round(c, 3) for c in b]])
     return out
 
@@ -59,6 +63,9 @@ def build():
 
 
 def main():
+    global SHUT_BEHIND
+    if "--keep-shut" in sys.argv:        # a made fault: the old finder, which lists shut painted doors (--check must FAIL)
+        SHUT_BEHIND = 0.0
     table = build()
     painted = sum(len(v) for v in table.values())
     doors = sum(len(b["doors"]) for v in table.values() for b in v)
