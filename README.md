@@ -16,24 +16,30 @@ the open, in this repository: see [how it's made](#how-its-made).
 
 ## What's being worked on
 
-*Updated 19 December 2026. The full list is [NOW.md](NOW.md); every change is in the [build log](DEVLOG.md).*
+*Updated 23 December 2026. The full list is [NOW.md](NOW.md); every change is in the [build log](DEVLOG.md).*
 
-- **The Branches**, a tower of homes, shops and gardens at the Damhead dam: its parking decks, and
-  public paths from the parking down to the reservoir and the riverwalk.
-- **Motorway ramps built like real ones**: the angle they leave the road at, their length, and the
-  land graded under them, held to the US road-design references before any more are built.
-- **People with a life of their own**: a person card that says how someone feels, what they are
-  like and who they are with; police who can lose their nerve when a partner is hurt; people
-  who notice a car coming.
-- **Bodies that react**: a prototype of physics-driven people who stagger and step to keep their
-  feet when shoved, still in a test scene of its own.
-- **Weather**: rain that keeps falling past an awning or a car's roof, and after a camera cut.
-- **Next for the map**: the reservoir redrawn as a long, winding valley lake, and the playtest's
-  slow streets in Oxgate's east edge made faster.
+- **Oxgate's gorge**: west of Water Street a river now runs between high banks, with a riverside
+  park and a stair and a one-way road down to it. Main Street and Bottom Road cross it on bridges,
+  and the lamps on Main Street's bridge are lit at night.
+- **The strip after dark**: the showroom at Oxgate Motors, the emergency department's windows and
+  the sign boards over the mall's entrances light up.
+- **Guns and wounds**: an arm or a leg that comes off keeps that person's skin, sleeve and shoe,
+  and the pistol's crosshair turns into an X when a wall or a post is in the way of the shot.
+- **Going up in town**: a second college at the east end of Main Street, a glass works by the
+  gorge, thirteen places along the highway from a truck stop to a bowling alley, and more streets
+  of homes on the east side.
+- **Going up on the water**: a lake to the south, the first stretch of a big river north of the
+  park, and a smaller arm between concrete walls, with stairs for climbing out.
+- **Going up on the roofs**: more roofs are being made solid where they are drawn, so that you can
+  stand on them and set a helicopter down.
 
-![The indoor garden at the Branches, its trees in planters under the long lights](pictures/windows535/WestCanopy.jpg)
+![The river in Oxgate's gorge, seen from Main Street's bridge](docs/pictures/windows748/gorge_bridge_down_river.png)
 
-*Inside the Branches: the indoor garden.*
+*The gorge from Main Street's bridge.*
+
+![Oxgate's emergency department at night with its windows lit](docs/pictures/windows757/night_emergency_front.png)
+
+*The emergency department at night.*
 
 Oxgate, the Midwest river town in the map's south-west, is still going up district by district:
 read [the town's plan](docs/towns/oxgate.md).
