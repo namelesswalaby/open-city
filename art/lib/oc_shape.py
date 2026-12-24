@@ -81,3 +81,25 @@ def cap(t, r, cx, cz, rad, y, sides, peak=0.0, turn=0.0):
         pts = [(cx + rad * math.sin(a), y, cz + rad * math.cos(a)), (cx + rad * math.sin(b), y, cz + rad * math.cos(b)), (cx, y + peak, cz)]
         at = [(r.mw * (0.5 + 0.5 * math.sin(c)), r.mh * (0.5 - 0.5 * math.cos(c))) for c in (a, b)] + [(r.mw / 2, r.mh / 2)]
         shape(t, r, pts, at, 0.95 + 0.05 * math.cos((a + b) / 2 - 0.4))
+
+
+def beam(t, r, a, b, w, h, ends=False):
+    """A square member from a to b, w across and level, h the other way: four faces, r running along it (stretched over
+    the length if a block, its first metres if a strip)."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b - a
+    long = float(np.linalg.norm(d))
+    d /= long
+    side = np.cross((0.0, 1.0, 0.0), d)
+    side = np.array((1.0, 0.0, 0.0)) if np.linalg.norm(side) < 1e-6 else side / np.linalg.norm(side)
+    up = np.cross(d, side)
+    s, u = side * w / 2, up * h / 2
+    ring = (s - u, s + u, -s + u, -s - u)
+    run = r.mw if not r.wrap else long
+    for i in range(4):
+        p, q = ring[i], ring[(i + 1) % 4]
+        high = min(r.mh, h if i % 2 == 0 else w)
+        shape(t, r, [tuple(a + p), tuple(b + p), tuple(b + q), tuple(a + q)], [(0, 0), (run, 0), (run, high), (0, high)])
+    if ends:
+        for at, order in ((b, (0, 1, 2, 3)), (a, (3, 2, 1, 0))):
+            shape(t, r, [tuple(at + ring[i]) for i in order], [(0, 0), (min(r.mw, w), 0), (min(r.mw, w), min(r.mh, h)), (0, min(r.mh, h))])
