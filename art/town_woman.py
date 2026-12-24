@@ -33,8 +33,8 @@ FO = unit(W - E)
 # ------------------------------------------------------------------ the solids
 # The trunk in its jacket: height, half width, front, back, squareness.
 JACKET = ob.Table([
-    (0.90, .183, .095, -.124, 2.15), (0.935, .177, .096, -.119, 2.15), (0.975, .1665, .0965, -.109, 2.15), (1.02, .1525, .0955, -.092, 2.15),
-    (1.065, .1385, .0915, -.078, 2.1), (1.11, .1290, .086, -.070, 2.1), (1.145, .1265, .0845, -.069, 2.1), (1.19, .1300, .0875, -.076, 2.1),
+    (0.90, .183, .095, -.124, 2.15), (0.935, .177, .096, -.119, 2.15), (0.975, .1665, .0965, -.109, 2.15), (1.02, .1560, .0940, -.089, 2.15),
+    (1.065, .1425, .0920, -.079, 2.1), (1.11, .1300, .0865, -.071, 2.1), (1.145, .1265, .0845, -.069, 2.1), (1.19, .1300, .0875, -.076, 2.1),
     (1.24, .1385, .092, -.087, 2.15), (1.30, .1465, .097, -.099, 2.2), (1.36, .1480, .092, -.106, 2.25), (1.42, .134, .075, -.104, 2.25),
     (1.465, .100, .054, -.099, 2.2), (1.50, .070, .040, -.095, 2.0), (1.53, .056, .036, -.090, 2.0)])
 JEANS = ob.Table([
@@ -124,8 +124,8 @@ def f_face(p):
 
 
 HAIR = ob.Table([                                                                             # about the head joint
-    (-.060, .064, .050, -.078, 2.0), (-.030, .0780, .068, -.092, 2.05), (.000, .0870, .080, -.107, 2.1),
-    (.040, .0925, .088, -.121, 2.1), (.085, .0935, .092, -.130, 2.1), (.120, .0925, .0960, -.1335, 2.1), (.150, .0905, .0970, -.1330, 2.05), (.180, .0861, .0865, -.1274, 2.0),
+    (-.060, .062, .050, -.064, 2.0), (-.030, .0760, .068, -.077, 2.0), (.000, .0860, .080, -.094, 2.05),
+    (.040, .0920, .088, -.115, 2.1), (.085, .0940, .092, -.1305, 2.1), (.120, .0930, .0960, -.1365, 2.05), (.150, .0905, .0970, -.1350, 2.05), (.180, .0861, .0865, -.1274, 2.0),
     (.200, .0778, .0740, -.1169, 2.0), (.215, .0676, .0620, -.1039, 2.0), (.230, .0522, .0440, -.0844, 2.0), (.240, .0357, .0245, -.0633, 2.0), (.2465, .0158, .002, -.038, 2.0)])
 
 
@@ -181,6 +181,12 @@ def tidy(w):
     return {k: v / t for k, v in w.items()}
 
 
+def on_hip(q, off=.005):
+    """The jacket's edge lies on the jeans: their own surface at that height, and a cloth's thickness out."""
+    way = around(RING)
+    return ob.cast(f_low, np.stack([np.zeros(N), q[:, 1], np.full(N, -.004)], 1), way, 0, .30) + way * off
+
+
 def top(b):
     """The jacket and the shirt in its opening: one cloth from hem to neckline, a hole each side for a sleeve."""
     rows, ids = [], []
@@ -190,11 +196,11 @@ def top(b):
         f = f_trunk if y < 1.34 else f_yoke
         q = ob.cast(f, c, around(RING), 0, .30)
         if y == HEM:                                                  # the band grips the hips: up over each hip bone, down in front and behind
-            q[:, [0, 2]] *= 1.012
-            q[:, 1] += -.007 * np.cos(2 * ring) - .005 * np.cos(ring)
-        elif y < 1.01:                                                 # and the cloth blouses out a little above it
-            q[:, [0, 2]] *= 1.008
             q[:, 1] += -.005 * np.cos(2 * ring) - .003 * np.cos(ring)
+            q = on_hip(q)
+        elif y < 1.01:                                                 # and the cloth blouses out a little above it
+            q[:, 1] += -.003 * np.cos(2 * ring) - .002 * np.cos(ring)
+            q = (q + on_hip(q)) / 2
         rows.append(q)
     for rx, zf, zb, sink in ((.150, .068, -.094, 0), (.108, .060, -.090, 0), (.068, .046, -.083, .006)):      # over the shoulders to the neckline
         a = np.radians(RING)
@@ -255,7 +261,7 @@ def sleeve(b, ids):
     P0 = np.array([b.p[i] for i in loop])
     grid, pts = [loop], [P0]
     side, back = unit(V(1, 0, 0) - UP * UP[0]), V(0, 0, -1)
-    t_all = [.060, .110, .170, .232, .272, .305, .338, .380, .465, .566]
+    t_all = [.060, .110, .185, .250, .280, .305, .338, .380, .465, .566]
     first = P0 - S
     a0 = np.unwrap(np.arctan2(first @ back, -(first @ side)))
     even = np.arange(10) * 2 * math.pi / 10
@@ -320,7 +326,7 @@ def jeans(b):
     pts, grid = [], []
     for y in SEAT:
         q = ob.cast(f_low, np.tile(V(0, y, -.006), (11, 1)), around(COLS), 0, .28)
-        q[:, [0, 2]] *= 1 - .075 * float(ease(y, .945, 1.000))             # inside the jacket's hem
+        q[:, [0, 2]] *= 1 - .075 * float(ease(y, .966, 1.008))             # inside the jacket's hem
         pts.append(q)
         grid.append(b.add(q, [tidy(w_low(i)) for i in q], "jeans"))
     shared = {g[0] for g in grid} | {g[10] for g in grid}
@@ -331,7 +337,7 @@ def jeans(b):
     b.sheet(grid, u, np.repeat(v[:, None], 11, 1), "seat")
     leg = [grid[-1] + [fork]]
     lp = [np.array([b.p[i] for i in leg[0]])]
-    ys = [.795, .735, .668, .608, .560, .520, .482, .440, .385, .310, .225, .145, .075, .028]
+    ys = [.795, .735, .668, .608, .560, .520, .482, .440, .370, .265, .160, .080, .028]
     for y in ys:
         c = V(HIP[0] + .003, y, .003 if y > .3 else .008)
         st = np.tile(c, (12, 1))
@@ -385,13 +391,13 @@ def hand(b):
     B = R.turn["hand_l"]
     O = W + FO * .004
     put = lambda q: O + B @ V(*q)                                      # x out from the thigh, y up the arm, z towards the front
-    palm = [(.014, .0205, .0255, 0, -.002), (-.018, .0190, .0290, 0, .000), (-.050, .0175, .0375, .001, .002), (-.082, .0150, .0405, .000, .001), (-.098, .0125, .0395, -.002, .000)]
+    palm = [(.038, .0190, .0215, 0, -.002), (-.018, .0190, .0290, 0, .000), (-.050, .0175, .0375, .001, .002), (-.082, .0150, .0405, .000, .001), (-.098, .0125, .0395, -.002, .000)]
     grid = []
     for y, tx, tz, ox, oz in palm:
         q = [put((ox + tx * math.sin(a) * (1 if abs(math.sin(a)) > .8 else 1.15), y - .010 * (oz * 0 + math.cos(a) < -.5), oz + tz * math.cos(a))) for a in np.radians(np.arange(8) * 45)]
         f = float(ease(-y, -.02, .03))
         grid.append(b.add(q, [tidy({"hand_l": .4 + .6 * f, "fore_l": .6 - .6 * f})] * 8, "hand"))
-    v = np.array([0, .14, .30, .46, .54])
+    v = np.array([0, .14, .30, .46, .54])                              # (the wrist starts well up inside the cuff: no gap there in the far model)
     u = np.array([np.arange(9) / 8] * 5)
     b.sheet(grid, u, np.repeat(v[:, None], 9, 1), "hand", closed=True)
     m = b.add([np.mean([b.p[i] for i in grid[-1]], 0)], [{"hand_l": 1.0}], "hand")[0]
@@ -468,7 +474,7 @@ PART = .022                                                              # her p
 
 def hair(b):
     first_t = len(b.tris)
-    ys = [.2445, .234, .218, .200, .180, .156, .128, .095, .062, .034, .012, -.004]
+    ys = [.2435, .230, .210, .187, .160, .128, .092, .058, .032, .012, -.004]
     n = 23                                                               # columns, edge to edge, round the back
     grid, pts = [], []
     for r, y in enumerate(ys):
@@ -489,8 +495,12 @@ def hair(b):
             q = q * (1 - k[:, None]) + s * k[:, None]
         if r >= len(ys) - 2:                                             # ends of different lengths, turning in
             q[:, 1] -= .026 * np.clip(np.cos(np.radians(a)) + .15, 0, 1) * (1 if r == len(ys) - 1 else .45)      # longer in front
-            q[:, 1] += (.008 * np.sin(np.arange(n) * 1.9) + .006 * np.sin(np.arange(n) * 5.3) - .010 * np.cos(np.radians(a)) ** 2 * (np.cos(np.radians(a)) < 0)) * (1 if r == len(ys) - 1 else .4)
-            q[:, [0, 2]] = c[[0, 2]] + (q[:, [0, 2]] - c[[0, 2]]) * (.84 if r == len(ys) - 1 else .94)      # and the ends turn in
+            q[:, 1] += (.0045 * np.sin(np.arange(n) * .93 + .4) + .0025 * np.sin(np.arange(n) * 1.7 + 1) + .010 * np.cos(np.radians(a)) ** 2 * (np.cos(np.radians(a)) < 0)) * (1 if r == len(ys) - 1 else .4)
+            q[:, [0, 2]] = c[[0, 2]] + (q[:, [0, 2]] - c[[0, 2]]) * (.88 if r == len(ys) - 1 else .95)      # and the ends turn in
+            under = ob.cast(f_face, np.stack([np.zeros(n), q[:, 1], np.full(n, J[2] - .024)], 1), around(a), 0, .16)      # but stay outside the neck
+            mid = V(0, J[2] - .024)
+            dq, du = np.linalg.norm(q[:, [0, 2]] - mid, axis=1), np.linalg.norm(under[:, [0, 2]] - mid, axis=1) + .009
+            q[:, [0, 2]] = mid + (q[:, [0, 2]] - mid) * np.maximum(1, du / np.maximum(dq, 1e-6))[:, None]
         pts.append(q)
         w = [tidy({"head": 1 - .45 * float(ease(-(i[1] - J[1]), -.02, .05)), "neck": .25 * float(ease(-(i[1] - J[1]), -.02, .05)), "chest": .20 * float(ease(-(i[1] - J[1]), -.02, .05))}) for i in q]
         grid.append(b.add(q, w, "hair"))
@@ -864,7 +874,7 @@ def paint_hair(c, P, N, iu, iv):
     c.lay(np.clip((.03 - hy) / .08, 0, 1), "#1c110d", .35)                                   # deeper underneath
     part = np.exp(-((x - PART) / .0022) ** 2) * (hy > .185) * (z > J[2] - .075)
     c.lay(part, "#8a6450", .6)
-    c.lay(iv > .93, "#150d0a", .8)                                                           # its underside
+    c.lay(iv > .93, "#150d0a", .45)                                                           # its underside
     return c
 
 
@@ -915,6 +925,7 @@ def paint(b, ss=2):
         out[s] = c.c
     ao = occlusion(P, N)
     arm = np.isin(K, [names.index(i) for i in ("top", "sleeve")])
+    ao[K == names.index("hair")] = np.minimum(ao[K == names.index("hair")], .55)
     ao[arm] = np.minimum(ao[arm], .60)                                 # an armpit opens when she sits or reaches: shade, not a black hole
     cloth = np.isin(K, [names.index(i) for i in ("top", "sleeve", "leg", "seat", "boot")])
     skin = np.isin(K, [names.index(i) for i in ("face", "hand")])
