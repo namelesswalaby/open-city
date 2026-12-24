@@ -89288,6 +89288,34 @@ Results only: nothing of the game and no tool changed, no version step.
 
 **Backlog.** The line of `plan_districts` that is red since Iteration 1137: what it should ask is with the manager.
 
+## Iteration 1148 (2026-12-24 03:01): Main Street between Eleventh and Twelfth has its painted garages and back yards
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1009
+
+**What a player sees.** On Main Street's north side between Eleventh and Twelfth the two alley garages, the wide back yard and the small one are painted: a clapboard garage with a red-brown door, a set patio table and a grill, a garden. Before, they were flat colored blocks. You walk into them and stand on the garage roofs as before.
+
+**What was wrong.** The street's maker writes painted garages and back yards, and main's square still named the plain ones.
+
+**What changed.** `oxgate_main_1n` is the maker's output: four models swapped, nothing moved, added or taken away. The maker writes all 30 of Main's squares, and only this one of its 16 changed squares is committed; nine more that change only yards and garages come next. Six squares where it would also turn homes or the church painted (10s, 2n, 2s, 4n, 5s, 7s) stay as they are until that is decided.
+
+**Checks changed.** New, so stricter: `tools/oxgate_garage_yards.gd` walks the player's own body at every garage and yard thing of a Main square and lets them down on the garage roofs, and asks that the square's file names the painted models.
+
+**Verified:**
+- GARAGE_YARDS: PASS (run c99aa1ba98, on main a28d912b0)
+- GARAGE_YARDS: FAIL (1) (run b9a627484b, the square as main had it, with the plain models)
+- GARAGE_YARDS: FAIL (11) (run 0491a2922b, made fault --yards-break=soft)
+- GARAGE_YARDS: FAIL (1) (run c5d5b5e800, made fault --yards-break=plain)
+- OXGATE_MAIN_WALK: PASS (run c5275176fc, on main a28d912b0)
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run b88d2acbe1)
+- LAND_SOLID: PASS (1 squares, 1671 walkable points, 0 small gaps not failed) (run 3b2bcbae1e): every walkable place on the square is solid.
+- Looked at: pictures from the same five places before and after, 14:00, clear: the garages and yards are painted, the rest of the picture is unchanged.
+
+**Not verified.** Night. Windows. A guest. The side walls of the garage behind the narrow shop are between shop walls, and a body comes no nearer than about 1 m to them from the sides. No square of Main has a fence.
+
+**Backlog.** The nine other squares of yards and garages. The six with homes and the church, on a decision.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
