@@ -13,7 +13,7 @@ const Kinds := preload("res://core/kinds.gd")
 const LOOSE := "_knocked"            # the loose twin's id: "base:sign_knocked"
 const NEAR := 0.06                   # m: a box is a thing's when it stands this close to where the list puts it
 
-static var broke := ""               # --knock-break=rule|back|guest|box|made (tools/knock.gd: must FAIL)
+static var broke := ""               # --knock-break=rule|back|guest|box|made|deaf (tools/knock.gd: must FAIL)
 var city: Node
 var main: Node
 var told := {"asked": 0, "stopped": 0, "loose": 0, "list_ms_most": 0.0, "swap_ms_most": 0.0}      # for the check
@@ -48,7 +48,24 @@ var _own_vel := Vector3.ZERO       # the car's speed the step before
 var _let := {}                     # "x,z,n" -> [its box, until when (ms)]
 
 func _physics_process(_delta: float) -> void:
-	if not multiplayer.has_multiplayer_peer() or multiplayer.is_server():
+	if not multiplayer.has_multiplayer_peer():
+		return
+	if multiplayer.is_server():
+		var began := Time.get_ticks_usec()
+		var cars := get_tree().get_nodes_in_group("vehicles")
+		for car in cars:
+			if car is RigidBody3D and _full(car):
+				var vel := _came_at(car)
+				for it: Array in _against(car, vel):
+					told["looked_up"] = int(told.get("looked_up", 0)) + 1
+					car._last_vel = vel
+					if it[0].has_method("rammed"):
+						if it[0].health > 0.0 and vel.length() >= float(Mods.data("street").get(it[0].thing_id, {}).get("breaks", {}).get("rammed", INF)):
+							car._on_touched(it[0])
+					else:
+						_met(car, it[0], it[1])
+		told["ask_us"] = float(told.get("ask_us", 0.0)) * 0.99 + (Time.get_ticks_usec() - began) * 0.01      # (for the check: what asking every car costs a step, a running mean)
+		told["ask_cars"] = cars.size()
 		return
 	for key: String in _let.keys():
 		if Time.get_ticks_msec() > int(_let[key][1]):
@@ -69,6 +86,11 @@ func _physics_process(_delta: float) -> void:
 			car.max_contacts_reported = 16
 			car.body_shape_entered.connect(_own_met)
 	if car != null:
+		if _full(car):
+			var vel: Vector3 = _own_vel if _own_vel.length() > car.linear_velocity.length() else car.linear_velocity
+			for it: Array in _against(car, vel):
+				if not it[0].has_method("rammed"):
+					_let_through(thing_of(it[0], it[1]), it[0].shape_owner_get_owner(it[0].shape_find_owner(it[1])), vel)
 		_own_vel = car.linear_velocity
 
 
@@ -76,13 +98,60 @@ func _own_met(_rid: RID, other: Node, shape: int, _ours: int) -> void:
 	if other == null or not other is StaticBody3D or not String(other.name).begins_with("Street"):
 		return
 	var t := thing_of(other, shape)
-	if t.is_empty() or not comes_loose(t[1]) or _own_vel.length() < float(Kinds.of("street/" + t[1]).get("loose_at", INF)):
+	if not t.is_empty():
+		_let_through(t, (other as StaticBody3D).shape_owner_get_owner((other as StaticBody3D).shape_find_owner(shape)), _own_vel)
+
+
+func _let_through(t: Array, box: Node, vel: Vector3) -> void:
+	if box == null or _let.has(t[0]) or not comes_loose(t[1]) or vel.length() < float(Kinds.of("street/" + t[1]).get("loose_at", INF)):
 		return
-	var box = (other as StaticBody3D).shape_owner_get_owner((other as StaticBody3D).shape_find_owner(shape))
 	box.set_deferred("disabled", true)
 	_let[t[0]] = [box, Time.get_ticks_msec() + int(AGREE * 1000.0)]
-	_own.linear_velocity = keeps(_own, t[1], _own_vel)
+	_own.linear_velocity = keeps(_own, t[1], vel)
 	told["let"] = int(told.get("let", 0)) + 1
+
+
+## A car is told of 16 touches at the most. With its belly on a kerb or a rise the ground takes all 16, and the post it
+## runs into is not among them: it stood still against a sign it should have taken down (measured: 22 touches at that sign,
+## 36 at 9 m/s). So while a car's list is full, the physics is asked what its body rests against. Nothing is asked of any other car.
+static func _full(car: RigidBody3D) -> bool:
+	if broke == "deaf" or car.freeze or car.sleeping or not car.contact_monitor:
+		return false
+	var on := PhysicsServer3D.body_get_direct_state(car.get_rid())
+	return on != null and on.get_contact_count() >= car.max_contacts_reported
+
+
+## The speed it came with: the post may have stopped it in the last step.
+static func _came_at(car: RigidBody3D) -> Vector3:
+	var out := car.linear_velocity
+	for v: Vector3 in car._vel_ring.slice(-3):
+		if v.length() > out.length():
+			out = v
+	return out
+
+
+## What this car's body rests against, from the physics itself: [[body, shape], ...], only what may give way: a square's
+## still things, and a wooden fence (core/street_piece.gd).
+func _against(car: RigidBody3D, vel: Vector3) -> Array:
+	var box := BoxShape3D.new()
+	box.size = (car.body_size as Vector3) + Vector3.ONE * 0.12
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = box
+	q.transform = car.global_transform * Transform3D(Basis(), Vector3(0, float(Mods.defs.get(str(car.def_id), {}).get("body_at", 0.25)) + car.body_size.y * 0.5, 0))
+	q.collision_mask = car.collision_mask
+	q.exclude = [car.get_rid()]
+	var out: Array = []
+	for hit in car.get_world_3d().direct_space_state.intersect_shape(q, 48):
+		var other = hit["collider"]
+		if not other is StaticBody3D:
+			continue
+		if other.has_method("rammed"):
+			out.append([other, int(hit["shape"])])
+		elif String(other.name).begins_with("Street"):
+			var t := thing_of(other, int(hit["shape"]))
+			if not t.is_empty() and vel.dot((t[2] as Transform3D).origin - car.global_position) > 0.0:      # (not what it leaves behind)
+				out.append([other, int(hit["shape"])])
+	return out
 
 
 ## What a car keeps of its speed when it takes the thing along (both go on together).

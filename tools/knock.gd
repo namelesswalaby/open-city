@@ -4,6 +4,7 @@ extends Node
 ##     -- --host --knock --knock-count      counts only: the anchored things on each square of the map, by kind
 ##     -- --host --knock --knock-cost       in a window: the frame in which 1, and in which 10, are knocked loose at once, five times each
 ##     -- --join=127.0.0.1 --knock=guest      (start it when the host has said K4 to see what a late joiner sees; its K6 line says which it was)
+##     -- --host --knock --knock-survey    a measure: how often a car is not told of what it runs into, at 2 to 30 m/s; people and fences too
 ##     -- --host --knock --knock-picture    in a window: one standing and the same one knocked down, saved in .test/knock_pics/
 ##   K0 the kind is on the list, has a speed it comes loose at, and has a loose twin of its own mass;
 ##   K1 three of them with a clear run, on squares that have been kept in their files first;
@@ -15,10 +16,12 @@ extends Node
 ##   K8 of two people 6 m off, both look round or step back;
 ##   K6 a guest who joins with one already down sees it gone, and the loose one where the host has it;
 ##   K12 the loose one of every kind on the list is the thing itself, drawn and solid as its own model is, on the host and on a guest;
+##   K14 twelve times a car comes to stand against one with its belly on the ground, and each time it is told of it;
 ##   K13 with its model missing nothing is made: it stands, stops the car, and one error line names it;
 ##   K9 a guest at the wheel knocks one down and drives on.
 ## Made faults: --knock-break=rule (everything stops the car, as until 2026-12-23), --knock-break=back (it stands again when its square is built again),
-## --knock-break=box (the loose one is a stand-in box, as from 0.1.963 until this was found: K12), --knock-break=made (one is made for the kind with no model: K13);
+## --knock-break=box (the loose one is a stand-in box, as from 0.1.963 until this was found: K12), --knock-break=made (one is made for the kind with no model: K13),
+## --knock-break=deaf (it is told of 16 touches and no more, as from 0.1.963: K14);
 ## on the guest --knock-break=guest (its own car waits for the host's word against the post: K9).
 ## Ends with KNOCK: PASS or FAIL (the guest: KNOCK guest: PASS or FAIL).
 
@@ -57,6 +60,9 @@ func run(m: Node) -> void:
 	if OS.get_cmdline_user_args().has("--knock-count"):
 		await _count()
 		return
+	if OS.get_cmdline_user_args().has("--knock-survey") or OS.get_cmdline_user_args().has("--knock-survey=fence"):
+		await _survey(OS.get_cmdline_user_args().has("--knock-survey=fence"))
+		return
 	if OS.get_cmdline_user_args().has("--knock-cost"):
 		await _cost()
 		return
@@ -72,6 +78,7 @@ func run(m: Node) -> void:
 	var a := await _drive(slow, 2.0, 0.6, true)
 	_say(a["touched"] and not a["through"] and a["asked"] and a["speed"] < 0.6 and _stands(slow) and not city.broken_things.has(slow[0]),
 		"K2 at 2.0 m/s: touched it %s, went past %s, its nose %.2f m past the post, its speed after %.2f m/s, the thing stands %s" % [a["asked"], a["through"], a["past"], a["speed"], _stands(slow)])
+	print("KNOCK note: K2 %d touches at once at the most" % a["touches"])
 	print("KNOCK note: K2 step by step: %s" % [a["log"]])
 	var side: Vector3 = Vector3.UP.cross(fast[4]) * 6.0
 	var folk: Array = []
@@ -103,6 +110,7 @@ func run(m: Node) -> void:
 	_say(said.all(func(w): return w in ["look", "back_off"]), "K8 two people 6 m off: %s" % [said])
 	for f in folk:
 		f.queue_free()
+	print("KNOCK K4 asking every car whether its list is full: %.3f ms a step for %d vehicles" % [float(city.knock.told.get("ask_us", 0.0)) / 1000.0, int(city.knock.told.get("ask_cars", 0))])
 	print("KNOCK K4 the swap: %.2f ms at the most in its step; a square's list made in %.2f ms at the most" % [city.knock.told["swap_ms_most"], city.knock.told["list_ms_most"]])
 	if city.broken_things.has(fast[0]):
 		# Left and come back to: put back from memory, then, with nothing kept there, from its file.
@@ -143,6 +151,8 @@ func run(m: Node) -> void:
 	await _close_pair()
 	await _one_of_each(fast[2].origin)
 	await _no_model(runs[2])
+	await _told_each_time(slow)
+	await _many(10)
 	if OS.get_cmdline_user_args().has("--knock-alone"):
 		print("KNOCK note: K6, the guest's half, NOT RUN (--knock-alone): unknown, not a pass")
 		_end()
@@ -160,6 +170,35 @@ func run(m: Node) -> void:
 			await _wait(1.0)
 			t += 1.0
 	_end()
+
+
+## K14: every time a car comes to stand against the post it is told of it, though its belly on the ground fills its list.
+func _told_each_time(one: Array) -> void:
+	await _up_again(one)
+	await _be(one[2].origin - one[4] * 9.2, one[3])
+	var looked: int = city.knock.told.get("looked_up", 0)
+	var deaf: Array = []
+	var full := 0
+	for i in 12:
+		var a := await _drive(one, 2.0, 0.6, true)
+		full = maxi(full, int(a["touches"]))
+		if not a["asked"] or not _stands(one):
+			deaf.append(a["at_it"][-1] if not a["at_it"].is_empty() else "never reached it")
+	_say(deaf.is_empty() and full >= 16, "K14 12 times against the same one at 2 m/s: %d times not told of it %s; %d touches at the most, looked for otherwise %d times" % [deaf.size(), deaf, full, int(city.knock.told.get("looked_up", 0)) - looked])
+
+
+## K11: ten of the kind, each at a steady 9 m/s from wherever a car can come (over a kerb too): none stops it.
+func _many(most: int) -> void:
+	var runs := await _runs(most)
+	var stopped: Array = []
+	var fullest := 0
+	for one in runs:
+		await _be(one[2].origin - one[4] * 9.2, one[3])
+		var a := await _drive(one, 9.0, 2.0, true)
+		fullest = maxi(fullest, int(a["touches"]))
+		if _stands(one) or not a["through"]:
+			stopped.append("%s: %s" % [one[0], a["log"]])
+	_say(runs.size() >= mini(most, 6) and stopped.is_empty(), "K11 %d of them at a steady 9 m/s: %d stopped the car; %d touches at once at the most %s" % [runs.size(), stopped.size(), fullest, stopped])
 
 
 ## The keys of a square's things that have their box under this root.
@@ -362,6 +401,150 @@ func _picture(one: Array) -> void:
 	get_tree().quit()
 
 
+## How often a car is not told of the post it runs into: 20 tries at 2 m/s against one that stands, ten signs at each of
+## 5, 10, 20 and 30 m/s; then the other readers of a car's touches in the same run: people run down, a wooden fence, a wall (=fence: only these last two).
+func _survey(fence_only := false) -> void:
+	var runs := await _runs(2 if fence_only else 41)
+	print("KNOCK survey: %d of them with a clear run; a car is told of %s touches at the most" % [runs.size(), "16" if Knock.broke == "deaf" else "16, and looks where its list is full,"])
+	var slow: Array = runs.pop_front()             # (the one K2 drives at: the ground rises to the belly just before it)
+	await _be(slow[2].origin - slow[4] * 9.2, slow[3])
+	var deaf := 0
+	var full := 0
+	for i in (0 if fence_only else 20):
+		var a := await _drive(slow, 2.0, 0.6, true)
+		var end: Array = a["at_it"][-1] if not a["at_it"].is_empty() else [0, {}]
+		full = maxi(full, int(a["touches"]))
+		if not a["asked"]:
+			deaf += 1
+			print("KNOCK survey: at 2 m/s, try %d: not told of it; standing against it, %d touches, whose: %s" % [i + 1, end[0], end[1]])
+		elif i < 3:
+			print("KNOCK survey: at 2 m/s, try %d: told of it; standing against it, %d touches, whose: %s" % [i + 1, end[0], end[1]])
+	if not fence_only:
+		print("KNOCK survey: at 2 m/s %d of 20 not told of it; %d touches at the most" % [deaf, full])
+	# The same one, put up again after each try: the car comes at it with its belly on the ground.
+	for speed: float in ([] if fence_only else [4.0, 5.0, 10.0, 20.0, 30.0]):
+		var dead := 0
+		var unheard := 0
+		full = 0
+		for i in 10:
+			var a := await _drive(slow, speed, 2.0 + 0.2 * i, true)
+			full = maxi(full, int(a["touches"]))
+			if not a["asked"]:
+				unheard += 1
+			if _stands(slow) or a["past"] < 1.0:
+				dead += 1
+				print("KNOCK survey: at %.0f m/s, try %d at the same one, stopped the car: told of it %s, hurt %.1f; its touches there: %s; %s" % [speed, i + 1, a["asked"], a["hurt"], a["at_it"].slice(0, 5), a["log"]])
+			await _up_again(slow)
+		print("KNOCK survey: at %.0f m/s at the same one %d of 10 stopped the car, %d not told of it; %d touches at the most" % [speed, dead, unheard, full])
+	for speed: float in ([] if fence_only else [5.0, 10.0, 20.0, 30.0]):
+		var tries := 0
+		var dead := 0
+		full = 0
+		for i in 10:
+			if runs.is_empty():
+				break
+			var one: Array = runs.pop_front()
+			if not _stands(one):
+				await _be(one[2].origin - one[4] * 9.2, one[3])
+			if not _stands(one):
+				continue
+			await _be(one[2].origin - one[4] * 9.2, one[3])
+			var a := await _drive(one, speed, 2.0, true)
+			tries += 1
+			full = maxi(full, int(a["touches"]))
+			if _stands(one) or a["past"] < 1.0:
+				dead += 1
+				print("KNOCK survey: at %.0f m/s %s stopped the car: told of it %s, hurt %.1f; its touches there: %s; %s" % [speed, one[0], a["asked"], a["hurt"], a["at_it"].slice(0, 6), a["log"]])
+		print("KNOCK survey: at %.0f m/s %d of %d stopped the car; %d touches at the most" % [speed, dead, tries, full])
+	# People: is somebody on the pavement run down each time?
+	var missed := 0
+	full = 0
+	for i in (0 if fence_only else 10):
+		var stand: Vector3 = _land(slow[2].origin - slow[4] * 1.2) + Vector3.UP
+		var n: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), stand), "path": [stand], "transient": true, "armed": false})
+		n.set("_dive_till", INF)
+		var a := await _drive([slow[0], kind, Transform3D(Basis(), n.global_position - Vector3.UP), slow[3], slow[4]], 10.0, 4.0)
+		full = maxi(full, int(a["touches"]))
+		if is_instance_valid(n):
+			if float(n.last_run_down) <= 0.0 and not n.dead:
+				missed += 1
+			n.queue_free()
+		await _wait(0.2)
+	if not fence_only:
+		print("KNOCK survey: people run down at 10 m/s: %d of 10 not hurt; %d touches at the most" % [missed, full])
+	# A wooden fence, the one other thing that has to be heard to give way: a length of one put up at the same place.
+	if _stands(slow):
+		city.break_thing(slow[0], 0, kind, slow[2].origin)
+	await _wait(0.5)
+	for speed: float in [5.0, 10.0]:
+		missed = 0
+		full = 0
+		for i in 10:
+			var f := _fence_at(slow)
+			var a := await _drive(slow, speed, 2.0, true)
+			full = maxi(full, int(a["touches"]))
+			if f.health > 0.0:
+				missed += 1
+				print("KNOCK survey: a fence stopped the car at %.0f m/s, try %d: %s" % [speed, i + 1, a["at_it"].slice(0, 4)])
+			f.free()
+		print("KNOCK survey: a wooden fence at %.0f m/s: %d of 10 stopped the car; %d touches at the most" % [speed, missed, full])
+	# And a wall there: a crash's harm is measured from the same touches.
+	missed = 0
+	full = 0
+	var harms: Array = []
+	for i in 10:
+		var f := _fence_at(slow)
+		f.set_script(null)
+		var a := await _drive(slow, 12.0, 2.0)
+		full = maxi(full, int(a["touches"]))
+		harms.append(snappedf(a["hurt"], 0.1))
+		if a["hurt"] < 0.5 and a["past"] < 1.0:
+			missed += 1
+		f.free()
+	print("KNOCK survey: a wall there at 12 m/s: %d of 10 stopped the car dead with no harm; the harm each time %s; %d touches at the most" % [missed, harms, full])
+	print("KNOCK: PASS (a measure: nothing judged)")
+	get_tree().quit()
+
+
+## Puts one that was knocked down up again, and takes its loose one away.
+func _up_again(one: Array) -> void:
+	for t in _twins():
+		if str(t.get_meta("data", {}).get("knocked", "")) == one[0]:
+			t.queue_free()
+	if not _stands(one):
+		city.broken_things.erase(one[0])
+		var body: Node = city.cells[one[3]]["root"].get_node("Street")
+		for s in Mods.data("street")[kind].get("solid", []):
+			var cs := CollisionShape3D.new()
+			var b := BoxShape3D.new()
+			b.size = Vector3(s["size"][0], s["size"][1], s["size"][2])
+			cs.shape = b
+			var pos: Array = s.get("pos", [0, float(s["size"][1]) * 0.5, 0])
+			cs.transform = (one[2] as Transform3D).translated(-city.origin(one[3])).orthonormalized() * Transform3D(Basis(), Vector3(pos[0], pos[1], pos[2]))
+			body.add_child(cs)
+	await _wait(0.2)
+
+
+## A length of wooden fence put up across the way at one's place, as core/square.gd puts its own up.
+func _fence_at(one: Array) -> StaticBody3D:
+	var f := StaticBody3D.new()
+	f.set_script(preload("res://core/street_piece.gd"))
+	f.name = "FenceTry"
+	f.key = "0,0,99999"
+	f.thing_id = "base:fence"
+	f.health = 45.0
+	f.city = city
+	var cs := CollisionShape3D.new()
+	var b := BoxShape3D.new()
+	b.size = Vector3(2.4, 1.1, 0.1)
+	cs.shape = b
+	cs.position.y = 0.55
+	f.add_child(cs)
+	main.add_child(f)
+	f.global_transform = Transform3D(Basis(Vector3.UP, atan2(one[4].x, one[4].z)), one[2].origin)
+	return f
+
+
 func _count() -> void:
 	var by := {}              # kind -> [on each square that has any]
 	var all: Array = []
@@ -512,18 +695,30 @@ func _drive(one: Array, speed: float, gap: float, held := false) -> Dictionary:
 	var past := -INF
 	var met := -1
 	var after := 0.0
+	var most_on := 0
+	var at_it: Array = []
 	for i in 180:
 		if held and city.knock.told["asked"] == asked and past < 1.0:  # (nobody is at the wheel: it would roll to a stop short of it)
 			car.linear_velocity = Vector3(way.x * speed, car.linear_velocity.y, way.z * speed)
 		await get_tree().physics_frame
 		past = maxf(past, (car.global_position - at).dot(way) + half)
+		var state := PhysicsServer3D.body_get_direct_state(car.get_rid())
+		var now_on: int = state.get_contact_count() if state != null else 0
+		most_on = maxi(most_on, now_on)
+		if past > -0.12 and past < 0.3 and state != null:      # (its nose is at it: whose touches is it told of?)
+			var whose := {}
+			for c in now_on:
+				var other = state.get_contact_collider_object(c)
+				var called: String = String(other.name) if other != null else "?"
+				whose[called] = int(whose.get(called, 0)) + 1
+			at_it.append([now_on, whose])
 		if met < 0 and past > -0.1:
 			met = i
 		if met >= 0 and i == met + 60:
 			after = car.linear_velocity.length()
 		if i % 12 == 0 and log.size() < 16:
 			var on: Array = car.get_colliding_bodies().map(func(b): return "%s/%s" % [b.get_parent().name, b.name])
-			log.append("%.2f at %+.2f%s" % [car.linear_velocity.length(), (car.global_position - at).dot(way) + half, " on %s" % [on] if not on.is_empty() else ""])
+			log.append("%d touches, %.2f at %+.2f%s" % [now_on, car.linear_velocity.length(), (car.global_position - at).dot(way) + half, " on %s" % [on] if not on.is_empty() else ""])
 		if float(car.health) < health - 0.05 and not log.has("hurt"):
 			log.append("hurt")
 			log.append("%.1f harm at %+.2f, going %.1f, on %s" % [health - float(car.health), (car.global_position - at).dot(way) + half, car.linear_velocity.length(), car.get_colliding_bodies().map(func(b): return "%s/%s" % [b.get_parent().name, b.name])])
@@ -532,8 +727,9 @@ func _drive(one: Array, speed: float, gap: float, held := false) -> Dictionary:
 		elif kept == 0.0:
 			kept = car.linear_velocity.length() / maxf(before, 0.01)
 		touched = touched or city.knock.told["asked"] > asked or past > -0.12
-	var out := {"asked": city.knock.told["asked"] > asked, "touched": touched, "through": past > half * 2.0 + 0.3, "speed": car.linear_velocity.length(), "past": past, "after": after, "kept": kept, "hurt": health - float(car.health)}
+	var out := {"asked": city.knock.told["asked"] > asked, "touched": touched, "through": past > half * 2.0 + 0.3, "speed": car.linear_velocity.length(), "past": past, "after": after, "touches": most_on, "kept": kept, "hurt": health - float(car.health)}
 	out["log"] = log
+	out["at_it"] = at_it
 	car.queue_free()
 	await _wait(0.3)
 	return out
