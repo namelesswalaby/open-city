@@ -3,8 +3,11 @@ extends "res://tools/person_look.gd"
 ## sixty of each cost in one street. Solo region, in a window:
 ##     godot --path . --disable-vsync --audio-driver Dummy res://tools/person_row.tscn -- --solo --map=base:region --no-capture --look=stand,walk,sit,fall
 ## --look= stand, walk, fall (all in one row, out in the road where there is room), sit (each beside today's on the same bench),
-## crowd (sixty of today's, of each new kind, and of the new kinds mixed, in turn, twice each).
+## crowd (sixty of today's as the street mixes them, of each new kind, and of the new kinds mixed, in turn, twice each:
+## first put down one after another, then standing, then walking; in a window, and as the first thing a run does).
 ## --look-row= the new kinds, commas between. Everything else is tools/person_look.gd's. Ends PERSON_LOOK: DONE.
+const PaintedRig := preload("res://core/painted_rig.gd")
+const Shapes := preload("res://core/human_geometry.gd")
 var row := ["base:town_woman", "base:town_man", "base:town_older_woman"]
 var tag := ""                                        # in front of a picture's name
 var moved := false
@@ -72,7 +75,10 @@ func stand() -> void:
 
 func walk() -> void:
 	ready_row()
+	var from := spot
+	spot += face.cross(Vector3.UP).normalized() * 3.2    # further out: cars are parked in the kerb's lane where they walk
 	await super.walk()
+	spot = from
 
 
 func sit() -> void:
@@ -127,6 +133,79 @@ func measure() -> Dictionary:
 	return m
 
 
+func sixties() -> Array:
+	var kinds := [["today", ["base:pedestrian"]]]
+	for kind in row:
+		kinds.append([kind.get_slice(":", 1), [kind]])
+	kinds.append(["mixed", row])
+	return kinds
+
+
+## The steps the window really drew, for so many seconds: each one's length in milliseconds.
+func steps(secs: float) -> Array:
+	var out := []
+	var began := Time.get_ticks_usec()
+	var last := began
+	while last - began < secs * 1000000.0:
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_usec()
+		out.append((now - last) / 1000.0)
+		last = now
+	return out
+
+
+func said(of: Array) -> String:
+	if of.is_empty():
+		return "none"
+	var a := of.duplicate()
+	a.sort()
+	return "%d, middle %.1f ms, longest %.1f ms, %d of 12 ms or more" % [a.size(), a[int(a.size() / 2.0)], a[-1], a.filter(func(x): return x >= 12.0).size()]
+
+
+## Sixty of a kind put down one after another before the camera, 12 drawn steps between them. For each person: the longest
+## of those steps, and the time inside the call that puts them down. A body met for the first time in this run (one whose
+## shape was not in core/human_geometry.gd's or core/painted_rig.gd's store yet) is told apart from the later ones.
+func put_down(kinds: Array) -> void:
+	var side := face.cross(Vector3.UP).normalized()
+	look(spot + face * 9.5 + Vector3.UP * 4.2, spot + Vector3.UP * 0.6, 50.0)
+	await get_tree().create_timer(12.0).timeout
+	for turn in 2:
+		for kind in kinds:
+			var before: Dictionary = await measure()
+			var idle: Array = await steps(5.0)
+			var people := []
+			var firsts := {"step": [], "call": []}
+			var later := {"step": [], "call": []}
+			for i in 60:
+				var at: Vector3 = spot + side * ((i % 10) - 4.5) * 0.95 - face * (int(i / 10.0) - 2.5) * 1.1
+				var which: String = kind[1][i % kind[1].size()]
+				var had: int = Shapes.cache.size() + PaintedRig.skins.size()
+				await RenderingServer.frame_post_draw
+				var last := Time.get_ticks_usec()
+				var w := person(which, at, i if which == "base:pedestrian" else 1)
+				var call_ms := (Time.get_ticks_usec() - last) / 1000.0
+				w.rotation.y = atan2(face.x, face.z)
+				people.append(w)
+				var longest := 0.0
+				for n in 12:
+					await RenderingServer.frame_post_draw
+					var now := Time.get_ticks_usec()
+					longest = maxf(longest, (now - last) / 1000.0)
+					last = now
+				var into: Dictionary = firsts if Shapes.cache.size() + PaintedRig.skins.size() > had else later
+				into.step.append(longest)
+				into.call.append(call_ms)
+				w.set_physics_process(false)             # (only the one being put down is awake)
+				w.freeze = true
+			var after: Dictionary = await measure()
+			print("PERSON_LOOK putdown %s turn %d: idle steps before: %s; body met for the first time: longest step each: %s; the call: %s; body met before: longest step each: %s; the call: %s; load before %s, after %s" % [
+				kind[0], turn + 1, said(idle), said(firsts.step), said(firsts.call), said(later.step), said(later.call), before.load, after.load])
+			print("PERSON_LOOK putdown %s turn %d first bodies' steps: %s" % [kind[0], turn + 1, firsts.step.map(func(x): return snappedf(x, 0.1))])
+			for w in people:
+				w.queue_free()
+			await frames(60)
+
+
 ## Sixty of today's, sixty of each new kind and sixty of the new kinds mixed, in turn, twice each, in the same sixty places:
 ## standing before the camera, and walking 34 m off. Which model is drawn is the rig's own choice.
 func crowd() -> void:
@@ -134,13 +213,10 @@ func crowd() -> void:
 	Engine.max_fps = 0
 	var vp := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
-	var kinds := [["today", ["base:pedestrian"]]]
-	for kind in row:
-		kinds.append([kind.get_slice(":", 1), [kind]])
-	kinds.append(["mixed", row])
+	var kinds := sixties()
 	var side := face.cross(Vector3.UP).normalized()
 	var mid := spot
-	var today := pick_for(old_style)
+	await put_down(kinds)
 	for view in [["standing", 9.5, 4.2, false], ["walking", 34.0, 9.0, true]]:
 		look(mid + face * view[1] + Vector3.UP * view[2], mid + Vector3.UP * 0.6, 50.0)
 		await get_tree().create_timer(12.0).timeout      # until the city has finished arriving round this camera
@@ -151,7 +227,7 @@ func crowd() -> void:
 				for i in 60:
 					var at: Vector3 = mid + side * ((i % 10) - 4.5) * 0.95 - face * (int(i / 10.0) - 2.5) * 1.1
 					var which: String = kind[1][i % kind[1].size()]
-					var w := person(which, at, today if which == "base:pedestrian" else 1, -face * 80.0 if view[3] else Vector3.ZERO)
+					var w := person(which, at, i if which == "base:pedestrian" else 1, -face * 80.0 if view[3] else Vector3.ZERO)
 					w.rotation.y = atan2(-face.x, -face.z) if view[3] else atan2(face.x, face.z)
 					people.append(w)
 				await frames(50)
@@ -178,6 +254,7 @@ func crowd() -> void:
 					view[0], kind[0], turn + 1, far, drawn, m, empty, m.frame_ms - empty.frame_ms, m.render_cpu_ms - empty.render_cpu_ms, m.render_gpu_ms - empty.render_gpu_ms, m.calls - empty.calls, m.triangles - empty.triangles])
 				if turn == 0:
 					await shot("crowd_%s_%s" % [view[0], kind[0]])
+				print("PERSON_LOOK crowd %s %s run %d steps over 8 s with 60 there: %s" % [view[0], kind[0], turn + 1, said(await steps(8.0))])
 				for w in people:
 					w.queue_free()
 				await frames(30)
