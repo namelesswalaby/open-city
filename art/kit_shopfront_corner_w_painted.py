@@ -340,5 +340,5 @@ if __name__ == "__main__":
                     "Main Street kit, painted: the striped corner of 1896, its side street on its left. `wall` takes the game's tint; outside 2 "
                     "surfaces, its room 1 in a part of its own (`inside`), one 1024-wide image painted by its script.",
                     mirror=True, west=True, plugs=((-7.50, -7.16, 0.08, 4.45, -1.17, -0.23),),
-                    far={"jut": 0.58, "lip": 0.2, "faces": 2, "size": (512, 256), "crest": [(3.4, 7.55, PARA, 15.18, -0.37, 0.1), (7.13, 7.55, PARA, 15.18, -4.1, -0.37), (5.0, 7.55, 15.18, 15.56, -0.37, 0.1)]})
+                    far={"roof": ROOF, "jut": 0.58, "lip": 0.2, "faces": 2, "size": (512, 256), "crest": [(3.4, 7.55, PARA, 15.18, -0.37, 0.1), (7.13, 7.55, PARA, 15.18, -4.1, -0.37), (5.0, 7.55, 15.18, 15.56, -0.37, 0.1)]})
     M.pictures(n, 30, 15.5, 15.0, ("front", "back", "in", -6.05), side=-1)

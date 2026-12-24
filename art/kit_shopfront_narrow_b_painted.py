@@ -229,5 +229,5 @@ if __name__ == "__main__":
     M.build_set(BASE, (30, 25, 20), paint, shape, WALL, ("front",), HIGH, 10.11,
                 "Main Street kit, painted: the Italianate of 1884. `wall`, the paint on its front, takes the game's tint; outside 2 "
                 "surfaces, its room 1 in a part of its own (`inside`), one image painted by its script.",
-                far={"jut": 0.60, "lip": 0.2, "crest": [(-1.35, 1.35, 10.11, 11.0, -0.05, 0.42)]})
+                far={"roof": ROOF, "jut": 0.60, "lip": 0.2, "crest": [(-1.35, 1.35, 10.11, 11.0, -0.05, 0.42)]})
     M.pictures(BASE + "_painted", 30, 11.0, 7.5, ("front", "back", "in", -0.55))

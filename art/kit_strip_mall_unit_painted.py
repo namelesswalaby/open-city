@@ -393,7 +393,7 @@ if __name__ == "__main__":
         nm = M.build_set(BASE, (11,), paint_as(tail), shape, KINDS[tail]["wall"], ("front",), 4.18, TOP,
                          "A strip mall's shop, painted, one of four that stand side by side in any order: 6.00 m wide with nothing past it. One surface "
                          "outside, its room 1 in a part of its own (`inside`), one image painted by its script. The sign band is blank.",
-                         tail=tail, usual=11, far={"jut": 0, "lip": 1.72, "size": (256, 128), "crest": [(W, E, SOFFIT, 3.45, 0.0, 2.24)]})
+                         tail=tail, usual=11, far={"roof": ROOF, "jut": 0, "lip": 1.72, "size": (256, 128), "crest": [(W, E, SOFFIT, 3.45, 0.0, 2.24)]})
         M.pictures(nm, 11, 4.98, 6.0, ("front", "back"))
     if only is None:
         for glass in M.KINDS:

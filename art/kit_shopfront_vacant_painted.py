@@ -268,5 +268,5 @@ if __name__ == "__main__":
     M.KINDS = (False,)                                       # papered and shut: nothing to see into
     M.build_set(BASE, (30, 20), paint, shape, WALL, ("front", "brick"), HIGH, PARA,
                 "Main Street kit, painted: the empty shop of 1892. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of "
-                "its own (`inside`), one image painted by its script.", far={"jut": 0.40, "lip": 0.4})
+                "its own (`inside`), one image painted by its script.", far={"roof": ROOF, "jut": 0.40, "lip": 0.4})
     M.pictures(BASE + "_painted", 30, 8.8, 7.5, ("front", "back"))
