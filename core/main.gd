@@ -466,7 +466,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest":
+		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest" or arg == "--lowsolid":
 			Net.no_capture = true
 		elif arg == "--bigriver":
 			Net.no_capture = true
@@ -1950,6 +1950,10 @@ func _ready() -> void:
 			var oxwater_tool: Node = load("res://tools/oxgate_water.gd").new()
 			add_child(oxwater_tool)
 			oxwater_tool.run(self)
+		elif arg == "--lowsolid":        # check (host alone): a car at the medical offices' north front and the low solids of the town squares (tools/low_solid.gd; with --map=base:region), then quit
+			var low_solid_tool: Node = load("res://tools/low_solid.gd").new()
+			add_child(low_solid_tool)
+			low_solid_tool.run(self)
 		elif arg == "--oxarm":           # check: Oxgate's smaller arm of water as far as it is dug, played: no reef, the banks, a boat up it and back, swimmers out (tools/oxgate_arm.gd; with --map=base:region), then quit
 			var oxarm_tool: Node = load("res://tools/oxgate_arm.gd").new()
 			add_child(oxarm_tool)
