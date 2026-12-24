@@ -5,9 +5,10 @@ extends Node
 ##   B2 after it, that lamp's beam is dark, its other one bright, and every beam of the other three is still bright
 ##   B3 the mesh was read back from the graphics card once on this machine, however many cars were made (a count, so it holds headless
 ##      too; the 0.9 ms a lamp it cost showed only in a window)
-##     -- --host --beams [--beams-break=town|own] --port=N     and     -- --join=127.0.0.1 --beams [the same] --port=N
+##   B4 all beams of the four are the very same mesh, not one like it each
+##     -- --host --beams [--beams-break=town|own|copy] --port=N     and     -- --join=127.0.0.1 --beams [the same] --port=N
 ## --beams-break=town: the lamp shot out spoils the shape all cars share; =own: every beam has a mesh of its own, read back, as before
-## 2026-12-24. Each must FAIL. In a window --beams-shots leaves .test/beams/{whole,shot}[_own].png.
+## 2026-12-24; =copy: a copy each, never read back. Each must FAIL. In a window --beams-shots leaves .test/beams/{whole,shot}[_own].png.
 ## Ends BEAMS: PASS or FAIL.
 
 const CarLights := preload("res://core/car_lights.gd")
@@ -19,16 +20,16 @@ const LAMP := "headlight_l"
 var main: Node
 var who := ""
 var fails := PackedStringArray()
-var broken := ""
+var broken: Array = []                # the made faults asked for (the sweep asks for all at once)
 
 
 func run(m: Node) -> void:
 	main = m
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--beams-break="):
-			broken = arg.get_slice("=", 1)
-	CarLights.break_own = broken == "own"
-	CarLights.break_town = broken == "town"
+			broken += [arg.get_slice("=", 1)]
+	CarLights.break_own = "own" in broken
+	CarLights.break_town = "town" in broken
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	who = "host" if multiplayer.is_server() else "guest"
@@ -58,6 +59,10 @@ func run(m: Node) -> void:
 		fails.append("only %d of the %d cars came" % [cars.size(), STAND.size()])
 		_end()
 		return
+	if "copy" in broken:
+		for v: Node in cars:
+			for c: Array in v.lights_look.cones:
+				c[0].mesh = c[0].mesh.duplicate()
 	await _wait(1.5)
 	var all: Array = cars.map(func(v: Node) -> Array: return _bright(v))
 	print("BEAMS %s: before: %s" % [who, _words(cars, all)])
@@ -82,6 +87,13 @@ func run(m: Node) -> void:
 			fails.append("%s %d went dark with another car's lamp" % [cars[i].def_id, i])
 	await _shoot(home, "shot")
 	print("BEAMS %s: meshes read back from the graphics card for beams: %d, for %d beams on these four" % [who, CarLights.read_back, all.reduce(func(a: int, l: Array) -> int: return a + l.size(), 0)])
+	var shapes := {}
+	for v: Node in cars:
+		for c: Array in v.lights_look.cones:
+			shapes[c[0].mesh.get_instance_id()] = true
+	print("BEAMS %s: these four have %d shape%s between them" % [who, shapes.size(), "" if shapes.size() == 1 else "s"])
+	if shapes.size() != 1:
+		fails.append("the four cars have %d beam shapes, one is enough" % shapes.size())
 	if CarLights.read_back != 1:
 		fails.append("a mesh was read back %d times, once is enough" % CarLights.read_back)
 	_end()
@@ -137,7 +149,7 @@ func _shoot(home: Vector3, name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var dir := ProjectSettings.globalize_path("res://").path_join(".test/beams")
 	DirAccess.make_dir_recursive_absolute(dir)
-	get_viewport().get_texture().get_image().save_png(dir.path_join(name + ("_own" if broken == "own" else "") + ".png"))
+	get_viewport().get_texture().get_image().save_png(dir.path_join(name + ("_own" if "own" in broken else "") + ".png"))
 	cam.queue_free()
 
 

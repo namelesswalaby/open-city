@@ -7,7 +7,7 @@ extends Node
 ##   H2 there was something to hand over: at least LEAST in all, some of them for the guest's ring alone
 ##   H3 at each moved step too (the first look after the host was moved is one of them)
 ##   H4 on each machine a car that was handed over stands where that machine last had the far car, within what it drives meanwhile
-##     -- --host --handnear [--handnear-break=tight] --map=base:region --port=N   and   -- --join=127.0.0.1 --handnear --map=base:region --port=N
+##     -- --host --autotest=hand_near [--handnear-break=tight] --map=base:region --port=N   and   -- --join=127.0.0.1 --autotest=hand_near --map=base:region --port=N
 ## --handnear-break=tight: the bound leaves out how far a car and a player come before the next look. It must FAIL.
 ## It prints what each of the two looks took, in script; a look through all is timed in the same moment. Ends HANDNEAR: PASS or FAIL.
 
