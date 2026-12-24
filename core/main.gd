@@ -1126,6 +1126,10 @@ func _ready() -> void:
 			var qr_tool: Node = load("res://tools/quarry_ride.gd").new()
 			add_child(qr_tool)
 			qr_tool.run(self)
+		elif arg == "--trainahead":      # check: the trains' room-ahead test, next train only and far ones on a beat: same answer over a lap, trains.gd's ms on open ground, far trains still apart when a player arrives (tools/train_ahead.gd), then quit
+			var tah_tool: Node = load("res://tools/train_ahead.gd").new()
+			add_child(tah_tool)
+			tah_tool.run(self)
 		elif arg == "--trainapart":      # check: trains never run into or through each other, every ride, one train held 60 s at a station, the clock run fast (tools/train_apart.gd; item 206), then quit
 			var ta_tool: Node = load("res://tools/train_apart.gd").new()
 			add_child(ta_tool)

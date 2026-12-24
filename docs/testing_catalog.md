@@ -443,6 +443,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--textsize` (`textsize`; `tools/text_size.gd`): Every text's height on screen at each window size and text size, and the window kept (item 216).
 - `--trackclear` (`trackclear`; `tools/track_clear.gd`): Check: nobody on the rails (item 208).
 - `--trainapart` (`train_apart`; `tools/train_apart.gd`): Trains never run into or through each other, every ride, one train held 60 s at a station, the clock run fast (item 206).
+- `--trainahead` (`train_ahead`; `tools/train_ahead.gd`): The trains' room-ahead test, the next train only and far trains on a beat: the same answer as every other train over a lap, every step ("same"); on the bisect's open ground S1, fewer room-ahead walks a step than trains, and `core/trains.gd`'s ms a step said and under `--trainahead-ms` (1.5; "open"); a far train closing on a held one still apart when a player arrives ("seen"). Made faults `--trainahead-break=all`, `=next`, `=slowbeat`; `=off` makes `train_apart` FAIL (trains ahead, 2026-12-23).
 - `--trainbeat` (`train_beat`; `tools/train_beat.gd`): A train looks for what is in its way every step only when a player is near it; the others on a beat (item 500; with --map=base:region).
 - `--trainer` (`trainer`; `tools/trainer.gd`): The one menu, worked by keys alone (item 357).
 - `--trainharm` (`trainharm`; `tools/train_harm.gd`): A train hits a person on the region, at speed and at a crawl, and what a guest sees (item 209).

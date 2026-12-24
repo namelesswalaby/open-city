@@ -56,6 +56,8 @@ The trains:
 | `cross_least` | metres | 30 | 30 | ... and is never shorter than this: where the station is near the end it reaches back under the train that has turned there (at no platform) |
 | `keep_apart` | metres | 80 | 80 | trains on one track keep this far apart: a train nearer the cars of one ahead of it on the track it is on or crossing onto is held (item 206) |
 | `let_go_apart` | metres | 100 | `keep_apart` | ... and let go once the gap has opened to this (more than `keep_apart`: it waits for room, not creeps a step at a time) |
+| `apart_near` | metres | 450 | 450 | within this of any player a train tests the room ahead of it every physics step; farther, on a beat (trains ahead, 2026-12-23) |
+| `apart_beat` | seconds | 0.25 | 0.25 | ... the beat, on the trains' clock: a far train is held up to this much travel late (5.5 m at 22 m/s), well inside `keep_apart` |
 | `door_hold` | seconds | 4.0 | 4.0 | doors held open for somebody in the doorway |
 | `plough_over` | kg | 8000 | 8000 | lighter than this, a train ploughs through it; heavier, it stops short |
 | `patience` | seconds | 8.0 | 8.0 | how long it waits at something heavy before crawling |

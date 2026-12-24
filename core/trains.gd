@@ -148,6 +148,8 @@ func _ready() -> void:
 			break_round = true
 		elif arg == "--trainbeat-break":
 			break_beat = true
+		elif arg.begins_with("--trainahead-break="):
+			break_ahead = arg.get_slice("=", 1)
 		elif arg == "--stepcost-break=walk":
 			break_walk = true
 		elif arg == "--stepcost-break=skip":
@@ -449,6 +451,15 @@ func train_at(line: String, n: int, t: float = NAN, late: float = NAN) -> Dictio
 ## also turns this off: the trains as before.) Nothing that is given an answer may change it.
 var _step_on := false
 var _step_at: Dictionary = {}
+## Trains ahead (2026-12-23): in the step, each line's trains in their order round the circuit, worked out once a line:
+## line -> {n: the train next ahead of n}. clear_ahead tests that one train, not every other (n, not n²).
+var _step_next: Dictionary = {}
+var _apart_looked: Dictionary = {}  # "line/n" -> the clock when a train last looked who is near and tested the room ahead (_apart_now)
+var _apart_near: Dictionary = {}    # "line/n" -> whether a player was within apart_near at that look
+var break_ahead := ""               # made faults (--trainahead-break=, tools/train_ahead.gd): "all" every train against every other, every
+                                    # step, near or far, as before; "next" the train after the next is tested; "slowbeat" a far train tests
+                                    # once a day (never, in a check); "off" no train tests the room ahead at all (tools/train_apart.gd must FAIL)
+var apart_stats := {"near": 0, "far": 0, "far_skipped": 0, "pairs": 0}   # pairs: _clear_between walks for the room ahead (tools/train_ahead.gd counts them a step)
 
 
 func _train_at(line: String, n: int, t: float, late: float) -> Dictionary:
@@ -585,6 +596,7 @@ func _lates(line: String) -> Array:
 
 func _send(line: String, l: Array) -> void:
 	_step_at.clear()
+	_step_next.clear()
 	var all: Dictionary = Net.shared.get("trains", {}).duplicate(true)
 	all[line] = l
 	Net.share("trains", all)
@@ -652,6 +664,7 @@ func _physics_process(delta: float) -> void:
 	var eye_up: bool = is_finite(eye.x) and lines.under_at(eye + Vector3.UP * 0.9).is_empty()
 	_step_on = not break_walk
 	_step_at.clear()
+	_step_next.clear()
 	for line: String in circuits:
 		var c: Dictionary = circuits[line]
 		var reach := float(c["car"]["reach"]) + float(c["h"])
@@ -677,7 +690,7 @@ func _physics_process(delta: float) -> void:
 					if is_instance_valid(r):
 						r.queue_free()
 				riders.erase(key)
-			if multiplayer.is_server() and _meet(line, n, at):
+			if multiplayer.is_server() and _meet(line, n, at, place):
 				at = train_at(line, n, posed_t)       # (held or let go this step: put where the word says)
 			if shown.has(key):
 				_pose(line, at, shown[key])
@@ -685,6 +698,7 @@ func _physics_process(delta: float) -> void:
 					_board_loose(shown[key], absf(float(at["v"])) > 0.05)
 	_step_on = false
 	_step_at.clear()
+	_step_next.clear()
 	if multiplayer.is_server():
 		_police_in -= delta
 		if _police_in <= 0.0:
@@ -738,7 +752,7 @@ func _pose(line: String, at: Dictionary, bodies: Array) -> void:
 # Nothing here moves a train: it is held and let go by the shared word, as L5 made it.
 
 ## True when this step held or let go the train.
-func _meet(line: String, n: int, at: Dictionary) -> bool:
+func _meet(line: String, n: int, at: Dictionary, place: Vector3) -> bool:
 	var c: Dictionary = circuits[line]
 	var form: Dictionary = lines.list[line]["form"]
 	var key := "%s/%d" % [line, n]
@@ -755,10 +769,11 @@ func _meet(line: String, n: int, at: Dictionary) -> bool:
 				return _door_wait(line, n, at, c, form, m, t)
 			_:
 				var go_at := maxf(float(form.get("let_go_apart", form.get("keep_apart", 80.0))), float(form.get("keep_apart", 80.0)))
-				if _room_ahead(line, n, c, go_at) >= go_at:
+				if _apart_now(key, place, t, form) and _room_ahead(line, n, c, go_at) >= go_at:
 					return _go(line, n)
 				return false
-	if int(c["n"]) > 1 and _room_ahead(line, n, c, float(form.get("keep_apart", 80.0))) < float(form.get("keep_apart", 80.0)):
+	if int(c["n"]) > 1 and _apart_now(key, place, t, form) \
+			and _room_ahead(line, n, c, float(form.get("keep_apart", 80.0))) < float(form.get("keep_apart", 80.0)):
 		meet_stats["apart_holds"] += 1
 		return _stop(line, n, "apart", t, 0.0)
 	if at.has("u") and str(at["station"]) != "":
@@ -809,6 +824,36 @@ func _look_now(line: String, n: int, at: Dictionary, t: float) -> bool:
 	return true
 
 
+## Trains ahead (2026-12-23): does this train test the room ahead of it this step? Within the line's `apart_near`
+## metres of any player (looked at once a beat), every step; farther, once every `apart_beat` seconds of the clock (the kind file's numbers:
+## 0.25 s is 5.5 m of a 22 m/s train, inside the 80 m it keeps apart). A far train has no cars to see; its hold comes
+## up to a beat late, so it stands up to a beat's travel nearer than a near one would, with nobody there to see.
+func _apart_now(key: String, place: Vector3, t: float, form: Dictionary) -> bool:
+	if break_ahead == "all":
+		return true
+	# (the step's own place for this train, and who is near looked at once a beat, not every step: the look round
+	# the players for every train, every step, cost about what the walks it saved)
+	var beat := 86400.0 if break_ahead == "slowbeat" else float(form.get("apart_beat", 0.25))
+	var last := float(_apart_looked.get(key, -INF))
+	if t - last < beat and t >= last:
+		if _apart_near.get(key, false):
+			apart_stats["near"] += 1
+			return true
+		apart_stats["far_skipped"] += 1
+		return false
+	_apart_looked[key] = t
+	var near := false
+	if main.get("players") != null:
+		var near_m := float(form.get("apart_near", 450.0))
+		for p: Node in main.players.get_children():
+			if p is Node3D and (p as Node3D).global_position.distance_to(place) < near_m:
+				near = true
+				break
+	_apart_near[key] = near
+	apart_stats["near" if near else "far"] += 1
+	return true
+
+
 func _stop(line: String, n: int, why: String, t: float, dir: float) -> bool:
 	hold(line, n)
 	meets["%s/%d" % [line, n]] = {"why": why, "since": t, "dir": dir}
@@ -831,6 +876,8 @@ func _gap_ahead(line: String, n: int, c: Dictionary) -> float:
 ## Item 206: the room ahead of train n, the less of the gap round the circuit to the next train and the
 ## clear track ahead of its front (clear_ahead: any train ahead of it on the track it is on or will be on).
 func _room_ahead(line: String, n: int, c: Dictionary, keep: float) -> float:
+	if break_ahead == "off":
+		return INF
 	var room := _gap_ahead(line, n, c)
 	if break_round:
 		return room
@@ -843,7 +890,60 @@ func _room_ahead(line: String, n: int, c: Dictionary, keep: float) -> float:
 ## counts the way round each end, so a train coming in crossed over onto the track the one going out was
 ## still leaving on, and they met head on in the crossover with the round gap near 100 m. A train behind
 ## on the circuit is never waited for (it waits for this one), so two trains never wait for each other.
+## Trains ahead (2026-12-23): only the next train ahead round the circuit is tested. On a line's two tracks, with a
+## crossover at each end, the order round the circuit is the order along the way each train is going, so the first
+## train that can stand in n's way is the next one ahead (tools/train_ahead.gd's "same" compares the two over a lap).
 func clear_ahead(line: String, n: int, look: float, t: float = NAN) -> float:
+	if break_ahead == "all":
+		return _clear_ahead_all(line, n, look, t)
+	var c: Dictionary = circuits[line]
+	var k := _next_ahead(line, n, t)
+	if k >= 0 and break_ahead == "next":
+		k = _next_ahead(line, k, t)
+	if k < 0 or k == n:
+		return INF
+	var span := float(c["a1"]) - float(c["a0"])
+	var me := train_at(line, n, t)
+	var at := train_at(line, k, t)
+	if fposmod(_round_at(c, at) - _round_at(c, me), 2.0 * span) >= span:
+		return INF                       # (behind this one on the circuit)
+	apart_stats["pairs"] += 1
+	return _clear_between(c, me, at, look)
+
+
+## The train next ahead of n round the circuit (-1 with one train): in the step from the line's order, sorted once.
+func _next_ahead(line: String, n: int, t: float = NAN) -> int:
+	var c: Dictionary = circuits[line]
+	var count := int(c["n"])
+	if count < 2:
+		return -1
+	if _step_on and is_nan(t):
+		var order: Dictionary = _step_next.get(line, {})
+		if order.is_empty():
+			var rs: Array = []
+			for k in count:
+				rs.append([_round_at(c, train_at(line, k)), k])
+			rs.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+			for i in count:
+				order[rs[i][1]] = rs[(i + 1) % count][1]
+			_step_next[line] = order
+		return order[n]
+	var span2 := 2.0 * (float(c["a1"]) - float(c["a0"]))
+	var mine := _round_at(c, train_at(line, n, t))
+	var best := -1
+	var gap := INF
+	for k in count:
+		if k == n:
+			continue
+		var g := fposmod(_round_at(c, train_at(line, k, t)) - mine, span2)
+		if g < gap:
+			gap = g
+			best = k
+	return best
+
+
+## Before 2026-12-23: every other train ahead on the circuit tested (n² a step). Kept for the check and the made fault.
+func _clear_ahead_all(line: String, n: int, look: float, t: float = NAN) -> float:
 	var c: Dictionary = circuits[line]
 	var span := float(c["a1"]) - float(c["a0"])
 	var me := train_at(line, n, t)
@@ -855,6 +955,7 @@ func clear_ahead(line: String, n: int, look: float, t: float = NAN) -> float:
 		var at := train_at(line, k, t)
 		if fposmod(_round_at(c, at) - mine, 2.0 * span) >= span:
 			continue                     # (behind this one on the circuit)
+		apart_stats["pairs"] += 1
 		best = minf(best, _clear_between(c, me, at, look))
 	return best
 
