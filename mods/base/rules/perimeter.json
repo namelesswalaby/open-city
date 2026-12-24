@@ -20,9 +20,11 @@
     "road_clear": 60.0
   },
   "_about_beam": "Item 487: at sea and in the air. kinds: which craft it holds, each with its own stretches of edge (as the treeline's: side, from, to): sea is a vehicle whose file has boat, air one whose file has flight. A craft within lock_at metres of the edge (or past it) on one of its kind's stretches is locked by the host and drawn pull metres back in from where it was locked (straight in from that side), at speed metres a second, held at its height in the air; it is let go there (within let_go metres) or after most seconds. A craft let go is not locked again for free_for seconds. Every machine shows a Planetary ship ship_high metres over the craft (a disc ship_wide across and ship_thick deep, ship_color, its underside lit lamp_color) and the beam, a column beam_wide across from the ship down to the craft (beam_color, its alpha the share seen), and plays hum (a swappable sound file, again and again while held; loudness is the 3D unit size, heard to hum_reach metres). The machine that moves the craft (the host, or a guest for its own) draws it.",
+  "_about_sea": "A boat is only ever where there is water, so the sea's stretches are the whole of each side: wherever water meets the map's edge (the lake along the south, the big river out past the west, the sea in the east) a boat that comes within lock_at of it is held and drawn back, and no number here names a place the water happens to be today. (Before Iteration 1052 the one stretch was a 200 m strip of the east side, and the lake's boats sailed off the map.)",
   "beam": {
     "kinds": {
-      "sea": {"stretches": [{"side": "east", "from": -3500.0, "to": -3300.0}]},
+      "sea": {"stretches": [{"side": "east", "from": -10500.0, "to": 10500.0}, {"side": "south", "from": -10500.0, "to": 10500.0},
+                            {"side": "west", "from": -10500.0, "to": 10500.0}, {"side": "north", "from": -10500.0, "to": 10500.0}]},
       "air": {"stretches": [{"side": "north", "from": -10100.0, "to": 10000.0}, {"side": "south", "from": -10100.0, "to": 10000.0},
                             {"side": "west", "from": -10500.0, "to": 10400.0}, {"side": "east", "from": -10500.0, "to": 10400.0}]}
     },

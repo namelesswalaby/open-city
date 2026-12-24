@@ -87042,6 +87042,22 @@ faces and the small gaps.
 
 **Backlog**, after this:
 - The six Branches records, after Oxgate; the makers read the model's materials, not `roles` (the edge maker first).
+## Iteration 1079 (2026-12-23 21:32): a boat is held at every edge that water meets, not one strip of the east
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.960
+
+**What changed.** A boat now meets the end of the map the way a car and a helicopter do. The perimeter's beam held a boat only along 200 m of the east side (`mods/base/rules/perimeter.json`, `beam.kinds.sea.stretches`), so the lake's boats sailed off the south edge, and the big river's boats would have gone off the west one. A boat is only ever on water, so the sea's stretches are now the whole of each of the four sides: wherever water meets the edge, today or after the river digger's next piece, a boat within 15 m of it is held, the Planetary ship, beam and hum come over it on every machine, and it is drawn 150 m back in, as it was in the east. No number names a place the water happens to be. Nothing in `core/` changed: it is the same rule and the same data the east strip used.
+
+`tools/perimeter.gd` finds the water from the map (`_wet_spot`: along each side, 60 m in, every 100 m, the middle of the longest run 1.2 m deep or more, the corners' last 1000 m left out) and runs the boat verdicts B1 to B3 at every side that has some: east (-3400), south (x -5700, the lake), west (z -9200) and north (none, printed and skipped). The guest's boat G7 and G8 now run at the south edge. `--perimeter-break=edges` (in `mods/base/scripts/perimeter.gd`) puts the stretches back as they were and is in the sweep break list; the check's `secs` is 600 (was 300: four edges).
+
+**Verified.** `--perimeter` host and guest: `PERIMETER: PASS`, `PERIMETER guest: PASS`, B-east 14.8 m, B-south 14.8 m and 142 m back in 9.5 s, B-west likewise, G7 15.3 m and G8 145 m back at the south edge with the ship gone. With `--perimeter-break=edges` the south and west boats go 297 m past the edge, unheld, and B-south 1 to 3 and B-west 1 to 3 FAIL. Load check `LOAD fixed=311 roaming=77`, no ERROR, exit 0. `check_contributing` and the sweep file parse.
+
+**Not verified.** The sea north of the map (no water meets it), a boat at a corner (two edges at once: left out of the check), a boat meeting the edge sideways, and the river's west mouth once W3 digs it (it is read from the map, so the check should find it; not seen). Windows.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

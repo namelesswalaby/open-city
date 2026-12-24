@@ -24,7 +24,7 @@ extends Node
 ## its beam and its hum; the machine that moves the craft (the host, or a guest for its own) draws it in, so a
 ## guest's own boat, which it predicts, goes the same way the host's copy does.
 ##
-## Made faults (tools/perimeter.gd): --perimeter-break=grip (the strip leaves the tyres whole), =heat (it brings no
+## Made faults (tools/perimeter.gd): --perimeter-break=edges (a boat is held at one strip of the east side alone, as before Iteration 1052), =grip (the strip leaves the tyres whole), =heat (it brings no
 ## police), =idle (it is all made whether anyone is near or not), =rule (the rule's off is not heard), =warn (the
 ## treeline warns nobody), =rush (nobody comes out of the trees), =linger (they are never called off), =beam (no
 ## craft is locked), =pull (a craft locked is not drawn in), =hum (the beam is silent).
@@ -69,6 +69,9 @@ func _ready() -> void:
 	roads = conf.get("roads", {})
 	tree = conf.get("treeline", {})
 	beam = conf.get("beam", {})
+	if breaks.has("edges"):        # made fault: the sea's stretch as it was before Iteration 1052, a strip of the east side alone
+		beam = beam.duplicate(true)
+		beam["kinds"]["sea"]["stretches"] = [{"side": "east", "from": -3500.0, "to": -3300.0}]
 	Net.shared_changed.connect(_on_shared)
 
 

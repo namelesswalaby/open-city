@@ -153,7 +153,11 @@ func _host() -> void:
 		await _go_to(s)           # (back to the first, for R5)
 
 	await _treeline()
-	await _beam_host("sea", true)
+	for edge_side in ["east", "south", "west", "north"]:
+		if edge_side == "east" or _wet_spot(edge_side) != Vector3.INF:
+			await _beam_host("sea", true, edge_side)
+		else:
+			print("PERIMETER no open water meets the %s edge (read from the map): no boat to hold there" % edge_side)
 	await _beam_host("air", true)
 
 	Rules.set_value(RULE, false)
@@ -252,9 +256,14 @@ func _guest() -> void:
 ##   G8 its boat, which it predicts, is drawn back in "pull" metres from where it was locked.     (=pull)
 func _beam_guest() -> void:
 	var bm: Dictionary = per.beam
-	var st: Dictionary = bm["kinds"]["sea"]["stretches"][0]
-	var out: Vector3 = _side_out(str(st["side"]))
-	var spot: Vector3 = _side_spot(st, float(bm["lock_at"]) + 45.0)
+	var side := "south"      # (the lake's edge, where the water was not held before Iteration 1052; the east, if no water meets it)
+	if _wet_spot(side) == Vector3.INF:
+		side = "east"
+	var out: Vector3 = _side_out(side)
+	var spot: Vector3 = _wet_spot(side)
+	if spot == Vector3.INF:
+		_say(false, "G7 open water meets the %s edge" % side)
+		return
 	await _go_point(spot)
 	var wet: Vector3 = Buoyancy.find_water(main.city, spot, 1.2)
 	if wet == Vector3.INF:
@@ -287,7 +296,7 @@ func _beam_guest() -> void:
 	var show = per._shows.get(path)
 	var hum: AudioStreamPlayer3D = show.get_node_or_null("Hum") if show != null and is_instance_valid(show) else null
 	_say(per.held.has(path) and per.beam_seen["shown"] > shown and show.get_node_or_null("Beam") != null and hum != null and hum.stream != null and hum.playing,
-		"G7 its boat (driving %s) locked %.1f m from the edge; on its machine the ship, the beam and the hum (%s)" % [me.in_car, locked_in, hum != null and hum.stream != null and hum.playing])
+		"G7 its boat (driving %s) at the %s edge locked %.1f m from it; on its machine the ship, the beam and the hum (%s)" % [me.in_car, side, locked_in, hum != null and hum.stream != null and hum.playing])
 	while t < 60.0 and per.held.has(path):
 		await _wait(0.25)
 		t += 0.25
@@ -305,20 +314,28 @@ func _beam_guest() -> void:
 ##   B2 / C2 the ship, the beam and the hum are there, over it;                           (=hum)
 ##   B3 / C3 it is drawn "pull" metres back in (the aircraft at the height it was locked) and let go, the ship gone;  (=pull)
 ##   B4 with the rule off, a boat driven out to 5 m from the edge is not locked.          (=rule)
-func _beam_host(kind: String, rule_on: bool) -> void:
+func _beam_host(kind: String, rule_on: bool, side := "east") -> void:
 	var bm: Dictionary = per.beam
 	var st: Dictionary = bm["kinds"][kind]["stretches"][0]
+	if kind == "sea":
+		st = {"side": side, "from": 0.0, "to": 0.0}
 	var out: Vector3 = _side_out(str(st["side"]))
 	var spot: Vector3 = _side_spot(st, float(bm["lock_at"]) + 45.0)
 	if kind == "air":
 		var mid := (float(st["from"]) + float(st["to"])) * 0.5
 		spot = _side_spot(st, float(bm["lock_at"]) + 45.0) + _along_side_of(str(st["side"]), 2500.0 - mid)
+	if kind == "sea":
+		spot = _wet_spot(side)       # (read from the map: where the water meets this edge, not a number written here)
+		print("PERIMETER the %s edge: open water found at %s" % [side, spot.snappedf(1.0)])
+		if spot == Vector3.INF:
+			_say(false, "B1 open water meets the %s edge" % side)
+			return
 	await _go_point(spot)
 	var at: Vector3
 	if kind == "sea":
 		at = Buoyancy.find_water(main.city, spot, 1.2)
 		if at == Vector3.INF:
-			_say(false, "B1 the shore has water near %s" % spot.snappedf(1.0))
+			_say(false, "B1 the %s shore has water near %s" % [side, spot.snappedf(1.0)])
 			return
 	else:
 		at = main.ground(spot) + Vector3.UP * 60.0
@@ -330,7 +347,7 @@ func _beam_host(kind: String, rule_on: bool) -> void:
 	var path := str(v.get_path())
 	var locked: int = int(per.stats.get("locked", 0))
 	var shown: int = per.beam_seen["shown"]
-	var b := "B" if kind == "sea" else "C"
+	var b := ("B-" + side + " " if side != "east" else "B") if kind == "sea" else "C"
 	var y0: float = v.global_position.y
 	var t := 0.0
 	var stop := 5.0 if not rule_on else -INF
@@ -364,6 +381,29 @@ func _beam_host(kind: String, rule_on: bool) -> void:
 			and (kind == "sea" or absf(high) < 5.0),
 		"%s3 drawn %.0f m back in (pull %.0f) in %.1f s, %+.1f m in height, let go, the ship gone (%s)" % [b, back, float(bm["pull"]), t, high, not is_instance_valid(show)])
 	await _out(v)
+
+
+## Where open water meets a side of the map, read from the map itself: along the side, 60 m in from it, every 100 m, the middle of
+## the longest run that is 1.2 m deep or more (INF when no water meets that side). The corners' last 1000 m are left out: a boat there is
+## at two edges at once.
+func _wet_spot(side: String) -> Vector3:
+	var depth := float(per.beam["lock_at"]) + 45.0
+	var best := Vector3.INF
+	var best_n := 0
+	var run: Array = []
+	var m := -9500.0
+	while m <= 9500.0:
+		var p := _side_spot({"side": side, "from": m, "to": m}, depth)
+		var w: Vector2 = Buoyancy.water(main.city, p.x, p.z)
+		if w.x - w.y >= 1.2:
+			run.append(p)
+			if run.size() > best_n:
+				best_n = run.size()
+				best = run[run.size() / 2]
+		else:
+			run = []
+		m += 100.0
+	return best
 
 
 ## The way out of the map from a side, flat.
