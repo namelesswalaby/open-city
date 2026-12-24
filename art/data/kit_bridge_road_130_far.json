@@ -1,15 +1,15 @@
 {
   "model": "kit_bridge_road_130_far",
   "file": "mods/base/models/kit_bridge_road_130_far.glb",
-  "bytes": 20744,
+  "bytes": 22044,
   "blender": "5.3.0",
-  "built": "2026-12-23",
-  "build_seconds": 0.01,
-  "triangles": 336,
+  "built": "2026-12-24",
+  "build_seconds": 0.13,
+  "triangles": 360,
   "size_m": [
     130.0,
     9.92,
-    29.52
+    29.47
   ],
   "roles": [
     "concrete",
@@ -30,7 +30,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 336,
+      "triangles": 360,
       "roles": [
         "concrete",
         "steel_sage",
