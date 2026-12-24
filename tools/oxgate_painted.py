@@ -1,15 +1,17 @@
 """Puts the painted models into Oxgate's blocks, wherever a painter has finished one.
 
     python tools/oxgate_painted.py               every block whose own maker dresses it here (OWN below), then the lit windows, the counts and the checks
-    python tools/oxgate_painted.py NAME ...      only these blocks (oxgate_flats_lime_1)
+    python tools/oxgate_painted.py NAME ...      only these blocks (oxgate_flats_lime_1); refused if one's own maker does not dress it here
+    python tools/oxgate_painted.py NAME ... --not-its-makers      dresses such a block all the same: it is meant
     python tools/oxgate_painted.py --look        says what fits and what does not, and writes nothing
-    python tools/oxgate_painted.py --break=lost | moved | twin | missing | nofar      spoils the result on purpose: the check must FAIL
+    python tools/oxgate_painted.py --break=lost | moved | twin | missing | nofar | bare      spoils the result on purpose: the check must FAIL
 
 Run it again whenever painters finish more. The scripts that write these blocks (make_oxgate.py, _edge, _hospital, _crossroads and others)
 pass each scene through dress() before they save it, so running one of them again keeps the paintings. A maker that does not is left alone:
 its blocks choose their own paintings (the streets, the highway, the college) or are plain until their piece lands (the river flats), and are
-only read here, so that a house does not match its neighbour there. Name such a block to dress it all the same. Main Street's blocks
-(oxgate_main_<number>) are make_oxgate_main.py's own, and the same holds for them.
+only read here, so that a house does not match its neighbour there. Naming such a block is refused, because it would undo what its maker
+chose: Main Street's (oxgate_main_<number>, make_oxgate_main.py's own) would lose every painting it has, 282 of them. And whoever asks,
+no block may come out with a painting or painted glass taken off a building that had it: the check fails and nothing is written.
 
 It writes everything or nothing: what the last step needs (numpy and Pillow, for tools/make_painted_json.py) is looked for before the first
 file is written, and if anything fails after that, every file is put back as it was. that is tools/all_or_nothing.py, and tools/check_all_or_nothing.py holds this script to it.
@@ -504,6 +506,13 @@ def swap(text, new):
     return "\n".join(lines)
 
 
+def taken_off(old, new):
+    """The paintings, and the painted glass, that a building wore in the old scene and does not in the new: [(node path, the painting)]. A painting on HOLD is meant to come off."""
+    now = {b[0]: b[1] for b in buildings(new)}
+    held = lambda g: any(k in g for k in HOLD)
+    return [(p, g) for p, g, _, _ in buildings(old) if g != kit_of(g) and not held(g) and p in now and (now[p] == kit_of(now[p]) or "_glass" in g and "_glass" not in now[p])]
+
+
 LEFT = {}                                                   # block -> why its paintings were left out
 
 
@@ -539,10 +548,15 @@ def own(name):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     mine = sorted(n for n in town() if not mains(n) and own(n))
+    names = args or mine
+    theirs = [n for n in names if n in town() and n not in mine]
+    if theirs and "--look" not in sys.argv and "--not-its-makers" not in sys.argv:
+        makers = sorted({(MADE_BY.search(read(n)) or [0, "no script named in it"])[1] for n in theirs})
+        print("OXGATE_PAINTED: FAIL, nothing written: %d of the %d blocks named choose their own models (%s ...; %s): run that instead, or say --not-its-makers" % (len(theirs), len(names), ", ".join(theirs[:3]), ", ".join(makers)))
+        return 1
     if not BREAK and "--look" not in sys.argv and all_or_nothing.lacking(*NEEDS):      # (before the work, not after it)
         print("OXGATE_PAINTED: FAIL, nothing written: this Python has no %s, which the lit windows need" % " and no ".join(all_or_nothing.lacking(*NEEDS)))
         return 1
-    names = args or mine
     kits = sorted({kit_of(b[1]) for n in mine for b in town()[n]})
     print("painted models of what stands in these %d blocks:" % len(mine))
     for kit in kits:
@@ -565,6 +579,8 @@ def main():
         elif BREAK == "twin":
             t = re.sub(r'ExtResource\("(kit_\w+_painted)_[b-z]"\)', r'ExtResource("\1")', t)
             t = re.sub(r'(models/kit_\w+_painted)_[b-z](\.glb" id="kit_\w+_painted)_[b-z]"', r'\1\2"', t)
+        elif BREAK == "bare":                               # one painted house in its plain model again
+            t = swap(t, {b[0][0]: kit_of(b[0][1])})
         elif BREAK == "missing":
             t = t.replace('_painted.glb"', '_painted_z.glb"')
         elif BREAK == "nofar":
@@ -581,7 +597,7 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_painted_json.py"), "--add"], capture_output=True, text=True)
         said.append(r.stdout.strip() + r.stderr.strip())
         return [] if r.returncode == 0 else ["the lit windows; every file put back"]
-    why = all_or_nothing.put({path_of(n): new[n] for n in names}, needs=NEEDS, then=lit, also=[os.path.join(ROOT, "mods", "base", "painted.json")])
+    why = all_or_nothing.put({path_of(n): new[n] for n in names}, needs=NEEDS, then=lit, also=[os.path.join(ROOT, "mods", "base", "painted.json")], read={path_of(n): old[n] for n in names})
     report(names, new)
     print("\n".join(said))
     changed = sum(new[n] != old[n] for n in names)
@@ -590,7 +606,7 @@ def main():
 
 
 def check(old, new):
-    """No building lost, moved or doubled, every model there, no painting beside itself while there is another."""
+    """No building lost, moved or doubled, none with its painting or its painted glass taken off, every model there, no painting beside itself while there is another."""
     bad = []
     say = lambda b: collections.Counter((q[0], kit_of(q[1]), tuple(q[2])) for q in b)
     for n in new:
@@ -603,6 +619,9 @@ def check(old, new):
             bad.append("%s: no far version beside %s" % (n, ", ".join(near_only)))
         if a != b or any(v > 1 for v in b.values()):
             bad.append("%s: %d buildings lost or moved, %d new or doubled" % (n, sum((a - b).values()), sum((b - a).values()) + sum(v - 1 for v in b.values() if v > 1)))
+        off = taken_off(old[n], new[n])
+        if off:
+            bad.append("%s: %d buildings lose their painting, %d of them painted glass (%s, %s ...)" % (n, len(off), sum("_glass" in g for _, g in off), *off[0]))
         if len(NODE.findall(old[n])) != len(NODE.findall(new[n])):
             bad.append("%s: %d models placed, and %d before" % (n, len(NODE.findall(new[n])), len(NODE.findall(old[n]))))
         rest = lambda t: [q for q in re.split(r"\n(?=\[)", t) if not q.startswith("[ext_resource") and not NODE.match(q) and "night_glass" not in q]

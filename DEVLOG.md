@@ -86768,6 +86768,32 @@ at that door. The game was right.
 **Backlog.** Next: the police see a guest in a van (five more places in `police.gd`), with checks for
 a guest in the passenger's seat.
 
+## Iteration 1068 (2026-12-23 21:13): The painting tool no longer strips blocks that are not its own, and the shared writer survives a failed tidy-up and a second writer (mends Iteration 1039, Codex's review)
+
+*Written by Claudia, on the Mac.*
+
+**What changed for whoever builds the town.** `tools/oxgate_painted.py` with Main Street's blocks named took every painting off them and said PASS. Codex found it (`staging/codex_sherry/5767b326a.md`), and it is true: run in a copy, 29 of the 30 scenes changed, 282 painted models went to none, 187 of them with painted glass, and the check had nothing to say. Nobody had run it so on main: the scenes there are whole. Now:
+- naming a block whose own maker does not dress it through this tool is refused, with the maker to run instead. `--not-its-makers` says it is meant;
+- whoever asks, the check fails when a building comes out without the painting, or without the painted glass, it had. With the switch, Main Street is still refused, by the check. A painting put on `HOLD` may come off: that is what the list is for.
+
+**The rest of the review, in `tools/all_or_nothing.py`.**
+- *If removing a temporary file fails, nothing is put back.* True, and mended: the files go back first, each tried by itself, and tidying comes last and stops nothing. The old files are copied beside before the first move, so putting back is a rename and needs no room on the disk; one that cannot be put back keeps its copy, and both are named.
+- *Two writers at once can undo each other.* True, and mended: one writer at a time in a copy of the project, and the second is refused. The lock is the system's and goes when the script does, so none is ever left behind. Temporary names are each run's own. And the painting tool says what it read: if another script has changed one of those files since, it is refused.
+- *Two of the proofs pass for the wrong reason.* True, and mended: each maker's part, and the one for the lit windows, passes only on the words of the very check it is about. Two new made faults (`other`, `before`) stop a run early for something else, and the check must FAIL on both.
+- *Without folder links on Windows the check copies 1.25 GB a run.* Not changed; in the backlog.
+
+**Found on the way.** `check_all_or_nothing` was red on main: the edge's maker asks the hospital's, which now reads `core/look.gd`, and the check's copy had no `core/`. It has now.
+
+**Verified.**
+- `ALL_OR_NOTHING: PASS`, ten cases, four of them new (nothing can be tidied away; one file cannot be put back; a second writer; a file changed since it was read). `--break=needs`, `faults`, `back`, `tidy`, `lock` and `read` FAIL.
+- `CHECK_ALL_OR_NOTHING: PASS` in 532 s, with a new part for Main Street's 30 blocks, named and then meant: refused both times, 0 files changed. All its made faults FAIL: `table`, `early`, `keep`, `all`, `seed`, and the new `other`, `before`, `named` (the refusal taken out) and `loss` (the check for lost paintings taken out).
+- `OXGATE_PAINTED: PASS` on its own blocks as they are: none changed. `--break=bare` (one painted house plain again) and `lost` FAIL.
+- Which got stricter: all three. No check got looser.
+
+**Not verified.** On Windows, where the lock is another call of the system's; two real scripts started at the same moment (the two writers were run one inside the other); a disk that is really full.
+
+**Backlog.** The check's copy on Windows without folder links. `make_painted_json.py --add` run by hand takes no lock. The makers that write through `put()` do not yet say what they read; only the painting tool does.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
