@@ -89339,6 +89339,38 @@ Results only: nothing of the game and no tool changed, no version step.
 
 **Backlog.** The nine other squares of yards and garages. The six with homes and the church, on a decision.
 
+## Iteration 1150 (2026-12-24 03:14): Somebody standing on a houseboat's deck is no longer run over by it, and in a bus not every time
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1010
+
+**What was wrong.** Any vehicle going over 4 m/s runs over a player whose place is inside its box. Only somebody in a seat was left out. A player standing on a houseboat's deck, or in a bus, is inside that box too, so the thing carrying them hit them again every second. On the houseboat it took the perimeter's beam to show it: it draws a boat back from the map's edge at 14 m/s, and a player on its deck was thrown down and killed. A player standing in a moving bus was hit by it at 4.0, 10.2 and 12.0 m/s, and died.
+
+**What changed.** `_run_over` in core/combat.gd leaves out a player who is aboard that same vehicle: the player's own machine says so, and the host has them within a metre of the inside of it. Every other vehicle still runs over them, and so does that one once they are off it. This holds for the vehicles people can walk about in: the houseboat and the bus. Trains were never in this rule.
+
+**The check is stricter.** `bikeboat` has the perimeter's beam on again for its new lines, which takes back what Iteration 1145 gave up: B7 the host on the deck, B8 the guest on the deck. B9 to B12: another boat, a car over the deck, a car on land, and the houseboat itself against somebody in the water, each still runs the player over. B7 and B8 watch the person until the beam lets the boat go. The boat's height is watched only until 2 m of water are left under it, and may be 0.3 m off until then: on the city map the beam's pull ends on the beach, and a boat on a beach has no waterline to be off. **The check got looser there**: as first written it judged the height to the end of the watch and was red on the beach, 0.37 m up, with the mend. B13 and B14: the host standing in a bus, and the guest standing in one the host has the wheel of.
+
+**Verified** (Mac, headless, with a guest)
+- `bikeboat` with the mend: BIKEBOAT: FAIL (1) (run aad8c656f4, on main 69c2a626a). Red, and landed all the same: its line B13, the host standing in a moving bus, is a known red named below; every other line is right.
+- Counted: **the named red, B13**, host standing in a moving bus: still run over in 1 of 4 runs at about 12 m/s, thrown down, not killed (health 46 at the least). On the core as it was: dead in all 3 runs. The line is not made looser and goes on failing. Four more starts, logged, are not in that count: the host was dead or out of the bus before it was driven at all, and what killed them is not known. In those logs the bus, which the check hangs in the air without weight, had also been pushed 24 to 27 m from its place before it was driven. So whether B13 shows a fault of the game, of the check, or of both is not known yet.
+- Read: that run against the core as it was. The host on the deck: never hit, health 100, still aboard after the beach, the boat afloat within 0.03 m of its waterline; before, hit 4 times and dead, the boat 0.98 m off. The guest on the deck: never hit, health 100, still aboard, the boat within 0.02 m; before, hit 2 times and dead. The guest in a bus with the host at its wheel, to 12 m/s: never hit, health 100; before, hit 3 times and dead.
+- The new check on the core as it was: BIKEBOAT: FAIL (4) (run 4a9e80c0e6, the vehicle runs over whoever stands on it).
+- With the mend taken out by its switch: BIKEBOAT: FAIL (4) (run c2f74b93ac, made fault --bikeboat-break=deck).
+- The core set's checks this can touch: `aboard` ABOARD: PASS (run 97287f6975, on main 69c2a626a), `boarding` BOARDING: PASS (run fc552ec751), `fight` FIGHT: PASS (run 0911b9ceb4, on main 69c2a626a), `crash` CRASH: PASS (run 0c109be5a7, on main 69c2a626a), `takecar` TAKECAR: PASS (run aff5268ea6, on main 69c2a626a).
+- Read: three logs at the region's south edge with the mend, two starts each with the host standing on the houseboat and one with the guest, who came aboard from the water beside it. Nobody was hit or thrown down, health 100 throughout, nobody moved more than 0.5 m on the deck, and the boat was at most 0.12 m off its waterline.
+- Read: a log of the boat with nobody on it, two starts on the core as it was and two with the mend. Afloat, for seven seconds, within 0.02 m of its waterline on both. Then it meets the shore: up 0.49 and 0.51 m on the core as it was, 0.51 and 0.51 m with the mend.
+
+**Not verified.** Windows. A window. A guest at 150 ms of lag, in this check. Whether the guest's body, as the host has it, stands in the deck and pushes on the hull: those logs did not answer it, because the guest never got onto the deck in them.
+
+**Backlog.**
+- Named red, `bikeboat` B13, next in hand: the host standing in a moving bus is still run over by it in some runs, at about 12 m/s. The cause first, and with it why the host died in four logged starts before the bus was driven.
+- The houseboat thrown 957 m into the air, with the host dead aboard (one start of five with a houseboat, on the core as it was): not seen again in nine starts over three runs with the mend, six of them the same start with the host standing. How it got there is not proven.
+- A fault of its own (perimeter): the edge's beam drives a boat up the city's beach at 13 m/s with nobody aboard. It pulls a boat 150 m, and the shore is about 110 m in; the boat rises 0.5 m in the first second of it. The same with and without this change.
+- Known gap: somebody who is not a player, on a deck, is still run over and killed by their own boat (`_run_down` in core/npc.gd). Nothing in the game puts people on a deck by itself; a player can ask for one there.
+- Known gap: the motorboat's deck. Nobody counts as aboard on it, so somebody standing on it is still run over by it.
+- Known gap: somebody shot or knocked down on a moving deck. Not tried. Read from the code: they stay marked as aboard while they lie there, so this boat should leave them alone, but a limp body is not carried along with the deck as a standing one is.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

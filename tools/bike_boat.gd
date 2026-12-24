@@ -11,13 +11,29 @@ extends Node
 ##   B5 a crate and a pedestrian asked for there stand on the deck too (no rule ever stopped them).
 ##   B6 the guest, on the deck, asks for a motorcycle: made, and on the guest's own machine too it
 ##      stands on the deck, upright.
-## Made fault, on the host: --bikeboat-break (a hull is no ground, as before): B1, B2, B4 and B6 must FAIL.
+## Then who is aboard is not run over by what carries them (core/combat.gd, _run_over):
+##   B7 the perimeter's beam on again, the host standing on the deck: the boat is drawn back over the
+##      edge at 14 m/s. The host is still on the deck, unhurt, not thrown down, and the boat stays
+##      within 0.3 m of the height it floats at. The height is watched while it is afloat, until 2 m of
+##      water: the beam's 150 m reach past the shore here, and a boat on a beach floats at no height. The host
+##      is watched until the beam lets go, the beach included.
+##   B8 the same with the guest on the deck.
+##   B9, B10 the host on the deck is still run over by another boat, and by a car.
+##   B11 a car on land still runs over somebody on foot.
+##   B12 the houseboat itself at speed still runs over somebody who is not aboard it.
+##   B13 the host standing in a bus that gathers speed to 12 m/s, and B14 the guest standing in one the
+##       host has the wheel of: still aboard, unhurt, not thrown down.
+## Made faults, on the host: --bikeboat-break (a hull is no ground, as before): B1, B2, B4 and B6 must
+## FAIL. --bikeboat-break=deck (a boat runs over who stands on it, as before): B7, B8, B13 and B14
+## must FAIL.
 ## Ends with BIKEBOAT: PASS or FAIL.
 
 const PID := "_test_bb"
 const VEHICLE := "base:houseboat"
 const MOTORCYCLE := "base:motorcycle"
 const ASKER := Vector3(-0.9, -0.35, 4.6)       # on the fore deck, in the hull's space
+const SHALLOW := 2.0                           # metres of water under the boat at which B7 and B8 have seen enough
+const IN_BUS := Vector3(0.0, 1.05, 2.5)         # standing in a bus, behind its front door
 const SPOT := Vector3(0.75, 0.6, 5.6)          # 1 m over the deck beside them
 
 var main: Node
@@ -27,6 +43,7 @@ var told: Array = []
 var failed := 0
 var checks := 0
 var _said := {}
+var _hits: Array = []           # the vehicle of each time a player was run over (B7 on)
 
 
 func run(m: Node) -> void:
@@ -44,10 +61,11 @@ func run(m: Node) -> void:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
 	# The deep water it finds is past the city's edge, and since Iteration 1079 the perimeter's beam draws a boat back
-	# from there at 14 m/s. The beam has a check of its own (tools/perimeter.gd). --keep-perimeter leaves it on: FAIL.
+	# from there at 14 m/s: on again for B7 and B8. --keep-perimeter leaves it on from the start: FAIL.
 	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
 		Rules.set_value("base:perimeter", false)
 	Hooks.on("player_told", func(i): told.append(str(i.get("text", ""))))
+	Hooks.on("player_run_over", func(i): _hits.append(i["vehicle"]))
 	var level := float(main.city.water_level)
 	var spot := _deep_water(level)
 	if spot == Vector3.INF:
@@ -138,8 +156,170 @@ func run(m: Node) -> void:
 		var new2: Array = _aboard_vehicles().filter(func(v): return not before2.has(v.get_instance_id()))
 		_check(new2.size() == 1 and _stands(new2[0]) and _told_none() and bool(_said.get("stands", false)),
 			"B6 the guest asks for one: %d made, told %s, here %s; on the guest's machine %s" % [new2.size(), told, _where(new2[0]) if new2.size() == 1 else "none", _said])
+	await _clear(_aboard_vehicles())
+	if guest != 0:                              # (not left on the deck, or in the water under it)
+		_ashore.rpc_id(guest)
+	await _edge("B7", 1, spot, level)
+	if guest != 0:
+		await _edge("B8", guest, spot, level)
+		_ashore.rpc_id(guest)
+	await _others(spot, level)
+	await _bus("B13", 1)
+	if guest != 0:
+		await _bus("B14", guest)
 		_leave.rpc_id(guest)
 	_end()
+
+
+## The beam draws the boat back over the edge with `peer` standing on its fore deck.
+func _edge(tag: String, peer: int, spot: Vector3, level: float) -> void:
+	await _back_at(spot, level)
+	await _well(peer)
+	var p: Node3D = main.players.get_node_or_null(str(peer))
+	if peer == 1:
+		_put(me, ASKER)
+	else:                                       # (the host off the boat and to one side: in its way they lift it as it goes over them)
+		me.teleport(Vector3(spot.x + 60.0, level + 1.0, spot.z))
+		_stand_aboard.rpc_id(peer, hull.global_position)
+	await _until(func(): return p.aboard == String(hull.name), 15.0)
+	await _wait(1.0)
+	var on: bool = p.aboard == String(hull.name)
+	var had: float = main.combat.health_of(peer)
+	var began: Vector3 = hull.global_transform.affine_inverse() * p.global_position
+	_hits.clear()
+	Rules.set_value("base:perimeter", true)
+	var fast := 0.0
+	var off := 0.0
+	var least := had
+	var down := false
+	var near := 1000.0
+	var t := 0.0
+	var slid := 0.0
+	var ashore := false
+	var afloat := 0.0                           # seconds until the water under it was SHALLOW
+	var beam: Node = Hooks.get_node("base_perimeter")
+	while t < 1.0 or (t < 15.0 and not beam._holds.is_empty()):
+		await get_tree().physics_frame
+		t += 1.0 / Engine.physics_ticks_per_second
+		fast = maxf(fast, Vector2(hull.linear_velocity.x, hull.linear_velocity.z).length())
+		if peer != 1:
+			near = minf(near, me.global_position.distance_to(hull.global_position))
+		ashore = ashore or main.city.height(hull.global_position.x, hull.global_position.z) >= level - SHALLOW
+		if not ashore:
+			afloat = t
+			slid = maxf(slid, began.distance_to(hull.global_transform.affine_inverse() * p.global_position))
+			if absf(hull.global_position.y - _rest(level)) > absf(off):
+				off = hull.global_position.y - _rest(level)
+		least = minf(least, main.combat.health_of(peer))
+		down = down or str(p.stance) == "bail"
+	var now: Vector3 = hull.global_transform.affine_inverse() * p.global_position
+	Rules.set_value("base:perimeter", false)
+	_check(on and afloat > 5.0 and fast > 10.0 and _hits.is_empty() and least >= had and not down and p.aboard == String(hull.name) and slid < 1.0 and absf(off) <= 0.3,
+		"%s the beam draws the boat back (up to %.1f m/s, for %.1f s, afloat for %.1f) with the %s standing on its deck: aboard before %s, at the end %s, moved %.2f m on it afloat and %.2f by the end, run over %d times, thrown down %s, health %.0f, at the least %.0f; the boat, afloat, at most %+.2f m off the height it floats at (0.3)%s" % [
+		tag, fast, t, afloat, "host" if peer == 1 else "guest", on, p.aboard == String(hull.name), slid, now.distance_to(began), _hits.size(), down, had, least, off, "" if peer == 1 else "; the host never nearer than %.0f m" % near])
+
+
+## Being aboard one is no shield from anything else.
+func _others(spot: Vector3, level: float) -> void:
+	for one: Array in [["B9", "base:motorboat", "another boat"], ["B10", "base:sedan", "a car"]]:
+		await _back_at(spot, level)
+		await _well(1)
+		_put(me, ASKER)
+		await _until(func(): return me.aboard == String(hull.name), 5.0)
+		await _wait(0.5)
+		var on: bool = me.aboard == String(hull.name)
+		_hits.clear()
+		var from: Vector3 = ASKER + Vector3(0.0, 0.5, float(Mods.defs[one[1]]["body"][2]) * 0.5 + 1.2)
+		var other: Node3D = main.spawn_entity({"id": one[1], "xform": hull.global_transform * Transform3D(Basis(Vector3.UP, PI), from), "transient": true})
+		other.linear_velocity = hull.global_basis * Vector3(0.0, 0.0, -12.0)
+		await _wait(1.0)
+		_check(on and _hits.any(func(h): return h == other), "%s the host aboard the houseboat (%s) and %s comes over its deck at 12 m/s: run over by it %d times, health %.0f" % [one[0], on, one[2], _hits.count(other), main.combat.health_of(1)])
+		await _clear([other])
+	await _well(1)
+	me.teleport(main.ground(Vector3(0, 0, 150)) + Vector3.UP * 0.1)
+	await _wait(1.0)
+	_hits.clear()
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), me.global_position + Vector3(0, 0.3, -6)), "transient": true})
+	car.linear_velocity = Vector3(0, 0, 9)
+	await _wait(1.0)
+	_check(_hits.any(func(h): return h == car), "B11 a car on land at 9 m/s and the host on foot: run over by it %d times, health %.0f" % [_hits.count(car), main.combat.health_of(1)])
+	await _clear([car])
+	await _back_at(spot, level)
+	await _well(1)
+	_put(me, Vector3(0.0, 0.0, float(hull.body_size.z) * 0.5 + 1.5))
+	for i in 3:
+		await get_tree().physics_frame
+	var off: bool = me.aboard == ""
+	_hits.clear()
+	hull.linear_velocity = hull.global_basis * Vector3(0.0, 0.0, 9.0)
+	await _wait(1.0)
+	_check(off and _hits.any(func(h): return h == hull), "B12 the houseboat at 9 m/s and the host in the water before it (not aboard: %s): run over by it %d times, health %.0f" % [off, _hits.count(hull), main.combat.health_of(1)])
+
+
+## `peer` stands in a bus while it gathers speed. High over the map and with no weight, on a straight line:
+## nothing but the bus itself is there to meet them. The guest's has the host at its wheel.
+func _bus(tag: String, peer: int) -> void:
+	await _well(peer)
+	await _well(1)
+	var bus: Node3D = main.spawn_entity({"id": "base:bus", "xform": Transform3D(Basis(), Vector3(0, 300, -600)), "transient": true})
+	bus.gravity_scale = 0.0
+	await get_tree().physics_frame
+	if peer == 1:
+		me.teleport(bus.global_transform * IN_BUS)
+	else:
+		me.teleport(bus.global_transform * Vector3(-3.0, 1.0, 4.0))
+		me.pending_vehicle = bus
+		bus.rpc_id(1, "request_enter")
+		_stand_in.rpc_id(peer, String(bus.name))
+	var p: Node3D = main.players.get_node_or_null(str(peer))
+	await _until(func(): return p.aboard == String(bus.name), 15.0)
+	await _wait(1.0)
+	var on: bool = p.aboard == String(bus.name)
+	var wheel := int(bus.driver_id)
+	var had: float = main.combat.health_of(peer)
+	var least := had
+	var down := false
+	_hits.clear()
+	for i in 240:
+		await get_tree().physics_frame
+		bus.linear_velocity = Vector3(0, 0, minf(12.0, i * 0.1))
+		bus.angular_velocity = Vector3.ZERO
+		least = minf(least, main.combat.health_of(peer))
+		down = down or str(p.stance) == "bail"
+	var after: bool = p.aboard == String(bus.name)
+	_check(on and after and wheel == (0 if peer == 1 else 1) and _hits.is_empty() and least >= had and not down,
+		"%s the %s standing in a bus (%s at its wheel) that gathers speed to %.1f m/s: aboard before %s, after %s, run over %d times, thrown down %s, health %.0f, at the least %.0f" % [
+		tag, "host" if peer == 1 else "guest", "nobody" if wheel == 0 else "the host" if wheel == 1 else "the guest", bus.linear_velocity.length(), on, after, _hits.size(), down, had, least])
+	if me.vehicle == bus:
+		me._use()
+		await _wait(0.5)
+	me.teleport(main.ground(Vector3(0, 0, 150)) + Vector3.UP * 0.1)
+	if peer != 1:
+		_ashore.rpc_id(peer)
+	await _wait(0.5)
+	await _clear([bus])
+
+
+## The boat where it was put first, upright and still.
+func _back_at(spot: Vector3, level: float) -> void:
+	hull.autopilot = false
+	hull.in_throttle = 0.0
+	hull.in_steer = 0.0
+	hull.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(30.0)), Vector3(spot.x, _rest(level), spot.z))
+	hull.linear_velocity = Vector3.ZERO
+	hull.angular_velocity = Vector3.ZERO
+	await _wait(4.0)                               # (longer than the beam's own rest after it has let one go)
+
+
+## On their feet with full health, whatever was done to them.
+func _well(peer: int) -> void:
+	if main.combat._dead.has(peer):
+		main.combat._dead[peer] = 0.0
+		main.combat._asked[peer] = true
+		await _until(func(): return not main.combat._dead.has(peer), 5.0)
+	var p: Node3D = main.players.get_node_or_null(str(peer))
+	await _until(func(): return str(p.stance) != "bail", 10.0)
+	main.combat.heal(peer)
 
 
 # --- the guest's half ---
@@ -156,6 +336,35 @@ func _come_aboard() -> void:
 	hull = main.homes.moving.get(PID, {}).get("hull")
 	if hull != null:
 		_put(me, ASKER)
+
+
+@rpc("authority", "reliable")
+func _ashore() -> void:
+	me.teleport(main.ground(Vector3(0, 0, 130)) + Vector3.UP * 0.1)
+
+
+## Onto the fore deck once this machine has the boat where the host has put it.
+@rpc("authority", "reliable")
+func _stand_aboard(at: Vector3) -> void:
+	for i in 10:
+		if hull != null and hull.global_position.distance_to(at) < 0.5:
+			me.teleport(hull.global_transform * ASKER)
+		await _wait(1.0)
+		if hull != null and me.aboard == String(hull.name):
+			break
+	print("BIKEBOAT guest: aboard '%s', the boat %.2f m from where the host has it" % [me.aboard, hull.global_position.distance_to(at) if hull != null else -1.0])
+
+
+@rpc("authority", "reliable")
+func _stand_in(bus: String) -> void:
+	for i in 10:
+		for b in get_tree().get_nodes_in_group("walkable"):
+			if String(b.name) == bus and me.aboard != bus:
+				me.teleport(b.global_transform * IN_BUS)
+		await _wait(0.5)
+		if me.aboard == bus:
+			break
+	print("BIKEBOAT guest: aboard '%s', asked into '%s'" % [me.aboard, bus])
 
 
 @rpc("authority", "reliable")
@@ -287,7 +496,7 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _end() -> void:
-	var want := 6 if OS.get_cmdline_user_args().has("--bikeboat-solo") else 8
+	var want := 12 if OS.get_cmdline_user_args().has("--bikeboat-solo") else 16
 	if checks != want:
 		failed += 1
 		print("BIKEBOAT FAIL: %d verdicts, %d expected (a step did not run)" % [checks, want])
