@@ -86773,6 +86773,29 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** S01 groups 4 and 5, as Windows 760 lists them, then the runs owed for groups 2 and 3.
 
+## Windows WNUM-was-763 (2026-12-23 19:50): A weapon is heard drawn and put away, a gun's spent case lands, and a hand weapon swings
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.951 (not advanced on this branch: the build takes its number at landing)
+
+**Not for landing until its checks have run.** Written after tonight's 19:40 stop on new copies of the game, so nothing below has been run, not even a parse check.
+
+**What a player gets.** Taking a weapon out makes a draw sound; going back to bare hands puts it away with a holster sound; changing one weapon for another is heard as the new one drawn. Bare hands make neither. After each shot from a gun, a spent case is heard landing by the shooter's feet, 0.35 to 0.55 s later. It is a sound only: nothing is put in the world. Every blow of a hand weapon (fists, bat, knife, power fist) now starts with a swing. **An old behaviour changes here, on Emmett's ruling:** until now each of those weapons played its own sound (`bat.wav`, `punch.wav`, `knife.wav`, `power_fist.wav`) on every swing, hit or miss. Now that sound plays only when the blow meets something, and a miss is the swing alone. There is no reload in the game, so there is no `reload.wav`. Every machine plays these from what it already sees, so nothing is sent. This is card S01, group 4 of 5.
+
+**What changed.**
+- `core/foley.gd`: `hands()` for drawing and putting away; `_swing()` and `met()` for a blow (it met something if any of its ends stops short of its reach, the same rule `_show_shot` uses for its puff of dust); `_casing()`, played on a timer, never an object; `own_sound()`, which tells `core/combat.gd` whether a weapon's own sound should play.
+- `core/combat.gd`: a second one-call change, on the line in `_show_shot` that loads the weapon's own sound, which now asks `own_sound()` first. Told to Spare on Sherry. The swing and the casing come from the group-1 call above the no-screen return.
+- `core/player.gd`: one line where the weapon in the hand is shown anew calls `hands()`.
+- `mods/base/sounds/foley.json`: a "weapon" section, including the casing's delay and drop. A weapon file can say `"casing": false`. `mods/base/sounds/weapons/draw.wav`, `holster.wav`, `swing.wav` and `casing_1..3.wav` are made by `tools/make_foley_sounds.py`: RMS -19.3, -18.0, -18.0, and -21.3 to -21.7 dBFS. `tools/sounds.py` puts them in the "one-shot: hit" kind.
+- `tools/foley.gd`: group FOLEY_WEAPON. W1: the takes load. W2: the pistol taken out counts one draw, and bare hands again one holster. W3: no casing at the shot, one a moment later. W4: a bat swung at nothing counts a swing and no hit; at a wall, a swing and a hit. `--foley-break=weapon` must fail it.
+
+**Verified.** Nothing ran. Only the maker was run: the levels above are its own figures.
+
+**Not verified.** The parse check, the load check, `FOLEY_WEAPON` and its failing break, and `SOUNDS` are all owed, and so are the combat checks that already exist, because a melee miss no longer plays its own sound. Nothing has been heard by ear. On the machine that sees a player for the first time already armed, a draw may play as it first shows them. The 12-sound limit with the automatic rifle's casings has not run in a window.
+
+**Backlog.** S01 group 5 (bodies meeting the ground), then the runs owed for groups 2 to 4.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

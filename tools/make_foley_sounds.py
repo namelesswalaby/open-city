@@ -31,6 +31,13 @@ A building's door (mods/base/sounds/):
   door_locked.wav           the handle tried three times: a rattle of clicks (2.2 to 4.5 kHz) and the leaf knocking
                             against its frame (modes at 160 and 380 Hz)
 
+A weapon in the hand (mods/base/sounds/weapons/):
+  draw.wav                  cloth and leather (noise 1.5 to 5 kHz, 120 ms) and the weapon's metal clicking clear (4 kHz)
+  holster.wav               the same rustle the other way and a soft seat of it (noise under 400 Hz)
+  swing.wav                 a whoosh: noise through a band that rises from 350 Hz to 1.4 kHz and falls, 0.3 s
+  casing_1..3.wav           a spent case on the ground: a brass tink (modes about 4.6, 7.9 and 11 kHz), and two
+                            or three smaller bounces after it
+
 Run:  python tools/make_foley_sounds.py
 
 Plain Python (no numpy). 44.1 kHz, mono, 16-bit. Each file is set to an RMS of LEVEL dBFS (the
@@ -269,6 +276,51 @@ def door_locked(rng):
     return s
 
 
+def rustle(rng, secs, rise):
+    return burst(rng, secs, rise, secs * 0.4, [("bp", 2800, 0.6), ("hp", 1200, 0.7)])
+
+
+def draw(rng):
+    s = blank(0.4)
+    add(s, rustle(rng, 0.14, 0.04), 0.0, 0.8)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 4000, 2.0)]), 0.13, 0.7)
+    add(s, modes([3100, 5300], [0.03, 0.02], [0.25, 0.15], 0.1, rng), 0.13, 1.0)
+    return s
+
+
+def holster(rng):
+    s = blank(0.4)
+    add(s, rustle(rng, 0.16, 0.08), 0.0, 0.8)
+    add(s, burst(rng, 0.1, 0.002, 0.02, [("lp", 400, 0.8)]), 0.15, 1.0)
+    return s
+
+
+def swing(rng):
+    n = int(0.32 * RATE)
+    noise = [rng.uniform(-1, 1) for _ in range(n)]
+    out = []
+    # a band that moves: done in short blocks, each through its own filter
+    block = 256
+    for b0 in range(0, n, block):
+        x = b0 / n
+        f = 350 + 1050 * math.sin(math.pi * min(1.0, x * 1.1))
+        seg = Biquad("bp", f, 1.2).run(noise[max(0, b0 - 64):b0 + block])[-min(block, n - b0):]
+        out.extend(seg)
+    return [v * math.sin(math.pi * i / n) ** 2 for i, v in enumerate(out)]
+
+
+def casing(rng, take):
+    s = blank(0.5)
+    k = 1.0 + (take - 2) * 0.06
+    at, g = 0.0, 1.0
+    for b in range(2 + take % 2 + 1):
+        add(s, modes([4600 * k, 7900 * k, 11000 * k], [0.03, 0.02, 0.012], [0.5, 0.35, 0.2], 0.12, rng), at, g)
+        add(s, burst(rng, 0.01, 0.0002, 0.001, [("hp", 3000, 0.7)]), at, 0.5 * g)
+        at += rng.uniform(0.07, 0.11) * (0.8 ** b)
+        g *= 0.45
+    return s
+
+
 def trim(s):
     """Cut the tail once it stays under -60 dB of the peak (keeps a 10 ms fade)."""
     p = max(abs(v) for v in s) or 1.0
@@ -323,6 +375,11 @@ def main():
     made["door_open.wav"] = door_open(random.Random(4001))
     made["door_close.wav"] = door_close(random.Random(4002))
     made["door_locked.wav"] = door_locked(random.Random(4003))
+    made["weapons/draw.wav"] = draw(random.Random(5001))
+    made["weapons/holster.wav"] = holster(random.Random(5002))
+    made["weapons/swing.wav"] = swing(random.Random(5003))
+    for take in (1, 2, 3):
+        made["weapons/casing_%d.wav" % take] = casing(random.Random(5010 + take), take)
     for name, s in made.items():
         path = os.path.join(OUT, name)
         s = level(trim(s))

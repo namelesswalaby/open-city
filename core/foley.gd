@@ -24,6 +24,7 @@ static var _rng := RandomNumberGenerator.new()
 static var off := OS.get_cmdline_user_args().has("--foley-break=impact")   # the check's own fault: rounds meet surfaces in silence, uncounted (tools/foley.gd must FAIL)
 static var off_car := OS.get_cmdline_user_args().has("--foley-break=car")  # (the same for a car's doors and its engine)
 static var off_door := OS.get_cmdline_user_args().has("--foley-break=door")  # (and for a building's doors)
+static var off_weapon := OS.get_cmdline_user_args().has("--foley-break=weapon")  # (and for a weapon in the hand)
 static var _tried := {}            # "door:body" -> when that body was last found at that locked door (msec)
 
 
@@ -115,10 +116,16 @@ static func play(main: Node, paths: Array, at: Vector3, gain_db: float, s: Dicti
 ## of its range met something there. One impact for each (a ricochet when it glanced off a hard
 ## surface), no more than "per_shot" heard; every one counted.
 static func shot(main: Node, def: Dictionary, from: Vector3, ends: PackedVector3Array) -> void:
-	if off or main == null or not main.is_inside_tree():
+	if main == null or not main.is_inside_tree():
 		return
 	var kind := str(def.get("kind", "hitscan"))
-	if kind in ["melee", "launcher", "flame"]:
+	if kind == "melee":
+		_swing(main, def, from, ends)
+		return
+	if kind in ["launcher", "flame"]:
+		return
+	_casing(main, def, from)
+	if off:
 		return
 	var c: Dictionary = conf().get("impact", {})
 	var reach := float(def.get("range", 60.0)) - 0.01
@@ -291,3 +298,66 @@ static func locked(node: Node3D, body: Node) -> void:
 	count("door_locked")
 	var at: Vector3 = node.call("middle") if node.has_method("middle") else node.global_position
 	play(node.get_tree().current_scene, c.get("_locked", []), at, float(c.get("gain_db", -6.0)) + float(c.get("locked_gain_db", 0.0)), c)
+
+
+# --- A weapon in the hand ------------------------------------------------------------------------
+
+## Every machine, as a player's weapon is shown anew (core/player.gd, when the weapon or whether they
+## fight changes): a weapon coming into the hand ready is drawn; one going away, put away. Bare hands
+## make neither. Changing one weapon for another is heard as the new one drawn.
+static func hands(main: Node, body: Node3D, had: bool, has: bool, changed: bool) -> void:
+	if off_weapon or main == null or body == null or not body.is_inside_tree():
+		return
+	var what := ""
+	if has and (not had or changed):
+		what = "draw"
+	elif had and not has:
+		what = "holster"
+	if what == "":
+		return
+	var c: Dictionary = conf().get("weapon", {})
+	count(what)
+	play(main, c.get("_" + what, []), body.global_position + Vector3.UP, float(c.get("gain_db", -6.0)) + float(c.get(what + "_gain_db", 0.0)), c)
+
+
+## Did a hand weapon's blow meet anything? (Its ends stop short of its reach where it did, as the
+## puff of dust there says: core/combat.gd _show_shot.)
+static func met(def: Dictionary, from: Vector3, ends: PackedVector3Array) -> bool:
+	var reach := float(def.get("range", 60.0)) - 0.01
+	for end in ends:
+		if end.distance_to(from) < reach:
+			return true
+	return false
+
+
+## core/combat.gd, as it would play a weapon's own sound: whether it should. A gun's always; a hand
+## weapon's (the bat, a punch, the knife) only when the blow met something; a miss is the swing alone.
+static func own_sound(def: Dictionary, from: Vector3, ends: PackedVector3Array) -> bool:
+	if off_weapon or str(def.get("kind", "hitscan")) != "melee":
+		return true
+	return met(def, from, ends)
+
+
+static func _swing(main: Node, def: Dictionary, from: Vector3, ends: PackedVector3Array) -> void:
+	if off_weapon:
+		return
+	var c: Dictionary = conf().get("weapon", {})
+	count("swing")
+	if met(def, from, ends):
+		count("swing_hit")
+	play(main, c.get("_swing", []), from, float(c.get("gain_db", -6.0)) + float(c.get("swing_gain_db", 0.0)), c)
+
+
+## A gun's spent case lands by the shooter's feet "casing_delay" seconds after the shot: a sound only,
+## nothing in the world. A weapon file with "casing": false drops none.
+static func _casing(main: Node, def: Dictionary, from: Vector3) -> void:
+	if off_weapon or def.get("casing", true) == false:
+		return
+	var c: Dictionary = conf().get("weapon", {})
+	var d: Array = c.get("casing_delay", [0.35, 0.5])
+	var at := from + Vector3.DOWN * float(c.get("casing_drop", 1.3))
+	main.get_tree().create_timer(_rng.randf_range(float(d[0]), float(d[1]))).timeout.connect(func():
+		if main == null or not is_instance_valid(main) or not main.is_inside_tree():
+			return
+		count("casing")
+		play(main, c.get("_casing", []), at, float(c.get("gain_db", -6.0)) + float(c.get("casing_gain_db", 0.0)), c))
