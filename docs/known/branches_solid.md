@@ -16,8 +16,9 @@ blocks' counts above are m2 of the 21 places as the check measures each block al
 ## Order for the model work (R): group 1, then 2, then 3
 
 1. **terraces, 8 places, reachable on foot (a play fault).** `branches_terraces_e.glb` / `_w.glb`,
-   made by `art/branches_terraces.py` (Shell "Terraces"+bank, line 25). A walker stands on the drawn terrace and sinks
-   0.6 to 1.7 m: the solid lags the look. `branches_e4` (6809,-4771) y 12.5; (6759,-4767) y 8.0; (6837,-4785) y 18.7;
+   made by `art/branches_terraces.py` (Shell "Terraces"+bank). Mended: the three stone courses on each riser were drawn
+   with no solid. They stand 0.12 to 0.36 m out past the solid riser, their tops 0.57, 1.14 and 1.71 m over the next shelf, so nothing
+   could be stood on them; no terrace's floor was wrong. `branches_e4` (6809,-4771) y 12.5; (6759,-4767) y 8.0; (6837,-4785) y 18.7;
    (6817,-4776) y 13.8. `branches_w4` (6261,-4762) y 10.5; (6259,-4767) y 12.2; (6267,-4774) y 11.7; (6253,-4763) y 11.6.
 2. **gallery, 8 places, up in the towers (lift only).** `art/branches_rings.py`, `gallery_ring` (line 23, Shell "GalleryRing"):
    the soffit boxes (`paving` and the projecting-room box) are made without the solid flag where the stone ones have it, so the
