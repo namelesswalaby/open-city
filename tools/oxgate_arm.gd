@@ -9,8 +9,10 @@ extends Node
 ##     ... --oxarm-break=open     a made fault: the barricades' solid shapes are taken away: A8 must FAIL
 ##     ... --oxarm-only=walls     the walled stretch only (A3)
 ##     ... --oxarm-only=roads     the closed roads only (A8, A8t)
+##     ... --oxarm-only=bank      the banks and the walk up the steepest (A9, A7)
 ##     ... --oxarm-only=bridges   the bridges only (A10)
 ##     ... --oxarm-break=low      a made fault: a beam hung 4 m over the water under each bridge: A10 must FAIL
+##     ... --oxarm-break=aside    a made fault: the walker of A7 set off along the bank, not up it: A7 must FAIL
 ##     ... --oxarm-break=steep    a made fault: every bank of the arm cut over 20 m, not 66: A9 must FAIL
 ## The arm's middle line is the ring's (docs/cards/data/oxgate_ring.json), as far as the map's own cuts (oxgate_arm_*) hold it,
 ## so a new piece needs no new number here. The numbers are the lake check's (W1 to W9; W3 and W8 are its launch's: none here).
@@ -100,6 +102,11 @@ func run(m: Node) -> void:
 	if "--oxarm-only=walls" in OS.get_cmdline_user_args():
 		await _between_walls()
 		await _wall_ends()
+		_end()
+		return
+	if "--oxarm-only=bank" in OS.get_cmdline_user_args():
+		_banks()
+		await _walk_up()
 		_end()
 		return
 	if "--oxarm-only=bridges" in OS.get_cmdline_user_args():
@@ -735,17 +742,23 @@ func _walk_up() -> void:
 		top = foot + steepest_way * d
 		if _in_cut(top) < 0.0:
 			break
-	await _put(Vector3(foot.x, _hp(foot) + 0.2, foot.y), Vector3(steepest_way.x, 0, steepest_way.y))
+	var face := steepest_way.rotated(1.2) if "--oxarm-break=aside" in OS.get_cmdline_user_args() else steepest_way
+	await _put(Vector3(foot.x, _hp(foot) + 0.2, foot.y), Vector3(face.x, 0, face.y))
 	await _wait(1.0)
 	Input.action_press("move_fwd")
 	var t := 0.0
 	var there := false
+	var aside := 0.0                  # (metres to one side of the way straight up the bank)
 	while t < 60.0 and not there:
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
-		there = Vector2(me.global_position.x, me.global_position.z).distance_to(foot) >= foot.distance_to(top) - 1.0
+		var gone := Vector2(me.global_position.x, me.global_position.z) - foot
+		aside = absf(gone.cross(steepest_way))
+		there = gone.dot(steepest_way) >= foot.distance_to(top) - 1.0
 	Input.action_release("move_fwd")
-	_say(there and me.global_position.y > _hp(top) - 1.5, "A7 up the steepest bank from the water at (%.0f, %.0f) to its top %.0f m off, %.1f m up: %s after %.0f s" % [foot.x, foot.y, foot.distance_to(top), _hp(top), "at the top" if there else "SHORT", t])
+	await _wait(1.5)
+	var over := me.global_position.y - _hp(Vector2(me.global_position.x, me.global_position.z))
+	_say(there and aside < 3.0 and absf(me.global_position.y - _hp(top)) < 0.6 and me.is_on_floor() and absf(over) < 0.3, "A7 up the steepest bank from the water at (%.0f, %.0f) to its top %.0f m off, %.1f m up: %s after %.0f s, %.1f m to one side, %.2f m from the ground under the feet" % [foot.x, foot.y, foot.distance_to(top), _hp(top), "at the top" if there else "SHORT", t, aside, over])
 
 
 # ---- A8: the closed roads --------------------------------------------------------------------------------------------------
@@ -961,6 +974,8 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	var want := 5 if "--oxarm-only=ground" in OS.get_cmdline_user_args() else 8 + 2 * int(not walls.is_empty()) + 2 * int(not closed.is_empty())
 	want += int(not bridges.is_empty() and not "--oxarm-only=ground" in OS.get_cmdline_user_args())
+	if "--oxarm-only=bank" in OS.get_cmdline_user_args():
+		want = 2
 	if "--oxarm-only=bridges" in OS.get_cmdline_user_args():
 		want = 1
 	if "--oxarm-only=roads" in OS.get_cmdline_user_args():
