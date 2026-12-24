@@ -90245,6 +90245,36 @@ Tools only: no new version.
 
 **Backlog.** The kit crossings (`pc/river-decks-2`, redone from Mark) go in over both decks, and the `country_bridge_open` look gives way to the kit's; the smaller arm's mouth at the split (R04 and after, Sherry's).
 
+## Iteration 1178 (2026-12-24 05:15): the rows of five homes: the porch's hidden lip is gone, the back stoops have their fifth side, and you can walk past the bench
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1027
+
+**What a player sees.** At the fifth home you walk from the side steps round to the front door; before, the bench left 0.53 m beside the rail and you went up over it. On the shared porch's upper step you stand where the step is drawn, not 15 cm above it for its first 4 cm. Each home's back stoop is closed on its east side.
+
+**What changed.** Found by Codex (its review of Windows 761).
+- `art/oxgate_row_five.py`: the porch's deck is no longer solid past what is drawn (the brick under it carries a player), and the bench is 0.9 m long, was 1.2, leaving 0.83 m.
+- `art/oxgate_row_five_painted.py`: the bench the same, and the five back stoops draw their east sides: 956 drawn triangles, now 966.
+- `tools/drawn_steps.py` asks both ways: a drawn flat place from 0.05 to 1.0 m up is solid. New made faults `--break=nosolid` and `--break=longer`. Stricter.
+
+**Verified.**
+- The two questions on the painted row, on the main this lands on: DRAWN_STEPS: PASS (run 3882235d56)
+- The lowest tread taken out of the picture: DRAWN_STEPS: FAIL (run 8c5b8caa59, made fault --break=step)
+- The lowest treads not solid: DRAWN_STEPS: FAIL (run 804ac0fd88, made fault --break=nosolid)
+- One tread drawn 30 cm further out: DRAWN_STEPS: FAIL (run 588b234e10, made fault --break=longer)
+- The check as it was, with the treads not solid, did not notice: (run 64c0f5e594)
+- In the game, a try made for this and not kept, on the main this lands on: ROW: PASS (run b14f6df296). The porch's solid at the drawn edge, and a person walking from the fifth home's side steps through its front door without going up on the bench.
+- The same try on the model as it was: ROW: FAIL (2) (run 9ab53dd8c7, the model as it was before this mend)
+- Counted: 10 more drawn triangles, two for each of the five stoops' east sides.
+- The load check on the merged result: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 8da7d4afe4)
+
+**Put right, Windows 761.** With the lowest treads out of the picture the check finds 10 patches of 3.84 m2 (ten flights, the fifth home's side flight among them), not the numbers that entry gave.
+
+**Not verified.** Windows, a window, a guest, the far model (not changed in shape), the other 31 places the model stands (it was tried as one row in a street). Codex's review owed after Saturday's reset.
+
+**Backlog.** `tools/drawn_steps.py` needs numpy, which this Mac has only inside Blender, and it is not in the sweep.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -441,13 +441,13 @@ def model(s, p, st, far, hits):
     oh.rail(k, p["rail"], tr, "x", ra + 0.08, re - 0.08, rz - 0.08, FY, FY + 0.90, sides=1, top=False)
     oh.rail(k, p["rail"], tr, "z", 3.10, rz - 0.08, re - 0.08, FY, FY + 0.90, sides=1, top=False)
     oh.rail(k, p["rail"], tr, "z", rz0 + 0.08, 1.60, re - 0.08, FY, FY + 0.90, sides=1, top=False)
-    k.box(d5 + 0.70, d5 + 1.90, FY, FY + 0.50, S + 0.28, S + 0.72, wuv, "SEU")
+    k.box(d5 + 0.70, d5 + 1.60, FY, FY + 0.50, S + 0.28, S + 0.72, wuv, "SEU")
 
     # Five back stoops + yard fences & hedge
     for i, h in enumerate(HOMES):
         bx_ = X(h, h["back"])
         m_st = duv if i == 4 else stuv
-        k.box(bx_ - 0.70, bx_ + 0.70, BASE, FY, N - 1.00, N, m_st, "NWU")
+        k.box(bx_ - 0.70, bx_ + 0.70, BASE, FY, N - 1.00, N, m_st, "NEWU")
         quick_steps(k, m_st, "north", bx_, 1.20, N - 1.00, FY)
         if i in (1, 4):
             k.quad([(bx_ + 0.75, DH + 0.24, N - 0.80), (bx_ - 0.75, DH + 0.24, N - 0.80),
