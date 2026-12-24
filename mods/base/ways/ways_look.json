@@ -215,6 +215,25 @@
     "lamps": []
   },
 
+  "country_kit_bridge": {
+    "_about": "A country road over a bridge kit's model (tools/make_oxgate_crossings.py, Oxgate's big river): country, with no piers and no railing of its own. The model (kit_bridge_road_300) draws its piers and its railings are solid, so they keep a car on the deck.",
+    "deck_rail": false,
+    "far_paint_floor": 0.42,
+    "far_wear": {"color": "#3d3c37", "width": 0.7, "apart": 1.75},
+    "surface": { "color": "#4a4943", "rough": 1.0, "texture": null },
+    "shoulder": 0.3,
+    "ragged": 0.25,
+    "kerb": null,
+    "paint": [
+      { "at": "centre", "width": 0.12, "color": "#dedad0", "dash": [3.5, 8.5], "wear": 0.08, "_note": "kept crisp and readable near and far" },
+      { "at": "outer", "inset": 0.05, "width": 0.1, "color": "#d6d2c2", "wear": 0.12, "_note": "faint country verge edge lines so rural roads and bends read cleanly" }
+    ],
+    "crossings": null,
+    "corner_radius": 6.0,
+    "pieces": [],
+    "lamps": []
+  },
+
   "street_plat": {
     "_about": "The Plat (downtown, capitol): asphalt, a granite kerb 0.18 high, a flagstone pavement in big slabs. As wide as the street kind (Iteration 185: a district's look keeps the kind's widths).",
     "far_paint_floor": 0.38,

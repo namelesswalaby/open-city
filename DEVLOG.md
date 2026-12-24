@@ -85115,6 +85115,53 @@ racks that came after they were last written; it does so without this change too
 **Backlog.** W2 (R02) next: the big river to the split, with row_4_1's plain deck; then W3.
 
 
+## Windows 759 (2026-12-23 19:31): row_4_1's bridge over the big river, ahead of the water: the kit's 300 m deck truss, the road's deck on it, a fill at each end (branch pc/river-decks)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.909 (the next build on main at 80a0b9b7b; renumbered at landing if another build lands first) This lands only after W2 (card R02), the water it stands over.
+
+**What a player will see, once W2 is dug.** `row_4_1`, the country road at z 6350, crosses the big river on the bridge kit's `kit_bridge_road_300`: a 300 m steel deck truss on four concrete piers, two of them in the water. The road is level on it at 25.4 m, 15.9 m over the water under the lowest steel. The kit's own railings keep a car on the deck. Past each end the road comes down to the land at the next corner of the squares, 0.9 in 100 at the steepest. Until W2 is dug the bridge stands on the land, so the branch does not land before then.
+
+**What changed.**
+- `tools/make_oxgate_crossings.py` (new; check `OXGATE_CROSSINGS`) writes the crossing from the plan's figures (`docs/cards/data/oxgate_ring.json`, crossing 2):
+  - the block `oxgate_crossing_2` on square [-87, 63], holding the kit with its zero over (-8697, 6350);
+  - the road's places from the corner at x -8950 to the one at -8450 as a deck;
+  - one fill earthwork at each end.
+  - `IN_THE_MAP` holds crossing 1, `col_-6_1`, back for now.
+- The deck stands at the plan's 25.1 m, or higher where the land under the kit's ends or the plan's bank tops is higher. Here it is higher: at 25.1 the road would have lain 0.3 m in the ground at the east bank top. So the deck is 25.4 m.
+- The fills (E, the default until Mark's digger says whether its cut narrows to 300 m at the crossings). The generator puts the bank tops about 160 m from the middle, against the plan's 148, so for about 11 m past each abutment the ground falls away under the road. Each end gets its own earthwork, `oxgate_crossing_2_fill_a` and `_b`. Each is full from 8 m past the abutment, with a 24 m face, and comes out if the cut narrows. On W2 as the generator digs it (computed with `BUILT = 2` in memory, nothing written), the road's underside stands at most 0.42 m over the ground, and the steepest ground round the fills is 25.9 degrees. Built from the abutment with an 8 m face, the fill made 37 degrees.
+- `mods/base/ways/ways_look.json`: a new look, `country_kit_bridge`. It is a country road's look with no piers and no railing of its own; the kit draws the piers and its railings are solid.
+- `tools/make_region.py` calls the tool for the deck, the fills and the cell.
+
+**Verified**, on the Windows PC, in a worktree off main at 80a0b9b7b:
+- `OXGATE_CROSSINGS: PASS`. Each made fault fails, on the line it is meant to:
+  - `off` (the kit 20 m along the road: a water pier's face 13.1 m from the water's middle);
+  - `low` (5.6 m for a boat);
+  - `tilt` (one deck place 0.5 m off);
+  - `nofill`;
+  - `short` (an abutment 18 m in front of the plan's bank top);
+  - `stale` (the stored deck 0.3 m off).
+- With W2 dug in a scratch copy of the map, the tool's line "the dug bank meets the deck's ends, walkable" passes (0.42 m, 25.9 degrees). The same line FAILS with no fills (1.32 m) and with the first fill shape (36.8 degrees).
+- The map is made again by `tools/make_region.py`. Only these differ from main's: `row_4_1`'s run and look, the two fills, and the one cell.
+- Failing lines, the same before and after:
+  - `check_earth.py`: 4 and 4;
+  - `check_ways.py`: 2 and 2;
+  - `check_section.py country_south_west --quick`: 3 and 3 (B1, the one square under a way it had).
+- `OXGATE_BIGRIVER`, `PLAN_TOWN` and `OXGATE_WATER` pass. `OXGATE_RIVER` fails on the same 3 lines as main, which are main's own.
+- In the game: the load check gave `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0 (the kit model imported first). `--bridges --bridges-only=row_4_1` gave `BRIDGES: PASS`: a car drove all 12 deck stretches (500 m), 0.05 to 0.13 m under the deck's top, and 6 of 6 crashes at 20 m/s into the kit's railings stayed on the deck.
+- `--bridges-no-deck` FAILS, as it should: with its 5 deck bodies taken away, the car fell 1.78 m under the deck's top 145 times.
+
+**Not verified.**
+- The bridge over water: W2 is not dug.
+- `--bridges-back`.
+- Pictures.
+- A guest.
+- Frame cost.
+- A rail fault in the game: `--bridges-no-rails` takes away only the road's own rail bodies, not the kit's.
+- Nobody has looked at the kit in place.
+
+**Backlog**: crossing 1 (`col_-6_1`, W3) the same way; when W2 lands, rebase, make the map again, then run `OXGATE_CROSSINGS` with the join line live, `--bigriver`, and `BRIDGES` both ways.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
