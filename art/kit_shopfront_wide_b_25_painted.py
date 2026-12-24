@@ -222,7 +222,7 @@ def make(o):
     M.build_set(BASE, (o["deep"],), lambda: paint(o), shape, o["wall"], ("brick",), HIGH, 13.53,
                 "Main Street kit, painted: the white-tiled front of 1911, for any trade. `wall` takes the game's tint (its sides and back); outside "
                 "2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script.",
-                far={"jut": 0.52, "lip": 1.3, "crest": [(-2.9, 2.9, 13.53, 14.05, -0.23, 0.15)]}, own=name)
+                far={"roof": ROOF, "jut": 0.52, "lip": 1.3, "crest": [(-2.9, 2.9, 13.53, 14.05, -0.23, 0.15)]}, own=name)
     M.pictures(name, o["deep"], 14.0, 12.0, ("front", "back", "in", -0.75))
 
 

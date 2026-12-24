@@ -684,7 +684,7 @@ def far(name, s, p):
     for i, q in enumerate(k.quads[:k.inner]):                 # the back wall seen through the open door: dark, from out here
         if max(v[2] for v in q[0]) < -14.0 and (q[0][1][0] - q[0][0][0]) > 0:
             k.colours[i] = [c * 0.22 for c in k.colours[i]]
-    M.far_shop(k, name, 12.40, 13.53, M.rgb("#b0705a"), "Far version of %s." % name[:-4], jut=0.52, lip=0.7,
+    M.far_shop(k, name, 12.40, 13.53, M.rgb("#b0705a"), "Far version of %s." % name[:-4], jut=0.52, lip=0.7, roof=12.04,
                crest=[(-2.9, 2.9, 13.53, 14.05, -0.23, 0.15)])
 
 
