@@ -8,11 +8,13 @@ extends Node
 ##   L2 the boat goes out from the dock to open water, 60 m and more, never aground, and comes back to the dock
 ##   L4 the picnic table by the gangway's foot is on the lot's fill (its foot within 0.2 m of a person's feet beside it) and a
 ##      person walks to it from the lot on the walk key alone
+##   L5 the daymark on the shoal stands in the water (its foot at the water's surface, the land under it under the water but under 1 m
+##      deep) and the boat, sailing out and back, passes it within 8 m to 40 m: marked, and not run down
 ##   L3 a car put 70 m up the ground ramp and driven down it gets onto the model's concrete ramp and to the water's edge
 ##      (the last, so that it does not shove the boat), never stopped
 ## Ends LAKESIDE: PASS or FAIL.
 ## Made faults, which must FAIL: --lakeside-break=lifted (the ramp model 2.5 m up: L3, and L1's walk), =noramp
-## (the model taken away: L0), =notable (the table taken away: L4), =noboat (the boat taken away: L0), =adrift (the boat 40 m out in the lake: L1).
+## (the model taken away: L0), =notable (the table taken away: L4), =nodaymark (the daymark taken away: L5), =noboat (the boat taken away: L0), =adrift (the boat 40 m out in the lake: L1).
 
 const SQUARE := Vector2i(-31, 98)
 const CAR := "base:sedan"
@@ -31,6 +33,8 @@ var spawned: Array = []
 var broke: Array = []
 var ramp: Node3D
 var boat: Node3D
+var daymark: Node3D
+var nearest_mark := INF
 
 
 func _ready() -> void:
@@ -60,8 +64,8 @@ func _done() -> void:
 	Input.action_release("move_fwd")
 	if is_instance_valid(me):
 		me.auto_drive = Vector3.ZERO
-	var ok := failed == 0 and said >= 7
-	print("LAKESIDE: %s" % ("PASS" if ok else "FAIL (%d failed, %d of 7 verdicts)" % [failed, said]))
+	var ok := failed == 0 and said >= 8
+	print("LAKESIDE: %s" % ("PASS" if ok else "FAIL (%d failed, %d of 8 verdicts)" % [failed, said]))
 	get_tree().quit(0 if ok else 1)
 
 
@@ -143,6 +147,13 @@ func run() -> void:
 		ramp.global_position.y += 2.5
 		await get_tree().physics_frame
 		await get_tree().physics_frame
+	var marks: Array = root.find_children("Daymark", "Node3D", true, false)
+	if "nodaymark" in broke:
+		for n in marks:
+			n.queue_free()
+		marks = []
+		await get_tree().physics_frame
+	daymark = marks[0] if not marks.is_empty() else null
 	await _table(root)
 	await _walk_and_board()
 	if me.vehicle == boat:
@@ -152,6 +163,7 @@ func run() -> void:
 	else:
 		_say(false, "L2 the boat sails out and back: NOT RUN (the person is not in the boat)")
 		_say(false, "L2 and comes back: NOT RUN")
+	_mark()
 	await _car()
 	_done()
 
@@ -296,6 +308,8 @@ func _drive(places: Array, what: String) -> Dictionary:
 	while next < places.size() and t < 120.0:
 		var pos := _flat(boat.global_position)
 		far = maxf(far, pos.distance_to(dock))
+		if daymark != null:
+			nearest_mark = minf(nearest_mark, pos.distance_to(_flat(daymark.global_position)))
 		var target: Vector2 = places[next]
 		if pos.distance_to(target) < 10.0:
 			next += 1
@@ -359,3 +373,14 @@ func _table(root: Node) -> void:
 	var feet := me.global_position.y
 	_say(stuck == "" and absf(table.global_position.y - feet) < 0.2, "L4 the picnic table at %s stands %.2f m from where a person standing by it has their feet; a person walks to it from the lot: %s, standing %.2f m" % [at.snapped(Vector2(0.1, 0.1)), table.global_position.y - feet, "walked" if stuck == "" else stuck, feet])
 
+
+
+## L5
+func _mark() -> void:
+	if daymark == null:
+		_say(false, "L5 the daymark on the shoal is NOT THERE")
+		return
+	var at := _flat(daymark.global_position)
+	var under := float(main.city.water_at(at.x, at.y)) - _ground(at)
+	var foot := daymark.global_position.y - float(main.city.water_at(at.x, at.y))
+	_say(absf(foot) < 0.3 and under > 0.0 and under < 1.0 and nearest_mark >= 8.0 and nearest_mark <= 40.0, "L5 the daymark at %s: its foot %.2f m from the water's surface, the water %.2f m deep there (a shoal), and the boat's track passes it at %.1f m at the nearest" % [at.snapped(Vector2(0.1, 0.1)), foot, under, nearest_mark])

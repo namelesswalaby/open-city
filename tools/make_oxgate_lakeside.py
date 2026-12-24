@@ -54,8 +54,12 @@ PLACES = {
                   "that are not on trailers",
         "models": [("BoatRamp", "kit_boat_ramp", -3164.0, 9774.0, 225.0, WATER - WATERLINE, 3.29),
                    # the land under each origin is read from the game (`oxgate_lakeside.tscn -- --lakeside-ground=x,z`)
-                   ("PicnicTable", "oxgate_picnic_table", -3159.4, 9770.1, 225.0, 0.86, 0.737)],
-        "reasons": {"PicnicTable": "on the launch's lot by the gangway's foot (on the lot's fill, whose top is 0.86 m, 12 cm over the land there, so it stands "
+                   ("PicnicTable", "oxgate_picnic_table", -3159.4, 9770.1, 225.0, 0.86, 0.737),
+                   ("Daymark", "kit_water_daymark", -3106.0, 9794.0, 0.0, WATER, -0.758)],
+        "reasons": {"Daymark": "on the shoal on the inlet's east side (the land there is 0.76 m under the water and rises to dry ground 6 m further "
+                               "east), 18 m off the line a boat takes out from the dock to the open lake: a channel marker is for the boats that "
+                               "the launch puts on the water, and this is the one place in the inlet where the bank is under the surface",
+                    "PicnicTable": "on the launch's lot by the gangway's foot (on the lot's fill, whose top is 0.86 m, 12 cm over the land there, so it stands "
                                    "level and a person walks to it from the lot): the one place at a launch to sit and wait for a turn on the ramp or for a boat, "
                                    "five metres from the dock, with the ramp and the dock in front of it"},
         # The model's gravel lot is a flat sheet 0.04 m thick at the bank's level, 0.85 m over this shore's own ground, and its
