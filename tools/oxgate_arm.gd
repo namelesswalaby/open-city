@@ -14,12 +14,14 @@ extends Node
 ##     ... --oxarm-only=bridges   the bridges only (A10, A11)
 ##     ... --oxarm-break=low      a made fault: a beam hung 4 m over the water under each bridge: A10 must FAIL
 ##     ... --oxarm-break=nofill   a made fault: the ground not filled up at the bridges' ends: A11 must FAIL
+##     ... --oxarm-break=shortdeck  a made fault: each bridge's deck stops one place (25 m) short, the road on the cut's slope: A2 must FAIL
 ##     ... --oxarm-break=steep    a made fault: every bank of the arm cut over 20 m, not 66: A9 must FAIL
 ## The arm's middle line is the ring's (docs/cards/data/oxgate_ring.json), as far as the map's own cuts (oxgate_arm_*) hold it,
 ## so a new piece needs no new number here. The numbers are the lake check's (W1 to W9; W3 and W8 are its launch's: none here).
 ##   A1 no reef: along the middle and 10 m either side, every 5 m, from the lake's bed to 15 m short of the far end, 2 m of water or more;
 ##      past the far end the land closes it
-##   A2 nothing wet that was dry: no place of an Oxgate square, and no place of a road or railway, is in the cut or wet beside it
+##   A2 nothing wet that was dry: no place of an Oxgate square, and no place of a road or railway, is in the cut or wet beside it (but
+##      within 8 m of a bridge's last corner a road may lie inside the cut's line, where the ground is filled up to it)
 ##   A4 the far view: no dry place by the arm more than 6 m from the water is under it in the far country as that is drawn (that it does not show the natural stretches is said, not judged)
 ##   A4m the corner map paints the arm's water as water and its banks as land (the lake's W4m, its rule for the painting's own edge too)
 ##   A3 the stretch between concrete walls: 4 m deep from wall to wall, a wall a swimmer cannot get through, and on both sides
@@ -93,6 +95,16 @@ static func made_map(m: Dictionary) -> Dictionary:
 			if str(e.get("name", "")).begins_with(NAME) and float(e["levels"][0]["y"]) < 0.0 and float(e["face"]) > 20.0:
 				e["face"] = 20.0
 		print("OXARM --oxarm-break=steep: the arm's banks come down over 20 m")
+	if "--oxarm-break=shortdeck" in args:
+		for c in m["cells"]:
+			if BRIDGE in str(c.get("block", "")):
+				var by := Vector2(float(c["at"][0]), float(c["at"][1])) * float(m["cell_size"])
+				for w in out["ways"]:
+					var on: Array = w["run"].filter(func(q): return q.size() > 2 and by.distance_to(Vector2(q[0], q[1])) < 260.0)
+					if on.size() > 2:
+						(on[0] as Array).resize(2)
+						(on[-1] as Array).resize(2)
+		print("OXARM --oxarm-break=shortdeck: every bridge's deck stops one place short, so the road lies on the cut's slope")
 	if "--oxarm-break=nofill" in args:
 		out["earthworks"] = out["earthworks"].filter(func(e): return not (str(e.get("name", "")).begins_with(NAME) and "_fill_" in str(e.get("name", ""))))
 		print("OXARM --oxarm-break=nofill: the ground at the bridges' ends is not filled up to the road")
@@ -374,6 +386,16 @@ func _reef() -> void:
 		"A1 from the lake up the arm, %d places on the middle and 10 m either side: the shallowest water %.2f m, at (%.0f, %.0f); at the far end the water stops %d m past the last place, and the land 100 m past it is %.1f m up" % [n, least, least_at.x, least_at.y, ends, past])
 
 
+## Is this place of a road within 8 m of a bridge's last corner, and the ground there where the road is, to 0.2 m? (There the road lies on
+## the land again and brings the ground up to itself, a few metres to each side: dug lower, the land comes out the same.)
+func _filled(p: Vector2) -> bool:
+	for b: Dictionary in bridges:
+		for end: Vector3 in [b["deck"][0], b["deck"][-1]]:
+			if p.distance_to(Vector2(end.x, end.z)) <= 8.0 and absf(_hp(p) - end.y) <= 0.2:
+				return true
+	return false
+
+
 # ---- A2: nothing wet that was dry ----------------------------------------------------------------------------------------
 func _dry() -> void:
 	var cs: float = city.cell_size
@@ -414,6 +436,8 @@ func _dry() -> void:
 				if d < way_near:
 					way_near = d
 					way_name = str(w.get("name", "?"))
+				if _in_cut(p) > 0.0 and _filled(p):
+					continue                     # (the cut's lip by a bridge's end, filled up to the road)
 				if _in_cut(p) > 0.0 or (d < 250.0 and _hp(p) < _water(p)):
 					wet.append("%s at (%.0f, %.0f), %.2f m" % [w.get("name", "?"), p.x, p.y, _hp(p)])
 	_say(wet.is_empty() and squares >= 185,
