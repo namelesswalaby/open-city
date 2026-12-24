@@ -535,7 +535,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 					drops[key] = "over %d" % most      # (item 676: past the batch's room it still counts as shown, though not drawn)
 					_dropped_now[key] = true
 				if hand:
-					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18)), ringed, not sky_roads)
+					_hand_check(key, p, dir, speed, anchors, from2, ringed, not sky_roads)
 			if gone >= 15:
 				continue
 			if cars >= most:
@@ -549,6 +549,8 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				# A vehicle's front is +Z, so look "backwards" along the road (as the real traffic does).
 				_cars.set_instance_transform(cars, Transform3D(Basis.looking_at(-dir, Vector3.UP).scaled(Vector3(1, high, long)), p))
 				_cars.set_instance_custom_data(cars, paint)
+			elif _near_look:
+				pass                       # (nobody reads the list of a hand-over look)
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, number - 1, p.x, p.z])
 				sky_lines.append(["%d %d" % [mine, number - 1], gone, p])
@@ -608,7 +610,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 					drops[key] = "over %d" % most
 					_dropped_now[key] = true
 				if hand:
-					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)), ringed, not sky_keeps)
+					_hand_check(key, p, dir, speed, anchors, from2, ringed, not sky_keeps)
 			gone = maxi(gone, shut)        # (item 676: faded out before a closed stretch, and in again after one)
 			if gone >= 15:
 				continue
@@ -622,6 +624,8 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				paint.r += 2.0 * gone
 				_cars.set_instance_transform(cars, Transform3D(Basis.looking_at(-dir, Vector3.UP).scaled(Vector3(1, high, long)), p))
 				_cars.set_instance_custom_data(cars, paint)
+			elif _near_look:
+				pass                       # (nobody reads the list of a hand-over look)
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, who, p.x, p.z])
 				sky_lines.append(["%d %d" % [mine, who], gone, p])
@@ -757,15 +761,21 @@ func _seen(p: Vector3) -> bool:
 	return ViewCone.sees(view[0], view[1], float(view[2]), float(view[3]), p + Vector3.UP * 0.8, ViewCone.CAR_MARGIN)
 
 
+func _paint_of(key: Vector2i) -> Color:
+	return _paint(_h(key.x, key.y, 16), _h(key.x, key.y, 17), _h(key.x, key.y, 18))
+
+
 ## Item 291, on the host: a far car outside every ring that will be inside one within HAND_LOOK. Item 342
 ## (Vera, 2026-12-09: a far car went whole in sight at the ring's inner edge): one the host could not
 ## hand over as it crossed (no room, the traffic full, hidden from the host's ray just then) was kept
 ## inside the ring while seen, and dropped in plain view at KEEP_FROM; now one kept (`kept`) is asked
 ## for again on every look until it is handed over, let go into a real car beside it, or out of sight.
 ## --hand-once: asked for only as it crosses, as before (tools/popin.gd must FAIL).
-func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors: Array, within2: float, paint: Color, kept := false, any_height := false) -> void:
+func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors: Array, within2: float, kept := false, any_height := false) -> void:
+	if hand_all:
+		_paint_of(key)              # (as before 2026-12-24: worked out for every car asked about, not only for the few handed over)
 	if kept and not hand_once:
-		handovers.append(["%d %d" % [key.x, key.y], p, dir, speed, paint, true])      # (item 342: inside a ring and kept in sight: asked for again)
+		handovers.append(["%d %d" % [key.x, key.y], p, dir, speed, _paint_of(key), true])      # (item 342: inside a ring and kept in sight: asked for again)
 		return
 	if _too_near(p, anchors, within2):
 		return
@@ -774,7 +784,7 @@ func _hand_check(key: Vector2i, p: Vector3, dir: Vector3, speed: float, anchors:
 		var a: Vector3 = anchors[i]
 		var a_next: Vector3 = a + (_going[i] if i < _going.size() else Vector3.ZERO) * HAND_LOOK
 		if _flat2(next, a_next) < within2 and (any_height or a.y - p.y < SKY_LOW):      # (item 424: on the city's roads, a high player's too)
-			handovers.append(["%d %d" % [key.x, key.y], p, dir, speed, paint])
+			handovers.append(["%d %d" % [key.x, key.y], p, dir, speed, _paint_of(key)])
 			return
 
 

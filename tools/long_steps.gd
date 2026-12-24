@@ -1,12 +1,13 @@
 extends SceneTree
 ## Measurement, no verdict: which physics steps on the host take 12 ms or more of script, what is in them, and which frames are slow.
-##   LONG_STEPS=stand|drive|swap|frames|warm [LONG_SECS=240] [LONG_BEAMS=own] godot --path . -s res://tools/long_steps.gd -- --host --map=base:region
+##   LONG_STEPS=stand|drive|swap|frames|warm [LONG_SECS=240] [LONG_BEAMS=own] [LONG_HAND=all] godot --path . -s res://tools/long_steps.gd -- --host --map=base:region
 ## It is asked by the environment, not by a switch, because an unknown switch makes every kept square stale. In a window: a headless run
 ## does not draw, and some of the dearest work is only there with a graphics card.
 ## stand: at Main and Sixth in Oxgate. drive: carried through the town at 14 m/s, not in a car (the streets and the loader see the same).
 ## swap: at the corner, three people taken away every second, as tools/body_shapes.gd does. warm: only until the kept squares are made.
 ## frames: stands there too, but reads only the clock once a frame: no timers, no look through the tree. It is the check on the others.
 ## LONG_BEAMS=own: every headlight beam with its own mesh, read back from the card, as before 2026-12-24.
+## LONG_HAND=all: the look for far cars to hand over goes through all of them, as before 2026-12-24 (core/far_crowd.gd).
 ## Prints LONG lines. "a car made in this step": core/made_clock.gd, on only here, times each Main.spawn_entity; what was made since the
 ## step before is that step's. A long step is 12 ms or more of all scripts' _physics_process together; a slow frame is 25 ms or more
 ## from one frame to the next, with the screen's rhythm (vsync) off.
@@ -82,6 +83,7 @@ func _go() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	lights = load("res://core/car_lights.gd")
 	lights.break_own = OS.get_environment("LONG_BEAMS") == "own"
+	main.far_crowd.hand_all = OS.get_environment("LONG_HAND") == "all"
 	main.lag_recorder.folder = ""
 	main.lag_recorder.break_top = true
 	amb = root.get_node("Hooks").get_node("base_ambient")
@@ -111,6 +113,8 @@ func _go() -> void:
 	await _wait(1.0)
 	sys.reset()
 	Clock.made.clear()
+	main.far_crowd.stats["hand_usec"] = 0
+	main.far_crowd.stats["hand_looks"] = 0
 	keep_was = float(amb.stats.get("keep_ms", 0.0))
 	drive_was = float(amb.stats.get("drive_ms", 0.0))
 	Clock.on = true
@@ -347,5 +351,7 @@ func _tell() -> void:
 		kr.append([k, kps[k] / maxi(1, kept.size())])
 	kr.sort_custom(func(a, b): return a[1] > b[1])
 	print("LONG %s KEEPING, %d times, %.2f ms the mean: %s" % [how, kept.size(), kept.map(func(s): return s["keep"]).reduce(func(a, b): return a + b, 0.0) / maxi(1, kept.size()), ", ".join(kr.map(func(e): return "%s %.2f" % e))])
+	var fs: Dictionary = main.far_crowd.stats
+	print("LONG %s HAND, the look for far cars to hand over: %d times, %.2f ms each; %d handed over since the game began" % [how, int(fs.get("hand_looks", 0)), int(fs.get("hand_usec", 0)) / 1000.0 / maxi(1, int(fs.get("hand_looks", 0))), int(amb.stats.get("handed_over", 0))])
 	print("LONG %s STREET: %s cars wanted, %d out at the end; meshes read back from the card for beams: %d" % [how, amb.stats.get("cars_by_hour"), amb.cars.size(), lights.read_back])
 	print("LONG %s DONE" % how)
