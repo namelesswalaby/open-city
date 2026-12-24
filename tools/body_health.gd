@@ -58,6 +58,11 @@ func run(m: Node, mode: String = "") -> void:
 	me.velocity = Vector3.ZERO
 	await _wait(0.5)
 
+	if mode == "rescue":
+		Rules.set_value("base:respawn_on_click", false)
+		await _rescue_numbers()
+		main.quit_quietly()
+		return
 	# 1. a leg shot slows
 	var leg: Node3D = await _someone(Vector3(-6, 0, 0), {})
 	var chest: Node3D = await _someone(Vector3(6, 0, 0), {})
@@ -130,6 +135,7 @@ func run(m: Node, mode: String = "") -> void:
 	await _opened_wound()
 	await _rescue_controls()
 	_whose_rule()
+	await _two_attackers()
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(0.5)
 	main.quit_quietly()
@@ -168,9 +174,10 @@ func _open_hip(victim: Node3D, by: int = 0) -> void:
 
 func _rescue_controls() -> void:
 	var limb: Node3D = await _someone(Vector3(-12, 0, 0), {"nerve": 0.35, "temper": 0.5})
-	_shoot(limb, "forearm_r", 34.0)
+	limb.health = 160.0                       # (a person in armour: at 100, ten pellets are the end of it)
+	_pellets(limb, "forearm_r", 3)
 	var limb_rate: float = limb.bleed
-	_open_hip(limb)
+	_pellets(limb, "hips", 7)
 	var mixed_rate: float = limb.bleed
 	var treated: bool = limb.help_up(me)
 	var after_aid: float = limb.health
@@ -178,7 +185,7 @@ func _rescue_controls() -> void:
 	await _wait(0.5)
 	_say(treated and limb.lost.contains("forearm_r") and mixed_rate > limb_rate and limb_rate > 0.0
 		and is_equal_approx(limb.bleed, limb_rate) and is_equal_approx(limb.health, after_aid),
-		"mixed injury: %.2f open plus limb bleed, %.2f after aid, no health lost with the rule off (%.2f HP)" %
+		"mixed injury, ten of the shotgun's own pellets: %.2f open plus limb bleed, %.2f after aid, no health lost with the rule off (%.2f HP)" %
 		[mixed_rate, limb.bleed, limb.health])
 	Rules.set_value("base:bleeding", 1.0)
 	await _wait(0.5)
@@ -213,6 +220,85 @@ func _rescue_controls() -> void:
 func _shoot(who: Node3D, part: String, amount: float, by: int = 0) -> void:
 	var at: Vector3 = who.figure.parts[part].global_position
 	main.combat.damage(who, amount, by, {"weapon": "base:pistol", "at": at, "dir": Vector3.FORWARD})
+
+
+## `n` pellets of the shotgun in one part, as one shot from close by lands them (core/combat.gd shoot).
+func _pellets(who: Node3D, part: String, n: int, by: int = 0) -> void:
+	var gun: Dictionary = main.combat.weapons["base:shotgun"]
+	var blow := {}
+	for i in n:
+		if who.get("dead") == true or not who.figure.parts.has(part):
+			return
+		main.combat.damage(who, float(gun["damage"]), by, {"weapon": "base:shotgun", "at": who.figure.parts[part].global_position, "dir": Vector3.FORWARD,
+			"sever": true, "opens": bool(gun["wounds"]["opens"]), "blow": blow})
+
+
+## Two attackers, 71 and 72. One takes a forearm, the other lays them open. Helped up, only the stump bleeds, and
+## the death is its maker's, whoever came last. Not helped, the open wound bleeds more, and it is that one's.
+func _two_attackers() -> void:
+	for first in ["the forearm", "the open wound"]:
+		for helped in [true, false]:
+			var victim: Node3D = await _someone(Vector3(-12, 0, 0), {"nerve": 0.35, "temper": 0.5})
+			victim.health = 160.0
+			for turn in 2:
+				if (turn == 0) == (first == "the forearm"):
+					_pellets(victim, "forearm_r", 3, 71)
+				else:
+					_pellets(victim, "hips", 7, 72)
+			var ready: bool = victim.downed and not victim.dead and victim.lost.contains("forearm_r") and victim.figure.opened.has("hips")
+			if helped:
+				ready = victim.help_up(me) and ready
+			victim.health = 2.0
+			var t := 0.0
+			while t < 5.0 and is_instance_valid(victim) and not victim.dead:
+				await _wait(0.1)
+				t += 0.1
+			var want := 71 if helped else 72
+			var got: int = victim.killed_by if is_instance_valid(victim) else -1
+			_say(ready and got == want, "two attackers, %s first, %s: bled out by player %d, should be %d" % [first, "helped up" if helped else "left alone", got, want])
+			await _clear([victim])
+
+
+## --bodyhealth=rescue: no verdict, only numbers. The real shotgun fired at the hips from three distances: how long a
+## person has, and whether a friend already beside them (the best case there is) gets them up in time.
+func _rescue_numbers() -> void:
+	for dist: float in [1.0, 2.0, 3.0, 3.9]:
+		for with_friend in [false, true]:
+			var line: Array = []
+			for i in 6:
+				var more := {"nerve": 0.5, "temper": 0.5}
+				if with_friend:
+					more["party"] = "bh_rescue"
+				var victim: Node3D = await _someone(Vector3(0, 0, 0), more)
+				var friend: Node3D = null
+				if with_friend:
+					friend = await _someone(Vector3(1.2, 0, 0), more)
+				var hips: Vector3 = victim.figure.parts["hips"].global_position
+				main.combat.shoot("base:shotgun", hips + Vector3(0, 0.5, dist), hips, 1, [me.get_rid()])
+				var left: float = victim.health
+				var state := "dead at once" if victim.dead else ("open" if victim.figure.opened.has("hips") else ("down" if victim.downed else "standing"))
+				var t := 0.0
+				while t < 8.0 and is_instance_valid(victim) and not victim.dead and victim.downed:
+					await get_tree().physics_frame
+					t += get_physics_process_delta_time()
+				var end := "gone" if not is_instance_valid(victim) else ("died" if victim.dead else ("helped" if victim.helped > 0 else ("up" if not victim.downed else "still down")))
+				line.append("%.0f left, %s, %s at %.2f s%s" % [left, state, end, t, (", the friend %s" % ("scared" if friend.scared > 0.0 else "not scared")) if friend != null and is_instance_valid(friend) else ""])
+				await _clear([victim, friend] if friend != null else [victim])
+			print("BODYHEALTH rescue, %.1f m, %s: %s" % [dist, "a friend beside" if with_friend else "alone", " | ".join(line)])
+	for n in [7, 8]:
+		main.combat.heal(1)
+		await _wait(0.6)
+		_pellets(me, "hips", n)
+		var had: float = main.combat.health_of(1)
+		var t := 0.0
+		while t < 8.0 and not main.combat.is_dead(1):
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+		print("BODYHEALTH rescue, a player, %d pellets: %.0f left, down %s, dead %s after %.2f s" % [n, had, main.combat.is_downed(1), main.combat.is_dead(1), t])
+		while main.combat.is_dead(1):
+			await _wait(0.5)
+		me.global_position = Vector3(0, FLOOR + 1.0, 40)
+	print("BODYHEALTH: MEASURED")
 
 
 func _someone(at: Vector3, more: Dictionary) -> Node3D:
@@ -280,8 +366,11 @@ func _host_of_guest() -> void:
 	await _wait(3.0)
 	# The guest sees the same injured person go down and get back up.
 	var lying: Node3D = await _someone(Vector3(-5, 0, 14), {"nerve": 0.5, "temper": 0.5})
+	var left: Node3D = await _someone(Vector3(5, 0, 14), {"nerve": 0.5, "temper": 0.5})      # (hurt the same and left to die)
 	Net.share("bodyhealth_aided_npc", str(lying.name))
+	Net.share("bodyhealth_left_npc", str(left.name))
 	_open_hip(lying)
+	_open_hip(left)
 	await _wait(1.0)
 	var treated: bool = lying.help_up(me)
 	var aided_health: float = lying.health
@@ -435,16 +524,17 @@ func _guest() -> void:
 	var grounded := false
 	var refused := false
 	var crawl := 1.0
-	var saw_npc := false
-	var saw_npc_recovered := false
+	var seen := {"aided": {"down": false, "up": false, "not_down": false}, "left": {"down": false, "up": false, "not_down": false}}
 	var up_after := false
 	var t := 0.0
 	while t < 90.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
-		var aided_name := str(Net.shared.get("bodyhealth_aided_npc", ""))
-		for n in get_tree().get_nodes_in_group("npcs"):
-			if str(n.name) == aided_name:
-				saw_npc = saw_npc or n.downed
-				saw_npc_recovered = saw_npc and not n.downed and not n.dead
+		# Back up is standing: not downed, not limp, the body upright. A death clears `downed` too, and `dead` is not shared.
+		for which in seen:
+			var n: Node = main.entities.get_node_or_null(str(Net.shared.get("bodyhealth_%s_npc" % which, "-")))
+			if n != null:
+				seen[which]["down"] = seen[which]["down"] or n.downed
+				seen[which]["not_down"] = seen[which]["down"] and not n.downed
+				seen[which]["up"] = seen[which]["down"] and not n.downed and not n.limp and n.global_basis.y.y > 0.9
 		if main.combat.is_downed(own):
 			if me.body_mesh.position.y <= 0.36 and absf(me.body_mesh.rotation.x + PI * 0.5) < 0.05:
 				grounded = true
@@ -462,8 +552,11 @@ func _guest() -> void:
 	await _wait(0.5)
 	var upright := absf(me.body_mesh.position.y - 0.9) < 0.05 and absf(me.body_mesh.rotation.x) < 0.05
 	print("BODYHEALTH guest: down at ground level ", grounded, ", upright on recovery ", upright)
-	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and saw_npc_recovered and up_after and grounded and upright
-	print("BODYHEALTH guest: saw the aided NPC down %s and back up alive %s" % [saw_npc, saw_npc_recovered])
+	var saw_npc: bool = seen["aided"]["down"]
+	var aided_up: bool = seen["aided"]["up"]
+	var left_dead: bool = seen["left"]["down"] and seen["left"]["not_down"] and not seen["left"]["up"]
+	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and aided_up and left_dead and up_after and grounded and upright
+	print("BODYHEALTH guest: saw the aided NPC down %s and back on their feet %s; the one left alone down %s, and never back up %s" % [saw_npc, aided_up, seen["left"]["down"], left_dead])
 	print("BODYHEALTH guest: saw itself down %s, its trigger refused %s, its pace %.2f m/s, a downed person seen %s, helped up %s" % [saw_down, refused, crawl, saw_npc, up_after])
 	t = 0.0
 	while not Net.shared.get("bodyhealth_done", false) and t < 60.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
