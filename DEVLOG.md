@@ -89264,6 +89264,30 @@ How long helping takes (2.0 s), how fast people bleed and how far off a helper i
 **Known on plain main.**
 - Nothing.
 
+## Iteration 1147 (2026-12-24 02:56): What ran on main after the west of Oxgate's south side and after the round skids
+
+*Written by Claudia, on the Mac.*
+
+Results only: nothing of the game and no tool changed, no version step.
+
+**After Iteration 1137, the west of Oxgate's south side.** That entry left these to be run on main straight after the push. Nothing red here comes from its 55 squares.
+
+**Verified.**
+- The pavements' net: WALKNET: PASS (run on main a9329f586), one net and no small groups.
+- The lake's plain check: OXGATE_WATER: PASS (run on main a9329f586).
+- The floors: LAND_SOLID: FAIL (29 places, 536 m2 not solid, over 1526 squares; biggest: base:oxgate_gorge_bridge at (-8287, 7958)) (run on main a9329f586). Red, and landed all the same: the 29 places and 536 square metres that main had before the west, the biggest on the gorge's bridge; none is in a square of the south side.
+- The section `country_south_west`: SECTION country_south_west: FAIL (2: R2, B1) (4 owed: K1, S2, D2, A1) (run on main a9329f586). Red, and landed all the same: the same five crossings in R2 and the same one square in B1, the gorge's stair at (-81, 80), as before Iteration 1101 and after it.
+- The lake's whole check in the game has no verdict: my own time limit of 2100 s cut it off (exit 124). What it had written by then: every line ok but W6, where the swimmer put at (-8305, 10052) was still in the water, up the gorge's mouth. That place was out of date, and Iteration 1140 has moved it in the check. It is not one of the west's.
+- The one line it did not reach, the car down the ramp, run alone on a newer main: OXGATE_WATER_GAME: PASS (run on main 360eb18d0).
+- People and traffic know the new streets. Counted, one minute with a player at (-7205, 9150): 21 walkers and 9 cars roaming, some of each in the south side's squares.
+
+**After Iteration 1134, the round skids.** What that entry left to run:
+- `flight`: FLIGHT: PASS (run on main 7312e6014). `helistill`: HELISTILL: PASS (run on main 7312e6014). `vehicles`: VEHICLES: PASS (0 failed) (run on main 7312e6014). `crash`: CRASH: PASS (run on main 7312e6014). A guest's own landings: HELLAND: PASS (run on main 7312e6014).
+
+**Not verified.** The lake's whole check on one main from end to end, with Iteration 1140's change in it. Frame time and memory with the 55 squares more, until a machine is quiet. A guest walking the west.
+
+**Backlog.** The line of `plan_districts` that is red since Iteration 1137: what it should ask is with the manager.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
