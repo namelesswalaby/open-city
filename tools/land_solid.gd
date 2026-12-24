@@ -548,7 +548,7 @@ func _end() -> void:
 	for p: Dictionary in failing:
 		by_what[p["what"]] = int(by_what.get(p["what"], 0)) + int(p["n"])
 	if not by_what.is_empty():
-		print("LAND_SOLID by block (m2 not solid): %s" % str(by_what))
+		print("LAND_SOLID by block (points not solid, 4 m2 each): %s" % str(by_what))
 	var shown := 0
 	for p: Dictionary in failing:
 		if shown >= LIST and not list_all:

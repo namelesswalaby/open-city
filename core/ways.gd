@@ -161,7 +161,7 @@ var cut_seg: Dictionary = {}         # stretch -> true: it lies in a cut
 # (held at the road's height round the approach's end) lies under the deck's top, never level with
 # it. Its solid stays at the road's height, as the land's does. --tighten-make=decklow draws the
 # deck at its road's height again, for --tighten's "deck_ends" to fail.
-var deck_lift := 0.0 if _made("decklow") else LIFT
+var deck_lift := 0.0 if _made("decklow") else LIFT * 1.5 if _made("deckhigh") else LIFT
 static var deck_ceiling := not _made("deckland")   # the land held under a deck's road (_under_decks; --tighten-make=deckland: not)
 var _approaches: Dictionary = {}     # stretch -> approach()
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
