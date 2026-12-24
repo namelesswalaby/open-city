@@ -12,6 +12,8 @@ extends Node
 ##                                         car is sent at it: C1 must FAIL
 ##     ... --riverahead-only=reef          R1 alone
 ##     ... --riverahead-reef-at=x,z        R1 at the river's place nearest x, z instead of the seam (to try it on water dug today)
+##     ... --riverahead-only=trip          T1 alone
+##     ... --riverahead-trip-to=N          T1 only to the river's place N (23 is W1's end, 46 the split, 73 the west edge)
 ##     ... --riverahead-break=reef         a made fault: a bar of ground 0.5 m over the water, 40 m wide, across the river at the
 ##                                         seam (or at --riverahead-reef-at), added to the map before the city is built: R1 must FAIL
 ## Checks:
@@ -25,6 +27,9 @@ extends Node
 ##   R1 no reef at the seam where W3 opens W2's end (card R03: "a reef left at (-8772, 5579)" must FAIL): along the river's middle
 ##      150 m each way from (-8772.1, 5578.9), every 5 m, the game's ground under the water by 2.5 m, and across the water at the
 ##      seam every 5 m to 60 m each side, by 0.5 m (tools/oxgate_bigriver.gd B1's figures). It FAILS until W3 is dug.
+##   T1 a motorboat from the gorge below Main's bridge up the whole big river to its last place at the map's west edge, never
+##      aground (cards R02 and R03, "Done when"; the lake end, from the lake up to the gorge, is Mark's water helper's). Steered by
+##      tools/oxgate_bigriver.gd's own B4 (_board, _drive). It FAILS until W2 and W3 are dug: the boat stops at W1's end.
 ## Ends with OXGATE_RIVER_AHEAD: PASS or FAIL, and exits nonzero on FAIL.
 
 ## The plan's crossings of the big river by ordinary roads (docs/cards/data/oxgate_ring.json "crossings" 2 and 1): the road, the
@@ -50,6 +55,7 @@ const RIVER := [Vector2(-8300.0, 7750.0), Vector2(-8300.0, 7700.0), Vector2(-830
 	Vector2(-9411.2, 5553.3), Vector2(-9460.1, 5563.8), Vector2(-9509.3, 5572.8), Vector2(-9558.9, 5579.0), Vector2(-9608.7, 5582.9), Vector2(-9658.7, 5584.1),
 	Vector2(-9708.6, 5582.3), Vector2(-9758.3, 5577.0), Vector2(-9807.7, 5569.0), Vector2(-9856.7, 5559.1), Vector2(-9905.2, 5546.8), Vector2(-9953.1, 5532.6),
 	Vector2(-10000.9, 5518.0), Vector2(-10048.9, 5503.9)]
+const BR := preload("res://tools/oxgate_bigriver.gd")     # its B4's _board and _drive steer the boat (T1)
 const SEAM := Vector2(-8772.1, 5578.9)      # W2's end, which W3 opens (card R03: "a reef left at (-8772, 5579)")
 const SEAM_REACH := 150.0                    # the middle is looked at this far each way from the seam
 
@@ -110,6 +116,8 @@ func run(m: Node) -> void:
 		await _closed()
 	if only == "" or only == "reef":
 		await _reef()
+	if only == "" or only == "trip":
+		await _trip()
 	_end()
 
 
@@ -254,6 +262,53 @@ func _reef() -> void:
 			worst_x_at = p
 	_say(n >= 40 and worst <= -2.5 and worst_x <= -0.5, "R1 no reef at the seam at (%.0f, %.0f): %d places along the middle %.0f m each way, the highest %.2f m against the water at (%.0f, %.0f) (2.5 under wanted); across it every 5 m to 60 m each side, the highest %.2f m at (%.0f, %.0f) (0.5 under wanted)%s" % [
 		seam.x, seam.y, n, SEAM_REACH, worst, worst_at.x, worst_at.y, worst_x, worst_x_at.x, worst_x_at.y, "; --riverahead-break=reef: a bar 0.5 m over the water across it" if "--riverahead-break=reef" in OS.get_cmdline_user_args() else ""])
+
+# ---- T1: the boat trip up the whole river -----------------------------------------------------------------------------------
+## A motorboat from the gorge below Main's bridge (tools/oxgate_bigriver.gd's own start, GORGE_START), under the bridge, up the
+## river's middle through W1, W2 and W3 to its last place at the map's west edge, never aground, upright at the end. The boat is
+## put in, boarded and steered by oxgate_bigriver.gd's own B4 (_board and _drive), held here as a helper and never run. The lake
+## end (from the lake up to the gorge) is not this check's: it starts in the gorge. --riverahead-trip-to=N stops it at the
+## river's place N (0 is the gorge's north end; 23 is W1's end, 46 the split, 73 the west edge).
+func _trip() -> void:
+	var to := RIVER.size() - 1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--riverahead-trip-to="):
+			to = clampi(int(a.get_slice("=", 1)), 1, RIVER.size() - 1)
+	var helper: Node = BR.new()
+	helper.name = "RiverAheadBoatHelper"
+	helper.main = main
+	helper.me = me
+	helper.city = city
+	add_child(helper)
+	var start: Vector2 = BR.GORGE_START
+	await _put_near(Vector3(start.x, 0.0, start.y))
+	_hold = Vector3.INF
+	me.global_position = Vector3(start.x - 6.0, 1.0, start.y)
+	me.velocity = Vector3.ZERO
+	var v: Node3D = main.spawn_entity({"id": BR.BOAT, "xform": Transform3D(Basis.looking_at(Vector3(0, 0, 1), Vector3.UP), Vector3(start.x, float(city.water_at(start.x, start.y)) + 0.3, start.y)), "transient": true})
+	await _wait(2.0)
+	if v == null:
+		_say(false, "T1 a motorboat is put in the gorge at (%.0f, %.0f)" % [start.x, start.y])
+		return
+	await helper._board(v)
+	if me.vehicle != v:
+		_say(false, "T1 the host gets in the boat (in %s)" % [me.vehicle])
+		v.queue_free()
+		return
+	var legs: Array = [Vector2(-8335.0, 7950.0)]
+	for k in range(0, to + 1):
+		legs.append(RIVER[k])
+	var res: Dictionary = await helper._drive(v, legs, "up")
+	me.auto_drive = Vector3(0, 0, 0)
+	var end: Vector2 = RIVER[to]
+	var ok: bool = res["reached"] and res["aground"] == 0 and v.global_basis.y.dot(Vector3.UP) > 0.8
+	_say(ok, "T1 a motorboat from the gorge at (%.0f, %.0f), under Main's bridge, up the river by its %d places to (%.0f, %.0f)%s: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
+		start.x, start.y, to + 1, end.x, end.y, ", the map's west edge" if to == RIVER.size() - 1 else "", "there" if res["reached"] else "short (stuck at (%.0f, %.0f))" % [res["at"].x, res["at"].y],
+		res["time"], res["aground"], res["least"], res["least_at"].x, res["least_at"].y, v.health])
+	me._use()
+	await _wait(1.0)
+	v.queue_free()
+	helper.queue_free()
 
 
 func _put_near(at: Vector3) -> void:
