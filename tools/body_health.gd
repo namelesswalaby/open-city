@@ -24,7 +24,8 @@ extends Node
 ## stands off for three seconds (still down), then by the guest: the guest is helped up. The host
 ## ends BODYHEALTH: PASS or FAIL, the guest BODYHEALTH guest: PASS or FAIL.
 ## Then each player in turn is laid open at the hip and helped up by the other: they live, and only a stump bleeds on.
-## --bodyhealth-break=unshared (downed not sent to guests) must FAIL.
+## --bodyhealth-break=unshared (downed not sent to guests) must FAIL. An officer down with nobody to blame is helped up by
+## their partner, on both machines: --bodyhealth-break=nohelper (nobody is called to them) must FAIL here and on the guest.
 
 const FLOOR := 340.0
 const KIND := "base:pedestrian"
@@ -58,8 +59,8 @@ func run(m: Node, mode: String = "") -> void:
 	me.velocity = Vector3.ZERO
 	await _wait(0.5)
 
-	if mode == "officers":
-		await _officer_numbers()
+	if mode == "officers" or mode == "knife":
+		await _officer_numbers(mode == "knife")
 		main.quit_quietly()
 		return
 	if mode == "rescue":
@@ -291,8 +292,15 @@ func _rescue_numbers() -> void:
 
 ## --bodyhealth=officers: no verdict, only numbers. An officer shot down with the real shotgun, their partner 1.2 m off:
 ## does the partner stay and help, with the shooter standing there, with the shooter gone, and after a quiet wound?
-func _officer_numbers() -> void:
+## =knife: only an officer put down with the player's own knife.
+func _officer_numbers(knife: bool) -> void:
 	BodyHealth.conf()
+	if knife:
+		for how in ["knife, attacker stays", "knife, attacker gone"]:
+			for i in 4:
+				await _officer_row(2.0, how, 1.0)
+		print("BODYHEALTH: MEASURED")
+		return
 	var downed: Dictionary = People.body["downed"]
 	for secs in [2.0, 1.0]:
 		People.body["downed"] = downed.duplicate()
@@ -323,9 +331,15 @@ func _officer_row(secs: float, how: String, dist: float) -> void:
 	var hips: Vector3 = victim.figure.parts["hips"].global_position
 	if how == "quiet wound":
 		_pellets(victim, "hips", 6)
+	elif how.begins_with("knife"):
+		for blow in 20:                      # (as fast as the knife's own rate, until they are down)
+			if victim.downed or victim.dead:
+				break
+			main.combat.shoot("base:knife", me.global_position + Vector3.UP * me.shot_height(), victim.figure.parts["torso"].global_position, 1, [me.get_rid()])
+			await _wait(1.0 / maxf(0.1, float(main.combat.weapons["base:knife"].get("rate", 2.0))))
 	else:
 		main.combat.shoot("base:shotgun", me.global_position + Vector3.UP * me.shot_height(), hips, 1, [me.get_rid()])
-	if how != "shooter stays":
+	if not how.ends_with("stays"):
 		me.global_position = Vector3(0, FLOOR + 0.05, 140)
 	var left: float = victim.health
 	var state := "dead at once" if victim.dead else (("open" if not victim.figure.opened.is_empty() else "down") if victim.downed else "standing")
@@ -500,6 +514,8 @@ func _host_of_guest() -> void:
 	await _wait(4.0)
 	_say(treated and is_instance_valid(lying) and not lying.downed and not lying.dead and is_equal_approx(lying.health, aided_health),
 		"the host still sees the aided NPC up and alive at %.2f health" % aided_health)
+	await _officer_pair(false)
+	await _officer_pair(true)
 	# Players laid open, the guest and then the host, each helped up by the other.
 	await _open_player(guest, gid, me, false)
 	await _open_player(me, 1, guest, false)
@@ -510,6 +526,59 @@ func _host_of_guest() -> void:
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(1.0)
 	main.quit_quietly()
+
+
+## Host: two officers 1.2 m apart, one of them put down. With nobody to blame the other kneels and has them up. After the
+## real shotgun, the shooter standing there, what the partner does is printed and not judged: on 2026-12-23 they were
+## angry and helped nobody (--bodyhealth=officers), a known shortfall. The guest watches both by the names shared here.
+func _officer_pair(shot: bool) -> void:
+	var victim: Node3D = null
+	var partner: Node3D = null
+	main.combat.heal(1)
+	await _wait(0.3)
+	for go in 5:                             # (one in six or so is dead of the shot itself, and nobody can help them)
+		var pair: Array = []
+		for x in [-14.0, -12.8]:
+			var where := Vector3(x, FLOOR + 0.95, 14)
+			var o: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), where), "path": [where], "transient": true})
+			o.set_meta("police_unit", true)
+			pair.append(o)
+		victim = pair[0]
+		partner = pair[1]
+		me.global_position = Vector3(-14, FLOOR + 0.05, 14 + 3.9)
+		me.velocity = Vector3.ZERO
+		main.combat.health[1] = 100000.0
+		await _wait(0.8)
+		if shot:
+			main.combat.shoot("base:shotgun", me.global_position + Vector3.UP * me.shot_height(), victim.figure.parts["hips"].global_position, 1, [me.get_rid()])
+		else:
+			_pellets(victim, "hips", 6)
+		if victim.downed:
+			break
+		await _clear(pair)
+	if not is_instance_valid(victim) or not victim.downed:
+		_say(false, "an officer was put down and not killed outright")
+		return
+	Net.share("bodyhealth_officer_%s" % ("shot" if shot else "quiet"), [str(victim.name), str(partner.name)])
+	var knelt := false
+	var angry := false
+	var up := false
+	var t := 0.0
+	while t < 4.0:                           # (twice what helping takes)
+		await _wait(0.1)
+		t += 0.1
+		knelt = knelt or partner.pose == "kneel"
+		angry = angry or partner.angry > 0.0
+		up = up or (is_instance_valid(victim) and not victim.dead and victim.helped > 0)
+	if shot:
+		print("BODYHEALTH known, not judged: an officer shot down with a shotgun, the shooter there: helped up %d of 1 in 4 s; the partner angry %s, knelt %s" % [int(up), angry, knelt])
+	else:
+		_say(knelt and up, "an officer down with nobody to blame: the partner kneels (%s) and has them up (%s)" % [knelt, up])
+	await _wait(0.5)
+	await _clear([victim, partner])
+	main.combat.heal(1)
+	me.global_position = Vector3(10, FLOOR + 1.0, 20)
+	await _wait(0.5)
 
 
 ## Host: one player is laid open at the hip (and has a forearm off, with `stump`) and cut with a knife, the other
@@ -664,13 +733,25 @@ func _guest() -> void:
 	print("BODYHEALTH guest: saw the aided NPC down %s and back on their feet %s; the one left alone down %s, and never back up %s" % [saw_npc, aided_up, seen["left"]["down"], left_dead])
 	print("BODYHEALTH guest: saw itself down %s, its trigger refused %s, its pace %.2f m/s, a downed person seen %s, helped up %s" % [saw_down, refused, crawl, saw_npc, up_after])
 	t = 0.0
-	while not Net.shared.get("bodyhealth_done", false) and t < 60.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+	var officers := {"quiet": {"down": false, "knelt": false, "up": false}, "shot": {"down": false, "knelt": false, "up": false}}
+	while not Net.shared.get("bodyhealth_done", false) and t < 80.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		for which in officers:
+			var names: Array = Net.shared.get("bodyhealth_officer_%s" % which, ["-", "-"])
+			var v: Node = main.entities.get_node_or_null(str(names[0]))
+			var by: Node = main.entities.get_node_or_null(str(names[1]))
+			var seen_now: Dictionary = officers[which]
+			if v != null and by != null:
+				seen_now["down"] = seen_now["down"] or v.downed
+				seen_now["knelt"] = seen_now["knelt"] or by.pose == "kneel"
+				seen_now["up"] = seen_now["up"] or (seen_now["down"] and not v.downed and not v.limp and v.global_basis.y.y > 0.9)
 		opened = opened or main.combat.is_downed(own)
 		died = died or (main.combat.is_dead(own) and not Net.shared.get("bodyhealth_whose", false))
 		await _wait(0.1)
 		t += 0.1
 	print("BODYHEALTH guest: laid open, it saw itself down again %s, and dead %s" % [opened, died])
-	ok = ok and opened and not died
+	print("BODYHEALTH guest: an officer down with nobody to blame: %s" % officers["quiet"])
+	print("BODYHEALTH guest known, not judged: an officer shot down with a shotgun: %s" % officers["shot"])
+	ok = ok and opened and not died and officers["quiet"].values() == [true, true, true]
 	print("BODYHEALTH guest: %s" % ("PASS" if ok else "FAIL"))
 	await _wait(3.0)
 	get_tree().quit()

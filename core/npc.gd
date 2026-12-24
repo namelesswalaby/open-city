@@ -3671,7 +3671,7 @@ func _call_helper() -> void:
 	var best: Node3D = null
 	var best_d := within * within
 	for o in get_tree().get_nodes_in_group("npcs"):
-		if o == self or o.dead or o.downed or o.knocked > 0.0 or o.angry > 0.0 or o.holder != 0 or o.aboard != "" or o._helping != null:
+		if BodyHealth.no_helper or o == self or o.dead or o.downed or o.knocked > 0.0 or o.angry > 0.0 or o.holder != 0 or o.aboard != "" or o._helping != null:
 			continue
 		var friend: bool = (party != "" and o.party == party) or (officer and (o.has_meta("police_unit") or str(o.def_id).contains("officer")))
 		var dd: float = o.global_position.distance_squared_to(global_position)
