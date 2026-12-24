@@ -9,7 +9,7 @@ models in mods/base/models/) stood in a block of its own, and the road's places 
     python3 tools/make_oxgate_arm_bridges.py --scratch=NAME  a map with that bridge's water dug and its road open, written over region.json
                                                            for a car's drive (`--host --bridges --bridges-only=<way>`); never committed
     python3 tools/make_oxgate_arm_bridges.py --break=NAME  a made fault, which must FAIL:
-        samename (the road's row asked by its name, as before: two crossings on one road mixed), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
+        samename (the road's row asked by its name, as before: two crossings on one road mixed), solidbeam (the same beam in the collision mesh only: the clearance judges the solid as well as the drawn), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
         than it is), straydeck (a deck left in the road while the bridge is inert), sunk (the deck so low a boat has under 7.5 m), pier (a column put in the model's solid at its middle; the same as piermid, with pierother 16 m out on the far side and pierout 12 m out: each must FAIL the opening line), nolook (the road's own
         piers and rails left on under the model), nocell (the block left out of the map's cells)
 
@@ -347,17 +347,24 @@ def clip_strip(poly, f, half):
 
 
 def lowest_over(b, half, cross, slope, deck_y=12.0):
-    """The lowest point of the model's visible mesh over the water: every triangle cut to the strip the boats use, `half` metres each side
+    """The lowest point of the model's visible and solid meshes over the water: every triangle cut to the strip the boats use, `half` metres each side
     of the arm's middle line (square to the arm: the arm crosses the road `cross` degrees from it, so the strip lies slantwise over the
     road, wider along it than `half`), y taken up by the deck's fall (slope) along the road. A beam across the opening whose ends are
     outside it is found. BREAK beam adds one."""
     c, s = math.cos(math.radians(cross)), math.sin(math.radians(cross))
     f = lambda q: q[0] * s - q[2] * c
     tris = list(model(b)[b["kit"]])
+    if BREAK == "solidbeam":       # a made fault: a beam in the collision mesh only, across the opening (the drawn mesh shows nothing)
+        d = 3.0 - deck_y
+        w = half / math.sin(math.radians(cross)) + 20.0
+        solid_extra = [[(-w, d, 0.0), (w, d, 0.0), (w, d, 1.0)]]
+    else:
+        solid_extra = []
     if BREAK == "beam":
         d = 3.0 - deck_y           # (3 m over the water)
         w = half / s + 20.0
         tris.append([(-w, d, 0.0), (w, d, 0.0), (w, d, 1.0)])
+    tris += model(b)["solid-colonly"] + solid_extra      # (the collision mesh too: an unseen piece hanging lower is as much in a boat's way)
     low = 1e9
     for t in tris:
         for q in clip_strip(list(t), f, half):
