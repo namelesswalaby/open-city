@@ -85392,6 +85392,23 @@ is built and waits for its last check.
 
 **Backlog.** The rest of Codex's review of 964 (the parking lines, the cars on bay lines, the checks that pass too easily); the eight east-side buildings white from far off; the benches above.
 
+## Windows WNUM (2026-12-23 20:59): a check walks a player up both flights of South-east School's stage and back down
+
+*Written by Claude, on the PC.*
+
+**Version.** Tests only, not advanced.
+
+**What changed.**
+- New check `tools/oxgate_stage_walk.gd` and `.tscn` (`STAGE_WALK`), after the stage's steps (the entry above): the school's square is built as `tools/oxgate_east.gd` builds it, and the host's own player is stood on the commons floor 2.4 m in front of the foot of each flight and walks as `tools/kerb_walk.gd` walks one: turned along the way, `move_fwd` held, nothing else pressed (no jump, so no climb). Up to 1 m onto the stage, then back down to where it started; both flights. Each way passes when the player gets there in 8 s, is never held 2 s without moving 0.5 m, did not climb or vault, and its feet end 0.60 m over the commons floor and on the stage (or back on the floor) within 4 cm. The floor, the two treads and the stage are felt with a ray first and printed as their rises. It also counts the flights' triangles in the school's solid shape (at least 4 each).
+- Made fault `--stage-walk-break=step`: every triangle of the two flights is taken out of the school's solid shape at run time (a copy of the shape, so other copies of the model keep theirs); the stage's 0.60 m front is then a wall to a walker, who steps 0.50, and the walks up must FAIL.
+- `docs/testing_catalog.md` names it, and two tools this branch carried with no line: `tools/reach_up.py` (the entry above) and `tools/drawn_steps.py` (the same line main has, Iteration 1054). `tools/check_contributing.py`: FAIL (4) before, `CONTRIBUTING: PASS` after.
+
+**Verified.** `CONTRIBUTING: PASS`. Nothing else: the PC is closed to Godot tonight.
+
+**Not verified.** Everything in Godot: the script has not been parsed or loaded, the load check was not run, the check has not been run, and its made fault has not been seen to fail. Owed, on Mark: `godot --headless --path . tools/oxgate_stage_walk.tscn -- --solo --map=base:region` (`STAGE_WALK: PASS`, exit 0), then the same with `--stage-walk-break=step` (`STAGE_WALK: FAIL`, exit 1), then the load check. A guest's walk is not tested.
+
+**Backlog.** Put `STAGE_WALK` in `tools/sweep.json` once it has passed and failed on Mark. The rest of Codex's review of 964 as the entry above lists it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
