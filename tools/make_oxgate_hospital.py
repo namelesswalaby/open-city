@@ -443,7 +443,7 @@ def write_square(sb, i, j, builds, paint, lines, cars):
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m_, m_) for m_ in sorted(set(b[1][0] for b in here_b) | set(m_[0] for m_ in here_m))]
-    if any(glassy(b[1][0]) for b in here_b):
+    if any(glassy(b[1][0]) or b[1][0] in NIGHT_LIT for b in here_b):
         out += [night_glass_tscn.EXT]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
             'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = ' + json.dumps(dict({"roads": False, "paint_reach": 50}, **({"lamps_out": posts_in(i, j, builds)} if posts_in(i, j, builds) else {}), **({"scatter": scatter(sb, i, j)} if scatter(sb, i, j) else {}))),
@@ -480,7 +480,10 @@ def write_square(sb, i, j, builds, paint, lines, cars):
                 'transform = ' + FACE[face] % (round(x - mx, 2), 0, round(z - mz, 2)),
                 'metadata/pad = false', 'metadata/height = %s' % model[1], 'metadata/walk_in = true', '']
         if glassy(model[0]):                                # its glass lit at night; a painted model's own window list does it
-            night_glass_tscn.child(lambda line: out.extend(line.split("\n")), "Buildings/" + lab)      # instead (oxgate_painted.dress drops this)
+            night_glass_tscn.child(lambda line: out.extend(line.split("\n")), "Buildings/" + lab, share=SHARE.get(model[0], 0.45))      # instead (dress drops this)
+        for node, role, day, power in ([] if BREAK == "dark" else NIGHT_LIT.get(model[0], [])):         # what else the building lights at night, every piece of it
+            out += ['[node name="%s" type="Node3D" parent="Buildings/%s"]' % (node, lab), 'script = ExtResource("night_glass")',
+                    'target = NodePath("..")', 'role = "%s"' % role, 'share = 1.0', 'glass = %s' % day, 'lamp = Color(1, 0.93, 0.8, 1)', 'power = %s' % power, '']
     if here_m:                                              # (pad false: paint on the ground, not a building; no collider)
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for n, (model, x, z, side) in enumerate(here_m):         # (a single row on a south kerb is turned to face north)
@@ -519,6 +522,43 @@ def moved():
         if a != b or any(v > 1 for v in b.values()):
             bad.append("%s: %d buildings lost or moved, %d new or doubled" % (name, sum((a - b).values()), sum((b - a).values()) + sum(v - 1 for v in b.values() if v > 1)))
     return bad
+
+
+# The mall at night (the checker's night pictures, Windows 757: a dark slab north and south, the only light the hall
+# through the doors): an open mall lights its entrances. Its glass, every pane (the entrances' vestibule glass and the
+# vitrines are the same part as the shop fronts inside, so one share for all), and the blank sign boards over its four
+# entrances and both anchors, every board (the kit's sign_panel; the shop boards inside are the same part). It has no
+# canopy. {model: [(node, role, colour by day, how bright at full night)]}.
+SHARE = {"oxgate_mall": 1.0}
+NIGHT_LIT = {"oxgate_mall": [("NightSign", "sign_panel", "Color(0.922, 0.898, 0.847, 1)", 1.4)]}
+
+
+def materials(g):
+    """The materials a model is built with, from its own file (the glTF's JSON chunk): what night_glass.gd finds by name."""
+    import struct
+    f = os.path.join(HERE, "..", "mods", "base", "models", g + ".glb")
+    if not os.path.exists(f):
+        return []
+    with open(f, "rb") as fh:
+        head = fh.read(20)
+        return [m.get("name", "") for m in json.loads(fh.read(struct.unpack("<I", head[12:16])[0])).get("materials", [])]
+
+
+def night_lit():
+    """Every NIGHT_LIT light is in the scene of each building of its model, on a part the model has, and the model's glass
+    is lit at its SHARE: the lights the mall's night needs. --break=dark writes them out: must FAIL."""
+    bad, seen = [], 0
+    for nm, _, text in STAGED:
+        for path, g, _, _ in oxgate_painted.buildings(text):
+            for node, role, _, _ in NIGHT_LIT.get(g, []):
+                seen += 1
+                part = re.search(r'\[node name="%s" type="Node3D" parent="%s"\]\n[^\[]*?role = "%s"' % (node, re.escape(path), role), text)
+                if not part or role not in materials(g):
+                    bad.append("%s %s: no %s light%s" % (nm, path, role, "" if role in materials(g) else " (the model has no such part)"))
+            if g in SHARE and not re.search(r'\[node name="NightGlass" type="Node3D" parent="%s"\]\n[^\[]*?share = %s' % (re.escape(path), SHARE[g]), text):
+                bad.append("%s %s: its glass not lit at %s" % (nm, path, SHARE[g]))
+    print("  the mall's night lights: %d wanted, %s" % (seen, "; ".join(bad) or "all there"))
+    return seen > 0 and not bad
 
 
 def glassy(g):
@@ -664,6 +704,7 @@ def check():
             print("  %s: layout check failed on purpose (broken on purpose: layout)" % S["title"])
             good = False
         ok = ok and good
+    ok = night_lit() and ok
     bad = moved()
     if bad or not ok:                            # write nothing unless every check passed (Gemini's audit of Windows 743)
         why = "; ".join(bad) if bad else "a layout check above failed"
