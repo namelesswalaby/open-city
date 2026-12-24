@@ -640,6 +640,21 @@ def build():
 far_keep = None                                                       # points -> 0 to 1: where the far model must not lose its shape (None: nowhere more than elsewhere)
 
 
+HOLD = (.85, .85)                                                    # how hard the far model holds the ends of fingers and toes
+
+
+def keep_ends(P):
+    """Fingers that end blunt and a round toe, past 15 m: 0 to 1 a point."""
+    q = sides(P)
+    down = (q - W) @ FO
+    tips = (np.linalg.norm(q - W, axis=1) < .24) * (q[:, 0] > .16) * (down > .055)
+    toes = (P[:, 1] < .10) * band(P[:, 2], .115, .30, .02)
+    return np.maximum(HOLD[0] * tips, HOLD[1] * toes)
+
+
+far_keep = keep_ends
+
+
 def keep_shape(P, edge_a, edge_y, hem_from, hem_to):
     """Past 15 m the jaw, the collar, the ears, the edge of short hair and the hem are what is left of someone: 0 to 1, how hard the far model holds each point."""
     h = P - J
@@ -651,7 +666,7 @@ def keep_shape(P, edge_a, edge_y, hem_from, hem_to):
     ear = (np.abs(h[:, 0]) > .074) * band(h[:, 1], .070, .145, .01) * band(h[:, 2], -.060, .010, .01)
     nose = (np.abs(h[:, 0]) < .020) * band(h[:, 1], .072, .135, .01) * (h[:, 2] > .06)
     hem = band(P[:, 1], hem_from, hem_to, .02) * (np.abs(P[:, 0]) < .20)                                    # and where what hangs lies over the trousers
-    return np.clip(np.max([.65 * jaw, .65 * collar, .55 * cap, .60 * edge, .75 * ear, .25 * (h[:, 1] > .15), .75 * nose, .50 * hem], 0), 0, 1)
+    return np.clip(np.max([keep_ends(P), .65 * jaw, .65 * collar, .55 * cap, .60 * edge, .75 * ear, .25 * (h[:, 1] > .15), .75 * nose, .50 * hem], 0), 0, 1)
 
 
 def hidden(isle, q):

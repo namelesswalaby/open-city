@@ -162,8 +162,10 @@ def paint_cardigan(c, P, N, isle, iu, iv):
         inside = np.clip((half - ax) / .0015 + .5, 0, 1) * front * (y > kit.OPEN[0])
         c.lay(inside, BLOUSE)
         gx, gy = np.mod(x + .011 * np.floor(y / .021), .022) - .011, np.mod(y, .021) - .0105                    # small flowers in rows, every other row set over
-        c.lay(inside * oval(gx, gy, 0, 0, .0036, .0036, .8), FLOWER, .85)
-        c.lay(inside * oval(gx, gy, .0050, -.0028, .0026, .0014, .6), LEAF, .8)
+        row_ = (np.floor(y / .021) + .5) * .021                                                                  # a whole flower or none under the bound neck
+        clear = inside * (row_ + .016 < 1.440 + 7.0 * (x - gx) ** 2)
+        c.lay(clear * oval(gx, gy, 0, 0, .0036, .0036, .8), FLOWER, .85)
+        c.lay(clear * oval(gx, gy, .0050, -.0028, .0026, .0014, .6), LEAF, .8)
         c.times(1 - .32 * inside * np.clip(1 - (half - ax) / .014, 0, 1))
         neck = 1.440 + 7.0 * x * x
         skin = inside * np.clip((y - neck) / .0015 + .5, 0, 1)
@@ -213,7 +215,7 @@ def paint_cardigan(c, P, N, isle, iu, iv):
         c.times(1 + .10 * cuff * np.sin(iu * 2 * math.pi * 30))
         c.times(1 - .22 * band(iv, .840, .852, .004))
         c.lay(band(iu, .0, .008, .003) + band(iu, .992, 1.0, .003), CLOTH_DARK, .45)
-        c.lay(band(iv, .0, .012, .004), CLOTH_DARK, .40)
+        c.lay(band(iv, .0, .012, .004), CLOTH_DARK, .15)
         c.lay(iv > .962, "#2a151b")
     return c
 
@@ -291,7 +293,7 @@ kit.S, kit.E, kit.W, kit.HIP, kit.KNEE, kit.ANKLE, kit.J, kit.UP, kit.FO = S, E,
 kit.JACKET, kit.JEANS, kit.ARM, kit.LEG_PIPE, kit.HEAD, kit.HAIR = CARDIGAN, SLACKS, ARM, LEG, HEAD, HAIR
 kit.f_trunk, kit.f_yoke, kit.f_neck, kit.f_head, kit.f_hair, kit.hair = f_trunk, f_yoke, f_neck, f_head, f_hair, hair
 kit.HEM, kit.ROWS = HEM, [HEM, .892, .945, 1.000, 1.058, 1.116, 1.172, 1.225, 1.275, 1.330, 1.385, 1.430]
-kit.NECK, kit.DIP = ((.160, .066, -.114, 0), (.114, .058, -.106, 0), (.074, .050, -.096, .006)), .034
+kit.NECK, kit.DIP = ((.160, .060, -.114, 0), (.114, .053, -.106, 0), (.074, .045, -.096, .006)), .018
 kit.LAID, kit.HANG, kit.ARMPIT = .010, .15, .003
 kit.SEAT, kit.TUCK, kit.BUTTOCK = (.888, .868, .853, .840, .828), (.850, .880), ((.080, .880, -.056), (.086, .086, .066))
 kit.BOOT, kit.HAND = (1, 1, 0), 1.0
