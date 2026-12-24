@@ -50,7 +50,8 @@ higher), shallow (a water 0.5 m over the first level), nest (the third level's l
 over the second's at one place, still inside the first), sump (the last water stands 0.5 m over the
 last level), bench (the station's run moved 30 m into the pit), cliff (the first level made a set
 6 m over its height: a works' face meets open land as a cliff), twist (the first level's last two
-places swapped, so its line crosses itself). A break is made in the first
+places swapped, so its line crosses itself), unwalled (a walled cut, --on=oxgate_arm_walls, less one
+of its wall's blocks). A break is made in the first
 earthwork, or in the one named by --on=NAME (just after a --break, for that break alone).
 """
 import json
@@ -63,6 +64,7 @@ OVERPASS = 0.5 # a way this far over a level's height is a bridge over it, not a
 APART = 60.0          # metres from any line to any way that is not the earthwork's own
 STEEPEST = 1.0 / 8.0  # a ramp's rise for each metre along, at most
 OVER = 1.2            # metres of water over a wet level, at least
+WALLED = {"oxgate_arm_walls": "base:oxgate_arm_walls_"}      # a cut stood upright behind a wall: its name, and how its wall's blocks begin (E3)
 EDGE = 2.0            # metres either side of a face that count as on it
 SAMPLE = 2.0          # metres between the places a line is measured at
 
@@ -226,6 +228,8 @@ def broken(m, how, on=None):
     elif how == "cliff":
         lv["how"] = "set"
         lv["y"] = float(lv["y"]) + 6.0
+    elif how == "unwalled":                 # the walls' last block taken off the map
+        m["cells"].remove([c for c in m["cells"] if c["block"].startswith(WALLED[e["name"]])][-1])
     elif how == "twist":
         lv["line"][-1], lv["line"][-2] = lv["line"][-2], lv["line"][-1]
     else:
@@ -345,8 +349,14 @@ def main():
             for p in open_land:
                 h = shaped(land, e, p, n) - y
                 steps.append(max(0.0, h) if how == "cut" else (max(0.0, -h) if how == "fill" else abs(h)))
+            if tag in WALLED:       # (a wall stands before the face: no place of it may lack one; how tall it is, is the wall's)
+                cell = m.get("cell_size", 100)
+                stood = {tuple(c["at"]) for c in m.get("cells", []) if c["block"].startswith(WALLED[tag])}
+                held = [(round(p[0] / cell), round(p[1] / cell)) in stood for p in open_land]
+                said.append("level %d: %d of its %d places on open land have a wall's block on their square" % (n, sum(held), len(held)))
+                steps = [s for s, h in zip(steps, held) if not h]
             tall = max(steps) if steps else 0.0
-            said.append("level %d (%s to %.1f) %d places on open land, its step there at most %.1f m" % (n, how, y, len(open_land), tall))
+            said.append("level %d (%s to %.1f) %d places on open land, its step there at most %.1f m" % (n, how, y, len(steps), tall))
             if tall > face:
                 bad.append("level %d stands %.1f m off open land over a %.1f m face" % (n, tall, face))
         for n, lv in enumerate([] if is_works else levels):
