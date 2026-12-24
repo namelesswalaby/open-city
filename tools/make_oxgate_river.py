@@ -119,15 +119,16 @@ JOIN_CORNERS = {(-84, 85): 19.0, (-81, 85): 12.0}   # the two corners beside the
 FILL_FACE, FILL_LONG, FILL_FROM = 80.0, 100.0, 8450.0
 # The lake's land south of z 9850 is down at 17 m, which pulls the strips there down with it; this one keeps the east bank's ground whole under the flats' edge.
 EAST_FILL = (24.0, [[-8250.0, 9760.0], [-8062.0, 9760.0], [-8062.0, 10000.0], [-8250.0, 10000.0]])
-FACE_B = 60.0 if BREAK == "steepb" else 104.0   # line B's banks come down to the bed over this: 33 m of fall at 27.5 degrees at the steepest (a smoothstep is 1.5 times its mean)
+FACE_B = 60.0 if BREAK == "steepb" else 107.0   # line B's banks come down to the bed over this: 33 m of fall at 27.5 degrees at the steepest (a smoothstep is 1.5 times its mean)
 STEEPEST_B = math.tan(math.radians(27.5))       # no bank of line B steeper: a person walks out anywhere
 BACK, BACK_JOIN = 74.0, 10.0                    # how far behind the water's edge a bank's top stands, to start from; and at the join, where the straight part's own banks still stand
 BEACH = 27.0                                    # the same where the land is already down at the park's level: from there to the water's edge it falls that metre
 # The gentle inside banks: how deep the flat ground is, from the beach's top to the foot of the slope, by z. Under 0 the bank is only eased.
 SHELF_FACE = 150.0                              # the slope from the shelf up to Water Street's side: about 16 degrees
 SHELF = [(8440.0, -80.0), (8500.0, 0.0), (8600.0, 52.0), (8700.0, 76.0), (8800.0, 84.0), (8900.0, 80.0), (9000.0, 92.0), (9100.0, 86.0), (9200.0, 56.0), (9300.0, 2.0), (9380.0, -62.0), (9450.0, -125.0)]
+# (it starts out in the water, where the river's cut is deeper: begun on the bank at z 9320, its blunt end fell away along the river on top of the bank's own fall, 31.4 degrees)
 POINT_FACE = 100.0                              # the west one: its top has to stay east of the west end of Bottom Road's deck
-POINT = [(9320.0, -100.0), (9390.0, -48.0), (9460.0, -4.0), (9550.0, 2.0), (9640.0, 12.0), (9740.0, 20.0), (9830.0, 12.0), (9900.0, 4.0), (9980.0, -8.0), (10070.0, -30.0)]
+POINT = [(9250.0, -152.0), (9390.0, -48.0), (9460.0, -4.0), (9550.0, 2.0), (9640.0, 12.0), (9740.0, 20.0), (9830.0, 12.0), (9900.0, 4.0), (9980.0, -8.0), (10070.0, -30.0)]
 # The park's flat ground ends at z 8320 and the straight part's cut ran on behind it, so the shore stepped back 50 m there. CORNER is ground filled up to the park's
 # level behind one shoreline, from the park's own shore to line B's east edge: over CORNER_FACE to the bed, and gone where line B's bank stands by itself.
 CORNER, CORNER_FACE = "oxgate_gorge_corner", 16.0

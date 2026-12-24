@@ -86689,15 +86689,17 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 *Written by Claude, on the PC.*
 
-**UNFINISHED: not run yet, and likely red: Codex found one place of 27.94 degrees at (-8539, 8651), where the limit is 27.5.**
+**UNFINISHED: the easing is not run yet, and the map is not made again.**
 
-**What a player gets.** Nothing yet: a check alone, so the version stays. If it finds steep places, easing them is the next piece.
+**What a player gets.** On the west bank north of Bottom Road, about z 9366, the bank down to the water falls more evenly: a fold in it fell at 31 degrees.
 
-**What changed.** `tools/make_oxgate_river.py` asked how steep line B's banks are at a place every 8 m, over 1 m. The big river's check had the same gap, and Sherry's helper found 37 steep squares in it. It asks both triangles of every 2 m square now, as the game draws and collides them, under the water too, and lists what is over the limit (stricter). New fault `fold`: a knoll 5 m wide between the old places. The sweep's limit goes from 60 to 300 s, an estimate.
+**What changed.** `tools/make_oxgate_river.py` asked how steep line B's banks are at a place every 8 m, over 1 m. The big river's check had the same gap, and Sherry's helper found 37 steep squares in it. It asks both triangles of every 2 m square now, as the game draws and collides them, under the water too, and lists what is over the limit (stricter). New fault `fold`: a knoll 5 m wide between the old places. The sweep's limit goes from 60 to 300 s: it takes 102 s on Mark.
 
-**Verified.** OWED: the tool, and faults `steepb` and `fold`.
+It found 20 squares of 297,600 over the limit. The worst group, 31.43 degrees at (-8420, 9366), was the blunt north end of the gentle west bank's own cut; that cut now starts out in the water. The rest, 27.8 at the most, were the river's own bank: its face is 107 m, 104 before.
 
-**Not verified.** How long the tool takes now.
+**Verified.** On Mark, before the easing: the line is red with 20 squares; `fold` and `steepb` fail it. OWED: the same after it.
+
+**Not verified.** Codex's place of 27.94 degrees at (-8539, 8651) is measured over 1 m; over the game's own 2 m triangles that bank was 27.57 at the most.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
