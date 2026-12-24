@@ -20,13 +20,21 @@ Over mods/base/ (a mod of its own is not judged here; tools/sounds.py reports it
                file", saying which script made it and, for a voice, whose voice; each line there
                names a file that exists; and each line is what --write would write now. A file
                whose maker cannot be found (MAKERS, then a tools/make_*.py that names it) fails:
-               nothing ships that the credits cannot account for.
+               nothing ships that the credits cannot account for. A recording (a file named in
+               mods/base/sounds/recordings.json, read by tools/sounds.py's recordings()) is credited
+               to its source there: who published it, its title, where, its number and its licence.
+               A recording named there that is not on disk, or whose source is not in the list's
+               "sources" with a maker, a title and a licence, fails. The credits' own list of
+               the recordings (under "Sound", between its two markers: one line a source, with the
+               files cut from it) is written from the same list, and fails when it is not what
+               --write would write now.
 
-    python3 tools/sound_files.py [--write] [--break=missing|orphan|credit|maker]
+    python3 tools/sound_files.py [--write] [--break=missing|orphan|credit|maker|recording]
         --write  writes the credits' table (docs/credits.md, between the markers) and checks
         --break  makes a fault on purpose, which must turn it red: a name in the data with no
                  file (missing), a file on disk nothing names (orphan), the credits' first line
-                 dropped (credit), a file no script made (maker)
+                 dropped (credit), a file no script made (maker), a recording with no source
+                 to credit (recording)
 Ends SOUND_FILES: PASS or SOUND_FILES: FAIL.
 """
 import os
@@ -41,6 +49,8 @@ BASE = "mods/base/"
 CREDITS = "docs/credits.md"
 START = "<!-- sound files: written by python3 tools/sound_files.py --write; do not edit by hand -->"
 END = "<!-- end of sound files -->"
+RSTART = "<!-- recordings: written by python3 tools/sound_files.py --write; do not edit by hand -->"
+REND = "<!-- end of recordings -->"
 
 # Files kept with no use, and why. Each one is a question for walaby to settle (delete it, or
 # give it a use); until then it is listed here so that a new orphan still fails.
@@ -127,6 +137,41 @@ def credit_line(path, script, more):
     return "- `%s`: `%s`%s" % (path, script, ("; " + more) if more else "")
 
 
+def recording_line(path, entry):
+    """The credit of a recording, or '' when its source does not say who, what and under which licence."""
+    src = entry.get("from", {})
+    if not (src.get("by") and src.get("title") and src.get("licence")):
+        return ""
+    where = " (%s %s)" % (src.get("site", ""), src.get("id", "")) if src.get("site") else ""
+    return "- `%s`: a recording, not made by a script: cut from \"%s\" by %s%s, %s%s" % (
+        path, src["title"], src["by"], where, src["licence"], ("; " + src["note"]) if src.get("note") else "")
+
+
+def source_lines(rec):
+    """The credits' list of recordings: one line a source, with the files cut from it."""
+    by = {}
+    for path in sorted(rec):
+        src = rec[path].get("from", {})
+        if src.get("by") and src.get("title") and src.get("licence"):
+            by.setdefault(str(rec[path].get("source", "")), []).append(path)
+    out = []
+    for sid, paths in sorted(by.items(), key=lambda kv: kv[1][0]):
+        src = rec[paths[0]]["from"]
+        where = " (%s %s)" % (src.get("site", ""), src.get("id", "")) if src.get("site") else ""
+        out.append("  - %s, \"%s\"%s, %s%s: %s" % (src["by"], src["title"], where, src["licence"],
+                                                 ("; " + src["note"]) if src.get("note") else "",
+                                                 ", ".join("`%s`" % p for p in paths)))
+    return out
+
+
+def read_recordings(text):
+    """The lines between the recordings' markers, or None when the markers are not there."""
+    if RSTART not in text or REND not in text:
+        return None
+    a = text.index(RSTART) + len(RSTART)
+    return [ln for ln in text[a:text.index(REND)].splitlines() if ln.strip()]
+
+
 def read_section():
     with open(os.path.join(ROOT, CREDITS), encoding="utf-8") as fh:
         text = fh.read()
@@ -181,14 +226,36 @@ def main():
 
     # F3: every file has a line in the credits
     want = []
+    rec = dict(S.recordings())
+    if broken == "recording":
+        rec[next(p for p in sorted(disk) if p not in rec)] = {"source": "nobody", "from": {}}
+    for path in sorted(rec):
+        if path not in disk or not exists_exact(path):
+            faults.append("F3 recording gone: %s names %s, which is not on disk" % (S.RECORDINGS, path))
     for path in sorted(disk):
+        if path in rec:
+            line = recording_line(path, rec[path])
+            if line:
+                want.append(line)
+            else:
+                faults.append("F3 recording with no source: %s is in %s, but its source there does not say who "
+                              "made it, its title and its licence" % (path, S.RECORDINGS))
+            continue
         script, more = maker_of(path)
         if not script:
             faults.append("F3 no maker: %s; no tools/make_*.py names it (add it to MAKERS, or credit "
                           "its maker)" % path)
             continue
         want.append(credit_line(path, script, more))
+    want_rec = source_lines(rec)
     if write:
+        text, have = read_section()
+        if RSTART in text and REND in text:
+            a = text.index(RSTART)
+            b = text.index(REND) + len(REND)
+            text = text[:a] + RSTART + "\n" + "".join(ln + "\n" for ln in want_rec) + REND + text[b:]
+            with open(os.path.join(ROOT, CREDITS), "w", encoding="utf-8") as fh:
+                fh.write(text)
         text, have = read_section()
         body = START + "\n" + "\n".join(want) + "\n" + END
         if have is None:
@@ -202,7 +269,14 @@ def main():
         with open(os.path.join(ROOT, CREDITS), "w", encoding="utf-8") as fh:
             fh.write(text)
         print("wrote %d lines into %s" % (len(want), CREDITS))
-    _, have = read_section()
+    text, have = read_section()
+    have_rec = read_recordings(text)
+    if have_rec is None:
+        if want_rec:
+            faults.append("F3 %s has no list of recordings between its markers (under Sound), and %s names %d" % (
+                CREDITS, S.RECORDINGS, len(want_rec)))
+    elif have_rec != want_rec:
+        faults.append("F3 the credits' list of recordings is out of date (run python3 tools/sound_files.py --write)")
     if have is None:
         faults.append("F3 %s has no section between the markers; run python3 tools/sound_files.py --write" % CREDITS)
         have = []
