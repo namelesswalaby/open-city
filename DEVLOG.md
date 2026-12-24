@@ -86894,6 +86894,74 @@ a guest in the passenger's seat.
 
 **Backlog.** The cornice round the station has no solid.
 
+## Iteration 1074 (2026-12-23 21:24): Oxgate's big river, W2: the west arm runs on to the place where it splits, at (-8772, 5579), with the north mile road carried over it on a plain deck
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.958
+
+**What a player sees.** The big river no longer stops at the first bend: from the end of W1 at (-8608, 6672) it runs on 1.15 km, 151 to 170 m of
+water between banks of 27 degrees at the steepest, to a rounded planted slope at the place where the plan has it split, (-8772, 5579). A boat goes
+from the lake's gorge under Main's bridge all the way there, 175 s up and 167 s back, never aground. Swimmers walk out on both banks. The north mile
+road (`row_4_1`) is still one road: where the river crosses it at (-8697, 6350) it is a plain deck, 500 m long, 24.5 to 25.6 m over the water,
+on piers 42 m apart with 83 m open over the middle for a boat (E: the cheap way until the PC's kit bridge `kit_bridge_road_300` is laid over it).
+Nothing of the smaller arm, the split itself or W3 is touched.
+
+**What changed.**
+- `tools/make_oxgate_bigriver.py`: `BUILT = 2` (the line is dug on to `PIECE_ENDS[1]`); `deck()` turns `row_4_1` between x -8950 and -8450 (corners of
+  the squares on the banks' tops) into a deck of its own height with the `country_bridge` look, and the earthworks list `row_4_1` as their own way
+  (`tools/check_earth.py` E2 allows a works' own ways across it); the line's places are written to 2 decimals (see "Found" below).
+  `tools/make_region.py` calls `deck()` after the gorge's bridges (one line).
+- `tools/plan_oxgate_town.py`: the plan's `RING` takes the final plan's own 23 places from the split to W1's start in place of the two old places
+  (-8325, 5850) and (-8318, 6350); its bridge list now has `row_4_1` at (-8700, 6350). "Far bank plots" (a drawing only) have their east side drawn back
+  from the water (E): they stood in it. `RIVER_BEFORE_SPLIT` is filled (the PC's prep, a863529b5: W3's places, `BUILT` was left at 1 there).
+- `tools/oxgate_bigriver.gd`, the game check, **B2 looser** (the one place): it leaves out cells whose block is `oxgate_arm_*` (the smaller arm's walls stand in water: [-21, 71] was counted wet; as `tools/oxgate_water.gd` does since Iteration 1052) and `oxgate_park_*` (the gorge builder's landing, dock and pier stand in water). Leaving out `oxgate_park_*` is right only because the park lattice check now guards that ground more strictly (8,736 places every 2 m, none lowered, made fault `parklow` FAILs it; none under the water west of the line, `westwet` FAILs it). The two belong together: `tools/sweep.json`'s "guards" now selects `oxgate_bigriver` (the lattice) and `oxgate_bigriver_game` (B2) together whenever `tools/make_oxgate_bigriver.py` or `tools/oxgate_bigriver.gd` changes (one entry runs one command, so they are two entries paired this way; before it, a change to the `.gd` alone selected only the game check, shown with `sweep.select`), and the nightly run runs both. Made fault `--bigriver-break=wettown` digs an ordinary Oxgate square under the sea: B2 FAILs it (square [-86, 79] at -12 m). The boat's route runs to the split; B3b, B6b, B7 new (below); B5 wants all 24 exits; B6 measures from the intended top.
+- `tools/sweep.json`: the python check and the game check, with all their made faults (they had no row).
+
+**Codex's review of W1 (`staging/codex_sherry/80a0b9b7b.md`), each point answered once.**
+1. *The park's north shore (70 places under water).* Mine: W1's join, 10 m behind the water's edge for the park's length, put the shore inside the cut's face.
+   A cut cannot both spare the park and dig the gorge's closing slope (z 7440 to 7560) with one earthwork: the depth at a place comes from its distance to the
+   nearest edge of the line, so a line held inside the water down to z 7560 leaves the channel at z 7500 to 7520 50 m wide and 2 m shallow (tried: holds of
+   -14, -6, -3 m, openings of 20, 40, 80, 120 m: every one fails the reef, width or slope check or lowers a few places by 2 cm). Emmett's ruling (B): the
+   join stays as W1 landed it and the gorge builder lays the shore again (Windows 767, `oxgate_park_shore`, on main). R02 changes nothing
+   there; its check holds that fill: the park lattice (x -8300 east, z 7560 to 7750: none lowered, none under water, 8736 places), "no ground west of the river's line is under the water" (5369 places dry, 0 under; the cut eases the bank inside the line 1.04 m at most), made faults `parklow` and `westwet` (the gorge builder's) FAIL. R02's own rule: no place outside the line moves by more than 2 cm (new check "no ground outside the river's cut
+   is lowered or wetted": 25,886 places every 10 m, none; made fault `spill` FAILs it).
+2. *The width.* The check now fails too wide as it fails too narrow, 25 m (36 m on the closing slope z 7440 to 7540), at every station from z 7540 south: 109 places, 31 m
+   narrower to 29 m wider, none off. From z 7540 north is the gorge's own water and shore (its notch at z 7540 to 7560 is 52 m wider than the plan): the park check holds that.
+3. *The steepest bank.* New check, python and game (B3b): both triangles of every 2 m square of the ground across the face (31,846 squares): 27.2 degrees at
+   (-8178, 7468), under 27.5 (Codex: 27.32 at (-8182, 7468)). A person walks 28 m straight up that face (B6b). The road verge of the deck is left out of the game's
+   scan: open country meets a way at 37 degrees there (`core/ways.gd`, card Q63), not the bank's.
+4. *The reef check skipped the gorge and later earthworks.* `range(8000, 7750, 20)` had no places; now 12 places of the gorge's own water, and the made ground is every earthwork of
+   the map in its order, so one put in later is seen. Made fault `gorgereef` (a bar at z 7900 added after the river's cut) FAILs.
+5. *The boat.* Its route no longer includes places inside the stop's 120 m (it turned back 70 m); the farthest it goes back from its goal is 0.0 m up, 5.5 m down (25 at most);
+   the ground is watched through the 4 s of braking too. 0 steps aground, 3.45 m under the keel at the least.
+6. *Road clearance.* Whole segments of every road, every 10 m, the distance to the line's whole outline uncapped and the sign right: the nearest is `col_-5_1`,
+   79 m outside the line (Codex: 79.2); made fault `nearroad` (a road at 59 m) FAILs.
+7. *Swimmers.* A missing shore counts as a failed place and all 24 are wanted (12 places along W1 and W2, both banks): 24 of 24. The uphill walk is measured from the intended
+   top. Made fault `noshore` (the water filled in at one place) FAILs B5. A sideways detour is not made as a fault: not done.
+8. *Notes.* The water ends within 32 m of the endpoint at most (it was unbounded; it is 12 m short at W2's end); `bare` stays on the closing slope, as the lake's (E): no trees are
+   planted on it, not changed. The DEVLOG order of 1007, 1008 and 1009 was put right by ad590617b; the 426 squares in Iteration 1009 were 473 (the game check's filter), now 473 (483
+   in the python check's, which counts the smaller arm's walls too).
+- The bike rack (`art/kit_bike_rack.py`) is not this change's: it goes to the author of Iteration 1007.
+
+**Found on the way.** `Geometry2D.is_point_in_polygon` was wrong at one place of W2's earthwork, a sliver at (-8689, 6844): the ground came 2.15 m up in one metre, 24 m inside the
+line. Rounding the line to 2 decimals instead of 1 moved the triangulation and it went; it was found by the game check's every-metre profile only because that place was one of its 582.
+Not a mend of the engine, and another sliver could be elsewhere on the lines between the places that are looked at.
+
+**Verified.** On a worktree rebased on main 970217b28 (0.1.943), region.json made again by `tools/make_region.py`:
+- `python3 tools/make_oxgate_bigriver.py`: OXGATE_BIGRIVER: PASS. Made faults each FAIL: reef, seamreef, gorgereef, wet, nocut, noroll, ridge, nodeck, lowdeck, cutroad, nearroad, spill, steepcell (in a copy of the map), dry, steep, ruled, mirror, noedge (in the tool). `spill` and the park shore rule were shown failing on W1 as landed first: on W1 the park check says 1569 places of the park lowered, 74 under water (branch `oxgate/park-shore-check`).
+- Game: `--bigriver --map=base:region`: B1 460 places (highest -3.99 m), B2 11825 places dry, B3 582 places (steepest 0.47 m/m, 25.3 degrees), B3b 31406 squares (27.2 degrees), B4 boat up 175 s and down 167 s, 0 aground, 3.4 m under the keel, back-slide 0.0 / 5.5 m, B5 24 of 24 exits, B6 up the steepest bank 25 s, B6b 6 s, B7 the deck run end to end in 66 s, 0 steps under: OXGATE_BIGRIVER_GAME: PASS, exit 0. Made faults: `reef` FAIL (B1, B3, B3b), `seamreef` FAIL, `ridge` FAIL (ground-only runs), `noshore` FAIL B5 (20 of 24), 4 failed.
+- OXGATE_WATER: PASS. PLAN_TOWN, PLAN_EDGES, PLAN_DISTRICTS: PASS. OXGATE_RIVER: FAIL, as on main already (line B's bank and the gorge's south end; not this piece's, not chased).
+- `check_earth`: 3 FAIL lines (branches_e1 E2, branches_lake_ramp E3, north_arrivals E2) before and after; the roll's E2 against `row_4_1` that showed once was mended by the `ways` list. `check_ways`: 1 failed before and after (corners near a motorway).
+- `check_section oxgate`: PASS (4 owed). `check_section country_south_west`: FAIL R2 and B1 with and without this piece (same counts: 32 roundabouts, 1 square under a way), none placed at the river.
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0. `tools/sweep.py selftest`: SWEEP: PASS; two rows added (`oxgate_bigriver`, `oxgate_bigriver_game`).
+- `check_contributing`: 1 fail, `tools/drawn_steps.py` unnamed, not mine (the big river's lines were added in Iteration 1011; the catalog lines now list the new checks).
+- Picture: `pictures/r02/r02_to_the_split.png`, `pictures/r02/r02_the_deck.png` (daylight, game only, 1920x1080).
+
+**Not verified.** The kit bridge replaces the plain deck later (the PC's `make_oxgate_crossings.py`), its checks are the PC's. Planting on the bare closing slope. Other triangulation slivers of the line between the places looked at (the lattice is 10 m, the profiles 1 m). A boat past the split, and anything west of it (W3). The park-shore fix is the gorge builder's branch `oxgate/park-north-shore`, not in this change. Multiplayer guests were not run against the river.
+
+**Backlog.** W3 (`BUILT = 3`: the river from the split to the map's west edge, `col_-6_1` at (-9650, 5584) as a deck, the plan's `RING` made two lines).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
