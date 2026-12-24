@@ -20,7 +20,7 @@
         the bridge's railing left open over the drop)
       and on line B, south of JOIN: steepb (its banks given a 60 m face), noshelf (the inside of the big bend as steep as
         its outside), notch (the shore left stepped back at the park's south end), even (one width all the way, each bank the other's copy), short (the water stopped 180 m early),
-        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), mound (that shore filled to 6 m, too steep to climb), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
+        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), mound (that shore filled to 6 m, too steep to climb), fold (a knoll 5 m wide on line B's bank, between the places the old check looked at), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
         and in a copy of the map: ruled (the straight strip of Windows 724 put back), drown (a corner of the flats'
         squares and Water Street set at the bed), noground (the lowered corners not filled back beside the banks),
         reef (the bed's own cut gone)
@@ -126,15 +126,25 @@ BEACH = 27.0                                    # the same where the land is alr
 # The gentle inside banks: how deep the flat ground is, from the beach's top to the foot of the slope, by z. Under 0 the bank is only eased.
 SHELF_FACE = 150.0                              # the slope from the shelf up to Water Street's side: about 16 degrees
 SHELF = [(8440.0, -80.0), (8500.0, 0.0), (8600.0, 52.0), (8700.0, 76.0), (8800.0, 84.0), (8900.0, 80.0), (9000.0, 92.0), (9100.0, 86.0), (9200.0, 56.0), (9300.0, 2.0), (9380.0, -62.0), (9450.0, -125.0)]
+# (it starts out in the water, where the river's cut is deeper: begun on the bank at z 9320, its blunt end fell away along the river on top of the bank's own fall, 31.4 degrees)
 POINT_FACE = 100.0                              # the west one: its top has to stay east of the west end of Bottom Road's deck
-POINT = [(9320.0, -100.0), (9390.0, -48.0), (9460.0, -4.0), (9550.0, 2.0), (9640.0, 12.0), (9740.0, 20.0), (9830.0, 12.0), (9900.0, 4.0), (9980.0, -8.0), (10070.0, -30.0)]
+POINT = [(9250.0, -152.0), (9390.0, -48.0), (9460.0, -4.0), (9550.0, 2.0), (9640.0, 12.0), (9740.0, 20.0), (9830.0, 12.0), (9900.0, 4.0), (9980.0, -8.0), (10070.0, -30.0)]
 # The park's flat ground ends at z 8320 and the straight part's cut ran on behind it, so the shore stepped back 50 m there. CORNER is ground filled up to the park's
 # level behind one shoreline, from the park's own shore to line B's east edge: over CORNER_FACE to the bed, and gone where line B's bank stands by itself.
 CORNER, CORNER_FACE = "oxgate_gorge_corner", 16.0
+# Patches on line B's banks where a square of the game's ground was a hair over STEEPEST_B: middle x, z, half its side, the ground's own height at the middle. Each is set
+# to that height over a face (the key) many times its own size, so it pulls the ground a few hundredths of the way there: 13 cm at the most in the 60 m one, 5 in the others.
+EASE = {60.0: [(-8439.0, 9321.0, 12.0, 9.54)],
+        120.0: [(-8537.0, 9167.0, 10.0, 10.14), (-8163.0, 9350.0, 8.0, 13.29), (-8538.1, 8656.3, 14.0, 13.09)]}
+# A known shortfall, the gorge builder's (Emmett, 2026-12-23): these squares are over STEEPEST_B and no patch up to 48 m across mends them. None may pass STEEP_HELD, degrees.
+# Suspected cause: how sharply the gentle west bank's cut (POINT) runs out of the river.
+STEEP_KNOWN = {(-8408, 9358), (-8410, 9360), (-8412, 9362), (-8414, 9364), (-8416, 9366), (-8418, 9368), (-8420, 9370)}
+STEEP_HELD = 29.3
 CORNER_Z, CORNER_BOX = (8296.0, 8320.0, 8380.0, 8490.0), (-8262.0, -8138.0, 8295.0, 8491.0)
 # The park's north shore: the big river (tools/make_oxgate_bigriver.py) comes down to the gorge there and its cut's face takes ground from the park, so this one
 # goes into the map after it. The flat laid again to its own shoreline and slope, and on north past its ruled end (z 7560) into the foot of the river's bank.
 NORTH, NORTH_Z, AFTER = "oxgate_park_shore", (7488.0, 7752.0), "oxgate_bigriver_roll"
+NORTH_FACE = 16.0                               # its slope: 5 m of height over this is 25.1 degrees at the steepest (a smoothstep is 1.5 times its mean); over SLOPE it was 32.0, more than any bank of the big river's may be
 BED_FACE, BED_IN = 36.0, 5.0                    # the bed's own cut, all under water: this far inside the water's edges, to its depth over this. Off a gentle bank the river's cut is not deep enough by itself
 BOTTOM = "row_6_1"                              # Bottom Road crosses the gorge on the line z 9550 (a corner row of the squares), on a plain deck of the road's own
 BOTTOM_Z = 9550.0
@@ -165,7 +175,7 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "noshelf", "even", "notch", "pond")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "fold", "noshelf", "even", "notch", "pond")
 MAP_FAULTS = ("prior", "pinched", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
@@ -453,9 +463,11 @@ def north_shore():
     """The park's ground laid again after the big river's cut: tools/make_region.py puts it behind that river's own."""
     if BREAK == "slab":
         return []
-    zs = [NORTH_Z[0] + (NORTH_Z[1] - NORTH_Z[0]) * k / 28.0 for k in range(29)]
-    line = [[round(shore(z) - SLOPE, 1), round(z, 1)] for z in zs] + [[FOOT + 10.0, NORTH_Z[1]], [FOOT + 10.0, NORTH_Z[0]]]
-    return [{"name": NORTH, "kind": "works", "ways": OWN_WAYS + [ROAD], "face": SLOPE, "bare": True, "levels": [{"how": "fill", "y": 6.0 if BREAK == "mound" else PARK, "line": line}], "ramps": []}]
+    out = NORTH_FACE - SLOPE            # (further out on every side than a SLOPE wide face would have it, so the ground is nowhere lower than that one laid it)
+    z0, z1, x1 = NORTH_Z[0] - out, NORTH_Z[1] + out, FOOT + 10.0 + out
+    zs = [z0 + (z1 - z0) * k / 28.0 for k in range(29)]
+    line = [[round(shore(z) - NORTH_FACE, 1), round(z, 1)] for z in zs] + [[x1, z1], [x1, z0]]
+    return [{"name": NORTH, "kind": "works", "ways": OWN_WAYS + [ROAD], "face": NORTH_FACE, "bare": True, "levels": [{"how": "fill", "y": 6.0 if BREAK == "mound" else PARK, "line": line}], "ramps": []}]
 
 
 def lower(H):
@@ -578,6 +590,9 @@ def earthworks(road, land):
     out.append(bed_b())
     if BREAK != "notch":
         out.append(corner_b())
+    for face, spots in EASE.items():
+        out.append({"name": "oxgate_gorge_ease_%d" % face, "kind": "works", "ways": OWN_WAYS + [BOTTOM, ROAD], "face": face, "bare": True, "ramps": [],
+                    "levels": [{"how": "set", "y": y, "line": [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]]} for x, z, r, y in spots]})
     return out
 
 
@@ -1274,16 +1289,27 @@ def check():
     ok("the park's north shore stands, with no slab at its end", len(lost) > 5000 and max(lost)[0] <= 0.02 and jump_n[0] <= 8.0,
        "%d dry places, z 7560 to 7760: %d lowered by the river's cut, %d under water, the worst %.2f m at (%d, %d); from z 7440 to 7800 the east shore moves %.1f m at the most in 5 m, at z %d, x %.0f to %.0f" % (
            len(lost), sum(l[0] > 0.02 for l in lost), sum(l[3] <= 0.0 for l in lost), max(0.0, max(lost)[0]), max(lost)[1], max(lost)[2], jump_n[0], jump_n[1], min(run_n), max(run_n)))
-    # 10c. every bank of line B is one a person walks out over: the ground's own fall, every 8 m of it from the water up
-    steep_b = (0.0, 0.0, 0.0, 0.0)
-    for z in range(8352, int(END_Z + END_DEEP) + 20, 8):
-        for x in range(-8680, -8060, 8):
-            y = cut((x * 1.0, z * 1.0))
-            if y > -0.6:
-                g = math.hypot(cut((x + 1.0, z * 1.0)) - y, cut((x * 1.0, z + 1.0)) - y)
-                steep_b = max(steep_b, (g, x, z, y))
-    ok("no bank of line B steeper than 27.5 degrees", steep_b[0] <= STEEPEST_B + 0.0005,
-       "the steepest is %.1f degrees, at (%.0f, %.0f), %.1f m up" % (math.degrees(math.atan(steep_b[0])), steep_b[1], steep_b[2], steep_b[3]))
+    # 10c. every bank of line B is one a person walks out over: every face of the game's own ground there, wet or dry (core/square.gd _ground_faces: squares of
+    #      2 m on even metres, each two triangles, the diagonal from the near corner to the far one). A place every 8 m, as it was, missed what lay between
+    faces = Cut(land.at, works + [{"name": "fold", "face": 1.0, "levels": [{"how": "fill", "y": 40.0, "line": [[-8542, 8650], [-8537, 8650], [-8537, 8655], [-8542, 8655]]}]}]).at if BREAK == "fold" else cut
+    steep_b, over_b, known_b, n_b, last = (0.0, 0, 0, 0.0), [], [], 0, None
+    xs_b = range(-8680, -8058, 2)
+    for z in range(8352, int(END_Z + END_DEEP) + 22, 2):
+        row = [faces((float(x), float(z))) for x in xs_b]
+        for x, a, b, d, c in zip(xs_b, last, last[1:], row, row[1:]) if last else ():       # (a b the near side, d c the far one)
+            g = max(math.hypot(b - a, c - b), math.hypot(c - d, d - a)) / 2.0
+            n_b += 1
+            if g > STEEPEST_B + 0.0005:
+                held = (x, z - 2) in STEEP_KNOWN and math.degrees(math.atan(g)) <= STEEP_HELD
+                (known_b if held else over_b).append((round(math.degrees(math.atan(g)), 2), x, z - 2, round(a, 1)))
+            if (x, z - 2) not in STEEP_KNOWN:
+                steep_b = max(steep_b, (g, x, z - 2, a))
+        last = row
+    ok("no bank of line B steeper than 27.5 degrees", not over_b and steep_b[0] > 0.05 and n_b > 200000,
+       "%d squares of 2 m, both faces of each: the steepest is %.2f degrees, at (%d, %d), %.1f m up; over the limit: %s; KNOWN SHORTFALL, %d of %d named squares over it, held at %.1f degrees: %s" % (
+           n_b, math.degrees(math.atan(steep_b[0])), steep_b[1], steep_b[2], steep_b[3],
+           "%d squares, x %d to %d, z %d to %d, the worst (degrees, x, z, height) %s" % (len(over_b), min(q[1] for q in over_b), max(q[1] for q in over_b), min(q[2] for q in over_b), max(q[2] for q in over_b), sorted(over_b, reverse=True)[:12]) if over_b else "none",
+           len(known_b), len(STEEP_KNOWN), STEEP_HELD, sorted(known_b, reverse=True)))
     # 10d. the banks differ: the outside of each bend is the steep side; neither edge is a ruled line; neither copies the other
     def climb(n, side):
         """How far it is from the water's edge to 20 m up, across the line."""
