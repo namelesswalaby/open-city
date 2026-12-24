@@ -7,7 +7,8 @@ extends Node
 ##     -- --host --boat --boat-alone --keep-perimeter  the map edge's beam left on: it draws the boat out of the water, and FAIL
 ## In the map's own sea (found as tools/swim.gd finds it). Checks:
 ##   B1 asked for from the spawn menu while standing on land, it is put on the nearest water deep enough
-##   B2 left alone it floats at its "draft": its bottom that far under the surface, level, still
+##   B1b and there it stays, the map edge's beam on, and the host gets in
+##   B2 left alone in deep water it floats at its "draft": its bottom that far under the surface, level, still
 ##   B3 at full throttle out to sea it reaches 85% of its "top_speed", the bow lifted (it planes)
 ##   B4 full lock turns it
 ##   B5 driven at the shore at full throttle it never leaves the water (its middle never over dry
@@ -49,10 +50,6 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
-	# The deep water it finds on the city's own map is past the map's south edge (z 750), and since Iteration 1079 the perimeter's beam draws a boat
-	# back from there, up out of the water. What the beam does is tools/perimeter.gd's to check. --keep-perimeter leaves it on: FAIL.
-	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
-		Rules.set_value("base:perimeter", false)
 	Hooks.on("entity_spawned", func(info): _spawned.append(info["entity"]))
 	var def: Dictionary = Mods.defs.get(ID, {})
 	if def.is_empty() or not def.get("boat") is Dictionary:
@@ -104,7 +101,32 @@ func run(m: Node) -> void:
 	_say(w.x != -INF and w.x - w.y >= float(b["spawn_depth"]) - 0.01 and v.global_position.distance_to(land) < 60.0,
 		"B1 spawned from the menu on dry land (%.1f m above the water), it is put on the nearest water deep enough: %.1f m deep (spawn_depth %.1f), %.1f m from the player" % [
 			city.surface(land.x, land.z) - level, w.x - w.y, b["spawn_depth"], v.global_position.distance_to(land)])
+	# B1b: and there, with the map edge's beam on as a player has it, it stays: nobody touches it for 6 s, then the host gets in.
+	var beam: Node = Hooks.get_node_or_null("base_perimeter")
+	var in_from := float(beam.edge_dist(v.global_position)) if beam != null else INF
+	print("BOAT the menu's boat is at (%.1f, %.1f), %.1f m inside the map's edge, the beam %s; the check's own deep water, for B2 on, is at (%.1f, %.1f), %.1f m inside it" % [
+		v.global_position.x, v.global_position.z, in_from, "on" if Rules.get_value("base:perimeter") else "OFF", deep.x, deep.z, float(beam.edge_dist(deep)) if beam != null else INF])
+	var put: Vector3 = v.global_position
+	await _wait(6.0)
+	var off: float = v.global_position.y - (level - float(b["draft"]) - float(b["hull"][0].y))
+	var moved: float = Vector2(v.global_position.x - put.x, v.global_position.z - put.z).length()
+	var lean: float = rad_to_deg(acos(clampf(v.global_basis.y.dot(Vector3.UP), -1.0, 1.0)))
+	_stand(v.to_global(Vector3(-2.6, 0.5, 0.0)))
+	await _wait(0.5)
+	me._use()
+	await _wait(0.6)
+	var aboard: bool = me.vehicle == v and v.driver_id == 1
+	_say(absf(off) < 0.06 and moved < 1.0 and lean < 3.0 and aboard and Rules.get_value("base:perimeter"),
+		"B1b left alone there for 6 s with the map edge's beam on, %.1f m inside the edge, it is %.2f m off its waterline, %.1f m from where it was put, leaning %.1f degrees; the host %s" % [
+			in_from, off, moved, lean, "gets in to drive" if aboard else "CANNOT get in"])
+	if aboard:
+		me._use()
+		await _wait(0.6)
 	v.queue_free()
+	# From here on the check puts its own boats in deep water, which on the city's own map is past the map's south edge (z 750). Since Iteration 1079 the
+	# perimeter's beam draws a boat back from there: what it does is tools/perimeter.gd's to check. --keep-perimeter leaves it on: B2 and B3 must FAIL.
+	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
+		Rules.set_value("base:perimeter", false)
 
 	# B2: left alone in deep water, it floats at its draft.
 	v = await _boat_at(deep, out_dir)
