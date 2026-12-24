@@ -149,7 +149,7 @@ def build():
     b.box((0.0, 4.55, 0.0), (E - W - 2 * T, 0.24, S - N - 2 * T), m["plaster"], solid=True)
     b.box((0.0, BASE_TOP - 0.10, 0.0), (E - W + 0.72, 0.42, S - N + 0.72), m["limestone_light"], solid=True)
     # Recessed light court floor roof at y = BASE_TOP (tar-and-gravel roof deck inside the U-well!)
-    b.box((0.0, BASE_TOP + 0.14, (N + CT_S) / 2.0), (CT_E - CT_W, 0.16, CT_S - N), m["roof"])
+    b.box((0.0, BASE_TOP + 0.14, (N + CT_S) / 2.0), (CT_E - CT_W, 0.16, CT_S - N), m["roof"], solid=True)
 
     # --- 3. Six-Storey Brick Office Shaft in Bold U-Plan (Floors 3..8, y = 8.40..28.80 m) ---
     shaft_h = CORNICE_Y - BASE_TOP  # 20.40 m
@@ -205,7 +205,7 @@ def build():
 
     # Modest brick elevator penthouse tucked on the West U-wing roof
     b.box((-10.0, PARAPET_Y + 1.40, 10.0), (5.60, 2.80, 6.40), m["brick_dark"], solid=True)
-    b.box((-10.0, PARAPET_Y + 2.85, 10.0), (5.90, 0.22, 6.70), m["limestone"])
+    b.box((-10.0, PARAPET_Y + 2.85, 10.0), (5.90, 0.22, 6.70), m["limestone"], solid=True)
 
     notes = (
         "Oxgate Tall Building (Item 552): 1920s Eight-Storey Corner Office Block "

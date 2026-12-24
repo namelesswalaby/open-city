@@ -161,5 +161,10 @@
  {"models": ["kit_shopfront_corner_w_painted", "kit_shopfront_corner_w_painted_glass"],
   "pieces": {
    "the roof": [-0.36, 13.43, -0.73]
+  }},
+ {"models": ["oxgate_office_block_1920s_painted"],
+  "pieces": {
+   "the lift house's cap": [-10.15, 34.36, 9.83],
+   "the courtyard's roof": [-0.25, 8.62, -7.55]
   }}
 ]

@@ -1,11 +1,11 @@
 {
   "model": "oxgate_office_block_1920s",
   "file": "mods/base/models/oxgate_office_block_1920s.glb",
-  "bytes": 798888,
+  "bytes": 800184,
   "blender": "5.3.0",
-  "built": "2026-12-16",
-  "build_seconds": 0.16,
-  "triangles": 14592,
+  "built": "2026-12-23",
+  "build_seconds": 0.23,
+  "triangles": 14616,
   "size_m": [
     31.9,
     38.86,
@@ -66,7 +66,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1056,
+      "triangles": 1080,
       "roles": [
         "limestone"
       ]

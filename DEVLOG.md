@@ -86650,6 +86650,28 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** The same trip in a window on main, and a picture of what a refused thing looks like. Then, on a branch and measured first: only walls that take a tint hold the value.
 
+## Iteration 1063 (2026-12-23 21:03): the 1920s office block on Main: the courtyard's roof and the lift house's cap are solid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.949
+
+**What a player sees.** In the office block's courtyard, two floors up, you stand on the roof that is drawn. Before, you sank 11 cm. The cap of the lift house on top holds you as well, 16 cm higher than before.
+
+**What changed.**
+- `art/oxgate_office_block_1920s.py`: the courtyard's roof and the lift house's cap were drawn without a solid. 1080 solid triangles, before 1056. Drawn: the same. The far version is the same file.
+- `tools/check_roof_solids.py` holds the building.
+
+**Verified.**
+- The mended `helland` (Iteration 1015) found it: on main_11n it failed, 4 flat places drawn at 38.60 m with the solid at 38.49. With this in, all 132 drawn tops of main_11n have their solid and the helicopter stands on the block: every corner within 3 cm, 0.1 degrees from level.
+- `check_roof_solids.py`: 3% of 4868 places off. The same check on the old model: 20%, and it fails.
+- That `helland` was one run with this evening's six roofs in together: 16 landings judged, 2 failed. Neither is one of these: the shops and oxgate_strip_7e, where the check chose a place that is not flat.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick. `landsolid` was not run for this one.
+
+**Backlog.** The outer edge of the cornice, 30.2 m up, still has no solid under it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

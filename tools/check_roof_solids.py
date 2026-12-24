@@ -68,6 +68,7 @@ MENDED = {
     "kit_shopfront_corner_w_painted_glass": 0.08,
     "oxgate_bowling_alley_painted": 0.05,
     "oxgate_college_shops": 0.05,
+    "oxgate_office_block_1920s_painted": 0.06,
 }
 
 
