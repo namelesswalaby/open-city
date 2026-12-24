@@ -45,7 +45,7 @@
     {"name": "playinfo_guest", "args": ["--host", "--map=base:region", "--host-until-alone"], "guest": ["--map=base:region", "--playinfo"], "pass": "^HOST: the last guest left", "guest_pass": "^PLAYINFO: PASS", "secs": 240, "guest_break": ["--playinfo-break=pos"]},
     {"name": "bridge_clear", "cmd": ["python3", "tools/check_bridge_clear.py"], "pass": "^BRIDGE_CLEAR: PASS", "secs": 60, "break": ["--break"]},
     {"name": "bridge_clear_prove", "cmd": ["python3", "tools/check_bridge_clear.py", "--prove"], "pass": "^BRIDGE_CLEAR: PASS", "secs": 60},
-    {"name": "roof_solids", "cmd": ["python3", "tools/check_roof_solids.py"], "pass": "^ROOF_SOLIDS: PASS", "secs": 60, "break": ["--break=low", "--break=near", "--break=crown", "--break=lantern", "--break=open"]},
+    {"name": "roof_solids", "cmd": ["python3", "tools/check_roof_solids.py"], "pass": "^ROOF_SOLIDS: PASS", "secs": 60, "break": ["--break=low", "--break=near", "--break=crown", "--break=lantern", "--break=open", "--break=ramp", "--break=deck"]},
     {"name": "roof_solids_prove", "cmd": ["python3", "tools/check_roof_solids.py", "--prove"], "pass": "^ROOF_SOLIDS prove: PASS", "secs": 120},
     {"name": "roof_stand", "cmd": ["{godot}", "--headless", "--path", ".", "tools/roof_stand.tscn", "--", "--solo", "--map=base:region"], "pass": "^ROOF_STAND: PASS", "fail": "ROOF_STAND: FAIL|Parse Error|SCRIPT ERROR", "secs": 300, "break": ["--break=gone"]},
     {"name": "model_holes", "cmd": ["python3", "tools/model_holes.py"], "pass": "^MODEL_HOLES: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},

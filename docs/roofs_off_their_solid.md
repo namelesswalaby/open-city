@@ -1,27 +1,26 @@
 # Roofs that are off their solid
 
-Measured on 2026-12-24 on main 34c704715 (Iteration 1109). 610 models stand in the squares' scenes. 574 of them are on no list of `tools/roof_pieces.json`, so no check holds their roofs. `tools/check_roof_solids.py` can read the solid of 457 of those, and on 105 of the 457 more than a tenth of the roof is more than 5 cm off it. Mended since: `kit_tunnel_wash`, and the old corner bank (`kit_shopfront_corner_b`, its two painted ones), and the forming hall and the half conveyor of the glass works. **99 are left, 57 of them in Oxgate**, 18 of those the strip's sign posts. The numbers in the first column are kept.
+Measured on 2026-12-24 on main 34c704715 (Iteration 1109). 610 models stand in the squares' scenes. 574 of them are on no list of `tools/roof_pieces.json`, so no check holds their roofs. `tools/check_roof_solids.py` can read the solid of 457 of those, and on 105 of the 457 more than a tenth of the roof is more than 5 cm off it. Mended since: `kit_tunnel_wash`, and the old corner bank (`kit_shopfront_corner_b`, its two painted ones), and the forming hall and the half conveyor of the glass works. Not faults, now that the check knows a stair and a road's deck: `oxgate_gorge_stair`, `branches_cores` and `oxgate_gorge_bridge`. **96 are left, 55 of them in Oxgate**, 18 of those the strip's sign posts. The numbers in the first column are kept.
 
 **How it was measured.** `python3 tools/check_roof_solids.py` compares the highest drawn surface over 2.5 m with the highest solid, from the model's file, at a place every 0.5 m. "How far off" gives the middle value of the places that are off. "How many stand" counts every copy that the squares on the map place.
 
 **The way up** is worked out from the model's own solid: steps of 0.5 m, climbs of 2.4 m, room to stand. A helicopter's skids reach every flat roof, so that is not said each time.
 
-**What was not looked at.** What stands beside a building (a hill, a dumpster, the next roof). Nobody walked any of these in the game but the ones under "Looked at since". Two kinds of model read as off and may be right:
-- A stair. Its steps are drawn one by one and its solid is one smooth ramp through them, by the project's rule in `art/MODELLING.md`, so it reads as off by up to half a step.
-- A model under a road's deck. The gorge bridge's 1.84 m is its girders, drawn without tops, with the deck lying on them as a separate piece.
+**What was not looked at.** What stands beside a building (a hill, a dumpster, the next roof). Nobody walked any of these in the game but the ones under "Looked at since".
 
-The check does not know either kind yet.
+**What the check knows since 2026-12-24.** `tools/check_roof_solids.py` counts two things apart and says how many places each is:
+- A stair, drawn as steps and solid as one ramp (`art/MODELLING.md`): a place on it may be off by half a step's height, no more. Two models leave the list by it, `oxgate_gorge_stair` (20% to 1%) and `branches_cores` (12% to 8%). `station_stair` (18% to 12%), `megacorp_station_stair` (15% to 11%) and `quarry_crusher` (22% to 21%) stay: their ramps lie under the whole step, so feet sink up to 17 cm at its back.
+- A road's deck over a model that stands at a height of its own: the deck is the roof there, solid by itself. One model leaves the list by it, `oxgate_gorge_bridge` (65% to 9%).
 
 **Looked at since.**
 - `oxgate_house_derelict_painted`: the 7 places are no fault. They are a rafter left over the hole in the ruined roof, and the hole is meant to be there.
 - `oxgate_college_dorm_west`: the 141 places with no solid are the concrete band round the outside at 9.33 m. It stands out 12 cm from the wall and a player's body is 70 cm wide, so nobody can stand on it, from the stairs or from anywhere else.
 - The old corner bank, stood on in the game (`tools/roof_stand.gd`): the flat roof was right, and the wall round it, the turret and the cornice were pictures. They are solid now.
 
-**Whose.** The gorge's bridge and stair are the gorge builder's. Any other is mended by whoever next touches it, the ones in Oxgate that a player can reach first; the rest come after Oxgate. A mended model goes on `tools/roof_pieces.json` and off this list.
+**Whose.** Each is mended by whoever next touches it, the ones in Oxgate that a player can reach first; the rest come after Oxgate. A mended model goes on `tools/roof_pieces.json` and off this list.
 
 | | Model | Share off | How far off | How many stand (in Oxgate) | The way up | Where, up to three squares |
 |---|---|---|---|---|---|---|
-| 1 | oxgate_gorge_stair (the gorge builder's) | 20% | feet sink 0.08 m (108 places); feet stand 0.06 m too high (120) | 1 (1) | on foot | oxgate_gorge_stair |
 | 2 | kit_foursquare_painted_c | 20% | feet sink 0.08 m (104 places) | 43 (43) | climbing, from the ground | oxgate_campus_67_78, oxgate_main_4n, oxgate_main_5s |
 | 3 | kit_foursquare_painted | 20% | feet sink 0.08 m (104 places) | 38 (38) | climbing, from the ground | oxgate_campus_67_78, oxgate_county_77_82, oxgate_main_5s |
 | 4 | kit_foursquare_painted_b | 20% | feet sink 0.08 m (104 places) | 29 (29) | climbing, from the ground | oxgate_main_2n, oxgate_main_3s, oxgate_main_5n |
@@ -35,7 +34,6 @@ The check does not know either kind yet.
 | 13 | kit_mobile_home_painted | 21% | feet stand 0.06 m too high (80) | 4 (4) | climbing, from the ground | oxgate_edge_e7, oxgate_edge_w1 |
 | 14 | kit_mobile_home_painted_b | 21% | feet stand 0.06 m too high (80) | 3 (3) | climbing, from the ground | oxgate_edge_e6, oxgate_edge_e7 |
 | 15 | kit_laundromat_front | 11% | feet sink 0.12 m (36 places) | 1 (1) | climbing, from the ground | oxgate_flats_bottle_1 |
-| 16 | oxgate_gorge_bridge (the gorge builder's) | 65% | feet sink 0.35 m (136 places); feet stand 1.84 m too high (4701); no solid at all (409) | 1 (1) | climbing, to 2 of 5246 places | oxgate_gorge_bridge |
 | 19 | kit_warehouse_bay_painted | 10% | feet sink 0.11 m (196 places); feet stand 0.35 m too high (160) | 12 (12) | climbing, to 158 of 356 places | oxgate_glass_79_84, oxgate_glass_80_84 |
 | 20 | kit_victorian_frame_painted_b | 11% | feet sink 0.23 m (59 places); no solid at all (12) | 24 (24) | climbing, to 12 of 71 places | oxgate_big_70_81, oxgate_big_70_82, oxgate_big_70_83 |
 | 21 | kit_victorian_frame_painted_c | 11% | feet sink 0.23 m (59 places); no solid at all (12) | 21 (21) | climbing, to 12 of 71 places | oxgate_big_70_82, oxgate_big_71_81, oxgate_big_72_81 |
@@ -79,7 +77,6 @@ The check does not know either kind yet.
 | 62 | oxgate_pylon_9e | 50% | feet sink 7.40 m (12 places) | 1 (1) | a sign post: no | oxgate_strip_9e |
 | 63 | oxgate_pylon_9w | 50% | feet sink 7.40 m (12 places) | 1 (1) | a sign post: no | oxgate_strip_9w |
 | 64 | branches_canopy | 100% | feet sink 3.05 m (590 places); no solid at all (1207) | 1 (0) | not looked at | - |
-| 65 | branches_cores | 12% | feet sink 0.11 m (124 places) | 16 (0) | not looked at | - |
 | 66 | branches_lift_vines | 100% | feet sink 2.96 m (24 places); no solid at all (35) | 1 (0) | not looked at | - |
 | 67 | branches_masonry_e | 46% | feet sink 1.32 m (2069 places); feet stand 0.37 m too high (340); no solid at all (1433) | 1 (0) | not looked at | - |
 | 68 | branches_masonry_w | 46% | feet sink 1.30 m (2021 places); feet stand 0.37 m too high (340); no solid at all (1422) | 1 (0) | not looked at | - |
@@ -100,7 +97,7 @@ The check does not know either kind yet.
 | 83 | mega_mart_billboard | 100% | no solid at all (36) | 0 (0) | not looked at | - |
 | 84 | mega_mart_sign | 85% | feet sink 0.20 m (14 places); no solid at all (8) | 0 (0) | not looked at | - |
 | 85 | megacorp_billboard | 100% | no solid at all (36) | 0 (0) | not looked at | - |
-| 86 | megacorp_station_stair | 15% | feet sink 0.12 m (66 places); feet stand 0.12 m too high (7) | 4 (0) | not looked at | - |
+| 86 | megacorp_station_stair | 11% | feet sink 0.12 m (66 places); feet stand 0.12 m too high (7) | 4 (0) | not looked at | - |
 | 87 | megacorp_works_lobby | 93% | feet sink 2.50 m (42 places); no solid at all (73) | 1 (0) | not looked at | - |
 | 88 | mill_works_shelter | 25% | no solid at all (3) | 0 (0) | not looked at | - |
 | 89 | motel_sign | 100% | feet sink 0.20 m (16 places); no solid at all (10) | 0 (0) | not looked at | - |
@@ -115,8 +112,8 @@ The check does not know either kind yet.
 | 98 | pharma_sign | 17% | feet sink 3.08 m (2 places) | 1 (0) | not looked at | - |
 | 99 | pharma_stack | 41% | feet sink 25.20 m (11 places) | 2 (0) | not looked at | - |
 | 100 | pharma_tank | 78% | feet sink 0.70 m (121 places) | 20 (0) | not looked at | - |
-| 101 | quarry_crusher | 22% | feet sink 1.45 m (112 places); no solid at all (13) | 1 (0) | not looked at | - |
+| 101 | quarry_crusher | 21% | feet sink 1.45 m (112 places); no solid at all (13) | 1 (0) | not looked at | - |
 | 102 | quarry_shelter | 15% | feet sink 0.06 m (18 places) | 2 (0) | not looked at | - |
 | 103 | station_canopy | 100% | no solid at all (153) | 1 (0) | not looked at | - |
-| 104 | station_stair | 18% | feet sink 0.12 m (96 places); feet stand 0.12 m too high (7) | 2 (0) | not looked at | - |
+| 104 | station_stair | 12% | feet sink 0.12 m (96 places); feet stand 0.12 m too high (7) | 2 (0) | not looked at | - |
 | 105 | walabys_canopy | 94% | feet stand 0.06 m too high (1269) | 0 (0) | not looked at | - |
