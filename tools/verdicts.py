@@ -853,19 +853,20 @@ def pushed(w, c, onto, tip):
     for l in more:                                      # lines put into older entries
         if l not in gone and re.search(r'\bPASS\b', runs_of(l)[0]):
             land.bad.append(f'a PASS by hand in an older part of the DEVLOG: "{l[:80]}"')
-    return land.bad, land.warned
+    return land.bad, land.warned, (len(new), sum(len(TAG.findall(e)) for e in new))
 
 
 def hook(stdin):
     """0 when every DEVLOG entry that is pushed to main holds; only main, a branch is anybody's draft."""
     w = git(os.getcwd(), 'rev-parse', '--show-toplevel').strip()
-    bad, warned, t0 = [], [], time.time()
+    bad, warned, read, t0 = [], [], [0, 0], time.time()
     for l in stdin.splitlines():
         p = l.split()
         if len(p) != 4 or p[2] != 'refs/heads/main' or '0' * 40 in (p[1], p[3]):
             continue
         for c in git(w, 'rev-list', '--reverse', '--first-parent', f'{p[3]}..{p[1]}').split():
-            b, n = pushed(w, c, p[3], p[1])
+            b, n, k = pushed(w, c, p[3], p[1])
+            read = [read[0] + k[0], read[1] + k[1]]
             bad += [f'commit {c[:9]}: {x}' for x in b]
             warned += [f'commit {c[:9]}: {x}' for x in n]
             if time.time() - t0 > HOOK_SECONDS:
@@ -875,6 +876,8 @@ def hook(stdin):
         refuse('VERDICTS: a warning, not a refusal (until the town core is on main):', warned)
     if bad:
         return refuse('VERDICTS: the push is refused. Mend the unpushed commit and push again; never --no-verify.', bad)
+    if read[0]:
+        print(f"VERDICTS: {read[0]} {'entry' if read[0] == 1 else 'entries'} and {read[1]} {'run' if read[1] == 1 else 'runs'} read, nothing to refuse")
     return 0
 
 
@@ -898,6 +901,7 @@ BREAKS = {
     'elsewhere': ('            if gone:\n', '            if False:\n'),
     'elsehere': ("if run and os.path.isfile(", "if False and os.path.isfile("),
     'elsepass': ("if re.search(r'\\bPASS(ES|ED)?\\b', ' '.join(ELSEWHERE", "if False and re.search(r'', ' '.join(ELSEWHERE"),
+    'says': ('    if read[0]:\n', '    if False:\n'),
     'failextra': ("{r['id']}{asked(self.w, r)}, {what", "{r['id']}, {what"),
     'logs': ('|uid|log)', '|uid)'),
     'part': ("        if extra:                                       #", "        if extra: c = {'name': c['name'], 'pass': '' if v else c['pass']}\n        if extra:   #"),
@@ -1095,7 +1099,7 @@ def selftest(brk=None):
         def want(name, got, go, why=''):
             nonlocal wrong
             code, out = got
-            ok = code == 0 if go else code in (9, 76) and why in out
+            ok = (code == 0 if go else code in (9, 76)) and why in out
             wrong += not ok
             print(f"VERDICTS {'ok' if ok else 'FAIL'}: {name}: {'goes through' if code == 0 else 'refused' if code in (9, 76) else f'broke ({code})'}" + ('' if ok else ' | ' + out[-500:].replace('\n', ' / ')))
         V = '**Verified.**\n- '
@@ -1264,7 +1268,7 @@ def selftest(brk=None):
                 late(x)
             want('push: ' + name, x.push(body, spoil), go, why)
             return x
-        pushing('a true entry', 1)
+        pushing('a true entry', 1, '1 entry and 3 runs read, nothing to refuse')
         pushing('a red named as red', 1, body=V + '{{RED bad | the furnaces do not glow yet}}')
         pushing('a part of a check', 1, body=V + 'Two of them: {{PASS part}}')
         extra = lambda x: (x.run('badmore', 'bad', '--of=two'), x.run('groups', 'groups'))
