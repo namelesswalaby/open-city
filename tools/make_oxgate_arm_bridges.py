@@ -9,7 +9,7 @@ models in mods/base/models/) stood in a block of its own, and the road's places 
     python3 tools/make_oxgate_arm_bridges.py --scratch=NAME  a map with that bridge's water dug and its road open, written over region.json
                                                            for a car's drive (`--host --bridges --bridges-only=<way>`); never committed
     python3 tools/make_oxgate_arm_bridges.py --break=NAME  a made fault, which must FAIL:
-        samename (the road's row asked by its name, as before: two crossings on one road mixed), farlow (a beam in the far model across the opening: the far model's clearance is judged too), reachblock (another block in a square the model covers: the reach line judges the squares, not a number), solidbeam (the same beam in the collision mesh only: the clearance judges the solid as well as the drawn), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
+        samename (the road's row asked by its name, as before: two crossings on one road mixed), lip (an unseen 3 m wall on the collision mesh along the rail line: the solid line judges what stands over what is drawn), farlow (a beam in the far model across the opening: the far model's clearance is judged too), reachblock (another block in a square the model covers: the reach line judges the squares, not a number), solidbeam (the same beam in the collision mesh only: the clearance judges the solid as well as the drawn), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
         than it is), straydeck (a deck left in the road while the bridge is inert), sunk (the deck so low a boat has under 7.5 m), pier (a column put in the model's solid at its middle; the same as piermid, with pierother 16 m out on the far side and pierout 12 m out: each must FAIL the opening line), nolook (the road's own
         piers and rails left on under the model), nocell (the block left out of the map's cells)
 
@@ -299,6 +299,55 @@ def clip_band(tri, lo, hi):
     return pts
 
 
+def top_at(tris, u, v):
+    """The highest point of a mesh over the place (u, v) in plan (x, z): the highest of the triangles that lie over it, or None."""
+    best = None
+    for t in tris:
+        (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = t
+        det = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2)
+        if abs(det) < 1e-9:
+            continue
+        a = ((z1 - z2) * (u - x2) + (x2 - x1) * (v - z2)) / det
+        b = ((z2 - z0) * (u - x2) + (x0 - x2) * (v - z2)) / det
+        c = 1.0 - a - b
+        if a >= -1e-9 and b >= -1e-9 and c >= -1e-9:
+            y = a * y0 + b * y1 + c * y2
+            if best is None or y > best:
+                best = y
+    return best
+
+
+_LIP = {}
+
+
+def lip(b):
+    """The most the model's solid stands over what is drawn, above the deck's edge: sampled every 4 m along the model and every 0.5 m over
+    the road's half width out to the deck's edge, the highest triangle of each mesh over the place, solid minus drawn, where the solid is
+    over 0.3 m up. A wall a walker meets and cannot see is a positive number. Returns (most, where)."""
+    if b["kit"] in _LIP and BREAK != "lip":
+        return _LIP[b["kit"]]
+    m = model(b)
+    drawn, solid = m[b["kit"]], list(m["solid-colonly"])
+    if BREAK == "lip":      # a made fault: an unseen wall 3 m high on the solid only, along the rail line
+        solid += [[(-30.0, 3.0, 4.8), (30.0, 3.0, 4.8), (30.0, 3.0, 5.2)], [(-30.0, 3.0, 4.8), (30.0, 3.0, 5.2), (-30.0, 3.0, 5.2)]]
+    most, where = 0.0, None
+    u = -b["half"] + 1.0         # (a metre in from the model's two ends: a triangle's edge is not a place)
+    while u <= b["half"] - 1.0:
+        for k in range(int(b["road_half"] * 2), 14):      # across: from the road's edge out to 7 m
+            v = k * 0.5
+            for sign in (1.0, -1.0):
+                st = top_at(solid, u, sign * v)
+                if st is None or st < 0.3:
+                    continue
+                dt = top_at(drawn, u, sign * v)
+                gap = st - (dt if dt is not None else 0.0)
+                if gap > most:
+                    most, where = gap, (u, sign * v)
+        u += 4.0
+    _LIP[b["kit"]] = (most, where)
+    return most, where
+
+
 def box(u0, y0, y1):
     """The 12 triangles of a column 2 m square, standing from y0 to y1 at u0 along the road, on the road's middle line."""
     c = [(u0 + du, y, dv) for y in (y0, y1) for du, dv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -439,6 +488,8 @@ def check():
         fy = max(q[1] for t in model(b, True)[b["kit"] + "_far"] for q in t)
         far_under = y + lowest_over(b, chan, cross, slope, y, far=True)
         verdict(tag + " far", abs(min(fx) - min(nx)) <= 2.0 and abs(max(fx) - max(nx)) <= 2.0 and far_under >= BOAT, "the far model runs %.1f to %.1f m along the road against the near one's %.1f to %.1f, stands %.1f m over the deck against the near one's %.1f (not judged: the kit's, and a difference of %.1f m the eye sees at the swap), and leaves %.1f m over the water in the boats' strip (a boat needs %.1f)" % (min(fx), max(fx), min(nx), max(nx), fy, ny, ny - fy, far_under, BOAT))
+        most, at_lip = lip(b)
+        verdict(tag + " solid", most <= 0.15, "above the deck's edge the model's solid stands at most %.2f m over what is drawn there (at %s along and across the road; at most 0.15: a lip, not a wall)" % (most, "%.0f, %.1f" % at_lip if at_lip else "nowhere"))
         clear_p, box = pier_clear(b, cross, width, y)
         near = clear_p + width / 2.0       # the nearest solid's distance from the channel's middle line, across the arm, in the band the boats use (the piers are alike each side)
         verdict(tag + " opening", near >= CHANNEL / 2.0, "as built, the nearest column (the model's solid, from the water up to %.1f m over it: %.1f to %.1f m along the road) stands %.1f m from the channel's middle, so the clear width between the columns is %.1f m, %s the boats' %.0f m channel; the water's edge is %.1f m out, so it stands %s" % (BOAT, box[0], box[1], near, 2 * near, "over" if near >= CHANNEL / 2.0 else "UNDER", CHANNEL, width / 2.0, "%.1f m into the water's edge, outside the channel" % -clear_p if clear_p < 0.0 else "%.1f m clear of the water" % clear_p))
