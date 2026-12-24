@@ -88010,6 +88010,35 @@ Whether the 0.12 m lines shimmer or vanish far off will be said with the picture
 
 **Backlog.** The other 17 rows the same way, on Emmett's word: two rectangles each; the garden with both its rows would hold 8 of its 40.
 
+## Iteration 1110 (2026-12-24 00:10): Oxgate's glass works: the batch house's bins and the furnace hall's door hoods are solid where you see them
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.987
+
+**What a player now sees.** On the batch house's three bins your feet meet the cone you see; they stood 5 to 9 cm off it in places, and along the bins' edge there were spots where the picture and the solid did not meet. The four hoods over the furnace hall's south doors have a lid when you look down on them, and they stop what hits them. Before, they were open on top and nothing was solid there.
+
+**What was wrong.**
+- The bins are ten-sided, drawn and solid, but the solid was turned by half a side against the picture.
+- Each hood was drawn on four sides with no lid, and it had no solid. **Iteration 1094 let the four off in `tools/roof_known.json`, and that was wrong**: it wrote the fault down as known and did not say what it was.
+- The batch house was on no roof list, so no check held its lid, its lift's head or its two chutes after Iterations 1094 and 1099 mended them. `landsolid` cannot do it: it asks where feet stand on the ground, not whether a chute 29 m up is solid.
+
+**What changed.** The two models and their scripts in `art/`. `lathe` in `art/lib/oc_build.py` takes the angle of its first corner; without one it does what it did. The batch house is drawn as before, triangle for triangle. The furnace hall gains the four lids (8 triangles). The far models are the same files.
+
+**Checks changed.** `tools/check_roof_solids.py` is stricter. It holds the batch house by ten named pieces (the lid, the lift's head, both chutes, the conveyor from the shed, the three cones, two roofs) and the four hoods; `--prove` takes each one out alone and must miss it. The four hoods are off the known list. The batch house has one entry there: a brace 36 cm wide at 24 m, drawn and not solid.
+
+**Verified.**
+- `roof_solids`, the new lists on the models as they were: ROOF_SOLIDS: FAIL (9) (45 models, 216 pieces). It names the three cones and the four hoods.
+- `roof_solids` on the mended models: ROOF_SOLIDS: PASS (45 models, 216 pieces) (run on main 34c704715).
+- `roof_solids_prove`: ROOF_SOLIDS prove: PASS (216 pieces taken out one at a time; without its name the grid would have let 30 pass) (run on main 34c704715).
+- `oxgate_works_west_walk`: OXGATE_WORKS_WEST_WALK: PASS (run on main 34c704715).
+- `landsolid` on the batch house's square: LAND_SOLID: PASS (1 squares, 2395 walkable points, 0 small gaps not failed) (run on main 34c704715); on the furnace hall's: LAND_SOLID: PASS (1 squares, 3725 walkable points, 0 small gaps not failed) (run on main 34c704715).
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** The walks of the trees that landed as Iterations 1093, 1094 and 1099, promised in Iteration 1109 for this entry, have not ended yet; their lines come when they do. On screen: nobody has looked at the lids. Windows and a guest. The other scripts that use `lathe` were not built again.
+
+**Backlog.** Roofs off their solid: 105 models that no roof list holds, 63 of them in Oxgate. The list, how it was measured and what was not looked at are in `docs/roofs_off_their_solid.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

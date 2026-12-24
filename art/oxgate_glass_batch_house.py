@@ -56,7 +56,7 @@ def build():
     ]
     for bx, bmat in bin_specs:
         b.seen.lathe((bx, 15.0), [(9.60, 4.90), (25.80, 4.90), (27.60, 0.40)], 14, bmat)
-        b.solid.lathe((bx, 15.0), [(9.60, 4.90), (25.80, 4.90), (27.60, 0.40)], 10, bmat)
+        b.solid.lathe((bx, 15.0), [(9.60, 4.90), (25.80, 4.90), (27.60, 0.40)], 10, bmat, start=90.0)     # (its ten corners where the painted one draws them)
         for ry in (13.2, 18.0, 22.8):
             b.seen.lathe((bx, 15.0), [(ry - 0.14, 5.05), (ry + 0.14, 5.05)], 14, m["steel_dark"])
     # Enclosed steel penthouse gallery bridging across the tops of all three bins (y = 26.6..29.8 m)

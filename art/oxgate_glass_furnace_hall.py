@@ -110,7 +110,7 @@ def build():
     # Seen directly through the 4 huge 8.4 x 6.2 m open South (+Z) doorways!
     for dx in door_xs:
         # Door frame & rolled-up shutter housing
-        b.box((dx, 6.45, S + 0.18), (9.20, 0.60, 0.45), m["steel_dark"])
+        b.box((dx, 6.45, S + 0.18), (9.20, 0.60, 0.45), m["steel_dark"], solid=True)
         # Long low annealing lehr tunnel extending back into hall (z = -6..+34, height 2.4 m)
         b.box((dx, FY + 1.20, 14.0), (4.40, 2.40, 34.0), m["lehr"], solid=True)
         # Glowing orange molten-glass gob throat / IS forming machine station directly inside doorway!

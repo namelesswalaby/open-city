@@ -208,7 +208,7 @@ def model(t, p, st, far):
     if far:
         return
     for dx in DOORS:                                                            # the rolled shutters over the doors
-        t.box((dx, 6.45, HZ + 0.18), (9.2, 0.6, 0.45), p["beam"], sides="SEWD")
+        t.box((dx, 6.45, HZ + 0.18), (9.2, 0.6, 0.45), p["beam"], sides="SEWUD")
     t.inside()
     inside(t, p)
 

@@ -211,6 +211,23 @@
    "stack 3": [-11.6, 27.0, -17.7],
    "stack 4": [12.4, 27.0, -17.7],
    "stack 5": [36.4, 27.0, -17.7],
-   "stack 6": [60.4, 27.0, -17.7]
+   "stack 6": [60.4, 27.0, -17.7],
+   "the hood over door 1": [-60, 6.75, 42.2],
+   "the hood over door 2": [-24, 6.75, 42.2],
+   "the hood over door 3": [24, 6.75, 42.2],
+   "the hood over door 4": [60, 6.75, 42.2]
+  }},
+ {"models": ["oxgate_glass_batch_house_painted"],
+  "pieces": {
+   "the gallery's lid": [0, 30.1, -15],
+   "the lift head's cap": [17.2, 30.9, 2],
+   "the mixing house's roof": [16.5, 9.92, -26],
+   "the shed's ridge": [0, 12.6, 18],
+   "the chute to the sand and soda bins": [9.6, 29.188, -5.6],
+   "the chute to the lime bin": [14.4, 29.201, -5.4],
+   "the conveyor from the shed": [8.6, 9.2, 7],
+   "the sand bin's cone": [-11.2, 26.28, -11.3],
+   "the soda bin's cone": [0.3, 26.241, -11.3],
+   "the lime bin's cone": [11.5, 26.241, -18.7]
   }}
 ]

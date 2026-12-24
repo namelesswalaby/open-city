@@ -244,14 +244,15 @@ class Part:
             f.material_index = slot
         return self
 
-    def lathe(self, centre, profile, sides, material, turn=0.0, lean=(0.0, 0.0), squash=(1.0, 1.0)):
+    def lathe(self, centre, profile, sides, material, turn=0.0, lean=(0.0, 0.0), squash=(1.0, 1.0), start=0.0):
         """A turned shape (a trunk, a tree's crown, a post): a ring of `sides` corners at
         each (z, radius) in `profile`, bottom to top, closed at both ends. A radius of 0
         makes a point. centre = (x, y) at the bottom ring.
         material: one for all, or a list with one per band between rings (bottom up).
         turn: degrees each ring is turned from the last (stops it looking machined).
         lean: how far the centre drifts in (x, y) per metre of height.
-        squash: (x, y) scale of every ring."""
+        squash: (x, y) scale of every ring.
+        start: degrees from +x to each ring's first corner."""
         import math
         cx, cy = centre
         z0 = profile[0][0]
@@ -261,7 +262,7 @@ class Part:
             if r <= 0:
                 rings.append([self._v(ox, oy, z)])
                 continue
-            a0 = math.radians(turn) * n
+            a0 = math.radians(start + turn * n)
             rings.append([self._v(ox + math.cos(a0 + math.tau * i / sides) * r * squash[0],
                                   oy + math.sin(a0 + math.tau * i / sides) * r * squash[1], z) for i in range(sides)])
         bands = material if isinstance(material, (list, tuple)) else [material] * (len(rings) - 1)
