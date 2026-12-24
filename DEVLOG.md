@@ -87745,6 +87745,51 @@ A boat without these numbers is as it was: the houseboat's hull is still a plain
 
 **Backlog.** Fifteen other painted models have lights that lie only on a room and have no `rooms` list, so those lights stay dark: `kit_dormitory_painted` and its `_b`, `kit_fire_house_painted`, `kit_florist_uniforms_painted`, `kit_laundromat_front_painted`, `kit_lecture_hall_painted`, `oxgate_campus_chapel_painted`, `oxgate_campus_library_painted`, `oxgate_dining_hall_painted`, `oxgate_firehouse_painted`, `oxgate_police_station_painted`, `oxgate_president_house_painted`, `oxgate_science_hall_painted`, `oxgate_student_union_painted`, `police_garage_painted`. Each wants a look first, because some rooms may be meant to be dark (the college's check holds that its rooms are).
 
+## Iteration 1106 (2026-12-23 23:40): the police see a guest in a van, as they see the host's player
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.981
+
+**What was wrong.** The police asked the player's own `vehicle` which one they were in, and that is set on the player's own machine
+only: the host knew it for itself and for no guest. Iteration 1003 mended two of the places, so a guest at the wheel is arrested.
+This was in work at the same time and does the other five, all about seeing: a guest's own vehicle stood between them and the
+eyes of the police. In a saloon the look goes over the roof; in a van, two officers 7 m away saw nobody.
+
+**What changed** (`mods/base/scripts/police.gd`). They ask `_car_of` as well (the host's own word, from the vehicles' `driver_id` and
+`riders`), so for a guest as for the host, their own vehicle no longer hides them: from a unit and its officers (`sees`), from
+an officer about to shoot (`_line`), from the helicopter's belly (`_air_line`), from a witness to a crime (`not_a_crime`), and
+the other way round, whether a guest in a vehicle is looking at a stray car before it is cleared away (`_spot_seen`).
+
+**What a player sees**
+- A guest who drives. Before: in a van the police could stand 7 m away and not see them, so the chase lost
+  them; in a saloon they were seen. After: seen as the host's own player is. Arrested in a stopped car since Iteration 1003.
+- A guest who rides. Before and after: arrested in a stopped car, and a driver who is not wanted is left at the wheel (it has worked since
+  1003, and is now checked). In a van they were hidden as the driver was, and are now seen.
+
+**Verified** (`tools/arrest.gd`)
+- `arrestguest`, two copies: ARREST: PASS (run on main 9d6e2bf05). A guest in a van: both officers 7 m off have a clear line. In the passenger's seat of a stopped
+  car: arrested after 3.9 s, the host still at the wheel. In both seats the guest's own screen showed "an officer has hold of you",
+  then the guest out of the car and at the place an arrest wakes them.
+- `arrest`: ARREST: PASS (run on main 9d6e2bf05).
+- `arrestguest` with the made fault `--arrest-break=owncar`: ARREST: FAIL (4).
+- Load check: `LOAD fixed=311 roaming=76`, no error, exit 0.
+
+**Where it falls short of the bar.** The police skip the whole vehicle when they look, not only its glass: an officer behind a closed
+van sees its driver through the back, for the host's own player and for a guest alike. Both seats of a van are in front, by the
+windows, and nobody can sit in the closed back. Left as it is, for the police design later.
+
+**Checks changed.** `arrestguest` is stricter by four verdicts. It no longer repeats the host's own cases first; `arrest` runs those.
+
+**Not verified.** Run on these same files earlier in the evening, before runs were recorded: `wanted`, `rungseven` and `lockdown` with a guest,
+`parkedtheft` and `takecar` ended green. `pursuit` ended red on one line, "with no unit on the ground, the helicopter alone keeps the
+player seen for 3 s"; main without this change was red on the same line that evening, and it is next to be looked into. On main's `police.gd`
+the new van verdict failed (clear line 0 of 2, not seen). On screen; Windows; a real or slow network; `_line`, `sees` and the helicopter were run with a guest, the witness
+and the stray car only by their shared code; whether guests in vans now feel too easily seen.
+
+**Backlog.** A vehicle taken away under a guest who is still in it prints a few errors on the guest's machine for a frame
+(`core/flight_view.gd`, `core/drive_hud.gd`, `core/lore.gd`): seen in a test's clearing up, not mended.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

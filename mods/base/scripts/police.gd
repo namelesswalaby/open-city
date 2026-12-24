@@ -435,7 +435,7 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 			stats["patrol_saw"] = int(stats.get("patrol_saw", 0)) + 1
 			return ""
 	var skip: Array = []
-	for n in [doer, doer.get("vehicle"), thing]:
+	for n in [doer, _car_of(doer), thing]:
 		if n is CollisionObject3D and is_instance_valid(n):
 			skip.append(n.get_rid())
 	var space := doer.get_world_3d().direct_space_state
@@ -554,7 +554,7 @@ func sees(p: Node3D, peer: int) -> bool:
 		return false
 	var at: Vector3 = p.global_position + Vector3.UP
 	var skip: Array = []
-	for n in [p, p.get("vehicle")]:
+	for n in [p, _car_of(p)]:
 		if n is CollisionObject3D and is_instance_valid(n):
 			skip.append(n.get_rid())
 	var space := p.get_world_3d().direct_space_state
@@ -1022,7 +1022,7 @@ func _air_line(v: Node3D, p: Node3D, reach: float, old: bool) -> bool:
 	if from.distance_to(at) > reach:
 		return false
 	var skip: Array = [v.get_rid()]
-	for n in [p, p.get("vehicle")]:
+	for n in [p, _car_of(p)]:
 		if n is CollisionObject3D and is_instance_valid(n):
 			skip.append(n.get_rid())
 	var space := p.get_world_3d().direct_space_state
@@ -2479,7 +2479,7 @@ func _spot_seen(main: Node, at: Vector3) -> bool:
 			continue
 		if ViewCone.sees(p.view_at, p.view_dir, (lens as Vector2).x + ViewCone.SPARE_FOV, (lens as Vector2).y, at, 1.0):
 			var skip: Array = []
-			for n in [p, p.get("vehicle")]:
+			for n in [p, _car_of(p)]:
 				if n is CollisionObject3D and is_instance_valid(n):
 					skip.append(n.get_rid())
 			var hit := (p as Node3D).get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p.view_at, at + Vector3.UP * 0.6, 0xFFFFFFFF, skip))
@@ -2491,7 +2491,7 @@ func _spot_seen(main: Node, at: Vector3) -> bool:
 ## A clear line from officer `o`'s eyes to player `p`.
 func _line(o: Node3D, p: Node3D) -> bool:
 	var skip: Array = [o.get_rid()]
-	for n in [p, p.get("vehicle")]:
+	for n in [p, _car_of(p)]:
 		if n is CollisionObject3D and is_instance_valid(n):
 			skip.append(n.get_rid())
 	var hit := o.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o.global_position + Vector3.UP * 0.7, p.global_position + Vector3.UP, 0xFFFFFFFF, skip))
