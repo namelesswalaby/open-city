@@ -87502,6 +87502,40 @@ Version 0.1.973.
 
 **Backlog.** The line-261 fill; the strip's end at x -2072; the check over the map beyond the lake's band.
 
+## Iteration 1097 (2026-12-23 22:55): A motorboat at full throttle rides over Tolvermill's dam (card Q10)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.974
+
+**What a player feels.** Drive a motorboat at the dam and it goes over: the bow climbs the crest, the boat drops into the creek and floats on. It takes no run-up. Started with its bow half a metre from the dam, it is over in under two seconds, at 2.2 m/s. At full speed (14.6 m/s) it is thrown up about 2 m and lands some 30 m further down. Before, it hit the dam as if it were a wall, and stayed there with its throttle open.
+
+**The cause, from the log.** The boat's bow was a square box to everything solid. Its lower edge stood at 2.47 m against a crest at 2.70 m, with the propeller under water and pushing. The painted keel rises 0.45 m there.
+
+**What changed.** Two numbers in the motorboat's file, and nothing at the dam:
+- `"bow": [0.45, 1.5]`: the box is cut to a slope under the bow, as the model is. Cars have had such a slope at both ends for a long time.
+- `"hull_friction": 0.4`: with the slope alone, a slow boat came to rest across the crest, and once rolled over there. A hull slides on wet stone. At 0.25 and 0.1 it slid up the pool's bank and rolled over, so 0.4 (E).
+
+A boat without these numbers is as it was: the houseboat's hull is still a plain box, and the sedan's body is cut exactly as before (D9).
+
+**Checks.** `boatdam` is stricter: D4 is untouched, and three lines are new. D8, nine drives at full throttle: over every time, and afloat below it in all five down the boats' channel. D9, the two vehicles above. D10, nine starts from 0.5 to 21 m off: never left lying on the crest (one that ends upside down is counted, not judged). `boathead` has H7: a guest at the wheel goes over three times of three (it failed, 1 of 3, on the slope without the hull friction). New fault `--boatdam-break=bow` (the old square bow), in the sweep as `boatdam_bow`. The check takes longer, so its time limit goes from 300 to 600 s.
+
+**Verified**
+- Today's code first: the boat was stopped by the dam in three runs of three (D4 passes that too). With the square bow D8 fails: 0 of 5 afloat below as the boat was, 1 of 5 with only the new hull friction.
+- With the change, `boatdam` twice: `PASS` both times, ten drives of ten down the channel over and afloat, eighteen of eighteen over, eighteen of eighteen short starts never left on the crest.
+- On a newer main, the dam run went over and afloat in all five down the channel again, but one short start of nine, from 4.7 m off, ended upside down. So that start was measured: twelve times with this boat, twelve with the boat as it was, and twelve more of each from 4.2, 6.2 and 8.2 m off, with everything the hull touched written down. The boat as it was got over in none of its 24. This one got over in all 24 and ended upright in all 24. Every one came down on the same place: a ledge of the dam's own model, 9 m below the crest, 1.1 m to the side of the middle, 0.43 m out of the water. It leaned, 61 degrees at most, and slid against a second ledge at 12 m. With the other runs that is 1 upside down in 15 from 4.7 m. D10 counts it and does not judge it; the draft of D10 did.
+- The same on the main this lands on: `boatdam` `PASS`, nine of nine over, five of five afloat down the channel, none upside down in the nine short starts.
+- With a guest at the wheel (50 ms link), three runs: three of three over and afloat in each, 0.10 to 0.17 m apart on the two screens at the end, the guest unhurt. `BOATHEAD: PASS`, `BOATHEAD guest: PASS`.
+- Before the last merge: `boat` (host and guest), `waterbar` (host and guest), `houseboat` and `houseboatprop` pass. Load check on this main `LOAD fixed=311`, no errors.
+
+**Not verified.** Windows. A window: nobody has looked at it go over. A boat with passengers.
+
+**Worth knowing.** The creek below is dressed with sandstone ledges and boulders outside a channel 6 m either side of the middle. A fast boat that comes down on one can be grounded or turned over: of the four drives elsewhere, one ended dry on a ledge (x 16) and one upside down (x 26), in both runs. The rocks are the place's look, so they stay (E).
+
+**Can a boat ride through the inlet?** Yes, at Tolvermill. Five runs of five, at five places across it, from the river up into the pool. The way in is about 80 m wide, 4 m deep at the river's end and more after that, and open to the sky; the boat is 2.0 m wide, draws 0.25 m, and stands 1.3 m out of the water without its driver. The covered bridge just above the crest leaves 3.5 m or more over the water, and has a pier 3 to 5 m east of the middle: one run stopped against it. Not at Damhead, the reservoir's dam: its round overflow has a rim standing over the lake (the boat stopped against it, 18.6 m from the shaft's middle), and its outlet on the river is a solid wall behind a concrete sill (the boat ended up on the sill, 12 m short).
+
+**Backlog.** New: a motorboat started about 5 m above the dam comes down on the ledge 9 m below it and ends upside down about once in 15. Either the ledge in the dam's model moves out of the boats' channel (the PC's, a look), or a capsized boat can be turned back over. Then card Q14, the plane backing up.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

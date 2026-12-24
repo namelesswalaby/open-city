@@ -21,6 +21,9 @@ extends Node
 ##   H4 the boat never hurts the player at its wheel
 ##   H5 the swimmer in its way is hurt
 ##   H6 every view was really seen, and the boat really went
+##   H7 with the guest at the wheel, full throttle, it goes over the dam's crest three times of three
+##      and lies afloat below, in the same place on both machines (card Q10; its
+##      fault is tools/boat_dam.gd's --boatdam-break=bow, judged there)
 ## Ends with BOATHEAD: PASS or FAIL, and BOATHEAD guest: PASS or FAIL.
 
 const ID := "base:motorboat"
@@ -53,6 +56,7 @@ var _spawned: Array = []
 var _steady := 0
 var _last_view := ""
 var _views_on := false
+var _track: Dictionary = {}
 
 
 func run(m: Node) -> void:
@@ -127,9 +131,44 @@ func _host() -> void:
 	for i in 60 * 24:
 		await get_tree().physics_frame
 		furthest = maxf(furthest, (v.global_position - zero).dot(along))
-	print("BOATHEAD T1 the boat went %.0f m and got to %.1f m of the dam's crest, %.1f m/s at most; health %.0f of the guest, %.0f of the boat" % [
+	print("BOATHEAD T1 the boat went %.0f m and got to z %.1f m (the dam's crest is z 0), %.1f m/s at most; health %.0f of the guest, %.0f of the boat" % [
 		from.distance_to(v.global_position), furthest, top_speed, main.combat.health_of(guest), v.health])
-	_say(furthest > -20.0 and top_speed > 8.0, "H6 the guest's boat went up the inlet and over the pool to %.1f m of the crest, up to %.1f m/s" % [furthest, top_speed])
+	_say(furthest > -20.0 and top_speed > 8.0, "H6 the guest's boat went up the inlet and over the pool to z %.1f m (the crest is z 0), up to %.1f m/s" % [furthest, top_speed])
+
+	# T1b: over the dam's crest, three times.
+	_stage("T1b over the crest")
+	var over := 0
+	var told7: Array = []
+	for k in 3:
+		main.combat.heal(guest)
+		v.health = v.full_health
+		guest_do.rpc_id(guest, "drive", Vector3.ZERO, Vector3.ZERO)
+		_put(v, _at(0.0, -70.0, 0.0), along)
+		await _wait(1.5)
+		guest_says.erase("at")
+		guest_do.rpc_id(guest, "drive", Vector3.ZERO, Vector3(1, 0, 0))
+		guest_do.rpc_id(guest, "track", Vector3.ZERO, Vector3.ZERO)
+		var gone := false
+		for i in 60 * 14:
+			await get_tree().physics_frame
+			if (v.global_position - zero).dot(along) > 3.0:
+				gone = true
+				break
+		guest_do.rpc_id(guest, "drive", Vector3.ZERO, Vector3.ZERO)
+		await _wait(6.0)
+		guest_do.rpc_id(guest, "where", Vector3.ZERO, Vector3.ZERO)
+		var t := 0.0
+		while not guest_says.has("at") and t < 5.0:
+			await _wait(0.1)
+			t += 0.1
+		var there: Vector3 = guest_says.get("at", Vector3.INF)
+		var apart := there.distance_to(v.global_position) if there != Vector3.INF else INF
+		var wet := float(v.afloat_stats.get("wet", 0.0))
+		var ok: bool = gone and v.driver_id == guest and wet > 0.5 and v.global_basis.y.y > 0.9 and apart < 0.5 and float(guest_says.get("up", 0.0)) > 0.9
+		over += int(ok)
+		told7.append("%s, now z %.1f m, %.0f%% wet; %.2f m apart on the two screens; the guest's own went up to y %.2f and moved %.2f m in one step at most; health %.0f of the guest, %.0f of the boat" % [
+			"over" if gone else "NOT over", (v.global_position - zero).dot(along), 100.0 * wet, apart, guest_says.get("top", 0.0) - zero.y, guest_says.get("jump", 0.0), main.combat.health_of(guest), v.health])
+	_say(over == 3, "H7 the guest's boat over the crest and afloat below it %d times of 3: %s" % [over, "; ".join(told7)])
 
 	# T2: at the bank, aground, then round over its own wake.
 	_stage("T2 the bank and its own wake")
@@ -233,6 +272,12 @@ func _harm(what: String, who: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not _track.is_empty() and me != null and me.vehicle != null:      # (the guest's own picture of the boat, every step)
+		var now: Vector3 = me.vehicle.global_position
+		_track["top"] = maxf(_track["top"], now.y)
+		if _track.has("last"):
+			_track["jump"] = maxf(_track["jump"], now.distance_to(_track["last"]))
+		_track["last"] = now
 	_clock += delta
 	if _clock < 0.1 or main == null or me == null or stage == "start" or stage == "done":
 		return
@@ -300,6 +345,14 @@ func guest_do(what: String, at: Vector3, controls: Vector3) -> void:
 			guest_word.rpc_id(1, {"ready": city.is_loaded(CELL)})
 		"views":
 			_cycle_views()
+		"track":
+			_track = {"top": -INF, "jump": 0.0}
+		"where":
+			var mine: Node3D = me.vehicle
+			var d := _track.duplicate()
+			_track = {}
+			d.merge({"at": mine.global_position if mine else Vector3.INF, "up": mine.global_basis.y.y if mine else 0.0})
+			guest_word.rpc_id(1, d)
 		"photo":
 			_views_on = false
 			await _wait(0.4)

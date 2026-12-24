@@ -1,6 +1,6 @@
 extends Node
 ## Development tool: boats and swimmers at the mill's dam on the Wend (P43, Iteration 320).
-##     -- --host --boatdam --map=base:region --port=24611
+##     -- --host --boatdam --map=base:region --port=24611       (--boatdam-log: the hull's log at the crest too)
 ##     -- --host --boatdam --map=base:region --boatdam-break   the pool's sheet holds nothing (as before
 ##                                                              P43): D1, D2, D3 and D6 must FAIL
 ## The set at the falls (mods/base/blocks/mill_falls.tscn) draws a pool behind its dam, 2.62 m over
@@ -16,6 +16,13 @@ extends Node
 ##   D5 driven across the pool at a bank at full throttle, it stays in the water, upright
 ##   D6 E out of the boat on the pool: the driver swims at the pool's surface
 ##   D7 the inlet rises continuously and can be crossed under power without capsizing.
+##   D8 at full throttle over the pool, it goes over the weir every time: five drives down the
+##      boats' channel, each ending below it afloat and upright, and four more along the crest (card Q10; D4 alone also
+##      takes a boat the dam stops). --boatdam-break=bow gives the boat its old square bow: D8 must FAIL
+##   D9 the slope at the bow is the motorboat's own: the houseboat's box is still a box, a car's still
+##      cut the same at both its ends
+##   D10 from a standstill near the dam it gets over or it does not, and says at what speed: never left
+##      lying across the crest. One that ends on its back is counted and not judged
 ## Then prints the depth below the dam.
 ## Ends with BOATDAM: PASS or FAIL.
 
@@ -114,8 +121,11 @@ func run(m: Node) -> void:
 	var fastest := 0.0
 	var upright := 1.0
 	var over_at := -1.0
+	var log: Array = []               # ten times a second (printed: all of it if D4 fails, else its last five seconds with --boatdam-log)
 	for i in 60 * 18:
 		await get_tree().physics_frame
+		if i % 6 == 0:
+			log.append(_hull_line(v, i / 60.0))
 		var z: float = (v.global_position - zero).dot(along)
 		furthest = maxf(furthest, z)
 		if z > 3.0 and over_at < 0.0:
@@ -139,6 +149,9 @@ func run(m: Node) -> void:
 			fastest, ("stopped against it, its middle %.1f m short of the crest's line, lifted %.2f m at most" % [-furthest, rise]) if over_at < 0.0
 				else ("over the weir after %.1f s (lifted %.2f m before it), and %.1f m below the crest at the end" % [over_at, rise, end_z]),
 			rad_to_deg(acos(clampf(upright, -1.0, 1.0))), rad_to_deg(acos(clampf(end_up, -1.0, 1.0))), 100.0 * wet, speed, v.health, health0])
+
+	if not (stopped or went_over) or "--boatdam-log" in OS.get_cmdline_user_args():
+		print("BOATDAM D4 log (heights over the set's zero; the crest is 2.70 at z -1.2 to -0.3):\n%s" % "\n".join(log.slice(0 if not (stopped or went_over) else -50)))
 
 	# D5: across the pool at the west bank, full throttle.
 	me.auto_drive = Vector3(0, 0, 0)
@@ -198,8 +211,59 @@ func run(m: Node) -> void:
 		"D7 river to pool under power, level error %.3f m, reached z %.1f m, least up %.2f" % [max_error,most_z,upright])
 	print("BOATDAM from the river 40 m above the pool's end, full throttle downstream for 10 s: it got to %.0f m from the crest (the sheet ends at -125), rose %.2f m at most over the river, leaned to %.0f degrees, now %.2f m higher than it floated on the river, in %s, health %.0f" % [
 		most_z, rise, rad_to_deg(acos(clampf(upright, -1.0, 1.0))), v.global_position.y - low_y, "the boat" if me.vehicle == v else "no boat", v.health])
+
+	# D8: over the weir, every time: five drives down the boats' channel (the dressing's `clear` keeps x -6 to
+	# 6 free of its rocks; what the scan finds is the dam's own apron and ledges, to z 15), and one at each of four more places along the crest, where the ledges
+	# and boulders the creek is dressed with may ground it, or turn it over, once it is down.
+	var rocks := PackedStringArray()
+	for rz in range(4, 44):
+		for rx: float in [-1.5, 0.0, 1.5]:
+			var p := _at(rx, float(rz))
+			var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, zero.y + 4.0, p.z), Vector3(p.x, zero.y - 0.6, p.z), 0xFFFFFFFF, [v.get_rid(), me.get_rid()])
+			var hit: Dictionary = v.get_world_3d().direct_space_state.intersect_ray(q)
+			if not hit.is_empty():
+				rocks.append("x %.1f z %d (%.2f m)" % [rx, rz, hit.position.y - zero.y])
+	print("BOATDAM the channel below the dam, x -1.5 to 1.5, z 4 to 43: %s" % ("nothing solid in the top 0.9 m of its water" if rocks.is_empty() else "solid at " + ", ".join(rocks)))
+	var over := 0
+	var down := 0
+	var told: Array = []
+	for x: float in [0.0, 0.0, 0.0, 0.0, 0.0, -20.0, -12.0, 16.0, 26.0]:
+		var r := await _over(v, x, -70.0, rest_y)
+		over += int(r["over"])
+		down += int(x == 0.0 and r["over"] and r["afloat"])
+		told.append("at x %.0f %s" % [x, r["line"]])
+	_say(over == 9 and down == 5, "D8 at full throttle over the weir %d times of 9, afloat and upright below it %d times of the 5 down the channel: %s" % [over, down, "; ".join(told)])
+	# D10: from nearer and slower: over or not, never left lying on the crest. From about 5 m off it comes down
+	# on the dam's own ledge 9 m below the crest and may turn over there (1 in 15): counted, and not judged.
+	var fair := 0
+	var turned := 0
+	told = []
+	for z: float in [-4.3, -5.0, -5.5, -6.0, -7.0, -8.5, -10.0, -15.0, -25.0]:
+		var r := await _over(v, 0.0, z, rest_y)
+		fair += int(r["clear"])
+		turned += int(not r["up"])
+		told.append("from %.1f m off %s" % [-z - 0.5 * v.body_size.z - 1.2, r["line"]])
+	_say(fair == 9, "D10 from a standstill near the dam, full throttle, in the water on one side of it or the other and never left on its crest %d times of 9 (%d ended upside down: not judged): %s" % [fair, turned, "; ".join(told)])
 	me._use()
 	await _wait(1.0)
+
+	# D9: the slope belongs to the boat whose file asks for it.
+	var house := await _boat(_at(20.0, -60.0), across, "base:houseboat")
+	var car := await _boat(_at(20.0, -30.0), across, "base:sedan")
+	var hs: Shape3D = _hull_shape(house)
+	var cs: Shape3D = _hull_shape(car)
+	var want: Array = []                 # a car's box as it was: 0.2 m high and 0.8 m long cut under both ends
+	var h: Vector3 = car.body_size * 0.5
+	for x in [-h.x, h.x]:
+		for z in [-h.z, h.z]:
+			want.append_array([Vector3(x, h.y, z), Vector3(x, -h.y + minf(0.2, h.y * 0.9), z), Vector3(x, -h.y, z - signf(z) * 0.8)])
+	var same: bool = cs is ConvexPolygonShape3D and cs.points.size() == want.size()
+	for q: Vector3 in want:
+		same = same and Array(cs.points).any(func(o: Vector3): return o.distance_to(q) < 0.001)
+	_say(hs is BoxShape3D and hs.size.is_equal_approx(house.body_size) and same,
+		"D9 the houseboat's hull is %s, %s; the sedan's body is cut as before at both ends: %s" % [hs.get_class(), hs.size if hs is BoxShape3D else "?", same])
+	house.queue_free()
+	car.queue_free()
 
 	# Below the dam, and the water levels along the channel.
 	var v2 := await _boat(below, along)
@@ -215,14 +279,68 @@ func run(m: Node) -> void:
 	_end()
 
 
+## One drive at the dam, from a standstill at (x, z), full throttle until it is over (then hands off) or 14 s
+## have gone: did it get over, does it lie afloat and upright below, and how fast its bow met the dam.
+func _over(v: Node3D, x: float, z: float, rest_y: float) -> Dictionary:
+	me.auto_drive = Vector3.ZERO
+	v.health = v.full_health
+	_put(v, _at(x, z), along, rest_y)
+	await _wait(1.0)
+	me.auto_drive = Vector3(1, 0, 0)
+	var met := -1.0
+	var over_at := -1.0
+	var lean := 1.0
+	for i in 60 * 14:
+		await get_tree().physics_frame
+		var at: float = (v.global_position - zero).dot(along)
+		if met < 0.0 and at > -1.3 - v.body_size.z * 0.5:
+			met = v.linear_velocity.dot(along)
+		lean = minf(lean, v.global_basis.y.dot(Vector3.UP))
+		if at > 3.0 and over_at < 0.0:
+			over_at = i / 60.0
+			me.auto_drive = Vector3.ZERO
+		if over_at >= 0.0 and i / 60.0 > over_at + 5.0:
+			break
+	var end: float = (v.global_position - zero).dot(along)
+	var wet := float(v.afloat_stats.get("wet", 0.0))
+	var up: float = v.global_basis.y.dot(Vector3.UP)
+	return {"over": over_at >= 0.0, "afloat": end > 3.0 and wet > 0.5 and up > 0.9, "clear": absf(end) > 3.0 and wet > 0.5, "up": up > 0.9, "line": "(%.1f m/s at the dam) %s, at %.1f m, %.0f%% wet, leaned %.0f degrees at most, health %.0f%s" % [
+		met, "over in %.1f s" % over_at if over_at >= 0.0 else "NOT over", end, 100.0 * wet, rad_to_deg(acos(clampf(lean, -1.0, 1.0))), v.health, "" if wet > 0.5 and up > 0.9 else " [" + _hull_line(v, 0.0).strip_edges() + "]"]}
+
+
+## The shape of a vehicle's body: the first it was given.
+func _hull_shape(v: Node3D) -> Shape3D:
+	for c in v.get_children():
+		if c is CollisionShape3D:
+			return c.shape
+	return null
+
+
+## One line of D4's log: where the boat is, and at its bow, middle and stern the hull's bottom, the water
+## there and the first solid thing under it.
+func _hull_line(v: Node3D, t: float) -> String:
+	var parts: Array = []
+	var half: float = v.body_size.z * 0.46
+	for end in [["bow", half], ["mid", 0.0], ["stern", -half]]:
+		var p: Vector3 = v.to_global(Vector3(0.0, float(v.boat["hull"][0].y), end[1]))
+		var w: float = Buoyancy.water(city, p.x, p.z, p.y).x
+		var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.3, p + Vector3.DOWN * 4.0, 0xFFFFFFFF, [v.get_rid(), me.get_rid()])
+		var hit: Dictionary = v.get_world_3d().direct_space_state.intersect_ray(q)
+		parts.append("%s z %.2f bottom %.2f water %s solid %s" % [end[0], (p - zero).dot(along), p.y - zero.y,
+			"%.2f" % (w - zero.y) if w != -INF else "none", "%.2f %s" % [hit.position.y - zero.y, hit.collider.get_parent().name] if not hit.is_empty() else "none"])
+	return "  %5.1f s  z %6.2f y %5.2f  %5.2f m/s ahead, bow %5.1f deg, propeller %s, %.0f%% wet, %.0f%% on the bed | %s" % [t, (v.global_position - zero).dot(along), v.global_position.y - zero.y,
+		v.linear_velocity.dot(v.global_basis.z), rad_to_deg(asin(clampf(v.global_basis.z.y, -1.0, 1.0))), "wet" if v.afloat_stats.get("prop", false) else "dry",
+		100.0 * float(v.afloat_stats.get("wet", 0.0)), 100.0 * float(v.afloat_stats.get("aground", 0.0)), " | ".join(parts)]
+
+
 ## A point in the set's own ground plan (x across, z downstream), at the set's zero height.
 func _at(x: float, z: float) -> Vector3:
 	return zero + across * x + along * z
 
 
-func _boat(at: Vector3, dir: Vector3) -> Node3D:
+func _boat(at: Vector3, dir: Vector3, id := ID) -> Node3D:
 	_spawned.clear()
-	var v: Node3D = main.spawn_entity({"id": ID, "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), Vector3(at.x, float(city.water_at(at.x, at.z)) + 0.3, at.z)), "transient": true})
+	var v: Node3D = main.spawn_entity({"id": id, "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), Vector3(at.x, float(city.water_at(at.x, at.z)) + 0.3, at.z)), "transient": true})
 	await _wait(0.5)
 	return v
 

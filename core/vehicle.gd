@@ -656,11 +656,14 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var body_at := float(def.get("body_at", 0.25))
 	if def.get("boat") is Dictionary:      # a boat: a hull on the water, no wheels (core/buoyancy.gd)
 		boat = Buoyancy.conf(def["boat"], body_size, body_at)
+		if boat.has("hull_friction"):
+			physics_material_override = PhysicsMaterial.new()
+			physics_material_override.friction = float(boat["hull_friction"])
 		linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE      # (the water's drag is Buoyancy.step's; the engine's own would be a second, unasked-for brake)
 		linear_damp = 0.0
 		angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		angular_damp = 0.0
-	_add_box(body_size, Vector3(0, body_at + body_size.y * 0.5, 0), color, true, figure == null, _chamfer(def))
+	_add_box(body_size, Vector3(0, body_at + body_size.y * 0.5, 0), color, true, figure == null, _chamfer(def), not def.get("boat") is Dictionary)
 	# "cabin_at": how far forward of the middle the cabin sits (a pickup's is well forward).
 	_add_box(cabin_size, Vector3(0, body_at + body_size.y + cabin_size.y * 0.5, float(def.get("cabin_at", -0.2))), roof_color if def.has("roof_color") or def.has("cabin_color") else color.darkened(0.45), true, figure == null)
 	# "solid": more boxes to bump into, for shapes two boxes cannot make (the walls of a load bed):
@@ -2227,15 +2230,18 @@ static func smoke_puffs(how: int = 3) -> CPUParticles3D:
 
 ## The slope cut under the body's ends ("body_chamfer"), as [height, length]; zero for none.
 func _chamfer(def: Dictionary) -> Vector2:
-	if def.get("boat") is Dictionary or OS.get_cmdline_user_args().has("--crash-any-contact"):
+	if OS.get_cmdline_user_args().has("--crash-any-contact"):
 		return Vector2.ZERO
+	if def.get("boat") is Dictionary:        # a boat's bow alone, as its own model's keel rises (card Q10); its stern stays square, down in the water with the propeller
+		var rake = def["boat"].get("bow")
+		return Vector2(float(rake[0]), float(rake[1])) if rake is Array and rake.size() >= 2 and not OS.get_cmdline_user_args().has("--boatdam-break=bow") else Vector2.ZERO
 	var c = def.get("body_chamfer")
 	if c is Array and c.size() >= 2:
 		return Vector2(float(c[0]), float(c[1]))
 	return Vector2(minf(0.2, body_size.y * 0.45), 0.8)
 
 
-func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool = true, chamfer := Vector2.ZERO) -> void:
+func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool = true, chamfer := Vector2.ZERO, both_ends := true) -> void:
 	if shown:
 		var mi := MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -2249,7 +2255,7 @@ func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool
 	if solid:
 		var cs := CollisionShape3D.new()
 		if chamfer.x > 0.0 and chamfer.y > 0.0:
-			# A box with its two lower ends cut away on a slope, front (+Z) and back.
+			# A box with its two lower ends cut away on a slope, front (+Z) and back (a boat: front only).
 			var h := size * 0.5
 			var cy := minf(chamfer.x, size.y * 0.9)
 			var cz := minf(chamfer.y, h.z * 0.9)
@@ -2257,6 +2263,9 @@ func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool
 			for x in [-h.x, h.x]:
 				for z in [-h.z, h.z]:
 					pts.append(Vector3(x, h.y, z))                              # the top's corners
+					if z < 0.0 and not both_ends:
+						pts.append(Vector3(x, -h.y, z))
+						continue
 					pts.append(Vector3(x, -h.y + cy, z))                        # the end's face stops cy over the bottom
 					pts.append(Vector3(x, -h.y, z - signf(z) * cz))             # the bottom starts cz in from the end
 			var cv := ConvexPolygonShape3D.new()
