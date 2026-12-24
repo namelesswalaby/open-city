@@ -181,7 +181,7 @@ s.box((0, BH - 0.2, bz), (BX + 0.5, 0.4, BZ + 0.5), m["trim"])              # co
 for x, z, sx, sz in ((0, bz - BZ / 2 + 0.15, BX, 0.3), (0, bz + BZ / 2 - 0.15, BX, 0.3),
                      (-BX / 2 + 0.15, bz, 0.3, BZ - 0.6), (BX / 2 - 0.15, bz, 0.3, BZ - 0.6)):
     s.box((x, BH + 0.35, z), (sx, 0.7, sz), m["brick"], solid=True)         # parapet
-s.box((0, BH + 0.03, bz), (BX - 0.6, 0.06, BZ - 0.6), m["roof"])
+s.box((0, BH + 0.03, bz), (BX - 0.6, 0.06, BZ - 0.6), m["roof"], solid=True)
 
 # Windows: a pane a hand's breadth proud of the wall and a stone sill under it.
 for floor in range(3):
@@ -207,7 +207,7 @@ s.box((0, 0.08, north - 0.5), (2.0, 0.16, 1.0), m["stone"], solid=True)
 
 # On the roof: a stair hut, three coolers, and the mast with its arm and two dishes.
 s.box((-12, BH + 1.3, -9), (4.0, 2.6, 3.0), m["stone"], solid=True)
-s.box((-12, BH + 2.65, -9), (4.3, 0.12, 3.3), m["roof"])
+s.box((-12, BH + 2.65, -9), (4.3, 0.12, 3.3), m["roof"], solid=True)
 s.box((-12, BH + 1.05, -7.46), (1.0, 2.1, 0.08), m["door"])
 for x, z in ((-2, -11), (1, -11), (-2, -8.5)):
     s.box((x, BH + 0.5, z), (1.6, 0.9, 1.2), m["metal"], solid=True)
@@ -227,7 +227,7 @@ s.wall("x", n_ + T / 2, w, e, OH, m["stone"], gaps=[door(STAFF), door(VISIT)])
 s.wall("z", w + T / 2, n_ + T, f - T, OH, m["stone"])
 s.wall("z", e - T / 2, n_ + T, f - T, OH, m["stone"])
 s.box((OX, OH + 0.15, 10.0), (16.4, 0.3, 9.4), m["trim"], solid=True)       # the roof and its edge
-s.box((OX, OH + 0.32, 10.0), (15.8, 0.05, 8.8), m["roof"])
+s.box((OX, OH + 0.32, 10.0), (15.8, 0.05, 8.8), m["roof"], solid=True)
 s.box((OX, OH - 0.03, 10.0), (15.5, 0.02, 8.5), m["ceiling"])
 s.box((OX, 0.02, 10.0), (15.5, 0.02, 8.5), m["floor"])
 s.box((OX, -0.75, 10.0), (16.0, 1.5, 9.0), m["footing"])
@@ -330,7 +330,7 @@ g.wall("z", -GX / 2 + T / 2, -GZ / 2 + T, GZ / 2 - T, GH, m["garage"], gaps=[(-3
 g.wall("z", GX / 2 - T / 2, -GZ / 2 + T, GZ / 2 - T, GH, m["garage"], gaps=[(0.0, 5.0, 2.6, 3.6)])
 g.box((GX / 2 - T / 2, 3.1, 0.0), (0.06, 1.0, 5.0), m["glass"])              # a high strip of window on the east side
 g.box((0, GH + 0.15, 0), (GX + 0.4, 0.3, GZ + 0.4), m["trim"], solid=True)
-g.box((0, GH + 0.32, 0), (GX - 0.2, 0.05, GZ - 0.2), m["roof"])
+g.box((0, GH + 0.32, 0), (GX - 0.2, 0.05, GZ - 0.2), m["roof"], solid=True)
 g.box((0, GH - 0.03, 0), (GX - 0.5, 0.02, GZ - 0.5), m["ceiling"])
 g.box((0, 0.02, 0), (GX - 0.5, 0.02, GZ - 0.5), m["garage_floor"])
 g.box((0, -0.75, 0), (GX, 1.5, GZ), m["footing"])

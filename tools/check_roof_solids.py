@@ -72,6 +72,8 @@ MENDED = {
     "megacorp_tower": 0.06,
     "omni_mart_canopy": 0.05,
     "walabys_store": 0.03,
+    "police_station": 0.05,
+    "police_garage": 0.05,
 }
 
 

@@ -183,5 +183,15 @@
    "the ridge": [-1.82, 14.37, -0.01],
    "the west machine's lid": [-30.36, 10.01, -24.23],
    "the east machine's lid": [29.64, 10.01, -24.23]
+  }},
+ {"models": ["police_station"],
+  "pieces": {
+   "the stair hut's cap": [-12.11, 12.71, -9.08],
+   "the roof": [-0.93, 10.06, -4.98],
+   "the front office's roof": [-5.4, 4.55, 9.78]
+  }},
+ {"models": ["police_garage"],
+  "pieces": {
+   "the roof": [-0.35, 4.95, -0.29]
   }}
 ]
