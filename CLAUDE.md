@@ -23,7 +23,7 @@ What stood here before, word for word: `docs/archive/claude_md_2026-12-23.md`.
 
 - **Two modes.** Sandbox is a toybox. No bull is as full a simulation as the game can provide.
 - **Original.** Never a recreation of a specific existing game: no names, characters, maps, art or music from one.
-- **Open source and redistributable.** No downloaded asset packs. Models are built by the Blender scripts in `art/`; sounds are made for it. The game never reads another game's files while it runs.
+- **Open source and redistributable.** No downloaded asset packs. Models are built by the Blender scripts in `art/`. Sounds are made for it, recorded for it, or taken from Pixabay or a CC0 source and listed in `docs/credits.md`. The game never reads another game's files while it runs.
 - **Seamless interiors.** You walk in through the door. No loading screen, no teleport.
 - **No missions in the base game.** It ships systems, places and people that combine. Missions are for modders, and the base game gives them the means.
 - **Easy to mod.** The base game is itself a mod (`mods/base/`). Content is data files. Whatever makes modding easier is worth doing.
