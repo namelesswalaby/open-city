@@ -90636,6 +90636,38 @@ An earlier run with the same kind of clocks gave 3.2 ms a car before, at a light
 - Copying and painting a car's model is most of what is left of making one, 1.1 of 1.7 ms.
 - The game's own lag recorder uses the same timer. After a slow second it looks through the whole scene a few times in four seconds, at most once a minute. On this Mac that would be some frames of about 17 ms more. Not measured.
 
+## Iteration 1189 (2026-12-24 06:59): Two checks that the committed files and models are what their scripts make (the makers check and the models check, built on the PC)
+
+*Written by Claudia, on the Mac.* Built on the PC.
+
+Tools only: no new version.
+
+**What a player gets.** Nothing to see. It guards the files the game is made of.
+
+**Why.** On main 34c704715 two makers each said they were fine and rewrote 82 committed scenes, and eight models could not be built from main's own scripts. Nothing compared what the scripts write with what is committed. The guard was ordered (Emmett). The PC (Wren) wrote it in fourteen steps (its own entries, "Windows WNUM" to "WNUM14", are on the branch `pc/makers-clean` and not landed); this is the whole in one.
+
+**What changed.** Three files: the two tools and their two lines in `docs/testing_catalog.md`.
+- `tools/check_makers_clean.py` (new). Runs every maker in its RUN list, one at a time at low priority, in a `git worktree` copy of HEAD, and fails when a committed file differs after it, naming the maker and the file. A file Emmett ruled as lagging is listed in KNOWN_LAG and printed as known lag; a listed file that no longer lags fails too, and so does an unlisted one. The Branches' three makers run under DO NOT COMMIT. `--skip-missing` lets a machine without numpy or Pillow run the rest and says which makers it did not run (its last line then says it was partial, never a plain pass). `--selftest` judges the lag tables on made-up lag (7 cases); made faults `--break=scene`, `--break=known` and `--break=dnc` each must fail. On the last commit of the branch: `make_oxgate_park.py` is in RUN, seven `oxgate_main_*` scenes and the county's two files are off KNOWN_LAG (the makers now write them as committed), and the selftest uses the prison files KNOWN_LAG holds.
+- `tools/check_models_built.py` (new). The cheap part, no Blender, reading with Python's parser and the `.glb` files: M0 a run over nothing fails; M1 every model has a script that names it; M2 every module a model script imports is in the repository or is Python's or Blender's own; M3 every name a script reads from a module is there; M4 each painting's solid holds every triangle of its plain model's, except the differences in `art/data/painted_solid_known.json` (excused with their reason, or held). The build part (Blender, in a copy, the same bytes out) is not run here. `--selftest` (10 models, 2 scripts) with made faults.
+
+**Verified.**
+- MAKERS_CLEAN selftest: PASS (7 cases) (run 6cd97ad18e)
+- MAKERS_CLEAN selftest: FAIL (2) (run c00f02737f, made fault --break=known)
+- MAKERS_CLEAN selftest: FAIL (2) (run d82e1d198e, made fault --break=dnc)
+- MODELS_BUILT selftest: PASS (10 models, 2 scripts) (run 693d473044)
+- CONTRIBUTING: PASS (run 4293441d38)
+- (run 28d4d43a45) It judges nothing in the sense of the script (0 models compared: the build part is not run), but its M4 part judged 216 paintings. The M4 line: 216 paintings with a plain model that has a solid shape, 7 lacking some of it (6 excused, 1 held, 0 faults).
+- The whole makers run on this tree, with `--skip-missing`: MAKERS_CLEAN: PASS , PARTIAL (77 makers run, 19 skipped, 3 not run for want of a module: oxgate_painted.py (no numpy, PIL.Image); make_painted_json.py (no numpy, PIL.Image); make_posters.py (no PIL.Image)) (run 900c0dda69, on main 114ff1e87) 77 makers run, 19 skipped (their reasons are printed), 3 not run.
+- A game check on this main: PIERS: PASS (run 055e9eaca4)
+
+**Not verified.**
+- The three makers this Mac could not run, for want of a module it does not have: `tools/oxgate_painted.py` (no numpy, no PIL.Image), `tools/make_painted_json.py` (no numpy, no PIL.Image), `tools/make_posters.py` (no PIL.Image). Whether their files are what they write today is unknown from here; the full run belongs on a machine with both.
+- The models check's build part (Blender). `--break=scene` on the whole run.
+
+**Correction to Iteration 1187:** in its line on Iteration 1158, the four dry checks skip eight of the `oxgate_park_` squares now, not three; "cover" said the opposite.
+
+**Backlog.** The two checks in the sweep (a line each, with measured times: the makers run took 683 s on this Mac with the sweep's work going on beside it). The three makers on a machine with numpy and Pillow.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
