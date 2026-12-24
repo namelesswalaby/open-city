@@ -55,11 +55,11 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = True       # Oxgate's big river, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "noedge")
-MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge", "nodeck", "lowdeck", "cutroad", "nearroad", "spill", "steepcell", "gorgereef", "parklow", "westwet", "inwet", "order")
+MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge", "nodeck", "lowdeck", "cutroad", "nearroad", "spill", "steepcell", "gorgereef", "parklow", "westwet", "inwet", "order", "splitreef")
 
 NAME = "oxgate_bigriver"
 CELL = 100.0
-BUILT = 2                                       # the pieces dug: 1 is W1, 2 adds W2, 3 adds W3
+BUILT = 3                                       # the pieces dug: 1 is W1, 2 adds W2, 3 adds W3
 BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the map's rivers: RIVER_BED)
 FACE = 30.0 if BREAK == "steep" else 112.0       # the land comes down to the bed over this, inside the line
 ROLL_FACE = 24.0                                # the roll comes out over this many metres inside the line
@@ -94,12 +94,12 @@ ARM = [(-8772.1, 5578.9, 160.0), (-8737.3, 5614.8, 159.7), (-8707.6, 5654.9, 159
        (-8303.7, 7451.1, 149.1), (-8302.2, 7501.1, 147.3), (-8301.1, 7551.1, 145.6), (-8300.0, 7600.0, 144.0),
        (-8300.0, 7650.0, 144.0), (-8300.0, 7700.0, 144.0), (-8300.0, 7750.0, 144.0)]      # (the last three are the gorge's own water, the plan's "west arm, the park": the line starts inside it)
 # The end of each piece (the place of the plan its last station is): where its slope closes the water until the next piece opens it.
-PIECE_ENDS = [(-8607.7, 6672.0), (-8772.1, 5578.9), (-10048.9, 5503.9)]
+PIECE_ENDS = [(-8607.7, 6672.0), (-8772.1, 5578.9), (-10221.6, 5453.2)]     # (W3's end is 180 m past the map's west edge, x -10050, where the water runs on as the lake does, PAST_EDGE in tools/make_oxgate_water.py (E))
 PIECES = ("W1", "W2", "W3")
 # The roads this river crosses, each on a plain deck of its own until the PC's kit bridge (kit_bridge_road_300) is placed over it (R02/R03,
 # (E): a deck, like Bottom Road's over the gorge in tools/make_oxgate_river.py, so no road is left cut and no car meets a dead end).
 # (way, the line it runs on, which axis, its two deck ends: corners of the squares on the banks' tops, the water's middle on it, which piece cuts it)
-CROSSINGS = [("row_4_1", 6350.0, "x", (-8950.0, -8450.0), -8697.0, 1)]     # (crossing 1, col_-6_1 at (-9650, 5584), runs north to south: W3 writes it, and deck() with it)
+CROSSINGS = [("row_4_1", 6350.0, "x", (-8950.0, -8450.0), -8697.0, 1), ("col_-6_1", -9650.0, "z", (5350.0, 5850.0), 5584.0, 2)]     # (crossing 1, col_-6_1 at (-9650, 5584), runs north to south: W3 writes it, and deck() with it)
 DECK_STEP = 500.0 / 12                          # a pier at each place of the deck, 41.7 m apart; the two places nearest the water's middle are left out, so 125 m is open there
 DECK_OPEN = 40.0                                # no place of the deck within this of the water's middle
 DECK_LOOK = "country_bridge_open"               # a country road's own look, with a pier only at the deck's own places: country_bridge's 44 m stood two more in the opening (mods/base/ways/ways_look.json)
@@ -134,7 +134,7 @@ def upstream():
 # first: a place given twice makes a curve piece of no length). They are read whatever BUILT is, but nothing is cut from them until
 # BUILT is 3: centre() stops at the end of the piece asked for. Past the map's edge (x -10050) the water must run on, as the lake
 # does (PAST_EDGE in tools/make_oxgate_water.py): W3's own job, not written here.
-RIVER_BEFORE_SPLIT = list(FLOWS) + [
+RIVER_BEFORE_SPLIT = [(-10221.6, 5453.2, 151.8), (-10192.8, 5461.6, 151.8), (-10144.8, 5475.7, 151.8), (-10096.9, 5489.8, 151.8)] + list(FLOWS) + [
     (-9362.5, 5542.1, 154.0), (-9314.2, 5529.0, 152.0), (-9266.0, 5515.9, 150.5), (-9217.2, 5504.8, 150.0), (-9168.2, 5494.9, 150.9),
     (-9118.9, 5486.8, 152.5), (-9069.0, 5483.0, 154.0), (-9019.1, 5483.7, 155.3), (-8969.3, 5488.3, 156.7), (-8920.4, 5498.6, 157.8),
     (-8873.4, 5515.6, 158.8), (-8828.8, 5538.1, 159.5), (-8787.5, 5566.1, 160.0)]
@@ -318,18 +318,24 @@ def river_line(land):
     return [[round(p[0], 2), round(p[1], 2)] for p in line()]
 
 
+def on_road(axis, at, s):
+    """The place `s` along a road that runs on the line `at`: (s, at) for a road along x, (at, s) for one along z."""
+    return (s, at) if axis == "x" else (at, s)
+
+
 def deck(ways, land):
     """Each road the river crosses becomes a plain deck: one road again, its two ends corners of the squares on the banks' tops
     (the land's own height there, core/ways.gd) and its places between them on the straight line from one to the other. Run twice,
     it does the same."""
     for name, at, axis, (a, b), mid, _ in crossings():
+        i = 0 if axis == "x" else 1                       # (which of a place's two numbers runs along the road)
         w = next(v for v in ways if v["name"] == name)
-        y0, y1 = land((a, at)), land((b, at))
+        y0, y1 = land(on_road(axis, at, a)), land(on_road(axis, at, b))
         xs = [a] + [round(a + k * DECK_STEP, 1) for k in range(1, 12) if abs(a + k * DECK_STEP - mid) >= DECK_OPEN] + [b]
-        w["run"] = [p for p in w["run"] if p[0] < a - 0.1] + [[x, at, round(y0 + (y1 - y0) * (x - a) / (b - a), 2)] for x in xs] + [p for p in w["run"] if p[0] > b + 0.1]
+        w["run"] = [p for p in w["run"] if p[i] < a - 0.1] + [list(on_road(axis, at, x)) + [round(y0 + (y1 - y0) * (x - a) / (b - a), 2)] for x in xs] + [p for p in w["run"] if p[i] > b + 0.1]
         look = w.get("look")
-        look = [v for v in (look if isinstance(look, list) else [look] if isinstance(look, dict) else []) if not (isinstance(v, dict) and v.get("name") in (DECK_LOOK, "country_bridge") and v.get("within", [0, 0])[1] == at)]
-        w["look"] = look + [{"name": DECK_LOOK, "within": [(a + b) / 2, at, (b - a) / 2 + 1.0]}]
+        look = [v for v in (look if isinstance(look, list) else [look] if isinstance(look, dict) else []) if not (isinstance(v, dict) and v.get("name") in (DECK_LOOK, "country_bridge") and v.get("within", [0, 0, 0])[0 if axis == "z" else 1] == at)]
+        w["look"] = look + [{"name": DECK_LOOK, "within": list(on_road(axis, at, (a + b) / 2)) + [(b - a) / 2 + 1.0]}]
     return ways
 
 
@@ -454,6 +460,14 @@ def check():
             bar = [[c[0] - nx * hw - tx * 20, c[1] - nz * hw - tz * 20], [c[0] + nx * hw - tx * 20, c[1] + nz * hw - tz * 20],
                    [c[0] + nx * hw + tx * 20, c[1] + nz * hw + tz * 20], [c[0] - nx * hw + tx * 20, c[1] - nz * hw + tz * 20]]
         extra.append({"name": "bigriver_break", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": bar}]})
+    if BREAK == "splitreef" and BUILT >= 3:      # (W3: a reef left at the seam where it opens W2's end, the split at (-8772, 5579): 0.5 m over the water, 40 m wide, across the river)
+        s = min(st, key=lambda q: math.dist(q["c"], PIECE_ENDS[1]))
+        nx, nz = s["n"]
+        tx, tz = s["t"]
+        hw = 110.0
+        bar = [[s["c"][0] - nx * hw - tx * 20, s["c"][1] - nz * hw - tz * 20], [s["c"][0] + nx * hw - tx * 20, s["c"][1] + nz * hw - tz * 20],
+               [s["c"][0] + nx * hw + tx * 20, s["c"][1] + nz * hw + tz * 20], [s["c"][0] - nx * hw + tx * 20, s["c"][1] - nz * hw + tz * 20]]
+        extra.append({"name": "bigriver_break", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": bar}]})
     if BREAK == "gorgereef":
         # a reef in the gorge's own water south of the join, put in the map after the river's earthwork (Codex's: it must be seen)
         extra.append({"name": "bigriver_break", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": [[-8420.0, 7880.0], [-8180.0, 7880.0], [-8180.0, 7920.0], [-8420.0, 7920.0]]}]})
@@ -493,10 +507,15 @@ def check():
     # 1. the line is the plan's: the places of the plan's river this piece digs, and its bounds
     try:
         import plan_oxgate_town as T
-        arm = {(round(p[0], 1), round(p[1], 1)) for p in ARM}
-        own = [(round(p[0], 1), round(p[1], 1)) for p in T.RING if p[0] < -8000.0 and PIECE_ENDS[BUILT - 1][1] - 1.0 <= p[1] <= JOIN_Z]
-        said = "%d places of the plan's RING between z %.0f and %.0f, all of them the final plan's own" % (len(own), PIECE_ENDS[BUILT - 1][1], JOIN_Z)
-        in_plan = len(own) >= 6 and all(q in arm for q in own) and PIECE_ENDS[BUILT - 1] in own
+        arm = {(round(p[0], 1), round(p[1], 1)) for p in ARM + RIVER_BEFORE_SPLIT}
+        if BUILT >= 3:                                  # (W3: the plan's west line, from the edge's run-on to the split, is every place of RIVER_BEFORE_SPLIT)
+            own = [(round(p[0], 1), round(p[1], 1)) for p in T.RING_WEST]
+            said = "%d places of the plan's west line from the split to the map's edge and 180 m past it, all of them the final plan's own" % len(own)
+            in_plan = len(own) >= 30 and all(q in arm for q in own) and PIECE_ENDS[BUILT - 1] in own and all((round(p[0], 1), round(p[1], 1)) in set(own) | {(round(q[0], 1), round(q[1], 1)) for q in ARM} for p in RIVER_BEFORE_SPLIT)
+        else:
+            own = [(round(p[0], 1), round(p[1], 1)) for p in T.RING if p[0] < -8000.0 and PIECE_ENDS[BUILT - 1][1] - 1.0 <= p[1] <= JOIN_Z]
+            said = "%d places of the plan's RING between z %.0f and %.0f, all of them the final plan's own" % (len(own), PIECE_ENDS[BUILT - 1][1], JOIN_Z)
+            in_plan = len(own) >= 6 and all(q in arm for q in own) and PIECE_ENDS[BUILT - 1] in own
     except Exception as err:                                                      # (the plan is a drawing's tool: say so, and fail)
         said, in_plan = "tools/plan_oxgate_town.py would not load: %s" % err, False
     ok("the line is the plan's, the bounds the piece's", in_plan and min(zs) <= PIECE_ENDS[BUILT - 1][1] and max(zs) <= JOIN_Z + 200.0,
@@ -522,7 +541,8 @@ def check():
     elif BREAK == "cutroad":
         w_ = next(v for v in ways_now if v["name"] == crossings()[0][0])
         w_["run"] = [[p[0], p[1]] for p in w_["run"]]
-    deck_places = {(c[0], round(p[0], 1)) for c in crossings() for w in ways_now if w["name"] == c[0] for p in w["run"] if c[3][0] - 0.1 <= p[0] <= c[3][1] + 0.1 and len(p) > 2}
+    deck_places = {(c[0], round(p[0 if c[2] == "x" else 1], 1)) for c in crossings() for w in ways_now if w["name"] == c[0] for p in w["run"] if c[3][0] - 0.1 <= p[0 if c[2] == "x" else 1] <= c[3][1] + 0.1 and len(p) > 2}
+    AXI = {c[0]: (0 if c[2] == "x" else 1) for c in crossings()}      # (which number of a place runs along each deck road)
     segs = list(zip(line_pts, line_pts[1:] + line_pts[:1]))
 
     def sdist(q):
@@ -549,9 +569,9 @@ def check():
                 q = (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
                 if not (min(xs) - 400 < q[0] < max(xs) + 400 and min(zs) - 400 < q[1] < JOIN_Z + 60.0):
                     continue
-                if t == 0 and (w.get("name"), round(a[0], 1)) in deck_places and len(a) > 2:
+                if t == 0 and (w.get("name"), round(a[AXI.get(w.get("name"), 0)], 1)) in deck_places and len(a) > 2:
                     continue
-                if (w.get("name"), round(a[0], 1)) in deck_places and (w.get("name"), round(b[0], 1)) in deck_places and len(a) > 2:
+                if (w.get("name"), round(a[AXI.get(w.get("name"), 0)], 1)) in deck_places and (w.get("name"), round(b[AXI.get(w.get("name"), 0)], 1)) in deck_places and len(a) > 2:
                     continue
                 n_way += 1
                 d = -sdist(q)
@@ -573,7 +593,7 @@ def check():
             return False
         looks = w.get("look")
         looks = looks if isinstance(looks, list) else [looks] if isinstance(looks, dict) else []
-        here = (mid, at) if axis == "x" else (at, mid)
+        here = on_road(axis, at, mid)
         return any(isinstance(v, dict) and v.get("name") == "country_kit_bridge" and math.dist(v.get("within", [1e9, 1e9])[:2], here) < 60.0 for v in looks)
     for name, at, axis, (a, b), mid, _ in crossings():
         i, j = (0, 1) if axis == "x" else (1, 0)
@@ -587,37 +607,38 @@ def check():
                 shown.append("%s: a kit bridge's crossing (%d places, %.1f m over the water)" % (name, len(on), low_k))
             continue
         run = way_["run"]
-        on = [p for p in run if a - 0.1 <= p[0] <= b + 0.1]
-        y0, y1 = bank((a, at)), bank((b, at))
-        if len(on) < 8 or any(len(p) < 3 or abs(p[1] - at) > 0.01 for p in on):
+        on = [p for p in run if a - 0.1 <= p[i] <= b + 0.1]
+        y0, y1 = bank(on_road(axis, at, a)), bank(on_road(axis, at, b))
+        if len(on) < 8 or any(len(p) < 3 or abs(p[j] - at) > 0.01 for p in on):
             bad_deck.append("%s has %d places of the deck, not all with a height of their own" % (name, len(on)))
             continue
-        if abs(on[0][2] - y0) > 0.05 or abs(on[-1][2] - y1) > 0.05 or min(-line.depth((a, at)), -line.depth((b, at))) < 60.0:
+        if abs(on[0][2] - y0) > 0.05 or abs(on[-1][2] - y1) > 0.05 or min(-line.depth(on_road(axis, at, a)), -line.depth(on_road(axis, at, b))) < 60.0:
             bad_deck.append("%s's ends are not on the banks' tops at the land's height" % name)
-        gap = max(q[0] - p[0] for p, q in zip(on, on[1:]))
+        gap = max(q[i] - p[i] for p, q in zip(on, on[1:]))
         if gap > 2 * DECK_OPEN + 45.0:
             bad_deck.append("%s's places are %.0f m apart" % (name, gap))
         worst, least_over = 0.0, 1e9
         for p in on:
-            want_y = y0 + (y1 - y0) * (p[0] - a) / (b - a)
+            want_y = y0 + (y1 - y0) * (p[i] - a) / (b - a)
             worst = max(worst, abs(p[2] - want_y))
             if p is not on[0] and p is not on[-1]:         # (the two ends stand on the ground)
-                least_over = min(least_over, p[2] - made((p[0], at)))
-        low = min(p[2] for p in on if abs(p[0] - mid) < 150.0)
+                least_over = min(least_over, p[2] - made(on_road(axis, at, p[i])))
+        low = min(p[2] for p in on if abs(p[i] - mid) < 150.0)
         if worst > 0.05:
             bad_deck.append("%s: a place of the deck %.1f m off the straight line" % (name, worst))
         if least_over < -0.15:
             bad_deck.append("%s: a place of the deck %.2f m under the ground" % (name, least_over))
         if low < BOAT + DECK_DEPTH:
             bad_deck.append("%s: the deck over the water is %.1f m up, a boat wants %.1f" % (name, low, BOAT + DECK_DEPTH))
-        shown.append("%s: %d places from x %.0f to %.0f, %.1f m to %.1f m up, the least %.1f m over the ground, %.1f m over the water" % (name, len(on), a, b, y0, y1, least_over, low))
+        shown.append("%s: %d places from %s %.0f to %.0f, %.1f m to %.1f m up, the least %.1f m over the ground, %.1f m over the water" % (name, len(on), axis, a, b, y0, y1, least_over, low))
     # a road that goes into the water is in neither list above: check 3 holds that. Here: the stored deck is what deck() writes
     told_ways = json.loads(json.dumps(m["ways"]))
     for c in crossings():
         if is_kit(next(v for v in ways_now if v["name"] == c[0]), c[2], c[1], c[4]):
             continue
         w = next(v for v in told_ways if v["name"] == c[0])
-        w["run"] = [p for p in w["run"] if not (c[3][0] - 0.1 <= p[0] <= c[3][1] + 0.1)]
+        ci = 0 if c[2] == "x" else 1
+        w["run"] = [p for p in w["run"] if not (c[3][0] - 0.1 <= p[ci] <= c[3][1] + 0.1)]
     deck(told_ways, lambda p: bank(p))
     for c in crossings():
         if is_kit(next(v for v in ways_now if v["name"] == c[0]), c[2], c[1], c[4]):
@@ -625,7 +646,8 @@ def check():
         a_, b_ = (next(v for v in told_ways if v["name"] == c[0])["run"], next(v for v in m["ways"] if v["name"] == c[0])["run"])
         if BREAK in ("nodeck", "lowdeck", "cutroad"):
             continue
-        if not same([p for p in a_ if c[3][0] - 0.1 <= p[0] <= c[3][1] + 0.1], [p for p in b_ if c[3][0] - 0.1 <= p[0] <= c[3][1] + 0.1]):
+        ci = 0 if c[2] == "x" else 1
+        if not same([p for p in a_ if c[3][0] - 0.1 <= p[ci] <= c[3][1] + 0.1], [p for p in b_ if c[3][0] - 0.1 <= p[ci] <= c[3][1] + 0.1]):
             bad_deck.append("%s: the map's deck is not what the tool writes" % c[0])
     ok("each road the river crosses is a plain deck", not bad_deck and (shown or BUILT < 2), "; ".join(shown) if not bad_deck else "; ".join(bad_deck[:3]))
     # 4. no reef: every 10 m along the river's middle, from the gorge (z 8000) to the end, the ground is under the water by 3 m or more

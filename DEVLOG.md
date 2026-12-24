@@ -90216,6 +90216,35 @@ Tools only: no new version.
 
 **Version.** 0.1.1024 (tools only, not advanced).
 
+## Iteration 1177 (2026-12-24 05:05): Oxgate's big river, W3: the river runs on from the split to the map's west edge and 180 m past it, and the west mile road crosses it on a plain deck
+
+*Written by Claudia, on the Mac.* Read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+**Version.** 0.1.1026
+
+**What a player sees.** The big river now has its whole length. From the split at (-8772, 5579) it runs west 1.3 km, 116 to 176 m of water, to the map's west edge at x -10050, and carries on 180 m past it as the lake does (past that edge the game's world is its sea, so the water meets it). A boat goes from the lake's gorge under Main's bridge all the way up to 120 m short of the edge and back, never aground. Swimmers walk out on both banks along W3 too. The west mile road (`col_-6_1`, north to south at x -9650) crosses the water at z 5584 on a plain deck, 500 m long in 10 spans, 17 to 21 m over the water (E: the cheap way, until the PC's kit bridge goes in over it; its look is `country_bridge_open`, as 1108's deck on the north mile road).
+
+**What changed.**
+- `tools/make_oxgate_bigriver.py`: `BUILT = 3`; `PIECE_ENDS[2]` is the run-on's last place (-10221.6, 5453.2); `RIVER_BEFORE_SPLIT` begins with the four places that carry the line straight on past the edge (the lake's way, 151.8 m wide). `CROSSINGS` has `col_-6_1` (a road along z): `deck()` and the deck checks take the road's axis (`on_road`), so one set of rules holds both decks. The check "the line is the plan's" holds all 32 places of the plan's west line. New made fault `splitreef` (a bar 0.5 m over the water across the river at the split, (-8772, 5579), where W3 opens W2's end).
+- `tools/plan_oxgate_town.py`: the plan's ring is two lines: `RING` as it was and `RING_WEST` (the final plan's own 32 places from 180 m past the edge to the split); the water is read from both. "Far bank plots" lose their north half, which the west reach now crosses (E): the plots stand on the south bank, 100 m or more from the water. (Levee Lane in `tools/plan_oxgate_edges.py` begins at (-9650, 5500), over the new water's north edge: not touched, the edges are the PC's.)
+- `tools/oxgate_bigriver.gd`: the boat's middle runs on to the edge (B4's boat stops 120 m short of x -10049, because a boat is held by the map's edge: it stuck there when sent to the run-on's end); 20 swimmer places (38 exits wanted); B3b and B2 leave out the `col_-6_1` deck corridor as the `row_4_1` one; B7 walks both decks in both directions (its `gap` and `block` made faults take either road); B1's "wet outside the line" holds the map's own ground, x -10050 and east; made fault `--bigriver-break=splitreef`. Verdicts wanted: 10 for the whole run, 6 for `--bigriver-only=deck`.
+- `tools/sweep.json`: `splitreef` in the python row's breaks and in the game row's.
+- `pictures/r03/`: the west reach and the edge, in daylight.
+
+**Verified.** Read: every run below is on this tree, made by `tools/verdicts.py run`:
+- OXGATE_BIGRIVER: PASS (run f0dbdb3889, on main 3b8221211)
+- OXGATE_WATER: PASS (run fbfe3db901, on main 3b8221211)
+- PLAN_TOWN: PASS (run 77ee3ab209, on main 3b8221211)
+- OXGATE_BIGRIVER_GAME: PASS (run 022580e1e3)
+- Read: the load check on this tree read fixed 311, roaming 77, walkers 61, cars 16, with 0 Parse Error lines in its log (run c_load).
+- The made faults, each by its switch: OXGATE_BIGRIVER: FAIL (no reef in the channel, no face of the game's ground steeper than 27.5 degrees) (run 8062757af8, made fault --break=reef); OXGATE_BIGRIVER: FAIL (no reef in the channel, the water is as wide as the plan's, no face of the game's ground steeper than 27.5 degrees) (run 69d094ae9a, made fault --break=seamreef); OXGATE_BIGRIVER: FAIL (no reef in the channel, the water is as wide as the plan's, no face of the game's ground steeper than 27.5 degrees) (run 40af2f5524, made fault --break=splitreef); OXGATE_BIGRIVER: FAIL (the ground outside the river's cut stands, the park's shore too) (run df61f6a90f, made fault --break=spill); OXGATE_BIGRIVER: FAIL (no road or railway is in the water or on its face, each road the river crosses is a plain deck) (run b8ff9579b7, made fault --break=nodeck); OXGATE_BIGRIVER: FAIL (each road the river crosses is a plain deck) (run aeabc98071, made fault --break=lowdeck); OXGATE_BIGRIVER: FAIL (no road or railway is in the water or on its face, each road the river crosses is a plain deck) (run 969cf6f721, made fault --break=cutroad); OXGATE_BIGRIVER: FAIL (the town stays dry) (run 38a283217b, made fault --break=wet).
+- Read: the game's own `splitreef` and `seamreef` faults (`--bigriver-break=splitreef`, `--bigriver-only=ground`) failed in B1 and B3b on an earlier tree (before the gorge's fourteen and R05); not rerun on this one.
+- Read: the whole `--oxwater` on R03's tree before the rebase ended in one failing line, W6 at (-8305, 10052); main's own whole `--oxwater` since then ended in W6 27 of 27. The whole `--oxwater` and `check_section` on this tree are owed right after the push.
+
+**Not verified.** The kit bridge over `col_-6_1` (the PC's, after this); a guest's view of W3; trees along the new banks (bare lines suppress planting, as at the lake: E); the water past x -10050 as a player sees it (the boat stops 120 m short of the edge); `check_earth` (3 FAIL lines) and `check_ways` (1 failed) read the same as before this piece. A better picture of the deck is owed (the one taken stood in trees); the two pictures in `pictures/r03/` are daylight, game only.
+
+**Backlog.** The kit crossings (`pc/river-decks-2`, redone from Mark) go in over both decks, and the `country_bridge_open` look gives way to the kit's; the smaller arm's mouth at the split (R04 and after, Sherry's).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

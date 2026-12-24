@@ -33,10 +33,12 @@ const MIDDLE := [Vector2(-8300, 7750), Vector2(-8300, 7700), Vector2(-8300, 7650
 	Vector2(-8365.6, 7108.3), Vector2(-8383.7, 7061.7), Vector2(-8404.2, 7016.1), Vector2(-8426.8, 6971.5), Vector2(-8450.7, 6927.6),
 	Vector2(-8475.8, 6884.4), Vector2(-8502.3, 6842.0), Vector2(-8529.0, 6799.7), Vector2(-8555.4, 6757.3), Vector2(-8582.1, 6715.0),
 	Vector2(-8607.7, 6672.0),
-	Vector2(-8630.4, 6627.5), Vector2(-8650.9, 6581.9), Vector2(-8668.6, 6535.1), Vector2(-8682.0, 6487.0), Vector2(-8690.7, 6437.8), Vector2(-8695.5, 6388.0), Vector2(-8697.0, 6338.1), Vector2(-8694.3, 6288.2), Vector2(-8688.2, 6238.5), Vector2(-8680.7, 6189.1), Vector2(-8672.4, 6139.8), Vector2(-8662.7, 6090.8), Vector2(-8653.8, 6041.6), Vector2(-8647.6, 5992.0), Vector2(-8642.6, 5942.2), Vector2(-8640.7, 5892.3), Vector2(-8643.9, 5842.4), Vector2(-8651.6, 5793.0), Vector2(-8664.1, 5744.6), Vector2(-8682.8, 5698.3), Vector2(-8707.6, 5654.9), Vector2(-8737.3, 5614.8), Vector2(-8772.1, 5578.9)]
+	Vector2(-8630.4, 6627.5), Vector2(-8650.9, 6581.9), Vector2(-8668.6, 6535.1), Vector2(-8682.0, 6487.0), Vector2(-8690.7, 6437.8), Vector2(-8695.5, 6388.0), Vector2(-8697.0, 6338.1), Vector2(-8694.3, 6288.2), Vector2(-8688.2, 6238.5), Vector2(-8680.7, 6189.1), Vector2(-8672.4, 6139.8), Vector2(-8662.7, 6090.8), Vector2(-8653.8, 6041.6), Vector2(-8647.6, 5992.0), Vector2(-8642.6, 5942.2), Vector2(-8640.7, 5892.3), Vector2(-8643.9, 5842.4), Vector2(-8651.6, 5793.0), Vector2(-8664.1, 5744.6), Vector2(-8682.8, 5698.3), Vector2(-8707.6, 5654.9), Vector2(-8737.3, 5614.8), Vector2(-8772.1, 5578.9),
+	Vector2(-8787.5, 5566.1), Vector2(-8828.8, 5538.1), Vector2(-8873.4, 5515.6), Vector2(-8920.4, 5498.6), Vector2(-8969.3, 5488.3), Vector2(-9019.1, 5483.7), Vector2(-9069.0, 5483.0), Vector2(-9118.9, 5486.8), Vector2(-9168.2, 5494.9), Vector2(-9217.2, 5504.8), Vector2(-9266.0, 5515.9), Vector2(-9314.2, 5529.0), Vector2(-9362.5, 5542.1), Vector2(-9411.2, 5553.3), Vector2(-9460.1, 5563.8), Vector2(-9509.3, 5572.8), Vector2(-9558.9, 5579.0), Vector2(-9608.7, 5582.9), Vector2(-9658.7, 5584.1), Vector2(-9708.6, 5582.3), Vector2(-9758.3, 5577.0), Vector2(-9807.7, 5569.0), Vector2(-9856.7, 5559.1), Vector2(-9905.2, 5546.8), Vector2(-9953.1, 5532.6), Vector2(-10000.9, 5518.0), Vector2(-10048.9, 5503.9), Vector2(-10096.9, 5489.8), Vector2(-10144.8, 5475.7), Vector2(-10192.8, 5461.6), Vector2(-10221.6, 5453.2)]
 const GORGE_START := Vector2(-8335.0, 8120.0)       # in the gorge's water, south of Main's bridge (z 7950)
 const NORTH_END := 120.0                            # the river's last built place less this is as far as the boat goes
-const SWIM_AT := [2, 5, 8, 11, 14, 17, 25, 29, 33, 37, 41, 45]              # places of MIDDLE the swimmers start from, both banks
+const SPLIT_AT := 45                                 # the place of MIDDLE that is the split, (-8772.1, 5578.9): W3 starts there
+const SWIM_AT := [2, 5, 8, 11, 14, 17, 25, 29, 33, 37, 41, 45, 49, 53, 57, 61, 65, 69, 73]              # places of MIDDLE the swimmers start from, both banks
 
 var main: Node
 var me: Node3D
@@ -88,6 +90,18 @@ static func made_map(m: Dictionary) -> Dictionary:
 		out["earthworks"].append({"name": "bigriver_break_noshore", "face": 6.0, "levels": [{"how": "fill", "y": 6.0,
 			"line": [[-8760.0, 5760.0], [-8500.0, 5760.0], [-8500.0, 6180.0], [-8760.0, 6180.0]]}]})
 		print("BIGRIVER --bigriver-break=noshore: the water filled in at x -8760 to -8500, z 5760 to 6180")
+		return out
+	if "--bigriver-break=splitreef" in args:
+		# W3 (R03): a reef left at the seam where it opens W2's end, the split at (-8772.1, 5578.9): the same bar across the river there
+		var c := Vector2(-8772.1, 5578.9)
+		var tt := (Vector2(-8737.3, 5614.8) - Vector2(-8787.5, 5566.1)).normalized()
+		var nn := Vector2(-tt.y, tt.x)
+		var sbar: Array = []
+		for pr in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]:
+			var q: Vector2 = c + nn * (110.0 * float(pr[0])) + tt * (20.0 * float(pr[1]))
+			sbar.append([q.x, q.y])
+		out["earthworks"].append({"name": "bigriver_break_splitreef", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": sbar}]})
+		print("BIGRIVER --bigriver-break=splitreef: a bar of ground 0.5 m over the water across the river at the split")
 		return out
 	var bar: Array = [[-8420.0, 7530.0], [-8180.0, 7530.0], [-8180.0, 7570.0], [-8420.0, 7570.0]]
 	if "--bigriver-break=seamreef" in args:
@@ -244,7 +258,7 @@ func _ground() -> void:
 			var d := _depth(Vector2(x, z))
 			var h := _h(x, z)
 			looked += 1
-			if d < -2.0 and h < 0.0 and z < 7550.0:
+			if d < -2.0 and h < 0.0 and z < 7550.0 and x > -10050.0:      # (past the map's west edge the game's world is its sea: the water runs on there as the lake's does; the check holds the map's own ground)
 				pits.append("(%.0f, %.0f) %.1f m, %.0f m outside" % [x, z, h, -d])
 			if d >= face + 1.0 and h > bed + 0.05:
 				up_in.append("(%.0f, %.0f) %.2f m" % [x, z, h])
@@ -283,10 +297,12 @@ func _dry() -> void:
 		for n in r.size():
 			var a := Vector2(float(r[n][0]), float(r[n][1]))
 			var b := a if n + 1 >= r.size() else Vector2(float(r[n + 1][0]), float(r[n + 1][1]))
-			if not (a.x > -9300.0 and a.x < -7700.0 and a.y > 5400.0 and a.y < 7750.0):
+			if not (a.x > -10300.0 and a.x < -7700.0 and a.y > 5200.0 and a.y < 7750.0):
 				continue
 			if str(w.get("name", "")) == "row_4_1" and r[n].size() > 2 and n + 1 < r.size() and r[n + 1].size() > 2 and a.x > -8951.0 and a.x < -8449.0:
 				continue                # (the plain deck over the river, B7)
+			if str(w.get("name", "")) == "col_-6_1" and r[n].size() > 2 and n + 1 < r.size() and r[n + 1].size() > 2 and a.y > 5349.0 and a.y < 5851.0:
+				continue                # (the plain deck over W3, B7)
 			var steps := maxi(1, int(a.distance_to(b) / 5.0))
 			for s in steps:
 				var p := a.lerp(b, float(s) / steps)
@@ -393,7 +409,7 @@ func _triangles() -> void:
 	for key: Vector2i in seen:
 		var gx := float(key.x)
 		var gz := float(key.y)
-		if absf(gz - 6350.0) < 16.0 and gx > -8960.0 and gx < -8440.0:
+		if (absf(gz - 6350.0) < 16.0 and gx > -8960.0 and gx < -8440.0) or (absf(gx + 9650.0) < 16.0 and gz > 5340.0 and gz < 5860.0):
 			continue                # (the deck's road verge: open country meets a way steeply, core/ways.gd shaped, card Q63; it is the road's, not the bank's)
 		n += 1
 		var ha := _h(gx, gz)
@@ -433,10 +449,14 @@ func _boat() -> void:
 		return
 	print("BIGRIVER B4 the boat at (%.0f, %.0f), %.2f m of water under its middle" % [v.global_position.x, v.global_position.z, float(city.water_at(at.x, at.y)) - _h(at.x, at.y)])
 	var legs: Array = [Vector2(-8335.0, 7950.0)]
-	var end: Vector2 = MIDDLE[MIDDLE.size() - 1]
-	var before: Vector2 = MIDDLE[MIDDLE.size() - 2]
+	var last := 0                                       # (the boat goes up to the map's west edge, x -10049, 120 m short of it: past it the water runs on as the sea's, where a boat is held by the world's edge)
+	for k in MIDDLE.size():
+		if MIDDLE[k].distance_to(Vector2(-10048.9, 5503.9)) < MIDDLE[last].distance_to(Vector2(-10048.9, 5503.9)):
+			last = k
+	var end: Vector2 = MIDDLE[last]
+	var before: Vector2 = MIDDLE[last - 1]
 	var stop := end + (before - end).normalized() * NORTH_END
-	for k in MIDDLE.size() - 1:
+	for k in last:
 		if MIDDLE[k].distance_to(end) > NORTH_END + 20.0:         # (no place inside the stop's 120 m: the boat turns back there, not at the slope)
 			legs.append(MIDDLE[k])
 	legs.append(stop)
@@ -626,57 +646,67 @@ func _walk_face() -> void:
 
 # ---- B7: the plain deck over the river ---------------------------------------------------------------------------------------------
 func _deck() -> void:
+	await _deck_one("row_4_1", true, 6350.0, -8950.0, -8450.0, "row_4_1 over W2")
+	await _deck_one("col_-6_1", false, -9650.0, 5350.0, 5850.0, "col_-6_1 over W3")
+
+
+## One road's plain deck: `along_x` says which way it runs, `at` the line it runs on, a to b its two ends along it.
+func _deck_one(road: String, along_x: bool, at: float, a_end: float, b_end: float, label: String) -> void:
 	var decked := 0.0
 	var low := INF
 	var spans := 0
 	for way: Dictionary in city.ways.list:
-		if way["name"] != "row_4_1":
+		if way["name"] != road:
 			continue
 		var keys: Array = way["keys"]
 		for n in keys.size() - 1:
 			if city.ways.is_deck(keys[n], keys[n + 1]):
-				var a: Vector3 = city.corner_pos(keys[n])
-				var b: Vector3 = city.corner_pos(keys[n + 1])
-				if a.x > -8951.0 and b.x < -8449.0:
-					decked += absf(b.x - a.x)
+				var pa: Vector3 = city.corner_pos(keys[n])
+				var pb: Vector3 = city.corner_pos(keys[n + 1])
+				var ca: float = pa.x if along_x else pa.z
+				var cb: float = pb.x if along_x else pb.z
+				if ca > a_end - 1.0 and cb < b_end + 1.0:
+					decked += absf(cb - ca)
 					spans += 1
-					low = minf(low, minf(a.y, b.y) - 1.6)
+					low = minf(low, minf(pa.y, pb.y) - 1.6)
 	var legs: Array = []
 	for way in [1.0, -1.0]:              # (both ways, from the land before the deck to the land past it: Codex, the joins were left out)
-		legs.append(await _cross_deck(way))
+		legs.append(await _cross_deck(way, along_x, at, a_end, b_end))
 	var walked: bool = legs[0]["arrived"] and legs[1]["arrived"]
 	var worst: float = minf(legs[0]["worst"], legs[1]["worst"])
 	var most: float = maxf(legs[0]["most"], legs[1]["most"])
 	_say(walked and absf(decked - 500.0) < 1.0 and low > 7.5 and worst > -0.5 and most < 0.6,
-		"B7 row_4_1 over the river on a plain deck: %.0f m of deck in %d spans, %.1f m clear over the water at the least (a boat wants 7.5); a person runs it from 20 m before one end to 20 m past the other: east to (%.0f), %.0f s, west to (%.0f), %.0f s, %.2f to %.2f m against its surface and the land's at the joins" % [
-			decked, spans, low, legs[0]["x"], legs[0]["t"], legs[1]["x"], legs[1]["t"], worst, most])
+		"B7 %s over the river on a plain deck: %.0f m of deck in %d spans, %.1f m clear over the water at the least (a boat wants 7.5); a person runs it from 20 m before one end to 20 m past the other: east to (%.0f), %.0f s, west to (%.0f), %.0f s, %.2f to %.2f m against its surface and the land's at the joins" % [
+			label, decked, spans, low, legs[0]["x"], legs[0]["t"], legs[1]["x"], legs[1]["t"], worst, most])
 
 
 ## A run over row_4_1's deck, east (1) or west (-1), its feet against the road's own height all the way: over the deck the straight line
 ## between its ends, on the land beyond them the land. --bigriver-break=gap (the deck's solid gone) and =block (a 1 m box over it) must FAIL.
-func _cross_deck(way: float) -> Dictionary:
-	var y0: float = city.height(-8950.0, 6350.0)
-	var y1: float = city.height(-8450.0, 6350.0)
-	var start := -8970.0 if way > 0.0 else -8430.0
-	var stop := -8430.0 if way > 0.0 else -8970.0
-	await _put(Vector3(start, city.height(start, 6350.0) + 0.6, 6350.0), Vector3(way, 0, 0))
+func _cross_deck(way: float, along_x: bool, at: float, a_end: float, b_end: float) -> Dictionary:
+	var y0: float = city.height(a_end if along_x else at, at if along_x else a_end)
+	var y1: float = city.height(b_end if along_x else at, at if along_x else b_end)
+	var start := a_end - 20.0 if way > 0.0 else b_end + 20.0
+	var stop := b_end + 20.0 if way > 0.0 else a_end - 20.0
+	var dirv := Vector3(way, 0, 0) if along_x else Vector3(0, 0, way)
+	await _put(Vector3(start, city.height(start, at) + 0.6, at) if along_x else Vector3(at, city.height(at, start) + 0.6, start), dirv)
 	await _wait(1.5)
 	if "--bigriver-break=block" in OS.get_cmdline_user_args():
 		var body := StaticBody3D.new()
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = Vector3(1.0, 1.0, 12.0)
+		box.size = Vector3(1.0, 1.0, 12.0) if along_x else Vector3(12.0, 1.0, 1.0)
 		shape.shape = box
 		body.add_child(shape)
 		main.add_child(body)
-		body.global_position = Vector3(start + way * 14.0, city.height(start + way * 14.0, 6350.0) + 0.5, 6350.0)
+		var bs: float = start + way * 14.0
+		body.global_position = Vector3(bs, city.height(bs, at) + 0.5, at) if along_x else Vector3(at, city.height(at, bs) + 0.5, bs)
 	Input.action_press("move_fwd")
 	Input.action_press("sprint")
 	var got := {"arrived": false, "t": 0.0, "x": 0.0, "worst": INF, "most": -INF}
 	while got["t"] < 140.0:
 		await get_tree().physics_frame
 		got["t"] += 1.0 / 60.0
-		var px: float = me.global_position.x
+		var px: float = me.global_position.x if along_x else me.global_position.z
 		if (px - stop) * way > 0.0:
 			got["arrived"] = true
 			break
@@ -684,14 +714,14 @@ func _cross_deck(way: float) -> Dictionary:
 			for d: Node in main.get_tree().root.find_children("WayDecks", "", true, false):
 				d.get_parent().remove_child(d)
 				d.queue_free()
-		var want: float = lerpf(y0, y1, (px + 8950.0) / 500.0) if px > -8950.0 and px < -8450.0 else float(city.height(px, 6350.0))
+		var want: float = lerpf(y0, y1, (px - a_end) / (b_end - a_end)) if px > a_end and px < b_end else float(city.height(px, at) if along_x else city.height(at, px))
 		var over: float = me.global_position.y - want
 		if me.is_on_floor() or over < -0.5:
 			got["worst"] = minf(got["worst"], over)
 			got["most"] = maxf(got["most"], over)
 	Input.action_release("move_fwd")
 	Input.action_release("sprint")
-	got["x"] = me.global_position.x
+	got["x"] = me.global_position.x if along_x else me.global_position.z
 	return got
 
 
@@ -710,7 +740,10 @@ func _pictures() -> void:
 	cam.far = 4000.0
 	cam.fov = 65.0
 	main.add_child(cam)
-	var views := [["r02_to_the_split", Vector3(-8520.0, 44.0, 6000.0), Vector3(-8730.0, 0.0, 5620.0)],
+	var views := [["r03_the_west_reach", Vector3(-9180.0, 40.0, 5620.0), Vector3(-9500.0, 0.0, 5540.0)],
+		["r03_the_edge", Vector3(-9880.0, 36.0, 5640.0), Vector3(-10180.0, 0.0, 5470.0)],
+		["r03_the_deck", Vector3(-9700.0, 40.0, 5260.0), Vector3(-9650.0, 15.0, 5580.0)],
+		["r02_to_the_split", Vector3(-8520.0, 44.0, 6000.0), Vector3(-8730.0, 0.0, 5620.0)],
 		["r02_the_deck", Vector3(-8990.0, 48.0, 6470.0), Vector3(-8560.0, 16.0, 6330.0)],
 		["r01_up_the_river", Vector3(-8226.0, 30.0, 7660.0), Vector3(-8440.0, 0.0, 6960.0)],
 		["r01_the_bend", Vector3(-8330.0, 38.0, 7290.0), Vector3(-8560.0, 0.0, 6760.0)]]
@@ -766,7 +799,7 @@ func _wait(seconds: float) -> void:
 
 
 func _end() -> void:
-	var want := 4 if "--bigriver-only=ground" in OS.get_cmdline_user_args() else 5 if "--bigriver-only=face" in OS.get_cmdline_user_args() or "--bigriver-only=deck" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=boat" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=swim" in OS.get_cmdline_user_args() else 9))
+	var want := 4 if "--bigriver-only=ground" in OS.get_cmdline_user_args() else 5 if "--bigriver-only=face" in OS.get_cmdline_user_args() else 6 if "--bigriver-only=deck" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=boat" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=swim" in OS.get_cmdline_user_args() else 10))
 	print("OXGATE_BIGRIVER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)

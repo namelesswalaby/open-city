@@ -22,6 +22,12 @@ BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=
 # The ring river, from today's river on the east round the north and down the west: x, z and how wide the water is there. It
 # goes over the highway 430 m north of row_3_1's junction, so the junction stays dry and level. From z 7400 to 8500 it is the
 # course Main's bridge and the riverside park are drawn to (oxgate_slice.md).
+# W3 (card R03): the ring is two lines. RING is the ring from today's river to the split and on south down the big river to the lake; RING_WEST is
+# the big river's west reach, from the map's west edge (and 180 m past it, where the water runs on as the lake does) to the split, the final
+# plan's own places (tools/make_oxgate_bigriver.py, RIVER_BEFORE_SPLIT). RING's indexes 15 and 18 are the tests' made faults: they stay where they are.
+RING_WEST = [(-10221.6, 5453.2, 151.8), (-10192.8, 5461.6, 151.8), (-10144.8, 5475.7, 151.8), (-10096.9, 5489.8, 151.8),
+             (-10048.9, 5503.9, 151.8), (-10000.9, 5518.0, 153.5), (-9953.1, 5532.6, 156.4), (-9905.2, 5546.8, 159.9), (-9856.7, 5559.1, 163.0), (-9807.7, 5569.0, 165.8), (-9758.3, 5577.0, 168.4), (-9708.6, 5582.3, 169.9), (-9658.7, 5584.1, 169.7), (-9608.7, 5582.9, 168.1), (-9558.9, 5579.0, 165.9), (-9509.3, 5572.8, 163.3), (-9460.1, 5563.8, 159.9), (-9411.2, 5553.3, 156.6),
+             (-9362.5, 5542.1, 154.0), (-9314.2, 5529.0, 152.0), (-9266.0, 5515.9, 150.5), (-9217.2, 5504.8, 150.0), (-9168.2, 5494.9, 150.9), (-9118.9, 5486.8, 152.5), (-9069.0, 5483.0, 154.0), (-9019.1, 5483.7, 155.3), (-8969.3, 5488.3, 156.7), (-8920.4, 5498.6, 157.8), (-8873.4, 5515.6, 158.8), (-8828.8, 5538.1, 159.5), (-8787.5, 5566.1, 160.0), (-8772.1, 5578.9, 160.0)]
 RING = [(-1500, 7440, 150), (-1625, 7060, 140), (-1800, 6640, 150), (-1905, 6350, 145), (-2030, 6030, 150), (-2330, 5700, 165), (-2760, 5420, 155),
         (-3250, 5200, 150), (-3640, 5140, 160), (-3960, 5020, 150), (-4100, 4750, 145), (-4260, 4530, 160), (-4780, 4385, 150), (-5400, 4210, 165),
         (-5940, 4170, 175), (-6450, 4315, 150), (-6830, 4520, 150), (-7080, 4750, 145), (-7370, 4985, 160), (-7720, 5090, 150), (-8050, 5215, 145),
@@ -63,6 +69,7 @@ def smooth(line, step=40.0):
 
 
 RIVER = smooth(RING)
+RIVER_WEST = smooth(RING_WEST)
 SEA = smooth(SHORE) + SOUTH[len(SHORE):]
 
 
@@ -95,7 +102,7 @@ def bank(p):
     k = (round(p[0]), round(p[1]))
     if k not in SEEN:
         d = to_line(p, SEA[:-8] if p[1] < 9500 and p[0] > -3500 else SEA)
-        SEEN[k] = min(to_line(p, RIVER), -d if inside(p, SEA) else d)
+        SEEN[k] = min(to_line(p, RIVER), to_line(p, RIVER_WEST), -d if inside(p, SEA) else d)
     return SEEN[k]
 
 
@@ -142,7 +149,7 @@ if BREAK == "wreck":                        # the theme park laid over the railw
 # Home plots of half an acre and more, and the river homes over the main river: (name, polygon).
 PLOTS = [("North-west plots", [(-9560, 3240), (-8900, 3190), (-8170, 3260), (-8140, 3900), (-8230, 4640), (-9050, 4660), (-9590, 4560)]),
          ("Highway plots", [(-7940, 3230), (-7200, 3200), (-6580, 3280), (-6560, 4060), (-6930, 4260), (-7230, 4540), (-7600, 4660), (-7960, 4600)]),
-         ("Far bank plots", [(-9580, 4850), (-8700, 4840), (-8640, 5260), (-8930, 5330), (-8930, 5990), (-8900, 6260), (-9200, 6290), (-9570, 6180)]),   # (R02: its east side drawn back from the river dug to the split, 20 m of dry land at least; W3 draws the rest)
+         ("Far bank plots", [(-9570, 5760), (-9200, 5730), (-8930, 5790), (-8930, 5990), (-8900, 6260), (-9200, 6290), (-9570, 6180)]),   # (R02: its east side drawn back from the river dug to the split, 20 m of dry land at least; R03: its north half, which the west reach now crosses, is dropped (E): the plots stand on the south bank; W3 draws the rest)
          ("Inside the bend", [(-7960, 5390), (-7650, 5290), (-7280, 5150), (-7000, 4900), (-6560, 4860), (-6540, 5290), (-6830, 5330), (-6860, 5640), (-7300, 5690), (-7960, 5600)]),
          ("North meadow plots", [(-6040, 4850), (-5600, 4830), (-4930, 4840), (-4880, 5430), (-5420, 5640), (-6010, 5560), (-6050, 5090)]),
          ("Railway plots", [(-4770, 4870), (-4330, 4880), (-4130, 5160), (-3760, 5290), (-3360, 5350), (-3330, 5760), (-3900, 5820), (-4520, 5660), (-4790, 5400)]),
@@ -279,7 +286,7 @@ def study():
     ok("its curves", min(radii)[0] >= 300, "tightest %d m, by (%.0f, %.0f)" % (min(radii)[0], *min(radii)[1]))
     ok("the works' siding stops short of Viaduct Street", max(p[1] for p in SPUR) < 8720, "%.0f m short" % (8750 - max(p[1] for p in SPUR)))
     park = PLACES[-1][2]
-    lines = [w["run"] for w in G.MAP["ways"]] + [line, RIVER, MAIN]
+    lines = [w["run"] for w in G.MAP["ways"]] + [line, RIVER, RIVER_WEST, MAIN]
     hit = [k for k, r in enumerate(lines) if cuts(r, park + park[:1]) or inside(r[len(r) // 2], park)] + [b for at, b in built if inside((at[0] * 100, at[1] * 100), park)]
     gap = min(math.dist(p, q) for p in edge(park) for q in line)
     ok("the theme park stands clear of road, rail and block", not hit and gap > 60, "the railway passes %.0f m from its fence" % gap)
@@ -374,8 +381,10 @@ def draw(g, line, br):
         d.polygon([Q(p) for p in smooth(q + q[:1])], fill=(236, 226, 120))
     d.line([Q(p) for p in SEA[:len(SEA) - 8]], fill=BANK, width=int(90 * K * S))
     band(RIVER, 90, BANK)
+    band(RIVER_WEST, 90, BANK)
     d.polygon([Q(p) for p in SEA], fill=WATER)
     band(RIVER, 0, WATER)
+    band(RIVER_WEST, 0, WATER)
     band([p for p in MAIN if p[1] > 1000], 60, WATER)
     d.rectangle([*Q(P.PARK[:2]), *Q(P.PARK[2:])], fill=KIND["park"])
     for n, k, q in PLACES:
