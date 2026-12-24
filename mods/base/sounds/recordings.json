@@ -1,7 +1,6 @@
 {
   "_about": "The sounds of the base game that are recordings, not made by a script. tools/sounds.py reads this (recordings()): the makers (tools/make_step_sounds.py and the others) leave a file named here alone, tools/sound_files.py writes each one's line in docs/credits.md from its source, and docs/sounds.md says it is a recording. 'sources' is where each came from: who published it, its title, the site and its number there, its licence. 'files' is each file of this mod (a path from the mod's folder): its source, 'at' the seconds into the source where the cut starts, 'seconds' its length, 'gain_db' the gain given to the cut, and 'kind' for a take whose name no stand-in had (tools/sounds.py's kinds). Each cut is the source summed to mono at 44.1 kHz, 16 bits, starting 5 ms before its onset, faded in over 2 ms and out over its last 20 ms; nothing else was done to it. These files are not under the project's own licence; they are used under the Pixabay Content License, which does not allow passing them on as files on their own. To put your own recording in a file's place, replace the file and its line here; to have the stand-in back, take the line out and run the file's maker.",
   "sources": {
-    "6265": {"by": "freesound_community", "title": "concrete footsteps 1", "site": "Pixabay", "id": 6265, "licence": "Pixabay Content License"},
     "6748": {"by": "freesound_community", "title": "stone steps", "site": "Pixabay", "id": 6748, "licence": "Pixabay Content License"},
     "6752": {"by": "freesound_community", "title": "concrete footsteps", "site": "Pixabay", "id": 6752, "licence": "Pixabay Content License"},
     "14897": {"by": "freesound_community", "title": "punch boxing 02wav", "site": "Pixabay", "id": 14897, "licence": "Pixabay Content License"},
@@ -24,10 +23,6 @@
     "sounds/hurt.wav": {"source": "102130", "at": 0.072, "seconds": 0.546, "gain_db": -3.6},
     "sounds/punch.wav": {"source": "14897", "at": 0.047, "seconds": 0.254, "gain_db": 0.7},
     "sounds/splash.wav": {"source": "352021", "at": 0.141, "seconds": 3.744, "gain_db": 4.6},
-    "sounds/steps/step_asphalt_1.wav": {"source": "6265", "at": 0.985, "seconds": 0.331, "gain_db": 19.8},
-    "sounds/steps/step_asphalt_2.wav": {"source": "6265", "at": 1.643, "seconds": 0.288, "gain_db": 16.2},
-    "sounds/steps/step_asphalt_3.wav": {"source": "6265", "at": 2.101, "seconds": 0.244, "gain_db": 19.1},
-    "sounds/steps/step_asphalt_4.wav": {"source": "6265", "at": 6.09, "seconds": 0.256, "gain_db": 7.5, "kind": "one-shot: step"},
     "sounds/steps/step_grass_4.wav": {"source": "291984", "at": 0.026, "seconds": 0.382, "gain_db": 9.9, "kind": "one-shot: step"},
     "sounds/steps/step_pavement_1.wav": {"source": "6752", "at": 7.985, "seconds": 0.23, "gain_db": 1.4},
     "sounds/steps/step_pavement_2.wav": {"source": "6752", "at": 11.97, "seconds": 0.391, "gain_db": -0.2},
