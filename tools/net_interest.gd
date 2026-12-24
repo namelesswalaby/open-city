@@ -255,4 +255,4 @@ func _host() -> void:
 		"PASS" if n3 else "FAIL", near.get("at", {}).size(), READ, AFTER, off.size(), OFF, worst, glide, GLIDE_MOST, near.get("glider", ""), (": " + ", ".join(off.slice(0, 5))) if not off.is_empty() else ""])
 	failed += 0 if n3 else 1
 	print("NETINTEREST: PASS" if failed == 0 else "NETINTEREST: FAIL (%d)" % failed)
-	main.get_tree().quit(0)
+	main.get_tree().quit(0 if failed == 0 else 1)

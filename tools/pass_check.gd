@@ -95,4 +95,4 @@ func _run() -> void:
 	_check(offset > 2.6 and nearest>2.5 and hp==car.health,"passes the obstacle undamaged, nearest centres %.2f"%nearest)
 	_check(end.dot(along)>30 and absf(end.dot(side))<1.6 and me.self_drive!=null,"back in the through lane")
 	print("PASSING: ", "PASS" if failures == 0 else "FAIL")
-	main.quit_quietly()
+	main.quit_quietly(0 if failures == 0 else 2)

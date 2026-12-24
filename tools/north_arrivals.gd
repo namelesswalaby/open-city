@@ -43,7 +43,7 @@ func run(m: Node) -> void:
 	else:
 		await _solo()
 	print("NORTH ARRIVALS: ", "PASS" if failures==0 else "FAIL (%d)"%failures)
-	await main.quit_quietly()
+	await main.quit_quietly(0 if failures==0 else 1)
 
 ## Item 615: the route card's end. In a car on the way in (z -1500) the card says "Exit right" and nothing is
 ## pinned; past z -1130 the route is over, the Plat's race flags are pinned on the map and the card says what
