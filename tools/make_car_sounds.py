@@ -15,14 +15,22 @@ Run:  python tools/make_car_sounds.py
 
 Loops are peak -6 dBFS, the crashes -1 dBFS. All mono, 44.1 kHz, 16 bit.
 """
-import math, os, random, struct, wave
+import math, os, random, struct, sys, wave
 
 RATE = 44100
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "base", "sounds")
+# A stand-in that has been swapped for a recording (named in mods/base/sounds/recordings.json) is left
+# alone. To have the stand-in back, take the file's line out of that list and run this again.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sounds as S  # noqa: E402
+RECORDED = S.recordings()
 TAU = 2.0 * math.pi
 
 
 def save(name, samples, peak):
+    if "mods/base/sounds/" + name in RECORDED:
+        print("%-12s kept (a recording: mods/base/sounds/recordings.json)" % name)
+        return
     top = max(abs(s) for s in samples) or 1.0
     g = peak / top
     frames = bytearray()

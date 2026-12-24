@@ -25,7 +25,7 @@ Where each sound is named:
   Heartbeat  heartbeat.wav (hud/hurt.json "low_sound"): one lub-dub, played flat over and
             over while your health is low, quicker and louder the lower it is. There is
             no health bar in the base game, so this and the red edges say how hurt you are.
-            Made by tools/make_sounds.py.
+            A recording now (recordings.json); tools/make_sounds.py makes the stand-in.
 
   Fire      fire.wav is a vehicle alight: a loop, played from the car for as long as it
             burns (about six seconds, then explosion.wav). It must loop without a click.

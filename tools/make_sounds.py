@@ -11,6 +11,11 @@ ONLY = sys.argv[1:]
 
 RATE = 44100
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "base", "sounds")
+# A stand-in that has been swapped for a recording (named in mods/base/sounds/recordings.json) is left
+# alone. To have the stand-in back, take the file's line out of that list and run this again.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sounds as S  # noqa: E402
+RECORDED = S.recordings()
 
 
 def render(seconds, crack, crack_decay, thump_hz, thump, thump_decay, tail, tail_decay, lowpass, seed):
@@ -223,6 +228,9 @@ def heartbeat(seconds, seed, peak_db=-3.0):
 
 def save(name, data):
     if ONLY and name not in ONLY:
+        return
+    if "mods/base/sounds/" + name in RECORDED:
+        print("kept", name, "(a recording: mods/base/sounds/recordings.json)")
         return
     os.makedirs(OUT, exist_ok=True)
     with wave.open(os.path.join(OUT, name), "wb") as w:
