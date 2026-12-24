@@ -25,6 +25,13 @@ extends Node
 ## ends BODYHEALTH: PASS or FAIL, the guest BODYHEALTH guest: PASS or FAIL.
 ## Then each player in turn is laid open at the hip and helped up by the other: they live, and only a stump bleeds on.
 ## --bodyhealth-break=unshared (downed not sent to guests) must FAIL.
+##     -- --host --bodyhealth=partner   with   -- --join=127.0.0.1 --bodyhealth=partner   beside it
+## Two officers 1.2 m apart, one put down, on the host and as the guest sees it. The real shotgun and the shooter gone at
+## once: the partner kneels and has them up. The shooter staying: nobody helps while the partner is angry. A wound with
+## nobody to blame: helped at once. Then the host alone: a helper killed, frightened or angered on their knees lets go
+## and another comes, never two at a time; a friend in the street who ran from the shot comes back; and what the asking
+## costs with twelve lying downed. --bodyhealth-break=once (a helper is asked for only as they go down, as it was until
+## 2026-12-23) must FAIL. Ends BODYHEALTH_PARTNER: PASS or FAIL, the guest BODYHEALTH_PARTNER guest: PASS or FAIL.
 
 const FLOOR := 340.0
 const KIND := "base:pedestrian"
@@ -43,6 +50,13 @@ func run(m: Node, mode: String = "") -> void:
 	Rules.set_value("base:bleeding", 1.0)
 	Rules.set_value("base:damage", 1.0)
 	Rules.set_value("base:time_of_day", 13.0)
+	if mode == "partner":
+		Net.no_capture = true
+		if multiplayer.is_server():
+			await _host_partner()
+		else:
+			await _guest_partner()
+		return
 	if mode == "guest":
 		Net.no_capture = true
 		if multiplayer.is_server():
@@ -251,6 +265,244 @@ func _say(ok: bool, what: String) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+
+# --- =partner ------------------------------------------------------------------------------------
+
+func _host_partner() -> void:
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	var waited := 0.0
+	var guest: Node3D = null
+	while guest == null and waited < 60.0:
+		await _wait(0.5)
+		waited += 0.5
+		for p in main.players.get_children():
+			if p != me and p.get("peer_id") != null and int(p.peer_id) != 1:
+				guest = p
+	_say(guest != null, "a guest joined (%.0f s)" % waited)
+	if guest != null:
+		await _wait(3.0)
+		_stage()
+		guest.teleport.rpc_id(int(guest.peer_id), Vector3(12, FLOOR + 1.0, 8))
+		await _wait(2.0)
+		for how in ["gone", "stays", "nobody"]:
+			await _officers(how)
+		for how in ["killed", "frightened", "angered"]:
+			await _let_go(how)
+		await _friend_back()
+		await _asking_costs()
+	Net.share("bodyhealth_done", true)
+	await _wait(1.0)
+	print("BODYHEALTH_PARTNER: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	await _wait(1.0)
+	main.quit_quietly()
+
+
+func _officer(x: float, z: float) -> Node3D:
+	var where := Vector3(x, FLOOR + 0.95, z)
+	var o: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), where), "path": [where], "transient": true})
+	o.set_meta("police_unit", true)
+	return o
+
+
+## Six of the shotgun's pellets to the hips, with nobody to blame and no shot heard: down, nothing laid open.
+func _blameless(who: Node3D) -> void:
+	for i in 6:
+		main.combat.damage(who, float(main.combat.weapons["base:shotgun"]["damage"]), 0, {"weapon": "base:shotgun", "at": who.figure.parts["hips"].global_position, "dir": Vector3.FORWARD})
+
+
+## How many are on the way to somebody or kneeling by them.
+func _helpers(who: Node3D) -> int:
+	return get_tree().get_nodes_in_group("npcs").filter(func(o: Node) -> bool: return o._helping == who and not o.dead).size()
+
+
+## The player whole again, and too well to be put down by the partner's pistol.
+func _keep_up() -> void:
+	main.combat.heal(1)
+	main.combat.health[1] = 100000.0
+
+
+func _officers(how: String) -> void:
+	var victim: Node3D = null
+	var partner: Node3D = null
+	var goes := 0
+	while goes < 10:            # (some are dead of the shot, or laid open and dead in under 3 s: not what this asks)
+		goes += 1
+		victim = _officer(0, 0)
+		partner = _officer(1.2, 0)
+		_keep_up()
+		me.global_position = Vector3(0, FLOOR + 0.05, 3.9)
+		me.velocity = Vector3.ZERO
+		await _wait(0.8)
+		if how == "nobody":
+			_blameless(victim)
+		else:
+			main.combat.shoot("base:shotgun", me.global_position + Vector3.UP * me.shot_height(), victim.figure.parts["hips"].global_position, 1, [me.get_rid()])
+		if victim.downed and victim.figure.opened.is_empty() and victim.lost == "":
+			break
+		await _clear([victim, partner])
+	if how == "gone":
+		me.global_position = Vector3(0, FLOOR + 0.05, 140)
+	if not is_instance_valid(victim) or not victim.downed:
+		_say(false, "an officer was put down (%s)" % how)
+		return
+	Net.share("bodyhealth_pair", [how, str(victim.name), str(partner.name)])
+	var left: float = victim.health
+	var was_angry := false
+	var knelt := false
+	var up := 0.0
+	var most := 0
+	var t := 0.0
+	while t < (8.0 if how == "stays" else 14.0) and is_instance_valid(victim) and not victim.dead and up == 0.0:
+		if how == "stays" and partner.angry <= 0.0 and t > 0.1:
+			break                          # (the fight is over: what follows is not asked here)
+		if how == "stays" and int(t * 60.0) % 30 == 0:
+			_keep_up()
+		was_angry = was_angry or partner.angry > 0.0
+		knelt = knelt or partner.pose == "kneel"
+		most = maxi(most, _helpers(victim))
+		if victim.helped > 0:
+			up = t
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	var lives: bool = is_instance_valid(victim) and not victim.dead
+	match how:
+		"gone":
+			_say(knelt and up > 0.0 and lives and most == 1, "an officer shot down with the shotgun (%.0f health left), the shooter gone at once: the partner kneels (%s) and has them up after %.2f s, alive %s, helpers at once %d" % [left, knelt, up, lives, most])
+		"stays":
+			_say(was_angry and t > 3.0 and not knelt and up == 0.0, "the same with the shooter staying: the partner is angry (%s), does not kneel (%s) and has nobody up (%.2f) in %.1f s of it" % [was_angry, knelt, up, t])
+		"nobody":
+			_say(knelt and up > 1.9 and up < 2.5 and lives and most == 1, "an officer down with nobody to blame: the partner kneels (%s) and has them up after %.2f s, helpers at once %d" % [knelt, up, most])
+	await _wait(1.2)                         # (the guest sees them stand)
+	Net.share("bodyhealth_pair", [])
+	await _wait(0.4)
+	await _clear([victim, partner])
+
+
+## The first helper is killed, frightened or angered on their knees: another comes, and never two at a time.
+func _let_go(how: String) -> void:
+	_keep_up()
+	me.global_position = Vector3(0, FLOOR + 0.05, 140)
+	var victim: Node3D = _officer(0, 0)
+	var two: Array = [_officer(1.2, 0), _officer(-4.0, 0)]
+	await _wait(0.6)
+	_blameless(victim)
+	var t := 0.0
+	var most := 0
+	var first: Node3D = null
+	var let := false
+	var again: Node3D = null
+	while t < 12.0 and not victim.dead and victim.helped == 0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		most = maxi(most, _helpers(victim))
+		for o in two:
+			if o._helping == victim and not o.dead:
+				if first == null:
+					first = o
+				elif o != first and again == null:
+					again = o
+		if first != null and not let and first.pose == "kneel" and first._help_t > 0.5:
+			let = true
+			match how:
+				"killed": main.combat.damage(first, 100000.0, 0, {})
+				"frightened": first.scared = 8.0
+				"angered":
+					first.angry = 8.0
+					first.foe = 1
+	_say(let and again != null and most == 1 and victim.helped == 1 and not victim.dead, "a helper %s on their knees (%s): the other comes (%s) and has them up after %.2f s, helpers at once %d" % [how, let, again != null, t, most])
+	await _clear([victim] + two)
+
+
+## Two friends in the street, one shot with the real shotgun, the shooter gone. The other runs from the shot, and comes
+## back once their fright is over. The one down has three times a person's health, or they would be dead by then.
+func _friend_back() -> void:
+	_keep_up()
+	var hurt: Node3D = null
+	var friend: Node3D = null
+	for go in 8:
+		hurt = await _someone(Vector3(0, 0, 0), {"nerve": 0.5, "temper": 0.5, "party": "bh_street%d" % go})
+		friend = await _someone(Vector3(1.2, 0, 0), {"nerve": 0.5, "temper": 0.3, "party": "bh_street%d" % go})
+		hurt.health = 300.0
+		me.global_position = Vector3(0, FLOOR + 0.05, 3.9)
+		await _wait(0.3)
+		main.combat.shoot("base:shotgun", me.global_position + Vector3.UP * me.shot_height(), hurt.figure.parts["hips"].global_position, 1, [me.get_rid()])
+		if hurt.downed and hurt.figure.opened.is_empty() and hurt.lost == "":
+			break
+		await _clear([hurt, friend])
+	me.global_position = Vector3(0, FLOOR + 0.05, 140)
+	if not is_instance_valid(hurt) or not hurt.downed:
+		_say(false, "somebody in the street was put down")
+		return
+	var ran: bool = friend.scared > 0.0
+	var calm := -1.0
+	var most := 0
+	var t := 0.0
+	while t < 30.0 and is_instance_valid(hurt) and not hurt.dead and hurt.downed:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		most = maxi(most, _helpers(hurt))
+		if calm < 0.0 and friend.scared <= 0.0:
+			calm = t
+	_say(ran and calm > 1.0 and is_instance_valid(hurt) and hurt.helped == 1 and not hurt.dead and most == 1, "a friend in the street runs from the shot (%s), is calm again after %.1f s, comes back and has them up after %.1f s; helpers at once %d" % [ran, calm, t, most])
+	await _clear([hurt, friend])
+
+
+## No verdict: what one step of twelve people lying downed costs, with every one of them asking in it and with none.
+func _asking_costs() -> void:
+	var lying: Array = []
+	for i in 12:
+		lying.append(await _someone(Vector3(-60 + i * 4, 0, -60), {}))
+	for who in lying:
+		_blameless(who)
+	await get_tree().physics_frame
+	lying = lying.filter(func(w: Node3D) -> bool: return w.downed)
+	if lying.is_empty() or lying[0].get("_ask_left") == null:
+		print("BODYHEALTH      what asking costs: nobody asks again here")
+		return
+	var took: Array = []
+	for asks in [false, true]:
+		var from := Time.get_ticks_usec()
+		for go in 200:
+			for who in lying:
+				who._ask_left = 0.0 if asks else 100.0
+				who._downed_step(0.0)
+		took.append((Time.get_ticks_usec() - from) / 200.0)
+	print("BODYHEALTH      %d lying downed among %d people: one step of them all is %.0f millionths of a second with nobody asking, %.0f with every one asking in it (each does once a second)" % [lying.size(), get_tree().get_nodes_in_group("npcs").size(), took[0], took[1]])
+	await _clear(lying)
+
+
+## The guest: each pair as it is on this machine, while the host has it named.
+func _guest_partner() -> void:
+	var waited := 0.0
+	while (main.local_player() == null or not main.in_game) and waited < 60.0:
+		await _wait(0.5)
+		waited += 0.5
+	if main.local_player() == null:
+		get_tree().quit()
+		return
+	_stage()
+	var seen := {}
+	var t := 0.0
+	while not Net.shared.get("bodyhealth_done", false) and t < 170.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		var pair: Array = Net.shared.get("bodyhealth_pair", [])
+		if pair.size() == 3:
+			var s: Dictionary = seen.get_or_add(pair[0], {"down": false, "knelt": false, "up": false})
+			var v: Node = main.entities.get_node_or_null(str(pair[1]))
+			var o: Node = main.entities.get_node_or_null(str(pair[2]))
+			if v != null and o != null:
+				s["down"] = s["down"] or v.downed
+				s["knelt"] = s["knelt"] or o.pose == "kneel"
+				s["up"] = s["up"] or (s["down"] and not v.downed and not v.limp and v.global_basis.y.y > 0.9)
+		await _wait(0.05)
+		t += 0.05
+	print("BODYHEALTH_PARTNER guest: saw %s" % seen)
+	var ok: bool = seen.get("gone", {}).values() == [true, true, true] and seen.get("nobody", {}).values() == [true, true, true] and seen.get("stays", {}).values() == [true, false, false]
+	print("BODYHEALTH_PARTNER guest: %s" % ("PASS" if ok else "FAIL"))
+	await _wait(3.0)
+	get_tree().quit()
 
 
 # --- =guest -------------------------------------------------------------------------------------
