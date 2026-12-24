@@ -578,24 +578,47 @@ SOLID_TOL = 0.001                                 # m: how far a corner may be f
 
 
 def parse_known(data):
-    """[(plain model, ((x0, y0, z0), (x1, y1, z1)), triangles that may be missing, reason)] from painted_solid_known.json.
-    The file's form comes with its own commit: this is the one place to change for it. Read now: a list of entries, or
-    {"entries": [...]}, or {plain: entry}; an entry with "plain" (or "model", "kit"), "box" ([lo, hi] or {"min", "max"},
-    in the plain model's own space, metres), "missing" (or "count", "triangles") and "reason" (or "why")."""
+    """{painting (or plain model when no painting is named): entry} from painted_solid_known.json, one place to change for
+    its form. Push Main Street's form (2026-12-24): a list of {"plain", "painted", "box": [lo, hi], "missing": n, "why"} for a
+    difference inside a box, and {"plain", "painted", "whole": true, "why"} for a painting with a whole solid of its own (a
+    building you walk into, other than its plain one's). Also read: {"entries": [...]}, {plain: entry}, "model"/"kit" for
+    "plain", "count"/"triangles" for "missing", "reason" for "why", a box as {"min", "max"}. An entry is a dict with
+    "whole" (bool), "box", "missing", "why"."""
     rows = data.get("entries", data) if isinstance(data, dict) else data
     if isinstance(rows, dict):
         rows = [dict(v, plain=k) for k, v in rows.items() if not k.startswith("_") and isinstance(v, dict)]
-    out = []
+    out = {}
     for r in rows:
         plain = r.get("plain") or r.get("model") or r.get("kit")
+        key = r.get("painted") or plain
+        why = r.get("why") or r.get("reason") or ""
+        if not key:
+            raise ValueError("an entry without its model: %s" % json.dumps(r)[:120])
+        if r.get("whole") is True:
+            out[key] = {"whole": True, "box": None, "missing": None, "why": why}
+            continue
         box = r.get("box")
         if isinstance(box, dict):
             box = [box.get("min"), box.get("max")]
         count = r.get("missing", r.get("count", r.get("triangles")))
-        if not plain or not box or count is None:
-            raise ValueError("an entry without its model, box or count: %s" % json.dumps(r)[:120])
-        out.append((plain, (tuple(float(v) for v in box[0]), tuple(float(v) for v in box[1])), int(count), r.get("reason") or r.get("why") or ""))
+        if not box or count is None:
+            raise ValueError("an entry without its box or count (or \"whole\": true): %s" % json.dumps(r)[:120])
+        out[key] = {"whole": False, "box": (tuple(float(v) for v in box[0]), tuple(float(v) for v in box[1])), "missing": int(count), "why": why}
     return out
+
+
+def held(copy):
+    """{plain model: reason} of tools/oxgate_painted.py's HOLD (paintings meant to stay off), read from the file itself."""
+    f = os.path.join(copy, "tools", "oxgate_painted.py")
+    if not os.path.isfile(f):
+        return {}
+    for node in ast.parse(open(f, encoding="utf-8", errors="replace").read()).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "HOLD" for t in node.targets):
+            try:
+                return dict(ast.literal_eval(node.value))
+            except ValueError:
+                return {}
+    return {}
 
 
 def plain_of(name, have):
@@ -679,8 +702,7 @@ def m4(copy, rel, owner, brk):
         lines.append("MODELS_BUILT M4: %s is not in this commit: no difference is excused" % KNOWN_SOLID)
     else:
         try:
-            for plain, box, count, why in parse_known(json.load(open(f, encoding="utf-8"))):
-                known[plain] = (box, count, why)
+            known = parse_known(json.load(open(f, encoding="utf-8")))
         except (ValueError, TypeError, KeyError, IndexError) as e:
             faults.append("M4 %s could not be read: %s" % (KNOWN_SOLID, e))
     files = {os.path.basename(g)[:-4]: g for g in glob.glob(os.path.join(copy, "mods", "*", "models", "*.glb"))}
@@ -709,19 +731,35 @@ def m4(copy, rel, owner, brk):
                 lines.append("MODELS_BUILT: made fault: every solid triangle of %s taken out in the copy" % rel(files[n]))
                 break
     judged = 0
+    hold = held(copy)
     for n, plain in pairs:
         a, b = read(plain), read(n)
         if not a or b is None:
             continue                                    # (a plain model with no solid has nothing to keep)
         judged += 1
+        e = known.get(n) or known.get(plain)
+        if e and e["whole"]:                            # a building of its own: excused while it has a solid at all
+            if b:
+                lines.append("MODELS_BUILT M4 excused %s: a whole solid of its own, %d triangles, none of %s's (%s)" % (n, len(b), plain, e["why"]))
+            else:
+                faults.append("M4 %s has no solid at all, and %s names it a whole solid of its own" % (n, KNOWN_SOLID))
+            continue
         gone = lacking(a, b)
         if not gone:
+            continue
+        if plain in hold:                               # on HOLD in tools/oxgate_painted.py: named, never excused, and a fault once placed
+            placed = subprocess.run(["git", "-C", copy, "grep", "-l", "-F", n + ".glb", "HEAD", "--", "mods/*/blocks", "mods/*/maps", "mods/*/sets"],
+                                    capture_output=True, text=True).stdout.strip()
+            if placed:
+                faults.append("M4 %s lacks %d of %s's solid triangles, is on HOLD (%s), and is placed by %s" % (n, len(gone), plain, hold[plain], placed.splitlines()[0]))
+            else:
+                lines.append("MODELS_BUILT M4 held %s: lacks %d of %s's solid triangles; on HOLD in tools/oxgate_painted.py (%s) and placed nowhere" % (n, len(gone), plain, hold[plain]))
             continue
         lo = [min(c[k] for tri in gone for c in tri) for k in range(3)]
         hi = [max(c[k] for tri in gone for c in tri) for k in range(3)]
         where = "x %.2f..%.2f, y %.2f..%.2f, z %.2f..%.2f" % (lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
-        if plain in known:
-            box, count, why = known[plain]
+        if e:
+            box, count, why = e["box"], e["missing"], e["why"]
             out = [tri for tri in gone if not all(box[0][k] - SOLID_TOL <= c[k] <= box[1][k] + SOLID_TOL for c in tri for k in range(3))]
             if len(gone) <= count and not out:
                 lines.append("MODELS_BUILT M4 excused %s: lacks %d of %s's solid triangles, inside the known box (%s)" % (n, len(gone), plain, why))

@@ -88090,6 +88090,16 @@ A string found elsewhere no longer counts for a painted model, and neither does 
 
 **Backlog.** Mark: `--selftest`, `--selftest --break=store`, `--cheap` on main (expect the police garage and the four alley garages), `--cheap --break=solid`. Push Main Street: the json's exact form, to fit `parse_known()`. Emmett: whether own_solid paintings are excused by reading (which would excuse the police garage too) or only through the json.
 
+## Windows WNUM12 (2026-12-24, night): M4 reads painted_solid_known.json's own form, and names a held painting
+
+*Written by Claude, on the PC.*
+
+**What changed** (`tools/check_models_built.py`, M4). `parse_known()` takes the file's form as Push Main Street gave it: `{"plain", "painted", "box": [lo, hi], "missing": n, "why"}` for a difference inside a box, and `{"plain", "painted", "whole": true, "why"}` for a painting that is a building of its own (the bowling alley and the grain elevator, whose painted ones share no solid triangle with their plain ones). A "whole" entry is excused while the painting has a solid at all, and fails when it has none. A painting whose plain model is on HOLD in `tools/oxgate_painted.py` (read from the file: the raised bed, "the painted plants are not good enough") is named as held, never excused, and fails once any block, map or set places it.
+
+**Verified.** M4 on main 360eb18d0 before this (the PC, and Mark's run alike): FAIL (8): police_garage_painted 12, the four alley garages 12 each, kit_raised_bed_painted 28, oxgate_bowling_alley_painted 840, oxgate_grain_elevator_painted 888. `--break=solid` FAIL (Mark). After: see below.
+
+**Version.** not advanced on this branch: tools only.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
