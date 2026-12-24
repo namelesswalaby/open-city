@@ -1,10 +1,11 @@
 extends SceneTree
 ## Measurement, no verdict: which physics steps on the host take 12 ms or more of script, what is in them, and which frames are slow.
-##   LONG_STEPS=stand|drive|swap|warm [LONG_SECS=240] [LONG_BEAMS=own] godot --path . -s res://tools/long_steps.gd -- --host --map=base:region
+##   LONG_STEPS=stand|drive|swap|frames|warm [LONG_SECS=240] [LONG_BEAMS=own] godot --path . -s res://tools/long_steps.gd -- --host --map=base:region
 ## It is asked by the environment, not by a switch, because an unknown switch makes every kept square stale. In a window: a headless run
 ## does not draw, and some of the dearest work is only there with a graphics card.
 ## stand: at Main and Sixth in Oxgate. drive: carried through the town at 14 m/s, not in a car (the streets and the loader see the same).
 ## swap: at the corner, three people taken away every second, as tools/body_shapes.gd does. warm: only until the kept squares are made.
+## frames: stands there too, but reads only the clock once a frame: no timers, no look through the tree. It is the check on the others.
 ## LONG_BEAMS=own: every headlight beam with its own mesh, read back from the card, as before 2026-12-24.
 ## Prints LONG lines. "a car made in this step": core/made_clock.gd, on only here, times each Main.spawn_entity; what was made since the
 ## step before is that step's. A long step is 12 ms or more of all scripts' _physics_process together; a slow frame is 25 ms or more
@@ -99,6 +100,10 @@ func _go() -> void:
 	if how == "warm":
 		main.quit_quietly()
 		return
+	if how == "frames":
+		await _bare()
+		main.quit_quietly()
+		return
 	sys = Split.new()
 	sys.look_steps = 300           # (every 5 s; at its usual 30 the look itself was nearly every slow frame there was)
 	sys.slow_ms = 0.001            # every step is read, and let go here
@@ -124,6 +129,18 @@ func _go() -> void:
 	process_frame.disconnect(_frame)
 	_tell()
 	main.quit_quietly()
+
+
+func _bare() -> void:
+	await _wait(1.0)
+	var start := Time.get_ticks_usec()
+	var was := start
+	while was - start < secs * 1000000.0:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		frames.append((now - was) / 1000.0)
+		was = now
+	print("LONG frames FRAMES %d in %.0f s, nothing timed but the frames: middle %.2f, p99 %.1f, longest %.1f ms; 25 ms or more: %d" % [frames.size(), secs, _mid(frames), _mid(frames, 0.99), _mid(frames, 1.0), frames.filter(func(f): return f >= 25.0).size()])
 
 
 func _take_away() -> void:
