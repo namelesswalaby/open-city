@@ -85914,6 +85914,35 @@ A check and a table (items 621 and 622). No police number was changed, so a play
 
 - `harm_ladder`: bring the levels to their targets. Level 3 first (`aim_damage` in `mods/base/npcs/officer.json`), as it is out by five to seven times in both runs. Levels 5 to 7 want several runs each.
 
+## Iteration 1041 (2026-12-23 19:23): two map checks know the smaller arm's walls, and a correction to Iteration 1012
+
+*Written by Claudia, on the Mac.*
+
+**Correction.** Iteration 1012 (the smaller arm's concrete walls) says `tools/plan_oxgate_town.py --check` passed, and 1013 leans on that. It did not. The check was run while the map file was still the one without the walls; the map was put right afterwards and the check was not run again. From 18:45 today main has had two new red lines, and neither entry named the second:
+
+- `PLAN_TOWN`, "no square already built is wet or lowered": the walls' block at (-21, 80).
+- `CHECK_EARTH`, E3 faces: `oxgate_arm_walls`, a step of 17.5 m over a 2 m face.
+
+Nothing was wrong with the ground. The walls stand on their bank by design, and the face behind the concrete is upright by design. Neither check knew that.
+
+**What a player sees.** Nothing new. No ground, water, road or script of the game is changed.
+
+**What got looser.**
+
+- "No square already built is wet or lowered" lets off four blocks by name: the three walls' blocks and the one that closes a road at the bank. Any other block of the arm's is still caught.
+- "Every road junction is dry, 100 m from water" lets off a road's end where the map has that closing block standing on it, and only if no other road ends there. No road is closed on main yet; this is for the arm's next piece.
+- E3 no longer measures how tall the step is behind the arm's walls.
+
+**What got stricter.** In its place E3 asks that every place along the walled cut's line, one each 2 m, has a wall's block standing on its square: 927 of 927 today. A place without one is measured as before.
+
+**Verified.** `PLAN_TOWN: PASS`. `CHECK_EARTH` is back to the red lines it had before the arm, and `oxgate_arm_walls` passes. Three new made faults, each FAIL for its own reason: `--break=wetblock` (another block of the arm's in the water), `--break=bankroad` (a road nobody closed ends 64 m from the water) and `--break=unwalled --on=oxgate_arm_walls` (one wall's block taken away: 76 places without one, a step of 14.7 m). `PLAN_TOWN` was also run on the arm's next piece, with two roads closed at the bank: PASS. Load check: `LOAD fixed=311 roaming=77`
+
+**Not verified.** Nothing in a window: there is nothing to see.
+
+**So that it does not happen again.** The script that lands the arm's pieces makes the map first and then runs both checks, on the very files that are pushed.
+
+**Backlog.** Unchanged: the arm's next piece is the dig to (-2439, 5693).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

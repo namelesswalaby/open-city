@@ -4,7 +4,7 @@ today's region.json. A drawing and numbers: nothing in the game reads it. x is e
 
     python tools/plan_oxgate_town.py            the checks (PLAN_TOWN: PASS or FAIL)
     python tools/plan_oxgate_town.py --draw     and art/map/oxgate_town.png
-    --break=junction | rail | shore | park | pinch | gap | path | far | wreck | mirror     made faults, each must FAIL
+    --break=junction | rail | shore | park | pinch | gap | path | far | wreck | mirror | wetblock | bankroad     made faults, each must FAIL
 """
 import math
 import os
@@ -211,6 +211,14 @@ def bridges(g):
     return out
 
 
+ARM_CLOSED = "base:oxgate_arm_closed"
+ARM_BLOCKS = {ARM_CLOSED, "base:oxgate_arm_walls_north", "base:oxgate_arm_walls_mid", "base:oxgate_arm_walls_south"}
+if BREAK == "wetblock":                     # a later block of the arm's, not one of the four, stands in its water
+    G.MAP["cells"].append({"at": [-21, 80], "block": "base:oxgate_arm_later"})
+if BREAK == "bankroad":                     # a road nobody has closed ends 64 m from the water (or meets one that is closed there)
+    G.MAP["ways"].append({"name": "made on purpose", "kind": "road", "lanes": 2, "run": [[-2050, 6350], [-2250, 6350]]})
+
+
 def study():
     bad = []
 
@@ -220,8 +228,9 @@ def study():
             bad.append(name)
     g = Ground(1.0)
     moved = {k for k, h in g.moved.items() if h < G.Ground.old(*k) - 0.01}
-    # (the river's own blocks stand on its bank by design: its bridge and its stair, tools/make_oxgate_river.py)
-    built = [(tuple(c["at"]), c["block"]) for c in G.MAP["cells"] if not c["block"].startswith("base:oxgate_gorge_")]
+    # (the water's own blocks stand on its bank by design: the gorge's bridge and stair, tools/make_oxgate_river.py; the
+    # smaller arm's walls and the block that closes a road it cuts, tools/make_oxgate_arm.py: these four and no other)
+    built = [(tuple(c["at"]), c["block"]) for c in G.MAP["cells"] if not c["block"].startswith("base:oxgate_gorge_") and c["block"] not in ARM_BLOCKS]
     wet = [(at, b) for at, b in built for i, j in [at] if any((i + a, j + c) in moved for a in (0, 1) for c in (0, 1))]
     ok("no square already built is wet or lowered", not wet, "%d squares on the map" % len(built) if not wet else str(wet[:4]))
     lots = min((bank(p), d) for d, b in W.detail_buildings() for p in b["poly"])
@@ -243,7 +252,11 @@ def study():
     r3 = [b for b in br if b[0] == "row_3_1"]
     east = cuts(next(w["run"] for w in G.MAP["ways"] if w["name"] == "row_3_1"), MAIN)
     ok("row_3_1 crosses water three times", len(r3) == 2 and len(east) == 1, "the ring at " + " and ".join("(%.0f, %.0f)" % b[1] for b in r3) + ", today's river at (%.0f, %.0f)" % tuple(east[0]))
-    ends = [w["run"][k][:2] for w in G.MAP["ways"] for k in (0, -1)] + [p for a in ("row_3_1", "row_4_1", "row_5_1", "row_6_1") for b in ("col_-5_1", "col_-4_2", "col_-3_2", "col_-2_2")
+    # (a road's end the map has closed, the arm's barriers standing on it, is no junction, if it is the only road that ends
+    # there; the end is one corner of the block's square, by its turn)
+    tips = [tuple(w["run"][k][:2]) for w in G.MAP["ways"] for k in (0, -1)]
+    shut = {(c["at"][0] * 100 + dx, c["at"][1] * 100 + dz) for c in G.MAP["cells"] if c["block"] == ARM_CLOSED for dx, dz in [((-50, -50), (50, -50), (50, 50), (-50, 50))[c.get("turn", 0)]]}
+    ends = [p for p in tips if p not in shut or tips.count(p) > 1] + [p for a in ("row_3_1", "row_4_1", "row_5_1", "row_6_1") for b in ("col_-5_1", "col_-4_2", "col_-3_2", "col_-2_2")
            for p in cuts(next(w["run"] for w in G.MAP["ways"] if w["name"] == a), next(w["run"] for w in G.MAP["ways"] if w["name"] == b))]
     j = min((bank(p), round(p[0]), round(p[1])) for p in ends if -9700 < p[0] < -1000 and 3000 < p[1] < 9700)
     ok("every road junction is dry, 100 m from water", j[0] >= 100, "nearest %.0f m, (%d, %d); the highway's with row_3_1 is %.0f m off" % (*j, bank((-6450, 4750))))
