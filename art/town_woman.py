@@ -78,7 +78,7 @@ def f_top(p):
 def f_pelvis(p):
     q = sides(p)
     d = trunk(p, JEANS)
-    return smin(d, egg(q, (.076, .880, -.058), (.084, .088, .066)), .05)
+    return smin(d, egg(q, *BUTTOCK), .05)
 
 
 def f_leg(p):
@@ -145,6 +145,17 @@ N = len(RING)
 HEM = 0.972
 ROWS = [HEM, 1.004, 1.040, 1.080, 1.120, 1.160, 1.200, 1.238, 1.280, 1.330, 1.385, 1.430]          # the jacket's rings, hem to shoulder
 HOLE = ROWS.index(1.330)                                              # the ring under the armhole
+NECK = ((.150, .068, -.094, 0), (.108, .060, -.090, 0), (.068, .046, -.083, .006))      # over the shoulders: half width, front, back, how far it sinks
+DIP = .034                                                            # how far the neckline dips in front
+LAID = .005                                                           # how far the hem stands off the hip
+HANG = 0.0                                                            # metres above the hem over which a long shirt goes over to following the thighs
+SLEEVE = [.060, .110, .185, .255, .292, .334, .380, .465, .566]       # the sleeve's rings, metres down the arm
+SEAT = (1.012, .966, .928, .888, .850)                                # the trousers' rings above the fork
+TUCK = (.966, 1.008)                                                  # where they draw in under the hem
+BUTTOCK = ((.076, .880, -.058), (.084, .088, .066))
+BOOT = (1.06, 1.09, 0.0)                                              # the shoe's width and length, and how far forward it sits
+HAND = 1.0                                                            # the size of the hand
+OPEN = (1.262, .40, .068)                                             # the opening at the neck: its foot, how fast it widens, how wide
 
 
 def run(pts, closed=False):
@@ -172,6 +183,10 @@ def w_trunk(p, arm=0.0):
     w["chest"] *= 1 - n
     w = {k: v * (1 - arm) for k, v in w.items()}
     w["upper" + s] = arm
+    if HANG:
+        low = w_low(p)
+        g = 1 - float(ease(y, HEM + .01, HEM + HANG))
+        w = {k: w.get(k, 0) * (1 - g) + low.get(k, 0) * g for k in {**w, **low}}
     return w
 
 
@@ -181,10 +196,10 @@ def tidy(w):
     return {k: v / t for k, v in w.items()}
 
 
-def on_hip(q, off=.005):
+def on_hip(q):
     """The jacket's edge lies on the jeans: their own surface at that height, and a cloth's thickness out."""
     way = around(RING)
-    return ob.cast(f_low, np.stack([np.zeros(N), q[:, 1], np.full(N, -.004)], 1), way, 0, .30) + way * off
+    return ob.cast(f_low, np.stack([np.zeros(N), q[:, 1], np.full(N, -.004)], 1), way, 0, .30) + way * LAID
 
 
 def top(b):
@@ -198,11 +213,11 @@ def top(b):
         if y == HEM:                                                  # the band grips the hips: up over each hip bone, down in front and behind
             q[:, 1] += -.005 * np.cos(2 * ring) - .003 * np.cos(ring)
             q = on_hip(q)
-        elif y < 1.01:                                                 # and the cloth blouses out a little above it
+        elif y == ROWS[1]:                                               # and the cloth blouses out a little above it
             q[:, 1] += -.003 * np.cos(2 * ring) - .002 * np.cos(ring)
             q = (q + on_hip(q)) / 2
         rows.append(q)
-    for rx, zf, zb, sink in ((.150, .068, -.094, 0), (.108, .060, -.090, 0), (.068, .046, -.083, .006)):      # over the shoulders to the neckline
+    for rx, zf, zb, sink in NECK:      # over the shoulders to the neckline
         a = np.radians(RING)
         z = np.where(np.cos(a) > 0, zf, -zb) * np.cos(a) - .006
         st = np.stack([rx * np.sin(a), np.full(N, 1.40), z], 1)
@@ -217,7 +232,7 @@ def top(b):
         y = y * (1 - back) + soft * back
         q[:, 1] = np.maximum(y, rows[-1][:, 1] + .006)
         if sink:
-            q[:, 1] -= sink + .034 * np.clip(np.cos(a), 0, 1) ** 2      # the shirt's neckline dips in front
+            q[:, 1] -= sink + DIP * np.clip(np.cos(a), 0, 1) ** 2      # the shirt's neckline dips in front
         rows.append(q)
     # the neckline closes on the neck: a last ring lying just under her skin, so no daylight shows between cloth and neck
     q = rows[-1]
@@ -261,11 +276,10 @@ def sleeve(b, ids):
     P0 = np.array([b.p[i] for i in loop])
     grid, pts = [loop], [P0]
     side, back = unit(V(1, 0, 0) - UP * UP[0]), V(0, 0, -1)
-    t_all = [.060, .110, .185, .255, .292, .334, .380, .465, .566]
     first = P0 - S
     a0 = np.unwrap(np.arctan2(first @ back, -(first @ side)))
     even = np.arange(10) * 2 * math.pi / 10
-    for i, t in enumerate(t_all):
+    for i, t in enumerate(SLEEVE):
         bend = float(ease(t, .24, .38))
         ax = unit(UP * (1 - bend) + FO * bend)
         c = S + UP * t if t <= .31 else E + FO * (t - .31)
@@ -318,15 +332,12 @@ def w_low(p):
     return {"thigh_l": k, "shin_l": 1 - k}
 
 
-SEAT = (1.012, .966, .928, .888, .850)
-
-
 def jeans(b):
     first_p, first_t = len(b.p), len(b.tris)
     pts, grid = [], []
     for y in SEAT:
         q = ob.cast(f_low, np.tile(V(0, y, -.006), (11, 1)), around(COLS), 0, .28)
-        q[:, [0, 2]] *= 1 - .075 * float(ease(y, .966, 1.008))             # inside the jacket's hem
+        q[:, [0, 2]] *= 1 - .075 * float(ease(y, *TUCK))             # inside the jacket's hem
         pts.append(q)
         grid.append(b.add(q, [tidy(w_low(i)) for i in q], "jeans"))
     shared = {g[0] for g in grid} | {g[10] for g in grid}
@@ -341,7 +352,7 @@ def jeans(b):
     for y in ys:
         c = V(HIP[0] + .003, y, .003 if y > .3 else .008)
         st = np.tile(c, (12, 1))
-        f = f_leg if y < .70 else (lambda p: smin(f_leg(p), egg(p, (.076, .880, -.058), (.084, .088, .066)), .05))
+        f = f_leg if y < .70 else (lambda p: smin(f_leg(p), egg(p, *BUTTOCK), .05))
         q = ob.cast(f, st, around(LEG), 0, .14)
         q[:, 0] = np.maximum(q[:, 0], .0035)
         if y < .05:                                                    # the hem dips behind, over the heel
@@ -370,12 +381,12 @@ def boot(b):
     grid, pts = [], []
     x0 = HIP[0]
     for z, h, t, s in rows:
-        z, h = z * 1.09, h * 1.06
+        z, h = z * BOOT[1] + BOOT[2], h * BOOT[0]
         bow = .012 * float(ease(z, .02, .16)) - .010 * float(ease(z, .13, .20))
         q = [V(x0 + bow + a * h, s + (t - s) * k, z) for a, k in ((-.86, 0), (.86, 0), (1.0, .28), (.86, .68), (.38, .97), (-.38, 1.0), (-.86, .68), (-1.0, .28))]
         pts.append(np.array(q))
         grid.append(b.add(q, [tidy({"shoe_l": 1 - .5 * float(ease(i[1], .085, .13)), "shin_l": .5 * float(ease(i[1], .085, .13))}) for i in q], "boot"))
-    z = np.array([r[0] for r in rows]) * 1.09
+    z = np.array([r[0] for r in rows]) * BOOT[1] + BOOT[2]
     v = np.repeat(((z - z[0]) / (z[-1] - z[0]))[:, None], 9, 1)
     u = np.array([[0, .22, .30, .42, .54, .68, .80, .92, 1.0]] * len(rows))
     b.sheet(grid, u, v * .98 + .01, "boot", closed=True)
@@ -390,7 +401,7 @@ def hand(b):
     first_t, first_p = len(b.tris), len(b.p)
     B = R.turn["hand_l"]
     O = W + FO * .004
-    put = lambda q: O + B @ V(*q)                                      # x out from the thigh, y up the arm, z towards the front
+    put = lambda q: O + B @ (V(*q) * HAND)                                      # x out from the thigh, y up the arm, z towards the front
     palm = [(.038, .0190, .0215, 0, -.002), (-.018, .0190, .0290, 0, .000), (-.050, .0175, .0375, .001, .002), (-.082, .0150, .0405, .000, .001), (-.098, .0125, .0395, -.002, .000)]
     grid = []
     for y, tx, tz, ox, oz in palm:
@@ -577,7 +588,12 @@ SKIN, SKIN_DARK, BLUSH = "#cc9773", "#9a6249", "#c4705f"
 HAIR_C, HAIR_LIGHT = "#33201a", "#80563a"
 CLOTH, CLOTH_DARK, THREAD = "#a87642", "#74502c", "#d0a878"
 TEE, DENIM, DENIM_LIGHT, DENIM_DARK, GOLD = "#e6dfcc", "#3f5a86", "#7f9bbf", "#273a5c", "#b98b4c"
-LEATHER, SOLE = "#4b2e1f", "#1c1512"
+LEATHER, SOLE, WELT, TOE = "#4b2e1f", "#1c1512", "#8a6a4a", "#7a5236"
+SHADE = .60                                                           # the most a sleeve or a hem is darkened
+NAPE = 0.0                                                            # behind the ears the scalp is hair-coloured down to here
+FACE = dict(blush=1.0, lash=.95, lash_wide=.0011, open=.0060, shut=.0036, brow=[(-.0215, .1368), (-.0120, .1398), (.0010, .1418), (.0125, .1405), (.0215, .1362)],
+            brow_wide=[.0046, .0044, .0012], brow_colour="#33201a", iris=("#2e1d12", "#6a4a2a", "#8c6a3a"), lips=("#a2554f", "#b4665c", "#d79486"), lip=(.0052, .0082, .92),
+            stubble=0.0, stubble_colour="#4a3a34", lines=0.0)            # what differs from one painted face to the next
 
 
 def f_all(p):
@@ -797,8 +813,8 @@ def paint_face(c, P, N, iu, iv):
     fr = np.clip(fwd / .02, 0, 1)                                                            # only on the front of the head
     c.times(1 + .025 * ob.noise(P, .006, 11))
     c.lay(band(hy, -.2, -.012, .03), SKIN_DARK, .10)                                         # the neck, a little deeper
-    c.lay(fr * oval(ax, hy, .046, .087, .030, .024, 1.6), BLUSH, .30)                        # cheeks
-    c.lay(fr * oval(x, hy, 0, .090, .012, .010, 1.5), BLUSH, .16)                            # the nose's end
+    c.lay(fr * oval(ax, hy, .046, .087, .030, .024, 1.6), BLUSH, .30 * FACE["blush"])                        # cheeks
+    c.lay(fr * oval(x, hy, 0, .090, .012, .010, 1.5), BLUSH, .16 * FACE["blush"])                            # the nose's end
     c.lay(fr * oval(ax, hy, .0335, .121, .026, .017, 1.3), SKIN_DARK, .30)                   # the sockets
     c.lay(fr * oval(ax, hy, .0335, .108, .020, .008, 1.5), "#9a6a5c", .22)                   # under the eyes
     c.lay(fr * oval(x, hy, 0, .168, .050, .028, 1.6), "#e2b592", .30)                        # the forehead catches light
@@ -813,42 +829,53 @@ def paint_face(c, P, N, iu, iv):
         ex = (x * sgn - .0335)                                                               # + towards the ear
         k = np.clip(1 - (ex / .0142) ** 2, 0, 1)
         tilt = ex * .10
-        up_ = .1178 + tilt + .0060 * k ** .75
-        lo_ = .1178 + tilt - .0036 * k ** .9
+        up_ = .1178 + tilt + FACE["open"] * k ** .75
+        lo_ = .1178 + tilt - FACE["shut"] * k ** .9
         eye = fr * (k > 0) * np.clip((up_ - hy) / .0007 + .5, 0, 1) * np.clip((hy - lo_) / .0007 + .5, 0, 1)
         c.lay(eye, "#e9e2d8")
         c.lay(eye * np.clip(np.abs(ex) / .0142, 0, 1) ** 2, "#b9a79c", .55)
         ix, iy = ex + .0006, hy - .1188
         r = np.hypot(ix, iy)
-        c.lay(eye * np.clip((.0061 - r) / .0007 + .5, 0, 1), "#2e1d12")
-        c.lay(eye * np.clip((.0052 - r) / .0007 + .5, 0, 1), "#6a4a2a")
-        c.lay(eye * np.clip((.0052 - r) / .0007 + .5, 0, 1) * np.clip(-iy / .004 + .3, 0, 1), "#8c6a3a", .6)
+        c.lay(eye * np.clip((.0061 - r) / .0007 + .5, 0, 1), FACE["iris"][0])
+        c.lay(eye * np.clip((.0052 - r) / .0007 + .5, 0, 1), FACE["iris"][1])
+        c.lay(eye * np.clip((.0052 - r) / .0007 + .5, 0, 1) * np.clip(-iy / .004 + .3, 0, 1), FACE["iris"][2], .6)
         c.lay(eye * np.clip((.0024 - r) / .0006 + .5, 0, 1), "#0e0907")
         c.lay(eye * np.clip(1 - (up_ - hy) / .0026, 0, 1), "#3a2a22", .55)                   # the lid's shadow
         c.lay(eye * oval(ix * sgn, iy, .0020, .0022, .0013, .0013, .5), "#ffffff", .85)
-        lash = fr * (ex > -.0150) * (ex < .0172) * band(hy - (.1178 + tilt + .0060 * np.clip(1 - (np.clip(ex, -.0142, .0142) / .0142) ** 2, 0, 1) ** .75 - np.clip(ex - .0142, 0, 1) * -.25),
-                                                         -.0003, .0011 + .0007 * np.clip(ex / .0142 + .5, 0, 1.4), .0006)
-        c.lay(lash, "#1d120d", .95)
+        lash = fr * (ex > -.0150) * (ex < .0172) * band(hy - (.1178 + tilt + FACE["open"] * np.clip(1 - (np.clip(ex, -.0142, .0142) / .0142) ** 2, 0, 1) ** .75 - np.clip(ex - .0142, 0, 1) * -.25),
+                                                         -.0003, FACE["lash_wide"] + .0007 * np.clip(ex / .0142 + .5, 0, 1.4), .0006)
+        c.lay(lash, "#1d120d", FACE["lash"])
         c.lay(fr * (k > 0) * band(hy - lo_, -.0009, .0001, .0006) * np.clip(ex / .0142 + .6, 0, 1), "#5a3a2e", .55)
-        crease = .1178 + tilt + .0060 * k ** .75 + .0034 + .0010 * k
+        crease = .1178 + tilt + FACE["open"] * k ** .75 + .0034 + .0010 * k
         c.lay(fr * (np.abs(ex) < .0150) * band(hy - crease, -.0006, .0006, .0012), "#7a4c3c", .50)
         c.lay(fr * (np.abs(ex) < .0140) * band(hy, up_ + .0012, crease - .0006, .001) * (k > 0), "#d9a583", .30)     # the lid itself
         # brows
-        b0 = curve(V(-.0215, .1368), V(-.0120, .1398), V(.0010, .1418), V(.0125, .1405), V(.0215, .1362))
-        wd = np.interp(np.linspace(0, 1, len(b0)), [0, .3, 1], [.0046, .0044, .0012])
+        b0 = curve(*[V(*i) for i in FACE["brow"]])
+        wd = np.interp(np.linspace(0, 1, len(b0)), [0, .3, 1], FACE["brow_wide"])
         m = stroke(ex, hy, b0, wd, .0016) * fr
-        c.lay(m * (.82 + .18 * ob.noise(np.stack([ex * 3, hy, ex * 0], 1), .0012, 13)), "#33201a", .88)
+        c.lay(m * (.82 + .18 * ob.noise(np.stack([ex * 3, hy, ex * 0], 1), .0012, 13)), FACE["brow_colour"], .88)
     # the mouth
     kx = np.clip(1 - (x / .0232) ** 2, 0, 1)
     line = .0522 - .0012 * kx + .0010 * np.exp(-(x / .004) ** 2)
-    upper = line + .0052 * kx ** 1.1 + .0013 * np.exp(-((ax - .0058) / .0036) ** 2) - .0011 * np.exp(-(x / .0026) ** 2)
-    lower = line - .0082 * np.clip(1 - (x / .0205) ** 2, 0, 1) ** .85
+    upper = line + FACE["lip"][0] * kx ** 1.1 + .0013 * np.exp(-((ax - .0058) / .0036) ** 2) - .0011 * np.exp(-(x / .0026) ** 2)
+    lower = line - FACE["lip"][1] * np.clip(1 - (x / .0205) ** 2, 0, 1) ** .85
     lip = fr * (kx > 0)
     up_m = lip * np.clip((upper - hy) / .0008 + .5, 0, 1) * np.clip((hy - line) / .0008 + .5, 0, 1)
     lo_m = lip * np.clip((line - hy) / .0008 + .5, 0, 1) * np.clip((hy - lower) / .0008 + .5, 0, 1)
-    c.lay(up_m, "#a2554f", .92)
-    c.lay(lo_m, "#b4665c", .92)
-    c.lay(lo_m * oval(x, hy, .001, line - .0038, .0085, .0020, 1.2), "#d79486", .55)
+    if FACE["stubble"]:
+        beard = np.clip((.078 - hy + .55 * np.clip(ax - .030, 0, 1)) / .012, 0, 1) * np.clip((hy + .030) / .025, 0, 1) * np.clip((z - J[2] + .012) / .02, 0, 1)
+        c.lay(beard * (1 - np.clip(up_m + lo_m, 0, 1)) * (.8 + .4 * ob.noise(P, .0016, 17)), FACE["stubble_colour"], FACE["stubble"])
+    if FACE["lines"]:                                                                         # the years: forehead, beside the eyes, nose to mouth
+        q = np.stack([ax, hy], 1)
+        for h0, w0 in ((.160, .8), (.170, 1.0), (.180, .7)):
+            c.lay(fr * band(hy - h0 + .0022 * np.cos(x * 70), -.0008, .0008, .0016) * np.clip(1 - (ax / .042) ** 2, 0, 1), SKIN_DARK, .42 * w0 * FACE["lines"])
+        for a0, b0_ in ((.1235, .1275), (.1185, .1180), (.1135, .1085)):
+            c.lay(fr * lines(q, [V(.0505, a0), V(.0595, b0_)], .0010, .0018), SKIN_DARK, .50 * FACE["lines"])
+        c.lay(fr * lines(q, curve(V(.0165, .0860), V(.0240, .0740), V(.0290, .0600), V(.0290, .0480)), .0022, .0040), SKIN_DARK, .55 * FACE["lines"])
+        c.lay(fr * lines(q, curve(V(.0190, .1080), V(.0300, .1030), V(.0430, .1070)), .0016, .0035), SKIN_DARK, .55 * FACE["lines"])
+    c.lay(up_m, FACE["lips"][0], FACE["lip"][2])
+    c.lay(lo_m, FACE["lips"][1], FACE["lip"][2])
+    c.lay(lo_m * oval(x, hy, .001, line - .0038, .0085, .0020, 1.2), FACE["lips"][2], .55 * FACE["lip"][2] / .92)
     c.lay(lip * band(hy - line, -.0006, .0006, .0005) * (ax < .0240), "#4a2220", .9)
     c.lay(fr * oval(ax, hy, .0240, .0520, .0030, .0022, 1.0), SKIN_DARK, .45)                # the corners
     c.lay(fr * oval(x, hy, 0, lower.min() - .0048, .014, .0036, 1.4), SKIN_DARK, .28)        # under the lower lip
@@ -858,7 +885,7 @@ def paint_face(c, P, N, iu, iv):
     lim = np.array(EDGE.at(np.clip(hy, -.1, .26)))[0]
     c.lay(np.clip((ang - lim + 5) / 5, 0, 1) * (hy > -.02), HAIR_C)
     c.lay(np.clip((ang - lim + 14) / 9, 0, 1) * (hy > -.02), HAIR_C, .35)                    # a soft edge
-    c.lay((hy > .198) | ((fwd < -.03) & (hy > .0)), HAIR_C)
+    c.lay((hy > .198) | ((fwd < -.03) & (hy > NAPE)), HAIR_C)
     return c
 
 
@@ -876,6 +903,11 @@ def paint_hair(c, P, N, iu, iv):
     c.lay(part, "#8a6450", .6)
     c.lay(iv > .93, "#150d0a", .45)                                                           # its underside
     return c
+
+
+def paint_other(isle, P, N, iu, iv):
+    """An island only one person has (a man's ears)."""
+    return ob.Coat(len(P), "#6b4a2e")
 
 
 def paint(b, ss=2):
@@ -899,8 +931,8 @@ def paint(b, ss=2):
             fold[s] = ob.folds(sides(p), jc) * (1.0 + .5 * ob.noise(p, .09, 21))
             if isle == "top":
                 x, y, z = p.T
-                half = np.clip((y - 1.262) * .40, 0, .068)
-                fold[s] *= 1 - (z > 0) * (y > 1.262) * (np.abs(x) < half + .004)
+                half = np.clip((y - OPEN[0]) * OPEN[1], 0, OPEN[2])
+                fold[s] *= 1 - (z > 0) * (y > OPEN[0]) * (np.abs(x) < half + .004)
         elif isle in ("leg", "seat"):
             c = paint_denim(ob.Coat(len(s), DENIM), p, n, isle, iu, iv)
             fold[s] = ob.folds(sides(p), dc) * (1.0 + .5 * ob.noise(p, .09, 22))
@@ -918,15 +950,15 @@ def paint(b, ss=2):
             c = ob.Coat(len(s), LEATHER)
             c.times(1 + .08 * ob.noise(p, .01, 41))
             c.lay(np.clip((.013 - p[:, 1] + .06 * np.clip(-p[:, 2] - .03, 0, 1)) / .002 + .5, 0, 1), SOLE)
-            c.lay(band(p[:, 1], .013, .017, .001), "#8a6a4a", .5)
-            c.lay(np.clip(n[:, 1], 0, 1) ** 2 * (p[:, 2] > .08), "#7a5236", .45)
+            c.lay(band(p[:, 1], .013, .017, .001), WELT, .5)
+            c.lay(np.clip(n[:, 1], 0, 1) ** 2 * (p[:, 2] > .08), TOE, .45)
         else:
-            c = ob.Coat(len(s), "#6b4a2e")
+            c = paint_other(isle, p, n, iu, iv)
         out[s] = c.c
     ao = occlusion(P, N)
     arm = np.isin(K, [names.index(i) for i in ("top", "sleeve")])
     ao[K == names.index("hair")] = np.minimum(ao[K == names.index("hair")], .55)
-    ao[arm] = np.minimum(ao[arm], .60)                                 # an armpit opens when she sits or reaches: shade, not a black hole
+    ao[arm] = np.minimum(ao[arm], SHADE)                                 # an armpit opens when she sits or reaches: shade, not a black hole
     cloth = np.isin(K, [names.index(i) for i in ("top", "sleeve", "leg", "seat", "boot")])
     skin = np.isin(K, [names.index(i) for i in ("face", "hand")])
     k = (1 - np.where(skin, .38, .55) * ao) * (.80 + .20 * (.5 + .5 * N[:, 1])) * 1.06
@@ -939,7 +971,7 @@ def paint(b, ss=2):
     return img.reshape(b.H, ss, b.W, ss, 3).mean((1, 3))
 
 
-if __name__ == "__main__":
+def main():
     b = build()
     gone = b.cull(hidden)
     b.arrays()
@@ -949,3 +981,7 @@ if __name__ == "__main__":
     print("OC_BUILD %s: %d triangles, %d points, %d hidden ones dropped, %s" % (NAME, len(b.T), len(b.P), gone, by))
     import oc_person_out
     oc_person_out.finish(b, sys.modules[__name__])
+
+
+if __name__ == "__main__":
+    main()
