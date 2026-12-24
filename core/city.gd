@@ -190,10 +190,19 @@ const FAR_SKIRT := 14.0
 # its edges, measured at FAR_SKIRT_SAMPLES places on each, FAR_SKIRT_MARGIN further (_far_skirt_for).
 const FAR_SKIRT_SAMPLES := 24
 const FAR_SKIRT_MARGIN := 2.0
+# An earthwork's water seen from far off: a far square of open country an earthwork reaches into, whose real
+# ground lies under the water there where its four corners' sheet stands over it (Oxgate's big river, 150 m wide
+# between corners 100 m apart, showed as dry land from afar), is drawn from the real ground on a lattice
+# FAR_CUT_STEP metres apart instead (_far_cut), so the water's sheet shows through. tools/far_water.gd checks it.
+const FAR_CUT_STEP := 10.0
 
 var main: Node
 var far_skirt := FAR_SKIRT    # how deep the far squares' skirts are, as built (FAR_SKIRT; 0 with --far-skirt-fault)
 var far_skirt_of: Dictionary = {}     # Vector2i far square -> its skirt's depth where an earthwork made it deeper than far_skirt (tools/haze.gd reads it)
+var far_cut: Dictionary = {}          # Vector2i far square -> true: drawn from the real ground because an earthwork's water lies in it (_far_cut_points; tools/far_water.gd)
+var _far_cut_looked := 0             # far squares whose real ground was looked at for it, and how long that took
+var _far_cut_usec := 0
+var _far_cut_off := false             # --far-cut-off: no square is (tools/far_water.gd's FW1 must FAIL)
 var _far_skirt_earth := true          # false with --far-skirt-fault=earth: no square's skirt is made deeper (tools/haze.gd's seam must FAIL at the quarry)
 var shell_within := 240.0        # a block this close to a player has its ground and buildings built (the rule "View distance" sets it)
 var shell_beyond := 290.0        # ...and they are taken down beyond this
@@ -298,6 +307,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	bake = not "--bake=off" in OS.get_cmdline_user_args()
 	far_skirt = 0.0 if "--far-skirt-fault" in OS.get_cmdline_user_args() else FAR_SKIRT     # (tools/haze.gd: with no skirt its seam check must FAIL)
 	_far_skirt_earth = not "--far-skirt-fault=earth" in OS.get_cmdline_user_args()
+	_far_cut_off = "--far-cut-off" in OS.get_cmdline_user_args()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bake-dir="):
 			Baked.tag = a.get_slice("=", 1)
@@ -3399,6 +3409,82 @@ func _bank_sheet(verts: PackedVector3Array, k: Vector2i, level: float) -> void:
 			_bank_triangle(verts, level, p[a], p[i+21], p[a+21])
 
 
+## Far square k's real ground on the FAR_CUT_STEP lattice, its edges included, when an earthwork reaches into it and
+## that ground is under the water (`wet`) somewhere the four corners' sheet (`top`, two triangles a b c and a c d)
+## stands over it; [] otherwise, and the square is drawn from its corners as before.
+func _far_cut_points(k: Vector2i, top: Array, wet: float) -> PackedVector3Array:
+	if _far_cut_off or earth == null or not earth.touch.has(k) \
+			or not earth.may_go_under(Rect2((k.x - 0.5) * cell_size, (k.y - 0.5) * cell_size, cell_size, cell_size), wet):
+		return PackedVector3Array()
+	var began := Time.get_ticks_usec()
+	_far_cut_looked += 1
+	var n := int(cell_size / FAR_CUT_STEP)
+	var a: Vector3 = top[0]
+	var b: Vector3 = top[1]
+	var c: Vector3 = top[2]
+	var d: Vector3 = top[3]
+	# Looked for first every second place of the lattice (FAR_CUT_STEP x 2 apart), to stop at the first: most of the
+	# squares an earthwork reaches into have no water hidden in them, and the real ground is dear to work out.
+	var hidden := false
+	for j in range(0, n + 1, 2):
+		for i in range(0, n + 1, 2):
+			var u := float(i) / n
+			var v := float(j) / n
+			if height(a.x + u * cell_size, a.z + v * cell_size) < wet:
+				var sheet := (a.y + u * (b.y - a.y) + v * (c.y - b.y)) if u >= v else (a.y + u * (c.y - d.y) + v * (d.y - a.y))
+				if sheet > wet:
+					hidden = true
+					break
+		if hidden:
+			break
+	if not hidden:
+		_far_cut_usec += Time.get_ticks_usec() - began
+		return PackedVector3Array()
+	var points := PackedVector3Array()
+	for j in n + 1:
+		for i in n + 1:
+			var x := a.x + float(i) / n * cell_size
+			var z := a.z + float(j) / n * cell_size
+			points.append(Vector3(x, height(x, z), z))
+	_far_cut_usec += Time.get_ticks_usec() - began
+	far_cut[k] = true
+	return points
+
+
+## Far square k drawn from its real ground (_far_cut_points), coloured as the far sheet colours it, with a skirt of
+## far_skirt round its edges as every far square has.
+func _far_cut(k: Vector2i, points: PackedVector3Array, wet: float, sand: Color, own: Color, verts: PackedVector3Array,
+		normals: PackedVector3Array, colours: PackedColorArray, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
+	var n := int(cell_size / FAR_CUT_STEP)
+	var w := n + 1
+	var first := verts.size()
+	var middle := Vector2(k) * cell_size
+	for j in w:
+		for i in w:
+			var q := j * w + i
+			var p := points[q]
+			var dx := points[q + int(i < n)] - points[q - int(i > 0)]
+			var dz := points[q + w * int(j < n)] - points[q - w * int(j > 0)]
+			verts.append(p)
+			normals.append(dz.cross(dx).normalized())
+			colours.append((sand.darkened(clampf((wet - p.y) / 4.0, 0.0, 1.0) * 0.5) if p.y < wet + 1.2 else own).srgb_to_linear())
+			uvs.append(middle)
+			if i < n and j < n:
+				var a := first + q
+				indices.append_array([a, a + 1, a + w + 1, a, a + w + 1, a + w])
+	for edge in [[0, 1], [n, w], [w * w - 1, -1], [w * n, -w]]:
+		for i in w:
+			var a: int = first + edge[0] + i * edge[1]
+			var b := verts.size()
+			verts.append(verts[a] - Vector3.UP * far_skirt)
+			normals.append(normals[a])
+			colours.append(colours[a])
+			uvs.append(middle)
+			if i > 0:
+				var c: int = a - edge[1]
+				indices.append_array([c, a, b, c, b, b - 1, c, b, a, c, b - 1, b])
+
+
 ## The four uncut corners can conceal an entire finger of the reservoir.
 ## Use the very same triangles in the distant ground and in the clipped sheet.
 func _far_bank(k: Vector2i, wet: float, sand: Color, own: Color, verts: PackedVector3Array,
@@ -3620,6 +3706,11 @@ func _build_far_country() -> void:
 						_far_bank(k, wet, sand, own, verts, normals, colours, uvs, indices)
 						squares += 1
 						continue
+					var cut := _far_cut_points(k, top, wet)
+					if not cut.is_empty():
+						_far_cut(k, cut, wet, sand, own, verts, normals, colours, uvs, indices)
+						squares += 1
+						continue
 					var middle := Vector2(i * cell_size, j * cell_size)
 					var tints: Array = []
 					for corner: Vector3 in top:
@@ -3664,6 +3755,9 @@ func _build_far_country() -> void:
 			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(piece)
 	stats["far_country_squares"] = squares
+	stats["far_cut_squares"] = far_cut.size()      # of them drawn from the real ground for an earthwork's water (_far_cut)
+	stats["far_cut_looked"] = _far_cut_looked
+	stats["far_cut_ms"] = _far_cut_usec / 1000
 	stats["far_country_lands"] = lands_shown      # squares drawn in their land's own colour
 	stats["far_ring_pieces"] = _build_far_ring(holder, land, sand)
 	stats["far_country_ms"] = Time.get_ticks_msec() - began
