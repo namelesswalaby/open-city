@@ -24,8 +24,8 @@ extends Node
 ##
 ## In a window, --occluders-measure also prints, at each view (E: the four views below), the renderer's draw calls and
 ## frame time with: no culling; culling, without these boxes (the game before them); culling with them.
-## --occluders-shots saves each view's pictures to .test/occluders/. A line PICTURE counts the pixels that differ between no
-## culling and culling with the boxes, beside those that differ between two pictures without culling (the noise).
+## --occluders-shots saves each view's pictures to .test/occluders/. A line PICTURE counts the dots of the picture that change
+## with the boxes, with any culling, and by themselves: eight pictures in turns, the game's clock stopped.
 
 const SquareFade := preload("res://core/square_fade.gd")
 const REACH := 400.0
@@ -369,39 +369,64 @@ func _measure() -> void:
 	cam.queue_free()
 
 
-## The same view with no culling, again with none, and with the boxes: nothing may go missing.
+## The same view with no culling (0), with culling but not these boxes (1) and with them (2), in turns, so that what moved by itself
+## meanwhile (a far square swapped, a plane) is not laid to the boxes: only a dot that is the same in every picture without
+## them and another in every picture with them is theirs. Nothing may go missing.
 func _picture(view: String, vp: Viewport) -> void:
 	var speed := Engine.time_scale
 	Engine.time_scale = 0.0
-	var shots: Array = []
-	for way: int in [0, 0, 2]:
+	var order := [0, 2, 1, 2, 0, 1, 2, 0]
+	var shots: Array = []            # each picture's bytes, RGB
+	var wide := 0
+	for way: int in order:
 		vp.use_occlusion_culling = way > 0
 		occ.set_on(way == 2)
 		for i in 12:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		shots.append(vp.get_texture().get_image())
+		var img := vp.get_texture().get_image()
+		wide = img.get_width()
+		if "--occluders-shots" in OS.get_cmdline_user_args() and shots.size() < 3:
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/occluders"))
+			img.save_png(ProjectSettings.globalize_path("res://.test/occluders/%s_%s.png" % [view.replace(" ", "_").replace(",", ""), ["no_culling", "no_boxes", "boxes"][way]]))
+		img.convert(Image.FORMAT_RGB8)
+		shots.append(img.get_data())
 	Engine.time_scale = speed
-	print("OCCLUDERS PICTURE %s: %d pixels differ with the boxes, %d between two pictures without culling, of %d" % [
-		view, _differ(shots[0], shots[2]), _differ(shots[0], shots[1]), shots[0].get_width() * shots[0].get_height()])
-	if "--occluders-shots" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/occluders"))
-		for i: int in [1, 2]:
-			shots[i].save_png(ProjectSettings.globalize_path("res://.test/occluders/%s_%s.png" % [view.replace(" ", "_").replace(",", ""), ["", "no_culling", "boxes"][i]]))
+	var theirs := _only(shots, order, [2], wide)
+	var culled := _only(shots, order, [1, 2], wide)
+	var moved := 0
+	for i in range(0, (shots[0] as PackedByteArray).size(), 3):
+		if _off(shots[0], shots[shots.size() - 1], i):
+			moved += 1
+	print("OCCLUDERS PICTURE %s: %d dots change with the boxes%s, %d with any culling%s, %d by themselves between the first picture and the last, of %d" % [
+		view, theirs[0], theirs[1], culled[0], culled[1], moved, (shots[0] as PackedByteArray).size() / 3])
 
 
-func _differ(a: Image, b: Image) -> int:
-	var x := a.duplicate() as Image
-	var y := b.duplicate() as Image
-	x.convert(Image.FORMAT_RGB8)
-	y.convert(Image.FORMAT_RGB8)
-	var p := x.get_data()
-	var q := y.get_data()
+## [how many dots are one thing in every picture of the ways listed in `with` and another in all the rest, where they are].
+func _only(shots: Array, order: Array, with: Array, wide: int) -> Array:
+	var ins: Array = []
+	var outs: Array = []
+	for i in order.size():
+		(ins if with.has(order[i]) else outs).append(shots[i])
 	var n := 0
-	for i in range(0, mini(p.size(), q.size()), 3):
-		if absi(p[i] - q[i]) > 8 or absi(p[i + 1] - q[i + 1]) > 8 or absi(p[i + 2] - q[i + 2]) > 8:
+	var where := Rect2i()
+	for i in range(0, (ins[0] as PackedByteArray).size(), 3):
+		if not _off(ins[0], outs[0], i):
+			continue
+		var steady := true
+		for j in range(1, maxi(ins.size(), outs.size())):
+			if (j < ins.size() and _off(ins[0], ins[j], i)) or (j < outs.size() and _off(outs[0], outs[j], i)):
+				steady = false
+				break
+		if steady:
+			var at := Rect2i((i / 3) % wide, (i / 3) / wide, 1, 1)
+			where = at if n == 0 else where.merge(at)
 			n += 1
-	return n
+	return [n, "" if n == 0 else " (within %s)" % where]
+
+
+func _off(p: PackedByteArray, q: PackedByteArray, i: int) -> bool:
+	return absi(p[i] - q[i]) > 8 or absi(p[i + 1] - q[i + 1]) > 8 or absi(p[i + 2] - q[i + 2]) > 8
 
 
 ## Until nothing waits to be built for a second, and nothing is fading in.
