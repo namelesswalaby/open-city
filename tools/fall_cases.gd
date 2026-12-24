@@ -10,6 +10,7 @@ extends Node
 ##   gun, umbrella   something in the hand
 ##   crowd      ten people 0.8 m apart, all shoved in one step
 ##   seat_shot, seat_car   sitting on a bench: shot, and hit by a car at 8 m/s
+##   seat_geom   (--fall-only=seat_geom, and in --fall-all) a sedan at 8 m/s going by a sitter 1.35, 1.25, 1.15 and 1.05 m off: it strikes them from 1.20 m in only
 ##     godot --headless --fixed-fps 60 --path . tools/fall_cases.tscn -- --solo
 ##         --fall-rule=on         the active ragdoll on (rule base:active_ragdoll) for all of it; off as shipped
 ##         --fall-only=a,b        those cases only
@@ -154,6 +155,11 @@ func run() -> void:
 	base = me.global_position + Vector3(0, 60, 0)
 	me.teleport(base + Vector3(-6, 1, -6))
 	_pad(-1, Vector3(-6, 0, -6), Vector3(3, 1, 3))
+	if only.has("seat_geom"):
+		await _geom()
+		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
+		get_tree().quit(0 if failed == 0 and said > 0 else 1)
+		return
 	if all:
 		for r in [false, true]:
 			rule_on = r
@@ -162,11 +168,33 @@ func run() -> void:
 			var was := failed
 			await _both()
 			print("FALL_CASES == rule %s: %d failed" % ["on" if r else "off", failed - was])
+		await _geom()
 		await _faults()
 	else:
 		await _both()
 	print("FALL_CASES: %s (rule %s, %d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, "off, then on" if all else ("on" if rule_on else "off"), said])
 	get_tree().quit(0 if failed == 0 and said > 0 else 1)
+
+
+## G: what a car at 8 m/s going by a sitter 1.15, 1.25 and 1.35 m off the car's middle does to them (core/npc.gd _seat_struck, called
+## on its own: a sedan is 0.90 m to a side and a person 0.30 m, so they touch at 1.20 m and not before). The car is put down 1 m
+## short of them, going by along x, and nothing else about the seat is in it.
+func _geom() -> void:
+	_pad(0, Vector3.ZERO, Vector3(40, 1, 12))
+	for off in [1.35, 1.25, 1.15, 1.05]:
+		var p := _spot(0)
+		var n := _person(p, 460)
+		await _wait(0.5)
+		var car: RigidBody3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(n.global_position.x - 1.0, p.y + 0.4, n.global_position.z + off)), "transient": true})
+		car.freeze = true
+		car.linear_velocity = Vector3(8.0, 0, 0)
+		var pos0 := car.global_position
+		var hit: bool = n._seat_struck()
+		print("FALL_CASES note: car at %.2f m off, person at %s, car at %s, speed %.1f: struck %s" % [off, n.global_position, pos0, car.linear_velocity.length(), hit])
+		_say(hit == (off < 1.2), "G a sedan at 8 m/s going by %.2f m off the sitter (touching at 1.20 m): %s" % [off, "struck them" if hit else "missed them"])
+		car.queue_free()
+		n.queue_free()
+		await _wait(0.3)
 
 
 func _both() -> void:

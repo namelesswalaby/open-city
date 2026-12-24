@@ -86504,6 +86504,24 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** Codex points 1 to 7 and the cost note.
 
+## Iteration 1056 (2026-12-23 20:50): a car going by a sitter with air between them no longer hits them (Codex point 4 on Iteration 973)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** A person sitting on a bench by the road is only knocked off it by a car that touches them: a sedan passing 1.25 m from the middle of a sitter (5 cm of air) used to throw and hurt them. Held on branch `mark/falls-codex`, not landed; the version step is taken when it lands (a game file changed).
+
+**What changed.** `core/npc.gd` `_seat_struck`: the box it tests a sitter against was the car's body plus the person's radius plus 0.10 m all round; sideways it is now the radius only, so it strikes from 1.20 m in (0.90 m of sedan, 0.30 m of person) and not before. The 0.10 m in front, behind and above stays. `tools/fall_cases.gd`: a new case `--fall-only=seat_geom` (and part of `--fall-all`): a sedan at 8 m/s going by a sitter 1.35, 1.25, 1.15 and 1.05 m off, calling `_seat_struck` on its own.
+
+**Verified.** Headless on Mark.
+- Before the change: `seat_geom` FAILs at 1.25 m ("struck them"); 1.35 missed, 1.15 and 1.05 struck.
+- After: PASS, 4 verdicts (1.35 and 1.25 miss, 1.15 and 1.05 strike).
+- `--fall-only=seat_car,seat_shot`: PASS, 13 verdicts (the car at 8 m/s still hurts: health 71).
+- Load check `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** The vertical part of Codex's point (the car box is centred on the origin, where the body runs 0.25 to 0.95 above it): the box is generous vertically (half 0.35 + 0.4 + the person's half height), so it does not miss a sitter; left as it is. A real-time pass beside a raised pavement. Windows.
+
+**Backlog.** Codex points 1, 3, 5, 7 (then 2 after Sherry's helper C, and the cost note).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
