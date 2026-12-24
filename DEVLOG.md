@@ -88509,6 +88509,31 @@ In the same sitting the player stood on two corner shopfronts on Main, `kit_shop
 
 **Backlog.** Roofs off their solid: 104 models that no roof list holds, 62 of them in Oxgate: `docs/roofs_off_their_solid.md`. Two more of its rows were looked at and are no fault: the derelict house's seven places (a rafter over the hole that is meant to be there) and the west dormitory's 141 (a band 12 cm wide on the outside wall).
 
+## Iteration 1124 (2026-12-24 00:43): The checks on Oxgate's south side ask about what is on the map: streets, street ends, homes and the school's place
+
+*Written by Claudia, on the Mac.*
+
+Tools only: no game file changed, no version step.
+
+These are points 3 to 6 of the independent review of Iteration 1101, by its numbers. Points 1 and 2 were Iteration 1111. Points 7 and 8 are the scripts of the models, in an entry of their own. **Points 9 and 10, the stricter walk, stay open:** it runs once, over all 102 squares, together with the west.
+
+**3. Three streets were not asked for.** `tools/make_oxgate_south.py` checked that a street is on the map by its full length, and passed over Saddler Street, Turner Street and Viaduct Street, which are only half built. It now asks for every street at the length it has today, so all eight must be on the map.
+
+**4. Street ends were judged on a street that is not there.** "Stops in the air" looked at the ends of the full length, and took ways not yet on the map for a place to stop at. It now looks at the ends of today's length and at ways that are on the map.
+
+**5. Two grass lots counted as built.** `tools/plan_oxgate_districts.py` counted the apartments at Turner Street and Wheeler Street, though both lots are still open grass. They count for nothing now. The plan has 3,262 homes, 24 fewer than it said. **The 262 homes of Iteration 1101 were right:** 261 in houses, one over the Bottom Road stores.
+
+**6. The school's exemption held wherever the school was.** `tools/plan_oxgate_master.py` had moved the South School and Viaduct Park, and let that go as soon as a block of that name existed. It now asks for that block on its own square, and for the school building on the ground agreed for it. Iteration 1101 and the script seemed to disagree about where the school is. Both were right: it stands inside the agreed ground, 28 m east of where it was drawn.
+
+**Verified.**
+- The south side's maker: OXGATE_SOUTH: PASS (0 faults) (run on main 07612e4a7). With Saddler Street off the map: OXGATE_SOUTH: FAIL (1 faults). Turner Street: OXGATE_SOUTH: FAIL (1 faults). Viaduct Street: OXGATE_SOUTH: FAIL (1 faults). A street that ends in the air: OXGATE_SOUTH: FAIL (1 faults). A square off the map: OXGATE_SOUTH: FAIL (1 faults).
+- The districts' plan: PLAN_DISTRICTS: PASS (run on main 07612e4a7). With the grass lots counted: PLAN_DISTRICTS: FAIL (the south side's homes counted are the ones that stand).
+- The master plan, `plan_master`: PLAN_MASTER: FAIL nothing already built is lowered, one railway, on the land at 1 in 100 (run on main 07612e4a7). Red, and landed all the same: it was red before Iteration 1101 for a building lowered and for the one railway, and still is; the line about the moved school is good. With the school's square elsewhere on the map, that line fails too: PLAN_MASTER: FAIL nothing already built is lowered, what moved stands on nothing else, one railway, on the land at 1 in 100.
+
+**Not verified.** Nothing of the game changed, so no copy of it was started.
+
+**Backlog.** Points 9 and 10: the walk over the south side with a car's true step, parked cars in the way, the eight streets driven, the number of squares held, and what a shed is like at its front. The master plan's two old reds.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

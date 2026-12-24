@@ -18,7 +18,7 @@ Piece five, the west streets: Sixth, College, Brine, Hatter and Chandler, the we
 that bend, Kiln End and Bottom Street, which come out on Bottom Road; the Viaduct Street shops, Viaduct Park, the south church.
 
     python3 tools/make_oxgate_south.py              writes the squares' scenes, then the checks (OXGATE_SOUTH: PASS or FAIL)
-    python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | track | shore | lane | grass | dark | path | orphan | short | carry | air | pave | marker | lamp      made faults, each must FAIL
+    python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | saddler | turner | viaduct | track | shore | lane | grass | dark | path | orphan | short | carry | air | pave | marker | lamp      made faults, each must FAIL
                                                     (nothing is written)
 """
 import json
@@ -213,6 +213,14 @@ def streets():
     return [(n, corner(a), corner(b)) for n, (a, b) in GRID.items()]
 
 
+def standing():
+    """The drawn lots whose square is on the map: (those with their homes on them, those still open grass, the homes in those squares)."""
+    S, waits = build()
+    grass = {(q["street"], q["side"], q["x"], q["z"]) for q in waits}
+    mine = [q for q in lots() if q["street"] in STREETS and on_run(q) and square_of(q) in HERE_NOW]
+    return [q for q in mine if (q["street"], q["side"], q["x"], q["z"]) not in grass], [q for q in mine if (q["street"], q["side"], q["x"], q["z"]) in grass], sum(S[k]["homes"] for k in HERE_NOW)
+
+
 def ground_of(half, but=""):
     """The streets' own ground, `half` m each side of the middle line: [(name, its box)]."""
     return [(n, rect(a[0] - (half if a[0] == b[0] else 0), a[1] - (half if a[1] == b[1] else 0), b[0] + (half if a[0] == b[0] else 0), b[1] + (half if a[1] == b[1] else 0)))
@@ -226,10 +234,14 @@ def sides(k):
             if a[0] <= x + dx <= b[0] and a[1] <= z + dz <= b[1]}
 
 
+def streets_here():
+    """The town's streets as long as the pieces on the map make them: {name: (corner, corner)}. Saddler, Turner and Viaduct run on when the west comes."""
+    return dict(EAST if "east" in ON_THE_MAP else {}, **(WEST if "west" in ON_THE_MAP else {}))
+
+
 def roads():
     """The map's streets of the pieces that are here (tools/make_region.py)."""
-    here = dict(EAST if "east" in ON_THE_MAP else {}, **(WEST if "west" in ON_THE_MAP else {}))
-    return [[list(a), list(b)] for a, b in here.values()] if cells() else []
+    return [[list(a), list(b)] for a, b in streets_here().values()] if cells() else []
 
 
 def on_run(q):
@@ -972,11 +984,14 @@ def check():
         print("  the fairgrounds' field: room for %d cars on grass" % ((FIELD[2] - FIELD[0]) * (FIELD[3] - FIELD[1]) / 36))
     # the town's streets: on the map, and each end on another street, on a place of a road, or beside ground to turn round on
     turns = TURNS if BREAK != "air" else TURNS[1:]
-    bad += ["%s is not on the map as it is here: run tools/make_region.py" % n for n, v in GRID.items() if list(map(list, v)) in roads() and list(map(list, v)) not in whole["roads"]]
-    places = {tuple(p[:2]) for w in whole["ways"] + laid for p in w["run"]}
-    for n, a, b in streets():
+    if BREAK in ("saddler", "turner", "viaduct"):
+        whole["roads"].remove(list(map(list, streets_here()[BREAK.title() + " Street"])))
+    bad += ["%s is not on the map as it is here: run tools/make_region.py" % n for n, v in streets_here().items() if list(map(list, v)) not in whole["roads"]]
+    here = [(n, corner(a), corner(b)) for n, (a, b) in streets_here().items()]
+    places = {tuple(p[:2]) for w in whole["ways"] for p in w["run"]}      # (the map's own ways: one that is still to come holds no street's end)
+    for n, a, b in here:
         for e in (a, b):
-            if e not in places and not any(m != n and to_line(e, c, d) < .1 for m, c, d in streets()) and not any(math.dist(e, t[1]) < .1 for t in turns):
+            if e not in places and not any(m != n and to_line(e, c, d) < .1 for m, c, d in here) and not any(math.dist(e, t[1]) < .1 for t in turns):
                 bad.append("%s stops in the air at %.0f, %.0f" % (n, *e))
     on = sorted((tuple(c["at"]), c["block"]) for c in region if "oxgate_south_" in c["block"])
     if BREAK == "nocell":
