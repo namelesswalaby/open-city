@@ -20,6 +20,9 @@ LEGS = (-9.6, 9.6)
 
 
 def legs_solid(b):
+    b.gable((0.0, TOP, 0.0), (2 * H, 2 * W + 0.24), RIDGE - TOP, b.first, ridge="x", solid=True)
+    for x in (-6.0, 3.0):
+        b.hit((x, RIDGE + 0.2, 0.0), (0.42, 0.6, 0.42))      # the vents
     for lx in LEGS:
         for k in (-1, 1):
             b.beam((lx, 0.65, k * 1.62), (lx, 4.75, k * 1.28), 0.32, 0.32, b.first, solid=True)

@@ -296,5 +296,29 @@
    "the crane's boom": [0.05, 6.79, -5.85],
    "the crane's arm": [2.45, 8.72, -8.95],
    "the crane's magnet": [4.3, 4.82, -10.1]
+  }},
+ {"models": ["oxgate_glass_forming_hall_painted"],
+  "pieces": {
+   "the ventilator's roof": [0.4, 21.87, 2.1],
+   "the ventilator's roof, its south edge": [0.4, 20.26, 7.4],
+   "the ridge under the ventilator, west": [-76.0, 16.5, 2.0],
+   "the slates, south": [1.03, 14.22, 30.03],
+   "the slates, north": [20.03, 14.3, -25.03],
+   "the bridge's roof": [0.4, 12.07, -49.0],
+   "a hood on the south side": [0.4, 11.6, 45.3],
+   "a hood on the north side": [12.4, 11.6, -41.3],
+   "a pier's top, south": [-6.0, 12.2, 45.2],
+   "a pier's top, north": [-6.0, 12.2, -41.2],
+   "the stepped gable, west": [-82.75, 17.8, 5.0],
+   "the stepped gable, east": [82.75, 17.8, 5.0]
+  }},
+ {"models": ["oxgate_conveyor_half_painted"],
+  "pieces": {
+   "the roof, south": [1.03, 8.23, 0.8],
+   "the roof, north": [1.03, 8.23, -0.8],
+   "the ridge": [1.03, 8.55, 0.0],
+   "the eaves past the wall": [1.03, 7.92, 1.58],
+   "a vent, west": [-6.0, 9.05, 0.03],
+   "a vent, east": [3.0, 9.05, 0.03]
   }}
 ]

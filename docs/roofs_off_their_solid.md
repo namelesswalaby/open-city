@@ -1,6 +1,6 @@
 # Roofs that are off their solid
 
-Measured on 2026-12-24 on main 34c704715 (Iteration 1109). 610 models stand in the squares' scenes. 574 of them are on no list of `tools/roof_pieces.json`, so no check holds their roofs. `tools/check_roof_solids.py` can read the solid of 457 of those, and on 105 of the 457 more than a tenth of the roof is more than 5 cm off it. Mended since: `kit_tunnel_wash`, and the old corner bank (`kit_shopfront_corner_b`, its two painted ones). **101 are left, 59 of them in Oxgate**, 18 of those the strip's sign posts. The numbers in the first column are kept.
+Measured on 2026-12-24 on main 34c704715 (Iteration 1109). 610 models stand in the squares' scenes. 574 of them are on no list of `tools/roof_pieces.json`, so no check holds their roofs. `tools/check_roof_solids.py` can read the solid of 457 of those, and on 105 of the 457 more than a tenth of the roof is more than 5 cm off it. Mended since: `kit_tunnel_wash`, and the old corner bank (`kit_shopfront_corner_b`, its two painted ones), and the forming hall and the half conveyor of the glass works. **99 are left, 57 of them in Oxgate**, 18 of those the strip's sign posts. The numbers in the first column are kept.
 
 **How it was measured.** `python3 tools/check_roof_solids.py` compares the highest drawn surface over 2.5 m with the highest solid, from the model's file, at a place every 0.5 m. "How far off" gives the middle value of the places that are off. "How many stand" counts every copy that the squares on the map place.
 
@@ -44,7 +44,6 @@ The check does not know either kind yet.
 | 25 | steves_store | 12% | feet sink 0.30 m (62 places); no solid at all (92) | 1 (1) | climbing, to 40 of 154 places | oxgate_steves |
 | 26 | kit_tire_shop_painted | 11% | feet sink 0.12 m (180 places); no solid at all (14) | 4 (4) | climbing, off a car parked beside it | oxgate_highway_65_70, oxgate_strip_1w, oxgate_strip_6w |
 | 27 | quarry_lorry | 100% | feet stand 0.16 m too high (80) | 4 (1) | climbing, off a car parked beside it | oxgate_highway_61_52 |
-| 28 | oxgate_glass_forming_hall_painted | 12% | feet sink 0.51 m (3558 places); feet stand 0.37 m too high (3031); no solid at all (431) | 1 (1) | nothing on the building; aircraft only | oxgate_glass_77_85 |
 | 29 | kit_victorian_brick_painted_b | 11% | feet sink 0.63 m (81 places) | 17 (17) | nothing on the building; aircraft only | oxgate_big_70_81, oxgate_big_70_83, oxgate_big_71_81 |
 | 30 | oxgate_courthouse_painted | 47% | feet sink 0.99 m (736 places); feet stand 0.06 m too high (1946); no solid at all (4) | 1 (1) | nothing on the building; aircraft only | oxgate_main_11s |
 | 31 | kit_victorian_brick_painted | 11% | feet sink 0.58 m (84 places) | 17 (17) | nothing on the building; aircraft only | oxgate_big_70_81, oxgate_big_70_82, oxgate_big_70_83 |
@@ -57,7 +56,6 @@ The check does not know either kind yet.
 | 38 | oxgate_gullys | 99% | feet stand 1.57 m too high (22); no solid at all (147) | 1 (1) | nothing on the building; aircraft only | oxgate_strip_3e |
 | 39 | pharma_trailer | 14% | feet stand 1.00 m too high (20) | 13 (7) | nothing on the building; aircraft only | oxgate_glass_79_87, oxgate_glass_80_87, oxgate_highway_61_53 |
 | 40 | kit_fire_house_painted | 11% | feet sink 0.16 m (218 places); no solid at all (72) | 1 (1) | nothing on the building; aircraft only | oxgate_campus_67_78 |
-| 41 | oxgate_conveyor_half_painted | 100% | feet sink 0.37 m (264 places) | 1 (1) | nothing on the building; aircraft only | oxgate_glass_77_85 |
 | 42 | kit_country_church_painted | 66% | feet sink 0.38 m (10 places); feet stand 0.11 m too high (511) | 1 (1) | nothing on the building; aircraft only | oxgate_east_church |
 | 43 | mrmc_lorry | 16% | feet stand 1.00 m too high (20); no solid at all (4) | 9 (2) | nothing on the building; aircraft only | oxgate_highway_61_52, oxgate_highway_61_53 |
 | 44 | oxgate_firehouse_painted | 89% | feet stand 0.08 m too high (450) | 1 (1) | nothing on the building; aircraft only | oxgate_county_77_81 |

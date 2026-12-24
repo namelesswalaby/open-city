@@ -89007,6 +89007,33 @@ angles are larger, and its camera turns at the same speed (that fault is known a
 **Backlog.** The helicopter outflies its own camera when a player starts to run. The `pursuit` check looks for a hidden place with the land's
 height counted twice, so now and then it finds none.
 
+## Iteration 1139 (2026-12-24 01:55): Oxgate's glass works: you stand on the forming hall's ventilator, its bridge and the half conveyor, not half a meter in them
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1003
+
+**What a player now sees.** Put down on the forming hall's long ventilator, your feet meet its roof; they stood 51 cm in it at the ridge and hung 37 cm over it at the sides. On the bridge to the furnace hall it was the same, less. The roof of the conveyor gallery to the batch house holds you; your feet sank 37 cm. The hoods over the forming hall's windows and the brick piers on its two long walls stop what hits them; before, they were pictures. Nothing looks different.
+
+**What was wrong.** Both models' solids are written in their painted scripts, and both had flat boxes where the roofs slope. The 25 hoods and the 28 piers had no solid at all.
+
+**What changed.** The solids in `art/oxgate_glass_forming_hall_painted.py` and `art/oxgate_conveyor_half_painted.py`, and the two models. What is drawn is the same, triangle for triangle; so are the far models.
+
+**Checks changed.** Stricter. `tools/roof_pieces.json` holds the hall by 12 named places and the conveyor by 6, with nothing let off in `tools/roof_known.json`. `tools/roof_stand.json` has the player's body put down on five of them in the game. `docs/roofs_off_their_solid.md`: 99 models are left, 57 of them in Oxgate.
+
+**Verified.**
+- `roof_solids`, the new list on the two models as they were: ROOF_SOLIDS: FAIL (15) (56 models, 294 pieces). On the mended ones: ROOF_SOLIDS: PASS (56 models, 294 pieces) (run on main 8c0248275). `roof_solids_prove`: ROOF_SOLIDS prove: PASS (294 pieces taken out one at a time; without its name the grid would have let 38 pass) (run on main 8c0248275).
+- `roof_stand`, in the game: ROOF_STAND: PASS (17 places) (run on main 8c0248275).
+- The glass works' maker, which reads both models: OXGATE_WORKS_WEST: PASS (19 squares) (run on main 8c0248275); the squares it writes did not change.
+- `model_holes` on the two, near and far: MODEL_HOLES: PASS (4 models, 7 parts: no inside-out shells, flipped or turned-in faces, or backwards normals) (run on main 8c0248275).
+- `oxgate_works_west_walk`, with the piers now solid along the walls: OXGATE_WORKS_WEST_WALK: PASS (run on main 8c0248275).
+- `landsolid` on the forming hall's square: LAND_SOLID: PASS (1 squares, 4082 walkable points, 0 small gaps not failed) (run on main 8c0248275).
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** On screen, Windows, a guest.
+
+**Backlog.** The roof check does not know a stair's ramp or a bridge's deck yet, so it counts some models as off that are right.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

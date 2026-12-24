@@ -37,8 +37,8 @@ def boxes():
            (-HX, HX, 0.0, EAVE, ZN, ZN + T), (-HX, -HX + T, 0.0, EAVE, ZN, ZS),
            (-HX, 59.1, 0.0, EAVE, ZS - T, ZS), (60.9, HX, 0.0, EAVE, ZS - T, ZS), (59.1, 60.9, 2.9, EAVE, ZS - T, ZS),
            (HX - T, HX, 5.6, EAVE, ZN, ZS),
-           (-70.0, 70.0, 15.9, 21.3, ZC - 4.5, ZC + 4.5),
-           (-BW, BW, BY0, BY1 + 0.6, BZ, ZN)]
+           (-70.0, 70.0, 15.9, 20.2, ZC - 4.5, ZC + 4.5),
+           (-BW, BW, BY0, BY1, BZ, ZN)]
     edges = [ZN] + [v for z, w, _, _ in TRUCK for v in (z - w / 2, z + w / 2)] + [ZS]
     out += [(HX - T, HX, 0.0, 5.6, a, b) for a, b in zip(edges[::2], edges[1::2])]
     for x in (-HX, HX - T):
@@ -53,6 +53,17 @@ def boxes():
 
 def roof_solid(b):
     b.gable((0.0, EAVE, ZC), (2 * HX - 2 * T, 2 * HZ), RIDGE - EAVE, b.first, ridge="x", solid=True)
+    b.gable((0.0, 20.2, ZC), (143.0, 11.2), 1.7, b.first, ridge="x", solid=True)                         # the ventilator's own roof
+    b.gable((0.0, BY1, (BZ + ZN) / 2), (2 * BW, ZN - BZ), 0.8, b.first, ridge="z", solid=True)          # the bridge's
+    for z, k in ((ZS, 1), (ZN, -1)):
+        for x in PIERS:
+            b.hit((x, 6.1, z + 0.175 * k), (0.9, 12.2, 0.35))
+        for x in BAYS:
+            if k > 0 or x != 0.0:                                                   # (the bridge leaves there)
+                edge, ys = [(x - 3.8, z + 0.65 * k), (x + 3.8, z + 0.65 * k), (x + 3.8, z), (x - 3.8, z)], [11.3, 11.3, 11.85, 11.85]
+                if k < 0:
+                    edge, ys = edge[::-1], ys[::-1]
+                b.slab(edge, 0, 0, b.first, solid=True, seen=False, top_y=ys, bottom_y=[y - 0.12 for y in ys])      # its hood
 
 
 sys.modules["its own walls"] = sh.own_solid("oxgate_glass_forming_hall", boxes(), roof_solid)
