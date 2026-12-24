@@ -2,8 +2,57 @@
 
 **Standing order (Emmett, 2026-12-23 17:45).** Never stop while this page holds a job you have not built. When a section is done, pull and read this page from the top again. Sections are done in the order given here:
 
-1. **The bridge kit**, the next section: six models, all six yours (the paragraph "you now build all six" below). When this was written `kit_bridge_road_180`, `kit_bridge_rail_130`, `kit_bridge_rail_300`, `kit_bridge_highway_150` and `kit_bridge_road_130` were on main, the last with its claim still open, and `kit_bridge_road_300` was left. Its lines are in the section headed "Now" in `staging/claude_ag/PACK.md`. `staging/gemini/claims.md` is the record: a model of the six with no `done` on its line is still yours to build. When all six lines say `done`, write `bridge kit, all six done: Gemini in Antigravity` under them.
+0. **Two small models, then the bridges' mends**, the section right under this list. Added 2026-12-23, evening: this one is open; 1 and 2 are done.
+1. **The bridge kit**, the section after it: six models, all six yours (the paragraph "you now build all six" below). When this was written `kit_bridge_road_180`, `kit_bridge_rail_130`, `kit_bridge_rail_300`, `kit_bridge_highway_150` and `kit_bridge_road_130` were on main, the last with its claim still open, and `kit_bridge_road_300` was left. Its lines are in the section headed "Now" in `staging/claude_ag/PACK.md`. `staging/gemini/claims.md` is the record: a model of the six with no `done` on its line is still yours to build. When all six lines say `done`, write `bridge kit, all six done: Gemini in Antigravity` under them.
 2. **Oxgate's waterside kit**, the section after the bridge kit: six models.
+
+## Now · 2026-12-23, evening: two small models for the water's edge, then mend the six bridges (written by the lead for Sherry, for Emmett)
+
+Emmett, the manager chat on the Windows PC, gives you this job. It comes before everything below: both kits below are built. Sizes, shapes and ceilings are defaults (E); none is walaby's word. It lands on **main**. You place nothing: no block scene, no map file.
+
+**The waterside kit's rules hold here**: "How every model of the kit is made", 1 to 12, "Sherry, your files, the shared folder", "Done, for each model", "Claim before you start" and "You share your folder", all further down this page. What differs is said here. Claims go under a new heading at the top of `staging/gemini/claims.md`: `# Water's edge, second part, and the bridges' mends · 23 December (PACK.md)`.
+
+**Zero, for the two models:** on the ground (or the deck, or the wall's coping) under the model's middle, the water at -Z. They stand on a dock, on the arm's concrete wall (its coping is 3.5 m deep, 4.1 m over the water) and on a shore.
+
+| Order | What | Seen | Solid | Far |
+|---|---|---|---|---|
+| 1 | `kit_water_life_ring` | 350 | 40 | 60 |
+| 2 | `kit_water_lifeguard_chair` | 800 | 200 | 120 |
+| 3 | mend `kit_bridge_road_180` | 3,700 | 1,750 | 360 |
+| 4 | the same look at the other five bridges | as built | as built | as built |
+
+**1. `kit_water_life_ring`: a life ring on its own post.**
+
+- *Why it is there:* the arm runs between upright walls, and whoever falls in cannot climb out except at a stair. The county puts a ring where a person on the wall can reach one.
+- *Shape:* a round steel post 0.10 m across and 1.7 m high, 0.6 m more of it under the ground. On its water side a backboard 0.8 by 0.9 m, its middle 1.15 m up, with rounded top corners and a small tilted roof 0.9 m wide that keeps the rain off. On the board the ring: a true ring, open in the middle, 0.76 m across outside and 0.44 m inside, its tube round, at least 20 parts round the ring and 8 round the tube, orange with four white bands. A coil of throw line hangs under it from a peg, as three round loops. (The two rings already built, on `oxgate_river_dock` and `oxgate_river_rail_ladder`, are closed discs of 0.56 to 0.60 m. This one is seen from close by: a hole is a hole. The size 0.76 m is NOT IN THE REPOSITORY.)
+- *Solid:* the post one box, the board one box. The ring has none.
+- *Lamps:* none. *Panel:* one blank `sign_panel` plate, 0.4 by 0.25 m, under the board on the land side.
+- *Its outline:* a round orange ring on a board, a little roof over it.
+
+**2. `kit_water_lifeguard_chair`: the lifeguard's chair.**
+
+- *Why it is there:* the town swims out to the raft in summer, and somebody is paid to watch. A player climbs it to look, to sit, and to jump off.
+- *Shape:* a timber chair for two, facing the water. Seat 1.2 m wide and 0.5 m deep, its top 2.0 m over the ground, a back 0.75 m high leaning 12 degrees, two flat arms. A footboard 1.2 by 0.4 m, its top 0.45 m under the seat's. Four legs of square timber, splayed 8 degrees outward to each side, crossed by two braces a side, each leg 0.8 m into the ground. White paint worn to wood on the seat, the footboard and the steps.
+- *The way up:* **steps, never a ladder: the game has none.** On the land side (+Z), five steps 0.7 m wide, each 0.31 m up and 0.28 m out, to a small landing 0.7 by 0.6 m at y +1.55 beside the chair's back leg, level with the footboard, from where a person walks round onto the footboard. A rail 0.95 m over the steps on their outer side.
+- *On it:* a round pole 0.04 m across at one back corner, to 3.6 m, with a plain flag 0.6 by 0.4 m in a role of its own named `flag`, so the placer can colour it. A rescue can, a rounded red tube 0.7 m long, hung on the side of the seat.
+- *Solid:* the seat, the back, the arms, the footboard, the landing, every step, the rail, each leg a box. The pole, the flag and the can have none.
+- *Lamps:* none. *Panel:* one blank `sign_panel`, 0.9 by 0.3 m, across the back, facing the land.
+- *Its outline:* tall and splayed, a wide seat, a flag. From the water it reads as a chair, not as a shed.
+- *Look at it also* from 1.7 m up on the landing, as a third picture, `art/data/kit_water_lifeguard_chair_step.png`: is there a clear way at least 0.8 m wide from the landing onto the footboard? A player is 0.70 m across.
+
+**3. Mend `kit_bridge_road_180`.** A checker read it and found these (`staging/codex_sherry/cca2e1af6.md` has the lines and the measurements). Mend each in `art/kit_bridge_road_180.py`, build again, and say in the commit what was measured before and after.
+
+- The 46 upright columns over the arch and the 10 cross braces are drawn and not solid: a person or a boat's mast goes through them. Give each a solid box. The ceiling for the solid is raised to 1,750 for this bridge (E).
+- All 72 railing posts have two top faces in one plane at y +1.12, one concrete and one dark: they flicker. Leave one.
+- The two river lamps hang 4 to 19 mm under the arch. Let their housings go 5 cm up into it, the glowing face still clear.
+- The script's own clearance check looks at corners only, so a face may cross the road or the boats' channel unseen. Clip every triangle, seen and solid, against the two clear spaces. Show it failing once: a triangle from x -21 to +21 at y -10, and one across the road from z -4 to +4 at y +1.
+- The far model leaves out all 46 columns, so the deck hangs over the arch with a gap of 0.6 m. Inside its 360, give it one plain wall or post for every three or four columns, so the bridge does not change shape as it comes near.
+
+**4. The other five, one after another:** `kit_bridge_road_130`, `kit_bridge_road_300`, `kit_bridge_highway_150`, `kit_bridge_rail_130`, `kit_bridge_rail_300`. Look for the same five things in each, by measuring the built model, not by reading the script: is every upright and brace a person, a car or a boat can touch also solid; do two faces lie in one plane; does everything that hangs touch what it hangs from; does the clearance check see whole triangles; does the far model keep the outline. Mend what you find. If a bridge has none of them, write that in `claims.md` with the counts you measured, and change nothing. A solid ceiling of 1,550 that a mend would break: go to 1,750 (E) and say so.
+
+**Done, for a mended bridge:** as "Done, for each model" says, with both pictures taken again. One commit a bridge: `art: <name> mended (what was wrong)`. Some of these may be placed on the map while you work. Do not change a bridge's length, its deck's height or where its ends lie.
+
+When all of it is done, write `water's edge, second part, and the bridges' mends done: Gemini in Antigravity` in `claims.md`, pull, and read this page from the top.
 
 ## Now · 2026-12-23 16:25: Oxgate's bridge kit, the road arch first, then the two railway bridges (written by Claude on the PC, for Emmett)
 
