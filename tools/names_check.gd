@@ -9,6 +9,10 @@ extends Node
 ## held it as "Player 2". The guest's half reads the shared HUD line and the record:
 ## NAMES guest: PASS. Made faults --names-break=ids (peer ids, as before) and --race-break=local (a
 ## finish is not told to the host): NAMES: FAIL. Ends with NAMES: PASS or FAIL.
+##     -- --host --namescheck --names-seat --map=base:region     and a guest with the same three
+## A car removed under a seated guest at PLAT RUN's flags, six times: for one step the guest is still "in" a car
+## that is gone. The race lets go in that same step, with no script error, and stays shut for a guest on foot.
+## Made fault --race-break=seat (the car is not looked at first, as before): NAMES guest: FAIL.
 
 var main: Node
 var failed := 0
@@ -17,6 +21,13 @@ var tag := "NAMES"
 
 func run(m: Node) -> void:
 	main = m
+	if OS.get_cmdline_user_args().has("--names-seat"):
+		if multiplayer.is_server():
+			await _seat()
+		else:
+			tag = "NAMES guest"
+			await _seat_guest()
+		return
 	if not multiplayer.is_server():
 		tag = "NAMES guest"
 		await _guest()
@@ -103,6 +114,84 @@ func _guest() -> void:
 		me_label = Modes.player_label(my_id)        # (read while joined: the shared numbers go with the link)
 	_say(me_label == "Player 2" and hud_seen.contains("Player 2") and not hud_seen.contains(str(my_id)) and record_seen != "",
 		"the guest is '%s'; it saw the HUD line \"%s\" and the record '%s'" % [me_label, hud_seen, record_seen])
+	print("%s: %s" % [tag, "PASS" if failed == 0 else "FAIL (%d)" % failed])
+	get_tree().quit()
+
+
+## The host's half of --names-seat: a car beside the guest at the flags, and once they drive it, gone.
+const FLAGS := Vector3(219.0, 1.0, -850.0)
+const TIMES := 6
+func _seat() -> void:
+	for rule in ["base:police", "base:traffic", "base:pedestrians"]:
+		Rules.set_value(rule, 0)
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	var guest: Node3D = null
+	var waited := 0.0
+	while guest == null and waited < 90.0:
+		await _wait(0.5)
+		waited += 0.5
+		for p in main.players.get_children():
+			if p != main.local_player():
+				guest = p
+	_say(guest != null, "a guest joined (%.0f s)" % waited)
+	if guest == null:
+		_end()
+		return
+	var gid := int(guest.peer_id)
+	var gone := 0
+	await _wait(3.0)
+	guest.teleport.rpc_id(gid, main.ground(FLAGS) + Vector3(3.0, 0.5, 0.0))
+	await _wait(6.0)
+	for i in TIMES:
+		var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), main.ground(FLAGS) + Vector3.UP * 0.5), "transient": true})
+		var t := 0.0
+		while car.driver_id != gid and t < 15.0:
+			await _wait(0.1)
+			t += 0.1
+		var sat: bool = car.driver_id == gid
+		await _wait(2.0)
+		gone += int(sat and is_instance_valid(car) and car.driver_id == gid)
+		car.queue_free()
+		await _wait(2.0)
+	_say(gone == TIMES, "the guest was at the wheel each time the car was removed: %d of %d" % [gone, TIMES])
+	await _wait(6.0)
+	_end()
+
+
+## The guest's half: gets in each car, and looks at the race in the first step after the game has put it on foot.
+func _seat_guest() -> void:
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	var me: Node3D = main.local_player()
+	var races: Node = Hooks.get_node_or_null("base_races")
+	var near := 0
+	var let_go := 0
+	var on_foot := 0
+	var opened_on_foot := 0
+	var t := 0.0
+	while near < TIMES and t < 150.0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		if me.in_car:
+			var last := ""
+			while me.in_car and t < 150.0:
+				last = races.state
+				await get_tree().physics_frame
+				t += get_physics_process_delta_time()
+			near += int(last == "near")
+			let_go += int(last == "near" and races.state == "")
+			continue
+		if me.global_position.distance_to(FLAGS) < 40.0:
+			on_foot += 1
+			opened_on_foot += int(races.state != "")
+			var car: Node3D = main.find_entity("base:sedan", FLAGS, 12.0)
+			if car != null and not car.is_queued_for_deletion() and int(t * 60.0) % 30 == 0:
+				me.pending_vehicle = car
+				car.rpc_id(1, "request_enter")
+	_say(near == TIMES, "at the flags in a car the race was open when the car was removed: %d of %d" % [near, TIMES])
+	_say(let_go == TIMES, "the race let go in the same step as the guest was put on foot: %d of %d" % [let_go, TIMES])
+	_say(on_foot > 60 and opened_on_foot == 0, "on foot at the flags the race stayed shut: open in %d of %d steps" % [opened_on_foot, on_foot])
 	print("%s: %s" % [tag, "PASS" if failed == 0 else "FAIL (%d)" % failed])
 	get_tree().quit()
 

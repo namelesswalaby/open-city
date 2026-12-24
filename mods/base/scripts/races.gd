@@ -35,6 +35,7 @@ var wins := false
 var main
 var course_best := {}   # host: course title -> [seconds, player number], the session's best by anyone (item 620; shared as Net "race_best")
 var break_record := OS.get_cmdline_user_args().has("--race-break=local")   # made fault: a finish is kept on its own machine only, as before
+var break_seat := OS.get_cmdline_user_args().has("--race-break=seat")   # made fault: a car removed under its driver is not looked for, as before
 
 func _build() -> void:
 	var loop := PackedVector2Array()
@@ -210,7 +211,7 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(main) or not main.get("in_game") or main.get("map_id")!="base:region":
 		return
 	var me = main.local_player()
-	if me == null or not me.in_car or me.dead or not Drive.eligible(me.vehicle,me.peer_id) or me.self_drive != null:
+	if me == null or not me.in_car or me.dead or not (break_seat or is_instance_valid(me.vehicle)) or not Drive.eligible(me.vehicle,me.peer_id) or me.self_drive != null:
 		if state!="":
 			_clear()
 		return

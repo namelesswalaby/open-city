@@ -87347,6 +87347,28 @@ New check `tools/gate_leaf.gd` and `.tscn` (sweep `gate_leaf`; catalog line): G1
 
 **Backlog.** The arm's next piece, the dig to (-2439, 5693).
 
+## Iteration 1092 (2026-12-23 22:18): The street races no longer trip over a car that is removed under its driver
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.969
+
+**What was wrong.** When the host removes a car with a guest at its wheel, the guest is for one step still "in" a car that is gone. The race script handed that car on without looking whether it was there, and stopped with a script error in that step. The next step put it right, so a player saw nothing; the error went into the log, and turned a check about a boat red.
+
+**What changed.** One line in `mods/base/scripts/races.gd`: it looks first whether the car is still there. The other places in that file that read the player's car come after this line, so none of them can meet a car that is gone.
+
+**Check.** New, in the sweep as `race_seat` (`tools/names_check.gd` with `--names-seat`): a car removed six times under a guest seated in it at PLAT RUN's flags.
+
+**Verified**
+- On main before the mend: 6 script errors for 6 cars removed, and the race let go in the same step 0 times of 6. `NAMES guest: FAIL`. So it happened every time, not now and then.
+- With the mend: no script error, 6 of 6 let go in the same step, and with no car at the flags the race stayed shut in all of 1102 steps. `NAMES: PASS`, `NAMES guest: PASS`.
+- With the made fault `--race-break=seat`: 6 script errors again, `NAMES guest: FAIL`.
+- The old `names` check passes. Load check `LOAD fixed=311`, no errors.
+
+**Not verified.** Windows. A race already under way when its car goes: the same line guards it, and the check removes the car at the flags.
+
+**Backlog.** `core/player.gd` hands its car on in the same way in two places, for the self-drive (`_toggle_drive`, and the first line of `_physics_process`): not mended here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
