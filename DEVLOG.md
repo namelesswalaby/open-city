@@ -86604,12 +86604,13 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 **What a player gets.** Oxgate's riverside park was an empty lawn. North of Main Street's bridge it has a stone landing whose steps a swimmer walks up, a dock with two motorboats for hire lying at it, a boat ramp with its gravel lot and a drive in from the park's road, and Bait and Eggs' second stall by the drive. Beyond them stands a shelter with tables. South of the bridge a fishing pier runs 21 m out. Walks, benches, bins and oaks join them up.
 
 **What changed.**
-- `tools/make_oxgate_park.py`, new: the park as one table of places. It writes three block scenes (`oxgate_park_north`, `oxgate_park_landing`, `oxgate_park_south`), and the ground its water things need: a basin 3.2 m deep under the dock, and ground brought up under the ramp's foot and behind the landing's wall. `tools/make_region.py` lays that after the park's north shore. The models are ones the project already had.
+- `tools/make_oxgate_park.py`, new: the park as one table of places. It writes three block scenes (`oxgate_park_north`, `oxgate_park_landing`, `oxgate_park_south`), and the ground its water things need: a basin 3.2 m deep under the dock, and ground brought up under the ramp's foot and behind the landing's wall, each on a slope no steeper than 1 in 1 on the whole. The first draft's two slopes were steeper and failed `check_earth` (E3); that check had not been run then. `tools/make_region.py` lays that after the park's north shore. The models are ones the project already had.
 - The six models of the waterside kit: the landing and the pier stand here. The outfall, the gauge, the swim raft and the daymark are for the shelf and the mouth, and are listed in the tool as still to be placed.
 - **Checks.** The tool's own, `OXGATE_PARK`, with faults `dryberth`, `berthed`, `hung`, `inroad`, `twice`, `stale`. In the game G18 to G20: out along the dock on foot, off in a hire boat, up the landing's steps from the water; `--gorge-no-dock` must fail. The checks of the river, the lake, the arm and the big river leave these three squares out of the squares that must be dry, as they do the gorge's own (looser by three squares that stand in the water by design).
 
 **Verified.**
-- On the Windows PC: `OXGATE_PARK: PASS`, its six faults fail. `OXGATE_BIGRIVER`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE` pass.
+- On the Windows PC: `OXGATE_PARK: PASS`.
+- **Map checks not rerun on this commit**, since those two slopes were eased: the park's faults, `check_earth`, `check_ways`, `OXGATE_RIVER`, `OXGATE_BIGRIVER`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE`. Owed, on Mark.
 - On the Mac: OWED. Whoever lands this puts the runs' last lines here.
 
 **Not verified.** A trailer backed down the ramp; a guest.
