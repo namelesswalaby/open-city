@@ -1,3 +1,6 @@
+# Water's edge, second part, and the bridges' mends · 23 December (PACK.md)
+- kit_water_life_ring · claimed 2026-12-24 00:25
+
 # Oxgate's waterside kit · 23 December (PACK.md)
 - kit_water_steps · claimed 2026-12-23 17:53 · done 2026-12-23 18:01 (92775e572)
 - kit_water_fishing_pier · claimed 2026-12-23 18:01 · done 2026-12-23 18:07 (673050b9f)
