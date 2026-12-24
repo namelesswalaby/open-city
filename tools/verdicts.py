@@ -1014,7 +1014,7 @@ def selftest(brk=None):
                 ("a check's tag beside another's run", V + '{{PASS good}}, OTHER as well', 0, 'OTHER is named'),
                 ("another check's run", V + '`flight`: {{PASS oth}}', 0, '`flight` is named'),
                 ('cut off after a middle PASS', V + '{{PASS cut}}', 0, 'cut off'),
-                ('PASS, but exit 1', V + '{{PASS one}}', 0, 'exit 1'),
+                ('PASS, but exit 1', V + '{{PASS one}}', 0, 'printed PASS but exited 1'),
                 ('a line the sweep does not allow', V + '{{PASS err}}', 0, "the sweep's judge"),
                 ('a wrong load line', V + '{{PASS badload}}', 0, 'not a PASS'),
                 ('the guest failed', V + '{{PASS pairbad}}', 0, 'not a PASS'),

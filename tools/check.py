@@ -266,7 +266,7 @@ def selftest():
     code, out = go(["liar"])
     ok("a tool that prints PASS beside a line it must not print is FAIL", code == 1 and " FAIL " in line_of(out, "liar"), out)
     code, out = go(["crash"])
-    ok("a tool that prints PASS and exits 3 is FAIL", code == 1 and "exit code 3" in line_of(out, "crash"), out)
+    ok("a tool that prints PASS and exits 3 is FAIL", code == 1 and "printed PASS but exited 3" in line_of(out, "crash"), out)
     code, out = go(["want2", "want2crash"])
     ok("a check wanting exit 2: green on 2, FAIL on a matching line then exit 3", code == 1 and " PASS " in line_of(out, "want2")
        and "exit code 3, 2 wanted" in line_of(out, "want2crash"), out)

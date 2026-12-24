@@ -90154,6 +90154,22 @@ Tools only: no new version.
 **Not verified.** What a player who drives a boat out to the edge meets: Sherry's D has that question. Windows. In lower case, from other trees: the old check failed on d05009962 and on c9411d7ed the same way, so the fault is older than the gorge's fourteen.
 **Backlog.** Nothing new.
 
+## Windows 778 (2026-12-24 04:48): the sweep fails a check whose printed verdict and exit code disagree
+
+*Written by Claude, on the PC.*
+
+**The count.** 261 of 642 checks can print FAIL and still exit 0 (258 of 470 GDScript, 3 of 172 Python); until this rule, the sweep's reading of the printed line is what protected us: it reads the exit code only where sweep.json sets exit0 or exit (145 of 683 checks). Those figures were read at 856c168e3; the tree this is built on has 149 of 689. None of the 261 is mended here.
+
+**What changed.** `tools/sweep.py` `judge()`, which `check.py` and `verdicts.py` use, now looks at every check's exit code. A "NAME: PASS" line with a non-zero exit fails: "printed PASS but exited N". A "NAME: FAIL" line with exit 0 fails: "printed FAIL but exited 0: the check must quit non-zero on FAIL". A check that names its `exit` code and ends with it is left as it was. A time-out is still TIMEOUT, and a crash with no verdict line is judged as before. The check got stricter. Two old expectations name the new reasons (`check.py`'s crash case, `verdicts.py`'s "PASS, but exit 1") and one in the sweep's self-test ("a host's own failure still comes first"): no looser.
+
+**Verified.** Python only, on the PC. A made PASS with exit 1 and a made FAIL with exit 0 fail with those reasons; with OC_SWEEP_BREAK=agree the second is not caught and the self-test says so. `check.py selftest`: CHECKSH: PASS (18 of 18). `verdicts.py --selftest`: VERDICTS: PASS. `check_contributing.py`: CONTRIBUTING: PASS. `sweep.py selftest`: FAIL on one case, "a timed-out run is stopped", which fails the same way with origin/main's sweep.py on this PC.
+
+**Not verified.** No Godot run and no sweep. How many checks print PASS today and exit non-zero: the sweep's saved results hold no exit code, so they cannot say.
+
+**Backlog.** The 261, one at a time. The sweep's results keeping the exit code.
+**Not known before landing:** how many checks today print a PASS line and exit non-zero, which turn red under this rule. No stored result keeps the exit code (sweep.py's results, check.py's logs and sweep_pc's results hold none); of the six runs `verdicts.py` has recorded on the PC, none. Any that exists shows red on the next sweep with the reason named, which is a real disagreement to mend, not a fault of this rule (E). Also seen, not this change's: `sweep.py selftest` fails one case, "a timed-out run is stopped", on this PC, the same on origin/main.
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

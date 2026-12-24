@@ -148,6 +148,26 @@ def command(c, wt, port, gd, broken=False):
     return host, guest
 
 
+# A check's printed verdict: "NAME: PASS" or "NAME: FAIL" at the start of a line, NAME in capitals and perhaps
+# a part's name or a bracket after it ("SOAK TRIM", "RBTRAFFIC abreast", "CARFIRE (flame only)").
+VERDICT = re.compile(r"^[A-Z][A-Z0-9_\-]*(?:(?: [A-Za-z0-9_\-]+)| \([^)]*\))*: (PASS|FAIL)\b")
+
+
+def disagreement(c, lines, code):
+    """Why the printed verdict and the exit code disagree, or "" when they agree or either is missing. A check
+    that names its 'exit' code and ends with it has said what it wants, and that is no disagreement."""
+    if code is None or ("exit" in c and code == c["exit"]):
+        return ""
+    said = [(m.group(1), l) for m, l in ((VERDICT.match(l), l) for l in lines) if m]
+    passed = [l for w, l in said if w == "PASS"]
+    failed = [l for w, l in said if w == "FAIL"]
+    if code != 0 and passed:
+        return "printed PASS but exited %s: %s" % (code, (failed or passed)[0][:120])
+    if code == 0 and failed and os.environ.get("OC_SWEEP_BREAK") != "agree":
+        return "printed FAIL but exited 0: the check must quit non-zero on FAIL: %s" % failed[0][:120]
+    return ""
+
+
 def judge(c, lines, code, timed_out, guest=None):
     """PASS, FAIL or TIMEOUT, and why; `guest` the guest's log lines, when the check has a guest."""
     if timed_out:
@@ -159,6 +179,9 @@ def judge(c, lines, code, timed_out, guest=None):
         bad = [l for l in lines if re.search(c["fail"], l)]
         if bad:
             return "FAIL", "a line it must not print: " + bad[0][:160]
+    why = disagreement(c, lines, code)
+    if why:
+        return "FAIL", why
     if c.get("exit0") and code != 0:
         return "FAIL", "exit code %s" % code
     if "exit" in c and code != c["exit"]:     # a control whose green is the tool's own FAIL: that verdict's code, never a crash's (item 774, run 8)
@@ -1257,6 +1280,16 @@ def selftest():
     check("a PASS line passes", judge(c, ["a", "X: PASS (3 verdicts)"], 0, False)[0] == "PASS")
     check("no PASS line fails", judge(c, ["X: FAIL (2 of 3)"], 0, False)[0] == "FAIL")
     check("a time-out is a TIMEOUT", judge(c, ["X: PASS"], -9, True)[0] == "TIMEOUT")
+    # the printed verdict and the exit code must agree, on every check, with exit0 or without it
+    v, why = judge(c, ["X: PASS"], 1, False)
+    check("a made PASS that exits 1 fails, and says so", v == "FAIL" and why.startswith("printed PASS but exited 1"))
+    v, why = judge(c, ["X: FAIL (2 of 3)"], 0, False)
+    check("a made FAIL that exits 0 fails with the class named", v == "FAIL" and why.startswith("printed FAIL but exited 0: the check must quit non-zero on FAIL"))
+    check("a part's FAIL beside the wanted PASS, exit 0, fails", judge(c, ["X part: FAIL", "X: PASS"], 0, False)[0] == "FAIL")
+    check("a FAIL that exits 1 keeps its old reason", judge(c, ["X: FAIL (2 of 3)"], 1, False)[1].startswith("0 lines"))
+    check("a crash with no verdict line keeps its old reason", judge(dict(c, exit0=True), ["boom"], 134, False) == ("FAIL", "exit code 134"))
+    check("a named exit code is no disagreement", judge({"name": "w", "pass": "^W: FAIL", "exit": 2, "secs": 1}, ["W: FAIL (control)", "W part: PASS"], 2, False) == ("PASS", ""))
+    check("an exit code not known judges by the words alone", judge(c, ["X: PASS"], None, False) == ("PASS", ""))
     # the guest's log (item 255)
     fs = {"name": "footsteps", "pass": "^FOOTSTEPS: PASS", "fail": "ERROR|Parse Error", "secs": 10}
     host = ["FOOTSTEPS ok F3 wood", "FOOTSTEPS: PASS"]
@@ -1268,7 +1301,7 @@ def selftest():
     check("a guest with its summary passes", judge(fs, host, 0, False, ["FOOTSTEPS guest ok F1", "FOOTSTEPS guest: PASS"]) == ("PASS", ""))
     check("a guest that prints nothing of its own passes, and no guest at all", judge(fs, host, 0, False, ["BAKE AHEAD: x"])[0] == "PASS" and judge(fs, host, 0, False)[0] == "PASS")
     check("a guest summary a check names is wanted", judge(dict(fs, guest_pass="^FOOTSTEPS guest: PASS"), host, 0, False, ["BAKE"])[0] == "FAIL")
-    check("a host's own failure still comes first", judge(fs, ["FOOTSTEPS: FAIL (1)"], 0, False, ["FOOTSTEPS guest: PASS"])[1].startswith("0 lines"))
+    check("a host's own failure still comes first", judge(fs, ["FOOTSTEPS: FAIL (1)"], 0, False, ["FOOTSTEPS guest: PASS"])[1].startswith("printed FAIL but exited 0"))
     ld = {"name": "load", "pass": "^DUMP", "count": 3, "fail": "ERROR|Parse Error", "exit0": True, "secs": 10}
     # item 781, run 3: the movie checks want the probe sounding, then a WAV hushed, then none left, in that order
     for mv in [c for c in checks if c["name"] in ("town_day_movie", "town_day_movie_bare")]:
