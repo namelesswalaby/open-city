@@ -86542,6 +86542,17 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 **Not verified.** The load check (no game file changed); Windows; the guest half.
 
 **Backlog.** Codex points 1 to 7 and the cost note.
+## Iteration 1048 (2026-12-23 20:30): the doors tool no longer lists a shut painted door
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/oxgate_town_doors.py` no longer lists a shut painted door as a door. Its opening finder (`oxgate_painted.doorways()`: the underside of a wall over nothing) took the motor court's gallery overhang for doorways in front of the shut rooms. The rule is read from the model's own solid, not from a list of places: a door whose step out or step in lies inside a body-height solid (0.25 to 1.75 m over the floor), or within 0.05 m of its face, is a wall with a door painted on it. `SHUT_BEHIND` is that distance; `--keep-shut` is a made fault (the old finder). The data `tools/oxgate_town_doors.json` is written again. No game change, no version step.
+
+**Verified.** Only one building's doors change, `oxgate_strip_2w` Anchor: 9 doors become 3. Doors 0, 3 and 8 (the east end, the shut rooms) drop out, as do 4, 5 and 6 (their ends lie inside the stucco block of the wing's front, x -22 to -15 in the model's frame, which is a wall: they were never doors either); doors 1, 2 and 7 stay (the office's front door at x -25.8, the walk-in guest room's at -13.6, and the room's back at z -4.8). All 39 blocks: 472 doors become 466, 24 blocks with a door as before. `OXGATE_TOWN_DOORS: PASS` for the file written, and `--check` is PASS on it; `--check --keep-shut` prints `OXGATE_TOWN_DOORS: FAIL (the file is not the blocks and models)`, exit 1. `check_contributing` PASS.
+
+**Not verified.** The guest check `--oxtownguest` was not run again on the new file (it reads the file; its four walked doors are in other blocks, and its D1 counts stay above 100); the lead's wish that 4, 5 and 6 stay is not met, and the reason is above.
+
+**Backlog.** None.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
