@@ -22,6 +22,8 @@ extends Node
 ##     ... --gorge-no-beams     a made fault: the bridge's cross beams drawn and not solid, as they were before Iteration 1155: G22 must FAIL
 ##     ... --gorge-only=ramp    G24 to G26 alone (the park's boat ramp: cars down it and out again, a boat up to it)
 ##     ... --gorge-short-foot   a made fault: the ground past the boat ramp's foot as it was before 2026-12-24, a step and a drop: G25 must FAIL
+##     ... --gorge-only=footway G27 alone (Main Street's bridge walked along both footways, 10 m on past the west end, and back)
+##     ... --gorge-wall-back    a made fault: the field's wall across the north footway's west end, as until 2026-12-24: G27 must FAIL
 ##     ... --gorge-high-raft    a made fault: the raft lifted 1.2 m, its deck out of a swimmer's reach: G21 must FAIL
 ##     ... --gorge-no-dock      a made fault: the park's dock and the raft taken away before G18 and G21 (must FAIL)
 ##     ... --gorge-bar          a made fault: 6 m of ground across the mouth at z 10155, which G12 and G16 must FAIL
@@ -177,6 +179,10 @@ func run(m: Node) -> void:
 		return
 	if only == "ramp":
 		await _ramp()
+		_end()
+		return
+	if only == "footway":
+		await _footways()
 		_end()
 		return
 	if only == "south":
@@ -978,6 +984,103 @@ func _ramp() -> void:
 	_say(me.vehicle == null and ashore >= 0.0, "G26 a motorboat brought up to the ramp from the river: it lay at (%.1f, %.1f), %.0f s after; its driver got out and %s" % [lay.x, lay.z, t,
 		"was up the ramp on their feet after %.1f s" % ashore if ashore >= 0.0 else "was NOT up it after 45 s, at %s, '%s'" % [me.global_position.snapped(Vector3.ONE * 0.1), me.stance]])
 	v.queue_free()
+
+
+# G27: a walker along each footway of Main Street's bridge, from Water Street to 10 m past its west end and back, holding one way and never steered. One who gets
+# nowhere for 5 s has been stopped. Then, judging nothing, the field walls left out for a pavement's sake, and those that stand on a road's verge in Oxgate.
+const WALK_OFF := 9.15           # a footway's middle, off the road's
+const WALK_FROM := -8056.0
+const WALK_TO := -8460.0
+const STRAY := 1.0
+
+func _footways() -> void:
+	var told: Array = []
+	var good := 0
+	for side: float in [-1.0, 1.0]:
+		var z := MAIN + side * WALK_OFF
+		for way: float in [-1.0, 1.0]:
+			var from := WALK_FROM if way < 0.0 else WALK_TO
+			var to := WALK_TO if way < 0.0 else WALK_FROM
+			await _put(Vector3(from, 32.0, z), Vector3(way, 0, 0))
+			await _built(20.0)
+			await _wait(2.0)
+			var set_down: bool = me.is_on_floor()
+			Input.action_press("move_fwd")
+			var t := 0.0
+			var last: float = me.global_position.x
+			var still := 0.0
+			var stray := 0.0
+			var low := INF
+			while t < 400.0 and still < 5.0 and (to - me.global_position.x) * way > 0.0:
+				await get_tree().physics_frame
+				t += 1.0 / 60.0
+				still += 1.0 / 60.0
+				if absf(me.global_position.x - last) > 0.5:
+					last = me.global_position.x
+					still = 0.0
+				stray = maxf(stray, absf(me.global_position.z - z))
+				low = minf(low, me.global_position.y)
+			Input.action_release("move_fwd")
+			var there: bool = (to - me.global_position.x) * way <= 0.0
+			var ok: bool = set_down and there and stray <= STRAY and low > 25.0
+			good += int(ok)
+			told.append("the %s one, %s: %s at x %.1f after %.0f s, never more than %.2f m off its middle, never under %.1f m" % ["north" if side < 0.0 else "south",
+				"west" if way < 0.0 else "back east", "there" if there else "STOPPED", me.global_position.x, t, stray, low])
+	_say(good == 4, "G27 a walker along Main Street's bridge's footways, Water Street to 10 m past the west end and back: %s" % "; ".join(told))
+	await _walls_left_out()
+
+
+func _walls_left_out() -> void:
+	var kinds: Dictionary = Mods.data("street")
+	var squares := {}
+	for k: Vector2i in city.ways.in_cell:
+		for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1)]:      # (a square answers for its west and north lines: its neighbour's two are looked at with the neighbour)
+			squares[k + d] = true
+	var kept: bool = city.walls_off_pavements
+	var out := {true: [], false: []}
+	var verge: Array = []
+	var seen := 0
+	for k: Vector2i in squares:
+		if not city.is_open_country(k):
+			continue
+		seen += 1
+		if seen % 40 == 0:
+			await get_tree().physics_frame
+		var oxgate: bool = k.x <= -70 and k.x >= -97 and k.y >= 70 and k.y <= 105
+		for e: Dictionary in city.cell_at(k)["block"].get("scatter", []):
+			if str(e.get("kind", "tree")) != "hedge":
+				continue
+			city.walls_off_pavements = false
+			var before: Array = city._hedge_pieces(k, e, kinds)
+			city.walls_off_pavements = true
+			var after: Array = city._hedge_pieces(k, e, kinds)
+			var stands := {}
+			for p: Dictionary in after:
+				stands[(p["xform"] as Transform3D).origin] = true
+			for p: Dictionary in before:
+				var x: Transform3D = p["xform"]
+				if not stands.has(x.origin):
+					out[oxgate].append("%s (%.0f, %.0f)" % [p["id"], x.origin.x, x.origin.z])
+				elif oxgate:
+					var half := Vector2(x.basis.x.x, x.basis.x.z).normalized() * float(e.get("every", 5.0)) * 0.5
+					var on := _on_verge(k, Vector2(x.origin.x, x.origin.z), half)
+					if on != "":
+						verge.append("%s (%.0f, %.0f) on %s" % [p["id"], x.origin.x, x.origin.z, on])
+	city.walls_off_pavements = kept
+	print("GORGE note: field walls and hedges in the %d open squares by a road: %d lengths left out of Oxgate for standing on a pavement: %s; %d elsewhere: %s; %d of Oxgate's stand on a road's verge: %s" % [
+		seen, out[true].size(), ", ".join(out[true]), out[false].size(), ", ".join(out[false].slice(0, 30)), verge.size(), ", ".join(verge.slice(0, 30))])
+
+
+# The road whose verge a length of wall stands on, if any.
+func _on_verge(k: Vector2i, at: Vector2, half: Vector2) -> String:
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for st: Dictionary in city.ways.strips(k + Vector2i(dx, dz)):
+				var line: PackedVector3Array = st["line"]
+				var near := Geometry2D.get_closest_points_between_segments(at - half, at + half, Vector2(line[0].x, line[0].z), Vector2(line[1].x, line[1].z))
+				if near[0].distance_to(near[1]) < float(st["width"]) * 0.5 + float(city.ways.outside(city.districts.look_name(st))):
+					return "%s at (%.0f, %.0f)" % [st["kind"], near[1].x, near[1].y]
+	return ""
 
 
 func _get_in(v: Node3D) -> bool:
