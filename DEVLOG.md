@@ -86728,6 +86728,28 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** S01 groups 2 to 5 (pc/s01-sound) add more takes (car doors, building doors, weapon handling, body falls): their MAKERS lines go in with them.
 
+## Iteration 1066 (2026-12-23 21:07): the Omni Mart canopy on Quarry Road is solid to its top
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.952
+
+**What a player sees.** On top of the filling station's canopy you stand on what is drawn. Before, you sank 85 cm, to its underside.
+
+**What changed.**
+- `art/omni_mart.py`: the canopy's body between underside and top was drawn without a solid. 216 solid triangles, before 204. Drawn: the same. The solid moved, not the look. The maker's other models are the same files.
+- `tools/check_roof_solids.py` holds the canopy.
+
+**Verified.**
+- `helland` on omni_mart_quarry_road: before, 1 flat place with the solid 85 cm too low, and the landing failed. After: 27 drawn tops, every flat one has its solid; it stands on the canopy, every corner within 1 cm, 0.2 degrees from level.
+- `check_roof_solids.py`: 0% of 968 places off, before 89%.
+- That `helland` was one run with this evening's six roofs in together: 16 landings judged, 2 failed. Neither is one of these: the shops and oxgate_strip_7e, where the check chose a place that is not flat.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

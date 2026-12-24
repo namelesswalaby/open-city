@@ -172,5 +172,9 @@
    "the mast": [-0.01, 118.0, -0.01, "under"],
    "the crown's cap": [-0.62, 108.3, -0.62],
    "the crown": [-0.6, 108.0, -0.6, "under"]
+  }},
+ {"models": ["omni_mart_canopy"],
+  "pieces": {
+   "the canopy": [-0.54, 6.15, -0.26]
   }}
 ]
