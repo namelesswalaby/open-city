@@ -2,17 +2,21 @@ extends "res://tools/oxgate_field_gate.gd"
 ## Check: a yard sale's tables, a bike rack and the compost bins stop a person, and can be got up on (card Q20). In the
 ## real game, both halves, for the painted and the plain model of each:
 ##   Y1 the thing stands on its square;
-##   Y2 a person who walks at it (the walk key held) stops at its face: a table, the row of hoops, the bins' back board;
+##   Y2 a person who walks at it (the walk key held) stops at its face: a table, a hoop of the rack, the bins' back board;
 ##   Y3 the open bay of the compost bins is walked into, as far as the back board;
 ##   Y4 a person climbs onto the table from its end with the jump key and stands on its top; set down on the rack they
-##      stand on the hoops;
-##   Y5 a guest does Y2 to Y4 on its own machine (the painted ones), and the host sees it stand where it says.
+##      stand on a hoop;
+##   Y6 between two hoops of the rack a person walks through, and in and back out, and the ground is what is underfoot
+##      there: nothing holds them in the air at the hoops' height;
+##   Y7 a sedan and a motorcycle thrown at the rack at 10 m/s, front and end, stop at it: a hoop's solid is 5 cm thin;
+##   Y5 a guest does Y2 to Y4 and Y6 on its own machine (the painted ones), and the host sees it stand where it says.
 ##     godot --headless --path . tools/oxgate_yard_things.tscn -- --host --map=base:region --port=N
 ##     godot --headless --path . tools/oxgate_yard_things.tscn -- --join=127.0.0.1 --map=base:region --port=N   (beside it, for Y5)
 ##     ... --yard-things-alone         no guest: Y5 is said to be not run, and is not a pass of it
+##     ... --yard-things-thrown        Y7 alone, to try a change of the rack's
 ## Ends YARD_THINGS: PASS or FAIL (the guest's own log: YARD_THINGS guest: PASS or FAIL).
-## To see it fail: --yard-things-break=soft (all three drawn and not solid, as they were until 2026-12-23: Y2, Y4),
-## --yard-things-break=shut (a box across the open bay: Y3), --yard-things-break=guestsoft on the guest (Y5).
+## To see it fail: --yard-things-break=soft (all three drawn and not solid, as they were until 2026-12-23: Y2, Y4, Y7),
+## --yard-things-break=onebox (one solid round the whole rack, as it was until 2026-12-23: Y6), --yard-things-break=shut (a box across the open bay: Y3), --yard-things-break=guestsoft on the guest (Y5).
 
 # what, square, its name there, painted
 const THINGS := [
@@ -22,9 +26,12 @@ const THINGS := [
 # In the thing's own metres: walked at from, towards, and where its face is along the way.
 const PUSH := {
 	"sale": [Vector3(1.0, 0, 2.2), Vector3(1.0, 0, -0.9), 0.12],
-	"rack": [Vector3(0.4, 0, 2.2), Vector3(0.4, 0, -1.5), 0.28],
+	"rack": [Vector3(0.0, 0, 2.2), Vector3(0.0, 0, -1.5), 0.366],
 	"bins": [Vector3(1.185, 0, 2.4), Vector3(1.185, 0, -1.6), -0.44]}
 const TABLE_END := [Vector3(3.2, 0, -0.25), Vector3(1.0, 0, -0.25)]
+const GAP_X := 0.4               # the middle between two of the rack's hoops
+const STREET := Vector3(-6000, 0, 8447)     # Maple Street, straight and level: the rack stands in the road about here for Y7...
+const STREET_ON := Vector2i(-60, 84)         # ...on this square's edge
 const BODY_MOST := 0.75          # m: a person who is stopped has their middle this close to the face, and not past it
 
 
@@ -96,6 +103,102 @@ func _one(kind: String, thing: Node3D, what: String) -> void:
 		end = thing.to_local(me.global_position)
 	var on: bool = absf(end.y - top) < NEAR and absf(end.x - (1.0 if kind == "sale" else 0.0)) < 1.0 and absf(end.z - (-0.25 if kind == "sale" else 0.0)) < 0.5
 	_say(on and me.is_on_floor(), "Y4 %s: %s, feet %.2f m up on a top of %.2f m (at %s)" % [what, "climbed onto from its end" if kind == "sale" else "set down on", end.y, top, end.snapped(Vector3.ONE * 0.01)])
+	if kind == "rack":
+		await _gap(thing, what)
+
+
+## Y6: between two hoops.
+func _gap(thing: Node3D, what: String) -> void:
+	await _set_at(thing, Vector3(GAP_X, 0, 3.0))               # (off the hoop, or the ray down meets their head)
+	var hoop := _top(_flat(thing.to_global(Vector3.ZERO))) - thing.global_position.y
+	var under := _top(_flat(thing.to_global(Vector3(GAP_X, 0, 0)))) - thing.global_position.y
+	_say(absf(hoop - 0.86) < 0.03 and absf(under) < 0.15, "Y6 %s: the solid under a place on a hoop is %.2f m up, between two hoops %.2f m" % [what, hoop, under])
+	var end: Vector3 = await _push(thing, Vector3(GAP_X, 0, 2.2), Vector3(GAP_X, 0, -1.8), 4.0)
+	_say(end.z < -1.0, "Y6 %s: walked at a gap between two hoops, ends at %s (through is past -1.00)" % [what, end.snapped(Vector3.ONE * 0.01)])
+	end = await _push(thing, Vector3(GAP_X, 0, 2.2), Vector3(GAP_X, 0, -0.3), 4.0)
+	var out: String = await _walk(_flat(thing.to_global(Vector3(GAP_X, 0, 2.2))))
+	_say(absf(end.z) < 0.25 and out == "", "Y6 %s: walked into the gap as far as %s, and out again: %s" % [what, end.snapped(Vector3.ONE * 0.01), "out" if out == "" else out])
+
+
+func _one_box(thing: Node3D) -> void:
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(3.26, 0.86, 0.56)
+	wall.add_child(shape)
+	thing.add_child(wall)
+	wall.position = Vector3(0, 0.43, 0)
+
+
+## Y7: the rack stood in a straight street, and things thrown at it. Where each one's middle ends, in metres before the rack's.
+func _thrown(model: PackedScene, what: String) -> void:
+	await _go(STREET_ON, Vector2(0, 40))
+	var waited := 0.0                                          # (a square is shown before its ground bears: wait for a solid)
+	while waited < 60.0 and (_top(_flat(STREET)) == -INF or _top(_flat(STREET) + Vector2(-9, 0)) == -INF or _top(_flat(STREET) + Vector2(-9, -5)) == -INF):
+		_hold(main.ground(STREET + Vector3(-9, 0, -5)) + Vector3.UP * 0.5)
+		await _wait(0.25)
+		waited += 0.25
+	if not _say(waited < 60.0, "Y7 the street on square %s bears, after %.1f s" % [STREET_ON, waited]):
+		return
+	for one: Array in [["base:sedan", 0.0, 0.0, "at its front"], ["base:sedan", 90.0, 0.0, "at its end"], ["base:motorcycle", 0.0, 0.0, "at a hoop"], ["base:motorcycle", 0.0, GAP_X, "at a gap"]]:
+		var at := Vector3.ZERO
+		var ride: RigidBody3D = null
+		for along: float in [0.0, 12.0, -12.0, 24.0, -24.0, 36.0]:          # (a parked car or a tree may have the place)
+			var on := STREET + Vector3(along, 0, 0)                                  # (main.ground adds the land's height to the y it is given: ask from 0)
+			at = main.ground(on)
+			var from: Vector3 = main.ground(on + Vector3(-9.0, 0, float(one[2]))) + Vector3.UP * 0.6
+			_hold(main.ground(on + Vector3(-9.0, 0, -5.0)) + Vector3.UP * 0.3)      # (a spawn is refused more than 12 m off)
+			await _wait(0.5)
+			main.rpc_id(1, "request_spawn", one[0], Transform3D(Basis(Vector3.UP, PI / 2.0), from))
+			await _wait(1.0)
+			ride = main.find_entity(one[0], from, 2.0)
+			if ride != null:
+				break
+			print("YARD_THINGS note: Y7 no %s could be put down at %s" % [one[0], str(from.snapped(Vector3.ONE * 0.1))])
+		var rack: Node3D = model.instantiate()
+		main.city.add_child(rack)
+		rack.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0 + float(one[1]))), at)
+		if "soft" in broke:
+			_soften(rack)
+		await _wait(0.3)
+		if _say(ride != null, "Y7 a %s stands in the street before the %s" % [one[0], what]):
+			ride.contact_monitor = true
+			ride.max_contacts_reported = 16
+			var t := 0.0
+			var told_at := -1                                  # the step the engine first says it touches the rack (late, and by how much differs run to run)
+			var speeds: Array[float] = []
+			var xs: Array[float] = []
+			var was := ride.global_position.x
+			while t < 4.0:
+				if told_at < 0 and t < 1.6:                    # held at 10 m/s until it touches the rack itself
+					ride.sleeping = false
+					ride.linear_velocity = Vector3(10.0, ride.linear_velocity.y, 0)
+				await get_tree().physics_frame
+				var dt := get_physics_process_delta_time()
+				t += dt
+				speeds.append((ride.global_position.x - was) / dt)
+				was = ride.global_position.x
+				xs.append(was)
+				if told_at < 0:
+					for body in ride.get_colliding_bodies():
+						if rack.is_ancestor_of(body):
+							told_at = speeds.size() - 1
+			var short := at.x - ride.global_position.x
+			var last := -1                                     # the last step at full speed before the touch is told: where it ran into something
+			for i in mini(told_at + 1, speeds.size()):
+				if speeds[i] > 9.0:
+					last = i
+			var came := speeds[last] if last >= 0 else 0.0
+			var by := at.x - xs[last] if last >= 0 else INF    # how far before the rack's middle it was then
+			var here: bool = told_at >= 0 and came > 9.0 and by <= short + 1.0
+			var told := "a %s thrown %s: %s, at %.1f m/s until %.2f m before the rack's middle (the touch was told %d steps later), and it came to rest %.2f m before it" % [one[0], one[3], "it never touched the rack" if told_at < 0 else "it touched the rack", came, by, told_at - last if told_at >= 0 else 0, short]
+			if one[2] == 0.0:
+				_say(here and short > 0.0, "Y7 " + told)
+			else:                                              # (a narrow thing may fit between two hoops, as a person does)
+				print("YARD_THINGS note: Y7 " + told)
+			ride.queue_free()
+		rack.queue_free()
+		await _wait(0.4)
 
 
 func _all(guest := false) -> void:
@@ -111,6 +214,9 @@ func _all(guest := false) -> void:
 		var thing: Node3D = found[0]
 		if "soft" in broke or "guestsoft" in broke:
 			_soften(thing)
+		if "onebox" in broke and one[0] == "rack":
+			_one_box(thing)
+			await get_tree().physics_frame
 		if "shut" in broke and one[0] == "bins":
 			var wall := StaticBody3D.new()
 			var shape := CollisionShape3D.new()
@@ -142,7 +248,14 @@ func run() -> void:
 		return
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
-	await _all()
+	var thrown_only := "--yard-things-thrown" in OS.get_cmdline_user_args()
+	if not thrown_only:
+		await _all()
+	for m in ["kit_bike_rack_painted", "kit_bike_rack"]:
+		await _thrown(load("res://mods/base/models/%s.glb" % m), m)
+	if thrown_only:
+		print("YARD_THINGS note: Y7 alone was run (--yard-things-thrown): unknown of the rest, not a pass")
+		return _done()
 	if "--yard-things-alone" in OS.get_cmdline_user_args():
 		print("YARD_THINGS note: Y5, the guest's half, NOT RUN (--yard-things-alone): unknown, not a pass")
 		return _done()

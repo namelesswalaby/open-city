@@ -4,7 +4,7 @@ Row of five inverted-U bicycle racks on a shared steel base rail (`kit_bike_rack
 4.00 m long along X, 0.78 m deep along Z, 0.86 m high. Five powder-coated dark steel
 inverted-U staple hoops spaced 0.80 m on center, welded onto two continuous galvanized
 steel base rails with end cross-ties. Origin on ground at middle, +Z front.
-Solid: one plain box round the hoops, to walk into and climb on (card Q20).
+Solid: one thin box a hoop, as wide, high and deep as the hoop is drawn. The gaps are open, as drawn (card Q20).
 
 Run with:  python3 art/build.py kit_bike_rack
 Writes mods/base/models/kit_bike_rack.glb and art/data/kit_bike_rack.json.
@@ -47,14 +47,15 @@ def build():
         # Top horizontal crossbar (y = 0.835, z = -0.22..+0.22).
         b.box((x, 0.835, 0.0), (T, T, 0.45), m["rack_steel"])
 
-    # Solid: the row of hoops as one box (they stand 0.75 m apart: nobody walks between them).
-    b.hit((0.0, 0.43, 0.0), (3.26, 0.86, 0.56))
+    # Solid: one box a hoop. Between two hoops 0.748 m is clear and a person is 0.70 m across: they fit.
+    for x in (-1.60, -0.80, 0.0, 0.80, 1.60):
+        b.hit((x, 0.43, 0.0), (T, 0.86, 0.68 + T))
 
     notes = (
         "Trailhead Lot Kit (5/10): Row of five inverted-U bicycle racks on a shared base rail "
         "(`kit_bike_rack`, 4.00 x 0.77 x 0.86 m, +Z front, <= 400 tris). Five dark park-green "
         "tubular steel inverted-U hoops at 0.80 m pitch welded to two continuous galvanized "
-        "steel base rails. Solid: one box round the hoops."
+        "steel base rails. Solid: one box a hoop."
     )
     record = oc.export("kit_bike_rack", [b.seen, b.solid], notes=notes)
     oc.preview("kit_bike_rack", record["size_m"],

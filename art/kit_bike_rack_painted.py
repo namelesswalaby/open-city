@@ -2,7 +2,7 @@
 
 Run with:  python3 art/build.py kit_bike_rack_painted
 Today's size (art/kit_bike_rack.py), on art/lib/oc_yard.py. Legs and top bar are square all round: a single face goes edge-on
-and the hoop reads as two hooks. Paint rubbed to bare steel where bikes lean and locks go. Solid as today's: one box.
+and the hoop reads as two hooks. Paint rubbed to bare steel where bikes lean and locks go. Solid as today's: one box a hoop.
 """
 import os
 import sys

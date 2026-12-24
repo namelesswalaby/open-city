@@ -87672,6 +87672,30 @@ A boat without these numbers is as it was: the houseboat's hull is still a plain
 
 **Not verified.** The load check was not run: no file of the game is touched. No other machine's landing scripts use it yet.
 
+## Iteration 1103 (2026-12-23 23:29): the bike rack is solid hoop by hoop: you walk between the hoops, and nothing holds you in the air there
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.978
+
+**What a player sees.** You can walk into the gaps of a bike rack and through them. Before, one unseen box closed all four gaps, and you could stand on air between two hoops. A hoop still stops you, and you can still stand on one.
+
+**What changed.** Found by Codex (its review of Iteration 1007).
+- `art/kit_bike_rack.py`: one solid box a hoop, 0.052 m wide, 0.86 m high and 0.732 m deep, as the plain rack's hoop is drawn, in place of one box of 3.26 x 0.86 x 0.56 m. 60 solid triangles, before 12. Drawn: the same, both models.
+- `art/kit_bike_rack_painted.py` takes the same solid. Its hoops are drawn a little thicker, 0.065 to 0.075 m, so up to 1.2 cm of paint a side is not solid.
+- `tools/oxgate_yard_things.gd` got stricter. Its push at the rack aimed at the middle of a gap and is now on a hoop. New, Y6: walk through a gap, walk in and back out, and a ray down between two hoops meets the ground. New, Y7: a sedan at the front and at the end, and a motorcycle at a hoop, each at 10 m/s, stop at the rack. `--yard-things-break=onebox` puts the old box back.
+
+**Verified.**
+- On the old models Y6 fails on both: between two hoops the solid is 0.86 m up, and a person walking at a gap is stopped at it.
+- On the new, both models and a guest: Y1 to Y6 pass (between two hoops 0.00 m; walked through, and in and out). Y7: a sedan arrives at 9.8 m/s at the front and the end, a motorcycle at 9.5 to 9.8 m/s at a hoop, and each stops short of the rack's middle.
+- `--yard-things-break=onebox` fails Y6 on both models; `soft` fails Y7: the sedans and the motorcycle at a hoop go through it, 8 to 15 m past.
+- Y7 first failed once by the check's own fault, not the rack's: the engine told the painted motorcycle's touch 36 steps late and the speed was read from the ten steps before it. It now reads the last step at full speed, wherever the telling falls.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** Windows, a window, and a hand on the stick. A motorcycle aimed at a gap is only noted, not judged. Codex's review owed after Saturday's reset.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
