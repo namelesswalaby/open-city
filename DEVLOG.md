@@ -86595,6 +86595,27 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the park's things (written, waiting for runs and pictures); the regular bridge check to take in Main Street's bridge and Bottom Road, and to follow a car past the deck's end.
 
+## Windows 772 (2026-12-23 21:03): The riverside park has things in it: a landing, a dock with two hire boats, a boat ramp, a shelter, a pier
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.951.
+
+**What a player gets.** Oxgate's riverside park was an empty lawn. North of Main Street's bridge it has a stone landing whose steps a swimmer walks up, a dock with two motorboats for hire lying at it, a boat ramp with its gravel lot and a drive in from the park's road, and Bait and Eggs' second stall by the drive. Beyond them stands a shelter with tables. South of the bridge a fishing pier runs 21 m out. Walks, benches, bins and oaks join them up.
+
+**What changed.**
+- `tools/make_oxgate_park.py`, new: the park as one table of places. It writes three block scenes (`oxgate_park_north`, `oxgate_park_landing`, `oxgate_park_south`), and the ground its water things need: a basin 3.2 m deep under the dock, and ground brought up under the ramp's foot and behind the landing's wall. `tools/make_region.py` lays that after the park's north shore. The models are ones the project already had.
+- The six models of the waterside kit: the landing and the pier stand here. The outfall, the gauge, the swim raft and the daymark are for the shelf and the mouth, and are listed in the tool as still to be placed.
+- **Checks.** The tool's own, `OXGATE_PARK`, with faults `dryberth`, `berthed`, `hung`, `inroad`, `twice`, `stale`. In the game G18 to G20: out along the dock on foot, off in a hire boat, up the landing's steps from the water; `--gorge-no-dock` must fail. The checks of the river, the lake, the arm and the big river leave these three squares out of the squares that must be dry, as they do the gorge's own (looser by three squares that stand in the water by design).
+
+**Verified.**
+- On the Windows PC: `OXGATE_PARK: PASS`, its six faults fail. `OXGATE_BIGRIVER`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE` pass.
+- On the Mac: OWED. Whoever lands this puts the runs' last lines here.
+
+**Not verified.** A trailer backed down the ramp; a guest.
+
+**Backlog**: the shelf's things (the outfall, the gauge, the boardwalk, the raft); the regular bridge check to take in Main Street's bridge and Bottom Road, and to follow a car past the deck's end.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

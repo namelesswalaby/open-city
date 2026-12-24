@@ -362,7 +362,7 @@ def check():
     mine = next((k for k, e in enumerate(works) if e["name"] == NAME), None)
     got, got_roll = (works[mine], next((e for e in works if e["name"] == NAME + "_roll"), None)) if mine is not None else (None, None)
     got_h = dict(stored)
-    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"])
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"] and "oxgate_park_" not in c["block"])
     if BREAK in TOOL_FAULTS:
         print("  (a fault made in the tool: the map is built from it, not read)")
         got, got_roll = told

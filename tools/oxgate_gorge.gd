@@ -17,6 +17,8 @@ extends Node
 ##     ... --gorge-only=south   G12 and G14 to G17 alone (the gorge south of the park on line B, with Bottom Road's bridge)
 ##     ... --gorge-only=shelf   G15 alone
 ##     ... --gorge-no-swim      a made fault: the swimmer at the shelf never swims; G15 must FAIL
+##     ... --gorge-only=park    G18 to G20 alone (the riverside park's dock, hire boats and landing)
+##     ... --gorge-no-dock      a made fault: the park's dock taken away before G18 (must FAIL)
 ##     ... --gorge-bar          a made fault: 6 m of ground across the mouth at z 10155, which G12 and G16 must FAIL
 ##     ... --gorge-split        a made fault: a stretch of Bottom Road's deck left out of G12's count, which must FAIL
 ##     ... --gorge-boom         a made fault: a boom across the water at z 9000 before G16, which must FAIL
@@ -51,6 +53,9 @@ extends Node
 ##       flat ground beside the water and on up the slope to Water Street
 ##   G16 a motorboat from north of Main Street's bridge out onto the lake and back, never aground
 ##   G17 the flats' squares and Water Street beside the river are dry and at the heights they had before line B was dug
+##   G18 the riverside park's dock: out onto its float from the park, forward alone
+##   G19 its two hire boats afloat; one stepped into from the float and taken out into the river, up to the landing
+##   G20 a swimmer up the landing's steps, forward alone, into the park
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -71,6 +76,8 @@ const WIDTH_AT := [8450.0, 8600.0, 8750.0, 8900.0, 9050.0, 9200.0, 9350.0, 9650.
 const SHELF_Z := 8900.0              # the middle of the shelf
 ## The land at the middle of each of the flats' squares beside the river, from the map as it was before line B (b0002c6a0): x -8000 and -7900, z 8800 to 9900.
 const FLATS_WERE := {-8000: [29.18, 29.07, 28.95, 28.82, 28.65, 28.47, 28.27, 28.05, 27.83, 27.58, 27.30, 27.00], -7900: [29.43, 29.32, 29.18, 29.05, 28.90, 28.70, 28.50, 28.30, 28.08, 27.83, 27.55, 27.25]}
+const DOCK := Vector2(-8240.3, 7868.0)      # the middle of the park's dock, and of the landing's wall (tools/make_oxgate_park.py)
+const LANDING := Vector2(-8234.9, 7826.0)
 const BOAT := "base:motorboat"
 const PROBES := [Vector2(-8190.0, 7930.0), Vector2(-8300.0, 7970.0), Vector2(-8100.0, 7990.0), Vector2(-8380.0, 7910.0), Vector2(-8236.0, 7950.0), Vector2(-8056.0, 7900.0)]
 
@@ -128,6 +135,10 @@ func run(m: Node) -> void:
 		return
 	if only == "shelf":
 		await _shelf(water)
+		_end()
+		return
+	if only == "park":
+		await _park(water)
 		_end()
 		return
 	if only == "south":
@@ -412,6 +423,7 @@ func run(m: Node) -> void:
 	await _road()
 	await _south(water)
 	await _line_b(water)
+	await _park(water)
 	await _guest_part(water)
 	_end()
 
@@ -597,6 +609,80 @@ func _shelf(water: float) -> void:
 		"G15 a swimmer at the shelf, 35 m off its edge at z %.0f, forward held: %s, %s after %.1f s at x %.1f, %.2f m up; then %.0f m over flat ground at %.1f m, and up the slope (%.1f degrees at its steepest) to x %.1f, %.1f m up, %s in %.0f s, %d step(s) aside for a tree" % [
 			SHELF_Z, "swims" if swam else "NOT swimming ('%s')" % me.stance, "on their feet and dry" if dry_t < 60.0 else "NOT out", dry_t, dry_at.x, dry_at.y, flat, PARK, rad_to_deg(atan(steep)), me.global_position.x, me.global_position.y,
 			"beside Water Street" if me.global_position.x >= TOP + 3.0 else "NOT at Water Street" + held, t, aside])
+
+
+# G18 to G20: the riverside park's things (tools/make_oxgate_park.py), the way a player meets them: out along the dock, off in a hire boat, back in
+# the water to the landing's steps and up them.
+func _park(water: float) -> void:
+	var args := OS.get_cmdline_user_args()
+	var lost := 0
+	# G18: from the park's walk over the dock's head and down its gangway onto the float, forward alone
+	await _put(Vector3(-8212.0, PARK + 0.3, DOCK.y), Vector3(-1, 0, 0))
+	await _wait(2.0)
+	if args.has("--gorge-no-dock"):              # (a made fault: the dock taken away)
+		for n: Node in city.find_children("Dock", "", true, false):
+			n.get_parent().remove_child(n)
+			n.queue_free()
+			lost += 1
+		await _wait(0.5)
+	var low := INF
+	Input.action_press("move_fwd")
+	var t := 0.0
+	while t < 40.0 and me.global_position.x > DOCK.x - 2.2:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		low = minf(low, me.global_position.y)
+	Input.action_release("move_fwd")
+	await _wait(0.5)
+	var on: Vector3 = me.global_position
+	_say(on.x <= DOCK.x - 2.0 and on.x > DOCK.x - 4.5 and me.stance != "swim" and me.is_on_floor() and on.y > water + 0.1 and low > water + 0.1,
+		"G18 from the park out along the dock, forward alone: after %.1f s at x %.1f (the float at %.1f), '%s', %.2f m over the water, the lowest on the way %.2f%s" % [t, on.x, DOCK.x - 2.5, me.stance, on.y - water, low - water, "; --gorge-no-dock: %d taken away" % lost if args.has("--gorge-no-dock") else ""])
+	# G19: the hire boats lie afloat at the float's outer side; the host gets into one from the dock and takes it out into the river
+	var boats: Array = []
+	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
+		if Vector2(v.global_position.x, v.global_position.z).distance_to(DOCK) < 14.0 and v.get("boat") != null and not (v.boat as Dictionary).is_empty():
+			boats.append(v)
+	var up := 1.0
+	var sunk := INF
+	for v: Node3D in boats:
+		up = minf(up, v.global_basis.y.dot(Vector3.UP))
+		sunk = minf(sunk, v.global_position.y - water)
+	var got := {"there": false, "secs": 0.0, "aground": 0, "least": INF, "at": Vector2.ZERO}
+	var in_it := false
+	if not boats.is_empty():
+		var v: Node3D = boats[0]
+		for back in [1.6, 2.0, 2.6]:           # (from the float beside it, as a person steps in)
+			me.velocity = Vector3.ZERO
+			me.global_position = Vector3(v.global_position.x + back, water + 0.6, v.global_position.z)
+			await _wait(0.6)
+			me._use()
+			await _wait(0.8)
+			if me.vehicle == v:
+				in_it = true
+				break
+		if in_it:
+			got = await _sail(v, [Vector2(-8290.0, v.global_position.z - 45.0), Vector2(-8290.0, 7800.0), Vector2(LANDING.x - 22.0, LANDING.y)], water)
+			me.auto_drive = null
+	_say(boats.size() == 2 and up > 0.9 and sunk > -0.6 and in_it and got["there"] and got["aground"] == 0,
+		"G19 the hire boats at the dock: %d afloat (%.2f upright, %.2f m from the water's level at the lowest); the host %s, and out into the river and up to the landing: %s in %.0f s, aground in %d steps, %.1f m under its keel at the least" % [
+			boats.size(), up, sunk, "stepped into one from the float" if in_it else "could NOT get into one", "there" if got["there"] else "NOT there, stopped at %s" % got["at"].round(), got["secs"], got["aground"], got["least"]])
+	if in_it:
+		me._use()
+		await _wait(1.0)
+	# G20: a swimmer off the landing's steps, forward alone, up them and into the park
+	await _put(Vector3(LANDING.x - 14.0, water - float(s["float"]), LANDING.y + 1.5), Vector3(1, 0, 0))
+	await _wait(1.0)
+	var swam: bool = me.stance == "swim"
+	Input.action_press("move_fwd")
+	t = 0.0
+	while t < 40.0 and me.global_position.x < LANDING.x + 4.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release("move_fwd")
+	await _wait(0.5)
+	var out: Vector3 = me.global_position
+	_say(swam and out.x >= LANDING.x + 3.8 and me.stance != "swim" and absf(out.y - PARK) < 0.3 and absf(out.z - LANDING.y - 1.5) < 1.5,
+		"G20 a swimmer up the landing's steps, forward alone: in the water '%s'; after %.1f s '%s' at x %.1f (the wall at %.1f), %.2f m up, %.1f m off their line" % ["swim" if swam else me.stance, t, me.stance, out.x, LANDING.x, out.y, absf(out.z - LANDING.y - 1.5)])
 
 
 # G16: a motorboat from north of Main Street's bridge, under both bridges, out onto the lake and back.
@@ -981,7 +1067,7 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	if multiplayer.is_server():
 		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
-		var want := {"": 16 if alone else 17, "road": 1, "south": 5}.get(only, 1) as int
+		var want := {"": 19 if alone else 20, "road": 1, "south": 5, "park": 3}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)

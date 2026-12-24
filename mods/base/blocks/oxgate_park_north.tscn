@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_water_steps.glb" id="kit_water_steps"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_park_shelter.glb" id="oxgate_park_shelter"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
+
+[node name="oxgate_park_north" type="Node3D"]
+script = ExtResource("block")
+title = "The riverside park, the shelter"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#66944f"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [-4.1, -38.1, -3.9, -37.9], "gap": 0.5, "seed": 8200, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [28.9, -7.1, 29.1, -6.9], "gap": 0.5, "seed": 8201, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#4f7e45"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [16.9, 21.9, 17.1, 22.1], "gap": 0.5, "seed": 8202, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#66944f"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [-6.1, 37.9, -5.9, 38.1], "gap": 0.5, "seed": 8203, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [31.9, 43.9, 32.1, 44.1], "gap": 0.5, "seed": 8204, "clear": [], "anywhere": true}], "street_things": [["base:bench", -21.0, -24.0, 270], ["base:bench", -22.0, -4.0, 270], ["base:bench", -22.5, 46.0, 270], ["base:bin", -14.0, -10.0, 0]], "street_mix": false}
+metadata/about = "Written by tools/make_oxgate_park.py: change the tool and run it with --write."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Shelter" parent="Buildings" instance=ExtResource("oxgate_park_shelter")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8, 0, -12)
+metadata/pad = false
+
+[node name="Table1" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -28)
+metadata/pad = false
+
+[node name="Table2" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6.5, 0, 5)
+metadata/pad = false
+
+[node name="Table3" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22, 0, -34)
+metadata/pad = false
+
+[node name="Landing" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.9, 0, 26)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Model" parent="Landing" instance=ExtResource("kit_water_steps")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+metadata/pad = false
+
+[node name="Paths" type="Node3D" parent="."]
+
+[node name="Path2" type="Node3D" parent="Paths"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 27)
+script = ExtResource("paint")
+size = Vector2(2, 134)
+color = Color(0.608, 0.588, 0.541, 1)
+
+[node name="Path3" type="Node3D" parent="Paths"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -12)
+script = ExtResource("paint")
+size = Vector2(20, 2)
+color = Color(0.608, 0.588, 0.541, 1)
+
+[node name="Path4" type="Node3D" parent="Paths"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.45, 0, 26)
+script = ExtResource("paint")
+size = Vector2(14.9, 6)
+color = Color(0.608, 0.588, 0.541, 1)
