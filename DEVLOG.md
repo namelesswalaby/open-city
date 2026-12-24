@@ -86689,17 +86689,29 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 *Written by Claude, on the PC.*
 
-**UNFINISHED: the easing is not run yet, and the map is not made again.**
+**UNFINISHED: the map is not made again yet, so `OXGATE_RIVER` is red on this commit.**
 
-**What a player gets.** On the west bank north of Bottom Road, about z 9366, the bank down to the water falls more evenly: a fold in it fell at 31 degrees.
+**What a player gets.** Next to nothing to see: on the west bank north of Bottom Road a fold in the bank is less sharp.
 
-**What changed.** `tools/make_oxgate_river.py` asked how steep line B's banks are at a place every 8 m, over 1 m. The big river's check had the same gap, and Sherry's helper found 37 steep squares in it. It asks both triangles of every 2 m square now, as the game draws and collides them, under the water too, and lists what is over the limit (stricter). New fault `fold`: a knoll 5 m wide between the old places. The sweep's limit goes from 60 to 300 s: it takes 102 s on Mark.
+**What changed.**
+- `tools/make_oxgate_river.py` asked how steep line B's banks are at a place every 8 m, over 1 m. The big river's check had the same gap, and Sherry's helper found 37 steep squares in it. It asks both triangles of every 2 m square now, as the game draws and collides them, under the water too (stricter). New fault `fold`: a knoll 5 m wide between the old places. The sweep's limit goes from 60 to 300 s: it takes about 100 s on Mark.
+- It found 20 squares of 297,600 over 27.5 degrees, the worst 31.43 at (-8420, 9366). There the gentle west bank's own cut began with a blunt end on the bank; it begins out in the water now.
+- Four shallow patches ease what was left but one group. No place changes between wet and dry.
 
-It found 20 squares of 297,600 over the limit. The worst group, 31.43 degrees at (-8420, 9366), was the blunt north end of the gentle west bank's own cut; that cut now starts out in the water. The rest, 27.8 at the most, are the river's own bank: OWED, each eased by a patch a few metres across, or named here as it stands. The bank as a whole is not changed.
+| Squares (each named by its corner) | Before the patch | After | The patch | The ground moves at the most |
+|---|---|---|---|---|
+| (-8438, 9318), (-8440, 9320), (-8442, 9322), which the blunt end's mend made | 28.77, 28.59, 27.67 | 27.40 | 24 m across | 13 cm |
+| (-8538, 9166) | 27.76 | 27.48 | 20 m | 2 cm |
+| (-8164, 9346 to 9352), four | 27.68 at the most | 27.44 | 16 m | 1 cm |
+| (-8540, 8648 to 8658) and (-8538, 8654 to 8662), eleven | 27.57 at the most | 27.46 | 28 m | 5 cm |
 
-**Verified.** On Mark, before the easing: the line is red with 20 squares; `fold` and `steepb` fail it. OWED: the same after it.
+- **Known shortfall**, the gorge builder's: seven squares from (-8408, 9358) to (-8420, 9370), 27.64 to 29.24 degrees. No patch up to 48 m across mends them. The check names each and holds it at 29.3. A person climbs 50.
 
-**Not verified.** Codex's place of 27.94 degrees at (-8539, 8651) is measured over 1 m; over the game's own 2 m triangles that bank was 27.57 at the most.
+**Verified.** On Mark, before the patches: only this line of `OXGATE_RIVER` is red; `OXGATE_BIGRIVER`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE`, `OXGATE_PARK` pass. The angles after are the search's own, one patch at a time. OWED: all of it with the patches in; `fold` and `steepb`; `check_earth`, `check_ways`; the whole water check; the game runs.
+
+**Not verified.** Not checked on Windows, pictures owed. Codex's place of 27.94 degrees at (-8539, 8651) is measured over 1 m; over the game's own 2 m triangles that bank was 27.57 at the most.
+
+**Backlog**: the seven squares: the angle at which the gentle west bank's cut (`POINT`) runs out of the river is the suspected cause. After Oxgate.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
