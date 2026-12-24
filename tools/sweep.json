@@ -47,6 +47,7 @@
     {"name": "bridge_clear_prove", "cmd": ["python3", "tools/check_bridge_clear.py", "--prove"], "pass": "^BRIDGE_CLEAR: PASS", "secs": 60},
     {"name": "roof_solids", "cmd": ["python3", "tools/check_roof_solids.py"], "pass": "^ROOF_SOLIDS: PASS", "secs": 60, "break": ["--break=low", "--break=near", "--break=crown", "--break=lantern", "--break=open"]},
     {"name": "roof_solids_prove", "cmd": ["python3", "tools/check_roof_solids.py", "--prove"], "pass": "^ROOF_SOLIDS prove: PASS", "secs": 120},
+    {"name": "painted_yards", "cmd": ["python3", "tools/check_painted_yards.py"], "pass": "^PAINTED_YARDS: PASS", "secs": 60, "break": ["--break=bare", "--break=moved", "--break=gone"]},
     {"name": "roof_stand", "cmd": ["{godot}", "--headless", "--path", ".", "tools/roof_stand.tscn", "--", "--solo", "--map=base:region"], "pass": "^ROOF_STAND: PASS", "fail": "ROOF_STAND: FAIL|Parse Error|SCRIPT ERROR", "secs": 300, "break": ["--break=gone"]},
     {"name": "model_holes", "cmd": ["python3", "tools/model_holes.py"], "pass": "^MODEL_HOLES: PASS", "secs": 120, "lane": "PC", "break": ["--break"]},
     {"name": "park_holes", "cmd": ["python3", "tools/model_holes.py", "oxgate_picnic_table_painted", "oxgate_playground_painted", "oxgate_ballfield_backstop_painted", "oxgate_ballfield_bleachers_painted", "oxgate_ballfield_dugout_painted", "oxgate_ballfield_scoreboard_painted"], "pass": "^MODEL_HOLES: PASS", "fail": "MODEL_HOLES: FAIL|Traceback", "exit0": true, "secs": 60, "break": ["--break"]},

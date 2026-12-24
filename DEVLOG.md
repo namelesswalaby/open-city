@@ -89137,6 +89137,34 @@ Made again after rebasing onto Iteration 1137 (the south side's west, 55 squares
 
 Codex's review owed after Saturday's reset.
 
+## Iteration 1143 (2026-12-24 02:17): The painted wide back yards are solid again
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1006
+
+**What a player sees.** Nothing yet: no square on main places a painted wide back yard. When Main Street's squares are made again, its wide yards' table, grill, trampoline, tarp pile, pallet, wheelbarrow and hoop pole will stop a person, as the plain yards do.
+
+**What was wrong.** Main held a copy of the four painted wide yards from before 559638158, which made the painted yards solid: they had no solid at all, so a player would have walked through everything in them. Their scripts came to main in Iteration 1135.
+
+**What changed.** `kit_backyard_wide_a_painted`, `_a_painted_b`, `_b_painted` and `_b_painted_b` are built again by those scripts, unchanged. Each gains its plain yard's solid (232 and 140 triangles). Their four notes in `art/data/` say so. The far versions came out the same and are untouched, and so is `painted.json`.
+
+**Checks changed.** New, so stricter: `tools/check_painted_yards.py` holds all ten painted back yards to the collision triangles of their plain yards.
+
+**Verified:**
+- Counted: old and new files compared part by part: the drawn part, its triangles, corners, sheet places, materials and picture are the same in all four; only the solid is new.
+- PAINTED_YARDS: PASS (10 painted yards looked at, 0 faults) (run 349b689426, on main 8c0248275)
+- PAINTED_YARDS: FAIL (10 painted yards looked at, 4 faults) (run 23e29b12cd, the four wide yards as main had them)
+- PAINTED_YARDS: FAIL (10 painted yards looked at, 1 faults) (run a5298b5d6e, made fault --break=bare)
+- PAINTED_YARDS: FAIL (10 painted yards looked at, 1 faults) (run 344f318a93, made fault --break=moved)
+- PAINTED_YARDS: FAIL (10 painted yards looked at, 1 faults) (run 99269e684a, made fault --break=gone)
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5ce1996e96)
+- LAND_SOLID: PASS (1 squares, 1671 walkable points, 0 small gaps not failed) (run 14816308ab): every walkable place on Main's square at (-6600, 7900) is solid, on the main it lands on.
+
+**Not verified.** No walk into a wide yard in the game: none stands on the map yet. No picture. Windows. A guest.
+
+**Backlog.** Main Street's squares still name the plain yards and garages: made again by their maker next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
