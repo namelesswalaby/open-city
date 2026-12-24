@@ -103,8 +103,14 @@ func _piece(piece: String, at: Vector2) -> void:
 	_say(mine["painted"] == theirs["painted"] and mine["lit"] == theirs["lit"] and mine["meshes"] == theirs["meshes"] and mine["multi"] == theirs["multi"], "%s T1 the guest sees the same: %d painted, %d lit, %d meshes, %d stamped (host %d, %d, %d, %d)" % [piece, theirs["painted"], theirs["lit"], theirs["meshes"], theirs["multi"], mine["painted"], mine["lit"], mine["meshes"], mine["multi"]])
 	# T2 a car through the lots
 	var before := _names()
-	var yaw := _open_way(top + Vector3(-6.0, 0.5, 0.0))
-	await _ask("spawn", ["base:sedan", top + Vector3(-6.0, 0.5, 0.0), yaw])
+	var st := _find_start(top, true, 30.0)
+	if st.is_empty():
+		_say(false, "%s T2 an open road start was found for the sedan" % piece)
+		return
+	var cat: Vector3 = st["at"]
+	print("TOWNGUEST note: %s sedan starts at (%.0f, %.0f), %.0f m from the middle, facing %.0f degrees" % [piece, cat.x, cat.z, Vector2(cat.x - top.x, cat.z - top.z).length(), rad_to_deg(float(st["yaw"]))])
+	await _put_guest(cat + Vector3(0.0, 1.0, 0.0) + Basis(Vector3.UP, float(st["yaw"])) * Vector3(4.0, 0.0, 0.0))
+	await _ask("spawn", ["base:sedan", cat + Vector3(0.0, 0.5, 0.0), float(st["yaw"])])
 	await _wait(2.0)
 	var car := _new_vehicle(before)
 	if car == null:
@@ -117,6 +123,13 @@ func _piece(piece: String, at: Vector2) -> void:
 			var host_start := car.global_position
 			var res = await _ask("drive", [str(car.name), 12.0], 60.0, str(car.name))
 			var p := car.global_position
+			if OS.get_cmdline_user_args().has("--townguest-debug"):
+				var fw: Vector3 = car.global_basis.z
+				for hh in [0.05, 0.15, 0.3, 0.8]:
+					var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, hh, 0), p + Vector3(0, hh, 0) + fw * 6.0)
+					q.exclude = [car.get_rid(), me.get_rid()]
+					var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
+					print("TOWNGUEST debug car at (%.1f, %.1f, %.1f) fwd (%.1f, %.1f) h %.1f: %s" % [p.x, p.y, p.z, fw.x, fw.z, hh, str(hit["collider"].get_path()) + " at " + str(hit["position"]) if not hit.is_empty() else "nothing within 6 m"])
 			var g := float(main.ground(Vector3(p.x, 0.0, p.z)).y)
 			if res == null:
 				_say(false, "%s T2 the guest drove" % piece)
@@ -130,10 +143,16 @@ func _piece(piece: String, at: Vector2) -> void:
 		await _wait(1.0)
 		car.queue_free()
 	# T3 on foot
-	await _put_guest(top + Vector3(0.0, 0.0, 12.0))
+	var ws := _find_start(top, false, 25.0)
+	if ws.is_empty():
+		_say(false, "%s T3 an open start was found for the walker" % piece)
+		return
+	var wat: Vector3 = ws["at"]
+	print("TOWNGUEST note: %s walker starts at (%.0f, %.0f), %.0f m from the middle, facing %.0f degrees" % [piece, wat.x, wat.z, Vector2(wat.x - top.x, wat.z - top.z).length(), rad_to_deg(float(ws["yaw"]))])
+	await _put_guest(wat + Vector3(0.0, 1.0, 0.0))
 	var gp: Node3D = main.players.get_node_or_null(str(guest))
 	var walk_from := gp.global_position if gp != null else Vector3.INF
-	var walk = await _ask("walk", [8.0], 40.0)
+	var walk = await _ask("walk", [8.0, float(ws["yaw"])], 40.0)
 	if walk == null or gp == null:
 		_say(false, "%s T3 the guest walked" % piece)
 		return
@@ -145,24 +164,60 @@ func _piece(piece: String, at: Vector2) -> void:
 	_say(float(walk["moved"]) >= MIN_WALK and host_walked >= MIN_WALK, "%s T3 and it walked: %.1f m by the guest's own count, %.1f m as the host saw it (at least %.0f m of 8 s each)" % [piece, walk["moved"], host_walked, MIN_WALK])
 
 
-## The way (a yaw) with the most room ahead of a car put at `from`: eight ways tried by ray at bumper height, up to 60 m. A car
-## put facing a wall drives nowhere, and that is not what the check asks. Straight on (yaw 0) is kept if 8 m of it is open.
-func _open_way(from: Vector3) -> float:
-	var best := 0.0
-	var room := -1.0
-	for k in 8:
-		var yaw := k * PI / 4.0
-		var d: Vector3 = Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 1.0)
-		var q := PhysicsRayQueryParameters3D.create(from + Vector3(0.0, 0.6, 0.0) + d * 3.0, from + Vector3(0.0, 0.6, 0.0) + d * 60.0)
-		q.exclude = [me.get_rid()]
-		var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
-		var r := 60.0 if hit.is_empty() else from.distance_to(hit["position"])
-		if k == 0 and r >= 8.0:
-			return 0.0                      # the way it was always put is open: keep it
-		if r > room:
-			room = r
-			best = yaw
-	return best
+## An open start near `centre` for a car (`car` true: heading is the car's forward, +z) or a walker (forward -z): the
+## candidates are a grid within 90 m, nearest first; one counts if the ground is under open sky (not a roof or a floor
+## inside a box), nothing is within 4 m all round at body height, and some way of eight has `need` m clear ahead, tried at
+## two heights and, for a car, a metre either side. Returns {"at": Vector3 on the ground, "yaw": float, "room": float}, or an
+## empty one.
+func _find_start(centre: Vector3, car: bool, need: float) -> Dictionary:
+	var space := me.get_world_3d().direct_space_state
+	var cands: Array = []
+	for ix in range(-15, 16):
+		for iz in range(-15, 16):
+			cands.append(Vector2(ix * 6.0, iz * 6.0))
+	cands.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.length() < b.length())
+	for c: Vector2 in cands:
+		var x := centre.x + c.x
+		var z := centre.z + c.y
+		var g := float(main.ground(Vector3(x, 0.0, z)).y)
+		var up := PhysicsRayQueryParameters3D.create(Vector3(x, g + 40.0, z), Vector3(x, g - 2.0, z))
+		up.exclude = [me.get_rid()]
+		var top := space.intersect_ray(up)
+		if top.is_empty() or absf(float(top["position"].y) - g) > 0.6:
+			continue
+		var base := Vector3(x, g + 0.9, z)
+		var boxed := false
+		for k in 8:
+			var d: Vector3 = Basis(Vector3.UP, k * PI / 4.0) * Vector3(0.0, 0.0, 1.0)
+			var q := PhysicsRayQueryParameters3D.create(base, base + d * 4.0)
+			q.exclude = [me.get_rid()]
+			if not space.intersect_ray(q).is_empty():
+				boxed = true
+				break
+		if boxed:
+			continue
+		for k in 8:
+			var yaw := k * PI / 4.0
+			var d: Vector3 = Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 1.0 if car else -1.0)
+			var side: Vector3 = d.cross(Vector3.UP).normalized()
+			var clear := true
+			for h: float in [0.05, 0.12, 0.25, 0.7, 1.4]:
+				for off: float in ([-1.0, 0.0, 1.0] if car else [0.0]):
+					var o := Vector3(x, g + h, z) + side * off
+					var q := PhysicsRayQueryParameters3D.create(o, o + d * need)
+					q.exclude = [me.get_rid()]
+					if not space.intersect_ray(q).is_empty():
+						clear = false
+			var prev := g
+			for st in range(1, int(need / 5.0) + 1):          # and the ground ahead is a road, not a bank or a kerb or a step
+				var pp := Vector3(x, 0.0, z) + d * (st * 5.0)
+				var gy := float(main.ground(pp).y)
+				if absf(gy - prev) > 0.8:
+					clear = false
+				prev = gy
+			if clear:
+				return {"at": Vector3(x, g, z), "yaw": yaw, "room": need}
+	return {}
 
 
 func _signature(at: Vector2) -> Dictionary:
@@ -335,6 +390,8 @@ func _do(what: String, a: Array) -> Dictionary:
 			return {"end": car.global_position + Vector3(0, _lift(), 0), "start": start + Vector3(0, _lift(), 0)}
 		"walk":
 			var from := me.global_position
+			me.rotation.y = float(a[1])
+			await get_tree().physics_frame
 			if brk != "frozen-walk":
 				Input.action_press("move_fwd")
 			await _wait(float(a[0]))

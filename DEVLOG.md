@@ -85823,6 +85823,24 @@ is built and waits for its last check.
 **Not verified.** The whole-region `lanes` (415 s, the sweep's); a picture; a guest's walk.
 
 **Backlog.** The rest of the Street places, then the field-ground rule and the bridge deck.
+## Iteration 1038 (2026-12-23 19:13): the town guest check's starts are open ground: the sedan and the two walkers no longer start against a wall or inside a box
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed (tests only, no version step). The three starts of Iteration 1002's check were the check's own fault, not the town's: the medical sedan stood facing a low footprint solid 5 m ahead, the mall and hospital walkers started inside a building's box.
+
+**What changed.** `tools/town_guest.gd`:
+- New `_find_start`: a car or walker starts at the nearest of a 6 m grid within 90 m of a square's middle where the ground is under open sky, nothing is within 4 m all round, and some way of eight is clear ahead (25 m for a walker, 30 m for a car, rays at five heights down to 0.05 m and a metre either side for a car, and the ground ahead without a step over 0.8 m). It prints where it chose. The walker is turned to that way before walking.
+- The 3 m travel floor and both frozen faults stay as they were.
+
+**Verified.** Headless on Mark, one host and one guest, machine load 5 to 13.
+- Full run: `TOWNGUEST: PASS`, host and guest exit 0. Drive travel: strip 210.1, mall 211.4, hospital 89.5, medical 177.2, clinic 48.1 m; walk 40.2, 40.0, 40.2, 40.1, 36.7 m; each equal on both copies to 2 m or better (the least equal being the strip's 210.1 and 208.4).
+- `--townguest-break=frozen-drive` (medical) FAILs T2's travel line (0.0 m); `=frozen-walk` FAILs T3's (0.0 m); one verdict each.
+- Before: the medical sedan went 1.0 m and the mall and hospital walks 6.5 and 5.2 m.
+
+**Not verified.** Windows. `plain` and `lift` were not rerun (their code is untouched).
+
+**Backlog.** None from this.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
