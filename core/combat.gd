@@ -836,7 +836,6 @@ func _physics_process(delta: float) -> void:
 
 
 const Aboard := preload("res://core/aboard.gd")
-static var own_deck_break := OS.get_cmdline_user_args().has("--bikeboat-break=deck")      # made fault (tools/bike_boat.gd): the vehicle runs over whoever stands on its own deck
 static var own_wheel_break := OS.get_cmdline_user_args().has("--boathead-break=runover")      # made fault (tools/boat_head.gd): the vehicle runs over whoever has just taken its wheel
 ## Cars hurt people on foot. Looks a moment ahead of each moving car, so the player is
 ## thrown clear rather than stopping the car like a bollard.
@@ -855,9 +854,9 @@ func _run_over() -> void:
 				continue
 			if not own_wheel_break and (int(v.driver_id) == peer or v.seat_of(peer) >= 0):      # a guest given the seat a moment ago, whose own word (in_car) is still on its way (card Q9)
 				continue
-			# Standing in or on this one (a houseboat's deck, a bus's floor: core/aboard.gd): carried by it, not
+			# Standing in or on this one (a houseboat's deck: core/aboard.gd): carried by it, not
 			# met by it. Only this one: any other still hits them. Their own word, and the host has them in it.
-			if not own_deck_break and p.aboard != "" and p.aboard == String(v.name) and v.is_in_group("walkable") and Aboard.reach(v, p.global_position) <= float(Aboard.conf()["margin"]):
+			if p.aboard != "" and p.aboard == String(v.name) and v.is_in_group("walkable") and Aboard.reach(v, p.global_position) <= float(Aboard.conf()["margin"]):
 				continue
 			var at: Vector3 = v.global_transform.affine_inverse() * (p.global_position + Vector3.UP * 0.9)
 			if absf(at.x) > half.x + 0.45 or at.y < -0.6 or at.y > 2.2:       # beside it, under it, or standing on the roof
