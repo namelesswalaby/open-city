@@ -2425,11 +2425,17 @@ func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 ## Q63: a field gate's open leaf swings out along the line (the thing's own +x, "field_gate.json": 2.0 to 5.7 m from its middle).
 ## Is any of that over a place `s`'s "where" keeps clear of ways?
 func _gate_leaf_in_way(s: Dictionary, k: Vector2i, at: Vector2, turn: float) -> bool:
+	var band = s.get("where", {}).get("ways")
+	if band == null:
+		return false                                  # (only a way's lane matters: not water, height or bare earth, which would shut a gate on a slope)
 	var along := Vector2(cos(turn), -sin(turn))
-	for d in [2.0, 3.85, 5.7]:
-		var p: Vector2 = at + along * d
-		if where_share(s, k, p.x, p.y) < 0.5:
-			return true
+	var across := Vector2(sin(turn), cos(turn))       # (the leaf's solid stands 0.22 to 0.30 m to one side of the line: "field_gate.json" pos z -0.26)
+	for i in 15:                                      # (a probe every 0.27 m of its 3.7 m: the way's edge is found within 0.14 m of the leaf's)
+		var d := 2.0 + 3.7 * i / 14.0
+		for z in [-0.30, -0.22]:
+			var p: Vector2 = at + along * d + across * z
+			if Land.band(way_edge_distance(k, p.x, p.y), band) < 0.5:
+				return true
 	return false
 
 
