@@ -12,6 +12,8 @@ earlier version than their scripts wanted; thirteen that came with Iteration 110
     python3 tools/check_models_built.py --only=<model or script>[,...]     those alone (kit_shed or art/kit_shed.py's name)
     python3 tools/check_models_built.py --break=model     the made fault: one committed .glb's first mesh moved 10 mm in the
                                                           copy before it is compared; it must FAIL naming that model
+    python3 tools/check_models_built.py --break=solid     the made fault: every solid triangle of one painting whose solid is
+                                                          whole taken out in the copy: M4 must FAIL naming it
     python3 tools/check_models_built.py --break=empty     the made fault: every .glb taken out of the copy (as a sparse
                                                           checkout once left it): it must FAIL on M0, never PASS over nothing
     python3 tools/check_models_built.py --selftest        M1 on a small made-up tree, and two scripts writing one after the
@@ -36,6 +38,12 @@ that uses words newer than this Python knows (Blender's is 3.11) is listed as no
      its top level, and a call of one of M's functions or classes uses no keyword it does not take and no more
      positional arguments than it takes. An earlier version of a library shows here, without building anything. A name
      the script first asks about with hasattr(module, "name") is not judged.
+  M3 judges only names a script reads, never one it sets itself on the module (ow.brickband_at = None).
+  M4 each painting's solid shape (its "colonly" meshes) keeps every triangle of its plain model's, corner by corner within
+     1 mm in each model's own space; the painting and its plain model are paired by tools/oxgate_painted.py's kit_of() rule
+     (M4 copies it and fails if that rule changes). A difference named in art/data/painted_solid_known.json is excused
+     with its reason: no more missing triangles than it allows, all inside its box. Without that file nothing is excused,
+     and it says so. A painting whose script writes its own solid (own_solid) is named, and excused only by that file.
   M1's way of finding a script is said with it (file, made, call, said, joined, stem, borrowed): only "file" and "made"
   (the name handed to export, Build, build, done, make or save) are sure enough that a build which does not write the
   model fails; for the rest that is said, not failed.
@@ -205,6 +213,9 @@ def guarded(tree):
     return out
 
 
+STORE_TOO = False                             # --selftest --break=store: M3 judges names a script sets, as it did before
+
+
 def cheap(root, rel, only_scripts=None):
     """([fault lines] of M2 and M3, modules read, [modules this Python cannot read]) for every model script and what it imports.
     A module in art/ or art/lib/ is judged on every import it has, since Blender runs its functions; one in tools/ or art/map/
@@ -261,8 +272,11 @@ def cheap(root, rel, only_scripts=None):
                 elif top not in std and top not in BLENDER:
                     faults.append("M2 %s imports from %s, which is in none of art/, art/lib/, art/map/ and tools/, nor Python's or Blender's own" % (rel(path), n.module))
         reported = set()
+        sets = {(n.value.id, n.attr) for n in ast.walk(m.tree) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
+                and not isinstance(n.ctx, ast.Load)} if not STORE_TOO else set()    # ow.brickband_at = None: the script makes the name itself
         for n in ast.walk(m.tree):
-            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in alias:
+            if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in alias \
+                    and (isinstance(n.ctx, ast.Load) or STORE_TOO) and (n.value.id, n.attr) not in sets:
                 lib = load(mods[alias[n.value.id]])
                 key = (alias[n.value.id], n.attr)
                 if lib is not None and not lib.open and n.attr not in lib.names and key not in reported and (n.value.id, n.attr) not in asked:
@@ -464,11 +478,9 @@ def mul(a, b):
     return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
 
 
-def summary(data):
-    """{"nodes": [...], "materials": [...], "meshes": {node name: (vertices, triangles, materials, (lo, hi))}}."""
-    js, bins = glb(data)
+def world_of(js):
+    """{node index: its matrix in the model's own space}."""
     nodes = js.get("nodes", [])
-    mats = [m.get("name", "") for m in js.get("materials", [])]
     world = {}
     kids = {c for n in nodes for c in n.get("children", [])}
     roots = [i for i in range(len(nodes)) if i not in kids]
@@ -478,6 +490,15 @@ def summary(data):
         w = mul(parent, matrix(nodes[i]))
         world[i] = w
         stack += [(c, w) for c in nodes[i].get("children", [])]
+    return world
+
+
+def summary(data):
+    """{"nodes": [...], "materials": [...], "meshes": {node name: (vertices, triangles, materials, (lo, hi))}}."""
+    js, bins = glb(data)
+    nodes = js.get("nodes", [])
+    mats = [m.get("name", "") for m in js.get("materials", [])]
+    world = world_of(js)
     meshes = {}
     for i, n in enumerate(nodes):
         if "mesh" not in n:
@@ -549,6 +570,173 @@ def differ(old, new):
     return out
 
 
+# ---------------------------------------------------------------- M4: a painting's solid keeps its plain model's
+
+KNOWN_SOLID = "art/data/painted_solid_known.json"   # the named differences, read by tools/oxgate_painted.py's fits() too
+PAIRING = r'r"(.+)_painted(_glass)?(_[b-z])?$"'   # kit_of()'s rule in tools/oxgate_painted.py, which M4 copies (it says if that changes)
+SOLID_TOL = 0.001                                 # m: how far a corner may be from its twin and still be the same triangle
+
+
+def parse_known(data):
+    """[(plain model, ((x0, y0, z0), (x1, y1, z1)), triangles that may be missing, reason)] from painted_solid_known.json.
+    The file's form comes with its own commit: this is the one place to change for it. Read now: a list of entries, or
+    {"entries": [...]}, or {plain: entry}; an entry with "plain" (or "model", "kit"), "box" ([lo, hi] or {"min", "max"},
+    in the plain model's own space, metres), "missing" (or "count", "triangles") and "reason" (or "why")."""
+    rows = data.get("entries", data) if isinstance(data, dict) else data
+    if isinstance(rows, dict):
+        rows = [dict(v, plain=k) for k, v in rows.items() if not k.startswith("_") and isinstance(v, dict)]
+    out = []
+    for r in rows:
+        plain = r.get("plain") or r.get("model") or r.get("kit")
+        box = r.get("box")
+        if isinstance(box, dict):
+            box = [box.get("min"), box.get("max")]
+        count = r.get("missing", r.get("count", r.get("triangles")))
+        if not plain or not box or count is None:
+            raise ValueError("an entry without its model, box or count: %s" % json.dumps(r)[:120])
+        out.append((plain, (tuple(float(v) for v in box[0]), tuple(float(v) for v in box[1])), int(count), r.get("reason") or r.get("why") or ""))
+    return out
+
+
+def plain_of(name, have):
+    """The plain model a painting is of, by tools/oxgate_painted.py's kit_of(): None when it is not a painting of one."""
+    m = re.match(r"(.+)_painted(_glass)?(_[b-z])?$", name)
+    for kit in (m.group(1), re.sub(r"_[b-z]$", "", m.group(1))) if m else ():
+        if kit in have:
+            return kit
+    return None
+
+
+def indices(js, bins, i):
+    acc = js["accessors"][i]
+    view = js["bufferViews"][acc["bufferView"]]
+    code = {5121: "B", 5123: "H", 5125: "I"}[acc["componentType"]]
+    start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    return struct.unpack_from("<%d%s" % (acc["count"], code), bins, start)
+
+
+def solid(data):
+    """The triangles of a model's solid shape (its "colonly" meshes, as the game and tools/oxgate_painted.py read them), each
+    three corners in the model's own space."""
+    js, bins = glb(data)
+    world, out = world_of(js), []
+    for i, n in enumerate(js.get("nodes", [])):
+        if "mesh" not in n or "colonly" not in n.get("name", ""):
+            continue
+        w = world[i]
+        for p in js["meshes"][n["mesh"]].get("primitives", []):
+            if "POSITION" not in p.get("attributes", {}):
+                continue
+            xs, ys, zs = positions(js, bins, p["attributes"]["POSITION"])
+            pts = [tuple(sum(w[r][k] * v for k, v in enumerate((xs[j], ys[j], zs[j], 1.0))) for r in range(3)) for j in range(len(xs))]
+            k = indices(js, bins, p["indices"]) if "indices" in p else range(len(pts))
+            out += [(pts[k[j]], pts[k[j + 1]], pts[k[j + 2]]) for j in range(0, len(k) - 2, 3)]
+    return out
+
+
+def lacking(plain, painted):
+    """The plain solid's triangles that the painted solid has no twin of, every corner within SOLID_TOL."""
+    cell = lambda q: tuple(int(math.floor(c / SOLID_TOL / 2)) for c in q)
+    mid = lambda tri: tuple(sum(c[k] for c in tri) / 3 for k in range(3))
+    grid = {}
+    for tri in painted:
+        grid.setdefault(cell(mid(tri)), []).append(tri)
+    near = lambda a, b: all(abs(a[k] - b[k]) <= SOLID_TOL for k in range(3))
+    out = []
+    for tri in plain:
+        c = cell(mid(tri))
+        twins = (u for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1) for u in grid.get((c[0] + dx, c[1] + dy, c[2] + dz), ()))
+        if not any(all(any(near(a, b) for b in u) for a in tri) for u in twins):
+            out.append(tri)
+    return out
+
+
+def drop_solid(path):
+    """--break=solid: every solid triangle of a model taken out, in the copy (its index lists emptied)."""
+    data = open(path, "rb").read()
+    js, bins = glb(data)
+    for n in js.get("nodes", []):
+        if "mesh" in n and "colonly" in n.get("name", ""):
+            for p in js["meshes"][n["mesh"]].get("primitives", []):
+                if "indices" in p:
+                    js["accessors"][p["indices"]]["count"] = 0
+    text = json.dumps(js, separators=(",", ":")).encode("utf-8")
+    text += b" " * (-len(text) % 4)
+    body = struct.pack("<I4s", len(text), b"JSON") + text + (struct.pack("<I4s", len(bins), b"BIN\0") + bins if bins else b"")
+    open(path, "wb").write(struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + body)
+
+
+def m4(copy, rel, owner, brk):
+    """([faults], [lines]) of M4: each painted model's solid keeps every triangle of its plain model's, but for the
+    differences painted_solid_known.json names, each inside its box and no more of them than it allows."""
+    faults, lines = [], []
+    op = os.path.join(copy, "tools", "oxgate_painted.py")
+    if os.path.isfile(op) and PAIRING not in open(op, encoding="utf-8", errors="replace").read():
+        faults.append("M4 tools/oxgate_painted.py's kit_of() no longer has the pairing M4 copies (%s): make them one again" % PAIRING)
+    known = {}
+    f = os.path.join(copy, *KNOWN_SOLID.split("/"))
+    if not os.path.isfile(f):
+        lines.append("MODELS_BUILT M4: %s is not in this commit: no difference is excused" % KNOWN_SOLID)
+    else:
+        try:
+            for plain, box, count, why in parse_known(json.load(open(f, encoding="utf-8"))):
+                known[plain] = (box, count, why)
+        except (ValueError, TypeError, KeyError, IndexError) as e:
+            faults.append("M4 %s could not be read: %s" % (KNOWN_SOLID, e))
+    files = {os.path.basename(g)[:-4]: g for g in glob.glob(os.path.join(copy, "mods", "*", "models", "*.glb"))}
+    pairs = sorted((n, plain_of(n, files)) for n in files if plain_of(n, files))
+    for n, plain in pairs:                              # read only: a script with its own solid is named, never excused by that
+        s = owner.get(n)
+        if s and "own_solid" in open(s, encoding="utf-8", errors="replace").read():
+            lines.append("MODELS_BUILT M4: %s's script %s writes its own solid (own_solid): excused only if %s names it" % (n, rel(s), KNOWN_SOLID))
+    solids, broken = {}, None
+
+    def read(name):
+        if name not in solids:
+            try:
+                solids[name] = solid(open(files[name], "rb").read())
+            except (ValueError, KeyError, IndexError, struct.error) as e:
+                solids[name] = None
+                faults.append("M4 %s could not be read: %s" % (rel(files[name]), e))
+        return solids[name]
+
+    if brk == "solid":                                  # the made fault: the first painting whose solid is whole loses it all
+        for n, plain in pairs:
+            if read(plain) and read(n) and not lacking(read(plain), read(n)):
+                drop_solid(files[n])
+                solids.pop(n)
+                broken = n
+                lines.append("MODELS_BUILT: made fault: every solid triangle of %s taken out in the copy" % rel(files[n]))
+                break
+    judged = 0
+    for n, plain in pairs:
+        a, b = read(plain), read(n)
+        if not a or b is None:
+            continue                                    # (a plain model with no solid has nothing to keep)
+        judged += 1
+        gone = lacking(a, b)
+        if not gone:
+            continue
+        lo = [min(c[k] for tri in gone for c in tri) for k in range(3)]
+        hi = [max(c[k] for tri in gone for c in tri) for k in range(3)]
+        where = "x %.2f..%.2f, y %.2f..%.2f, z %.2f..%.2f" % (lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
+        if plain in known:
+            box, count, why = known[plain]
+            out = [tri for tri in gone if not all(box[0][k] - SOLID_TOL <= c[k] <= box[1][k] + SOLID_TOL for c in tri for k in range(3))]
+            if len(gone) <= count and not out:
+                lines.append("MODELS_BUILT M4 excused %s: lacks %d of %s's solid triangles, inside the known box (%s)" % (n, len(gone), plain, why))
+                continue
+            faults.append("M4 %s lacks %d of %s's solid triangles (%s); %s allows %d inside its box, and %d are outside it" % (
+                n, len(gone), plain, where, KNOWN_SOLID, count, len(out)))
+        else:
+            faults.append("M4 %s lacks %d of %s's solid triangles (%s)" % (n, len(gone), plain, where))
+    if brk == "solid" and (broken is None or not any(x.startswith("M4 %s lacks" % broken) for x in faults)):
+        faults.append("the made fault did not show: %s" % (broken or "no painting with a whole solid was found to spoil"))
+    lines.append("MODELS_BUILT M4: %d paintings with a plain model that has a solid shape, %d lacking some of it" % (
+        judged, sum(1 for x in faults if x.startswith("M4 ") and " lacks " in x) + sum(1 for x in lines if " excused " in x)))
+    return faults, lines
+
+
 def spoil(path):
     """--break=model: the first shown mesh's first primitive moved 10 mm along x, in the data itself."""
     data = bytearray(open(path, "rb").read())
@@ -611,6 +799,8 @@ FIXTURE = {
     "art/painter_signs.py": 'import oc_painter as op\ndef build(name):\n    op.export_painted(name)\n',
     "tools/table_maker.py": 'BOARDS = {"town_boards": 1}\n',
     "tools/plan_table.py": 'LOTS = ["a"]\nKITS = ["kit_yard"]\n',
+    "art/lib/oc_works.py": 'def wall(x):\n    pass\n',
+    "art/works_case.py": 'import oc_works as ow\now.brickband_at = None\nband = ow.brickband_at\now.wall(1)\nlost = ow.missing_name\n',
 }
 EXPECT = {"kit_yard": "kit_yard", "kit_yard_painted": None, "kit_yard_painted_b_far": None, "car": "car", "car_painted": None,
           "kit_shop_painted": "kit_shop_painted", "kit_shop_20_painted_glass_far": "kit_shop_painted",
@@ -668,8 +858,9 @@ def selftest():
     """MODELS_BUILT selftest: PASS when M1 gives each made-up model the script EXPECT says, and two scripts that write one
     after the other are each given only their own files. --break=loose must FAIL: the old rule gave kit_yard_painted to
     art/street.py, which only borrows the name kit_yard from a table and paints, as it gave kit_backyard_wide_a_painted on
-    main 5abeb5403. --break=slack must FAIL: the old one second of slack on file times gives script 2 script 1's file."""
-    global LOOSE
+    main 5abeb5403. --break=slack must FAIL: the old one second of slack on file times gives script 2 script 1's file.
+    --break=store must FAIL: M3 judging a name the script sets itself (ow.brickband_at = None) as one it reads."""
+    global LOOSE, STORE_TOO
     LOOSE = arg("--break", "") == "loose"
     top = tempfile.mkdtemp(prefix="models_built_selftest_", dir=MC.scratch())
     try:
@@ -678,6 +869,12 @@ def selftest():
             os.makedirs(os.path.dirname(f), exist_ok=True)
             open(f, "w", encoding="utf-8", newline="\n").write(text)
         of, bad = script_namer(top), 0
+        STORE_TOO = arg("--break", "") == "store"
+        found, _, _ = cheap(top, lambda q: os.path.relpath(q, top).replace(os.sep, "/"))
+        m3 = [x for x in found if x.startswith("M3 art/works_case.py")]
+        ok = len(m3) == 1 and "missing_name" in m3[0]
+        bad += not ok
+        print("  %-4s %-30s %s" % ("ok" if ok else "FAIL", "M3: a name set, then read", "; ".join(m3) or "no M3 line (wanted one, for missing_name)"))
         for model, want in sorted(EXPECT.items()):
             got, how = of(model)
             got = os.path.basename(got)[:-3] if got else None
@@ -697,8 +894,8 @@ def main():
     lst, cheap_only, every = "--list" in sys.argv[1:], "--cheap" in sys.argv[1:] or "--list" in sys.argv[1:], "--all" in sys.argv[1:]
     brk, only, keep = arg("--break", ""), arg("--only", ""), "--keep" in sys.argv[1:]
     limit, total = float(arg("--limit", "900")), float(arg("--total", "14400"))
-    if brk not in ("", "model", "empty"):
-        print("MODELS_BUILT: REFUSED, --break=%s is not a made fault this check has (it has model and empty)" % brk)
+    if brk not in ("", "model", "empty", "solid"):
+        print("MODELS_BUILT: REFUSED, --break=%s is not a made fault this check has (it has model, empty and solid)" % brk)
         return 2
     try:
         dirty = [l for l in MC.git("status", "--porcelain", "--untracked-files=no").splitlines() if l.strip()]
@@ -748,6 +945,10 @@ def main():
         if unread:
             print("MODELS_BUILT cheap: %d modules this Python (%d.%d) cannot read and Blender's can, not judged: %s" % (
                 len(unread), sys.version_info[0], sys.version_info[1], ", ".join(sorted(unread)[:10]) + (" ..." if len(unread) > 10 else "")))
+        four, said = m4(copy, rel, owner, brk)
+        for line in said:
+            print(line)
+        faults += four
         if not nscripts:
             faults.append("M0 no model script was read: nothing would be judged, and that is not a pass")
         # which models to build
