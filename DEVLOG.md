@@ -86292,6 +86292,32 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** The retakes; the walk's owed runs (the open water, the gorge's south half and its guest, the trip, the town's guest, Main's walk).
 
+## Windows 763 (2026-12-23 20:02): Oxgate's gorge runs out into the lake, and nothing stands in the street's mouth at Water Street
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.943.
+
+**What a player gets.** A boat goes from Oxgate's riverside park, under both bridges, straight out onto the lake. Until now a bar 0.2 m under the water lay across the mouth. The parapet of Bottom Road's bridge no longer stands across part of the street's mouth at Water Street.
+
+**What changed**, all in `tools/make_oxgate_river.py` and what it writes:
+- **The mouth.** The river's own cut ended in the slope that closed it until the lake came (Iteration 992). It now runs on into the lake. Three corners in the row at z 10150 go down with it, so the far view shows no bar there.
+- **The bank at (-8072, 9960).** The lake lowered the land that this tool fills its bank up to, and left 28.2 degrees of slope bare. A fill of its own there brings the steepest bank to 27.2 (the limit is 27.5).
+- **Bottom Road's deck** ends at x -8064.5, not on the crossing at -8050. A deck's parapet runs on 8 m past its end by rule, which put it in the street's mouth. The lanes check found it (Iteration 1002); it was a fault of Windows 749.
+- **Checks.** "The gorge reaches the shore, closed there by a slope" is replaced by "the gorge runs out into the lake with no sill" (3 m of depth over a 60 m channel to z 10250; stricter). New faults: `sill`, `bared`, `mouthrail`; each fails on its own line. In the game G12 asks for the open mouth in place of the closed end, and G16's boat now goes 190 m out onto the lake and back.
+
+**Verified**, on the Windows PC:
+- Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `OXGATE_RIVER: PASS`. Main was red here since Iteration 992. All 40 of its faults fail.
+- `--gorge --gorge-alone --gorge-only=south`: `GORGE: PASS`, 5 of 5; the way out to the lake 4.0 m deep at the least. The boat: there in 150 s, aground in 0 steps, 3.4 m under its keel at the least, at (-8484.0, 8921.0); and back: there in 161 s, aground in 0 steps, 3.4 m at the least, at (-8457.0, 8756.0)
+- `lanes` at the crossing: `LANES: PASS` and `LANES: PASS` at its two squares.
+- `OXGATE_WATER`, `OXGATE_BIGRIVER`, `OXGATE_ARM`, `OXGATE_EDGE`, `OXGATE_STREETS`, `PLAN_GROUND`: PASS. `PLAN_FLATS` is red the same way on main without this.
+- The gorge and lanes runs were on the branch just before it was set on today's main, with two more fills at the park's north end that are not in this landing; the load check and the map tools are on what lands, the faults on the main of half an hour before.
+
+**Not verified.** Cars over Bottom Road's shorter deck; The whole of `--gorge-alone` on this ground; a guest; `--oxwater` in the game; how the two ends look (no picture yet).
+
+**Backlog**: the park's north shore, which the big river's cut (Iteration 1009) put under water, next; Codex's reviews of Windows 741 and 749: every pier meets its deck and its ground, the invisible railings at the west end, the stair's far view, the bridge checks; then the waterside things.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
