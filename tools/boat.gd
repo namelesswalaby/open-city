@@ -4,7 +4,7 @@ extends Node
 ##     -- --join=127.0.0.1 --boat --port=24611        (the guest does what the host tells it)
 ##     -- --host --boat --boat-alone                  the host's checks only (the guest's fail)
 ##     -- --host --boat --boat-break                  the water lifts nothing: it must sink, and FAIL
-##     -- --host --boat --boat-alone --keep-perimeter  the map edge's beam left on: it draws the boat out of the water, and FAIL
+##     -- --host --boat --boat-past-edge             a made fault: the check's own boat put past the map's edge, as before: its beam draws it out of the water, FAIL
 ## In the map's own sea (found as tools/swim.gd finds it). Checks:
 ##   B1 asked for from the spawn menu while standing on land, it is put on the nearest water deep enough
 ##   B1b and there it stays, the map edge's beam on, and the host gets in
@@ -24,6 +24,7 @@ extends Node
 ## Ends with BOAT: PASS or FAIL.
 
 const ID := "base:motorboat"
+const INSIDE := 40.0                  # metres: the runs keep this far inside the map's edge (its beam takes a boat 15 m from it)
 const Buoyancy := preload("res://core/buoyancy.gd")
 
 var main: Node
@@ -104,7 +105,7 @@ func run(m: Node) -> void:
 	# B1b: and there, with the map edge's beam on as a player has it, it stays: nobody touches it for 6 s, then the host gets in.
 	var beam: Node = Hooks.get_node_or_null("base_perimeter")
 	var in_from := float(beam.edge_dist(v.global_position)) if beam != null else INF
-	print("BOAT the menu's boat is at (%.1f, %.1f), %.1f m inside the map's edge, the beam %s; the check's own deep water, for B2 on, is at (%.1f, %.1f), %.1f m inside it" % [
+	print("BOAT the menu's boat is at (%.1f, %.1f), %.1f m inside the map's edge, the beam %s; the deep water found first is at (%.1f, %.1f), %.1f m inside it" % [
 		v.global_position.x, v.global_position.z, in_from, "on" if Rules.get_value("base:perimeter") else "OFF", deep.x, deep.z, float(beam.edge_dist(deep)) if beam != null else INF])
 	var put: Vector3 = v.global_position
 	await _wait(6.0)
@@ -123,10 +124,25 @@ func run(m: Node) -> void:
 		me._use()
 		await _wait(0.6)
 	v.queue_free()
-	# From here on the check puts its own boats in deep water, which on the city's own map is past the map's south edge (z 750). Since Iteration 1079 the
-	# perimeter's beam draws a boat back from there: what it does is tools/perimeter.gd's to check. --keep-perimeter leaves it on: B2 and B3 must FAIL.
-	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
-		Rules.set_value("base:perimeter", false)
+	# From here on the check puts its own boats in deep water and drives them 200 m and more. On the city's own map the deep water found above is past the
+	# map's south edge (z 750), and since Iteration 1079 the perimeter's beam draws a boat back from there, up out of the water. So: deep water with room
+	# for the runs well inside the edge. --boat-past-edge (a made fault) keeps the old place: B2 and B3 must FAIL. The beam is on throughout.
+	if beam != null and not _roomy(beam, deep, out_dir, 4.0) and not OS.get_cmdline_user_args().has("--boat-past-edge"):
+		var found := _inside(beam)
+		if found.is_empty():
+			_say(false, "deep water with room to drive, %.0f m inside the map's edge" % INSIDE)
+			_end()
+			return
+		deep = found[0]
+		out_dir = found[1]
+		shore = deep
+		for i in 400:
+			var p := deep - out_dir * i * 1.0
+			if level - float(city.height(p.x, p.z)) < 0.3:
+				shore = p
+				break
+	print("BOAT the check's own boats: %.0f m deep water at %s, %.0f m inside the map's edge, driven towards %s, the shore %.0f m behind" % [
+		level - city.height(deep.x, deep.z), deep.snapped(Vector3.ONE), float(beam.edge_dist(deep)) if beam != null else INF, out_dir.snapped(Vector3.ONE * 0.01), deep.distance_to(shore)])
 
 	# B2: left alone in deep water, it floats at its draft.
 	v = await _boat_at(deep, out_dir)
@@ -263,6 +279,36 @@ func run(m: Node) -> void:
 	_say(v.wrecked and v.flooded and v.global_position.y < level - 1.0,
 		"B9 holed (out of health) it sinks: %.1f m under the surface after 10 s (sink_time cut to 4 s), wrecked %s, flooded %s" % [level - v.global_position.y, v.wrecked, v.flooded])
 	_end()
+
+
+## Whether there is water `need` m deep, INSIDE m or more from the map's edge, everywhere the check's boats go from `at`: 40 m back, 220 m on along `way`, and
+## to the side where the guest's boat is put.
+func _roomy(beam: Node, at: Vector3, way: Vector3, need: float) -> bool:
+	var side := way.cross(Vector3.UP)
+	for a in range(-40, 221, 20):
+		for c in range(-20, 71, 15):
+			var p := at + way * a + side * c
+			if beam.edge_dist(p) < INSIDE or city.height(p.x, p.z) > level - (need if a >= 0 else 1.5):
+				return false
+	return true
+
+
+## The nearest such place to the map's middle, looked for every 25 m: [at, way], or [] where there is none within 1.5 km.
+func _inside(beam: Node) -> Array:
+	var best: Array = []
+	var near := INF
+	for x in range(-1500, 1501, 25):
+		for z in range(-1500, 1501, 25):
+			var at := Vector3(x, 0.0, z)
+			if at.length() >= near or beam.edge_dist(at) < INSIDE or city.height(at.x, at.z) > level - 4.0:
+				continue
+			for way in 8:
+				var d := Vector3(sin(way * PI / 4.0), 0.0, cos(way * PI / 4.0))
+				if _roomy(beam, at, d, 4.0):
+					near = at.length()
+					best = [at, d]
+					break
+	return best
 
 
 ## A boat put down on the water at `at`, facing `dir`, settled.
