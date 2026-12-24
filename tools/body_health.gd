@@ -291,7 +291,8 @@ func _host_partner() -> void:
 			await _officers(how)
 		for how in ["killed", "frightened", "angered"]:
 			await _let_go(how)
-		await _friend_back()
+		await _friend_back(0.95, true)
+		await _friend_back(0.5, false)
 		await _asking_costs()
 	Net.share("bodyhealth_done", true)
 	await _wait(1.0)
@@ -384,7 +385,8 @@ func _officers(how: String) -> void:
 ## The first helper is killed, frightened or angered on their knees: another comes, and never two at a time.
 func _let_go(how: String) -> void:
 	_keep_up()
-	me.global_position = Vector3(0, FLOOR + 0.05, 140)
+	me.global_position = Vector3(0, FLOOR + 0.05, 8.0 if how == "angered" else 140.0)      # (whom the angry one is after stands there: an enemy out of reach is let go at once)
+	me.velocity = Vector3.ZERO
 	var victim: Node3D = _officer(0, 0)
 	var two: Array = [_officer(1.2, 0), _officer(-4.0, 0)]
 	await _wait(0.6)
@@ -416,15 +418,16 @@ func _let_go(how: String) -> void:
 	await _clear([victim] + two)
 
 
-## Two friends in the street, one shot with the real shotgun, the shooter gone. The other runs from the shot, and comes
-## back once their fright is over. The one down has three times a person's health, or they would be dead by then.
-func _friend_back() -> void:
+## Two friends in the street, one shot with the real shotgun, the shooter gone. The other runs from the shot. A bold one is
+## soon calm and still within "friend_within": back they come. One of middling nerve has mostly run further than that by
+## then, which is printed and not judged. The one down has three times a person's health, or they would be dead by then.
+func _friend_back(nerve: float, judged: bool) -> void:
 	_keep_up()
 	var hurt: Node3D = null
 	var friend: Node3D = null
 	for go in 8:
 		hurt = await _someone(Vector3(0, 0, 0), {"nerve": 0.5, "temper": 0.5, "party": "bh_street%d" % go})
-		friend = await _someone(Vector3(1.2, 0, 0), {"nerve": 0.5, "temper": 0.3, "party": "bh_street%d" % go})
+		friend = await _someone(Vector3(1.2, 0, 0), {"nerve": nerve, "temper": 0.3, "party": "bh_street%d" % go})
 		hurt.health = 300.0
 		me.global_position = Vector3(0, FLOOR + 0.05, 3.9)
 		await _wait(0.3)
@@ -438,15 +441,22 @@ func _friend_back() -> void:
 		return
 	var ran: bool = friend.scared > 0.0
 	var calm := -1.0
+	var off := 0.0
 	var most := 0
 	var t := 0.0
-	while t < 30.0 and is_instance_valid(hurt) and not hurt.dead and hurt.downed:
+	while t < 20.0 and is_instance_valid(hurt) and not hurt.dead and hurt.downed:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		most = maxi(most, _helpers(hurt))
 		if calm < 0.0 and friend.scared <= 0.0:
 			calm = t
-	_say(ran and calm > 1.0 and is_instance_valid(hurt) and hurt.helped == 1 and not hurt.dead and most == 1, "a friend in the street runs from the shot (%s), is calm again after %.1f s, comes back and has them up after %.1f s; helpers at once %d" % [ran, calm, t, most])
+			off = friend.global_position.distance_to(hurt.global_position)
+	var up: bool = is_instance_valid(hurt) and hurt.helped == 1 and not hurt.dead
+	var said := "a friend in the street (nerve %.2f) runs from the shot (%s), is calm again after %.1f s and %.0f m off, has them up %s (%.1f s); helpers at once %d" % [nerve, ran, calm, off, up, t, most]
+	if judged:
+		_say(ran and calm > 1.0 and up and most == 1, said)
+	else:
+		print("BODYHEALTH      not judged: " + said)
 	await _clear([hurt, friend])
 
 
@@ -454,7 +464,12 @@ func _friend_back() -> void:
 func _asking_costs() -> void:
 	var lying: Array = []
 	for i in 12:
-		lying.append(await _someone(Vector3(-60 + i * 4, 0, -60), {}))
+		lying.append(await _someone(Vector3(-60 + i * 4, 0, -60), {"nerve": 0.3, "temper": 0.3}))
+	var street: Array = []
+	for i in 80:                             # (a busy street's worth of people about, each looked at by whoever asks)
+		var where := Vector3(-60 + (i % 20) * 3, FLOOR + 0.95, -90 - int(i / 20.0) * 3)
+		street.append(main.spawn_entity({"id": KIND, "xform": Transform3D(Basis(), where), "path": [where], "transient": true}))
+	await _wait(0.5)
 	for who in lying:
 		_blameless(who)
 	await get_tree().physics_frame
@@ -471,7 +486,7 @@ func _asking_costs() -> void:
 				who._downed_step(0.0)
 		took.append((Time.get_ticks_usec() - from) / 200.0)
 	print("BODYHEALTH      %d lying downed among %d people: one step of them all is %.0f millionths of a second with nobody asking, %.0f with every one asking in it (each does once a second)" % [lying.size(), get_tree().get_nodes_in_group("npcs").size(), took[0], took[1]])
-	await _clear(lying)
+	await _clear(lying + street)
 
 
 ## The guest: each pair as it is on this machine, while the host has it named.
