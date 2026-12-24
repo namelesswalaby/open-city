@@ -224,9 +224,9 @@ static func car(main: Node, body: Node3D, getting_in: bool) -> void:
 	var may_start: bool = getting_in and not was_running
 	# (weak references: a lambda that holds a node freed before it runs errors "Lambda capture ... was freed",
 	# seen with a guest in --hands; the car or the body may be gone by the time the door shuts)
-	var mw := weakref(main)
-	var vw := weakref(v)
-	var bw := weakref(body)
+	var mw: WeakRef = weakref(main)
+	var vw: WeakRef = weakref(v)
+	var bw: WeakRef = weakref(body)
 	main.get_tree().create_timer(float(c.get("close_after", 0.55))).timeout.connect(func(): _car_shut(mw.get_ref(), vw.get_ref(), bw.get_ref(), may_start))
 
 
@@ -363,7 +363,7 @@ static func _casing(main: Node, def: Dictionary, from: Vector3) -> void:
 	var c: Dictionary = conf().get("weapon", {})
 	var d: Array = c.get("casing_delay", [0.35, 0.5])
 	var at := from + Vector3.DOWN * float(c.get("casing_drop", 1.3))
-	var mw := weakref(main)              # (weak: main may be freed before the case lands, as a game quits)
+	var mw: WeakRef = weakref(main)              # (weak: main may be freed before the case lands, as a game quits)
 	main.get_tree().create_timer(_rng.randf_range(float(d[0]), float(d[1]))).timeout.connect(func():
 		var m = mw.get_ref()
 		if m == null or not m.is_inside_tree():
@@ -379,16 +379,22 @@ static func _casing(main: Node, def: Dictionary, from: Vector3) -> void:
 ## what it met, hard, soft or metal ("kinds"). Not again for "gap" seconds, so a tumbling body does
 ## not rattle. Its speed is read from where it is, so a body another machine moves counts the same.
 ## `what` "limb" plays "limb_gain_db" quieter. Watched again, it is watched for longer.
+## The game's own clock in milliseconds: physics frames, not the wall's. A fall's speeds and its "gap" are judged in it, so a
+## busy machine (physics frames late) does not stretch a bounce past "gap" and hear one fall twice (Windows run, 2026-12-24).
+static func _game_ms() -> int:
+	return int(Engine.get_physics_frames() * 1000 / maxi(1, Engine.physics_ticks_per_second))
+
+
 static func watch(body: Node3D, what: String = "body") -> void:
 	if off_fall or body == null or not body.is_inside_tree():
 		return
 	var c: Dictionary = conf().get("fall", {})
 	var id := body.get_instance_id()
-	var until := Time.get_ticks_msec() + int(float(c.get("watch_for", 8.0)) * 1000.0)
+	var until := _game_ms() + int(float(c.get("watch_for", 8.0)) * 1000.0)
 	if _watching.has(id):
 		_watching[id]["until"] = until
 		return
-	var now := Time.get_ticks_msec()
+	var now := _game_ms()
 	var st := {"body": body, "what": what, "until": until, "y": body.global_position.y, "moved": now, "vy": 0.0, "last": -1000000}
 	_watching[id] = st
 	var step := func(): _watch_step(id)
@@ -401,7 +407,7 @@ static func _watch_step(id: int) -> void:
 	if st.is_empty():
 		return
 	var body = st["body"]
-	var now := Time.get_ticks_msec()
+	var now := _game_ms()
 	if not is_instance_valid(body) or not body.is_inside_tree() or now > int(st["until"]):
 		_watching.erase(id)
 		var tree := Engine.get_main_loop() as SceneTree

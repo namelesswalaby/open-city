@@ -86842,6 +86842,18 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Version.** not advanced on this branch: the build takes its number at landing.
 
+## Windows WNUM (2026-12-24, night): S01's door and casing timers parse, and a fall's gap runs on the game's clock
+
+*Written by Claude, on the PC.*
+
+**What changed** (`core/foley.gd`). (1) The weak references of f9c898d42 were declared `var mw := weakref(main)`: `weakref()` returns a Variant, and the project treats an inferred Variant as an error, so foley.gd did not parse and every sound of S01 was silent (the PC's run, 2026-12-24 02:27: "The variable type is being inferred from a Variant value", foley.gd:227-229 and 366). Now `var mw: WeakRef = weakref(main)`, and the same for the car and the body. (2) A falling body's speeds and its "gap" (one fall heard per body per 1.5 s) were timed by the wall clock. On a busy machine the physics frames come late, so a bounce reached past the gap and one 6 m drop onto asphalt was heard twice: FOLEY_FALL F2 failed on the PC with `{ "bodyfall": 2, "bodyfall:hard": 2 }` in three runs, and passed in a fourth. They are now timed by the game's own clock (physics frames), so the same drop is judged the same however busy the machine is.
+
+**Verified on the PC** (main a63d3ac91 with this branch squashed on, before (2); the copy's imports lacked 67 shopfront, sign and pylon models, which touch nothing here): load `LOAD fixed=311 roaming=77`, no SCRIPT ERROR; `--host --foley`: FOLEY_IMPACT, CAR, DOOR and WEAPON PASS, FALL FAIL (1) on F2 asphalt (the clock above); each `--foley-break` fails its own line (car 2, door 6, weapon 5, fall 4); host and guest: every group PASS, `FOLEY_IMPACT guest: PASS` (I4: 12 of 12 impacts, 2 swings and 1 hit); `--hands` with a guest: `HANDS: PASS (25 verdicts)`, "Lambda capture" 0 times; SOUND_FILES PASS; `python tools/sounds.py --godot=...`: `SOUNDS: PASS (370 files, 389 named, 0 faults)`.
+
+**Not verified.** FOLEY_FALL after (2): owed, a 2-minute run in the PC's next game turn.
+
+**Version.** not advanced on this branch: the build takes its number at landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
