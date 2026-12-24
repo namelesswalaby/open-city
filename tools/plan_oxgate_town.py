@@ -149,7 +149,7 @@ if BREAK == "wreck":                        # the theme park laid over the railw
 # Home plots of half an acre and more, and the river homes over the main river: (name, polygon).
 PLOTS = [("North-west plots", [(-9560, 3240), (-8900, 3190), (-8170, 3260), (-8140, 3900), (-8230, 4640), (-9050, 4660), (-9590, 4560)]),
          ("Highway plots", [(-7940, 3230), (-7200, 3200), (-6580, 3280), (-6560, 4060), (-6930, 4260), (-7230, 4540), (-7600, 4660), (-7960, 4600)]),
-         ("Far bank plots", [(-9580, 4850), (-8700, 4840), (-8640, 5260), (-8930, 5330), (-8930, 5990), (-8900, 6260), (-9200, 6290), (-9570, 6180)]),   # (R02: its east side drawn back from the river dug to the split, 20 m of dry land at least; W3 draws the rest)
+         ("Far bank plots", [(-9570, 5760), (-9200, 5730), (-8930, 5790), (-8930, 5990), (-8900, 6260), (-9200, 6290), (-9570, 6180)]),   # (R02: its east side drawn back from the river dug to the split, 20 m of dry land at least; R03: its north half, which the west reach now crosses, is dropped (E): the plots stand on the south bank; W3 draws the rest)
          ("Inside the bend", [(-7960, 5390), (-7650, 5290), (-7280, 5150), (-7000, 4900), (-6560, 4860), (-6540, 5290), (-6830, 5330), (-6860, 5640), (-7300, 5690), (-7960, 5600)]),
          ("North meadow plots", [(-6040, 4850), (-5600, 4830), (-4930, 4840), (-4880, 5430), (-5420, 5640), (-6010, 5560), (-6050, 5090)]),
          ("Railway plots", [(-4770, 4870), (-4330, 4880), (-4130, 5160), (-3760, 5290), (-3360, 5350), (-3330, 5760), (-3900, 5820), (-4520, 5660), (-4790, 5400)]),
