@@ -272,7 +272,7 @@
     {"name": "minimap", "args": ["--host", "--minimap"], "pass": "^MINIMAP: PASS", "break": ["--minimap-break=jump", "--minimap-break=stuck"]},
     {"name": "arrest", "args": ["--host", "--arrest"], "pass": "^ARREST: PASS", "break": ["--rule=base:police=0", "--arrest-break=grab"]},
     {"name": "arrestguest", "args": ["--host", "--arrest", "--arrest-guest"], "guest": ["--arrest"], "pass": "^ARREST: PASS", "guest_pass": "^ARREST guest: done", "fail": "ERROR|Parse Error|ARREST FAIL|ARREST: FAIL", "secs": 420, "weight": 2, "break": ["--arrest-break=grab", "--arrest-break=owncar"]},
-    {"name": "harm_ladder", "args": ["--host", "--harmladder"], "pass": "^HARMLADDER: PASS", "fail": "ERROR|Parse Error|HARMLADDER: FAIL", "secs": 600, "alone": true, "break": ["--harm-break=off"]},
+    {"name": "harm_ladder", "args": ["--host", "--harmladder"], "pass": "^HARMLADDER: PASS", "fail": "ERROR|Parse Error|HARMLADDER: FAIL", "secs": 600, "alone": true, "break": ["--harm-break=off", "--harm-break=clock"]},
     {"name": "edge_talk", "args": ["--host", "--edgetalk", "--map=base:region"], "pass": "^EDGETALK: PASS", "fail": "ERROR|Parse Error|EDGETALK: FAIL", "secs": 300, "break": ["--edge-break=off"]},
     {"name": "wake_places", "args": ["--host", "--wakeplaces"], "pass": "^WAKEPLACES: PASS", "fail": "ERROR|Parse Error|WAKEPLACES: FAIL", "secs": 180, "break": ["--wake-break=off"]},
     {"name": "arrive", "args": ["--host", "--arrive"], "pass": "^ARRIVE: PASS", "alone": true, "break": ["--arrive-break=stall"]},

@@ -85866,6 +85866,54 @@ is built and waits for its last check.
 
 **Backlog.** The other makers that write before they check, one at a time.
 
+## Iteration 1040 (2026-12-23 19:14): How fast each wanted level kills is measured properly: level 3 kills faster than level 4, and no level holds its target
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.931
+
+A check and a table (items 621 and 622). No police number was changed, so a player is killed as fast as before.
+
+**What the police do now.** Seconds from full health to dead, standing still in the open; the middle life of each run, two runs with the game at full speed throughout:
+
+| Level | Who does most of it | Target | Run 1 (fastest to slowest life) | Run 2 |
+|---|---|---|---|---|
+| 3 | officer | 12.0 | 2.4 (1.6 to 6.7), 38 lives | 1.8 (1.2 to 4.5), 46 lives |
+| 4 | county deputy | 8.0 | 5.0 (3.5 to 9.1), 13 lives | 4.0 (2.9 to 10.2), 14 lives |
+| 5 | SPI agent | 5.0 | 3.3 (1.8 to 7.2), 11 lives | 1.5 (1.2 to 6.6), 25 lives |
+| 6 | soldier | 3.0 | 1.6 (1.4 to 5.9), 16 lives | 0.8 (0.7 to 4.0), 33 lives |
+| 7 | planetary android | 1.5 | 0.8 (0.6 to 1.3), 132 lives | 2.9 (2.0 to 4.7), 38 lives |
+
+- Nothing is within 20% of its target. All are too fast, but for level 7 in the second run.
+- **Level 3 kills faster than level 4**, in both runs: ordinary officers do 0.38 a shot, deputies 0.135.
+- Levels 5 to 7 differ by two to four times from one run to the next, so one run cannot settle a number there.
+
+**What was wrong with the old measure**
+
+- A life was timed from the death before it, so the drive there and the levels before were in it.
+- An arrest took the player to the police station part of the way through, and the rest of the level was measured there.
+- The player was dropped some 7 m at each level and began it hurt.
+
+**What changed**
+
+- `core/harm_recorder.gd`: a life runs from the first hit on full health to the last. One that crosses two levels is a death, but no level's time. "Copy harm report" gives the middle life and how many there were.
+- `tools/harm_ladder.gd`: nobody is arrested, each level starts on full health, at least five lives are wanted, and the check times every life itself and compares. `--harmladder-only=N` watches one level.
+- The work was on another branch; only its harm ladder is landed here. Its changes to the `folk` and `hours` checks were marked unchecked and are left there.
+
+**The check is stricter**, and the targets and the 20% are as they were. `harm_ladder` was red on main and stays red, now for the right reason.
+
+**Verified**
+
+- The recorder and the check's own stopwatch agree on every life: 210 in the first run, 156 in the second. Nobody was arrested, and god mode held.
+- Made faults, on shorter stays: with the old timing back (`--harm-break=clock`) 17 of 25 lives are timed otherwise, one of 6.5 s as 65.9; with nothing recorded (`--harm-break=off`) it fails too.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** The table is from main of about 17:05 on 2026-12-23. The police's chase of somebody flying away (Iteration 988) and a guest's arrest in a car (Iteration 1003) changed after it; neither is about a player standing still, but the ladder was not run again. Windows, a window, a guest as the one shot at. A player who moves or takes cover: these times are for one who stands still.
+
+**Backlog**
+
+- `harm_ladder`: bring the levels to their targets. Level 3 first (`aim_damage` in `mods/base/npcs/officer.json`), as it is out by five to seven times in both runs. Levels 5 to 7 want several runs each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
