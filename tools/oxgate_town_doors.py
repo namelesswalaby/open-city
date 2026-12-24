@@ -77,7 +77,9 @@ def main():
         sys.exit(0 if same else 1)
     open(OUT, "w", encoding="utf-8", newline="\n").write(text)
     print("%d blocks, %d painted buildings, %d doors, %d blocks with a door" % (len(table), painted, doors, blocks_with))
-    print("OXGATE_TOWN_DOORS: %s" % ("PASS" if len(table) == 39 and doors > 0 else "FAIL"))
+    ok = len(table) == 39 and doors > 0
+    print("OXGATE_TOWN_DOORS: %s" % ("PASS" if ok else "FAIL"))
+    sys.exit(0 if ok else 1)
 
 
 main()

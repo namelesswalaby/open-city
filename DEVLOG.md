@@ -90356,6 +90356,24 @@ Tools only: no new version.
 **Not verified.** `--bridges-turn=on`. Windows. Which way the car turned in the red run 4ca280fdb9 was not recorded: the forced right turn gives the same failure, and that is the evidence.
 **Backlog.** Nothing new.
 
+## Windows 780 (2026-12-24 05:44): three Python checks that could print FAIL and exit 0 now quit non-zero
+
+*Written by Claude, on the PC.*
+
+**What changed** (tools only; the first of the exit-code mends listed after Windows 778: 3 Python and 17 GDScript checks with a zero quit on some FAIL path).
+- `tools/turn_envelope.py`: `main()` returned nothing and its result was dropped; both of its verdict FAILs (Sherry's case not seen; the default driving at the junction as built) now return 1, and the script ends `sys.exit(main())`. A `--only` run that leaves out `default` prints no final verdict and still exits 0. Note: the junction as built fails this check today, as its sweep entry (off) records, so a plain run now exits 1.
+- `tools/oxgate_town_doors.py`: the write mode's verdict now exits 1 on FAIL, as its `--check` mode already did.
+- `tools/trim_inbox.py`: ends `sys.exit(0 if ok else 1)`; it fell off the end with 0. `tools/manage.py` already refused a trim on the printed line, so nothing changes for it.
+
+**Verified.**
+- Before, on main as it was: `--break=footprint` TURN_ENVELOPE: FAIL : Sherry's case is not seen: a body side across the corner reads 0.00 m (it is 0.50 m onto the pavement) (run 6b35fa0153, made fault --break=footprint) and `--break=corners` TURN_ENVELOPE: FAIL : the default driving at the junction as built: sedan left empty: tyre in the oncoming lane; pickup left empty: tyre in the oncoming lane; van left empty: tyre in the oncoming lane; borg_220 right empty: tyre in the oncoming lane; borg_220  (run 26e73db771, made fault --break=corners), both exit 0.
+- After, on this tree: TURN_ENVELOPE: FAIL : Sherry's case is not seen: a body side across the corner reads 0.00 m (it is 0.50 m onto the pavement) (run 1dbd294ef6, made fault --break=footprint) and TURN_ENVELOPE: FAIL : the default driving at the junction as built: sedan left empty: tyre in the oncoming lane; pickup left empty: tyre in the oncoming lane; van left empty: tyre in the oncoming lane; borg_220 right empty: tyre in the oncoming lane; borg_220  (run 8749343133, made fault --break=corners), both exit 1; a part run (run fd43f3f50a, with --only=a6) exits 0 as before; `oxgate_town_doors.py --check` OXGATE_TOWN_DOORS: PASS (the file is the blocks and models) (run d67e61654a); `trim_inbox.py --dry` TRIM_INBOX: PASS (run 6cffc6e68c).
+- Read: each change by a second agent looking for a failing path still exiting 0 or a passing path now exiting non-zero; none found.
+
+**Not verified.** The FAIL of `trim_inbox.py` and the write-mode FAIL of `oxgate_town_doors.py` cannot be reached without editing code; each was shown on a copy outside the repository with its condition forced false (exit 0 before, 1 after), not on this tree. The write mode was not run here (it writes `tools/oxgate_town_doors.json`).
+
+**Version.** 0.1.1029 (tools only, not advanced).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

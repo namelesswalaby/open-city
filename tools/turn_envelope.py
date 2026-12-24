@@ -544,12 +544,15 @@ def main():
           + ", ".join("%s %d/%d" % (n, counts[(n, False)][0], counts[(n, True)][0]) for n in variants))
     if not sherry_ok:
         print("TURN_ENVELOPE: FAIL: Sherry's case is not seen: a body side across the corner reads %.2f m (it is 0.50 m onto the pavement)" % whole)
+        return 1
     elif "default" in variants:
         if failed_default:
             print("TURN_ENVELOPE: FAIL: the default driving at the junction as built: " + "; ".join(failed_default))
+            return 1
         else:
             print("TURN_ENVELOPE: PASS: every vehicle, both turns, empty and occupied, inside the limits with the default driving")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

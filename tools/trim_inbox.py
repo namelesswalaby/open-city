@@ -51,3 +51,4 @@ if not DRY and n:
 ok = n >= 0 and (DRY or not n or len("\n".join(out)) < before)
 print("moved %d lines, NOW.md %d -> %d bytes%s" % (n, before, after, " (dry run)" if DRY else ""))
 print("TRIM_INBOX: " + ("PASS" if ok else "FAIL"))
+sys.exit(0 if ok else 1)
