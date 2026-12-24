@@ -165,27 +165,35 @@ func _thrown(model: PackedScene, what: String) -> void:
 			ride.contact_monitor = true
 			ride.max_contacts_reported = 16
 			var t := 0.0
-			var met := -1.0                                    # how fast it came on: the quickest of the last ten steps (a touch is told late, a motorcycle's later: its wheel meets the hoop first)
-			var steps: Array[float] = []
+			var told_at := -1                                  # the step the engine first says it touches the rack (late, and by how much differs run to run)
+			var speeds: Array[float] = []
+			var xs: Array[float] = []
 			var was := ride.global_position.x
 			while t < 4.0:
-				if met < 0.0 and t < 1.6:                      # held at 10 m/s until it touches the rack itself
+				if told_at < 0 and t < 1.6:                    # held at 10 m/s until it touches the rack itself
 					ride.sleeping = false
 					ride.linear_velocity = Vector3(10.0, ride.linear_velocity.y, 0)
 				await get_tree().physics_frame
 				var dt := get_physics_process_delta_time()
 				t += dt
-				if met < 0.0:
-					steps.append((ride.global_position.x - was) / dt)
-					steps = steps.slice(-10)
-					was = ride.global_position.x
+				speeds.append((ride.global_position.x - was) / dt)
+				was = ride.global_position.x
+				xs.append(was)
+				if told_at < 0:
 					for body in ride.get_colliding_bodies():
 						if rack.is_ancestor_of(body):
-							met = steps.max()
+							told_at = speeds.size() - 1
 			var short := at.x - ride.global_position.x
-			var told := "a %s thrown %s: %s, and it came to rest %.2f m before the rack's middle" % [one[0], one[3], "it never touched the rack" if met < 0.0 else "it came on at %.1f m/s and touched the rack" % met, short]
+			var last := -1                                     # the last step at full speed before the touch is told: where it ran into something
+			for i in mini(told_at + 1, speeds.size()):
+				if speeds[i] > 9.0:
+					last = i
+			var came := speeds[last] if last >= 0 else 0.0
+			var by := at.x - xs[last] if last >= 0 else INF    # how far before the rack's middle it was then
+			var here: bool = told_at >= 0 and came > 9.0 and by <= short + 1.0
+			var told := "a %s thrown %s: %s, at %.1f m/s until %.2f m before the rack's middle (the touch was told %d steps later), and it came to rest %.2f m before it" % [one[0], one[3], "it never touched the rack" if told_at < 0 else "it touched the rack", came, by, told_at - last if told_at >= 0 else 0, short]
 			if one[2] == 0.0:
-				_say(met > 9.0 and short > 0.0, "Y7 " + told)
+				_say(here and short > 0.0, "Y7 " + told)
 			else:                                              # (a narrow thing may fit between two hoops, as a person does)
 				print("YARD_THINGS note: Y7 " + told)
 			ride.queue_free()
