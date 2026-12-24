@@ -61,10 +61,11 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import check_earth as E  # noqa: E402  (the land between corners, as the game makes it, and a line's inside)
 
-IN_THE_MAP = True       # The open water of piece 1, put in the map by tools/make_region.py.
+IN_THE_MAP = os.environ.get("OXGATE_WATER_OFF") is None       # (set OXGATE_WATER_OFF: the map made without the lake, for prelake() below)
+# The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep", "benchtown")
-MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ringland", "ridge", "nobench")
+MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ringland", "townlow", "ridge", "nobench")
 
 NAME = "oxgate_water"
 CELL = 100.0
@@ -368,6 +369,32 @@ def ring_height(h, x, z):
     return t[0] + (t[2] - t[3]) * u + (t[3] - t[0]) * v
 
 
+PRELAKE = os.path.join(HERE, "..", ".test", "oxgate_prelake_heights.json")
+
+
+def prelake():
+    """The corner heights of the map made WITHOUT the lake (tools/make_region.py with OXGATE_WATER_OFF set, into another file): what the
+    town's corners were before the cut, independent of this tool's own lower(), which would leave a corner it skips as it finds it.
+    Kept in .test/ with the newest time of the generators it was made from; made again when any of them is newer."""
+    import glob
+    import subprocess
+    srcs = glob.glob(os.path.join(HERE, "make_*.py")) + [os.path.join(HERE, "..", "art", "map", "layout.json")]
+    newest = max(os.path.getmtime(f) for f in srcs)
+    if os.path.exists(PRELAKE) and os.path.getmtime(PRELAKE) > newest:
+        raw = json.load(open(PRELAKE))
+    else:
+        out = PRELAKE + ".region"
+        env = dict(os.environ, OXGATE_WATER_OFF="1", REGION_OUT=out)
+        subprocess.run([sys.executable, os.path.join(HERE, "make_region.py")], env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        m = json.load(open(out))
+        os.remove(out)
+        i0, j0 = m["heights"]["origin"]
+        raw = {"%d,%d" % (i0 + a, j0 + b): y for b, row in enumerate(m["heights"]["rows"]) for a, y in enumerate(row)}
+        os.makedirs(os.path.dirname(PRELAKE), exist_ok=True)
+        json.dump(raw, open(PRELAKE, "w"))
+    return {tuple(int(v) for v in k.split(",")): y for k, y in raw.items()}
+
+
 def corners(run):
     """The corners lower() sets: those whose four squares, every 25 m of them, the cut has already brought to the bed
     (inside the line by the face or more), or that lie in the main river's own bed beside it (within RIVER_REACH of its
@@ -591,6 +618,9 @@ def check():
             for k in keys:
                 if abs((k[0] - 0.5) * CELL - SEAM4) <= 100.0 and 10200.0 <= (k[1] - 0.5) * CELL <= 10400.0:
                     got_h[k] = 2.0
+        elif BREAK == "townlow":       # one corner of the Flats' furnace, already lowered in the stored map by 9.7 m (Codex: this tool's own lower() leaves it as it finds it)
+            tk = sorted(k for k in town_corners() if k in got_h and got_h[k] > 20.0)[0]
+            got_h[tk] -= 9.7
         elif BREAK == "ringland":      # the last row of corners at one place of the lake left as high land (the far ring's quad then stands over the water)
             for k in keys:
                 if k[1] == RING_HI[1] and abs((k[0] - 0.5) * CELL + 7800.0) < 60.0:
@@ -681,7 +711,8 @@ def check():
             if abs(p[0] - poly[0][0]) < 3000 and abs(p[1] - poly[0][1]) < 4000 and (E.inside(p, poly) or min(E.seg_dist(p, a, b) for a, b in E.edges(poly)) <= 40.0):
                 guard.setdefault(k, name)
     wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
-    moved_town = sorted(k for k in town_corners() if k in stored and abs(told_h[k] - stored[k]) > 0.005)     # (what this tool would write moves no corner of an Oxgate square)
+    before = prelake()
+    moved_town = sorted(k for k in town_corners() if k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (no corner of an Oxgate square is other than the map made without the lake made it)
     wet = sorted(set(wet) | set(moved_town))
     nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
     ok("the town, the parks and the river homes stay dry", not wet and len(town) > 0,
