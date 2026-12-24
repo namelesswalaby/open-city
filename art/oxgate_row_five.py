@@ -318,7 +318,7 @@ b.box((d1 + 0.95, FY + 0.55, S + 0.45), (0.45, 0.6, 0.45), m["steel"], solid=Tru
 d2, d3 = X(HOMES[1], HOMES[1]["door"]), X(HOMES[2], HOMES[2]["door"])
 PA, PB, PD = d2 - 1.05, d3 + 1.05, 1.8
 b.box(((PA + PB) / 2, (FY - 0.6) / 2, S + PD / 2), (PB - PA, FY + 0.6, PD), m["brick"], solid=True)
-b.box(((PA + PB) / 2, FY - 0.03, S + PD / 2 + 0.02), (PB - PA + 0.06, 0.06, PD + 0.04), m["deck"], solid=True)
+b.box(((PA + PB) / 2, FY - 0.03, S + PD / 2 + 0.02), (PB - PA + 0.06, 0.06, PD + 0.04), m["deck"])          # its solid is the brick under it: the painted porch draws no lip
 steps(d2, S + PD, 1, 1.3, FY, 2, mat="deck")
 steps(d3, S + PD, 1, 1.3, FY, 2, mat="deck")
 for px in (PA + 0.1, BOUND[2], PB - 0.1):
@@ -389,7 +389,7 @@ b.slab([(RA - 0.15, RZ + 0.15), (RE + 0.15, RZ + 0.15), (RE + 0.15, S), (RA - 0.
        bottom_y=[FY + 2.6, FY + 2.6, FY + 3.0, FY + 3.0], top_y=[FY + 2.68, FY + 2.68, FY + 3.08, FY + 3.08])
 b.slab([(BOUND[5], RZ0 - 0.15), (RE + 0.15, RZ0 - 0.15), (RE + 0.15, S), (BOUND[5], S)], FY + 2.6, FY + 3.2, m["roof"], solid=True,
        bottom_y=[FY + 3.0, FY + 2.6, FY + 2.6, FY + 3.0], top_y=[FY + 3.08, FY + 2.68, FY + 2.68, FY + 3.08])
-b.box((d5 + 1.3, FY + 0.25, S + 0.5), (1.2, 0.5, 0.45), m["wood"], solid=True)                # a bench
+b.box((d5 + 1.15, FY + 0.25, S + 0.5), (0.9, 0.5, 0.45), m["wood"], solid=True)               # a bench, 0.83 m short of the rail: room to walk by
 
 # ---- back: each home a stoop of its own, and what divides the yards -------------------------------
 for i, h in enumerate(HOMES):

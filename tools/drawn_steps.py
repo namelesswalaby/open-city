@@ -7,8 +7,13 @@ the top of a solid face that looks up, from LOW to HIGH m, with no solid over it
 looks up lies within 3 cm of it. Undrawn standing places that touch are counted as one patch; a patch over 0.02 m2 and 0.15 m across or more is a fault
 (a narrower one is a sill or the edge of a box, not a place a foot is put).
 
+It asks the other way too (Codex's review of 261bdcc91: a whole tread could lose its solid, or be drawn 30 cm past it, and
+it passed): a drawn face that looks up, from STAND to HIGH m, with no drawn face over it, has a solid's top within 3 cm.
+
     python tools/drawn_steps.py [model ...]          PASS or FAIL, one line a model, then DRAWN_STEPS: PASS or FAIL
     python tools/drawn_steps.py --break=step         the row of five with its lowest tread taken out of the picture: must FAIL
+    python tools/drawn_steps.py --break=nosolid      ...with its lowest treads not solid: must FAIL
+    python tools/drawn_steps.py --break=longer       ...with one home's lowest tread drawn 30 cm further out: must FAIL
 """
 import json
 import os
@@ -20,6 +25,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.path.join(ROOT, "mods", "base", "models")
 CELL, NEAR, HEAD, PATCH = 0.05, 0.03, 1.8, 0.02     # HEAD: the room a player needs over a place to stand there, the player's capsule (core/player.gd: height 1.8; was 1.7)
+STAND = 0.05                              # the other way: under this it is the ground's own, which the map makes solid
 LOW, HIGH = -0.2, 1.0                     # on foot at the doors: the ground, steps, porches and sills, not roofs
 DEFAULT = ["oxgate_row_five_painted"]
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
@@ -85,11 +91,19 @@ def undrawn(name):
         # take the lowest tread out of the picture: every drawn face that looks up between 0.10 and 0.20 m
         keep = ~((drawn[:, :, 1].min(1) > 0.10) & (drawn[:, :, 1].max(1) < 0.20))
         drawn = drawn[keep]
-    lo, hi = solid.reshape(-1, 3).min(0) - CELL, solid.reshape(-1, 3).max(0) + CELL
+    low_tread = lambda t: (t[:, :, 1].min(1) > 0.10) & (t[:, :, 1].max(1) < 0.20)
+    if BREAK == "nosolid":
+        solid = solid[~low_tread(solid)]
+    if BREAK == "longer":
+        first = drawn[low_tread(drawn) & (drawn[:, :, 2].min(1) > 4.0) & (drawn[:, :, 0].max(1) < -8.4)]
+        assert len(first), "no first home's lowest tread to draw longer"
+        drawn = np.concatenate([drawn, first + np.array((0.0, 0.0, 0.30))])
+    both = np.concatenate([drawn.reshape(-1, 3), solid.reshape(-1, 3)])
+    lo, hi = both.min(0) - CELL, both.max(0) + CELL
     x0, z0 = lo[0], lo[2]
     nx, nz = int((hi[0] - x0) / CELL) + 1, int((hi[2] - z0) / CELL) + 1
     s = hits(solid, x0, z0, nx, nz, HIGH + HEAD)
-    d = hits(drawn, x0, z0, nx, nz, HIGH + NEAR)
+    d = hits(drawn, x0, z0, nx, nz, HIGH + HEAD)
     bare = set()
     for c, hs in s.items():
         for y, face in hs:
@@ -102,6 +116,20 @@ def undrawn(name):
             if not any(f > 0 and abs(yy - y) <= NEAR for yy, f in d.get(c, [])):
                 bare.add(c)
                 break
+    unheld = set()
+    for c, hs in d.items():
+        for y, face in hs:
+            if face < 0 or not STAND <= y <= HIGH:
+                continue
+            if any(y + 0.02 < yy <= y + HEAD for yy, _ in hs):
+                continue                                     # something is drawn over it: not seen from above
+            if not any(f > 0 and abs(yy - y) <= NEAR for yy, f in s.get(c, [])):
+                unheld.add(c)
+                break
+    return (patches_of(bare, s, x0, z0, LOW, "solid and not drawn") + patches_of(unheld, d, x0, z0, STAND, "drawn and not solid"))
+
+
+def patches_of(bare, s, x0, z0, low, what):
     patches, seen = [], set()
     for c in bare:
         if c in seen:
@@ -119,8 +147,8 @@ def undrawn(name):
         xs = [x0 + (i + 0.5) * CELL for i, _ in lot]
         zs = [z0 + (j + 0.5) * CELL for _, j in lot]
         if area > PATCH and min(max(xs) - min(xs), max(zs) - min(zs)) > 1.5 * CELL:   # under 0.15 m across is a ledge, not a place to stand
-            hy = [y for q in lot for y, f in s[q] if f > 0 and LOW <= y <= HIGH]
-            patches.append((area, min(xs), max(xs), min(zs), max(zs), min(hy), max(hy)))
+            hy = [y for q in lot for y, f in s[q] if f > 0 and low <= y <= HIGH]
+            patches.append((area, min(xs), max(xs), min(zs), max(zs), min(hy), max(hy), what))
     return sorted(patches, reverse=True)
 
 
@@ -131,9 +159,9 @@ def main():
         p = undrawn(name)
         bad += bool(p)
         total = sum(q[0] for q in p)
-        print("%s: %s, %d undrawn patches, %.2f m2" % (name, "FAIL" if p else "PASS", len(p), total))
-        for area, xa, xb, za, zb, ya, yb in p[:30]:
-            print("  %.3f m2  x %.2f..%.2f  z %.2f..%.2f  solid top %.2f..%.2f m" % (area, xa, xb, za, zb, ya, yb))
+        print("%s: %s, %d patches, %.2f m2" % (name, "FAIL" if p else "PASS", len(p), total))
+        for area, xa, xb, za, zb, ya, yb, what in p[:30]:
+            print("  %.3f m2  x %.2f..%.2f  z %.2f..%.2f  top %.2f..%.2f m  %s" % (area, xa, xb, za, zb, ya, yb, what))
     print("DRAWN_STEPS: %s" % ("FAIL" if bad else "PASS"))
     sys.exit(1 if bad else 0)
 
