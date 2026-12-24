@@ -467,6 +467,8 @@ func _friend_back(nerve: float) -> Dictionary:
 
 ## No verdict: what one step of twelve people lying downed costs, with every one of them asking in it and with none.
 func _asking_costs() -> void:
+	me.global_position = Vector3(0, FLOOR + 0.05, -40)      # (near them: the street clears away whoever is 150 m from every player, and the guest may have left)
+	me.velocity = Vector3.ZERO
 	var lying: Array = []
 	for i in 12:
 		lying.append(await _someone(Vector3(-60 + i * 4, 0, -60), {"nerve": 0.3, "temper": 0.3}))
@@ -509,7 +511,7 @@ func _guest_partner() -> void:
 	_stage()
 	var seen := {}
 	var t := 0.0
-	while not Net.shared.get("bodyhealth_done", false) and t < 170.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+	while not Net.shared.get("bodyhealth_done", false) and t < 280.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		var pair: Array = Net.shared.get("bodyhealth_pair", [])
 		if pair.size() == 3:
 			var s: Dictionary = seen.get_or_add(pair[0], {"down": false, "knelt": false, "up": false})
