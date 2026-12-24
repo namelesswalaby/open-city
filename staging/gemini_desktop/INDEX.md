@@ -53,3 +53,5 @@
 | `USE_2_research_technique_watch.md` | a standing weekly job: methods other makers use to build games with AI models, read from transcripts, kept to what fits our rules; the first issue leads with footage to joint angles | **waiting** (weekly; each issue is filed in `technique_watch/`) |
 
 **Which chat**: the numbered briefs go to the main chat ("Oxgate Civic Infrastructure Development"), unless a brief names another; `BRIEF_windowN_*` goes to window N.
+
+**The Gemini builder's attack reads (Antigravity, `staging/gemini/PACK.md` item 3), first round, 8c0248275:** eight landings read, every point checked against the code at its commit by Claude on the PC (2026-12-24): **48 real, 6 wrong, 6 uncheckable without a run**. Of the 48, nine are about entries and run records rather than code, nine were on purpose or already admitted, and two reach no player today. The first measure of what that builder's reads are worth.

@@ -19,7 +19,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.path.join(ROOT, "mods", "base", "models")
-CELL, NEAR, HEAD, PATCH = 0.05, 0.03, 1.7, 0.02
+CELL, NEAR, HEAD, PATCH = 0.05, 0.03, 1.8, 0.02     # HEAD: the room a player needs over a place to stand there, the player's capsule (core/player.gd: height 1.8; was 1.7)
 LOW, HIGH = -0.2, 1.0                     # on foot at the doors: the ground, steps, porches and sills, not roofs
 DEFAULT = ["oxgate_row_five_painted"]
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")

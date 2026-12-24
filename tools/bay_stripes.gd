@@ -64,4 +64,4 @@ func run() -> void:
 
 func _end() -> void:
 	print("BAY_STRIPES: %s" % ("PASS" if failed == 0 else "FAIL"))
-	get_tree().quit(0)
+	get_tree().quit(0 if failed == 0 else 1)     # (it quit 0 on a FAIL too: Gemini's read of e2f95b80d)

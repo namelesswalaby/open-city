@@ -89371,6 +89371,23 @@ Results only: nothing of the game and no tool changed, no version step.
 - Known gap: the motorboat's deck. Nobody counts as aboard on it, so somebody standing on it is still run over by it.
 - Known gap: somebody shot or knocked down on a moving deck. Not tried. Read from the code: they stay marked as aboard while they lie there, so this boat should leave them alone, but a limp body is not carried along with the deck as a standing one is.
 
+## Windows 775 (2026-12-24 02:23): the east side's two checks read as a player stands, and quit with their verdict; three entries put right
+
+*Written by Claude, on the PC.*
+
+**What changed** (from the Gemini builder's read of e2f95b80d, checked against the code).
+- `tools/drawn_steps.py`: the room a player needs over a place to stand is now 1.8 m, the player's capsule (`core/player.gd`, height 1.8); it was 1.7, so a place with 1.7 to 1.8 m over it counted as standing room it is not. The row of five homes: `DRAWN_STEPS: PASS`, 0 undrawn patches, as before; `--break=step`: FAIL, as before.
+- `tools/bay_stripes.gd`: it now quits 1 on a FAIL; it quit 0 whatever it found, so a run judged by its exit code passed a FAIL.
+
+**Put right by name (no runs).**
+- **Windows 770** (e2f95b80d) is the same change as **Windows 761** (261bdcc91): the rows of five's steps and sills landed twice, once from the PC and once from Mark off the branch they were built on. One change, two entries and two versions; 761 is the one.
+- **Windows 772**'s title says "the garden's parking bays painted on the ground": it is the garden centre's first row of bays only (`tools/make_oxgate_east.py`, `TO_LINE`); the other 17 rows wait for Emmett after the pictures.
+- Not a fault, on reading: the garden's middle line is one plain 0.12 m rectangle of paint, so the paper map (`core/map_view.gd`) draws it as a thin line and a step on it is a step on paint (`core/footsteps.gd`); only the striped rectangle is ground.
+
+**Verified.** `DRAWN_STEPS` as above on the PC. `BAY_STRIPES` on Mark (a84003cfc, a fresh import): `BAY_STRIPES: PASS`, exit 0; with `core/footsteps.gd`'s skip of striped rectangles taken out: "a step between its lines is on 'pavement', the asphalt beside the row is 'asphalt'", `BAY_STRIPES: FAIL`, exit 1 (the line put back after).
+
+**Version.** 0.1.1010 (tools only, not advanced)
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
