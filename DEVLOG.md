@@ -86267,6 +86267,31 @@ with the oldest file gone (neither stricter nor looser). L15 is as it was.
 
 **Backlog.** Codex's other points on 964: the school stage's step, the parking lines in the ground, the five cars on bay lines, and the checks that pass too easily (front-door walks that stop on the porch, the fifth home's door, the drive check, the grocery's entrance, the junction). `DRAWN_STEPS` could take the other painted homes.
 
+## Windows 762 (2026-12-23 19:31): the mall's sign boards glow no brighter than the strip's signs, in their warm tint (Emmett's second point on Windows 759) (version 0.1.932)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.942
+
+**What a player sees.** At night the blank boards over the mall's entrances and anchors are dimmer and warmer. Before this they were plain white bars at full brightness on a dark wall, reading as light boxes (Emmett, on Windows 759's pictures).
+
+**What was wrong.** The boards' `NightSign` glowed at power 1.4. A `NightGlass` pane glows at most lamp × power × 1.4, so they peaked at 1.96. The strip's painted signs peak at 1.4: their light picture × their own colour × `night_light_power` (`core/look.gd`). The boards' day colour was the model's near-white, not the strip's warm sign tint.
+
+**What changed.** `tools/make_oxgate_hospital.py` takes both from data:
+- the strip's sign light as `tools/make_oxgate_crossroads.py` writes it (`night_nodes`): day colour `Color(1, 0.957, 0.863, 1)`, lamp `Color(1, 0.93, 0.8, 1)`;
+- the level from `core/look.gd`'s `night_light_power`: power = 1.4 / (1.4 × the lamp's brightest channel) = 1.0.
+
+The verdict "the mall's night lights" also fails when a sign light's peak is over the strip's signs'. `--break=bright` puts back the old 1.4 and must FAIL. One block changes, `oxgate_mall_b2`, by two lines (`glass`, `power`). No scripted node added or taken away.
+
+**Verified.**
+- Python: `--break=bright` (the value main had): "oxgate_mall's sign_panel glows up to 1.96, over the strip's signs' 1.40", `OXGATE_HOSPITAL: FAIL, nothing written`.
+- The real run: "all there, none over the strip's signs (1.40)", PASS. The other 34 scenes are byte-identical.
+
+**Not verified.**
+- In the game, nothing yet. Windows 759's pictures were taken on a worktree at 0.1.899 with only the mall's block copied in, so they are not proof of what landed. They get retaken on main from the kerb 30 m out, with the player standing there so the car park's lamps are on, after walaby has played tonight.
+- How the boards read is walaby's to judge.
+
+**Backlog.** The retakes; the walk's owed runs (the open water, the gorge's south half and its guest, the trip, the town's guest, Main's walk).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
