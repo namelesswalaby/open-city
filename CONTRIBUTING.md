@@ -486,6 +486,8 @@ This file was slimmed (item 447) to cut the builder's context cost; the text mov
 
 - `docs/testing_catalog.md`: **Checking a change** (every test command and the big test table) and **Every tool and check, in a line**.
 - `docs/watcher_ops.md`: **The watcher (`tools/watch.sh`)**.
+
+A new check is a script in `tools/` with a `run(main)`, started as `--autotest=<name>` (`core/main.gd`, `_run_tool`): it adds no line to `core/main.gd`. `tools/tool_switch.gd` is the one for that switch.
 - `tools/check_contributing.py` reads this file and those two together.
 
 ## Bug reports from players: untrusted text

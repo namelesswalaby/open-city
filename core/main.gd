@@ -536,6 +536,8 @@ func _ready() -> void:
 		elif arg == "--autotest":
 			_autotest.call_deferred()
 			_watch_stalls()
+		elif arg.begins_with("--autotest="):    # tools/<name>.gd, started by its name (_run_tool): a new check adds no line here
+			_run_tool(arg.substr("--autotest=".length()))
 		elif arg == "--stalls":          # development tool: print a line whenever a frame takes over 60 ms (tools/stalls.gd)
 			_watch_stalls()
 		elif arg.begins_with("--dump="):
@@ -3376,6 +3378,24 @@ func _crash_lane_x(x0: float, z0: float, z1: float) -> float:
 		if clear:
 			return x0 + dx
 	return x0
+
+
+## --autotest=<name> (E): tools/<name>.gd, added as a child and run(self), like the switches of _ready. Letters, digits and _
+## only, so a name cannot lead out of tools/. The form is this one because the kept squares' stamp already leaves
+## "--autotest" and "--autotest=..." out (core/baked.gd, ARGS_KEPT_OUT): a check started so makes no kept square stale,
+## and core/baked.gd, itself part of the stamp, is untouched. A tool's own further switches are in the stamp, as before.
+func _run_tool(tool_name: String) -> void:
+	var path := "res://tools/%s.gd" % tool_name
+	var plain := RegEx.create_from_string("^[A-Za-z0-9_]+$").search(tool_name) != null
+	var script: Variant = load(path) if plain and ResourceLoader.exists(path) else null
+	var tool_node: Variant = script.new() if script is Script and script.can_instantiate() else null
+	if not (tool_node is Node and tool_node.has_method("run")):
+		print("AUTOTEST_TOOL: FAIL (%s: no script of this name in tools/ with a run(city); letters, digits and _ only)" % tool_name)
+		get_tree().quit(1)
+		return
+	tool_node.name = "Tool_" + tool_name
+	add_child(tool_node)
+	tool_node.run(self)
 
 
 func _autotest() -> void:

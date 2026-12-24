@@ -368,6 +368,7 @@ def switched(w, cmd):
             here = bool(on & {x.rstrip('=') for x in re.findall(r'"(--[\w-]+=?)"', l)})
         if here:
             out |= set(re.findall(r'load\("res://(tools/[\w/]+\.gd)"\)', l))
+    out |= {f"tools/{x.split('=', 1)[1]}.gd" for x in cmd if x.startswith('--autotest=')}   # (a tool started by its name: main.gd names none)
     for f in list(out):
         out |= set(re.findall(r'load\("res://(tools/[\w/]+\.gd)"\)', text(f)))
     return out
@@ -910,6 +911,7 @@ BREAKS = {
     'alone': ("if c and c.get('guest') and len(logs) < 2:", 'if False:'),
     'half': ("if c.get('guest') and len(half) >", "if False and len(half) >"),
     'switch': (" | (switched(self.w, r['command']) if is_game(r['command']) else set())", ''),
+    'byname': ("for x in cmd if x.startswith('--autotest=')}", "for x in cmd if x.startswith('--autotest= ')}"),
     'oldkind': ("if r is not None and ('logs' not in r or 'command' not in r):", 'if False:'),
     'cutsaid': ("' [cut: %d characters more in its log]' % (len(x) - 200)", "''"),
     'solo': ("LOADS = ('load', 'load_solo')", "LOADS = ('load',)"),
@@ -1224,6 +1226,9 @@ def selftest(brk=None):
               fix=lambda x: os.replace(os.path.join(x.env['OC_VERDICTS'], 'own.json'), os.path.join(x.env['OC_VERDICTS'], 'long.json')))
         later("the script behind the game's switch changed", 0, 'tools/zed.gd', do=lambda x: x.put('tools/zed.gd', 'two\n'))
         later('a script that one names changed', 0, 'tools/zed_more.gd', do=lambda x: x.put('tools/zed_more.gd', 'two\n'))
+        later("the tool started by its name changed", 0, 'tools/named.gd', do=lambda x: x.put('tools/named.gd', 'two\n'),
+              mine=lambda x: (x.put('a.gd', 'two\n'), x.put('tools/named.gd', 'one\n'), x.run('own', 'good', check=('--host', '--autotest=named'))),
+              fix=lambda x: os.replace(os.path.join(x.env['OC_VERDICTS'], 'own.json'), os.path.join(x.env['OC_VERDICTS'], 'long.json')))
         later("another switch's script changed", 1, do=lambda x: x.put('tools/other.gd', 'two\n'))
         later('nothing ran on this main, and the older run stands', 1, do=elsewhere, short=None)
         own = dict(mine=lambda x: (mine(x), x.run('own', 'good', game=False)), again=mine, fix=lambda x: os.replace(os.path.join(x.env['OC_VERDICTS'], 'own.json'), os.path.join(x.env['OC_VERDICTS'], 'long.json')), do=elsewhere)

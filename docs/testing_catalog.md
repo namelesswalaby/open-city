@@ -352,6 +352,7 @@ its own file (or, for a switch, from its line in `core/main.gd`): read the file 
 `tools/check_contributing.py` fails while a tool in `tools/` or a check in `tools/sweep.json` is named
 nowhere in this document, so a new one gets its line here, or a better place above (item 405).
 
+- `tools/tool_switch.gd`: New checks start this way: `--autotest=<name>` runs `tools/<name>.gd`, with no line in `core/main.gd` and out of the kept squares' stamp; a tool's own further switches are in the stamp. `-- --host --map=base:region --autotest=tool_switch` prints `TOOL_SWITCH: PASS` (with a guest, `TOOL_SWITCH guest: PASS`); an unknown name prints `AUTOTEST_TOOL: FAIL`; `--tool-break=stamp` must FAIL.
 The game's checks, each started by a switch (`godot --headless --path . -- --host <switch>`; the sweep's name for it after it):
 
 - `--aboardleave` (`aboardleave`; `tools/aboard_leave.gd`): A teleport or a respawn leaves nobody aboard a train (item 463; both copies run it).

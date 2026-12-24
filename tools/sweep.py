@@ -695,6 +695,9 @@ def guards(c, wt, hs=None):
         if isinstance(a, str):
             first |= named_paths(a, wt)
     for a in list(c.get("args", [])) + list(c.get("guest", [])):
+        if isinstance(a, str) and a.startswith("--autotest="):     # a tool started by its name (core/main.gd, _run_tool)
+            first.add("tools/%s.gd" % a.split("=", 1)[1])
+            continue
         if not isinstance(a, str) or not a.startswith("--") or a.split("=", 1)[0] in GENERIC:
             continue
         for how, k, paths in hs:
