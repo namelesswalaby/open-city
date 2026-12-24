@@ -73,8 +73,8 @@ sys.dont_write_bytecode = True
 
 # --- the numbers and the lists (one place, to be read and argued with) ---
 KEPT_HOURS = 3                      # a run on an older main counts this long after it ended
-WHOLE = False                       # until Oxgate's town core is on main (Emmett, 2026-12-24): at the push, which files a run was made on and how old it is are
-                                    # only warned of. True: they refuse. A verdict that is not the run's own words is refused either way
+WHOLE = True                        # hard enforcement on main: file mismatches and expired runs refuse the push (not a soft warning).
+                                    # A verdict that is not the run's own words is refused as well
 KEPT_MB = 300                       # the logs kept on this machine
 LOADS = ('load', 'load_solo')        # they look whether the city stands, and are no check of the game
 HOOK_SECONDS = 120                  # a push that takes longer to look at is refused, never passed
@@ -92,7 +92,7 @@ PLACED_KEYS = ('cells', 'roads', 'main_roads', 'homes', 'grid', 'districts', 'ju
 LOOKS = 'mods/base/ways/ways_look.json'
 NEAR = 3                            # squares of 100 m between a change in PLACED_KEYS and this piece's own
 # ---
-SKIP = re.compile(r'^(DEVLOG\.md|NOW\.md|docs/.*|staging/.*|tools/sweep\.json)$|\.(import|uid|log)$')
+SKIP = re.compile(r'^(DEVLOG\.md|NOW\.md|CLAUDE\.md|AGENTS\.md|\.claude/.*|docs/.*|staging/.*|tools/sweep\.json)$|\.(import|uid|log)$')
 VERSION = re.compile(rb'^config/version=.*$', re.M)
 KNOWN_BY = re.compile(r'^(Read|Counted|Looked at)\b[^:\n]{0,80}:')
 VER = re.compile(r'^([A-Z][A-Za-z0-9_\- ]*?): (PASS|FAIL)\b(.*)$', re.M)
