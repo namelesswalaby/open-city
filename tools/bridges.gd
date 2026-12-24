@@ -4,6 +4,7 @@ extends Node
 ##     -- --host --bridges --map=base:region          (no window; about three minutes)
 ##     ... --bridges-only=east_bridge                  one bridge
 ##     ... --bridges-at=x,z                            the bridge of a way that has several: the deck run within 120 m of that place (none: no bridge)
+##     ... --bridges-model=x,z,half                    the rail crashes aimed along a model's rails (half m each side of x,z): near both their ends and at the middle
 ##     ... --bridges-back                              the car driven the other way, from the way's
 ##                                                     last place towards its first
 ##     ... --bridges-no-kerbs                          kerbs built with no shapes (core/ways.gd kerb_solid)
@@ -96,6 +97,9 @@ func run(m: Node) -> void:
 	var by_name: Dictionary = {}
 	for way: Dictionary in city.ways.list:
 		by_name[way["name"]] = way
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bridges-columns="):
+			await _columns(arg.get_slice("=", 1).split(","))
 	for name: String in names:
 		if not by_name.has(name):
 			_verdict(name, false, "no way of that name on the map")
@@ -106,6 +110,51 @@ func run(m: Node) -> void:
 	print("BRIDGES took %.0f s (%.0f s of game time)%s" % [(Time.get_ticks_msec() - began) / 1000.0, clock, "; --bridges-no-deck: %d deck bodies taken away" % _stripped if no_deck else ""])
 	print("BRIDGES: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit()
+
+
+## --bridges-columns=x,z,dx,dz,y0,y1: every solid standing in the water, as built. A boat goes along the arm (unit dx,dz) through the
+## channel's middle (x,z), so rays are sent along the arm, 60 m each way, on tracks every 1 m across it (45 m each side of the
+## middle) at heights from y0 down to y1 every 2 m: the model's piers and any bent the road's own look would stand (the ground itself
+## is left out). A track a solid stands on is blocked. Prints the nearest blocked track each side of the middle and what blocks it:
+## the clear width between them is the verdict, at least the boats' 40 m channel.
+func _columns(a: PackedStringArray) -> void:
+	var at := Vector3(float(a[0]), 0.0, float(a[1]))
+	var dir := Vector3(float(a[2]), 0.0, float(a[3])).normalized()
+	var across := Vector3(-dir.z, 0.0, dir.x)
+	_hold_at(at)
+	await _settled(40.0)
+	await get_tree().create_timer(1.0).timeout
+	var space: PhysicsDirectSpaceState3D = me.get_world_3d().direct_space_state
+	var near := {-1.0: INF, 1.0: INF}
+	var who := {-1.0: "", 1.0: ""}
+	var seen := {}
+	var o := -45.0
+	while o <= 45.0:
+		var y := float(a[4])
+		while y >= float(a[5]):
+			var base := at + across * o + Vector3(0, y, 0)
+			var d := -60.0
+			while d < 60.0:
+				var q := PhysicsRayQueryParameters3D.create(base + dir * d, base + dir * 60.0)
+				var hit: Dictionary = space.intersect_ray(q)
+				if hit.is_empty():
+					break
+				var col: Node = hit["collider"]
+				d = (hit["position"] - base).dot(dir) + 0.3
+				if str(col.name) == "Ground":
+					continue
+				var nm := str(col.get_parent().name) + "/" + str(col.name)
+				var key := "%s at %+.0f m across, %+.0f m along, y %.0f" % [nm, o, d - 0.3, y]
+				seen[key] = true
+				var side := -1.0 if o < 0.0 else 1.0
+				if absf(o) < near[side]:
+					near[side] = absf(o)
+					who[side] = key
+			y -= 2.0
+		o += 1.0
+	var clear: float = near[-1.0] + near[1.0]
+	var keys: Array = seen.keys()
+	_verdict("columns at (%.0f, %.0f)" % [at.x, at.z], clear >= 40.0 and near[-1.0] >= 20.0 and near[1.0] >= 20.0, "the nearest blocked track %.0f m one side (%s) and %.0f m the other (%s) of the channel's middle: %.0f m clear between the columns (the boats' channel is 40 m); %d solids' hits in all, the first: %s" % [near[-1.0], who[-1.0], near[1.0], who[1.0], clear, keys.size(), "; ".join(keys.slice(0, 6))])
 
 
 ## The deck stretches of one bridge of a way: a run of deck stretches with no other between. A way may hold several bridges
@@ -298,6 +347,27 @@ func _rails(way: Dictionary) -> void:
 	# Places along the whole deck: RAIL_END from its start (the car driven back towards the
 	# start, so it runs on the deck), the middle, and RAIL_END from its end.
 	var where: Array = [[RAIL_END, -1.0, "start"], [total * 0.5, 1.0, "middle"], [total - RAIL_END, 1.0, "end"]]
+	# --bridges-model=x,z,half: the rails are a model's, standing half metres each side of (x, z) on the deck: the crashes are aimed along
+	# them, RAIL_END from each of their ends and at their middle, not along the whole deck (which runs on past them over plain land)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bridges-model="):
+			var m := arg.get_slice("=", 1).split(",")
+			var at := Vector2(float(m[0]), float(m[1]))
+			var reach := float(m[2])
+			var cum := 0.0
+			var best := INF
+			var d_c := 0.0
+			for i in decks:
+				var fa: Vector2 = city.ways.flat(keys[i])
+				var fb: Vector2 = city.ways.flat(keys[i + 1])
+				var l: float = fa.distance_to(fb)
+				var t := clampf((at - fa).dot(fb - fa) / maxf(l * l, 0.001), 0.0, 1.0)
+				var gap: float = (fa + (fb - fa) * t).distance_to(at)
+				if gap < best:
+					best = gap
+					d_c = cum + t * l
+				cum += city.ways.length(keys[i], keys[i + 1])
+			where = [[maxf(d_c - reach + RAIL_END, 0.0), -1.0, "start"], [d_c, 1.0, "middle"], [minf(d_c + reach - RAIL_END, total), 1.0, "end"]]
 	var half: float = float(way["width"]) * 0.5 + city.ways.outside(str(way["kind"]))
 	var kept: Array = []
 	var bad := 0
