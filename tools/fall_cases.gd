@@ -10,6 +10,7 @@ extends Node
 ##   gun, umbrella   something in the hand
 ##   crowd      ten people 0.8 m apart, all shoved in one step
 ##   seat_shot, seat_car   sitting on a bench: shot, and hit by a car at 8 m/s
+##   seat_two              two sitting side by side, hit by a car at 5 m/s: both hurt, neither left marked as struck
 ##   seat_geom   (--fall-only=seat_geom, and in --fall-all) a sedan at 8 m/s going by a sitter 1.35, 1.25, 1.15 and 1.05 m off: it strikes them from 1.20 m in only
 ##     godot --headless --fixed-fps 60 --path . tools/fall_cases.tscn -- --solo
 ##         --fall-rule=on         the active ragdoll on (rule base:active_ragdoll) for all of it; off as shipped
@@ -493,10 +494,10 @@ func _cases(rain: bool) -> void:
 			var n := _person(_spot(12) + Vector3(20 + (c % 5) * 0.8 - 1.6, 0, (c / 5) * 0.8), 440 + c)
 			_watch("crowd%d" % c, n, {"hit": 4.0, "lean": 45.0})
 			due.append([0.0, _shove.bind(n, Vector3(0, 0, 1).rotated(Vector3.UP, TAU * c / 10.0))])
-	for w in ["seat_shot", "seat_car"]:
+	for w in ["seat_shot", "seat_car", "seat_two"]:
 		if not _wants(w):
 			continue
-		var at := base + Vector3(20, 0, -PAD * (1.0 if w == "seat_shot" else 4.0))
+		var at := base + Vector3(20, 0, -PAD * {"seat_shot": 1.0, "seat_car": 4.0, "seat_two": 7.0}[w])
 		if w == "seat_shot":
 			# On the street itself (getting up off a seat looks for the city's ground), nothing over it.
 			for i in 200:
@@ -517,13 +518,26 @@ func _cases(rain: bool) -> void:
 		var front: Vector3 = x.origin - x.basis.z * 0.6
 		var n := _person(Vector3(front.x, at.y, front.z), 450)
 		n.seat = seat
-		if w == "seat_car":
+		if w != "seat_shot":
 			n._dive_till = INF                 # (they never see it coming; seeing it, they get up and out of its way: tools/sit_people.gd P6)
-		_watch(w, n, {"hit": 4.0 if w == "seat_shot" else 8.0, "seat": bench, "car": w == "seat_car", "bench0": bench.global_position})
+		_watch(w, n, {"hit": {"seat_shot": 4.0, "seat_car": 8.0, "seat_two": 5.0}[w], "seat": bench, "car": w != "seat_shot", "bench0": bench.global_position})
 		if w == "seat_shot":
 			due.append([0.0, func(): main.combat.damage(n, 12.0, 0, {"at": n.global_position + Vector3(0, 0.3, 0), "dir": x.basis.z, "floors": true, "sever": false})])
-		else:
+		elif w == "seat_car":
 			_car(at - Vector3(9, 0, 0), n, 8.0)
+		else:
+			# Two on the bench, 0.57 m apart, a sedan at 5 m/s (the slowest that hurts): both are hurt, and neither is left "struck" by it.
+			var seat2 := "p:%s:1" % bench.name
+			var x2 = main.seats.place(seat2)
+			if x2 == null:
+				_say(false, "%s: the bench has no second seat" % w)
+				continue
+			var front2: Vector3 = (x2 as Transform3D).origin - (x2 as Transform3D).basis.z * 0.6
+			var n2 := _person(Vector3(front2.x, at.y, front2.z), 451)
+			n2.seat = seat2
+			n2._dive_till = INF
+			_watch(w + "_b", n2, {"hit": 5.0, "seat": bench, "car": true, "bench0": bench.global_position})
+			_car(at - Vector3(9, 0, 0), n, 5.0)
 	if rows.is_empty():
 		return
 	await _wait(2.5)
@@ -793,11 +807,17 @@ func _inside(n: RigidBody3D) -> String:
 # --- the verdicts ---------------------------------------------------------------------------------
 
 func _judge() -> void:
+	var two := rows.filter(func(r): return str(r["name"]).begins_with("seat_two"))
+	if not two.is_empty():
+		_say(two.any(func(r): return is_instance_valid(r["npc"]) and r["npc"].stood_for == "run down"), "T seat_two: at least one of the two on the bench was run down off it by the car")
 	for r in rows:
 		var w := str(r["name"])
 		var n = r["npc"]
 		if not is_instance_valid(n):
 			_say(false, "%s: gone" % w)
+			continue
+		if w.begins_with("seat_two") and n.stood_for != "run down":
+			print("FALL_CASES note: %s got up and out of the way before the car reached them (stood for \"%s\"), so it is not judged as hit" % [w, n.stood_for])
 			continue
 		if r.has("seat"):
 			print("FALL_CASES note: %s sat %s, stood for \"%s\", noticed %s, now %s" % [w, r["sat"], n.stood_for, n.noticed, n.global_position - r["at0"]])
@@ -832,10 +852,12 @@ func _judge() -> void:
 		print("FALL_CASES row | %s | down %.2f s | over %.0f deg | off joint %.2f m | %.1f m/s | up %.1f s | powered %.2f s | blocked %s" % [w, r["down"], r["tip"], r["gap"], r["fast"], (r["up"] - r["loose"]) if r["up"] >= 0.0 else -1.0, r["powered"], r["blocked"]])
 		if r.has("drop"):
 			print("FALL_CASES note: %s went down %.1f m of %.1f" % [w, r["at0"].y - r["low"], r["drop"]])
-		if w == "slow_car" or w == "seat_car":
+		if w == "slow_car" or w == "seat_car" or w.begins_with("seat_two"):
 			_say(n.health < 100.0 and not n.dead, "C %s: the car hurt them and they lived (health %.0f)" % [w, n.health])
 		if w == "fast_car":
 			_say(n.lost != "", "C fast_car: it took a limb (lost: %s)" % (n.lost if n.lost != "" else "nothing"))
+		if w.begins_with("seat_two"):
+			_say(n._struck_by == null and n.health < 100.0, "T %s: hit at 5 m/s with another sitter 0.57 m off: hurt (health %.0f, a 5 m/s hit is 12 points) and not left marked as struck by the car (%s)" % [w, n.health, str(n._struck_by)])
 		if r.has("hit_f") and w == "seat_car":
 			_say(float(r.get("car_after", -1.0)) >= 0.5 and float(r.get("bench_moved", 0.0)) > 0.3, "B seat_car: the bench they sat on goes with the car (moved %.2f m, at least 0.3) and the car goes on (%.1f m/s half a second later, at least 0.5 after the test's own braking from the hit)" % [r.get("bench_moved", 0.0), r.get("car_after", -1.0)])
 		if r.has("hit_f"):

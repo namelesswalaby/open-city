@@ -87274,6 +87274,29 @@ Load check on the merged result: `LOAD fixed=311 roaming=75`, no errors, exit 0.
 **Not verified.** The grid is 0.5 m: a thing narrower than that is seen only if it is named. The patches were taken from the models as they are. I looked through the ones of three places or more, and not at each single place. What stands under a lid is asked for by name, not found.
 
 **Backlog.** The garages' ridge caps, the palace's sign and the marquee's rim want solids. The batch house's upper roof (Iteration 1044) is not in this check yet.
+## Iteration 1089 (2026-12-23 21:54): somebody run down off a bench is hurt and falls even with another sitter beside them (Codex points 3 and 1's tail on Iteration 973)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** A car hitting two people sitting side by side no longer treats the one it reaches first as "pushed by the crowd" and lets them sit through it a moment longer before they go down: the person the car runs down is hurt and falls at once, the one beside them, who sees it, gets up and out of the way. And a person taken off a bench by a car passes through the bench for 0.6 s instead of being shoved out of it by it. Version 0.1.966.
+
+**What changed.** `core/npc.gd`:
+- The crowd branch of the "knocked by speed" step ("pressed by the people round them: pushed on, not a fall", item 565) is skipped for somebody a car has just taken off a seat (`_struck_by` set): that is a hit whoever sits by them.
+- `_struck_by` carries the time (`_struck_at`) and a mark older than a second no longer counts as the cause of a later, unrelated fall.
+- Taken off a seat by a car, the person keeps their collision exception with the bench for 0.6 s (a timer) instead of dropping it at once: they are inside it (middle 0.83 m up in a 0.88 m bench) and the bench, which Iteration 1081 now lets go with the car, would otherwise push them out. With two on the bench that push had thrown one of them 12 m sideways off the pad.
+`tools/fall_cases.gd`: new case `seat_two` (in `--fall-all`): two on a bench 0.57 m apart, a sedan at 5 m/s; at least one is run down off it; each one that is hurts 12 points (health below 100) and falls, and is not left marked as struck.
+
+**Verified.** Headless on Mark.
+- Before the change (the same bench, a sedan at 5 m/s): the second sitter fell 2.32 s after going loose (limit 2.0): "D seat_two_b FAIL", the crowd branch letting the blow pass as a shove.
+- After: PASS, 9 verdicts, on two runs: the one run down is hurt (health 89, 12 points) and down in 0.4 s, not marked struck; the other gets up and out of the way ("stood for harm") and is not judged as hit.
+- `--fall-all` (rule off, then on, every made fault): PASS, 488 verdicts.
+- Load check `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Both sitters struck and both hurt: the second one always gets up and out of the way first (so Codex's "each person's damage" holds for the one struck only); the 12-point amount at other speeds; Windows; a guest's view.
+
+**Version.** 0.1.966.
+
+**Backlog.** Codex point 2 after Sherry's helper C; the cost note; the two newer reviews (ad4c12dd2, 61fe68bd8).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

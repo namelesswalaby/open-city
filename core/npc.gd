@@ -1166,7 +1166,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_bump_down(bumper)
 			return
-	elif fast and flat.length() < CROWD_SHOVE_MAX and _crowd_shoved():
+	elif fast and _struck_by == null and flat.length() < CROWD_SHOVE_MAX and _crowd_shoved():          # (not when a car has just taken them off a seat: that is a hit, whoever sits by them)
 		# Pressed by the people round them (six walking to one door): pushed on, not a fall (item 565).
 		linear_velocity = Vector3(flat.normalized().x * pace, linear_velocity.y, flat.normalized().z * pace)
 	elif fast:
@@ -1768,6 +1768,7 @@ func _sit_step(delta: float) -> bool:
 ## them, or passed, and they sat on: off the seat now and going the way it goes, and the next step finds them moving
 ## far faster than their own pace, as anyone hit on foot (_run_down). True when they were struck.
 var _struck_by: Node3D            # host: the vehicle that has just taken them off a seat (for _run_down)
+var _struck_at := 0                # ...and when (ms): a mark older than a second is stale (a fall long after is not the car's)
 func _seat_struck() -> bool:
 	if _break == "seat":
 		return false
@@ -1785,6 +1786,7 @@ func _seat_struck() -> bool:
 			if absf(p.x) <= half.x and absf(p.z) <= half.z and absf(p.y) <= half.y + _half:
 				var push: Vector3 = v.linear_velocity
 				_struck_by = v
+				_struck_at = Time.get_ticks_msec()
 				var was_seat := seat
 				stand_up("run down", false)
 				var keeper := _seats()
@@ -1831,7 +1833,15 @@ func stand_up(why: String, move := true) -> void:
 		linear_velocity = Vector3.ZERO
 		_up_grace = 0.5 if move else 0.0
 		if is_instance_valid(_sit_thing) and _sit_thing is PhysicsBody3D:
-			remove_collision_exception_with(_sit_thing)
+			if why == "run down":
+				# (taken off a seat by a car: still inside the thing for a moment, which the car is carrying off. They pass through it
+				# and are not thrown out of it by it: Codex on Iteration 973.)
+				var thing: Node = _sit_thing
+				get_tree().create_timer(0.6).timeout.connect(func():
+					if is_instance_valid(self) and is_instance_valid(thing):
+						remove_collision_exception_with(thing))
+			else:
+				remove_collision_exception_with(_sit_thing)
 		_sit_thing = null
 		Hooks.emit("npc_stood", {"entity": self, "seat": was, "why": why})
 		if OS.get_cmdline_user_args().has("--sitpeople"):
@@ -2713,7 +2723,7 @@ func _run_down(by: int) -> float:
 			continue
 		var at: Vector3 = v.global_transform.affine_inverse() * global_position
 		var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * float(conf.get("reach", 1.0))
-		if v == _struck_by or (absf(at.x) <= half.x and absf(at.z) <= half.z and at.y >= -1.5 and at.y <= half.y + 1.0):
+		if (v == _struck_by and Time.get_ticks_msec() - _struck_at < 1000) or (absf(at.x) <= half.x and absf(at.z) <= half.z and at.y >= -1.5 and at.y <= half.y + 1.0):
 			hit_by = v
 			speed = s
 	_struck_by = null
