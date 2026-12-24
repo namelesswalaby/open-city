@@ -89847,6 +89847,31 @@ Read: on Mark, on the tree with the fourteen in.
 
 **Backlog.** The launch at place 1 needs its lot graded flat (an earthwork under the footprint) and the boat ramp model without its built-in lot; the water helper and the art lane have those.
 
+## Iteration 1167 (2026-12-24 03:47): The verdict tool: five ways an entry could say more than its runs, closed
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Five holes in `tools/verdicts.py`, found by Gemini and checked by Wren. Each let an entry say more than its runs did.
+- A verdict in one's own words ("passed", "green") was let through beside any run that ended well, one that only measures too. Now no such word stands on a point under Verified beside what the script puts in. The reason given for a red is held to it as well.
+- A run with one switch more than the sweep's check (`--only=...`) was not held to the lines the sweep forbids, and its tag still counted as the whole check. Now it is, the entry says the switch, and the whole check cannot be named by it.
+- A check that wants a guest was taken without one, when only its host's half was run.
+- A game's switch names no script, so a change to the check's own script underneath made no run owed again. The tool now reads in `core/main.gd` which script a switch starts, and takes the tools that one names. The quick load check counts as a load check, not as a check of the game.
+- With several commits pushed together, an earlier one could cite a run made on the last one's version of its own files. Now a commit's own files have to be what ran; another commit's file may still be the later one.
+
+**Correction.** The verdicts in Iterations 1109 and 1110 were typed by hand, without run numbers, from an older main. The lane check of Iteration 1111 looked at nothing in a normal run; Iteration 1137 mended that in effect. Iteration 1109 says the college's fence panels are no longer doubled: they still overlap by 3.51 m, and are being mended.
+
+**Checks changed.** Stricter, all five.
+
+**Verified.**
+- The self-test with the new cases: VERDICTS: PASS (run 57494743b8, on main dbf00124e)
+- Each of the 46 guards taken out alone: VERDICTS_GUARDS: PASS (46 guards, each missed when it was taken out) (run eb32711bcc, on main dbf00124e)
+- The first list of cases did not miss three of them (the quick load check, the kept city's folder, a guest's own failing line): VERDICTS_GUARDS: FAIL (3: solo, bakedir, guestfail) (run bba97d2459, the cases as first written). The cases were mended, not the guards.
+- Read: 54 points with runs in the entries already on main; the rule on words would have refused none of them.
+
+**Not verified.** On Windows. In a landing from Mark or from the PC. The hook is still not called by the push guard, so nothing here stops a push yet.
+
+**Backlog.** The hook goes into the push guard once each machine's landings have used `run`, with an hour's notice to everybody.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
