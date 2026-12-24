@@ -12,9 +12,9 @@ more = {"roads": false, "pavement_ring": false, "ways_through": true}
 metadata/about = "Written by tools/make_oxgate_arm_bridges.py: change the tool and run it with --write."
 
 [node name="Bridge" parent="." instance=ExtResource("bridge")]
-transform = Transform3D(0.000000, -0.000000, -1.000000, 0.003333, 0.999994, 0.000000, 0.999994, -0.003333, 0.000000, -50.00, 0, -27.00)
+transform = Transform3D(0.000000, -0.000000, -1.000000, 0.003333, 0.999994, 0.000000, 0.999994, -0.003333, 0.000000, -50.00, 0, -33.00)
 script = ExtResource("stand_at")
-height = 23.21
+height = 23.19
 metadata/pad = false
 metadata/deck_rail = true
 metadata/about = "Ring crossing 6 over the smaller arm, col_-5_1: the kit's kit_bridge_road_180, all the road does not draw (girders, piers, rails, lamps). The road's own piers and rails are off there (the look country_kit_bridge), so this is what keeps a car on the deck."
