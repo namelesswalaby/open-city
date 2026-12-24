@@ -87314,6 +87314,39 @@ New check `tools/gate_leaf.gd` and `.tscn` (sweep `gate_leaf`; catalog line): G1
 
 **Backlog.** The two road pictures; the north-west and south-west section reds (R2, R3, B1) to be looked at by the map's owner.
 
+## Iteration 1091 (2026-12-23 22:18): the walk on the smaller arm's walls meets the grass at all four ends
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.968
+
+**What a player sees.** On Oxgate's smaller arm of water, the walk on top of each concrete wall comes down over its last 25 m to meet the bank. At the lake's end there was up to 1.4 m of air under it and at the north end the bank lay over it, so a person on the east side could not step onto it from the grass. Now a strip of grass runs beside the falling walk at the walk's own height, and you step on and off anywhere along it.
+
+**What was wrong**, found by Codex (`staging/codex_sherry/b35f7f663.md` and `a9a8b39c9.md`), all of it so:
+
+- The walk's ends, as above. The map's check left out the first and last 30 m.
+- The last metre of water between the walls was about 3 m deep, not the 4 m the entry said. The ground is made of triangles between corners 2 m apart, and the check asked the formula, not the triangles.
+- A square of wall turned half round passed. So did a 54 degree hump on the bank ahead of the far end.
+- Six of the seven or eight swimmers on natural banks started within 25 m of each other.
+- The far view was judged by the squares' corners, though the game draws the walls' squares in 20 m triangles.
+- The last tread of each stair and the coping shared a patch at one height, which can flicker.
+
+**What changed.** The walls' ground: four grass paths, 2 m wide with sides that run out over 2 m, and the bed 1 m further past each end. The stair's model: its last tread stops at the coping. The arm's checks, all **stricter**: the ground's own triangles from end to end, a block's turn, the banks all the way round the far end, a person on and off the walk at 12 places (A3e), swimmers on both banks every 160 m and three at the far end, and the far country as the game draws it (A4). One part is **looser**: A4 allows water up to 6 m off the near waterline, as the far triangles are 20 m wide.
+
+**The land between the arm and the river.** Card R04 asks for at least 430 m. Measured from waterline to waterline it is 426.5 m at z 6848, so the card is not met by 3.5 m. The old check took the river to be 60 m wide everywhere and said 450. It stays as dug (E, Emmett). The check now holds it at no less than 426.4 m, so no later cut can narrow it unseen. Nothing stands or is planned on that strip.
+
+**Verified.** The map's check, `OXGATE_ARM: PASS`: the gap under the walk's falling ends 1.40 m before and 0.15 m now; the bank over the walk 0.68 m before and nowhere now; water between the walls to their very ends 2.92 m before and 4.00 m now, on the ground's triangles. Its new faults `nopath`, `short`, `turned` and `bump` each FAIL. In the game, main's ground FAILs the new A3e (3.13 m of water; a person gets on and off at 6 of 12 places) and this one passes (4.00 m; 12 of 12); the fault `far` FAILs A4. The whole arm played: `OXGATE_ARM_GAME: PASS`, a boat 1,476 m up and back and never aground, 11 swims of 11 out over the banks, the steepest bank 19.6 degrees over 145 places, dry land in the far country at every dry place. The arm was played on Iteration 1082's tree. On the tree that landed its ground, heights and roads are the same by hash; E10, `HEIGHTS` and the load check were run again there. Load check: `LOAD fixed=311 roaming=77`
+
+`make_oxgate_water.py` and `plan_oxgate_town.py` were red on main when this landed, each on one line, for the square of the lake's boat launch (Iteration 1085), [-31, 98]. They are red here on those very lines and no other.
+
+**Not verified.** Windows, a window, and how the paths look. The far country still does not show the arm between natural banks: from far off there is dry land over the bend, as before (Codex measured 14.7 m over the bed at (-1960, 6880)).
+
+**Codex's review** is owed after Saturday's reset.
+
+**To picture, on the PC.** The walk's four ends from the grass, 2 m up: (-2058, 7988), (-2112, 7988), (-2058, 7137) and (-2112, 7137), looking along the wall.
+
+**Backlog.** The arm's next piece, the dig to (-2439, 5693).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

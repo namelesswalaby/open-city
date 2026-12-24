@@ -4,6 +4,7 @@ extends Node
 ##     -- --host --oxarm --map=base:region
 ##     ... --oxarm-only=ground    the land, the banks, the far view and the corner map only (no boat, swimmer or walk)
 ##     ... --oxarm-break=reef     a made fault: a bar of land over the water across the mouth, where the arm meets the lake: A1 and A5 must FAIL
+##     ... --oxarm-break=far      a made fault: the far country read 40 m to one side: A4 must FAIL
 ##     ... --oxarm-break=nostair  a made fault: the stairs' solid shapes are taken away: A3 must FAIL
 ##     ... --oxarm-break=open     a made fault: the barricades' solid shapes are taken away: A8 must FAIL
 ##     ... --oxarm-only=walls     the walled stretch only (A3)
@@ -14,12 +15,13 @@ extends Node
 ##   A1 no reef: along the middle and 10 m either side, every 5 m, from the lake's bed to 15 m short of the far end, 2 m of water or more;
 ##      past the far end the land closes it
 ##   A2 nothing wet that was dry: no place of an Oxgate square, and no place of a road or railway, is in the cut or wet beside it
-##   A4 the far view: no dry place by the arm is called wet by the map's corners (that they do not show the arm is said, not judged)
+##   A4 the far view: no dry place by the arm more than 6 m from the water is under it in the far country as that is drawn (that it does not show the natural stretches is said, not judged)
 ##   A4m the corner map paints the arm's water as water and its banks as land (the lake's W4m, its rule for the painting's own edge too)
 ##   A3 the stretch between concrete walls: 4 m deep from wall to wall, a wall a swimmer cannot get through, and on both sides
 ##      the stairs out: a swimmer goes from the middle of the water to a stair, up it and on up the slope behind to open ground
 ##   A5 a motorboat goes from the lake up the arm to within 55 m of its far end, and back, never aground
-##   A6 swimmers climb out along both natural banks with no key but forward
+##   A3e at the walls' four ends the solid ground is as deep, and a person walks from the grass onto the walk and off again
+##   A6 swimmers climb out on both banks at each place, 160 m apart along every natural stretch, with no key but forward
 ##   A7 a person walks up the steepest bank from the water
 ##   A8 each road the water cuts: at each closed end a car driven at it and a person walking at it are stopped by the barricades, short
 ##      of the bank; A8t traffic sent to a closed end turns round there, and no car or walker comes past it
@@ -27,6 +29,7 @@ extends Node
 ## Ends with OXGATE_ARM_GAME: PASS or FAIL, and exits nonzero on FAIL.
 
 const Movement := preload("res://core/movement.gd")
+const FarView := preload("res://core/far_view.gd")
 const RING := "res://docs/cards/data/oxgate_ring.json"
 const STRETCHES := ["smaller arm, mouth", "smaller arm, between walls", "smaller arm, north and east"]      # from the lake up
 const NAME := "oxgate_arm"
@@ -37,9 +40,12 @@ const LAKE_AT := [Vector2(-1960, 8330), Vector2(-2058, 8222), Vector2(-2084, 819
 const STOP_SHORT := 55.0         # the boat turns this far from the far end (the cards)
 const WALLS_X := -2085.0         # the walled stretch (tools/make_oxgate_arm.py WALLS): its middle, half the water's width
 const WALLS_HALF := 20.0
+const WALLS_Z := [7125.0, 8000.0]                 # from where to where along it the walls stand, and how their walk falls over the last piece of each end
+const WALK := {"end": 25.0, "low": 1.5, "top": 4.1}
 const STAIR_AT := {-1.0: -25.0, 1.0: 25.0}        # and, in each whole square of it, the stair of each side
 const WALLS_MID := "oxgate_arm_walls_mid"
-const SWIM_EVERY := 160.0        # a swimmer this often along the arm, on one bank and then the other
+const FAR_EDGE := 6.0
+const SWIM_EVERY := 160.0        # swimmers this often along the arm, one to each bank
 
 var main: Node
 var me: Node3D
@@ -104,6 +110,7 @@ func run(m: Node) -> void:
 	print("OXARM the arm as dug: %.0f m from (%.0f, %.0f) to (%.0f, %.0f), %d cuts" % [length, mid[0][0].x, mid[0][0].y, mid[-1][0].x, mid[-1][0].y, cuts.size()])
 	if "--oxarm-only=walls" in OS.get_cmdline_user_args():
 		await _between_walls()
+		await _wall_ends()
 		_end()
 		return
 	if "--oxarm-only=roads" in OS.get_cmdline_user_args():
@@ -119,6 +126,7 @@ func run(m: Node) -> void:
 		await _boat()
 		await _swimmers()
 		await _between_walls()
+		await _wall_ends()
 		await _walk_up()
 		await _roads()
 	_end()
@@ -302,30 +310,35 @@ func _banks() -> void:
 	var steep := 0.0
 	var over := 0
 	var n := 0
+	var rays: Array = []             # [a place on the middle, the way over a bank from it, half the water's width]
 	for i in range(0, mid.size(), 2):
-		var q: Array = mid[i]
-		if _walls_at(q[0]) != "":
-			continue
-		for side: float in [1.0, -1.0]:
-			n += 1
-			var way: Vector2 = q[2] * side
-			var worst := 0.0
-			var last := NAN
-			for d in range(int(q[1] / 2.0) - 16, int(q[1] / 2.0) + 60):
-				var p: Vector2 = q[0] + way * d
-				if _in_cut(p) < -2.0:
-					break
-				var h := _hp(p)
-				if not is_nan(last):
-					worst = maxf(worst, absf(h - last))
-				last = h
-			if worst > limit:
-				over += 1
-			if worst > steep:
-				steep = worst
-				steepest_at = q[0]
-				steepest_way = way
-	_say(over == 0 and steep > 0.05, "A9 the banks in the game: %d places, both banks every 10 m, across the face metre by metre: the steepest falls %.2f m in a metre (%.1f degrees) beside (%.0f, %.0f), %d steeper than 27.5 degrees" % [
+		if _walls_at(mid[i][0]) == "":
+			rays.append([mid[i][0], mid[i][2], mid[i][1]])
+			rays.append([mid[i][0], -mid[i][2], mid[i][1]])
+	var ahead: Vector2 = (mid[-1][0] - mid[-2][0]).normalized()
+	for t in range(6, 180, 6):       # (and round the far end, from one bank past straight ahead to the other)
+		rays.append([mid[-1][0], (mid[-1][2] as Vector2).normalized() * cos(deg_to_rad(t)) + ahead * sin(deg_to_rad(t)), mid[-1][1]])
+	for ray: Array in rays:
+		var q := [ray[0], ray[2]]
+		n += 1
+		var way: Vector2 = ray[1]
+		var worst := 0.0
+		var last := NAN
+		for d in range(int(q[1] / 2.0) - 16, int(q[1] / 2.0) + 60):
+			var p: Vector2 = q[0] + way * d
+			if _in_cut(p) < -2.0:
+				break
+			var h := _hp(p)
+			if not is_nan(last):
+				worst = maxf(worst, absf(h - last))
+			last = h
+		if worst > limit:
+			over += 1
+		if worst > steep:
+			steep = worst
+			steepest_at = q[0]
+			steepest_way = way
+	_say(over == 0 and steep > 0.05, "A9 the banks in the game: %d places, both banks every 10 m and round the far end, across the face metre by metre: the steepest falls %.2f m in a metre (%.1f degrees) beside (%.0f, %.0f), %d steeper than 27.5 degrees" % [
 		n, steep, rad_to_deg(atan(steep)), steepest_at.x, steepest_at.y, over])
 
 
@@ -350,11 +363,9 @@ func _far_and_map() -> void:
 	var map_dry_at := Vector2.ZERO
 	var map_wet := 0
 	var map_wet_at := Vector2.ZERO
+	var cache := {}
+	var shift := 40.0 if "--oxarm-break=far" in OS.get_cmdline_user_args() else 0.0
 	for k: Vector2i in squares:
-		var a: float = city.corner_height(k)
-		var b: float = city.corner_height(k + Vector2i(1, 0))
-		var c: float = city.corner_height(k + Vector2i(0, 1))
-		var d: float = city.corner_height(k + Vector2i(1, 1))
 		var water: float = city.water_of(k)
 		for v in 10:
 			for u in 10:
@@ -366,10 +377,10 @@ func _far_and_map() -> void:
 				looked += 1
 				var wet := _hp(p) < water
 				wet_n += int(wet)
-				var far := lerpf(lerpf(a, b, fu), lerpf(c, d, fu), fv) <= water
+				var far: bool = FarView.far_land(city, p.x + shift, p.y, cache) <= water      # (the far country as it is drawn: 20 m triangles in a listed square, the walls' own, and a square's corners elsewhere)
 				if wet and not far:
 					far_dry += 1
-				if far and not wet:
+				if far and not wet and not _wet_within(p, water, FAR_EDGE):
 					far_wet += 1
 					far_wet_at = p
 				if not painted:
@@ -392,10 +403,19 @@ func _far_and_map() -> void:
 				else:
 					map_wet += 1
 					map_wet_at = p
-	_say(far_wet == 0, "A4 the far view: %d places in and beside the cut, %d of them wet; the map's corners call %d dry ones wet%s; (not judged) they call %d of the wet ones dry: the arm is not in the far country, only in the ground near a player" % [
+	_say(far_wet == 0, "A4 the far view: %d places in and beside the cut, %d of them wet; the far country as it is drawn has water at %d dry ones more than 6 m from it%s; (not judged) it is dry at %d of the wet ones: between natural banks the arm is only in the ground near a player" % [
 		looked, wet_n, far_wet, "" if far_wet == 0 else " (the last at (%.0f, %.0f))" % [far_wet_at.x, far_wet_at.y], far_dry])
 	_say(painted and map_dry == 0 and map_wet == 0 and wet_n > 100, "A4m the corner map (%s, %.2f m to a pixel): of the same places it paints %d wet ones as land%s and %d dry ones as water%s; %d left out as the painting's own edge" % [
 		"painted" if painted else "NOT PAINTED", px_m, map_dry, "" if map_dry == 0 else " (the last at (%.0f, %.0f))" % [map_dry_at.x, map_dry_at.y], map_wet, "" if map_wet == 0 else " (the last at (%.0f, %.0f))" % [map_wet_at.x, map_wet_at.y], edge_n])
+
+
+## Is there water within so many metres of a place? (The far country's triangles are 20 m: its waterline may lie a little off the near one's.)
+func _wet_within(p: Vector2, water: float, metres: float) -> bool:
+	for q in 16:
+		for part in [0.5, 1.0]:
+			if _hp(p + Vector2.from_angle(q * TAU / 16.0) * metres * part) < water:
+				return true
+	return false
 
 
 # ---- A5: the boat -------------------------------------------------------------------------------------------------------
@@ -503,20 +523,30 @@ func _swimmers() -> void:
 	var tried := 0
 	var good := 0
 	var bad: Array = []
-	var side := 1.0
 	var at := 40.0
 	for q in mid:
-		if q[3] < at or q[3] > length - 10.0 or _walls_at(q[0]) != "":
+		if _walls_at(q[0]) != "":
+			at = maxf(at, q[3] + 30.0)       # (the count goes on past the walls, not through them: else it catches up in a heap at their end)
+			continue
+		if q[3] < at or q[3] > length - 10.0:
 			continue
 		at += SWIM_EVERY if length > 400.0 else 35.0
-		side = -side
+		for side: float in [-1.0, 1.0]:
+			tried += 1
+			var note := await _swim_out(q[0], q[2] * side)
+			if note == "":
+				good += 1
+			else:
+				bad.append(note)
+	var last: Array = mid[maxi(0, mid.size() - 8)]        # (35 m short of the far end: both banks there, and straight on over the round end)
+	for way: Vector2 in [last[2], -last[2], (mid[-1][0] - mid[-2][0]).normalized()]:
 		tried += 1
-		var note := await _swim_out(q[0], q[2] * side)
+		var note := await _swim_out(last[0], way)
 		if note == "":
 			good += 1
 		else:
 			bad.append(note)
-	_say(tried >= 3 and good == tried, "A6 swimmers out at %d of %d places, one bank and then the other%s" % [good, tried, "" if bad.is_empty() else ": " + "; ".join(bad)])
+	_say(tried >= 5 and good == tried, "A6 swimmers out at %d of %d tries, both banks at each place and straight on over the far end%s" % [good, tried, "" if bad.is_empty() else ": " + "; ".join(bad)])
 
 
 ## Someone put in the middle of the water swims to one side with no key but forward; "" when they stand on dry ground over it.
@@ -578,6 +608,48 @@ func _between_walls() -> void:
 				bad.append("the stair at (%.0f, %.0f): stopped at (%.0f, %.0f), %.1f m up" % [x, c, me.global_position.x, me.global_position.z, me.global_position.y])
 	_say(deep_least >= 3.9 and held == tried and up == tried, "A3 between the walls: %.2f m of water or more from wall to wall in %d squares; a swimmer straight at the wall is held at %d of %d places, and gets out by the stair and up the slope behind at %d of %d%s" % [
 		deep_least, walls.size(), held, tried, up, tried, "" if bad.is_empty() else ": " + "; ".join(bad)])
+
+
+## A3e: the walls' four ends. The ground there as it is solid, by a ray: no shallower than between the walls; and a person goes
+## from the grass onto the falling walk and off it again, no step in the way and nothing to fall through.
+func _wall_ends() -> void:
+	if walls.is_empty():
+		return
+	var space: PhysicsDirectSpaceState3D = me.get_world_3d().direct_space_state
+	var least := INF
+	var least_at := Vector2.ZERO
+	var good := 0
+	var bad: Array = []
+	for n in 2:
+		var into := 1.0 if n == 0 else -1.0
+		var end: float = WALLS_Z[n]
+		await _put(Vector3(WALLS_X - 30.0, _h(WALLS_X - 30.0, end + into * 10.0) + 0.3, end + into * 10.0), Vector3(1, 0, 0))
+		await _wait(2.0)
+		for off in [0.1, 0.5, 1.0, 1.5, 3.0]:
+			for d in range(-19, 20, 2):
+				var p := Vector2(WALLS_X + d, end + into * off)
+				var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, 0.0, p.y), Vector3(p.x, -12.0, p.y), 1, [me.get_rid()]))
+				var deep: float = _water(p) - float(hit["position"].y) if not hit.is_empty() else -99.0
+				if deep < least:
+					least = deep
+					least_at = p
+		for side: float in [-1.0, 1.0]:
+			for in_by: float in [2.0, 8.0, 16.0]:
+				var z := end + into * in_by
+				var want: float = WALK["low"] + (WALK["top"] - WALK["low"]) * in_by / WALK["end"]
+				var grass := Vector2(WALLS_X + side * 30.0, z)
+				var walk := Vector2(WALLS_X + side * 21.5, z)
+				await _put(Vector3(grass.x, _h(grass.x, grass.y) + 0.3, grass.y), Vector3(-side, 0, 0))
+				await _wait(0.8)
+				var on := await _along([walk], 12.0)
+				var up := me.global_position.y
+				var off_it := await _along([grass], 12.0)
+				if on and absf(up - want) < 0.25 and off_it:
+					good += 1
+				else:
+					bad.append("at (%.1f, %.0f): %s, %.2f m up where the walk is %.2f, and %s" % [walk.x, z, "on" if on else "NOT on", up, want, "off again" if off_it else "NOT off again"])
+	_say(least >= 3.9 and good == 12, "A3e the walls' four ends: %.2f m of water at the least over the solid ground, at (%.0f, %.1f); a person goes from the grass onto the walk and off again at %d of 12 places%s" % [
+		least, least_at.x, least_at.y, good, "" if bad.is_empty() else ": " + "; ".join(bad)])
 
 
 ## The player put afloat at a place, facing a way.
@@ -789,11 +861,11 @@ func _wait(seconds: float) -> void:
 
 
 func _end() -> void:
-	var want := 5 if "--oxarm-only=ground" in OS.get_cmdline_user_args() else 8 + int(not walls.is_empty()) + 2 * int(not closed.is_empty())
+	var want := 5 if "--oxarm-only=ground" in OS.get_cmdline_user_args() else 8 + 2 * int(not walls.is_empty()) + 2 * int(not closed.is_empty())
 	if "--oxarm-only=roads" in OS.get_cmdline_user_args():
 		want = 2
 	if "--oxarm-only=walls" in OS.get_cmdline_user_args():
-		want = 1
+		want = 2
 	print("OXGATE_ARM_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)

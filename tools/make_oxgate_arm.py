@@ -7,10 +7,12 @@
         whole (a cut road left lying across the water), open (one end of a cut road without its barricades),
         reef (a bar of land left across the mouth, where the arm opens the lake's shore),
         nocut (the arm's cut gone), nowall (the walls' ground left out: the water stops at the first bend), noroll (its second earthwork, that takes the land's roll out along it, gone),
+        short (the walls' bed ends 2 m past them and not 3: the outermost metre is shallower), turned (one square of wall half round),
+        bump (a hump of land on the bank straight ahead of the far end),
         ridge (the land along the arm stands 20 m higher: a bank too steep to walk),
         wet (a corner of an Oxgate square lowered to the bed)
       made in the tool (the map is built from it, not read):
-        dry (the bed raised over the water), steep (a 20 m face: a bank nobody walks out over),
+        nopath (no path beside the walls' falling ends), dry (the bed raised over the water), steep (a 20 m face: a bank nobody walks out over),
         ruled (both shores straight from the arm's first place to its last), mirror (one shore the other's twin)
 
 tools/make_region.py reads it: lower() comes after the lake's, earthworks() after the lake's in the list, cut_roads() after
@@ -50,8 +52,8 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = True       # The arm's water, put in the map by tools/make_region.py.
 NAME = "oxgate_arm"     # Earthworks of the arm are named oxgate_arm_* (the lake's are oxgate_water_*).
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-TOOL_FAULTS = ("dry", "steep", "ruled", "mirror")
-MAP_FAULTS = ("whole", "open", "reef", "nocut", "nowall", "noroll", "ridge", "wet")
+TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "nopath")
+MAP_FAULTS = ("whole", "open", "reef", "nocut", "nowall", "noroll", "short", "turned", "bump", "ridge", "wet")
 
 CELL = 100.0
 BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the ring's own, and the lake's)
@@ -59,6 +61,8 @@ FACES = {"mouth": 66.0, "north": 88.0}          # the land comes down to the bed
 if BREAK == "steep":
     FACES = {name: 20.0 for name in FACES}
 ROLL_FACE = 24.0                                # the land's roll comes out over this many metres inside the line
+TONGUE = 426.4                                  # the land between the arm and today's river, waterline to waterline, as first dug (the card asks for 430): no later cut may narrow it
+RAMP_BLEND = 2.0                                # a ramp's sides run out over this many metres (core/earthworks.gd)
 ROLL_Y = 200.0                                  # ... its level a cut so high that it moves no ground
 STEEPEST = math.tan(math.radians(27.5))         # no natural bank steeper (the cards)
 MOUTH_ON = [(-2084.0, 8190.0), (-2058.0, 8222.0)]     # the mouth's line goes on past its last place, bending with the lake's bank, until all of its round end lies in the lake's own bed
@@ -74,6 +78,9 @@ WALLS = {
     "back": 23.0, "face": 2.0,                  # behind the wall the ground drops to the bed between 23 and 21 m from the middle, the steepest the game's 2 m steps make; the wall's own model (art/oxgate_arm_wall.py) stands before it and its coping reaches over it
     "top": 4.0, "walk": 25.0,                   # the ground behind it, level with the coping out to here
     "slope": 39.0,                              # and the slope over that comes up to the land's own height here: 45 degrees at its steepest where the land is 13 m, so a person climbs it
+    "past": 3.0,                                # the channel's bed goes on this far past the walls' ends (its face is 2 m and the ground's corners are 2 m apart, on the even metres): full depth from the walls' first metre to their last
+    "end": 25.0, "low": 1.5, "coping": 4.1, "reach": 3.5,       # the last piece of each wall: how long, and its walk's height at its very end, from the coping's; how far back the walk reaches from the wall's face
+    "path": (24.0, 2.0),                        # beside that falling walk the ground is a path at its height, this far from the middle and this wide: no gap under the slab, no bank over it
     "short": 10.0,                              # the slope begins this far inside the walls' two ends, where the natural bank has come down to it
 }
 SECTION = 25.0                                  # one piece of the wall
@@ -171,18 +178,44 @@ class Line:
 
 class Made:
     """The land with a list of the map's earthworks cut in, one after the other, as the game shapes it (core/earthworks.gd,
-    rule 2; ramps left out: the arm has none, and the lake's launch is a kilometre off)."""
+    rule 2; ramps are read for the arm's own works alone: the lake's launch is a kilometre off)."""
     def __init__(self, land, works):
         self.land = land
-        self.steps = [(l["how"], float(l["y"]), float(e["face"]), Line(l["line"], max(80.0, float(e["face"]) + 1.0)))
-                      for e in works for l in e["levels"] if not (l["how"] == "cut" and float(l["y"]) >= 100.0)]
+        self.steps = []
+        for e in works:
+            self.steps += [(l["how"], float(l["y"]), float(e["face"]), Line(l["line"], max(80.0, float(e["face"]) + 1.0)))
+                           for l in e["levels"] if not (l["how"] == "cut" and float(l["y"]) >= 100.0)]
+            self.steps += [("ramp", 0.0, float(r["width"]) / 2, r["run"]) for r in e.get("ramps", []) if e["name"].startswith(NAME)]
+        self.kept = {}
 
     def at(self, p):
         h = self.land.at(p)
         for how, y, face, line in self.steps:
+            if how == "ramp":
+                (x0, z0, y0), (x1, z1, y1) = line
+                t = max(0.0, min(1.0, ((p[0] - x0) * (x1 - x0) + (p[1] - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2)))
+                d = math.dist(p, (x0 + (x1 - x0) * t, z0 + (z1 - z0) * t))
+                h += (y0 + (y1 - y0) * t - h) * (1.0 - E.smoothstep(face, face + RAMP_BLEND, d))
+                continue
             t = E.smoothstep(0.0, face, line.depth(p))
             h += ((min(h, y) if how == "cut" else (max(h, y) if how == "fill" else y)) - h) * t
         return h
+
+    def solid(self, p):
+        """The ground as it is drawn and stood on: triangles between corners 2 m apart (core/square.gd, _ground_faces)."""
+        i, j = math.floor(p[0] / 2), math.floor(p[1] / 2)
+        u, v = p[0] / 2 - i, p[1] / 2 - j
+
+        def c(a, b):
+            if (i + a, j + b) not in self.kept:
+                self.kept[(i + a, j + b)] = self.at(((i + a) * 2.0, (j + b) * 2.0))
+            return self.kept[(i + a, j + b)]
+        h, k = c(0, 0), c(1, 1)
+        if u >= v:
+            m = c(1, 0)
+            return h + (m - h) * u + (k - m) * v
+        m = c(0, 1)
+        return h + (k - m) * u + (m - h) * v
 
 
 # ---- the line ---------------------------------------------------------------------------------------------------------------
@@ -287,8 +320,24 @@ def walls_works():
     w = WALLS
     z0, z1 = w["z"]
     slope = walls_line(w["slope"], z0 + w["short"], z1 - w["short"])
-    return [{"name": NAME + "_slope", "kind": "works", "face": w["slope"] - w["walk"], "bare": True, "levels": [{"how": "cut", "y": w["top"], "line": slope}]},
-            {"name": NAME + "_walls", "kind": "works", "face": w["face"], "bare": True, "levels": [{"how": "cut", "y": BED, "line": walls_line(w["back"], z0 - w["face"], z1 + w["face"])}]}]
+    return [{"name": NAME + "_slope", "kind": "works", "face": w["slope"] - w["walk"], "bare": True, "levels": [{"how": "cut", "y": w["top"], "line": slope}],
+             "ramps": [] if BREAK == "nopath" else walls_paths()},
+            {"name": NAME + "_walls", "kind": "works", "face": w["face"], "bare": True, "levels": [{"how": "cut", "y": BED, "line": walls_line(w["back"], z0 - w["past"], z1 + w["past"])}]}]
+
+
+def walls_paths():
+    """The four paths beside the falling ends of the walls' walk: each from the walk's end up to where it is level, 0.1 m under it."""
+    w = WALLS
+    mid, wide = w["path"]
+    low, high = w["low"] - 0.1, w["coping"] - 0.1
+    return [{"width": wide, "run": [[w["x"] + side * mid, end, low], [w["x"] + side * mid, end + way * w["end"], high]]}
+            for side in (-1.0, 1.0) for end, way in ((w["z"][0], 1.0), (w["z"][1], -1.0))]
+
+
+def walk_at(z):
+    """The walk's height over the water at z."""
+    w = WALLS
+    return w["low"] + (w["coping"] - w["low"]) * min(1.0, min(z - w["z"][0], w["z"][1] - z) / w["end"])
 
 
 def roads():
@@ -434,7 +483,7 @@ def wall_scene(kind):
             model = "wall"
             if first or last:        # (the end piece falls toward the end: its own +x is north on the west wall, south on the east)
                 model = "end_r" if (side < 0) == first else "end_l"
-                ys = (1.5, 4.1) if first else (4.1, 1.5)
+                ys = (WALLS["low"], WALLS["coping"]) if first else (WALLS["coping"], WALLS["low"])
                 hull("%s_end_wall" % word, side, box(side, h, h + 0.7, -4.7, (ys[0] - 0.1, ys[1] - 0.1), z, z + n))
                 hull("%s_end_top" % word, side, box(side, h - 0.12, h + 3.5, -4.7, ys, z, z + n)[1::2] + box(side, h - 0.12, h + 3.5, 0.0, (ys[0] - 0.28, ys[1] - 0.28), z, z + n)[1::2])
             else:
@@ -538,6 +587,16 @@ def check():
         works = [e for e in works if e["name"] != works_name(MOUTH)]
     elif BREAK == "nowall":
         works = [e for e in works if e["name"] != NAME + "_walls"]
+    elif BREAK == "short":
+        e = next(e for e in works if e["name"] == NAME + "_walls")
+        e["levels"][0]["line"] = walls_line(WALLS["back"], WALLS["z"][0] - 2.0, WALLS["z"][1] + 2.0)
+    elif BREAK == "turned":
+        next(c for c in m["cells"] if "oxgate_arm_walls_mid" in c["block"])["turn"] = 2
+    elif BREAK == "bump":           # (straight ahead of the far end, half way up its bank)
+        a, b = even(middle(list(NATURAL)[-1]), 10.0)[-2:]
+        L = math.dist(a[:2], b[:2])
+        x, z = (b[k] + (b[k] - a[k]) / L * 45.0 for k in (0, 1))
+        works = works + [{"name": "made_bump", "face": 4.0, "levels": [{"how": "fill", "y": 14.0, "line": [[x - 8, z - 8], [x + 8, z - 8], [x + 8, z + 8], [x - 8, z + 8]]}]}]
     elif BREAK == "noroll":
         works = [e for e in works if e["name"] != works_name(MOUTH) + "_roll"]
     elif BREAK == "whole":
@@ -631,6 +690,16 @@ def check():
     if WALLS:
         w = WALLS
         beds, walks, slopes = [], [], (0.0, None)
+        shallow, gap, over = (-1e9, None), (-1e9, None), (-1e9, None)
+        z = w["z"][0]
+        while z <= w["z"][1]:          # (the ground as it is stood on, by its triangles, over the whole of the walls and to their very ends)
+            shallow = max([shallow] + [(made.solid((x, z)), (x, z)) for x in (w["x"] + d for d in (-19.9, -19.0, -10.0, 0.0, 10.0, 19.0, 19.9))])
+            for side in (-1.0, 1.0):
+                for d in (w["half"] + w["reach"], w["half"] + w["reach"] + 0.5, w["path"][0], w["walk"]):
+                    q = (w["x"] + side * d, z)
+                    y = made.solid(q)
+                    gap, over = max(gap, (walk_at(z) - y, q)), max(over, (y - walk_at(z), q))
+            z += 0.5
         for x, z, *_ in channel:
             beds += [made.at((x + d, z)) for d in (-w["back"] + w["face"], -w["half"], -10.0, 0.0, 10.0, w["half"], w["back"] - w["face"])]
             if w["z"][0] + 30.0 <= z <= w["z"][1] - 30.0:
@@ -638,11 +707,13 @@ def check():
                 for side in (-1.0, 1.0):
                     hs = [made.at((x + side * d, z)) for d in range(int(w["walk"]), int(w["slope"]) + 4)]
                     slopes = max(slopes, (max(abs(a - b) for a, b in zip(hs, hs[1:])), (x, z)))
-        stand = [dict(at=c["at"], block=c["block"]) for c in m["cells"] if "oxgate_arm_walls" in c["block"]]
+        stand = [dict(c) for c in m["cells"] if "oxgate_arm_walls" in c["block"]]       # (the whole of each, its turn with it)
         written = all(as_written(BLOCK % k) for k in set(k for _, k in wall_squares()))
         ok("the walls: one depth from side to side, a walk behind", max(beds) <= BED + 0.05 and max(beds) < 0.0 and min(walks) >= w["top"] - 0.3 and max(walks) <= w["top"] + 0.05 and slopes[0] <= 1.05 and stand == [c for c in cells() if "walls" in c["block"]] and written,
            "%.0f m, the bed %.2f to %.2f m from wall to wall; the walk behind them %.2f to %.2f m; the slope over it %.0f degrees at its steepest; %d squares of wall %s, their scenes %s" % (
                w["z"][1] - w["z"][0], min(beds), max(beds), min(walks), max(walks), math.degrees(math.atan(slopes[0])), len(stand), "stand" if stand == [c for c in cells() if "walls" in c["block"]] else "NOT as this tool puts them", "as written" if written else "NOT as written (--write)"))
+        ok("the walls: 3.9 m of water to their very ends", shallow[0] <= -3.9, "by the ground's triangles, every half metre: the shallowest %.2f m, at (%.1f, %.1f)" % (-shallow[0], *shallow[1]))
+        ok("the walls: the walk and the grass meet", gap[0] <= 0.3 and over[0] <= 0.0, "both sides, every half metre from end to end: the walk stands at most %.2f m over the ground beside it, at (%.1f, %.1f); the ground at most %.2f m over the walk, at (%.1f, %.1f)" % (gap[0], *gap[1], over[0], *over[1]))
     # 4. nothing dry of the town's is wet or moved, and no road or railway is in the water or on its bank
     moved = sorted(k for k in set((i + a, j + b) for i, j in town for a in (0, 1) for b in (0, 1))
                    if got_h[k] <= 0.0 or abs(made.at(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - before.at(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL))) > 0.02)
@@ -684,18 +755,37 @@ def check():
         if not as_written(CLOSED):
             faults.append("its block scene is not as this tool writes it (--write)")
         ok("a cut road ends on both banks, closed", not faults, "; ".join(faults[:4] or notes))
-    # 5. a tongue of land 430 m wide or more stands between the arm and today's river (the card), but where the lake's own shore is
-    river = next(r["run"] for r in m["rivers"] if r["name"] == "main")
-    lakes = [tuple(p) for p in lake]
-    tongue = min(min(E.seg_dist(q[:2], a, b) for a, b in zip(river, river[1:])) - 30.0 - q[2] / 2 for mid in list(mids.values()) + [channel] for q in mid if lake_line.depth(q[:2]) <= -60.0)
-    ok("today's river keeps its distance", tongue >= 425.0, "%.0f m between the arm's water and today's river at the nearest, above the mouth (the card: at least 430)" % tongue)
+    # 5. the tongue of land between the arm and today's river, waterline to waterline on the ground as it is drawn, above the lake's own shore
+    def shore(p, ux, uz, far_off):
+        """From a wet place, straight on: where the ground comes out of the water (None if it does not within so many metres)."""
+        last = made.solid(p)
+        for d in range(1, far_off + 1):
+            q = (p[0] + ux * d, p[1] + uz * d)
+            y = made.solid(q)
+            if last < 0.0 <= y:
+                back = y / (y - last)
+                return (q[0] - ux * back, q[1] - uz * back)
+            last = y
+        return None
+    river = even([list(p[:2]) + [60.0] for p in next(r["run"] for r in m["rivers"] if r["name"] == "main")], 4.0)
+    theirs = [e for a, b in zip(river, river[1:]) if min(math.dist(a[:2], q[:2]) for mid in list(mids.values()) + [channel] for q in mid[::4]) < 700.0
+              for L in [math.dist(a[:2], b[:2])] for side in (-1.0, 1.0) for e in [shore(a[:2], side * (b[1] - a[1]) / L, -side * (b[0] - a[0]) / L, 150)] if e and lake_line.depth(e) <= 0.0]       # (the river's own shore: further south the water there is the lake's cut)
+    ours = [e for mid in list(mids.values()) + [channel] for q in mid if lake_line.depth(q[:2]) <= -60.0
+            for side in (-1.0, 1.0) for e in [shore(q[:2], q[3] * side, q[4] * side, 60)] if e]
+    tongue, a, b = min((math.dist(p, q), p, q) for p in ours for q in theirs)
+    ok("today's river keeps its distance", tongue >= TONGUE, "%.1f m of land from waterline to waterline at the narrowest, from (%.0f, %.0f) to (%.0f, %.0f) (%.1f, as first dug, is the least allowed; the card's 430 is not met by %.1f m: it stays as dug, Emmett's ruling)" % (tongue, *a, *b, TONGUE, max(0.0, 430.0 - tongue)))
     # 6. a bank a person walks out over: across each bank, every 10 m, metre by metre, in the two directions of the squares, with the
     #    roll the second earthwork leaves (core/square.gd: up to 2.5 m over 60 m or so, 0.13 a metre, gone ROLL_FACE inside the line)
     rolls = {name: next((e for e in got if e["name"] == works_name(name) + "_roll"), None) for name in NATURAL}
     steep, at = 0.0, None
-    for name, mid in mids.items():
+    # (round the far end too: from its last place every 6 degrees, from one bank past straight ahead to the other)
+    x, z, w, nx, nz, s = mids[far][-1]
+    L = math.dist(mids[far][-2][:2], (x, z))
+    ahead = ((x - mids[far][-2][0]) / L, (z - mids[far][-2][1]) / L)
+    fan = [(x, z, w, nx * math.cos(t) + ahead[0] * math.sin(t), nz * math.cos(t) + ahead[1] * math.sin(t), s) for t in (math.radians(6.0 * k) for k in range(31))]
+    for name, mid, sides in [(name, mid, (1.0, -1.0)) for name, mid in mids.items()] + [(far, fan, (1.0,))]:
         for x, z, w, nx, nz, s in mid:
-            for side in (1.0, -1.0):
+            for side in sides:
                 for d in range(int(w / 2) - 14, int(w / 2) + int(FACES[name]) + 6, 2):
                     p = (x + nx * side * d, z + nz * side * d)
                     if slope.depth(p) > -3.0 or channel_line.depth(p) > -3.0:      # (behind the walls the slope is theirs: 3b)

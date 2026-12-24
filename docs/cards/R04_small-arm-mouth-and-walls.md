@@ -13,7 +13,7 @@
 - Three parts. The mouth, natural: (-2100, 8150) to (-2085, 8000), 0.15 km. The walls, concrete: (-2085, 8000) to (-2085, 7120), 0.88 km, 40 m wide, 4 m deep right across. The first bend, natural: (-2085, 7120) to (-2013, 6731), 0.43 km.
 - The walls stand upright to 4 m over the water, with a 45 degree concrete slope above. That shape is the plan's assumption. How the game holds an upright wall in dug ground is NOT KNOWN. Ladders or steps out of the water: none are planned.
 - The mouth opens a shore already dug. The lake's line has a place at (-2080, 8110) (`tools/make_oxgate_water.py`). That bank must be cut again there.
-- At least 430 m of land stands between this arm and today's river. Keep it.
+- At least 430 m of land stands between this arm and today's river. Keep it. (As dug it is 426.5 m at z 6848, waterline to waterline, 3.5 m short. It stays so: Emmett, 2026-12-23. The map's check allows no less than 426.4.)
 - Natural banks: 27.5 degrees at the steepest. The land is 10 to 13 m over the water, so the bank's top stands 25 to 34 m behind the water's edge. The face from bed to top is 2.88 times (land + 4) m, so the lake's 66 m face is right only where the land is about 19 m.
 - Nearest built square to the water: (-58, 79), 3,625 m. Nearest square still to land when the plan was drawn: (-26, 76), the college, 445 m from the walls, and their slope's top 433 m. No square is wet and none has to move.
 - By the lake's rule a map corner goes down only when 200 m of ground round it is bed. This arm is never that wide, so no corner would go down. What the far view then shows of it is NOT KNOWN. Look at W4 first.
