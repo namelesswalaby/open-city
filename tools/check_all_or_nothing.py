@@ -26,7 +26,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 INSTEAD = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--tool=")]
-MAKERS = {"make_oxgate_works_west.py": "oxgate_glass_"}     # a maker that puts its scenes in place with all_or_nothing.put(), and what its blocks' names start with
+MAKERS = {"make_oxgate_works_west.py": "oxgate_glass_", "make_oxgate_crossroads.py": "oxgate_strip_"}     # a maker that puts its scenes in place with all_or_nothing.put(), and what its blocks' names start with
 UNDRESSED = 4               # blocks P4 takes the paintings off
 SPOIL = {"table": ("make_oxgate_works_west.py", 'if BREAK != "dark" else {}', "if False else dict.fromkeys(placed | {g + '_far' for g in placed}, {'lit': {'windows': [1]}})"), "early": ("oxgate_painted.py", 'NEEDS = ("numpy", "PIL.Image")', "NEEDS = ()"), "keep": ("all_or_nothing.py", 'if not done and BREAK != "back":', "if False:"),
          "all": ("oxgate_painted.py", "if not mains(n) and own(n))", "if not mains(n))"), "seed": ("oxgate_painted.py", "n = zlib.crc32(key.encode()) % len(looks)", "n = hash(key) % len(looks)")}
