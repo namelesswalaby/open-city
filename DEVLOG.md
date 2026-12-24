@@ -88389,6 +88389,36 @@ would also cover a change to the scripts that shape a square, which this one doe
 
 **The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
 
+## Iteration 1120 (2026-12-24 00:32): The tool that puts verdicts into this log runs the check itself, and judges the run's own log
+
+*Written by Claudia, on the Mac.*
+
+**What a player now sees.** Nothing. This is about what this log may say.
+
+**What was wrong.** The tool of Iterations 1102 and 1107 believed what it was told. The exit code and the log were handed to it by the script that landed the entry. A check could be cited under another check's name. "Passed" in small letters, or a point with no run at all, went through. An old run counted for ever. And only one machine's landings went through it.
+
+**What changed.** `tools/verdicts.py`.
+- `run` starts the check itself and keeps the command, the exit code and the log. When a run is cited, its log is judged again, by the sweep's own judge where the check is one of the sweep's.
+- A name stays with its command, so one check's run cannot stand for another's.
+- Every point under Verified carries a run, or says how it is known: "Read:", "Counted:", "Looked at:".
+- A made fault says what was broken, and is refused when the check did not catch it.
+- A run counts for 3 hours, or until main has taken 20 commits that can change how the game runs (Emmett, 2026-12-23). Until the push guard asks, an older run is only named.
+- A piece of the map keeps its long checks while others land, unless something changed near its own squares, or in the files that shape the ground or the water. On the main it lands on, at least one run of the game itself is then owed.
+- `hook` looks at the entries of a push to main. **Nothing calls it yet.** It is put into the push guard when the three who land have each said that `run` works for them, with an hour's notice.
+
+**What it does not hold.** Somebody who can write files on their own machine can write a false log and cite it. It knows the common words for a verdict, not every way to say one. The other limits are at the top of the file.
+
+**Iteration 1102, put right.** It says that the works' walk had run on Iteration 1099's tree and ended in FAIL (2). No run of that tree was made. That run was in a working folder that already held Iteration 1105's stricter walk, as Iteration 1109 says.
+
+**Checks changed.** `verdicts` in the sweep is stricter, and has a made fault of its own. `--guards` is new: it takes each guard out alone.
+
+**Verified.**
+- Made entries, made pieces of a map and made pushes, the right ones let through and the wrong ones refused: VERDICTS: PASS (run bf08963cef, on main 4d94ac2d5).
+- Every guard taken out alone, and the self-test must fail each time: VERDICTS_GUARDS: PASS (35 guards, each missed when it was taken out) (run 9d558b4ec6, on main 4d94ac2d5).
+- Read: `tools/sweep.json` and the catalog's line, after the change. No file of the game is touched, so the load check was not run.
+
+**Not verified.** On Windows: how a run is stopped there at its time limit was written and not tried. No other machine has used `run` yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

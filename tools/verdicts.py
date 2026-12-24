@@ -1,48 +1,115 @@
 #!/usr/bin/env python3
-"""No DEVLOG entry says PASS over a run that ended in FAIL (Emmett, 2026-12-23, after Iteration 1099).
-Nobody types a verdict: a run script keeps a record of each run, the entry names the run, and the landing script
-puts in that run's own last line, or refuses.
+"""A DEVLOG entry's verdicts come from the runs themselves (Emmett, 2026-12-23; Iteration 1099's entry said a check passed that had failed).
 
-  In the script that runs a check, before and after it:
-    python3 tools/verdicts.py start <folder> <run>
-    python3 tools/verdicts.py end <folder> <run> <exit[,guest's exit]> <output> [<guest's output>]
-  In the landing script, in the tree that lands, all of it committed or staged, before the entry goes into the DEVLOG:
-    python3 tools/verdicts.py entry <body in> <body out> [<iteration number>]     (exit 9: refused, push nothing)
-  In the entry's body:
-    {{PASS run}}        it ended in its own PASS, exit 0 on both sides, no script error, on exactly the files that land
-    {{RED run | why}}   it ended red on exactly the files that land, and why it lands all the same
-    {{FAIL run}}        a made fault, or the old state: it ended in FAIL (on any tree)
-  python3 tools/verdicts.py --selftest      made entries, right ones and wrong ones: VERDICTS: PASS or FAIL
+  python tools/verdicts.py run <name> [--secs N] [--log F] [--guest-log F] -- <command ...> [++ <the guest's command ...>]
+      runs a check and keeps the record: the command, its exit code, the log, the commit, and what this change is made of. The guest starts
+      6 s after the host. `--log`: where the log is wanted as well. Refused when Godot's import of a model or a sound is older than its file.
+  python tools/verdicts.py entry <body.md> <out.md> [number]     puts the verdicts in; exit 9 and the reasons when one is not so
+  python tools/verdicts.py hook                                  git's pre-push lines on stdin: the entries that go to main, checked again
+  python tools/verdicts.py --selftest [--break=<hole>]           made runs and entries: VERDICTS: PASS or FAIL
+  python tools/verdicts.py --guards                              each guard (BREAKS) taken out alone, four at a time (about 15 minutes):
+                                                                 VERDICTS_GUARDS: PASS when the self-test failed every time
+  (start <folder> <name>, end <folder> <name> <exit codes> <logs>: the older way, kept until every landing script uses `run`. The hook does
+  not take a record made that way, because its exit codes are whatever it was told.)
 
-"The files that land": the change's own files, byte for byte, without the DEVLOG, NOW.md, project.godot, docs/, staging/ and
-tools/sweep.json. Main may move underneath; if a rebase changes one of the change's files, that run is owed again.
+In a body:
+  {{PASS name}}         the run's own last verdict. Refused unless it passed, on the files that land.
+  {{RED name | why}}    a check that is red and lands all the same, with the reason. Refused if it passed.
+  {{FAIL name | what}}  a made fault, or the old state failing. The fault's switch is put in; without one, `what` says what was broken.
+  {{RAN name}}          a run that measures and judges nothing.
+Each is written out with its run, "ARREST: PASS (run 3f2a9c1d04)". The load check is a run like the rest.
 
-A piece of the map (Emmett, 2026-12-23 night). Every piece writes the files in SHARED again, so they are not compared whole: what counts
-is what the piece changes in them, its difference from the main it sits on. The same difference on a newer main keeps the run, and the
-entry says on which main it ran. For such a piece everything is owed again when something that shapes the ground, the water or a cut
-moved underneath: a file in SHAPERS, or one of SHAPING_KEYS in region.json. At least one check must have run on the main it lands on,
-and region.json must be, byte for byte, what tools/make_region.py writes in the tree that lands (about 20 s), so an edit by hand is refused.
-painted.json's maker cannot write elsewhere, so a hand's edit there is not seen here; its own check is `tools/make_painted_json.py`.
+What is held to it:
+  - a run is judged again from its log when it is cited, by the sweep's own judge and patterns when its command is one of the sweep's checks,
+    and any other by its last "NAME: PASS" or "NAME: FAIL" line, exit code 0 and no script error. A guest's log must hold something, and no FAIL;
+  - a name stays with its command, so one check's run cannot be cited as another's; a check or a tag named under Verified must be one that
+    a run on that point is of;
+  - every point under Verified carries a run, or begins with how it is known: "Read:", "Counted:", "Looked at:". Those claim no verdict;
+  - the files that land are the bytes that ran. Main may move underneath; the entry then says on which main the run was.
+    Left out: DEVLOG.md, NOW.md, docs/, staging/, tools/sweep.json, .import and .uid files, and the version in project.godot.
 
-The records are kept in the clone's .git/verdicts (OC_VERDICTS: another folder), never in the repository."""
-import sys,subprocess,re,json,os,time,hashlib,collections,difflib
-L=''
-def git(w,*a): return subprocess.run(['git','-C',w,*a],capture_output=True,text=True,check=True).stdout
-def folder(w):
-    global L
-    L=os.environ.get('OC_VERDICTS') or os.path.join(os.path.realpath(os.path.join(w,git(w,'rev-parse','--git-common-dir').strip())),'verdicts')
-    os.makedirs(L,exist_ok=True)
-# --- what a piece of the map is held to (one place, to be read and argued with) ---
-REGION='mods/base/maps/region.json'
-SHARED={REGION:'json','mods/base/painted.json':'json','tools/make_region.py':'lines'}      # every map piece writes its own part of these
-SHAPERS=('core/city.gd',          # the ground's height and the water over a place
-         'core/earthworks.gd',    # pits, banks, cuts
-         'core/ways.gd',          # roads' cuts, banks and decks
-         'core/held_water.gd',    # water above the map's own
-         'core/baked.gd')         # the stored city: the ground as it was built
-SHAPING_KEYS=('cell_size','extent','water_level','seabed','country','region_rules','earthworks','waters','rivers','canals','ways','lines','heights')
+A run made on an older main is owed again when
+  - it ended more than KEPT_HOURS ago, or main has since taken more than KEPT_COMMITS commits that can change how the game runs;
+  - the script or the scene it ran changed underneath, or a model or a block that this change's own scenes use;
+  - this change is a piece of the map (MAP_PIECE), and something that shapes the ground, the water or a cut moved underneath: a file in
+    SHAPERS, one of SHAPING_KEYS in region.json, or a square, a street or a home (PLACED_KEYS) within NEAR squares of its own, or one whose
+    place cannot be read.
+And where such a run is of the game or the change is a piece of the map, at least one check of the game must have passed on the main it
+lands on: not the load check, not a self-test. The makers (tools/make_*.py) are not among the shapers: what they make is region.json and
+the block scenes, which are compared themselves.
+
+A piece of the map writes the files in SHARED again, as every other one does, so they are not compared whole: what counts is what the
+piece changes in them, its difference from the main it sits on (Emmett, 2026-12-23 night). region.json must be, byte for byte, what
+tools/make_region.py writes in the tree that lands (20 s; at `entry`, not at the push).
+
+What it cannot do:
+  - whoever can write files on their own machine can write a false log and cite it. Nobody elsewhere sees the log, only its number;
+  - it knows the common words for a verdict, not every way to say one;
+  - it asks for one check of the game on the main it lands on, not for the whole short set;
+  - on an older main it sees the files named above and no others: a change to another part of core/ underneath is not seen;
+  - painted.json's maker cannot write elsewhere, so a hand's edit there is not seen here; its own check is `tools/make_painted_json.py`.
+
+The records are kept in the clone's .git/verdicts (OC_VERDICTS: another folder), never in the repository. The logs are packed, and the
+oldest go when they pass KEPT_MB. `python tools/verdicts.py show <run>` prints one with the machine's folders taken out, for a reader
+elsewhere who asks for it."""
+import sys, subprocess, re, json, os, time, hashlib, collections, difflib, signal, tempfile, gzip
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True
+
+# --- the numbers and the lists (one place, to be read and argued with) ---
+KEPT_HOURS = 3                      # a run on an older main counts this long after it ended
+KEPT_COMMITS = 20                   # and over this many commits of main that can change how the game runs:
+COUNTED = ('core', 'mods/base', ':(exclude)mods/base/models', ':(exclude)mods/base/blocks', ':(exclude)mods/base/maps', ':(exclude)mods/base/painted.json')
+EXPIRES = False                     # True from the day the hook refuses (Emmett, 2026-12-23); until then an old run is only named
+KEPT_MB = 300                       # the logs kept on this machine
+HOOK_SECONDS = 120                  # a push that takes longer to look at is refused, never passed
+MAP_PIECE = re.compile(r'^(mods/base/(maps|blocks|models|ways)/|mods/base/painted\.json$|tools/make_)')
+REGION = 'mods/base/maps/region.json'
+SHARED = {REGION: 'json', 'mods/base/painted.json': 'json', 'tools/make_region.py': 'lines'}      # every map piece writes its own part of these
+SHAPERS = re.compile(r'^(core/(city|city_shape|square'      # the ground's height, a square's shape, the water over a place
+                     r'|earthworks|ways'                    # pits, banks and cuts; a road's cuts, banks and decks
+                     r'|held_water|buoyancy'                # water above the map's own; what floats on it
+                     r'|baked|bake_ahead)\.gd'              # the stored city: the ground as it was built
+                     r'|core/blocks/.*\.gd|mods/base/ways/.*\.json)$')
+SHAPING_KEYS = ('cell_size', 'extent', 'water_level', 'seabed', 'country', 'region_rules', 'earthworks', 'waters', 'rivers', 'canals', 'ways', 'lines', 'heights')
+PLACED_KEYS = ('cells', 'roads', 'main_roads', 'homes', 'grid', 'districts', 'junctions')          # every map piece adds to these
+NEAR = 3                            # squares of 100 m between a change in PLACED_KEYS and this piece's own
 # ---
-SKIP=re.compile(r'^(DEVLOG\.md|NOW\.md|project\.godot|docs/.*|staging/.*|tools/sweep\.json)$|\.(import|uid)$')
+SKIP = re.compile(r'^(DEVLOG\.md|NOW\.md|docs/.*|staging/.*|tools/sweep\.json)$|\.(import|uid)$')
+VERSION = re.compile(rb'^config/version=.*$', re.M)
+KNOWN_BY = re.compile(r'^(Read|Counted|Looked at)\b[^:\n]{0,80}:')
+VER = re.compile(r'^([A-Z][A-Za-z0-9_\- ]*?): (PASS|FAIL)\b(.*)$', re.M)
+TAG = re.compile(r'\(run ([0-9a-f]{10})[^()]*\)')
+MARK = re.compile(r'\{\{(PASS|RED|FAIL|RAN) ([^|{}]+?)(?:\|([^{}]*))?\}\}')
+RED = '. Red, and landed all the same: '
+
+
+def git(w, *a):
+    return subprocess.run(['git', '-C', w, *a], capture_output=True, check=True).stdout.decode('utf-8', 'replace')
+
+
+def records(w):
+    d = os.environ.get('OC_VERDICTS') or os.path.join(os.path.realpath(os.path.join(w, git(w, 'rev-parse', '--git-common-dir').strip())), 'verdicts')
+    os.makedirs(os.path.join(d, 'logs'), exist_ok=True)
+    return d
+
+
+def content(w, rev, name):
+    """A file's bytes in a commit, or in the folder when rev is None; None when it is not there."""
+    if rev is None:
+        p = os.path.join(w, name)
+        return open(p, 'rb').read() if os.path.isfile(p) else None
+    r = subprocess.run(['git', '-C', w, 'cat-file', 'blob', f'{rev}:{name}'], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def sha(name, b):
+    if b is None:
+        return 'gone'
+    return hashlib.sha1(VERSION.sub(b'', b) if name == 'project.godot' else b).hexdigest()
+
+
 def canon(x): return json.dumps(x,sort_keys=True,separators=(',',':'))
 def differ(a,b,path=''):
     """What b has that a has not, and the other way: the same list for the same edit, whatever else stands in the file."""
@@ -69,189 +136,969 @@ def differ(a,b,path=''):
         if rest(ca,less)!=rest(cb,more): out.append(f'{path} the rest in another order: {hashlib.sha1(canon(b).encode()).hexdigest()}')
         return out
     return [f'{path} {canon(a)} > {canon(b)}']
-def own_part(w,base,n):
+
+
+def own_part(w, rev, base, name):
     """A shared file: what this change does to it."""
-    try: old=git(w,'show',f'{base}:{n}')
-    except subprocess.CalledProcessError: old=''
-    p=os.path.join(w,n); new=open(p,encoding='utf-8').read() if os.path.isfile(p) else ''
-    if SHARED[n]=='json':
-        try: d=differ(json.loads(old or 'null'),json.loads(new or 'null'))
-        except ValueError: d=['not JSON: '+new]
-    else: d=[l for l in difflib.unified_diff(old.splitlines(),new.splitlines(),lineterm='',n=0) if not l.startswith(('---','+++','@@'))]
+    old, new = [(content(w, r, name) or b'').decode('utf-8', 'replace') for r in (base, rev)]
+    if SHARED[name] == 'json':
+        try:
+            d = differ(json.loads(old or 'null'), json.loads(new or 'null'))
+        except ValueError:
+            d = ['not JSON: ' + new]
+    else:
+        d = [l for l in difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm='', n=0) if not l.startswith(('---', '+++', '@@'))]
     return hashlib.sha1('\n'.join(d).encode()).hexdigest()
-def moved(w,a,b):
-    """What shapes ground, water or a cut and is not the same on the two mains."""
-    if git(w,'rev-parse',a)==git(w,'rev-parse',b): return []
-    out=[f for f in git(w,'diff','--name-only','--no-renames',a,b).splitlines() if f in SHAPERS]
-    def keys(c):
-        try: return json.loads(git(w,'show',f'{c}:{REGION}'))
-        except (subprocess.CalledProcessError,ValueError): return {}
-    x,y=keys(a),keys(b)
-    return out+[f'region.json "{k}"' for k in SHAPING_KEYS if x.get(k)!=y.get(k)]
+
+
+def boxes(key, old, new):
+    """Where the map differs in one of PLACED_KEYS, as boxes of squares; None in the list for a place that cannot be read."""
+    if old == new:
+        return []
+    out = []
+    try:
+        if key in ('grid', 'districts'):
+            if {k: v for k, v in old.items() if k != 'rows'} != {k: v for k, v in new.items() if k != 'rows'} or len(old['rows']) != len(new['rows']):
+                return [None]
+            ox, oz = old['origin']
+            for z, (p, q) in enumerate(zip(old['rows'], new['rows'])):
+                if len(p) != len(q):
+                    return [None]
+                out += [(ox + x, oz + z) * 2 for x, (m, n) in enumerate(zip(p, q)) if m != n]
+            return out
+        if key == 'junctions':
+            if {k: v for k, v in old.items() if k != 'corners'} != {k: v for k, v in new.items() if k != 'corners'}:
+                return [None]
+            old, new = old['corners'], new['corners']
+        a, b = collections.Counter(map(canon, old)), collections.Counter(map(canon, new))
+        for x in map(json.loads, list((a - b) + (b - a))):
+            if key == 'junctions':
+                out.append(tuple(x[:4]))
+                continue
+            ps = {'cells': lambda: [x['at']], 'homes': lambda: [[c / 100 for c in x['at']]], 'roads': lambda: x, 'main_roads': lambda: x['run']}[key]()
+            out.append((min(p[0] for p in ps), min(p[1] for p in ps), max(p[0] for p in ps), max(p[1] for p in ps)))
+    except (KeyError, TypeError, IndexError, ValueError, AttributeError):
+        return [None]
+    return out
+
+
+def moved(w, rev, base, was, files):
+    """What makes a run on the main `was` owed again now that the change sits on `base`: [reason]."""
+    if was == base:
+        return []
+    out, now = [], [content(w, rev, n) or b'' for n in files if n.endswith(('.tscn', '.json')) and n not in SHARED]
+    under = set(git(w, 'diff', '--name-only', '--no-renames', was, base).splitlines())
+    used = {m.decode() for b in now for m in re.findall(rb'res://([^"\']+)', b)}
+    out += [f for f in sorted(used & under)]
+    if not any(MAP_PIECE.search(f) for f in files):
+        return out
+    out += [f for f in sorted(under) if SHAPERS.search(f)]
+    x, y, mine = [json.loads(content(w, r, REGION) or b'{}') for r in (was, base, rev)]
+    out += [f'region.json "{k}"' for k in SHAPING_KEYS if x.get(k) != y.get(k)]
+    own = [b for k in PLACED_KEYS for b in boxes(k, y.get(k), mine.get(k))]
+    blocks = {'base:' + os.path.splitext(os.path.basename(f))[0] for f in files if f.startswith('mods/base/blocks/')}
+    own += [tuple(c['at']) * 2 for c in mine.get('cells', []) if c.get('block') in blocks]
+    for k in PLACED_KEYS:
+        for b in boxes(k, x.get(k), y.get(k)):
+            if b is None or not own or None in own:
+                out.append(f'region.json "{k}", in a place that cannot be compared')
+            elif any(b[0] - NEAR <= o[2] and o[0] <= b[2] + NEAR and b[1] - NEAR <= o[3] and o[1] <= b[3] + NEAR for o in own):
+                out.append(f'region.json "{k}" near its own squares, at {list(b[:2])}')
+    return list(dict.fromkeys(out))
+
+
 def remade(w):
     """Is region.json what its maker writes in this tree? Written to another folder; the tree is not touched."""
-    import tempfile
     with tempfile.TemporaryDirectory() as t:
-        code="import sys; sys.path.insert(0,'tools'); sys.argv=['make_region.py']; import make_region as m; m.OUT=%r; m.PICTURE=%r; m.write()"%(t+'/region.json',t+'/ways.svg')
-        r=subprocess.run([sys.executable,'-B','-c',code],cwd=w,capture_output=True,text=True)
-        try: same=open(t+'/region.json','rb').read()==open(os.path.join(w,REGION),'rb').read()
-        except OSError: same=False
-        return same and not r.returncode
-def change(w):
-    base=git(w,'merge-base','HEAD','origin/main').strip()
-    names=set(git(w,'diff','--name-only','--no-renames',base).splitlines())|set(git(w,'ls-files','-o','--exclude-standard').splitlines())
-    d={}
+        code = "import sys; sys.path.insert(0,'tools'); sys.argv=['make_region.py']; import make_region as m; m.OUT=%r; m.PICTURE=%r; m.write()" % (t + '/region.json', t + '/ways.svg')
+        r = subprocess.run([sys.executable, '-B', '-c', code], cwd=w, capture_output=True, text=True)
+        p = t + '/region.json'
+        return r.returncode == 0 and os.path.isfile(p) and open(p, 'rb').read() == content(w, None, REGION)
+
+
+def change(w, rev=None):
+    """What this change is made of: the folder against the main it sits on, or a commit against its parent."""
+    base = git(w, 'merge-base', 'HEAD', 'origin/main').strip() if rev is None else git(w, 'rev-parse', rev + '^').strip()
+    names = set(git(w, 'diff', '--name-only', '--no-renames', '-z', base, *([rev] if rev else [])).split('\0')) - {''}
+    if rev is None:
+        names |= set(git(w, 'ls-files', '-o', '--exclude-standard', '-z').split('\0')) - {''}
+    files, numbered = {}, {}
     for n in sorted(names):
-        if SKIP.search(n): continue
-        p=os.path.join(w,n)
-        d[n]=hashlib.sha1(open(p,'rb').read()).hexdigest() if os.path.isfile(p) else 'gone'
-    return {'base':base,'files':d,'parts':{n:own_part(w,base,n) for n in d if n in SHARED}}
-def read(p):
-    try: return open(p,encoding='utf-8',errors='replace').read()
-    except OSError: return ''
-VER=re.compile(r'^([A-Z][A-Za-z0-9_\- ]*?): (PASS|FAIL)\b(.*)$',re.M)
-def verdict(texts):
-    """The last verdict line of the first output; a FAIL verdict of the same name, or any in the guest's, wins."""
-    v=VER.findall(texts[0])
-    v=[x for x in v if x[0].split()[0].isupper() and not x[0].endswith((' ok',' FAIL'))]
-    if not v: return None
-    tag,word,rest=v[-1]
-    allv=[x for t in texts for x in VER.findall(t)]
-    bad=[x for x in allv if x[1]=='FAIL' and x[0].split()[0]==tag.split()[0]]
-    if bad: tag,word,rest=bad[-1]
-    return tag,word,(rest or '').strip()[:240]
-def end(w,name,exits,outs):
-    t=[read(o) for o in outs]; v=verdict(t)
-    f=os.path.join(L,name+'.start')
-    st=json.load(open(f)) if os.path.exists(f) else None
-    now=change(w)
-    r={'name':name,'at':time.strftime('%Y-%m-%d %H:%M'),'exits':exits,'verdict':v,'script_errors':sum(len(re.findall(r'SCRIPT ERROR|Parse Error',x)) for x in t),
-       'change':now,'steady':bool(st) and st['files']==now['files'] and st['base']==now['base']}
-    json.dump(r,open(os.path.join(L,name+'.json'),'w'),indent=1)
-def entry(src,dst,num=''):
-    w=os.getcwd(); s=read(src); bad=[]; whole=change(w); here=whole['files']; onto=whole['base']; ran_here=[]; kept=[]
-    def numbered(k,h):          # (the landing puts its number where the file said @@N@@)
-        p=os.path.join(w,k)
-        return bool(num) and os.path.isfile(p) and hashlib.sha1(open(p,'rb').read().replace(num.encode(),b'@@N@@')).hexdigest()==h
-    def rec(n):
-        p=os.path.join(L,n+'.json')
-        if not os.path.exists(p): bad.append(f'{n}: no record of a run by that name'); return None
-        return json.load(open(p))
-    def same(n,r):
-        if not r['steady']: bad.append(f'{n}: files changed while it ran')
-        a=r['change']['files']; parts=r['change'].get('parts',{}); was=r['change']['base']
+        if SKIP.search(n):
+            continue
+        b = content(w, rev, n)
+        if n == 'project.godot' and sha(n, b) == sha(n, content(w, base, n)):
+            continue                                    # only the version is another
+        files[n] = sha(n, b)
+        if b and b'@@N@@' in b:                         # (a landing puts its number there)
+            numbered[n] = [i for i, l in enumerate(b.split(b'\n')) if b'@@N@@' in l]
+    return {'base': base, 'files': files, 'numbered': numbered, 'parts': {n: own_part(w, rev, base, n) for n in files if n in SHARED}}
+
+
+def old_imports(w):
+    """The models, pictures and sounds whose file changed after Godot last imported it: the game would run on the old ones."""
+    bad, now = [], {}
+    f_known = os.path.join(records(w), 'imports-%s.json' % hashlib.sha1(os.path.realpath(w).encode()).hexdigest()[:10])
+    try:
+        known = json.load(open(f_known, encoding='utf-8'))
+    except (OSError, ValueError):
+        known = {}
+    def ask(p, how):
+        """What `how` says of a file, remembered while the file is untouched (its size and the disk's own time of its last change)."""
+        i = os.stat(p)
+        k = [i.st_size, i.st_mtime_ns, i.st_ctime_ns, i.st_ino]
+        now[p] = known[p] if known.get(p, [0])[0] == k else [k, how(p)]
+        return now[p][1]
+    def made(p):
+        m = re.search(r'path(?:\.[a-z0-9_]+)?="res://(\.godot/imported/[^"]+?-[0-9a-f]{32})[^"]*"', open(p, encoding='utf-8', errors='replace').read())
+        return m[1] if m else ''
+    def source(p):
+        m = re.search(r'source_md5="(\w+)"', open(p).read())
+        return m[1] if m else ''
+    for d, dirs, fs in os.walk(os.path.join(w, 'mods')):
+        for f in fs:
+            if not f.endswith('.import'):
+                continue
+            p = os.path.join(d, f)
+            m = ask(p, made)
+            md = os.path.join(w, m + '.md5')
+            if not m or not os.path.isfile(md) or not os.path.isfile(p[:-7]):
+                continue
+            was = ask(md, source)
+            if was and was != ask(p[:-7], lambda q: hashlib.md5(open(q, 'rb').read()).hexdigest()):
+                bad.append(f[:-7])
+    if now != known:
+        json.dump(now, open(f_known, 'w', encoding='utf-8'))
+    return bad
+
+
+# --- a run and what it said ---
+def plain(tokens):
+    """A command without what changes from run to run: the port, the folder, where Godot or Python lives."""
+    out, skip = [], False
+    for i, x in enumerate(tokens):
+        if skip:
+            skip = False
+        elif x == '--path':
+            skip = True
+        elif not x.startswith('--port='):
+            out.append(os.path.basename(x.replace('\\', '/')) if i == 0 or tokens[i - 1] == '++' else x)
+    return out
+
+
+def is_game(cmd):
+    return any('godot' in os.path.basename(x.replace('\\', '/')).lower() for x in cmd[:2])
+
+
+def scripts(cmd):
+    """The files of the project a command names: its script, or its scene with the script beside it."""
+    out = set()
+    for x in cmd:
+        x = x.replace('\\', '/').replace('res://', '')
+        if re.fullmatch(r'(tools|core|mods)/[\w./-]+\.(py|gd|tscn)', x):
+            out |= {x} | ({x[:-5] + '.gd'} if x.endswith('.tscn') else set())
+    return out
+
+
+def sweep_checks(w):
+    b = content(w, None, 'tools/sweep.json')
+    return json.loads(b)['checks'] if b else []
+
+
+def flat(l):
+    return [x for a in l for x in (a if isinstance(a, list) else [a])]
+
+
+def which_check(w, cmd):
+    """(the sweep's check this command is, its made faults, what else was asked of it): the check that explains most of the command."""
+    t = plain(cmd)
+    best = None
+    if not t:
+        return None, [], []
+    for c in sweep_checks(w):
+        need = c['cmd'][1:] if 'cmd' in c else c.get('godot', []) + c.get('args', []) + c.get('guest', [])
+        if not need or collections.Counter(need) - collections.Counter(t):
+            continue
+        if ('cmd' not in c) != is_game(t):
+            continue
+        if best is None or len(need) > len(best[1]):
+            best = (c, need)
+    known = set(flat(best[0].get('break', [])) + flat(best[0].get('guest_break', []))) if best else set()
+    faults = [x for x in t if x in known or re.match(r'--[\w-]*break(=|$)', x)]
+    if not best:
+        return None, faults, []
+    rest = collections.Counter(t[1:]) - collections.Counter(best[1]) - collections.Counter(faults)
+    for x in list(rest):
+        if x in ('--headless', '--', '++', '--join=127.0.0.1') or 'godot' in os.path.basename(x).lower():
+            del rest[x]
+    return best[0], faults, sorted(rest)
+
+
+def last_verdict(logs):
+    """The last verdict line of the first log; a FAIL of the same tool, or any in the guest's, wins."""
+    v = [x for x in VER.findall(logs[0]) if x[0].split()[0].isupper() and not x[0].endswith((' ok', ' FAIL'))]
+    if not v:
+        return None
+    bad = [x for x in VER.findall(logs[0]) if x[1] == 'FAIL' and x[0].split()[0] == v[-1][0].split()[0]]
+    for g in logs[1:]:
+        bad += [x for x in VER.findall(g) if x[1] == 'FAIL'] + [(m[0].split(':')[0], 'FAIL', '') for m in re.finditer(r'^[A-Z][A-Z0-9_]+ (guest )?FAIL\b[^\n]*', g, re.M)]
+    return bad[-1] if bad else v[-1]
+
+
+def kept_log(d, f):
+    try:
+        return gzip.decompress(open(os.path.join(d, 'logs', f), 'rb').read())
+    except (OSError, EOFError, ValueError):
+        return None
+
+
+def judged(w, r, d):
+    """(passed, what the run said), worked out again from the kept logs."""
+    logs = []
+    for f, h in r['logs']:
+        b = kept_log(d, f)
+        if b is None or hashlib.sha1(b).hexdigest() != h:
+            return False, 'its kept log is gone or is not the one that ran'
+        logs.append(b.decode('utf-8', 'replace').replace('\r\n', '\n'))
+    c, faults, extra = which_check(w, r['command'])
+    v = last_verdict(logs)
+    said = f"{v[0]}: {v[1]}{(' ' + v[2].strip()[:240]) if v[2].strip() else ''}" if v else None
+    if any(not g.strip() for g in logs[1:]):
+        return False, (said or 'no verdict') + ', and the guest\'s log is empty'
+    if r['cut']:
+        return False, 'cut off at its time limit'
+    if c and not extra:
+        sys.path.insert(0, HERE)
+        import sweep
+        word, why = sweep.judge(c, logs[0].splitlines(), r['exits'][0], False, logs[1].splitlines() if len(logs) > 1 else None)
+        if not v:
+            m = [l for l in logs[0].splitlines() if re.search(c['pass'], l)]
+            said = f"{(m[-1][:90] if m else c['name']).strip().rstrip(':')}: {word}"
+        if word != 'PASS':
+            return False, said if ': FAIL' in said else f'{said}, and the sweep\'s judge says FAIL, {why}'
+        if 'exit' in c:
+            return True, said
+    errors = sum(len(re.findall(r'SCRIPT ERROR|Parse Error', x)) for x in logs)
+    if not said:
+        return False, 'no verdict (exit %s)' % '/'.join(map(str, r['exits']))
+    if (v and v[1] == 'FAIL') or any(r['exits']) or errors:
+        return False, said if ': FAIL' in said else f"{said}, exit {'/'.join(map(str, r['exits']))}, script errors {errors}"
+    return True, said
+
+
+def keep(d, r, name, outs):
+    r['logs'], r['clock'] = [], time.time()
+    raw = [open(o, 'rb').read() if os.path.isfile(o) else b'' for o in outs]
+    r['id'] = hashlib.sha1(json.dumps([name, r['command'], r['at'], [hashlib.sha1(b).hexdigest() for b in raw]]).encode()).hexdigest()[:10]
+    for k, b in enumerate(raw):
+        f = r['id'] + ('.guest.gz' if k else '.gz')
+        open(os.path.join(d, 'logs', f), 'wb').write(gzip.compress(b, 6, mtime=0))
+        r['logs'].append([f, hashlib.sha1(b).hexdigest()])
+    for f in (r['id'], name):
+        with open(os.path.join(d, f + '.json.new'), 'w', encoding='utf-8') as o:
+            json.dump(r, o, indent=1)
+        os.replace(os.path.join(d, f + '.json.new'), os.path.join(d, f + '.json'))
+    logs = sorted(((os.path.getmtime(p), os.path.getsize(p), p) for p in (os.path.join(d, 'logs', f) for f in os.listdir(os.path.join(d, 'logs')))), reverse=True)
+    size = 0
+    for _, n, p in logs:
+        size += n
+        if size > KEPT_MB * 1e6:
+            os.remove(p)
+
+
+def stop(p):
+    if p.poll() is None:
+        try:
+            if os.name == 'nt':
+                subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], capture_output=True)      # this one and what it started, by its id
+            else:
+                os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        p.wait()
+
+
+def run(a):
+    i = a.index('--')
+    opt, cmd = a[:i], a[i + 1:]
+    name, opt = opt[0], opt[1:]
+    o = dict(zip(opt[::2], opt[1::2]))
+    if not re.fullmatch(r'[\w.-]+', name) or set(o) - {'--secs', '--log', '--guest-log'} or not cmd:
+        print(__doc__)
+        return 2
+    w = git(os.getcwd(), 'rev-parse', '--show-toplevel').strip()
+    d, secs = records(w), float(o.get('--secs', 1200))
+    p = os.path.join(d, name + '.json')
+    if os.path.isfile(p):
+        had = json.load(open(p, encoding='utf-8'))
+        if had.get('command') and plain(had['command']) != plain(cmd):
+            print(f'verdicts: not run: the name {name} belongs to another command, {" ".join(plain(had["command"]))[:200]}')
+            return 76
+    lock = os.path.join(d, name + '.running')
+    if os.path.isfile(lock) and time.time() < float(open(lock).read() or 0):
+        print(f'verdicts: not run: a run named {name} is under way')
+        return 76
+    parts = [cmd[:cmd.index('++')], cmd[cmd.index('++') + 1:]] if '++' in cmd else [cmd]
+    if any(is_game(c) for c in parts):
+        old = old_imports(w)
+        if old:
+            print(f'verdicts: not run: {len(old)} files are newer than Godot\'s import of them, {", ".join(old[:6])}: import first')
+            return 76
+    open(lock, 'w').write(str(time.time() + secs + 60))
+    ps, fs = [], []
+    try:
+        outs = [o.get('--log') or os.path.join(d, name + '.log')] + ([o.get('--guest-log') or os.path.join(d, name + '.guest.log')] if len(parts) > 1 else [])
+        before, t0 = change(w), time.time()
+        r = {'name': name, 'how': 'run', 'at': time.strftime('%Y-%m-%d %H:%M:%S'), 'command': cmd, 'commit': git(w, 'rev-parse', 'HEAD').strip(), 'cut': False}
+        for k, c in enumerate(parts):
+            if k:
+                time.sleep(6)
+            fs.append(open(outs[k], 'wb'))
+            ps.append(subprocess.Popen(c, cwd=w, stdin=subprocess.DEVNULL, stdout=fs[-1], stderr=subprocess.STDOUT, **({} if os.name == 'nt' else {'start_new_session': True})))
+        for q in ps:
+            try:
+                q.wait(max(0.1, t0 + secs - time.time()))
+            except subprocess.TimeoutExpired:
+                r['cut'] = True
+                stop(q)
+        r['exits'] = [q.returncode for q in ps]
+        r['secs'] = round(time.time() - t0)
+    finally:
+        for q in ps:
+            stop(q)
+        for f in fs:
+            f.close()
+        os.remove(lock)
+    after = change(w)
+    r.update(change=after, steady=before == after)
+    keep(d, r, name, outs)
+    ok, said = judged(w, r, d)
+    print(f"{name} exit {'/'.join(map(str, r['exits']))} {r['secs']}s | {said} (run {r['id']})" + ('' if r['steady'] else ' | FILES CHANGED WHILE IT RAN'))
+    return 124 if r['cut'] else next((x for x in r['exits'] if x), 0)
+
+
+def start(w, name):
+    json.dump(change(w), open(os.path.join(records(w), name + '.start'), 'w'))
+
+
+def end(w, name, exits, outs):
+    d = records(w)
+    f = os.path.join(d, name + '.start')
+    st, now = json.load(open(f)) if os.path.exists(f) else None, change(w)
+    keep(d, {'name': name, 'how': 'by hand', 'at': time.strftime('%Y-%m-%d %H:%M:%S'), 'command': [], 'commit': git(w, 'rev-parse', 'HEAD').strip(), 'cut': '124' in exits,
+             'exits': [int(e) for e in exits], 'change': now, 'steady': st == now}, name, outs)
+    if st:
+        os.remove(f)
+
+
+# --- an entry ---
+class Landing:
+    """What lands: the folder as it stands (rev None), or a commit that is being pushed."""
+    def __init__(self, w, rev=None, num='', onto=None, tip=None):
+        self.w, self.rev, self.num, self.d, self.tip = w, rev, num.encode(), records(w), tip or rev
+        self.whole = change(w, rev)
+        self.onto = onto or self.whole['base']          # the main it lands on
+        self.bad, self.here, self.kept, self.game, self.owes = [], [], [], [], False
+
+    def record(self, n):
+        p = os.path.join(self.d, n + '.json')
+        r = json.load(open(p, encoding='utf-8')) if os.path.isfile(p) else None
+        if r and 'logs' not in r:
+            r = None                                    # (kept by the tool before `run`)
+        if r is None:
+            self.bad.append(f'{n}: no record of a run by that name in this clone')
+        elif self.rev and r['how'] != 'run':
+            self.bad.append(f'{n}: recorded by hand, not by `verdicts.py run`')
+        return r
+
+    def same(self, n, r):
+        """Did it run on what lands? Says on which main, when that is another."""
+        was, a, here = r['change']['base'], r['change'], self.whole
         def alike(k):
-            if a.get(k)==here.get(k) or numbered(k,a.get(k)): return True
-            return k in parts and k in whole['parts'] and parts[k]==whole['parts'][k]
-        d=sorted(k for k in set(a)|set(here) if not alike(k))
-        if d: bad.append(f"{n}: it did not run on what lands; these differ: {', '.join(d[:6])}{' ...' if len(d)>6 else ''}")
-        if was[:9]==onto[:9]: ran_here.append(n); return ''
-        if REGION in here:
-            m=moved(w,was,onto)
-            if m: bad.append(f"{n}: owed again: the ground, the water or a cut moved underneath since {was[:9]}: {', '.join(m[:6])}")
-        kept.append(n); return f' (run on main {was[:9]})'
-    def put(m):
-        kind,n,why=m[1],m[2].strip(),(m[3] or '').strip()
-        r=rec(n)
-        if r is None: return m[0]
-        v=r['verdict']; ok=bool(v) and v[1]=='PASS' and not r['script_errors'] and all(e=='0' for e in r['exits'])
-        said=f"{v[0]}: {v[1]}{(' '+v[2]) if v[2] else ''}" if v else f"no verdict (exit {', '.join(r['exits'])})"
-        if kind=='PASS':
-            if not ok: bad.append(f"{n}: not a PASS: {said}, exit {'/'.join(r['exits'])}, script errors {r['script_errors']}")
-            return said+same(n,r)
-        if kind=='RED':
-            if ok: bad.append(f'{n}: written as red, but it passed: {said}')
-            if len(why)<12: bad.append(f'{n}: red without a reason')
-            return f'{said}{same(n,r)}. Red, and landed all the same: {why}'
-        if not v or v[1]!='FAIL': bad.append(f'{n}: written as a FAIL, but it ended: {said}')
-        return said
-    out=re.sub(r'\{\{(PASS|RED|FAIL) ([^|{}]+?)(?:\|([^{}]*))?\}\}',put,s)
-    if re.search(r'\bPASS(ES|ED)?\b',re.sub(r'\{\{(PASS|RED|FAIL) [^{}]*\}\}','',s)): bad.append('the word PASS is written by hand: write {{PASS <run>}} and the script puts in what the run said')
-    ver=re.search(r'\*\*Verified\.?\*\*(.*?)(?=\n\*\*|\Z)',s,re.S)
-    if ver:
-        names={c['name'] for c in json.load(open(os.path.join(w,'tools/sweep.json')))['checks']}
-        for line in ver[1].splitlines():
-            if '{{' in line: continue
-            for q in re.findall(r'`([^`]+)`',line):
-                if q in names: bad.append('`'+q+'` is named under Verified without its run: {{PASS <run>}}, {{RED <run> | why}} or {{FAIL <run>}} on the same line')
-    if REGION in here:
-        if kept and not ran_here: bad.append('a piece of the map, and none of its checks ran on the main it lands on: run the short ones there')
-        if not remade(w): bad.append('region.json is not what tools/make_region.py writes in this tree: a hand has been in it, or the maker was not run')
+            b = content(self.w, self.rev, k)
+            if a['files'].get(k) == sha(k, b) or (k not in a['files'] and k not in here['files']):
+                return True
+            if self.tip != self.rev and a['files'].get(k) == sha(k, content(self.w, self.tip, k)):
+                return True                             # (several commits pushed together, and the run was made on the whole)
+            if b and self.num and k in a.get('numbered', {}):
+                l = b.split(b'\n')
+                for i in a['numbered'][k]:
+                    if i < len(l):
+                        l[i] = l[i].replace(self.num, b'@@N@@')
+                if sha(k, b'\n'.join(l)) == a['files'][k]:
+                    return True
+            return k in a['parts'] and a['parts'][k] == here['parts'].get(k)
+        if not r['steady']:
+            self.bad.append(f'{n}: files changed while it ran')
+        d = sorted(k for k in set(a['files']) | set(here['files']) if not alike(k))
+        if d:
+            self.bad.append(f"{n}: it did not run on what lands; these differ: {', '.join(d[:6])}{' ...' if len(d) > 6 else ''}")
+        if was == self.onto:
+            self.here.append(n)
+            c = which_check(self.w, r['command'])[0]
+            if is_game(r['command']) and not (c and c['name'] == 'load') and '--selftest' not in r['command'] and judged(self.w, r, self.d)[0]:
+                self.game.append(n)
+            return ''
+        self.kept.append(n)
+        self.owes = self.owes or is_game(r['command']) or any(MAP_PIECE.search(f) for f in here['files'])
+        old, far = (time.time() - r.get('clock', 0)) / 3600, int(git(self.w, 'rev-list', '--count', f'{was}..{self.onto}', '--', *COUNTED))
+        if old > KEPT_HOURS or far > KEPT_COMMITS:
+            say = f'{n}: owed again: it ran {old:.1f} hours and {far} game commits of main ago; {KEPT_HOURS} hours and {KEPT_COMMITS} are the most'
+            self.bad.append(say) if EXPIRES else print('  note, not held to yet:', say)
+        own = scripts(r['command'])
+        under = set(git(self.w, 'diff', '--name-only', '--no-renames', was, self.onto).splitlines())
+        m = sorted(own & under) + moved(self.w, self.rev, self.onto, was, here['files'])
+        if m:
+            self.bad.append(f"{n}: owed again: what it rests on moved underneath since {was[:9]}: {', '.join(m[:6])}")
+        return f', on main {was[:9]}'
+
+    def on_this_main(self):
+        if self.owes and not self.game:
+            self.bad.append('runs are kept from an older main, and no check of the game passed on the main it lands on (the load check and a self-test do not count)')
+
+    def said(self, kind, n, why):
+        """What goes into the entry for a run."""
+        r = self.record(n)
+        if r is None:
+            return '?'
+        ok, said = judged(self.w, r, self.d)
+        faults = which_check(self.w, r['command'])[1]
+        if kind == 'RAN':
+            if r['cut'] or any(r['exits']):
+                self.bad.append(f'{n}: it did not run to its end: {said}')
+            return f"(run {r['id']}{self.same(n, r)})"
+        if kind == 'PASS':
+            if not ok:
+                self.bad.append(f'{n}: not a PASS: {said}')
+            if faults:
+                self.bad.append(f"{n}: it ran with a made fault, {' '.join(faults)}")
+            return f"{said} (run {r['id']}{self.same(n, r)})"
+        if ok:
+            self.bad.append(f'{n}: written as {"red" if kind == "RED" else "a FAIL"}, but it ended: {said}')
+        if kind == 'RED':
+            if len(why.split()) < 3:
+                self.bad.append(f'{n}: red without a reason')
+            return f"{said} (run {r['id']}{self.same(n, r)}){RED}{why}"
+        what = 'made fault ' + ' '.join(faults) if faults else why
+        if len(what.split()) < 2:
+            self.bad.append(f'{n}: a FAIL with no made fault in its command: say what was broken, {{{{FAIL {n} | what}}}}')
+        if ': FAIL' not in said:
+            self.bad.append(f'{n}: written as a FAIL, but no check said so: {said}')
+        return f"{said} (run {r['id']}, {what.replace('(', '').replace(')', '')})"
+
+
+def points(section):
+    """The points of a Verified part: each list line with what hangs under it, each paragraph."""
+    out = []
+    for l in section.split('\n'):
+        if not l.strip():
+            out.append('')
+        elif re.match(r'^\s*([-*]|\d+[.)])\s', l) or not out or not out[-1]:
+            out.append(re.sub(r'^\s*([-*]|\d+[.)])\s+', '', l.strip()))
+        else:
+            out[-1] += ' ' + l.strip()
+    return [p for p in out if p]
+
+
+def text_rules(land, text, runs_of):
+    """The words of an entry. `runs_of(point)`: (the point without its runs, [record of each run in it])."""
+    bad = land.bad
+    sweep = sweep_checks(land.w)
+    names = {c['name'] for c in sweep}
+    tags = {m[1] for c in sweep for m in [re.match(r'\^?([A-Z][A-Z0-9_]{3,})', c.get('pass', ''))] if m}
+    claim = re.compile(r'\b(pass(es|ed)?|green|all clear|all ok|came out clean)\b|(?-i:\bFAIL\b)', re.I)
+    if re.search(r'\bPASS(ES|ED)?\b', runs_of(text)[0]):
+        bad.append('the word PASS is written by hand: write {{PASS <run>}} and the script puts in what the run said')
+    parts = re.split(r'^(?=#{1,6} |\*\*[A-Z])|^(?=Verified\b)', text, flags=re.M)
+    seen = False
+    for part in parts:
+        m = re.match(r'(?:#{1,6} *)?\**Verified\b[.:]?\**[.:]?(?: *\([^\n]*?\)[.:]?(?=\s))?', part)
+        if not m:
+            if not re.match(r'(?:#{1,6} *)?\**Not verified', part, re.I):
+                q = re.search(r'\b(checks?|tests?)\b[^.\n]{0,40}\b(pass(es|ed)?|green)\b', runs_of(part)[0])
+                if q:
+                    bad.append(f'a verdict by hand outside Verified: "{q[0][:80]}"')
+            continue
+        seen = True
+        for p in points(part[m.end():].strip()):
+            rest, rs = runs_of(p)
+            if not rs:
+                if not KNOWN_BY.match(p):
+                    bad.append(f'a point under Verified with no run, and not "Read:", "Counted:" or "Looked at:": "{p[:80]}"')
+                elif claim.search(rest):
+                    bad.append(f'a verdict by hand: "{claim.search(rest)[0]}" in "{p[:80]}"')
+            of = [which_check(land.w, r['command'])[::2] for r in rs]
+            of_names = {c['name'] for c, extra in of if c and not extra}
+            of_tags = {x for r in rs for x in r.get('tags', [])}
+            for q in re.findall(r'`([^`]+)`', rest):
+                if q in names and q not in of_names and any(r['command'] for r in rs) + (not rs):
+                    bad.append(f'`{q}` is named under Verified, and no run on that point is of that check: "{p[:80]}"')
+            for q in tags & set(re.findall(r'[A-Z][A-Z0-9_]{3,}', rest)) - of_tags:
+                if re.search(rf'\b{q}\b(?!\.md)', rest):
+                    bad.append(f'{q} is named under Verified, and no run on that point is of that check: "{p[:80]}"')
+    if land.whole['files'] and not seen:
+        bad.append('the entry has no Verified part')
+
+
+def with_tags(r, d):
+    b = kept_log(d, r['logs'][0][0]) if r.get('logs') else None
+    r['tags'] = sorted({x[0].split()[0] for x in VER.findall((b or b'').decode('utf-8', 'replace'))})
+    return r
+
+
+def refuse(what, bad):
+    print(what)
+    for b in dict.fromkeys(bad):
+        print('  -', b)
+    return 9
+
+
+def entry(src, dst, num=''):
+    land = Landing(git(os.getcwd(), 'rev-parse', '--show-toplevel').strip(), None, num)
+    s = open(src, encoding='utf-8').read()
+    out = MARK.sub(lambda m: land.said(m[1], m[2].strip(), (m[3] or '').strip()), s)
+    def runs_of(p):
+        ps = [os.path.join(land.d, m[2].strip() + '.json') for m in MARK.finditer(p)]
+        return MARK.sub('', p), [with_tags(json.load(open(x, encoding='utf-8')), land.d) if os.path.isfile(x) else {'command': []} for x in ps]
+    text_rules(land, s, runs_of)
+    land.on_this_main()
+    if REGION in land.whole['files']:
+        if not remade(land.w):
+            land.bad.append('region.json is not what tools/make_region.py writes in this tree: a hand has been in it, or the maker was not run')
+    if land.bad:
+        return refuse('ENTRY REFUSED: nothing is pushed', land.bad)
+    open(dst, 'w', encoding='utf-8').write(out)
+    print('entry: every verdict in it is its run\'s own' + (f"; run on this main: {', '.join(land.here) or 'none'}; kept from an earlier one: {', '.join(land.kept)}" if land.kept else ''))
+    return 0
+
+
+def pushed(w, c, onto, tip):
+    """What is wrong with the DEVLOG lines a commit adds."""
+    land = Landing(w, c, '', onto, tip)
+    d = git(w, 'diff', '--no-renames', '-U0', c + '^', c, '--', 'DEVLOG.md').splitlines()
+    more, gone = [l[1:] for l in d if l[:1] == '+' and l[:3] != '+++'], {l[1:] for l in d if l[:1] == '-' and l[:3] != '---'}
+    log = (content(w, c, 'DEVLOG.md') or b'').decode('utf-8', 'replace')
+    entries = ['## ' + e for e in re.split(r'^## ', log, flags=re.M)[1:]]
+    new = [e for e in entries if re.match(r'## (Iteration|Windows) \d+', e) and e.split('\n')[0] in more and e.split('\n')[0] not in gone]
+    def runs_of(p):
+        rs = []
+        for m in reversed(list(TAG.finditer(p))):
+            f = os.path.join(land.d, m[1] + '.json')
+            r = json.load(open(f, encoding='utf-8')) if os.path.isfile(f) else None
+            rs.append(with_tags(r, land.d) if r and 'logs' in r else {'command': []})
+            said = judged(w, r, land.d)[1] if r and 'logs' in r else ''
+            i = m.start() - 1 - len(said)
+            p = p[:i if said and p[i:m.start() - 1] == said else m.start()] + p[m.end():]
+        return p, rs
+    for e in new:
+        num = re.match(r'## \w+ (\d+)', e)[1]
+        land.num, body = num.encode(), e.split('\n', 1)[1]
+        for m in TAG.finditer(body):
+            r = land.record(m[1])
+            if r is None:
+                continue
+            ok, said = judged(w, r, land.d)
+            before, after = body[:m.start()].rstrip(), body[m.end():]
+            if before.endswith(said):
+                if ok or after.startswith(RED):
+                    land.same(m[1], r)
+                if not ok and not after.startswith(RED) and 'made fault' not in m[0] and len(m[0].split(',', 1)[-1].split()) < 2:
+                    land.bad.append(f'{m[1]}: a FAIL, and nothing says what was broken')
+                if ok and which_check(w, r['command'])[1]:
+                    land.bad.append(f'{m[1]}: it ran with a made fault')
+            elif VER.search(before.split('\n')[-1].split('. ')[-1].lstrip('-* `')) or re.search(r'(PASS|FAIL)\S*( \(\d+\))?$', before):
+                land.bad.append(f'{m[1]}: the entry does not say what the run said: {said}')
+            else:
+                land.same(m[1], r)                      # (a run that only measures)
+        text_rules(land, body, runs_of)
+        more = [l for l in more if l not in set(e.split('\n'))]
+    land.on_this_main()
+    for l in more:                                      # lines put into older entries
+        if l not in gone and re.search(r'\bPASS\b', runs_of(l)[0]):
+            land.bad.append(f'a PASS by hand in an older part of the DEVLOG: "{l[:80]}"')
+    return land.bad
+
+
+def hook(stdin):
+    """0 when every DEVLOG entry that is pushed to main holds; only main, a branch is anybody's draft."""
+    w = git(os.getcwd(), 'rev-parse', '--show-toplevel').strip()
+    bad, t0 = [], time.time()
+    for l in stdin.splitlines():
+        p = l.split()
+        if len(p) != 4 or p[2] != 'refs/heads/main' or '0' * 40 in (p[1], p[3]):
+            continue
+        for c in git(w, 'rev-list', '--reverse', '--first-parent', f'{p[3]}..{p[1]}').split():
+            bad += [f'commit {c[:9]}: {b}' for b in pushed(w, c, p[3], p[1])]
+            if time.time() - t0 > HOOK_SECONDS:
+                bad.append(f'the look took more than {HOOK_SECONDS} s and was stopped')
+                break
     if bad:
-        print('ENTRY REFUSED: nothing is pushed'); [print('  -',b) for b in dict.fromkeys(bad)]; sys.exit(9)
-    open(dst,'w',encoding='utf-8').write(out); print('entry: every verdict in it is its run\'s own'+(f"; run on this main: {', '.join(ran_here)}; kept from an earlier one: {', '.join(kept)}" if kept else ''))
-def selftest():
-    import tempfile
-    me=os.path.abspath(__file__); wrong=0
+        return refuse('VERDICTS: the push is refused. Mend the unpushed commit and push again; never --no-verify.', bad)
+    return 0
+
+
+def show(n):
+    w = git(os.getcwd(), 'rev-parse', '--show-toplevel').strip()
+    d = records(w)
+    r = json.load(open(os.path.join(d, n + '.json'), encoding='utf-8'))
+    t = json.dumps({k: r[k] for k in ('id', 'name', 'how', 'at', 'command', 'commit', 'exits', 'logs')}, indent=1)
+    for f, _ in r['logs']:
+        t += f'\n--- {f}\n' + (kept_log(d, f) or b'(gone)').decode('utf-8', 'replace')
+    for x in sorted({w, os.path.realpath(w), d, os.path.expanduser('~')}, key=len, reverse=True):
+        t = t.replace(x, '<folder>')
+    print(re.sub(r'(/Users|/Volumes|/home|/private|[A-Z]:\\Users)[/\\][^\s"\']*', '<folder>', t))
+
+
+# --- the self-test ---
+# each hole: a guard taken out of a copy of this file; the self-test must then fail
+BREAKS = {
+    'smallpass': ('claim.search(rest):', 'False:'),
+    'noverified': ("if land.whole['files'] and not seen:", 'if False:'),
+    'norun': ('if not KNOWN_BY.match(p):', 'if False:'),
+    'othercheck': ('if q in names and q not in of_names', 'if False'),
+    'othertag': ("(?!\\.md)', rest):", "(?!\\.md)', rest) and False:"),
+    'outside': ('                if q:\n', '                if False:\n'),
+    'reuse': ("if had.get('command') and plain", 'if False and plain'),
+    'guestlog': ('if any(not g.strip() for g in logs[1:]):', 'if False:'),
+    'guestfail': ('for g in logs[1:]:', 'for g in []:'),
+    'sweepjudge': ("if word != 'PASS':", 'if False:'),
+    'exit': ("(v and v[1] == 'FAIL') or any(r['exits']) or errors", "(v and v[1] == 'FAIL')"),
+    'cut': ("    if r['cut']:\n        return False", "    if False:\n        return False"),
+    'forged': ('if b is None or hashlib.sha1(b).hexdigest() != h:', 'if b is None:'),
+    'faultpass': ("            if faults:\n                self.bad", "            if False:\n                self.bad"),
+    'nofault': ('if len(what.split()) < 2:', 'if False:'),
+    'oldimport': ('        if old:\n            print', '        if False:\n            print'),
+    'steady': ("if not r['steady']:", 'if False:'),
+    'files': ("        if d:\n            self.bad", "        if False:\n            self.bad"),
+    'number': ('self.num and k in', 'False and k in'),
+    'counted': ("'--', *COUNTED", "'--'"),
+    'together': ('if self.tip != self.rev and a', 'if False and a'),
+    'expiry': ('if old > KEPT_HOURS or far > KEPT_COMMITS:', 'if False:'),
+    'hours': ('if old > KEPT_HOURS or', 'if'),
+    'ownscript': ('m = sorted(own & under) + moved', 'm = moved'),
+    'models': ('out += [f for f in sorted(used & under)]', 'pass'),
+    'mapblock': ('if not any(MAP_PIECE.search(f) for f in files):', 'if REGION not in files:'),
+    'shapers': ('out += [f for f in sorted(under) if SHAPERS.search(f)]', 'pass'),
+    'keys': ('for k in SHAPING_KEYS if x.get(k)', 'for k in () if x.get(k)'),
+    'near': ("                out.append(f'region.json \"{k}\" near", "                (f'region.json \"{k}\" near"),
+    'thismain': ('if self.owes and not self.game:', 'if False:'),
+    'selftest': ("and '--selftest' not in r['command'] and", 'and'),
+    'byhand': ('if not remade(land.w):', 'if False:'),
+    'hookhand': ("elif self.rev and r['how'] != 'run':", 'elif False:'),
+    'hooksaid': ("""                land.bad.append(f'{m[1]}: the entry does not say""", """                (f'{m[1]}: the entry does not say"""),
+    'hookold': ("if l not in gone and re.search", 'if False and re.search'),
+}
+MAKER = '''import json
+OUT = "mods/base/maps/region.json"
+PICTURE = ""
+CELLS = [
+%s]
+ROW = list("gggggggggggg")
+%sPIT = %d
+def write():
+    open(OUT, "w").write(json.dumps({"earthworks": [{"deep": PIT}], "cells": [{"at": c, "block": "base:b"} for c in CELLS], "districts": {"origin": [0, 0], "rows": ["".join(ROW), "wwwwwwwwwwww"]}}))
+if __name__ == "__main__":
+    write()
+'''
+SAY = '''import sys, time
+a = sys.argv[1:]
+if "--wait" in a: print("ZED part: PASS", flush=True); time.sleep(30)
+print({"good": "ZED ok: one: PASS\\nZED: PASS (3)", "bad": "ZED part: PASS\\nZED FAIL: W5 is dark\\nZED: FAIL (1)", "other": "OTHER: PASS", "err": "ERROR: a thing\\nZED: PASS",
+       "load": "LOAD fixed=311 roaming=70 x", "badload": "LOAD fixed=310 roaming=70 x", "guest": "ZED guest: done", "badguest": "ZED guest FAIL: not seen", "none": "", "num": "ran 12"}[a[-1][7:]])
+sys.exit(1 if "--one" in a else 0)
+'''
+
+
+class Made:
+    """A made repository with a made game, and what lands in it."""
+    count = 0
+
+    def __init__(self, t, me):
+        Made.count += 1
+        self.t, self.me, self.w = t, me, os.path.join(t, f'repo{Made.count}')
+        self.env = dict(os.environ, OC_VERDICTS=os.path.join(t, f'rec{Made.count}'))
+        for d in ('tools', 'core', 'mods/base/maps', 'mods/base/blocks', 'mods/base/models', '.godot/imported'):
+            os.makedirs(os.path.join(self.w, d))
+        self.put('.gitignore', '.godot/\n')
+        self.put('fake_godot.py', SAY)
+        self.put('tools/x.py', SAY)
+        self.put('a.gd', 'one\n')
+        self.put('core/city.gd', 'one\n')
+        self.put('core/square.gd', 'one\n')
+        self.put('mods/base/models/m.glb', 'one')
+        self.put('mods/base/models/m.glb.import', 'path="res://.godot/imported/m.glb-%s.scn"\n' % ('0' * 32))
+        self.put('.godot/imported/m.glb-%s.md5' % ('0' * 32), 'source_md5="%s"\n' % hashlib.md5(b'one').hexdigest())
+        self.put('mods/base/blocks/b.tscn', 'one\n')
+        self.put('DEVLOG.md', '# Log\n\n## Iteration 1 (then): old\n\nold words\n')
+        self.put('project.godot', 'config/version="0.1.1"\n')
+        self.put('tools/sweep.json', json.dumps({'checks': [{'name': 'flight', 'args': ['--host', '--zed'], 'pass': '^ZED: PASS', 'fail': '^ERROR', 'break': ['--zed-off']},
+            {'name': 'other_check', 'args': ['--host', '--other'], 'pass': '^OTHER: PASS'}, {'name': 'load', 'args': ['--host', '--dump=8'], 'pass': '^LOAD fixed=311 ', 'exit0': True},
+            {'name': 'x', 'cmd': ['python3', 'tools/x.py', '--selftest'], 'pass': '^ZED: PASS'}]}))
+        self.cells, self.row, self.pit = [[1, 1], [2, 1]], {}, 5
+        self.map()
+        self.git('init', '-q')
+        self.git('add', '.')
+        self.commit('base')
+        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+
+    def put(self, p, x):
+        with open(os.path.join(self.w, p), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(x)
+
+    def git(self, *a):
+        return subprocess.run(['git', '-C', self.w, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', *a], check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, m):
+        self.git('add', '.')
+        self.git('commit', '-qm', m)
+
+    def map(self, cells=None):
+        self.put('tools/make_region.py', MAKER % (''.join(f'    {c},\n' for c in cells or self.cells), ''.join(f'ROW[{n}] = "{x}"\n' for n, x in sorted(self.row.items())), self.pit))
+        subprocess.run([sys.executable, '-B', 'tools/make_region.py'], cwd=self.w, check=True)
+
+    def under(self, f, times=1):
+        """Another piece lands on main; this one is put on top of it again."""
+        mine = {p: open(os.path.join(self.w, p), encoding='utf-8').read() for p in self.git('diff', '--name-only').splitlines() + self.git('ls-files', '-o', '--exclude-standard').splitlines()}
+        self.git('checkout', '-q', '.')
+        for p in self.git('ls-files', '-o', '--exclude-standard').splitlines():
+            os.remove(os.path.join(self.w, p))
+        f()
+        self.commit('another piece')
+        for i in range(abs(times) - 1):
+            self.put('core/more.gd' if times > 0 else 'mods/base/models/more.glb', str(i))
+            self.commit('more')
+        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+        for p, x in mine.items():
+            if p not in SHARED:
+                self.put(p, x)
+
+    def tool(self, *a, say=None):
+        return subprocess.run([sys.executable, '-B', self.me, *a], cwd=self.w, env=self.env, capture_output=True, text=True, input=say)
+
+    def run(self, name, what, *flags, guest=None, game=True, secs='20', check=('--host', '--zed')):
+        c = [sys.executable, 'fake_godot.py' if game else 'tools/x.py', *(check if game else ('--selftest',)), *flags, '--port=' + what]
+        return self.tool('run', name, '--secs', secs, '--', *c, *(['++', sys.executable, 'fake_godot.py', '--join=127.0.0.1', '--port=' + guest] if guest else []))
+
+    def entry(self, body, num='12'):
+        self.put('../body.md', body)
+        r = self.tool('entry', '../body.md', '../out.md', num)
+        return r.returncode, r.stdout + r.stderr[-300:]
+
+    def push(self, body, spoil=None, how='run'):
+        """The entry put in and committed as a landing does it, spoiled if asked, and the hook's word on it."""
+        code, out = self.entry(body)
+        if code:
+            return 99, 'the entry itself: ' + out
+        t = open(os.path.join(self.t, 'out.md'), encoding='utf-8').read()
+        s = open(os.path.join(self.w, 'DEVLOG.md'), encoding='utf-8').read()
+        self.put('DEVLOG.md', (spoil or (lambda x: x))(s + '\n## Iteration 12 (now): new\n\n' + t + '\n'))
+        old = self.git('rev-parse', 'HEAD')
+        self.commit('Iteration 12')
+        r = self.tool('hook', say=f"refs/heads/x {self.git('rev-parse', 'HEAD')} refs/heads/main {old}\n")
+        return r.returncode, r.stdout + r.stderr[-300:]
+
+
+def selftest(brk=None):
+    me, wrong = os.path.abspath(__file__), 0
+    if brk:
+        src = open(me, encoding='utf-8').read()
+        i = src.index('# --- the self-test ---')
+        a, b = BREAKS[brk]
+        assert src[:i].count(a) == 1, f'{brk}: its guard is there {src[:i].count(a)} times'
     with tempfile.TemporaryDirectory() as t:
-        w=os.path.join(t,'repo'); os.makedirs(os.path.join(w,'tools')); env=dict(os.environ,OC_VERDICTS=os.path.join(t,'rec'))
-        def put(p,x): open(os.path.join(w,p),'w').write(x)
-        def g(*a): subprocess.run(['git','-C',w,'-c','user.name=t','-c','user.email=t@example.invalid','-c','core.hooksPath=/dev/null',*a],check=True,capture_output=True)
-        put('a.gd','one\n'); put('tools/sweep.json',json.dumps({'checks':[{'name':'flight'}]}))
-        g('init','-q'); g('add','.'); g('commit','-qm','base'); g('update-ref','refs/remotes/origin/main','HEAD')
-        put('a.gd','two\n')
-        def run(n,exits,*outs,move=False):
-            subprocess.run([sys.executable,me,'start',w,n],env=env,check=True); fs=[]
-            for k,o in enumerate(outs): fs.append(os.path.join(t,f'{n}{k}.txt')); open(fs[-1],'w').write(o)
-            if move: put('a.gd','moved\n')
-            subprocess.run([sys.executable,me,'end',w,n,exits,*fs],env=env,check=True)
-        good='ZED ok: one: PASS\nZED: PASS (3)\n'; bad='ZED part: PASS\nZED FAIL: W5 is dark\nZED: FAIL (1)\n'
-        run('moved','0',good,move=True); run('other','0',good); put('a.gd','two\n')
-        run('good','0',good); run('bad','0',bad); run('cut','124','ZED part: PASS\n'); run('exit','1',good); run('pair','0,0','ZED: PASS\n','ZED guest: FAIL (1)\n')
-        for name,body,go in [('a true PASS','**Verified.**\n- `flight`: {{PASS good}}',1),('a red named as red','- {{RED bad | the furnaces do not glow yet}}',1),('a made fault','- {{FAIL bad}}',1),
-            ('a FAIL written as a PASS (Iteration 1099)','- {{PASS bad}}',0),('PASS typed by hand','- ZED: PASS',0),('cut off after a middle PASS','- {{PASS cut}}',0),('PASS, but exit 1','- {{PASS exit}}',0),
-            ('the guest failed','- {{PASS pair}}',0),('ran on other files','- {{PASS other}}',0),('files moved while it ran','- {{PASS moved}}',0),('no such run','- {{PASS none}}',0),
-            ('red with no reason','- {{RED bad | x}}',0),('a sweep check named with no run','**Verified.**\n- `flight` is fine',0)]:
-            open(os.path.join(t,'b.md'),'w').write(body)
-            r=subprocess.run([sys.executable,me,'entry',os.path.join(t,'b.md'),os.path.join(t,'o.md'),'1200'],cwd=w,env=env,capture_output=True,text=True)
-            ok=(r.returncode==0) if go else (r.returncode==9 and 'ENTRY REFUSED' in r.stdout); wrong+=not ok
-            print(f"VERDICTS {'ok' if ok else 'FAIL'}: {name}: {'goes through' if r.returncode==0 else 'refused' if r.returncode==9 else 'broke: '+r.stderr[-200:]}")
-        def case(name,go,ran='edit',under=(),after=None,by_hand=False,short=True,whole=None):
+        t = os.path.realpath(t)
+        src = open(me, encoding='utf-8').read()
+        i, me = src.index('# --- the self-test ---'), os.path.join(t, 'verdicts.py')
+        head = src[:i].replace(a, b) if brk else src[:i]
+        open(me, 'w', encoding='utf-8').write(re.sub(r'^EXPIRES = \w+', 'EXPIRES = True', head, flags=re.M) + src[i:])
+        open(os.path.join(t, 'sweep.py'), 'w', encoding='utf-8').write(open(os.path.join(HERE, 'sweep.py'), encoding='utf-8').read())
+
+        def want(name, got, go, why=''):
             nonlocal wrong
-            m=os.path.join(t,'map'+str(case.n)); case.n+=1; os.makedirs(os.path.join(m,'tools')); os.makedirs(os.path.join(m,'core')); os.makedirs(os.path.join(m,'mods/base/maps'))
-            e2=dict(os.environ,OC_VERDICTS=os.path.join(t,'rec%d'%case.n))
-            def q(*a): return subprocess.run(['git','-C',m,'-c','user.name=t','-c','user.email=t@example.invalid','-c','core.hooksPath=/dev/null',*a],check=True,capture_output=True,text=True).stdout
-            st={'cells':[[1,1],[2,1]],'row':'gggggggggggg','pit':5,'main':'x'}
-            def tree(cells,row,pit,hand=False,gd='one'):
-                open(os.path.join(m,'tools/make_region.py'),'w').write('import json\nOUT="mods/base/maps/region.json"\nPICTURE=""\nCELLS=[\n'+''.join(f'    {c},\n' for c in cells)+']\nROW=list("gggggggggggg")\n'+''.join(f'ROW[{n}]="{x}"\n' for n,x in enumerate(row) if x!='g')+f'PIT={pit}\ndef write():\n    open(OUT,"w").write(json.dumps({{"earthworks":[{{"deep":PIT}}],"cells":[{{"at":c}} for c in CELLS],"districts":{{"rows":["".join(ROW),"wwwwwwwwwwww"]}}}}))\nif __name__=="__main__": write()\n')
-                subprocess.run([sys.executable,'-B','tools/make_region.py'],cwd=m,check=True)
-                if hand:
-                    f=os.path.join(m,REGION); x=json.load(open(f)); x['cells'].append({'at':[9,9]}); open(f,'w').write(json.dumps(x))
-                open(os.path.join(m,'core/city.gd'),'w').write(gd+'\n')
-            open(os.path.join(m,'tools/sweep.json'),'w').write('{"checks":[]}')
-            base=[[1,1],[2,1]]; tree(base,'gggggggggggg',5); q('init','-q'); q('add','.'); q('commit','-qm','base'); q('update-ref','refs/remotes/origin/main','HEAD')
-            tree(base[:1]+[[5,5]]+base[1:],'ggggSggggggg',5,hand=by_hand)
-            def ran_(n):
-                o=os.path.join(t,n+'.txt'); open(o,'w').write(good)
-                subprocess.run([sys.executable,me,'start',m,n],env=e2,check=True); subprocess.run([sys.executable,me,'end',m,n,'0',o],env=e2,check=True)
-            ran_('long')
-            if under:
-                q('checkout','-q','.'); c,rw,pt,gd=list(base),'gggggggggggg',5,'one'
-                if 'square' in under: c.append([7,7]); rw='ggggggggggNg'
-                if 'pit' in under: pt=8
-                if 'city.gd' in under: gd='two'
-                tree(c,rw,pt,gd=gd); q('add','.'); q('commit','-qm','another piece'); q('update-ref','refs/remotes/origin/main','HEAD')
-                c.insert(1,after or [5,5]); tree(c,rw[:4]+'S'+rw[5:],pt,hand=by_hand,gd=gd)
-            if short: ran_('short')
-            open(os.path.join(t,'b.md'),'w').write('- {{PASS long}}'+(', {{PASS short}}' if short else ''))
-            r=subprocess.run([sys.executable,me,'entry',os.path.join(t,'b.md'),os.path.join(t,'o.md')],cwd=m,env=e2,capture_output=True,text=True)
-            want={True:'',False:whole}[bool(go)]
-            ok=(r.returncode==0) if go else (r.returncode==9 and want in r.stdout and r.stdout.count('  - ')==1); wrong+=not ok
-            print(f"VERDICTS {'ok' if ok else 'FAIL'}: map: {name}: {'goes through' if r.returncode==0 else 'refused' if r.returncode==9 else 'broke: '+r.stderr[-300:]}"+('' if ok else ' | '+r.stdout[-400:]))
-        case.n=0
-        case('the main has not moved',1)
-        case('another square in, the same difference: the long run is kept',1,under=('square',))
-        case('another square in, and this piece is not the same any more',0,under=('square',),after=[5,6],whole='these differ: mods/base/maps/region.json, tools/make_region.py')
-        case('a pit was dug underneath',0,under=('square','pit'),whole='region.json "earthworks"')
-        case('core/city.gd moved underneath',0,under=('city.gd',),whole='moved underneath')
-        case('region.json edited by hand',0,by_hand=True,whole='is not what tools/make_region.py writes')
-        case('main moved and nothing ran on it',0,under=('square',),short=False,whole='none of its checks ran')
-    print('VERDICTS: PASS' if not wrong else f'VERDICTS: FAIL ({wrong})'); sys.exit(1 if wrong else 0)
-if __name__=='__main__':
-    a=sys.argv[1:]
-    if a==['--selftest']: selftest()
-    if len(a)<3 or a[0] not in ('start','end','entry'): print(__doc__); sys.exit(2)
-    folder(os.getcwd() if a[0]=='entry' else a[1])
-    if a[0]=='start': json.dump(change(a[1]),open(os.path.join(L,a[2]+'.start'),'w'))
-    elif a[0]=='end': end(a[1],a[2],a[3].split(','),a[4:])
-    else: entry(*a[1:])
+            code, out = got
+            ok = code == 0 if go else code in (9, 76) and why in out
+            wrong += not ok
+            print(f"VERDICTS {'ok' if ok else 'FAIL'}: {name}: {'goes through' if code == 0 else 'refused' if code in (9, 76) else f'broke ({code})'}" + ('' if ok else ' | ' + out[-500:].replace('\n', ' / ')))
+        V = '**Verified.**\n- '
+        m = Made(t, me)
+        m.put('a.gd', 'two\n')
+        m.run('good', 'good'); m.run('bad', 'bad'); m.run('off', 'bad', '--zed-off'); m.run('offgood', 'good', '--zed-off'); m.run('one', 'good', '--one', '--more'); m.run('err', 'err')
+        m.run('cut', 'good', '--wait', secs='1'); m.run('pair', 'good', guest='guest'); m.run('pairbad', 'good', guest='badguest'); m.run('pairnone', 'good', guest='none'); m.run('num', 'num', '--time')
+        m.run('load', 'load', check=('--host', '--dump=8')); m.run('badload', 'badload', check=('--host', '--dump=8')); m.run('oth', 'other', check=('--host', '--other'))
+        for name, body, go, why in (
+                ('a true PASS', V + '`flight`: {{PASS good}}', 1, ''),
+                ('a host and a guest', V + '{{PASS pair}}', 1, ''),
+                ('the load check', V + 'The load check: {{PASS load}}', 1, ''),
+                ('a red named as red', V + '{{RED bad | the furnaces do not glow yet}}', 1, ''),
+                ('a made fault', V + 'With the wing off: {{FAIL off}}', 1, ''),
+                ('a run that only measures', V + '12 ms a step {{RAN num}}', 1, ''),
+                ('a point that was read', V + 'Read: the two lists hold the same names.', 1, ''),
+                ('Verified with a note behind it', '**Verified** (Mark, one game at a time).\n- {{PASS good}}', 1, ''),
+                ('a FAIL written as a PASS (Iteration 1099)', V + '{{PASS bad}}', 0, 'not a PASS'),
+                ('PASS typed by hand', V + '{{PASS good}}\n\n**What changed.** ZED: PASS', 0, 'written by hand'),
+                ('"passed" in small letters', V + 'Read: the flight check passed.', 0, 'a verdict by hand'),
+                ('"green" in small letters', V + 'Counted: all three are green', 0, 'a verdict by hand'),
+                ('a verdict outside Verified', '**What changed.** The checks are all green.\n\n' + V + '{{PASS good}}', 0, 'outside Verified'),
+                ('a point with no run', V + '{{PASS good}}\n- The flight is fine.', 0, 'with no run'),
+                ('a heading written another way', '### Verified\n\nThe flight is fine.', 0, 'with no run'),
+                ('no Verified part', 'It is done.', 0, 'no Verified part'),
+                ('a second check beside a run', V + '{{PASS good}}; `other_check` too', 0, '`other_check` is named'),
+                ("a check's tag beside another's run", V + '{{PASS good}}, OTHER as well', 0, 'OTHER is named'),
+                ("another check's run", V + '`flight`: {{PASS oth}}', 0, '`flight` is named'),
+                ('cut off after a middle PASS', V + '{{PASS cut}}', 0, 'cut off'),
+                ('PASS, but exit 1', V + '{{PASS one}}', 0, 'exit 1'),
+                ('a line the sweep does not allow', V + '{{PASS err}}', 0, "the sweep's judge"),
+                ('a wrong load line', V + '{{PASS badload}}', 0, 'not a PASS'),
+                ('the guest failed', V + '{{PASS pairbad}}', 0, 'not a PASS'),
+                ("the guest's log is empty", V + '{{PASS pairnone}}', 0, "guest's log is empty"),
+                ('a PASS with a made fault in it', V + '{{PASS offgood}}', 0, 'made fault'),
+                ('a FAIL that does not say what was broken', V + '{{FAIL bad}}', 0, 'say what was broken'),
+                ('red with no reason', V + '{{RED bad | x}}', 0, 'without a reason'),
+                ('no such run', V + '{{PASS none}}', 0, 'no record')):
+            want(name, m.entry(body), go, why)
+        r = m.run('good', 'other', check=('--host', '--other'))
+        want("another check under a name that is taken", (r.returncode, r.stdout), 0, 'belongs to another command')
+        f = [os.path.join(m.env['OC_VERDICTS'], 'logs', x[0]) for x in json.load(open(os.path.join(m.env['OC_VERDICTS'], 'bad.json')))['logs']][0]
+        open(f, 'wb').write(gzip.compress(b'ZED: PASS\n'))
+        want('a log changed afterwards', m.entry(V + '{{PASS bad}}'), 0, 'not the one that ran')
+        m.put('mods/base/models/m.glb', 'two')
+        r = m.run('stale', 'good')
+        want('a model newer than its import', (r.returncode, r.stdout), 0, 'import first')
+        m.put('mods/base/models/m.glb', 'one')
+        m.put('a.gd', 'three\n')
+        want('ran on other files', m.entry(V + '{{PASS good}}'), 0, 'did not run on what lands')
+        m.put('a.gd', 'two @@N@@\n')
+        m.run('num1', 'good')
+        m.put('a.gd', 'two 12\n')
+        want("the landing's number put in", m.entry(V + '{{PASS num1}}'), 1)
+        q = subprocess.Popen([sys.executable, '-B', me, 'run', 'mv', '--secs', '4', '--', sys.executable, 'fake_godot.py', '--host', '--wait', '--port=good'], cwd=m.w, env=m.env, stdout=subprocess.DEVNULL)
+        time.sleep(2)
+        m.put('a.gd', 'four\n')
+        q.wait()
+        want('files changed while it ran', m.entry(V + '{{PASS mv}}'), 0, 'files changed while it ran')
+
+        # an older main
+        def later(name, go, why='', do=lambda x: None, times=1, mine=lambda x: x.put('a.gd', 'two\n'), short='good', age=0, again=lambda x: None, fix=lambda x: None):
+            x = Made(t, me)
+            mine(x)
+            x.run('long', 'good')
+            if age:
+                for f in ('long',):
+                    p = os.path.join(x.env['OC_VERDICTS'], f + '.json')
+                    r = json.load(open(p)); r['clock'] -= age * 3600; json.dump(r, open(p, 'w'))
+            x.under(lambda: do(x), times)
+            again(x)
+            fix(x)
+            b = V + '{{PASS long}}'
+            if short:
+                x.run('short', short, **({'check': ('--host', '--dump=8')} if short == 'load' else {'game': False} if short == 'self' else {})) if short not in ('self', 'gameself') else x.run('short', 'good', *(['--selftest'] if short == 'gameself' else []), game=short == 'gameself')
+                b += ', {{PASS short}}'
+            want('older main: ' + name, x.entry(b), go, why)
+
+        def square(x):
+            x.cells = [[1, 1], [60, 60], [2, 1]]; x.row[10] = 'N'; x.map()
+
+        def mine(x, own=[30, 1]):
+            x.map(x.cells[:1] + [own] + x.cells[1:])
+        elsewhere = lambda x: x.put('core/other.gd', 'x\n')
+        far = lambda x: (setattr(x, 'cells', [[1, 1], [60, 60], [2, 1]]), x.map())
+        later('nothing near it changed', 1, do=elsewhere)
+        later('too many game commits ago', 0, 'owed again: it ran', do=elsewhere, times=KEPT_COMMITS + 1)
+        later('as many commits, of models and notes', 1, do=lambda x: x.put('mods/base/models/z.glb', 'z'), times=-KEPT_COMMITS - 1)
+        later('too many hours ago', 0, 'owed again: it ran', do=elsewhere, age=KEPT_HOURS + 1)
+        later("the check's own script changed", 0, 'tools/x.py', do=lambda x: x.put('tools/x.py', SAY + '# more\n'), mine=lambda x: (x.put('a.gd', 'two\n'), x.run('own', 'good', game=False)), short='good',
+              fix=lambda x: os.replace(os.path.join(x.env['OC_VERDICTS'], 'own.json'), os.path.join(x.env['OC_VERDICTS'], 'long.json')))
+        later('only the load check ran on this main', 0, 'no check of the game passed', do=elsewhere, short='load')
+        later('only a self-test ran on this main', 0, 'no check of the game passed', do=elsewhere, short='self')
+        later("only the game's own self-test ran on this main", 0, 'no check of the game passed', do=elsewhere, short='gameself')
+        later('nothing ran on this main', 0, 'no check of the game passed', do=elsewhere, short=None)
+        later('map: another square in, far away, the same difference', 1, do=far, mine=mine, again=mine)
+        later('map: another square in, near', 0, 'near its own squares', do=lambda x: (setattr(x, 'cells', [[1, 1], [31, 2], [2, 1]]), x.map()), mine=mine, again=mine)
+        later('map: a district painted near', 0, 'near its own squares', do=lambda x: (x.row.update({10: 'N'}), x.map()), mine=lambda x: mine(x, [9, 1]), again=lambda x: mine(x, [9, 1]))
+        later('map: this piece is not the same any more', 0, 'did not run on what lands', do=far, mine=mine, again=lambda x: mine(x, [30, 6]))
+        later('map: a pit was dug underneath', 0, 'region.json "earthworks"', do=lambda x: (setattr(x, 'pit', 8), x.map()), mine=mine, again=mine)
+        later('map: core/city.gd moved', 0, 'core/city.gd', do=lambda x: x.put('core/city.gd', 'two\n'), mine=mine, again=mine)
+        later('map: core/square.gd moved', 0, 'core/square.gd', do=lambda x: x.put('core/square.gd', 'two\n'), mine=mine, again=mine)
+        later('map: a block alone, and core/square.gd moved', 0, 'core/square.gd', do=lambda x: x.put('core/square.gd', 'two\n'), mine=lambda x: x.put('mods/base/blocks/b.tscn', 'two\n'))
+        later('map: a model its block uses changed', 0, 'mods/base/models/n.glb', do=lambda x: x.put('mods/base/models/n.glb', 'two'), mine=lambda x: x.put('mods/base/blocks/b.tscn', 'path="res://mods/base/models/n.glb"\n'))
+        x = Made(t, me)
+        mine(x)
+        r = json.load(open(os.path.join(x.w, REGION))); r['cells'].append({'at': [9, 9]}); x.put(REGION, json.dumps(r))
+        x.run('long', 'good')
+        want('map: region.json edited by hand', x.entry(V + '{{PASS long}}'), 0, 'is not what tools/make_region.py writes')
+
+        # what is pushed
+        def pushing(name, go, why='', body=V + '`flight`: {{PASS good}}\n- With the wing off: {{FAIL off}}\n- 12 ms {{RAN num}}', spoil=None, late=None):
+            x = Made(t, me)
+            x.put('a.gd', 'two\n')
+            x.run('good', 'good'); x.run('bad', 'bad'); x.run('off', 'bad', '--zed-off'); x.run('num', 'num', '--time')
+            if late:
+                late(x)
+            want('push: ' + name, x.push(body, spoil), go, why)
+            return x
+        pushing('a true entry', 1)
+        pushing('a red named as red', 1, body=V + '{{RED bad | the furnaces do not glow yet}}')
+        pushing('a run number that is not there', 0, 'no record', spoil=lambda s: re.sub(r'\(run [0-9a-f]{10}', '(run 0123456789', s, count=1))
+        pushing('the verdict changed after it was put in', 0, 'does not say what the run said', spoil=lambda s: s.replace('ZED: FAIL (1) (run', 'ZED: FAIL (0) (run'))
+        pushing('a PASS put in by hand afterwards', 0, 'written by hand', spoil=lambda s: s + '\nZED: PASS\n')
+        pushing('a PASS put into an older entry', 0, 'an older part of the DEVLOG', spoil=lambda s: s.replace('old words', 'old words, ZED: PASS'))
+        pushing('a file changed after the entry was made', 0, 'did not run on what lands', spoil=lambda s: (open(os.path.join(t, f'repo{Made.count}', 'a.gd'), 'w').write('five\n'), s)[1])
+
+        x = Made(t, me)
+        x.put('a.gd', 'two\n'); x.put('b.gd', 'two\n')
+        x.run('good', 'good')
+        old, tag = x.git('rev-parse', 'HEAD'), json.load(open(os.path.join(x.env['OC_VERDICTS'], 'good.json')))['id']
+        log = open(os.path.join(x.w, 'DEVLOG.md'), encoding='utf-8').read()
+        for n, f in ((2, 'b.gd'), (3, 'a.gd')):
+            log += f'\n## Iteration {n} (now): new\n\n{V}ZED: PASS (3) (run {tag})\n'
+            x.put('DEVLOG.md', log)
+            x.git('add', 'DEVLOG.md', f)
+            x.git('commit', '-qm', f'Iteration {n}')
+        r = x.tool('hook', say=f"refs/heads/x {x.git('rev-parse', 'HEAD')} refs/heads/main {old}\n")
+        want('push: two commits together, one run on the whole', (r.returncode, r.stdout + r.stderr[-300:]), 1)
+
+        def hand(x):
+            x.tool('start', x.w, 'byhand')
+            x.put('../h.txt', 'ZED: PASS\n')
+            x.tool('end', x.w, 'byhand', '0', os.path.join(t, 'h.txt'))
+        pushing('a record made by hand', 0, 'recorded by hand', body=V + '{{PASS byhand}}', late=hand)
+    print('VERDICTS: PASS' if not wrong else f'VERDICTS: FAIL ({wrong})')
+    return 1 if wrong else 0
+
+
+def guards():
+    """Every guard taken out alone: the self-test has to end in its own FAIL line, not in a crash."""
+    from concurrent.futures import ThreadPoolExecutor
+    def one(b):
+        r = subprocess.run([sys.executable, '-B', os.path.abspath(__file__), '--selftest', '--break=' + b], capture_output=True, text=True)
+        end = (r.stdout.strip().splitlines() or ['nothing'])[-1]
+        return b, r.returncode == 1 and end.startswith('VERDICTS: FAIL ('), end
+    kept = []
+    with ThreadPoolExecutor(4) as pool:
+        for b, ok, end in pool.map(one, BREAKS):
+            print(f"VERDICTS_GUARDS {'ok' if ok else 'FAIL'}: without '{b}' the self-test says {end}", flush=True)
+            kept += [] if ok else [b]
+    print(f'VERDICTS_GUARDS: PASS ({len(BREAKS)} guards, each missed when it was taken out)' if not kept else f'VERDICTS_GUARDS: FAIL ({len(kept)}: {", ".join(kept)})')
+    return 1 if kept else 0
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a == ['--guards']:
+        sys.exit(guards())
+    if a[:1] == ['--selftest']:
+        sys.exit(selftest(a[1].split('=', 1)[1] if len(a) > 1 else None))
+    if a[:1] == ['run'] and '--' in a and len(a) > 3:
+        sys.exit(run(a[1:]))
+    if a[:1] == ['entry'] and len(a) in (3, 4):
+        sys.exit(entry(*a[1:]))
+    if a == ['hook']:
+        sys.exit(hook(sys.stdin.read()))
+    if a[:1] == ['show'] and len(a) == 2:
+        sys.exit(show(a[1]))
+    if a[:1] == ['start'] and len(a) == 3:
+        sys.exit(start(*a[1:]))
+    if a[:1] == ['end'] and len(a) > 4:
+        sys.exit(end(a[1], a[2], a[3].split(','), a[4:]))
+    print(__doc__)
+    sys.exit(2)
