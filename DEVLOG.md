@@ -86850,6 +86850,8 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Verified on the PC** (main a63d3ac91 with this branch squashed on, before (2); the copy's imports lacked 67 shopfront, sign and pylon models, which touch nothing here): load `LOAD fixed=311 roaming=77`, no SCRIPT ERROR; `--host --foley`: FOLEY_IMPACT, CAR, DOOR and WEAPON PASS, FALL FAIL (1) on F2 asphalt (the clock above); each `--foley-break` fails its own line (car 2, door 6, weapon 5, fall 4); host and guest: every group PASS, `FOLEY_IMPACT guest: PASS` (I4: 12 of 12 impacts, 2 swings and 1 hit); `--hands` with a guest: `HANDS: PASS (25 verdicts)`, "Lambda capture" 0 times; SOUND_FILES PASS; `python tools/sounds.py --godot=...`: `SOUNDS: PASS (370 files, 389 named, 0 faults)`.
 
+**Run on Mark after (2)** (01b0b9f22, a fresh import): `--host --foley` exit 0, all five groups PASS; F2 "a body dropped 6.0 m onto asphalt: { "bodyfall": 1, "bodyfall:hard": 1 }" (heard once), metal 1, grass 1 (one run). `--foley-break=fall`: FOLEY_FALL: FAIL (4), but the process exited 0. **So `tools/foley.gd` now quits 1 when any group fails**, as a check judged by its exit code must.
+
 **Not verified.** FOLEY_FALL after (2): owed, a 2-minute run in the PC's next game turn.
 
 **Version.** not advanced on this branch: the build takes its number at landing.

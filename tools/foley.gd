@@ -408,4 +408,7 @@ func _say(ok: bool, text: String) -> void:
 func _end() -> void:
 	for g: String in fails:
 		print("%s%s: %s" % [g, " guest" if guest else "", "PASS" if int(fails[g]) == 0 else "FAIL (%d)" % int(fails[g])])
-	main.get_tree().quit()
+	var bad := 0
+	for g: String in fails:
+		bad += int(fails[g])
+	main.get_tree().quit(1 if bad > 0 else 0)     # (it quit 0 on a FAIL too: Mark's run of --foley-break=fall, 2026-12-24)
