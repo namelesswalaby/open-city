@@ -13,7 +13,7 @@ const Kinds := preload("res://core/kinds.gd")
 const LOOSE := "_knocked"            # the loose twin's id: "base:sign_knocked"
 const NEAR := 0.06                   # m: a box is a thing's when it stands this close to where the list puts it
 
-static var broke := ""               # --knock-break=rule|back|guest (tools/knock.gd: must FAIL)
+static var broke := ""               # --knock-break=rule|back|guest|box|made (tools/knock.gd: must FAIL)
 var city: Node
 var main: Node
 var told := {"asked": 0, "stopped": 0, "loose": 0, "list_ms_most": 0.0, "swap_ms_most": 0.0}      # for the check
@@ -24,9 +24,6 @@ var _boxes: Dictionary = {}          # kind -> where its boxes' middles are, in 
 func setup(m: Node, c: Node) -> void:
 	main = m
 	city = c
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--knock-break="):
-			broke = a.get_slice("=", 1)
 	main.entities.child_entered_tree.connect(_hear)
 
 
@@ -79,7 +76,7 @@ func _own_met(_rid: RID, other: Node, shape: int, _ours: int) -> void:
 	if other == null or not other is StaticBody3D or not String(other.name).begins_with("Street"):
 		return
 	var t := thing_of(other, shape)
-	if t.is_empty() or not kinds().has(t[1]) or _own_vel.length() < float(Kinds.of("street/" + t[1]).get("loose_at", INF)):
+	if t.is_empty() or not comes_loose(t[1]) or _own_vel.length() < float(Kinds.of("street/" + t[1]).get("loose_at", INF)):
 		return
 	var box = (other as StaticBody3D).shape_owner_get_owner((other as StaticBody3D).shape_find_owner(shape))
 	box.set_deferred("disabled", true)
@@ -108,17 +105,52 @@ func _met(car: Node, other: Node, shape: int) -> void:
 		car._bumped = 0
 
 
-## Every machine, once the mods are read: a hidden prop for each kind that comes loose.
+## Every machine, once the mods are read: a hidden prop for each kind that comes loose. A street kind's file
+## does not say which mod it is from; its id does. (Asked of the file, the folder was "" and the model was
+## not found: from 0.1.963 a knocked sign was a grey box, 1 m each way.) A kind whose model is not there gets
+## none, is said once, and stays standing: never a stand-in box in the road.
 static func add_props() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--knock-break="):
+			broke = a.get_slice("=", 1)
 	for id: String in kinds():
 		var from: Dictionary = Mods.data("street").get(id, {})
 		if from.is_empty() or Mods.defs.has(id + LOOSE):
 			continue
 		var rec: Dictionary = Kinds.of("street/" + id)
-		var def := {"id": id + LOOSE, "kind": "prop", "hidden": true, "mod": from.get("mod", ""), "mod_dir": from.get("mod_dir", ""),
-			"name": from.get("name", id), "model": from.get("model", ""), "mass": rec.get("mass", 10.0), "made_of": rec.get("made_of", ""),
+		var mod := id.get_slice(":", 0)
+		var dir: String = Mods.dir_of(mod)
+		var model := str(from.get("model", ""))
+		if model.contains(":"):               # (another mod's, as the street draws it: core/square.gd, model_path)
+			dir = Mods.dir_of(model.get_slice(":", 0))
+			model = model.get_slice(":", 1)
+		if broke == "box":
+			dir = ""
+		elif model == "" or dir == "" or not FileAccess.file_exists(dir.path_join(model)):
+			_cannot(id, "its model %s is not there" % str(from.get("model", "(none named)")))
+			continue
+		var def := {"id": id + LOOSE, "kind": "prop", "hidden": true, "mod": mod, "mod_dir": dir,
+			"name": from.get("name", id), "model": model, "mass": rec.get("mass", 10.0), "made_of": rec.get("made_of", ""),
 			"seen_to": from.get("seen_to", 0.0), "grabbable": float(rec.get("mass", 10.0)) <= 30.0}
 		Mods.defs[id + LOOSE] = def
+
+
+static var cannot := {}              # kind -> why it does not come loose though it is on the list
+
+static func _cannot(id: String, why: String) -> void:
+	if not cannot.has(id):
+		cannot[id] = why
+		push_error("%s cannot be knocked loose: %s. It stays standing." % [id, why])
+
+
+## Is this kind on the list, and can its loose one be made?
+func comes_loose(id: String) -> bool:
+	if not kinds().has(id) or not Mods.defs.has(id + LOOSE):
+		return false
+	if city.street_mesh(id) == null:       # (the file is there and cannot be read: nothing of it is drawn standing either)
+		_cannot(id, "its model cannot be read")
+		return false
+	return true
 
 
 static func kinds() -> Array:
@@ -197,7 +229,7 @@ func touched(car: RigidBody3D, body: Node, shape: int, vel: Vector3, by: int):
 	if not multiplayer.is_server() or broke == "rule":
 		return null
 	var t := thing_of(body, shape)
-	if t.is_empty() or not kinds().has(t[1]) or city.broken_things.has(t[0]):
+	if t.is_empty() or city.broken_things.has(t[0]) or not comes_loose(t[1]):
 		return null
 	told["asked"] += 1
 	var rec: Dictionary = Kinds.of("street/" + t[1])

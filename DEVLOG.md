@@ -87445,6 +87445,44 @@ New check `tools/gate_leaf.gd` and `.tscn` (sweep `gate_leaf`; catalog line): G1
 
 **Backlog.** Roofs in Oxgate that are still off their solid: the batch house's bins are round cones drawn over ten-sided ones (5 to 9 cm), and the thin chutes from its lift have no solid. The second college's main hall has its parapet's cap 16 cm over the solid and the cap of its stair hut 30 cm. Neither is in the roof check yet.
 
+## Iteration 1095 (2026-12-23 22:52): a knocked sign lies there as the sign, not as a grey box (mends Iteration 1083)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.972
+
+**What a player sees.** Knock a sign post down and the sign itself tumbles off and lies on the pavement. **Since 0.1.963 (Iteration 1083) it was a plain
+grey box, 1 m each way, drawn and solid, in the road.** That entry said it "lies there as a loose thing"; it did not say as what, and nobody had looked at a picture.
+
+**The cause.** The loose one is made from the sign's own file, and `core/knock.gd` asked that file which mod's folder its model is in. A file in
+`mods/*/street/` does not say (only props, vehicles and people get their folder written on them), so the folder was empty, the model was not found and
+`core/prop.gd` drew what it draws for a prop with no model: a box. The check of 1083 asked for the place, the number, the mass and the speed, never what it looked like.
+
+**What changed.**
+- `core/knock.gd`: the folder is read from the kind's id ("base:sign").
+- **A kind whose model is not there gets no loose one (E):** nothing is made, the thing stays standing and stops the car as before, and one error line names
+  the kind. Never a stand-in box in the road. A guest's own car does not pass through it either: both ask the same function.
+- `tools/knock.gd`: **K12** holds the loose one of every kind in `mods/base/knocked/`, on the host and on the guest, against its own model file: solid at its
+  size, drawn at its size and with as many corners. **K13**: with its model missing nothing is made, it stands, and it is said once. `--knock-picture` takes two pictures, in a window.
+
+**The same miss elsewhere.** Every place that reads a mod's folder off a record was looked at (`mod_dir` and `mod`, all of `core/`):
+- Sound: props, vehicles, people (`mod_loader.gd` writes it on them), weapons (`combat.gd` writes its own), the weapon a person draws, posters, figures, homes. The bench a car takes along (Iteration 1081) makes nothing new: it lets go the bench that is there.
+- Found, no player sees it today: **a mod's own material sound**. `core/knock.gd` looks for it in the base game's folder, so it is silent. Mended next, in a commit of its own.
+- Found, not mended: **a mod's own map or block**. Neither carries its folder, so a model it names plainly ("models/x.glb") is looked for in the base
+  game's; written "itsmod:models/x.glb" it is found. The one map a mod here brings (`mods/example`) names no model. Writing the folder on a map could make kept squares stale, so it is asked first.
+
+**Verified.** Shown to fail first on main as it was, four lines on the host and the guest: solid and drawn 1.0 x 1.0 x 1.0 m with 24 corners, the sign's model 0.6 x 2.82 x 0.1 m with 164.
+Now both are 0.6 x 2.82 x 0.1 m with 164, on both machines: `KNOCK: PASS`, `KNOCK guest: PASS`, all of 1083's checks among them with the sign its true shape.
+Made faults, all FAIL: `box` (K12), `made` (a loose one after all with no model: K13), `rule`, `back` (the guest's own fault, `guest`, was not run again). The picture was looked at: two signs lying on the pavement, in the shape and colour of the ones that stood.
+Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Found on the way, not mended here.** In the runs without a guest K2 is red (three of three): the car at 2 m/s
+stands against the post and its list of touches names only the ground, so the post is never heard. With a guest, as the sweep runs it, K2 passed each time. A car reports 16
+touches at the most; that they are all the ground's is the likely cause, not yet measured on the sign. At speed it would mean a car now and then stopped dead by a post it should take down. Next, with a check of its own.
+
+**Not verified.** Windows; the sound, by ear. The picture is this Mac's; a look is judged on the Windows PC.
+
+**Backlog.** The touch not heard; the mod's material sound; then the bin (B02), which was waiting on this; then B03.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

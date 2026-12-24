@@ -281,7 +281,8 @@ which the guest moves itself and the host follows. Added:
   nothing and its box taken off), and the host spawns its loose twin where it stood with the car's
   speed: an ordinary entity, so guests get it from the spawner and see a puppet. **The twin is not a
   second file**: `core/prop.gd` is set up from the street thing's own file (its model, the bounds of
-  its `solid`, its estimated mass). To find which thing a car or a bullet touched without a body
+  its `solid`, its estimated mass). A kind whose model is not there gets no twin: it stays standing, one
+  error line names it, and no stand-in box is ever made. To find which thing a car or a bullet touched without a body
   each, the box each thing already has on its block's body (`_stand_street_things` makes one
   `CollisionShape3D` a box) is matched by its place with the square's own list, which gives the key: nothing
   is written on the box, so no kept square goes stale. No new bodies.

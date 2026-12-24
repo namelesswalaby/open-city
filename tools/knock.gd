@@ -4,6 +4,7 @@ extends Node
 ##     -- --host --knock --knock-count      counts only: the anchored things on each square of the map, by kind
 ##     -- --host --knock --knock-cost       in a window: the frame in which 1, and in which 10, are knocked loose at once, five times each
 ##     -- --join=127.0.0.1 --knock=guest      (start it when the host has said K4 to see what a late joiner sees; its K6 line says which it was)
+##     -- --host --knock --knock-picture    in a window: one standing and the same one knocked down, saved in .test/knock_pics/
 ##   K0 the kind is on the list, has a speed it comes loose at, and has a loose twin of its own mass;
 ##   K1 three of them with a clear run, on squares that have been kept in their files first;
 ##   K2 a car at 2 m/s runs into one: it stands, and the car is stopped;
@@ -13,8 +14,11 @@ extends Node
 ##   K7 of the two that stand closest together on the whole map only the one meant is told and taken, and no box near them is told as another thing;
 ##   K8 of two people 6 m off, both look round or step back;
 ##   K6 a guest who joins with one already down sees it gone, and the loose one where the host has it;
+##   K12 the loose one of every kind on the list is the thing itself, drawn and solid as its own model is, on the host and on a guest;
+##   K13 with its model missing nothing is made: it stands, stops the car, and one error line names it;
 ##   K9 a guest at the wheel knocks one down and drives on.
-## Made faults: --knock-break=rule (everything stops the car, as until 2026-12-23), --knock-break=back (it stands again when its square is built again);
+## Made faults: --knock-break=rule (everything stops the car, as until 2026-12-23), --knock-break=back (it stands again when its square is built again),
+## --knock-break=box (the loose one is a stand-in box, as from 0.1.963 until this was found: K12), --knock-break=made (one is made for the kind with no model: K13);
 ## on the guest --knock-break=guest (its own car waits for the host's word against the post: K9).
 ## Ends with KNOCK: PASS or FAIL (the guest: KNOCK guest: PASS or FAIL).
 
@@ -60,6 +64,9 @@ func run(m: Node) -> void:
 	if not _say(runs.size() >= 3, "K1 %d of them with a clear run of %.1f m" % [runs.size(), RUN]):
 		_end()
 		return
+	if OS.get_cmdline_user_args().has("--knock-picture"):
+		await _picture(runs[1])
+		return
 	var slow: Array = runs[0]
 	var fast: Array = runs[1]
 	var a := await _drive(slow, 2.0, 0.6, true)
@@ -81,6 +88,8 @@ func run(m: Node) -> void:
 	var ones: Array = twins.filter(func(e): return str(e.get_meta("data", {}).get("knocked", "")) == fast[0])
 	_say(b["through"] and b["kept"] > 0.9 and b["hurt"] < 1.0 and not _stands(fast) and city.broken_things.has(fast[0]) and ones.size() == 1 and lies < 40.0,
 		"K3 at 10 m/s: went past %s with %.0f%% of its speed, hurt %.1f; its box stands %s, everyone told %s, %d loose one(s), %.1f m from where it stood" % [b["through"], b["kept"] * 100.0, b["hurt"], _stands(fast), city.broken_things.has(fast[0]), ones.size(), lies])
+	if not ones.is_empty():
+		_own_shape(ones[0], kind, ", knocked down by that car,")
 	print("KNOCK note: K3 step by step: %s" % [b["log"]])
 	print("KNOCK note: everything knocked down so far: %s" % [city.knock.told.get("log", [])])
 	_say(b["after"] > 4.0, "K3 and it rolls on: %.1f m/s one second after the touch (nobody at its wheel), %.1f m past" % [b["after"], b["past"]])
@@ -132,6 +141,8 @@ func run(m: Node) -> void:
 	else:
 		_say(false, "K5 not asked: nothing came loose")
 	await _close_pair()
+	await _one_of_each(fast[2].origin)
+	await _no_model(runs[2])
 	if OS.get_cmdline_user_args().has("--knock-alone"):
 		print("KNOCK note: K6, the guest's half, NOT RUN (--knock-alone): unknown, not a pass")
 		_end()
@@ -257,6 +268,12 @@ func _guest() -> void:
 	_say(not one.is_empty() and city.is_loaded(k) and not _stands(one) and city.broken_things.has(told["key"]),
 		"K6 its square is built here and it does not stand (box here %s); it was down before this one joined: %s" % [_stands(one) if not one.is_empty() else "not found", at_join.has(told["key"])])
 	_say(off < 0.5, "K6 the loose one lies %.2f m from where the host has it" % off)
+	for tw in _twins():
+		if str(tw.get_meta("data", {}).get("knocked", "")) == told["key"]:
+			_own_shape(tw, kind, ", knocked down by the host's car, here")
+	for id: String in Knock.kinds():
+		var found: Array = main.entities.get_children().filter(func(e): return str(e.get("def_id")) == id + Knock.LOOSE and str(e.get_meta("data", {}).get("knocked", "")) == "")
+		_own_shape(found[0] if not found.is_empty() else null, id, " here")
 	await _guest_drives(told["drive"])
 	_end()
 
@@ -309,6 +326,40 @@ func _guest_drives(to: Dictionary) -> void:
 	me.auto_drive = null
 	print("KNOCK guest note: K9 step by step: %s" % [trace])
 	_say(me.vehicle == car and gone_at > 0.0 and past >= 4.0 and least > before * 0.8, "K9 the guest at the wheel: at %.1f m/s, the sign gone here %.2f s after the touch, the least speed felt %.1f m/s, %.1f m past it" % [before, gone_at - met_at, least, past])
+
+
+## In a window: one standing, then knocked down by a car and lying there. .test/knock_pics/.
+func _picture(one: Array) -> void:
+	if DisplayServer.get_name() == "headless":
+		print("KNOCK pictures: none (headless)")
+		get_tree().quit()
+		return
+	var dir := ProjectSettings.globalize_path("res://.test/knock_pics")
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	var cam := Camera3D.new()
+	cam.fov = 55.0
+	main.add_child(cam)
+	me.visible = false
+	var side: Vector3 = Vector3.UP.cross(one[4])
+	for shot in ["standing", "knocked"]:
+		var at: Vector3 = one[2].origin
+		if shot == "knocked":
+			var d := await _drive(one, 10.0, 4.0)
+			await _wait(3.0)
+			for t in _twins():
+				if str(t.get_meta("data", {}).get("knocked", "")) == one[0]:
+					at = t.global_position
+			print("KNOCK picture: the car went past %s with %.0f%% of its speed; the thing lies %.1f m from where it stood" % [d["through"], d["kept"] * 100.0, at.distance_to(one[2].origin)])
+		cam.look_at_from_position(_land(at - one[4] * 3.4 + side * 2.2) + Vector3.UP * 1.9, at + Vector3.UP * (1.2 if shot == "standing" else 0.1), Vector3.UP)
+		cam.current = true
+		await _wait(3.0)
+		await RenderingServer.frame_post_draw
+		var err := get_viewport().get_texture().get_image().save_png(dir.path_join("%s_%s.png" % [kind.get_slice(":", 1), shot]))
+		print("KNOCK picture %s: %s" % [shot, "saved" if err == OK else "NOT SAVED (%d)" % err])
+	get_tree().quit()
 
 
 func _count() -> void:
@@ -523,6 +574,84 @@ func _be(at: Vector3, k: Vector2i) -> void:
 		await _wait(0.25)
 		t += 0.25
 	await _wait(1.0)
+
+
+## K12: every kind on the list, not only the one this run drives at: its loose one is the thing itself, against the
+## thing's own model file as this check reads it: solid at its size, drawn with its surfaces, on its mass.
+func _own_shape(e: Node, id: String, where: String) -> void:
+	var def: Dictionary = Mods.data("street").get(id, {})
+	var file: Node3D = Mods.model(Mods.dir_of(id.get_slice(":", 0)).path_join(str(def.get("model", ""))))
+	if file == null or e == null:
+		_say(false, "K12 %s%s: %s" % [id, where, "no loose one is here" if e == null else "its model file cannot be read"])
+		return
+	var want := _drawn(file)
+	var got := _drawn(e)
+	file.free()
+	var solid := Vector3.ZERO
+	for c in e.get_children():
+		if c is CollisionShape3D and c.shape is BoxShape3D:
+			solid = (c.shape as BoxShape3D).size
+	_say(want[1] > 0 and solid.distance_to(want[0]) < 0.02 and got[0].distance_to(want[0]) < 0.02 and got[1] == want[1],
+		"K12 %s%s is the thing itself: solid %s m, drawn %s m with %d corners; its model %s m with %d" % [id, where, solid.snappedf(0.01), got[0].snappedf(0.01), got[1], want[0].snappedf(0.01), want[1]])
+
+
+## K13: a kind whose model is not there: no loose one, no box; the thing stands and stops the car, and it is said once.
+func _no_model(one: Array) -> void:
+	await _be(one[2].origin - one[4] * 9.2, one[3])
+	var def: Dictionary = Mods.data("street")[kind]
+	var was := str(def["model"])
+	var had: Dictionary = Mods.defs[kind + Knock.LOOSE]
+	var others: Dictionary = Knock.cannot.duplicate()
+	if not OS.get_cmdline_user_args().has("--knock-break=made"):     # (made fault: it is there after all, so it does come loose)
+		Mods.defs.erase(kind + Knock.LOOSE)
+		def["model"] = "models/not_there.glb"
+	Knock.add_props()
+	Knock.add_props()
+	var none := not Mods.defs.has(kind + Knock.LOOSE)
+	var props: int = _twins().size()
+	var a := await _drive(one, 10.0, 2.0, true)
+	var more: int = _twins().size() - props
+	var why := str(Knock.cannot.get(kind, ""))
+	def["model"] = was
+	Knock.cannot = others
+	Mods.defs[kind + Knock.LOOSE] = had
+	_say(none and _stands(one) and not city.broken_things.has(one[0]) and not a["through"] and more == 0 and why.contains("not_there.glb"),
+		"K13 with its model missing a car at 10 m/s knocks nothing loose: it stands %s, went past %s, %d loose ones made, and it is said: %s" % [_stands(one), a["through"], more, why])
+
+
+## [the size of all that is drawn under a node, in its own metres, and how many corners].
+func _drawn(top: Node) -> Array:
+	var box := AABB()
+	var corners := 0
+	var all: Array = top.find_children("*", "MeshInstance3D", true, false)
+	if top is MeshInstance3D:
+		all.append(top)
+	for mi: MeshInstance3D in all:
+		var x := Transform3D()
+		var n: Node = mi
+		while n != top and n is Node3D:
+			x = (n as Node3D).transform * x
+			n = n.get_parent()
+		var b: AABB = x * mi.mesh.get_aabb()
+		box = b if corners == 0 else box.merge(b)
+		for i in mi.mesh.get_surface_count():
+			corners += mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX].size()
+	return [box.size, corners]
+
+
+## Host: one of each kind on the list, held still over the street, for both halves to look at.
+func _one_of_each(at: Vector3) -> void:
+	var ids: Array = Knock.kinds()
+	var here := {}
+	for i in ids.size():
+		var e: Node = main.spawn_entity({"id": str(ids[i]) + Knock.LOOSE, "xform": Transform3D(Basis(), at + Vector3(i * 3.0, 14.0, 0)), "transient": true}) if Mods.defs.has(str(ids[i]) + Knock.LOOSE) else null
+		if e is RigidBody3D:
+			e.freeze = true
+		here[ids[i]] = e
+	await _wait(0.3)
+	for id: String in ids:
+		_own_shape(here[id], id, "")
+	_say(not ids.is_empty(), "K12 all %d kinds on the list looked at" % ids.size())
 
 
 func _gone(k: Vector2i) -> bool:
