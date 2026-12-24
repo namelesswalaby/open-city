@@ -1,11 +1,11 @@
 {
   "model": "branches_r2",
   "file": "mods/base/models/branches_r2.glb",
-  "bytes": 399548,
-  "blender": "5.3.1",
-  "built": "2026-12-16",
-  "build_seconds": 0.04,
-  "triangles": 6744,
+  "bytes": 417692,
+  "blender": "5.3.0",
+  "built": "2026-12-24",
+  "build_seconds": 0.03,
+  "triangles": 7080,
   "size_m": [
     119.5,
     120.0,
@@ -68,7 +68,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 624,
+      "triangles": 960,
       "roles": [
         "stone"
       ]

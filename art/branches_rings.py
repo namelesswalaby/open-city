@@ -70,8 +70,8 @@ def gallery_ring(r, school=False):
             if not lawn:
                 # Finish the exposed fascia below the next walk, leaving
                 # the open air between rail and ceiling unobstructed.
-                def band_face(x,u,a,b,lo,hi,role):
-                    box(x,u,*sorted((end*a,end*b)),lo,hi,role)
+                def band_face(x,u,a,b,lo,hi,role,hit=False):
+                    box(x,u,*sorted((end*a,end*b)),lo,hi,role,hit)
                 band_face(0,w,39.925,40,H+.04,H+.91,"oak")
                 band_face(0,w,39.88,40,H+.91,H+1.01,"brass")
                 band_face(0,w,39.86,40,H+1.01,STOREY,"green")
@@ -79,8 +79,10 @@ def gallery_ring(r, school=False):
                     band_face(i-2.88,i+2.88,39.87,39.925,H+.15,H+.79,"walnut")
                     if (i//6+r+side*end)%3==0:
                         continue
-                    band_face(i-1.97,i+1.97,39.46,40,.20,.61,"tile")
-                    band_face(i-2,i+2,39.43,40,.61,.66,"brass")
+                    # The window box hangs outside the rail, over the drop: solid,
+                    # so it holds whoever gets over to it.
+                    band_face(i-1.97,i+1.97,39.46,40,.20,.61,"tile",True)
+                    band_face(i-2,i+2,39.43,40,.61,.66,"brass",True)
                     for j in range(6):
                         x = side*(i+(j-2.5)*.63)
                         h = .77+.09*((j*7+i+end)%4)

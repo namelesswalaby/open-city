@@ -2,9 +2,9 @@
   "model": "branches_gallery_base",
   "file": "mods/base/models/branches_gallery_base.glb",
   "bytes": 768744,
-  "blender": "5.3.1",
-  "built": "2026-12-16",
-  "build_seconds": 0.46,
+  "blender": "5.3.0",
+  "built": "2026-12-24",
+  "build_seconds": 0.55,
   "triangles": 14064,
   "size_m": [
     169.22,

@@ -2,9 +2,9 @@
   "model": "branches_cores",
   "file": "mods/base/models/branches_cores.glb",
   "bytes": 2528844,
-  "blender": "5.3.1",
-  "built": "2026-12-16",
-  "build_seconds": 0.15,
+  "blender": "5.3.0",
+  "built": "2026-12-24",
+  "build_seconds": 0.28,
   "triangles": 46488,
   "size_m": [
     13.04,
