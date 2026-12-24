@@ -70,11 +70,11 @@ LOOK_TEXT = """  "country_kit_bridge": {
   },"""
 
 # The kits (their numbers from the models' own bounds, art/data/kit_*.json): `half` the abutments' distance from the span's middle,
-# `pier` the piers', `under` the deck's top down to the lowest steel hung over the channel, `road_half` the road's half width.
+# `pier` the piers' (only a bound for where to look: the clear width is read from the model), `road_half` the road's half width (the old `under`, a hand-read lowest steel, is gone: the clearance is read from the mesh).
 KITS = {
-    "kit_bridge_road_130": {"half": 65.0, "pier": 30.0, "under": 1.79, "road_half": 3.8},
-    "kit_bridge_road_180": {"half": 90.0, "pier": 35.0, "under": 2.54, "road_half": 3.8},
-    "kit_bridge_road_300": {"half": 150.0, "pier": 35.0, "under": 9.48, "road_half": 3.8},
+    "kit_bridge_road_130": {"half": 65.0, "pier": 30.0, "road_half": 3.8},
+    "kit_bridge_road_180": {"half": 90.0, "pier": 35.0, "road_half": 3.8},
+    "kit_bridge_road_300": {"half": 150.0, "pier": 35.0, "road_half": 3.8},
 }
 # One row for each bridge placed, in the order the arm is dug. `axis` is 0 for a road that runs along x, 1 along z; `ends` the road's
 # two end corners along it (the arm generator's ROADS, clear of the banks); `bank_to_bank` the cut's width top to top (the ring's
