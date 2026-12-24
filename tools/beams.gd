@@ -92,7 +92,7 @@ func _end() -> void:
 	var until := Time.get_ticks_msec() + 60000
 	while who == "host" and not multiplayer.get_peers().is_empty() and Time.get_ticks_msec() < until:
 		await _wait(0.5)
-	main.quit_quietly()
+	main.quit_quietly(0 if fails.is_empty() else 1)
 
 
 ## The four in STAND's order, by where they stand, once their lights are on.

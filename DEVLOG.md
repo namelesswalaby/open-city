@@ -90850,6 +90850,32 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 
 **Backlog.** `--bodyhealth` should exit 1 when it prints FAIL, as `tools/beams.gd` does in the stash. Set aside in the stash "aside_20261224", not part of this and not verified here: a 3D-resolution option (`core/options.gd`), the crash bus in `core/knock.gd`, the `beams.gd` exit code, and synthesised footstep swaps (`steps.json`, `recordings.json`, `docs/credits.md`).
 
+## Windows 784 (2026-12-24 15:39): The headlight-beam and body-health checks exit 1 when they fail
+
+*Written by Claude, on the PC.*
+
+**What was wrong.** `tools/beams.gd` and `tools/body_health.gd` printed their failure line and then quit with exit code 0, so anything that reads only the exit code took a red run for a good one. Both were run that way before the change, each with a made fault in: each printed its failure line and exited 0.
+
+**What changed.**
+- `tools/beams.gd`: quits with exit code 1 when its list of failures is not empty, on the host and on the guest.
+- `tools/body_health.gd`: the same for all three modes. The host of each quits 1 when a line fails or no guest comes; the guest halves quit 1 when their own verdict fails or they never get a player.
+
+**Checks changed.** Stricter. What each line asks is as it was; only the exit code is new.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 38108b7e2a)
+- `beams`, host and guest: BEAMS: PASS (run 6c1592f529)
+- With the made fault, exit code 1 from host and guest: BEAMS: FAIL (the shot car's headlight_r is dark; base:sedan 1 went dark with another car's lamp; base:police_car 2 went dark with another car's lamp; base:motorcycle 3 went dark with another car's lamp) (run 2302a5eaa4, made fault --beams-break=town --beams-break=town)
+- `body_health`: BODYHEALTH: PASS (run b78ae9e43c)
+- With the made fault, exit code 1: BODYHEALTH: FAIL (2) (run 19642aad8e, made fault --bodyhealth-break=unbound)
+- `body_health_guest`: BODYHEALTH: PASS (run 3ae78ccc15)
+- With the made fault, exit code 1 from the host: BODYHEALTH: FAIL (5) (run 7d7439963a, made fault --bodyhealth-break=unshared --bodyhealth-break=unshared)
+- `body_health_partner`: BODYHEALTH_PARTNER: PASS (run fe3a7d1538)
+
+**Not verified.** The made fault of the partner mode (`--bodyhealth-break=once`) was not run. A guest still waiting when the host leaves is closed by `core/main.gd` with exit code 0 and prints no verdict of its own, as in the run with `unshared` above; the host's exit code is what carries that run.
+
+**Backlog.** The rest of the stash "aside_20261224" (a 3D-resolution option in `core/options.gd`, the crash bus in `core/knock.gd`, synthesised footstep swaps) is still set aside and not verified. From the Windows 782 review, in order: getting into a street chase's police car deletes it; a climb is not cancelled by a knock-down; a full disk can replace the save with a cut-off one; Tag's walking speed stays after leaving Tag.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

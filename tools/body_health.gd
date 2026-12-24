@@ -148,7 +148,7 @@ func run(m: Node, mode: String = "") -> void:
 	_whose_rule()
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(0.5)
-	main.quit_quietly()
+	main.quit_quietly(0 if failed == 0 else 1)
 
 
 func _opened_wound() -> void:
@@ -305,7 +305,7 @@ func _host_partner() -> void:
 	await _wait(1.0)
 	print("BODYHEALTH_PARTNER: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(1.0)
-	main.quit_quietly()
+	main.quit_quietly(0 if failed == 0 else 1)
 
 
 func _officer(x: float, z: float) -> Node3D:
@@ -508,7 +508,7 @@ func _guest_partner() -> void:
 		await _wait(0.5)
 		waited += 0.5
 	if main.local_player() == null:
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 	_stage()
 	var seen := {}
@@ -529,7 +529,7 @@ func _guest_partner() -> void:
 	var ok: bool = seen.get("gone", {}).values() == [true, true, true] and seen.get("nobody", {}).values() == [true, true, true] and seen.get("stays", {}).values() == [true, false, false]
 	print("BODYHEALTH_PARTNER guest: %s" % ("PASS" if ok else "FAIL"))
 	await _wait(3.0)
-	get_tree().quit()
+	get_tree().quit(0 if ok else 1)
 
 
 # --- =guest -------------------------------------------------------------------------------------
@@ -549,7 +549,7 @@ func _host_of_guest() -> void:
 	_say(guest != null, "a guest joined (%.0f s)" % waited)
 	if guest == null:
 		print("BODYHEALTH: FAIL")
-		main.quit_quietly()
+		main.quit_quietly(1)
 		return
 	await _wait(3.0)
 	_stage()
@@ -595,7 +595,7 @@ func _host_of_guest() -> void:
 	await _wait(1.0)
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(1.0)
-	main.quit_quietly()
+	main.quit_quietly(0 if failed == 0 else 1)
 
 
 ## Host: one player is laid open at the hip (and has a forearm off, with `stump`) and cut with a knife, the other
@@ -734,7 +734,7 @@ func _guest() -> void:
 		waited += 0.5
 	me = main.local_player()
 	if me == null:
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 	_stage()
 	var own := multiplayer.get_unique_id()
@@ -782,4 +782,4 @@ func _guest() -> void:
 	ok = ok and opened and not died
 	print("BODYHEALTH guest: %s" % ("PASS" if ok else "FAIL"))
 	await _wait(3.0)
-	get_tree().quit()
+	get_tree().quit(0 if ok else 1)
