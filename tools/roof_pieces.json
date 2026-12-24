@@ -101,7 +101,14 @@
    "the lobby's roof": [-0.78, 16.4, 10.96],
    "the hall's roof": [-0.78, 15.86, -6.6],
    "the hall's back coping": [-11.26, 15.84, -17.27],
-   "the marquee": [-0.47, 5.81, 19.23]
+   "the marquee": [-0.47, 5.81, 19.23],
+   "the marquee's brass rim, front": [-0.07, 5.61, 21.2],
+   "the marquee's brass rim, east side": [8.36, 5.61, 19.3],
+   "the marquee's brass rim, west side": [-8.36, 5.61, 19.3],
+   "the marquee's lower brass rim": [-0.07, 3.73, 21.2, "under"],
+   "the upright sign's brass cap": [-0.07, 18.1, 19.5],
+   "the upright sign's red crown, front": [-0.07, 18.81, 19.0],
+   "the upright sign's red crown, back": [-0.07, 18.81, 17.9]
   }},
  {"models": ["oxgate_mall"],
   "pieces": {

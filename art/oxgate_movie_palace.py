@@ -89,7 +89,7 @@ def build():
     # Auditorium solid mass (behind the walkable lobby; z = -17.50 .. +5.40, y = 0.08 .. 15.60)
     aud_d = LOBBY_BACK_Z - N       # 22.90 m
     b.box((0.0, (FLOOR_Y + AUD_TOP_Y) / 2, (N + LOBBY_BACK_Z) / 2), (WX, AUD_TOP_Y - FLOOR_Y, aud_d), m["brick"], solid=True)
-    b.box((0.0, AUD_TOP_Y + 0.14, (N + LOBBY_BACK_Z) / 2), (WX - 0.80, 0.24, aud_d - 0.80), m["roof"], solid=True)
+    b.box((0.0, AUD_TOP_Y + 0.13, (N + LOBBY_BACK_Z) / 2), (WX - 0.80, 0.26, aud_d - 0.80), m["roof"], solid=True)
     # Brick side-wall pilasters & fire exit doors along East and West auditorium walls
     for sgn, xf in ((-1, W), (1, E)):
         for pz in (-15.0, -10.5, -6.0, -1.5, 3.0):
@@ -185,8 +185,8 @@ def build():
     b.slab(marq_poly, MARQ_Y0, MARQ_Y1, m["crimson"], solid=True)
     # Top and bottom projecting brass & teal Art Deco marquee cornice trims
     marq_trim = [(-9.60, S), (-7.18, S + 3.74), (7.18, S + 3.74), (9.60, S)]
-    b.slab(marq_trim, MARQ_Y0 - 0.10, MARQ_Y0 + 0.18, m["brass"])
-    b.slab(marq_trim, MARQ_Y1 - 0.18, MARQ_Y1 + 0.16, m["brass"])
+    b.slab(marq_trim, MARQ_Y0 - 0.10, MARQ_Y0 + 0.18, m["brass"], solid=True)
+    b.slab(marq_trim, MARQ_Y1 - 0.18, MARQ_Y1 + 0.16, m["brass"], solid=True)
     b.slab([(-9.48, S), (-7.06, S + 3.64), (7.06, S + 3.64), (9.48, S)], MARQ_Y1 + 0.16, MARQ_Y1 + 0.36, m["teal"], solid=True)
     # BLANK cream backlit marquee readerboard panels: front face + left & right angled side faces!
     b.box((0.0, (MARQ_Y0 + MARQ_Y1) / 2, S + 3.63), (12.80, 1.28, 0.08), m["sign_panel"])
@@ -208,8 +208,8 @@ def build():
     b.box((0.0, 11.70, S + 1.10), (0.64, 12.00, 2.20), m["teal"], solid=True)
     b.box((0.0, 11.70, S + 1.10), (0.72, 10.60, 1.56), m["sign_panel"])
     b.box((0.0, 11.70, S + 2.24), (0.78, 12.20, 0.18), m["brass"])
-    b.box((0.0, 17.85, S + 1.10), (0.84, 0.50, 2.36), m["brass"])
-    b.box((0.0, 18.45, S + 0.95), (0.62, 0.72, 1.60), m["crimson"])
+    b.box((0.0, 17.85, S + 1.10), (0.84, 0.50, 2.36), m["brass"], solid=True)
+    b.box((0.0, 18.45, S + 0.95), (0.62, 0.72, 1.60), m["crimson"], solid=True)
 
     # --- Upper Art Deco Terracotta Front Facade (+Z = +17.50, y = 5.60 .. 18.60 m) ---
     # Full front decorative skin (recessed windows sit proudly in front of backing wall at z = S - 0.25)
