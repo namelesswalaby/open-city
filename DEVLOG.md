@@ -86154,6 +86154,28 @@ with the oldest file gone (neither stricter nor looser). L15 is as it was.
 **Backlog**, after this:
 - The other `make_oxgate_*` makers still on their own writes, one at a time, with a line in MAKERS each.
 
+## Iteration 1049 (2026-12-23 19:42): a car or a helicopter asked for from the spawn menu goes on the nearest clear ground, and is no longer refused in an open street
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.939
+
+**What was wrong.** A car or a helicopter asked for from the spawn menu sometimes did not appear: the host refused it with "No room" though there was room close by. The menu asks 4 m ahead when the aim hits nothing. A helicopter's blades reach further than that, so its place was always over the asker, and it was refused in an empty street. A car was refused for one lamp post, a kerb or a wall ahead, because the host only stepped its place back towards the asker. Measured at the city's start, 25 places times 8 headings: a sedan was given a place in 159 of 200, a helicopter in 3 of 200. Where a player starts is drawn at random within 2 m, so `padplay` passed or failed by the draw.
+
+**What changed.**
+- `core/vehicle.gd`: a new `find_near`. When the place asked for is within 12 m of the asker and has no room, the nearest clear ground round them is looked for: ahead first, then to the sides, last behind. Each place gets `find_spot`'s own verdict (`find_spot` is not changed), the ground must be within 1.5 m of the asker's height, and nothing may stand between, so never through a wall. The same 200 asks: 200 sedans, 200 helicopters.
+- `core/main.gd` `request_spawn`: uses it, for host and guest alike. If the vehicle is not in front, the asker is told: "No room ahead: the Sedan is beside you." (or "behind you") (E). With no room anywhere near, the refusal is as before.
+- `tools/radio.gd`: its "no car" was the same refusal (7 of the 25 places). It also took the nearest sedan, which could be the town's parked one: that is theft, and the police took the driver out part way through. It now takes only the car it asked for.
+
+**Checks.** `padplay` is as strict as before, and prints what the player is told. `spawn_spot` and `guestspot` each had one line that asked for a refusal where there was room close by (a Borg at the asker's own feet). That line now wants it made, once, clear of them, with the line told; the refusal is asked for in a pen 5 m across instead (`spawn_spot`'s second refusal, asked for the same way, now asks for the boxed-in helicopter). New in both: a helicopter as the menu asks for it. New in `spawn_spot`: a sedan with a lamp post ahead, and with a long wall ahead. New made faults: `--spawn-break=near` (as before this change) and `--spawn-break=through` (a wall between is not looked for).
+
+**Verified (Mac, headless).** LOAD fixed=311 roaming=77. `padplay` PASS 10 times out of 10 with the change, 5 of them in a row on one build (31 verdicts each), and FAIL with `--spawn-break=near`, its log showing both refusals. `spawn_spot` PASS, and its eleven made faults FAIL. `guestspot` (host and guest) PASS, and its three made faults FAIL. `debughelp` (host and guest) PASS, and FAIL with `--spawn-unclear`. `spawn_limit`, `bikeboat` (host and guest) and `vehicles` PASS. In the street the helicopter stood still for the 3 s it was watched.
+`radio` PASS 4 of 4 and its guest half PASS with the check as landed; two of its cars had to go beside or behind. Before that, one run of an earlier draft failed because Breakline was 71 ms past its timing limit: the headless sound clock on a loaded machine, not looked into, and the limit is as it was. `runabout_frames` failed once on the loaded machine (7.90 ms a physics step with 8 runabouts, 6.51 with 8 sedans), then passed both with this change and with it switched off.
+
+**Not verified.** On screen, on Windows, with a real pad. Other towns' streets were not measured. The near search does not look for water, so on a shore a car could be put in the shallows.
+
+**Backlog.** An empty helicopter still glides on the test's slab (Iteration 883 found it).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

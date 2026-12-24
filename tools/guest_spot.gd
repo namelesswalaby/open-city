@@ -7,14 +7,18 @@ extends Node
 ## menu does). Then both machines are looked at:
 ##   open     a sedan asked for in the open: made once on the host, shown on the guest within 3 s at the
 ##            same place (1.5 m), upright on both, and the guest is told nothing
-##   feet     a Borg 220 asked for at the guest's own feet: the guest is told once, on its own screen
-##            ("No room ..."), and nothing is made or moved on either copy (the host judged by where
+##   pen      a Borg 220 asked for in a pen 5 m across: the guest is told once, on its own screen
+##            ("No room for ..."), and nothing is made or moved on either copy (the host judged by where
 ##            the guest's body is on the host, not where the host's own player stands)
+##   feet     a Borg 220 asked for at the guest's own feet, behind them: made once, clear of the guest on
+##            both copies, and the guest is told it is behind them
+##   menu     a helicopter asked for as the menu does with nothing aimed at, 4 m ahead: made once, the
+##            blades clear of the guest on both copies, nobody told
 ##   hill     a sedan along the hill and another across it, asked for by the guest: made, upright on
 ##            both copies 2 s after, nobody told
 ## Ends with GUESTSPOT: PASS or FAIL (n).
 ## Made faults, on the host: --spawn-break=anyway (refused, told, then made all the same) must FAIL
-## "feet"; --spawn-break=level (only level ground at the height aimed at will do) must FAIL "hill";
+## "pen"; --spawn-break=near (no other place close by is looked for) must FAIL "feet" and "menu"; --spawn-break=level (only level ground at the height aimed at will do) must FAIL "hill";
 ## --guestspot-break=lift on the guest alone (every car shown 3 m too high) must FAIL "open" and, on the hill, the same-place line.
 
 var main: Node
@@ -73,18 +77,36 @@ func run(m: Node) -> void:
 	_say(_upright(h1["cars"]) and _upright(g1["cars"]), "open: upright on both (%s, %s)" % [str(_ups(h1["cars"])), str(_ups(g1["cars"]))])
 	_say(g1["told"].is_empty(), "open: the guest is told nothing (%s)" % str(g1["told"]))
 
-	# feet: a Borg where the guest stands
+	# pen: a Borg where there is no room for it
+	await _stand(guest, gp, o + PEN + Vector3(0, 0.3, 0))
 	var at: Vector3 = gp.global_position
 	var made1 := _made(guest)
 	var gn := await _look(guest, o)
 	var hn := _near(o)
-	await _ask(guest, "base:borg_220", at + Vector3(0, 1, 1.0), 0.0)
+	await _ask(guest, "base:borg_220", at + Vector3(0, 1, -1.0), 0.0)
 	await _wait(2.5)
 	var g2 := await _look(guest, o)
 	var h2 := _near(o)
-	_say(g2["told"].size() == 1 and str(g2["told"][0]).begins_with("No room"), "feet: the guest is told once, on its own screen (%s)" % str(g2["told"]))
-	_say(_made(guest) == made1 and h2["cars"].size() == hn["cars"].size(), "feet: nothing made on the host (%d made, %d near)" % [_made(guest) - made1, h2["cars"].size() - hn["cars"].size()])
-	_say(g2["cars"].size() == gn["cars"].size() and _agree(h2["cars"], hn["cars"], 0.4) and _agree(g2["cars"], gn["cars"], 0.4), "feet: nothing made or moved on the guest, and the sedan stays (%d near)" % g2["cars"].size())
+	_say(g2["told"].size() == 1 and str(g2["told"][0]).begins_with("No room for"), "pen: the guest is told once, on its own screen (%s)" % str(g2["told"]))
+	_say(_made(guest) == made1 and h2["cars"].size() == hn["cars"].size(), "pen: nothing made on the host (%d made, %d near)" % [_made(guest) - made1, h2["cars"].size() - hn["cars"].size()])
+	_say(g2["cars"].size() == gn["cars"].size() and _agree(h2["cars"], hn["cars"], 0.4) and _agree(g2["cars"], gn["cars"], 0.4), "pen: nothing made or moved on the guest, and the sedan stays (%d near)" % g2["cars"].size())
+
+	# feet, menu: no room just there, but room close by
+	for one: Array in [["feet", "base:borg_220", Vector3(0, 1, 1.0), 3.7, "No room ahead: the Borg 220 is behind you."], ["menu", "base:helicopter", Vector3(0, 1.5, -4.0), 4.5, ""]]:
+		await _clear_near(o)
+		await _stand(guest, gp, o + Vector3(0, 0.3, 5))
+		at = gp.global_position
+		var made3 := _made(guest)
+		await _ask(guest, one[1], at + one[2], 0.0)
+		await _wait(1.0)
+		var g3 := await _look(guest, o)
+		var h3 := _near(o)
+		_say(_made(guest) == made3 + 1 and h3["cars"].size() == 1 and g3["cars"].size() == 1, "%s: the %s is made once and both copies show it (%d made, %d and %d near)" % [one[0], one[1], _made(guest) - made3, h3["cars"].size(), g3["cars"].size()])
+		var clear := true
+		for c in h3["cars"] + g3["cars"]:
+			clear = clear and Vector2(c[1] - at.x, c[3] - at.z).length() >= one[3]
+		_say(clear and _upright(h3["cars"]) and _upright(g3["cars"]) and gp.global_position.distance_to(at) < 0.3, "%s: %.1f m clear of the guest on both, upright, the guest not moved (%s, %s)" % [one[0], one[3], str(h3["cars"]), str(g3["cars"])])
+		_say(g3["told"] == ([] if one[4] == "" else [one[4]]), "%s: the guest is told %s" % [one[0], str(g3["told"])])
 
 	# hill: a sedan along and a sedan across
 	var top := o + Vector3(400, 0, 0)
@@ -114,9 +136,14 @@ func _finish(guest: int) -> void:
 	get_tree().quit(0 if failed == 0 else 1)
 
 
-## The slab and the hill, in both copies the same.
+const PEN := Vector3(-25, 0, 25)
+
+## The slab, its pen and the hill, in both copies the same.
 func _build(o: Vector3) -> void:
 	_box(o + Vector3(0, -0.5, 0), Vector3(80, 1, 80), Basis())
+	for side in 4:
+		var turn := Basis(Vector3.UP, side * PI * 0.5)
+		_box(o + PEN + turn * Vector3(0, 2, -2.7), Vector3(5.8, 4, 0.4), turn)
 	var tilt := Basis(Vector3.RIGHT, deg_to_rad(15.0))
 	var top := o + Vector3(400, 0, 0)
 	_box(top - tilt.y * 0.5, Vector3(80, 1, 80), tilt)

@@ -2644,6 +2644,12 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 		var asker := players.get_node_or_null(str(Net.sender())) as Node3D
 		if asker:
 			var spot = Vehicle.find_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
+			if spot == null:        # not where they aimed: the nearest clear ground round them, and they are told if it is not in front
+				spot = Vehicle.find_near(asker.get_world_3d().direct_space_state, def, xform, asker.global_position)
+				if spot != null and not _spawn_quiet:
+					var way: Vector3 = xform.basis.inverse() * (spot.origin - asker.global_position)
+					if -way.z < 0.8 * Vector2(way.x, way.z).length():
+						tell.rpc_id(Net.sender(), "No room ahead: the %s is %s you." % [str(def.get("name", id)), "behind" if way.z > absf(way.x) else "beside"])
 			if spot == null:        # nowhere clear of the walls and of the asker: nothing is moved, they are told (item 716)
 				if not _spawn_quiet:
 					tell.rpc_id(Net.sender(), "No room for the %s there: it would land on something, or on you. Aim at open ground, further off." % str(def.get("name", id)))

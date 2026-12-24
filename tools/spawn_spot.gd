@@ -6,9 +6,12 @@ extends Node
 ## the rotor's tips (the radius and hub in its own file) and the tail's end both short of the wall
 ## face, and the asker outside the rotor; the Borg 220 aimed beside the player keeps its whole length
 ## (middle at least 3.7 m) from them. Then it stands the host's player there and drives the real
-## request (main.request_spawn): a helicopter boxed in and a Borg at the player's feet are each
-## refused with one line to the asker, nothing made and nothing moved; a Borg in the open is made,
-## once, with no line, and stays put through a refusal after it. Clear ground is never refused for
+## request (main.request_spawn): a helicopter boxed in is refused with one line to the asker, nothing
+## made and nothing moved; a Borg in the open is made, once, with no line, and stays put through a
+## refusal after it. Asked for close by with no room just there, it goes on the nearest clear ground
+## round the asker (find_near): a Borg at their feet, a helicopter 4 m ahead with nothing in the way,
+## a sedan with a lamp post ahead, and with a wall ahead, when they are told where it stands. Never
+## through a wall: in a pen too small for it, refused. Clear ground is never refused for
 ## its shape: on a 10-degree hill, 0.6 m over the open slab and 6 m up in the air a car is given a spot.
 ## But none is let fall on a rail, a person or a car, nor set down on a car's roof, nor dropped on a
 ## post that stands under its middle with no ground round it.
@@ -23,6 +26,8 @@ extends Node
 ## --spawn-break=post (with no ground under the corners, the middle is not looked at, as 0d53c71b8 had it),
 ## --spawn-break=frozen (a frozen prop is no ground either, as a700263c5 had it),
 ## --spawn-break=middle (the ground under the middle is not compared with the corners', as a700263c5 had it),
+## --spawn-break=near (no other place is looked for close by: refused in an empty street, as before),
+## --spawn-break=through (a wall between the asker and that other place is not looked for),
 ## --spawn-break=short (an aircraft's step falls 3 m short, its rotor back in the wall; item 716 run 3:
 ## the wall was compared in its local z with the world's z, so a rotor in the wall passed).
 
@@ -73,6 +78,47 @@ func _same(a: Dictionary, b: Dictionary) -> bool:
 func _ask(id: String, xf: Transform3D) -> void:
 	main.request_spawn(id, xf)            # (the host asking itself: Net.sender() is its own id)
 	for i in 10:
+		await get_tree().physics_frame
+
+func _put(me: Node3D, at: Vector3) -> void:
+	me.global_position = at + Vector3.UP * 0.2
+	if "velocity" in me:
+		me.velocity = Vector3.ZERO
+	for i in 6:
+		await get_tree().physics_frame
+
+## Asked for at `at` by the asker facing -z, with room near: made once, all of it clear of them (`clear` m from
+## its middle, an aircraft's whole sweep), upright, on the asker's side of what is ahead, and they are
+## told `line` (its beginning) or nothing. Then taken away.
+func _near_ask(id: String, what: String, me: Node3D, at: Vector3, clear: float, line: String) -> void:
+	var had := {}
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		had[v] = true
+	var made0 := _made()
+	var told0 := told.size()
+	main.request_spawn(id, Transform3D(Basis(), at))
+	for i in 3:
+		await get_tree().physics_frame
+	var got: Node3D = null
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if not had.has(v) and v.has_meta("spawned_by"):
+			got = v
+	var said: Array = told.slice(told0)
+	var heard: bool = said.is_empty() if line == "" else said.size() == 1 and str(said[0]).begins_with(line)
+	if got == null:
+		_ok(false, "%s: made (none; told %s)" % [what, str(said)])
+		return
+	var to := got.global_position - me.global_position
+	var free := Vector2(to.x, to.z).length() >= clear and to.length() < 16.0
+	if not Mods.defs[id].get("flight", {}).is_empty():
+		var sweep: AABB = Vehicle.air_reach(Mods.defs[id])
+		var mine: Vector3 = got.global_transform.affine_inverse() * me.global_position
+		free = free and (absf(mine.x - sweep.get_center().x) > sweep.size.x * 0.5 or absf(mine.z - sweep.get_center().z) > sweep.size.z * 0.5)
+	_ok(_made() == made0 + 1 and free and got.global_basis.y.y > 0.9 and heard, "%s: made once (%d), %.1f m ahead and %.1f m to the side, clear of the asker (%s), told %s" % [what, _made() - made0, -to.z, absf(to.x), free, str(said)])
+	if line == "":
+		_ok(-to.z > 0.0, "%s: it stands in front (%.1f m ahead)" % [what, -to.z])
+	got.queue_free()
+	for i in 3:
 		await get_tree().physics_frame
 
 func run(m: Node) -> void:
@@ -303,9 +349,33 @@ func run(m: Node) -> void:
 	_ok(_made() == made0 and _same(_near(o), near0), "boxed-in helicopter: nothing made, nothing moved (%d made, %d near)" % [_made() - made0, _near(o).size()])
 	told0 = told.size()
 	var at: Vector3 = me.global_position
-	await _ask("base:borg_220", Transform3D(Basis(), at + Vector3(0, 1, 1.0)))
-	_ok(told.size() - told0 == 1 and told.back().begins_with("No room"), "Borg at the asker's feet: told once (%s)" % str(told.slice(told0)))
-	_ok(_made() == made0 and _same(_near(o), near0), "Borg at the asker's feet: nothing made, nothing moved")
+	await _near_ask("base:borg_220", "a Borg at the asker's feet, a wall behind it", me, at + Vector3(0, 1, 1.0), 3.7, "No room ahead: the Borg 220 is behind you.")
+	# Close by, on ground of its own: what the menu asks with nothing aimed at, 4 m ahead and 1.5 m up.
+	var yard := o + Vector3(-200, 0, 300)
+	_box(yard + Vector3(0, -0.5, 0), Vector3(80, 1, 80))
+	await _put(me, yard)
+	var menu_at := yard + Vector3(0, 1.5, -4)
+	await _near_ask("base:helicopter", "a helicopter from the menu in the open", me, menu_at, 4.5, "")
+	_box(yard + Vector3(0, 3, -3.2), Vector3(0.3, 6, 0.3))
+	await _put(me, yard)
+	await _near_ask("base:sedan", "a sedan, a lamp post 3 m ahead", me, menu_at, 2.8, "")
+	_box(yard + Vector3(0, 3, -2.5), Vector3(40, 6, 0.4))
+	await _put(me, yard)
+	await _near_ask("base:sedan", "a sedan, a long wall 2.3 m ahead", me, menu_at, 2.8, "No room ahead: the Sedan is ")
+	# A pen 5 m across: no room in it, all the room in the world outside.
+	var pen := yard + Vector3(25, 0, 25)
+	for side in 4:
+		var way := Vector3(0, 0, -2.7).rotated(Vector3.UP, side * PI * 0.5)
+		_box(pen + way + Vector3.UP * 2.0, Vector3(5.8, 4, 0.4) if side % 2 == 0 else Vector3(0.4, 4, 5.8))
+	await _put(me, pen)
+	for id in ["base:borg_220", "base:helicopter"]:
+		told0 = told.size()
+		await _ask(id, Transform3D(Basis(), pen + Vector3(0, 1.5, -2)))
+		_ok(told.size() - told0 == 1 and told.back().begins_with("No room for") and _made() == made0, "%s asked for in a pen 5 m across: told once, nothing made outside it (%s, %d made)" % [id, str(told.slice(told0)), _made() - made0])
+		for v in main.spawned_by.get(multiplayer.get_unique_id(), []):
+			if is_instance_valid(v) and v.is_in_group("vehicles"):
+				v.free()
+	await _put(me, o + Vector3(0, 0, 5))
 	# In the open, to one side: made once, nobody told. (A Borg: a helicopter set down on this slab
 	# glides off on its skids at 14 m/s, a fault of its own, so it would not stand to be measured.)
 	told0 = told.size()
@@ -315,7 +385,7 @@ func run(m: Node) -> void:
 	_ok(told.size() == told0, "and nobody is told anything (%s)" % str(told.slice(told0)))
 	# And a refusal after it moves nothing that is out.
 	told0 = told.size()
-	await _ask("base:borg_220", Transform3D(Basis(), me.global_position + Vector3(0, 1, 1.0)))
+	await _ask("base:helicopter", Transform3D(Basis(), o + Vector3(0, 1, -9.5)))
 	_ok(told.size() - told0 == 1 and _made() == made0 + 1, "a second refusal: told once, nothing made (%s, %d made)" % [str(told.slice(told0)), _made() - made0])
 	_ok(_same(_near(o), now), "and the Borg out stays where it is (%s, was %s)" % [str(_near(o).values()), str(now.values())])
 	# A car asked for on a hill of 15 degrees is made, and stands: the real request, the real car.

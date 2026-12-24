@@ -2058,6 +2058,48 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	return clear
 
 
+## Asked for within NEAR m of the asker (the menu asks 4 m ahead when the aim hits nothing) and find_spot
+## has no answer: the nearest clear ground round them, straight ahead first, then to either side, last
+## behind. A helicopter asked for 4 m ahead had its blades over the asker, so it was refused in an empty
+## street, and a car was for one lamp post. Each place is find_spot's own verdict on it, the ground there
+## within 1.5 m of the asker's, nothing between them and it (never through a wall). Null when none is.
+const NEAR := 12.0
+static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3):
+	var ahead := Vector3(xform.origin.x - toward.x, 0.0, xform.origin.z - toward.z)
+	if ahead.length() > NEAR or OS.get_cmdline_user_args().has("--spawn-break=near"):     # (made fault: refused at once, as before)
+		return null
+	ahead = ahead.normalized() if ahead.length() > 0.01 else -xform.basis.z
+	var flies: bool = not def.get("flight", {}).is_empty()
+	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
+	var small: bool = def.get("bike") is Dictionary and not (def["bike"] as Dictionary).is_empty()      # (a walkable boat's deck is ground for a bike: _loose)
+	var sweep := air_reach(def).grow(0.3)
+	for turn in [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]:
+		var way := ahead.rotated(Vector3.UP, deg_to_rad(turn))
+		var off := body.z * 0.5 + 0.8                # the nearest its middle may be: find_spot's own margins
+		if flies:                                    # (the first of its sides to be clear of the asker)
+			var mine := xform.basis.inverse() * way
+			off = INF
+			for a in [0, 2]:
+				if absf(mine[a]) > 0.01:
+					off = minf(off, (sweep.size[a] * 0.5 + 0.8 - signf(mine[a]) * sweep.get_center()[a]) / absf(mine[a]))
+		for out in 5:
+			var at := toward + way * (off + 0.05 + out)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.5, at + Vector3.DOWN * 1.5))
+			if hit.is_empty() or _loose(hit["collider"], small):
+				continue
+			at.y = hit["position"].y + 1.0
+			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(toward + Vector3.UP * 1.2, at + Vector3.UP * 0.2)).is_empty() \
+					and not OS.get_cmdline_user_args().has("--spawn-break=through"):     # (made fault: a wall between is not looked for)
+				break                                    # (a wall that way: further out is behind it)
+			var there := Transform3D(xform.basis, at)
+			if flies and not falls_clear(space, body, float(def.get("body_at", 0.25)), there):
+				continue
+			var spot = find_spot(space, def, there, toward, 0.0)
+			if spot != null:
+				return spot
+	return null
+
+
 ## Not ground to set a vehicle down on: a person, a car (one held still for the network is a car all the
 ## same), anything the physics moves about. A prop frozen in place is ground: a stage of planks somebody
 ## built is somewhere to stand a car. For something `small` (a bike) the hull of a boat people can walk on

@@ -51,6 +51,7 @@ func run(m: Node) -> void:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
 	Hooks.on("entity_spawned", func(info: Dictionary): spawned.append(info["entity"]))
+	Hooks.on("player_told", func(i): print("PADPLAY told: %s (at %s, facing %.2f)" % [i.get("text", ""), me.global_position, me.rotation.y]))      # (a spawn refused says so here)
 	_home = me.global_position
 	if me.cam == null:
 		me.make_view()

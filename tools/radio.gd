@@ -26,9 +26,10 @@ func run(m: Node) -> void:
 	var me: Node3D = main.local_player()
 	var radio: Node = main.radio
 	var at: Vector3 = main.ground(Vector3(me.global_position.x + 4.0, 0.6, me.global_position.z))      # (main.ground adds the ground's height)
+	var had: Array = get_tree().get_nodes_in_group("vehicles")
 	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(), at))
 	await _wait(1.0)
-	var car: Node3D = main.find_entity("base:sedan", at, 3.0)
+	var car: Node3D = _asked_for(had, me)
 	if car == null:
 		print("RADIO FAIL: no car")
 		print("RADIO: FAIL")
@@ -169,12 +170,10 @@ func run(m: Node) -> void:
 	me._use()
 	await _wait(0.8)
 	var by: Vector3 = main.ground(Vector3(me.global_position.x - 5.0, 0.6, me.global_position.z))
+	had = get_tree().get_nodes_in_group("vehicles")
 	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(), by))
 	await _wait(1.0)
-	var theirs: Node3D = null
-	for v in get_tree().get_nodes_in_group("vehicles"):
-		if v != car and v.position.distance_to(by) < 3.0:
-			theirs = v
+	var theirs: Node3D = _asked_for(had, me)
 	if theirs:
 		theirs.driver_id = 99            # (somebody is in it, as far as the radio can tell)
 		radio.tune(theirs, radio.dial[radio.dial.size() - 1])
@@ -200,6 +199,18 @@ func run(m: Node) -> void:
 	print("RADIO files read in %d ms; players started %d times, moved to keep in step %d times" % [radio.stats["load_ms"], radio.stats["starts"], radio.stats["seeks"]])
 	print("RADIO: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## The sedan just asked for: the nearest that was not there before (`had`). It may stand to any side of the
+## asker (core/vehicle.gd find_near). Never the town's parked sedan 7 m from the start: taking that is
+## theft, and the police took the driver out of it part way through.
+func _asked_for(had: Array, me: Node3D) -> Node3D:
+	var best: Node3D = null
+	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
+		if not had.has(v) and v.get("def_id") == "base:sedan" and v.position.distance_to(me.global_position) < 12.0 \
+				and (best == null or v.position.distance_to(me.global_position) < best.position.distance_to(me.global_position)):
+			best = v
+	return best
 
 
 func _wait(seconds: float) -> void:
