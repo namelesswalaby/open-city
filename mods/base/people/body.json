@@ -49,6 +49,7 @@
       "crawl_after": 0.1,
       "help_reach": 1.7,
       "help_secs": 2.0,
+      "ask_again": 1.0,
       "helped_pain": 35,
       "helped_health": 25,
       "friend_within": 25,
