@@ -86616,6 +86616,21 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the shelf's things (the outfall, the gauge, the boardwalk, the raft); the regular bridge check to take in Main Street's bridge and Bottom Road, and to follow a car past the deck's end.
 
+## Windows 773 (2026-12-23 21:05): The regular bridge check takes in both bridges over the gorge, and follows a car onto the land
+
+*Written by Claude, on the PC.*
+
+**What a player gets.** Nothing new to see: this is checks alone, so the version stays.
+
+**What changed** (Codex's reviews of Windows 728 to 763):
+- `tools/bridges.gd` drives Main Street's bridge (`row_5_1`) and Bottom Road's (`row_6_1`) in its regular list, with the five it had. The sweep's second row, now `bridges_gorge_back`, drives both the other way; it had only Bottom Road's.
+- **A drive ends 10 m past the deck, on the land**, never more than 0.5 m under the road there. It used to end when the car turned to its next road, up to 9 m before the deck did (stricter). Fault `--bridges-break=end`: the deck is taken away in those last metres.
+- **The rails.** A car that leaves a deck's end onto land beside it was counted with those the rail stopped. The line now says how many the rail itself stopped over a drop, and wants one at least on each side (stricter). `--bridges-no-rails` joins the sweep.
+
+**Verified.** OWED: nothing of this has been run in the game yet.
+
+**Not verified.** The sweep's longer limits (1200 s and 600 s) are estimates.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
