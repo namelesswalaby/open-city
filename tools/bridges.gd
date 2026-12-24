@@ -5,6 +5,7 @@ extends Node
 ##     ... --bridges-only=east_bridge                  one bridge
 ##     ... --bridges-at=x,z                            the bridge of a way that has several: the deck run within 120 m of that place (none: no bridge)
 ##     ... --bridges-model=x,z,half                    the rail crashes aimed along a model's rails (half m each side of x,z): near both their ends and at the middle
+##     ... --bridges-angle=45                          the rail crashes at 45 degrees (default 30), and --bridges-model's crashes are ten: both ends, the quarters and the middle
 ##     ... --bridges-back                              the car driven the other way, from the way's
 ##                                                     last place towards its first
 ##     ... --bridges-no-kerbs                          kerbs built with no shapes (core/ways.gd kerb_solid)
@@ -60,6 +61,7 @@ var clock := 0.0
 var no_deck := false
 var no_rails := false
 var rails_only := false
+var angle := CRASH_ANGLE          # --bridges-angle=N: the rail crashes at N degrees off the road's line (a harder one: 45)
 var back := false                # the car over each bridge driven against the way's order of places
 var _stripped_rails := 0
 var _hold := Vector3.INF         # where the player is held (in the air)
@@ -82,6 +84,9 @@ func run(m: Node) -> void:
 	no_rails = OS.get_cmdline_user_args().has("--bridges-no-rails")
 	rails_only = OS.get_cmdline_user_args().has("--bridges-rails-only")
 	back = OS.get_cmdline_user_args().has("--bridges-back")
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bridges-angle="):
+			angle = float(arg.get_slice("=", 1))
 	if OS.get_cmdline_user_args().has("--bridges-no-kerbs"):
 		city.ways.kerb_solid = false      # (kerbs built with no shapes from here on: to tell whether a kerb stops the car)
 	Rules.set_value("base:police", 0)
@@ -368,7 +373,7 @@ func _rails(way: Dictionary) -> void:
 					best = gap
 					d_c = cum + t * l
 				cum += city.ways.length(keys[i], keys[i + 1])
-			where = [[maxf(d_c - reach + RAIL_END, 0.0), -1.0, "start"], [d_c, 1.0, "middle"], [minf(d_c + reach - RAIL_END, total), 1.0, "end"]]
+			where = [[maxf(d_c - reach + RAIL_END, 0.0), -1.0, "start"], [d_c - reach * 0.5, -1.0, "quarter"], [d_c, 1.0, "middle"], [d_c + reach * 0.5, 1.0, "three-quarter"], [minf(d_c + reach - RAIL_END, total), 1.0, "end"]]
 	var half: float = float(way["width"]) * 0.5 + city.ways.outside(str(way["kind"]))
 	var kept: Array = []
 	var bad := 0
@@ -385,7 +390,7 @@ func _rails(way: Dictionary) -> void:
 			kept.append("%s %s: %s" % [w[2], "left" if side < 0.0 else "right", r[1]])
 			if not r[0]:
 				bad += 1
-	_verdict(way["name"] + " rails", bad == 0, "%d of 6 crashes at %.0f m/s and %.0f degrees into the rail stayed on the deck (%.0f m of deck%s): %s" % [6 - bad, CRASH_SPEED, CRASH_ANGLE, total, "; --bridges-no-rails: %d bodies of ways' things taken away" % _stripped_rails if no_rails else "", "; ".join(kept)])
+	_verdict(way["name"] + " rails", bad == 0, "%d of %d crashes at %.0f m/s and %.0f degrees into the rail stayed on the deck (%.0f m of deck%s): %s" % [2 * where.size() - bad, 2 * where.size(), CRASH_SPEED, angle, total, "; --bridges-no-rails: %d bodies of ways' things taken away" % _stripped_rails if no_rails else "", "; ".join(kept)])
 
 
 ## One crash: [stayed on, what was seen, reached the rail]. Stayed on: it reached the rail,
@@ -409,9 +414,9 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 	var dn := (fb - fa).normalized()
 	var right := Vector2(-dn.y, dn.x)
 	var hit := fa + dn * d + right * side * half          # the rail's line, at the place
-	var go := (dn * heading).rotated(deg_to_rad(CRASH_ANGLE))
+	var go := (dn * heading).rotated(deg_to_rad(angle))
 	if (go.dot(right) > 0.0) != (side > 0.0):
-		go = (dn * heading).rotated(-deg_to_rad(CRASH_ANGLE))
+		go = (dn * heading).rotated(-deg_to_rad(angle))
 	var start := hit - go * CRASH_RUN
 	_hold_at(Vector3(hit.x, 0.0, hit.y) + Vector3(right.x, 0.0, right.y) * -side * 25.0)
 	await _settled(40.0)
