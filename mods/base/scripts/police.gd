@@ -878,7 +878,7 @@ func _fly_air(main: Node, delta: float) -> void:
 			back.y = 0.0
 			back = back.normalized() if back.length() > 0.01 else Vector3.BACK
 			goal = round_at + back * float(conf.get("behind", 50.0))
-			goal.y = maxf(round_at.y, main.ground(goal).y) + float(conf.get("height", 90.0))
+			goal.y = maxf(round_at.y, main.ground(Vector3(goal.x, 0.0, goal.z)).y) + float(conf.get("height", 90.0))      # (from height 0: ground() adds the land's height to the one it is given)
 			# The camera turns towards it at its own pace; the searchlight is the camera.
 			var cam := _air_cam(v)
 			var to_want := want_at - cam

@@ -26,6 +26,8 @@ extends Node
 ##     Then, straight up: how near it comes to the ship overhead, printed only.
 ##     --pursuit-seven: this part alone. With --pursuit-guest too, and a guest beside it
 ##     (-- --join=127.0.0.1 --pursuit), it is the guest who flies off, and says what its own screen showed.
+##     --pursuit-height: this part alone. At four stars, standing on a road on low ground, at about 25 m and on the highest road of
+##     the map: the helicopter hangs its "height" (90 m) over them, however high the land is, and sees them. With --pursuit-guest too, a guest stands there.
 ##     --pursuit-line: this part alone, in its own run: ten runs of the player's own body along the helicopter's line of sight
 ##     (five straight away, five straight at it), with no ground unit in the city; fails if any is out of its sight more than 5 s (a missing helicopter
 ##     counts as out of sight), is not seen again at the end, is not a real sprint, or it gives up. --line-break=slow (a searchlight turning at one degree a
@@ -66,6 +68,11 @@ func run(m: Node) -> void:
 		cops.response.erase("chase")
 		cops.response["arrest_speed"] = 3.5
 		print("PURSUIT the old response: no lose_seconds, no sight, no roadblock, no chase speeds, arrest below 3.5 m/s")
+	if OS.get_cmdline_user_args().has("--pursuit-height"):
+		await _wait(2.0)
+		await _heights()
+		_done()
+		return
 	if OS.get_cmdline_user_args().has("--pursuit-line"):
 		await _wait(2.0)
 		await _sight_line()
@@ -355,6 +362,95 @@ func _keep_up() -> void:
 	var sprinting: String = cops.hold_refused(officer, me, 8.5)
 	_say(walking == "" and sprinting == "too fast", "an officer at arm's length can hold a player walking at %.1f m/s (%s) but not one sprinting at 8.5 (%s)" % [walk, "yes" if walking == "" else walking, "no" if sprinting != "" else "yes"])
 	officer.queue_free()
+
+
+## The helicopter over a player standing on a low, a middling and the highest road: its "height" over the higher of their
+## ground and its own, never with the land's height counted twice.
+func _heights() -> void:
+	var who: Node3D = me
+	if OS.get_cmdline_user_args().has("--pursuit-guest"):
+		var waited := 0.0
+		while (multiplayer.get_peers().is_empty() or main.players.get_node_or_null(str(multiplayer.get_peers()[0])) == null) and waited < 120.0:
+			await _wait(0.5)
+			waited += 0.5
+		_say(not multiplayer.get_peers().is_empty(), "a guest joined")
+		if multiplayer.get_peers().is_empty():
+			return
+		await _wait(4.0)
+		who = main.players.get_node(str(multiplayer.get_peers()[0]))
+	var id := int(who.peer_id)
+	var spots: Array = []
+	for seg in main.city.road_segments():
+		for t in [0.3, 0.5, 0.7]:
+			var f: Vector2 = main.city.corner_flat(seg[0]).lerp(main.city.corner_flat(seg[1]), t)
+			var h: float = main.city.height(f.x, f.y)
+			var rough := 0.0
+			for i in 8:
+				var a := TAU * i / 8.0
+				rough = maxf(rough, absf(main.city.height(f.x + cos(a) * 50.0, f.y + sin(a) * 50.0) - h))
+			spots.append([f, h, rough])
+	for want: Array in [["low ground", 3.0, 2.0], ["ground at about 25 m", 25.0, 6.0], ["the highest road", INF, INF]]:
+		var best = null
+		for x in spots:
+			if x[1] < 1.0 or x[2] > want[2]:
+				continue
+			if best == null or (x[1] > best[1] if want[1] == INF else absf(x[1] - want[1]) < absf(best[1] - want[1])):
+				best = x
+		if best == null:
+			_say(false, "%s: a road to stand on" % want[0])
+			continue
+		await _height_at(who, id, str(want[0]), best)
+	if who != me:
+		_end.rpc_id(id)
+		await _wait(0.5)
+
+
+func _height_at(who: Node3D, id: int, called: String, spot: Array) -> void:
+	_clear()
+	for a in cops.air.values():
+		if is_instance_valid(a["node"]):
+			a["node"].queue_free()
+	cops.air.clear()
+	cops._air_next.clear()
+	cops.heat.clear()
+	var at := Vector3(spot[0].x, float(spot[1]) + 1.0, spot[0].y)
+	for i in 2:                                  # (once to have the place built, once more on the built ground)
+		if who == me:
+			me.global_position = at
+			me.velocity = Vector3.ZERO
+		else:
+			who.teleport.rpc_id(id, at)
+		await _wait(4.0)
+	var four := float(cops.response["level_at"][3]) + 0.5
+	var conf: Dictionary = cops.response["air"]
+	var t := 0.0
+	var over := 0.0
+	var off := 0.0
+	var wants := 0.0
+	var looks := 0
+	var seen := 0
+	var line := 0
+	while t < 22.0:
+		cops.heat[id] = four
+		cops._last_crime[id] = cops._now()
+		main.combat.heal(id)
+		_clear()
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var a = cops.air.get(id)
+		if t < 17.0 or a == null or not is_instance_valid(a["node"]):
+			continue
+		var h: Vector3 = a["node"].global_position
+		looks += 1
+		over += h.y - who.global_position.y
+		off += cops._air_cam(a["node"]).distance_to(who.global_position + Vector3.UP)
+		wants += maxf(who.global_position.y, _land(h).y) + float(conf.get("height", 90.0)) - who.global_position.y
+		seen += 1 if cops._air_sees(id) else 0
+		line += 1 if cops._air_line(a["node"], who, 1000.0, false) else 0
+	var n := maxf(1.0, looks)
+	_say(looks > 0 and absf(over - wants) / n < 5.0 and seen >= 0.9 * n,
+		"on %s (the land %.1f m up, changing by %.0f m within 50 m; the player at %.1f): the helicopter hangs %.0f m over them where %.0f is wanted, its camera %.0f m off (it sees to %.0f), sees them in %.0f%% of looks, nothing built between in %.0f%%" % [called, spot[1], spot[2],
+		who.global_position.y, over / n, wants / n, off / n, float(conf.get("range", 180.0)) * cops._seen_share(), 100.0 * seen / n, 100.0 * line / n])
 
 
 ## Does a player running straight along the helicopter's line of sight lose it? The real body (Input's move_fwd and sprint, the
