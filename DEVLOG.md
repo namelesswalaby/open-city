@@ -88120,6 +88120,44 @@ The crossing 7's 300 is a stand-in: R10 narrows the cut so the 180 fits; if R10'
 
 **Not verified.** The same four railings failed on main as it was, before this change, but that run (20:48) was before runs were recorded. `spawn_spot`'s older made faults were not run again on this step. On screen, on Windows, with a real pad. An aircraft aimed over a low rail is checked for standing in it, not for coming down on top of it.
 
+## Iteration 1114 (2026-12-24 00:30): the check of the scripts' step times has a kept city of its own, and waits for the last squares
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `stepcost` was red on main and on every branch for the line "the idle bake's stamps did not run out in the tour: its slowest piece is not
+tested". Two causes, both in the check:
+- The map has grown to 6,003 squares. From an empty folder the four stops get through 5,634 to 5,766 of them, so the last piece, the index's writing (item 464's 112 ms
+  step), was not reached.
+- It used the kept city every other run on the machine uses, so whether it began with stamps to read or none was chance: main was red on it, and not red straight after.
+
+**What changed** (`tools/step_cost.gd`, `tools/step_systems.gd`, `tools/sweep.json`; no game file). After the four stops it stands on until the stamps have run out, for 90 s at most, and counts that as
+play under the same ceilings; not out by then is still a FAIL. In the sweep it has a folder of its own (`--bake-dir=stepcost`). Neither ceiling moved. The verdict is stricter:
+the slowest piece is now measured in every run.
+
+**Its clocks could be spoiled, and that is mended too.** The game's lag recorder starts a copy of the same timer after a slow second (item 483). Two copies give each other's marks new places in
+the step, and every clock of both is out of order from then on, long after the second has gone: in a tiny scene 0 of 200 steps were wrong with one copy, 240 of 240 with two, and 255 of the 400 after the
+second had gone. In the game there is only ever one copy, so no player is touched by it. The check now hushes the recorder while it measures, and counts the steps whose clocks are out of order: more than 12 at one stop is a FAIL.
+A kind of node that turns up in the middle of the timing cost one false step (93 s for one script); that one step is left out and named.
+
+**Verified** on this Mac, on the files that land:
+- `stepcost`, all four stops, a full kept city of its own: STEPCOST: PASS (downtown's median step of scripts 6.51 ms, under 8.5; the trains' 1.28 ms; the idle bake's slowest piece 33.7 ms) (run on main d04e90df6)
+- Three new kinds of node half way through each stop's timing (`--stepcost-break=band`); it must hold all the same: STEPCOST: PASS (downtown's median step of scripts 8.04 ms, under 8.5; the trains' 1.48 ms; the idle bake's slowest piece 15.0 ms) (run on main d04e90df6)
+- The recorder not hushed (`--stepcost-break=two`), it must fail: STEPCOST: FAIL (895 steps at one stop had clocks out of order, over 12)
+
+**Measured before that**, on trees of this evening (load 8 to 19 on ten cores), numbers only:
+- Main from an empty folder: all 6,003 stamps, 9.3 s stood on for the last 384; the median step 6.32 ms, the trains 1.20, the slowest idle piece 14.7 ms (limit 40).
+- Main from a full one: once an idle piece of 169.0 ms, while it asked whether a kept square was still good, a file read on the main thread. Three more runs gave 11.6, 17.5 and 18.7 ms. Its cause is not known.
+  The kept city's five changes, which land straight after this, take that reading off the main thread; that does not show the 169 ms mended.
+- The trains' line (limit 1.50 ms) was over it once with the five changes (1.60, from an empty folder) and three times on main (1.53, 1.77 and one before); all other runs of either gave 1.06 to 1.41. Every script's step was
+  slower in the high ones, so it reads as the busy machine. A cold run on a quiet machine is owed.
+
+**The first stamp of a run takes 55 to 70 ms**, on main as well: it is the part all squares share (the shaping scripts and the map's settings, hashed once), worked out while
+the game loads, not in play. In the runs where main showed 6 to 15 ms it had been worked out a moment before the count began.
+
+**Not checked.** Windows. On a machine twice as slow the stops may leave more than 90 s of stamps.
+
+**The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

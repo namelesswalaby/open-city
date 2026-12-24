@@ -13,6 +13,7 @@ extends Node
 ## And the trains' gap ahead (core/trains.gd _skip_apart, item 464's mend) is the old metre walk's (_same_walk).
 ## Made faults: --stepcost-break (8 ms of waiting in every step: the ceiling must FAIL), --stepcost-break=index
 ## (the index written whole in play, as before), --stepcost-break=skip (the walk started two metres late).
+## --stepcost-break=band (three new kinds of node half way through the timing) must still PASS: that one step is left out.
 
 const PLACES := {
 	"downtown": Vector2(0.0, 0.0),
@@ -33,6 +34,9 @@ var _at: Array = ["downtown", "yards", "portal", "country"]
 var _break := false
 var _trains_most := 1.5          # ms: --stepcost-trains=MS, the trains' band at downtown (core/trains.gd: 1.93 before item 464, 1.20 after, on the Mac)
 var _trains_down := -1.0
+var _odd := 0                    # the most steps left out at one stop (tools/step_systems.gd, odd)
+var _woken := false              # the lag recorder has been asked for its look
+const ODD_MOST := 12             # of about 1,200 at a stop
 var _bake_most := 0.0            # the idle bake's slowest piece in play (core/bake_ahead.gd idle_most), ms
 var _bake_done := false          # its stamps ran out in this run (the moment the index was written whole, before item 464)
 const BAKE_MOST := 40.0          # ms: the idle bake's slowest piece may not pass this (112 ms was the index written whole)
@@ -43,6 +47,24 @@ class Waste extends Node:
 		var t0 := Time.get_ticks_usec()
 		while Time.get_ticks_usec() - t0 < 8000:
 			pass
+
+
+## --stepcost-break=two: the lag recorder is not kept quiet, and its copy of the timer spoils ours.
+## --stepcost-break=band: three kinds of node nobody had before turn up together in the middle of the timing
+## (one alone only moves a frame's time from one script to another; with two or more, a mark's clock is still 0)
+class Late extends Node3D:
+	func _physics_process(_d: float) -> void:
+		pass
+
+
+class LateFlat extends Node2D:
+	func _physics_process(_d: float) -> void:
+		pass
+
+
+class LateTimer extends Timer:
+	func _physics_process(_d: float) -> void:
+		pass
 
 
 func run(m: Node) -> void:
@@ -69,6 +91,13 @@ func run(m: Node) -> void:
 		w.name = "StepCostWaste"
 		add_child(w)
 	print("STEPCOST: map %s, version %s, hold %.0f s, ceiling %.1f ms at downtown" % [main.map_id, ProjectSettings.get_setting("application/config/version"), _hold, _ceiling])
+	# The game's lag recorder starts a copy of the same timer after a slow second (item 483). Two copies give each other's
+	# marks new places in the step: every clock of both is out of order from then on, long after the second has gone.
+	var rec: Node = main.lag_recorder
+	if not "--stepcost-break=two" in OS.get_cmdline_user_args():
+		rec.break_top = true
+		if rec._top_sys != null:
+			rec._look_end(Time.get_ticks_usec())
 	sys = preload("res://tools/step_systems.gd").new()
 	sys.name = "StepSystems"
 	add_child(sys)
@@ -77,11 +106,16 @@ func run(m: Node) -> void:
 		var med := await _place(str(place))
 		if place == "downtown":
 			down = med
+	await _stamps_out()
 	var same := _same_walk()
 	var why: Array = []              # (every reason it fails, so one run with every made fault shows each)
 	if not same:
 		why.append("the trains' gap ahead is not what the metre walk gives")
-	if _trains_down < 0.0 or _trains_down > _trains_most:
+	if _odd > ODD_MOST:
+		why.append("%d steps at one stop had clocks out of order, over %d" % [_odd, ODD_MOST])
+	if _trains_down < 0.0:
+		why.append("the trains' step at downtown was not measured")
+	elif _trains_down > _trains_most:
 		why.append("the trains' step at downtown %.2f ms, over %.2f" % [_trains_down, _trains_most])
 	if not _bake_done:
 		why.append("the idle bake's stamps did not run out in the tour: its slowest piece is not tested")
@@ -96,6 +130,26 @@ func run(m: Node) -> void:
 	else:
 		print("STEPCOST: FAIL (%s)" % "; ".join(why))
 	main.quit_quietly()
+
+
+## The map has grown past what the stops give the idle bake from an empty folder (5,634 of 6,003 stamps, on
+## the Mac): stand on until they have run out, so that its slowest piece, the index's writing, is measured.
+## It counts as played: the same idle bake, the same ceiling. Not out by OUT_MOST, the verdict still fails.
+const OUT_MOST := 90000          # ms
+func _stamps_out() -> void:
+	var b = city.bake_ahead
+	if b == null:
+		return
+	var t0 := Time.get_ticks_msec()
+	var at0: int = b.at
+	while b.stage == "stamps" and Time.get_ticks_msec() - t0 < OUT_MOST:
+		await get_tree().process_frame
+	for i in 120:                  # (the index is written once they are out)
+		await get_tree().process_frame
+	_bake_most = maxf(_bake_most, float(b.stats["idle_most"]))
+	if b.stage == "idle":
+		_bake_done = true
+	print("STEPCOST: STAMPS stood on %.1f s for the last %d: stage=%s idle_most=%.1f at %s" % [(Time.get_ticks_msec() - t0) / 1000.0, b.every.size() - at0, b.stage, b.stats["idle_most"], b.stats.get("idle_most_at", "")])
 
 
 func _place(place: String) -> float:
@@ -121,9 +175,18 @@ func _place(place: String) -> float:
 		keep.call()
 	sys.reset()
 	var h0 := Time.get_ticks_msec()
+	var late := "--stepcost-break=band" in OS.get_cmdline_user_args()
 	while Time.get_ticks_msec() - h0 < _hold * 1000.0:
 		await get_tree().process_frame
 		keep.call()
+		if not _woken and Time.get_ticks_msec() - h0 > _hold * 250.0:      # (every run asks the recorder for its look once, as a slow second would: it must stay quiet)
+			_woken = true
+			main.lag_recorder._top_next = 0
+			main.lag_recorder._look_start(Time.get_ticks_usec())
+		if late and Time.get_ticks_msec() - h0 > _hold * 500.0:
+			late = false
+			for kind in [Late, LateFlat, LateTimer]:
+				add_child(kind.new())
 	var s: Array = sys.step_ms.duplicate()
 	s.sort()
 	var n := s.size()
@@ -140,6 +203,9 @@ func _place(place: String) -> float:
 	print("STEPCOST: %s steps=%d median_ms=%.2f mean_ms=%.2f p90_ms=%.2f worst_ms=%.1f worst_in=%s waited_s=%.1f at=%s" % [
 		place, n, sys.median_ms(), mean, s[int(n * 0.9)] if n > 0 else 0.0, sys.worst["ms"], ", ".join(wsaid),
 		(h0 - t0) / 1000.0 - 8.0, str(at.snapped(Vector3.ONE * 0.1))])
+	_odd = maxi(_odd, sys.odd)
+	if sys.odd > 0:
+		print("STEPCOST: %s steps left out, their clocks out of order: %d, the longest %.1f ms in all" % [place, sys.odd, sys.odd_ms])
 	for r in sys.table():
 		if place == "downtown" and r[0] == "trains.gd":
 			_trains_down = r[2] / 1000.0

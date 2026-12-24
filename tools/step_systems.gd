@@ -29,6 +29,8 @@ var _close: Node                 # after the last band
 var _sum: Dictionary = {}        # script -> µs this window
 var _nodes: Dictionary = {}      # script -> nodes in its band
 var steps := 0
+var odd := 0                     # steps left out: a new band came in the middle of one, and its clocks are not in order
+var odd_ms := 0.0               # the longest of them, whole: long or not, what it went on is not known
 var step_ms: Array = []
 var worst := {"ms": 0.0, "parts": {}}
 var slow_ms := 0.0               # > 0: every step at least this slow is kept in `slow` (its parts), the first 40
@@ -81,6 +83,8 @@ func top_words(most: int) -> String:
 func reset() -> void:
 	_sum.clear()
 	steps = 0
+	odd = 0
+	odd_ms = 0.0
 	step_ms.clear()
 	slow.clear()
 	worst = {"ms": 0.0, "parts": {}}
@@ -163,6 +167,15 @@ func _mark(i: int, now: int) -> void:
 	# the end: every band's time (mark b to mark b + 1, the last mark closing the last band), and the
 	# "(new)" nodes at 0 from the closing mark to here
 	var n := keys.size()
+	# A band made during a step moves the marks after it, and one of them has not run yet or ran early: such a
+	# step gave one script 93 s and another less than nothing. It is left out, and counted.
+	var last := _t[0]
+	for b in range(1, n + 1):
+		if _t[b] < last:
+			odd += 1
+			odd_ms = maxf(odd_ms, (now - _t[0]) / 1000.0)
+			return
+		last = _t[b]
 	var parts := {}
 	var whole := now - _t[0]
 	for b in n:
