@@ -85195,6 +85195,31 @@ racks that came after they were last written; it does so without this change too
 
 **Backlog**: the game runs owed above; when W3 lands, rebase, make the map again, then run `OXGATE_CROSSINGS` with the join line live.
 
+## Windows 761 (2026-12-23 19:49): a car sent at each closed end of a road the big river cuts, written ahead of W2 and W3 (branch pc/river-decks)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.911 (the next build on main at 80a0b9b7b; renumbered at landing if another build lands first)
+
+**What it is for.** Cards R02 and R03, "Done when": "A car driven at each closed end of the road is stopped by the barrier, short of the drop." While a piece of the river is dug and its road's bridge is not yet in, the road ends at both banks behind barricades. This check sends a car at full throttle into each of those ends.
+
+**What changed.**
+- `tools/oxgate_river_ahead.gd` (new) is a game check, `-- --host --riverahead --map=base:region`; this entry adds its C1, and `core/main.gd` gets two lines to start it.
+- How C1 finds a closed end: it is the first or last place of `row_4_1` or `col_-6_1`, or of a way named after one of them, lying within 250 m of the plan's crossing, with the way's last stretch heading for the river. It reads no tool's names for the parts, since R02 and R03 have not named them.
+- The ram: a sedan starts 45 m back in the traffic's lane, already at 15 m/s. It runs at full throttle with the wheel straight for 9 s, as G13 of the gorge check did for Bottom Road's closures (Windows 724). It must not pass the end by more than 3 m, nor drop 1.5 m under the end's height, and must stay on its wheels.
+- Where the road crosses whole on a deck over dug water, C1 says there is no closed end to try. Where the water is not dug and the road runs whole on the land, it FAILS.
+- `--riverahead-make-closure` stands the check's own closure at each of the plan's bank tops, with Bottom Road's closures' solid shapes, so the ram can be tried before the water.
+- `--riverahead-break=nosolid` takes away every solid shape within 8 m of each end, and C1 must then FAIL.
+
+**Verified.** Nothing in the game. The one run asked for (`--riverahead-make-closure` on crossing 2, at 19:37) was refused by `room.py`, and from 19:40 no copy was started: walaby plays from 20:00. The script has not been parsed by Godot. I read it through by hand against `core/ways.gd` (`keys`, `pos`, `is_deck`), `core/square.gd` (`corner_pos`) and G13's code as it stood before Windows 749.
+
+**Not verified (owed).**
+- The load check with `core/main.gd`'s two lines. (They were already on disk at the load check of Windows 759, `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0; that run did not start this check.)
+- `--riverahead --riverahead-crossing=2 --riverahead-make-closure`, which should PASS.
+- The same with `--riverahead-break=nosolid`, which must FAIL.
+- `--riverahead` alone, which FAILS until W2 is dug ("NOT dug yet").
+
+**Backlog**: the runs owed above; when W2 lands with its closures, C1 on them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
