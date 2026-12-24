@@ -87092,6 +87092,29 @@ faces and the small gaps.
 **Version.** 0.1.961.
 
 **Backlog.** Codex point 3, then 2 after Sherry's helper C, and the cost note; the sitpeople P2 red.
+## Iteration 1082 (2026-12-23 21:42): two more kit bridges for the smaller arm (crossings 7 and 6), a bridge found by its place not its road's name, and a clearance judged over the whole opening
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing yet, and no game change (no version step): like the first four, each bridge is in the map only where its water is dug and its road's row is gone from `make_oxgate_arm.ROADS`. Today `city.json`, `region.json` and `ways_look.json` are unchanged.
+
+**What changed.** `tools/make_oxgate_arm_bridges.py`:
+- A fault found by Sherry's builder, mended: `active()` asked the arm generator's ROADS by road name, so row_3_1's second crossing (-7022) took the first's row (-4101) for its own. It now asks by place (`closed()`: a row within 2 m of the crossing), and the way that carries a crossing is found by its place too (`way_at()`: the way that runs past both of its end corners on its line), since a road the arm cuts has a part of another name. A new verdict `place row_3_1` shows that each of the two crossings is closed by its own row alone and open when only the other's stands; `--break=samename` (asking by name again) must FAIL it.
+- Two rows: crossing 7 `row_3_1` at (-7022, 4750), R10, and crossing 6 `col_-5_1` at (-8050, 5273), R11. Neither fits the 130, and the 180 is the right size only for 6: crossing 7 is 178.1 m along the road at 75°, which leaves -0.1 m spare each end for the 180 (abutments ±90), so it takes `kit_bridge_road_300` (±150, 59.9 m spare; deck truss, built for the big river, the only kit that fits); crossing 6 is 174.3 m at 76°, 1.9 m spare for the 180, below the 2 m the other bridges keep, so its row says `spare_min` 1.5 (E): Emmett may choose the 300 there too. Both decks are flush with the land (0.03 and 0.00 m off at the model's ends).
+- The clearance line no longer reads one number off the model: it cuts every triangle of the model's visible mesh to the boats' middle 40 m (the kits' own "40 m boat channel") and takes the lowest point, edge crossings included, so a beam across the opening whose corners stand outside it is found; `--break=beam` puts one in and must FAIL. The line also prints the lowest across all of the water. The old number was the model's lowest hanging steel (a lamp), which for the arch was 14.4 m over the water; across its channel it is 10.7 m, and across all 59 m of water at col_-2_2 only 6.1 m (the arch's haunches), under the 7.5 m a boat needs. That is the kit's shape, not a fault of the placing: boats pass the middle.
+- `tools/sweep.json` (`samename`, `beam`), `docs/testing_catalog.md`, the two block scenes.
+
+**Verified** (Mark, one game at a time).
+- `ARM_BRIDGES: PASS` with six bridges, ten lines each, all inert; each of `high`, `low`, `short`, `sunk`, `pier`, `nolook`, `lookpiers`, `nocell`, `samename` and `beam` prints FAIL (`beam` on all six bridges' clearance lines).
+- A car over each in a scratch dig, with `--bridges-at`: crossing 7, `BRIDGES: PASS (2 verdicts)`, 16 of 16 stretches (400 m) in order, six rail crashes stayed on; with its block taken out of the map the rail run FAILs (4 of 6 stayed on). Crossing 6: `BRIDGES: PASS (2 verdicts)`, 12 of 12 (300 m), the six rail crashes stayed on.
+- The models' solid against what is drawn (Codex's point 1, read from the built `.glb`s, `art/` untouched): no invisible wall on `kit_bridge_road_130`, `_180` or `_300`. Above the deck edge the collision stands to 1.24 m on all three where the drawn rail or parapet is 1.12 m (130), 1.24 m (180) and 1.14 m (300): at most 0.12 m of unseen lip. Everything else solid above 1.5 m is drawn: the truss at ±30 m on the 130 (8.51 m), the lamp posts at ±35 m (180) and ±35, ±105 m (300). Nothing a walker meets is solid and unseen. Point 5 (the clearance judged at corners) was in this tool's old line, mended above; the six kits' own checks are the kit builder's.
+- Maps: `city.json`, `region.json` and `ways_look.json` byte-identical to the branch's base after regenerating; no look written (the stamps' world part is the same files), 0 squares' stamps moved by identity of inputs, not compared. Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. `check_contributing.py` PASS.
+
+**Not verified.** A boat under any bridge (owed when its water lands); Windows, pictures, a guest; the models overhang their squares (the 300 by 100 m each way: a player on a short view sees the deck before the model); crossing 5's and 9's bridges (railway not in the map).
+
+**Landing.** As before: `--write-look` with the first bridge's water (every stamp moves once), `make_region.py`, and that road's row out of `make_oxgate_arm.ROADS`. R10 opens `row_3_1`'s second row (at -7022), R11 `col_-5_1`.
+
+**Backlog.** The 300 over crossing 7 is large for a 54 m arm: Emmett's call whether it stays (the 180 has -0.1 m spare there, so it cannot). Crossing 6 may take the 300 as well, if 1.9 m spare is not enough.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
