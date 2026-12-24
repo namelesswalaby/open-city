@@ -20,7 +20,7 @@
         the bridge's railing left open over the drop)
       and on line B, south of JOIN: steepb (its banks given a 60 m face), noshelf (the inside of the big bend as steep as
         its outside), notch (the shore left stepped back at the park's south end), even (one width all the way, each bank the other's copy), short (the water stopped 180 m early),
-        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), mound (that shore filled to 6 m, too steep to climb), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
+        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), mound (that shore filled to 6 m, too steep to climb), fold (a knoll 5 m wide on line B's bank, between the places the old check looked at), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
         and in a copy of the map: ruled (the straight strip of Windows 724 put back), drown (a corner of the flats'
         squares and Water Street set at the bed), noground (the lowered corners not filled back beside the banks),
         reef (the bed's own cut gone)
@@ -166,7 +166,7 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "noshelf", "even", "notch", "pond")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "fold", "noshelf", "even", "notch", "pond")
 MAP_FAULTS = ("prior", "pinched", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
@@ -1275,16 +1275,24 @@ def check():
     ok("the park's north shore stands, with no slab at its end", len(lost) > 5000 and max(lost)[0] <= 0.02 and jump_n[0] <= 8.0,
        "%d dry places, z 7560 to 7760: %d lowered by the river's cut, %d under water, the worst %.2f m at (%d, %d); from z 7440 to 7800 the east shore moves %.1f m at the most in 5 m, at z %d, x %.0f to %.0f" % (
            len(lost), sum(l[0] > 0.02 for l in lost), sum(l[3] <= 0.0 for l in lost), max(0.0, max(lost)[0]), max(lost)[1], max(lost)[2], jump_n[0], jump_n[1], min(run_n), max(run_n)))
-    # 10c. every bank of line B is one a person walks out over: the ground's own fall, every 8 m of it from the water up
-    steep_b = (0.0, 0.0, 0.0, 0.0)
-    for z in range(8352, int(END_Z + END_DEEP) + 20, 8):
-        for x in range(-8680, -8060, 8):
-            y = cut((x * 1.0, z * 1.0))
-            if y > -0.6:
-                g = math.hypot(cut((x + 1.0, z * 1.0)) - y, cut((x * 1.0, z + 1.0)) - y)
-                steep_b = max(steep_b, (g, x, z, y))
-    ok("no bank of line B steeper than 27.5 degrees", steep_b[0] <= STEEPEST_B + 0.0005,
-       "the steepest is %.1f degrees, at (%.0f, %.0f), %.1f m up" % (math.degrees(math.atan(steep_b[0])), steep_b[1], steep_b[2], steep_b[3]))
+    # 10c. every bank of line B is one a person walks out over: every face of the game's own ground there, wet or dry (core/square.gd _ground_faces: squares of
+    #      2 m on even metres, each two triangles, the diagonal from the near corner to the far one). A place every 8 m, as it was, missed what lay between
+    faces = Cut(land.at, works + [{"name": "fold", "face": 1.0, "levels": [{"how": "fill", "y": 40.0, "line": [[-8542, 8650], [-8537, 8650], [-8537, 8655], [-8542, 8655]]}]}]).at if BREAK == "fold" else cut
+    steep_b, over_b, n_b, last = (0.0, 0, 0, 0.0), [], 0, None
+    xs_b = range(-8680, -8058, 2)
+    for z in range(8352, int(END_Z + END_DEEP) + 22, 2):
+        row = [faces((float(x), float(z))) for x in xs_b]
+        for x, a, b, d, c in zip(xs_b, last, last[1:], row, row[1:]) if last else ():       # (a b the near side, d c the far one)
+            g = max(math.hypot(b - a, c - b), math.hypot(c - d, d - a)) / 2.0
+            n_b += 1
+            if g > STEEPEST_B + 0.0005:
+                over_b.append((round(math.degrees(math.atan(g)), 2), x, z - 2, round(a, 1)))
+            steep_b = max(steep_b, (g, x, z - 2, a))
+        last = row
+    ok("no bank of line B steeper than 27.5 degrees", not over_b and steep_b[0] > 0.05 and n_b > 200000,
+       "%d squares of 2 m, both faces of each: the steepest is %.2f degrees, at (%d, %d), %.1f m up; over the limit: %s" % (
+           n_b, math.degrees(math.atan(steep_b[0])), steep_b[1], steep_b[2], steep_b[3],
+           "%d squares, x %d to %d, z %d to %d, the worst (degrees, x, z, height) %s" % (len(over_b), min(q[1] for q in over_b), max(q[1] for q in over_b), min(q[2] for q in over_b), max(q[2] for q in over_b), sorted(over_b, reverse=True)[:12]) if over_b else "none"))
     # 10d. the banks differ: the outside of each bend is the steep side; neither edge is a ruled line; neither copies the other
     def climb(n, side):
         """How far it is from the water's edge to 20 m up, across the line."""
