@@ -544,6 +544,7 @@
     {"name": "zones", "args": ["--host", "--zones", "--map=base:region"], "pass": "^ZONES: PASS", "weight": 2, "secs": 400, "lane": "PC", "break": ["--zones-break=shut"]},
     {"name": "prop_seen", "args": ["--host", "--prop-seen", "--map=base:region"], "pass": "^PROPSEEN: PASS", "weight": 2, "break": ["--prop-seen-fault"]},
     {"name": "draws", "args": ["--host", "--draws", "--map=base:region"], "pass": "^DRAWS: PASS", "weight": 2, "break": ["--draws-fault=seen"]},
+    {"name": "far_water", "args": ["--host", "--farwater", "--map=base:region"], "pass": "^FAR_WATER: PASS", "fail": "FAR_WATER: FAIL|SCRIPT ERROR|Parse Error", "weight": 1, "secs": 600, "break": ["--far-cut-off"]},
     {"name": "haze", "args": ["--host", "--haze", "--map=base:region"], "pass": "^HAZE: PASS", "weight": 2, "break": ["--haze-break=flat", "--haze-break=sea", "--far-skirt-fault=earth", "--haze-break=bank", "--haze-break=bank_skirt", "--haze-break=bank_half", "--haze-break=bank_hole", "--haze-break=bank_swap", "--haze-break=bank_dip"]},
     {"name": "kerbs", "args": ["--host", "--kerbs", "--map=base:region"], "pass": "^KERBS: PASS", "weight": 2, "break": ["--kerbs-none", "--kerbs-nogrind"]},
     {"name": "junctionsolid", "args": ["--host", "--junctionsolid", "--map=base:region"], "pass": "^JSOLID: PASS", "weight": 2, "break": ["--junctionsolid-fault"]},

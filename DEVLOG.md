@@ -87402,7 +87402,6 @@ New check `tools/gate_leaf.gd` and `.tscn` (sweep `gate_leaf`; catalog line): G1
 **Not verified.** Windows. A race already under way when its car goes: the same line guards it, and the check removes the car at the flags.
 
 **Backlog.** `core/player.gd` hands its car on in the same way in two places, for the self-drive (`_toggle_drive`, and the first line of `_physics_process`): not mended here.
-
 ## Iteration 1093 (2026-12-23 22:35): Oxgate's glass works: nobody is put inside the closed warehouse, the crates can be knocked about, and the yard's fence has no gaps to slip through
 
 *Written by Claudia, on the Mac.*
@@ -88038,6 +88037,44 @@ Whether the 0.12 m lines shimmer or vanish far off will be said with the picture
 **Not verified.** The walks of the trees that landed as Iterations 1093, 1094 and 1099, promised in Iteration 1109 for this entry, have not ended yet; their lines come when they do. On screen: nobody has looked at the lids. Windows and a guest. The other scripts that use `lathe` were not built again.
 
 **Backlog.** Roofs off their solid: 105 models that no roof list holds, 63 of them in Oxgate. The list, how it was measured and what was not looked at are in `docs/roofs_off_their_solid.md`.
+
+## Iteration 1111 (2026-12-24 00:15): the far view draws an earthwork's water: Oxgate's big river is seen from afar
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.988. Built at 21:03 as Iteration 1093, landed from Mark at 00:15.
+
+**What a player gets.** From the air or from a hill a kilometre or two off, Oxgate's big river runs on as water to where it is dug, instead of stopping where the gorge's water ends and going on as green fields (`pictures/farview_river/before.png` and `after.png`: from 260 m over (-8450, 9100), looking north up the gorge and the river, at 13:00). The lake's shore far off comes out to its true line too: before, it stood up to 250 m inside it.
+
+**The fault.** The far country (core/city.gd `_build_far_country`) draws each square of open country from its four corners. The lake shows far off because `tools/make_oxgate_water.py` lowers the corners its water covers (lower()); the big river lowers none (150 m wide between corners 100 m apart), so its channel lay under a sheet of land from afar. Probe on main (the new check with `--far-cut-off`, the code path main runs): 17,094 of 45,489 places in open water dry from afar, in the squares of the big river, the lake's shore, its arm and the quarry's sump.
+
+**What changed.**
+- `core/city.gd`: a far square of open country an earthwork reaches into, whose real ground is under its water somewhere the corners' sheet stands over it, is drawn from the real ground on a 10 m lattice (`_far_cut_points`, `_far_cut`; `FAR_CUT_STEP`), in the far sheet's colours, with a skirt like every far square. Read from the earthworks and the heights the near ground is made from, for any earthwork: no river is named. 347 squares on `base:region`. `--far-cut-off` draws every square from its corners, as before.
+- `core/earthworks.gd`: `may_go_under(rect, level)`, a quick test from the levels' boxes before the ground is worked out.
+- `tools/far_water.gd` (`--farwater`), new: reads the far country's meshes as built, triangle by triangle, at places 10 m apart in every square an earthwork reaches into, and where the place is open water (its ground and the eight places 10 m round it 0.5 m or more under the water) the far ground drawn there must be under the water too. One verdict, FW1. In the sweep as `far_water`, its break `--far-cut-off`; its line in `docs/testing_catalog.md`.
+- **A check changed: `tools/haze.gd`'s `seam` verdict.** For the 347 squares drawn from the real ground it now reads each edge as drawn, from the 10 m lattice, not as the line between its corners. That is looser there: their corner lines, which the far view no longer draws, are no longer judged (one failed, at the quarry's sump, (7820, 5650)). In return the edges that are drawn are judged. Every other far square is judged as before, neither stricter nor looser.
+- `core/earthworks.gd` is a SHAPER, one of the files a kept square's stamp is hashed from: every kept square's stamp moves with this commit and the kept city is baked again, though `may_go_under` shapes no ground.
+
+**Verified**, on Mark, others' tests running beside; each run below ran through `tools/verdicts.py` on the tree one rebase before this one (main's changes since touch no ground, water or cut shaper and no map file):
+- `FAR_WATER` after the change: FAR_WATER: PASS (run on main 34c704715). With `--far-cut-off` (core/city.gd draws no earthwork's square finely, as before) it must fail: FAR_WATER: FAIL (1 failed, 1 of 1 verdicts). (The branch's own runs, before the tool, on commit fc2fe54f4: 17,094 of 45,489 places dry from afar with `--far-cut-off`, the worst squares at (-1700, 7900), (-1900, 8100), (-4700, 10200), all 100 of 100; 0 of 45,489 after, twice.)
+- The land, the far view and the corner map, `--oxwater-only=ground`: OXGATE_WATER_GAME: PASS (run on main 34c704715).
+- `python3 tools/make_oxgate_water.py`: OXGATE_WATER: PASS (run on main 34c704715).
+- `python3 tools/check_contributing.py`: CONTRIBUTING: PASS (run on main 34c704715).
+- `python3 tools/make_region.py` writes `region.json` unchanged (this change has no map file).
+- Load check `LOAD fixed=311 roaming=77`, exit 0, no `ERROR`, run (not through the tool) on the tree one rebase before this one: main's changes in between touch no shaper and no map file.
+- The haze check, all 8 of its verdicts passing after the change to `seam`, was run on the branch's commit before the tool existed and not again on this tree: it is a sentence, not a verdict of the tool.
+- What it costs at loading: the far country built in 13,336 ms with it and 13,557 ms without, back to back (18,183 ms in a busier run): no difference to be seen on a loaded machine (the branch's run).
+
+**Not verified.**
+- A look: the pictures are from Metal on the Mac. In the after picture the gorge's 1 m shelf at about (-8250, 8450), now drawn from afar, flickers against the water's sheet 700 m off (the depth buffer's grain there is about half a metre). On the PC's look list.
+- The Windows PC's before and after pictures are owed. Codex's review is owed after Saturday's reset.
+- **The frame cost of about 125,000 more far triangles (347 squares of 200, and their skirts) was NOT measured.** It is owed from the Windows PC: the same view before and after, twice each, at 1080p. If it costs more than 0.5 ms, the item comes back to Mark for a coarser lattice on the farthest squares.
+- The middle level (kept tiles) over these squares.
+- The listed blocks' own far land (core/far_view.gd, a 20 m lattice) is judged by FW1 too and passes; a sliver of water narrower than 30 m is not judged.
+- The quarry's benches are drawn up to 20 m off the true ground between lattice places (printed, not judged); its corners' sheet was further off.
+- A guest: the far view is built from the same map on every machine; not run.
+
+**Backlog.** The lake's `lower()` in `tools/make_oxgate_water.py` is no longer what shows its water from afar; whether to keep it is the lake's maker's to say.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

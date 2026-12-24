@@ -226,7 +226,13 @@ func _seam(city: Node) -> void:
 				for m in SEAM_SAMPLES:
 					var t := (m + 0.5) / SEAM_SAMPLES
 					var p: Vector2 = (c[n] as Vector2).lerp(c[(n + 1) % 4], t)
-					var step: float = lerpf(h[n], h[(n + 1) % 4], t) - city.height(p.x, p.y)
+					var top: float = lerpf(h[n], h[(n + 1) % 4], t)
+					if city.far_cut.has(k):      # drawn from the real ground on a lattice (city._far_cut): its edge is that lattice's
+						var along: float = t * city.cell_size / city.FAR_CUT_STEP
+						var q0: Vector2 = (c[n] as Vector2).lerp(c[(n + 1) % 4], floorf(along) * city.FAR_CUT_STEP / city.cell_size)
+						var q1: Vector2 = (c[n] as Vector2).lerp(c[(n + 1) % 4], minf(floorf(along) + 1.0, city.cell_size / city.FAR_CUT_STEP) * city.FAR_CUT_STEP / city.cell_size)
+						top = lerpf(city.height(q0.x, q0.y), city.height(q1.x, q1.y), along - floorf(along))
+					var step: float = top - city.height(p.x, p.y)
 					if step > 0.05:
 						any = true
 					if step > worst:
