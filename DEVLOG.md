@@ -89034,6 +89034,34 @@ height counted twice, so now and then it finds none.
 
 **Backlog.** The roof check does not know a stair's ramp or a bridge's deck yet, so it counts some models as off that are right.
 
+## Iteration 1140 (2026-12-24 01:58): the lake's check no longer swims for a shore that the gorge's mouth took away
+
+*Written by Claude, on the PC.* Landed from Mark.
+
+**What a player gets.** Nothing new: tools only. The game did not change, so there is no new version.
+
+**The red.** The lake's game check failed on main on W6: a swimmer put at (-8305, 10052) and held straight ahead was still in the water after 120 s, 410 m up the gorge. That place was lake shore until Windows 763 ran the gorge out into the lake there. The ground is as meant; the check's list of shore places was out of date, and Windows 763 should have moved it.
+
+**What changed**, in `tools/oxgate_water.gd`:
+- That one place in `SHORE_AT` is now (-8434, 10061), on the bank west of the mouth. The count of places is the same.
+- New line in W6, in every run: each shore place with water before it must have land 1 m over the water within 60 m behind it, or the check says it has NO LAND BEHIND IT and to move it (stricter). Made fault `--oxwater-noland`: the old place put back.
+- New line in W6: a swimmer who starts in the gorge's mouth, where the old place was, turns to the nearest land and must get out there. No gorge check had a swimmer near the mouth; the nearest was at the shelf. Made fault `--oxwater-noturn`: straight on, as before. `--oxwater-only=mouth` runs it alone.
+- The run wants 14 verdicts for 12, the short ones 8 for 7. The sweep has the two faults.
+
+**Verified.**
+- Read: these ran on Mark through the queue, on main 7312e6014 with this change; main has taken a few commits since, none in tools/oxgate_water.gd (the catalog and the sweep list took other lines).
+- The land alone: OXGATE_WATER_GAME: PASS (run 875887a6db, on main 7312e6014)
+- The swimmer in the mouth alone: OXGATE_WATER_GAME: PASS (run 2bb82ce72c, on main 7312e6014)
+- The lake face alone: OXGATE_WATER_GAME: PASS (run 66e11334d6, on main 7312e6014)
+- The old place put back: OXGATE_WATER_GAME: FAIL (1 failed, 9 of 9 verdicts) (run 1995f3a17d, the old shore place put back in open water, --oxwater-noland)
+- The swimmer who does not turn: OXGATE_WATER_GAME: FAIL (1 failed, 10 of 10 verdicts) (run e52b11cc7e, the swimmer goes straight on, --oxwater-noturn)
+- The load check: (run fcf535a9bd, on main 7312e6014)
+- Read: before this tree, on ad489fbe1 (the same change on an older main), the whole lake check ended in its own passing line with 17 ok lines (W6 27 of 27 and the mouth swimmer out after 8 s), both made faults failed, and the load line was 311 fixed, 77 roaming, exit 0. The whole check runs on main after this lands.
+
+**Not verified.** Not checked on Windows.
+
+**Backlog**: nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
