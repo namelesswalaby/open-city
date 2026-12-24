@@ -286,9 +286,9 @@ func _case(who: Node3D, called: String, spots: Array, from: float, pace: Callabl
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		_look(v, crew, out, id)
+		if busted == start and is_instance_valid(v):      # (the last step before the arrest: after it a guest may be shown where it wakes)
+			out["at_door"] = crew.filter(func(o): return is_instance_valid(o) and cops.at_door(o, who, v)).size()
 	out["down"] = crew.filter(func(o): return not is_instance_valid(o) or o.dead or o.knocked > 0.0).size()
-	for o in crew:
-		out["at_door"] = int(out.get("at_door", 0)) + (1 if is_instance_valid(v) and is_instance_valid(o) and cops.at_door(o, who, v) else 0)
 	out["busts"] = busted - start
 	out["far"] = v.global_position.z - from if is_instance_valid(v) else 0.0
 	print("ARREST trace: %s, %.1f s, the car went %.1f m: %s" % [called, t, out["far"], out["each"]])

@@ -15,6 +15,7 @@ extends Node
 ##      boat on the water with the guest's, and sees the guest's)
 ## Ends with GORGEGUEST: PASS or FAIL (n). Made faults, on the guest alone, each must FAIL:
 ##   --gorgeguest-break=wet    the guest's waterline is 1 m high (H1)
+##   --gorgeguest-break=short  (host) the sail back stops short of the bridge's span (H4's span line)
 ##   --gorgeguest-break=lift   the guest shows every vehicle and its own body 3 m high (H2 to H4)
 
 const OG := preload("res://tools/oxgate_gorge.gd")
@@ -67,7 +68,7 @@ func run(m: Node) -> void:
 
 
 func _finish() -> void:
-	var want := 15 if only == "" else 1
+	var want := 16 if only == "" else 1
 	print("GORGEGUEST: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d verdicts)" % [failed, said]))
 	if guest != 0:
 		_ans.rpc_id(guest, {"finished": true})
@@ -143,8 +144,8 @@ func _bridge_car() -> void:
 	_say(onbridge > 40, "H2 the host reads the deck over the gorge (%d lane places over the water)" % onbridge)
 	for dir: float in [1.0, -1.0]:
 		var lane := 1.75 * dir
-		var x0 := (OG.WEST_TOP - 60.0) if dir > 0.0 else (OG.TOP + 60.0)
-		var x1 := (OG.TOP + 60.0) if dir > 0.0 else (OG.WEST_TOP - 60.0)
+		var x0 := (OG.WEST_TOP - 30.0) if dir > 0.0 else (OG.TOP + 30.0)
+		var x1 := (OG.TOP + 30.0) if dir > 0.0 else (OG.WEST_TOP - 30.0)
 		var start := Vector3(x0, _h(x0, OG.MAIN + lane) + 0.8, OG.MAIN + lane)
 		await _put_guest(start + Vector3(0.0, 0.0, 4.0))
 		var before := _made_names()
@@ -179,7 +180,7 @@ func _banks() -> void:
 		var at: Vector3 = spot["at"]
 		at.y = _h(at.x, at.z) + 0.3
 		await _put_guest(at)
-		await _wait(3.0)
+		await _wait(1.5)
 		var res = await _ask("stand", [], 20.0)
 		var gp: Node3D = main.players.get_node_or_null(str(guest))
 		if res == null or gp == null:
@@ -207,19 +208,25 @@ func _boats() -> void:
 	if inn == null or not inn["in"]:
 		return
 	var south: Array = []
-	for i in range(0, 8):
+	for i in range(0, 5):
 		south.append(OG.MIDDLE[i])
 	var back: Array = south.duplicate()
 	back.reverse()
 	back.append(Vector2(-8290.0, 8000.0))
+	var short := OS.get_cmdline_user_args().has("--gorgeguest-break=short")       # (the made fault: the sail back stops short of the span)
+	if not short:
+		back.append(Vector2(-8300.0, 7950.0))                  # (under Main Street's bridge: the deck is over the middle of the river here)
+	if not short:
+		back.append(Vector2(-8300.0, 7890.0))                  # (and out of the span, north of it)
 	var res_s = await _ask("drive_boat", [str(v.name), south], 300.0, str(v.name))
 	var res_b = await _ask("drive_boat", [str(v.name), back.slice(1)], 300.0, str(v.name))
 	if res_s == null or res_b == null:
 		_say(false, "H4 the guest finished its two legs")
 		return
 	var theirs: Vector3 = res_b["end"]
-	_say(res_s["reached"] and res_b["reached"] and res_s["aground"] == 0 and res_b["aground"] == 0, "H4 south down the gorge and back to the bridge: %s and %s, aground in %d and %d steps, the least under the keel %.2f m" % [res_s["reached"], res_b["reached"], res_s["aground"], res_b["aground"], minf(res_s["least"], res_b["least"])])
-	_say(v.global_position.distance_to(theirs) <= 4.0 and v.global_basis.y.dot(Vector3.UP) > 0.8, "H4 the host's boat is %.2f m from the guest's and upright (%.2f)" % [v.global_position.distance_to(theirs), v.global_basis.y.dot(Vector3.UP)])
+	_say(res_s["reached"] and res_b["reached"] and res_s["aground"] == 0 and res_b["aground"] == 0, "H4 south down the gorge and back to the bridge: %s and %s, aground in %d and %d steps, the least under the keel %.2f m (south leg at (%.0f, %.0f), back %.2f m at (%.0f, %.0f))" % [res_s["reached"], res_b["reached"], res_s["aground"], res_b["aground"], minf(res_s["least"], res_b["least"]), res_s["least_at"].x, res_s["least_at"].y, res_b["least"], res_b["least_at"].x, res_b["least_at"].y])
+	_say(v.global_position.z < 7930.0 and v.global_position.x > OG.WEST_TOP and v.global_position.x < OG.TOP, "H4 and north through the bridge's span: the host's boat ends at (%.0f, %.0f), north of the deck at z 7950 and between its ends" % [v.global_position.x, v.global_position.z])
+	_say(v.global_position.distance_to(theirs) <= 4.0 and absf(v.global_position.y - theirs.y) <= 1.0 and v.global_basis.y.dot(Vector3.UP) > 0.8, "H4 the host's boat is %.2f m from the guest's (%.2f m of it up or down) and upright (%.2f)" % [v.global_position.distance_to(theirs), v.global_position.y - theirs.y, v.global_basis.y.dot(Vector3.UP)])
 	await _ask("exit", [])
 	await _wait(1.0)
 	v.queue_free()
@@ -251,10 +258,10 @@ func _put_guest(at: Vector3) -> void:
 	await _ask("exit", [])
 	var gp: Node = main.players.get_node_or_null(str(guest))
 	gp.teleport.rpc_id(guest, at)
-	await _wait(1.0)
+	await _wait(0.5)
 	await _ask("ground", [at], 40.0)
 	gp.teleport.rpc_id(guest, at)
-	await _wait(1.0)
+	await _wait(0.5)
 
 
 func _made_names() -> Array:
@@ -320,6 +327,7 @@ func _steer_boat(v: Node3D, places: Array, stop_x: float) -> Dictionary:
 	var t := 0.0
 	var aground := 0
 	var least := INF
+	var least_at := Vector2.ZERO
 	var next := 0
 	var still := 0.0
 	var last_pos := Vector2(v.global_position.x, v.global_position.z)
@@ -350,7 +358,9 @@ func _steer_boat(v: Node3D, places: Array, stop_x: float) -> Dictionary:
 		for p_local: Vector3 in b["hull"]:
 			var p: Vector3 = v.global_transform * p_local
 			under = minf(under, p.y - _h(p.x, p.z))
-		least = minf(least, under)
+		if under < least:
+			least = under
+			least_at = Vector2(v.global_position.x, v.global_position.z)
 		if float(v.afloat_stats.get("aground", 0.0)) > 0.0:
 			aground += 1
 		if t - last_log >= 2.0:
@@ -362,7 +372,7 @@ func _steer_boat(v: Node3D, places: Array, stop_x: float) -> Dictionary:
 			if still >= 20.0:
 				break
 	me.auto_drive = Vector3.ZERO
-	return {"reached": next >= places.size(), "time": t, "aground": aground, "least": least, "at": Vector2(v.global_position.x, v.global_position.z), "end": v.global_position + Vector3(0, _lift(), 0)}
+	return {"reached": next >= places.size(), "time": t, "aground": aground, "least": least, "least_at": least_at, "at": Vector2(v.global_position.x, v.global_position.z), "end": v.global_position + Vector3(0, _lift(), 0)}
 
 
 func _steer_to(car: Node3D, target: Vector2, from: Vector2) -> Dictionary:
@@ -382,7 +392,7 @@ func _steer_to(car: Node3D, target: Vector2, from: Vector2) -> Dictionary:
 		var want := (aim - pos).normalized()
 		var err := atan2(want.dot(side), want.dot(fwd))
 		var speed: float = car.linear_velocity.length()
-		me.auto_drive = Vector3(0.6 if speed < 10.0 else 0.0, clampf(err * 2.0, -1.0, 1.0), 0.0)
+		me.auto_drive = Vector3(1.0 if speed < 20.0 else 0.0, clampf(err * 2.0, -1.0, 1.0), 0.0)
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 	me.auto_drive = Vector3(-1.0, 0.0, 0.0)
@@ -480,7 +490,7 @@ func _guest_half() -> void:
 
 
 func _say(ok: bool, what: String) -> void:
-	print("GORGEGUEST %s %s" % ["ok" if ok else "FAIL", what])
+	print("GORGEGUEST %s [%.0f s] %s" % ["ok" if ok else "FAIL", Time.get_ticks_msec() / 1000.0, what])
 	said += 1
 	if not ok:
 		failed += 1

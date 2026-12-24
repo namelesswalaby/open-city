@@ -10,6 +10,7 @@ extends Node
 ##   gun, umbrella   something in the hand
 ##   crowd      ten people 0.8 m apart, all shoved in one step
 ##   seat_shot, seat_car   sitting on a bench: shot, and hit by a car at 8 m/s
+##   seat_geom   (--fall-only=seat_geom, and in --fall-all) a sedan at 8 m/s going by a sitter 1.35, 1.25, 1.15 and 1.05 m off: it strikes them from 1.20 m in only
 ##     godot --headless --fixed-fps 60 --path . tools/fall_cases.tscn -- --solo
 ##         --fall-rule=on         the active ragdoll on (rule base:active_ragdoll) for all of it; off as shipped
 ##         --fall-only=a,b        those cases only
@@ -63,6 +64,9 @@ const FAULTS := [
 	{"rule": "base:run_down", "only": "slow_car,fast_car", "red": ["C slow_car", "C fast_car"]},
 	{"rule": "base:gore", "only": "leg", "red": ["L leg"]},
 	{"stagger": true, "only": "leg_mid", "red": ["L leg_mid"]},
+	{"fall": "reverse", "only": "stairs", "red": ["D stairs"]},
+	{"fall": "brief", "only": "wall", "red": ["D wall"]},
+	{"fall": "shin", "only": "shove,bench", "red": ["S shove", "S bench"]},
 ]
 const DOWN_S := 2.0
 const THROUGH_S := 0.2
@@ -75,6 +79,7 @@ const STOOD_S := 0.15
 const GUEST_DEG := 12.0
 const STALL_S := 0.3
 const PAD := 16.0
+const HELD_S := 0.3                # over the lean they were held to (a wall, a corner or stairs) for this long, in all
 
 var main: Node
 var me: Node3D
@@ -150,6 +155,16 @@ func run() -> void:
 	base = me.global_position + Vector3(0, 60, 0)
 	me.teleport(base + Vector3(-6, 1, -6))
 	_pad(-1, Vector3(-6, 0, -6), Vector3(3, 1, 3))
+	if only.has("shelf"):
+		await _shelf()
+		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
+		get_tree().quit(0 if failed == 0 and said > 0 else 1)
+		return
+	if only.has("seat_geom"):
+		await _geom()
+		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
+		get_tree().quit(0 if failed == 0 and said > 0 else 1)
+		return
 	if all:
 		for r in [false, true]:
 			rule_on = r
@@ -158,11 +173,73 @@ func run() -> void:
 			var was := failed
 			await _both()
 			print("FALL_CASES == rule %s: %d failed" % ["on" if r else "off", failed - was])
+		await _geom()
+		only = ["shelf"]
+		await _shelf()
+		only = []
 		await _faults()
 	else:
 		await _both()
 	print("FALL_CASES: %s (rule %s, %d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, "off, then on" if all else ("on" if rule_on else "off"), said])
 	get_tree().quit(0 if failed == 0 and said > 0 else 1)
+
+
+## G: what a car at 8 m/s going by a sitter 1.15, 1.25 and 1.35 m off the car's middle does to them (core/npc.gd _seat_struck, called
+## on its own: a sedan is 0.90 m to a side and a person 0.30 m, so they touch at 1.20 m and not before). The car is put down 1 m
+## short of them, going by along x, and nothing else about the seat is in it.
+func _geom() -> void:
+	_pad(0, Vector3.ZERO, Vector3(40, 1, 12))
+	for off in [1.35, 1.25, 1.15, 1.05]:
+		var p := _spot(0)
+		var n := _person(p, 460)
+		await _wait(0.5)
+		var car: RigidBody3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(n.global_position.x - 1.0, p.y + 0.4, n.global_position.z + off)), "transient": true})
+		car.freeze = true
+		car.linear_velocity = Vector3(8.0, 0, 0)
+		var pos0 := car.global_position
+		var hit: bool = n._seat_struck()
+		print("FALL_CASES note: car at %.2f m off, person at %s, car at %s, speed %.1f: struck %s" % [off, n.global_position, pos0, car.linear_velocity.length(), hit])
+		_say(hit == (off < 1.2), "G a sedan at 8 m/s going by %.2f m off the sitter (touching at 1.20 m): %s" % [off, "struck them" if hit else "missed them"])
+		car.queue_free()
+		n.queue_free()
+		await _wait(0.3)
+
+
+## E: somebody lying under a shelf 3 m square and 0.9 m up, with no way out sideways (the shelf is wider than the 0.75 m they try):
+## for 12 s they are never stood up inside it (more than the 12 tries of 0.5 s that used to end in getting up regardless), and
+## the shelf taken away they get up clear of everything.
+func _shelf() -> void:
+	_pad(14)
+	var n: RigidBody3D = _person(_spot(14), 470)
+	await _wait(0.5)
+	_lay(n, _spot(14) + Vector3(0, 0.32, 0))
+	_box(_spot(14) + Vector3(0, 1.0, 0), Vector3(3, 0.2, 3))
+	var shelf: Node = boxes[boxes.size() - 1]
+	var inside_t := 0.0
+	var worst := ""
+	var t := 0.0
+	while t < 12.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if n.global_basis.y.y > 0.8:
+			var what: String = _inside(n)
+			if what != "":
+				inside_t += 1.0 / 60.0
+				worst = what
+	_say(inside_t < 0.1, "E under a 3 m shelf for 12 s: stood up inside something for %.2f s%s; lying %s" % [inside_t, (" (%s)" % worst) if worst != "" else "", n.global_basis.y.y < 0.8])
+	solids.pop_back()                      # (the shelf's own, the last put in)
+	boxes.pop_back()
+	shelf.queue_free()
+	t = 0.0
+	var up := -1.0
+	while t < UP_S and up < 0.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if n.global_basis.y.y > 0.9 and n.knocked <= 0.0:
+			up = t
+	await _wait(0.7)
+	_say(up >= 0.0 and _inside(n) == "" and absf(_over(n)) < 0.15, "E and the shelf taken away: up after %.1f s, nothing solid in the space they stand in: \"%s\", %+.2f m over the ground" % [up, _inside(n), _over(n)])
+	n.queue_free()
 
 
 func _both() -> void:
@@ -234,7 +311,7 @@ func _person(at: Vector3, pick: int, more := {}) -> Node:
 func _watch(name: String, n: Node, more := {}) -> Dictionary:
 	var row := {"name": name, "npc": n, "hit": 0.0, "lean": 60.0, "stays": false, "loose": -1.0, "down": -1.0, "up": -1.0, "t": 0.0, "tip": 0.0,
 		"through": 0.0, "through_most": 0.0, "through_what": "", "gap": 0.0, "gap_t": 0.0, "gap_long": 0.0, "gap_what": "", "fast": 0.0, "blocked": "", "lift": 0.0, "end": 0.0, "slid": 0.0,
-		"held_down": "", "up_at": Vector3.ZERO, "low": INF, "from": Vector3.ZERO, "jump": 0.0, "last": Vector3.INF, "powered": 0.0}
+		"held_down": "", "up_at": Vector3.ZERO, "low": INF, "from": Vector3.ZERO, "jump": 0.0, "last": Vector3.INF, "powered": 0.0, "over_s": 0.0}
 	row.merge(more, true)
 	rows.append(row)
 	return row
@@ -269,6 +346,8 @@ func _spoil(r: Dictionary, n: Node) -> void:
 			b.collision_mask = 0
 	if broke.contains("drop") and w == "gun":
 		n.figure.hold(null)
+	if broke.contains("shin") and (w == "shove" or w == "bench"):
+		r["shin"] = n._limp.bodies.get("shin_l")
 	if broke.contains("drop") and w == "umbrella":
 		n.minds_rain = false
 
@@ -317,7 +396,7 @@ func _cases(rain: bool) -> void:
 		_box(top + Vector3(0, -0.18 * steps - 0.5, 0.28 * steps + 3.0), Vector3(12, 1, 6.0))
 		var n := _person(top + Vector3(0, 0, -0.3), 404 + i)
 		_watch(w, n, {"hit": 4.0, "lean": 45.0, "drop": 0.18 * steps})
-		due.append([0.0, _shove.bind(n, Vector3(0, 0, 1))])
+		due.append([0.0, _shove.bind(n, Vector3(0, 0, -1 if broke.contains("reverse") else 1))])
 	for w in ["under", "bench", "edge"]:
 		if not _wants(w):
 			continue
@@ -529,6 +608,23 @@ func _step_row(r: Dictionary, delta: float) -> void:
 	if r["last"] != Vector3.INF:
 		r["jump"] = maxf(r["jump"], (n.global_position - r["last"]).length() - n.linear_velocity.length() * delta * 1.5)
 	r["last"] = n.global_position
+	if r.has("shin") and is_instance_valid(r["shin"]):             # (the made fault: a shin held 0.10 m through the floor, its middle 0.05 m over it, or in the bench)
+		var shin: RigidBody3D = r["shin"]
+		shin.freeze = true
+		shin.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		shin.collision_mask = 0
+		var cs: CollisionShape3D = shin.get_child(0) as CollisionShape3D
+		var size: Vector3 = (cs.shape as BoxShape3D).size
+		var half := maxf(size.x, maxf(size.y, size.z)) / 2.0
+		var p := n.global_position
+		if str(r["name"]) == "bench":
+			p = _spot(15) + Vector3(0, 1.36, 0)             # (in the bench's middle)
+		else:
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP, p + Vector3.DOWN * 4.0, 1)
+			q.exclude = [n.get_rid()]
+			var h := n.get_world_3d().direct_space_state.intersect_ray(q)
+			p = Vector3(p.x + 0.5, (float(h["position"].y) if not h.is_empty() else p.y - 1.0) + half - 0.10, p.z)     # (its lower end 0.10 m through, its middle 0.05 m or more over)
+		shin.global_transform = Transform3D(Basis(), p - cs.position)
 	if r["loose"] < 0.0:
 		if not n._limp.active:
 			return
@@ -538,6 +634,13 @@ func _step_row(r: Dictionary, delta: float) -> void:
 			_spoil(r, n)
 	if r["up"] < 0.0:
 		var s: float = r["t"] - r["loose"]
+		if broke.contains("brief") and str(r["name"]) == "wall":       # (the made fault: over 46 degrees for one frame, upright after)
+			n.axis_lock_angular_x = false
+			n.global_basis = Basis(Vector3.RIGHT, deg_to_rad(50.0)) if s < 0.03 else Basis.IDENTITY
+			n.angular_velocity = Vector3.ZERO
+			tip = 50.0 if s < 0.03 else 0.0
+		if tip >= r["lean"]:
+			r["over_s"] += delta
 		r["tip"] = maxf(r["tip"], tip)
 		if tip >= r["lean"] and r["down"] < 0.0:
 			r["down"] = s
@@ -557,6 +660,20 @@ func _step_row(r: Dictionary, delta: float) -> void:
 		r["slid"] = Vector2(n.global_position.x - r["up_at"].x, n.global_position.z - r["up_at"].z).length()
 
 
+## A limb's middle and both ends along its long side (the box a limb collides as: core/limp.gd), in the world.
+func _limb_points(b: RigidBody3D) -> Array[Vector3]:
+	var cs: CollisionShape3D = b.get_child(0) as CollisionShape3D
+	var mid: Vector3 = (b.get_child(0) as Node3D).global_position
+	var out: Array[Vector3] = [mid]
+	if cs != null and cs.shape is BoxShape3D and not broke.contains("oldlimbs"):         # ("oldlimbs": the check as it was, middles only and solids only: to show the made fault `shin` slips through it)
+		var size: Vector3 = (cs.shape as BoxShape3D).size
+		var k := 0 if size.x >= size.y and size.x >= size.z else (1 if size.y >= size.z else 2)
+		var axis: Vector3 = cs.global_basis.orthonormalized()[k] * (size[k] / 2.0)
+		out.append(mid + axis)
+		out.append(mid - axis)
+	return out
+
+
 ## S and J: each loose limb against the trunk it hangs from.
 func _limbs(r: Dictionary, n: RigidBody3D, delta: float) -> void:
 	var space := n.get_world_3d().direct_space_state
@@ -567,12 +684,12 @@ func _limbs(r: Dictionary, n: RigidBody3D, delta: float) -> void:
 		var b: RigidBody3D = n._limp.bodies[key]
 		if not is_instance_valid(b) or b.is_queued_for_deletion():
 			continue
-		var mid: Vector3 = b.global_transform * (b.get_child(0) as Node3D).position
-		var q := PhysicsRayQueryParameters3D.create(n.global_position, mid, 1)
-		q.exclude = [n.get_rid()]
-		var hit := space.intersect_ray(q)
-		if not hit.is_empty() and hit["rid"] in solids and (hit["position"] as Vector3).distance_to(mid) > 0.05:
-			through = "%s, %.2f m past" % [key, (hit["position"] as Vector3).distance_to(mid)]
+		for end: Vector3 in _limb_points(b):
+			var q := PhysicsRayQueryParameters3D.create(n.global_position, end, 1)
+			q.exclude = [n.get_rid()]
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty() and (hit["rid"] in solids or (hit["collider"] in things and not broke.contains("oldlimbs"))) and (hit["position"] as Vector3).distance_to(end) > 0.05:
+				through = "%s, %.2f m past" % [key, (hit["position"] as Vector3).distance_to(end)]
 		var j: Node3D = n._limp._joints.get(key)
 		if j != null and is_instance_valid(j):
 			var above = j.get_node_or_null(j.node_a)
@@ -648,6 +765,11 @@ func _judge() -> void:
 			_say(false, "D %s: never went loose (knocked %.1f, dead %s, sitting %s)" % [w, n.knocked, n.dead, n.sitting])
 			continue
 		var stag: String = (", after %.2f s staggering" % r["powered"]) if r["powered"] > 0.0 else ""
+		if r["lean"] < 60.0:                 # (a wall, a corner or stairs: over the lean they were held to, and kept there)
+			_say(r["over_s"] >= HELD_S, "D %s: over %.0f degrees for %.2f s in all (at least %.1f s)" % [w, r["lean"], r["over_s"], HELD_S])
+		if r.has("drop") and r["up"] >= 0.0:
+			var went: float = r["at0"].y - r["low"]
+			_say(went >= 0.5 * float(r["drop"]), "D %s: went down %.2f m of the %.2f m of steps (at least half)" % [w, went, float(r["drop"])])
 		_say(r["down"] >= 0.0 and r["down"] <= DOWN_S, "D %s: %s; at most %.0f degrees over%s" % [w, ("down %.2f s after going loose" % r["down"]) if r["down"] >= 0.0 else "never down", r["tip"], stag])
 		_say(r["through_most"] <= THROUGH_S, "S %s: a limb the far side of something solid for %.2f s at most%s" % [w, r["through_most"], (" (%s)" % r["through_what"]) if r["through_what"] != "" else ""])
 		_say(r["gap_long"] <= THROUGH_S, "J %s: limbs at most %.2f m off their joints, over %.2f m for %.2f s%s" % [w, r["gap"], GAP_M, r["gap_long"], (" (%s)" % r["gap_what"]) if r["gap_what"] != "" else ""])

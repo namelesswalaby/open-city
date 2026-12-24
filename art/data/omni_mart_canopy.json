@@ -1,11 +1,11 @@
 {
   "model": "omni_mart_canopy",
   "file": "mods/base/models/omni_mart_canopy.glb",
-  "bytes": 185924,
-  "blender": "5.3.1",
-  "built": "2026-12-09",
+  "bytes": 186572,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
   "build_seconds": 0.03,
-  "triangles": 3240,
+  "triangles": 3252,
   "size_m": [
     22.35,
     11.244,
@@ -81,7 +81,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 204,
+      "triangles": 216,
       "roles": [
         "kerb"
       ]

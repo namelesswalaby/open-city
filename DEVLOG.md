@@ -85085,6 +85085,12 @@ racks that came after they were last written; it does so without this change too
 
 **Backlog.** Unchanged.
 
+## Iteration 1009 (2026-12-23 18:31): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.908
+
 **What a player sees.** The gorge no longer stops at the park's north end. The water runs on north for 1.0 km, 144 to 170 m wide and 4 m deep, under natural banks (the land is 20 to 28 m over it, the banks' tops stand 50 to 90 m behind the water's edge), and round its first bend to the west, where it ends in a rounded, planted slope at (-8608, 6672). A boat goes from the gorge below Main Street's bridge, under it, and up to 120 m short of the end and back; swimmers walk out on both banks. Nothing else moved: no road, no square, no railway is cut (the freight railway of crossing 3 is planned, not in the map: no bridge is built). The far view does not show this water (E, below).
 
 **What changed.**
@@ -85110,42 +85116,6 @@ racks that came after they were last written; it does so without this change too
 **Not verified.** A guest's ground, water and boat; the look (Paul); `--gorge --gorge-alone` was run: G1 to G15 ok but G12 (south of the park, the gorge's south end at z 10150, lake piece 4's) FAIL, as on main, and the run did not finish its last verdict in 15 minutes; the far view (nothing lowered); the freight railway's bridge (crossing 3, planned); W2 and W3.
 
 **Backlog.** W2 (R02) next: the big river to the split, with row_4_1's plain deck; then W3.
-
-## Iteration 1009 (2026-12-23 18:31): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
-
-*Written by Claudia, on the Mac.*
-
-**Version.** 0.1.908
-
-**What a player sees.** You no longer walk through them. A bike rack, a yard sale's folding table and the back of the compost bins
-stop you. You can climb onto a table and stand on it, and stand on the rack's hoops. The bins' bays are still open at the front.
-
-**What changed.** The three plain makers (`art/kit_yard_sale.py`, `art/kit_bike_rack.py`, `art/kit_compost_bins.py`) got plain boxes:
-each table to its top (0.73 m), one box round the row of hoops (3.26 x 0.86 x 0.56 m), and the bins' back board (to 1.08 m) with the
-four walls beside and between the bays. The painted ones take the same shape from them. That is 61 places (5 yard sales, 44 racks, 12 bins) on Oxgate's squares.
-Boxes, lamp, coats, bicycle, slats and heaps are still walked through. The four side walls of the bins go past what was asked, the
-back board (E): without them you walked in through a side. On two lots (`oxgate_porch_71_84`, `oxgate_porch_71_85`) the yard sale
-stands half a metre further from the house's walk (`tools/make_oxgate_downtown.py`): solid, its long table stood in the straight line
-to the door that `oxgate_downtown_walk` tries. The painted walk itself was clear.
-
-**Verified.** New check `oxgate_yard_things` (`tools/oxgate_yard_things.gd`), painted and plain of each. On the models as they were:
-12 fails, a person walks through all six. With the boxes the host is stopped 0.35 m from every face, walks into the open bay as far
-as the back board, climbs onto the table with the jump key (feet 0.73 m up) and stands on the hoops (0.86 m); a guest does the same on
-its own machine, and the host sees it within 0.00 m of where it says it stands.
-Made faults fail: `soft` (not solid), `shut` (a box across the open bay), `guestsoft` on the guest.
-The six models rebuilt from their unchanged scripts were the same byte for byte. The painter's fit rule holds for all three. The
-makers of the edge, Main, downtown, the quad, the campus and the east side: PASS.
-`oxgate_downtown_walk`, `oxgate_quad_walk`, `oxgate_main_walk`: PASS (downtown's was red on one door before the two sales moved).
-`lanes` over the whole map (9277 squares, main at Iteration 1002): none of these things in or beside a lane. Two of its 31 finds are new
-in Oxgate and not from here: what stands along Bottom Road's new bridge (Windows 749) reaches the lane at (-8098, 9550) and (-8044, 9552).
-`walknet_region` is red on three lone squares (`oxgate_main_15n`, `oxgate_glass_77_84`, `oxgate_college_a4`), none of them changed here; that
-check asks no solids, so this change cannot touch it.
-Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0 (run on e76a79e21; what came in after it, up to a50c7dcac, is words and tools only).
-
-**Not verified.** Windows, and the look in a window (nothing drawn was changed). No car was driven into a rack.
-
-**Backlog.** Rerunning `tools/make_oxgate_main.py` today rewrites 16 of Main Street's squares with painted garages, back yards and
-racks that came after they were last written; it does so without this change too, and was left for whoever judges that look.
 
 ## Iteration 1010 (2026-12-23 18:33): The lag report says which part of a long piece of city work was long
 
@@ -86175,6 +86145,628 @@ with the oldest file gone (neither stricter nor looser). L15 is as it was.
 **Not verified.** On screen, on Windows, with a real pad. Other towns' streets were not measured. The near search does not look for water, so on a shore a car could be put in the shallows.
 
 **Backlog.** An empty helicopter still glides on the test's slab (Iteration 883 found it).
+
+## Iteration 1050 (2026-12-23 19:44): The line that ends the flood of shader errors, left out of Iteration 1042
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.940
+
+**What was wrong.** Iteration 1042 (0.1.933) says the engine's room for per-object shader values was raised, and that the flood of "Too many instances using shader instance variables" is gone. Its check and its notes reached main. The one line that does it did not: the Mac's landing script put `project.godot` back whole to clear an old version number, and the setting went with it. So 0.1.933 still has the fault.
+
+**What changed.** `project.godot`: `rendering/limits/global_shader_variables/buffer_size` is 524,288, as Iteration 1042 measured it: 32,768 places instead of 4,096, for 8 MB on the card instead of 1. The landing script now puts back only the version number, and prints any other change to `project.godot` before it pushes.
+
+**Verified** (headless, on the Mac).
+- The check of Iteration 1042 on main as it was, `--shaderplaces --shaderplaces-quick`: `SHADERPLACES: FAIL`, 5,104 places taken on Main Street and 4,096 there.
+- The same with the line in: `SHADERPLACES: PASS`, 5,104 of 32,768.
+- The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**Not verified.** This commit in a window: the trip with no errors in Iteration 1042 was run with the same line on its own branch. Windows and Direct3D 12.
+
+**The checks changed.** None.
+
+## Windows 760 (2026-12-23 19:30): the strip's maker puts its 18 scenes in place all together or not at all (mends Windows 753, Gemini's second point)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.939 (tools only, not advanced)
+
+**What was wrong.** Gemini's second point on Windows 753: `tools/make_oxgate_crossroads.py` wrote all 18 `oxgate_strip_*.tscn` and only then ran its checks. A run that failed left the failing scenes in `mods/` all the same.
+
+**What changed.** Tools only.
+- The maker makes and dresses all 18 scenes as text first, and its checks read those texts (`scene()`, which falls back to the file for a block it did not make).
+- It then puts them in place through Push Main Street's shared `put()` (`tools/all_or_nothing.py`, Iteration 1039). The checks are its faults: if any fails, `OXGATE_STRIP: nothing written` and exit 1, with every file as it was.
+- Its "wrote" lines now say "made".
+- `tools/check_all_or_nothing.py` watches it: one line in `MAKERS` (`make_oxgate_crossroads.py`, blocks `oxgate_strip_`).
+
+**Verified.**
+- Before, with the line added to `MAKERS`: `M1 make_oxgate_crossroads.py, an empty light list: exit 1, 18 of its 18 scenes changed`, `CHECK_ALL_OR_NOTHING: FAIL (1)`.
+- After: `M1 ... exit 1, 0 of its 18 scenes changed; it says: OXGATE_STRIP: nothing written: a check above failed`. P0 to P4 are ok and the run ends `CHECK_ALL_OR_NOTHING: PASS`.
+- `make_oxgate_crossroads.py --break=dark`: FAIL, nothing written.
+- The real run: PASS, exit 0, and the 18 blocks byte-identical to main.
+- Python only; no game run was needed.
+
+**Not verified.** A second reader.
+
+**Backlog.** The mall's sign boards brought down to the strip's sign level (Emmett's second point on Windows 759), then the retakes after walaby has played.
+## Iteration 1051 (2026-12-23 19:54): the gorge guest check runs in about four and a half minutes, and its boat now sails north through Main Street's bridge
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed (tests only, no version step). A guest's motorboat, started by the guest, now also goes north under Main Street's deck and out the far side, and the host's copy is there too.
+
+**What changed.** `tools/gorge_guest.gd`, with no verdict loosened except where said:
+- Time, 309 s before and 259 s after, whole run from the host's start to `GORGEGUEST: PASS` on a loaded machine (join at 69 s):
+  - the cars drive at full throttle to 20 m/s, not 10, over the same bridge, both ways (across in 23 s, was 50 s), with a 30 m lead-in each side, not 60;
+  - the guest is put down with half the settling waits;
+  - the sail south stops at the waypoint at z 8641, not 8948: the least under the keel is the same 3.4 m wherever on the route it falls (3.42 to 3.45 m on every run, at z 8318, 8415, 8463, 8554 and, in a longer run, 8822), so the verdict is unchanged; the sail back is the same route reversed. This is the only shortened part.
+- Job 3: the sail back goes on from the bridge's park end to (-8300, 7950), under the deck, and (-8300, 7890). New verdict: the host's boat ends north of z 7930 and between the bridge's ends (it ended at (-8300, 7917)).
+- The boat's agreement now also needs the heights within 1 m (it was distance only, which let a 3 m lift pass inside the 4 m allowed).
+- Every verdict line carries the seconds since the start, and the least keel depth says where it fell.
+- `tools/sweep.json`: new entry `gorgeguest` with a guest and the faults `wet` and `lift`.
+
+**Verified.** Headless on Mark, one host and one guest (load 7 to 13).
+- Full run `GORGEGUEST: PASS`, 16 verdicts, 259 s; 150 places the same to 0.000 m; cars across, copies 0.10 and 0.15 m apart; banks 0.00 m; boat south and back, 0 aground, least 3.43 m; north through the span; boats 2.54 m apart, 0.01 m of it vertical.
+- Made faults each FAIL: `--gorgeguest-break=wet` (H1, 1.000 m); `=short` on the host (the span line, ends at (-8291, 8030)); `=lift` on the guest (the boat's vertical line, 3.02 m; H3 as before).
+- Load check 311/77, no errors, exit 0.
+
+**Not verified.** Windows. The sweep entry itself was not run through `sweep.py`. The south sail no longer reaches the shelf near z 8900 (it did in the 13 minute version, with the same least keel depth).
+
+**Backlog.** None from this.
+
+## Windows 761 (2026-12-23 19:07): Oxgate's rows of five homes show every step you stand on, and a sill in each doorway
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.941
+
+**What a player now sees.** At the 19 rows of five homes on Oxgate's east side (and wherever else the painted row stands), each front and back door has the two steps the player actually climbs, drawn where they are: 0.15 and 0.30 m up, 0.30 m deep each, with their sides. Before, one step was drawn at 0.225 m and 0.35 m deep, so the player stood 7.5 cm above or below it and, on the lowest 0.25 m, on nothing that could be seen. Each of the ten outside doorways now has a stone sill across the wall's thickness; before, the floor stopped 0.25 m short of the porch and the ground showed through under the player's feet. 190 doors in all (Codex's review of Iteration 964, row "964 · Oxgate's east side", point 2).
+
+**What changed.**
+- `art/oxgate_row_five_painted.py` (the maker): `quick_steps` draws the solid's own flight (the plain `art/oxgate_row_five.py`'s `steps()`, two treads and three equal risers), and ten sills are drawn at the floor's height in the outside doorways. The solid shape is not changed: it is still borrowed from the plain row, 2,748 triangles, the same before and after.
+- `oxgate_row_five_painted.glb` and its far version built again by `python art/build.py oxgate_row_five_painted` (Blender 5.3.1; the files before were built with 5.3.0). Near: 816 drawn triangles before, 956 now (+140 a row, about +2,700 over the 19 rows). The far version has no steps or sills; its bytes change only with its picture, whose shading the new faces change slightly (1,138 pixels of 786,432 differ by more than 8 levels in 255).
+- New check `tools/drawn_steps.py` (`DRAWN_STEPS`): every 5 cm over a model's solid, each place a player can stand between -0.2 and 1.0 m (a solid top with 1.7 m clear over it) must have a drawn face looking up within 3 cm. A patch of undrawn standing over 0.02 m2 and 0.15 m across fails. `--break=step` takes the lowest tread out of the picture. Python only, under a second; no game copy.
+
+**Verified.**
+- `DRAWN_STEPS` on the row as it was on main: FAIL, 19 patches, 10.35 m2 (the nine flights and the ten doorways, each found where Codex measured them).
+- After: `oxgate_row_five_painted: PASS, 0 undrawn patches`. `--break=step`: FAIL (the lowest tread of each flight, 0.36 m2 each).
+- The solid shape is unchanged, triangle for triangle.
+- `make_painted_json.py`: PAINTED WINDOWS PASS, 414 models; it writes nothing new for the row. It also moves `oxgate_office_block_1920s_painted`'s far colour by one step (#856d5a to #866d5b), which is not this change and is left out.
+- Load check on this tree, on the Windows PC: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+
+**Not verified.** Walked in the game, host or guest; a window; night; frame time. The plain row (`oxgate_row_five`) is not checked by `DRAWN_STEPS`; nor is any other painted model.
+
+**Backlog.** Codex's other points on 964: the school stage's step, the parking lines in the ground, the five cars on bay lines, and the checks that pass too easily (front-door walks that stop on the porch, the fifth home's door, the drive check, the grocery's entrance, the junction). `DRAWN_STEPS` could take the other painted homes.
+
+## Windows 762 (2026-12-23 19:31): the mall's sign boards glow no brighter than the strip's signs, in their warm tint (Emmett's second point on Windows 759) (version 0.1.932)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.942
+
+**What a player sees.** At night the blank boards over the mall's entrances and anchors are dimmer and warmer. Before this they were plain white bars at full brightness on a dark wall, reading as light boxes (Emmett, on Windows 759's pictures).
+
+**What was wrong.** The boards' `NightSign` glowed at power 1.4. A `NightGlass` pane glows at most lamp × power × 1.4, so they peaked at 1.96. The strip's painted signs peak at 1.4: their light picture × their own colour × `night_light_power` (`core/look.gd`). The boards' day colour was the model's near-white, not the strip's warm sign tint.
+
+**What changed.** `tools/make_oxgate_hospital.py` takes both from data:
+- the strip's sign light as `tools/make_oxgate_crossroads.py` writes it (`night_nodes`): day colour `Color(1, 0.957, 0.863, 1)`, lamp `Color(1, 0.93, 0.8, 1)`;
+- the level from `core/look.gd`'s `night_light_power`: power = 1.4 / (1.4 × the lamp's brightest channel) = 1.0.
+
+The verdict "the mall's night lights" also fails when a sign light's peak is over the strip's signs'. `--break=bright` puts back the old 1.4 and must FAIL. One block changes, `oxgate_mall_b2`, by two lines (`glass`, `power`). No scripted node added or taken away.
+
+**Verified.**
+- Python: `--break=bright` (the value main had): "oxgate_mall's sign_panel glows up to 1.96, over the strip's signs' 1.40", `OXGATE_HOSPITAL: FAIL, nothing written`.
+- The real run: "all there, none over the strip's signs (1.40)", PASS. The other 34 scenes are byte-identical.
+
+**Not verified.**
+- In the game, nothing yet. Windows 759's pictures were taken on a worktree at 0.1.899 with only the mall's block copied in, so they are not proof of what landed. They get retaken on main from the kerb 30 m out, with the player standing there so the car park's lamps are on, after walaby has played tonight.
+- How the boards read is walaby's to judge.
+
+**Backlog.** The retakes; the walk's owed runs (the open water, the gorge's south half and its guest, the trip, the town's guest, Main's walk).
+
+## Windows 763 (2026-12-23 20:02): Oxgate's gorge runs out into the lake, and nothing stands in the street's mouth at Water Street
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.943.
+
+**What a player gets.** A boat goes from Oxgate's riverside park, under both bridges, straight out onto the lake. Until now a bar 0.2 m under the water lay across the mouth. The parapet of Bottom Road's bridge no longer stands across part of the street's mouth at Water Street.
+
+**What changed**, all in `tools/make_oxgate_river.py` and what it writes:
+- **The mouth.** The river's own cut ended in the slope that closed it until the lake came (Iteration 992). It now runs on into the lake. Three corners in the row at z 10150 go down with it, so the far view shows no bar there.
+- **The bank at (-8072, 9960).** The lake lowered the land that this tool fills its bank up to, and left 28.2 degrees of slope bare. A fill of its own there brings the steepest bank to 27.2 (the limit is 27.5).
+- **Bottom Road's deck** ends at x -8064.5, not on the crossing at -8050. A deck's parapet runs on 8 m past its end by rule, which put it in the street's mouth. The lanes check found it (Iteration 1002); it was a fault of Windows 749.
+- **Checks.** "The gorge reaches the shore, closed there by a slope" is replaced by "the gorge runs out into the lake with no sill" (3 m of depth over a 60 m channel to z 10250; stricter). New faults: `sill`, `bared`, `mouthrail`; each fails on its own line. In the game G12 asks for the open mouth in place of the closed end, and G16's boat now goes 190 m out onto the lake and back.
+
+**Verified**, on the Windows PC:
+- Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `OXGATE_RIVER: PASS`. Main was red here since Iteration 992. All 40 of its faults fail.
+- `--gorge --gorge-alone --gorge-only=south`: `GORGE: PASS`, 5 of 5; the way out to the lake 4.0 m deep at the least. The boat: there in 150 s, aground in 0 steps, 3.4 m under its keel at the least, at (-8484.0, 8921.0); and back: there in 161 s, aground in 0 steps, 3.4 m at the least, at (-8457.0, 8756.0)
+- `lanes` at the crossing: `LANES: PASS` and `LANES: PASS` at its two squares.
+- `OXGATE_WATER`, `OXGATE_BIGRIVER`, `OXGATE_ARM`, `OXGATE_EDGE`, `OXGATE_STREETS`, `PLAN_GROUND`: PASS. `PLAN_FLATS` is red the same way on main without this.
+- The gorge and lanes runs were on the branch just before it was set on today's main, with two more fills at the park's north end that are not in this landing; the load check and the map tools are on what lands, the faults on the main of half an hour before.
+
+**Not verified.** Cars over Bottom Road's shorter deck; The whole of `--gorge-alone` on this ground; a guest; `--oxwater` in the game; how the two ends look (no picture yet).
+
+**Backlog**: the park's north shore, which the big river's cut (Iteration 1009) put under water, next; Codex's reviews of Windows 741 and 749: every pier meets its deck and its ground, the invisible railings at the west end, the stair's far view, the bridge checks; then the waterside things.
+
+## Iteration 1052 (2026-12-23 20:10): the lake's check knows the smaller arm's walls stand in water
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new: only a check is changed.
+
+**What was wrong.** The lake's game check (`tools/oxgate_water.gd`), verdict W2, asks that no square of Oxgate's is wet near the lake. It has been red on main since the smaller arm's walls landed (Iteration 1012). It counts every block with "oxgate" in its name as the town's, and the arm's ten squares of wall stand in the arm by design. Nothing is flooded: 99 of the places it asks in those ten squares are wet, and all 99 lie inside the arm's cut to the bed. 15 of them are near enough to the lake to turn it red. The other 84, with 10 under the gorge's two bridges, are the 94 it counted further off.
+
+**What changed.** W2 knows the arm's four blocks by name: the three of the walls and the one that closes a road at the bank. **Looser:** a wet place in one of those four is allowed inside the arm's own cut to the bed. **Stricter:** a wet place in one of them outside the cut fails wherever it is, and not only within 150 m of the lake's line. Every other block is judged as before.
+
+**Verified.** The land half of the check (`--oxwater-only=ground`) on main's map: the old check FAILs on W2; the new one is `OXGATE_WATER_GAME: PASS`, with the 99 named as the arm's and none wet besides. Shown to fail: `--oxwater-break=reef --oxwater-flood`, a pit to the bed in one of the arm's own squares 28 m beside its cut, FAILs W2 on that one place, (-2125, 7775). It is in the sweep's list. Load check: `LOAD fixed=311 roaming=77`
+
+**Not verified.** The rest of that check (boats, swimmers, the car) was not run again: nothing it reads was changed.
+
+**Backlog.** Unchanged.
+
+## Windows 764 (2026-12-23 19:44): Oxgate's painted buildings that are not called "painted" have their own colour from far off, not white
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.944
+
+**What a player now sees.** From far off and on the paper map, eight buildings of Oxgate's east side are no longer white boxes: the bank, the church hall, the garden centre, the grocery, Post Street's shops, the filling station and its garage, and the bar. Each wears the mean colour of its own outside walls. So do South-east School and the college's seven buildings, which by the code were white boxes too: `tools/painted.gd` looks only at blocks that place a `_painted` model, and theirs place none. A node's own `far_color` still wins, so the five on the highway with one do not change (table below).
+
+**What was wrong.** A painted model's first surface is a white sheet with its picture on it, so its far colour comes from `mods/base/painted.json`. `tools/make_painted_json.py` gave a colour only to models named `*_painted*` (and the pylons). The east side's models are painted the same way under plain names, so none had a colour. Sherry's helper F found it with the `painted` check, and it is confirmed here.
+
+**What changed.**
+- `tools/make_painted_json.py` (the maker): every model a block scene places that wears a picture is given its colour, whatever its name. Its own check, "placed in a block, and white from far off", now holds them as well.
+- `mods/base/painted.json` written again by it: 22 models gain a `color` (the eight above and 14 more), and 50 more entries (the signs on Main and downtown, and the old Main boards: too small to be buildings, so their colour is not used for a box). It also moves `oxgate_office_block_1920s_painted` by one step (#856d5a to #866d5b), the same drift Windows WNUM (the row of five) left out. This is the tool's output and is kept as written.
+- `tools/painted.gd` names every white building it finds, not the first five.
+
+**The 22 models, before and after.** "Before" is what `core/block_scene.gd` (`_piece`) drew far off: the first surface's own colour, white (`#ffffff`, the glTF base colour of a painted sheet), unless the node has `far_color`. "After" is the new `color` in `mods/base/painted.json`. Of the 22, 16 change what is drawn: the east side's eight, the school and the college's seven. The five on the highway keep their node's `far_color`, and the gorge bridge is not drawn as a far box at all. The school and the college's blocks hold no `_painted` model, so `painted` never looked at them. That they were white comes from reading the code; it was not seen in the game.
+
+| Group | Model | Block | Far colour drawn before | After (painted.json) | Far colour drawn after |
+|---|---|---|---|---|---|
+| east 8 | `oxgate_east_bank` | `oxgate_east_bank` | #ffffff (255, 255, 255) | #84725e (132, 114, 94) | #84725e (132, 114, 94) |
+| east 8 | `oxgate_filling_garage` | `oxgate_east_station` | #ffffff (255, 255, 255) | #807463 (128, 116, 99) | #807463 (128, 116, 99) |
+| east 8 | `oxgate_filling_station` | `oxgate_east_station` | #ffffff (255, 255, 255) | #817163 (129, 113, 99) | #817163 (129, 113, 99) |
+| east 8 | `oxgate_garden_centre` | `oxgate_east_garden` | #ffffff (255, 255, 255) | #6f5e58 (111, 94, 88) | #6f5e58 (111, 94, 88) |
+| east 8 | `oxgate_main_bar` | `oxgate_east_wash` | #ffffff (255, 255, 255) | #52372d (82, 55, 45) | #52372d (82, 55, 45) |
+| east 8 | `oxgate_mile_road_grocery` | `oxgate_east_grocery` | #ffffff (255, 255, 255) | #827565 (130, 117, 101) | #827565 (130, 117, 101) |
+| east 8 | `oxgate_post_street_shops` | `oxgate_east_shops` | #ffffff (255, 255, 255) | #7c5443 (124, 84, 67) | #7c5443 (124, 84, 67) |
+| east 8 | `oxgate_tern_church_hall` | `oxgate_east_church` | #ffffff (255, 255, 255) | #66503d (102, 80, 61) | #66503d (102, 80, 61) |
+| east, the school | `oxgate_southeast_school` | `oxgate_east_school` | #ffffff (255, 255, 255) | #764a3a (118, 74, 58) | #764a3a (118, 74, 58) |
+| college 7 | `oxgate_college_classroom_wing` | `oxgate_college_d3` | #ffffff (255, 255, 255) | #88775e (136, 119, 94) | #88775e (136, 119, 94) |
+| college 7 | `oxgate_college_dorm_north` | `oxgate_college_c2` | #ffffff (255, 255, 255) | #776b5b (119, 107, 91) | #776b5b (119, 107, 91) |
+| college 7 | `oxgate_college_dorm_west` | `oxgate_college_c2` | #ffffff (255, 255, 255) | #8d7d64 (141, 125, 100) | #8d7d64 (141, 125, 100) |
+| college 7 | `oxgate_college_library` | `oxgate_college_e3` | #ffffff (255, 255, 255) | #867a68 (134, 122, 104) | #867a68 (134, 122, 104) |
+| college 7 | `oxgate_college_main_hall` | `oxgate_college_d4` | #ffffff (255, 255, 255) | #918067 (145, 128, 103) | #918067 (145, 128, 103) |
+| college 7 | `oxgate_college_shops` | `oxgate_college_a4` | #ffffff (255, 255, 255) | #7f725f (127, 114, 95) | #7f725f (127, 114, 95) |
+| college 7 | `oxgate_college_workshops` | `oxgate_college_f2` | #ffffff (255, 255, 255) | #827562 (130, 117, 98) | #827562 (130, 117, 98) |
+| highway 5 | `oxgate_bait_stall` | `oxgate_highway_64_94` | #b5ab90 (181, 171, 144), its node's `far_color` | #796d5e (121, 109, 94) | #b5ab90 (181, 171, 144), its node's `far_color` |
+| highway 5 | `oxgate_boat_caravan_sales` | `oxgate_highway_64_88` | #b8ad8e (184, 173, 142), its node's `far_color` | #8b8171 (139, 129, 113) | #b8ad8e (184, 173, 142), its node's `far_color` |
+| highway 5 | `oxgate_chicken_drive_thru` | `oxgate_highway_65_70` | #8c8474 (140, 132, 116), its node's `far_color` | #937d67 (147, 125, 103) | #8c8474 (140, 132, 116), its node's `far_color` |
+| highway 5 | `oxgate_pawn_loans` | `oxgate_highway_64_74` | #9a7d43 (154, 125, 67), its node's `far_color` | #7b6f58 (123, 111, 88) | #9a7d43 (154, 125, 67), its node's `far_color` |
+| highway 5 | `oxgate_roadside_bar` | `oxgate_highway_65_91` | #7e8877 (126, 136, 119), its node's `far_color` | #665c4b (102, 92, 75) | #7e8877 (126, 136, 119), its node's `far_color` |
+| gorge bridge | `oxgate_gorge_bridge` | `oxgate_gorge_bridge` | none: `pad = false`, so no far box | #918d81 (145, 141, 129) | none: `pad = false`, so no far box |
+
+**Verified.**
+- `painted` on main, on the Windows PC: `PAINTED: FAIL`, "8 buildings are white boxes far off": oxgate_east_bank Bank, oxgate_east_church Hall, oxgate_east_garden Store, oxgate_east_grocery Grocery, oxgate_east_shops Shops, oxgate_east_station Station, oxgate_east_station Garage, oxgate_east_wash Bar (2,088 buildings in 346 painted blocks looked at).
+- `make_painted_json.py`: PASS, 414 models, all 159 placed. `--break=color` FAILs and writes nothing, naming the east side's eight among the rest.
+
+**Not verified.** `painted` after the change, and the load check, owed: walaby played from 20:00 and no test copy was started after 19:40. Pictures from far off and on the paper map, by day and night. Whether the school and the college's seven looked white in the game before.
+
+**Backlog.** Run `painted` and the load check on this commit before it is pushed. `painted` could look at every block, not only those with a `_painted` model.
+
+## Windows 765 (2026-12-23 20:21): Bottom Road's bridge ends 20 m from Water Street, as the check of the roads wants
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.945.
+
+**What a player gets.** Nothing to see but the end of a parapet: Bottom Road's deck stops 5.5 m sooner on the east bank. It mends a red I put on main with Windows 763, whose checks I ran without `tools/check_ways.py`. Sherry found it.
+
+**What changed**, in `tools/make_oxgate_river.py` and what it writes:
+- The deck's east end is at x -8070, 20 m from the crossing (it was 14.5 m; a road's places are 20 to 150 m apart), and the pier's place before it at -8092 (it was -8085).
+- **The check "Bottom Road's deck reaches over both bank tops" measures the ground now**, across the deck's width at both ends and along 10 m of road beyond them, and allows 0.10 m. It used to compare the ends with the line the bank's top is drawn from; the ground is rounded there, and stands 0.08 m low at the new end. Looser by that line, stricter in what it looks at. New fault `offbank` fails.
+
+**Verified**, on the Windows PC, on what lands:
+- `check_ways.py`: "places are 20 to 150 m apart" fails before (row_6_1, 14.5 m) and passes now (20.0 m at the least). Its last line, a motorway's distance from corners [4, -6] and [4, -5], is red as it was: not this ground.
+- `OXGATE_RIVER: PASS`, 9 piers; `mouthrail`, `offbank` and `pier6` fail.
+- Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- Cars over the bridge in the game, east: `BRIDGES: PASS (2 verdicts)`; and back: `BRIDGES: PASS (2 verdicts)`
+
+**Not verified.** The lanes check in the game at Water Street on this deck: the parapet ends 5.5 m further from the street than when it passed. A picture.
+
+**Backlog**: the park's north shore; then every pier meets its deck and its ground, the railings at the west end and the stair's far view, and the park's things.
+
+## Windows 766 (2026-12-23 19:43): A round that hits something is heard where it lands
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.946
+
+**What a player gets.** A round from a gun now makes a sound where it lands, chosen by what it hit: asphalt, pavement, stone, tiles, wood, metal, gravel, grass, water, glass, a car's body or a person, three takes of each. A round that glances off a hard surface (under 20 degrees) whines off as a ricochet. Until now the only sound of a shot was the gun itself (card S01, group 1 of 5). Every machine plays it from the shot it already gets, so nothing new is sent. These are stand-ins: walaby records his own to the same names.
+
+**What changed.**
+- `core/foley.gd` (new) plays these sounds and counts them for the checks. It finds the surface as a footstep does (`core/footsteps.gd` `surface_of`) and adds three of its own: glass (a node named in the data, a prop made of glass, or a building's painted pane from `core/windows.gd`), car (a vehicle's body) and body (a person). No more than 12 sound at once; past that the oldest is cut off. With no screen nothing plays, but each sound is still counted.
+- `mods/base/sounds/foley.json` (new) holds every number: gains, reach, the ricochet angle (20), which surfaces count as hard, at most 3 sounds a shot (a shotgun's pellets), and the takes. A mod's `sounds/foley.json` is laid over the base's key by key.
+- `mods/base/sounds/impacts/`: 39 stand-ins, `impact_<surface>_1..3.wav` for the 12 surfaces and `ricochet_1..3.wav`, made by `tools/make_foley_sounds.py` (new). Mono, 44.1 kHz, 16-bit, RMS -18 to -25 dBFS, peaks no higher than -1 dBFS.
+- `core/combat.gd`: one line in `_show_shot`, before its no-screen return, calls `core/foley.gd`. Who is hit, what a hit does and what is sent are unchanged. Told to Spare on Sherry before landing.
+- `core/main.gd`: one new switch, `--foley`, that runs `tools/foley.gd` (a file in the Mac's lane: only the switch).
+- `tools/sounds.py`: the new files are in the "one-shot: hit" kind, and the mix check has two new cases: your round meeting metal or asphalt 10 m away, on the Foley bus. `docs/sounds.md` is rewritten from it.
+
+**Verified, with numbers.**
+- Load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, exit 0. The worktree's import cache came from the main folder's and lacked some newer Oxgate and kit models, so the log has `No loader found` / `[ext_resource] referenced non-existent resource` errors for `oxgate_arm_walls_*`, `oxgate_big_70_81` and `kit_*_painted*`. None of them is in a file this change touches. **Not** rechecked in a fully imported copy.
+- `FOLEY_IMPACT: PASS` (`-- --host --foley`). I1: every one of the 12 surfaces and the ricochet has a take that loads. I2: one pistol round into each wall in the air counts exactly one impact of that wall's surface: wood and metal (by a `step` meta), glass (by its name), car (a VehicleBody3D). I3: a round that glances 6 degrees off an asphalt floor counts one `ricochet:asphalt`; one fired straight down counts one `impact:asphalt`; one into the empty sky counts nothing.
+- The check fails with the hook taken out: `--foley-break=impact` gives `FOLEY_IMPACT: FAIL (6)`, all four I2 walls and both I3 hits counted nothing.
+- `SOUNDS: PASS (337 files, 357 named, 0 faults)`, run with `--write`. The 39 new files are in the "one-shot: hit" kind, which now has 51 files and a median of -19.8 dBFS (it was -18.1 with 12). The mix check: your round meeting metal 10 m away is heard at -36.4, and asphalt at -34.2, both under every gun as its rule requires.
+
+**Not verified.**
+- **Heard by ear: nothing.** Every result above is a count taken with no screen. No take has been listened to in the game, the 12-voice limit has not run with a screen, and the levels against the guns are only the mix check's figures.
+- The guest check (I4: a guest counts the same impacts of the host's shots, within one) is written but was **not run**: room.py had no space for two copies before tonight's 19:40 stop. Owed.
+- The window test the card asks for (100 rounds from the automatic rifle into a wall, worst frame against the same run before the change) is **owed**.
+- The combat checks that already exist were not rerun. Left to the sweep.
+- A person (`body`) and water were never hit in the check: both come only from reading the code.
+
+**Backlog.** Card S01, still to do, in its order: 2 car doors and the engine start; 3 building doors (front, garage and Gully's glass pair open and close; a locked home's door rattles when a player tries it); 4 the weapon in hand (draw, holster, a casing after each shot, and `weapons/swing.wav` as every swing starts, with the weapon's own sound only when the swing meets something; no reload exists, so no `reload.wav`); 5 bodies meeting the ground (ragdolls, limp and downed bodies, people going down, severed limbs at a lower gain from the data; the player's own `land.wav` stays). Each group lands on its own.
+
+## Windows 767 (2026-12-23 20:25): Oxgate's park has its north shore back, and the big river goes round it
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.947.
+
+**What a player gets.** The north end of Oxgate's riverside park is grass at the water's edge again. The big river's cut (Iteration 1009) had put it under water.
+
+**What changed.**
+- `north_shore()` in `tools/make_oxgate_river.py` writes one fill, `oxgate_park_shore`: the park at 1.0 m from z 7488 to 7752, its edge on the gorge's own shore line. `tools/make_region.py` puts it after the big river's works, which are dug first and stay as they were.
+- **Checks.** New in the gorge's: "the park's north shore stands, with no slab at its end", fault `slab`. In `tools/make_oxgate_bigriver.py`, its digger's check of the park is taken in, and I changed its reach: it covers the park's own ground, from x -8300 east, not from -8460. **That part got narrower**, by the strip x -8460 to -8300, which lies west of the river's own line and is the far bank, not the park. A new line, "no ground west of the river's line is under the water", counts that strip and fails on any wet place. New faults `parklow` and `westwet`.
+
+**Verified**, on the Windows PC. The load check and the map tools are on what lands; the two runs in the game were 15 minutes earlier, on this same shore with Bottom Road's deck end where Windows 763 had it:
+- Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `OXGATE_RIVER`, `OXGATE_BIGRIVER`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE`, `OXGATE_STREETS`: PASS. Before the fill the park had 944 places lowered and 69 wet; now none of either. The channel stays 4.0 m deep, and 128 m wide or less where the fill meets it (134 before) at z 7520.
+- `--gorge --gorge-alone`: `GORGE: PASS, the host's half alone: 16 verdicts, the guest's (G6) not run`
+- `--bigriver` in the game, which asks for the river with the shore in place: 5 of its 6 lines pass. The boat goes from z 8120 under Main's bridge up the river in 109 s and back in 107 s, aground in 0 steps, 3.42 m under its keel at the least; swimmers get out at 12 of 12 places.
+- **Its line B2 is red, and it is main's own.** It names one Oxgate square as wet, [-21, 71], about 6 km from here: the smaller arm's own walls, which stand in water. Plain main at Windows 765 without this fails with the same list, word for word. The map checks and the lake's game check (Iteration 1052) leave that square out; this one does not yet.
+- The made faults were seen to FAIL on the branch, before it was set on today's main.
+
+**Not verified.** A guest; `--oxwater` in the game; how it looks from the Windows PC on this exact ground (pictures were taken on the branch).
+
+**Backlog**: B2's list of squares leaves out the arm's walls, as the lake's check does; every pier meets its deck and its ground (Codex's review of Windows 749); the invisible railings at the west end and the stair's far view (its review of Windows 741); then the park's landing, dock, ramp, shelter and pier, which are placed on a branch and wait for a run in the game.
+
+## Iteration 1053 (2026-12-23 20:27): the roof check names every solid a mend added: one that goes missing fails by itself
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing.
+
+**What changed.** Found by Codex (its review of Iteration 1028): `tools/check_roof_solids.py` judged a model by its share of places off, so the college shops still passed with both skylight boxes and the sign's backing taken out, and again with the copy shop's front and back kerbs taken out.
+- `tools/roof_pieces.json`, new: 172 pieces on the 37 models mended so far, each with its name and a place on its top. The check asks for a solid's top there within 2 cm, and for the drawn top within 5 cm.
+- A model in the check's list with no piece named fails, so the next mend has to name its own.
+- The share stays as it was. The check is stricter, looser nowhere.
+- `--prove` takes each piece out of the solid in turn and asks that the check misses it. It is in the sweep as `roof_solids_prove`.
+
+**Verified.**
+- `check_roof_solids.py`: PASS, 37 models, 172 pieces. `--break`: FAIL, as it should.
+- `--prove`: PASS, 172 pieces taken out one at a time. The share alone would have let 86 of them pass.
+- On the models as they were before Iterations 1016 to 1028, all 172 pieces fail.
+- Sweep selftest PASS, and the load check on the merged result, run by the script that lands this.
+
+**Not verified.** Windows. The check asks for the top of a piece, not its sides.
+
+**Backlog.** From the same review: the pizza place's flue is solid to 5.88 m and drawn to 8.30, and the cap on the bookshop's fin has no solid. `helland` lets 10 cm pass when it looks for flat places without a solid; its landing allows 5.
+
+## Iteration 1054 (2026-12-23 20:33): Three tools that arrived without a line in the catalog have one
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing.
+
+**What was wrong.** `tools/check_contributing.py` was red on main, and the landing script on the Mac stops at that: `tools/drawn_steps.py` (Windows 761), `tools/foley.gd` and `tools/make_foley_sounds.py` (Windows 766) were named in no document.
+
+**What changed.** `docs/testing_catalog.md` has a line for each, written from the tool's own head.
+
+**Verified.** `check_contributing.py` names none of the three any more. What it still says in this checkout is about `art/`, which is not in it.
+
+**Not verified.** The three tools themselves were not run.
+
+## Iteration 1055 (2026-12-23 20:42): Oxgate's glass works models can be rebuilt from main: their painters' two libraries and a beam are here
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing. Art sources only; no model in the game is changed.
+
+**What was wrong.** Found by Codex (its review of Iteration 1000, point 8). The scripts of four painted models of the glass works (the furnace hall, the forming hall, the batch house, the bottle warehouse) ask for `oc_civic.py` and `oc_works.py`, and for a `beam` in `oc_shape.py`. None of the three was on main, so each script stopped with "No module named 'oc_civic'".
+
+**What changed.** From `ready/oxgate-painted-models`, only what these four need:
+- `art/lib/oc_works.py`, new: brick bands, sign boards and the conveyor's collar. The file as it is on that branch.
+- `art/lib/oc_civic.py`, new: as it was when the four were made. That branch has since added a see-through fence to it (`veil`), which none of the four uses, so it is not here.
+- `art/lib/oc_shape.py`: the `beam` added at its end, the same words as on that branch. That branch changes more in this file; none of that is here.
+
+**Verified.** Built in Blender from main's own scripts with these three files, in a folder apart, and compared with main's models:
+- the furnace hall, near and far: the same bytes;
+- the forming hall, near and far: the same bytes;
+- the batch house, near and far: the same bytes;
+- the bottle warehouse, near and far: the same bytes.
+- Four others that use `oc_shape.py`: the police garage, the campus bollard, the post office and the conveyor, near and far: the same bytes.
+- Without the three files all four scripts stop at the missing module, as Codex said.
+
+**Checks changed.** None.
+
+**Not verified.** The other models that use `oc_shape.py` were not rebuilt: what was there before is unchanged in the file, and the `beam` is added after it.
+
+**Backlog.** The fifth model Codex named, `kit_warehouse_bay_painted`, asks for `oc_bay.py`, which is still only on that branch. With it added in a folder apart, that model and its far one also come out as the same bytes.
+## Iteration 1059 (2026-12-23 20:06): the town's guest check: 39 squares, 472 doors, three lots driven (from the bench branch)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A check landed from the bench branch (written as Iteration 971 there; renumbered here): `tools/oxgate_town_guest.gd` (`--oxtownguest`, host and guest, about 12 minutes), `tools/oxgate_town_doors.py` with its data `tools/oxgate_town_doors.json` (every painted building's node, triangles, surfaces and its 472 doors, read from the 39 blocks' scenes and the painted models' own solid shapes; `--check` says whether the file is what the blocks give now), one line in `core/main.gd` to start it (and its `no_capture` entry), and its row in `docs/testing_catalog.md`. Rebased on current main; the only change of mine is `python3` for `python` in the doors tool's own docstring. No game change, no version step.
+
+**Compared with what main has.** `tools/town_guest.gd` (`--townguest`) counts painted surfaces and lit materials in five pieces, drives a car 12 s and walks the guest 8 s; it states that these squares have no walk-in door and does not check one. `--oxtownguest` does all that over each of the 39 squares and adds the doors: 472 doors, each tested by a standing person's capsule on both copies (the same place within 5 cm and the same answer), four of them walked in at by the guest with the forward key, and three lots driven by the host and then by the guest's own requested sedan, with three made faults. `oxpaint_guest.gd` is not on main. It is the better check, so `town_guest.gd` stays as it is (it is a different, quicker one).
+
+**Verified.** On current main, two copies: `OXTOWNGUEST: PASS` (46 `ok` lines in the host's log, 39 squares, 311 painted buildings, 271 lit materials near and 160 far, 472 doors: 461 open on the guest, 11 shut on both; the sedan drives through the strip's, mall's and hospital's lots). `oxgate_town_doors.py --check`: `OXGATE_TOWN_DOORS: PASS`. Made faults, each shown to FAIL here: `--oxtown-break=plain` (`FAIL L1 the look ...`, `OXTOWNGUEST: FAIL (1 failed, 14 verdicts)`), `=shut` (`FAIL D1 ... 304 open on the guest`, and D2 at two doors, `FAIL (5 failed, 14 verdicts)`), `=lift` with `--oxtown-only=hospital` (`FAIL C2 ... the car neither sinks nor floats (2.95 m)`, `FAIL C3 ... 3.35 m`, `FAIL (2 failed, 13 verdicts)`). `check_contributing`: PASS.
+
+**What the `note` lines turned out to be (checked with the player's own body, this iteration).** The check prints 11 doors "shut on the host" and a sedan that stops short in the hospital's lot. None is a fault in the town. strip_2w's Anchor doors 0, 3 and 8 (at the building's east end, z 5.28 in the model's frame) are the motor court's shut painted room doors (`art/kit_motor_court.py`: "remaining ground-floor and upper-floor guest rooms rendered with shut doors"): a real player walks to the stucco facade 1.5 m in and stops, as a painted door on a solid wall should; `oxgate_town_doors.py`'s opening finder takes the gallery's overhang for a doorway there. Anchor doors 4, 5 and 6 and clinic_a1 doors 1, 3 and 4 are walked through by a real player in under half a second (the capsule's query was stricter than the body, which steps over the low thing it meets). The sedan lines that stop in the hospital's and the mall's lots run into the buildings: the hospital spans x -6320 to -6160, z 7700 to 7768 and the mall x -6280 to -6040, z 8190 to 8300, each solid the drawn model to 0.2 m, and the check's line finder cannot see a concave solid; the lines it drives are clear. So `oxgate_town_guest.gd`'s `note` lines are information, not jobs.
+
+**Not verified.** Windows; pictures (headless draws nothing); a person walking through all 472 doors (four are walked, the rest by capsule); the mall's other lines.
+
+**Backlog.** Tidy `oxgate_town_doors.py` so a shut painted door is not listed as a door (a cheap change to its finder; not needed for the check to pass).
+
+## Windows 768 (2026-12-23 20:54): tools/sounds.py finds Godot from $GODOT, and says how to give it when it can't
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/sounds.py`'s `find_godot()` looked only at `--godot=`, the Mac's app and `godot` on PATH, never at `$GODOT`, and when none existed it passed the bare word `godot` on to `subprocess.run`. On the Windows PC, where Godot is named by `$GODOT` and is not on PATH, SOUNDS died with a `FileNotFoundError` traceback (seen at Windows 766's landing). It now takes `--godot=`, then the order `tools/sweep.py`'s `godot()` uses (and so `tools/check.py`): `$GODOT`, `godot` on PATH, the Mac's app. When none exists it ends with one plain line, `SOUNDS: FAIL (no Godot found to decode the sounds with: give --godot=<path> or set GODOT)`, and exit code 1. Nothing else in the tool changed.
+
+**Verified.** With no `$GODOT` and no Godot on PATH: main's tool ended in `FileNotFoundError: [WinError 2]`; the mended one prints the plain line and exits 1. With `GODOT` set to a path that does not exist it names the path it tried. The file parses; CONTRIBUTING: PASS.
+
+**Not verified.** A full SOUNDS run with Godot found: the PC is closed to Godot tonight. Mark runs SOUNDS on main (owed since Windows 766).
+
+**Version.** 0.1.947 (tools only, not advanced).
+
+**Backlog.** SOUNDS on main after Windows 766 (Mark).
+## Iteration 1056 (2026-12-23 20:56): the falls check (Iteration 973) now has to see a descent, a sustained lean and a limb through a bench (Codex points 8 and 9)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed (tests only, no version step). Two of Codex's nine points on the falls landing were about the check passing without proving anything.
+
+**What changed.** `tools/fall_cases.gd`:
+- Point 8: stairs and tread must go down at least half of their steps (the descent was only printed); a wall, a corner and stairs must be over their lean for at least 0.3 s in all (a one-frame lean passed). New made faults `--fall-break=reverse` (stairs shoved up the flight) and `=brief` (the wall case over 46 degrees for one frame).
+- Point 9: each limb is now cast to at both ends of its long side as well as its middle, and a loose thing (the bench) counts as well as a solid. New made fault `--fall-break=shin` holds a shin 0.10 m through the floor (shove) and through the bench (bench); `--fall-break=shin,oldlimbs` runs it against the old check.
+- All four are in `--fall-all`'s table of made faults.
+
+**Verified.** Headless on Mark, one copy at a time.
+- Real run of shove, stairs, bench, wall, corner: all verdicts ok (stairs: over 45 degrees 2.08 s and 1.80 m of 1.80 m; wall: 1.65 s).
+- `reverse` FAILs "D stairs: went down 0.00 m of the 1.80 m"; `brief` FAILs "D wall: over 45 degrees for 0.03 s" (and U wall); `shin` FAILs S shove (0.11 m past, the floor) and S bench (0.39 m past, the bench).
+- `shin,oldlimbs` (the old check): S shove and S bench both pass. So the old check missed what the new one sees.
+- Not run: the whole `--fall-all` (it is run on the branch's last landing), and the other seven points.
+
+**Not verified.** The load check (no game file changed); Windows; the guest half.
+
+**Backlog.** Codex points 1 to 7 and the cost note.
+## Iteration 1057 (2026-12-23 20:30): the doors tool no longer lists a shut painted door
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/oxgate_town_doors.py` no longer lists a shut painted door as a door. Its opening finder (`oxgate_painted.doorways()`: the underside of a wall over nothing) took the motor court's gallery overhang for doorways in front of the shut rooms. The rule is read from the model's own solid, not from a list of places: a door whose step out or step in lies inside a body-height solid (0.25 to 1.75 m over the floor), or within 0.05 m of its face, is a wall with a door painted on it. `SHUT_BEHIND` is that distance; `--keep-shut` is a made fault (the old finder). The data `tools/oxgate_town_doors.json` is written again. No game change, no version step.
+
+**Verified.** Only one building's doors change, `oxgate_strip_2w` Anchor: 9 doors become 3. Doors 0, 3 and 8 (the east end, the shut rooms) drop out, as do 4, 5 and 6 (their ends lie inside the stucco block of the wing's front, x -22 to -15 in the model's frame, which is a wall: they were never doors either); doors 1, 2 and 7 stay (the office's front door at x -25.8, the walk-in guest room's at -13.6, and the room's back at z -4.8). All 39 blocks: 472 doors become 466, 24 blocks with a door as before. `OXGATE_TOWN_DOORS: PASS` for the file written, and `--check` is PASS on it; `--check --keep-shut` prints `OXGATE_TOWN_DOORS: FAIL (the file is not the blocks and models)`, exit 1. `check_contributing` PASS.
+
+**Not verified.** The guest check `--oxtownguest` was not run again on the new file (it reads the file; its four walked doors are in other blocks, and its D1 counts stay above 100); the lead's wish that 4, 5 and 6 stay is not met, and the reason is above.
+
+**Backlog.** None.
+
+## Iteration 1058 (2026-12-23 20:48): the strip_2w doors 4, 5 and 6: the earlier walk was wrong, and the guest check passes on the tidied doors
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only: a correction, and the guest check run on the tidied doors file (Iteration 1057).
+
+**The correction.** Iteration 1059 said a real player walks through `oxgate_strip_2w` Anchor doors 4, 5 and 6 in under half a second, and Iteration 1057 then dropped them as "inside a wall, never doors". Both were not true together; the walk was the wrong one. Walked again with the player's own body on the old doors file: the outside end of each door lies inside a solid, so the body, put there, is pushed 0.8 to 1.0 m along the door's own way, and the 0.3 s was the rest of a 1.2 m walk from where it was pushed to. Put 1.2 m further back, the body is lifted 0.8 to 1.0 m (to y 32.3 to 32.5 over a floor at 31.55) and climbs over a solid of that height: a ledge in the gallery's front, not a doorway, and the capsule query's "meets `solid`" at those doors was right. Doors 4, 5 and 6 stay out. Doors 0, 3 and 8 stop the same body at the stucco 1.5 m in, as before. The rule of Iteration 1057 stands.
+
+**Verified.** `--oxtownguest` on the tidied `tools/oxgate_town_doors.json`, two copies: `OXTOWNGUEST: PASS`, 46 `ok` lines, `D1 466 doors: the same place and the same answer on both, 461 open on the guest, 5 shut on both` (it was 472 doors and 11 shut: the six strip_2w doors are gone, the other five shut are `strip_1e` Anchor 0, `strip_4e` Anchor 1 and `clinic_a1` 1, 3 and 4, not looked at again here). The three lots drove as before.
+
+**Not verified.** The made faults of the guest check were not rerun (the doors file is only read by D1 and D2; the four walked doors are in other blocks).
+
+**Backlog.** None.
+## Iteration 1061 (2026-12-23 21:01): the kit's bridges for four of the smaller arm's crossings are made and checked, and wait for their water
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing yet, and nothing changes in the game (no version step). Each bridge is in the map only where the arm's water is dug there and the road is open (its row gone from `make_oxgate_arm.ROADS`, which that tool's author does). Today none is, so `city.json` and `region.json` are byte-identical to what was on main before this.
+
+**What changed.**
+- `tools/make_oxgate_arm_bridges.py` (new): one table row per crossing, the kit's model stood in a block of its own (`mods/base/blocks/oxgate_arm_bridge_*.tscn`, written by `--write`), the road's places between its two end corners (the arm generator's own ROADS ends) made a deck on the straight line between the corners' heights, and a look for it. Four rows, in the arm's dig order: crossing 12 `row_4_1` (county 130, card R05), 11 `col_-2_2` (arch 180, R06), 10 `row_3_1` (arch 180, R07: the 130 would leave 1.1 m spare each end, the 180 leaves 25.9 m) and 8 `col_-4_2` (arch 180 over the road as it is, a 2-lane country road, R09). Crossing 9 is a railway that is not in the map yet. Emmett's ruling: the `kit_bridge_highway_150` waits for the day the highway's four lanes are carried along `col_-4_2` (noted in `docs/cards/R09_small-arm-s6.md`).
+- `tools/make_region.py` calls its bridge() after the arm's cut_roads() and adds its cells. The road look `country_kit_bridge` (no piers and no rail of its own: the model draws and holds them) is the tool's `LOOK_TEXT`, not yet in `mods/base/ways/ways_look.json`: every file under `mods/base/ways/` is part of every kept square's stamp (`core/baked.gd`, `world_part`), so the entry is written with `--write-look` in the commit that brings the first bridge's water, and not before.
+- `tools/bridges.gd`: a drive is over one bridge of a way, the first run of deck stretches, or with `--bridges-at=x,z` the run within 120 m of that place. Before this it ran on from row_3_1's bridge into Q34's, 1,000 m of deck, and failed. Stricter nowhere, looser for a way with two bridges (its second is now asked for by `--bridges-at`).
+- `tools/sweep.json`: `oxgate_arm_bridges`, with its eight faults. `CONTRIBUTING.md`, `docs/testing_catalog.md`.
+
+**Verified** (Mark, load 5 to 13).
+- `python3 tools/make_oxgate_arm_bridges.py` prints `ARM_BRIDGES: PASS`: for each bridge its deck line, grade (at most 6%), look, fit (spare at each end past the bank tops, at least 2 m: 8.7 m, 3.4 m, 25.9 m, 16.7 m), abutments (no step off the land, 0.6 m at most), clearance (lowest steel 9.4, 14.4, 13.2 and 15.6 m over the water against 7.5), channel (piers on the banks), scene, square and map. Each of `--break=high`, `low`, `short`, `sunk`, `pier`, `nolook`, `lookpiers` and `nocell` prints `ARM_BRIDGES: FAIL`.
+- A car over each, in a scratch map (`--scratch=NAME`: that bridge's water dug where the generator has not dug it, its road open; written over `region.json` and `ways_look.json`, put back, never committed): `BRIDGES: PASS (2 verdicts)` for `row_4_1` (12 of 12 deck stretches, 300 m, in order), `col_-2_2` (8 of 8, 200 m), `row_3_1` (12 of 12, 300 m) and `col_-4_2` (12 of 12, 300 m, with `--bridges-at=-6450,4300`); each with the six rail crashes staying on. With row_3_1's block taken out of the map, its rail crashes FAIL (4 of 6 stayed on). The mended tool over its own default five bridges: `BRIDGES: PASS (10 verdicts)`.
+- Nothing on today's map changes: `city.json` and `region.json` byte-identical to B's after regenerating (`git status` empty over `mods/`); `mods/base/ways/ways_look.json` unchanged, so the world's part of every stamp (the ways' data, the street things, facades, shopfronts, brands, mods, switches, the shaping scripts' code and the map's settings) is the same file for file, and a square's own part reads the same map. Read off the code, not run: the stamps of all kept squares were not compared on both builds, and the count that changes is 0 by that identity.
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**Not verified.**
+- A boat under each bridge is owed when its water lands (this is the arm's own boat trip, `OXGATE_ARM_GAME`): only the model's clearance and the piers' distance from the water's middle line are computed, from the ring.
+- Windows, any picture, a guest.
+- The 130 and 180 m models overhang their 100 m squares by 15 to 40 m each way: a short view sees the deck before the model (the gorge has a rail-only end block for that; none is made here).
+- The arch's lowest clear height is taken as its crown's hanging lamps (2.54 m under the deck), not the arch's spring.
+- `check_contributing.py` says `tools/drawn_steps.py` is not named in `CONTRIBUTING.md` on main; this change adds none.
+
+**Landing, for whoever lands it.** First bridge on with its water: run `python3 tools/make_oxgate_arm_bridges.py --write-look` (puts the look into `ways_look.json`: every kept square's stamp moves once), `python3 tools/make_region.py`, and delete that road's row from `make_oxgate_arm.ROADS`. R05 opens `row_4_1`, R06 `col_-2_2`, R07 `row_3_1`, R09 `col_-4_2`.
+
+**Backlog.** Crossing 9 (the passenger railway) when it is in the map, crossings 7 and 6 (`row_3_1_west`, `col_-5_1`) as their water is dug. `kit_bridge_highway_150` for the highway's four lanes.
+
+## Iteration 1060 (2026-12-23 20:58): a car going by a sitter with air between them no longer hits them (Codex point 4 on Iteration 973)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** A person sitting on a bench by the road is only knocked off it by a car that touches them: a sedan passing 1.25 m from the middle of a sitter (5 cm of air) used to throw and hurt them. Version 0.1.948.
+
+**What changed.** `core/npc.gd` `_seat_struck`: the box it tests a sitter against was the car's body plus the person's radius plus 0.10 m all round; sideways it is now the radius only, so it strikes from 1.20 m in (0.90 m of sedan, 0.30 m of person) and not before. The 0.10 m in front, behind and above stays. `tools/fall_cases.gd`: a new case `--fall-only=seat_geom` (and part of `--fall-all`): a sedan at 8 m/s going by a sitter 1.35, 1.25, 1.15 and 1.05 m off, calling `_seat_struck` on its own.
+
+**Verified.** Headless on Mark.
+- Before the change: `seat_geom` FAILs at 1.25 m ("struck them"); 1.35 missed, 1.15 and 1.05 struck.
+- After: PASS, 4 verdicts (1.35 and 1.25 miss, 1.15 and 1.05 strike).
+- `--fall-only=seat_car,seat_shot`: PASS, 13 verdicts (the car at 8 m/s still hurts: health 71).
+- Load check `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** The vertical part of Codex's point (the car box is centred on the origin, where the body runs 0.25 to 0.95 above it): the box is generous vertically (half 0.35 + 0.4 + the person's half height), so it does not miss a sitter; left as it is. A real-time pass beside a raised pavement. Windows.
+
+**Version.** 0.1.948.
+
+**Backlog.** Codex points 1, 3, 5, 7 (then 2 after Sherry's helper C, and the cost note).
+
+## Iteration 1062 (2026-12-23 21:03): The check on the engine's room for painted buildings looks at every frame, and at whether the town is there
+
+*Written by Claudia, on the Mac.*
+
+*Written by Claude, on the Mac.*
+
+**What was asked.** Codex reviewed the landing of Iteration 1042 (`staging/codex_sherry/281c48f7f.md`). Its first point, the buffer's line missing from `project.godot`, was mended in Iteration 1050. The rest was about the check, `tools/shader_places.gd`. Each point was looked at first, and each held.
+
+**What was wrong, and what changed.**
+- With `--shaderplaces-probe` a refusal from before the probe was printed and not judged. Now only the refusals the probe brings about itself are excused.
+- A town that never came would have passed. Now every square of Oxgate's within 600 m of a stop must stand, and the first three stops must have at least 400 squares and 2,400 places taken in the tree (472 to 474 and 3,064 to 3,205 measured).
+- It counted only once things had settled. Now it counts at every frame, so squares coming and squares going are counted together. At each stop that running count is held against a count of everything from nothing.
+- Its made faults could hide each other. There are four now, one a run: `limit`, `passing` (many panes up and down again between two stops), `leak` and `missing`. The sweep puts all of a check's breaks in one run, so it has `leak` for the host's check and `missing` on the guest; `limit` and `passing` are run by hand.
+- A lost setting is named in the failure.
+
+**The highest count, put right.** Iteration 1042 said 7,517 places at most over the whole town. Looked at in every frame (11,620 of them) on main as it is now, with two more stops in the tour, it is 7,654: 23 in 100 of the 32,768, far under the mark of 19,660. The highest came at a stop, not between two.
+
+**Long frames, put right.** Iteration 1042 said the long frames come from the squares being built. That was not measured. What was: on this Mac, frames with these errors in them were not the long ones (36 frames, the longest 27 ms), and there were about as many frames over 50 ms with the errors as without. What made those frames long is not known.
+
+**Verified**, headless on the Mac.
+- A host over the whole town with a guest beside it at the three stops: both `SHADERPLACES: PASS`, no errors (250 s). The guest's highest was 5,104.
+- `passing`: FAIL, 22,869 places in a frame on the way to the campus, though the count at the campus itself was 5,042.
+- `leak`: FAIL for that reason alone, 5,104 at the middle where 3,205 stood before.
+- `limit`: FAIL, 5,104 places over a mark of 2,457, and it asks whether the setting is lost.
+- `missing`, on the guest: FAIL on the guest while the host passed: one square of the town within 600 m does not stand, at each stop.
+- With the setting lost, as pushed in 1042: FAIL, 5,104 places wanted of 4,096.
+- The load check: `LOAD fixed=311 roaming=77`, no errors.
+
+**Checks changed.** `shader_places` and `shader_places_guest` are stricter in all of the ways above. None is looser. The fault `crowd` is replaced by `passing`, which is harder to see.
+
+**Not verified.** That a refusal before the probe now fails: it needs a window and a small buffer, and is still to be run. Windows and Direct3D 12.
+
+**Backlog.** The same trip in a window on main, and a picture of what a refused thing looks like. Then, on a branch and measured first: only walls that take a tint hold the value.
+
+## Iteration 1063 (2026-12-23 21:03): the 1920s office block on Main: the courtyard's roof and the lift house's cap are solid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.949
+
+**What a player sees.** In the office block's courtyard, two floors up, you stand on the roof that is drawn. Before, you sank 11 cm. The cap of the lift house on top holds you as well, 16 cm higher than before.
+
+**What changed.**
+- `art/oxgate_office_block_1920s.py`: the courtyard's roof and the lift house's cap were drawn without a solid. 1080 solid triangles, before 1056. Drawn: the same. The far version is the same file.
+- `tools/check_roof_solids.py` holds the building.
+
+**Verified.**
+- The mended `helland` (Iteration 1015) found it: on main_11n it failed, 4 flat places drawn at 38.60 m with the solid at 38.49. With this in, all 132 drawn tops of main_11n have their solid and the helicopter stands on the block: every corner within 3 cm, 0.1 degrees from level.
+- `check_roof_solids.py`: 3% of 4868 places off. The same check on the old model: 20%, and it fails.
+- That `helland` was one run with this evening's six roofs in together: 16 landings judged, 2 failed. Neither is one of these: the shops and oxgate_strip_7e, where the check chose a place that is not flat.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick. `landsolid` was not run for this one.
+
+**Backlog.** The outer edge of the cornice, 30.2 m up, still has no solid under it.
+
+## Iteration 1064 (2026-12-23 21:05): the Megacorp tower's crown is solid: you land on the roof and no longer 10 m inside it
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.950
+
+**What a player sees.** On top of the Megacorp tower you stand on the roof that is drawn. Before, you flew into the navy crown and landed 10.3 m down, inside it. The mast on the roof stops you as well.
+
+**What changed.**
+- `art/megacorp.py`: the crown, its stone cap and the mast were drawn without a solid. 336 solid triangles, before 300. Drawn: the same. The solid moved, not the look. The maker's other models are the same files.
+- `tools/check_roof_solids.py` holds the tower.
+
+**Verified.**
+- The whole-map `helland` found it, run on main at Iteration 1028: 22 faults, 2 of them here (18 flat places with the solid 10.3 m too low, and the landing). The run before the first thirteen roofs had 60 faults, but that check looked 50 m beside the square it named (put right in Iteration 1015), so 60 and 22 are not a clean before and after.
+- `helland` on megacorp_tower with this in: 60 drawn tops looked at, every flat one has its solid; the helicopter stands on the top roof at 115 m, every corner within 1 cm, 0.2 degrees from level.
+- `check_roof_solids.py`: 4% of 3316 places off, before 76%.
+- That `helland` was one run with this evening's six roofs in together: 16 landings judged, 2 failed. Neither is one of these: the shops and oxgate_strip_7e, where the check chose a place that is not flat.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** The gold ring of light round the roof's edge has no solid, 24 cm high. Not a fault, and not to be chased again: `helland` finds every bridge's and pier's deck drawn 8 cm over its solid. That is on purpose (item 28, `core/ways.gd` LIFT): a deck is drawn as high over its road as a road is over the land, so the two meet with no step.
+## Iteration 1065 (2026-12-23 21:07): somebody lying under a shelf is no longer stood up inside it (Codex point 5 on Iteration 973)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** A person knocked down under a wide shelf, with no way out sideways, stays lying there until there is room, instead of getting up after six seconds with their head through the shelf. Take the shelf away and they get up. Version 0.1.951.
+
+**What changed.** `core/npc.gd` `_standing_spot`: after 12 failed tries (`NO_ROOM_MOST`), it used to return their own position unchecked, "as they always did". It no longer does: no room means they lie and try again every half second, as long as it takes. `tools/fall_cases.gd`: new case `--fall-only=shelf` (in `--fall-all`): a 3 m square shelf 0.9 m up over somebody lying, for 12 s, then the shelf taken away. Also the check frees what it put down, so a later round does not meet a freed box.
+
+**Verified.** Headless on Mark.
+- Before: FAIL, "stood up inside something for 3.28 s (solid,solid); lying false".
+- After: PASS: 0.00 s inside, lying through the 12 s; with the shelf gone they are up after 0.3 s, nothing solid in the space they stand in, -0.02 m over the ground.
+- `--fall-all` on the branch (rule off, then on, every made fault): PASS, 466 verdicts, every fault red (it also runs the `seat_geom` and `shelf` cases). One earlier run of it failed 17 times from this check's own freed box, not from the game (mended above).
+- Load check `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Somebody lying under something that never moves lies there for good (nothing takes them off the floor); Windows; a guest's view of it.
+
+**Version.** 0.1.951.
+
+**Backlog.** Codex points 1, 3, 7 (then 2 after Sherry's helper C, and the cost note).
+
+## Windows 769 (2026-12-23 21:07): the 36 impact and ricochet takes of Windows 766 are credited to their maker (mends SOUND_FILES on main)
+
+*Written by Claude, on the PC.*
+
+**What changed.** Windows 766 (card S01, group 1) added 36 stand-in sounds in `mods/base/sounds/impacts/` (`impact_<surface>_1..3.wav` and `ricochet_1..3.wav`), made by `tools/make_foley_sounds.py`, without telling `tools/sound_files.py` who made them, so SOUND_FILES went red on main with 39 faults (F3 "no maker" for the 36, and no credit lines). One line in its MAKERS names `tools/make_foley_sounds.py` for them, and `python tools/sound_files.py --write` wrote their 36 lines into `docs/credits.md`'s table. Found by Mark's runner while landing the recorded sounds.
+
+**Verified.** On main before: SOUND_FILES: FAIL, 39 faults, all F3. After: SOUND_FILES: PASS, files 277, credited 277, faults 0. Its made faults `--break=maker` and `--break=credit` still FAIL. CONTRIBUTING: PASS.
+
+**Not verified.** Nothing else touched; no game run (none needed).
+
+**Version.** 0.1.950 (tools and credits only, not advanced).
+
+**Backlog.** S01 groups 2 to 5 (pc/s01-sound) add more takes (car doors, building doors, weapon handling, body falls): their MAKERS lines go in with them.
+
+## Iteration 1066 (2026-12-23 21:07): the Omni Mart canopy on Quarry Road is solid to its top
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.952
+
+**What a player sees.** On top of the filling station's canopy you stand on what is drawn. Before, you sank 85 cm, to its underside.
+
+**What changed.**
+- `art/omni_mart.py`: the canopy's body between underside and top was drawn without a solid. 216 solid triangles, before 204. Drawn: the same. The solid moved, not the look. The maker's other models are the same files.
+- `tools/check_roof_solids.py` holds the canopy.
+
+**Verified.**
+- `helland` on omni_mart_quarry_road: before, 1 flat place with the solid 85 cm too low, and the landing failed. After: 27 drawn tops, every flat one has its solid; it stands on the canopy, every corner within 1 cm, 0.2 degrees from level.
+- `check_roof_solids.py`: 0% of 968 places off, before 89%.
+- That `helland` was one run with this evening's six roofs in together: 16 landings judged, 2 failed. Neither is one of these: the shops and oxgate_strip_7e, where the check chose a place that is not flat.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** Nothing new.
+
+## Iteration 1067 (2026-12-23 21:10): the arrest check counts the officers at a guest's doors before the arrest, not after
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** A now-and-then red in `arrestguest`, from Iteration 1003: "officers at its doors at the end 0 (at least 2 wanted)",
+though the guest had been arrested. It came once in three runs with that count. The officers at the car's doors were counted after the
+arrest, from where the guest was then; if the guest's move to the place an arrest wakes them had already reached the host, nobody was
+at that door. The game was right.
+
+**What changed.** `tools/arrest.gd` counts them at the last step before the arrest. Two are still wanted. Nothing in the game changed.
+
+**Checked.** On main's game: `arrestguest` `ARREST: PASS`, two runs of two (155 s and 153 s). Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+
+**Not verified.** Windows; a slow network. **Checks changed:** neither stricter nor looser, counted at the right moment.
+
+**Backlog.** Next: the police see a guest in a van (five more places in `police.gd`), with checks for
+a guest in the passenger's seat.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

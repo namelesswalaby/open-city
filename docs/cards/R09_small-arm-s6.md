@@ -31,4 +31,5 @@
 - **After the landing, not before it:** pictures from Paul, the Windows checks, and a guest's ground, water and boat trip. They do not hold it.
 
 **If a choice comes up:** a plain natural bank on both sides (E). If the cut would wet a square or a road not named here, stop there and give Emmett the place and height. Anything else: tell Emmett in one line, take the cheap way, mark it (E), go on.
+**The bridge, when this water is on main (E, Emmett's ruling):** a `kit_bridge_road_180` over `col_-4_2` as it is today, a 2-lane country road, deck flush with the land (about 18.1 m), made by `tools/make_oxgate_arm_bridges.py` (`oxgate_arm_bridge_col_m4_2`); delete this road's row from the arm generator's ROADS to open it. The `kit_bridge_highway_150` waits for the day the highway's four lanes are carried along `col_-4_2`.
 **Then:** R10, without asking.

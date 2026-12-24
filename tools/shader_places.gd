@@ -8,10 +8,12 @@ extends Node
 ## again and again. Squares taken down but kept in memory (core/city.gd, _keep) hold their places too, so the count grows with the drive.
 ## The renderer of a headless copy gives no places out, so this counts the nodes itself, in the tree and out of it, the way the engine
 ## does: at the town's middle, the campus and Main Street; after the whole town was built square by square; and again with what
-## is kept let go. Prints SHADERPLACES lines and ends SHADERPLACES: PASS, or FAIL when the most at once is over MARK of the limit,
+## is kept let go; and between those, at every frame. Prints SHADERPLACES lines and ends SHADERPLACES: PASS, or FAIL when the most at once is over MARK of the limit,
 ## when places are not given back, or when a stop's squares were never built.
-## --shaderplaces-break=limit judges by the engine's own 65536 (the fault as walaby met it); =crowd adds MARK of the limit in made
-## panes; =leak holds the squares that are let go. Each must FAIL; several in one run: =crowd,leak.
+## Fails too when the town is not there: a square of its near a stop that does not stand, or too few places taken at the first three stops.
+## Made faults, one a run (each must FAIL for its own reason): --shaderplaces-break=limit judges by the engine's own 65536 (the fault as walaby
+## met it); =passing puts more than MARK of the limit up on the way to the campus and takes it down again before anything settles; =leak holds
+## the squares that are let go; =missing takes the square at the stop away as it is looked at.
 ## --shaderplaces-probe (in a window only) asks the engine: made panes are added until it refuses one, and what it had
 ## left is held against the count.  --shaderplaces-quick: the three stops, no tour (enough for the made faults).
 ## Measurements, in a window: --shaderplaces-trip, --shaderplaces-picture=FILE (with --shaderplaces-stay: what is kept is not let go first),
@@ -24,16 +26,26 @@ const MARK := 0.6
 const STOPS := [["middle", Vector2(-6200, 7700)], ["campus", Vector2(-7000, 7750)], ["main_street", Vector2(-6600, 7920)]]
 const STEP := 700.0                    # the tour's stops are this far apart, under the 800 m squares are built to
 const WAIT_MS := 420000
+const SURE := 600.0                    # every square of the town's nearer a stop than this must stand (they are built to 800 m)
+const LEAST_SQUARES := 400             # what stands at each of the three stops at the least: 472 to 474 measured...
+const LEAST_PLACES := 2400             # ...and 3,064 to 3,205 places taken in the tree
 const AIR := Vector3(-6200, 400, 7700)  # where --shaderplaces-seen stands its samples, clear of the town
 
 var main: Node
 var fails: Array = []
 var most := 0
 var most_at := ""
-var fault := ""
+var faults: Array = []                 # the made faults asked for, each by its own switch
 var who := "host"
 var refused := 0                       # nodes the engine had no place for
 var again := 0                         # ...and the times it was asked again for one of them
+var excused := 0                       # refusals the probe brought about itself
+var frames := 0
+var _new: Array = []                   # nodes that came into the tree this frame, by id
+var _holding := {}                     # nodes that hold a place, by id
+var _going := ""
+var _said := 0
+var _squares: Array = []
 var _uses := {}                        # shader id -> "" (none) or the kind's name
 var _line := RegEx.create_from_string("(?m)^[ \\t]*instance[ \\t]+uniform")
 
@@ -54,14 +66,14 @@ func run(m: Node) -> void:
 	var args := OS.get_cmdline_user_args()
 	for a in args:
 		if a.begins_with("--shaderplaces-break="):
-			fault = a.get_slice("=", 1)
+			faults.append(a.get_slice("=", 1))
 	var catch := Catch.new()
 	catch.tool = self
 	OS.add_logger(catch)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	who = "host" if multiplayer.is_server() else "guest"
-	var values := ENGINE_OWN if fault.contains("limit") else int(ProjectSettings.get_setting(SETTING, ENGINE_OWN))
+	var values := ENGINE_OWN if faults.has("limit") else int(ProjectSettings.get_setting(SETTING, ENGINE_OWN))
 	var limit := values / EACH
 	print("SHADERPLACES %s: the buffer is %d values, %d places, %.1f MB on the card; the mark is %d" % [who, values, limit, values * 16 / 1048576.0, int(limit * MARK)])
 	if args.has("--shaderplaces-trip"):
@@ -72,28 +84,24 @@ func run(m: Node) -> void:
 	var city: Node = main.city
 	city.forced_budget_usec = 60000
 	var first := {}
-	var crowd: Array = []
+	_watch()
 	for stop: Array in STOPS:
 		await _stand(stop[1], str(stop[0]))
 		var c := _say(str(stop[0]))
+		if int(c["in_tree"]) < LEAST_PLACES or city.loaded_count() < LEAST_SQUARES:
+			fails.append("%s: the town is not there: %d places taken in the tree by %d squares, at least %d and %d are wanted" % [stop[0], c["in_tree"], city.loaded_count(), LEAST_PLACES, LEAST_SQUARES])
 		if first.is_empty():
 			first = c
-			if fault.contains("crowd"):
-				crowd = _made(int(limit * MARK))
 	if not args.has("--shaderplaces-quick"):
 		var lots := {}                # the tour's stops: each STEP by STEP piece of the land with a square of the town's in it
-		for e: Dictionary in city.map["cells"]:
-			if str(e["block"]).contains("oxgate"):
-				var at := Vector2(e["at"][0], e["at"][1]) * float(city.cell_size)
-				lots[Vector2i((at / STEP).floor())] = true
+		for k: Vector2i in _town():
+			lots[Vector2i((Vector2(k) * float(city.cell_size) / STEP).floor())] = true
 		var stops: Array = lots.keys()
 		stops.sort()
 		for i in stops.size():
 			var at := (Vector2(stops[i]) + Vector2(0.5, 0.5)) * STEP
 			await _stand(at, "tour %d" % (i + 1))
 			_say("tour_%d_of_%d" % [i + 1, stops.size()])
-	for mi: Node in crowd:
-		mi.free()
 	if not args.has("--shaderplaces-stay"):
 		await _let_go(int(first["all"]))
 	for a in args:
@@ -103,10 +111,12 @@ func run(m: Node) -> void:
 		await _probe(limit)
 	if most > int(limit * MARK):
 		fails.append("%d places taken at %s, over the mark %d (%.0f%% of the limit %d): raise %s, or let fewer nodes wear an instance uniform" % [most, most_at, int(limit * MARK), MARK * 100.0, limit, SETTING])
-	if refused > 0 and not args.has("--shaderplaces-probe"):
-		fails.append("the engine refused a place %d times" % refused)
+	if refused > excused:
+		fails.append("the engine refused a place %d times" % (refused - excused))
+	if not fails.is_empty() and values <= ENGINE_OWN:
+		fails.append("the buffer is the engine's own %d values: is %s lost from project.godot?" % [values, SETTING])
 	OS.remove_logger(catch)
-	print("SHADERPLACES %s: the most at once %d of %d (%.0f%%), at %s; the engine refused %d" % [who, most, limit, 100.0 * most / limit, most_at, refused])
+	print("SHADERPLACES %s: the most at once %d of %d (%.0f%%), at %s, in %d frames looked at; the engine refused %d" % [who, most, limit, 100.0 * most / limit, most_at, frames, refused - excused])
 	print("SHADERPLACES: %s" % ("PASS" if fails.is_empty() else "FAIL (" + "; ".join(fails) + ")"))
 	var until := Time.get_ticks_msec() + 900000
 	while who == "host" and not multiplayer.get_peers().is_empty() and Time.get_ticks_msec() < until:      # (a guest counts its own squares: it is not left in the middle of them)
@@ -122,7 +132,7 @@ func _let_go(first: int) -> void:
 	var held: Array = []
 	for k: Vector2i in city._kept.keys():
 		var root: Node3D = city._unkeep(k)
-		if fault.contains("leak"):
+		if faults.has("leak"):
 			held.append(root)
 		else:
 			root.free()
@@ -140,8 +150,15 @@ func _let_go(first: int) -> void:
 ## The squares round this place are wanted, and are built.
 func _stand(at: Vector2, name_: String) -> void:
 	var city: Node = main.city
+	_going = name_
 	city.extra_anchors.clear()
 	city.extra_anchors.append(Vector3(at.x, city.height(at.x, at.y), at.y))
+	if faults.has("passing") and name_ == "campus":      # (more than the mark while the squares change over, gone again before anything settles)
+		var crowd := _made(int(int(ProjectSettings.get_setting(SETTING, ENGINE_OWN)) / EACH * MARK))
+		for i in 5:
+			await get_tree().process_frame
+		for mi: Node in crowd:
+			mi.free()
 	var began := Time.get_ticks_msec()
 	var empty_since := began
 	while Time.get_ticks_msec() - began < WAIT_MS:
@@ -149,11 +166,52 @@ func _stand(at: Vector2, name_: String) -> void:
 		if not city._to_build.is_empty() or not city._to_free.is_empty():
 			empty_since = Time.get_ticks_msec()
 		elif Time.get_ticks_msec() - empty_since > 1200:
+			if faults.has("missing"):
+				city._unload(city.cell_of(Vector3(at.x, 0.0, at.y)))
+			var gone: Array = _town().filter(func(k: Vector2i) -> bool: return (Vector2(k) * float(city.cell_size)).distance_to(at) < SURE and not city.is_loaded(k))
+			if not gone.is_empty():
+				fails.append("%s: %d of the town's squares within %.0f m do not stand, the first %s" % [name_, gone.size(), SURE, gone[0]])
 			return
 	fails.append("%s: %d squares never built" % [name_, city._to_build.size()])
 
 
+## Oxgate's squares, from the map.
+func _town() -> Array:
+	if _squares.is_empty():
+		for e: Dictionary in main.city.map["cells"]:
+			if str(e["block"]).contains("oxgate"):
+				_squares.append(Vector2i(int(e["at"][0]), int(e["at"][1])))
+	return _squares
+
+
+## From here on the nodes that hold a place are counted at every frame too: squares coming and squares going hold theirs together
+## for a while. A node is looked at once it has been a frame in the tree, and counts until it is freed, in the tree or out of it.
+func _watch() -> void:
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is GeometryInstance3D:
+			_new.append(n.get_instance_id()))
+	get_tree().process_frame.connect(_frame)
+
+
+func _frame() -> void:
+	for id: int in _new:
+		var g := instance_from_id(id) as GeometryInstance3D if is_instance_id_valid(id) else null
+		if g != null and _kind(g) != "":
+			_holding[id] = true
+	_new.clear()
+	for id: int in _holding.keys():
+		if not is_instance_id_valid(id):
+			_holding.erase(id)
+	frames += 1
+	if _holding.size() > most:
+		most = _holding.size()
+		most_at = "a frame on the way %s" % ("to " + _going if _going != "" else "")
+
+
 func _say(at: String) -> Dictionary:
+	_frame()
+	var running := _holding.size()
+	_holding.clear()                           # (counted again from nothing, by the walk below)
 	var c := {"all": 0, "in_tree": 0, "kept": 0, "tinted": 0, "idle": 0, "kinds": {}}
 	_count_under(get_tree().root, c, true)
 	for id in Node.get_orphan_node_ids():      # (a node out of the tree keeps its place: a square kept in memory, a model held to be copied)
@@ -163,10 +221,13 @@ func _say(at: String) -> Dictionary:
 	if c["all"] > most:
 		most = c["all"]
 		most_at = at
+	if running < int(c["all"]) * 0.98 - 20 and _said > 0:
+		fails.append("%s: the count kept frame by frame (%d) had missed some of the %d that hold a place" % [at, running, c["all"]])
+	_said += 1
 	var kinds: Array = c["kinds"].keys()
 	kinds.sort_custom(func(a, b): return c["kinds"][a] > c["kinds"][b])
-	print("SHADERPLACES %s %s: %d places, %d in the tree, %d out of it; %s; %d wear a wall tint of their own, %d painted ones have no wall that could; %d squares stand, %d kept (%.0f MB)" % [who, at, c["all"], c["in_tree"], c["kept"],
-		", ".join(kinds.map(func(k): return "%s %d" % [k, c["kinds"][k]])), c["tinted"], c["idle"], main.city.loaded_count(), main.city._kept.size(), main.city.kept_mb])
+	print("SHADERPLACES %s %s: %d places, %d in the tree, %d out of it; %s; %d wear a wall tint of their own, %d painted ones have no wall that could; %d squares stand, %d kept (%.0f MB); frame by frame %d, the most so far %d" % [who, at, c["all"], c["in_tree"], c["kept"],
+		", ".join(kinds.map(func(k): return "%s %d" % [k, c["kinds"][k]])), c["tinted"], c["idle"], main.city.loaded_count(), main.city._kept.size(), main.city.kept_mb, running, most])
 	return c
 
 
@@ -182,6 +243,7 @@ func _one(g: GeometryInstance3D, c: Dictionary, in_tree: bool) -> void:
 	if kind == "":
 		return
 	c["all"] += 1
+	_holding[g.get_instance_id()] = true
 	c["in_tree" if in_tree else "kept"] += 1
 	c["kinds"][kind] = int(c["kinds"].get(kind, 0)) + 1
 	var tint = g.get_instance_shader_parameter("wall_tint")
@@ -412,7 +474,6 @@ func _probe(limit: int) -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(a.get_slice("=", 1))
 			print("SHADERPLACES seen: on the left, with places: a blue-tinted wall, a broken pane of green glass, and a square that hides its head (so nothing); on the right the same three made when no place was left")
-	if before > 0:
-		print("SHADERPLACES probe: the engine had refused %d times before the probe" % before)
-	elif absi(int(c["all"]) + 3 + fitted - over - limit) > limit * 0.02 + 32:
+	excused = refused - before
+	if before == 0 and absi(int(c["all"]) + 3 + fitted - over - limit) > limit * 0.02 + 32:
 		fails.append("the count (%d) and what the engine had left (%d) do not make the limit %d" % [c["all"], fitted - over, limit])

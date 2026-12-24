@@ -1,0 +1,31 @@
+{
+  "_about": "Foley (card S01): the sounds of things meeting things, read by core/foley.gd. A mod's sounds/foley.json is laid over this key by key (as movement/steps.json is). Files are from this mod's folder; any number of takes, one picked at random. Every one plays on the 'Foley' bus. 'most' is how many of these may sound at once: a new one past it drops the oldest. 'impact' is a round meeting a surface: the surface is found as a footstep's is (core/footsteps.gd), plus 'glass' (a node or a prop named in 'glass_names', or made of glass), 'car' (a vehicle's body) and 'body' (a person); a round that meets a hard surface ('hard') at under 'ricochet_deg' degrees from it plays a ricochet instead. 'per_shot' caps the impacts one shot sounds (a shotgun's pellets); every one is counted all the same. 'reach' and 'unit_size' are metres, as a step's.",
+  "most": 12,
+  "impact": {
+    "gain_db": -6.0,
+    "reach": 60.0,
+    "unit_size": 4.0,
+    "pitch": [0.93, 1.07],
+    "per_shot": 3,
+    "probe": 0.3,
+    "ricochet_deg": 20.0,
+    "ricochet_gain_db": -4.0,
+    "hard": ["asphalt", "pavement", "stone", "tiles", "metal", "car"],
+    "glass_names": ["Glass", "glass", "Window", "Pane"],
+    "ricochet": ["sounds/impacts/ricochet_1.wav", "sounds/impacts/ricochet_2.wav", "sounds/impacts/ricochet_3.wav"],
+    "surfaces": {
+      "asphalt": {"files": ["sounds/impacts/impact_asphalt_1.wav", "sounds/impacts/impact_asphalt_2.wav", "sounds/impacts/impact_asphalt_3.wav"]},
+      "pavement": {"files": ["sounds/impacts/impact_pavement_1.wav", "sounds/impacts/impact_pavement_2.wav", "sounds/impacts/impact_pavement_3.wav"]},
+      "stone": {"files": ["sounds/impacts/impact_stone_1.wav", "sounds/impacts/impact_stone_2.wav", "sounds/impacts/impact_stone_3.wav"]},
+      "tiles": {"files": ["sounds/impacts/impact_tiles_1.wav", "sounds/impacts/impact_tiles_2.wav", "sounds/impacts/impact_tiles_3.wav"]},
+      "wood": {"files": ["sounds/impacts/impact_wood_1.wav", "sounds/impacts/impact_wood_2.wav", "sounds/impacts/impact_wood_3.wav"]},
+      "metal": {"files": ["sounds/impacts/impact_metal_1.wav", "sounds/impacts/impact_metal_2.wav", "sounds/impacts/impact_metal_3.wav"], "gain_db": -2.0},
+      "gravel": {"files": ["sounds/impacts/impact_gravel_1.wav", "sounds/impacts/impact_gravel_2.wav", "sounds/impacts/impact_gravel_3.wav"]},
+      "grass": {"files": ["sounds/impacts/impact_grass_1.wav", "sounds/impacts/impact_grass_2.wav", "sounds/impacts/impact_grass_3.wav"]},
+      "water": {"files": ["sounds/impacts/impact_water_1.wav", "sounds/impacts/impact_water_2.wav", "sounds/impacts/impact_water_3.wav"]},
+      "glass": {"files": ["sounds/impacts/impact_glass_1.wav", "sounds/impacts/impact_glass_2.wav", "sounds/impacts/impact_glass_3.wav"]},
+      "car": {"files": ["sounds/impacts/impact_car_1.wav", "sounds/impacts/impact_car_2.wav", "sounds/impacts/impact_car_3.wav"]},
+      "body": {"files": ["sounds/impacts/impact_body_1.wav", "sounds/impacts/impact_body_2.wav", "sounds/impacts/impact_body_3.wav"]}
+    }
+  }
+}

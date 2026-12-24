@@ -103,7 +103,10 @@ KINDS = {
     "one-shot: guitar": ["n1.wav", "n2.wav", "n3.wav", "n4.wav", "n5.wav", "n6.wav", "n7.wav", "n8.wav"],
     "one-shot: hit": ["bat.wav", "knife.wav", "punch.wav", "power_fist.wav", "crash_1.wav",
                       "crash_2.wav", "crash_3.wav", "glass.wav", "land.wav", "splash.wav",
-                      "skateboard_land.ogg", "hurt.wav"],
+                      "skateboard_land.ogg", "hurt.wav"] +
+                     ["impact_%s_%d.wav" % (s, n) for s in ("asphalt", "pavement", "stone", "tiles", "wood", "metal", "gravel",
+                      "grass", "water", "glass", "car", "body") for n in (1, 2, 3)] +          # card S01, tools/make_foley_sounds.py
+                     ["ricochet_%d.wav" % n for n in (1, 2, 3)],
     "one-shot: step": ["step_%s_%d.wav" % (s, n) for s in ("asphalt", "pavement", "grass", "gravel", "wood",
                        "metal", "stone", "water", "tiles") for n in (1, 2, 3)] +
                      ["branches_%s_%d.wav" % (s, n) for s in ("stone", "wood") for n in (1, 2, 3)],
@@ -363,12 +366,13 @@ def join_of(samples, channels, rate, broken=False):
 
 
 def find_godot(arg):
-    if arg:
-        return arg
-    for c in ("/Applications/Godot.app/Contents/MacOS/Godot", shutil.which("godot") or ""):
+    """--godot=, then the order tools/sweep.py's godot() uses (check.py's too): $GODOT, `godot` on PATH, the Mac's app."""
+    for c in (arg, os.environ.get("GODOT", ""), shutil.which("godot") or "", "/Applications/Godot.app/Contents/MacOS/Godot"):
         if c and os.path.exists(c):
             return c
-    return "godot"
+    sys.exit("SOUNDS: FAIL (no Godot found to decode the sounds with: give --godot=<path> or set GODOT; tried %s)"
+             % ", ".join(repr(c) for c in (arg, os.environ.get("GODOT", "")) if c) if (arg or os.environ.get("GODOT")) else
+             "SOUNDS: FAIL (no Godot found to decode the sounds with: give --godot=<path> or set GODOT)")
 
 
 def median(xs):
@@ -482,6 +486,12 @@ def mix_cases(radio_song, radio_talk):
                   "Foley", 4.0, ON_FOOT_M, 50.0))
     cases.append(("foley", "you splash into water", "mods/base/" + foot["swim"]["splash"],
                   float(foot["swim"].get("splash_gain_db", -6)), "Foley", 5.0, ON_FOOT_M, 70.0))
+    foley = _json("mods/base/sounds/foley.json").get("impact", {})      # card S01: your round meeting a wall 10 m off
+    for surface in ("metal", "asphalt"):
+        s = foley["surfaces"][surface]
+        cases.append(("foley", "your round meets %s 10 m off" % surface, "mods/base/" + s["files"][0],
+                      float(foley.get("gain_db", -6)) + float(s.get("gain_db", 0)), "Foley", float(foley.get("unit_size", 4.0)),
+                      10.0, float(foley.get("reach", 60.0))))
     hurt = _json("mods/base/hud/hurt.json")
     cases.append(("foley", "you are hurt (flat)", "mods/base/" + hurt["sound"], float(hurt.get("sound_gain_db", -6)),
                   "Foley", None, 0.0, 0.0))

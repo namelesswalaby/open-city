@@ -483,7 +483,7 @@ def write_square(sb, i, j, builds, paint, lines, cars):
             night_glass_tscn.child(lambda line: out.extend(line.split("\n")), "Buildings/" + lab, share=SHARE.get(model[0], 0.45))      # instead (dress drops this)
         for node, role, day, power in ([] if BREAK == "dark" else NIGHT_LIT.get(model[0], [])):         # what else the building lights at night, every piece of it
             out += ['[node name="%s" type="Node3D" parent="Buildings/%s"]' % (node, lab), 'script = ExtResource("night_glass")',
-                    'target = NodePath("..")', 'role = "%s"' % role, 'share = 1.0', 'glass = %s' % day, 'lamp = Color(1, 0.93, 0.8, 1)', 'power = %s' % power, '']
+                    'target = NodePath("..")', 'role = "%s"' % role, 'share = 1.0', 'glass = %s' % day, 'lamp = %s' % SIGN_LAMP, 'power = %s' % power, '']
     if here_m:                                              # (pad false: paint on the ground, not a building; no collider)
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for n, (model, x, z, side) in enumerate(here_m):         # (a single row on a south kerb is turned to face north)
@@ -530,7 +530,35 @@ def moved():
 # entrances and both anchors, every board (the kit's sign_panel; the shop boards inside are the same part). It has no
 # canopy. {model: [(node, role, colour by day, how bright at full night)]}.
 SHARE = {"oxgate_mall": 1.0}
-NIGHT_LIT = {"oxgate_mall": [("NightSign", "sign_panel", "Color(0.922, 0.898, 0.847, 1)", 1.4)]}
+# The boards glow no brighter than the strip's lit signs and in their warm tint (Emmett, on Windows 759's pictures: "plain
+# white bars at full brightness"), both read from data: the strip's sign light (tools/make_oxgate_crossroads.py,
+# night_nodes) for the tint, and the painted signs' night_light_power (core/look.gd) for the level. A NightGlass pane
+# glows at most lamp * power * 1.4 (core/blocks/night_glass.gd: 0.6 + 0.8 of its brightness); a painted sign at most
+# its light picture (1) * its colour (1) * night_light_power.
+PANE_MOST = 0.6 + 0.8
+
+
+def _strip_sign():
+    """The strip's sign light: (its colour by day, its lamp), as its maker writes them."""
+    import make_oxgate_crossroads as X
+    lines = X.night_nodes(*next(k for k, v in X.NIGHT_LIT.items() if "Sign" in v))
+    at = lines.index(next(q for q in lines if 'parent="Buildings/Sign"' in q))
+    get = lambda key: next(q.split(" = ", 1)[1] for q in lines[at:] if q.startswith(key + " = "))
+    return get("glass"), get("lamp")
+
+
+def _painted_sign_power():
+    m = re.search(r"uniform float night_light_power = ([\d.]+);", open(os.path.join(HERE, "..", "core", "look.gd"), encoding="utf-8").read())
+    return float(m.group(1))
+
+
+def _rgb(colour):
+    return [float(v) for v in re.findall(r"[\d.]+", colour)[:3]]
+
+
+SIGN_DAY, SIGN_LAMP = _strip_sign()
+SIGN_POWER = round(_painted_sign_power() / (PANE_MOST * max(_rgb(SIGN_LAMP))), 2)
+NIGHT_LIT = {"oxgate_mall": [("NightSign", "sign_panel", SIGN_DAY, SIGN_POWER if BREAK != "bright" else 1.4)]}
 
 
 def materials(g):
@@ -557,7 +585,13 @@ def night_lit():
                     bad.append("%s %s: no %s light%s" % (nm, path, role, "" if role in materials(g) else " (the model has no such part)"))
             if g in SHARE and not re.search(r'\[node name="NightGlass" type="Node3D" parent="%s"\]\n[^\[]*?share = %s' % (re.escape(path), SHARE[g]), text):
                 bad.append("%s %s: its glass not lit at %s" % (nm, path, SHARE[g]))
-    print("  the mall's night lights: %d wanted, %s" % (seen, "; ".join(bad) or "all there"))
+    strip = _painted_sign_power()
+    for g, lights in NIGHT_LIT.items():
+        for node, role, _, power in lights:
+            peak = power * PANE_MOST * max(_rgb(SIGN_LAMP))
+            if peak > strip + 0.005:
+                bad.append("%s's %s glows up to %.2f, over the strip's signs' %.2f" % (g, role, peak, strip))
+    print("  the mall's night lights: %d wanted, %s" % (seen, "; ".join(bad) or "all there, none over the strip's signs (%.2f)" % strip))
     return seen > 0 and not bad
 
 

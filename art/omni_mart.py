@@ -182,7 +182,7 @@ for ix in ISLANDS:
 
 # The canopy: a white underside with lit panels, a plum fascia with a lime stripe all round.
 b.box((0, CAN_Y + 0.05, 0), (CAN_X - 0.3, 0.1, CAN_Z - 0.3), m["underside"], solid=True)
-b.box((0, CAN_Y + CAN_H / 2 + 0.05, 0), (CAN_X - 0.6, CAN_H - 0.1, CAN_Z - 0.6), m["roof"])
+b.box((0, CAN_Y + CAN_H / 2 + 0.05, 0), (CAN_X - 0.6, CAN_H - 0.1, CAN_Z - 0.6), m["roof"], solid=True)
 for x in (-7.5, -2.5, 2.5, 7.5):
     for z in (-2.5, 2.5):
         b.box((x, CAN_Y - 0.01, z), (2.2, 0.04, 1.0), m["canopy_light"])

@@ -1503,6 +1503,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 		var puncher: Node = main.players.get_node_or_null(str(by))
 		if puncher != null and puncher.has_method("raise_fists") and puncher.weapon == "":
 			puncher.raise_fists()
+	preload("res://core/foley.gd").shot(main, def, from, ends)      # where each round met something, its sound (card S01; counted with no screen too)
 	if DisplayServer.get_name() == "headless":
 		return
 	var gun := str(def.get("kind", "hitscan")) != "melee"

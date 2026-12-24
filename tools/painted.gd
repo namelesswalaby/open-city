@@ -266,7 +266,7 @@ func _far_colours(dir: String) -> void:
 	if looked == 0:
 		_fail("no building in a painted block (the check checks nothing)")
 	if not white.is_empty():
-		_fail("%d buildings are white boxes far off: %s" % [white.size(), ", ".join(white.slice(0, 5))])
+		_fail("%d buildings are white boxes far off: %s" % [white.size(), ", ".join(white)])
 
 
 func _fail(why: String) -> void:

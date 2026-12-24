@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bridge_road_180.glb" id="bridge"]
+
+[node name="oxgate_arm_bridge_col_m4_2" type="Node3D"]
+script = ExtResource("block")
+title = "Arch Bridge over the arm (col_-4_2, the highway's road)"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false, "ways_through": true}
+metadata/about = "Written by tools/make_oxgate_arm_bridges.py: change the tool and run it with --write."
+
+[node name="Bridge" parent="." instance=ExtResource("bridge")]
+transform = Transform3D(0.000000, -0.000000, -1.000000, 0.004333, 0.999991, 0.000000, 0.999991, -0.004333, 0.000000, 50.00, 0, -26.00)
+script = ExtResource("stand_at")
+height = 18.14
+metadata/pad = false
+metadata/deck_rail = true
+metadata/about = "Ring crossing 8 over the smaller arm, col_-4_2: the kit's kit_bridge_road_180, all the road does not draw (girders, piers, rails, lamps). The road's own piers and rails are off there (the look country_kit_bridge), so this is what keeps a car on the deck."

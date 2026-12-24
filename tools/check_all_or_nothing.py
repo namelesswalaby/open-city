@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 INSTEAD = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--tool=")]
 MOVED = "import sys, make_oxgate_edge as M\nk = next(k for k, S in M.EDGE.items() if S['models'])\nm = list(M.EDGE[k]['models'][0])\nm[2] += 500\nM.EDGE[k]['models'][0] = tuple(m)\nsys.exit(0 if M.check() else 1)\n"        # (the edge maker has no painted glass for an empty light list to fail on: one model 500 m off is its fault)
-MAKERS = {"make_oxgate_works_west.py": ("oxgate_glass_", ""), "make_oxgate_edge.py": ("oxgate_edge_", MOVED)}     # a maker that puts its scenes in place with all_or_nothing.put(): what its blocks' names start with, and a fault for it (none: an empty light list)
+MAKERS = {"make_oxgate_works_west.py": ("oxgate_glass_", ""), "make_oxgate_edge.py": ("oxgate_edge_", MOVED), "make_oxgate_crossroads.py": ("oxgate_strip_", "")}     # a maker that puts its scenes in place with all_or_nothing.put(): what its blocks' names start with, and a fault for it (none: an empty light list)
 UNDRESSED = 4               # blocks P4 takes the paintings off
 SPOIL = {"table": ("make_oxgate_works_west.py", 'if BREAK != "dark" else {}', "if False else dict.fromkeys(placed | {g + '_far' for g in placed}, {'lit': {'windows': [1]}})"), "early": ("oxgate_painted.py", 'NEEDS = ("numpy", "PIL.Image")', "NEEDS = ()"), "keep": ("all_or_nothing.py", 'if not done and BREAK != "back":', "if False:"),
          "all": ("oxgate_painted.py", "if not mains(n) and own(n))", "if not mains(n))"), "seed": ("oxgate_painted.py", "n = zlib.crc32(key.encode()) % len(looks)", "n = hash(key) % len(looks)")}

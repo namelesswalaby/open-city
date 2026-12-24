@@ -1778,7 +1778,7 @@ func _seat_struck() -> bool:
 		var there: Transform3D = v.global_transform.affine_inverse()
 		var at: Vector3 = there * global_position
 		var way: Vector3 = there.basis * (v.linear_velocity as Vector3)
-		var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * (_round + 0.1)
+		var half: Vector3 = v.body_size * 0.5 + Vector3(_round, _round + 0.1, _round + 0.1)          # (sideways: their body's own width and no more: a car going by with air between is not a hit)
 		# (where the car is over the next 0.05 s, till this looks again: it must not reach a body held still)
 		for ahead in [0.0, 0.025, 0.05]:
 			var p: Vector3 = at - way * ahead
@@ -3889,12 +3889,13 @@ func _standing_y() -> float:
 ## Host: where they stand up: over where they lie, or as near as there is room for them on their feet. A ray under
 ## their middle finds the ground, but not the next step of a stair, the wall or the car they lie against, and they
 ## stood up inside it. A little higher (a stair's next step) is tried first, then to each side where there is ground
-## to stand on. INF: no room, they stay down for now; after NO_ROOM_MOST tries they get up regardless, as they always did.
+## to stand on. INF: no room, they stay down and try again every half second, as long as it takes (they used to get up regardless after
+## NO_ROOM_MOST tries, 1.70 m tall inside a shelf 0.9 m up: Codex on Iteration 973). The count stays for the checks.
 const NO_ROOM_MOST := 12
 const NO_ROOM_KG := 20.0          # a loose thing from this weight (a crate, a bench) is in the way of getting up; under it, it is stood up through and pushed aside
 func _standing_spot() -> Vector3:
 	var at := Vector3(global_position.x, _standing_y(), global_position.z)
-	if _break == "lift" or _break == "room" or _no_room >= NO_ROOM_MOST:
+	if _break == "lift" or _break == "room":
 		return at
 	for lift in [0.0, 0.1, 0.2, 0.3]:
 		if _room_at(at + Vector3.UP * lift):

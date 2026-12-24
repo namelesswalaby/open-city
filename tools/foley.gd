@@ -1,0 +1,191 @@
+extends Node
+## Check (card S01): the foley's hooks fire, counted with no screen as the footsteps are.
+##     -- --host --foley                                  the host alone
+##     -- --host --foley --foley-guest --port=N           the host, then waits for a guest and shoots for it
+##     -- --join=127.0.0.1 --foley --port=N               the guest, beside it a few seconds later
+##     ... --foley-break=impact    the hook taken out (core/foley.gd `off`): must FAIL
+## Group 1, a round meets a surface (FOLEY_IMPACT):
+##   I1  every surface foley.json's "impact" names, and every one the card names, has a take that loads;
+##       so does the ricochet;
+##   I2  a pistol round into walls in the air, each marked as one surface (wood, metal by a "step" meta;
+##       glass by its name; a vehicle's body), counts one impact of that surface and no other;
+##   I3  a round that glances off a hard floor (6 degrees) is a ricochet; one straight down into the same
+##       floor an impact of its surface; one into the empty sky, nothing;
+##   I4  (guest) the guest counts the impacts of the host's shots at the same walls within one.
+## The host ends FOLEY_IMPACT: PASS or FAIL (n); the guest FOLEY_IMPACT guest: PASS or FAIL (n).
+
+const Foley := preload("res://core/foley.gd")
+
+const CARD := ["asphalt", "pavement", "stone", "tiles", "wood", "metal", "gravel", "grass", "water", "glass", "car", "body"]
+const FLOOR := 80.0
+const AT := Vector3(-340.0, 0.0, 340.0)
+const WATCH := 90.0
+
+var main: Node
+var failed := 0
+var guest := false
+var pistol := ""
+
+
+func run(m: Node) -> void:
+	main = m
+	var args := OS.get_cmdline_user_args()
+	guest = not args.has("--host")
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	if multiplayer.is_server():
+		for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+			Rules.set_value(rule, 0)
+	for id: String in main.combat.weapons:
+		if id.get_slice(":", 1) == "pistol" or id == "pistol":
+			pistol = id
+	_build()
+	for i in 4:
+		await get_tree().physics_frame
+
+	# I1: a take for every surface.
+	var c: Dictionary = Foley.conf().get("impact", {})
+	var none: Array = []
+	var names: Dictionary = {}
+	for s in CARD + (c.get("surfaces", {}) as Dictionary).keys():
+		names[s] = true
+	for s: String in names:
+		if Foley.streams(c.get("surfaces", {}).get(s, {}).get("_files", [])).is_empty():
+			none.append(s)
+	_say(none.is_empty(), "I1 a take that loads for each of %d surfaces%s" % [names.size(), "" if none.is_empty() else "; none for " + ", ".join(none)])
+	_say(not Foley.streams(c.get("_ricochet", [])).is_empty(), "I1 a ricochet take loads")
+
+	if guest:
+		await _guest()
+		return
+	_say(pistol != "", "a pistol to shoot with (%s)" % pistol)
+	if pistol == "":
+		_end()
+		return
+
+	# I2: each wall its own surface.
+	for wall in _walls():
+		var before := Foley.counts.duplicate()
+		main.combat.shoot(pistol, wall["at"] + Vector3(0, 0, -8), wall["at"])
+		var got := _diff(before)
+		_say(got == {"impact": 1, "impact:" + str(wall["surface"]): 1}, "I2 a round into the %s wall: %s" % [wall["surface"], got])
+
+	# I3: a glance, a hit straight on, the sky.
+	var ground: Vector3 = _base() + Vector3(-30, FLOOR, 0)
+	var before := Foley.counts.duplicate()
+	main.combat.shoot(pistol, ground + Vector3(0, 1.0, -9.5), ground)
+	var got := _diff(before)
+	_say(got == {"ricochet": 1, "ricochet:asphalt": 1}, "I3 a round glancing off an asphalt floor (6 degrees) is a ricochet: %s" % got)
+	before = Foley.counts.duplicate()
+	main.combat.shoot(pistol, ground + Vector3(0, 3.0, 0), ground)
+	got = _diff(before)
+	_say(got == {"impact": 1, "impact:asphalt": 1}, "I3 a round straight down into it is an impact: %s" % got)
+	before = Foley.counts.duplicate()
+	main.combat.shoot(pistol, _base() + Vector3(0, FLOOR + 40.0, 0), _base() + Vector3(0, FLOOR + 140.0, 0))
+	got = _diff(before)
+	_say(got.is_empty(), "I3 a round into the empty sky sounds nothing: %s" % got)
+
+	if args.has("--foley-guest"):
+		var waited := 0.0
+		while multiplayer.get_peers().is_empty() and waited < WATCH:
+			await get_tree().create_timer(0.5).timeout
+			waited += 0.5
+		_say(not multiplayer.get_peers().is_empty(), "I4 a guest came")
+		await get_tree().create_timer(8.0).timeout       # the guest builds its walls
+		var sent := 0
+		for i in 3:
+			for wall in _walls():
+				main.combat.shoot(pistol, wall["at"] + Vector3(0, 0, -8), wall["at"])
+				sent += 1
+				await get_tree().create_timer(0.15).timeout
+		print("FOLEY_IMPACT I4 the host shot %d rounds at the walls for the guest" % sent)
+		await get_tree().create_timer(4.0).timeout
+	_end()
+
+
+func _guest() -> void:
+	var want := 3 * _walls().size()
+	var start := Time.get_ticks_msec()
+	var first := _total()
+	while _total() - first < want and Time.get_ticks_msec() - start < WATCH * 1000.0:
+		await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(2.0).timeout
+	var got := _total() - first
+	_say(absi(got - want) <= 1, "I4 the guest counted %d impacts of the host's %d rounds (within one): %s" % [got, want, Foley.counts])
+	_end()
+
+
+func _total() -> int:
+	return int(Foley.counts.get("impact", 0)) + int(Foley.counts.get("ricochet", 0))
+
+
+func _diff(before: Dictionary) -> Dictionary:
+	var out := {}
+	for k in Foley.counts:
+		var d := int(Foley.counts[k]) - int(before.get(k, 0))
+		if d != 0:
+			out[k] = d
+	return out
+
+
+func _base() -> Vector3:
+	return AT
+
+
+## The walls, the same on every machine: [{surface, at (the wall's middle)}].
+func _walls() -> Array:
+	var out: Array = []
+	var i := 0
+	for s in ["wood", "metal", "glass", "car"]:
+		out.append({"surface": s, "at": _base() + Vector3(i * 8.0, FLOOR + 2.0, 0)})
+		i += 1
+	return out
+
+
+func _build() -> void:
+	for wall in _walls():
+		var s: String = wall["surface"]
+		var body: PhysicsBody3D
+		if s == "car":
+			var v := VehicleBody3D.new()
+			v.freeze = true
+			v.gravity_scale = 0.0
+			body = v
+		else:
+			body = StaticBody3D.new()
+		body.name = ("GlassWall_Foley" if s == "glass" else "FoleyWall_" + s) + ("Guest" if guest else "Host")
+		if s in ["wood", "metal"]:
+			body.set_meta("step", s)
+		_box(body, Vector3(6, 4, 0.4))
+		main.add_child(body)
+		body.global_position = wall["at"]
+	var ground_body := StaticBody3D.new()
+	ground_body.name = "FoleyFloor_" + ("Guest" if guest else "Host")
+	ground_body.set_meta("step", "asphalt")
+	_box(ground_body, Vector3(8, 1, 30))
+	main.add_child(ground_body)
+	ground_body.global_position = _base() + Vector3(-30, FLOOR - 0.5, 0)
+
+
+func _box(body: Node3D, size: Vector3) -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mesh.mesh = bm
+	body.add_child(mesh)
+
+
+func _say(ok: bool, text: String) -> void:
+	if not ok:
+		failed += 1
+	print("FOLEY_IMPACT%s %s %s" % [" guest" if guest else "", "ok  " if ok else "FAIL", text])
+
+
+func _end() -> void:
+	print("FOLEY_IMPACT%s: %s" % [" guest" if guest else "", "PASS" if failed == 0 else "FAIL (%d)" % failed])
+	main.get_tree().quit()

@@ -147,20 +147,26 @@ for name, m in data["models"].items():
         elif not fits(name, m["lit"]["image"]):
             refused.append("%s (measured on %dx%d, wears %s)" % (name, *m["lit"]["image"], " and ".join("%dx%d" % p for p in pictures(name)) or "nothing"))
 data["models"] = {k: v for k, v in data["models"].items() if v}
-placed = set()
+placed, pictured = set(), set()
 for f in glob.glob(os.path.join(ROOT, "mods", "base", "blocks", "*.tscn")):
-    placed |= {g for g in re.findall(r"models/(\w+_painted\w*)\.glb", open(f, encoding="utf-8").read()) if not any(d in g for d in DARK)}
+    text = open(f, encoding="utf-8").read()
+    placed |= {g for g in re.findall(r"models/(\w+_painted\w*)\.glb", text) if not any(d in g for d in DARK)}
+    # Any other model a block places that wears a picture is painted too, whatever its name (Oxgate's east side, Iteration 964:
+    # the bank, the church hall, the garden centre, the grocery, Post Street's shops, the filling station, its garage and the bar
+    # are painted the same way and are not called `_painted`, so none was given a colour and each was a white box far off).
+    pictured |= {g for g in re.findall(r"models/(\w+)\.glb", text) if "_painted" not in g and not g.endswith("_far") and pictures(g)}
 dark = sorted(g for g in placed if "lit" not in data["models"].get(g, {}))
 if refused or dark or not n:
     print("PAINTED WINDOWS: FAIL, nothing written: %d models found; pictures that are not the built ones: %s; placed in a block with no windows: %s" % (n, ", ".join(refused) or "none", ", ".join(dark) or "none"))
     raise SystemExit(1)
-for f in glob.glob(os.path.join(ROOT, "mods", "base", "models", "*_painted*.glb")) + glob.glob(os.path.join(ROOT, "mods", "base", "models", "oxgate_pylon_*.glb")):
+for f in sorted(set(glob.glob(os.path.join(ROOT, "mods", "base", "models", "*_painted*.glb")) + glob.glob(os.path.join(ROOT, "mods", "base", "models", "oxgate_pylon_*.glb"))
+                   + [os.path.join(ROOT, "mods", "base", "models", g + ".glb") for g in pictured])):
     name = os.path.basename(f)[:-4]
     if not name.endswith("_far"):                            # (what it looks like as a box in the far view and on the paper map)
         got = outside(name)
         if got and "--break=color" not in sys.argv:
             data["models"].setdefault(name, {})["color"] = got
-white = sorted(g for g in placed if "color" not in data["models"].get(g, {}))
+white = sorted(g for g in placed | pictured if "color" not in data["models"].get(g, {}))
 if white:
     print("PAINTED WINDOWS: FAIL, nothing written: placed in a block, and white from far off (no color could be worked out): %s" % ", ".join(white))
     raise SystemExit(1)
