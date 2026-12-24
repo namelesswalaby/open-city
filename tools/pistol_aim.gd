@@ -16,13 +16,15 @@ extends Node
 ##   mark   the crosshair then says so (core/player.gd shot_stopped, hud/crosshair.json "blocked"): over all
 ##          those edges up to 2 m ahead the mark is up when the shot stops short, and only then; it is never up
 ##          in the open; a person standing close by sets it like a wall; it does not flicker at the band's end
+##   states ...and it goes when the player sits, is thrown down, climbs, swims or is downed (=states: that alone)
 ## A line with no verdict says what trying that line costs.
 ## `-- --host --map=base:region --pistolaim=look` is for the eye, with a window: it finds a real corner near the
 ## start of the map where the shot is stopped and the crosshair is clear, prints the place, and saves pictures of
 ## the mark up and down in .test/pistolaim/ (the game alone; no verdict but that it found one).
 ## Made fault, `--pistolaim-break=side`: the shot leaves half a metre to the side, parallel to the view;
 ## the worst and mean lines must FAIL. `--pistolaim-break=nocast`: the line is not tried, so the mark never
-## comes up; the mark lines must FAIL. Ends PISTOLAIM: PASS or FAIL (n) (PISTOLAIM_GUEST with a guest).
+## comes up; the mark lines must FAIL. `--pistolaim-break=stays`: it is not taken down where nothing can be fired;
+## the state lines must FAIL. Ends PISTOLAIM: PASS or FAIL (n) (PISTOLAIM_GUEST with a guest).
 
 const SHOTS := 30
 const GUEST_SHOTS := 12
@@ -82,6 +84,8 @@ func run(m: Node, which: String = "") -> void:
 			_theirs[int(info.number)] = info.ends[0])
 	if part == "guest":
 		await _guest_part()
+	elif part == "states":
+		await _states()
 	else:
 		await _own_part()
 	print("%s%s: %s (%d verdicts)" % [_title(), "_GUEST" if part == "guest" else "", "PASS" if failed == 0 else "FAIL (%d)" % failed, verdicts])
@@ -161,6 +165,7 @@ func _own_part() -> void:
 		await _edges(way)
 	await _somebody()
 	await _steady_mark()
+	await _states()
 	_cost()
 
 
@@ -331,6 +336,65 @@ func _somebody() -> void:
 	_say(not on_them.is_empty() and on_them[0].what == who and not on_them[0].stopped, "the crosshair on somebody close: no mark")
 	who.queue_free()
 	await _wait(0.1)
+
+
+## The mark is up, and then the player does something in which nothing can be fired, each by the game's own way into
+## it: it must go at once (within three steps), and not come back while it lasts.
+func _states() -> void:
+	var lane := _spot(4)
+	for which in ["sitting down", "thrown to the ground", "climbing", "swimming", "downed"]:
+		var bench: Node3D = null
+		if which == "sitting down":
+			bench = main.spawn_entity({"id": "base:bench", "xform": Transform3D(Basis(), lane + Vector3(0, 0.05, 3.0)), "transient": true})
+			bench.freeze = true
+		var low := which == "climbing"
+		var wall := _box(lane + (Vector3(0, 0.75, -0.75) if low else Vector3(-2.0, 1.5, -1.15)), Vector3(6, 1.5, 0.3) if low else Vector3(4, 3, 0.3))
+		await _take("hip", lane, lane + Vector3(0.5, 1.6, -20.0))
+		var up: bool = me.shot_stopped
+		var there := false
+		match which:
+			"sitting down":
+				me.weapon = ""
+				there = me.sit("p:%s:0" % bench.name)
+			"thrown to the ground":
+				me.knock_down(Vector3(0, 1.0, 0))
+				there = me.stance == "bail"
+			"climbing":
+				there = me.try_climb()
+			"swimming":
+				var wet: Vector3 = preload("res://core/buoyancy.gd").find_water(main.city, Vector3(me.global_position.x, 0, me.global_position.z), 3.0, 3000.0)
+				if wet != Vector3.INF:
+					me.global_position = wet + Vector3.DOWN * 1.2
+				there = wet != Vector3.INF
+			"downed":
+				combat.bodies[me.peer_id] = preload("res://core/body_health.gd").fresh()
+				preload("res://core/body_health.gd").go_down(combat.bodies[me.peer_id])
+				combat._share()
+				await get_tree().physics_frame
+				there = me.downed_now()
+		for i in 3:
+			await get_tree().physics_frame
+		var ups := 0
+		var lasts := 0
+		for i in 20:
+			var on: bool = {"sitting down": me.seat != "", "thrown to the ground": me.stance == "bail", "climbing": not me._climb.is_empty(), "swimming": me._swim, "downed": me.downed_now()}[which]
+			lasts += int(on)
+			ups += int(on and me.shot_stopped)
+			await get_tree().physics_frame
+		_say(up and there and lasts > 5 and ups == 0, "%s with the mark up (%s): it goes (up in %d of %d steps of it)" % [which, up, ups, lasts])
+		if which == "sitting down":
+			me.unseat()
+			bench.queue_free()
+		if which == "downed":
+			combat.heal(me.peer_id)
+		wall.queue_free()
+		var t := 0.0
+		while t < 6.0 and (me.stance == "bail" or not me._climb.is_empty()):
+			await _wait(0.1)
+			t += 0.1
+		me.weapon = gun
+		me.global_position = lane + Vector3.UP * 0.02
+		await _wait(0.4)
 
 
 ## The mark at the ends of the band: still while the player is still, and once up and once down walking past.
