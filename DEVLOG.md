@@ -85242,6 +85242,26 @@ racks that came after they were last written; it does so without this change too
 
 **Backlog**: the runs owed above.
 
+## Windows 763 (2026-12-23 19:51): the boat trip up the whole big river, gorge to the map's west edge, written ahead (branch pc/river-decks)
+*Written by Claude, on the PC.*
+
+**What it is for.** Cards R02 and R03, "Done when": a boat goes up the river to the split, then to the map's west edge. The lake end, from the lake up to the gorge, is Mark's water helper's and is not written here.
+
+**What changed.**
+- `tools/oxgate_river_ahead.gd` gains T1. A motorboat is put in the gorge at (-8335, 8120), where `tools/oxgate_bigriver.gd`'s B4 starts.
+  - It goes under Main's bridge and up the river's middle, the plan's 74 places, to its last place, (-10048.9, 5503.9), at the map's west edge. It must never run aground and must end upright.
+  - The boat is boarded and steered by `oxgate_bigriver.gd`'s own `_board` and `_drive`. That check is held as a helper node and never run; its constants `GORGE_START` and `BOAT` are read through a preload.
+- `--riverahead-trip-to=N` stops the trip at the river's place N: 23 is W1's end, 46 the split, 73 the west edge.
+
+**Verified.** Nothing in the game (no copy after 19:40). Not parsed by Godot. Read through by hand against `oxgate_bigriver.gd` B4.
+
+**Not verified (owed).**
+- `--riverahead --riverahead-only=trip --riverahead-trip-to=22` should PASS today, on W1's water.
+- The whole trip FAILS until W2 and W3 are dug: the boat stops at W1's end.
+- Whether a trip of about 4.3 km fits `_drive`'s 600 s at the motorboat's speed is NOT CHECKED.
+
+**Backlog**: the runs owed above. When the lake end is written, join it to T1's start.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
