@@ -86694,6 +86694,25 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 **Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
 
 **Backlog.** The gold ring of light round the roof's edge has no solid, 24 cm high. Not a fault, and not to be chased again: `helland` finds every bridge's and pier's deck drawn 8 cm over its solid. That is on purpose (item 28, `core/ways.gd` LIFT): a deck is drawn as high over its road as a road is over the land, so the two meet with no step.
+## Iteration 1065 (2026-12-23 21:07): somebody lying under a shelf is no longer stood up inside it (Codex point 5 on Iteration 973)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** A person knocked down under a wide shelf, with no way out sideways, stays lying there until there is room, instead of getting up after six seconds with their head through the shelf. Take the shelf away and they get up. Version 0.1.951.
+
+**What changed.** `core/npc.gd` `_standing_spot`: after 12 failed tries (`NO_ROOM_MOST`), it used to return their own position unchecked, "as they always did". It no longer does: no room means they lie and try again every half second, as long as it takes. `tools/fall_cases.gd`: new case `--fall-only=shelf` (in `--fall-all`): a 3 m square shelf 0.9 m up over somebody lying, for 12 s, then the shelf taken away. Also the check frees what it put down, so a later round does not meet a freed box.
+
+**Verified.** Headless on Mark.
+- Before: FAIL, "stood up inside something for 3.28 s (solid,solid); lying false".
+- After: PASS: 0.00 s inside, lying through the 12 s; with the shelf gone they are up after 0.3 s, nothing solid in the space they stand in, -0.02 m over the ground.
+- `--fall-all` on the branch (rule off, then on, every made fault): PASS, 466 verdicts, every fault red (it also runs the `seat_geom` and `shelf` cases). One earlier run of it failed 17 times from this check's own freed box, not from the game (mended above).
+- Load check `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Somebody lying under something that never moves lies there for good (nothing takes them off the floor); Windows; a guest's view of it.
+
+**Version.** 0.1.951.
+
+**Backlog.** Codex points 1, 3, 7 (then 2 after Sherry's helper C, and the cost note).
 
 ## Windows 769 (2026-12-23 21:07): the 36 impact and ricochet takes of Windows 766 are credited to their maker (mends SOUND_FILES on main)
 

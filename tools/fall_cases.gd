@@ -155,6 +155,11 @@ func run() -> void:
 	base = me.global_position + Vector3(0, 60, 0)
 	me.teleport(base + Vector3(-6, 1, -6))
 	_pad(-1, Vector3(-6, 0, -6), Vector3(3, 1, 3))
+	if only.has("shelf"):
+		await _shelf()
+		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
+		get_tree().quit(0 if failed == 0 and said > 0 else 1)
+		return
 	if only.has("seat_geom"):
 		await _geom()
 		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
@@ -169,6 +174,9 @@ func run() -> void:
 			await _both()
 			print("FALL_CASES == rule %s: %d failed" % ["on" if r else "off", failed - was])
 		await _geom()
+		only = ["shelf"]
+		await _shelf()
+		only = []
 		await _faults()
 	else:
 		await _both()
@@ -195,6 +203,43 @@ func _geom() -> void:
 		car.queue_free()
 		n.queue_free()
 		await _wait(0.3)
+
+
+## E: somebody lying under a shelf 3 m square and 0.9 m up, with no way out sideways (the shelf is wider than the 0.75 m they try):
+## for 12 s they are never stood up inside it (more than the 12 tries of 0.5 s that used to end in getting up regardless), and
+## the shelf taken away they get up clear of everything.
+func _shelf() -> void:
+	_pad(14)
+	var n: RigidBody3D = _person(_spot(14), 470)
+	await _wait(0.5)
+	_lay(n, _spot(14) + Vector3(0, 0.32, 0))
+	_box(_spot(14) + Vector3(0, 1.0, 0), Vector3(3, 0.2, 3))
+	var shelf: Node = boxes[boxes.size() - 1]
+	var inside_t := 0.0
+	var worst := ""
+	var t := 0.0
+	while t < 12.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if n.global_basis.y.y > 0.8:
+			var what: String = _inside(n)
+			if what != "":
+				inside_t += 1.0 / 60.0
+				worst = what
+	_say(inside_t < 0.1, "E under a 3 m shelf for 12 s: stood up inside something for %.2f s%s; lying %s" % [inside_t, (" (%s)" % worst) if worst != "" else "", n.global_basis.y.y < 0.8])
+	solids.pop_back()                      # (the shelf's own, the last put in)
+	boxes.pop_back()
+	shelf.queue_free()
+	t = 0.0
+	var up := -1.0
+	while t < UP_S and up < 0.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if n.global_basis.y.y > 0.9 and n.knocked <= 0.0:
+			up = t
+	await _wait(0.7)
+	_say(up >= 0.0 and _inside(n) == "" and absf(_over(n)) < 0.15, "E and the shelf taken away: up after %.1f s, nothing solid in the space they stand in: \"%s\", %+.2f m over the ground" % [up, _inside(n), _over(n)])
+	n.queue_free()
 
 
 func _both() -> void:
