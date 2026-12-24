@@ -89626,6 +89626,58 @@ Read: on Mark, on the joined tree of the fourteen with the map made again.
 
 **Backlog**: the guest's half of the gorge's check.
 
+## Iteration 1159 (2026-12-24 03:28): Oxgate's river banks are held to 27.5 degrees at every 2 m square, and eased where they were steeper
+
+*Written by Claude, on the PC.* Landed from Mark. Built on the Windows PC as Windows 778 and 779; read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+**Version.** 0.1.1018.
+
+Body:
+*Written by Claude, on the PC.* Landed from Mark. Built as Windows 778 and 779.
+
+**What a player gets.** Little to see. At the north end of Oxgate's riverside park, z 7532 to 7560, the bank at the waterline falls at 25 degrees and no longer at 32, and the water's edge there is about a metre further out. On the west bank north of Bottom Road a fold in the bank is less sharp.
+
+**The park's north shore** (`oxgate_park_shore`, Windows 765) rose 5 m from the bed over a 12 m face, 32.0 degrees at its steepest. Sherry's helper measured 31.93 there, at 37 squares in three columns (x -8242, -8240, -8238), where the big river's banks are held to 27.5. Its face is 16 m now and its line 4 m further out on all four sides, so its top stays and no dry place of the park is lowered.
+
+**Line B's banks.**
+- `tools/make_oxgate_river.py` asked how steep they are at a place every 8 m, over 1 m. It asks both triangles of every 2 m square now, as the game draws and collides them, under the water too (stricter). New made fault `fold`: a knoll 5 m wide between the old places. The sweep's limit for the check goes from 60 to 300 s; it takes about 100 s on Mark.
+- It found 20 squares of 297,600 over 27.5 degrees, the worst 31.43 at (-8420, 9366). There the gentle west bank's own cut began with a blunt end on the bank; it begins out in the water now.
+- Four shallow patches ease the rest but one group. No place changes between wet and dry.
+
+| Squares (each named by its corner) | Before the patch | After | The patch | The ground moves at the most |
+|---|---|---|---|---|
+| (-8438, 9318), (-8440, 9320), (-8442, 9322), which the blunt end's mend made | 28.77, 28.59, 27.67 | 27.40 | 24 m across | 13 cm |
+| (-8538, 9166) | 27.76 | 27.48 | 20 m | 2 cm |
+| (-8164, 9346 to 9352), four | 27.68 at the most | 27.44 | 16 m | 1 cm |
+| (-8540, 8648 to 8658) and (-8538, 8654 to 8662), eleven | 27.57 at the most | 27.46 | 28 m | 5 cm |
+
+The angles after were measured with one patch in at a time; with all four in, the steepest square not named below is 27.48.
+
+- **Known shortfall**, the gorge builder's: seven squares. (-8414, 9364) 29.24 degrees, (-8416, 9366) 29.15, (-8412, 9362) 29.04, (-8410, 9360) 28.59, (-8418, 9368) 28.56, (-8408, 9358) 27.90, (-8420, 9370) 27.64. No patch up to 48 m across mends them. The check names each and holds it at 29.3. A person climbs 50.
+
+**Verified.**
+
+Read: on Mark, on the joined tree of the fourteen with the map made again.
+- OXGATE_RIVER: PASS (run 339adf3c6d, on main a63d3ac91)
+- OXGATE_BIGRIVER: PASS (run 255f9c4d90, on main a63d3ac91)
+- OXGATE_WATER: PASS (run 3b9d0e4bbb, on main a63d3ac91)
+- OXGATE_ARM: PASS (run f5f203cadf, on main a63d3ac91)
+- OXGATE_EDGE: PASS (26 squares) (run 72419657ef, on main a63d3ac91)
+- OXGATE_PARK: PASS (run bb76765d4f, on main a63d3ac91)
+- `--break=fold`: OXGATE_RIVER: FAIL (no bank of line B steeper than 27.5 degrees) (run 978d5532b8, made fault --break=fold)
+- `--break=steepb`: OXGATE_RIVER: FAIL (no bank of line B steeper than 27.5 degrees, Bottom Road's bridge) (run ce409dab5c, made fault --break=steepb)
+- `check_earth`: CHECK_EARTH: FAIL (196 verdicts, 39 earthworks) (run c27baec499, on main a63d3ac91). Red, and landed all the same: only main's three old lines: branches_e1 E2, branches_lake_ramp E3, north_arrivals E2
+- `check_ways`: WAYS: FAIL (run 53728383c0, on main a63d3ac91). Red, and landed all the same: only main's old line, the motorway's corner at [4,-6]
+- The lake played, `--oxwater-only=ground`: OXGATE_WATER_GAME: PASS (run 61e15ef510, on main a63d3ac91)
+- The gorge played, the host's half alone: GORGE: PASS , the host's half alone: 20 verdicts, the guest's (G6) not run (run e800ef90a8, on main a63d3ac91)
+- Read: The whole `--oxwater` on the stack, and the big river played: OWED, started after the push on main and reported afterwards.
+- The piers' check, a game run on the main this lands on: PIERS: PASS (run b82a1f7bb2)
+- The load check: (run a510b93eee): (311 fixed, 77 roaming, exit 0)
+
+**Not verified.** Not checked on Windows, pictures owed. South of z 7575 the straight part's own stone slope still lies under the north shore's and is steeper; it is the park's edge, held to what a person climbs and not to 27.5 degrees. Codex's place of 27.94 degrees at (-8539, 8651) is measured over 1 m; over the game's own 2 m triangles that bank was 27.57 at the most.
+
+**Backlog**: the seven squares. The angle at which the gentle west bank's cut (`POINT`) runs out of the river is the suspected cause. After Oxgate.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
