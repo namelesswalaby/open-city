@@ -3935,11 +3935,19 @@ func _ground_at(at: Vector3) -> bool:
 	return _break == "edge" or not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
-## Nothing built between where they lie and `at` (a spot past a thin wall has room too).
+## Nothing built between where they lie and `at` (a spot past a thin wall has room too). A loose thing in the way (a bench, a
+## crate) does not hide a wall behind it: the ray goes on past up to eight of them.
 func _clear_way(at: Vector3) -> bool:
-	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.1, at, collision_mask, [get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	return hit.is_empty() or not hit["collider"] is StaticBody3D
+	var skip: Array[RID] = [get_rid()]
+	for i in 8:
+		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.1, at, collision_mask, skip)
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			return true
+		if hit["collider"] is StaticBody3D:
+			return false
+		skip.append(hit["rid"])
+	return true
 
 
 ## Host: which way they face once up: the shortest way up from how they lie. (rotation.y flips half round once

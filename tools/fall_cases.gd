@@ -155,6 +155,11 @@ func run() -> void:
 	base = me.global_position + Vector3(0, 60, 0)
 	me.teleport(base + Vector3(-6, 1, -6))
 	_pad(-1, Vector3(-6, 0, -6), Vector3(3, 1, 3))
+	if only.has("clear"):
+		await _clear()
+		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
+		get_tree().quit(0 if failed == 0 and said > 0 else 1)
+		return
 	if only.has("shelf"):
 		await _shelf()
 		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
@@ -176,6 +181,7 @@ func run() -> void:
 		await _geom()
 		only = ["shelf"]
 		await _shelf()
+		await _clear()
 		only = []
 		await _faults()
 	else:
@@ -239,6 +245,32 @@ func _shelf() -> void:
 			up = t
 	await _wait(0.7)
 	_say(up >= 0.0 and _inside(n) == "" and absf(_over(n)) < 0.15, "E and the shelf taken away: up after %.1f s, nothing solid in the space they stand in: \"%s\", %+.2f m over the ground" % [up, _inside(n), _over(n)])
+	n.queue_free()
+
+
+## W: somebody lying with a thin wall 0.5 m off, and a loose bench between them and it: the way to a spot across the wall is not
+## clear, with the bench there or not (core/npc.gd _clear_way casts to the spot and used to stop at the first thing hit that was
+## not a static body: the bench hid the wall).
+func _clear() -> void:
+	_pad(13)
+	var p := _spot(13)
+	var n: RigidBody3D = _person(p, 471)
+	await _wait(0.5)
+	_lay(n, p + Vector3(0, 0.32, 0))
+	n.knocked = 100.0
+	_box(p + Vector3(0.5, 1.0, 0.0), Vector3(0.1, 2.0, 6.0))
+	var wall: Node = boxes[boxes.size() - 1]
+	var across := p + Vector3(0.75, 0.9, 0.0)
+	await _wait(0.5)
+	_say(not n._clear_way(across), "W a thin wall 0.5 m off: the way across it is not clear")
+	var bench: RigidBody3D = main.spawn_entity({"id": "base:bench", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), p + Vector3(0.3, 0.45, 0.0)), "transient": true})
+	bench.freeze = true
+	await _wait(0.5)
+	_say(not n._clear_way(across), "W and with a loose bench between them and the wall: still not clear")
+	bench.queue_free()
+	wall.queue_free()
+	solids.pop_back()
+	boxes.pop_back()
 	n.queue_free()
 
 

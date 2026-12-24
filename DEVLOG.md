@@ -86844,6 +86844,25 @@ a guest in the passenger's seat.
 **Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
 
 **Backlog.** The cap over the lantern and the thin trims along the edges have no solid.
+## Iteration 1071 (2026-12-23 21:19): somebody getting up is not moved through a thin wall because a loose thing stood in front of it (Codex point 7 on Iteration 973)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** A person knocked down against a thin partition, with a bench or a crate between them and it, no longer gets up on the far side of the partition: they stand up on their own side. Version 0.1.955.
+
+**What changed.** `core/npc.gd` `_clear_way`: it cast one ray to the spot they would stand up in and took the first thing hit that was not a static body as the answer, so a loose bench in front of a thin wall hid the wall. It now goes on past loose things, up to eight, as the seat recovery does, and is not clear when it meets anything static. `tools/fall_cases.gd`: new case `--fall-only=clear` (in `--fall-all`): a thin wall 0.5 m off somebody lying, the way across it asked for with and without a loose bench in between.
+
+**Verified.** Headless on Mark.
+- Before: FAIL, "with a loose bench between them and the wall: still not clear" (the wall alone passed).
+- After: PASS, 2 verdicts.
+- `--fall-all`: PASS, 468 verdicts, every made fault red.
+- Load check `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Recovery as a whole beside a partition with a crate in play (this asks `_clear_way` directly); Windows.
+
+**Version.** 0.1.955.
+
+**Backlog.** Codex points 1 and 3, then 2 after Sherry's helper C, and the cost note.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
