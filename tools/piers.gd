@@ -9,11 +9,14 @@ extends Node
 ##      included) or a square's street, at the land's height there. Worked out here from the
 ##      ways' own stretches, not with core/ways.gd's test;
 ##   2. stands: each column's foot is in the land (its bottom under the land at its middle)
-##      and its top is under the deck's road (the deck's slab on it);
+##      and its top meets the underside of the deck as it is drawn, to 5 mm (--tighten-make=piergap,
+##      every pier 1 cm short: FAIL);
 ##   3. solid: a ray across each column at half its height hits a body (after the physics
 ##      frame), and that body is the square's "WayDecks": a pier adds shapes, never a body;
 ##   4. every deck stretch long enough for a bent (twice its kind's "every") has one, unless
-##      every place along it was kept clear of a road or too low.
+##      every place along it was kept clear of a road or too low;
+##   5. planned: each bent the look plans is stood, or left out for a reason that is printed.
+##      ... --piers-way=row_6_1    one way's squares alone (4. is then not asked)
 ## Prints how many columns and shapes each bridge has, and the bodies a pier adds (none).
 ## Ends PIERS: PASS or PIERS: FAIL (n).
 
@@ -25,6 +28,9 @@ var W: RefCounted
 var fails := 0
 var by_way: Dictionary = {}      # way name -> columns
 var bodies_added := 0
+var left: Array = []             # the bents planned and not stood
+var only := ""
+var gap_most := 0.0
 
 
 func run(m: Node) -> void:
@@ -43,6 +49,9 @@ func run(m: Node) -> void:
 	var began := Time.get_ticks_msec()
 	var keys: Array = W.in_cell.keys()
 	keys.sort()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--piers-way="):
+			only = arg.get_slice("=", 1)
 	var decks_long := 0
 	var squares := 0
 	var all: Array = []
@@ -50,7 +59,7 @@ func run(m: Node) -> void:
 		var list: Array = W.strips(k)
 		var any_deck := false
 		for p: Dictionary in list:
-			any_deck = any_deck or p["deck"]
+			any_deck = any_deck or (p["deck"] and (only == "" or str(p["name"]) == only))
 		if not any_deck:
 			continue
 		var root := Node3D.new()
@@ -58,6 +67,7 @@ func run(m: Node) -> void:
 		add_child(root)
 		W.keep_piers = true
 		W.piers_made.clear()
+		W.piers_left.clear()
 		var with_bodies := 0
 		W.build(k, root)
 		for c in root.get_children():
@@ -66,6 +76,7 @@ func run(m: Node) -> void:
 		squares += 1
 		var made: Array = W.piers_made.duplicate()
 		all.append_array(made)
+		left.append_array(W.piers_left)
 		if not made.is_empty():
 			await get_tree().physics_frame
 			await get_tree().physics_frame
@@ -95,7 +106,7 @@ func run(m: Node) -> void:
 	var bare: Array = []
 	for id in W.seg.size():
 		var s: PackedFloat32Array = W.seg[id]
-		if s[7] < 0.5:
+		if s[7] < 0.5 or only != "":
 			continue
 		var w: Dictionary = W.list[W.seg_way[id]]
 		var look: Dictionary = W.look_of(str(w["kind"]))
@@ -121,8 +132,13 @@ func run(m: Node) -> void:
 	names.sort()
 	for nm in names:
 		print("PIERS way %s: %d columns (%d shapes in its squares' WayDecks; bodies added 0)" % [nm, by_way[nm], by_way[nm]])
-	if decks_long > 0 and all.is_empty():
+	for c: Dictionary in left:
+		if only != "" or left.size() <= 40:
+			print("PIERS left out: %s at (%.0f, %.0f): %s" % [c["name"], c["at"].x, c["at"].z, c["why"]])
+	print("PIERS bents planned and left out: %d" % left.size())
+	if (decks_long > 0 or only != "") and all.is_empty():
 		_fail("none", {}, "no pier on any deck")
+	print("PIERS a column's top is %.4f m off its deck's underside at the most" % gap_most)
 	print("PIERS took %.0f s" % ((Time.get_ticks_msec() - began) / 1000.0))
 	print("PIERS: PASS" if fails == 0 else "PIERS: FAIL (%d)" % fails)
 	get_tree().quit()
@@ -182,6 +198,11 @@ func _stands(c: Dictionary) -> void:
 		_fail("stands", c, "its foot %.2f m is not in the land (%.2f m)" % [c["bottom"], at.y])
 	if float(c["top"]) - at.y < 2.0:
 		_fail("stands", c, "only %.1f m high" % (float(c["top"]) - at.y))
+	if not c.get("rail", false):
+		var under: float = W.deck_top(c["own"], at.x, at.z) - W.DECK_THICK
+		gap_most = maxf(gap_most, absf(under - float(c["top"])))
+		if absf(under - float(c["top"])) > 0.005:
+			_fail("meets", c, "its top is %.3f m from the deck's underside as drawn" % (under - float(c["top"])))
 
 
 func _fail(what: String, c: Dictionary, why: String) -> void:

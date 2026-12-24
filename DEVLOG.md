@@ -86552,6 +86552,27 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the piers, the railings at the west end with the stair's far view, and the park's things, all three written and waiting for runs and pictures; the guest's half of the gorge's check; sampling the banks finer than 8 m (27.94 degrees at (-8539, 8651), limit 27.5).
 
+## Windows 770 (2026-12-23 20:57): Every pier meets its deck and its ground
+
+*Written by Claude, on the PC; the runs in the game by Mark's chat, on the Mac.*
+
+**Version.** 0.1.949.
+
+**What a player gets.** No more daylight between a road bridge's deck and its piers. Every one of them, on every road's bridge, stopped 8 cm short of the deck as it is drawn.
+
+**What changed** (Codex's review of Windows 749, points 1 to 3):
+- `core/ways.gd`: a deck is drawn 0.08 m over its solid, and its piers were measured from the solid. A pier's top is now at the underside as drawn. A pier that is planned and cannot be stood is noted with its reason, for the check.
+- `tools/piers.gd`: every column's top meets its deck to 5 mm (it only had to be under the road before: stricter); each pier planned and not stood is printed with its reason; `--piers-way=row_6_1` looks at one way. Fault `--tighten-make=piergap`: every pier 1 cm short.
+- `tools/make_oxgate_river.py` counts Bottom Road's piers as the game stands them, and takes each stretch's look in the game's order: 9 are planned and 8 stand. The one at x -8408 has no room, for the bank is at the deck there. No gap is over 44 m. New line: every pier's leg goes at least 1 m into the ground, on Main Street's bridge too. New faults `nopiers`, `midpier`, `shortleg`.
+
+**Verified.**
+- On the Windows PC: `OXGATE_RIVER: PASS`; the three new faults and `pier6` fail. Main Street's 11 piers stand 1.5 to 22.1 m in the ground. The leg that looked hung in the air stands in the bank; it is the deck's shadow on that bank that hides the foot.
+- On the Mac: OWED. Whoever lands this puts the runs' last lines here.
+
+**Not verified.** A picture of a pier's cap against its deck.
+
+**Backlog**: the railings at the west end with the stair's far view, and the park's things, both written and waiting for a build in Blender, runs and pictures.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

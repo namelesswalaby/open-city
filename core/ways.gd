@@ -121,6 +121,7 @@ var cut_junctions := true            # Ada's J1: a kerb or pavement is cut where
 var things_clear := not OS.get_cmdline_user_args().has("--things-in-roads")      # no lamp or street thing along a way where it would stand in a street's or another way's carriageway (where an avenue crosses a corner of the squares, its lamps stood in the streets' lanes and stopped the cars turning there; --things-in-roads puts them back, for tools/junction_traffic.gd to fail on)
 var keep_drawn := false              # build() keeps what it drew that is not carriageway in `drawn` (tools/tighten.gd reads it)
 var keep_piers := false              # build() keeps each pier column it stands in `piers_made` (tools/piers.gd reads it)
+var piers_left: Array = []           # ...and each bent it planned and could not stand: {at, own, name, why}
 var piers_made: Array = []           # each {at (its foot's middle, in the world, on the land), top, bottom, size: Vector2(across, along), side, along: Vector3, own, name, cap}
 var rail_bridges := not OS.get_cmdline_user_args().has("--railbridge-break=bare")   # false: a rail deck is the bare slab again, no piers or parapets (tools/rail_bridge.gd must FAIL; item 364)
 var piers_clear := not OS.get_cmdline_user_args().has("--piers-break=lanes")   # false: piers stand where the look puts them, roads below or not (tools/piers.gd must FAIL)
@@ -162,6 +163,7 @@ var cut_seg: Dictionary = {}         # stretch -> true: it lies in a cut
 # it. Its solid stays at the road's height, as the land's does. --tighten-make=decklow draws the
 # deck at its road's height again, for --tighten's "deck_ends" to fail.
 var deck_lift := 0.0 if _made("decklow") else LIFT
+var pier_lift := deck_lift - (0.01 if _made("piergap") else 0.0)   # (--tighten-make=piergap: every pier 1 cm short of its deck, tools/piers.gd must fail)
 static var deck_ceiling := not _made("deckland")   # the land held under a deck's road (_under_decks; --tighten-make=deckland: not)
 var _approaches: Dictionary = {}     # stretch -> approach()
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
@@ -2243,12 +2245,14 @@ func _piers(p: Dictionary, spec: Dictionary, st: Array, outer: float, off: Vecto
 			tries.append(o)
 			tries.append(-o)
 			o += 2.0
+		var stood := false
+		var low_under := false
 		for shift: float in tries:
 			var d := nominal + shift
 			if d < 2.0 or d > length + (2.0 if joint else -2.0):
 				continue
 			var c := a + dir * d
-			var top: float = height_on(p["ends"][0], p["ends"][1], c.x, c.y) - DECK_THICK
+			var top: float = height_on(p["ends"][0], p["ends"][1], c.x, c.y) + pier_lift - DECK_THICK      # (the underside of the deck as drawn, deck_lift over its solid: 8 cm of daylight showed over every pier)
 			var feet: Array = []         # [middle (Vector2), lowest land under it]
 			var ok := true
 			for f in across:
@@ -2265,11 +2269,13 @@ func _piers(p: Dictionary, spec: Dictionary, st: Array, outer: float, off: Vecto
 							ok = false
 				if top - high < min_h:
 					ok = false
+					low_under = true
 				if not ok:
 					break
 				feet.append([m, low])
 			if not ok:
 				continue
+			stood = true
 			# The cap: across the deck's width, unless a road runs under it.
 			var capped := cap > 0.0
 			if capped and piers_clear:
@@ -2290,6 +2296,10 @@ func _piers(p: Dictionary, spec: Dictionary, st: Array, outer: float, off: Vecto
 			if capped:
 				_pier_box(mesh, body, Vector3(c.x, 0.0, c.y) - off, side3, along3, outer, hz * 1.2, top - cap - off.y, top - off.y, col.darkened(0.08), true)
 			break
+		if keep_piers and not stood:
+			var q := a + dir * nominal
+			piers_left.append({"at": Vector3(q.x, city.height(q.x, q.y), q.y), "own": id, "name": str(p["name"]),
+				"why": "the land is under %.1f m below the deck's underside" % min_h if low_under else "a road below"})
 
 
 # One box of a pier, drawn (its four sides, and its underside if `under`) and solid in `body`.
