@@ -90170,6 +90170,16 @@ Tools only: no new version.
 **Not known before landing:** how many checks today print a PASS line and exit non-zero, which turn red under this rule. No stored result keeps the exit code (sweep.py's results, check.py's logs and sweep_pc's results hold none); of the six runs `verdicts.py` has recorded on the PC, none. Any that exists shows red on the next sweep with the reason named, which is a real disagreement to mend, not a fault of this rule (E). Also seen, not this change's: `sweep.py selftest` fails one case, "a timed-out run is stopped", on this PC, the same on origin/main.
 
 
+## Windows 779 (2026-12-24 04:51): the sweep runs the foley check, host and guest, with its five made faults
+
+*Written by Claude, on the PC.*
+
+**What changed** (`tools/sweep.json`). Card S01's check (`tools/foley.gd`, `--foley`) was in no sweep row: nothing ran it again after Windows 766 and 777. One row, `foley`, now runs it as a host with `--foley-guest` and a guest with `--foley` beside it, in the shape of `footsteps`: the host's last line, the fall group's, must read its pass; any group's FAIL line, host or guest, fails it (`FOLEY_[A-Z]+( guest)?: FAIL`), as does a script or parse error; the guest's impact summary is wanted; the exit code must be 0 (foley.gd quits 1 on any failed group since 777). Its made faults are the five `--foley-break` switches (impact, car, door, weapon, fall), each of which fails its own group.
+
+**Verified.** Read: the row's switches against `core/main.gd` and `tools/foley.gd` on this tree. Not run: the row through `tools/check.py`, host and guest, and its five breaks; owed (Mark's runner or the PC). `check_contributing` was run by hand on this tree.
+
+**Version.** 0.1.1024 (tools only, not advanced).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
