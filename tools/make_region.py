@@ -78,7 +78,7 @@ import json, math, os, random, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT = os.path.join(HERE, "..", "art", "map", "layout.json")
-OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
+OUT = os.environ.get("REGION_OUT") or os.path.join(HERE, "..", "mods", "base", "maps", "region.json")     # (REGION_OUT: tools/make_oxgate_water.py's town check writes the map without the lake somewhere else)
 # The ring of 1968 (item 244) is the game's ring since Windows 184, on the line walaby's defaults gave it
 # (Windows 158: the east-west junction off the Sedge, the levee 175 m off it, Lake Road and Quarry Road,
 # no stub yet). The old ellipse is still built when asked, `python tools/make_map.py --ring=ellipse`,

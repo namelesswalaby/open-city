@@ -190,7 +190,7 @@ func _host_boat() -> void:
 	var inn = await _ask("enter", [str(v.name)])
 	_say(inn != null and inn["in"] and v.riders.has(guest), "G3 the guest rides in the host's boat (guest: %s; host's seats %s)" % [str(inn), str(v.riders)])
 	var west: Array = OW.ROUTE_W.duplicate()
-	var res: Dictionary = await _drive_boat(v, west, OW.WEST + 55.0)
+	var res: Dictionary = await _drive_boat(v, west, OW.EDGE_X + 55.0)
 	await _wait(2.0)
 	var seen = await _ask("where", [str(v.name)])
 	var gp: Node3D = main.players.get_node_or_null(str(guest))
@@ -228,7 +228,7 @@ func _guest_boat() -> void:
 	var wback: Array = OW.ROUTE_W.duplicate()
 	wback.reverse()
 	wback.append(end + out * 60.0)
-	var res_w = await _ask("drive_boat", [str(v.name), west, OW.WEST + 55.0], 400.0, str(v.name))
+	var res_w = await _ask("drive_boat", [str(v.name), west, OW.EDGE_X + 55.0], 400.0, str(v.name))
 	var res_b = await _ask("drive_boat", [str(v.name), wback.slice(1), -INF], 400.0, str(v.name))
 	var res_n = await _ask("drive_boat", [str(v.name), OW.ROUTE.duplicate(), -INF], 600.0, str(v.name))
 	if res_w == null or res_b == null or res_n == null:
@@ -386,29 +386,31 @@ func _steer_boat(v: Node3D, places: Array, stop_x: float) -> Dictionary:
 	var aground := 0
 	var least := INF
 	var next := 0
+	var braking := false
+	var braked := 0
 	var still := 0.0
 	var last_pos := Vector2(v.global_position.x, v.global_position.z)
 	var last_log := 0.0
-	while next < places.size() and t < 400.0:
+	while (next < places.size() or braking) and t < 400.0:
 		var pos := Vector2(v.global_position.x, v.global_position.z)
-		if pos.x <= stop_x:
+		if pos.x <= stop_x and not braking:       # (as near the west end as asked: brake, and go on measuring: the boat comes to rest short of the shallows, and its last metres are the ones beside the bank)
+			braking = true
 			next = places.size()
 			me.auto_drive = Vector3(-1.0, 0.0, 0.0)
-			await _wait(3.0)
-			me.auto_drive = Vector3.ZERO
-			break
-		var target: Vector2 = places[next]
-		if pos.distance_to(target) < 30.0:
-			next += 1
-			continue
-		var fwd := Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized()
-		var side := Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized()
-		var want := (target - pos).normalized()
-		var err := atan2(want.dot(side), want.dot(fwd))
-		var thr := 1.0 if absf(err) < 0.7 else 0.45
-		if stop_x > -INF and pos.x < stop_x + 150.0:
-			thr = minf(thr, 0.15)
-		me.auto_drive = Vector3(thr, clampf(err * 2.0, -1.0, 1.0), 0.0)
+		var target := Vector2.ZERO
+		if not braking:
+			target = places[next]
+			if pos.distance_to(target) < 30.0:
+				next += 1
+				continue
+			var fwd := Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized()
+			var side := Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized()
+			var want := (target - pos).normalized()
+			var err := atan2(want.dot(side), want.dot(fwd))
+			var thr := 1.0 if absf(err) < 0.7 else 0.45
+			if stop_x > -INF and pos.x < stop_x + 150.0:
+				thr = minf(thr, 0.15)
+			me.auto_drive = Vector3(thr, clampf(err * 2.0, -1.0, 1.0), 0.0)
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 		var under := INF
@@ -418,6 +420,11 @@ func _steer_boat(v: Node3D, places: Array, stop_x: float) -> Dictionary:
 		least = minf(least, under)
 		if float(v.afloat_stats.get("aground", 0.0)) > 0.0:
 			aground += 1
+		if braking:
+			braked += 1
+			if braked >= 180:      # (3 s of braking, every step of it measured above)
+				me.auto_drive = Vector3.ZERO
+				break
 		if t - last_log >= 2.0:
 			last_log = t
 			if int(t) % 10 < 2:
@@ -427,7 +434,7 @@ func _steer_boat(v: Node3D, places: Array, stop_x: float) -> Dictionary:
 			if still >= 20.0:
 				break
 	me.auto_drive = Vector3.ZERO
-	return {"reached": next >= places.size(), "time": t, "aground": aground, "least": least, "at": Vector2(v.global_position.x, v.global_position.z), "end": v.global_position + Vector3(0, _lift(), 0)}
+	return {"reached": next >= places.size(), "braked": braked, "time": t, "aground": aground, "least": least, "at": Vector2(v.global_position.x, v.global_position.z), "end": v.global_position + Vector3(0, _lift(), 0)}
 
 
 func _steer_car(car: Node3D) -> Dictionary:

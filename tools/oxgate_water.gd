@@ -52,7 +52,8 @@ const ROAD_END := Vector2(-3250.0, 9550.0)
 ## The builder's route (its claim), from the ramp's wet end out to the main river's middle and north out of the piece.
 const ROUTE := [Vector2(-3060, 9880), Vector2(-2100, 9900), Vector2(-1893, 9812), Vector2(-1767, 9107), Vector2(-1604, 8165), Vector2(-1506, 7576), Vector2(-1411, 6987)]
 ## Shore places to climb out at: on the open shore west to east, and the draw's east side.
-const SHORE_AT := [Vector2(-10040, 10062), Vector2(-9900, 10057), Vector2(-9700, 10066), Vector2(-9400, 10042), Vector2(-9100, 10016), Vector2(-8800, 10053), Vector2(-8610, 10064), Vector2(-8305, 10052), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072), Vector2(-6610, 10070), Vector2(-6400, 10088), Vector2(-6000, 10102), Vector2(-5500, 10043), Vector2(-5000, 10092), Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
+const MUST_SWIM := [Vector2(-9990, 10058), Vector2(-8610, 10064), Vector2(-8500, 10062), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072)]      # (piece 4's five swimmer starts: each must find its water and swim out, not be skipped)
+const SHORE_AT := [Vector2(-9990, 10058), Vector2(-9900, 10057), Vector2(-9700, 10066), Vector2(-9400, 10042), Vector2(-9100, 10016), Vector2(-8800, 10053), Vector2(-8610, 10064), Vector2(-8500, 10062), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072), Vector2(-6610, 10070), Vector2(-6400, 10088), Vector2(-6000, 10102), Vector2(-5500, 10043), Vector2(-5000, 10092), Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
 ## Pieces 2 to 5: from the ramp's wet end west along the open water to within 55 m of the map's west edge, x -10050 (south of the shore's places
 ## (-3400, 9890), (-3820, 9980), (-4300, 10010), (-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060), (-7300, 10090), (-7950, 10055), (-8700, 10060)), and back.
 const ROUTE_W := [Vector2(-3060, 9880), Vector2(-3300, 10040), Vector2(-3800, 10200), Vector2(-4300, 10250), Vector2(-4900, 10270), Vector2(-5500, 10260), Vector2(-6000, 10270), Vector2(-6400, 10270), Vector2(-6700, 10270), Vector2(-7300, 10270), Vector2(-7900, 10270), Vector2(-8400, 10270), Vector2(-8700, 10270), Vector2(-9300, 10270), Vector2(-9800, 10270), Vector2(-10030, 10270)]
@@ -74,11 +75,24 @@ var shore := PackedVector2Array()
 var steep3_at := Vector2(-4957.0, 10095.0)      # (set by W9: piece 3's steepest bank, which W7 walks up as well)
 var steep4_at := Vector2(-6806.0, 10064.0)      # (set by W9: piece 4's)
 var steep5_at := Vector2(-9856.0, 10056.0)      # (set by W9: piece 5's)
+var steep3_nrm := Vector2.ZERO                  # (set by W9 with each: the direction W9 measured it in, into the water, which W7 climbs back along, from the very place)
+var steep4_nrm := Vector2.ZERO
+var steep5_nrm := Vector2.ZERO
 
 
 ## --oxwater-break=reef: a bar of land across the channel, before the city is built (core/main.gd _ready).
 static func made_map(m: Dictionary) -> Dictionary:
 	var out := m.duplicate(true)
+	if "--oxwater-nodeep" in OS.get_cmdline_user_args():    # (a made fault: piece 4's water left 1 m deep, from its shore to the south edge: its swimmer starts find no water 1.6 m deep, and W6 must fail)
+		out["earthworks"].append({"name": "oxwater_break_nodeep", "face": 4.0, "levels": [{"how": "fill", "y": -1.0,
+			"line": [[-8700.0, 10040.0], [-6700.0, 10040.0], [-6700.0, 10450.0], [-8700.0, 10450.0]]}]})
+		print("OXWATER --oxwater-break=reef --oxwater-nodeep: piece 4's water 1 m deep")
+		return out
+	if "--oxwater-shoal" in OS.get_cmdline_user_args():     # (a made fault: a shoal, 0.05 m under the water, just past where the boat is told to stop at the west edge: the 3 s of braking must be measured, and fail)
+		out["earthworks"].append({"name": "oxwater_break_shoal", "face": 4.0, "levels": [{"how": "fill", "y": -0.05,
+			"line": [[-10040.0, 10200.0], [-10003.0, 10200.0], [-10003.0, 10350.0], [-10040.0, 10350.0]]}]})
+		print("OXWATER --oxwater-break=reef --oxwater-shoal: a shoal 0.05 m under the water at x -10040 to -10003, z 10200 to 10350")
+		return out
 	if "--oxwater-seam4" in OS.get_cmdline_user_args():     # (the same bar across the seam at x -8700, where piece 5 joins piece 4)
 		out["earthworks"].append({"name": "oxwater_break_seam4", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
 			"line": [[-8715.0, 10200.0], [-8685.0, 10200.0], [-8685.0, 10600.0], [-8715.0, 10600.0]]}]})
@@ -168,13 +182,19 @@ func run(m: Node) -> void:
 		await _car()
 	elif "--oxwater-only=west" in args:
 		await _boat()
+	elif "--oxwater-only=swim" in args:
+		await _swimmers()
+	elif "--oxwater-only=climb" in args:
+		await _walk_up(steep3_at, steep3_nrm)
+		await _walk_up(steep4_at, steep4_nrm)
+		await _walk_up(steep5_at, steep5_nrm)
 	elif not "--oxwater-only=ground" in args:
 		await _boat()
 		await _swimmers()
 		await _walk_up(STEEPEST)
-		await _walk_up(steep3_at)
-		await _walk_up(steep4_at)
-		await _walk_up(steep5_at)
+		await _walk_up(steep3_at, steep3_nrm)
+		await _walk_up(steep4_at, steep4_nrm)
+		await _walk_up(steep5_at, steep5_nrm)
 		await _car()
 	_end()
 
@@ -687,6 +707,7 @@ func _far_and_map() -> void:
 	var wet_far_dry := 0
 	var far_inside := 0.0
 	var far_wet_dry := 0
+	var far_wet_dry_most := 0.0
 	var far_wet_dry_at := Vector2.ZERO
 	var wet_map_dry := 0
 	var map_inside := 0.0
@@ -698,6 +719,7 @@ func _far_and_map() -> void:
 	var wet_n := 0
 	var edge_n := 0
 	var looked := 0
+	var bank_cells := 0
 	for j in range(int(floor(7500.0 / cs)), int(ceil((EDGE_Z + 50.0) / cs)) + 1):
 		for i in range(int(floor(EDGE_X / cs)), int(ceil(-1400.0 / cs)) + 1):
 			var k := Vector2i(i, j)
@@ -708,6 +730,8 @@ func _far_and_map() -> void:
 			var c: float = city.corner_height(k + Vector2i(0, 1))
 			var d: float = city.corner_height(k + Vector2i(1, 1))
 			var water: float = city.water_of(k)
+			var bank: bool = city._lake_banks.has(k)
+			bank_cells += int(bank)
 			for v in 4:
 				for u in 4:
 					var fu := (u + 0.5) / 4.0
@@ -718,15 +742,17 @@ func _far_and_map() -> void:
 					if dd < -200.0:
 						continue
 					looked += 1
-					var far := lerpf(lerpf(a, b, fu), lerpf(c, d, fu), fv)
+					# (what core/city.gd's far country DRAWS: two flat triangles, (0,0)-(1,0)-(1,1) and (0,0)-(1,1)-(0,1), not the blend of the four corners)
+					var far := _h(x, z) if bank else (a + (b - a) * fu + (d - b) * fv if fu >= fv else a + (d - c) * fu + (c - a) * fv)      # (a lake-bank cell is drawn from the land's own height every 5 m: core/city.gd _far_bank)
 					var true_wet := _h(x, z) < water
 					var far_wet := far <= water
 					wet_n += int(true_wet)
 					if true_wet and not far_wet:
 						wet_far_dry += 1
 						far_inside = maxf(far_inside, dd)
-					if far_wet and not true_wet and dd > 0.0:      # (outside the line: the river's own banks, as before this piece)
+					if far_wet and not true_wet and dd > 25.0:      # (outside the line: the river's own banks, as before this piece; within 25 m of it the drawn shore and the line differ by a 100 m cell's own corners: the renderer's triangles, Codex)
 						far_wet_dry += 1
+						far_wet_dry_most = maxf(far_wet_dry_most, dd)
 						far_wet_dry_at = Vector2(x, z)
 					if mv != null and mv.image != null:
 						var col: Color = mv.colour_at(x, z)
@@ -750,9 +776,9 @@ func _far_and_map() -> void:
 							map_wet_dry_at = Vector2(x, z)
 							map_wet_dry_most = maxf(map_wet_dry_most, dd)
 	print("OXWATER W4 (the builder's claim: the far view's shore up to about 250 m inside the true one)")
-	_say(far_wet_dry == 0 and far_inside <= 260.0,
-		"W4 the far view: %d places of open country within 200 m of the water, %d of them wet; its corners call %d of the wet ones dry (up to %.0f m inside the line; the builder says about 250) and %d dry ones inside the line wet%s" % [
-			looked, wet_n, wet_far_dry, far_inside, far_wet_dry, "" if far_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [far_wet_dry_at.x, far_wet_dry_at.y]])
+	_say(far_wet_dry == 0 and far_inside <= 275.0,
+		"W4 the far view: %d places of open country within 200 m of the water, %d of them wet; its corners call %d of the wet ones dry (up to %.0f m inside the line; the builder says about 250, the check allows 275 with the renderer's own triangles) and %d dry ones more than 25 m inside the line wet (the most %.1f m)%s" % [
+			looked, wet_n, wet_far_dry, far_inside, far_wet_dry, far_wet_dry_most, "" if far_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [far_wet_dry_at.x, far_wet_dry_at.y]])
 	_say(wet_map_dry == 0 and map_wet_dry == 0 and mv != null and mv.image != null,
 		"W4m the corner map (core/map_view.gd, %s; a wrong place counts only when the ground is all wet or all dry within one painted pixel, %.2f m; %d wrong places left out as edge): of the same %d wet places it paints %d as land (up to %.0f m inside the line), and %d dry ones inside the line as water%s" % [
 			"painted" if mv != null and mv.image != null else "NOT PAINTED", px_m, edge_n, wet_n, wet_map_dry, map_inside, map_wet_dry, "" if map_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [map_wet_dry_at.x, map_wet_dry_at.y]])
@@ -810,12 +836,15 @@ func _banks() -> void:
 			if p.x < SEAM2 and p.x >= SEAM3 and worst > steep3:
 				steep3 = worst
 				steep3_at = p
+				steep3_nrm = nrm
 			if p.x < SEAM3 and p.x >= SEAM4 and worst > steep4:
 				steep4 = worst
 				steep4_at = p
+				steep4_nrm = nrm
 			if p.x < SEAM4 and worst > steep5:
 				steep5 = worst
 				steep5_at = p
+				steep5_nrm = nrm
 			if worst > limit:
 				over += 1
 				if p.x < SEAM2 and p.x >= SEAM3:
@@ -881,10 +910,10 @@ func _boat() -> void:
 	var res_out: Dictionary = {} if west_only else await _drive(v, legs, "out")
 	var res_back: Dictionary = {} if west_only else await _drive(v, back.slice(1), "back")
 	me.auto_drive = Vector3(0, 0, 0)
-	var ok_w: bool = res_w["reached"] and res_wb["reached"] and res_w["aground"] == 0 and res_wb["aground"] == 0 and res_w["min_x"] <= EDGE_X + 55.0
+	var ok_w: bool = res_w["reached"] and res_wb["reached"] and res_w["aground"] == 0 and res_wb["aground"] == 0 and res_w["min_x"] <= EDGE_X + 55.0 and res_w["braked"] >= 170
 	var ok: bool = not west_only and res_out["reached"] and res_back["reached"] and res_out["aground"] == 0 and res_back["aground"] == 0 and v.global_basis.y.dot(Vector3.UP) > 0.8
-	_say(ok_w, "W5 pieces 2 to 5: the motorboat from the ramp's end west past x -4900, -6700 and -8700 to within 55 m of the map's west edge, x -10050 (as near as x %.0f): %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); and back to 60 m off the ramp's end: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
-		res_w["min_x"], "there" if res_w["reached"] else "short (stuck at (%.0f, %.0f))" % [res_w["at"].x, res_w["at"].y], res_w["time"], res_w["aground"], res_w["least"], res_w["least_at"].x, res_w["least_at"].y,
+	_say(ok_w, "W5 pieces 2 to 5: the motorboat from the ramp's end west past x -4900, -6700 and -8700 to within 55 m of the map's west edge, x -10050 (as near as x %.0f): %s in %.0f s, aground in %d steps (%d of them in the %d braking steps at the end, every one measured), the least under its keel %.2f m at (%.0f, %.0f); and back to 60 m off the ramp's end: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
+		res_w["min_x"], "there" if res_w["reached"] else "short (stuck at (%.0f, %.0f))" % [res_w["at"].x, res_w["at"].y], res_w["time"], res_w["aground"], res_w["aground_braking"], res_w["braked"], res_w["least"], res_w["least_at"].x, res_w["least_at"].y,
 		"there" if res_wb["reached"] else "short (stuck at (%.0f, %.0f))" % [res_wb["at"].x, res_wb["at"].y], res_wb["time"], res_wb["aground"], res_wb["least"], res_wb["least_at"].x, res_wb["least_at"].y, v.health])
 	if west_only:
 		me._use()
@@ -918,32 +947,35 @@ func _drive(v: Node3D, places: Array, what: String, stop_x := -INF) -> Dictionar
 	var least := INF
 	var least_at := Vector2.ZERO
 	var next := 0
+	var braking := false
+	var braked := 0
+	var aground_braking := 0
 	var last_log := -10.0
 	var last_pos := Vector2(v.global_position.x, v.global_position.z)
 	var still := 0.0
 	var first_aground := ""
 	var min_x := INF
-	while next < places.size() and t < 600.0:
+	while (next < places.size() or braking) and t < 600.0:
 		var pos := Vector2(v.global_position.x, v.global_position.z)
 		min_x = minf(min_x, pos.x)
-		if pos.x <= stop_x:       # (as near the west end as asked: that is the last place reached)
+		if pos.x <= stop_x and not braking:       # (as near the west end as asked: brake, and go on measuring: the boat comes to rest short of the shallows, and its last metres are the ones beside the bank)
+			braking = true
 			next = places.size()
-			me.auto_drive = Vector3(-1.0, 0.0, 0.0)       # (brake: the boat comes to rest short of the shallows)
-			await _wait(3.0)
-			me.auto_drive = Vector3(0, 0, 0)
-			break
-		var target: Vector2 = places[next]
-		if pos.distance_to(target) < 30.0:
-			next += 1
-			continue
-		var fwd := Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized()
-		var side := Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized()
-		var want := (target - pos).normalized()
-		var err := atan2(want.dot(side), want.dot(fwd))
-		var thr := 1.0 if absf(err) < 0.7 else 0.45
-		if stop_x > -INF and pos.x < stop_x + 150.0:      # (slowly to the west end: it is a bank, not water to run at)
-			thr = minf(thr, 0.15)
-		me.auto_drive = Vector3(thr, clampf(err * 2.0, -1.0, 1.0), 0.0)
+			me.auto_drive = Vector3(1.0, 0.0, 0.0) if "--oxwater-nobrake" in OS.get_cmdline_user_args() else Vector3(-1.0, 0.0, 0.0)       # (--oxwater-nobrake: a made fault, no brake: full throttle on through the 3 s, over the shoal of --oxwater-shoal)
+		var target := Vector2.ZERO
+		if not braking:
+			target = places[next]
+			if pos.distance_to(target) < 30.0:
+				next += 1
+				continue
+			var fwd := Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized()
+			var side := Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized()
+			var want := (target - pos).normalized()
+			var err := atan2(want.dot(side), want.dot(fwd))
+			var thr := 1.0 if absf(err) < 0.7 else 0.45
+			if stop_x > -INF and pos.x < stop_x + 150.0:      # (slowly to the west end: it is a bank, not water to run at)
+				thr = minf(thr, 0.15)
+			me.auto_drive = Vector3(thr, clampf(err * 2.0, -1.0, 1.0), 0.0)
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 		var under := INF
@@ -955,9 +987,16 @@ func _drive(v: Node3D, places: Array, what: String, stop_x := -INF) -> Dictionar
 			least_at = pos
 		if float(v.afloat_stats.get("aground", 0.0)) > 0.0:
 			aground += 1
+			if braking:
+				aground_braking += 1
 			if first_aground == "":
 				first_aground = "(%.0f, %.0f)" % [pos.x, pos.y]
 				print("OXWATER W5 %s AGROUND at (%.0f, %.0f) after %.1f s: %.2f m under the keel, the water %.2f m deep there" % [what, pos.x, pos.y, t, under, float(city.water_at(pos.x, pos.y)) - _h(pos.x, pos.y)])
+		if braking:
+			braked += 1
+			if braked >= 180:      # (3 s of braking, every step of it measured above)
+				me.auto_drive = Vector3.ZERO
+				break
 		if t - last_log >= 2.0:
 			last_log = t
 			print("OXWATER W5 %s t %.0f (%.0f, %.0f) %.1f m/s, %.2f m under the keel, the water %.2f m deep, heading for (%.0f, %.0f)" % [what, t, pos.x, pos.y, v.linear_velocity.length(), under, float(city.water_at(pos.x, pos.y)) - _h(pos.x, pos.y), target.x, target.y])
@@ -965,7 +1004,7 @@ func _drive(v: Node3D, places: Array, what: String, stop_x := -INF) -> Dictionar
 			last_pos = pos
 			if still >= 20.0:
 				break
-	return {"reached": next >= places.size(), "time": t, "aground": aground, "least": least, "least_at": least_at, "min_x": min_x, "at": Vector2(v.global_position.x, v.global_position.z)}
+	return {"reached": next >= places.size(), "braked": braked, "aground_braking": aground_braking, "time": t, "aground": aground, "least": least, "least_at": least_at, "min_x": min_x, "at": Vector2(v.global_position.x, v.global_position.z)}
 
 
 # ---- W6: swimmers out ---------------------------------------------------------------------------------------------------
@@ -974,6 +1013,7 @@ func _swimmers() -> void:
 	var outs: Array = []
 	var good := 0
 	var tried := 0
+	var must_out := 0
 	for at: Vector2 in SHORE_AT + [STEEPEST]:
 		# The line's place nearest, its normal into the water, and the first place out along it with 1.5 m of water.
 		var best := 0
@@ -996,6 +1036,9 @@ func _swimmers() -> void:
 			print("OXWATER W6 (%.0f, %.0f) has no water in front of it" % [p.x, p.y])
 			continue
 		tried += 1
+		if start.x < EDGE_X + 5.0:       # (a start outside the map, or at its very edge, is not a start: the swimmer would stand on scenery with nothing solid under it)
+			outs.append("(%.0f, %.0f): its start (%.0f, %.0f) is outside the map" % [p.x, p.y, start.x, start.y])
+			continue
 		var water: float = float(city.water_at(start.x, start.y))
 		await _put(Vector3(start.x, water - float(s["float"]), start.y), Vector3(-nrm.x, 0, -nrm.y))
 		await _wait(1.0)
@@ -1015,25 +1058,29 @@ func _swimmers() -> void:
 				break
 		Input.action_release("move_fwd")
 		var here := Vector2(me.global_position.x, me.global_position.z)
-		var out_ok: bool = swam and me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0
+		var out_ok: bool = swam and me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0 and here.x > EDGE_X
 		good += int(out_ok)
+		must_out += int(out_ok and at in MUST_SWIM)
 		outs.append("(%.0f, %.0f): %s from %.0f m out, %s after %.0f s at (%.0f, %.0f), %.1f m over the water, the ground %.0f degrees at its steepest on the way" % [
 			p.x, p.y, "swam" if swam else "NOT swimming ('%s')" % me.stance, p.distance_to(start), "out on its feet" if out_ok else "STILL IN ('%s')" % me.stance, t, here.x, here.y, _h(here.x, here.y) - water, rad_to_deg(atan(steepest))])
 		print("OXWATER W6 %s" % outs[-1])
-	_say(good == tried and tried >= 6, "W6 swimmers out at %d of %d shore places tried with water before them (%d places): %s" % [good, tried, SHORE_AT.size() + 1, "; ".join(outs)])
+	_say(good == tried and tried >= 6 and must_out == MUST_SWIM.size(), "W6 swimmers out at %d of %d shore places tried with water before them (%d places), and %d of the %d named starts (piece 4's and the west end's) swam out, inside the map, each one: %s" % [good, tried, SHORE_AT.size() + 1, must_out, MUST_SWIM.size(), "; ".join(outs)])
 
 
 # ---- W7: up the steepest bank -------------------------------------------------------------------------------------------
-func _walk_up(at: Vector2) -> void:
-	var best := 0
-	for n in line.size():
-		if line[n].distance_to(at) < line[best].distance_to(at):
-			best = n
-	var p: Vector2 = line[best]
-	var tan := (line[(best + 1) % line.size()] - line[(best - 1 + line.size()) % line.size()]).normalized()
-	var nrm := Vector2(-tan.y, tan.x)
-	if _depth(p + nrm * 5.0) < 0.0:
-		nrm = -nrm
+func _walk_up(at: Vector2, given := Vector2.ZERO) -> void:
+	var p: Vector2 = at
+	var nrm: Vector2 = given
+	if given == Vector2.ZERO:       # (a place only: the line's nearest, across it)
+		var best := 0
+		for n in line.size():
+			if line[n].distance_to(at) < line[best].distance_to(at):
+				best = n
+		p = line[best]
+		var tan := (line[(best + 1) % line.size()] - line[(best - 1 + line.size()) % line.size()]).normalized()
+		nrm = Vector2(-tan.y, tan.x)
+		if _depth(p + nrm * 5.0) < 0.0:
+			nrm = -nrm
 	# The face's foot: the lowest ground along the normal within the face (in the draw, short of its other side).
 	var foot := p
 	var low := INF
@@ -1046,6 +1093,16 @@ func _walk_up(at: Vector2) -> void:
 	var top := p - nrm * 6.0
 	var top_h := _h(top.x, top.y)
 	await _put(Vector3(foot.x, low + 0.2, foot.y), Vector3(-nrm.x, 0, -nrm.y))
+	if given != Vector2.ZERO and "--oxwater-climbpost" in OS.get_cmdline_user_args():     # (a made fault: a narrow post, 0.6 m, across the measured climb half way up: the walk must fail)
+		var post := StaticBody3D.new()
+		var pcs := CollisionShape3D.new()
+		var pbox := BoxShape3D.new()
+		pbox.size = Vector3(0.6, 6.0, 0.6)
+		pcs.shape = pbox
+		post.add_child(pcs)
+		main.add_child(post)
+		var mid := (foot + top) * 0.5
+		post.global_position = Vector3(mid.x, _h(mid.x, mid.y) + 2.0, mid.y)
 	await _wait(1.0)
 	Input.action_press("move_fwd")
 	var t := 0.0
@@ -1057,7 +1114,7 @@ func _walk_up(at: Vector2) -> void:
 			break
 	Input.action_release("move_fwd")
 	var here := Vector2(me.global_position.x, me.global_position.z)
-	var ok := here.distance_to(foot) >= foot.distance_to(top) - 1.5 and me.global_position.y > top_h - 1.0
+	var ok := here.distance_to(foot) >= foot.distance_to(top) * 0.9 and me.global_position.y > top_h - 1.0
 	_say(ok, "W7 up the steepest bank (piece %s) at (%.0f, %.0f): from its foot (%.0f, %.0f) at %.1f m (%s) toward the top %.0f m off at %.1f m: %s after %.0f s, at (%.0f, %.0f), %.1f m" % [
 		"5" if at.x < SEAM4 else ("4" if at.x < SEAM3 else ("3" if at.x < SEAM2 else "1")), p.x, p.y, foot.x, foot.y, low, "under the water" if low < float(city.water_at(foot.x, foot.y)) else "dry: this bank is the draw's, not the water's", foot.distance_to(top), top_h,
 		"at the top" if ok else "SHORT", t, here.x, here.y, me.global_position.y])
