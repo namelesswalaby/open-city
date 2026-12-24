@@ -2667,7 +2667,8 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 		if asker:
 			var spot = Vehicle.find_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
 			if spot == null:        # not where they aimed: the nearest clear ground round them, and they are told if it is not in front
-				spot = Vehicle.find_near(asker.get_world_3d().direct_space_state, def, xform, asker.global_position)
+				spot = Vehicle.find_near(asker.get_world_3d().direct_space_state, def, xform, asker.global_position,
+						float((Movement.conf().get("step", {}) as Dictionary).get("height", 0.5)))
 				if spot != null and not _spawn_quiet:
 					var way: Vector3 = xform.basis.inverse() * (spot.origin - asker.global_position)
 					if -way.z < 0.8 * Vector2(way.x, way.z).length():
