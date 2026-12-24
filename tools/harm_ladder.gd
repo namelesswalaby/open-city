@@ -22,7 +22,7 @@ var cops: Node
 var me: Node3D
 const TARGETS := {3: 12.0, 4: 8.0, 5: 5.0, 6: 3.0, 7: 1.5}      # item 622, walaby: "Steady level-7 ramp"
 var failed := 0
-const STAY := {1: 15.0, 2: 15.0, 3: 110.0, 4: 80.0, 5: 55.0, 6: 45.0}      # seconds: the police's way there, then some eight lives at the target
+const STAY := {1: 15.0, 2: 15.0, 3: 220.0, 4: 150.0, 5: 120.0, 6: 100.0}      # seconds: the police's way and their building up (some 30 s), then 15 lives or more at the target; shorter, and the median was of the few lives while they were still arriving
 const LIVES_LEAST := 5
 var secs := 0.0                  # (0: STAY)
 var seven := 140.0
@@ -31,6 +31,9 @@ var _fresh := true               # this tool's own stopwatch, beside the recorde
 var _hit_at := 0.0
 var _timed := 0
 var _listening := true
+var _level_now := 0
+var _life := {}                  # what arrived during this life: sums over samples, and when it began
+var _empty_since := 0.0          # when the last life ended, or the level began
 var _wrong: Array = []           # lives the recorder timed otherwise than the stopwatch
 
 
@@ -71,8 +74,14 @@ func run(m: Node) -> void:
 		me.global_position = main.ground(Vector3(home.x, 0, home.z)) + Vector3.UP      # (the ground is added to the height given: from home itself they were dropped some 7 m and hurt)
 		me.velocity = Vector3.ZERO
 		var began := _now()
+		_level_now = level
+		_empty_since = began
+		_life = {}
+		var next_life := began
 		var steps := Engine.get_physics_frames()
 		var next_who := began + 5.0
+		var next_force := began + 30.0       # (once they have had time to get there)
+		var force := [0.0, 0.0, 0.0, 0]      # after the player, of those with a clear line, of those within 5 m; samples
 		var stay: float = seven if level == 7 else (secs if secs > 0.0 else float(STAY[level]))
 		while _now() - began < stay:
 			cops.heat[1] = float(level_at[level - 1]) + 0.5
@@ -80,9 +89,17 @@ func run(m: Node) -> void:
 			cops.arrest[1] = 0.0         # (nobody is arrested here: an arrest puts the player at the police station, and the rest of the level was measured there)
 			health_low = minf(health_low, float(main.combat.health_of(1)))
 			await get_tree().physics_frame
+			if _now() >= next_life:
+				next_life += 0.5
+				_arrived()
+			if _now() >= next_force:
+				next_force += 2.0
+				_count_force(force)
 			if only > 0 and _now() >= next_who:
 				next_who += 5.0
 				_who(_now() - began)
+		if int(force[3]) > 0:
+			print("HARMLADDER level %d force, on average from 30 s on: %.1f after the player within 150 m, %.1f with a clear line, %.1f within 5 m" % [level, force[0] / force[3], force[1] / force[3], force[2] / force[3]])
 		print("HARMLADDER level %d stood for %.0f s, the game at %d%% of its full speed" % [level, _now() - began, roundi((Engine.get_physics_frames() - steps) / (_now() - began) / Engine.physics_ticks_per_second * 100.0)])
 	cops.heat.clear()
 	_clear()
@@ -123,6 +140,81 @@ func run(m: Node) -> void:
 	get_tree().quit()
 
 
+## One sample of who is after the player, added into `sum`: [all, with a clear line, within 5 m, samples].
+func _count_force(sum: Array) -> void:
+	var here: Vector3 = me.global_position
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if not is_instance_valid(n) or n.dead or int(n.get("foe")) != 1 or n.global_position.distance_to(here) > 150.0:
+			continue
+		sum[0] += 1.0
+		if n.global_position.distance_to(here) <= 5.0:
+			sum[2] += 1.0
+		var q := PhysicsRayQueryParameters3D.create(n.global_position + Vector3.UP * 0.5, here + Vector3.UP * 0.4)
+		q.exclude = [n.get_rid()]
+		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty() or hit.collider == me:
+			sum[1] += 1.0
+	sum[3] += 1
+
+
+## What has arrived, sampled twice a second while a life runs (the recorder's shadow below full): officers within their
+## own firing range of the player, with a clear line, how far off, police vehicles within the range they shoot from, and
+## the shots fired. Added into _life until the life ends (_say_life).
+func _arrived() -> void:
+	if _fresh:
+		return                    # (nobody has hit them since the last death)
+	var here: Vector3 = me.global_position
+	if _life.is_empty():
+		_life = {"n": 0, "of": 0.0, "in": 0.0, "clear": 0.0, "off": 0.0, "cars": 0.0, "units": 0.0, "shots": {}, "from": _now(), "steps": Engine.get_physics_frames()}
+	_life["n"] += 1
+	for o in get_tree().get_nodes_in_group("npcs"):
+		if not is_instance_valid(o) or o.dead or int(o.get("foe")) != 1:
+			continue
+		var d: float = o.global_position.distance_to(here)
+		if d > 150.0:
+			continue
+		var id: int = o.get_instance_id()
+		var seen: Array = _life["shots"].get(id, [int(o.shots), int(o.shots)])
+		seen[1] = int(o.shots)
+		_life["shots"][id] = seen
+		_life["of"] += 1.0
+		if d > float(o.shoots_from) or o.hold_fire:
+			continue
+		_life["in"] += 1.0
+		_life["off"] += d
+		var q := PhysicsRayQueryParameters3D.create(o.global_position + Vector3.UP * 0.5, here + Vector3.UP * 0.4)
+		q.exclude = [o.get_rid()]
+		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty() or hit.collider == me:
+			_life["clear"] += 1.0
+	for u in cops.units:
+		if is_instance_valid(u["node"]):
+			_life["units"] += 1.0
+			if u["node"].global_position.distance_to(here) <= float(cops.response["fire_range"]):
+				_life["cars"] += 1.0
+
+
+## A life's line: what arrived while it ran, how long nobody hit before it, and the machine.
+func _say_life(ended: float) -> void:
+	var began := _hit_at
+	var line := "HARMLADDER LIFE level %d: %.2f s, the first hit %.1f s after the last death" % [_level_now, ended - began, began - _empty_since]
+	_empty_since = ended
+	if not _life.is_empty():
+		var n := float(_life["n"])
+		var shots := 0
+		for seen in _life["shots"].values():
+			shots += int(seen[1]) - int(seen[0])
+		var span := maxf(_now() - float(_life["from"]), 0.001)
+		line += ", %.1f of %.1f officers in range (%.1f with a clear line, %.1f m off), %.1f of %.1f vehicles within %.0f m, %.1f shots/s" % [
+			_life["in"] / n, _life["of"] / n, _life["clear"] / n, _life["off"] / maxf(_life["in"], 1.0), _life["cars"] / n, _life["units"] / n, float(cops.response["fire_range"]), shots / maxf(span, 0.5)]
+		line += ", %.0f steps/s" % ((Engine.get_physics_frames() - int(_life["steps"])) / maxf(span, 0.5))
+	var out: Array = []
+	if OS.get_name() == "macOS" and OS.execute("/usr/sbin/sysctl", ["-n", "vm.loadavg"], out) == 0 and not out.is_empty():
+		line += ", load " + str(out[0]).strip_edges().get_slice(" ", 1)
+	print(line)
+	_life = {}
+
+
 ## Everybody of the police within 150 m who is after the player: where, how fast, and what a line from them meets.
 func _who(at: float) -> void:
 	var here: Vector3 = me.global_position
@@ -149,6 +241,7 @@ func _stopwatch(row: Dictionary) -> void:
 		_hit_at = float(row["time"])
 	_fresh = bool(row["died"])
 	if _fresh:
+		_say_life(float(row["time"]))
 		_timed += 1
 		var mine: float = float(row["time"]) - _hit_at
 		if absf(mine - float(row["from_full_s"])) > 0.05:
