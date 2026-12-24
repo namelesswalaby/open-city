@@ -20,6 +20,8 @@ extends Node
 ##
 ## Piece 3, the beam (item 487): at sea and in the air. A boat (one shore, the rule's "beam" "kinds" "sea") or an
 ## aircraft (every side, "air") within lock_at of the edge is locked by the host and drawn "pull" metres back in.
+## A boat is turned back along the water (the rule's "beam" "sea"): slowed and brought round over a second or two, never drawn
+## where the water is too shallow to float it, slowly when nobody is aboard, and whoever is aboard is told why.
 ## The host shares what it holds (Net.share "beam"); every machine shows the Planetary ship over each craft held,
 ## its beam and its hum; the machine that moves the craft (the host, or a guest for its own) draws it in, so a
 ## guest's own boat, which it predicts, goes the same way the host's copy does.
@@ -29,7 +31,9 @@ extends Node
 ## treeline warns nobody), =rush (nobody comes out of the trees), =linger (they are never called off), =beam (no
 ## craft is locked), =pull (a craft locked is not drawn in), =hum (the beam is silent).
 
+const Buoyancy := preload("res://core/buoyancy.gd")
 const RULE := "base:perimeter"
+const LEAN_ON := 1.0               # m/s (_draw_boat)
 const WestCut := preload("res://mods/base/ways/west_cut.gd")
 const WestForest := preload("res://mods/base/ways/west_forest.gd")
 const EdgeForest := preload("res://mods/base/ways/edge_forest.gd")
@@ -57,6 +61,10 @@ var beam: Dictionary = {}          # the rule's "beam"
 var held: Dictionary = {}          # every machine: what the host says is held, craft path -> {to, y, kind, at}
 var _holds: Dictionary = {}        # host: the same, with when each was locked (seconds)
 var _free_until: Dictionary = {}   # host: craft path -> not locked again before (seconds)
+var _left: Dictionary = {}         # host: a boat let go of within the line (its water ends there) -> how far in: not held again till it goes further out
+var _hold_n := 0                   # host: the holds so far, one number each
+var _tow := {}                     # this machine: craft path -> [the hold, the way over the water the beam gave the boat in the last step]
+var _told := {}                    # this machine: craft path -> the hold its own player has been told of
 var _shows: Dictionary = {}        # every machine: craft path -> its ship, beam and hum
 var beam_seen := {"shown": 0, "hums": 0, "drawn_steps": 0}     # this machine (for tools)
 
@@ -518,8 +526,15 @@ func _lock(main: Node) -> void:
 			done = true
 		if done:
 			_holds.erase(path)
-			_free_until[path] = now + float(beam.get("free_for", 3.0))
+			if h["kind"] == "sea":        # (no rest for a boat: turned straight back at the edge, it meets the same again)
+				if v != null:
+					_left[path] = maxf(edge_dist(v.global_position), float(_left.get(path, -INF)))
+			else:
+				_free_until[path] = now + float(beam.get("free_for", 3.0))
 			stats["let_go"] = int(stats.get("let_go", 0)) + 1
+			changed = true
+		elif h["kind"] == "sea" and h["manned"] != _manned(main, v):
+			h["manned"] = not h["manned"]
 			changed = true
 	if not breaks.has("beam"):
 		for v in main.entities.get_children():
@@ -531,10 +546,17 @@ func _lock(main: Node) -> void:
 				continue
 			var w := where_on(v.global_position, kinds[kind].get("stretches", []))
 			if w.is_empty() or float(w["in"]) > float(beam.get("lock_at", 15.0)):
+				_left.erase(path)
 				continue
 			var p: Vector3 = v.global_position
 			var to: Vector3 = p - Vector3(w["out"]) * float(beam.get("pull", 150.0))
-			_holds[path] = {"to": Vector3(to.x, 0.0, to.z), "y": p.y if kind == "air" else NAN, "kind": kind, "at": p, "since": now}
+			if kind == "sea":
+				if edge_dist(p) > float(_left.get(path, INF)) - 2.0 or not _floats(main, v, p):
+					continue
+				to = _way_home(main, v, p, w)
+			_hold_n += 1
+			_holds[path] = {"to": Vector3(to.x, 0.0, to.z), "y": p.y if kind == "air" else NAN, "kind": kind, "at": p, "since": now,
+				"manned": kind != "sea" or _manned(main, v), "n": _hold_n}
 			stats["locked"] = int(stats.get("locked", 0)) + 1
 			var by := "locked_%d" % int(v.get("driver_id"))
 			stats[by] = int(stats.get(by, 0)) + 1
@@ -544,11 +566,51 @@ func _lock(main: Node) -> void:
 		_share_holds()
 
 
+## Host: whether a boat has somebody aboard: at the wheel (the game too), in a seat or on its deck.
+func _manned(main: Node, v: Node) -> bool:
+	if int(v.driver_id) != 0 or bool(v.autopilot) or Array(v.riders).any(func(r): return r != 0):
+		return true
+	return main.players.get_children().any(func(p): return p.aboard == String(v.name))
+
+
+## Whether there is water enough at a place for a boat to float with "water_under" metres to spare.
+func _floats(main: Node, v: Node, at: Vector3) -> bool:
+	var w: Vector2 = Buoyancy.water(main.city, at.x, at.z)
+	return w.x != -INF and w.x - w.y >= float(v.boat.get("draft", 0.3)) + float(beam.get("sea", {}).get("water_under", 0.5))
+
+
+## Host: where a boat held at `p` is drawn to: "pull" metres straight in, or as far as there is water to float it, "off_shore"
+## metres short of the shallows if that is still "clear" metres inside the line. Where the water straight in ends sooner than
+## that, the way nearest to straight in along which it does not; where there is none, as far in as the water goes.
+func _way_home(main: Node, v: Node, p: Vector3, w: Dictionary) -> Vector3:
+	var sea: Dictionary = beam.get("sea", {})
+	var pull := float(beam.get("pull", 150.0))
+	var home := float(beam.get("lock_at", 15.0)) + float(sea.get("clear", 10.0))
+	var half: float = float(v.body_size.z) * 0.5 + 2.0
+	var best := p
+	var most := -INF
+	for turn: float in [0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0]:
+		var way := (-Vector3(w["out"])).rotated(Vector3.UP, deg_to_rad(turn))
+		var far := 0.0
+		while far < pull and _floats(main, v, p + way * (far + half)):
+			far += 2.0
+		far = minf(far, pull)
+		var gain := cos(deg_to_rad(turn))
+		if far < pull:
+			far = maxf(far - float(sea.get("off_shore", 15.0)), minf(far, (home - float(w["in"])) / gain))
+		if float(w["in"]) + far * gain >= home - 0.1:
+			return p + way * far
+		if float(w["in"]) + far * gain > most:
+			most = float(w["in"]) + far * gain
+			best = p + way * far
+	return best
+
+
 func _share_holds() -> void:
 	var out := {}
 	for path in _holds:
 		var h: Dictionary = _holds[path]
-		out[path] = {"to": h["to"], "y": h["y"], "kind": h["kind"], "at": h["at"]}
+		out[path] = {"to": h["to"], "y": h["y"], "kind": h["kind"], "at": h["at"], "manned": h["manned"], "n": h["n"]}
 	Net.share("beam", out)
 
 
@@ -561,6 +623,8 @@ func _on_shared(key: String, value) -> void:
 			if is_instance_valid(_shows[path]):
 				_shows[path].queue_free()
 			_shows.erase(path)
+			_tow.erase(path)
+			_told.erase(path)
 	var main := get_tree().current_scene
 	if main == null or main.get("world") == null:
 		return
@@ -636,14 +700,65 @@ func _draw() -> void:
 		var show = _shows.get(path)
 		if show != null and is_instance_valid(show):
 			show.global_position = v.global_position
+		if held[path]["kind"] == "sea":
+			_tell(path, v)
 		if not (multiplayer.is_server() or bool(v.get("predicting"))) or breaks.has("pull"):
 			continue
 		var h: Dictionary = held[path]
 		var to: Vector3 = h["to"]
 		var flat := Vector3(to.x - v.global_position.x, 0.0, to.z - v.global_position.z)
+		if h["kind"] == "sea":
+			_draw_boat(path, v, flat, bool(h["manned"]))
+			beam_seen["drawn_steps"] += 1
+			continue
 		var go := flat.normalized() * minf(speed, flat.length() * 2.0)
 		var y := float(h["y"])
 		go.y = v.linear_velocity.y if is_nan(y) else clampf((y - v.global_position.y) * 2.0, -speed, speed)
 		v.linear_velocity = go
 		v.angular_velocity *= 0.5
 		beam_seen["drawn_steps"] += 1
+
+
+## This machine's own player, aboard a boat that is held: told why, once a hold.
+func _tell(path: String, v: Node) -> void:
+	var main := get_tree().current_scene
+	var me: Node3D = main.local_player()
+	var line := str(beam.get("sea", {}).get("line", ""))
+	if me == null or line == "" or _told.get(path, 0) == held[path]["n"] or bool(me.get("dead")):
+		return
+	if me.vehicle != v and v.seat_of(int(me.peer_id)) < 0 and me.aboard != String(v.name):
+		return
+	_told[path] = held[path]["n"]
+	said = line
+	main.tell(line)
+
+
+## A held boat, one step: its way over the water is slowed and turned towards home by "turn" metres a second every second (more,
+## if it would pass the edge first), and with somebody aboard its bow comes round to it at "bow" degrees a second, so that it is
+## let go of heading in. Its height, lean and trim are the water's own.
+## Its engine and whatever pushes it do not count against the beam (it goes on from the way it gave the boat itself), but a boat
+## stopped by something is only leant on: the beam asks for no more than LEAN_ON over the speed it has.
+func _draw_boat(path: String, v: VehicleBody3D, flat: Vector3, manned: bool) -> void:
+	var sea: Dictionary = beam.get("sea", {})
+	var step := get_physics_process_delta_time()
+	var way := flat.normalized()
+	var now := Vector3(v.linear_velocity.x, 0.0, v.linear_velocity.z)
+	var last: Array = _tow.get(path, [])
+	if not last.is_empty() and last[0] == held[path]["n"]:
+		now += (Vector3(last[1]) - now).limit_length(LEAN_ON)
+	var top := float(beam.get("speed", 14.0)) if manned else float(sea.get("empty_speed", 3.0))
+	var turn := float(sea.get("turn", 14.0))
+	var off := -now.dot(way)
+	if off > 0.0:
+		turn = maxf(turn, off * off / (2.0 * maxf(edge_dist(v.global_position) - 3.0, 1.0)))
+	now = now.move_toward(way * minf(top, flat.length() * 2.0), turn * step)
+	_tow[path] = [held[path]["n"], now]
+	v.linear_velocity = Vector3(now.x, v.linear_velocity.y, now.z)
+	if not manned or flat.length() < 5.0:
+		return
+	var bow := -v.global_basis.z
+	var about := Vector3(bow.x, 0.0, bow.z).signed_angle_to(way, Vector3.UP)
+	if absf(about) > 2.8 and absf(v.angular_velocity.y) > 0.01:
+		about = absf(about) * signf(v.angular_velocity.y)      # (stern on: the way it already swings)
+	var rate := deg_to_rad(float(sea.get("bow", 75.0)))
+	v.angular_velocity.y = move_toward(v.angular_velocity.y, clampf(about * 2.0, -rate, rate), rate * 2.0 * step)

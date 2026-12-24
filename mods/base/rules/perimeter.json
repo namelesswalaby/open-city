@@ -2,7 +2,7 @@
   "name": "Perimeter",
   "type": "bool",
   "default": true,
-  "help": "The map's edge is shut. A road that runs off the map meets a closed barrier with a spike strip before it: driving over the strip cripples the tires and brings the police (two rungs more, at least three). Off the road, at the treeline, a warning; walk on and sentinels come out of the trees, hand to hand, until you are dead or back inside. At sea and in the air, a boat or an aircraft that crosses the edge is locked by a beam from a Planetary ship overhead and drawn back inside. Off: the edge is open, for pure sandbox play.",
+  "help": "The map's edge is shut. A road that runs off the map meets a closed barrier with a spike strip before it: driving over the strip cripples the tires and brings the police (two rungs more, at least three). Off the road, at the treeline, a warning; walk on and sentinels come out of the trees, hand to hand, until you are dead or back inside. At sea and in the air, a boat or an aircraft that comes to the edge is locked by a beam from a Planetary ship overhead and drawn back inside, a boat along the water. Off: the edge is open, for pure sandbox play.",
   "_about_treeline": "Item 486, piece 2: land off the road, one stretch of treeline first. stretches: where it holds, each a side of the map (north, south, east or west) and its span along that side (from, to: x for north and south, z for east and west); distances are metres in from that side. A player within warn_at gets the warning, on their own machine, every warn_every seconds while there. Within rush_at for after seconds, the host sends count of the npc kind out of the trees: come_from metres further out than the player (towards the edge, never nearer it than least_in), spread metres apart along it, after that player alone. They are called off (freed) when that player is dead or back past back_at, or the perimeter sleeps. road_clear: metres from a shut road's strip within which the treeline does not count (the road's barrier guards that place).",
   "treeline": {
     "stretches": [{"side": "north", "from": -3000.0, "to": -1000.0}],
@@ -28,6 +28,9 @@
       "air": {"stretches": [{"side": "north", "from": -10100.0, "to": 10000.0}, {"side": "south", "from": -10100.0, "to": 10000.0},
                             {"side": "west", "from": -10500.0, "to": 10400.0}, {"side": "east", "from": -10500.0, "to": 10400.0}]}
     },
+    "_about_sea_beam": "sea: how a boat is turned back. turn: metres a second its way over the water is slowed and turned every second (14: from full speed out to full speed home in about two seconds). bow: degrees a second its bow is brought round to the way home when somebody is aboard. empty_speed: metres a second a boat with nobody aboard is drawn at (speed, below, with somebody): under 4 it hurts no swimmer (core/combat.gd RUN_OVER_FROM). water_under: metres of water it must have under its bottom all the way: it is drawn no further than that. off_shore: metres it is let go of short of the shallows, where there is room; clear: metres inside lock_at it is brought at the least, if the water goes that far. line: what whoever is aboard is told, once each time (empty: nothing).",
+    "sea": {"turn": 14.0, "bow": 75.0, "empty_speed": 3.0, "water_under": 0.5, "off_shore": 15.0, "clear": 10.0,
+            "line": "PERIMETER: turn back, no boat leaves these waters."},
     "lock_at": 15.0,
     "pull": 150.0,
     "speed": 14.0,

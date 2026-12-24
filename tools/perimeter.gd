@@ -60,6 +60,12 @@ func run(m: Node) -> void:
 	per = Hooks.get_node("base_perimeter")
 	cops = Hooks.get_node("base_police")
 	await _wait(2.0)
+	if OS.get_cmdline_user_args().has("--edge-boats"):       # (a check of its own: a player in a boat at the edge)
+		var boats: Node = load("res://tools/edge_boat.gd").new()
+		boats.name = "EdgeBoat"
+		main.add_child(boats)
+		boats.run(m, per)
+		return
 	home = me.global_position
 	if multiplayer.is_server():
 		await _host()

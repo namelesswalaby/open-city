@@ -29,6 +29,7 @@ extends Node
 ## FAIL. --bikeboat-break=deck (a boat runs over who stands on it, as before): B7 and B8 must FAIL.
 ## --bikeboat-break=roof (a bus hits who is on its roof, too): B13 and B14 must FAIL. These two are put into
 ## the running script from here (FAULTS): the game's own code has no switch for them.
+## --bikeboat-break=thrown (the check itself throws the boat up and over once a bike stands on it): B1 and B2 must FAIL.
 ## Ends with BIKEBOAT: PASS or FAIL.
 
 const PID := "_test_bb"
@@ -107,6 +108,9 @@ func run(m: Node) -> void:
 
 	for one: Array in [["B1", "base:dirtbike"], ["B2", MOTORCYCLE]]:
 		var got := await _ask(one[1])
+		if OS.get_cmdline_user_args().has("--bikeboat-break=thrown"):
+			hull.linear_velocity = Vector3.UP * 8.0
+			hull.angular_velocity = hull.global_basis.z * 3.0
 		await _wait(3.0)
 		_check(got.size() == 1 and _told_none() and _stands(got[0]) and _floats(level), "%s a %s asked for on the deck: %d made, told %s, %s; the boat %s" % [
 			one[0], one[1], got.size(), told, _where(got[0]) if got.size() == 1 else "none", _boat(level)])
