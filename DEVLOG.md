@@ -86794,6 +86794,35 @@ a guest in the passenger's seat.
 
 **Backlog.** The check's copy on Windows without folder links. `make_painted_json.py --add` run by hand takes no lock. The makers that write through `put()` do not yet say what they read; only the painting tool does.
 
+## Iteration 1069 (2026-12-23 21:16): Walkers reach the last three blocks of Oxgate that stood alone
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.953
+
+**What a player now sees.** People walk into and out of three places in Oxgate where they used to go round and round: the glass works' yard (they come in by its gate), the college's shops and the point building where Main Street meets Market Road. At the college the shops' walkers cross the mile road on its zebra and meet the students' path on Main's north pavement.
+
+**What was wrong.** `walknet_region` was red on three lone groups. Each had its own cause.
+- `oxgate_glass_77_84`: the works' yard joined only itself. The nearest other walk was 92.1 m away, along the way in through the gate. That gate walk was drawn on the ground, and no walker's line went down it.
+- `oxgate_college_a4`: its walk and the students' path ended on the two sides of the mile road, 69.5 m apart, with a zebra between them that neither reached.
+- `oxgate_main_15n`: 9.6 m from the next walk, and the join ran along Market Road's lanes. The ring round the point building runs in those lanes too, so the game drops it, and what was left joined nothing.
+
+**What changed.** Three makers, four scenes.
+- `tools/make_oxgate_works_west.py`: `oxgate_glass_77_83` gets a walk of its own, through the gate into the yard. A square's own walk now wins over the street's.
+- `tools/make_oxgate_college.py`: the walks of `oxgate_college_a4` and `oxgate_college_b4` meet along Main, over the zebra.
+- `tools/make_oxgate_main.py`: `oxgate_main_15n` gets a walk of its own: down the pavement by the point building, square across Market Road (6.9 m, kerb to kerb), then along Main's pavement, there and back.
+- Of `oxgate_main_15n.tscn` only the added walk was taken. The maker, run today, also puts a garage's painted model there and rewrites 15 other squares. That difference was on main before this and is left as it was.
+
+**Verified.**
+- `walknet_region`, on the same squares before and after: FAIL (3 small groups, 14 groups in all), then PASS (0 small groups, 11 groups, the biggest 321 blocks both times).
+- In the game: OXGATE_WORKS_WEST_WALK PASS (76 s; it walks the new gate way, 462 m out and back in that square), OXGATE_COLLEGE PASS (80 s), OXGATE_MAIN_WALK PASS (86 s), no ERROR line in any. `walknet_region` with its made fault: FAIL, as it must.
+- The makers: OXGATE_WORKS_WEST PASS (19 squares; all 15 made faults FAIL), OXGATE_COLLEGE_BLOCKS PASS (all 5 made faults FAIL), OXGATE_MAIN PASS (30 squares; all 5 made faults FAIL). `check_section oxgate --quick` PASS (4 owed, as before).
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Checks changed.** None.
+
+**Not verified.** On screen, on Windows, a guest. Nobody watched a walker go the whole of the new ways: `walknet` reads the lines, it does not follow a person. The new crossing by the point building has no stripes of its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

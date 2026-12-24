@@ -145,6 +145,17 @@ def off_market(x, z):
     return min(far)
 
 
+def market_foot():
+    """The way people walk on Market Road's square, there and back: down the pavement by the point building, straight over the road where it comes in to Main,
+    and along Main's own. The game's ring runs in the slanting road's lanes and is not used, and without this the point building's side is joined to nothing (tools/walk_net.gd)."""
+    def at(z, off):                                         # `off` metres to the side of the road's middle, east being more
+        dx = MARKET(z - .5) - MARKET(z + .5)
+        n = (dx * dx + 1.0) ** .5
+        return round(MARKET(z) + off / n, 2), round(z + dx / n * off, 2)
+    line = [at(z, -5.5) for z in (-34, -19, -4, 8, 20)] + [at(30, off) for off in (-5.5, -3.45, 3.45, 5.5)] + [(-34.5, 41.0), (41.0, 41.0)]      # (6.9 m from kerb to kerb: no more than 6 m of it in the lanes)
+    return line + line[-2:0:-1]
+
+
 def bigs(mid, side):
     """Main's own big buildings on a square: [(node, model, x, how far in front of its middle its wall is, name, its boards, its west wall, how far it stands back)]."""
     S, rows, _, _ = plan()
@@ -424,6 +435,8 @@ def write(nm, q):
                         for k, (x, z, h) in enumerate(trees)], "street_things": q["things"], "street_mix": False}
     if not q["streets"]:
         more.update(roads=False, pavement_ring=False)
+    if nm.endswith("_15n"):
+        more["paths"] = {"pavement": [[x, 0, z] for x, z in market_foot()]}
     o = ['[gd_scene format=3]', ''] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (s, s) for s in ("block", "paint", "spawn", "night_glass") + (("lamp",) if q["lamps"] else ())]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in glbs]
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "Main Street, Oxgate, %s to %s"' % tuple(streets),

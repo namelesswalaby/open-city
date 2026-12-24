@@ -528,8 +528,13 @@ def lamps():
     return out
 
 
+# where a square's walkers go on from their own walk: along Main's north sidewalk, so that nobody is left on a patch joined to nothing (tools/walk_net.gd).
+# The shops' go over the mile road by its zebra, straight across and no further in its lanes than 6 m; the students' path comes to meet them.
+ALONG_MAIN = {(-33, 79): [(-3264.0, 7942.0), (-3253.45, 7942.0), (-3246.55, 7942.0)], (-32, 79): [(-3209.0, 7941.5), (-3226.0, 7941.5), (-3243.5, 7941.5)]}
+
+
 def footway(k):
-    """The line people walk up and down on a square: its longest walk there."""
+    """The line people walk up and down on a square: its longest walk there, and on along Main where that joins it to the next."""
     best = []
     mine = lambda p: square_of(*p) == k and not in_house(p, 1.0)
     for n, w, q in walks():
@@ -544,6 +549,8 @@ def footway(k):
     if len(best) < 4:
         return []
     best = best[::2] + [best[-1]] * (len(best) % 2 == 0)
+    if PIECE >= 5 and k in ALONG_MAIN:
+        best = [p for p in best if p[1] <= ALONG_MAIN[k][0][1]] + ALONG_MAIN[k]
     return best + best[-2:0:-1]                              # (a path is walked round and round: there, and back the same way)
 
 
