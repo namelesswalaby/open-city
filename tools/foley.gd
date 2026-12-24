@@ -307,17 +307,29 @@ func _guest() -> void:
 	var want := 3 * _walls().size()
 	var start := Time.get_ticks_msec()
 	var first := _total()
+	# The host's own groups swing its bat too (W4) before its rounds for the guest; the guest counts only the swings that
+	# come after the first of those rounds (Mark's run of pc/s01-sound-2: 4 swings and 2 hits for the host's 2 and 1).
+	var swing0 := -1
+	var hit0 := 0
 	while _total() - first < want and Time.get_ticks_msec() - start < WATCH * 1000.0:
-		await get_tree().create_timer(0.5).timeout
+		if swing0 < 0 and _total() > first:
+			swing0 = int(Foley.counts.get("swing", 0))
+			hit0 = int(Foley.counts.get("swing_hit", 0))
+		await get_tree().create_timer(0.1).timeout
+	if swing0 < 0:
+		swing0 = int(Foley.counts.get("swing", 0))
+		hit0 = int(Foley.counts.get("swing_hit", 0))
 	await get_tree().create_timer(2.0).timeout
 	var got := _total() - first
 	_say(absi(got - want) <= 1, "I4 the guest counted %d impacts of the host's %d rounds (within one): %s" % [got, want, Foley.counts])
 	var swing_start := Time.get_ticks_msec()
-	while int(Foley.counts.get("swing", 0)) < 2 and Time.get_ticks_msec() - swing_start < 15000:
+	while int(Foley.counts.get("swing", 0)) - swing0 < 2 and Time.get_ticks_msec() - swing_start < 15000:
 		await get_tree().create_timer(0.25).timeout
 	await get_tree().create_timer(1.0).timeout
-	_say(int(Foley.counts.get("swing", 0)) == 2 and int(Foley.counts.get("swing_hit", 0)) == 1,
-		"I4 the host's bat, once at nothing and once at the wall: the guest saw %d swings and %d hits (the host 2 and 1)" % [int(Foley.counts.get("swing", 0)), int(Foley.counts.get("swing_hit", 0))])
+	var swings := int(Foley.counts.get("swing", 0)) - swing0
+	var hits := int(Foley.counts.get("swing_hit", 0)) - hit0
+	_say(swings == 2 and hits == 1,
+		"I4 the host's bat, once at nothing and once at the wall: the guest saw %d swings and %d hits (the host 2 and 1)" % [swings, hits])
 	_end()
 
 

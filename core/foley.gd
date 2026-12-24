@@ -218,10 +218,10 @@ static func car(main: Node, body: Node3D, getting_in: bool) -> void:
 	var v := car_near(body, float(c.get("near", 6.0)))
 	if v == null:
 		return
-	var was_running := int(v.get("driver_id")) != 0 and int(v.get("driver_id")) != int(body.get("peer_id")) or v.get("autopilot") == true
+	var was_running: bool = int(v.get("driver_id")) != 0 and int(v.get("driver_id")) != int(body.get("peer_id")) or v.get("autopilot") == true
 	count("car_door_open")
 	play(main, c.get("_open", []), body.global_position, float(c.get("gain_db", -6.0)) + float(c.get("open_gain_db", 0.0)), c)
-	var may_start := getting_in and not was_running
+	var may_start: bool = getting_in and not was_running
 	main.get_tree().create_timer(float(c.get("close_after", 0.55))).timeout.connect(func(): _car_shut(main, v, body, may_start))
 
 

@@ -86832,6 +86832,16 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** S01 groups 2 to 5 land one at a time after their checks pass.
 
+## Windows WNUM (2026-12-23, evening): S01's car door parses, and the guest's half of the foley check counts only the host's swings for it
+
+*Written by Claude, on the PC.*
+
+**What changed.** Mark's run of pc/s01-sound-2 (259d15972) found two faults. (1) core/foley.gd's `car()` did not parse ("Cannot infer the type of was_running" and "may_start", lines 221 and 224), so main.gd failed to load: both are now typed `bool`, the same two lines Mark used locally to run the rest. (2) The guest's I4 saw the host's bat as 4 swings and 2 hits for the host's 2 and 1. The cause, read from tools/foley.gd: the guest counted every swing since it started, and the host's own group W4 swings the bat twice (at nothing, at a wall) before its rounds for the guest, and every machine is shown those too. The guest now takes its swing counts at the first of the host's rounds it hears and judges only the swings after; it looks every 0.1 s, not 0.5, so that moment is not missed.
+
+**Verified.** Nothing: written while the PC was closed to every check. Owed (Mark): the load check, `--host --foley` with its four breaks, the guest half (I4: 2 swings and 1 hit), and FOLEY_FALL with a guest connected, which Mark saw FAIL (4) under load 18 to 31 (the 6 m drop on asphalt counted 0, metal and grass 2): not explained here; rerun it quiet before reading it as a fault. Also owed: whether "Lambda capture at index 1 was freed" in --hands with a guest is on main too.
+
+**Version.** not advanced on this branch: the build takes its number at landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
