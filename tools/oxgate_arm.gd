@@ -7,6 +7,8 @@ extends Node
 ##     ... --oxarm-break=far      a made fault: the far country read 40 m to one side: A4 must FAIL
 ##     ... --oxarm-break=nostair  a made fault: the stairs' solid shapes are taken away: A3 must FAIL
 ##     ... --oxarm-break=open     a made fault: the barricades' solid shapes are taken away: A8 must FAIL
+##     ... --oxarm-break=heap     a made fault: a bar of earth just past the lake's end of the walls: A3e must FAIL
+##     ... --oxarm-break=sums     a made fault: the map tool's heights read 0.2 m higher: A3e must FAIL
 ##     ... --oxarm-only=walls     the walled stretch only (A3)
 ##     ... --oxarm-only=roads     the closed roads only (A8, A8t)
 ##     ... --oxarm-break=steep    a made fault: every bank of the arm cut over 20 m, not 66: A9 must FAIL
@@ -20,7 +22,8 @@ extends Node
 ##   A3 the stretch between concrete walls: 4 m deep from wall to wall, a wall a swimmer cannot get through, and on both sides
 ##      the stairs out: a swimmer goes from the middle of the water to a stair, up it and on up the slope behind to open ground
 ##   A5 a motorboat goes from the lake up the arm to within 55 m of its far end, and back, never aground
-##   A3e at the walls' four ends the solid ground is as deep, and a person walks from the grass onto the walk and off again
+##   A3e at the walls' four ends the solid ground is as deep, there is water to come in by to 12 m past them, a person walks from the
+##      grass and along the bank from outside onto the walk and off again, and the solid ground is where the map tool reckons it (TOLD)
 ##   A6 swimmers climb out on both banks at each place, 160 m apart along every natural stretch, with no key but forward
 ##   A7 a person walks up the steepest bank from the water
 ##   A8 each road the water cuts: at each closed end a car driven at it and a person walking at it are stopped by the barricades, short
@@ -42,6 +45,9 @@ const WALLS_X := -2085.0         # the walled stretch (tools/make_oxgate_arm.py 
 const WALLS_HALF := 20.0
 const WALLS_Z := [7125.0, 8000.0]                 # from where to where along it the walls stand, and how their walk falls over the last piece of each end
 const WALK := {"end": 25.0, "low": 1.5, "top": 4.1}
+# Heights of the ground by the walls' ends as tools/make_oxgate_arm.py reckons them, [x, z, y]: that check holds its sums to this table and
+# A3e holds the game's solid ground to it. New ones after the ground is changed: python3 tools/make_oxgate_arm.py --told
+const TOLD := [[-2061.3, 7125.3, 1.427], [-2059.4, 7127.7, 1.649], [-2057.6, 7133.1, 2.194], [-2108.7, 7125.3, 1.469], [-2110.6, 7130.9, 2.166], [-2112.3, 7141.2, 4.024], [-2061.4, 7999.6, 1.442], [-2059.3, 7995.2, 1.817], [-2057.7, 7987.5, 2.459], [-2108.8, 7999.4, 1.462], [-2110.4, 7993.3, 2.243], [-2112.6, 7981.7, 4.19], [-2060.7, 7118.3, 0.314], [-2109.1, 8006.6, 1.178], [-2080.3, 7119.4, -3.274], [-2090.6, 8005.3, -3.383]]
 const STAIR_AT := {-1.0: -25.0, 1.0: 25.0}        # and, in each whole square of it, the stair of each side
 const WALLS_MID := "oxgate_arm_walls_mid"
 const FAR_EDGE := 6.0
@@ -68,6 +74,11 @@ static func made_map(m: Dictionary) -> Dictionary:
 		out["earthworks"].append({"name": "oxarm_break_reef", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
 			"line": [[-2190.0, 8135.0], [-2010.0, 8135.0], [-2010.0, 8165.0], [-2190.0, 8165.0]]}]})
 		print("OXARM --oxarm-break=reef: a bar of land 0.5 m over the water across the mouth, z 8135 to 8165")
+	if "--oxarm-break=heap" in args:
+		var z: float = WALLS_Z[0]
+		out["earthworks"].append({"name": "oxarm_break_heap", "face": 1.0, "levels": [{"how": "fill", "y": 4.0,
+			"line": [[WALLS_X - 28.0, z - 8.0], [WALLS_X + 28.0, z - 8.0], [WALLS_X + 28.0, z - 4.0], [WALLS_X - 28.0, z - 4.0]]}]})
+		print("OXARM --oxarm-break=heap: a bar of earth 4 m up just past the lake's end of the walls")
 	if "--oxarm-break=steep" in args:
 		for e in out["earthworks"]:
 			if str(e.get("name", "")).begins_with(NAME) and float(e["levels"][0]["y"]) < 0.0 and float(e["face"]) > 20.0:
@@ -618,7 +629,13 @@ func _wall_ends() -> void:
 	var space: PhysicsDirectSpaceState3D = me.get_world_3d().direct_space_state
 	var least := INF
 	var least_at := Vector2.ZERO
+	var past := INF                 # the water just outside the walls' ends, over the middle 20 m
+	var past_at := Vector2.ZERO
+	var off_told := 0.0             # the most the solid ground is from TOLD, and where
+	var told_at := Vector2.ZERO
+	var told := 0
 	var good := 0
+	var tried := 0
 	var bad: Array = []
 	for n in 2:
 		var into := 1.0 if n == 0 else -1.0
@@ -633,8 +650,39 @@ func _wall_ends() -> void:
 				if deep < least:
 					least = deep
 					least_at = p
+		for out_by in range(0, 13):
+			for d in [-10.0, -5.0, 0.0, 5.0, 10.0]:
+				var p := Vector2(WALLS_X + d, end - into * out_by)
+				var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, 6.0, p.y), Vector3(p.x, -12.0, p.y), 1, [me.get_rid()]))
+				var deep: float = _water(p) - float(hit["position"].y) if not hit.is_empty() else -99.0
+				if deep < past:
+					past = deep
+					past_at = p
+		for t: Array in TOLD:
+			if absf(float(t[1]) - end) > 30.0:
+				continue
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(t[0], 12.0, t[1]), Vector3(t[0], -12.0, t[1]), 1, [me.get_rid()]))
+			var by: float = absf(float(hit["position"].y) - float(t[2]) - (0.2 if "--oxarm-break=sums" in OS.get_cmdline_user_args() else 0.0)) if not hit.is_empty() else 99.0
+			told += 1
+			if by > off_told:
+				off_told = by
+				told_at = Vector2(t[0], t[1])
 		for side: float in [-1.0, 1.0]:
-			for in_by: float in [2.0, 8.0, 16.0]:
+			# (along the bank from 7 m outside, onto the walk and 6 m along it, and out again)
+			var out := Vector2(WALLS_X + side * 25.5, end - into * 7.0)
+			var turn := Vector2(WALLS_X + side * 24.5, end + into * 1.5)
+			await _put(Vector3(out.x, _h(out.x, out.y) + 0.3, out.y), Vector3(0, 0, into))
+			await _wait(0.8)
+			var there := await _along([turn, Vector2(WALLS_X + side * 21.5, end + into * 6.0)], 14.0)
+			var at_y := me.global_position.y
+			var back := await _along([turn, out], 14.0)
+			tried += 1
+			if there and absf(at_y - (WALK["low"] + (WALK["top"] - WALK["low"]) * 6.0 / WALK["end"])) < 0.25 and back:
+				good += 1
+			else:
+				bad.append("along the bank at (%.1f, %.0f): %s, %.2f m up, and %s" % [out.x, out.y, "on" if there else "NOT on", at_y, "out again" if back else "NOT out again"])
+			for in_by: float in [1.0, 2.0, 8.0, 16.0, 22.0]:
+				tried += 1
 				var z := end + into * in_by
 				var want: float = WALK["low"] + (WALK["top"] - WALK["low"]) * in_by / WALK["end"]
 				var grass := Vector2(WALLS_X + side * 30.0, z)
@@ -648,8 +696,8 @@ func _wall_ends() -> void:
 					good += 1
 				else:
 					bad.append("at (%.1f, %.0f): %s, %.2f m up where the walk is %.2f, and %s" % [walk.x, z, "on" if on else "NOT on", up, want, "off again" if off_it else "NOT off again"])
-	_say(least >= 3.9 and good == 12, "A3e the walls' four ends: %.2f m of water at the least over the solid ground, at (%.0f, %.1f); a person goes from the grass onto the walk and off again at %d of 12 places%s" % [
-		least, least_at.x, least_at.y, good, "" if bad.is_empty() else ": " + "; ".join(bad)])
+	_say(least >= 3.9 and good == 24 and tried == 24 and past >= 1.5 and told == TOLD.size() and off_told <= 0.03, "A3e the walls' four ends: %.2f m of water at the least over the solid ground, at (%.0f, %.1f); a person goes from the grass, and along the bank from outside, onto the walk and off again at %d of %d places; %.2f m of water at the least to 12 m past the ends, at (%.0f, %.1f); the solid ground is at most %.3f m from the map tool's own sums at %d places, at (%.1f, %.1f)%s" % [
+		least, least_at.x, least_at.y, good, tried, past, past_at.x, past_at.y, off_told, told, told_at.x, told_at.y, "" if bad.is_empty() else ": " + "; ".join(bad)])
 
 
 ## The player put afloat at a place, facing a way.

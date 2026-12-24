@@ -87817,6 +87817,51 @@ and the stray car only by their shared code; whether guests in vans now feel too
 
 **Not verified.** No real piece of the map has landed through it yet. The load check was not run: no file of the game is touched.
 
+## Iteration 1108 (2026-12-23 23:58): the big river's bridge on the north mile road has the boats' way it was said to have
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.982
+
+**What a player sees.** Under the north mile road's bridge (`row_4_1`) over Oxgate's big river, the two columns in the middle of the water are gone. The water there is open 123 m, and a boat keeping to the middle of the river goes straight through. Before, a column stood 2 m from the channel's middle.
+
+**How it looks: a known shortfall.** 123 m of plain flat deck now stands between two columns, with no beams, arch or truss to carry it for the eye. A column at x -8652 follows as a landing of its own: 90 m between columns, about 87 m clear about the channel's middle.
+
+**Iteration 1074's words put right**, found by Codex (`staging/codex_sherry/179a05e51.md`):
+
+- "83 m open over the middle" was wrong. Measured in the built game, three columns stood in the deep water, at x -8742, -8701 and -8659, and the widest open run between them was 40.5 m. The deck's places were left out over the middle, but `core/ways.gd` puts a column every 44 m along any stretch.
+- "no face steeper than 27.5 degrees" was wrong in one place: 37 squares of 2 m by (-8240, 7546), at the waterline on the gorge's own edge, are up to 31.93 degrees. A person walks out of the water up the steepest of them. The check asked 31,846 squares; it now asks every one, 181,220 with the river's flat bed.
+- 100 widths of the water were measured, not 109. They are 116 to 176 m, against the 151 to 170 it gave.
+- The slope that closes the river's end is bare, not planted.
+
+**What changed.**
+
+- `mods/base/ways/ways_look.json`: that deck has a look of its own, `country_bridge_open`: Bottom Road's bridge look with a column only where the deck has a place of its own. Nothing in `core/` is changed for it, and no other bridge uses it.
+- `tools/bridge_opening.gd`, new (`--opening`): it measures the open water between a bridge's real columns, every half metre along the deck. It can be pointed at any bridge.
+- `tools/make_oxgate_bigriver.py` and `tools/oxgate_bigriver.gd`: every 2 m square of the banks is asked, and the widths are counted as they are measured. The run over the deck starts and ends on land 20 m past its two ends and goes both ways; it left out the last 10 m at each end.
+- **A known shortfall, looser in this one place:** the 37 squares are named in both checks (`JOIN`) and held to 32 degrees; 27.5 holds everywhere else. **Owner: the gorge's builder**, who eases them as a piece of its own; that commit empties `JOIN`.
+- The smaller arm's walls' ends (Iteration 1091), checks only: the ground is measured over the walk's whole width and out over the grass, and just past the walls' ends. A person comes on at 1, 2, 8, 16 and 22 m in and along the bank from outside. The game's solid ground is held to the map tool's own sums at 16 places (`TOLD`), so a change to either goes red.
+
+**Verified.** Host only. Each line's verdict is the recorded run's own.
+
+- `bridge_opening`: OPENING: PASS (1 bridges) (run on main b93e95557). 123.0 m open between the real columns, 43.5 m on the narrow side of the channel's middle; on Iteration 1091's map it measured 40.5 m and 2.0 m. With a made column in the middle it measured 0.0 m about the middle (Iteration 1091's tree); with one 20 m to the west 98.5 m at the widest, 20 m to the east 63.0 m, and it refused both (Iteration 1101's tree).
+- `oxgate_bigriver_game`: OXGATE_BIGRIVER_GAME: PASS (run on main b93e95557). The motorboat goes under the bridge up the river and back, never aground; swimmers get out at 24 of 24 places; a person walks up the steepest of the 37 squares, 31.93 degrees at (-8240, 7544), and is at the top after 10 s; the deck is run both ways, 0.01 m at most off its surface and the land's. With the deck's solid gone: OXGATE_BIGRIVER_GAME: FAIL (1 failed, 5 of 5 verdicts). With a box in the way: OXGATE_BIGRIVER_GAME: FAIL (1 failed, 5 of 5 verdicts). Each fails the deck's verdict alone.
+- `oxgate_arm_game`, the whole smaller arm: OXGATE_ARM_GAME: PASS (run on main b93e95557). On and off the walls' walk at 24 of 24 places; the solid ground is 0.000 m from the map tool's sums.
+- `oxgate_bigriver`: OXGATE_BIGRIVER: PASS (run on main b93e95557). `oxgate_arm`: OXGATE_ARM: PASS (run on main b93e95557). `oxgate_water`: OXGATE_WATER: PASS (run on main b93e95557). The town's plan: PLAN_TOWN: PASS (run on main b93e95557).
+- The lake's land part in the game, under the lock: OXGATE_WATER_GAME: PASS.
+- `check_ways`: WAYS: FAIL (run on main b93e95557). Red, and landed all the same: one line, the same word for word on main without this change.
+- `check_earth`: CHECK_EARTH: FAIL (176 verdicts, 35 earthworks) (run on main b93e95557). Red, and landed all the same: three lines, the same word for word on main without this change.
+
+The same measure at the gorge's two bridges, for its builder: Main's 37.0 m open at the widest, `row_6_1`'s 42.5 m. Nothing is changed there.
+
+Load check: `LOAD fixed=311 roaming=77`
+
+**Not verified.** The smaller arm's made faults in the game (`heap`, `sums`, and the older `far`): they are in the queue; the map tool's own `step`, `heap` and `sums` were refused as they should be. The look of the bridge without the two columns, on Windows or in a window. A guest's own boat under it. Codex's review owed after Saturday's reset; a helper on the M2 reads it meanwhile.
+
+**Places to picture.** From the water at (-8697, 6200) looking south to the bridge; from the bank at (-8600, 6400).
+
+**Backlog.** The column at x -8652. The gorge's builder: the 37 squares. Then the smaller arm's second piece, with row_4_1's bridge open over it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

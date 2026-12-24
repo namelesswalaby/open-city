@@ -39,6 +39,7 @@ How it is made:
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,7 +54,7 @@ IN_THE_MAP = True       # The arm's water, put in the map by tools/make_region.p
 NAME = "oxgate_arm"     # Earthworks of the arm are named oxgate_arm_* (the lake's are oxgate_water_*).
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "nopath")
-MAP_FAULTS = ("whole", "open", "reef", "nocut", "nowall", "noroll", "short", "turned", "bump", "ridge", "wet")
+MAP_FAULTS = ("whole", "open", "reef", "nocut", "nowall", "noroll", "short", "turned", "bump", "step", "heap", "sums", "ridge", "wet")
 
 CELL = 100.0
 BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the ring's own, and the lake's)
@@ -597,6 +598,10 @@ def check():
         L = math.dist(a[:2], b[:2])
         x, z = (b[k] + (b[k] - a[k]) / L * 45.0 for k in (0, 1))
         works = works + [{"name": "made_bump", "face": 4.0, "levels": [{"how": "fill", "y": 14.0, "line": [[x - 8, z - 8], [x + 8, z - 8], [x + 8, z + 8], [x - 8, z + 8]]}]}]
+    elif BREAK in ("step", "heap"):      # (a kerb of earth in the grass beside the falling walk; a bar of earth just past the lake's end of the walls)
+        x, z, d = WALLS["x"], WALLS["z"][0], 28.0
+        line = [[x + 26.0, z + 2.0], [x + 28.0, z + 2.0], [x + 28.0, z + 10.0], [x + 26.0, z + 10.0]] if BREAK == "step" else [[x - d, z - 8.0], [x + d, z - 8.0], [x + d, z - 4.0], [x - d, z - 4.0]]
+        works = works + [{"name": "made_" + BREAK, "face": 1.0, "levels": [{"how": "fill", "y": 4.0, "line": line}]}]
     elif BREAK == "noroll":
         works = [e for e in works if e["name"] != works_name(MOUTH) + "_roll"]
     elif BREAK == "whole":
@@ -690,7 +695,7 @@ def check():
     if WALLS:
         w = WALLS
         beds, walks, slopes = [], [], (0.0, None)
-        shallow, gap, over = (-1e9, None), (-1e9, None), (-1e9, None)
+        shallow, gap, over, kerb, past, rise = (-1e9, None), (-1e9, None), (-1e9, None), (-1e9, None), (-1e9, None), (-1e9, None)
         z = w["z"][0]
         while z <= w["z"][1]:          # (the ground as it is stood on, by its triangles, over the whole of the walls and to their very ends)
             shallow = max([shallow] + [(made.solid((x, z)), (x, z)) for x in (w["x"] + d for d in (-19.9, -19.0, -10.0, 0.0, 10.0, 19.0, 19.9))])
@@ -699,7 +704,17 @@ def check():
                     q = (w["x"] + side * d, z)
                     y = made.solid(q)
                     gap, over = max(gap, (walk_at(z) - y, q)), max(over, (y - walk_at(z), q))
+                for d in (0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0):          # (the walk's whole width, from the wall's face)
+                    q = (w["x"] + side * (w["half"] + d), z)
+                    over = max(over, (made.solid(q) - walk_at(z), q))
+                hs = [made.solid((w["x"] + side * (w["walk"] + d / 2.0), z)) for d in range(-2, 9)]       # (from the path out over the grass, 24 to 29 m from the middle)
+                kerb = max([kerb] + [(abs(b - a) * 2.0, (w["x"] + side * w["walk"], z)) for a, b in zip(hs, hs[1:])])
             z += 0.5
+        for end, out in ((w["z"][0], -1.0), (w["z"][1], 1.0)):         # (just past the walls' ends: the water a boat comes in by, and the bank a person comes along)
+            past = max([past] + [(made.solid((w["x"] + d, end + out * o / 2.0)), (w["x"] + d, end + out * o / 2.0)) for o in range(0, 25) for d in (-10.0, -5.0, 0.0, 5.0, 10.0)])
+            for side in (-1.0, 1.0):
+                hs = [made.solid((w["x"] + side * w["path"][0], end + out * o / 2.0)) for o in range(-6, 25)]
+                rise = max([rise] + [(abs(b - a) * 2.0, (w["x"] + side * w["path"][0], end)) for a, b in zip(hs, hs[1:])])
         for x, z, *_ in channel:
             beds += [made.at((x + d, z)) for d in (-w["back"] + w["face"], -w["half"], -10.0, 0.0, 10.0, w["half"], w["back"] - w["face"])]
             if w["z"][0] + 30.0 <= z <= w["z"][1] - 30.0:
@@ -714,6 +729,16 @@ def check():
                w["z"][1] - w["z"][0], min(beds), max(beds), min(walks), max(walks), math.degrees(math.atan(slopes[0])), len(stand), "stand" if stand == [c for c in cells() if "walls" in c["block"]] else "NOT as this tool puts them", "as written" if written else "NOT as written (--write)"))
         ok("the walls: 3.9 m of water to their very ends", shallow[0] <= -3.9, "by the ground's triangles, every half metre: the shallowest %.2f m, at (%.1f, %.1f)" % (-shallow[0], *shallow[1]))
         ok("the walls: the walk and the grass meet", gap[0] <= 0.3 and over[0] <= 0.0, "both sides, every half metre from end to end: the walk stands at most %.2f m over the ground beside it, at (%.1f, %.1f); the ground at most %.2f m over the walk, at (%.1f, %.1f)" % (gap[0], *gap[1], over[0], *over[1]))
+        ok("the walls: no kerb between the path and the grass", kerb[0] <= 1.0, "24 to 29 m from the middle, both sides, every half metre from end to end: the steepest %.2f m in a metre, at (%.0f, %.1f)" % (kerb[0], *kerb[1]))
+        ok("the walls: open and even just past their ends", past[0] <= -1.5 and rise[0] <= 1.0, "to 12 m past each end: the middle 20 m of the water is %.2f m deep at the shallowest, at (%.0f, %.1f); along the bank onto the walk the ground changes at most %.2f m in a metre, at (%.0f, %.1f)" % (
+            -past[0], *past[1], rise[0], *rise[1]))
+        # (the game's check holds its solid ground to the same table, TOLD: if core/square.gd's or core/earthworks.gd's sums change, that one goes red; if this file's do, this one)
+        table = re.search(r"^const TOLD := (\[.*\])", open(os.path.join(ROOT, "tools", "oxgate_arm.gd"), encoding="utf-8").read(), re.M)
+        told_y = json.loads(table.group(1)) if table else []
+        if "--told" in sys.argv:
+            print("const TOLD := " + json.dumps([[x, z, round(made.solid((x, z)), 3)] for x, z, _ in told_y]))
+        out_by = max([(abs(made.solid((x, z)) + (0.2 if BREAK == "sums" else 0.0) - y), (x, z)) for x, z, y in told_y] or [(1e9, (0.0, 0.0))])
+        ok("the walls: this file's sums are the game's", len(told_y) >= 12 and out_by[0] <= 0.02, "%d places by the walls' ends: at most %.3f m from the heights the game's check holds its solid ground to, at (%.1f, %.1f)" % (len(told_y), out_by[0], *out_by[1]))
     # 4. nothing dry of the town's is wet or moved, and no road or railway is in the water or on its bank
     moved = sorted(k for k in set((i + a, j + b) for i, j in town for a in (0, 1) for b in (0, 1))
                    if got_h[k] <= 0.0 or abs(made.at(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - before.at(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL))) > 0.02)

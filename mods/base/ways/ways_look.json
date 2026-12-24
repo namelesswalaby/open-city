@@ -193,6 +193,28 @@
     ],
     "lamps": []
   },
+  "country_bridge_open": {
+    "_about": "row_4_1 over Oxgate's big river (tools/make_oxgate_bigriver.py): country_bridge, but for the piers. every is longer than its longest stretch, 125 m, so a pier stands only where the deck has a place of its own and the boats' opening keeps none (tools/bridge_opening.gd measures it). shift is as many metres as country_bridge's.",
+    "far_paint_floor": 0.42,
+    "far_wear": {"color": "#3d3c37", "width": 0.7, "apart": 1.75},
+    "surface": { "color": "#4a4943", "rough": 1.0, "texture": null },
+    "shoulder": 0.3,
+    "ragged": 0.25,
+    "kerb": null,
+    "paint": [
+      { "at": "centre", "width": 0.12, "color": "#dedad0", "dash": [3.5, 8.5], "wear": 0.08, "_note": "kept crisp and readable near and far" },
+      { "at": "outer", "inset": 0.05, "width": 0.1, "color": "#d6d2c2", "wear": 0.12, "_note": "faint country verge edge lines so rural roads and bends read cleanly" }
+    ],
+    "crossings": null,
+    "corner_radius": 4.5,
+    "piers": { "every": 260.0, "size": [1.0, 1.0], "across": [-0.6, 0.6], "cap": 0.6, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.0677 },
+    "pieces": [
+      { "id": "base:marker_post", "every": 50.0, "joined": false, "where": "edge", "on": "land", "back": 0.6, "sides": "both", "turn": 90 },
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both", "_note": "1.2 m: a deck's rail is 0.9 m or more (the bridge rule, B9); the crash barrier is 0.75 m" }
+    ],
+    "lamps": []
+  },
+
   "country_bridge": {
     "_about": "Bottom Road over Oxgate's gorge: country, with its piers 44 m apart, not 22, so the middle of the river has none (tools/make_oxgate_river.py, BOTTOM_LOOK, which checks that the rest is the same but for the corners, 4.5 m as J7 allows).",
     "far_paint_floor": 0.42,
