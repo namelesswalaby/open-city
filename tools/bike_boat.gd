@@ -21,11 +21,14 @@ extends Node
 ##   B9, B10 the host on the deck is still run over by another boat, and by a car.
 ##   B11 a car on land still runs over somebody on foot.
 ##   B12 the houseboat itself at speed still runs over somebody who is not aboard it.
-##   B13 the host standing in a bus that gathers speed to 12 m/s, and B14 the guest standing in one the
-##       host has the wheel of: still aboard, unhurt, not thrown down.
+##   B13 the host standing on the roof of a bus that gathers speed to 12 m/s, and B14 the guest on the roof
+##       of one the host has the wheel of: still on it, unhurt, not thrown down. The roof, since a bus is
+##       solid right through (counted at B13): in Iteration 1150 they stood inside that solid, where no
+##       player can walk, and what the check then saw was the solid throwing them out.
 ## Made faults, on the host: --bikeboat-break (a hull is no ground, as before): B1, B2, B4 and B6 must
-## FAIL. --bikeboat-break=deck (a boat runs over who stands on it, as before): B7, B8, B13 and B14
-## must FAIL.
+## FAIL. --bikeboat-break=deck (a boat runs over who stands on it, as before): B7 and B8 must FAIL.
+## --bikeboat-break=roof (a bus hits who is on its roof, too): B13 and B14 must FAIL. These two are put into
+## the running script from here (FAULTS): the game's own code has no switch for them.
 ## Ends with BIKEBOAT: PASS or FAIL.
 
 const PID := "_test_bb"
@@ -33,7 +36,11 @@ const VEHICLE := "base:houseboat"
 const MOTORCYCLE := "base:motorcycle"
 const ASKER := Vector3(-0.9, -0.35, 4.6)       # on the fore deck, in the hull's space
 const SHALLOW := 2.0                           # metres of water under the boat at which B7 and B8 have seen enough
-const IN_BUS := Vector3(0.0, 1.05, 2.5)         # standing in a bus, behind its front door
+const ON_BUS := Vector3(0.0, 3.08, 2.5)         # just over a bus's roof (3.03), near its front
+const FAULTS := {
+	"deck": {"if p.aboard != \"\" and p.aboard == String(v.name)": "if false and p.aboard == String(v.name)"},
+	"roof": {"if p.aboard != \"\" and p.aboard == String(v.name)": "if false and p.aboard == String(v.name)", "or at.y > 2.2:": "or at.y > 9.0:"},
+}
 const SPOT := Vector3(0.75, 0.6, 5.6)          # 1 m over the deck beside them
 
 var main: Node
@@ -64,6 +71,7 @@ func run(m: Node) -> void:
 	# from there at 14 m/s: on again for B7 and B8. --keep-perimeter leaves it on from the start: FAIL.
 	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
 		Rules.set_value("base:perimeter", false)
+	_fault()
 	Hooks.on("player_told", func(i): told.append(str(i.get("text", ""))))
 	Hooks.on("player_run_over", func(i): _hits.append(i["vehicle"]))
 	var level := float(main.city.water_level)
@@ -256,25 +264,53 @@ func _others(spot: Vector3, level: float) -> void:
 	_check(off and _hits.any(func(h): return h == hull), "B12 the houseboat at 9 m/s and the host in the water before it (not aboard: %s): run over by it %d times, health %.0f" % [off, _hits.count(hull), main.combat.health_of(1)])
 
 
-## `peer` stands in a bus while it gathers speed. High over the map and with no weight, on a straight line:
-## nothing but the bus itself is there to meet them. The guest's has the host at its wheel.
+func _fault() -> void:
+	for a in OS.get_cmdline_user_args():
+		var fault: Dictionary = FAULTS.get(a.trim_prefix("--bikeboat-break="), {}) if a.begins_with("--bikeboat-break=") else {}
+		if fault.is_empty():
+			continue
+		var script: GDScript = main.combat.get_script()
+		for was: String in fault:
+			if not script.source_code.contains(was):
+				failed += 100                         # (not one of the counted lines)
+				print("BIKEBOAT FAIL: the made fault does not find its place: %s" % was)
+			script.source_code = script.source_code.replace(was, fault[was])
+		print("BIKEBOAT the made fault is in: %s" % (script.reload(true) == OK))
+
+
+## `peer` stands on a bus's roof while it gathers speed. High over the map and with no weight, on a straight
+## line: nothing but the bus itself is there to meet them. The guest's has the host at its wheel.
 func _bus(tag: String, peer: int) -> void:
 	await _well(peer)
 	await _well(1)
 	var bus: Node3D = main.spawn_entity({"id": "base:bus", "xform": Transform3D(Basis(), Vector3(0, 300, -600)), "transient": true})
 	bus.gravity_scale = 0.0
 	await get_tree().physics_frame
+	await get_tree().physics_frame
 	if peer == 1:
-		me.teleport(bus.global_transform * IN_BUS)
+		me.teleport(bus.global_transform * ON_BUS)
+		var space := bus.get_world_3d().direct_space_state
+		var box: AABB = bus.get_meta("inside")
+		var free := 0
+		for ix in 7:
+			for iy in 9:
+				for iz in 17:
+					var q := PhysicsPointQueryParameters3D.new()
+					q.position = bus.global_transform * (box.position + box.size * Vector3(ix / 6.0, iy / 8.0, iz / 16.0))
+					free += int(not space.intersect_point(q).any(func(h): return h["collider"] == bus))
+		_check(free == 0, "B13 a bus is solid where its riders are drawn: %d of 1071 points there are free (any: somebody may be able to stand in it, and that wants a line here)" % free)
 	else:
 		me.teleport(bus.global_transform * Vector3(-3.0, 1.0, 4.0))
 		me.pending_vehicle = bus
 		bus.rpc_id(1, "request_enter")
-		_stand_in.rpc_id(peer, String(bus.name))
+		_stand_on.rpc_id(peer, String(bus.name))
 	var p: Node3D = main.players.get_node_or_null(str(peer))
-	await _until(func(): return p.aboard == String(bus.name), 15.0)
+	var there := func() -> bool:
+		var at: Vector3 = bus.global_transform.affine_inverse() * p.global_position
+		return absf(at.x) < 1.25 and absf(at.z) < 5.4 and at.y > 2.9 and at.y < 3.4
+	await _until(there, 15.0)
 	await _wait(1.0)
-	var on: bool = p.aboard == String(bus.name)
+	var on: bool = there.call()
 	var wheel := int(bus.driver_id)
 	var had: float = main.combat.health_of(peer)
 	var least := had
@@ -286,10 +322,10 @@ func _bus(tag: String, peer: int) -> void:
 		bus.angular_velocity = Vector3.ZERO
 		least = minf(least, main.combat.health_of(peer))
 		down = down or str(p.stance) == "bail"
-	var after: bool = p.aboard == String(bus.name)
-	_check(on and after and wheel == (0 if peer == 1 else 1) and _hits.is_empty() and least >= had and not down,
-		"%s the %s standing in a bus (%s at its wheel) that gathers speed to %.1f m/s: aboard before %s, after %s, run over %d times, thrown down %s, health %.0f, at the least %.0f" % [
-		tag, "host" if peer == 1 else "guest", "nobody" if wheel == 0 else "the host" if wheel == 1 else "the guest", bus.linear_velocity.length(), on, after, _hits.size(), down, had, least])
+	var end: Vector3 = bus.global_transform.affine_inverse() * p.global_position
+	_check(on and there.call() and wheel == (0 if peer == 1 else 1) and _hits.is_empty() and least >= had and not down,
+		"%s the %s on the roof of a bus (%s at its wheel) that gathers speed to %.1f m/s: on it before %s, after it at %s in the bus's space, run over %d times, thrown down %s, health %.0f, at the least %.0f" % [
+		tag, "host" if peer == 1 else "guest", "nobody" if wheel == 0 else "the host" if wheel == 1 else "the guest", bus.linear_velocity.length(), on, end.snapped(Vector3.ONE * 0.01), _hits.size(), down, had, least])
 	if me.vehicle == bus:
 		me._use()
 		await _wait(0.5)
@@ -356,15 +392,16 @@ func _stand_aboard(at: Vector3) -> void:
 
 
 @rpc("authority", "reliable")
-func _stand_in(bus: String) -> void:
+func _stand_on(bus: String) -> void:
+	var at := Vector3.INF
 	for i in 10:
 		for b in get_tree().get_nodes_in_group("walkable"):
-			if String(b.name) == bus and me.aboard != bus:
-				me.teleport(b.global_transform * IN_BUS)
+			if String(b.name) == bus:
+				at = b.global_transform.affine_inverse() * me.global_position
+				if absf(at.x) > 1.25 or absf(at.z) > 5.4 or absf(at.y - ON_BUS.y) > 0.3:
+					me.teleport(b.global_transform * ON_BUS)
 		await _wait(0.5)
-		if me.aboard == bus:
-			break
-	print("BIKEBOAT guest: aboard '%s', asked into '%s'" % [me.aboard, bus])
+	print("BIKEBOAT guest: asked onto the roof of '%s', at %s in its space" % [bus, at.snapped(Vector3.ONE * 0.01)])
 
 
 @rpc("authority", "reliable")
@@ -496,7 +533,7 @@ func _check(ok: bool, what: String) -> void:
 
 
 func _end() -> void:
-	var want := 12 if OS.get_cmdline_user_args().has("--bikeboat-solo") else 16
+	var want := 13 if OS.get_cmdline_user_args().has("--bikeboat-solo") else 17
 	if checks != want:
 		failed += 1
 		print("BIKEBOAT FAIL: %d verdicts, %d expected (a step did not run)" % [checks, want])
