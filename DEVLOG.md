@@ -86108,6 +86108,35 @@ Nothing was wrong with the ground. The walls stand on their bank by design, and 
 - The boat's edge at the west and south edges (`perimeter.json`).
 - The pictures of the west end from the PC.
 
+## Iteration 1047 (2026-12-23 19:38): The lag report says where a long frame went when it was not the physics steps
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.938
+
+**What a player sees.** Nothing in play. In the copied lag report, each of the worst long frames now ends with where its time went:
+its scripts and what they put off, the drawing, the physics steps, and what is left (the display, the system). It also says how many
+pipelines the renderer made in that frame, those a draw had to wait for apart from those made ahead, and whether the
+walkers' map was joined up again.
+
+**Why.** At Oxgate's mall on the Windows PC (0.1.913) frames of 404 ms and 2,438 ms had short steps and 3 to 62 ms of block work, and the report
+could not say what the rest was. Godot counts what is needed; the report did not print it.
+
+**Changed.** `core/lag_recorder.gd`: one more column, `frame_parts`, on a long frame's row, after the others. A moment's line in the
+copied report may now be 1,100 letters long, not 640: with the new sentence it was cut off. `tools/lag_recorder.gd`: L20.
+`tools/lag_report.py` reads the column, also in a day's file an older build began, and prints the five longest frames' parts.
+
+**Verified.** `tools/lag_recorder.gd`, 20 lines, all ok. L20: a frame held 90 ms by a script says 99 ms of scripts and 0 of drawing;
+one held 90 ms as it is drawn says 1 and 93; both say the walkers' map was joined again. The made fault `--lagrec-break=rest` (not said, as before): L20 FAILS.
+The recorder's own time in a step stays about 2 us (L15). `LOAD fixed=311 roaming=77`, exit 0.
+
+**Not verified.** On Windows, and with a window: the checks run with none, where nothing is drawn, so L20 gives the renderer's two signals by
+hand. That the pipeline counts rise there is not shown. Which of these parts the mall's frames were is not known until one is recorded with this build.
+
+**A check that changed.** L10 fills files of 12,000 bytes, not 6,000, because a row is longer; it still wants all 30 rows back in 2 or more parts
+with the oldest file gone (neither stricter nor looser). L15 is as it was.
+
+**Backlog.** Read the next lag report from Oxgate's mall and name the part. If it is pipelines: draw a square's new materials once out of sight before the square is shown.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

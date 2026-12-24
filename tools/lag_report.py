@@ -41,7 +41,7 @@ STEPS = ["steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst
 
 # The recorder's newest columns in the order they came (core/lag_recorder.gd, COLUMNS): a day's file begun by
 # an older game keeps its header, and a newer game's rows in it are longer than it.
-LATER = ["usual", "since_s", "session", "district", "kept_city"] + STEPS
+LATER = ["usual", "since_s", "session", "district", "kept_city"] + STEPS + ["step_top", "frame_parts"]
 
 
 def read(paths):
@@ -74,7 +74,13 @@ def steps_lines(rows):
         w, ws = num(r.get("step_worst_ms")), num(r.get("step_worst_scripts_ms"))
         lines.append("  worst single step %.1f ms = scripts %.1f + engine %.1f, at %s (%s, %s), %d steps in the %s" % (
             w, ws, w - ws, r.get("time"), r.get("x"), r.get("z"), num(r.get("steps")), "frame" if r["kind"] == "hitch" else "second"))
-    return lines
+    return lines + parts_lines(rows)
+
+
+def parts_lines(rows):
+    """Where the longest frames went, over the rows that say (from 2026-12-23 on)."""
+    said = sorted((r for r in rows if r.get("frame_parts")), key=lambda r: -num(r.get("frame_ms")))[:5]
+    return ["  a %s ms frame at %s (%s, %s): %s" % (r.get("frame_ms"), r.get("time"), r.get("x"), r.get("z"), r["frame_parts"]) for r in said]
 
 
 def usual_of(r):

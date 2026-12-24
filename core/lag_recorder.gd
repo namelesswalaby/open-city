@@ -53,6 +53,16 @@ extends Node
 ## `step_worst_scripts_ms` (the scripts' part of that step). The report says them at the end of a
 ## place's line and of a moment's line. A row from before this has none, and its lines say nothing.
 ##
+## Where the rest of a long frame went (2026-12-23: 404 ms and 2,438 ms at Oxgate's mall on Windows, with short
+## steps and 3 to 62 ms of block work, and nothing to say what the rest was). `frame_parts`, on a hitch: the
+## frame's own scripts and what they put off (from this node's _process to the drawing), the drawing
+## (RenderingServer's frame_pre_draw to frame_post_draw), the steps, and what is left (waiting for the display,
+## the system). With them the pipelines the renderer made in the frame, those it drew with at once
+## apart from those made ahead (Godot's PIPELINE_COMPILATIONS counters), and how often the
+## walkers' map was joined up again (NavigationServer3D's count for the map, read once a frame: a function of ours handed
+## to its map_changed outlived the scripts and stopped the program as it quit). A game with no window draws nothing:
+## its scripts and drawing read 0 and their time is in what is left.
+##
 ## Only a player's game writes to user://logs/ (item 262: the night's test runs most likely filled
 ## walaby's file): a run started headless, or with any switch besides those a player's game has
 ## (main.plays_only()), keeps its rows in memory, unless a check gives it a folder of its own.
@@ -66,7 +76,7 @@ const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_sec
 const COLUMNS := ["time", "kind", "frame_ms", "fps", "version", "role", "map", "x", "y", "z", "in", "speed_kmh",
 	"process_ms", "physics_ms", "draw_calls", "objects", "nodes", "bodies_awake", "people_near", "cars_near",
 	"squares_waiting", "block_work", "squares_read", "lights", "memory_mb", "net_in_bps", "net_out_bps", "doing", "usual", "since_s", "session", "district", "kept_city",
-	"steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst_ms", "step_worst_scripts_ms", "step_top"]
+	"steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst_ms", "step_worst_scripts_ms", "step_top", "frame_parts"]
 ## The last of them, what a physics step was made of: new columns go after these, never between.
 const STEP_COLUMNS := ["steps", "steps_most", "step_scripts_ms", "step_engine_ms", "step_worst_ms", "step_worst_scripts_ms"]
 ## The groups whose bodies "bodies awake" counts (bodies_awake): every RigidBody3D the game moves is in one.
@@ -113,6 +123,11 @@ var _st_scripts := 0             # usec its scripts took (StepEnd writes it)
 var _f := [0, 0, 0, 0, 0]        # the frame in hand: steps, usec of their scripts, usec of the whole steps, the longest step, that step's scripts
 var _m := [0, 0, 0, 0, 0]        # the same, of the frame just measured (a hitch row's)
 var _s := [0, 0, 0, 0, 0, 0]     # the same over the second being measured (a slow row's), and the most steps in one frame of it
+var break_rest := false          # --lagrec-break=rest: what is outside the steps is not said, as before (L20 must FAIL)
+var _draw_from := 0              # usec the drawing of the frame in hand began
+var _r := [0, 0]                 # the frame in hand: usec of its scripts, usec of its drawing
+var _pipes := [0, 0, 0]          # so far: pipelines made at once for a draw, made ahead, and the walkers' map joined
+var _rest := [0, 0, 0, 0, 0, 0]  # the frame just measured: usec scripts, usec drawing, usec left over, maps joined, pipelines at once, ahead
 var session := ""                # this game's id, on every row it writes (item 346)
 var _played_usec := 0            # this session's time in a game
 var _worst_play_ms := 0.0        # its worst frame after the start (start_secs)
@@ -199,6 +214,9 @@ func setup(m: Node) -> void:
 	break_steps = args.has("--lagrec-break=steps")
 	break_said = args.has("--lagrec-break=said")
 	break_top = args.has("--lagrec-break=top")
+	break_rest = args.has("--lagrec-break=rest")
+	RenderingServer.frame_pre_draw.connect(_draw_begins)
+	RenderingServer.frame_post_draw.connect(_draw_ends)
 	process_physics_priority = -1000000      # (first in the step; StepEnd is last)
 	var tail := StepEnd.new()
 	tail.name = "StepEnd"
@@ -252,11 +270,51 @@ func _close_step(now: int) -> void:
 		_f[4] = _st_scripts
 
 
+func _draw_begins() -> void:
+	_draw_from = Time.get_ticks_usec()
+	_r[0] = _draw_from - _last
+
+
+func _draw_ends() -> void:
+	_r[1] = Time.get_ticks_usec() - _draw_from
+
+
+func _exit_tree() -> void:
+	if RenderingServer.frame_pre_draw.is_connected(_draw_begins):
+		RenderingServer.frame_pre_draw.disconnect(_draw_begins)
+		RenderingServer.frame_post_draw.disconnect(_draw_ends)
+
+
+## The frame just ended, outside its steps (`gap` its whole length, `steps` its steps' time, usec).
+func _close_rest(gap: int, steps: int) -> void:
+	var at_once := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) + int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_CANVAS))
+	var ahead := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH)) + int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE)) \
+		+ int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION))
+	_rest[0] = _r[0]; _rest[1] = _r[1]; _rest[2] = maxi(0, gap - steps - _r[0] - _r[1])
+	var joined := 0
+	if main is Node3D and (main as Node3D).is_inside_tree():
+		joined = NavigationServer3D.map_get_iteration_id((main as Node3D).get_world_3d().navigation_map)
+	_rest[3] = maxi(0, joined - _pipes[2])
+	_rest[4] = at_once - _pipes[0]; _rest[5] = ahead - _pipes[1]
+	_pipes[0] = at_once; _pipes[1] = ahead; _pipes[2] = joined
+	_r[0] = 0; _r[1] = 0
+
+
+## A long frame's parts in words, for its row and the report.
+func rest_words(steps: int) -> String:
+	if break_rest:
+		return ""
+	return "its scripts and what they put off %d ms, drawing %d ms (pipelines made: %d at once, %d ahead), physics steps %d ms, the rest (the display, the system) %d ms%s" % [
+		roundi(_rest[0] / 1000.0), roundi(_rest[1] / 1000.0), _rest[4], _rest[5], roundi(steps / 1000.0), roundi(_rest[2] / 1000.0),
+		"" if _rest[3] == 0 else "; the walkers' map was joined up again (%d)" % _rest[3]]
+
+
 func _process(_delta: float) -> void:
 	var t0 := Time.get_ticks_usec()
 	var gap := t0 - _last
 	_last = t0
 	_close_step(t0)
+	_close_rest(gap, _f[2])
 	var was := _m          # (the frame's steps are measured in every frame, in a game or not; the lists are swapped, none made)
 	_m = _f
 	_f = was
@@ -453,6 +511,7 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 		r["step_worst_ms"] = snappedf(st[3] / 1000.0, 0.01)
 		r["step_worst_scripts_ms"] = snappedf(st[4] / 1000.0, 0.01)
 	r["step_top"] = step_top if step_top != "" and Time.get_ticks_usec() - _top_at <= int(float(conf["top_keep"]) * 1000000.0) else ""
+	r["frame_parts"] = rest_words(int(_m[2])) if kind == "hitch" else ""
 	return r
 
 
@@ -462,15 +521,17 @@ static func steps_words(r: Dictionary) -> String:
 		return ""
 	var hitch := str(r.get("kind")) == "hitch"
 	var n := int(r.get("steps"))
+	var parts := str(r.get("frame_parts", ""))
+	parts = "" if parts == "" else " Where the frame went: %s." % parts
 	if n <= 0:
-		return "Physics steps: none in the %s." % ("frame" if hitch else "second")
+		return "Physics steps: none in the %s.%s" % ["frame" if hitch else "second", parts]
 	var worst := float(r.get("step_worst_ms", 0))
 	var worst_scripts := float(r.get("step_worst_scripts_ms", 0))
 	var top := str(r.get("step_top", ""))
-	return "Physics steps: %d in the %s, a step %.1f ms scripts + %.1f ms engine on average, the worst single step %.1f ms (%.1f scripts + %.1f engine).%s" % [
+	return "Physics steps: %d in the %s, a step %.1f ms scripts + %.1f ms engine on average, the worst single step %.1f ms (%.1f scripts + %.1f engine).%s%s" % [
 		n, "frame" if hitch else "second (the most in one frame %d)" % int(r.get("steps_most", 0)),
 		float(r.get("step_scripts_ms", 0)), float(r.get("step_engine_ms", 0)), worst, worst_scripts, worst - worst_scripts,
-		"" if top == "" else " The scripts of a step, the dearest first: %s." % top]
+		"" if top == "" else " The scripts of a step, the dearest first: %s." % top, parts]
 
 
 ## The same over a place's rows: the medians of a step's two parts, the worst single step, the most steps in one frame.
@@ -1035,7 +1096,7 @@ func _section(out: PackedStringArray, rows: Array, title: String, of: String, mo
 			line += " Doing: %s." % r.get("doing")
 		if steps_words(r) != "":
 			line += " " + steps_words(r)
-		out.append(BugReport.clean_text(line, 640, _words, false)[0])
+		out.append(BugReport.clean_text(line, 1100, _words, false)[0])
 
 
 static func _length_words(secs: float) -> String:

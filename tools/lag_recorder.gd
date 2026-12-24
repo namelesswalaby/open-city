@@ -32,6 +32,8 @@ extends Node
 ##   L19 a "heights" piece held 40 ms as it opens its kept file says so by part, and the city's work held 40 ms with no
 ##      piece done is named (until 2026-12-23 the one said only "heights 46" and the other nothing).
 ##      `--lagrec-break=parts` (neither named, as before): L19 FAILS.
+##   L20 a frame held 90 ms by a script and one held 90 ms as it is drawn say which it was, with the pipelines made and
+##      the walkers' map joined. `--lagrec-break=rest` (not said, as before): L20 FAILS.
 ## Ends LAGREC: PASS or FAIL (n). Made faults: `--lagrec-break` (nothing recorded: L2, L3, L5 FAIL),
 ## `--lagrec-break=tight` (every frame a hitch: L1 FAILS), `--lagrec-break=cost` (L4 FAILS),
 ## `--lagrec-break=places` (places ranked by their worst moment: L6 FAILS), `--lagrec-break=file`
@@ -65,7 +67,7 @@ extends Node
 ##      three as before): L16 FAILS.
 
 const Vehicle := preload("res://core/vehicle.gd")
-const CHECKS := 19
+const CHECKS := 20
 
 var main: Node
 var failed := 0
@@ -261,6 +263,7 @@ func run(m: Node) -> void:
 	_said(rec)
 	_late(rec)
 	_parts(rec)
+	await _rest(rec)
 	_end()
 
 
@@ -351,6 +354,54 @@ func _parts(rec: Node) -> void:
 	var rest := RegEx.create_from_string("the city's other work (\\d+)").search(other)
 	_check(got != null and int(got.get_string(1)) >= 40 and rest != null and int(rest.get_string(1)) >= 40,
 		"L19 a kept file 40 ms slow to open: '%s'; the city's work 40 ms slow with no piece: '%s'" % [heights, other])
+
+
+## L20 (2026-12-23, the mall on Windows: 404 and 2,438 ms with short steps): a long frame says where the time outside
+## its steps went. A frame held 90 ms in a script, then one held 90 ms as it is drawn; the walkers' map joined again.
+func _rest(rec: Node) -> void:
+	var said: Array = []
+	for held: String in ["scripts", "drawing"]:
+		var slow := SlowFrame.new()
+		slow.held = held
+		slow.process_priority = 1000000                   # (after every other script of the frame)
+		var region := NavigationServer3D.region_create()  # (a piece put on the walkers' map: it is joined up at the next step)
+		add_child(slow)
+		NavigationServer3D.region_set_map(region, main.get_world_3d().navigation_map)
+		while not slow.done:
+			await get_tree().process_frame
+		slow.free()
+		# (process_frame comes before any node's _process: the held frame is closed at the recorder's next one)
+		rec._process(0.0)
+		said.append(str(rec._row("hitch", 100.0, 10.0).get("frame_parts")))
+		NavigationServer3D.free_rid(region)
+	var ms := RegEx.create_from_string("put off (\\d+) ms, drawing (\\d+) ms \\(pipelines made: (\\d+) at once, (\\d+) ahead\\)")
+	var a := ms.search(said[0])
+	var b := ms.search(said[1])
+	var line := str(rec.steps_words({"kind": "hitch", "steps": 0, "frame_parts": said[1]}))
+	_check(a != null and int(a.get_string(1)) >= 85 and int(a.get_string(2)) < 60 and b != null and int(b.get_string(2)) >= 85 and int(b.get_string(1)) < 60 and line.contains(said[1]),
+		"L20 a frame held 90 ms by a script: '%s'; as it is drawn: '%s'; the report's line: '%s'" % [said[0], said[1], line])
+
+
+## One frame held 90 ms, by the last script in it or as it is drawn (L20). A run with no window draws nothing, so the
+## renderer's two signals are given here by hand; with a window they come by themselves.
+class SlowFrame extends Node:
+	var held := ""
+	var done := false
+
+	func _process(_delta: float) -> void:
+		if done:
+			return
+		done = true
+		if held == "scripts":
+			OS.delay_msec(90)
+		if DisplayServer.get_name() != "headless":
+			if held == "drawing":
+				RenderingServer.frame_pre_draw.connect(func() -> void: OS.delay_msec(90), CONNECT_ONE_SHOT)
+			return
+		RenderingServer.frame_pre_draw.emit()
+		if held == "drawing":
+			OS.delay_msec(90)
+		RenderingServer.frame_post_draw.emit()
 
 
 ## L15: what a physics step is made of, in the rows and in the report.
@@ -472,7 +523,7 @@ func _roll(rec: Node) -> void:
 		f.close()
 	var was := [rec.folder, rec.conf["file_bytes"], rec.conf["keep_files"], rec._today]
 	rec.folder = folder
-	rec.conf["file_bytes"] = 6000      # (a row is some 400 bytes: 30 rows make 2 or 3 parts, all kept)
+	rec.conf["file_bytes"] = 12000     # (a row is some 900 bytes with where its frame went: 30 rows make 2 or 3 parts, all kept)
 	rec.conf["keep_files"] = 4
 	rec._today = ""
 	var rows0: int = rec.rows
@@ -497,7 +548,7 @@ func _roll(rec: Node) -> void:
 	rec._part = 1
 	var parts := names.filter(func(n): return str(n).begins_with("lag_" + day))
 	var ok: bool = lines == 30 and parts.size() >= 2 and names.size() == 4 and not names.has("lag_2026-11-01.csv") and newest_kept and rec.rows - rows0 == 30
-	_check(ok, "L10 30 rows into files of at most 6000 bytes: %d of them in today's %d parts, the kept files %s (4 kept, the oldest gone), the newest row read back %s" % [lines, parts.size(), names, newest_kept])
+	_check(ok, "L10 30 rows into files of at most 12000 bytes: %d of them in today's %d parts, the kept files %s (4 kept, the oldest gone), the newest row read back %s" % [lines, parts.size(), names, newest_kept])
 	dir = DirAccess.open(folder)
 	for name in dir.get_files():
 		dir.remove(name)
@@ -523,7 +574,7 @@ func _made_file(rec: Node) -> void:
 	for m in made:
 		var line := PackedStringArray()
 		for key in cols:
-			var v = m.get(key, {"version": rec._version, "session": "made-earlier", "district": "", "role": "host", "map": "base:region", "usual": usual, "doing": ""}.get(key, "" if str(key).begins_with("step") else 0))
+			var v = m.get(key, {"version": rec._version, "session": "made-earlier", "district": "", "role": "host", "map": "base:region", "usual": usual, "doing": ""}.get(key, "" if str(key).begins_with("step") or key == "frame_parts" else 0))
 			line.append(str(v))
 		f.store_line(",".join(line))
 	f.close()
@@ -605,7 +656,7 @@ static func _lines_to(path: String, cols: Array, made: Array) -> void:
 	for m in made:
 		var line := PackedStringArray()
 		for key in cols:
-			line.append(str(m.get(key, {"role": "host", "map": "base:region", "y": 5, "in": "on foot", "usual": "nodes=40000", "doing": "", "district": ""}.get(key, "" if str(key).begins_with("step") else 0))))
+			line.append(str(m.get(key, {"role": "host", "map": "base:region", "y": 5, "in": "on foot", "usual": "nodes=40000", "doing": "", "district": ""}.get(key, "" if str(key).begins_with("step") or key == "frame_parts" else 0))))
 		f.store_line(",".join(line))
 	f.close()
 
