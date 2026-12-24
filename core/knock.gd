@@ -34,9 +34,15 @@ func _hear(e: Node) -> void:
 		_own.add_collision_exception_with(e)     # (a guest's own car passes light loose things, but looks for new ones every 15 steps only: core/vehicle.gd _step_aside. This one lies right before its nose)
 		_own._excepted.append(e)
 	if e is RigidBody3D and e.has_method("_on_touched"):
-		(func():
-			if is_instance_valid(e) and multiplayer.is_server():
-				e.body_shape_entered.connect(func(_rid, other, theirs, _ours): _met(e, other, theirs))).call_deferred()
+		_listen.call_deferred(e.get_instance_id())
+
+
+## By its number, not the car itself: one taken away in the step it came is gone by now, and a function left holding it makes the
+## engine print an error line before it can ask whether it is still there (tools/knock.gd K15).
+func _listen(id: int) -> void:
+	var e = instance_from_id(id)
+	if e != null and multiplayer.is_server():
+		e.body_shape_entered.connect(func(_rid, other, theirs, _ours): _met(e, other, theirs))
 
 
 ## A guest at the wheel: its own machine moves its car, and the host's word that a post is down comes a

@@ -16,7 +16,8 @@ extends Node
 ##   K6 a guest who joins with one already down sees it gone, and the loose one where the host has it;
 ##   K12 the loose one of every kind on the list is the thing itself, drawn and solid as its own model is, on the host and on a guest;
 ##   K13 with its model missing nothing is made: it stands, stops the car, and one error line names it;
-##   K9 a guest at the wheel knocks one down and drives on.
+##   K9 a guest at the wheel knocks one down and drives on;
+##   K15 a car put in and taken away again in the same frame leaves no error line (the engine's "Lambda capture ... was freed").
 ## Made faults: --knock-break=rule (everything stops the car, as until 2026-12-23), --knock-break=back (it stands again when its square is built again),
 ## --knock-break=box (the loose one is a stand-in box, as from 0.1.963 until this was found: K12), --knock-break=made (one is made for the kind with no model: K13);
 ## on the guest --knock-break=guest (its own car waits for the host's word against the post: K9).
@@ -30,13 +31,23 @@ var main: Node
 var city: Node
 var me: Node3D
 var failed := 0
+var ear := Ear.new()                   # counts the engine's error lines about a function left holding something that is gone
 var kind := "base:sign"
 var who := "KNOCK"
+
+
+class Ear extends Logger:
+	var heard: Array = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool, _error_type: int, _script_backtrace: Array) -> void:
+		if (code + " " + rationale).contains("Lambda capture"):
+			heard.append((code + " " + rationale).strip_edges().substr(0, 90))
 
 
 func run(m: Node) -> void:
 	main = m
 	city = m.city
+	OS.add_logger(ear)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--knock-kind="):
 			kind = a.get_slice("=", 1)
@@ -54,6 +65,7 @@ func run(m: Node) -> void:
 	var twin_def: Dictionary = Mods.defs.get(kind + Knock.LOOSE, {})
 	_say(Knock.kinds().has(kind) and float(rec.get("loose_at", 0.0)) > 0.5 and is_equal_approx(float(twin_def.get("mass", -1.0)), float(rec["mass"])),
 		"K0 %s: on the list, %.0f kg, comes loose at %.2f m/s, its loose twin %s kg" % [kind, rec.get("mass", 0.0), rec.get("loose_at", 0.0), twin_def.get("mass", "none:")])
+	await _there_and_gone()
 	if OS.get_cmdline_user_args().has("--knock-count"):
 		await _count()
 		return
@@ -286,10 +298,19 @@ func _guest_drives(to: Dictionary) -> void:
 	await _be(at - way * 18.0, to["square"])                     # (away from where it is put: the host moves a car off the asker)
 	await _wait(3.0)                                             # (and the host builds the ground there)
 	var start := _land(at - way * 6.6) + Vector3.UP * 0.6
-	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(Vector3.UP, atan2(way.x, way.z)), start))
-	await _wait(2.0)
-	var car = main.find_entity("base:sedan", start, 4.0)
-	if not _say(car != null, "K9 a car for the guest"):
+	# Asked again every 6 s: a request made before the host knows this guest has moved here is refused (100 m, core/main.gd guest_may), in silence.
+	var car: Node3D = null
+	var waited := 0.0
+	var asks := 0
+	while car == null and waited < 30.0:
+		if waited >= asks * 6.0:
+			asks += 1
+			main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(Vector3.UP, atan2(way.x, way.z)), start))
+		await _wait(0.5)
+		waited += 0.5
+		car = main.find_entity("base:sedan", start, 4.0)
+	await _wait(1.5)
+	if not _say(is_instance_valid(car), "K9 a car for the guest, after %.1f s, asked for %d time(s)" % [waited, asks]):
 		print("KNOCK guest note: cars here: %s, wanted at %s" % [main.entities.get_children().filter(func(e): return e.get("def_id") == "base:sedan").map(func(e): return e.global_position), start])
 		return
 	me.global_position = car.global_position + Vector3.UP.cross(way) * 2.2 + Vector3.UP * 0.4
@@ -593,6 +614,31 @@ func _own_shape(e: Node, id: String, where: String) -> void:
 			solid = (c.shape as BoxShape3D).size
 	_say(want[1] > 0 and solid.distance_to(want[0]) < 0.02 and got[0].distance_to(want[0]) < 0.02 and got[1] == want[1],
 		"K12 %s%s is the thing itself: solid %s m, drawn %s m with %d corners; its model %s m with %d" % [id, where, solid.snappedf(0.01), got[0].snappedf(0.01), got[1], want[0].snappedf(0.01), want[1]])
+
+
+## K15: a car put in and taken away in the same frame, each way it can go: put away in the step it came (queue_free), the same
+## from a timer's end (as a check that waits does it), and at once (free). First of all the run, because the engine may say its line only once.
+func _there_and_gone() -> void:
+	var rows: Array = []
+	for way in ["put away in the same step", "put away in the same step, after a wait", "freed at once"]:
+		var had: int = ear.heard.size()
+		if way.contains("wait"):
+			await _wait(0.1)
+		else:
+			await get_tree().physics_frame
+		var car: Node = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), me.global_position + Vector3(0, 40, 0)), "transient": true})
+		var came := car is RigidBody3D
+		if way == "freed at once":
+			car.free()
+		else:
+			car.queue_free()
+		for i in 5:
+			await get_tree().physics_frame
+			await get_tree().process_frame
+		rows.append("%s: %s, %d line(s)" % [way, "a car came" if came else "NO CAR", ear.heard.size() - had])
+		if not came:
+			ear.heard.append("no car was made")
+	_say(ear.heard.is_empty(), "K15 a car there and gone in one frame: %s %s" % ["; ".join(rows), ear.heard])
 
 
 ## K13: a kind whose model is not there: no loose one, no box; the thing stands and stops the car, and it is said once.
