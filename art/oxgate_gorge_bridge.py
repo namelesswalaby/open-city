@@ -409,8 +409,10 @@ def haunches(s, girders, solid=False):
         a, b = z - 0.20, z + 0.20
         for (x0, y0), (x1, y1) in zip(line, line[1:]):
             t = GIRD_BOT
-            s.quad([(x0, y0, b), (x1, y1, b), (x1, t, b), (x0, t, b)], "steel", (x0, x1), (0.1, 0.5))
-            s.quad([(x1, y1, a), (x0, y0, a), (x0, t, a), (x1, t, a)], "steel", (x1, x0), (0.1, 0.5))
+            for p, along in (([(x0, y0, b), (x1, y1, b), (x1, t, b), (x0, t, b)], (x0, x1)), ([(x1, y1, a), (x0, y0, a), (x0, t, a), (x1, t, a)], (x1, x0))):
+                uv = [s.spot("steel", m / STRIPS["steel"][1], h / STRIPS["steel"][2]) for m, h in zip((along[0], along[1], along[1], along[0]), (0.1, 0.1, 0.5, 0.5))]
+                keep = [k for k in range(4) if p[k] != p[(k + 1) % 4]]      # (three corners where the belly meets the girder's underside)
+                s.face([p[k] for k in keep], [uv[k] for k in keep])
             s.quad([(x0, y0, a), (x1, y1, a), (x1, y1, b), (x0, y0, b)], "steel", (x0, x1), (0.1, 0.5))
         if solid:
             s.hit((-97.0, -83.0), (25.9, GIRD_BOT), (a, b))
@@ -420,12 +422,12 @@ def haunches(s, girders, solid=False):
 def near(s):
     # Girders, the beams between them and the brackets under the walks
     for z in GIRDERS:
-        s.box((W_END + 6.0, E_END - 6.0), (GIRD_BOT, GIRD_TOP), (z - 0.20, z + 0.20), "web", "NSD", under="steel", solid=True)
+        s.box((W_END + 6.0, E_END - 6.0), (GIRD_BOT, GIRD_TOP), (z - 0.20, z + 0.20), "web", "NSUD", top="steel", under="steel", solid=True)      # (its top is under the slab; without it tools/land_solid.gd looks down into a hollow girder)
     haunches(s, GIRDERS, True)
     bays = 29
     for i in range(1, bays):
         x = W_END + 6.0 + i * (E_END - W_END - 12.0) / bays
-        s.box((x - 0.12, x + 0.12), (GIRD_BOT + 0.35, GIRD_BOT + 1.45), (GIRDERS[0], GIRDERS[-1]), "steel", "EWD")
+        s.box((x - 0.12, x + 0.12), (GIRD_BOT + 0.35, GIRD_BOT + 1.45), (GIRDERS[0], GIRDERS[-1]), "steel", "EWD", solid=True)
         for sg in (-1, 1):
             a, b, c = (x, GIRD_BOT + 0.40, sg * 8.80), (x, SLAB, sg * 10.85), (x, SLAB, sg * 8.80)
             e = 0.10
@@ -481,14 +483,15 @@ def near(s):
     s.box((W_END, W_END + 6.0), (15.40, SLAB - 0.02), (-10.90, 10.90), "stone", "NSED", fit=False, solid=True)
     for sg in (-1, 1):
         z = sorted((sg * 10.90, sg * 11.70))
-        s.box((W_END, W_END + 3.6), (17.60, 28.50), z, "stone", "NSEUD", top="cope", fit=False, solid=True)
+        s.box((W_END, W_END + 3.6), (17.60, 28.50), z, "stone", "SEUD" if sg > 0 else "NEUD",      # (its inner face is against the abutment)
+              top="cope", fit=False, solid=True)
     s.box((W_END + 0.4, W_END + 1.5), (28.50, 29.75), (11.20, 11.68), "steel", "NSEWU", solid=True)
     s.box((E_END - 6.0, E_END), (17.60, SLAB - 0.02), (-10.90, 10.90), "stone", "NSWD", fit=False, solid=True)
-    for a, top in ((3.4, 28.50), (5.0, 26.40)):
-        z = (-12.30, -10.90) if a < 4 else (-12.00, -10.90)
-        s.box((E_END - a, E_END), (17.60, top), z, "stone", "NWUD", top="cope", fit=False, solid=True)
+    for a, b, top, z in ((3.4, 0.0, 28.50, (-12.30, -10.90)), (5.0, 3.4, 26.40, (-12.00, -10.90))):      # (the lower step ends where the higher begins)
+        s.box((E_END - a, E_END - b), (17.60, top), z, "stone", "NWUD", top="cope", fit=False, solid=True)
     # The landing at the stair's head, level with the walk, and the wall along its open side
-    s.box((E_END, LAND_X), (26.40, WALK), (EDGE, STAIR_N), "stone", "SEUD", top="paving", fit=False, solid=True)
+    s.box((E_END, LAND_X), (26.40, WALK), (EDGE, STAIR_N), "stone", "EUD", top="paving", fit=False, solid=True)
+    s.box((E_END, STAIR_X), (26.40, WALK), (EDGE, STAIR_N), "stone", "S", fit=False)      # (its south face as far as the stair's own landing, which covers the rest)
     s.box((STAIR_X, LAND_X), (26.40, WALK), (STAIR_N, STAIR_S), "stone", "SEUWD", top="paving", fit=False, solid=True)
     s.box((E_END - 0.34, E_END), (26.40, WALK), (EDGE, STAIR_N), "stone", "NSWD", fit=False, solid=True)
     s.box((E_END - 0.34, E_END), (WALK, COPE), (EDGE, STAIR_N), "parapet", "NSEW")
