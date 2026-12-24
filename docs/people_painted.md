@@ -27,5 +27,11 @@ The sheet to look at first: `pictures/people/three_people_in_game_1.png`.
 ## To bring it to main
 Use a new branch name for the rebased copy. Keep main's `core/figure.gd` whole and put back only the two-line hook in `build()`. Send that one diff to the lead before pushing, then run the load check again.
 
+**The hitch at a body's first fall** (told by the chat that makes the mend, 2026-12-24 01:37; not on main then, look for `core/bodies.gd`): every kind of body goes through that one file, on another thread. These people need three things for it:
+1. `load_skin`'s reading (`core/painted_rig.gd`) as a function that gives arrays instead of meshes;
+2. two calls, `ask` and `now`;
+3. one line in `core/figure.gd`.
+Its check then counts them by itself. For today's people, without a window: 26 of 41 got their shape inside a physics step before, none with it, and a body comes 3 frames later, 8 at the longest.
+
 ## To take the pictures and numbers again
 `godot --path . --disable-vsync --audio-driver Dummy res://tools/person_row.tscn -- --solo --map=base:region --no-capture --look=stand,walk,sit,fall`, and `--look=crowd` in a run of its own.
