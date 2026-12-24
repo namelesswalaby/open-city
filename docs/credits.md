@@ -41,6 +41,14 @@ The game was directed by walaby and built with Claude (Anthropic's AI model) on 
   are used under the Pixabay Content License, which does not allow passing them on as files on their own.
   `mods/base/sounds/recordings.json` says where in its source each cut starts and the gain given to it:
 <!-- recordings: written by python3 tools/sound_files.py --write; do not edit by hand -->
+  - freesound_community, "bang crash" (Pixabay 103775), Pixabay Content License: `mods/base/sounds/crash_1.wav`
+  - dragon-studio, "car crash sound" (Pixabay 376882), Pixabay Content License: `mods/base/sounds/crash_2.wav`
+  - dragon-studio, "car crash sound effect" (Pixabay 376874), Pixabay Content License: `mods/base/sounds/crash_3.wav`
+  - dragon-studio, "glass breaking" (Pixabay 504033), Pixabay Content License: `mods/base/sounds/glass.wav`
+  - dragon-studio, "heartbeat sound" (Pixabay 372448), Pixabay Content License: `mods/base/sounds/heartbeat.wav`
+  - freesound_community, "dumbfounded pain" (Pixabay 102130), Pixabay Content License; a recording of a person's voice, published on Pixabay under that account's name: `mods/base/sounds/hurt.wav`
+  - freesound_community, "punch boxing 02wav" (Pixabay 14897), Pixabay Content License: `mods/base/sounds/punch.wav`
+  - universfield, "water splash 02" (Pixabay 352021), Pixabay Content License: `mods/base/sounds/splash.wav`
   - freesound_community, "concrete footsteps 1" (Pixabay 6265), Pixabay Content License: `mods/base/sounds/steps/step_asphalt_1.wav`, `mods/base/sounds/steps/step_asphalt_2.wav`, `mods/base/sounds/steps/step_asphalt_3.wav`, `mods/base/sounds/steps/step_asphalt_4.wav`
   - joentnt, "walk on grass 1" (Pixabay 291984), Pixabay Content License: `mods/base/sounds/steps/step_grass_4.wav`
   - freesound_community, "concrete footsteps" (Pixabay 6752), Pixabay Content License: `mods/base/sounds/steps/step_pavement_1.wav`, `mods/base/sounds/steps/step_pavement_2.wav`, `mods/base/sounds/steps/step_pavement_3.wav`, `mods/base/sounds/steps/step_pavement_4.wav`, `mods/base/sounds/steps/step_pavement_5.wav`, `mods/base/sounds/steps/step_pavement_6.wav`
@@ -204,13 +212,13 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/branches/branches_wood_1.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_wood_2.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_wood_3.wav`: `tools/make_branches_sounds.py`; synthesised
-- `mods/base/sounds/crash_1.wav`: `tools/make_car_sounds.py`; synthesised
-- `mods/base/sounds/crash_2.wav`: `tools/make_car_sounds.py`; synthesised
-- `mods/base/sounds/crash_3.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/crash_1.wav`: a recording, not made by a script: cut from "bang crash" by freesound_community (Pixabay 103775), Pixabay Content License
+- `mods/base/sounds/crash_2.wav`: a recording, not made by a script: cut from "car crash sound" by dragon-studio (Pixabay 376882), Pixabay Content License
+- `mods/base/sounds/crash_3.wav`: a recording, not made by a script: cut from "car crash sound effect" by dragon-studio (Pixabay 376874), Pixabay Content License
 - `mods/base/sounds/engine.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/explosion.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/fire.wav`: `tools/make_sounds.py`; synthesised
-- `mods/base/sounds/glass.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/glass.wav`: a recording, not made by a script: cut from "glass breaking" by dragon-studio (Pixabay 504033), Pixabay Content License
 - `mods/base/sounds/guitar/n1.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/guitar/n2.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/guitar/n3.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
@@ -219,10 +227,10 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/guitar/n6.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/guitar/n7.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/guitar/n8.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
-- `mods/base/sounds/heartbeat.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/heartbeat.wav`: a recording, not made by a script: cut from "heartbeat sound" by dragon-studio (Pixabay 372448), Pixabay Content License
 - `mods/base/sounds/home_hull_return.wav`: `tools/make_home_hull_sound.py`; synthesised
 - `mods/base/sounds/horn.wav`: `tools/make_car_sounds.py`; synthesised
-- `mods/base/sounds/hurt.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/hurt.wav`: a recording, not made by a script: cut from "dumbfounded pain" by freesound_community (Pixabay 102130), Pixabay Content License; a recording of a person's voice, published on Pixabay under that account's name
 - `mods/base/sounds/impacts/impact_asphalt_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
 - `mods/base/sounds/impacts/impact_asphalt_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
 - `mods/base/sounds/impacts/impact_asphalt_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
@@ -291,7 +299,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/place_river_wharf.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/police_v8.wav`: `tools/make_police_v8.py`; synthesised
 - `mods/base/sounds/power_fist.wav`: `tools/make_sounds.py`; synthesised
-- `mods/base/sounds/punch.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/punch.wav`: a recording, not made by a script: cut from "punch boxing 02wav" by freesound_community (Pixabay 14897), Pixabay Content License
 - `mods/base/sounds/quarry_belt.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
 - `mods/base/sounds/quarry_crusher.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
 - `mods/base/sounds/quarry_winch.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
@@ -310,7 +318,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/skateboard_roll.ogg`: `tools/make_skateboard_sounds.py`; synthesised
 - `mods/base/sounds/skid.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/smg.wav`: `tools/make_sounds.py`; synthesised
-- `mods/base/sounds/splash.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/splash.wav`: a recording, not made by a script: cut from "water splash 02" by universfield (Pixabay 352021), Pixabay Content License
 - `mods/base/sounds/steps/step_asphalt_1.wav`: a recording, not made by a script: cut from "concrete footsteps 1" by freesound_community (Pixabay 6265), Pixabay Content License
 - `mods/base/sounds/steps/step_asphalt_2.wav`: a recording, not made by a script: cut from "concrete footsteps 1" by freesound_community (Pixabay 6265), Pixabay Content License
 - `mods/base/sounds/steps/step_asphalt_3.wav`: a recording, not made by a script: cut from "concrete footsteps 1" by freesound_community (Pixabay 6265), Pixabay Content License
