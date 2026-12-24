@@ -1,0 +1,59 @@
+{
+  "model": "kit_water_lifeguard_chair",
+  "file": "mods/base/models/kit_water_lifeguard_chair.glb",
+  "bytes": 47776,
+  "blender": "5.3.0",
+  "built": "2026-12-24",
+  "build_seconds": 0.14,
+  "triangles": 840,
+  "size_m": [
+    2.74,
+    2.22,
+    4.407
+  ],
+  "roles": [
+    "flag",
+    "paint_white",
+    "rescue_red",
+    "sign_panel",
+    "steel",
+    "worn_wood"
+  ],
+  "notes": "Oxgate lifeguard chair (`kit_water_lifeguard_chair`, zero on ground/coping, facing -Z water): 1.20 x 0.50 m seat at y = +2.00 m, 0.75 m back leaning 12 deg with blank 0.90 x 0.30 m `sign_panel`, two flat arms, 1.20 x 0.40 m footboard at y = +1.55 m, four 8-deg splayed square legs to y = -0.80 m with two cross braces a side, white paint worn to wood on seat/footboard/steps, five 0.70 m steps (0.31 m up, 0.28 m out) with 0.95 m outer rail to a 0.70 x 0.60 m landing at y = +1.55 m (>= 0.84 m clear passage onto footboard), 3.60 m round pole with 0.60 x 0.40 m `flag`, and 0.70 m rounded red rescue can.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_lifeguard_chair",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 648,
+      "roles": [
+        "paint_white",
+        "worn_wood",
+        "sign_panel",
+        "steel",
+        "flag",
+        "rescue_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 192,
+      "roles": [
+        "paint_white"
+      ]
+    }
+  ]
+}
