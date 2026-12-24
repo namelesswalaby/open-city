@@ -89062,6 +89062,40 @@ height counted twice, so now and then it finds none.
 
 **Backlog**: nothing new.
 
+## Iteration 1141 (2026-12-24 02:03): The driving HUD names a helicopter's radio buttons again on a pad, and the check of its turn is stricter
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1004
+
+**What a player now sees.** On a pad, once the turn of the nose is moved off the bumpers in the controls, the driving HUD names the buttons that work the helicopter's radio again. It named none in any helicopter, whatever the player had moved. Buttons moved by the player are named as moved, in every vehicle. The control list says what the turn does at speed: it leans to stop the slide. It said "no bank", and that is true on the spot only. Nothing about how a helicopter flies is changed.
+
+**Codex's review of the turn (staging/codex_sherry/e2c3895fa.md), point by point.**
+- It banks when it turns at speed: true. It leans to stop its slide, as it does hands off, and by no more than its own file's bank. The words are mended, and K14 now judges the bank.
+- A jump of the guest's nose after the key is let go was missed: true, mended. Every step of the 3 s after is looked at, and a made fault jumps it 10 degrees there and back.
+- The check in forward flight let most of the turn go: true, mended. It asked for 15 degrees. It now asks for four fifths of what the hover gives.
+- Two faults in one run: true, mended. The sweep makes one fault a run; the others were run by hand, below.
+- The radio's button is hidden after a rebinding: true, mended, as above.
+
+**From Codex's review of the double turn (staging/codex_sherry/529482495.md).** K16 let the turn lose half its strength, and asked about one pair of keys: true, mended. Both pairs are asked, within a tenth either way. The other point there, a vehicle whose file says `"bike": null`, is not mended here: it is in hand on its own.
+
+**What changed.** `core/drive_hud.gd`, the words in `mods/base/controls/default.json`, made faults in `core/vehicle.gd`, and the check, `tools/heli_keys.gd`.
+
+**Checks changed.** All stricter: K14, K16, G3 and G4 of `helikeys` and `helikeys_guest`. K17 is new: the HUD names a button for the dial only where one works, as shipped, with the turn moved and with the dial moved.
+
+**Verified.**
+- The host's half: HELIKEYS: PASS (run 5385bea8f2, on main b3e6e4b61).
+- The guest's half, over the network on this machine: HELIKEYS: PASS (run 34c226c9e2, on main b3e6e4b61).
+- K17's fault, the button hidden in every helicopter as it was: HELIKEYS: FAIL (2) (run bf762a18bb, made fault --helikeys-break=prompt).
+- K14's fault: HELIKEYS: FAIL (3) (run 3957d6437a, made fault --helikeys-break=weak).
+- K16's two faults: HELIKEYS: FAIL (2) (run 8c41b916cb, made fault --helikeys-break=half); HELIKEYS: FAIL (2) (run 65f810ffa0, made fault --helikeys-break=double).
+- No turn at all: HELIKEYS: FAIL (7) (run 2438f92fb8, made fault --helikeys-break=yaw).
+- The guest's nose jumping after the key is let go: HELIKEYS FAIL: FAIL (run f9ccae0ec5, made fault --helikeys-break=jump).
+- The driving HUD in the other vehicles: DRIVEHUD: PASS (15 verdicts, 0 failed) (run a931c872fb).
+- The load check on this main: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run a52c9aad5e).
+
+**Not verified.** A real pad: the check presses the buttons by script. On screen. On Windows. The two keys held together by a guest: the guest's half asks about one at a time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

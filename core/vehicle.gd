@@ -3070,8 +3070,12 @@ func _hover(pitch: float, roll: float) -> void:
 	# The pedals turn it on the spot; the faster it flies, the more it turns by banking instead.
 	# With the yaw keys as well it is still one pair of pedals: together no harder than either alone (Gemini, 2026-12-23).
 	var pedals := roll / (1.0 + absf(vf) / 15.0) + in_yaw
-	if not _yaw_double:
+	if _yaw_fault != "double":
 		pedals = clampf(pedals, -1.0, 1.0)
+	if _yaw_fault == "half" and absf(roll) > 0.05 and absf(in_yaw) > 0.05:
+		pedals *= 0.5
+	if _yaw_fault == "weak":
+		pedals /= 1.0 + absf(vf) / 15.0
 	acc.y = pedals * float(yaw[0]) - w.y * float(yaw[1])
 	if has_lost("tail_rotor"):
 		acc.y += 4.0
@@ -3083,7 +3087,12 @@ func _hover(pitch: float, roll: float) -> void:
 ## its skid solids both bear on the ground and fight: the body was told 0.13 m/s and 0.14 rad/s
 ## every step and crept some 2 cm/s, never asleep. Nearly still, on ground that is itself
 ## still (not a bus's roof, a boat), it is held still. A knock over SETTLE_BELOW gets through.
-static var _yaw_double := OS.get_cmdline_user_args().has("--helikeys-break=double")     # (made fault, tools/heli_keys.gd K16: the two turns added up)
+static var _yaw_fault := _yaw_fault_asked()     # (made faults, tools/heli_keys.gd: "double" the two turns added up and "half" half of them, K16; "weak" the yaw weaker the faster it flies, K14)
+static func _yaw_fault_asked() -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--helikeys-break="):
+			return a.get_slice("=", 1)
+	return ""
 const SETTLE_BELOW := 0.4         # m/s, and rad/s
 var settle_parked := true         # (off: as before item 356, for tools/heli_still.gd --helistill-break)
 

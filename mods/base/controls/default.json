@@ -258,7 +258,7 @@
       { "what": "climb, descend (let go: it holds its height)", "keys": "[Space] [Ctrl]", "pad": "{rt} {lt}", "actions": ["heli_up", "heli_down"] },
       { "what": "nose down and fly forward, nose up and back", "keys": "[W] [S]", "pad": "{ls}", "actions": ["heli_nose_down", "heli_nose_up"] },
       { "what": "turn (it banks as it turns)", "keys": "[A] [D]", "pad": "{ls}", "actions": ["heli_left", "heli_right"] },
-      { "what": "turn the nose on the spot (no bank)", "keys": "[Left] [Right]", "pad": "{lb} {rb}", "actions": ["heli_yaw_left", "heli_yaw_right"] },
+      { "what": "turn the nose on the spot (at speed it leans to stop the slide)", "keys": "[Left] [Right]", "pad": "{lb} {rb}", "actions": ["heli_yaw_left", "heli_yaw_right"] },
       { "what": "radio dial", "keys": "[,] [.]", "actions": ["radio_prev", "radio_next"] }
     ] },
     "places": { "order": 55, "title": "Homes, the metro, the mill", "rows": [

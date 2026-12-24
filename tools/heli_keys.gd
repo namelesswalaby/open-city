@@ -26,20 +26,31 @@ extends Node
 ##   K12 foot    on foot, Ctrl crouches
 ##   K13 yaw     (card Q5) in a hover, each of the Left and Right arrow keys and the pad's LB and RB held 3 s:
 ##               it turns that way at least 60 degrees, banks under 5 and drifts under 3 m
-##   K14 yaw     the same in forward flight (Left key, then RB): the nose turns at least 15 degrees
-##   K16 both    in a hover, A and the Left key held together 3 s turn it no further than the Left key alone (a
-##               tenth more at most): the two were added up, twice the turning speed (Gemini, 2026-12-23)
+##   K14 yaw     the same in forward flight (Left key, then RB): the nose turns at least four fifths as far as in
+##               the hover, and it banks no more than its file's "bank" and 3 degrees (it asked for 15 degrees of
+##               139 and judged no bank; Codex, 2026-12-23). It does bank: turned across its way it slides, and
+##               leans to stop that, as it does hands off
+##   K16 both    in a hover, A and the Left key held together 3 s, then D and the Right key, turn it as far as that
+##               arrow key alone, within a tenth: the two were added up, twice the turning speed (Gemini, 2026-12-23)
 ##   K15 dial    in the helicopter LB and RB leave the station alone; the full stop and comma keys change it
+##   K17 prompt  on a pad the driving HUD names a button for the dial only when one works there: none as shipped, the
+##               bumpers once the yaw is moved off them, the new ones once the dial is moved
 ##     ... --helikeys-break=yaw                  the yaw is not passed on: K13 and K14 must FAIL
+##     ... --helikeys-break=prompt               no button is ever named in a helicopter: K17 must FAIL
 ##     ... --helikeys-break=double               the two turns added up with no limit: K16 must FAIL
+##     ... --helikeys-break=half                 the two together turn it half as hard: K16 must FAIL
+##     ... --helikeys-break=weak                 the yaw weaker the faster it flies: K14 must FAIL
 ## With a guest (both copies with --helikeys-guest instead of --helikeys):
 ##     -- --host --helikeys-guest --port=N       and  -- --join=127.0.0.1 --helikeys-guest --port=N
 ## the host puts a helicopter out, the guest flies it up by its own keys and holds the Left key, then RB, 3 s each:
 ##   G1, G2      the host's helicopter turned by the guest's own angle within 5 degrees, at least 60
-##   G3, G4      the guest's view and nose never jumped back, and its copy never snapped to the host's
+##   G3, G4      the guest's view and nose never jumped back, its nose came back less than 3 degrees from its furthest
+##               while the key was held and for 3 s after, and its copy never snapped to the host's
 ## The guest ends HELIKEYS guest: PASS or FAIL. --helikeys-break=yaw on the guest: the yaw never leaves it, must FAIL.
+## --helikeys-break=jump on the guest: its nose jumps 10 degrees back and forth again after the key is let go, must FAIL.
 ## Ends HELIKEYS: PASS or HELIKEYS: FAIL (n).
 
+const Controls := preload("res://core/controls.gd")
 const RUNWAY_Z := -400.0
 const RUNWAY_EAST := 2238.0
 
@@ -352,7 +363,7 @@ func _yaw_held(input: Array, forward: bool, left: bool) -> Dictionary:
 	var from: Vector3 = craft.global_position
 	var was := _heading()
 	var view: float = me.rotation.y
-	var out := {"turned": 0.0, "bank": 0.0, "drift": 0.0, "back": 0.0, "view_back": 0.0, "view": 0.0}
+	var out := {"turned": 0.0, "bank": 0.0, "drift": 0.0, "back": 0.0, "view_back": 0.0, "view": 0.0, "far": 0.0, "lost": 0.0}
 	var way := 1.0 if left else -1.0
 	if input[0] == "pad":
 		_button(input[1], true)
@@ -373,6 +384,8 @@ func _yaw_held(input: Array, forward: bool, left: bool) -> Dictionary:
 		out["turned"] += step
 		out["view"] += view_step
 		out["back"] = maxf(out["back"], -step * way)
+		out["far"] = maxf(out["far"], out["turned"] * way)
+		out["lost"] = maxf(out["lost"], out["far"] - out["turned"] * way)
 		out["view_back"] = maxf(out["view_back"], -view_step * way)
 		out["bank"] = maxf(out["bank"], absf(_bank()))
 		var off: Vector3 = craft.global_position - from
@@ -394,29 +407,33 @@ const YAWS := [["the Left key", ["key", KEY_LEFT], true], ["the Right key", ["ke
 
 func _yaw() -> void:
 	await _wait(5.0)
-	var alone := 0.0
+	var alone := {}                 # what turned it -> how far, in a hover
 	for y in YAWS:
 		await _wait(5.0)           # (to a hover)
 		var o: Dictionary = await _yaw_held(y[1], false, y[2])
 		var turned: float = o["turned"] * (1.0 if y[2] else -1.0)
-		if y == YAWS[0]:
-			alone = turned
+		alone[y[0]] = turned
 		_check("K13 %s held 3 s in a hover: it turned %.0f degrees %s (at least 60), banked %.1f (under 5), drifted %.1f m (under 3)" % [
 				y[0], rad_to_deg(turned), "left" if y[2] else "right", rad_to_deg(o["bank"]), o["drift"]],
 			turned > deg_to_rad(60.0) and o["bank"] < deg_to_rad(5.0) and o["drift"] < 3.0)
-	await _wait(5.0)
-	var both: Dictionary = await _yaw_held(["key", KEY_LEFT, KEY_A], false, true)
-	_check("K16 A and the Left key held 3 s together in a hover: it turned %.0f degrees left, the Left key alone %.0f (a tenth more at most)" % [
-			rad_to_deg(both["turned"]), rad_to_deg(alone)], both["turned"] > deg_to_rad(60.0) and both["turned"] <= alone * 1.1)
+	for pair in [["A", KEY_LEFT, KEY_A, YAWS[0]], ["D", KEY_RIGHT, KEY_D, YAWS[1]]]:
+		await _wait(5.0)
+		var y: Array = pair[3]
+		var both: Dictionary = await _yaw_held(["key", pair[1], pair[2]], false, y[2])
+		var turned: float = both["turned"] * (1.0 if y[2] else -1.0)
+		_check("K16 %s and %s held 3 s together in a hover: it turned %.0f degrees %s, %s alone %.0f (within a tenth)" % [
+				pair[0], y[0], rad_to_deg(turned), "left" if y[2] else "right", y[0], rad_to_deg(alone[y[0]])],
+			turned > deg_to_rad(60.0) and absf(turned - alone[y[0]]) <= alone[y[0]] * 0.1)
 	for y in [YAWS[0], YAWS[3]]:
 		await _wait(9.0)           # (to a hover: the turn before left it flying backward)
 		await _hold([KEY_W], 6.0)
 		var fast := _ahead_speed()
 		var o: Dictionary = await _yaw_held(y[1], true, y[2])
 		var turned: float = o["turned"] * (1.0 if y[2] else -1.0)
-		_check("K14 %s held 3 s at %.0f m/s forward (at least 12): the nose turned %.0f degrees %s (at least 15)" % [
-				y[0], fast, rad_to_deg(turned), "left" if y[2] else "right"],
-			fast > 12.0 and turned > deg_to_rad(15.0))
+		var most: float = float(craft.fly["rotor"].get("bank", 0.35))
+		_check("K14 %s held 3 s at %.0f m/s forward (at least 12): the nose turned %.0f degrees %s (at least four fifths of the %.0f in a hover), banked %.1f (%.1f at most)" % [
+				y[0], fast, rad_to_deg(turned), "left" if y[2] else "right", rad_to_deg(alone[y[0]]), rad_to_deg(o["bank"]), rad_to_deg(most) + 3.0],
+			fast > 12.0 and turned > alone[y[0]] * 0.8 and o["bank"] < most + deg_to_rad(3.0))
 	await _wait(6.0)
 
 
@@ -437,6 +454,37 @@ func _dial() -> void:
 		keys.append(before != main.radio.station_of(craft))
 	_check("K15 in the helicopter RB and LB left the station alone: %s; the full stop and comma keys changed it: %s" % [seen, keys],
 		seen == [true, true] and keys == [true, true])
+	await _prompt()
+
+
+## What the HUD names for the dial on a pad, and whether RB and the D-pad's right side change the station.
+func _prompt() -> void:
+	var kept: bool = Controls.keep_user
+	var was: Dictionary = Controls.user.duplicate(true)
+	Controls.keep_user = false       # (nothing of this is written to the player's own file)
+	for step in [["as shipped", {}, false, false, false],
+			["the yaw moved to the D-pad", {"heli_yaw_left": ["left"], "heli_yaw_right": ["right"]}, true, true, false],
+			["the dial moved to the D-pad", {"radio_prev": ["left"], "radio_next": ["right"]}, true, false, true]]:
+		Controls.reset()
+		for a in step[1]:
+			Controls.rebind(a, "pad", step[1][a])
+		var changed: Array = []
+		for b in [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_RIGHT]:
+			var before: String = main.radio.station_of(craft)
+			_button(b, true)
+			await _wait(0.3)
+			_button(b, false)
+			await _wait(0.6)
+			changed.append(before != main.radio.station_of(craft))
+		var named := str(main.drive_hud.read.get("key", ""))
+		_check("K17 on a pad, %s: the HUD names '%s' for the dial (a button named: %s wanted); RB and the D-pad's right side change the station: %s (%s wanted)" % [
+				step[0], named, step[2], changed, [step[3], step[4]]],
+			Controls.pad and (named != "") == step[2] and changed == [step[3], step[4]] and (step[0] != "the dial moved to the D-pad" or not named.contains("rb")))
+	Controls.reset()
+	for a in was:
+		Controls.user[a] = was[a]
+		Controls._bind(a)
+	Controls.keep_user = kept
 
 
 ## The host's half with a guest: a helicopter for them, and how far it turns here.
@@ -516,15 +564,26 @@ func _guest_half() -> void:
 			await _wait(0.5)
 			var h := _heading()
 			var o: Dictionary = await _yaw_held(y[1], false, y[2])
-			var end := _heading()
-			await _wait(3.0)       # (it stops turning, and both copies agree)
-			var all: float = o["turned"] + wrapf(_heading() - end, -PI, PI)
+			# 3 s more, every step of them looked at: it stops turning, and both copies agree.
+			var way := 1.0 if y[2] else -1.0
+			var all: float = o["turned"]
+			var far: float = o["far"]
+			var lost: float = o["lost"]
+			var was := _heading()
+			for s in 180:
+				if "--helikeys-break=jump" in OS.get_cmdline_user_args() and (s == 60 or s == 90):
+					craft.global_basis = Basis(Vector3.UP, deg_to_rad(-10.0 if s == 60 else 10.0) * way) * craft.global_basis
+				await get_tree().physics_frame
+				all += wrapf(_heading() - was, -PI, PI)
+				was = _heading()
+				far = maxf(far, all * way)
+				lost = maxf(lost, far - all * way)
 			_turn_ends.rpc_id(1, str(y[0]), all)
 			await _wait(0.5)
 			var snapped_by: int = craft.predict_stats["snaps"] - snaps
-			_check("G%d %s: the guest's nose turned %.0f degrees from %.0f, the view %.0f with it; the furthest back in one step: nose %.2f, view %.2f degrees (each under 1); snaps to the host %d" % [
-					i + 3, y[0], rad_to_deg(o["turned"]), rad_to_deg(h), rad_to_deg(o["view"]), rad_to_deg(o["back"]), rad_to_deg(o["view_back"]), snapped_by],
-				absf(o["turned"]) > deg_to_rad(60.0) and absf(o["view"]) > deg_to_rad(45.0) and o["back"] < deg_to_rad(1.0) and o["view_back"] < deg_to_rad(1.0) and snapped_by == 0)
+			_check("G%d %s: the guest's nose turned %.0f degrees from %.0f, the view %.0f with it; the furthest back in one step: nose %.2f, view %.2f degrees (each under 1); the most it came back from its furthest, held and for 3 s after, %.1f degrees (under 3); snaps to the host %d" % [
+					i + 3, y[0], rad_to_deg(o["turned"]), rad_to_deg(h), rad_to_deg(o["view"]), rad_to_deg(o["back"]), rad_to_deg(o["view_back"]), rad_to_deg(lost), snapped_by],
+				absf(o["turned"]) > deg_to_rad(60.0) and absf(o["view"]) > deg_to_rad(45.0) and o["back"] < deg_to_rad(1.0) and o["view_back"] < deg_to_rad(1.0) and lost < deg_to_rad(3.0) and snapped_by == 0)
 	_all_done.rpc_id(1)
 	print("HELIKEYS guest: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
 	await _wait(0.5)
