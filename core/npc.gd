@@ -3632,7 +3632,7 @@ func _go_down(by: int) -> void:
 		_die(by)
 		return
 	_call_helper()
-	_ask_left = float(BodyHealth.part("downed").get("ask_again", 1.0))
+	_ask_left = float(BodyHealth.part("downed").get("ask_again", 1.0)) * randf_range(0.5, 1.0)      # (many floored in one step do not all ask in one step)
 
 
 ## Lying downed: crawling for a while, bleeding, coming round once the pain is low enough. Host.
@@ -3686,6 +3686,8 @@ func help_up(_by: Node = null) -> bool:
 func _call_helper() -> void:
 	var within := float(BodyHealth.part("downed").get("friend_within", 25.0))
 	var officer := has_meta("police_unit") or str(def_id).contains("officer")
+	if party == "" and not officer:
+		return                         # (nobody here is theirs: nobody to look for. A fright ends a party, _party_over)
 	var best: Node3D = null
 	var best_d := within * within
 	for o in get_tree().get_nodes_in_group("npcs"):

@@ -295,14 +295,9 @@ func _host_partner() -> void:
 			var runs: Array = []
 			for i in 4:
 				runs.append(await _friend_back(nerve))
-			var near: Array = runs.filter(func(g: Dictionary) -> bool: return g.off <= 25.0)
-			var said := "a friend in the street (nerve %.2f), four times: ran from the shot %d, calm after %s s and %s m off, came back and had them up %d; helpers at once at most %d" % [nerve,
+			_say(runs.all(func(g: Dictionary) -> bool: return g.ran and g.most <= 1 and g.up == (g.kin and g.off <= 25.0)), "a friend in the street (nerve %.2f), four times: ran from the shot %d, calm after %s s and %s m off, still a friend by then %d, came back and had them up %d; helpers at once at most %d" % [nerve,
 				runs.filter(func(g: Dictionary) -> bool: return g.ran).size(), runs.map(func(g: Dictionary) -> float: return snappedf(g.calm, 0.1)), runs.map(func(g: Dictionary) -> int: return roundi(g.off)),
-				runs.filter(func(g: Dictionary) -> bool: return g.up).size(), runs.map(func(g: Dictionary) -> int: return g.most).max()]
-			if nerve > 0.9:          # (a bold one: calm soon, and still within "friend_within")
-				_say(near.size() >= 2 and runs.all(func(g: Dictionary) -> bool: return g.ran and g.most <= 1 and g.up == (g.off <= 25.0)), said + ": each who was within 25 m, and no other")
-			else:
-				print("BODYHEALTH      not judged: " + said)
+				runs.filter(func(g: Dictionary) -> bool: return g.kin).size(), runs.filter(func(g: Dictionary) -> bool: return g.up).size(), runs.map(func(g: Dictionary) -> int: return g.most).max()])
 		await _asking_costs()
 	Net.share("bodyhealth_done", true)
 	await _wait(1.0)
@@ -430,9 +425,10 @@ func _let_go(how: String) -> void:
 	await _clear([victim] + two)
 
 
-## Two friends in the street, one shot with the real shotgun, the shooter gone. The other runs from the shot. A bold one is
-## soon calm and still within "friend_within": back they come. One of middling nerve has mostly run further than that by
-## then and does not, which is printed and not judged. The one down has three times a person's health, or they would be dead by then.
+## Two friends in the street, one shot with the real shotgun, the shooter gone. The other runs from the shot, and a fright
+## ends a party for everybody in it (npc.gd _party_over): calm again, they are nobody's friend, and do not come back, however
+## near. Only one who still is a friend, and within "friend_within", would have them up. The one down has three times a
+## person's health, or they would be dead before the other is calm.
 func _friend_back(nerve: float) -> Dictionary:
 	_keep_up()
 	var hurt: Node3D = null
@@ -449,10 +445,11 @@ func _friend_back(nerve: float) -> Dictionary:
 		await _clear([hurt, friend])
 	me.global_position = Vector3(0, FLOOR + 0.05, 140)
 	if not is_instance_valid(hurt) or not hurt.downed:
-		return {"ran": false, "calm": 0.0, "off": 999.0, "up": false, "most": 0}
+		return {"ran": false, "calm": 0.0, "off": 999.0, "kin": false, "up": false, "most": 0}
 	var ran: bool = friend.scared > 0.0
 	var calm := -1.0
 	var off := 0.0
+	var kin := false
 	var most := 0
 	var t := 0.0
 	while t < 20.0 and (calm < 0.0 or t < calm + 8.0) and is_instance_valid(hurt) and not hurt.dead and hurt.downed:
@@ -462,9 +459,10 @@ func _friend_back(nerve: float) -> Dictionary:
 		if calm < 0.0 and friend.scared <= 0.0:
 			calm = t
 			off = friend.global_position.distance_to(hurt.global_position)
+			kin = friend.party != "" and friend.party == hurt.party
 	var up: bool = is_instance_valid(hurt) and hurt.helped == 1 and not hurt.dead
 	await _clear([hurt, friend])
-	return {"ran": ran, "calm": calm, "off": off, "up": up, "most": most}
+	return {"ran": ran, "calm": calm, "off": off, "kin": kin, "up": up, "most": most}
 
 
 ## No verdict: what one step of twelve people lying downed costs, with every one of them asking in it and with none.
@@ -485,14 +483,16 @@ func _asking_costs() -> void:
 		print("BODYHEALTH      what asking costs: nobody asks again here")
 		return
 	var took: Array = []
-	for asks in [false, true]:
+	for how in ["nobody asking", "strangers asking", "friends asking"]:
+		for who in lying:                    # (all of one party, and all of it lying there: each looks at everybody and finds nobody free)
+			who.party = "bh_dozen" if how == "friends asking" else ""
 		var from := Time.get_ticks_usec()
 		for go in 200:
 			for who in lying:
-				who._ask_left = 0.0 if asks else 100.0
+				who._ask_left = 100.0 if how == "nobody asking" else 0.0
 				who._downed_step(0.0)
 		took.append((Time.get_ticks_usec() - from) / 200.0)
-	print("BODYHEALTH      %d lying downed among %d people: one step of them all is %.0f millionths of a second with nobody asking, %.0f with every one asking in it (each does once a second)" % [lying.size(), get_tree().get_nodes_in_group("npcs").size(), took[0], took[1]])
+	print("BODYHEALTH      %d lying downed among %d people: a step of them all is %.0f millionths of a second with nobody asking, %.0f with every one a stranger who asks in it, %.0f with every one asking for friends in it (%.0f each; each asks once a second, not all in one step)" % [lying.size(), get_tree().get_nodes_in_group("npcs").size(), took[0], took[1], took[2], (took[2] - took[0]) / lying.size()])
 	await _clear(lying + street)
 
 
