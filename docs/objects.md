@@ -276,7 +276,9 @@ which the guest moves itself and the host follows. Added:
   the network's delay at every chair. The host's own player gets the same exception, so both feel the
   same. Heavier things stop a guest until the host slides them, which is slow anyway.
 - **Knocking a fixed thing loose** (built for the sign post, 2026-12-23: `core/knock.gd`; which kinds is
-  `mods/base/knocked/loose.json`). The host decides, in the car's touch, heard shape by shape. The thing leaves its block on every machine by
+  `mods/base/knocked/loose.json`). The host decides, in the car's touch, heard shape by shape. A car
+  is told of so many touches at once and no more (`"touches"`: 48 in `mods/base/rules/vehicle_damage.json`, or a number in
+  the vehicle's own file), and the ground under its belly takes its share first: too short a list, and it is not told of the post. The thing leaves its block on every machine by
   the table that breaks fences (`broken_things`, key `"cx,cz,n"`: the batch's copy is shrunk to
   nothing and its box taken off), and the host spawns its loose twin where it stood with the car's
   speed: an ordinary entity, so guests get it from the spawner and see a puppet. **The twin is not a

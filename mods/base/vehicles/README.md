@@ -94,10 +94,15 @@ The ones a new car changes first. Every one is optional: the default is used.
 | `sounds`, `sound_pitch`, `horn_pitch` | id, share | | its sound set ("Its sounds") |
 | `health` | | 300 | harm it takes before it burns |
 | `crash_from`, `crash_damage` | m/s, per m/s | 3.5, 12 | a crash harder than this hurts it, this much for each m/s over |
+| `touches` | | 48 (`rules/vehicle_damage.json`) | how many places at once it can be told it touches. The ground under its belly takes some of them; when they run out it may not be told of the post it stands against. A big, flat-bellied vehicle needs more. See below the table |
 | `crash_roll` | | none | how a hard side knock rolls it (`core/vehicle.gd`) |
 | `hud` | | | `{"needle_top_kmh": 200}`: the speed dial's top |
 | `doors` | | | how its doors swing open in a crash; copy the figure's car's |
 | `hidden` | true/false | false | true: not in the spawn menu (a thing only a map places) |
+
+**Is your vehicle's list of touches full?** From the game's folder, with your mod in it: `godot --headless --path . -- --host --knock
+--knock-alone --knock-survey=worst --map=base:region` (about four minutes). If the line `K16` names your vehicle as one that fills its
+list, run it again with `--touches=512` added, read the most it has there, and write about a third more in its file: `"touches": 64`.
 
 What the base cars have and a new car may keep as copied: `sink` (how it floods in water), `land_from`,
 `land_damage` (a hard landing), `wet_grip`, `handbrake`, `armour`, `burn`. `core/vehicle.gd` says each.
