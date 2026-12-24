@@ -9,7 +9,8 @@ plan's crossing, with the road's own deck on it.
       made in the tool (the map is built from it, not read): off (the kit 20 m along the road from the crossing: a water pier in
         the boats' 40 m), low (the deck 10 m under the plan's land: too little room for a boat), tilt (one place of the deck 0.5 m
         high: the road is not level on the kit), nofill (no fill at the kit's ends), short (the kit's half length taken as 130 m:
-        an abutment in front of the plan's bank top)
+        an abutment in front of the plan's bank top), pier (the river's plain deck's look, country_bridge with its piers every 44 m,
+        left first on the road over the kit, as on the scratch merge with R02: a bent of the road's own in the boats' channel)
       made in a copy of the map: stale (one deck place of the stored map 0.3 m off what this tool writes)
 
 tools/make_region.py reads it: decks() makes the road's places over the kit a deck, earthworks() is the fill at the kit's ends,
@@ -49,7 +50,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-TOOL_FAULTS = ("off", "low", "tilt", "nofill", "short")
+TOOL_FAULTS = ("off", "low", "tilt", "nofill", "short", "pier")
 MAP_FAULTS = ("stale",)
 
 CELL = 100.0
@@ -71,6 +72,8 @@ WATER_PIER, WATER_PIER_HALF = 35.0, 1.90           # the two water piers' middle
 LOWEST = -9.48                                     # the lowest steel within 20 m of zero: the river lamps' underside
 SLAB = 0.60                                        # the road's own deck slab under its top (core/ways.gd DECK_THICK)
 CHANNEL, CLEAR = 20.0, 7.5                         # no pier within 20 m of the water's middle; 7.5 m for a boat over it (PACK.md rule 8)
+PLAIN_DECK_LOOK = "country_bridge"                 # the river's own plain deck's look (tools/make_oxgate_bigriver.py DECK_LOOK, R02)
+BOAT_FILE = os.path.join(ROOT, "mods", "base", "vehicles", "motorboat.json")      # the boat the river's trip sails (base:motorboat)
 STATIONS = [-150.0, -120.0, -90.0, -60.0, -30.0, 0.0, 30.0, 60.0, 90.0, 120.0, 150.0]
 RAMP_LEAST = 20.0                                  # the road comes down off the kit to a corner at least this far past its end
 SHIFT = 20.0 if BREAK == "off" else 0.0
@@ -173,8 +176,15 @@ def decks(ways, land):
         near = lambda p: math.dist(p[:2], mid) <= HALF + 300.0         # (a road may have decks of its own elsewhere: they stay)
         w["run"] = deck_run(n, [list(p[:2]) if near(p) else list(p) for p in w["run"] if corner(p) or not near(p)], land)
         had = w.get("look")
-        w["look"] = [v for v in (had if isinstance(had, list) else [had] if isinstance(had, dict) else [])
-                     if not (isinstance(v, dict) and v.get("name") == LOOK_NAME and math.dist(v["within"][:2], mid) < 60.0)] + [look(n)]
+        had = had if isinstance(had, list) else [had] if isinstance(had, dict) else []
+        # (E, Windows 771) The kit's look first, and no other look of the road's centred on the crossing: the river's own plain deck
+        # (tools/make_oxgate_bigriver.py deck(), R02) leaves its look {"name": "country_bridge", "within": [-8700, 6350, 251]} on the
+        # road, which has piers every 44 m; first in the list it took the deck over the kit (core/districts.gd own_look: the first that
+        # takes a piece is its look) and stood a bent at each of the deck's places 30 m apart, one in the water's middle, where the
+        # boat trip stuck. The kit carries the road over the water: the plain deck's look goes with the plain deck's places.
+        w["look"] = [look(n)] + [v for v in had if not (isinstance(v, dict) and isinstance(v.get("within"), list) and math.dist(v["within"][:2], mid) < 60.0)]
+        if BREAK == "pier":
+            w["look"] = [{"name": PLAIN_DECK_LOOK, "within": [mid[0], mid[1], HALF + 101.0]}] + w["look"]     # (the made fault: as on the merge)
     return ways
 
 
@@ -250,6 +260,79 @@ metadata/deck_rail = true
 metadata/about = "Crossing %(n)d of Oxgate's ring (%(way)s over the big river, %(water)s m of water, %(banks)s m bank to bank): the bridge kit's 300 m deck truss, all the road does not draw. The road wears the look country_kit_bridge over it, with no rail or piers of its own, so the kit's railings keep a car on the deck."
 """ % {"kit": KIT, "n": n, "title": "%s bridge" % CROSSINGS[n]["way"], "basis": basis, "bx": round(mid[0] - cx, 2), "bz": round(mid[1] - cz, 2), "by": deck,
        "way": CROSSINGS[n]["way"], "water": p["over_water_m"], "banks": p["bank_to_bank_m"]}
+
+
+# ---- what stands in the boats' channel (K9) -------------------------------------------------------------------------------
+_SOLID = []
+
+
+def kit_solid():
+    """The kit's solid as the game takes it (its glTF's `solid-colonly` mesh, art/kit_bridge_road_300.py): each triangle's box in the
+    kit's own axes, (x0, x1, y0, y1), x along the road from its middle, y from the top of the road. Read from the model, so a rebuilt
+    kit is checked as built."""
+    if not _SOLID:
+        import struct
+        data = open(os.path.join(ROOT, "mods", "base", "models", KIT + ".glb"), "rb").read()
+        size = struct.unpack_from("<I", data, 12)[0]
+        g = json.loads(data[20:20 + size])
+        binary = 20 + size + 8
+
+        def read(i):
+            a = g["accessors"][i]
+            v = g["bufferViews"][a["bufferView"]]
+            fmt, width = {5126: ("f", 4), 5125: ("I", 4), 5123: ("H", 2), 5121: ("B", 1)}[a["componentType"]]
+            k = {"SCALAR": 1, "VEC3": 3}[a["type"]]
+            at, stride = binary + v.get("byteOffset", 0) + a.get("byteOffset", 0), v.get("byteStride", width * k)
+            return [struct.unpack_from("<" + fmt * k, data, at + j * stride) for j in range(a["count"])]
+        mesh = next(g["meshes"][nd["mesh"]] for nd in g["nodes"] if nd.get("name", "").endswith("-colonly") and "mesh" in nd)
+        for prim in mesh["primitives"]:
+            pts = read(prim["attributes"]["POSITION"])
+            idx = [i[0] for i in read(prim["indices"])]
+            for t in range(0, len(idx), 3):
+                tri = [pts[i] for i in idx[t:t + 3]]
+                _SOLID.append((min(q[0] for q in tri), max(q[0] for q in tri), min(q[1] for q in tri), max(q[1] for q in tri)))
+    return _SOLID
+
+
+def look_taking(w, at, looks):
+    """The look a way wears at a place (core/districts.gd own_look: the first of its own that takes the piece, by the piece's middle,
+    here the place itself; else its kind's look, the district's not asked)."""
+    own = w.get("look")
+    for v in (own if isinstance(own, list) else [own] if own else []):
+        if isinstance(v, str) and v in looks:
+            return v
+        if isinstance(v, dict) and v.get("name") in looks:
+            if "within" in v and math.dist(at, v["within"][:2]) <= v["within"][2]:
+                return v["name"]
+            if "beyond" in v and math.dist(at, v["beyond"][:2]) > v["beyond"][2]:
+                return v["name"]
+    return w.get("kind", "")
+
+
+def road_bents(w, looks):
+    """The road's own bents along its deck (core/ways.gd _piers): on each stretch between two places with heights, every "every" m
+    of its look's piers or so (n = the stretch's length over "every", rounded, at least 1), and at its far end where the next stretch
+    has heights too. Each: (place (x, z), its half length along the road, the look). Its height over the land is not asked: over the
+    channel it is the river's (the channel is the water's, dug or not yet)."""
+    out = []
+    full = w["run"]
+    for i in range(len(full) - 1):
+        a, b = full[i], full[i + 1]
+        if len(a) < 3 or len(b) < 3:
+            continue
+        joint = i + 2 < len(full) and len(full[i + 2]) > 2
+        length = math.dist(a[:2], b[:2])
+        mid_ab = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+        name = look_taking(w, mid_ab, looks)
+        spec = looks.get(name, {}).get("piers")
+        if not isinstance(spec, dict) or length < 0.01:
+            continue
+        every = max(4.0, float(spec.get("every", 30.0)))
+        n = max(1, round(length / every))
+        for k in range(1, n + (1 if joint else 0)):
+            f = k / n
+            out.append(((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f), float((spec.get("size") or [1.4, 1.4])[1]) * 0.5, name))
+    return out
 
 
 # ---- the check ------------------------------------------------------------------------------------------------------------
@@ -388,6 +471,39 @@ def check():
                    max(gaps), worst, math.degrees(math.atan(worst)), at[0], at[1]))
         else:
             print("  %d the river is not dug here yet (the ground at the middle %.1f m): the bank's join is checked when it is" % (n, works.at(mid)))
+        # K9 the boats' channel (Windows 771, the boat trip stuck under row_4_1's deck on the merge with R02): along the road the
+        # water's middle +/- CHANNEL, from the river's bed up to CLEAR over the water. Nothing of the crossing stands in it: the kit's
+        # solid (from its model; the kit is the same both ways along, so both are tried), the road's own bents under its deck (by the
+        # look the road wears there) and the fills.
+        water = float(m.get("water_level", 0.0))
+        top = water + CLEAR
+        wm = p["at"][key] - mid[key]           # the water's middle along the road, from the kit's
+        boat = json.load(open(BOAT_FILE, encoding="utf-8"))
+        boat_h = float(boat["body"][1]) + float(boat.get("cabin", [0, 0, 0])[1])
+        kit_in, kit_near = 0, INF_
+        for x0, x1, y0, y1 in kit_solid():
+            if deck + y0 >= top:
+                continue
+            for a0, a1 in ((x0, x1), (-x1, -x0)):
+                gap = max(a0 - (wm + CHANNEL), (wm - CHANNEL) - a1)
+                kit_in += gap < 0.0
+                kit_near = min(kit_near, max(a0 - wm, wm - a1, 0.0))
+        bents = [(round((q[0] - mid[0]) * u[0] + (q[1] - mid[1]) * u[1], 2), hz, name) for q, hz, name in road_bents(w, looks)
+                 if math.dist(q, mid) <= HALF + 300.0]       # (from corner to corner: the road's decks elsewhere are not this crossing's)
+        bent_in = [b for b in bents if abs(b[0] - wm) - b[1] < CHANNEL]
+        fill_in = []
+        for e in fills:
+            if e["name"].startswith("oxgate_crossing_%d_" % n):
+                ss = [(q[0] - mid[0]) * u[0] + (q[1] - mid[1]) * u[1] for q in e["levels"][0]["line"]]
+                if min(ss) < wm + CHANNEL and max(ss) > wm - CHANNEL:
+                    fill_in.append(e["name"])
+        over = look_taking(w, p["at"], looks)
+        ok("  %d no solid of the crossing in the boats' channel" % n, kit_in == 0 and not bent_in and not fill_in and boat_h <= CLEAR,
+           "the water's middle +/-%.0f m along the road, from the bed to %.1f m (the water %.1f, %.1f m over it; a motorboat stands %.1f m, "
+           "mods/base/vehicles/motorboat.json): the kit's solid %d in it (the nearest under %.1f m %.1f m from the middle), the road's "
+           "bents %d in it of %d (it wears %s over the water%s), fills %d in it" % (
+               CHANNEL, top, water, CLEAR, boat_h, kit_in, top, kit_near, len(bent_in), len(bents), over,
+               (", one at %+.1f m" % bent_in[0][0]) if bent_in else "", len(fill_in)))
     print("OXGATE_CROSSINGS: %s" % ("FAIL (%s)" % "; ".join(b.strip() for b in bad) if bad else "PASS"))
     return 1 if bad else 0
 
