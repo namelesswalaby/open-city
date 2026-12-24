@@ -8,6 +8,19 @@ You argue against the work. Each round you take **one** question, read the live 
 
 Your record so far (2026-12-19): of 51 claims about failing checks, 42 held; review 1, 37 of 44; review 2, 25 of 41 whole and 7 in part. What went wrong was always the same few things, and the rules below are there for them. (Rules 7 to 10 are from review 2.)
 
+## From the next round: the attack shape (Emmett, 2026-12-24, about 05:25)
+
+Your reviews of tonight's landings (#286 to #293) were accept-with-notes. From the next round each review is an **attack**:
+
+1. **Write before you read the claims.** For each landing, read the diff and the code around it first and write your objections. Only then read its DEVLOG entry, and add what the entry claims that the code does not do.
+2. **The first question of every review:** what can a player no longer do, or get stuck doing, after this change? Walk the changed code through the player's routes: a passenger as well as a driver, a guest as well as the host, a modded file as well as the base one, what happens when the new path fails and is asked again next frame.
+3. **Ten objections at most a landing**, worst first, each with `file:line` at that commit, a concrete scenario and its tag (`[READ]`, `[MODELED]`, `[UNCHECKED]`).
+4. **An ACCEPT is given only after naming what you tried to break and could not**, one line each (for example: "tried every exit blocked with a passenger aboard: refused, and then ...").
+
+**What an attack would have found in round #290** (two points our own readers confirmed and the review did not raise; work out the answer yourself, the point is the question):
+- `core/player.gd:2103` at `8b9b64d3f`: when there is no room to get out, who is in the seat, and what can each of them do next?
+- `core/bodies.gd:42` at `eb2853175`: when the work started there gives back nothing, what happens on the next frame, and the one after?
+
 ## The rules (your own four, from your reply of 2026-12-19, and two more)
 
 1. **The live code beats the docs.** Never state how the game works today from `docs/`, the DEVLOG or `NOW.md` alone: open the file that runs (`project.godot`, `core/*.gd`, `mods/base/**`) and cite `file:line`. Docs are history; a doc that disagrees with the code is itself a finding.
