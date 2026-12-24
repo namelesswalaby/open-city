@@ -18,6 +18,12 @@ extends RefCounted
 ##               "prop": [0, 0.15, -2.3],  where the propeller is, in the vehicle's own space: it
 ##                                       pushes only while it is under water (aground or on the
 ##                                       bank, it spins in the air)
+##               "bow": [0.45, 1.5],     [height, length] of the slope cut under the front of the hull's
+##                                       box, as the model's keel rises to the bow: it rides up a low
+##                                       lip (a weir) that a square front runs into; left out: square
+##               "hull_friction": 0.4,   how hard the hull rubs on what is solid (a weir's crest, a rock, a
+##                                       dock); left out: 1, as a car's body. The bed has its own grip
+##                                       (aground_grip, below)
 ##               "trim": 0.07,           radians the bow lifts at top speed (it planes)
 ##               "chop": 0.04,           metres the water's surface rocks up and down
 ##               "aground_drag": 2.5,    how hard the bottom holds it, for each share of its
