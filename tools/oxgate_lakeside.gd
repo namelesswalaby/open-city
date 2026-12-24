@@ -122,6 +122,10 @@ func run() -> void:
 			_say(false, "L1 to L3 NOT RUN (L0 failed)")
 			break
 		return _done()
+	if "--lakeside-pictures" in OS.get_cmdline_user_args():
+		await _pictures()
+		get_tree().quit(0)
+		return
 	if "--lakeside-log" in OS.get_cmdline_user_args() and boat != null:
 		for i in 8:
 			print("LAKESIDE note: boat %s v %s asleep? %s" % [boat.global_position, boat.linear_velocity, boat.sleeping])
@@ -304,3 +308,22 @@ func _drive(places: Array, what: String) -> Dictionary:
 			if still >= 12.0:
 				break
 	return {"reached": next >= places.size(), "aground": aground, "far": far, "least": least, "at": _flat(boat.global_position).snapped(Vector2(0.1, 0.1))}
+
+
+## --lakeside-pictures (with a window): the launch from the road's foot, down the ramp to the dock and the boat, and from the water.
+func _pictures() -> void:
+	me.visible = false
+	var cam := Camera3D.new()
+	cam.fov = 62.0
+	main.add_child(cam)
+	DirAccess.make_dir_recursive_absolute("res://pictures/lakeside")
+	for v: Array in [["launch", Vector3(-3.0, 4.2, 20.0), Vector3(-12.0, -0.5, -14.0)], ["launch_water", Vector3(-3.0, 3.0, -34.0), Vector3(-12.0, 0.0, -12.0)]]:
+		cam.global_position = ramp.to_global(v[1])
+		cam.look_at(ramp.to_global(v[2]))
+		cam.current = true
+		_hold(cam.global_position + Vector3.UP * 3.0)
+		await _wait(2.5)
+		var err := get_viewport().get_texture().get_image().save_png("res://pictures/lakeside/%s.png" % v[0])
+		print("LAKESIDE picture %s: %s" % [v[0], "saved" if err == OK else "NOT SAVED (%d)" % err])
+	cam.current = false
+	cam.queue_free()

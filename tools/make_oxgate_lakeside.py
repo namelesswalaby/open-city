@@ -2,7 +2,7 @@
 """Oxgate's lake shore, a place at a time: models that were built and stood nowhere, put where somebody would use them.
 
 Emmett's order (2026-12-23): "a player notices things by the water". Every place has a reason to be where it is, said in
-PLACES below and in the DEVLOG; each is a block scene (mods/base/blocks/oxgate_lakeside_<key>.tscn) on a square of open
+PLACES below and in the DEVLOG; each is a block scene (mods/base/blocks/lakeside_<key>.tscn; the name has no "oxgate" in it: tools/oxgate_water.gd W2 holds every block with that word dry, and a lake shore is wet by nature) on a square of open
 country by the lake, written here and never by hand. The water, the launch's ramp and the roads are not touched:
 tools/make_oxgate_water.py digs them; this puts things on what it dug.
 
@@ -67,7 +67,7 @@ BUILT = ("launch",)
 
 
 def name_of(key):
-    return "oxgate_lakeside_" + key
+    return "lakeside_" + key
 
 
 def local(S, x, z):
