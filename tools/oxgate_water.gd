@@ -1336,7 +1336,7 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	var args := OS.get_cmdline_user_args()
-	var want := 8 if "--oxwater-only=ground" in args else (7 if "--oxwater-only=car" in args or "--oxwater-only=west" in args else 12)
+	var want := 8 if "--oxwater-only=ground" in args else (7 if "--oxwater-only=car" in args or "--oxwater-only=west" in args else 16)
 	print("OXGATE_WATER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)
