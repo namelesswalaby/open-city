@@ -21,7 +21,7 @@ Each is written out with its run, "ARREST: PASS (run 3f2a9c1d04)". The load chec
 
 What is held to it:
   - a run is judged again from its log when it is cited, by the sweep's own judge and patterns when its command is one of the sweep's checks,
-    and any other by its last "NAME: PASS" or "NAME: FAIL" line, exit code 0 and no script error. A guest's log must hold something, and no FAIL;
+    and any other by its last "NAME: PASS" or "NAME: FAIL" line, exit code 0 and no script error. "PASS (0 verdicts)" judged nothing and is no PASS. A guest's log must hold something, and no FAIL;
   - a name stays with its command, so one check's run cannot be cited as another's; a check or a tag named under Verified must be one that
     a run on that point is of;
   - every point under Verified carries a run, or begins with how it is known: "Read:", "Counted:", "Looked at:". Those claim no verdict;
@@ -274,14 +274,14 @@ def old_imports(w):
 
 # --- a run and what it said ---
 def plain(tokens):
-    """A command without what changes from run to run: the port, the folder, where Godot or Python lives."""
+    """A command without what changes from run to run: the port, the folder, the kept city's own folder, where Godot or Python lives."""
     out, skip = [], False
     for i, x in enumerate(tokens):
         if skip:
             skip = False
         elif x == '--path':
             skip = True
-        elif not x.startswith('--port='):
+        elif not x.startswith(('--port=', '--bake-dir=')):
             out.append(os.path.basename(x.replace('\\', '/')) if i == 0 or tokens[i - 1] == '++' else x)
     return out
 
@@ -334,6 +334,10 @@ def which_check(w, cmd):
     return best[0], faults, sorted(rest)
 
 
+# "PASS (0 verdicts)": the run found nothing to judge (Spare's `bake`, 2026-12-24). "PASS (0 failed)" counts the faults, and is one.
+NOTHING = re.compile(r'\s*\(0 (?!(small |new |more )?(fail|fault|error|wrong|bad|red|miss|broken|gap|problem|differ|over|out|left|lost|too|not)\w*)\w')
+
+
 def last_verdict(logs):
     """The last verdict line of the first log; a FAIL of the same tool, or any in the guest's, wins."""
     v = [x for x in VER.findall(logs[0]) if x[0].split()[0].isupper() and not x[0].endswith((' ok', ' FAIL'))]
@@ -363,6 +367,8 @@ def judged(w, r, d):
     c, faults, extra = which_check(w, r['command'])
     v = last_verdict(logs)
     said = f"{v[0]}: {v[1]}{(' ' + v[2].strip()[:240]) if v[2].strip() else ''}" if v else None
+    if v and v[1] == 'PASS' and NOTHING.match(v[2]):
+        return False, said + ', and a run that judged nothing is no PASS'
     if any(not g.strip() for g in logs[1:]):
         return False, (said or 'no verdict') + ', and the guest\'s log is empty'
     if r['cut']:
@@ -760,6 +766,8 @@ BREAKS = {
     'outside': ('                if q:\n', '                if False:\n'),
     'reuse': ("if had.get('command') and plain", 'if False and plain'),
     'guestlog': ('if any(not g.strip() for g in logs[1:]):', 'if False:'),
+    'bakedir': ("'--port=', '--bake-dir='", "'--port=',"),
+    'nothing': ("v[1] == 'PASS' and NOTHING", "False and NOTHING"),
     'guestfail': ('for g in logs[1:]:', 'for g in []:'),
     'sweepjudge': ("if word != 'PASS':", 'if False:'),
     'exit': ("(v and v[1] == 'FAIL') or any(r['exits']) or errors", "(v and v[1] == 'FAIL')"),
@@ -804,7 +812,7 @@ SAY = '''import sys, time
 a = sys.argv[1:]
 if "--wait" in a: print("ZED part: PASS", flush=True); time.sleep(30)
 print({"good": "ZED ok: one: PASS\\nZED: PASS (3)", "bad": "ZED part: PASS\\nZED FAIL: W5 is dark\\nZED: FAIL (1)", "other": "OTHER: PASS", "err": "ERROR: a thing\\nZED: PASS",
-       "load": "LOAD fixed=311 roaming=70 x", "badload": "LOAD fixed=310 roaming=70 x", "guest": "ZED guest: done", "badguest": "ZED guest FAIL: not seen", "none": "", "num": "ran 12"}[a[-1][7:]])
+       "load": "LOAD fixed=311 roaming=70 x", "badload": "LOAD fixed=310 roaming=70 x", "guest": "ZED guest: done", "badguest": "ZED guest FAIL: not seen", "none": "", "zero": "ZED: PASS (0 verdicts)", "clean": "ZED: PASS (0 failed)", "num": "ran 12"}[a[-1][7:]])
 sys.exit(1 if "--one" in a else 0)
 '''
 
@@ -925,9 +933,13 @@ def selftest(brk=None):
         m.run('good', 'good'); m.run('bad', 'bad'); m.run('off', 'bad', '--zed-off'); m.run('offgood', 'good', '--zed-off'); m.run('one', 'good', '--one', '--more'); m.run('err', 'err')
         m.run('cut', 'good', '--wait', secs='1'); m.run('pair', 'good', guest='guest'); m.run('pairbad', 'good', guest='badguest'); m.run('pairnone', 'good', guest='none'); m.run('num', 'num', '--time')
         m.run('load', 'load', check=('--host', '--dump=8')); m.run('badload', 'badload', check=('--host', '--dump=8')); m.run('oth', 'other', check=('--host', '--other'))
+        m.run('load2', 'load', check=('--host', '--dump=8', '--bake-dir=other')); m.run('zero', 'zero', '--of-none'); m.run('clean', 'clean', '--of-all')
         for name, body, go, why in (
                 ('a true PASS', V + '`flight`: {{PASS good}}', 1, ''),
                 ('a host and a guest', V + '{{PASS pair}}', 1, ''),
+                ('the load check with a kept city of its own', V + '{{PASS load2}}', 1, ''),
+                ('no fault counted', V + '{{PASS clean}}', 1, ''),
+                ('a PASS over no verdicts', V + '{{PASS zero}}', 0, 'judged nothing'),
                 ('the load check', V + 'The load check: {{PASS load}}', 1, ''),
                 ('a red named as red', V + '{{RED bad | the furnaces do not glow yet}}', 1, ''),
                 ('a made fault', V + 'With the wing off: {{FAIL off}}', 1, ''),
