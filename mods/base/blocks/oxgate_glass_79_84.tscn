@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/crate.glb" id="crate"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_warehouse_bay_painted.glb" id="kit_warehouse_bay_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="pharma_fence"]
 
@@ -53,7 +52,7 @@ color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="Empties5" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -39.5, 0, 8.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, washed and waiting for the bottling hall"
@@ -61,10 +60,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Empties6" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -19.5, 0, 8.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, washed and waiting for the bottling hall"
@@ -72,10 +72,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Empties7" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.5, 0, 8.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, washed and waiting for the bottling hall"
@@ -83,10 +84,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Empties8" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20.5, 0, 8.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, washed and waiting for the bottling hall"
@@ -94,21 +96,14 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Prop1" parent="Buildings" instance=ExtResource("pharma_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33.0, 0, -44.2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33.0, 0, -46.65)
 metadata/pad = false
 
 [node name="Prop2" parent="Buildings" instance=ExtResource("pharma_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33.0, 0, -33.4)
-metadata/pad = false
-
-[node name="Prop3" parent="Buildings" instance=ExtResource("crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -44)
-metadata/pad = false
-
-[node name="Prop4" parent="Buildings" instance=ExtResource("crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 0, -43.8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 33.0, 0, -36.55)
 metadata/pad = false
 
 [node name="Lamps" type="Node3D" parent="."]
@@ -140,3 +135,13 @@ script = ExtResource("spawn")
 thing = "base:pickup"
 use_color = true
 color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Thing1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.1, -44)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 0.1, -43.8)
+script = ExtResource("spawn")
+thing = "base:crate"

@@ -46,7 +46,8 @@ CONCRETE, GRAVEL, WEEDS = "Color(0.6, 0.59, 0.55, 1)", "Color(0.52, 0.5, 0.44, 1
 SAND = "Color(0.71, 0.63, 0.47, 1)"
 CARS_MOST = 6
 # The trucks that call, measured off the game's own models: (wide, high, long, from its tail to its back axle).
-TRUCKS = {"sand": ("quarry_lorry", 2.54, 2.8, 8.32, 2.0), "delivery": ("mrmc_lorry", 2.74, 4.0, 16.38, 3.0)}
+TRUCKS = {"sand": ("quarry_lorry", 2.54, 2.9, 8.32, 2.0), "delivery": ("mrmc_lorry", 2.74, 4.0, 16.5, 3.0)}     # (the larger of what is drawn and what is solid)
+OPENINGS = {"store": [2, 1]}                                # how many doors stand open in a building's front and in its back
 LANDING = (-7869.0, 8583.0, -7855.0, 8597.0)                # nothing stands here: the conveyor's end, a later piece's
 LEVEL = 29.4                                                # m: the glass works stand on one level, for buildings longer than a square
 LEVEL_CORNERS = {11: [(i, j) for i in (-80, -79, -78) for j in (84, 85, 86, 87)], 12: [(i, j) for i in (-77, -76, -75) for j in (84, 85, 86)]}
@@ -87,11 +88,11 @@ PIECES = {
                    ("Court", -8030, 8637, -7869, 8737, M.ASPHALT), ("GateWay", -7999, 8737, -7983, 8743, M.ASPHALT), ("YardWay", -7861, 8374, -7857, 8386, M.ASPHALT),
                    ("Stub", -7953.7, 8257, -7946.3, 8314, M.ASPHALT), ("StubWalk", -7956.2, 8261, -7953.7, 8331, M.WALK), ("Returns", -7946.3, 8296, -7908, 8314, M.ASPHALT),
                    ("ReturnsWalk", -8021, 8325, -7956.2, 8331, M.WALK)],
-         "props": fence(-8031, 8318, -7958, 8318) + fence(-7946, 8318, -7867, 8318) + fence(-7867, 8318, -7867, 8372)
+         "props": fence(-8031, 8318, -7958, 8318) + fence(-7946, 8318, -7867, 8318) + fence(-7867, 8318, -7867, 8368.5)
          + fence(-8031.5, 8648, -8031.5, 8738) + fence(-8031.5, 8738, -8000, 8738) + fence(-7982, 8738, -7867.5, 8738) + fence(-7867.5, 8648, -7867.5, 8738)
          + [(TRUCK, x, 8650.0, "s") for x in (-8010.0, -7966.0, -7943.5, -7887.0)] + [(TRUCK, -8021.5, 8712.0, "s"), (TRUCK, -7881.0, 8716.5, "n")]
-         + [(CRATE, x, z, "s") for x, z in ((-7938, 8340), (-7936.9, 8340.2), (-7937.4, 8341.4), (-7921, 8347), (-7919.8, 8347), (-7903, 8338), (-7901.9, 8338.3), (-7902.5, 8339.5), (-7884, 8356), (-7882.8, 8356.2))]
          + [(BAYS, -7927.5, 8311.2, "s")],
+         "things": [("base:crate", x, z, "s") for x, z in ((-7938, 8340), (-7936.9, 8340.2), (-7937.4, 8341.4), (-7921, 8347), (-7919.8, 8347), (-7903, 8338), (-7901.9, 8338.3), (-7902.5, 8339.5), (-7884, 8356), (-7882.8, 8356.2))],
          "cars": [("van", -7894.0, 8362.0, "e", 2), ("pickup", -7917.0, 8361.0, "e", 5), ("sedan", -7936.95, 8311.0, "s", 3), ("pickup", -7920.75, 8311.0, "n", 1), ("van", -8016.0, 8378.6, "e", 3),
                   ("sedan", -7912.65, 8311.0, "s", 0), ("van", -7905.0, 8728.5, "e", 2)],
          "lamps": [(-7942.0, 8293.5), (-7872.0, 8334.0), (-7948.0, 8369.5), (-8024.0, 8698.0), (-7955.0, 8734.0), (-7873.0, 8694.0)],
@@ -129,7 +130,7 @@ PIECES = {
          + [[(x, 8433), (x, 8419)] for x in (-7805, -7769, -7721, -7685)] + [[(-7652, z), (-7669, z)] for z in (8461.35, 8481.35, 8501.35)],
          "trucks": [("sand", [(-7650.0, 8300.0), (-7650.0, 8469.0)] + bend(-7640, 8469, 10, 180, 90)[1:] + [(-7592.0, 8479.0)] + bend(-7592, 8491, 12, -90, 90)[1:] + [(-7640.0, 8503.0)]
                      + bend(-7640, 8493, 10, 90, 180)[1:] + [(-7650.0, 8330.0)]),
-                    ("delivery", [(-7650.0 - 2 * k, 8432.4) for k in range(5, 81)])]},
+                    ("delivery", [(-7650.0, 8300.0), (-7650.0, 8420.4)] + bend(-7662, 8420.4, 12, 0, 90)[1:] + [(-7810.0, 8432.4)])]},
 }
 ON = [n for n in BUILT if n in PIECES]
 
@@ -292,12 +293,17 @@ def scene(nm):
         o += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for name, kind, x, z, f, about in q["buildings"]:
         g, tall, front, back, half, deep = MODEL[kind]
-        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (name, g), put(f, x, z), 'metadata/pad = %s' % ("false" if n in LEVEL_CORNERS else '"%s"' % name.rstrip("0123456789").lower()),
+        # On the level ground all of them share one level, and are on the city's list of buildings: a teleport ends outside a closed one, and far off
+        # each is a box. (The conveyor is not: people walk under it, and the list would have it solid down to the ground.)
+        pad = "false" if kind == "conveyor" else '"works"' if n in LEVEL_CORNERS else '"%s"' % name.rstrip("0123456789").lower()
+        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (name, g), put(f, x, z), 'metadata/pad = %s' % pad,
               'metadata/height = %s' % tall, 'metadata/walk_in = %s' % str(front is not None or kind in DOORS).lower(), 'metadata/about = "%s"' % about]
         if kind in DOORS:
             o += ['metadata/doors = %s' % json.dumps(DOORS[kind])]
         if front is not None:
             o += ['metadata/front = %s' % front, 'metadata/half = %s' % half, 'metadata/deep = %s' % deep] + (['metadata/back = %s' % back] if back else [])
+        if kind in OPENINGS:
+            o += ['metadata/openings = %s' % json.dumps(OPENINGS[kind])]
         o += ['']
     for k, (g, x, z, f) in enumerate(q["props"]):
         o += ['[node name="Prop%d" parent="Buildings" instance=ExtResource("%s")]' % (k + 1, g), put(f, x, z), 'metadata/pad = false', '']
@@ -397,6 +403,14 @@ def check():
         all_ = ground + loose
         into = [(a[0], b[0]) for k, a in enumerate(all_) for b in all_[k + 1:] if hit(a[1], b[1]) and not a[0] == b[0]]
         ok("nothing stands in anything else", not into, "%d things" % len(all_) if not into else "%s" % into[:4])
+        runs = {}                                           # the panels of each straight run of fence, by their middles along it
+        for g, x, z, f in props:
+            if g == FENCE:
+                runs.setdefault((f, z if f in "ns" else x), []).append(x if f in "ns" else z)
+        if BREAK == "fence":
+            next(iter(runs.values()))[0] -= .8
+        wide = [(run, round(a, 1), round(b - a - 10.0, 2)) for run, at in runs.items() for a, b in zip(sorted(at), sorted(at)[1:]) if .6 < b - a - 10.0 < 3]      # (10.0 m of a panel is solid; a gate is wider)
+        ok("nobody fits between two panels of a fence", not wide, "%d panels" % sum(map(len, runs.values())) if not wide else "%s" % wide[:4])
         x0, x1 = min(P["cols"]) * 100 - 39 - 11 * ("w" not in P["walks"]), max(P["cols"]) * 100 + 39.05 + 11 * ("e" not in P["walks"])
         z0, z1 = min(P["rows"]) * 100 - 39 - 11 * ("n" not in P["walks"]), max(P["rows"]) * 100 + 39 + 11 * ("s" not in P["walks"])
         out = [a for a, b in houses + loose if b[0] < x0 or b[2] > x1 or b[1] < z0 or b[3] > z1] if BREAK != "rail" else []
@@ -450,6 +464,8 @@ def check():
         ok("at most %d parked cars a square" % CARS_MOST, max(many.values(), default=0) <= CARS_MOST, "%d in all" % len(cars))
         most = max(len(square(nm)["paint"]) for nm, (_, k) in squares().items() if k == n)
         ok("at most 40 painted rectangles a square", most <= 40, "%d" % most)
+        bare = [g for g in {p[0] for p in props} if not oxgate_painted.model(g)["solid"] and oxgate_painted.model(g)["box"][1][1] > .5]
+        ok("everything set down is solid", not bare, "%s" % (bare or "yes"))
     if not bad:                                             # every painting's windows light at night, near and far: asked of the scenes before one is put in place
         made = {nm: scene(nm) for nm in squares()}
         placed = {b[1] for text, _ in made.values() for b in oxgate_painted.buildings(text) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row", "glass_warehouse"))}

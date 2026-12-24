@@ -649,8 +649,9 @@ func solid_rects(x: float, z: float, room: float = 0.0, reach: int = 1) -> Array
 ## How far a player is put from a solid building's wall by free_spot(): the body is 0.35 m
 ## round, and a little more keeps them off the wall's face.
 const STAND_ROOM := 0.8
-## How far free_spot() looks before it gives up and leaves the place as it was.
-const STAND_LOOK := 60.0
+## How far free_spot() looks before it gives up and leaves the place as it was: past the middle of the biggest closed
+## building there is (the glass works' warehouse in Oxgate, 158 by 194 m).
+const STAND_LOOK := 100.0
 
 ## The nearest place to (x, z) where a player can be put down: on the ground, outside every
 ## solid building (solid_rects), STAND_ROOM clear of its walls. The place itself when it is

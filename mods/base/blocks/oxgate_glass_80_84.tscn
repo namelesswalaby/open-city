@@ -39,7 +39,7 @@ color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="EmptiesNorth1" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, -48.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, sorted by the crate"
@@ -47,10 +47,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="EmptiesNorth2" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -48.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, sorted by the crate"
@@ -58,10 +59,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="EmptiesNorth3" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, -48.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, sorted by the crate"
@@ -69,10 +71,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="EmptiesNorth4" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -48.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, sorted by the crate"
@@ -80,10 +83,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Empties1" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -19.5, 0, 8.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, washed and waiting for the bottling hall"
@@ -91,10 +95,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Empties2" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.5, 0, 8.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, washed and waiting for the bottling hall"
@@ -102,10 +107,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Empties3" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20.5, 0, 8.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, washed and waiting for the bottling hall"
@@ -113,10 +119,11 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Empties4" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.5, 0, 8.0)
-metadata/pad = false
+metadata/pad = "works"
 metadata/height = 17.0
 metadata/walk_in = true
 metadata/about = "bottles that came back, washed and waiting for the bottling hall"
@@ -124,6 +131,7 @@ metadata/front = 20.0
 metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
+metadata/openings = [2, 1]
 
 [node name="Lamps" type="Node3D" parent="."]
 

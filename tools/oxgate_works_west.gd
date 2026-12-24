@@ -1,9 +1,11 @@
 extends "res://tools/oxgate_downtown.gd"
 ## Check: Oxgate's glass works, way out and hot end (tools/make_oxgate_works_west.py), in the real game on the squares the city builds:
 ##   W0 every square stands, with what it was written with, on ground with no hole in it, and each street beside it goes on or turns;
-##   W1 every building that is open is walked into, at its front and at its back door: a person's own capsule, over a floor
-##      with no step higher than STEP;
+##   W1 every building that is open is walked into, at each of its doors, front and back, and has as many open as it says
+##      ("openings"): a person's own capsule, over a floor with no step higher than STEP;
 ##   W2 there is nothing in the way for 3 m before each of those doors;
+##   W3 every building is on the city's list, so that a teleport into a closed one ends outside its walls, and the ground
+##      under them is level;
 ##   W4 a pickup drives each way in, yard and lane from end to end;
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version.
 ##   W6 every way in a building lists ("doors": the halls' truck doors, the shed's open ends) is walked at its middle and near
@@ -12,7 +14,7 @@ extends "res://tools/oxgate_downtown.gd"
 ##      the sand truck round through the shed, the delivery truck under the bridge between the halls.
 ##   W8 the way the walkers go in each square, along its pavements and through the yard, is walked from end to end.
 ##     godot --headless --path . tools/oxgate_works_west.tscn -- --solo --map=base:region      (--piece=out or hot for one of them)
-## Ends with OXGATE_WORKS_WEST_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a door, W1), --break=path (a box
+## Ends with OXGATE_WORKS_WEST_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a door, W1), --break=onedoor (a pane across one of a front's two doors, W1), --break=unlisted (a building off the city's list, W3), --break=path (a box
 ## before a door, W2), --break=post (a post in a way in, W4), --break=side (a post at one side of a wide door, W6), --break=truck (a post in a truck's way, W7), --break=pavement (a post on a pavement, W8), --break=gone (a building read as missing, W0).
 
 
@@ -37,11 +39,38 @@ func _stopped(shape: Shape3D, basis: Basis, a: Vector3, b: Vector3) -> Vector3:
 	return Vector3.INF
 
 
+## The game's own body for a person (core/player.gd).
+func _person() -> CapsuleShape3D:
+	var body := CapsuleShape3D.new()
+	body.radius = 0.35
+	body.height = 1.8
+	return body
+
+
+## Every way in through a building's front, [its middle, its width] each: where a person's body goes from 1.2 m outside to `deep`
+## inside, its feet a step up, over no step higher than STEP. (tools/oxgate_main.gd's _way_in gives the widest alone.)
+func _ways_in(node: Node3D, half: float, front: float, deep: float) -> Array:
+	var body := _person()
+	var out: Array = []
+	var from := INF
+	var x := -half + 0.4
+	while x <= half - 0.4 + 0.1:
+		var a := node.global_transform * Vector3(x, 0.0, front + 1.2)
+		var b := node.global_transform * Vector3(x, 0.0, front - deep)
+		var y := maxf(_floor(a), _floor(b)) + STEP + body.height * 0.5
+		var through: bool = x <= half - 0.4 and _floor(a) > -INF and _floor(b) > -INF and _stopped(body, Basis.IDENTITY, Vector3(a.x, y, a.z), Vector3(b.x, y, b.z)) == Vector3.INF
+		if through and from == INF:
+			from = x
+		elif not through and from != INF:
+			out.append([(from + x - 0.1) * 0.5, x - 0.1 - from + body.radius * 2.0])
+			from = INF
+		x += 0.1
+	return out
+
+
 ## Every way in a building lists: [how many were walked, the highest step, what is wrong].
 func _doors(b: Node3D, spoil: bool) -> Array:
-	var body := CapsuleShape3D.new()
-	body.radius = 0.3
-	body.height = 1.7
+	var body := _person()
 	var bad: Array = []
 	var high := 0.0
 	var walked := 0
@@ -61,7 +90,7 @@ func _doors(b: Node3D, spoil: bool) -> Array:
 			var u := _underfoot(at, x, p.z + 3.0, p.z - 3.0, p.z)
 			var from: Vector3 = at.global_transform * Vector3(x, 0, p.z + 3.0)
 			var to: Vector3 = at.global_transform * Vector3(x, 0, p.z - 3.0)
-			var y := maxf(maxf(_land(from).y, _land(to).y), maxf(_floor(from), _floor(to))) + 1.2
+			var y := maxf(maxf(_land(from).y, _land(to).y), maxf(_floor(from), _floor(to))) + STEP + body.height * 0.5
 			high = maxf(high, u[0])
 			if u[0] > STEP or u[1] > 0.0:
 				bad.append("%s's door at (%.1f, %.1f): a step of %.2f m, %.2f m with no floor" % [b.name, d[0], d[1], u[0], u[1]])
@@ -99,6 +128,10 @@ func _truck(middle: Vector3, t: Dictionary) -> Array:
 	return [gone, met]
 
 
+func half_of(b: Node3D) -> float:
+	return b.get_meta("half")
+
+
 func run() -> void:
 	main = get_parent()
 	for a in OS.get_cmdline_user_args():
@@ -116,7 +149,7 @@ func run() -> void:
 			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
 	me.set_physics_process(false)              # (held up over each square: he looks on, and does not fall)
-	var todo := {"gone": true, "shut": true, "path": true, "post": true, "side": true, "truck": true, "pavement": true}      # each made fault is made once
+	var todo := {"gone": true, "shut": true, "path": true, "onedoor": true, "unlisted": true, "post": true, "side": true, "truck": true, "pavement": true}      # each made fault is made once
 	var trucks_of := {}
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]
@@ -159,6 +192,8 @@ func run() -> void:
 				_block(b.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, front - 1.0)), Vector3(19, 4, 0.2))
 			if broke == "path" and todo.erase("path"):
 				_block(b.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.0, front + 2.5)), Vector3(19, 2, 0.3))
+			if broke == "onedoor" and todo.erase("onedoor"):
+				_block(b.global_transform * Transform3D(Basis.IDENTITY, Vector3(-half_of(b) * 0.5, 1.5, front - 1.0)), Vector3(half_of(b), 4, 0.2))
 		if broke == "post" and not drives.is_empty() and todo.erase("post"):
 			var a: Array = drives[0]
 			_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3((a[0][0] + a[1][0]) * 0.5, 0, (a[0][1] + a[1][1]) * 0.5)) + Vector3.UP), Vector3(0.3, 2, 0.3))
@@ -169,10 +204,10 @@ func run() -> void:
 		var least := INF
 		var high := 0.0
 		var ways := 0
-		var body := CapsuleShape3D.new()
-		body.radius = 0.3
-		body.height = 1.7
+		var walked := 0
+		var body := _person()
 		for b: Node3D in open:
+			var said: Array = b.get_meta("openings", [1, 1])
 			for side in (["front", "back"] if b.has_meta("back") else ["front"]):
 				var at := Node3D.new()                      # the building as it is seen from that side
 				b.add_child(at)
@@ -180,23 +215,58 @@ func run() -> void:
 					at.rotation.y = PI
 				var front: float = b.get_meta(side)
 				var deep: float = b.get_meta("deep")
-				var w := _way_in(at, b.get_meta("half"), front, deep)
-				var u := _underfoot(at, w[0], front + 1.2, front - deep, front)
-				ways += 1
-				if w[1] < 0.8 or u[0] > STEP or u[1] > 0.0:
-					shut.append("%s's %s (at x %.1f, %.1f m wide, a step of %.2f m, %.2f m with no floor)" % [b.name, side, w[0], w[1], u[0], u[1]])
-				else:
+				var found := _ways_in(at, half_of(b), front, deep)
+				var want: int = said[1 if side == "back" else 0]
+				ways += want
+				if found.size() != want:
+					shut.append("%s's %s has %d open of its %d" % [b.name, side, found.size(), want])
+				for w: Array in found:
+					var u := _underfoot(at, w[0], front + 1.2, front - deep, front)
+					if w[1] < 0.8 or u[0] > STEP or u[1] > 0.0:
+						shut.append("%s's %s (at x %.1f, %.1f m wide, a step of %.2f m, %.2f m with no floor)" % [b.name, side, w[0], w[1], u[0], u[1]])
+						continue
+					walked += 1
 					least = minf(least, w[1])
 					high = maxf(high, u[0])
 					var p: Vector3 = at.global_transform * Vector3(w[0], 0, front + 3.6)
 					var q: Vector3 = at.global_transform * Vector3(w[0], 0, front + 0.6)
-					var y := maxf(_floor(_land(p) + Vector3.UP * 0.5), _floor(_land(q) + Vector3.UP * 0.5)) + 1.2
-					if _goes(body, Basis.IDENTITY, Vector3(p.x, y, p.z), Vector3(q.x, y, q.z)) < 1.0:
+					var y := maxf(_floor(_land(p) + Vector3.UP * 0.5), _floor(_land(q) + Vector3.UP * 0.5)) + STEP + body.height * 0.5
+					if _stopped(body, Basis.IDENTITY, Vector3(p.x, y, p.z), Vector3(q.x, y, q.z)) != Vector3.INF:
 						blocked.append("%s's %s: %s" % [b.name, side, _met(body, Vector3(q.x, y, q.z))])
 				at.free()
 		if ways > 0:
-			_say(shut.is_empty(), "W1 %s: %d doorways walked in at, the narrowest %.1f m, the highest step %.2f m%s" % [nm, ways - shut.size(), least, high, "" if shut.is_empty() else "; shut: %s" % "; ".join(shut)])
-			_say(blocked.is_empty(), "W2 %s: the way to the door is clear at %d%s" % [nm, ways - shut.size() - blocked.size(), "" if blocked.is_empty() else "; not %s" % "; ".join(blocked)])
+			_say(shut.is_empty(), "W1 %s: %d of %d doorways walked in at, the narrowest %.1f m, the highest step %.2f m%s" % [nm, walked, ways, least, high, "" if shut.is_empty() else "; shut: %s" % "; ".join(shut)])
+			_say(blocked.is_empty(), "W2 %s: the way to the door is clear at %d%s" % [nm, walked - blocked.size(), "" if blocked.is_empty() else "; not %s" % "; ".join(blocked)])
+		var listed: Array = (city.cells[k]["block"] as Dictionary).get("buildings", [])
+		if broke == "unlisted" and not listed.is_empty() and todo.erase("unlisted"):
+			listed.pop_back()
+		var houses: Array = built.filter(func(n): return n.get_meta("height", 0.0) > 0.0 and not n.scene_file_path.contains("conveyor"))      # (people walk under the conveyor)
+		if not houses.is_empty():
+			var amiss: Array = []
+			var low := INF
+			var top := -INF
+			var closed := 0
+			for b: Node3D in houses:
+				var here: Array = listed.filter(func(l): return str(l.get("id")) == str(b.name))
+				if here.is_empty():
+					amiss.append("%s is not on it" % b.name)
+					continue
+				var size: Array = here[0]["size"]
+				var at_ := Vector2(middle.x + float(here[0]["pos"][0]), middle.z + float(here[0]["pos"][2]))
+				var half := Vector2(float(size[0]), float(size[2])) * 0.5
+				for n in 81:
+					var land: float = main.ground(Vector3(at_.x + (n % 9 - 4) * half.x / 4.0, 0, at_.y + (n / 9 - 4) * half.y / 4.0)).y
+					low = minf(low, land)
+					top = maxf(top, land)
+				if b.has_meta("front") or b.has_meta("doors"):
+					continue
+				closed += 1
+				for n in 25:                                 # a teleport to places all over its floor
+					var to := at_ + Vector2((n % 5 - 2) * half.x * 0.48, (n / 5 - 2) * half.y * 0.48)
+					var got: Vector2 = city.free_spot(to.x, to.y)
+					if absf(got.x - at_.x) < half.x + 0.35 and absf(got.y - at_.y) < half.y + 0.35:
+						amiss.append("a teleport to (%.0f, %.0f) ends in %s" % [to.x, to.y, b.name])
+			_say(amiss.is_empty() and top - low < 0.1, "W3 %s: %d buildings on the city's list, %d of them closed; the ground under them level to %.2f m%s" % [nm, houses.size(), closed, top - low, "" if amiss.is_empty() else "; %d wrong: %s" % [amiss.size(), "; ".join(amiss.slice(0, 3))]])
 		for line: Array in drives:
 			var met := _drive(middle, line)
 			_say(met.is_empty(), "W4 %s: a pickup goes from %s to %s%s" % [nm, line[0], line[-1], "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])
@@ -205,9 +275,7 @@ func run() -> void:
 			var got: Array = await _doors(b, broke == "side" and todo.erase("side"))
 			_say(got[2].is_empty() and got[0] > 0, "W6 %s: %s, %d ways in walked at the middle and both sides, the highest step %.2f m%s" % [nm, b.name, got[0], got[1], "" if got[2].is_empty() else "; %s" % "; ".join(got[2])])
 		if foot.size() > 1:
-			var person := CapsuleShape3D.new()
-			person.radius = 0.3
-			person.height = 1.7
+			var person := _person()
 			if broke == "pavement" and todo.erase("pavement"):
 				_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3((foot[0][0] + foot[1][0]) * 0.5, 0, (foot[0][2] + foot[1][2]) * 0.5)) + Vector3.UP), Vector3(0.3, 2, 0.3))
 				await get_tree().physics_frame
@@ -221,7 +289,7 @@ func run() -> void:
 				for i in parts:
 					var p: Vector3 = main.ground(middle + a.lerp(b, float(i) / parts))
 					var q: Vector3 = main.ground(middle + a.lerp(b, float(i + 1) / parts))
-					var y := maxf(p.y, q.y) + 1.2
+					var y := maxf(p.y, q.y) + STEP + person.height * 0.5
 					if met.size() < 3 and _goes(person, Basis.IDENTITY, Vector3(p.x, y, p.z), Vector3(q.x, y, q.z)) < 1.0:
 						met.append(_met(person, Vector3(q.x, y, q.z)))
 				far += a.distance_to(b)

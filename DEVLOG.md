@@ -87369,6 +87369,52 @@ New check `tools/gate_leaf.gd` and `.tscn` (sweep `gate_leaf`; catalog line): G1
 
 **Backlog.** `core/player.gd` hands its car on in the same way in two places, for the self-drive (`_toggle_drive`, and the first line of `_physics_process`): not mended here.
 
+## Iteration 1093 (2026-12-23 22:35): Oxgate's glass works: nobody is put inside the closed warehouse, the crates can be knocked about, and the yard's fence has no gaps to slip through
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.970
+
+**What a player now sees.** At the glass works in Oxgate, coming in by teleport never leaves you inside a wall: you land outside the big closed warehouse. The ten wooden crates by the empties' yard are real crates you can stand on, push and break, where before you walked through them. The fence beside that yard has no gaps to squeeze through, and its gate is 3.5 m wider.
+
+**What was wrong.** Found by Codex in its review of Iteration 1000, and each fault measured again here before it was mended.
+- All 17 buildings were kept off the city's building list, which teleports and the far view read.
+- `free_spot()`, which moves a teleport out of a building, gave up 60 m out. The warehouse is 158 by 194 m, and its middle is 79 m from the nearest wall.
+- The crates were a picture with no solid.
+- The fence's five panels stood 10.8 m apart and are 10.0 m long, which leaves four gaps of 0.8 m. A player is 0.7 m across.
+
+**What changed.**
+- `tools/make_oxgate_works_west.py`: the buildings are on the city's list and share one level of ground. The conveyor stays off it, because people walk under it. The crates are the game's own crate. The fence's panels touch and it ends one panel's gap sooner. The two trucks it plans for have their full size, and the delivery truck now comes in from the road through the gate. Seven scenes are its output.
+- `core/city.gd`: `free_spot()` looks 100 m out before it gives up.
+
+**Codex's review of Iteration 1000, point by point.**
+- 1, the closed warehouse and the teleport: mended.
+- 2, ten crates with no solid: mended.
+- 3, gaps in the yard fence: mended.
+- 4, six stacks with nothing solid above the roof: true (the solid stops at 18.8 m, the stacks at 27 m). Next landing.
+- 5, the walk check passes with twelve doors blocked: true, and mended. Every open doorway is counted, front and back.
+- 6, four furnace lights that cannot light: true. A landing of its own.
+- 7, the conveyor comes apart from far off: true. Next landing.
+- 8, models that cannot be rebuilt: mended in Iteration 1055.
+- 9, the trucks' sizes and the straight way in: mended.
+- 10, the fences cost more drawing than the buildings: true, not mended. It is under the backlog.
+
+**Checks changed.** All stricter.
+- `tools/oxgate_works_west.gd` walks a body of the player's own size (0.35 m by 1.8 m, feet on the floor; it was smaller and raised). It counts every opening of every warehouse bay, not one a face. It teleports to 25 places in each closed building and holds that each ends outside.
+- `tools/make_oxgate_works_west.py` fails when a person fits between two panels of a fence.
+
+**Verified.**
+- The stricter walk on the squares as they were: OXGATE_WORKS_WEST_WALK FAIL, none of the 17 buildings on the city's list. On the mended squares: PASS (no ERROR line), run again by itself on the main it lands on. All 36 openings of the 12 warehouse bays are walked in at, where the old check asked for 24. The 25 teleports into the closed warehouse all end outside it, and the ground under each building is level to 0.02 m.
+- Its made faults all FAIL. The two new ones: `onedoor` blocks one of a bay's two front openings (the fault Codex described), `unlisted` takes one building off the city's list. The seven older ones: `shut`, `post`, `path`, `gone`, `side`, `truck`, `pavement`.
+- `tools/make_oxgate_works_west.py`: PASS (19 squares), and all 16 made faults FAIL, `fence` among them.
+- `NOTES: PASS` (it uses `free_spot()`), `walknet_region` PASS with 0 small groups.
+- The made faults, `NOTES` and `walknet_region` ran with the next three landings' mends (the hall's roof, the furnaces' glow, the college) in the same tree.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** On screen, on Windows, a guest at the crates. The far view and the paper map now draw these buildings' outlines too; nobody has looked at them.
+
+**Backlog.** Oxgate's glass works: 100 fence panels are 8,400 triangles in 200 surfaces, more than the 17 painted buildings together, and have no far version. They want one joined run a side.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
