@@ -64,7 +64,7 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = True       # The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep", "benchtown")
-MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ridge", "nobench")
+MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ringland", "ridge", "nobench")
 
 NAME = "oxgate_water"
 CELL = 100.0
@@ -350,6 +350,24 @@ def ramped(h, ramp, p):
     return h
 
 
+RING_HI = (100, 104)           # the map's last corners (extent + 1): past them core/city.gd draws the far ring, quads two squares wide from even corners (the ring's 30 less the extent's lowest corner, both even)
+RING_LO = (-100, -104)
+
+
+def ring_height(h, x, z):
+    """The height core/city.gd's far ring DRAWS at (x, z) (past the extent's last corner row): a quad two squares wide whose corners are the
+    nearest corners inside the extent (clamped), two flat triangles, [0 1 2] and [0 2 3]; the ring's rise is nothing within 200 m."""
+    def c(i, j):
+        return h[(min(max(i, RING_LO[0]), RING_HI[0]), min(max(j, RING_LO[1]), RING_HI[1]))]
+    i = int(math.floor((x / CELL + 0.5) / 2.0)) * 2
+    j = int(math.floor((z / CELL + 0.5) / 2.0)) * 2
+    t = [c(i, j), c(i + 2, j), c(i + 2, j + 2), c(i, j + 2)]
+    u, v = (x - (i - 0.5) * CELL) / (2 * CELL), (z - (j - 0.5) * CELL) / (2 * CELL)
+    if u >= v:
+        return t[0] + (t[1] - t[0]) * u + (t[2] - t[1]) * v
+    return t[0] + (t[2] - t[3]) * u + (t[3] - t[0]) * v
+
+
 def corners(run):
     """The corners lower() sets: those whose four squares, every 25 m of them, the cut has already brought to the bed
     (inside the line by the face or more), or that lie in the main river's own bed beside it (within RIVER_REACH of its
@@ -573,6 +591,10 @@ def check():
             for k in keys:
                 if abs((k[0] - 0.5) * CELL - SEAM4) <= 100.0 and 10200.0 <= (k[1] - 0.5) * CELL <= 10400.0:
                     got_h[k] = 2.0
+        elif BREAK == "ringland":      # the last row of corners at one place of the lake left as high land (the far ring's quad then stands over the water)
+            for k in keys:
+                if k[1] == RING_HI[1] and abs((k[0] - 0.5) * CELL + 7800.0) < 60.0:
+                    got_h[k] = 17.0
         elif BREAK == "edgereef":      # the corners along the map's west edge left up: a wall of land across the lake at the edge
             for k in keys:
                 if k[0] <= I_MIN + 1 and 10300.0 <= (k[1] - 0.5) * CELL <= 10400.0:
@@ -717,6 +739,23 @@ def check():
     ok("the water runs off the map's south edge", not dry and len(south) >= 24,
        "%d corners of the last two rows, z %.0f and %.0f, the highest %.1f m" % (len(south), EDGE_Z - CELL, EDGE_Z, max(got_h[k] for k in south)) if not dry
        else "%d of %d corners dry, the first [%d, %d] at %.1f m" % (len(dry), len(south), dry[0][0], dry[0][1], got_h[dry[0]]))
+    # 5a. the ground the far ring DRAWS past the squares' end (z 10350 on) agrees with the cut: where the water's line holds the place by
+    #     its face or more, the drawn ground is under the water (Codex's MEND on piece 4: at (-8614, 10400) the picture stood 13.2 m over the
+    #     water, a boat could sail through land it could see; the corners there were land and bed, 200 m apart)
+    ring_bad = []
+    ring_n = 0
+    ring_top = -99.0
+    for zz in range(int(RING_HI[1] * CELL - CELL / 2 + 10), int(EDGE_Z + PAST_EDGE) - 10, 20):
+        for xx in range(int(WEST) + 20, int(max(p[0] for p in line.line[:n_shore])) + 1, 20):
+            if line.depth((float(xx), float(zz))) >= face:
+                ring_n += 1
+                d = ring_height(got_h, float(xx), float(zz))
+                ring_top = max(ring_top, d)
+                if d > -0.5:
+                    ring_bad.append((xx, zz, d))
+    ok("the ground drawn past the squares' end is under the water where the cut holds it", ring_n > 500 and not ring_bad,
+       "%d places, z %d to %d, the highest drawn %.2f m" % (ring_n, int(RING_HI[1] * CELL - CELL / 2 + 10), int(EDGE_Z + PAST_EDGE), ring_top)
+       if not ring_bad else "%d of %d places drawn over the water, the first at (%d, %d) %.2f m" % (len(ring_bad), ring_n, ring_bad[0][0], ring_bad[0][1], ring_bad[0][2]))
     # 5b. the seams at x -3400 (piece 1 to 2) and x -4900 (piece 2 to 3) are open water, not a reef: from past the shore's face to
     #     the map's south edge, across 120 m either side of each, every corner and every 10 m of ground is under the water; and
     #     piece 3's west end, x -6700, is closed by a bank (the land at its edge, the bed one face in), south from the shore's
