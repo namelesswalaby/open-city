@@ -238,5 +238,25 @@
    "the coping over the exit": [0, 5.97, -12.86],
    "the coping on the east": [4.86, 5.97, 0.3],
    "the coping on the west": [-4.86, 5.97, 0.3]
+  }},
+ {"models": ["kit_shopfront_corner_b_painted_glass", "kit_shopfront_corner_b_painted"],
+  "pieces": {
+   "the flat roof": [-2, 14.05, 0],
+   "the wall round the roof, the street": [-2, 14.9, 14.72],
+   "the wall round the roof, the side street": [7.22, 14.9, 0],
+   "the wall's corner over the party wall": [-7.29, 14.9, 14.72],
+   "the cornice, the street": [-2, 14.055, 15.27],
+   "the cornice, the side street": [7.77, 14.055, 0],
+   "the top of the turret": [5.2, 17.25, 12.45]
+  }},
+ {"models": ["kit_shopfront_corner_b_k_painted_glass", "kit_shopfront_corner_b_k_painted"],
+  "pieces": {
+   "the flat roof": [2, 14.05, 0],
+   "the wall round the roof, the street": [2, 14.9, 14.72],
+   "the wall round the roof, the side street": [-7.22, 14.9, 0],
+   "the wall's corner over the party wall": [7.29, 14.9, 14.72],
+   "the cornice, the street": [2, 14.055, 15.27],
+   "the cornice, the side street": [-7.77, 14.055, 0],
+   "the top of the turret": [-5.2, 17.25, 12.45]
   }}
 ]

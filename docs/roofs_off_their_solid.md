@@ -1,6 +1,6 @@
 # Roofs that are off their solid
 
-Measured on 2026-12-24 on main 34c704715 (Iteration 1109). 610 models stand in the squares' scenes. 574 of them are on no list of `tools/roof_pieces.json`, so no check holds their roofs. `tools/check_roof_solids.py` can read the solid of 457 of those, and on 105 of the 457 more than a tenth of the roof is more than 5 cm off it. Mended since: `kit_tunnel_wash`. **104 are left, 62 of them in Oxgate**, 18 of those the strip's sign posts. The numbers in the first column are kept.
+Measured on 2026-12-24 on main 34c704715 (Iteration 1109). 610 models stand in the squares' scenes. 574 of them are on no list of `tools/roof_pieces.json`, so no check holds their roofs. `tools/check_roof_solids.py` can read the solid of 457 of those, and on 105 of the 457 more than a tenth of the roof is more than 5 cm off it. Mended since: `kit_tunnel_wash`, and the old corner bank (`kit_shopfront_corner_b`, its two painted ones). **101 are left, 59 of them in Oxgate**, 18 of those the strip's sign posts. The numbers in the first column are kept.
 
 **How it was measured.** `python3 tools/check_roof_solids.py` compares the highest drawn surface over 2.5 m with the highest solid, from the model's file, at a place every 0.5 m. "How far off" gives the middle value of the places that are off. "How many stand" counts every copy that the squares on the map place.
 
@@ -15,7 +15,7 @@ The check does not know either kind yet.
 **Looked at since.**
 - `oxgate_house_derelict_painted`: the 7 places are no fault. They are a rafter left over the hole in the ruined roof, and the hole is meant to be there.
 - `oxgate_college_dorm_west`: the 141 places with no solid are the concrete band round the outside at 9.33 m. It stands out 12 cm from the wall and a player's body is 70 cm wide, so nobody can stand on it, from the stairs or from anywhere else.
-- `kit_shopfront_corner_b_painted_glass` and `kit_shopfront_corner_b_k_painted_glass`, stood on in the game (`tools/roof_stand.gd`): the flat roof is right. The wall round the roof is a picture above the roof's level, so a player on top of it drops 0.85 m, through it. The turret is a picture too: a player let go over its top drops 3.29 m into it and stands on the flat roof. Not mended.
+- The old corner bank, stood on in the game (`tools/roof_stand.gd`): the flat roof was right, and the wall round it, the turret and the cornice were pictures. They are solid now.
 
 **Whose.** The gorge's bridge and stair are the gorge builder's. Any other is mended by whoever next touches it, the ones in Oxgate that a player can reach first; the rest come after Oxgate. A mended model goes on `tools/roof_pieces.json` and off this list.
 
@@ -36,14 +36,11 @@ The check does not know either kind yet.
 | 14 | kit_mobile_home_painted_b | 21% | feet stand 0.06 m too high (80) | 3 (3) | climbing, from the ground | oxgate_edge_e6, oxgate_edge_e7 |
 | 15 | kit_laundromat_front | 11% | feet sink 0.12 m (36 places) | 1 (1) | climbing, from the ground | oxgate_flats_bottle_1 |
 | 16 | oxgate_gorge_bridge (the gorge builder's) | 65% | feet sink 0.35 m (136 places); feet stand 1.84 m too high (4701); no solid at all (409) | 1 (1) | climbing, to 2 of 5246 places | oxgate_gorge_bridge |
-| 17 | kit_shopfront_corner_b_painted_glass | 15% | feet sink 0.85 m (156 places); no solid at all (129) | 7 (7) | climbing, to 7 of 285 places | oxgate_main_10s, oxgate_main_12n, oxgate_main_13n |
-| 18 | kit_shopfront_corner_b_k_painted_glass | 15% | feet sink 0.85 m (155 places); no solid at all (129) | 5 (5) | climbing, to 7 of 284 places | oxgate_main_12s, oxgate_main_13s, oxgate_main_15n |
 | 19 | kit_warehouse_bay_painted | 10% | feet sink 0.11 m (196 places); feet stand 0.35 m too high (160) | 12 (12) | climbing, to 158 of 356 places | oxgate_glass_79_84, oxgate_glass_80_84 |
 | 20 | kit_victorian_frame_painted_b | 11% | feet sink 0.23 m (59 places); no solid at all (12) | 24 (24) | climbing, to 12 of 71 places | oxgate_big_70_81, oxgate_big_70_82, oxgate_big_70_83 |
 | 21 | kit_victorian_frame_painted_c | 11% | feet sink 0.23 m (59 places); no solid at all (12) | 21 (21) | climbing, to 12 of 71 places | oxgate_big_70_82, oxgate_big_71_81, oxgate_big_72_81 |
 | 22 | kit_victorian_frame_painted | 11% | feet sink 0.23 m (59 places); no solid at all (12) | 12 (12) | climbing, to 12 of 71 places | oxgate_big_70_81, oxgate_big_70_82, oxgate_big_71_83 |
 | 23 | kit_garden_flats_b | 19% | feet sink 0.44 m (643 places) | 1 (1) | climbing, to 3 of 643 places | oxgate_main_2s |
-| 24 | kit_shopfront_corner_b | 14% | feet sink 0.85 m (155 places); no solid at all (104) | 1 (1) | climbing, to 7 of 259 places | oxgate_county_77_82 |
 | 25 | steves_store | 12% | feet sink 0.30 m (62 places); no solid at all (92) | 1 (1) | climbing, to 40 of 154 places | oxgate_steves |
 | 26 | kit_tire_shop_painted | 11% | feet sink 0.12 m (180 places); no solid at all (14) | 4 (4) | climbing, off a car parked beside it | oxgate_highway_65_70, oxgate_strip_1w, oxgate_strip_6w |
 | 27 | quarry_lorry | 100% | feet stand 0.16 m too high (80) | 4 (1) | climbing, off a car parked beside it | oxgate_highway_61_52 |

@@ -284,5 +284,7 @@
   [11.69, 12.69, -9.79, -7.29, 24.18, 24.18, 14.26],
   [13.19, 13.19, -6.29, -6.29, 24.18, 24.18, 14.26],
   [13.69, 13.69, -5.29, -5.29, 24.18, 24.18, 14.26]
- ]}
+ ]},
+ {"models": ["kit_shopfront_corner_b_painted_glass", "kit_shopfront_corner_b_painted"], "off": [[4.68, 9.19, 12.21, 16.7, 3.44, 3.44, null]], "to_mend": "the stone over the corner door is drawn 5.7 m through where its script says 0.36, and juts 2.6 m over the sidewalk with no solid (a name used twice in art/kit_shopfront_corner_b_painted.py); how it should look is asked"},
+ {"models": ["kit_shopfront_corner_b_k_painted_glass", "kit_shopfront_corner_b_k_painted"], "off": [[-9.31, -4.82, 11.71, 16.7, 3.44, 3.44, null]], "to_mend": "the stone over the corner door is drawn 5.7 m through where its script says 0.36, and juts 2.6 m over the sidewalk with no solid (a name used twice in art/kit_shopfront_corner_b_painted.py); how it should look is asked"}
 ]

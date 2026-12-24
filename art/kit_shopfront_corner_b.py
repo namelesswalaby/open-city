@@ -127,6 +127,8 @@ def build():
     DRUM_X, DRUM_Z = E - 2.55, S - 2.55
     b.seen.lathe((DRUM_X, -DRUM_Z), [(GF_H, 2.65), (TOP_Y, 2.65), (TOP_Y + 0.50, 2.95), (PARA_Y, 2.72)], 16, m["stone_light"])
     b.seen.lathe((DRUM_X, -DRUM_Z), [(PARA_Y, 2.52), (16.10, 1.85), (16.95, 0.72), (17.35, 0.06)], 16, m["copper"])
+    # (solid as the painted ones draw it, twelve sides from 15 degrees: people climb up here, and it was a picture they fell through)
+    b.solid.lathe((DRUM_X, -DRUM_Z), [(13.45, 2.65), (13.62, 2.95), (14.10, 2.95), (14.20, 2.72), (PARA_Y, 2.72), (PARA_Y + 0.02, 2.50), (15.95, 2.05), (16.88, 0.95), (17.35, 0.06)], 12, b.first, start=15.0)
     for wy in (7.45, 11.15):
         for x in s_win_xs:
             b.box((x, wy, S + 0.06), (1.75, 2.25, 0.14), m["glass"])
@@ -144,11 +146,12 @@ def build():
     # Heavy classical stone cornice trimmed cleanly into the rounded SE stone drum (zero square corner sticking out!)
     b.slab(upper_poly, TOP_Y, TOP_Y + 0.45, m["roof"], solid=True)
     sc_x0, sc_x1 = W + 0.02, E - CHAM + 0.45   # -7.48 .. +4.15 -> meets circular drum cleanly!
-    b.box(((sc_x0 + sc_x1) / 2.0, TOP_Y + 0.18, S + 0.26), (sc_x1 - sc_x0, 0.55, 0.58), m["stone_light"])
+    b.box(((sc_x0 + sc_x1) / 2.0, TOP_Y + 0.18, S + 0.26), (sc_x1 - sc_x0, 0.55, 0.58), m["stone_light"], solid=True)
     ec_z0, ec_z1 = N, S - CHAM + 0.45          # -15.00 .. +11.65 -> meets circular drum cleanly!
-    b.box((E + 0.26, TOP_Y + 0.18, (ec_z0 + ec_z1) / 2.0), (0.58, 0.55, ec_z1 - ec_z0), m["stone_light"])
-    b.box(((W + T + E - CHAM) / 2.0, PARA_Y - 0.45, S - 0.28), (E - CHAM - (W + T), 0.90, 0.56), m["stone_light"])
-    b.box((E - 0.28, PARA_Y - 0.45, (N + S - CHAM) / 2.0), (0.56, 0.90, S - CHAM - N), m["stone_light"])
+    b.box((E + 0.26, TOP_Y + 0.18, (ec_z0 + ec_z1) / 2.0), (0.58, 0.55, ec_z1 - ec_z0), m["stone_light"], solid=True)
+    b.box(((W + T + E - CHAM) / 2.0, PARA_Y - 0.45, S - 0.28), (E - CHAM - (W + T), 0.90, 0.56), m["stone_light"], solid=True)
+    b.box((E - 0.28, PARA_Y - 0.45, (N + S - CHAM) / 2.0), (0.56, 0.90, S - CHAM - N), m["stone_light"], solid=True)
+    b.hit((W + T / 2.0, (TOP_Y + 0.55 + PARA_Y) / 2.0, S - 0.28), (T, PARA_Y - TOP_Y - 0.55, 0.56))     # (the painted ones draw the wall on over the party wall)
     # Blank carved entablature `sign_panel` on BOTH South (+Z) and East (+X) street fronts!
     b.box((-1.75, 5.45, S + 0.24), (9.60, 0.95, 0.12), m["sign_panel"])
     b.box((E + 0.24, 5.45, -0.60), (0.12, 0.95, 11.60), m["sign_panel"])

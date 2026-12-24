@@ -88582,6 +88582,34 @@ These are points 3 to 6 of the independent review of Iteration 1101, by its numb
 
 **Backlog.** The east side's school does not build again as it stands on main: find out why. A check that a model on main is what its script on main makes: Wren's makers-clean check.
 
+## Iteration 1127 (2026-12-24 00:57): The old banks on Oxgate's Main: the turret, the wall round the roof and the cornice are solid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.995
+
+**What a player now sees.** On the twelve old corner banks along Oxgate's Main Street you can stand on the green dome, on the wall round the roof and on the ledge of the cornice. Before, you fell through all three: 3.29 m through the dome and 0.85 m through the wall, onto the flat roof, and from the cornice to the street.
+
+**What was wrong.** They were drawn and had no solid. The flat roof was right.
+
+**What changed.** `art/kit_shopfront_corner_b.py`: the turret's top, the wall and the cornice are in the solid, where the painted banks draw them. The mirrored bank and the four painted ones are built again from it by their own scripts. Their drawn triangles and their pictures are the same as before.
+
+**Checks changed.** Stricter. `tools/roof_pieces.json` holds the four painted banks by seven named pieces each. `tools/roof_stand.json` judges both banks, where it only measured them before.
+
+**Found, and mended in the next landing.** The stone over the banks' corner door is drawn 5.7 m thick, where its script means 0.72 m. It juts about 2.5 m over the sidewalk, and only its middle 0.72 m is solid. `tools/roof_known.json` names it until then; the 0.36 m in that note is half the thickness.
+
+**Verified.**
+- `roof_solids` on the banks as they were: ROOF_SOLIDS: FAIL (28) (50 models, 250 pieces); on the mended ones: ROOF_SOLIDS: PASS (50 models, 250 pieces) (run on main 5ccabad33). `roof_solids_prove`: ROOF_SOLIDS prove: PASS (250 pieces taken out one at a time; without its name the grid would have let 34 pass) (run on main 5ccabad33).
+- `roof_stand` on the banks as they were: ROOF_STAND: FAIL (6 of 12 places); on the mended ones: ROOF_STAND: PASS (12 places) (run on main 5ccabad33).
+- `landsolid` on one square of Main with a bank: LAND_SOLID: PASS (1 squares, 1864 walkable points, 0 small gaps not failed) (run on main 5ccabad33).
+- The load check on this main: `LOAD fixed=311 roaming=76`, no ERROR, exit 0.
+
+**Not verified.** On screen, on Windows, a guest. The other eleven squares with a bank by `landsolid`: the sweep does those.
+
+**Backlog.**
+- The stone over the old bank's corner door: drawn 5.7 m thick for 0.72 m. Next landing.
+- Roofs off their solid: 101 models that no roof list holds, 59 of them in Oxgate: `docs/roofs_off_their_solid.md`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

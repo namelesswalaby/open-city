@@ -1,11 +1,11 @@
 {
   "model": "kit_shopfront_corner_b_k",
   "file": "mods/base/models/kit_shopfront_corner_b_k.glb",
-  "bytes": 169444,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.13,
-  "triangles": 2952,
+  "bytes": 184516,
+  "blender": "5.3.0",
+  "built": "2026-12-24",
+  "build_seconds": 0.08,
+  "triangles": 3224,
   "size_m": [
     15.55,
     31.51,
@@ -70,7 +70,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 648,
+      "triangles": 920,
       "roles": [
         "stone"
       ]
