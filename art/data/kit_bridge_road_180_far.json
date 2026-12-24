@@ -1,10 +1,10 @@
 {
   "model": "kit_bridge_road_180_far",
   "file": "mods/base/models/kit_bridge_road_180_far.glb",
-  "bytes": 21284,
+  "bytes": 19556,
   "blender": "5.3.0",
-  "built": "2026-12-23",
-  "build_seconds": 0.01,
+  "built": "2026-12-24",
+  "build_seconds": 0.02,
   "triangles": 360,
   "size_m": [
     180.0,
@@ -18,7 +18,7 @@
     "stone",
     "stone_wet"
   ],
-  "notes": "Far LOD of kit_bridge_road_180: same origin and silhouette, no solid, no lamps.",
+  "notes": "Far LOD of kit_bridge_road_180: same origin, twin 4-chord arches and 9 spandrel walls/saddles closing the arch-to-deck silhouette, no solid, no lamps.",
   "markers": [],
   "parts": [
     {

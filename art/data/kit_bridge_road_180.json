@@ -1,11 +1,11 @@
 {
   "model": "kit_bridge_road_180",
   "file": "mods/base/models/kit_bridge_road_180.glb",
-  "bytes": 252556,
+  "bytes": 286924,
   "blender": "5.3.0",
-  "built": "2026-12-23",
-  "build_seconds": 0.16,
-  "triangles": 4544,
+  "built": "2026-12-24",
+  "build_seconds": 0.34,
+  "triangles": 5184,
   "size_m": [
     180.0,
     12.26,
@@ -20,7 +20,7 @@
     "stone",
     "stone_wet"
   ],
-  "notes": "180 m 1920s three-span open-spandrel concrete arch bridge (55, 70 and 55 m, 12 m arch rise) for ordinary country roads over Oxgate's smaller river arm, less the road's own 7.60 m deck and 0.60 m slab. Two piers at x = +/-35 m (feet -28.7 m, double-ended cutwaters), plain abutments and wing walls at +/-90 m, 0.36 m parapets (cope 0.86 m, top 1.12 m), four pier lamps, two crown river lamps, and two blank 0.6 x 0.4 m date plaques.",
+  "notes": "180 m 1920s three-span open-spandrel concrete arch bridge (55, 70 and 55 m, 12 m arch rise, mended) for ordinary country roads over Oxgate's smaller river arm, less the road's own 7.60 m deck and 0.60 m slab. Solid 46 spandrel columns, 10 lateral arch braces and 3 crown saddles, two piers at x = +/-35 m (feet -28.7 m, double-ended cutwaters), plain abutments and wing walls at +/-90 m, non-overlapping 0.36 m parapets (cope 0.86 m, top 1.12 m), four pier lamps, two arch-embedded crown river lamps, and two blank 0.6 x 0.4 m date plaques.",
   "markers": [],
   "parts": [
     {
@@ -32,7 +32,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 3472,
+      "triangles": 3460,
       "roles": [
         "concrete_dark",
         "concrete",
@@ -52,7 +52,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1072,
+      "triangles": 1724,
       "roles": [
         "concrete"
       ]
