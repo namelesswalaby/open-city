@@ -1,10 +1,10 @@
 {
   "model": "oxgate_gorge_bridge",
   "file": "mods/base/models/oxgate_gorge_bridge.glb",
-  "bytes": 554428,
+  "bytes": 571128,
   "blender": "5.3.0",
-  "triangles": 3688,
-  "solid_triangles": 1548,
+  "triangles": 3660,
+  "solid_triangles": 1884,
   "surfaces": 2,
   "image": "painted, 512 x 512",
   "size_m": [
@@ -16,7 +16,7 @@
   "parts": [
     {
       "name": "oxgate_gorge_bridge",
-      "triangles": 3688,
+      "triangles": 3660,
       "roles": [
         "painted",
         "lamp"
@@ -24,7 +24,7 @@
     },
     {
       "name": "solid-colonly",
-      "triangles": 1548,
+      "triangles": 1884,
       "roles": [
         "concrete"
       ]
