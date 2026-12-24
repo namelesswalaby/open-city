@@ -327,8 +327,9 @@ func _open_player(who: Node3D, id: int, helper: Node3D, stump: bool) -> void:
 	else:
 		helper.teleport.rpc_id(int(helper.peer_id), who.global_position + Vector3(1.0, 0.3, 0.0))
 	await _wait(0.6)
+	main.combat.health[id] = 150.0          # (enough that nobody dies of it in the two seconds help takes)
 	if stump:
-		_shoot(who, "forearm_r", 20.0)
+		_shoot(who, "forearm_r", 34.0)
 	var limb: float = float(main.combat._bleed.get(id, 0.0))
 	_open_hip(who)
 	main.combat.damage(who, 1.0, 0, {"weapon": "base:knife", "bleeds": {"rate": 2.0, "time": 20.0}})
