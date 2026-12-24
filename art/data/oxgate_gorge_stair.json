@@ -2,9 +2,9 @@
   "model": "oxgate_gorge_stair",
   "file": "mods/base/models/oxgate_gorge_stair.glb",
   "bytes": 493300,
-  "blender": "5.3.1",
+  "blender": "5.3.0",
   "built": "2026-12-23",
-  "build_seconds": 1.31,
+  "build_seconds": 0.22,
   "triangles": 8940,
   "size_m": [
     84.0,
