@@ -1316,6 +1316,50 @@ func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
 	return out
 
 
+## The ways people walk over a deck of, as footways.json lists them: [[the way, the places of it that are walked], ...].
+func _bridge_parts() -> Array:
+	var names: Array = []
+	for file in Mods.data("people").values():
+		if file is Dictionary and file.get("bridges") is Array:
+			names.append_array(file["bridges"])
+	# (an entry is a way's name, the whole way walked, or {"way": its name, "from": [x, z], "to": [x, z]}: only that
+	# part of it, by its places nearest those, for a long road that is a kerbed street on its bridge alone: Oxgate's Main)
+	var todo: Array = []
+	for w: Dictionary in ways.list:
+		for one in names:
+			if one is Dictionary and str(one.get("way", "")) == str(w["name"]):
+				var ends: Array = []
+				for end: String in ["from", "to"]:
+					var at := Vector2(float(one[end][0]), float(one[end][1]))
+					var best := 0
+					for n in w["keys"].size():
+						if corner_flat(w["keys"][n]).distance_to(at) < corner_flat(w["keys"][best]).distance_to(at):
+							best = n
+					ends.append(best)
+				todo.append([w, (w["keys"] as Array).slice(mini(ends[0], ends[1]), maxi(ends[0], ends[1]) + 1)])
+		if names.has(str(w["name"])):
+			todo.append([w, w["keys"]])
+	return todo
+
+
+## The junctions where a listed footway ends, and how far from their middle it lies: a crossing there starts from the pavement. in_lanes leaves a junction free
+## JUNCTION_ROOM past its widest lanes, 7.5 m where two-lane ways meet, and Main Street's pavement on Oxgate's bridge lies 9.15 m out: nobody could cross Water Street to it.
+const BRIDGE_END_ROOM := 1.0     # (and this much past it)
+var _bridge_ends = null
+func _bridge_end(j: Vector2i) -> float:
+	if _bridge_ends == null:
+		_bridge_ends = {}
+		for part: Array in _bridge_parts():
+			var keys: Array = part[1]
+			if keys.size() < 2:
+				continue
+			for end: Array in [[keys[0], keys[1]], [keys[-1], keys[-2]]]:
+				var look: Dictionary = ways.look_of(ways.look_name_at(end[0], end[1]))
+				if look.get("kerb") is Dictionary:
+					_bridge_ends[end[0]] = float(part[0]["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(look["kerb"].get("width", 0.3)) + float(look["kerb"].get("pavement", 0.0)) * 0.5 + BRIDGE_END_ROOM
+	return float(_bridge_ends.get(j, 0.0))
+
+
 ## Item 807: a bridge is walked ("Nobody in the game walks over a bridge": _footways leaves every deck out). A
 ## way named in mods/*/people/footways.json "bridges", with a deck and a look that draws a kerb and a pavement,
 ## gets a footway down each pavement from one end of the way to the other (its approaches on the land as well as
@@ -1336,13 +1380,10 @@ func bridge_walks() -> Array:
 	_bridge_walks = []
 	if ways == null:
 		return _bridge_walks
-	var names: Array = []
-	for file in Mods.data("people").values():
-		if file is Dictionary and file.get("bridges") is Array:
-			names.append_array(file["bridges"])
-	for w: Dictionary in ways.list:
-		var keys: Array = w["keys"]
-		if not names.has(str(w["name"])) or keys.size() < 2:
+	for part: Array in _bridge_parts():
+		var w: Dictionary = part[0]
+		var keys: Array = part[1]
+		if keys.size() < 2:
 			continue
 		var decked := false
 		for n in keys.size() - 1:
@@ -3319,7 +3360,7 @@ func _lane_bands(k: Vector2i) -> Dictionary:
 			if w == null:          # a street of the squares (a way's own strips are above; a two-way street is listed from both ends)
 				bands.append([fj, corner_flat(n), half - LANE_IN, 0.0, 0.0, false])
 		if out_arms.size() != 2:
-			junctions.append([fj, widest + JUNCTION_ROOM])
+			junctions.append([fj, maxf(widest + JUNCTION_ROOM, _bridge_end(j) if ways != null else 0.0)])
 	var got := {"bands": bands, "junctions": junctions}
 	_lane_cache[k] = got
 	return got

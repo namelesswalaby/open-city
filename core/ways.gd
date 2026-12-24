@@ -890,12 +890,25 @@ func deck_under(x: float, z: float) -> float:
 		var a := Vector2(s[0], s[1])
 		var d := Vector2(s[2], s[3]) - a
 		var w: Dictionary = list[seg_way[id]]
-		if p.distance_to(a + d * clampf((p - a).dot(d) / maxf(d.length_squared(), 0.0001), 0.0, 1.0)) > float(w["width"]) * 0.5 + outside(str(w["kind"])):
+		if p.distance_to(a + d * clampf((p - a).dot(d) / maxf(d.length_squared(), 0.0001), 0.0, 1.0)) > float(w["width"]) * 0.5 + _deck_out(id):
 			continue
 		var top := deck_top(id, x, z)
 		if is_nan(best) or top > best:
 			best = top
 	return best
+
+
+## How far a deck's paving reaches past its lanes: its kind's look's, or that of the look this stretch wears where that is wider (Oxgate's Main Street is a
+## country road that wears a main street's pavements on its bridge: a person on them was put on the land under it).
+var _deck_outs: Dictionary = {}         # a stretch -> that, once asked
+func _deck_out(id: int) -> float:
+	if _deck_outs.has(id):
+		return _deck_outs[id]
+	var out := outside(str(list[seg_way[id]]["kind"]))
+	if city.districts == null:
+		return out
+	_deck_outs[id] = maxf(out, outside(look_name_at(seg_keys[id][0], seg_keys[id][1])))
+	return _deck_outs[id]
 
 
 ## Is the stretch between two junctions a deck?
