@@ -664,7 +664,7 @@ def check():
         works = [e for e in works if not e["name"].startswith(NAME)] + told
     elif BREAK == "reef":
         x, z = ring("smaller arm, mouth")[1][:2]
-        works = works + [{"name": "made_reef", "face": 4.0, "levels": [{"how": "fill", "y": 2.0, "line": [[x - 60, z - 15], [x + 60, z - 15], [x + 60, z + 15], [x - 60, z + 15]]}]}]
+        works = works + [{"name": "bar", "face": 4.0, "levels": [{"how": "fill", "y": 2.0, "line": [[x - 60, z - 15], [x + 60, z - 15], [x + 60, z + 15], [x - 60, z + 15]]}]}]
     elif BREAK == "lip":
         tops = [e["levels"][-1] for e in works if e["name"].startswith(NAME) and "_fill_" in e["name"] and not e["name"].endswith("_roll")]
         works = works + [{"name": "made_lip", "face": 1.0, "levels": [{"how": "cut", "y": l["y"] - 0.5, "line": l["line"]}]} for l in tops]
@@ -706,8 +706,14 @@ def check():
             if any(math.dist(p, q[:2]) <= 170.0 for mid in mids.values() for q in mid):
                 got_h[k] += 20.0
     land = Ground(got_h)
-    made = Made(land, [e for e in works if e["name"].startswith(("oxgate_", "made_"))])
-    before = Made(land, [e for e in works if e["name"].startswith("oxgate_") and not e["name"].startswith(NAME)])
+    # (every work that comes near the arm, whatever it is called: Codex's fill named "bar" stood across the mouth unseen)
+    reach = [p for name in NATURAL for p in middle(name)] + [(WALLS["x"], z) for z in WALLS["z"]] if WALLS else [p for name in NATURAL for p in middle(name)]
+    lo, hi = ([f(p[k] for p in reach) + s for k in (0, 1)] for f, s in ((min, -400.0), (max, 400.0)))
+    def near(e):
+        pts = [p for l in e["levels"] for p in l["line"]] + [p for r in e.get("ramps", []) for p in r["run"]]
+        return all(max(p[k] for p in pts) + e["face"] > lo[k] and min(p[k] for p in pts) - e["face"] < hi[k] for k in (0, 1))
+    made = Made(land, [e for e in works if near(e)])
+    before = Made(land, [e for e in works if near(e) and not e["name"].startswith(NAME)])
     bad = []
 
     def ok(name, good, note):
