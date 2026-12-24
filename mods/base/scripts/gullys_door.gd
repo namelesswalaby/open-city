@@ -131,6 +131,7 @@ func _wanted(delta: float) -> bool:
 
 ## Puts the leaves at `t` (0 shut, 1 open), and the box in the doorway only while they are shut.
 func _swing(t: float) -> void:
+	preload("res://core/foley.gd").door(door["body"], open, t, "glass")      # its sound as the pair starts to open and as it shuts (card S01)
 	open = t
 	var angle := deg_to_rad(SWING) * smoothstep(0.0, 1.0, t)
 	leaves[0].rotation.y = -angle

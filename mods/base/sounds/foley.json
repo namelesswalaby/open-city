@@ -1,5 +1,5 @@
 {
-  "_about": "Foley (card S01): the sounds of things meeting things, read by core/foley.gd. A mod's sounds/foley.json is laid over this key by key (as movement/steps.json is). Files are from this mod's folder; any number of takes, one picked at random. Every one plays on the 'Foley' bus. 'most' is how many of these may sound at once: a new one past it drops the oldest. 'impact' is a round meeting a surface: the surface is found as a footstep's is (core/footsteps.gd), plus 'glass' (a node or a prop named in 'glass_names', or made of glass), 'car' (a vehicle's body) and 'body' (a person); a round that meets a hard surface ('hard') at under 'ricochet_deg' degrees from it plays a ricochet instead. 'per_shot' caps the impacts one shot sounds (a shotgun's pellets); every one is counted all the same. 'car' is a body getting into or out of a vehicle whose file has 'doors' within 'near' metres: the door opens, and shuts 'close_after' seconds later; getting in to drive a car that was not running, 'engine_start' plays as it shuts. 'reach' and 'unit_size' are metres, as a step's.",
+  "_about": "Foley (card S01): the sounds of things meeting things, read by core/foley.gd. A mod's sounds/foley.json is laid over this key by key (as movement/steps.json is). Files are from this mod's folder; any number of takes, one picked at random. Every one plays on the 'Foley' bus. 'most' is how many of these may sound at once: a new one past it drops the oldest. 'impact' is a round meeting a surface: the surface is found as a footstep's is (core/footsteps.gd), plus 'glass' (a node or a prop named in 'glass_names', or made of glass), 'car' (a vehicle's body) and 'body' (a person); a round that meets a hard surface ('hard') at under 'ricochet_deg' degrees from it plays a ricochet instead. 'per_shot' caps the impacts one shot sounds (a shotgun's pellets); every one is counted all the same. 'car' is a body getting into or out of a vehicle whose file has 'doors' within 'near' metres: the door opens, and shuts 'close_after' seconds later; getting in to drive a car that was not running, 'engine_start' plays as it shuts. 'door' is a building's door (a home's front door and garage door, Gully's glass pair): 'open' as its leaf starts to move from shut, 'close' as it arrives shut, each kind ('front', 'garage', 'glass') with its own takes or gains in 'kinds' if it has any; 'locked' as a player comes to a locked door they may not open, once until they have been away 'locked_gap' seconds. 'reach' and 'unit_size' are metres, as a step's.",
   "most": 12,
   "impact": {
     "gain_db": -6.0,
@@ -41,5 +41,22 @@
     "open": ["sounds/car_door_open.wav"],
     "close": ["sounds/car_door_close.wav"],
     "engine_start": ["sounds/engine_start.wav"]
+  },
+  "door": {
+    "gain_db": -6.0,
+    "open_gain_db": -1.0,
+    "close_gain_db": 0.0,
+    "locked_gain_db": 0.0,
+    "locked_gap": 1.5,
+    "reach": 30.0,
+    "unit_size": 3.0,
+    "pitch": [0.95, 1.05],
+    "open": ["sounds/door_open.wav"],
+    "close": ["sounds/door_close.wav"],
+    "locked": ["sounds/door_locked.wav"],
+    "kinds": {
+      "garage": {"pitch": [0.6, 0.66], "close_gain_db": 2.0},
+      "glass": {"pitch": [1.15, 1.25], "close_gain_db": -3.0}
+    }
   }
 }

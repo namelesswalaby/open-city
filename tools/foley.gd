@@ -17,6 +17,13 @@ extends Node
 ##   C2  getting in to drive a sedan (whose file has "doors"): its door opens, then shuts, then the engine
 ##       starts, once each;
 ##   C3  getting out: the door opens and shuts once each, and no engine start.
+## Group 3, a building's door (FOLEY_DOOR), host:
+##   D1  the door's takes load (open, close, locked);
+##   D2  a home's front door (core/homes/front_door.gd) put up in the air with nobody near: pushed a third
+##       open it counts one opening; left alone it swings shut and counts one shutting;
+##   D3  the same for a garage door (core/homes/garage_door.gd, "garage");
+##   D4  core/foley.gd `locked`: a body found at a locked door twice in a row rattles once; after
+##       "locked_gap" away, once more. (The call in front_door.gd's `wanted` is not driven here.)
 ## Each group ends with its own line, NAME: PASS or FAIL (n); a guest's say "guest".
 
 const Foley := preload("res://core/foley.gd")
@@ -93,6 +100,7 @@ func run(m: Node) -> void:
 	_say(got.is_empty(), "I3 a round into the empty sky sounds nothing: %s" % got)
 
 	await _car()
+	await _door()
 	group = "FOLEY_IMPACT"
 
 	if args.has("--foley-guest"):
@@ -139,6 +147,49 @@ func _car() -> void:
 	got = _diff(before)
 	_say(me.get("vehicle") == null, "C3 the player is out")
 	_say(got == {"car_door_open": 1, "car_door_close": 1}, "C3 getting out: the door opens and shuts, no engine start: %s" % got)
+
+
+## Group 3: a front door and a garage door, alone in the air.
+func _door() -> void:
+	group = "FOLEY_DOOR"
+	var c: Dictionary = Foley.conf().get("door", {})
+	for key in ["_open", "_close", "_locked"]:
+		_say(not Foley.streams(c.get(key, [])).is_empty(), "D1 a take for %s loads" % key.substr(1))
+	var at := _base() + Vector3(40.0, FLOOR, 40.0)
+	for kind in ["front", "garage"]:
+		var d: Node3D = load("res://core/homes/%s_door.gd" % kind).new()
+		d.name = "FoleyTest_%s_door" % kind
+		d.position = at                   # (before it is added: the front door keeps the place it had when ready as its hinge)
+		main.add_child(d)
+		at += Vector3(15.0, 0, 0)
+		await get_tree().physics_frame
+		var before := Foley.counts.duplicate()
+		if kind == "front":
+			d.set_open(0.33)
+		else:
+			d._roll_to(0.33)
+		var got := _diff(before)
+		_say(got == {"door_open": 1, "door_open:" + kind: 1}, "D%d the %s door pushed a third open: %s" % [2 if kind == "front" else 3, kind, got])
+		before = Foley.counts.duplicate()
+		await get_tree().create_timer(2.5).timeout
+		got = _diff(before)
+		_say(d.open == 0.0 and got == {"door_close": 1, "door_close:" + kind: 1}, "D%d left alone it shuts (open %.2f): %s" % [2 if kind == "front" else 3, d.open, got])
+		d.queue_free()
+	var me: Node3D = main.local_player()
+	var marker := Node3D.new()
+	main.add_child(marker)
+	var before := Foley.counts.duplicate()
+	Foley.locked(marker, me)
+	await get_tree().create_timer(0.2).timeout
+	Foley.locked(marker, me)
+	var got := _diff(before)
+	_say(got == {"door_locked": 1}, "D4 a body at a locked door, looked at twice: one rattle: %s" % got)
+	await get_tree().create_timer(float(c.get("locked_gap", 1.5)) + 0.3).timeout
+	before = Foley.counts.duplicate()
+	Foley.locked(marker, me)
+	got = _diff(before)
+	_say(got == {"door_locked": 1}, "D4 come back after the gap: one more: %s" % got)
+	marker.queue_free()
 
 
 func _guest() -> void:
