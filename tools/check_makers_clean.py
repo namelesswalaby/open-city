@@ -535,7 +535,8 @@ def main():
     for f in faults:
         print("MAKERS_CLEAN fault: " + f)
     if faults:
-        print("MAKERS_CLEAN: FAIL (%d fault%s; %d makers run, %d skipped)" % (len(faults), "" if len(faults) == 1 else "s", ran, len(SKIP)))
+        print("MAKERS_CLEAN: FAIL (%d fault%s; %d makers run, %d skipped%s)" % (len(faults), "" if len(faults) == 1 else "s", ran, len(SKIP),
+              ", %d not run for want of a module: %s" % (len(partial), "; ".join(partial)) if partial else ""))
         return 1
     if partial:                                  # never a plain PASS: what was not run is named
         print("MAKERS_CLEAN: PASS, PARTIAL (%d makers run, %d skipped, %d not run for want of a module: %s)" % (ran, len(SKIP), len(partial), "; ".join(partial)))

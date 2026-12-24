@@ -88051,6 +88051,8 @@ A string found elsewhere no longer counts for a painted model, and neither does 
 
 **Verified.** Parses as Python 3.9. Not run.
 
+**And:** the FAIL line now also names the makers not run for want of a module (with `--skip-missing`), as the PASS, PARTIAL line does. Mark's runs today said "76 makers run" of the 79 on the RUN list each time; the three not run (oxgate_painted.py, make_painted_json.py, make_posters.py: no numpy or Pillow on Mark) were named only on their own NOT RUN lines above a FAIL. Mark's run on main a63d3ac91 (the scenes remake in), `--skip-missing`: `MAKERS_CLEAN: PASS, PARTIAL (76 makers run, 19 skipped, 3 not run for want of a module: ...)`, 9 min 19 s.
+
 **Version.** not advanced on this branch: tools only.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
