@@ -6,7 +6,8 @@ extends RefCounted
 ## A kind of body gives a job: {"key": its name, "work": a static function, and whatever that needs}. The function is called
 ## with the job, on whichever thread; it reads its files and sets job.out to the design: a Dictionary whose "near" and "far" are
 ## surface arrays (an Array of Mesh.ARRAY_MAX), and anything else its rig wants. It touches nothing shared and asks nothing
-## of the renderer: the meshes are made here, between two frames. An empty job.out is a body that cannot be made.
+## of the renderer: the meshes are made here, between two frames. An empty job.out is a body that cannot be made (an outfit file
+## that is not JSON, a part it lacks): it is said once in the log, by "name", never tried again, and who asked for it wears the plain model.
 ##     Bodies.ask(job)     has it still to come? begun on another thread if it is new
 ##     Bodies.now(job)     the design, here and now: the kept one, or waited for, or worked out on the spot
 ## A new kind (a painted person's skin) needs those two calls and its function, nothing here; tools/body_shapes.gd counts
@@ -16,7 +17,10 @@ extends RefCounted
 ## (human_rig.keep_shapes in the figure's file): beyond that the longest unused goes, but never one somebody is wearing.
 static var cache := {}
 static var keep := 120
-static var making := {}           # key -> its job, on another thread now
+static var making := {}           # key -> its job, on another thread now (which may be writing in it: nothing here does until it is done)
+static var _tasks := {}           # key -> that thread's task
+static var failed := {}           # key -> true: tried, and cannot be made
+static var try_again := false     # made fault (tools/body_shapes.gd, --bodyshapes-break=again): one that cannot be made is tried for ever
 static var told := {"made": 0, "again": 0, "again_here": 0, "let_go": 0}      # for tools: shapes made; made again after they were let go, and those of them on the spot; let go
 static var _gone := {}            # the keys let go
 static var keep_all := false      # made fault (tools/body_shapes.gd, --bodyshapes-break=keepall): none is ever let go
@@ -30,6 +34,8 @@ static func now(job: Dictionary) -> Dictionary:
 		cache.erase(key)               # (to the end of the line: the latest used)
 		cache[key] = item
 		return item
+	if failed.has(key):
+		return {}
 	if making.has(key):
 		return _hand_in(key)
 	job.out = {}
@@ -40,7 +46,7 @@ static func now(job: Dictionary) -> Dictionary:
 
 ## Handed in one a frame, between two frames; now(), asked before that, waits for it.
 static func ask(job: Dictionary) -> bool:
-	if cache.has(job.key):
+	if cache.has(job.key) or failed.has(job.key):
 		return false
 	if making.has(job.key):
 		return true
@@ -49,13 +55,13 @@ static func ask(job: Dictionary) -> bool:
 		tree.process_frame.connect(_look)
 	job.out = {}
 	making[job.key] = job
-	job.task = WorkerThreadPool.add_task((job.work as Callable).bind(job), true, "a body's shape")
+	_tasks[job.key] = WorkerThreadPool.add_task((job.work as Callable).bind(job), true, "a body's shape")
 	return true
 
 
 static func _look() -> void:
 	for key in making:
-		if WorkerThreadPool.is_task_completed(making[key].task):
+		if WorkerThreadPool.is_task_completed(_tasks[key]):
 			_hand_in(key)
 			break
 	if making.is_empty():
@@ -64,21 +70,26 @@ static func _look() -> void:
 
 static func _hand_in(key: String) -> Dictionary:
 	var job: Dictionary = making[key]
+	WorkerThreadPool.wait_for_task_completion(_tasks[key])
 	making.erase(key)
-	WorkerThreadPool.wait_for_task_completion(job.task)
+	_tasks.erase(key)
 	return _put_by(job)
 
 
 ## The city is left, or the game closes: nothing is being worked out after this.
 static func finish() -> void:
-	for key in making.keys():
-		WorkerThreadPool.wait_for_task_completion(making[key].task)
+	for key in _tasks:
+		WorkerThreadPool.wait_for_task_completion(_tasks[key])
 	making.clear()
+	_tasks.clear()
 
 
 static func _put_by(job: Dictionary) -> Dictionary:
 	var item: Dictionary = job.out
 	if item.is_empty():
+		if not try_again:
+			failed[job.key] = true
+		push_warning("No body can be made of the outfit %s%s: whoever wears it is drawn as the plain model." % [job.get("name", job.key), " (%s)" % job.why if job.has("why") else ""])
 		return item
 	for level in ["near", "far"]:
 		var mesh := ArrayMesh.new()

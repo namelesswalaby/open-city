@@ -13,7 +13,10 @@ extends Node
 ## people down out of sight, or SEEN_NEAR or more away and see-through at first).
 ## --bodyshapes-drive drives instead, two rounds through the town at 14 m/s: how often a shape is let go and made again (told, with the same judgements).
 ## --bodyshapes-break=atonce works every shape out on the spot, as before; =keepall never lets a kept one go; =insight puts somebody
-## down ten metres in front of the player as the street does. Each must FAIL.
+## down ten metres in front of the player as the street does; =late lets somebody hit as they are put down fall before their body is there;
+## =again tries an outfit that cannot be made for ever. Each must FAIL.
+## Two outfits that cannot be made (a file that is not JSON, a part missing) are put on people here, on host and guest: they must be drawn
+## as the plain model, and the shape tried once.
 ## Prints BODYSHAPES lines and ends BODYSHAPES: PASS or FAIL.
 
 const CORNER := Vector2(-7262, 7962)   # Main and Sixth, Oxgate
@@ -59,6 +62,10 @@ func run(m: Node) -> void:
 			broken = a.get_slice("=", 1)
 	if broken == "atonce":
 		Figure.set("at_once", true)
+	if broken == "late":
+		Figure.set("unhurried", true)
+	if broken == "again":
+		Kept.set("try_again", true)
 	if broken == "keepall":
 		Kept.set("keep_all", true)
 	while not main.in_game or main.local_player() == null:

@@ -62,11 +62,12 @@ var def: Dictionary = {}
 ## (`later`, in build) is waited for, so nobody meets a half made one.
 var human: HumanRig:
 	get:
-		if not _coming.is_empty():
+		if not _coming.is_empty() and not unhurried:
 			_body_now()
 		return human
 var _coming: Dictionary = {}     # how to dress it once its shape is there; empty: nothing is awaited
 static var at_once := false      # made fault (tools/body_shapes.gd, --bodyshapes-break=atonce): nobody waits, as before 2026-12-24
+static var unhurried := false    # made fault (--bodyshapes-break=late): asked for early, it is not made at once, so a fall begins without it
 var step_metres := 0.0
 var motion: PersonMotion
 var parts: Dictionary = {}       # part name -> Node3D

@@ -111,7 +111,7 @@ static func _job(folder: String, id: int, choices: Dictionary, cabin: bool, fit:
 		key_name += "|power%.2f" % power
 	if form > 0.0:
 		key_name += "|form%.2f|%.2f,%.2f,%.2f" % [form, curves.x, curves.y, curves.z]
-	return {"key": key_name, "stem": stem, "pieces": pieces, "cabin": cabin, "fit": fit, "build": build, "form": form, "curves": curves, "power": power, "work": _work_out}
+	return {"key": key_name, "name": stem, "stem": stem, "pieces": pieces, "cabin": cabin, "fit": fit, "build": build, "form": form, "curves": curves, "power": power, "work": _work_out}
 
 ## The work itself, on whichever thread: it reads the outfit's file and `job`, and writes job.out (core/bodies.gd).
 static func _work_out(job: Dictionary) -> void:
@@ -122,8 +122,13 @@ static func _work_out(job: Dictionary) -> void:
 	var form: float = job.form
 	var curves: Vector3 = job.curves
 	var power: float = job.power
-	var item = JSON.parse_string(FileAccess.get_file_as_string(job.stem))
+	var json := JSON.new()                 # (parse_string would put an engine error in the log; Bodies says it, with the outfit's name)
+	var item = json.data if json.parse(FileAccess.get_file_as_string(job.stem)) == OK else null
 	if not item is Dictionary:
+		job.why = "it is not a JSON object" if json.get_error_message() == "" else "line %d: %s" % [json.get_error_line() + 1, json.get_error_message()]
+		return
+	if not pieces.is_empty() and not job.get("book") is Dictionary:
+		job.why = "pieces.json beside it cannot be read"
 		return
 	# Fit once per design, before computing face normals. Keep the same
 	# pivots and upper body taper across both levels of detail.
@@ -180,8 +185,10 @@ static func _work_out(job: Dictionary) -> void:
 				for part in ["thigh", "shin", "shoe"]:
 					names.erase(part + side)
 		if not builder.add_parts(item[level], names):
+			job.why = "%s: it lacks the part %s" % [level, builder.missing]
 			return
 		if not pieces.is_empty() and not builder.add_parts(job.book, pieces, BONES.find("head")):
+			job.why = "pieces.json lacks the piece %s" % builder.missing
 			return
 		if level == "near" and not cabin:
 			item.bounds = builder.bounds
@@ -201,6 +208,7 @@ var curves := Vector3.ONE
 var ath := 0.0
 var shape := AUTHORED
 var cut_from := AUTHORED
+var missing := ""                 # the part add_parts did not find
 var bounds := {}
 var spans := {}                   # bone -> [first, end, first, end, ...]: where its triangles lie in the arrays
 var points := PackedVector3Array()
@@ -376,6 +384,7 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 		uv.append(Vector2(row[1], row[2]))
 	for name in names:
 		if not src.parts.has(name):
+			missing = name
 			return false
 		var data: Array = src.parts[name]
 		var xyz: Array = data[0]
