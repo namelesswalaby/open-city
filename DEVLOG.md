@@ -86063,6 +86063,20 @@ Nothing was wrong with the ground. The walls stand on their bank by design, and 
 
 **Backlog.** The painted batch house cannot be rebuilt from main alone: its script asks for `oc_works.py`, `oc_civic.py` and a `beam` in `oc_shape.py`, which are on `ready/oxgate-painted-models` and not on main. It was rebuilt with the libraries of the commit that first made it (bffbba6a2). The three other painted glass works models ask for the same files.
 
+## Iteration 1038 (2026-12-23 19:35): the helicopter's line of sight: a straight runner is not lost, and a guard says so
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A check that did not exist: does a player running straight along the police helicopter's line of sight lose it (its searchlight turns at 12 degrees a second and sees inside a 15 degree cone)? `tools/pursuit.gd --pursuit-line`: the player's own body (`move_fwd` and `sprint`, the real speed and the real collision), four stars, ten runs of 15 s from one open place, five straight away from the helicopter and five straight at it. It prints, per run, how far they ran, how often police.gd's own look said "lost", the seconds out of sight, the nearest it came and whether it saw them at the end. New sweep entry `pursuitline` (made fault `--line-break=slow`), catalog line. Tests only: no game change, no version step.
+
+**The number, sent to Emmett before anything was mended** (first run, nothing changed): 6 of 10 runs flickered to "lost" (1 of the 5 straight away, 5 of the 5 straight at it, where the player passes under the helicopter and the camera swings), and **0 of 10 lost it for good**: the most out of sight in any run was 1.4 s, the helicopter never gave up, and nine of ten ended seeing them. So running straight along its line of sight does not lose it; it is not a play fault. Two more runs of the same: 8 of 10 flickered and the longest was 3.3 s; 6 of 10 and 1.7 s.
+
+**Verified.** Guard: `PURSUIT: PASS` with "out of its sight 1.7 s at the most in 15 s (5.0 allowed ...)" and 10 of 10 runs counted. Made fault `--line-break=slow` (the searchlight at 1 degree a second): `PURSUIT FAIL: ... out of its sight 8.6 s at the most`, `PURSUIT: FAIL (1)`; an earlier fault run 8.2 s. The limit of 5 s lies between 3.3 (the worst good run) and 8.2. A run that ran under 30 m (it met a wall) is not counted; at least 7 of the 10 must count. `check_contributing` PASS (644 sweep checks).
+
+**Not verified.** Windows; a human on the sticks (the runner holds the key down and faces fixed); night, rain, a runner who zigzags; the whole `pursuit` run was not repeated with the new part (the part is its own run, `--pursuit-line`, and does not touch the old ones).
+
+**Backlog.** None from this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

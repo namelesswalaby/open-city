@@ -26,6 +26,9 @@ extends Node
 ##     Then, straight up: how near it comes to the ship overhead, printed only.
 ##     --pursuit-seven: this part alone. With --pursuit-guest too, and a guest beside it
 ##     (-- --join=127.0.0.1 --pursuit), it is the guest who flies off, and says what its own screen showed.
+##     --pursuit-line: this part alone, in its own run: ten runs of the player's own body along the helicopter's line of sight
+##     (five straight away, five straight at it); fails if any is out of its sight more than 5 s or it gives up. --line-break=slow
+##     (its searchlight turns at one degree a second) must FAIL.
 ## Ends with PURSUIT: PASS or FAIL.
 
 const Daylight := preload("res://core/daylight.gd")
@@ -62,6 +65,11 @@ func run(m: Node) -> void:
 		cops.response.erase("chase")
 		cops.response["arrest_speed"] = 3.5
 		print("PURSUIT the old response: no lose_seconds, no sight, no roadblock, no chase speeds, arrest below 3.5 m/s")
+	if OS.get_cmdline_user_args().has("--pursuit-line"):
+		await _wait(2.0)
+		await _sight_line()
+		_done()
+		return
 	if OS.get_cmdline_user_args().has("--pursuit-seven"):
 		await _wait(2.0)
 		if OS.get_cmdline_user_args().has("--pursuit-guest"):
@@ -346,6 +354,94 @@ func _keep_up() -> void:
 	var sprinting: String = cops.hold_refused(officer, me, 8.5)
 	_say(walking == "" and sprinting == "too fast", "an officer at arm's length can hold a player walking at %.1f m/s (%s) but not one sprinting at 8.5 (%s)" % [walk, "yes" if walking == "" else walking, "no" if sprinting != "" else "yes"])
 	officer.queue_free()
+
+
+## Does a player running straight along the helicopter's line of sight lose it? The real body (Input's move_fwd and sprint, the
+## player's own speed and turn), ten runs on one open place at four stars, five straight away from the helicopter and five straight
+## at it (alternating), 15 s each. A helicopter "loses" them when its own look (police.gd `_air_look`) says it no longer sees them: its
+## searchlight turns at 12 degrees a second and sees them inside a 15 degree cone. Prints how many of the ten lose it.
+func _sight_line() -> void:
+	_clear()
+	cops.heat.clear()
+	await _wait(1.0)
+	me.global_position = main.ground(me.global_position) + Vector3.UP
+	me.velocity = Vector3.ZERO
+	var home: Vector3 = me.global_position
+	var four := float(cops.response.get("level_at", [1, 2, 6, 12])[3]) + 0.5
+	var lost_runs := 0
+	var counted := 0
+	var worst := 0.0
+	var gave_was := int(cops.stats.get("air_gave_up", 0))
+	var by_way := {"away": 0, "towards": 0}
+	if OS.get_cmdline_user_args().has("--line-break=slow"):
+		cops.response["air"]["turn"] = 1.0      # made fault: a searchlight that turns at one degree a second cannot follow a runner
+	for run in 10:
+		var way := "away" if run % 2 == 0 else "towards"
+		# Back to the start; wait for it to be in its place again, seeing them.
+		me.global_position = home
+		me.velocity = Vector3.ZERO
+		var heli: Node3D = null
+		var began := _now()
+		var ready := false
+		while _now() - began < 40.0 and not ready:
+			cops.heat[1] = four
+			cops._last_crime[1] = cops._now()
+			main.combat.heal(1)
+			var a = cops.air.get(1)
+			if a != null and is_instance_valid(a["node"]):
+				heli = a["node"]
+				var flat := Vector2(heli.global_position.x - me.global_position.x, heli.global_position.z - me.global_position.z).length()
+				ready = flat < 80.0 and heli.global_position.y - me.global_position.y > 20.0 and a["sees"] and (_now() - began) > 4.0
+			await get_tree().physics_frame
+		if not ready:
+			print("PURSUIT line: run %d (%s): the helicopter was not in its place after 40 s, not counted" % [run + 1, way])
+			continue
+		var to_me := me.global_position - heli.global_position
+		to_me.y = 0.0
+		var d := to_me.normalized()
+		var face := d if way == "away" else -d
+		me.rotation.y = atan2(-face.x, -face.z)
+		var lost_was := int(cops.stats.get("air_lost", 0))
+		var unseen := 0.0
+		var nearest := 1.0e9
+		var from: Vector3 = me.global_position
+		var t0 := _now()
+		var last := t0
+		Input.action_press("move_fwd")
+		Input.action_press("sprint")
+		while _now() - t0 < 15.0:
+			cops.heat[1] = four
+			cops._last_crime[1] = cops._now()
+			main.combat.heal(1)
+			me.rotation.y = atan2(-face.x, -face.z)
+			var a2 = cops.air.get(1)
+			var t := _now()
+			if a2 != null and is_instance_valid(a2["node"]):
+				if not a2["sees"]:
+					unseen += t - last
+				nearest = minf(nearest, Vector2(a2["node"].global_position.x - me.global_position.x, a2["node"].global_position.z - me.global_position.z).length())
+			last = t
+			await get_tree().physics_frame
+		Input.action_release("move_fwd")
+		Input.action_release("sprint")
+		var ran := Vector2(me.global_position.x - from.x, me.global_position.z - from.z).length()
+		var lost := int(cops.stats.get("air_lost", 0)) - lost_was
+		if ran >= 30.0:          # (a run that met a wall at once says nothing)
+			counted += 1
+			worst = maxf(worst, unseen)
+		var end_sees := false
+		var a3 = cops.air.get(1)
+		if a3 != null:
+			end_sees = bool(a3["sees"])
+		if lost > 0:
+			lost_runs += 1
+			by_way[way] += 1
+		print("PURSUIT line: run %d, %s: ran %.0f m, the helicopter lost them %d times (%.1f s unseen), came within %.0f m flat, sees them at the end %s" % [run + 1, way, ran, lost, unseen, nearest, end_sees])
+		await _wait(0.5)
+	print("PURSUIT line: %d of 10 runs lost it for an instant (%d of the 5 straight away, %d of the 5 straight at it); the longest out of sight in any run %.1f s" % [lost_runs, by_way["away"], by_way["towards"], worst])
+	# The guard: a straight runner is never lost for good (the most is a swing as they pass under it), and it never gives up.
+	_say(counted >= 7, "at least 7 of the 10 runs ran 30 m or more with the helicopter in its place (%d did)" % counted)
+	_say(worst <= 5.0 and int(cops.stats.get("air_gave_up", 0)) == gave_was, "a player running straight along its line of sight is out of its sight %.1f s at the most in 15 s (5.0 allowed: the runs at it pass under it and the camera swings, 1 to 3.3 s here; a searchlight at 1 degree a second, 8.2), and it does not give up" % worst)
 
 
 ## Item 623. At four a helicopter comes and takes its place over the player (within 80 m, at
