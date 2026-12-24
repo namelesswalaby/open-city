@@ -1,11 +1,11 @@
 {
   "model": "kit_tunnel_wash",
   "file": "mods/base/models/kit_tunnel_wash.glb",
-  "bytes": 153348,
+  "bytes": 156636,
   "blender": "5.3.0",
-  "built": "2026-12-14",
-  "build_seconds": 0.14,
-  "triangles": 2652,
+  "built": "2026-12-24",
+  "build_seconds": 0.11,
+  "triangles": 2712,
   "size_m": [
     10.13,
     26.37,
@@ -76,7 +76,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 648,
+      "triangles": 708,
       "roles": [
         "block"
       ]

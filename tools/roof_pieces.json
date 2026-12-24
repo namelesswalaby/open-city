@@ -229,5 +229,14 @@
    "the sand bin's cone": [-11.2, 26.28, -11.3],
    "the soda bin's cone": [0.3, 26.241, -11.3],
    "the lime bin's cone": [11.5, 26.241, -18.7]
+  }},
+ {"models": ["kit_tunnel_wash"],
+  "pieces": {
+   "the flat roof": [1, 4.67, 3],
+   "the tank on the roof": [-2.8, 5.725, -5],
+   "the coping over the entry": [0, 5.97, 12.86],
+   "the coping over the exit": [0, 5.97, -12.86],
+   "the coping on the east": [4.86, 5.97, 0.3],
+   "the coping on the west": [-4.86, 5.97, 0.3]
   }}
 ]

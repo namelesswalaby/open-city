@@ -1,16 +1,21 @@
 # Roofs that are off their solid
 
-Measured on 2026-12-24 on main 34c704715 (Iteration 1109). 610 models stand in the squares' scenes. 574 of them are on no list of `tools/roof_pieces.json`, so no check holds their roofs. `tools/check_roof_solids.py` can read the solid of 457 of those, and on 105 of the 457 more than a tenth of the roof is more than 5 cm off it. 63 of the 105 stand in Oxgate, 18 of them the strip's sign posts.
+Measured on 2026-12-24 on main 34c704715 (Iteration 1109). 610 models stand in the squares' scenes. 574 of them are on no list of `tools/roof_pieces.json`, so no check holds their roofs. `tools/check_roof_solids.py` can read the solid of 457 of those, and on 105 of the 457 more than a tenth of the roof is more than 5 cm off it. Mended since: `kit_tunnel_wash`. **104 are left, 62 of them in Oxgate**, 18 of those the strip's sign posts. The numbers in the first column are kept.
 
 **How it was measured.** `python3 tools/check_roof_solids.py` compares the highest drawn surface over 2.5 m with the highest solid, from the model's file, at a place every 0.5 m. "How far off" gives the middle value of the places that are off. "How many stand" counts every copy that the squares on the map place.
 
 **The way up** is worked out from the model's own solid: steps of 0.5 m, climbs of 2.4 m, room to stand. A helicopter's skids reach every flat roof, so that is not said each time.
 
-**What was not looked at.** What stands beside a building (a hill, a dumpster, the next roof). Nobody walked any of these in the game. Two kinds of model read as off and may be right:
+**What was not looked at.** What stands beside a building (a hill, a dumpster, the next roof). Nobody walked any of these in the game but the ones under "Looked at since". Two kinds of model read as off and may be right:
 - A stair. Its steps are drawn one by one and its solid is one smooth ramp through them, by the project's rule in `art/MODELLING.md`, so it reads as off by up to half a step.
 - A model under a road's deck. The gorge bridge's 1.84 m is its girders, drawn without tops, with the deck lying on them as a separate piece.
 
 The check does not know either kind yet.
+
+**Looked at since.**
+- `oxgate_house_derelict_painted`: the 7 places are no fault. They are a rafter left over the hole in the ruined roof, and the hole is meant to be there.
+- `oxgate_college_dorm_west`: the 141 places with no solid are the concrete band round the outside at 9.33 m. It stands out 12 cm from the wall and a player's body is 70 cm wide, so nobody can stand on it, from the stairs or from anywhere else.
+- `kit_shopfront_corner_b_painted_glass` and `kit_shopfront_corner_b_k_painted_glass`, stood on in the game (`tools/roof_stand.gd`): the flat roof is right. The wall round the roof is a picture above the roof's level, so a player on top of it drops 0.85 m, through it. The turret is a picture too: a player let go over its top drops 3.29 m into it and stands on the flat roof. Not mended.
 
 **Whose.** The gorge's bridge and stair are the gorge builder's. Any other is mended by whoever next touches it, the ones in Oxgate that a player can reach first; the rest come after Oxgate. A mended model goes on `tools/roof_pieces.json` and off this list.
 
@@ -21,7 +26,6 @@ The check does not know either kind yet.
 | 3 | kit_foursquare_painted | 20% | feet sink 0.08 m (104 places) | 38 (38) | climbing, from the ground | oxgate_campus_67_78, oxgate_county_77_82, oxgate_main_5s |
 | 4 | kit_foursquare_painted_b | 20% | feet sink 0.08 m (104 places) | 29 (29) | climbing, from the ground | oxgate_main_2n, oxgate_main_3s, oxgate_main_5n |
 | 5 | damhead_hillside_duplex_painted | 34% | feet stand 0.07 m too high (165) | 19 (19) | climbing, from the ground | oxgate_county_76_82, oxgate_st_51_83, oxgate_st_54_84 |
-| 6 | kit_tunnel_wash | 16% | feet sink 1.05 m (170 places) | 1 (1) | climbing, from the ground | oxgate_strip_8w |
 | 7 | damhead_hillside_duplex_painted_b | 34% | feet stand 0.07 m too high (165) | 15 (15) | climbing, from the ground | oxgate_st_35_80, oxgate_st_41_79, oxgate_st_50_80 |
 | 8 | damhead_hillside_duplex_painted_c | 34% | feet stand 0.07 m too high (165) | 15 (15) | climbing, from the ground | oxgate_st_37_80, oxgate_st_54_83, oxgate_st_54_85 |
 | 9 | oxgate_college_dorm_west | 10% | feet sink 0.14 m (192 places); feet stand 0.26 m too high (17); no solid at all (141) | 1 (1) | climbing, from the ground | oxgate_college_c2 |

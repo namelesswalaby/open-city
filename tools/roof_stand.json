@@ -1,0 +1,5 @@
+[
+ {"model": "kit_tunnel_wash", "square": "oxgate_strip_8w", "node": "OutCarWash", "places": {"the flat roof": [1, 4.67, 3], "the tank on the roof": [-2.8, 5.725, -5.0], "the coping over the entry": [0, 5.97, 12.86], "the coping on the east": [4.86, 5.97, 0.3]}},
+ {"model": "kit_shopfront_corner_b_painted_glass", "square": "oxgate_main_10s", "node": "Shop675", "look": true, "places": {"the flat roof": [0, 14.05, 0], "the wall round the roof": [7.15, 14.9, 0], "the top of the turret": [5, 17.34, 12.4], "the turret's outer side": [6.6, 16.24, 12.4]}},
+ {"model": "kit_shopfront_corner_b_k_painted_glass", "square": "oxgate_main_12s", "node": "Shop411", "look": true, "places": {"the flat roof": [0, 14.05, 0], "the wall round the roof": [-7.15, 14.9, 0], "the top of the turret": [-5, 17.34, 12.4], "the turret's outer side": [-6.6, 16.24, 12.4]}}
+]

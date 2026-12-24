@@ -129,12 +129,12 @@ def build():
         b.box((W - 0.03, sy, 0.0), (0.06, sh, WZ + 0.06), mat_s)
     # Coping caps along all 4 parapets & dark flat roof deck inside
     b.box((0.0, ROOF_Y - 0.10, 0.0), (WX - 2 * T, 0.24, WZ - 2 * T), m["roof"], solid=True)
-    b.box((0.0, PARAPET_Y + 0.06, S - T / 2.0), (WX + 0.08, 0.12, T + 0.10), m["aluminum"])
-    b.box((0.0, PARAPET_Y + 0.06, N + T / 2.0), (WX + 0.08, 0.12, T + 0.10), m["aluminum"])
+    b.box((0.0, PARAPET_Y + 0.06, S - T / 2.0), (WX + 0.08, 0.12, T + 0.10), m["aluminum"], solid=True)
+    b.box((0.0, PARAPET_Y + 0.06, N + T / 2.0), (WX + 0.08, 0.12, T + 0.10), m["aluminum"], solid=True)
     for sx in (W + T / 2.0, E - T / 2.0):
-        b.box((sx, PARAPET_Y + 0.06, 0.0), (T + 0.10, 0.12, WZ), m["aluminum"])
+        b.box((sx, PARAPET_Y + 0.06, 0.0), (T + 0.10, 0.12, WZ), m["aluminum"], solid=True)
     # Rooftop water-reclaim tank & blower exhaust hood
-    b.box((-2.80, ROOF_Y + 0.55, -5.00), (2.20, 1.05, 3.20), m["steel"])
+    b.box((-2.80, ROOF_Y + 0.55, -5.00), (2.20, 1.05, 3.20), m["steel"], solid=True)
 
     # --- 4. Interior Partition (West Office & Equipment Room) ---
     # Wall at x = PART_X (-1.65) with viewing glass looking from office into the wash tunnel!

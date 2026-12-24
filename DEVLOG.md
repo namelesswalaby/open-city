@@ -88480,6 +88480,35 @@ passenger's seat step by step. A van that is moving. On screen; Windows.
 
 **Backlog.** None from this item.
 
+## Iteration 1123 (2026-12-24 00:41): The tunnel car wash on the strip: the tank on its roof and the coping round it are solid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.993
+
+**What a player now sees.** On the roof of the tunnel car wash on Oxgate's strip you can climb onto the water tank and walk round the edge. Before, you walked through the tank, and on the coping your feet were 12 cm in it.
+
+**What was wrong.** The tank and the coping were drawn and had no solid. The list of roofs called this "feet sink 1.05 m", as if the roof were too low. The flat roof was right all along: 1.05 m is the height of the tank.
+
+**What changed.** `art/kit_tunnel_wash.py` and its model: five more solid boxes. The picture is the same, triangle for triangle.
+
+**Checks changed.** Stricter.
+- New: `tools/roof_stand.gd`. It lets the player's own body go over named places on a roof, in the game, and holds where its feet come to rest against what is drawn there. `tools/roof_stand.json` lists the places.
+- `tools/roof_pieces.json` holds the car wash by six named pieces.
+
+**Verified.**
+- `roof_stand` on the model as it was, on main 4d94ac2d5: ROOF_STAND: FAIL (3 of 12 places). The feet came to rest 1.05 m under the top of the tank and 0.12 m under both copings; the flat roof 0.00 m.
+- `roof_stand` on the mended model, on the main it lands on: ROOF_STAND: PASS (12 places) (run on main 2d9ccd903). Its made fault, the building's solid taken away: ROOF_STAND: FAIL (4 of 4 places).
+- `roof_solids` on main's model: ROOF_SOLIDS: FAIL (6) (46 models, 222 pieces); on the mended one: ROOF_SOLIDS: PASS (46 models, 222 pieces). `roof_solids_prove`: ROOF_SOLIDS prove: PASS (222 pieces taken out one at a time; without its name the grid would have let 30 pass).
+- `landsolid` on the car wash's square, on this main: LAND_SOLID: PASS (1 squares, 2213 walkable points, 0 small gaps not failed).
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+In the same sitting the player stood on two corner shopfronts on Main, `kit_shopfront_corner_b_painted_glass` and its mirror. The flat roof is right. The wall round the roof lets a player drop 0.85 m through it, and the turret 3.29 m, onto the flat roof inside it. They are measured there and not mended.
+
+**Not verified.** On screen, on Windows, a guest. The walks of the trees that landed as Iterations 1093, 1094 and 1099 have still not ended.
+
+**Backlog.** Roofs off their solid: 104 models that no roof list holds, 62 of them in Oxgate: `docs/roofs_off_their_solid.md`. Two more of its rows were looked at and are no fault: the derelict house's seven places (a rafter over the hole that is meant to be there) and the west dormitory's 141 (a band 12 cm wide on the outside wall).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
