@@ -6,6 +6,7 @@ Python, no Blender, no Godot) and fails on any of these, in any part:
 
   inside-out   a closed shell (every edge shared by two faces, one each way) whose volume comes
                out negative: all its faces point inwards, so from outside you see through it.
+               A strip of wire drawn flat on both sides holds nothing, so it has no wrong way out.
   flipped      two faces that share an edge in the same direction: one of them is turned the
                other way from its neighbour, so it is culled from the side you look at.
   turned in    a face of a closed shell whose outside, by a ray cast from it, is the shell's
@@ -182,14 +183,15 @@ def check_mesh(doc, binary, mesh_index, sign, broken=False):
     turned_in = 0
     for faces in shells.values():
         edges = {}
-        vol = 0.0
+        vol = area = 0.0
         for i in faces:
             a, b, c, pa, pb, pc = tris[i]
             for e in ((a, b), (b, c), (c, a)):
                 edges[e] = edges.get(e, 0) + 1
             vol += dot(pa, cross(pb, pc)) / 6.0
+            area += math.sqrt(dot(*[cross(sub(pb, pa), sub(pc, pa))] * 2)) / 2
         closed = all(edges.get((b, a), 0) == n for (a, b), n in edges.items())
-        if closed and vol * sign < -1e-9:
+        if closed and vol * sign < -1e-9 - area * WELD / 2:      # (thinner than the weld: a strip drawn on both sides, which has no inside)
             inside_out += 1
         elif closed and len(faces) >= 4 and all(n == 1 for n in edges.values()):    # a clean shell: two faces an edge
             turned_in += rays_inward([tris[i][3:] for i in faces])

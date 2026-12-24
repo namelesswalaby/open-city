@@ -88610,6 +88610,39 @@ These are points 3 to 6 of the independent review of Iteration 1101, by its numb
 - The stone over the old bank's corner door: drawn 5.7 m thick for 0.72 m. Next landing.
 - Roofs off their solid: 101 models that no roof list holds, 59 of them in Oxgate: `docs/roofs_off_their_solid.md`.
 
+## Iteration 1128 (2026-12-24 00:58): Six models in Oxgate's parks have their pipe ends and clock rim facing outward
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.996
+
+**What a player sees.** No difference: these faces were drawn on both sides, so no hole showed. They were lit as if from behind, and would have opened if the material were ever drawn on one side only.
+
+**What was wrong.** The function that makes a pipe was copied from script to script with its two end caps wound inward. In the ballfield's scoreboard no pipe has caps; there it was the rim of the round clock. Faces the check counted as turned, before and after:
+
+| model | before | after | triangles |
+|---|---|---|---|
+| picnic table | 48 | 0 | 204, the same |
+| playground | 56 | 0 | 676, the same |
+| ballfield backstop | 64 | 0 | 938, the same |
+| ballfield bleachers | 88 | 0 | 668, the same |
+| ballfield dugout | 32 | 0 | 490, the same |
+| ballfield scoreboard, near and far | 16 and 16 | 0 | the same |
+
+No other script holds that copy. Rebuilt unchanged first, each gave the model on main byte for byte, so nothing else moved with it.
+
+**Four of them could not be rebuilt from main at all.** The backstop, the bleachers, the dugout and the scoreboard take their solid shape from their plain model's script, and those four scripts were never on main. They are here now.
+
+**The hole check knows a flat strip.** `tools/model_holes.py` also called eight of the backstop's wires inside out. Each is a strip drawn on both sides, with nothing between, and rounding decided which way out it was. A closed shape thinner than the 0.1 mm the check welds to is no longer judged for that. Looser for such strips only: over all 1,461 models it changes four verdicts, this one, `kit_backyard_b_painted`, its `_b` and `kit_water_tower_painted`, all flat strips of four triangles.
+
+**Verified.**
+- `park_holes`, new in the sweep, is `model_holes.py` on these six: MODEL_HOLES: PASS (6 models, 13 parts: no inside-out shells, flipped or turned-in faces, or backwards normals) (run on main 6712d4341). With its made fault: MODEL_HOLES: FAIL (1 of 6 models have faces that point the wrong way). On the six as main had them, caps inward: MODEL_HOLES: FAIL (6 of 6 models have faces that point the wrong way).
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** One cap of the picnic table wound inward again and the model rebuilt was found by the check (4 turned faces) earlier this evening, on an older main; it was not rebuilt again. A picture in the game. The byte-for-byte rebuild before the change and the count over all 1,461 models were made by hand before this landing, with no record of a run. The hole check over every model still names others on main; none of those is touched here.
+
+**Backlog.** The makers that write when they are given a switch they do not know.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
