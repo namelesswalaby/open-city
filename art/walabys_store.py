@@ -299,7 +299,7 @@ def build():
         for mx in range(-30, 31, 6):
             b.box((float(mx), 9.45, sz * 14.12), (0.14, 1.54, 0.12), m["charcoal"])
     b.gable((0.0, 11.20, 0.0), (72.6, 28.8), 3.00, m["roof_slate"], ridge="x", ends=m["maroon"], solid=True)
-    b.box((0.0, 14.25, 0.0), (72.8, 0.24, 0.56), m["gold"])
+    b.box((0.0, 14.25, 0.0), (72.8, 0.24, 0.56), m["gold"], solid=True)
 
     # Soaring Highway Cupola & Beacon Lantern Tower (X: -7.5..+7.5, Z: +16.5..+31.5, Y: 7.8..17.8 m!)
     TCZ = 24.0
@@ -321,7 +321,7 @@ def build():
     # Smooth tapered 4-sided dark-slate pyramidal roof (`prism`!) crowned by glowing brass beacon lantern
     b.seen.prism((0.0, -TCZ, 13.30, 16.2, 16.2), (0.0, -TCZ, 16.30, 3.80, 3.80), m["roof_slate"])
     b.solid.prism((0.0, -TCZ, 13.30, 16.2, 16.2), (0.0, -TCZ, 16.30, 3.80, 3.80), b.first)
-    b.box((0.0, 16.95, TCZ), (3.20, 1.25, 3.20), m["lamp"])
+    b.box((0.0, 16.95, TCZ), (3.20, 1.25, 3.20), m["lamp"], solid=True)
     for sx in (-1.52, 1.52):
         for sz in (-1.52, 1.52):
             b.box((sx, 16.95, TCZ + sz), (0.26, 1.32, 0.26), m["gold"])
@@ -336,7 +336,7 @@ def build():
     # Rear rooftop HVAC mechanical screens
     for hx in (-30.0, 30.0):
         b.box((hx, 8.85, -24.0), (14.0, 2.10, 9.0), m["steel"], solid=True)
-        b.box((hx, 9.94, -24.0), (14.2, 0.14, 9.2), m["limestone"])
+        b.box((hx, 9.94, -24.0), (14.2, 0.14, 9.2), m["limestone"], solid=True)
 
     # ---- 6. Exterior Front Veranda Lived-in Travel-Center Props (+Z, clear of ±18 doors) ----
     # Four bagged-ice merchandiser chests tucked cleanly outside the veranda awning posts

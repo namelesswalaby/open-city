@@ -176,5 +176,12 @@
  {"models": ["omni_mart_canopy"],
   "pieces": {
    "the canopy": [-0.54, 6.15, -0.26]
+  }},
+ {"models": ["walabys_store"],
+  "pieces": {
+   "the lantern": [-0.08, 17.58, 23.92, "under"],
+   "the ridge": [-1.82, 14.37, -0.01],
+   "the west machine's lid": [-30.36, 10.01, -24.23],
+   "the east machine's lid": [29.64, 10.01, -24.23]
   }}
 ]

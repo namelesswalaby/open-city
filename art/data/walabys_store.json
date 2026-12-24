@@ -1,11 +1,11 @@
 {
   "model": "walabys_store",
   "file": "mods/base/models/walabys_store.glb",
-  "bytes": 991428,
+  "bytes": 994024,
   "blender": "5.3.0",
-  "built": "2026-12-18",
-  "build_seconds": 0.13,
-  "triangles": 17904,
+  "built": "2026-12-23",
+  "build_seconds": 0.75,
+  "triangles": 17952,
   "size_m": [
     96.93,
     76.73,
@@ -186,7 +186,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1848,
+      "triangles": 1896,
       "roles": [
         "stucco"
       ]
