@@ -154,7 +154,7 @@ func run(m: Node) -> void:
 	if only == "k0":
 		print("BAKE: K0 only, nothing judged")
 	else:
-		print("BAKE: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL (%d of %d): %s" % [failed.size(), said, "; ".join(failed)]))
+		print("BAKE: %s" % ("FAIL (0 of 0): nothing was judged" if said == 0 else "PASS (%d verdicts)" % said if failed.is_empty() else "FAIL (%d of %d): %s" % [failed.size(), said, "; ".join(failed)]))
 	get_tree().quit()
 
 
