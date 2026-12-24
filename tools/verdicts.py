@@ -696,7 +696,7 @@ class Landing:
             self.bad.append(f'{n}: a FAIL with no made fault in its command: say what was broken, {{{{FAIL {n} | what}}}}')
         if ': FAIL' not in said:
             self.bad.append(f'{n}: written as a FAIL, but no check said so: {said}')
-        return f"{said} (run {r['id']}, {what.replace('(', '').replace(')', '')})"
+        return f"{said} (run {r['id']}{asked(self.w, r)}, {what.replace('(', '').replace(')', '')})"
 
 
 def points(section):
@@ -898,6 +898,7 @@ BREAKS = {
     'elsewhere': ('            if gone:\n', '            if False:\n'),
     'elsehere': ("if run and os.path.isfile(", "if False and os.path.isfile("),
     'elsepass': ("if re.search(r'\\bPASS(ES|ED)?\\b', ' '.join(ELSEWHERE", "if False and re.search(r'', ' '.join(ELSEWHERE"),
+    'failextra': ("{r['id']}{asked(self.w, r)}, {what", "{r['id']}, {what"),
     'logs': ('|uid|log)', '|uid)'),
     'part': ("        if extra:                                       #", "        if extra: c = {'name': c['name'], 'pass': '' if v else c['pass']}\n        if extra:   #"),
     'parttag': ('if not (c and extra) for x in', 'for x in'),
@@ -1266,6 +1267,9 @@ def selftest(brk=None):
         pushing('a true entry', 1)
         pushing('a red named as red', 1, body=V + '{{RED bad | the furnaces do not glow yet}}')
         pushing('a part of a check', 1, body=V + 'Two of them: {{PASS part}}')
+        extra = lambda x: (x.run('badmore', 'bad', '--of=two'), x.run('groups', 'groups'))
+        pushing('a FAIL with a switch the check has not', 1, body=V + 'Shown failing first: {{FAIL badmore | the lamp taken out}}', late=extra)
+        pushing('a FAIL of an early group, exit 0', 1, body=V + 'Shown failing first: {{FAIL groups | the left hand taken off}}', late=extra)
         pushing('a part of a check, the note taken out', 0, 'leaves out what else was asked', body=V + 'Two of them: {{PASS part}}', spoil=lambda s: s.replace(', with --of=two', ''))
         pushing('"green" written in afterwards, beside a run', 0, 'a verdict by hand', spoil=lambda s: s.replace('- 12 ms', '- All green, 12 ms'))
         pushing('a run number that is not there', 0, 'no record', spoil=lambda s: re.sub(r'\(run [0-9a-f]{10}', '(run 0123456789', s, count=1))

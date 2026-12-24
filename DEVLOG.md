@@ -90496,6 +90496,24 @@ Tools only: no new version.
 
 **Backlog.** `WHOLE` becomes True when the town core is on main. Before that: a rule for several commits pushed together whose runs were made on the last of them.
 
+## Iteration 1185 (2026-12-24 06:14): A run shown failing first is cited with every switch it had, so the push guard lets it through
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `entry` wrote a failing run's own words and left out a switch of its that the check does not have and that is not a made fault (`--one`). The push guard then refused the very entry `entry` had written: "the entry leaves out what else was asked of the run". The PC asked how a made fault's run is to be cited, and trying it showed this.
+
+**What changed.** `tools/verdicts.py`: a failing run that is cited now names such a switch too, as a passing one already did. So a run shown failing first goes through with exit 0 or not, also when an early group of it fails and the last one passes. Only a run cited as passed with a failed group in it is refused.
+
+**Checks changed.** Neither stricter nor looser at the push. Two new cases in the self-test, each through a made push, and one more guard, `failextra`.
+
+**Verified.**
+- The self-test with the new cases: VERDICTS: PASS (run 74ce1704e1)
+- The mend taken out: VERDICTS: FAIL (1) (run 0a0ed30df1, made fault --break=failextra)
+
+**Not verified.** A push from Mark and from the PC. All 57 guards, each taken out alone, are running on this script now (about 40 minutes).
+
+**Backlog.** As in Iteration 1184.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
