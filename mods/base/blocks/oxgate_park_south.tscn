@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_water_fishing_pier.glb" id="kit_water_fishing_pier"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
+
+[node name="oxgate_park_south" type="Node3D"]
+script = ExtResource("block")
+title = "The riverside park, the fishing pier"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#4f7e45"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [0.9, -37.1, 1.1, -36.9], "gap": 0.5, "seed": 8208, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#66944f"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [21.9, -22.1, 22.1, -21.9], "gap": 0.5, "seed": 8209, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [-7.1, -6.1, -6.9, -5.9], "gap": 0.5, "seed": 8210, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [25.9, 5.9, 26.1, 6.1], "gap": 0.5, "seed": 8211, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#66944f"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [3.9, 23.9, 4.1, 24.1], "gap": 0.5, "seed": 8212, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [-7.1, 39.9, -6.9, 40.1], "gap": 0.5, "seed": 8213, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#4f7e45"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [27.9, 36.9, 28.1, 37.1], "gap": 0.5, "seed": 8214, "clear": [], "anywhere": true}], "street_things": [["base:bench", -20.0, -28.0, 270], ["base:bench", -21.0, 12.0, 270], ["base:bench", -22.0, 28.0, 270], ["base:bin", -19.0, -16.0, 0]], "street_mix": false}
+metadata/about = "Written by tools/make_oxgate_park.py: change the tool and run it with --write."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Pier" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.8, 0, -8)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Model" parent="Pier" instance=ExtResource("kit_water_fishing_pier")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+metadata/pad = false
+
+[node name="Table4" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -24)
+metadata/pad = false
+
+[node name="Table5" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3, 0, 9)
+metadata/pad = false
+
+[node name="Paths" type="Node3D" parent="."]
+
+[node name="Path6" type="Node3D" parent="Paths"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -4.5)
+script = ExtResource("paint")
+size = Vector2(2, 89)
+color = Color(0.608, 0.588, 0.541, 1)
+
+[node name="Path7" type="Node3D" parent="Paths"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.15, 0, -8)
+script = ExtResource("paint")
+size = Vector2(10.3, 2.4)
+color = Color(0.608, 0.588, 0.541, 1)

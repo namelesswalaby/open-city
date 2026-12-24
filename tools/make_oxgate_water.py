@@ -551,7 +551,7 @@ def check():
     told_e, told_flat, told_roll = told_all[0], told_all[1], told_all[2]
     # What is checked: the map as stored, unless the fault is one made in the tool.
     road_corner = (int(round(ROAD_END[0] / CELL + 0.5)), int(round(ROAD_END[1] / CELL + 0.5)))
-    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"])     # (the gorge's own bridge and stair stand over its cut)
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"] and "oxgate_park_" not in c["block"])     # (the gorge's own bridge and stair stand over its cut)
     if BREAK in TOOL_FAULTS:
         print("  (a fault made in the tool: the map is built from it, not read)")
         got_h, got_e, got_flat, got_roll = told_h, told_e, told_flat, told_roll
