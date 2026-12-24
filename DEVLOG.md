@@ -86671,6 +86671,20 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the guest's half of the gorge's check.
 
+## Windows 778 (2026-12-23 22:44): The bank where the big river meets the park is as gentle as the rest of that river's
+
+*Written by Claude, on the PC.*
+
+**UNFINISHED: `region.json` is not regenerated yet, so `OXGATE_RIVER` is red on this commit.**
+
+**What a player gets.** At the north end of Oxgate's riverside park, z 7500 to 7575, the bank under the waterline falls at 25 degrees and no longer at 32. The top of the bank stays where it was; the water's edge moves about a metre out.
+
+**What changed.** The park's north shore (`oxgate_park_shore`, Windows 765) rises 5 m from the bed over a 12 m face, which is 32.0 degrees at its steepest. Sherry's helper measured 31.9 there, at 37 squares, where the big river's banks are held to 27.5. In `tools/make_oxgate_river.py` its face is 16 m, laid out from the same top, so no dry place of the park is lowered.
+
+**Verified.** By arithmetic alone: 1.5 x 5 / 16 is 25.1 degrees. OWED, on the Mac: the map made again; `OXGATE_RIVER`, `OXGATE_BIGRIVER` (with its exception for this strip deleted), `OXGATE_PARK`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE`, `check_earth`, `check_ways`; the load check; `--bigriver-only=ground`; the gorge's own run.
+
+**Not verified.** Not checked on Windows, pictures owed. South of z 7575 the straight part's own stone slope still lies under this one and is steeper; it is the park's edge, held to a climb and not to 27.5 degrees.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

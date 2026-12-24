@@ -135,6 +135,7 @@ CORNER_Z, CORNER_BOX = (8296.0, 8320.0, 8380.0, 8490.0), (-8262.0, -8138.0, 8295
 # The park's north shore: the big river (tools/make_oxgate_bigriver.py) comes down to the gorge there and its cut's face takes ground from the park, so this one
 # goes into the map after it. The flat laid again to its own shoreline and slope, and on north past its ruled end (z 7560) into the foot of the river's bank.
 NORTH, NORTH_Z, AFTER = "oxgate_park_shore", (7488.0, 7752.0), "oxgate_bigriver_roll"
+NORTH_FACE = 16.0                               # its slope: 5 m of height over this is 25.1 degrees at the steepest (a smoothstep is 1.5 times its mean); over SLOPE it was 32.0, more than any bank of the big river's may be
 BED_FACE, BED_IN = 36.0, 5.0                    # the bed's own cut, all under water: this far inside the water's edges, to its depth over this. Off a gentle bank the river's cut is not deep enough by itself
 BOTTOM = "row_6_1"                              # Bottom Road crosses the gorge on the line z 9550 (a corner row of the squares), on a plain deck of the road's own
 BOTTOM_Z = 9550.0
@@ -454,8 +455,8 @@ def north_shore():
     if BREAK == "slab":
         return []
     zs = [NORTH_Z[0] + (NORTH_Z[1] - NORTH_Z[0]) * k / 28.0 for k in range(29)]
-    line = [[round(shore(z) - SLOPE, 1), round(z, 1)] for z in zs] + [[FOOT + 10.0, NORTH_Z[1]], [FOOT + 10.0, NORTH_Z[0]]]
-    return [{"name": NORTH, "kind": "works", "ways": OWN_WAYS + [ROAD], "face": SLOPE, "bare": True, "levels": [{"how": "fill", "y": 6.0 if BREAK == "mound" else PARK, "line": line}], "ramps": []}]
+    line = [[round(shore(z) - NORTH_FACE, 1), round(z, 1)] for z in zs] + [[FOOT + 10.0, NORTH_Z[1]], [FOOT + 10.0, NORTH_Z[0]]]
+    return [{"name": NORTH, "kind": "works", "ways": OWN_WAYS + [ROAD], "face": NORTH_FACE, "bare": True, "levels": [{"how": "fill", "y": 6.0 if BREAK == "mound" else PARK, "line": line}], "ramps": []}]
 
 
 def lower(H):
