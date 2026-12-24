@@ -86137,6 +86137,23 @@ with the oldest file gone (neither stricter nor looser). L15 is as it was.
 
 **Backlog.** Read the next lag report from Oxgate's mall and name the part. If it is pipelines: draw a square's new materials once out of sight before the square is shown.
 
+## Iteration 1048 (2026-12-23 19:39): The Oxgate edge generator puts its 26 scenes in place with the shared all-or-nothing writer
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/make_oxgate_edge.py` (Iteration 1008 made it check all 26 scenes in memory before writing) now writes through `all_or_nothing.put()` (Iteration 1039): the scenes already rendered and checked go in place together, and on any failure every file is as it was. It needs no module beyond what it already imports (`needs=()`; nothing in it wants numpy or Pillow). Its own one-by-one `write()` is gone. `tools/check_all_or_nothing.py` lists it in MAKERS; since the edge has no painted glass for an empty light list to fail on, MAKERS now carries each maker's own fault (the edge's: one model moved 500 m), and M1 runs that. Tools only: no block, map or game file changed.
+
+**Verified.**
+- `python3 tools/make_oxgate_edge.py`: `OXGATE_EDGE: PASS (26 squares)`; `git status` shows no block file changed (the scenes were byte-identical, so `put()` touched none).
+- A model moved 500 m in memory: `OXGATE_EDGE: FAIL (26 squares)`, the 26 `oxgate_edge_*.tscn` unchanged (mtimes and `git status`).
+- `python3 tools/check_all_or_nothing.py`: `CHECK_ALL_OR_NOTHING: PASS`, M1 ok for both makers (0 of 26 edge scenes changed). Shown that it can fail: with a copy of the edge maker that writes before it checks (`--only=M1 --tool=`), M1 says FAIL (26 of 26 scenes changed), then the copy was dropped.
+- `check_contributing.py`: PASS. Load check (after `--import` for the new arm models): `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**Not verified.** The `put()` failure paths (a move that fails, a stop half way) for this maker are covered by `tools/all_or_nothing.py`'s own check, not run again through the edge maker. The M1 fault for the edge fails in the maker's check, before `put()`; it would not catch a maker that writes after `put()` returned.
+
+**Backlog**, after this:
+- The other `make_oxgate_*` makers still on their own writes, one at a time, with a line in MAKERS each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

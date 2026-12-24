@@ -26,7 +26,8 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 INSTEAD = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--tool=")]
-MAKERS = {"make_oxgate_works_west.py": "oxgate_glass_"}     # a maker that puts its scenes in place with all_or_nothing.put(), and what its blocks' names start with
+MOVED = "import sys, make_oxgate_edge as M\nk = next(k for k, S in M.EDGE.items() if S['models'])\nm = list(M.EDGE[k]['models'][0])\nm[2] += 500\nM.EDGE[k]['models'][0] = tuple(m)\nsys.exit(0 if M.check() else 1)\n"        # (the edge maker has no painted glass for an empty light list to fail on: one model 500 m off is its fault)
+MAKERS = {"make_oxgate_works_west.py": ("oxgate_glass_", ""), "make_oxgate_edge.py": ("oxgate_edge_", MOVED)}     # a maker that puts its scenes in place with all_or_nothing.put(): what its blocks' names start with, and a fault for it (none: an empty light list)
 UNDRESSED = 4               # blocks P4 takes the paintings off
 SPOIL = {"table": ("make_oxgate_works_west.py", 'if BREAK != "dark" else {}', "if False else dict.fromkeys(placed | {g + '_far' for g in placed}, {'lit': {'windows': [1]}})"), "early": ("oxgate_painted.py", 'NEEDS = ("numpy", "PIL.Image")', "NEEDS = ()"), "keep": ("all_or_nothing.py", 'if not done and BREAK != "back":', "if False:"),
          "all": ("oxgate_painted.py", "if not mains(n) and own(n))", "if not mains(n))"), "seed": ("oxgate_painted.py", "n = zlib.crc32(key.encode()) % len(looks)", "n = hash(key) % len(looks)")}
@@ -62,11 +63,11 @@ def differ(a, b):
     return sorted(os.path.basename(f) for f in set(a) | set(b) if a.get(f) != b.get(f))
 
 
-def run(copy, hide="", tool="oxgate_painted.py", **env):
+def run(copy, hide="", tool="oxgate_painted.py", code="", **env):
     e = dict(os.environ, **env)
     if hide:
         e["PYTHONPATH"] = hide
-    r = subprocess.run([sys.executable, os.path.join(copy, "tools", tool)], capture_output=True, text=True, env=e, cwd=copy)
+    r = subprocess.run([sys.executable] + (["-c", code] if code else [os.path.join(copy, "tools", tool)]), capture_output=True, text=True, env=e, cwd=os.path.join(copy, "tools") if code else copy)
     return r.returncode, ((r.stdout + r.stderr).strip().split("\n") or [""])[-1][:200]
 
 
@@ -122,12 +123,12 @@ def main():
                 open(os.path.join(base, f) if f == "painted.json" else f, "wb").write(t)
             return files(copy)
         # M1: each of a maker's scenes a line longer than it writes them, so that a scene it writes is seen; and nothing in the light list
-        for maker, first in MAKERS.items() if part("M1") else ():
+        for maker, (first, fault) in MAKERS.items() if part("M1") else ():
             its = {f: t + b"\n" for f, t in was.items() if os.path.basename(f).startswith(first)}
-            start = lay(dict(its, **{"painted.json": b'{"models": {}}'}))
-            code, last = run(copy, there, maker)
+            start = lay(dict(its, **{"painted.json": b'{"models": {}}'} if not fault else {}))
+            code, last = run(copy, there, maker, fault)
             moved = differ(start, files(copy))
-            say(its and code != 0 and not moved and "Error" not in last, "M1 %s, an empty light list: exit %d, %d of its %d scenes changed; it says: %s" % (maker, code, len(moved), len(its), last))
+            say(its and code != 0 and not moved and "Error" not in last, "M1 %s, %s: exit %d, %d of its %d scenes changed; it says: %s" % (maker, "a model 500 m off" if fault else "an empty light list", code, len(moved), len(its), last))
         if part("P1"):
             start = lay(plain)
             code, last = run(copy, hide)

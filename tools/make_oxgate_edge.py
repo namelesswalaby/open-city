@@ -51,7 +51,7 @@ written here is for where the country has no land by rule. Paint lies
 square to the block (core/blocks/paint.gd), so a turned building stands on a square gravel yard a little larger
 than it. Every model is levelled on its own pad.
 
-    python tools/make_oxgate_edge.py            writes the scenes, checks them, prints OXGATE_EDGE: PASS or FAIL
+    python tools/make_oxgate_edge.py            checks the scenes, then puts all in place together (tools/all_or_nothing.py), prints OXGATE_EDGE: PASS or FAIL
 """
 import ast
 import json
@@ -62,6 +62,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import all_or_nothing                                       # noqa: E402  (every scene in place together, or none)
 import night_glass_tscn                                     # noqa: E402  (a model's glass lit at night)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
@@ -326,12 +327,6 @@ def render(key):
     return nm, oxgate_painted.dress(nm, "\n".join(out))
 
 
-def write(key):
-    nm, text = render(key)
-    open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
-    return nm
-
-
 ART = os.path.join(HERE, "..", "art", "data")
 PAINTED = os.path.join(HERE, "..", "mods", "base", "painted.json")
 # The kinds with nobody in them at night (a shed, a garage, a house still a frame): tools/make_painted_json.py's DARK, read from there.
@@ -414,8 +409,10 @@ def check():
     print("  on a square of the strip, the hospital quarter, Main, the mall or the flats: %s" % (shared or "none"))
     ok = ok and not shared
     if ok:      # the scenes are written only when every check has passed: a failing check leaves the files as they were
-        for key in EDGE:
-            write(key)
+        why = all_or_nothing.put({os.path.join(OUT, name_of(key) + ".tscn"): pending[key] for key in EDGE}, needs=())     # (the scenes were rendered above and checked; none of its own imports needs numpy or Pillow)
+        for w in why:
+            print("  %s" % w)
+        ok = not why
     print("OXGATE_EDGE: %s (%d squares%s)" % ("PASS" if ok else "FAIL", len(EDGE), (", TWICE: %s" % twice) if twice else ""))
     return ok
 
