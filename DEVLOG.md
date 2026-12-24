@@ -88888,6 +88888,38 @@ Not advanced: a check and its catalog line only, no game file changes.
 
 **Backlog.** The Branches' makers to write the trail access and paving that Windows 542 added by hand.
 
+## Iteration 1136 (2026-12-24 01:37): Oxgate's ice house, engine house, coke works and scrapyard are on main painted, and their roofs hold a player
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1000
+
+**What a player now sees.** Nothing yet: none of the four stands on any square. The solids of the plain ones were wrong, and are right now. They are ready to be placed, painted near and far, and can be built again from the scripts on main. How they look is walaby's to judge; before and after pictures are with the manager, and this entry says nothing about the look.
+
+**What changed.**
+- Four painted models with their far ones, from a branch that waited: `oxgate_ice_house_painted`, `oxgate_engine_house_painted`, `oxgate_coke_site_painted`, `oxgate_scrapyard_painted`. They were built again with main's own libraries. Their painted pictures are the branch's, pixel for pixel. Faces that the branch had inside out are turned round, the underside of the engine house's sand tower among them.
+- Four shared libraries in `art/lib/` gain what the four need (a chain-link sheet, a heap, a disc, a tapering wall, a lid seen from below, moving parts of their own). Nothing that was there is changed for the scripts that use it already.
+- The solids, in the plain models' scripts, which the painted ones borrow. What is drawn on the four plain models is the same, triangle for triangle.
+  - Ice house: its whole roof, the ventilator on it and the canopy over the dock had no solid. A player on the slates fell into the cold hall.
+  - Engine house: the coping of the wall round the roof stood 16 cm over its solid, and the sign's coping 12 cm.
+  - Coke works: the broken top of the chimney's stump, 21 cm.
+  - Scrapyard: the crane's boom, arm and magnet had no solid.
+
+**Checks changed.** `tools/check_roof_solids.py`:
+- it reads a model whose gate hangs under its yard (the scrapyard's). Before, it could not read one at all and said so. Neither stricter nor looser for the others.
+- stricter: the four painted models are held by 26 named places, all of which must be drawn and solid. `tools/roof_known.json` lets off the thin things on them: the ice house's one tie rod in the grid, the engine house's brace, and the scrapyard's gate rail (2.5 m over the way in, where a truck passes) and the crane's rods.
+
+**Verified.**
+- `roof_solids`, the new list on the four with their old solids: ROOF_SOLIDS: FAIL (21) (54 models, 276 pieces). On the mended ones: ROOF_SOLIDS: PASS (54 models, 276 pieces) (run on main 7312e6014). `roof_solids_prove`: ROOF_SOLIDS prove: PASS (276 pieces taken out one at a time; without its name the grid would have let 36 pass) (run on main 7312e6014).
+- `model_holes` on the four, plain, painted and far: MODEL_HOLES: PASS (12 models, 28 parts: no inside-out shells, flipped or turned-in faces, or backwards normals) (run on main 7312e6014).
+- `painted_lights`: PAINTED WINDOWS: PASS , 440 models' lists are the ones made today (run on main 7312e6014).
+- The glass works' maker, which reads the same painted list: OXGATE_WORKS_WEST: PASS (19 squares) (run on main 7312e6014).
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** In the game, since nothing places them; Windows; a guest. The other scripts that use the four libraries were not built again. The plain models are not held by the roof check.
+
+**Backlog.** `tools/model_holes.py` over every model is red on main for 34 others (the gorge bridge, the row of five, the self storage and the sedan among them), none of them these. The four want their places: a square each in Oxgate's plan.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

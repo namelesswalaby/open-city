@@ -228,7 +228,7 @@ def _sand_tower(b, cx, cz):
     for i in range(24):
         b.box((lx, 0.55 + i * 0.34, cz), (0.035, 0.035, 0.36), "steel", solid=False)
     # Angled counterweighted locomotive sanding spout projecting toward +Z yard lead!
-    b.beam((cx, 4.85, cz + 0.20), (cx, 3.85, cz + 2.35), 0.14, 0.14, "steel", solid=False)
+    b.beam((cx, 4.85, cz + 0.20), (cx, 3.85, cz + 2.35), 0.14, 0.14, "steel", solid=True)
     b.beam((cx, 7.40, cz + 1.15), (cx, 4.05, cz + 2.15), 0.04, 0.04, "steel", solid=False)
     b.box((cx, 4.25, cz + 1.85), (0.28, 0.28, 0.28), "safety_yellow", solid=False)
 
@@ -296,7 +296,7 @@ def build():
     )
     # Stepped center parapet pediment above Stall 2 carrying blank engine-house `sign_panel` 1
     b.box((HCX, 7.98, HZ1 - WT * 0.5), (7.40, 1.08, WT), "brick", solid=True)
-    b.box((HCX, 8.56, HZ1 - WT * 0.5), (7.64, 0.16, WT + 0.14), "limestone", solid=False)
+    b.box((HCX, 8.56, HZ1 - WT * 0.5), (7.64, 0.16, WT + 0.14), "limestone", solid=True)
 
     # Rear (-Z) wall: flush open crew door (x = -1.10..+0.10, y = 0.04..2.30) + brick solid upper
     _wall_with_openings(
@@ -310,10 +310,10 @@ def build():
     # Concrete plinth band + limestone roof parapet coping around hall
     b.box((HX0 - 0.03, 0.24, HCZ), (0.08, 0.42, HD + 0.12), "concrete", solid=False)
     b.box((HCX, 0.24, HZ0 - 0.03), (HW + 0.12, 0.42, 0.08), "concrete", solid=False)
-    b.box((HCX, PARAPET_Y + 0.08, HZ1 - WT * 0.5), (HW + 0.24, 0.16, WT + 0.14), "limestone", solid=False)
-    b.box((HCX, PARAPET_Y + 0.08, HZ0 + WT * 0.5), (HW + 0.24, 0.16, WT + 0.14), "limestone", solid=False)
-    b.box((HX0 + WT * 0.5, PARAPET_Y + 0.08, HCZ), (WT + 0.14, 0.16, HD + 0.24), "limestone", solid=False)
-    b.box((HX1 - WT * 0.5, PARAPET_Y + 0.08, HCZ), (WT + 0.14, 0.16, HD + 0.24), "limestone", solid=False)
+    b.box((HCX, PARAPET_Y + 0.08, HZ1 - WT * 0.5), (HW + 0.24, 0.16, WT + 0.14), "limestone", solid=True)
+    b.box((HCX, PARAPET_Y + 0.08, HZ0 + WT * 0.5), (HW + 0.24, 0.16, WT + 0.14), "limestone", solid=True)
+    b.box((HX0 + WT * 0.5, PARAPET_Y + 0.08, HCZ), (WT + 0.14, 0.16, HD + 0.24), "limestone", solid=True)
+    b.box((HX1 - WT * 0.5, PARAPET_Y + 0.08, HCZ), (WT + 0.14, 0.16, HD + 0.24), "limestone", solid=True)
 
     # Projecting brick pilasters on front, west, and rear elevations
     for px in (-10.55, -4.80, 1.20, 6.95):
@@ -399,6 +399,7 @@ def build():
     b.box((SCX, 1.94, SCZ), (4.00, 3.80, 6.00), "brick", solid=True)
     b.box((SCX, 3.92, SCZ), (4.18, 0.16, 6.18), "limestone", solid=False)
     b.box((SCX, 3.86, SCZ), (3.88, 0.14, 5.88), "slate", solid=True)
+    b.hit((SCX, 3.86, SCZ), (4.00, 0.16, 6.00))              # (the whole of it, out to its edge)
     # Proud factory window on east wall & sand-dryer stove stack
     _proud_factory_window(b, "z", SX1, -2.80, 1.40, 3.05, 1.90, sign_out=1.0, cols=3, rows=3)
     b.prism((10.10, 4.20, 3.85, 0.46, 0.46), (10.10, 4.20, 5.65, 0.34, 0.34), "steel", solid=True)
@@ -409,7 +410,7 @@ def build():
     # Elevated 9.85 m Octagonal Steel Locomotive Sanding Hopper Tower (x = +9.20, z = +2.85)
     _sand_tower(b, 9.20, 2.85)
     # Pneumatic steel sand-delivery pipe linking sand-drying shed up into the sanding tower!
-    b.beam((9.20, 3.20, 0.20), (9.20, 7.60, 1.75), 0.14, 0.14, "steel", solid=False)
+    b.beam((9.20, 3.20, 0.20), (9.20, 7.60, 1.75), 0.14, 0.14, "steel", solid=True)
 
     # ── 6. Blank Sign Panels (Zero Text) ──────────────────────────────────────────
     # sign_panel 1: limestone-framed engine-house name tablet centered in stepped front parapet

@@ -215,7 +215,7 @@ def build():
         b.box((2.44, sy, HZ + 0.38), (2.06, 0.10, 0.05), m["steel"])    # heavy forged freezer hinge straps
 
     # Bracketed corrugated-tin loading canopy shading the entire +Z icing dock (y = 4.25 m).
-    b.box((0.0, 4.18, (HZ + Z_DOCK) * 0.5 + 0.12), (HX * 2.0 + 0.20, 0.14, Z_DOCK - HZ + 0.24), m["tin"])
+    b.box((0.0, 4.18, (HZ + Z_DOCK) * 0.5 + 0.12), (HX * 2.0 + 0.20, 0.14, Z_DOCK - HZ + 0.24), m["tin"], solid=True)
     for tx in (-7.20, -3.60, 0.0, 3.60, 7.20):
         b.beam((tx, 5.55, HZ + 0.06), (tx, 4.24, Z_DOCK - 0.18), 0.07, 0.07, m["steel"])   # diagonal steel tie-rods
     for lx in (-4.8, 0.0, 4.8):
@@ -228,16 +228,25 @@ def build():
     # Rear (-Z) exterior industrial steel brine-condenser louver cooling bank.
     b.box((-3.80, 2.75, -HZ - 0.65), (5.20, 3.40, 1.10), m["steel"])
     b.box((-3.80, 2.95, -HZ - 1.22), (4.80, 2.70, 0.08), m["louver"])
-    b.hit((-3.80, 2.75, -HZ - 0.65), (5.30, 3.50, 1.20))
+    b.hit((-3.80, 2.75, -HZ - 0.65), (5.30, 3.40, 1.20))
 
     # --- 4. Steep Dark-Slate Gable Roof & Louvered Rooftop Ice-House Ventilator Cupola ---
     add_gable_roof_x(b, -HX - 0.45, HX + 0.45, HZ, WALL_TOP, RIDGE_Y, 0.18, m["roof"])
-    b.box((0.0, RIDGE_Y + 0.18, 0.0), (HX * 2.0 + 0.96, 0.16, 0.26), m["stone"])
+    b.box((0.0, RIDGE_Y + 0.18, 0.0), (HX * 2.0 + 0.96, 0.16, 0.26), m["stone"], solid=True)
+    # (solid where it is drawn: each slope a slab as thick as the roof, or people fall through the slates into the cold hall)
+    out_z = HZ + 0.48
+    low = WALL_TOP - 0.48 * (RIDGE_Y - WALL_TOP) / out_z
+    for s in (-1, 1):
+        edge = [(-HX - 0.45, 0.0), (HX + 0.45, 0.0), (HX + 0.45, s * out_z), (-HX - 0.45, s * out_z)]
+        ys = [RIDGE_Y, RIDGE_Y, low, low]
+        if s > 0:
+            edge, ys = edge[::-1], ys[::-1]
+        b.slab(edge, 0, 0, b.first, solid=True, seen=False, top_y=[y + 0.18 for y in ys], bottom_y=ys)
     # Continuous louvered timber rooftop ventilator penthouse (x = -4.60 .. +4.60 m, y = 11.20 .. 12.65 m).
-    b.box((0.0, 11.82, 0.0), (9.20, 1.05, 2.20), m["louver"])
+    b.box((0.0, 11.82, 0.0), (9.20, 1.05, 2.20), m["louver"], solid=True)
     for vx in (-4.60, -1.53, 1.53, 4.60):
         b.box((vx, 11.82, 0.0), (0.18, 1.10, 2.30), m["timber"])
-    b.box((0.0, 12.44, 0.0), (9.80, 0.22, 2.76), m["roof"])
+    b.box((0.0, 12.44, 0.0), (9.80, 0.22, 2.76), m["roof"], solid=True)
 
     # --- 5. Walkable Cold-Storage Interior: Stacked Translucent Ice Blocks & Overhead Trolley Rails ---
     # Two clean rows of harvested pale-blue ice-block stacks flanking the central 3.40 m walk aisle!

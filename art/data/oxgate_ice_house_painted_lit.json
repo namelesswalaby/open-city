@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_ice_house_painted": {
+      "lit": {
+        "image": [1024, 3072],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [744, 2896, 766, 2918]
+        ]
+      }
+    }
+  }
+}

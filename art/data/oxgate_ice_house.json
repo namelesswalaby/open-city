@@ -1,11 +1,11 @@
 {
   "model": "oxgate_ice_house",
   "file": "mods/base/models/oxgate_ice_house.glb",
-  "bytes": 110816,
+  "bytes": 114712,
   "blender": "5.3.0",
-  "built": "2026-12-19",
-  "build_seconds": 0.14,
-  "triangles": 1864,
+  "built": "2026-12-24",
+  "build_seconds": 0.1,
+  "triangles": 1936,
   "size_m": [
     20.07,
     14.1,
@@ -62,7 +62,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 288,
+      "triangles": 360,
       "roles": [
         "brick",
         "timber"

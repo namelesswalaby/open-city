@@ -1,0 +1,21 @@
+{"size": [1024, 1472], "pieces": [
+{"name": "ground", "rect": [8, 616, 1000, 583], "wrap": false, "metres": [144.0, 84.0]},
+{"name": "road berm", "rect": [0, 488, 1024, 78], "wrap": true, "metres": [12.0, 2.6]},
+{"name": "track ramp", "rect": [8, 1216, 132, 222], "wrap": false, "metres": [4.4, 7.4]},
+{"name": "old concrete", "rect": [0, 376, 1024, 96], "wrap": true, "metres": [12.0, 1.6]},
+{"name": "broken end", "rect": [368, 1216, 80, 48], "wrap": false, "metres": [1.0, 0.6]},
+{"name": "rebar", "rect": [528, 1216, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "old brick", "rect": [0, 8, 1024, 231], "wrap": true, "metres": [5.0, 3.3]},
+{"name": "soot", "rect": [592, 1216, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "ballast", "rect": [0, 256, 1024, 101], "wrap": true, "metres": [8.0, 2.8]},
+{"name": "sleeper", "rect": [528, 1264, 150, 14], "wrap": false, "metres": [2.5, 0.24]},
+{"name": "fence pipe", "rect": [0, 584, 1024, 12], "wrap": true, "metres": [4.0, 0.2]},
+{"name": "barbed wire", "rect": [656, 1216, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "gate steel", "rect": [720, 1216, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "brass", "rect": [784, 1216, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "warning board", "rect": [192, 1216, 128, 79], "wrap": false, "metres": [1.16, 0.72]},
+{"name": "well post", "rect": [160, 1216, 14, 100], "wrap": false, "metres": [0.14, 1.0]},
+{"name": "well cap", "rect": [848, 1216, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "bollard", "rect": [336, 1216, 14, 76], "wrap": false, "metres": [0.14, 0.76]},
+{"name": "well pad", "rect": [464, 1216, 43, 43], "wrap": false, "metres": [0.86, 0.86]}
+]}

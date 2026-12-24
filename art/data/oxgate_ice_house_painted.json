@@ -1,0 +1,35 @@
+{
+  "bytes": 601528,
+  "triangles_drawn": 986,
+  "surfaces_drawn": 2,
+  "triangles_solid": 360,
+  "vertices_drawn": 1976,
+  "images": [
+    {
+      "size": [
+        1024,
+        3072
+      ],
+      "png_bytes": 493972,
+      "video_memory_rgba8_kb": 16384,
+      "video_memory_bc1_kb": 2048
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_ice_house_painted",
+  "file": "mods/base/models/oxgate_ice_house_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's railroad ice house, painted: the windowless brick cold hall with blind bays and piers, the slate gable roof and louvred ventilator, the icing dock under its tin canopy with stairs and ramp, the open iron-strapped freezer door and the ice stacked inside on its pallets. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_ice_house."
+}

@@ -269,3 +269,24 @@ def gable_roof(t, roof, end, x, y, z, w, d, rise, ridge="z", under=None, ends=(T
         for pts, want in zip(tris, ends):
             if want:
                 sh.shape(t, end, pts, [(0, 0), (span_, 0), (span_ / 2, rise)])
+
+
+def veil(name, quads, material, tint=(0.62, 0.65, 0.68), alpha=0.28):
+    """A see-through sheet (chain link): one node `name`, one translucent surface `material`, seen from both sides.
+    quads: each four corners in the game's metres. The solid shape says what stops there."""
+    import bpy
+    verts = [(p[0], -p[2], p[1]) for q in quads for p in q]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], [tuple(range(4 * i, 4 * i + 4)) for i in range(len(quads))])
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    m = bpy.data.materials.new(material)
+    m.use_nodes = True
+    m.use_backface_culling = False
+    b = m.node_tree.nodes.get("Principled BSDF")
+    b.inputs["Base Color"].default_value = (*tint, 1.0)
+    b.inputs["Alpha"].default_value = alpha
+    b.inputs["Roughness"].default_value = 0.55
+    m.surface_render_method = "BLENDED"
+    mesh.materials.append(m)
+    return obj

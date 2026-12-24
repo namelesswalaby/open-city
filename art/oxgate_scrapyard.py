@@ -232,8 +232,8 @@ def build():
     P_BASE = (MHX + 0.45, 2.35, MHZ - 0.40)
     P_KNUCKLE = (MHX + 3.10, 9.35, MHZ - 4.10)
     P_TIP = (MHX + 5.80, 7.60, MHZ - 6.80)
-    b.beam(P_BASE, P_KNUCKLE, 0.46, 0.62, m["handler_yel"])
-    b.beam(P_KNUCKLE, P_TIP, 0.34, 0.44, m["handler_yel"])
+    b.beam(P_BASE, P_KNUCKLE, 0.46, 0.62, m["handler_yel"], solid=True)
+    b.beam(P_KNUCKLE, P_TIP, 0.34, 0.44, m["handler_yel"], solid=True)
     # Twin hydraulic lift cylinders under main boom & stick cylinder on top
     b.beam((MHX + 0.45, 1.95, MHZ - 1.55), (MHX + 1.85, 5.70, MHZ - 2.40), 0.18, 0.18, m["steel_dark"])
     b.beam((MHX + 1.80, 7.20, MHZ - 2.45), (MHX + 4.30, 8.95, MHZ - 5.20), 0.14, 0.14, m["steel_dark"])
@@ -246,6 +246,7 @@ def build():
     # Heavy round red-and-black electromagnet disc (1.65 m diameter, 0.36 m thick)
     b.seen.disc(bl((MAG_X, MAG_Y, MAG_Z)), 0.84, 0.34, m["magnet_red"], axis="z", sides=12)
     b.seen.disc(bl((MAG_X, MAG_Y - 0.16, MAG_Z)), 0.86, 0.08, m["steel_dark"], axis="z", sides=12)
+    b.hit((MAG_X, MAG_Y - 0.015, MAG_Z), (1.36, 0.37, 1.36))      # (the magnet, as one block)
 
     # =========================================================================
     # 5. CAR BALER (9.2 x 3.2 m WITH HINGED LID) & STEPPED DRIVABLE BALE STACK

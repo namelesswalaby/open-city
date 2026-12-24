@@ -225,8 +225,8 @@ def build():
     b.box((CX - 1.85, 1.72, CZ), (0.62, 2.88, 3.08), m["brick_old"], solid=True)
     b.box((CX + 1.85, 1.38, CZ), (0.62, 2.20, 3.08), m["brick_old"], solid=True)
     # Jagged stepped top brick remnants reaching exact 3.05 m
-    b.box((CX - 1.85, 3.05, CZ + 0.60), (0.60, 0.42, 1.40), m["brick_old"])
-    b.box((CX - 0.85, 2.98, CZ + 1.85), (1.70, 0.38, 0.58), m["brick_old"])
+    b.box((CX - 1.85, 3.05, CZ + 0.60), (0.60, 0.42, 1.40), m["brick_old"], solid=True)
+    b.box((CX - 0.85, 2.98, CZ + 1.85), (1.70, 0.38, 0.58), m["brick_old"], solid=True)
     # Dark soot floor inside hollow flue bore + fallen brick rubble mounds around the base
     b.box((CX, 0.48, CZ), (3.10, 0.16, 3.10), m["brick_soot"], solid=True)
     for rx, rz, rw, rd, rh in ((38.0, 3.6, 2.4, 1.9, 0.52), (32.4, -0.8, 2.2, 1.8, 0.44)):

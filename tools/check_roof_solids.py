@@ -57,12 +57,18 @@ def triangles(path):
     out = {"drawn": [], "solid": []}
     if g.get("extensionsRequired"):
         return None
-    for node in g.get("nodes", []):
+    nodes = g.get("nodes", [])
+    over = {k: i for i, node in enumerate(nodes) for k in node.get("children", [])}      # (a gate hangs under its yard: each node's parent)
+    for i, node in enumerate(nodes):
         if "mesh" not in node:
             continue
-        if any(k in node for k in ("rotation", "scale", "matrix")) or node.get("children"):
+        line = [node]
+        while i in over:
+            i = over[i]
+            line.append(nodes[i])
+        if any(k in q for q in line for k in ("rotation", "scale", "matrix")):
             return None
-        t = node.get("translation", [0, 0, 0])
+        t = [sum(q.get("translation", [0, 0, 0])[k] for q in line) for k in range(3)]
         kind = "solid" if "colonly" in node.get("name", "") else "drawn"
         for p in g["meshes"][node["mesh"]]["primitives"]:
             pts = [(x + t[0], y + t[1], z + t[2]) for x, y, z in read(p["attributes"]["POSITION"])]

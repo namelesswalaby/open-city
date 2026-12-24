@@ -258,5 +258,43 @@
    "the cornice, the street": [2, 14.055, 15.27],
    "the cornice, the side street": [-7.77, 14.055, 0],
    "the top of the turret": [-5.2, 17.25, 12.45]
+  }},
+ {"models": ["oxgate_ice_house_painted"],
+  "pieces": {
+   "the slates, south": [6, 11.12, 1.03],
+   "the slates, north": [6, 11.12, -1.03],
+   "the slates past the east wall": [8.45, 10.62, 2.03],
+   "the ridge": [6, 11.71, 0],
+   "the ventilator's roof": [1, 12.55, 0.03],
+   "the canopy over the dock": [1.03, 4.25, 6.63],
+   "the cooler at the back": [-3.8, 4.45, -5.8]
+  }},
+ {"models": ["oxgate_engine_house_painted"],
+  "pieces": {
+   "the flat roof": [-9.03, 7.33, 3.03],
+   "the wall round the roof, west": [-10.83, 7.81, 0.03],
+   "the wall round the roof, east": [6.83, 7.81, 2.03],
+   "the wall round the roof, north": [0.03, 7.81, -6.8],
+   "the wall round the roof, south": [-8.03, 7.81, 6.71],
+   "the wall behind the sign": [-2.03, 8.64, 6.71],
+   "the raised roof": [0.03, 8.89, -1.03],
+   "the sand house": [9.53, 3.94, -3.03]
+  }},
+ {"models": ["oxgate_coke_site_painted"],
+  "pieces": {
+   "the chimney's stump, west": [33.15, 3.26, 2.6],
+   "the chimney's stump, south": [34.15, 3.17, 3.85],
+   "the chimney's stump, east": [36.85, 2.48, 2.03],
+   "the chimney's stump, north": [35.03, 2.68, 0.15]
+  }},
+ {"models": ["oxgate_scrapyard_painted"],
+  "pieces": {
+   "the loading deck": [-20.03, 3.1, -20.03],
+   "the trailer's roof": [10.2, 3.14, 14.5],
+   "the crane's house": [-2.03, 2.72, -2.53],
+   "the crane's cab": [-2.95, 4.6, -5.0],
+   "the crane's boom": [0.05, 6.79, -5.85],
+   "the crane's arm": [2.45, 8.72, -8.95],
+   "the crane's magnet": [4.3, 4.82, -10.1]
   }}
 ]
