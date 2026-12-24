@@ -1,14 +1,14 @@
 {
   "model": "kit_bridge_highway_150",
   "file": "mods/base/models/kit_bridge_highway_150.glb",
-  "bytes": 161704,
+  "bytes": 203660,
   "blender": "5.3.0",
-  "built": "2026-12-23",
-  "build_seconds": 0.09,
-  "triangles": 2828,
+  "built": "2026-12-24",
+  "build_seconds": 0.22,
+  "triangles": 3612,
   "size_m": [
     150.0,
-    29.1,
+    29.14,
     30.11
   ],
   "roles": [
@@ -22,7 +22,7 @@
     "steel_dark",
     "steel_slate"
   ],
-  "notes": "150 m five-lane highway continuous steel plate-girder bridge (42, 66 and 42 m) over Oxgate's smaller river arm, built to highway_strip (ROAD_HALF = 14.05 m), less the road's own deck and 0.60 m slab. Five 2.00 m girders haunched to 3.45 m over two twin-column hammerhead piers at +/-33 m (feet -23.6 m, double-ended cutwaters), +/-75 m abutments, 0.84/1.14 m parapets on 0.50 m edge beams, seven staggered 40 m road lamps (face at 6.36 m), two midspan river lamps, and two blank 0.6 x 0.4 m date plaques.",
+  "notes": "150 m five-lane highway continuous steel plate-girder bridge (42, 66 and 42 m) over Oxgate's smaller river arm, built to highway_strip (ROAD_HALF = 14.05 m), less the road's own deck and 0.60 m slab. Five solid 2.00 m girders haunched to 3.45 m over two twin-column hammerhead piers at +/-33 m (feet -23.6 m, flush cutwaters), +/-75 m stepped abutments, 0.84/1.14 m parapets matching solid on 0.50 m edge beams, seven staggered 40 m road lamps (face at 6.36 m), two flange-bracketed midspan river lamps, and two blank 0.6 x 0.4 m date plaques.",
   "markers": [],
   "parts": [
     {
@@ -34,7 +34,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2416,
+      "triangles": 2464,
       "roles": [
         "concrete_dark",
         "concrete",
@@ -56,7 +56,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 412,
+      "triangles": 1148,
       "roles": [
         "concrete"
       ]

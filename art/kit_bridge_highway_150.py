@@ -78,18 +78,24 @@ def add_pier(b, m, x_mid):
     z_plinth = 11.80
     wet_top = -17.80
     plinth_top = -14.80
-    # Lower plinth with wet river band & double-ended cutwaters (-Z and +Z)
-    b.box((x_mid, 0.5 * (PIER_FOOT + wet_top), 0.0), (3.40, wet_top - PIER_FOOT, 2.0 * z_plinth), m["concrete_wet"], solid=True)
-    b.box((x_mid, 0.5 * (wet_top + plinth_top), 0.0), (3.20, plinth_top - wet_top, 2.0 * (z_plinth - 0.08)), m["concrete_dark"], solid=True)
+    # Lower plinth with wet river band & flush double-ended cutwaters (-Z and +Z)
+    b.box((x_mid, 0.5 * (PIER_FOOT + wet_top), 0.0), (3.40, wet_top - PIER_FOOT, 2.0 * z_plinth), m["concrete_wet"])
+    b.box((x_mid, 0.5 * (wet_top + plinth_top), 0.0), (3.20, plinth_top - wet_top, 2.0 * (z_plinth - 0.08)), m["concrete_dark"])
+    b.hit((x_mid, 0.5 * (PIER_FOOT + plinth_top), 0.0), (3.40, plinth_top - PIER_FOOT, 2.0 * z_plinth))
     nose = z_plinth + 2.05
     for sz in (-1.0, 1.0):
-        zb = sz * (z_plinth - 0.12)
-        zp = sz * nose
-        pts = [(x_mid - 1.55, zb), (x_mid, zp), (x_mid + 1.55, zb)]
+        zb_wet = sz * z_plinth
+        pts_wet = [(x_mid - 1.55, zb_wet), (x_mid, sz * nose), (x_mid + 1.55, zb_wet)]
         if sz > 0:
-            pts = pts[::-1]
-        b.slab(pts, PIER_FOOT, wet_top, m["concrete_wet"], solid=True)
-        b.slab(pts, wet_top, plinth_top + 0.15, m["concrete_dark"], solid=True)
+            pts_wet = pts_wet[::-1]
+        b.slab(pts_wet, PIER_FOOT, wet_top, m["concrete_wet"])
+
+        zb_dark = sz * (z_plinth - 0.08)
+        pts_dark = [(x_mid - 1.48, zb_dark), (x_mid, sz * (nose - 0.08)), (x_mid + 1.48, zb_dark)]
+        if sz > 0:
+            pts_dark = pts_dark[::-1]
+        b.slab(pts_dark, wet_top, plinth_top, m["concrete_dark"])
+        b.slab(pts_wet, PIER_FOOT, plinth_top, m["concrete_wet"], solid=True, seen=False)
     b.box((x_mid, plinth_top + 0.14, 0.0), (3.46, 0.28, 2.0 * (z_plinth + 0.12)), m["concrete"], solid=True)
 
     # Twin heavy concrete columns under hammerhead cap beam
@@ -97,32 +103,36 @@ def add_pier(b, m, x_mid):
     cap_bot = -5.55
     for cz in (-7.20, 7.20):
         b.box((x_mid, 0.5 * (col_bot + cap_bot), cz), (2.70, cap_bot - col_bot, 3.60), m["concrete"], solid=True)
-    # Mid-height shear tie beam between twin columns
-    b.box((x_mid, 0.5 * (col_bot + cap_bot), 0.0), (1.70, 1.25, 10.80), m["concrete_dark"], solid=True)
+    # Mid-height shear tie beam strictly between twin column inner faces (+/-5.40 m)
+    b.box((x_mid, 0.5 * (col_bot + cap_bot), 0.0), (1.70, 1.25, 10.78), m["concrete_dark"], solid=True)
     # Full-width hammerhead cap beam under haunched plate girders (-5.55 .. -4.05 m)
     b.box((x_mid, 0.5 * (cap_bot + HAUNCH_BOT), 0.0), (3.10, HAUNCH_BOT - cap_bot, 25.40), m["concrete"], solid=True)
 
 
 def add_abutment(b, m, sign_x):
-    """Plain concrete abutment and wing walls at x = +/-75 m (strictly inside +/-75 m)."""
+    """Stepped concrete abutment and wing walls at x = +/-75 m (zero coplanar faces with edge beams or girders)."""
     foot_y = -11.50
-    xm = sign_x * (HALF_L - 2.60)
-    b.box((xm, 0.5 * (foot_y + SLAB_BOT), 0.0), (5.20, SLAB_BOT - foot_y, 2.0 * (ROAD_HALF + PARAPET_W)), m["concrete_dark"], solid=True)
-    wxm = sign_x * (HALF_L - 4.00)
+    seat_y = GIRD_BOT
+    xm_low = sign_x * (HALF_L - 2.60)
+    b.box((xm_low, 0.5 * (foot_y + seat_y), 0.0), (5.20, seat_y - foot_y, 2.0 * ROAD_HALF + 0.04), m["concrete_dark"])
+    xm_back = sign_x * (HALF_L - 2.20)
+    b.box((xm_back, 0.5 * (seat_y + SLAB_BOT), 0.0), (4.40, SLAB_BOT - seat_y, 2.0 * ROAD_HALF), m["concrete_dark"])
+    b.hit((xm_low, 0.5 * (foot_y + SLAB_BOT), 0.0), (5.20, SLAB_BOT - foot_y, 2.0 * ROAD_HALF + 0.04))
+    wxm = sign_x * (HALF_L - 4.01)
     for sz in (-1.0, 1.0):
-        wz = sz * (ROAD_HALF + 0.5 * PARAPET_W)
-        b.box((wxm, 0.5 * (foot_y + 0.00), wz), (8.00, -foot_y, PARAPET_W), m["concrete"], solid=True)
+        wz = sz * (ROAD_HALF + 0.02 + 0.5 * PARAPET_W)
+        b.box((wxm, 0.5 * (foot_y + 0.02 + -1.20), wz), (7.98, -1.20 - (foot_y + 0.02), PARAPET_W), m["concrete"], solid=True)
 
 
 def add_parapets_and_plaques(b, m):
-    """0.50 m edge beam, 0.84 m concrete parapet + 1.14 m steel rail, and two 0.6 x 0.4 m date plaques."""
+    """0.50 m edge beam, 0.84 m concrete parapet + 1.14 m steel rail matching solid, and two date plaques."""
     end_len = 0.90
     body_span = 2.0 * (HALF_L - end_len)
     for sz in (-1.0, 1.0):
         ez = sz * (ROAD_HALF + 0.5 * PARAPET_W)
-        # Edge beam (-1.20 .. 0.00 m) & continuous solid railing collider (>= 1.2 m high, 0.50 m thick)
+        # Edge beam (-1.20 .. 0.00 m) & continuous solid collider matching +1.14 m visible steel rail top
         b.box((0.0, -0.60, ez), (2.0 * HALF_L, 1.20, PARAPET_W), m["concrete_dark"])
-        b.hit((0.0, 0.62, ez), (2.0 * HALF_L, 1.24, PARAPET_W))
+        b.hit((0.0, 0.5 * (-1.20 + RAIL_TOP), ez), (2.0 * HALF_L, RAIL_TOP - -1.20, PARAPET_W))
 
         # Main parapet run between end pilasters: 0.84 m concrete + 1.14 m steel rail
         b.box((0.0, 0.5 * PARAPET_H, ez), (body_span, PARAPET_H, PARAPET_W - 0.02), m["concrete"])
@@ -130,14 +140,14 @@ def add_parapets_and_plaques(b, m):
         n_posts = 28
         for i in range(n_posts):
             px = -0.5 * body_span + (i + 0.5) * (body_span / n_posts)
-            b.box((px, 0.97, ez), (0.09, 0.26, 0.09), m["rail_dark"])
+            b.box((px, 0.955, ez), (0.09, 0.23, 0.09), m["rail_dark"])
 
-        # End pilasters (+/-74.10 .. +/-75.00 m), one at each end carrying a blank 0.60 x 0.40 m date plaque
+        # End pilasters (+/-74.10 .. +/-75.00 m), solid to +1.20 m, one at each end carrying a blank date plaque
         for sx in (-1.0, 1.0):
             xm = sx * (HALF_L - 0.5 * end_len)
             with_plaque = (sx < 0 and sz > 0) or (sx > 0 and sz < 0)
             if not with_plaque:
-                b.box((xm, 0.60, ez), (end_len, 1.20, PARAPET_W), m["concrete"])
+                b.box((xm, 0.60, ez), (end_len, 1.20, PARAPET_W), m["concrete"], solid=True)
             else:
                 b.box((xm, 0.20, ez), (end_len, 0.40, PARAPET_W), m["concrete"])
                 b.box((xm, 1.00, ez), (end_len, 0.40, PARAPET_W), m["concrete"])
@@ -145,51 +155,52 @@ def add_parapets_and_plaques(b, m):
                     b.box((xm + dx, 0.60, ez), (0.15, 0.40, PARAPET_W), m["concrete"])
                 inner_face = "back" if sz > 0 else "front"
                 b.box((xm, 0.60, ez), (0.60, 0.40, PARAPET_W), m["concrete"], faces={inner_face: m["sign_panel"]})
+                b.hit((xm, 0.60, ez), (end_len, 1.20, PARAPET_W))
 
 
 def add_girders(b, m):
-    """Five continuous welded steel plate girders with pier haunches (strictly y <= -0.60 inside ROAD_HALF)."""
-    span = 2.0 * HALF_L - 1.20
-    web_h = SLAB_BOT - GIRD_BOT   # 2.00 m
-    web_ym = 0.5 * (SLAB_BOT + GIRD_BOT)
+    """Five continuous solid welded steel plate girders with pier haunches (strictly y <= -0.60 inside ROAD_HALF)."""
+    span = 2.0 * (HALF_L - 4.40)   # 141.20 m resting onto +/-70.60 m stepped abutment seats
+    top_fl_h = 0.12
+    bot_fl_h = 0.14
+    web_bot = GIRD_BOT + bot_fl_h  # -2.46 m
+    web_top = SLAB_BOT - top_fl_h  # -0.72 m
     for gz in GIRDER_ZS:
-        b.box((0.0, web_ym, gz), (span, web_h, 0.22), m["steel_slate"])
-        b.box((0.0, SLAB_BOT - 0.06, gz), (span, 0.12, 0.54), m["steel_dark"])
-        b.box((0.0, GIRD_BOT + 0.07, gz), (span, 0.14, 0.58), m["steel_dark"])
-        # Deeper parabolic/tapered haunches over the two +/-33 m piers (x = +/-22 .. +/-44 m, outside [-20, +20])
+        b.box((0.0, 0.5 * (web_bot + web_top), gz), (span - 0.04, web_top - web_bot, 0.22), m["steel_slate"])
+        b.box((0.0, SLAB_BOT - 0.5 * top_fl_h, gz), (span, top_fl_h, 0.54), m["steel_dark"])
+        b.box((0.0, GIRD_BOT + 0.5 * bot_fl_h, gz), (span, bot_fl_h, 0.58), m["steel_dark"])
+        b.hit((0.0, 0.5 * (GIRD_BOT + SLAB_BOT), gz), (span, SLAB_BOT - GIRD_BOT, 0.58))
+        # Deeper tapered haunches over the two +/-33 m piers (x = +/-22 .. +/-44 m, outside [-20, +20], all solid)
         for px in (-PIER_X, PIER_X):
-            b.box((px, 0.5 * (HAUNCH_BOT + GIRD_BOT), gz), (6.00, GIRD_BOT - HAUNCH_BOT, 0.24), m["steel_slate"])
-            b.beam((px - 11.0, GIRD_BOT + 0.15, gz), (px - 2.8, HAUNCH_BOT + 0.22, gz), 0.52, 0.44, m["steel_dark"])
-            b.beam((px + 2.8, HAUNCH_BOT + 0.22, gz), (px + 11.0, GIRD_BOT + 0.15, gz), 0.52, 0.44, m["steel_dark"])
+            b.box((px, 0.5 * (HAUNCH_BOT + GIRD_BOT), gz), (6.00, GIRD_BOT - HAUNCH_BOT, 0.24), m["steel_slate"], solid=True)
+            b.beam((px - 11.0, GIRD_BOT + 0.04, gz), (px - 3.0, HAUNCH_BOT + 0.22, gz), 0.52, 0.44, m["steel_dark"], solid=True)
+            b.beam((px + 3.0, HAUNCH_BOT + 0.22, gz), (px + 11.0, GIRD_BOT + 0.04, gz), 0.52, 0.44, m["steel_dark"], solid=True)
 
-    # Transverse crossbeam diaphragms and outer walk cantilever brackets every 15 m (top <= -0.60 m)
+    # Transverse crossbeam diaphragms and outer walk cantilever brackets every 15 m (all solid, top <= -0.60 m)
     for sx in (-66.0, -50.0, -33.0, -16.5, 0.0, 16.5, 33.0, 50.0, 66.0):
-        b.box((sx, -1.55, 0.0), (0.24, 1.50, 22.40), m["steel_dark"])
+        b.box((sx, -1.55, 0.0), (0.24, 1.50, 22.16), m["steel_dark"], solid=True)
         for sz in (-1.0, 1.0):
-            b.beam((sx, -2.25, sz * 11.20), (sx, -0.78, sz * (ROAD_HALF + 0.36)), 0.22, 0.26, m["steel_dark"])
+            b.beam((sx, -2.25, sz * 11.20), (sx, -0.78, sz * (ROAD_HALF + 0.36)), 0.20, 0.26, m["steel_dark"], solid=True)
 
 
 def add_lamps(b, m):
     """Staggered 40 m highway lamps on railing line (face at y = 6.36 m, |z| >= ROAD_HALF) + 2 river lamps."""
-    # ways_look.json highway_strip: every 40.0 m per side, staggered side-to-side by 20.0 m
     staggered = (
         (-60.0, -1.0), (-40.0, 1.0), (-20.0, -1.0), (0.0, 1.0),
         (20.0, -1.0), (40.0, 1.0), (60.0, -1.0),
     )
     for lx, sz in staggered:
         pz = sz * (ROAD_HALF + 0.34)   # pole stands on outer part of 0.50 m railing line
-        # Base plate on parapet + one solid box for the lamp post ("each lamp post as one box")
         b.box((lx, 0.91, pz), (0.32, 0.14, 0.30), m["lamp_metal"])
         b.box((lx, 0.5 * (0.98 + 6.48), pz), (0.16, 6.48 - 0.98, 0.16), m["lamp_metal"], solid=True)
-        # Short cobra head reaching to inner railing edge (|z| >= ROAD_HALF = 14.05 m!), lamp face at y = 6.36 m
-        hz = sz * (ROAD_HALF + 0.18)   # z width 0.26 m -> inner edge at 14.05 m, strictly >= ROAD_HALF
+        hz = sz * (ROAD_HALF + 0.18)   # inner edge at 14.05 m, strictly >= ROAD_HALF
         b.box((lx, 6.46, 0.5 * (pz + hz)), (0.32, 0.10, 0.44), m["lamp_metal"])
-        # Bottom face at 6.40 - 0.04 = exact 6.36 m over the road!
         b.box((lx, LAMP_FACE_Y + 0.04, hz), (0.30, 0.08, 0.26), m["lamp_metal"], faces={"bottom": m["lamp"]})
 
-    # Two river navigation lamp faces under the middle span (x = 0), facing -Z and +Z
-    b.box((0.0, GIRD_BOT - 0.18, -11.45), (0.46, 0.28, 0.24), m["steel_dark"], faces={"back": m["lamp"]})
-    b.box((0.0, GIRD_BOT - 0.18, 11.45), (0.46, 0.28, 0.24), m["steel_dark"], faces={"front": m["lamp"]})
+    # Two river navigation lamp faces under the middle span (x = 0) with brackets embedded 10 cm into outer girder bottom flanges
+    for sz, face_key in ((-1.0, "back"), (1.0, "front")):
+        b.box((0.0, -2.59, sz * 11.36), (0.32, 0.18, 0.22), m["steel_dark"])
+        b.box((0.0, -2.79, sz * 11.42), (0.46, 0.26, 0.24), m["steel_dark"], faces={face_key: m["lamp"]})
 
 
 def build_near():
@@ -209,10 +220,10 @@ def build_near():
     notes = (
         "150 m five-lane highway continuous steel plate-girder bridge (42, 66 and 42 m) over Oxgate's "
         "smaller river arm, built to highway_strip (ROAD_HALF = 14.05 m), less the road's own deck and "
-        "0.60 m slab. Five 2.00 m girders haunched to 3.45 m over two twin-column hammerhead piers at "
-        "+/-33 m (feet -23.6 m, double-ended cutwaters), +/-75 m abutments, 0.84/1.14 m parapets on "
-        "0.50 m edge beams, seven staggered 40 m road lamps (face at 6.36 m), two midspan river lamps, "
-        "and two blank 0.6 x 0.4 m date plaques."
+        "0.60 m slab. Five solid 2.00 m girders haunched to 3.45 m over two twin-column hammerhead piers "
+        "at +/-33 m (feet -23.6 m, flush cutwaters), +/-75 m stepped abutments, 0.84/1.14 m parapets "
+        "matching solid on 0.50 m edge beams, seven staggered 40 m road lamps (face at 6.36 m), two "
+        "flange-bracketed midspan river lamps, and two blank 0.6 x 0.4 m date plaques."
     )
     rec = oc.export(NAME, [b.seen, b.solid], notes=notes)
     check_near_invariants(b, rec)
@@ -231,28 +242,29 @@ def build_far():
         ez = sz * (ROAD_HALF + 0.5 * PARAPET_W)
         bf.box((0.0, -0.03, ez), (2.0 * HALF_L, 2.34, PARAPET_W), m["concrete"])
 
-    # Outer & middle girders + pier haunches (3 + 6 = 9 boxes = 108 tris)
+    # Outer & middle girders + pier haunches (3 + 12 = 15 boxes = 180 tris)
     for gz in (-11.20, 0.00, 11.20):
-        bf.box((0.0, 0.5 * (SLAB_BOT + GIRD_BOT), gz), (2.0 * HALF_L - 1.20, SLAB_BOT - GIRD_BOT, 0.40), m["steel_slate"])
+        bf.box((0.0, 0.5 * (SLAB_BOT + GIRD_BOT), gz), (2.0 * (HALF_L - 4.40), SLAB_BOT - GIRD_BOT, 0.40), m["steel_slate"])
     for gz in (-11.20, 11.20):
         for px in (-PIER_X, PIER_X):
             bf.box((px, 0.5 * (HAUNCH_BOT + GIRD_BOT), gz), (6.00, GIRD_BOT - HAUNCH_BOT, 0.44), m["steel_slate"])
             bf.beam((px - 10.5, GIRD_BOT, gz), (px - 3.0, HAUNCH_BOT + 0.20, gz), 0.48, 0.44, m["steel_dark"])
             bf.beam((px + 3.0, HAUNCH_BOT + 0.20, gz), (px + 10.5, GIRD_BOT, gz), 0.48, 0.44, m["steel_dark"])
 
-    # Twin-column hammerhead piers (2 x 4 = 8 boxes = 96 tris) + 2 abutments (24 tris) -> total = 288 tris (<= 360)
+    # Twin-column hammerhead piers with shear ties (2 x 5 = 10 boxes = 120 tris) + 2 abutments (24 tris) -> total = 348 tris (<= 360)
     for px in (-PIER_X, PIER_X):
         bf.box((px, 0.5 * (PIER_FOOT + -14.60), 0.0), (3.40, -14.60 - PIER_FOOT, 23.60), m["concrete_dark"])
         for cz in (-7.20, 7.20):
             bf.box((px, 0.5 * (-14.60 + -5.55), cz), (2.70, -5.55 - -14.60, 3.60), m["concrete"])
+        bf.box((px, -10.05, 0.0), (1.70, 1.25, 10.78), m["concrete_dark"])
         bf.box((px, -4.80, 0.0), (3.10, 1.50, 25.40), m["concrete"])
     for sx in (-1.0, 1.0):
-        bf.box((sx * (HALF_L - 2.60), 0.5 * (-11.50 + SLAB_BOT), 0.0), (5.20, SLAB_BOT - -11.50, 2.0 * (ROAD_HALF + PARAPET_W)), m["concrete_dark"])
+        bf.box((sx * (HALF_L - 2.60), 0.5 * (-11.50 + SLAB_BOT), 0.0), (5.20, SLAB_BOT - -11.50, 2.0 * ROAD_HALF), m["concrete_dark"])
 
     rec = oc.export(
         NAME + "_far",
         [bf.seen],
-        notes="Far LOD of kit_bridge_highway_150: same origin, haunched girders and twin-column piers, no solid, no lamps.",
+        notes="Far LOD of kit_bridge_highway_150: same origin, haunched girders and twin-column hammerhead piers, no solid, no lamps.",
     )
     assert rec["triangles"] <= 360, "far triangles %d > 360" % rec["triangles"]
     pictures(NAME + "_far", None)
