@@ -88039,6 +88039,29 @@ Whether the 0.12 m lines shimmer or vanish far off will be said with the picture
 
 **Backlog.** Roofs off their solid: 105 models that no roof list holds, 63 of them in Oxgate. The list, how it was measured and what was not looked at are in `docs/roofs_off_their_solid.md`.
 
+## Iteration 1111 (2026-12-24 00:16): The check on Oxgate's south side can fail again on a lane nobody listed, and Iteration 1101 is put right on two points
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** No difference. An independent read of Iteration 1101 (Oxgate's south side, Bottom Road) found ten points. This entry answers the first two; the rest follow by their numbers.
+
+**1. The wrong section was named.** Iteration 1101 gave `check_section oxgate` as its proof. That section's box ends at square row 70, and the 47 squares lie in rows 87 to 96: they belong to `country_south_west`, which has two red lines of its own that the entry should have named. Run on the commit before Iteration 1101 and on it:
+- before: SECTION country_south_west: FAIL (2: R2, B1) (4 owed: K1, S2, D2, A1).
+- Iteration 1101: SECTION country_south_west: FAIL (2: R2, B1) (4 owed: K1, S2, D2, A1).
+- The red lines are the same on both, and none is at the new squares. B1: square [-81, 80], the gorge's stair, stands 2.0 m into the park road's paving. R2: five crossings at Oxgate's west side (x -8050 to -7750, z 7600 to 8330) should be roundabouts by the rule and are not. What went up is what was looked at: 489 squares for 442, and ten more crossings on the whole map.
+- Proposed, not done: a section of its own in `tools/map_sections.json`, `oxgate_south`, for squares -75 to -57 by 87 to 99, listed before `country_south_west` so that it owns them.
+
+**2. A made fault that could not fail.** Iteration 1101 said the sweep leaves `--break=carry` out until a lane's square is on the map. The sweep had it in, by my mistake, and it would have gone red tonight. The fault took the south side's squares off the list of squares a lane may cross, and no lane was there to cross one. It now also lays a made lane through the first square on the map, so it fails whichever pieces are there. `--break=grass` still waits for Withy Lane and is not in the sweep.
+
+**Verified.**
+- `oxgate_south`, the maker's own check: OXGATE_SOUTH: PASS (0 faults) (run on main 825441104). With the mended fault: OXGATE_SOUTH: FAIL (1 faults), one fault, the made lane.
+
+**Not verified.**
+- Nothing of the game changed, so no copy of it was started for this entry itself.
+- The lake's whole check on Iteration 1101, which that entry left open, ended RED: 1 failed of 15 verdicts, exit 1. It was started at 23:18, before runs had a record, so its line is written here by hand. The red is W6, a swimmer at (-8305, 10052). There is no shore there since Windows 763 opened the gorge into the lake, and the swimmer goes on up the channel for 400 m. Iteration 1101 changed no height and no water, and its squares are more than 1 km away. The mend is the gorge builder's, on `oxgate/gorge-mouth-swim`. No other line of that run was red.
+
+**Backlog.** The review's points 3 to 10: streets checked by their eastern lengths, ends on ways that are not on the map, drawn lots counted as built, the school's place in the master plan, a script that came without its model, seven house models older than main's, the walk's weak limits, and sheds marked as places to walk into.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

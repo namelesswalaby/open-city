@@ -988,10 +988,11 @@ def check():
     sections = json.load(open(os.path.join(HERE, "map_sections.json"), encoding="utf-8"))["carry_ways"]
     if BREAK == "carry":
         sections = [b for b in sections if "oxgate_south_" not in b]
+        laid = laid + [dict(laid[2], name="a made lane", run=[[HERE_NOW[0][0] * CELL + d, HERE_NOW[0][1] * CELL] for d in (-20.0, 20.0)])]      # (a lane through a square that is on the map, whichever pieces are)
     look = check_section.load()[2]                          # a square a way of ours runs through is on the sections' list, by the map check's own rule (B1)
     takes = 50 - check_section.STREET_TAKES
     for k in HERE_NOW:
-        for w in filter(on_map, laid):
+        for w in [w for w in laid if w["name"] == "a made lane" or on_map(w)]:
             run = w["run"] + ([w["run"][0]] if w.get("closed") else [])
             if "base:" + name_of(k) not in sections and any(math.hypot(max(abs(x - k[0] * CELL) - takes, 0), max(abs(z - k[1] * CELL) - takes, 0)) < check_section.half_width(w, look) for x, z in check_section.samples(run)):
                 bad.append("%s is crossed by %s and is not in tools/map_sections.json, carry_ways" % (name_of(k), w["name"]))
