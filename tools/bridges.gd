@@ -154,7 +154,8 @@ func _columns(a: PackedStringArray) -> void:
 		o += 1.0
 	var clear: float = near[-1.0] + near[1.0]
 	var keys: Array = seen.keys()
-	_verdict("columns at (%.0f, %.0f)" % [at.x, at.z], clear >= 40.0 and near[-1.0] >= 20.0 and near[1.0] >= 20.0, "the nearest blocked track %.0f m one side (%s) and %.0f m the other (%s) of the channel's middle: %.0f m clear between the columns (the boats' channel is 40 m); %d solids' hits in all, the first: %s" % [near[-1.0], who[-1.0], near[1.0], who[1.0], clear, keys.size(), "; ".join(keys.slice(0, 6))])
+	var found: bool = near[-1.0] < INF and near[1.0] < INF      # (a solid on both sides: a bridge that is not loaded, or has none, has found nothing, and nothing is not a pass)
+	_verdict("columns at (%.0f, %.0f)" % [at.x, at.z], found and clear >= 40.0 and near[-1.0] >= 20.0 and near[1.0] >= 20.0, ("" if found else "NO SOLID FOUND on %s (is the bridge in the map? on the plain map this is the made fault, and it must FAIL): " % ("either side" if near[-1.0] == INF and near[1.0] == INF else "one side")) + "the nearest blocked track %.0f m one side (%s) and %.0f m the other (%s) of the channel's middle: %.0f m clear between the columns (the boats' channel is 40 m); %d solids' hits in all, the first: %s" % [near[-1.0], who[-1.0], near[1.0], who[1.0], clear, keys.size(), "; ".join(keys.slice(0, 6))])
 
 
 ## The deck stretches of one bridge of a way: a run of deck stretches with no other between. A way may hold several bridges

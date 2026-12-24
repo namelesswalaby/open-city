@@ -10,7 +10,7 @@ models in mods/base/models/) stood in a block of its own, and the road's places 
                                                            for a car's drive (`--host --bridges --bridges-only=<way>`); never committed
     python3 tools/make_oxgate_arm_bridges.py --break=NAME  a made fault, which must FAIL:
         samename (the road's row asked by its name, as before: two crossings on one road mixed), beam (a beam across the opening whose ends are outside it: the clearance is judged over the whole opening), lookpiers (the look with the road's own piers back), high (the deck's east end 3 m over the land: a step), low (the model 4 m under its deck line), short (the model 20 m shorter
-        than it is), straydeck (a deck left in the road while the bridge is inert), sunk (the deck so low a boat has under 7.5 m), pier (the piers put in the channel), nolook (the road's own
+        than it is), straydeck (a deck left in the road while the bridge is inert), sunk (the deck so low a boat has under 7.5 m), pier (a column put in the model's solid at its middle; the same as piermid, with pierother 16 m out on the far side and pierout 12 m out: each must FAIL the opening line), nolook (the road's own
         piers and rails left on under the model), nocell (the block left out of the map's cells)
 
 tools/make_region.py reads it: bridge() after the arm's cut_roads(), cells() with the arm's. The check reads the map as stored.
@@ -298,41 +298,69 @@ def clip_band(tri, lo, hi):
     return pts
 
 
+def box(u0, y0, y1):
+    """The 12 triangles of a column 2 m square, standing from y0 to y1 at u0 along the road, on the road's middle line."""
+    c = [(u0 + du, y, dv) for y in (y0, y1) for du, dv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    quads = ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
+    return [[c[q[0]], c[q[1]], c[q[2]]] for q in quads] + [[c[q[0]], c[q[2]], c[q[3]]] for q in quads]
+
+
 def pier_clear(b, cross, width, deck_y):
     """How far the pier stands from the water's edge, metres (negative: in the water), its nearest point in the band the boats use (from the
     water, y 0, up to BOAT over it), the model's own solid mesh cut to that band, as built (the model stands deck_y up). The distance is
     from the arm's middle line, which runs `cross` degrees from the road, measured square to it: where a boat's track is blocked. Also
     the footprint (u along the road, v across) of what stands there."""
-    tris = model(b)["solid-colonly"]
-    pts = []
-    for t in tris:
-        pts += [q for q in clip_band(t, -deck_y, -deck_y + BOAT) if 10.0 < q[0] < b["pier"] + 8.0]
-    if BREAK == "pier":
-        pts = [(4.0, -deck_y, 0.0), (8.0, -deck_y, 0.0)]
+    tris = list(model(b)["solid-colonly"])
+    for fault, u0 in (("pier", 0.0), ("piermid", 0.0), ("pierother", -16.0), ("pierout", 12.0)):      # made faults: a 2 m column put in the model's solid, at the middle, on the far side (16 m), and 12 m out
+        if BREAK == fault:
+            tris += box(u0, -deck_y, -deck_y + BOAT + 2.0)
     c, s = math.cos(math.radians(cross)), math.sin(math.radians(cross))
-    d = [q[0] * s - q[2] * c for q in pts]       # (signed: a pier straddling the arm's middle line is in the water)
-    near = 0.0 if min(d) < 0.0 < max(d) else min(abs(x) for x in d)
-    return near - width / 2, (min(q[0] for q in pts), max(q[0] for q in pts), min(q[2] for q in pts), max(q[2] for q in pts))
+    near, box_u, box_v = 1e9, [1e9, -1e9], [1e9, -1e9]
+    for t in tris:
+        pts = clip_band(t, -deck_y, -deck_y + BOAT)       # (every solid in the band, anywhere along the model and on both sides of its middle: nothing is thrown out before it is measured)
+        if not pts:
+            continue
+        d = [q[0] * s - q[2] * c for q in pts]       # (signed: a solid across the arm's middle line blocks it there)
+        here = 0.0 if min(d) < 0.0 < max(d) else min(abs(x) for x in d)
+        if here < near:
+            near = here
+            box_u, box_v = [min(q[0] for q in pts), max(q[0] for q in pts)], [min(q[2] for q in pts), max(q[2] for q in pts)]
+    return near - width / 2, (box_u[0], box_u[1], box_v[0], box_v[1])
 
 
-def lowest_over(b, wa, slope, deck_y=12.0):
-    """The lowest point of the model's visible mesh over the water: every triangle cut to the strip |x| < wa along the road (its two
-    edges' crossings of the strip's sides count, not only its corners), y taken up by the deck's fall (slope) along x. A beam across the
-    opening whose ends are outside it is found. BREAK beam adds one."""
+def clip_strip(poly, f, half):
+    """A polygon of (x, y, z) points cut to the strip |f(point)| <= half, where f is linear in the point (Sutherland-Hodgman, twice)."""
+    for sign in (1.0, -1.0):
+        out = []
+        for i, p in enumerate(poly):
+            q = poly[(i + 1) % len(poly)]
+            fp, fq = half - sign * f(p), half - sign * f(q)
+            if fp >= 0.0:
+                out.append(p)
+            if fp * fq < 0.0:
+                t = fp / (fp - fq)
+                out.append(tuple(p[k] + (q[k] - p[k]) * t for k in range(3)))
+        poly = out
+        if not poly:
+            break
+    return poly
+
+
+def lowest_over(b, half, cross, slope, deck_y=12.0):
+    """The lowest point of the model's visible mesh over the water: every triangle cut to the strip the boats use, `half` metres each side
+    of the arm's middle line (square to the arm: the arm crosses the road `cross` degrees from it, so the strip lies slantwise over the
+    road, wider along it than `half`), y taken up by the deck's fall (slope) along the road. A beam across the opening whose ends are
+    outside it is found. BREAK beam adds one."""
+    c, s = math.cos(math.radians(cross)), math.sin(math.radians(cross))
+    f = lambda q: q[0] * s - q[2] * c
     tris = list(model(b)[b["kit"]])
     if BREAK == "beam":
         d = 3.0 - deck_y           # (3 m over the water)
-        tris.append([(-wa - 5.0, d, 0.0), (wa + 5.0, d, 0.0), (wa + 5.0, d, 1.0)])
+        w = half / s + 20.0
+        tris.append([(-w, d, 0.0), (w, d, 0.0), (w, d, 1.0)])
     low = 1e9
     for t in tris:
-        pts = [q for q in t if abs(q[0]) < wa]
-        for u, w in ((0, 1), (1, 2), (2, 0)):
-            for side in (-wa, wa):
-                x0, x1 = t[u][0], t[w][0]
-                if (x0 - side) * (x1 - side) < 0:
-                    f = (side - x0) / (x1 - x0)
-                    pts.append((side, t[u][1] + (t[w][1] - t[u][1]) * f, 0.0))
-        for q in pts:
+        for q in clip_strip(list(t), f, half):
             low = min(low, q[1] + q[0] * slope)
     return low
 
@@ -388,12 +416,12 @@ def check():
         _, y, _ = stand(b, land)[0]
         dy = [abs(line(c + s * b["half"]) - land(pos(b, c + s * b["half"]))) for s in (-1, 1)]
         verdict(tag + " abutments", max(dy) <= 0.6, "the deck's line is %.2f and %.2f m off the land at the model's two ends (at most 0.6: no step)" % (dy[0], dy[1]))
-        wa = width / 2 / math.sin(math.radians(cross))
+        wa = width / 2
         slope = (y1 - y0) / (e1 - e0)
         chan = min(wa, CHANNEL / 2)
-        low = lowest_over(b, chan, slope, y)
+        low = lowest_over(b, chan, cross, slope, y)
         under = y + low
-        full = y + lowest_over(b, wa, slope, y)
+        full = y + lowest_over(b, wa, cross, slope, y)
         verdict(tag + " clearance", under >= BOAT, "deck %.1f m up; the lowest of the model over the boats' channel (the middle %.0f m, every triangle cut to it, not its corners) is %.1f m under the deck, %.1f m over the water (a boat needs %.1f); across all %.0f m of water the lowest is %.1f m over it" % (y, 2 * chan, -low, under, BOAT, 2 * wa, full))
         clear_p, box = pier_clear(b, cross, width, y)
         near = clear_p + width / 2.0       # the nearest solid's distance from the channel's middle line, across the arm, in the band the boats use (the piers are alike each side)
