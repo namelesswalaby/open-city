@@ -86567,6 +86567,34 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 **Not verified.** The made faults of the guest check were not rerun (the doors file is only read by D1 and D2; the four walked doors are in other blocks).
 
 **Backlog.** None.
+## Iteration 1061 (2026-12-23 21:01): the kit's bridges for four of the smaller arm's crossings are made and checked, and wait for their water
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing yet, and nothing changes in the game (no version step). Each bridge is in the map only where the arm's water is dug there and the road is open (its row gone from `make_oxgate_arm.ROADS`, which that tool's author does). Today none is, so `city.json` and `region.json` are byte-identical to what was on main before this.
+
+**What changed.**
+- `tools/make_oxgate_arm_bridges.py` (new): one table row per crossing, the kit's model stood in a block of its own (`mods/base/blocks/oxgate_arm_bridge_*.tscn`, written by `--write`), the road's places between its two end corners (the arm generator's own ROADS ends) made a deck on the straight line between the corners' heights, and a look for it. Four rows, in the arm's dig order: crossing 12 `row_4_1` (county 130, card R05), 11 `col_-2_2` (arch 180, R06), 10 `row_3_1` (arch 180, R07: the 130 would leave 1.1 m spare each end, the 180 leaves 25.9 m) and 8 `col_-4_2` (arch 180 over the road as it is, a 2-lane country road, R09). Crossing 9 is a railway that is not in the map yet. Emmett's ruling: the `kit_bridge_highway_150` waits for the day the highway's four lanes are carried along `col_-4_2` (noted in `docs/cards/R09_small-arm-s6.md`).
+- `tools/make_region.py` calls its bridge() after the arm's cut_roads() and adds its cells. The road look `country_kit_bridge` (no piers and no rail of its own: the model draws and holds them) is the tool's `LOOK_TEXT`, not yet in `mods/base/ways/ways_look.json`: every file under `mods/base/ways/` is part of every kept square's stamp (`core/baked.gd`, `world_part`), so the entry is written with `--write-look` in the commit that brings the first bridge's water, and not before.
+- `tools/bridges.gd`: a drive is over one bridge of a way, the first run of deck stretches, or with `--bridges-at=x,z` the run within 120 m of that place. Before this it ran on from row_3_1's bridge into Q34's, 1,000 m of deck, and failed. Stricter nowhere, looser for a way with two bridges (its second is now asked for by `--bridges-at`).
+- `tools/sweep.json`: `oxgate_arm_bridges`, with its eight faults. `CONTRIBUTING.md`, `docs/testing_catalog.md`.
+
+**Verified** (Mark, load 5 to 13).
+- `python3 tools/make_oxgate_arm_bridges.py` prints `ARM_BRIDGES: PASS`: for each bridge its deck line, grade (at most 6%), look, fit (spare at each end past the bank tops, at least 2 m: 8.7 m, 3.4 m, 25.9 m, 16.7 m), abutments (no step off the land, 0.6 m at most), clearance (lowest steel 9.4, 14.4, 13.2 and 15.6 m over the water against 7.5), channel (piers on the banks), scene, square and map. Each of `--break=high`, `low`, `short`, `sunk`, `pier`, `nolook`, `lookpiers` and `nocell` prints `ARM_BRIDGES: FAIL`.
+- A car over each, in a scratch map (`--scratch=NAME`: that bridge's water dug where the generator has not dug it, its road open; written over `region.json` and `ways_look.json`, put back, never committed): `BRIDGES: PASS (2 verdicts)` for `row_4_1` (12 of 12 deck stretches, 300 m, in order), `col_-2_2` (8 of 8, 200 m), `row_3_1` (12 of 12, 300 m) and `col_-4_2` (12 of 12, 300 m, with `--bridges-at=-6450,4300`); each with the six rail crashes staying on. With row_3_1's block taken out of the map, its rail crashes FAIL (4 of 6 stayed on). The mended tool over its own default five bridges: `BRIDGES: PASS (10 verdicts)`.
+- Nothing on today's map changes: `city.json` and `region.json` byte-identical to B's after regenerating (`git status` empty over `mods/`); `mods/base/ways/ways_look.json` unchanged, so the world's part of every stamp (the ways' data, the street things, facades, shopfronts, brands, mods, switches, the shaping scripts' code and the map's settings) is the same file for file, and a square's own part reads the same map. Read off the code, not run: the stamps of all kept squares were not compared on both builds, and the count that changes is 0 by that identity.
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**Not verified.**
+- A boat under each bridge is owed when its water lands (this is the arm's own boat trip, `OXGATE_ARM_GAME`): only the model's clearance and the piers' distance from the water's middle line are computed, from the ring.
+- Windows, any picture, a guest.
+- The 130 and 180 m models overhang their 100 m squares by 15 to 40 m each way: a short view sees the deck before the model (the gorge has a rail-only end block for that; none is made here).
+- The arch's lowest clear height is taken as its crown's hanging lamps (2.54 m under the deck), not the arch's spring.
+- `check_contributing.py` says `tools/drawn_steps.py` is not named in `CONTRIBUTING.md` on main; this change adds none.
+
+**Landing, for whoever lands it.** First bridge on with its water: run `python3 tools/make_oxgate_arm_bridges.py --write-look` (puts the look into `ways_look.json`: every kept square's stamp moves once), `python3 tools/make_region.py`, and delete that road's row from `make_oxgate_arm.ROADS`. R05 opens `row_4_1`, R06 `col_-2_2`, R07 `row_3_1`, R09 `col_-4_2`.
+
+**Backlog.** Crossing 9 (the passenger railway) when it is in the map, crossings 7 and 6 (`row_3_1_west`, `col_-5_1`) as their water is dug. `kit_bridge_highway_150` for the highway's four lanes.
 
 ## Iteration 1060 (2026-12-23 20:58): a car going by a sitter with air between them no longer hits them (Codex point 4 on Iteration 973)
 
