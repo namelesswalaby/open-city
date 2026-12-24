@@ -39,6 +39,7 @@ const HOWS := {"cut": 0, "fill": 1, "set": 2}
 var list: Array = []        # the records, read: {name, face, bare, color, face_color, levels: [{y, how, line, lo, hi}], ramps: [{half, run, lo, hi}]}
 var faults: Array = []
 var touch: Dictionary = {}  # Vector2i square -> true: some earthwork reaches into it
+var _edges: Dictionary = {} # Vector2i square -> {a level's step in the whole list: the edges of its line that come near the square}: part_of()
 var _plans: Dictionary = {} # Vector2i square -> its plan (plan()), made when first asked
 var cs := 100.0
 var break_flat := false     # --earth-break=flat: the levels and ramps are read and left out (tools/earth.gd must FAIL)
@@ -53,6 +54,7 @@ func setup(records, cell_size: float) -> void:
 	list.clear()
 	faults.clear()
 	touch.clear()
+	_edges.clear()
 	_plans.clear()
 	if not records is Array:
 		if records != null:
@@ -110,6 +112,67 @@ func setup(records, cell_size: float) -> void:
 			for j in range(roundi((b[0].y - reach) / cs), roundi((b[1].y + reach) / cs) + 1):
 				for i in range(roundi((b[0].x - reach) / cs), roundi((b[1].x + reach) / cs) + 1):
 					touch[Vector2i(i, j)] = true
+	_sort_edges()
+
+
+## Each level's edges by the squares they come near (within the level's face): part_of() asks a square's
+## own, not the whole line, which on a river or a lake is hundreds of places long.
+func _sort_edges() -> void:
+	var at := 0
+	for e: Dictionary in list:
+		var reach: float = e["face"] + 0.05
+		for l: Dictionary in e["levels"]:
+			var line: PackedVector2Array = l["line"]
+			var a := line[line.size() - 1]
+			for n in line.size():
+				var b := line[n]
+				var lo := (a.min(b) - Vector2.ONE * reach) / cs
+				var hi := (a.max(b) + Vector2.ONE * reach) / cs
+				for j in range(roundi(lo.y), roundi(hi.y) + 1):
+					for i in range(roundi(lo.x), roundi(hi.x) + 1):
+						var here: Dictionary = _edges.get_or_add(Vector2i(i, j), {})
+						if not here.has(at):
+							here[at] = PackedVector2Array()
+						here[at].append(a)
+						here[at].append(b)
+				a = b
+			at += 1
+
+
+## What of the earthworks reaches square k, for the stamp of a kept square (core/baked.gd): every number
+## plan(k) is made from, and nothing of what lies elsewhere. So a dig is felt by the squares it comes to,
+## and a line drawn further along at its other end is not. Each level: is it the first (rule 6), its how,
+## its height, the edges near the square, and whether the square's middle is inside the line (with the
+## edges, that settles the side of every place in it). [] where no earthwork comes.
+func part_of(k: Vector2i) -> Array:
+	var out: Array = []
+	if not touch.has(k) or break_flat:
+		return out
+	var here: Dictionary = _edges.get(k, {})
+	var mid := Vector2(k) * cs
+	var rect := Rect2(mid - Vector2.ONE * (cs * 0.5 + 0.01), Vector2.ONE * (cs + 0.02))
+	var at := 0
+	for e: Dictionary in list:
+		var rows: Array = []
+		for n in (e["levels"] as Array).size():
+			var l: Dictionary = e["levels"][n]
+			var near = here.get(at)
+			var in_box: bool = mid.x >= l["lo"].x and mid.x <= l["hi"].x and mid.y >= l["lo"].y and mid.y <= l["hi"].y
+			var within := in_box and inside(l["line"], mid)
+			if near != null or within:
+				rows.append([n == 0, l["how"], l["y"], within, near])
+			at += 1
+		for rp: Dictionary in e["ramps"]:
+			var run: PackedVector3Array = rp["run"]
+			var grown := rect.grow(rp["half"] + RAMP_BLEND)
+			for i in run.size() - 1:
+				var a := Vector2(run[i].x, run[i].z)
+				var b := Vector2(run[i + 1].x, run[i + 1].z)
+				if grown.intersects(Rect2(a.min(b), a.max(b) - a.min(b)).grow(0.01)):
+					rows.append(["ramp", rp["half"], run[i], run[i + 1]])
+		if not rows.is_empty():
+			out.append([e["name"], e["face"], e["bare"], e["color"], e["face_color"], rows])
+	return out
 
 
 ## How far inside a closed line a point is: positive inside, negative outside (metres).

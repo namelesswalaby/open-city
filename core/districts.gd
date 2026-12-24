@@ -90,6 +90,19 @@ func of_square(k: Vector2i) -> String:
 	return str(_of.get(k, ""))
 
 
+## What a square's street and buildings read of its district (core/baked.gd stamps a kept square with it):
+## its name, and of its file the year and the looks (rules 1 and 2) and whose names its shops bear
+## (core/shopfront.gd). Its block's dress is in the block, which is stamped by itself.
+func part_of(k: Vector2i) -> Array:
+	var id := of_square(k)
+	if id == "":
+		return []
+	var def: Dictionary = defs.get(id, {})
+	var settlers = def.get("settlers")
+	var people = (settlers as Dictionary).get("people") if settlers is Dictionary else null
+	return [id, def.get("year", 0), def.get("ways", {}), (people as Dictionary).get("last") if people is Dictionary else null]
+
+
 ## The district a place in the world is in, or "".
 func at(pos: Vector3) -> String:
 	return of_square(Vector2i(roundi(pos.x / cell_size), roundi(pos.z / cell_size)))
