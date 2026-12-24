@@ -86063,7 +86063,7 @@ Nothing was wrong with the ground. The walls stand on their bank by design, and 
 
 **Backlog.** The painted batch house cannot be rebuilt from main alone: its script asks for `oc_works.py`, `oc_civic.py` and a `beam` in `oc_shape.py`, which are on `ready/oxgate-painted-models` and not on main. It was rebuilt with the libraries of the commit that first made it (bffbba6a2). The three other painted glass works models ask for the same files.
 
-## Iteration 1038 (2026-12-23 19:35): the helicopter's line of sight: a straight runner is not lost, and a guard says so
+## Iteration 1045 (2026-12-23 19:35): the helicopter's line of sight: a straight runner is not lost, and a guard says so
 
 *Written by Claudia, on the Mac.*
 
