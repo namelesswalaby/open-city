@@ -266,17 +266,20 @@ def paint(st, png):
 
 
 # ------------------------------------------------------------------ geometry
-def quick_steps(k, uv, way, mid, wide, edge, top, run=0.35):
-    """Single intermediate step for a 0.45 m stoop: front riser + top tread (2 quads = 4 tris)."""
+def quick_steps(k, uv, way, mid, wide, edge, top, run=0.30, n=2):
+    """The solid's own flight (art/oxgate_row_five.py, steps()): n treads, n + 1 equal risers, `run` deep each, falling
+    away from a deck at `top` from its edge. Each tread is drawn with its top, its riser and its two sides, so every
+    place a foot stands on is seen (Codex's review of Iteration 964: one tread was drawn where the solid had two)."""
     d = 1 if way in ("south", "east") else -1
-    y = top * 0.5
-    a0, a1 = sorted((edge, edge + d * run))
-    if way in ("south", "north"):
-        k.up(mid - wide / 2, mid + wide / 2, a0, a1, y, uv)
-        getattr(k, way)(mid - wide / 2, mid + wide / 2, 0.0, y, edge + d * run, uv)
-    else:
-        k.up(a0, a1, mid - wide / 2, mid + wide / 2, y, uv)
-        getattr(k, way)(mid - wide / 2, mid + wide / 2, 0.0, y, edge + d * run, uv)
+    out = {"south": "S", "north": "N", "east": "E", "west": "W"}[way]
+    sides = out + ("EWU" if way in ("south", "north") else "NSU")
+    for i in range(n):
+        y = top * (n - i) / (n + 1)
+        a0, a1 = sorted((edge + d * run * i, edge + d * run * (i + 1)))
+        if way in ("south", "north"):
+            k.box(mid - wide / 2, mid + wide / 2, 0.0, y, a0, a1, uv, sides)
+        else:
+            k.box(a0, a1, 0.0, y, mid - wide / 2, mid + wide / 2, uv, sides)
 
 
 def model(s, p, st, far, hits):
@@ -409,6 +412,13 @@ def model(s, p, st, far, hits):
     if far:
         oh.bake(k, strength=0.25, inset=1.4)
         return k
+
+    # A sill in each of the ten outside doorways, across the wall's thickness: the solid footing's top runs through them at
+    # FY, between the room's floor (S - T, N + T) and the porch or stoop (S, N), and was not drawn (Codex's review of 964).
+    for h in HOMES:
+        dx, bx_ = X(h, h["door"]), X(h, h["back"])
+        k.up(dx - 0.55, dx + 0.55, S - T, S, FY, stuv)
+        k.up(bx_ - 0.50, bx_ + 0.50, N, N + T, FY, stuv)
 
     # Near-only porch steps, posts, rails, props, back stoops & yard dividers
     quick_steps(k, stuv, "south", d1, 1.50, S + 1.10, FY)

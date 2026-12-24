@@ -85346,6 +85346,30 @@ is built and waits for its last check.
 
 **Backlog**: the gorge's mouth into the lake; the parapet at Water Street's crossing; the park's north end; pier legs that end in the air; the waterside things.
 
+## Windows WNUM (2026-12-23 19:07): Oxgate's rows of five homes show every step you stand on, and a sill in each doorway
+
+*Written by Claude, on the PC.*
+
+**Version.** Taken at landing.
+
+**What a player now sees.** At the 19 rows of five homes on Oxgate's east side (and wherever else the painted row stands), each front and back door has the two steps the player actually climbs, drawn where they are: 0.15 and 0.30 m up, 0.30 m deep each, with their sides. Before, one step was drawn at 0.225 m and 0.35 m deep, so the player stood 7.5 cm above or below it and, on the lowest 0.25 m, on nothing that could be seen. Each of the ten outside doorways now has a stone sill across the wall's thickness; before, the floor stopped 0.25 m short of the porch and the ground showed through under the player's feet. 190 doors in all (Codex's review of Iteration 964, row "964 · Oxgate's east side", point 2).
+
+**What changed.**
+- `art/oxgate_row_five_painted.py` (the maker): `quick_steps` draws the solid's own flight (the plain `art/oxgate_row_five.py`'s `steps()`, two treads and three equal risers), and ten sills are drawn at the floor's height in the outside doorways. The solid shape is not changed: it is still borrowed from the plain row, 2,748 triangles, the same before and after.
+- `oxgate_row_five_painted.glb` and its far version built again by `python art/build.py oxgate_row_five_painted` (Blender 5.3.1; the files before were built with 5.3.0). Near: 816 drawn triangles before, 956 now (+140 a row, about +2,700 over the 19 rows). The far version has no steps or sills; its bytes change only with its picture, whose shading the new faces change slightly (1,138 pixels of 786,432 differ by more than 8 levels in 255).
+- New check `tools/drawn_steps.py` (`DRAWN_STEPS`): every 5 cm over a model's solid, each place a player can stand between -0.2 and 1.0 m (a solid top with 1.7 m clear over it) must have a drawn face looking up within 3 cm. A patch of undrawn standing over 0.02 m2 and 0.15 m across fails. `--break=step` takes the lowest tread out of the picture. Python only, under a second; no game copy.
+
+**Verified.**
+- `DRAWN_STEPS` on the row as it was on main: FAIL, 19 patches, 10.35 m2 (the nine flights and the ten doorways, each found where Codex measured them).
+- After: `oxgate_row_five_painted: PASS, 0 undrawn patches`. `--break=step`: FAIL (the lowest tread of each flight, 0.36 m2 each).
+- The solid shape is unchanged, triangle for triangle.
+- `make_painted_json.py`: PAINTED WINDOWS PASS, 414 models; it writes nothing new for the row. It also moves `oxgate_office_block_1920s_painted`'s far colour by one step (#856d5a to #866d5b), which is not this change and is left out.
+- Load check on this tree, on the Windows PC: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+
+**Not verified.** Walked in the game, host or guest; a window; night; frame time. The plain row (`oxgate_row_five`) is not checked by `DRAWN_STEPS`; nor is any other painted model.
+
+**Backlog.** Codex's other points on 964: the school stage's step, the parking lines in the ground, the five cars on bay lines, and the checks that pass too easily (front-door walks that stop on the porch, the fifth home's door, the drive check, the grocery's entrance, the junction). `DRAWN_STEPS` could take the other painted homes.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
