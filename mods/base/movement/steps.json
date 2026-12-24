@@ -14,15 +14,15 @@
   "surfaces": {
     "branches_stone": {"files": ["sounds/branches/branches_stone_1.wav", "sounds/branches/branches_stone_2.wav", "sounds/branches/branches_stone_3.wav"], "gain_db": -2.0},
     "branches_wood": {"files": ["sounds/branches/branches_wood_1.wav", "sounds/branches/branches_wood_2.wav", "sounds/branches/branches_wood_3.wav"], "gain_db": -3.0},
-    "asphalt": {"files": ["sounds/steps/step_asphalt_1.wav", "sounds/steps/step_asphalt_2.wav", "sounds/steps/step_asphalt_3.wav"]},
-    "pavement": {"files": ["sounds/steps/step_pavement_1.wav", "sounds/steps/step_pavement_2.wav", "sounds/steps/step_pavement_3.wav"]},
-    "grass": {"files": ["sounds/steps/step_grass_1.wav", "sounds/steps/step_grass_2.wav", "sounds/steps/step_grass_3.wav"], "gain_db": 1.0},
+    "asphalt": {"files": ["sounds/steps/step_asphalt_1.wav", "sounds/steps/step_asphalt_2.wav", "sounds/steps/step_asphalt_3.wav", "sounds/steps/step_asphalt_4.wav"]},
+    "pavement": {"files": ["sounds/steps/step_pavement_1.wav", "sounds/steps/step_pavement_2.wav", "sounds/steps/step_pavement_3.wav", "sounds/steps/step_pavement_4.wav", "sounds/steps/step_pavement_5.wav", "sounds/steps/step_pavement_6.wav"]},
+    "grass": {"files": ["sounds/steps/step_grass_1.wav", "sounds/steps/step_grass_2.wav", "sounds/steps/step_grass_3.wav", "sounds/steps/step_grass_4.wav"], "gain_db": 1.0},
     "gravel": {"files": ["sounds/steps/step_gravel_1.wav", "sounds/steps/step_gravel_2.wav", "sounds/steps/step_gravel_3.wav"]},
     "wood": {"files": ["sounds/steps/step_wood_1.wav", "sounds/steps/step_wood_2.wav", "sounds/steps/step_wood_3.wav"]},
     "metal": {"files": ["sounds/steps/step_metal_1.wav", "sounds/steps/step_metal_2.wav", "sounds/steps/step_metal_3.wav"], "gain_db": -2.0},
-    "stone": {"files": ["sounds/steps/step_stone_1.wav", "sounds/steps/step_stone_2.wav", "sounds/steps/step_stone_3.wav"]},
+    "stone": {"files": ["sounds/steps/step_stone_1.wav", "sounds/steps/step_stone_2.wav", "sounds/steps/step_stone_3.wav", "sounds/steps/step_stone_4.wav", "sounds/steps/step_stone_5.wav", "sounds/steps/step_stone_6.wav"]},
     "water": {"files": ["sounds/steps/step_water_1.wav", "sounds/steps/step_water_2.wav", "sounds/steps/step_water_3.wav"], "gain_db": 1.0},
-    "tiles": {"files": ["sounds/steps/step_tiles_1.wav", "sounds/steps/step_tiles_2.wav", "sounds/steps/step_tiles_3.wav"]}
+    "tiles": {"files": ["sounds/steps/step_tiles_1.wav", "sounds/steps/step_tiles_2.wav", "sounds/steps/step_tiles_3.wav", "sounds/steps/step_tiles_4.wav", "sounds/steps/step_tiles_5.wav", "sounds/steps/step_tiles_6.wav"]}
   },
   "names": [
     ["Station", "tiles"], ["LineBox", "tiles"], ["Platform", "tiles"],
