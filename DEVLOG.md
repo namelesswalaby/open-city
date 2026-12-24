@@ -88100,6 +88100,8 @@ A string found elsewhere no longer counts for a painted model, and neither does 
 
 **And:** "painted" may be a list of paintings (the file on main, c9411d7ed, lists each alley garage's two), each getting the entry.
 
+**And:** the line "N lacking some of it" counted matching words in the printed lines, so the four own_solid notes ("excused only if ...") were counted too: it said 11 where 8 lack some (Push Main Street's catch). It now counts each outcome where it is judged, and says how many are excused, held and faults.
+
 **Version.** not advanced on this branch: tools only.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)

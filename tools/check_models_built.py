@@ -734,6 +734,7 @@ def m4(copy, rel, owner, brk):
                 lines.append("MODELS_BUILT: made fault: every solid triangle of %s taken out in the copy" % rel(files[n]))
                 break
     judged = 0
+    short = {"excused": 0, "held": 0, "fault": 0}     # (counted where judged: the old count matched words in lines and took the own_solid notes too)
     hold = held(copy)
     for n, plain in pairs:
         a, b = read(plain), read(n)
@@ -743,8 +744,10 @@ def m4(copy, rel, owner, brk):
         e = known.get(n) or known.get(plain)
         if e and e["whole"]:                            # a building of its own: excused while it has a solid at all
             if b:
+                short["excused"] += 1
                 lines.append("MODELS_BUILT M4 excused %s: a whole solid of its own, %d triangles, none of %s's (%s)" % (n, len(b), plain, e["why"]))
             else:
+                short["fault"] += 1
                 faults.append("M4 %s has no solid at all, and %s names it a whole solid of its own" % (n, KNOWN_SOLID))
             continue
         gone = lacking(a, b)
@@ -754,8 +757,10 @@ def m4(copy, rel, owner, brk):
             placed = subprocess.run(["git", "-C", copy, "grep", "-l", "-F", n + ".glb", "HEAD", "--", "mods/*/blocks", "mods/*/maps", "mods/*/sets"],
                                     capture_output=True, text=True).stdout.strip()
             if placed:
+                short["fault"] += 1
                 faults.append("M4 %s lacks %d of %s's solid triangles, is on HOLD (%s), and is placed by %s" % (n, len(gone), plain, hold[plain], placed.splitlines()[0]))
             else:
+                short["held"] += 1
                 lines.append("MODELS_BUILT M4 held %s: lacks %d of %s's solid triangles; on HOLD in tools/oxgate_painted.py (%s) and placed nowhere" % (n, len(gone), plain, hold[plain]))
             continue
         lo = [min(c[k] for tri in gone for c in tri) for k in range(3)]
@@ -765,16 +770,19 @@ def m4(copy, rel, owner, brk):
             box, count, why = e["box"], e["missing"], e["why"]
             out = [tri for tri in gone if not all(box[0][k] - SOLID_TOL <= c[k] <= box[1][k] + SOLID_TOL for c in tri for k in range(3))]
             if len(gone) <= count and not out:
+                short["excused"] += 1
                 lines.append("MODELS_BUILT M4 excused %s: lacks %d of %s's solid triangles, inside the known box (%s)" % (n, len(gone), plain, why))
                 continue
+            short["fault"] += 1
             faults.append("M4 %s lacks %d of %s's solid triangles (%s); %s allows %d inside its box, and %d are outside it" % (
                 n, len(gone), plain, where, KNOWN_SOLID, count, len(out)))
         else:
+            short["fault"] += 1
             faults.append("M4 %s lacks %d of %s's solid triangles (%s)" % (n, len(gone), plain, where))
     if brk == "solid" and (broken is None or not any(x.startswith("M4 %s lacks" % broken) for x in faults)):
         faults.append("the made fault did not show: %s" % (broken or "no painting with a whole solid was found to spoil"))
-    lines.append("MODELS_BUILT M4: %d paintings with a plain model that has a solid shape, %d lacking some of it" % (
-        judged, sum(1 for x in faults if x.startswith("M4 ") and " lacks " in x) + sum(1 for x in lines if " excused " in x)))
+    lines.append("MODELS_BUILT M4: %d paintings with a plain model that has a solid shape, %d lacking some of it (%d excused, %d held, %d faults)" % (
+        judged, short["excused"] + short["held"] + short["fault"], short["excused"], short["held"], short["fault"]))
     return faults, lines
 
 
