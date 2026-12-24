@@ -20,7 +20,7 @@
         the bridge's railing left open over the drop)
       and on line B, south of JOIN: steepb (its banks given a 60 m face), noshelf (the inside of the big bend as steep as
         its outside), notch (the shore left stepped back at the park's south end), even (one width all the way, each bank the other's copy), short (the water stopped 180 m early),
-        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it);
+        sill (the river's own cut ended at the shore, so a boat runs aground between it and the lake), bared (the east bank by the lake not made whole first), slab (the park's north shore left as the big river's cut leaves it), shortleg (Main's bridge's legs 20 m short), nopiers (Bottom Road's look asks 99 m under a pier), midpier (a look before its own puts a pier in the boats' water);
         and in a copy of the map: ruled (the straight strip of Windows 724 put back), drown (a corner of the flats'
         squares and Water Street set at the bed), noground (the lowered corners not filled back beside the banks),
         reef (the bed's own cut gone)
@@ -143,6 +143,8 @@ RAIL_ON, STREET_HALF = 8.0, 6.0
 BOTTOM_DECK = [-8408.0, -8366.0, -8324.0, -8282.0, -8240.0, -8196.0, -8158.0, -8120.0, -8085.0]    # its places between, west to east: a pier stands at each, and 44 m over the river's middle has none
 if BREAK == "deck6":
     BOTTOM_DECK[6] = -8150.0                    # (a made fault: a place on a corner of the squares)
+BOTTOM_SPAN = 50.0                              # no more than this from a pier to the next, or to where the bank holds the deck (they stand 40 m apart, and one may move)
+DECK_HALF6 = 4.1                                # half the deck's width: a country road's two lanes and its shoulders
 BOTTOM_LOOK = {"name": "country_bridge", "within": [-8250.0, BOTTOM_Z, 201.0]}      # a country road's own look with its piers 44 m apart, not 22 (mods/base/ways/ways_look.json)
 BOTTOM_OPEN = 40.0                              # the middle of the river has no pier over this width: a boat goes straight through
 BOAT, DECK_DEPTH = 7.5, 1.6                     # the room a boat has under a bridge, and how deep a deck is, top to underside (tools/plan_oxgate_town.py)
@@ -157,7 +159,7 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "slab", "short", "sill", "bared", "steepb", "noshelf", "even", "notch")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "slab", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "noshelf", "even", "notch")
 MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
@@ -190,6 +192,7 @@ ROAD_OUT = (STREET, 8328.0)                     # ...which it meets 378 m south 
 ROAD_UP_N = 9                                   # its stretches up the bank, each some 31 m
 ROAD_LANES = 1                                  # one lane, one way: 4.1 m of road is what goes between the pier and the stair's foot with 2.5 m to spare each side
 ROAD_CLEAR = 2.5                                # the least there is to be between the road's edge and the pier, and the stair's foot
+BRIDGE_MID = -8253.5                            # the bridge model's middle (its block stands there)
 PIER = (-8158.2, -8155.8, MAIN - 9.6, MAIN + 9.6)       # the bridge's pier west of the road: x west to east, z north to south (art/oxgate_gorge_bridge.py, PIERS: 96.5 from its middle)
 STAIR_FOOT = (-8146.0, -8140.0, MAIN + 14.54, MAIN + 18.46)   # the stair's foot and its first steps, the same way
 ROAD_N = 8 if BREAK == "roadsteep" else 10      # its stretches down the bank, each some 32 m
@@ -1229,8 +1232,10 @@ def check():
        "at z 9550 the bank tops are at x %.0f and %.0f, %.0f and %.0f m inside the deck's two ends" % (rims[0], rims[1], rims[0] - BOTTOM_ENDS[0], BOTTOM_ENDS[1] - rims[1]))
     # 11. Bottom Road goes over the gorge on a deck: every place from one bank's top to the other has a height of its own, the two
     #     ends on the land, the rest on the straight line between them, none on a corner of the squares; a boat has the plan's room
-    #     under it over all the water, and no pier stands in the middle BOTTOM_OPEN m of the river (the piers counted as
-    #     core/ways.gd _piers stands them: one where two stretches of deck meet, and round(length / every) - 1 between);
+    #     under it over all the water, and no pier stands in the middle BOTTOM_OPEN m of the river. The piers are those the game
+    #     stands (core/ways.gd _piers: planned where two stretches of deck meet, each moved along up to "shift" of "every" until the
+    #     land is "min_height" under the deck, and left out where it nowhere is), of the look each stretch takes (the first that
+    #     reaches its middle, core/districts.gd own_look); no two of them, nor the last and the bank, over BOTTOM_SPAN m apart;
     #     it meets Water Street's end; and no way but the river's own and the two bridges goes over the gorge
     bw = next((v for v in got["ways"] if v["name"] == BOTTOM), None)
     z_lo, z_hi = (REACH[0] - 1.5) * CELL, END_Z + END_DEEP
@@ -1267,21 +1272,66 @@ def check():
         room = min((top_at(x) for x in wet), default=-1.0) - DECK_DEPTH      # (no water under it: no room, and it fails)
         wet = wet or [0]
         mid_w = (wet[0] + wet[-1]) / 2.0
-        worn = [v["name"] for v in (bw.get("look") if isinstance(bw.get("look"), list) else [bw.get("look")]) if isinstance(v, dict) and v.get("within") == BOTTOM_LOOK["within"]]
+        wears = bw.get("look") if isinstance(bw.get("look"), list) else [bw.get("look")]
+        if BREAK == "midpier":
+            wears = [{"name": "country", "within": [-8218.0, BOTTOM_Z, 60.0]}] + wears
+        def look_at(x):
+            for v in wears:
+                w3 = v.get("within", v.get("beyond")) if isinstance(v, dict) else None
+                if isinstance(v, str) or (isinstance(v, dict) and (w3 is None or (math.hypot(x - w3[0], BOTTOM_Z - w3[1]) <= w3[2]) == ("within" in v))):
+                    return v if isinstance(v, str) else v["name"]
+            return bw["kind"]
         looks6 = json.load(open(LOOKS, encoding="utf-8"))
-        piers = looks6.get(worn[0] if worn else bw["kind"], {}).get("piers")
-        at_x = []
-        if isinstance(piers, dict):
-            for k, (p, q) in enumerate(zip(span, span[1:])):
-                n = max(1, int(math.floor((q[0] - p[0]) / piers["every"] + 0.5)))
-                at_x += [p[0] + (q[0] - p[0]) * g / n for g in range(1, n + (1 if k < len(span) - 2 else 0))]
-        near = min((abs(x - mid_w) - piers["size"][1] / 2.0 for x in at_x), default=0.0)
+        at_x, planned, unstood = [], 0, []
+        for k, (p, q) in enumerate(zip(span, span[1:])):
+            piers = looks6.get(look_at((p[0] + q[0]) / 2.0), {}).get("piers")
+            if not isinstance(piers, dict):
+                continue
+            long6 = q[0] - p[0]
+            n = max(1, int(math.floor(long6 / max(4.0, piers["every"]) + 0.5)))
+            joint = k < len(span) - 2
+            hx, hz, clear = piers["size"][0] / 2.0, piers["size"][1] / 2.0, piers.get("clear", 1.0)
+            need = 99.0 if BREAK == "nopiers" else piers.get("min_height", 2.5)
+            half6 = DECK_HALF6
+            shifts = [0.0] + [sg * o for o in range(2, int(piers.get("shift", 0.4) * piers["every"]) + 1, 2) for sg in (1, -1)]
+            for g in range(1, n + (1 if joint else 0)):
+                planned += 1
+                most = -99.0
+                for o in shifts:
+                    d = g * long6 / n + o
+                    if not 2.0 <= d <= long6 + (2.0 if joint else -2.0):
+                        continue
+                    x = p[0] + d
+                    ground6 = max(cut((x + v * (hz + clear), BOTTOM_Z + f * half6 + u * (hx + clear))) for f in piers.get("across", [0.0]) for u in (-1, 0, 1) for v in (-1, 0, 1))
+                    # (the game's roll may stand the ground a little off this: a place decided by under 0.5 m is not counted on)
+                    free = line(x) + 0.08 - 0.6 - ground6
+                    most = max(most, free)
+                    if free >= need:
+                        at_x.append(x)
+                        break
+                else:
+                    unstood.append((p[0] + g * long6 / n, most))
+        worn = [look_at(mid_w)]
+        banks6 = [next((x for x in xs if line(x) - 0.52 - cut((x * 1.0, BOTTOM_Z)) >= 2.5), None) for xs in (range(int(a[0]), int(b[0])), range(int(b[0]), int(a[0]), -1))]
+        held6 = sorted(at_x + [x for x in banks6 if x is not None])
+        longest = max((v - u for u, v in zip(held6, held6[1:])), default=999.0)
+        near = min((abs(x - mid_w) - 0.5 for x in at_x), default=0.0)
         plain = {k: v for k, v in looks6.get("country_bridge", {}).items() if k not in ("_about", "piers", "corner_radius")} == {k: v for k, v in looks6["country"].items() if k not in ("_about", "piers", "corner_radius")}
-        ok("Bottom Road's bridge", max(ends) <= 0.05 and bent <= 0.05 and not corner and min(gaps) >= 20.0 and max(gaps) <= 150.0 and joined and room >= BOAT and near >= BOTTOM_OPEN / 2.0 and plain and not over,
+        ok("Bottom Road's bridge", max(ends) <= 0.05 and bent <= 0.05 and not corner and min(gaps) >= 20.0 and max(gaps) <= 150.0 and joined and room >= BOAT and near >= BOTTOM_OPEN / 2.0 and longest <= BOTTOM_SPAN and plain and not over,
            "%d places, x %.0f to %.0f, %.0f to %.0f m apart%s; its ends %.2f and %.2f m off the land; %.2f m off the straight line at most; %s Water Street's end; "
-           "%.1f m of room for a boat over the water (x %d to %d); %d piers, the nearest %.1f m from the river's middle; %s; other ways over the gorge: %s" % (
+           "%.1f m of room for a boat over the water (x %d to %d); %d piers planned, %d stand%s, at most %.0f m from one to the next or the bank, the nearest %.1f m from the river's middle; %s; other ways over the gorge: %s" % (
                len(span), a[0], b[0], min(gaps), max(gaps), "; on a corner: %s" % corner if corner else "", ends[0], ends[1], bent, "meets" if joined else "does NOT meet",
-               room, wet[0], wet[-1], len(at_x), near, "a country road's look but for its piers and corners" if plain else "NOT a country road's look", ", ".join(over[:3]) or "none"))
+               room, wet[0], wet[-1], planned, len(at_x), "".join("; none at x %.0f, where the bank leaves %.1f m under the deck" % u for u in unstood), longest, near, "a country road's look but for its piers and corners" if plain else "NOT a country road's look", ", ".join(over[:3]) or "none"))
+    # 12. every leg of both bridges goes into the ground: Main's as its model is built (art/oxgate_gorge_bridge.py PIERS, their feet; the legs at LEG_Z either
+    #     side of its middle), Bottom Road's as its look sinks them under the lowest ground beneath them (core/ways.gd _piers)
+    model = ast.parse(open(os.path.join(HERE, "..", "art", "oxgate_gorge_bridge.py"), encoding="utf-8").read()).body
+    feet = next(n.value.elts for n in model if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "PIERS")
+    feet = [(ast.literal_eval(t.elts[0]) + BRIDGE_MID, ast.literal_eval(t.elts[1]) + (20.0 if BREAK == "shortleg" else 0.0)) for t in feet]
+    drawn = Cut(land.at, [e for e in got["earthworks"] if e["name"].startswith("oxgate_")]).at
+    under = [(min(drawn((x + dx, MAIN + side * 6.3 + dz)) for dx in (-1.05, 0.0, 1.05) for dz in (-1.15, 0.0, 1.15) for side in (-1, 1)) - y, x) for x, y in feet]
+    sunk6 = (json.load(open(LOOKS, encoding="utf-8")).get("country_bridge", {}).get("piers") or {}).get("sink", 0.0)
+    ok("every pier's leg goes into the ground", len(under) == 11 and min(under)[0] >= 1.0 and sunk6 >= 1.0,
+       "Main's %d piers: %.1f to %.1f m under the lowest ground at their feet, the least at x %.0f; Bottom Road's %.1f m under it" % (len(under), min(under)[0], max(under)[0], min(under)[1], sunk6))
     print("OXGATE_RIVER: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 
