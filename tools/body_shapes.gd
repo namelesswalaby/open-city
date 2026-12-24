@@ -80,12 +80,18 @@ func run(m: Node) -> void:
 	get_tree().node_added.connect(_added)
 	var me: Node3D = main.local_player()
 	var city: Node = main.city
-	me.teleport.rpc_id(1, Vector3(CORNER.x, maxf(city.height(CORNER.x, CORNER.y), 0.0) + 1.0, CORNER.y))
+	if who == "host":                      # (only the host moves anybody: until 2026-12-24 the guest asked itself, and stood 11 km off through the whole check)
+		_bring()
 	var began := Time.get_ticks_msec()
 	if who == "host":
 		Rules.set_value("base:time_of_day", 13.0)
 		await _streets()
 	else:
+		var t0 := Time.get_ticks_msec()
+		while _from_corner(me) > 60.0 and Time.get_ticks_msec() - t0 < 60000:
+			await _wait(0.5)
+		if _from_corner(me) > 60.0:
+			fails.append("the guest was not brought to the corner")
 		await _wait(5.0)
 	get_tree().physics_frame.connect(func() -> void: step_began = Time.get_ticks_usec())
 	if DisplayServer.get_name() != "headless":
@@ -159,6 +165,22 @@ func _exit_tree() -> void:
 
 
 ## Two rounds through the town, set along the way step by step, looking ahead.
+## Everybody who plays, brought to the corner; a guest who joins later too (looked at twice a second, as long as the check goes on).
+func _bring() -> void:
+	var stood := {}
+	while is_inside_tree():
+		for p: Node3D in main.players.get_children():
+			if not stood.has(p):
+				stood[p] = true
+				var at := CORNER + Vector2(2.0 * (stood.size() - 1), 0)
+				p.teleport.rpc_id(int(str(p.name)), Vector3(at.x, maxf(main.city.height(at.x, at.y), 0.0) + 1.0, at.y))
+		await get_tree().create_timer(0.5).timeout
+
+
+func _from_corner(me: Node3D) -> float:
+	return Vector2(me.global_position.x, me.global_position.z).distance_to(CORNER)
+
+
 func _drive(me: Node3D) -> void:
 	for lap in 2:
 		var made: Dictionary = Kept.told.duplicate() if Kept.get("told") != null else {}
