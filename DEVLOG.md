@@ -88303,6 +88303,56 @@ such blocks. The same went for a block with a lit sign and for one with things t
 
 **The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
 
+## Iteration 1118 (2026-12-24 00:30): How often an update makes a player's kept city out of date: 138 times in 14 days (card H03, step 4)
+
+*Written by Claudia, on the Mac.*
+
+Tools only: no game file changed, no version step.
+
+**The question.** The game keeps each square of the city it has built in a file on the player's disk, and reads it back at the next
+visit. Every file carries a stamp. One part of the stamp is the same for all of them: when it moves, the whole kept city is out of date at once
+and is built again as the player drives.
+
+**The numbers** (`python3 tools/stamp_moves.py`, main as it stood at 18:53 on 2026-12-23, the big map):
+- 5,534 commits in 14 days; 138 of them moved every square's stamp, on 14 of the 15 calendar days. The longest it stood still was 39 hours. The
+  middle time between two moves was 25 minutes.
+- In the last 7 days: 59 moves, 20 on 2026-12-22 and 19 on 2026-12-23. So a player who fetches an update once a day starts almost every day with
+  a kept city that is out of date.
+- What moved it: only a setting of the map 83, only code 34, only data 6, more than one of these 15.
+- The map's settings were mostly its cells (53 commits, all before Iteration 839 took them out of the shared part or in that very commit), its
+  **earthworks** (26) and its **districts** (14). In the last 7 days earthworks moved it 20 times: every stretch of Oxgate's water dug outdates the
+  whole city, the squares 10 km away too.
+
+**What the tool does.** It works out that part of the stamp for each commit from the files as they were, by the game's own rules
+(`core/baked.gd`, `world_part`, `code_part`): comments, blank lines and line ends do not count. It leaves out the engine's version and the
+command line's switches, and takes every mod in the repository as on.
+
+**Two ways a cure could go** (step 5; neither is chosen here):
+- *A fresh kept city sent with each update.* Someone's machine makes it after each such build and it must be hosted; the updater must learn to fetch
+  it. It was 95 MB in Iteration 226 and has not been measured since. A bake is stamped by the engine's version and by files as they are on that
+  machine, so one made on a Mac must first be shown good on Windows.
+- *A stamp that goes stale square by square* (built, for earthworks and districts: the entry above or below this one). The cells were moved out of the shared part into each square's own in Iteration 839. Earthworks and districts
+  could go the same way: 20 of the 59 moves of the last 7 days were earthworks or districts and nothing else. A wrong guess would show an old square in a
+  city that has changed, so it needs a check like K3's (`tools/bake.gd`): every square whose build a dig changes must change its stamp. A change to the
+  shaping scripts would still outdate everything: 24 of the 59.
+
+**Checks.** `python3 tools/stamp_moves.py --selftest`: STAMP_MOVES: PASS (run on main 825441104). A comment, a note above a function and Windows line ends do not move the stamp; one
+character of code, a `#` inside a string, a number in the street's data and a setting of the map do; a place on the map does not.
+`--godot <program>`: the game's own `code_hash` of 16 scripts, all the same. With `--break=bytes` (comments and all), it must fail: STAMP_MOVES: FAIL (3).
+The walk through the commits must end at the tip's own files, or the tool refuses to give a count.
+
+**Still to do: steps 1 to 3, on the Windows PC**, one copy at a time through the room. In a scratch copy of the game as players get it, with
+`APPDATA` set to an empty scratch folder (never the real one), in a window of 1920 x 1080:
+1. `<godot> --path <copy> --resolution 1920x1080 -- --port=24611 --host --longdrive --map=base:region` (eleven minutes): the first start.
+2. The same again: a return with no update.
+3. Add the line `const H03 := 1` at the end of the copy's `core/look.gd`, and the same again: the first start after an update.
+From each: the `LONGDRIVE frames`, `LONGDRIVE squares` (new here: the frames a square was read in against those one built live was finished in), `BAKE STREETS` and
+`BAKE GROUNDS` lines, and which disk the scratch folder is on. Then delete the copy.
+
+**Not checked.** What a stale city costs a player in frames: that is steps 1 to 3. A guest keeps squares of its own by the same rule; not measured.
+
+**The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

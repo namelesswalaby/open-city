@@ -29,6 +29,8 @@ extends Node
 ##     middle       the middle level's tiles put in (core/middle.gd put_ms)
 ##     traffic      the traffic's driving and keeping the street full (ambient.gd drive_ms, keep_ms)
 ##     far crowd    the far people and cars (core/far_crowd.gd usec)
+## Also LONGDRIVE squares (card H03): the frames a square was read from its file in, against those a square built live was
+## finished and written in.
 ## Prints the worst 20 frames with all of that, then, for each part, its worst frame and how many
 ## frames it was over A7's 12 ms. Verdicts:
 ##     D1 a frame of the city's step (city step) is never over 12 ms more than OVER_LEAST times
@@ -72,6 +74,7 @@ var fault := false
 var _start_along := 0.0
 var render_scale := 1.0        # --render-scale=S (P101)
 var totals := PackedFloat32Array()   # every frame's total, for the centiles (P101)
+var square_frames := {"read": [], "kept": []}   # card H03: the totals of the frames a square was read from its file in, and of those a square built live was finished and kept in
 var mem_peak := 0.0            # the most static memory seen while driving, bytes (P101)
 var gpu := PackedFloat32Array()    # the card's time for each frame drawn, ms (RenderingServer's measure; P101)
 var vmem_peak := 0.0           # the most video memory seen while driving, bytes
@@ -190,6 +193,9 @@ func _process(_delta: float) -> void:
 	_pending.erase(f - 1)
 	frames_seen += 1
 	totals.append(float(fr["total"]))
+	for kind: String in square_frames:
+		if float(mine[kind]) > 0.0:
+			square_frames[kind].append(float(fr["total"]))
 	gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()))
 	mem_peak = maxf(mem_peak, Performance.get_monitor(Performance.MEMORY_STATIC))
 	vmem_peak = maxf(vmem_peak, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
@@ -238,7 +244,7 @@ func _clocks() -> Dictionary:
 	if main.far_crowd:
 		crowd = float(main.far_crowd.stats.get("usec", 0)) / 1000.0
 	return {"loader": loader, "city step": float(city.stats.get("step_usec", 0)) / 1000.0, "middle": mid,
-		"traffic": traffic, "keeping": keep, "far crowd": crowd,
+		"traffic": traffic, "keeping": keep, "far crowd": crowd, "read": city.bake_stats["read"], "kept": city.bake_stats["kept"],
 		"walkers ahead": float(ambient.stats.get("walkers_usec", 0)) / 1000.0 if ambient else 0.0, "lane looks": Npc.lane_usec / 1000.0}
 
 
@@ -264,6 +270,14 @@ func _report() -> void:
 	print("LONGDRIVE frames: median %.1f ms, 99th centile %.1f ms, worst %.1f ms, %d over 16.7 ms, %d over 33.3 ms (render scale %.2f)" % [
 		p50, p99, float(sorted[-1]) if sorted.size() > 0 else 0.0, Array(sorted).filter(func(v): return v > 16.7).size(),
 		Array(sorted).filter(func(v): return v > 33.3).size(), get_viewport().scaling_3d_scale])
+	for kind: String in square_frames:       # (card H03)
+		var fs: Array = square_frames[kind]
+		fs.sort()
+		var all := 0.0
+		for v: float in fs:
+			all += v
+		print("LONGDRIVE squares %s: %d frames, %.1f ms on average, 99th centile %.1f ms, worst %.1f ms" % ["read from their files" if kind == "read" else "built live and kept",
+			fs.size(), all / maxf(1.0, fs.size()), fs[int(fs.size() * 0.99)] if not fs.is_empty() else 0.0, fs[-1] if not fs.is_empty() else 0.0])
 	var g := gpu.duplicate()
 	g.sort()
 	var gsum := 0.0
