@@ -51,8 +51,8 @@ const ROAD_END := Vector2(-3250.0, 9550.0)
 ## The builder's route (its claim), from the ramp's wet end out to the main river's middle and north out of the piece.
 const ROUTE := [Vector2(-3060, 9880), Vector2(-2100, 9900), Vector2(-1893, 9812), Vector2(-1767, 9107), Vector2(-1604, 8165), Vector2(-1506, 7576), Vector2(-1411, 6987)]
 ## Shore places to climb out at: on the open shore west to east, and the draw's east side.
-const MUST_SWIM := [Vector2(-8610, 10064), Vector2(-8305, 10052), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072)]      # (piece 4's five swimmer starts: each must find its water and swim out, not be skipped)
-const SHORE_AT := [Vector2(-10040, 10062), Vector2(-9900, 10057), Vector2(-9700, 10066), Vector2(-9400, 10042), Vector2(-9100, 10016), Vector2(-8800, 10053), Vector2(-8610, 10064), Vector2(-8305, 10052), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072), Vector2(-6610, 10070), Vector2(-6400, 10088), Vector2(-6000, 10102), Vector2(-5500, 10043), Vector2(-5000, 10092), Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
+const MUST_SWIM := [Vector2(-9990, 10058), Vector2(-8610, 10064), Vector2(-8305, 10052), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072)]      # (piece 4's five swimmer starts: each must find its water and swim out, not be skipped)
+const SHORE_AT := [Vector2(-9990, 10058), Vector2(-9900, 10057), Vector2(-9700, 10066), Vector2(-9400, 10042), Vector2(-9100, 10016), Vector2(-8800, 10053), Vector2(-8610, 10064), Vector2(-8305, 10052), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072), Vector2(-6610, 10070), Vector2(-6400, 10088), Vector2(-6000, 10102), Vector2(-5500, 10043), Vector2(-5000, 10092), Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
 ## Pieces 2 to 5: from the ramp's wet end west along the open water to within 55 m of the map's west edge, x -10050 (south of the shore's places
 ## (-3400, 9890), (-3820, 9980), (-4300, 10010), (-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060), (-7300, 10090), (-7950, 10055), (-8700, 10060)), and back.
 const ROUTE_W := [Vector2(-3060, 9880), Vector2(-3300, 10040), Vector2(-3800, 10200), Vector2(-4300, 10250), Vector2(-4900, 10270), Vector2(-5500, 10260), Vector2(-6000, 10270), Vector2(-6400, 10270), Vector2(-6700, 10270), Vector2(-7300, 10270), Vector2(-7900, 10270), Vector2(-8400, 10270), Vector2(-8700, 10270), Vector2(-9300, 10270), Vector2(-9800, 10270), Vector2(-10030, 10270)]
@@ -89,8 +89,8 @@ static func made_map(m: Dictionary) -> Dictionary:
 		return out
 	if "--oxwater-shoal" in OS.get_cmdline_user_args():     # (a made fault: a shoal, 0.05 m under the water, just past where the boat is told to stop at the west edge: the 3 s of braking must be measured, and fail)
 		out["earthworks"].append({"name": "oxwater_break_shoal", "face": 4.0, "levels": [{"how": "fill", "y": -0.05,
-			"line": [[-10025.0, 10200.0], [-9990.0, 10200.0], [-9990.0, 10350.0], [-10025.0, 10350.0]]}]})
-		print("OXWATER --oxwater-break=reef --oxwater-shoal: a shoal 0.05 m under the water at x -10025 to -9990, z 10200 to 10350")
+			"line": [[-10040.0, 10200.0], [-10003.0, 10200.0], [-10003.0, 10350.0], [-10040.0, 10350.0]]}]})
+		print("OXWATER --oxwater-break=reef --oxwater-shoal: a shoal 0.05 m under the water at x -10040 to -10003, z 10200 to 10350")
 		return out
 	if "--oxwater-seam4" in OS.get_cmdline_user_args():     # (the same bar across the seam at x -8700, where piece 5 joins piece 4)
 		out["earthworks"].append({"name": "oxwater_break_seam4", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
@@ -771,7 +771,7 @@ func _drive(v: Node3D, places: Array, what: String, stop_x := -INF) -> Dictionar
 		if pos.x <= stop_x and not braking:       # (as near the west end as asked: brake, and go on measuring: the boat comes to rest short of the shallows, and its last metres are the ones beside the bank)
 			braking = true
 			next = places.size()
-			me.auto_drive = Vector3(-1.0, 0.0, 0.0)
+			me.auto_drive = Vector3(1.0, 0.0, 0.0) if "--oxwater-nobrake" in OS.get_cmdline_user_args() else Vector3(-1.0, 0.0, 0.0)       # (--oxwater-nobrake: a made fault, no brake: full throttle on through the 3 s, over the shoal of --oxwater-shoal)
 		var target := Vector2.ZERO
 		if not braking:
 			target = places[next]
@@ -846,6 +846,9 @@ func _swimmers() -> void:
 			print("OXWATER W6 (%.0f, %.0f) has no water in front of it" % [p.x, p.y])
 			continue
 		tried += 1
+		if start.x < EDGE_X + 5.0:       # (a start outside the map, or at its very edge, is not a start: the swimmer would stand on scenery with nothing solid under it)
+			outs.append("(%.0f, %.0f): its start (%.0f, %.0f) is outside the map" % [p.x, p.y, start.x, start.y])
+			continue
 		var water: float = float(city.water_at(start.x, start.y))
 		await _put(Vector3(start.x, water - float(s["float"]), start.y), Vector3(-nrm.x, 0, -nrm.y))
 		await _wait(1.0)
@@ -865,13 +868,13 @@ func _swimmers() -> void:
 				break
 		Input.action_release("move_fwd")
 		var here := Vector2(me.global_position.x, me.global_position.z)
-		var out_ok: bool = swam and me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0
+		var out_ok: bool = swam and me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0 and here.x > EDGE_X
 		good += int(out_ok)
 		must_out += int(out_ok and at in MUST_SWIM)
 		outs.append("(%.0f, %.0f): %s from %.0f m out, %s after %.0f s at (%.0f, %.0f), %.1f m over the water, the ground %.0f degrees at its steepest on the way" % [
 			p.x, p.y, "swam" if swam else "NOT swimming ('%s')" % me.stance, p.distance_to(start), "out on its feet" if out_ok else "STILL IN ('%s')" % me.stance, t, here.x, here.y, _h(here.x, here.y) - water, rad_to_deg(atan(steepest))])
 		print("OXWATER W6 %s" % outs[-1])
-	_say(good == tried and tried >= 6 and must_out == MUST_SWIM.size(), "W6 swimmers out at %d of %d shore places tried with water before them (%d places), and %d of piece 4's %d named starts swam out, each one: %s" % [good, tried, SHORE_AT.size() + 1, must_out, MUST_SWIM.size(), "; ".join(outs)])
+	_say(good == tried and tried >= 6 and must_out == MUST_SWIM.size(), "W6 swimmers out at %d of %d shore places tried with water before them (%d places), and %d of the %d named starts (piece 4's and the west end's) swam out, inside the map, each one: %s" % [good, tried, SHORE_AT.size() + 1, must_out, MUST_SWIM.size(), "; ".join(outs)])
 
 
 # ---- W7: up the steepest bank -------------------------------------------------------------------------------------------
