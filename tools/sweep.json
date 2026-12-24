@@ -482,7 +482,7 @@
     {"name": "kinds", "args": ["--kinds"], "pass": "^KINDS: PASS", "weight": 1, "secs": 120, "exit0": true, "break": ["--kinds-break=bound", "--kinds-break=kind", "--kinds-break=rule"]},
     {"name": "howto", "args": ["--host", "--howto"], "guest": ["--howto"], "pass": "^HOWTO: PASS", "weight": 2},
     {"name": "fit", "args": ["--host", "--fit"], "pass": "^FIT: PASS", "break": ["--fit-break"]},
-    {"name": "boat", "args": ["--host", "--boat"], "guest": ["--boat"], "pass": "^BOAT: PASS", "weight": 2, "break": ["--boat-break", "--keep-perimeter"]},
+    {"name": "boat", "args": ["--host", "--boat"], "guest": ["--boat"], "pass": "^BOAT: PASS", "weight": 2, "break": ["--boat-break", "--boat-past-edge"]},
     {"name": "dry", "args": ["--host", "--dry", "--map=base:region"], "pass": "^DRY: PASS", "secs": 240, "break": ["--dry-break"]},
     {"name": "waterbar","args": ["--host", "--waterbar", "--map=base:region"], "guest": ["--waterbar", "--map=base:region"], "pass": "^WATERBAR: PASS", "weight": 2, "secs": 420, "break": ["--waterbar-break"]},
     {"name": "oxgate_gorge","args": ["--host", "--gorge", "--map=base:region"], "guest": ["--gorge", "--map=base:region"], "pass": "^GORGE: PASS", "fail": "SCRIPT ERROR|Parse Error|GORGE: FAIL", "weight": 2, "secs": 2400, "break": ["--earth-break=flat", "--gorge-no-stair", "--gorge-road-wall", "--gorge-no-bridge", "--gorge-no-gate", "--gorge-no-lamps", "--gorge-no-west", "--gorge-west-bare", "--gorge-no-run", "--far-break", "--gorge-no-swim", "--gorge-boom", "--gorge-bar", "--gorge-split", "--gorge-sink", ["--gorge-high-raft", "--gorge-only=park"]]},
