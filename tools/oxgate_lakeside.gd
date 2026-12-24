@@ -64,8 +64,8 @@ func _done() -> void:
 	Input.action_release("move_fwd")
 	if is_instance_valid(me):
 		me.auto_drive = Vector3.ZERO
-	var ok := failed == 0 and said >= 8
-	print("LAKESIDE: %s" % ("PASS" if ok else "FAIL (%d failed, %d of 8 verdicts)" % [failed, said]))
+	var ok := failed == 0 and said >= 9
+	print("LAKESIDE: %s" % ("PASS" if ok else "FAIL (%d failed, %d of 9 verdicts)" % [failed, said]))
 	get_tree().quit(0 if ok else 1)
 
 
@@ -154,6 +154,7 @@ func run() -> void:
 		marks = []
 		await get_tree().physics_frame
 	daymark = marks[0] if not marks.is_empty() else null
+	_footprint()
 	await _table(root)
 	await _walk_and_board()
 	if me.vehicle == boat:
@@ -384,3 +385,26 @@ func _mark() -> void:
 	var under := float(main.city.water_at(at.x, at.y)) - _ground(at)
 	var foot := daymark.global_position.y - float(main.city.water_at(at.x, at.y))
 	_say(absf(foot) < 0.3 and under > 0.0 and under < 1.0 and nearest_mark >= 8.0 and nearest_mark <= 40.0, "L5 the daymark at %s: its foot %.2f m from the water's surface, the water %.2f m deep there (a shoal), and the boat's track passes it at %.1f m at the nearest" % [at.snapped(Vector2(0.1, 0.1)), foot, under, nearest_mark])
+
+
+## L6 the ground under what is placed: over the lot's whole footprint, on a 1 m grid, the ground is nowhere above the lot's top and nowhere more
+## than 0.3 m under its edge (the lot is a sheet at the bank's height, its fill a block under it: tools/make_oxgate_lakeside.py); and the same under
+## the picnic table's footprint, which has to stand on the lot, not in the hill.
+func _footprint() -> void:
+	var top := ramp.to_global(Vector3(0, 0.02, 0)).y         # the lot's sheet: 0.02 m over the model's own bank
+	var above := 0
+	var worst := -INF
+	var under := 0
+	var n := 0
+	var lowest := INF
+	for xi in range(-19, 20):
+		for zi in range(-2, 16):
+			var g := _ground(_flat(ramp.to_global(Vector3(xi, 0, zi))))
+			n += 1
+			if g > top + 0.05:
+				above += 1
+			worst = maxf(worst, g - top)
+			lowest = minf(lowest, g - top)
+			if (xi == -19 or xi == 19 or zi == 15) and g < top - 0.3:
+				under += 1
+	_say(above == 0 and under == 0, "L6 the ground under the launch's lot (%d places on a 1 m grid, its top %.2f m): above the lot's top at %d places (up to %.2f m), more than 0.3 m under its edge at %d places (down to %.2f m)" % [n, top, above, worst, under, lowest])
