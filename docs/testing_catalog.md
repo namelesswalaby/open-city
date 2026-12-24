@@ -499,6 +499,7 @@ The other files in `tools/`:
 - `tools/make_stanehollow_station.py`: Writes mods/base/blocks/stanehollow_station.tscn: Stanehollow's own station on the quarry branch (the PC's item 207).
 - `tools/make_step_sounds.py`: Writes the footsteps into mods/base/sounds/steps/ (pool P91, "footsteps on every surface").
 - `tools/megacorp_kit.gd`: Check: Megacorp's great hall's fittings (the PC's item 351, Windows 194), the models on their own, no game and no port.
+- `tools/check_bridge_clear.py`: Nothing seen or solid stands in the way of a train, a car or a boat at the kit's six bridges: every triangle cut to each clear space, not its corners only. `--prove` puts a beam across each.
 - `tools/check_roof_solids.py`: Roofs stand where they are drawn: the highest drawn surface against the highest solid, from a model's file. Every solid a mend added is named in `tools/roof_pieces.json` and fails alone when it is gone; `--prove` takes each one out to show it.
 - `tools/model_holes.py`: Models with no holes (item 299, part 5): a check over every model `art/` builds.
 - `tools/mrmc_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/mrmc_views.json`.

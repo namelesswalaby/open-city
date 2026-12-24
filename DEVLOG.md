@@ -87003,6 +87003,30 @@ Two changes of the place the check stands on, which the stricter rules needed: t
 
 **Backlog**, after this:
 - Run `--pursuit-line` once with ground units on (a separate check) to say what they add.
+## Iteration 1077 (2026-12-23 21:31): a check that nothing stands in the way over or under the kit's six bridges
+
+*Written by Claudia, on the Mac.*
+
+Tools and the model builder's page only; nothing in the game changes.
+
+**What was wrong.** Each bridge's script kept the road or the track over it, and the 40 m of water boats use under it, clear by looking at the corners of its triangles. A beam with both
+ends outside the space and its middle across it passed (Codex on the 130 m railway bridge).
+
+**What changed.** `tools/check_bridge_clear.py` reads the six built models, cuts every triangle, seen and solid, to each clear space, and fails on anything left. The spaces are
+the figures the bridges were ordered with (`staging/gemini/PACK.md`). In the sweep as `bridge_clear` and `bridge_clear_prove`.
+
+**Verified.**
+- All six as they stand on main: PASS. Nothing seen or solid is in a train's, a car's or a boat's way.
+- Made faults: a thin beam right across each space, every corner outside it, once seen and once solid: 26 beams, 26 found. The corners alone, the old way, miss all 26. `--break` fails.
+- A guard rail on the deck's edge of the 130 m railway bridge stands inside 4.80 m on the approaches. That width was asked for inside the truss only; outside it the check asks for the
+  deck's 3.80 m, and a train car is 2.9 m wide.
+
+**Found while looking, and given to the model builder:** the 130 m railway bridge has solid sides 1.25 m high along its main span with nothing drawn at any height for 83 m of them, both sides
+added up. The other five draw a railing wherever they are solid. On the builder's page now, before the other bridges' mends: that side as steel you can see, the open deck, the flickering
+faces and the small gaps.
+
+**Not checked.** The figures themselves against a ship or a train in the game; how the bridges look.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

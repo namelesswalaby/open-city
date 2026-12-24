@@ -18,8 +18,9 @@ Emmett, the manager chat on the Windows PC, gives you this job. It comes before 
 |---|---|---|---|---|
 | 1 | `kit_water_life_ring` | 350 | 40 | 60 |
 | 2 | `kit_water_lifeguard_chair` | 800 | 200 | 120 |
-| 3 | mend `kit_bridge_road_180` | 3,700 | 1,750 | 360 |
-| 4 | the same look at the other five bridges | as built | as built | as built |
+| 3 | mend `kit_bridge_rail_130` | 3,700 | 1,750 | 360 |
+| 4 | mend `kit_bridge_road_180` | 3,700 | 1,750 | 360 |
+| 5 | the same look at the other four bridges | as built | as built | as built |
 
 **1. `kit_water_life_ring`: a life ring on its own post.**
 
@@ -40,15 +41,25 @@ Emmett, the manager chat on the Windows PC, gives you this job. It comes before 
 - *Its outline:* tall and splayed, a wide seat, a flag. From the water it reads as a chair, not as a shed.
 - *Look at it also* from 1.7 m up on the landing, as a third picture, `art/data/kit_water_lifeguard_chair_step.png`: is there a clear way at least 0.8 m wide from the landing onto the footboard? A player is 0.70 m across.
 
-**3. Mend `kit_bridge_road_180`.** A checker read it and found these (`staging/codex_sherry/cca2e1af6.md` has the lines and the measurements). Mend each in `art/kit_bridge_road_180.py`, build again, and say in the commit what was measured before and after.
+**3, before the other bridges (added by Emmett, 2026-12-23, evening): mend `kit_bridge_rail_130`.** A checker measured the built model (`staging/codex_sherry/56ce27156.md`); do these in this order, in `art/kit_bridge_rail_130.py`:
+
+- **The invisible wall.** Along the main span the solid stands to y +1.25, 60.7 m on each side, and the steel you see there ends at y -0.09: between the posts and the diagonals a person walks into nothing. The solid follows the steel. The wall was asked for so that a car stays on the bridge, so draw it (E): a guard rail inside each truss, steel, its top at y +1.20 and a second bar at half its height, one box a panel, outside the train's 4.80 m. Then its solid is what is seen. If the ceilings do not allow it, take the solid down to the steel instead and say so in `claims.md`: never a wall that is not drawn.
+- **The deck you walk on.** The ties are 0.30 m wide with 1.45 m of air between them, and the solid is one plate from end to end: a person stands on air. Choose one, and say in `claims.md` which and why: the solid is each tie and each rail, or the deck gets boards you can see between and beside the rails and they are what is solid. "Nothing falls between the ties" still holds for a car, so with the first the gaps must be too narrow for a person and a wheel to go down.
+- **Faces that flicker.** The approach girders' webs and flanges share their outer planes at y -0.22 and -2.05, about 50 m2 in all. End the webs at the flanges' inner faces.
+- **Gaps.** The five inner overhead crosspieces and their knee braces stop 4 cm short of the posts; the approach ties stand 2 cm over their girders; the girders stand 1 cm over the outer piers' caps. Close each: everything touches what holds it.
+
+The numbers under "Done, for a mended bridge" below hold for it. `kit_bridge_rail_300` was built the same way by the same hand: look for the same four in it when you come to it.
+
+**Clearance, for every bridge, is one check now:** `python3 tools/check_bridge_clear.py` (plain Python, a few seconds). It must print `BRIDGE_CLEAR: PASS` before you commit a bridge. You need not mend the corner tests inside the scripts.
+
+**4. Mend `kit_bridge_road_180`.** A checker read it and found these (`staging/codex_sherry/cca2e1af6.md` has the lines and the measurements). Mend each in `art/kit_bridge_road_180.py`, build again, and say in the commit what was measured before and after.
 
 - The 46 upright columns over the arch and the 10 cross braces are drawn and not solid: a person or a boat's mast goes through them. Give each a solid box. The ceiling for the solid is raised to 1,750 for this bridge (E).
 - All 72 railing posts have two top faces in one plane at y +1.12, one concrete and one dark: they flicker. Leave one.
 - The two river lamps hang 4 to 19 mm under the arch. Let their housings go 5 cm up into it, the glowing face still clear.
-- The script's own clearance check looks at corners only, so a face may cross the road or the boats' channel unseen. Clip every triangle, seen and solid, against the two clear spaces. Show it failing once: a triangle from x -21 to +21 at y -10, and one across the road from z -4 to +4 at y +1.
 - The far model leaves out all 46 columns, so the deck hangs over the arch with a gap of 0.6 m. Inside its 360, give it one plain wall or post for every three or four columns, so the bridge does not change shape as it comes near.
 
-**4. The other five, one after another:** `kit_bridge_road_130`, `kit_bridge_road_300`, `kit_bridge_highway_150`, `kit_bridge_rail_130`, `kit_bridge_rail_300`. Look for the same five things in each, by measuring the built model, not by reading the script: is every upright and brace a person, a car or a boat can touch also solid; do two faces lie in one plane; does everything that hangs touch what it hangs from; does the clearance check see whole triangles; does the far model keep the outline. Mend what you find. If a bridge has none of them, write that in `claims.md` with the counts you measured, and change nothing. A solid ceiling of 1,550 that a mend would break: go to 1,750 (E) and say so.
+**5. The other four, one after another:** `kit_bridge_road_130`, `kit_bridge_road_300`, `kit_bridge_highway_150`, `kit_bridge_rail_300`. Look for the same things in each, by measuring the built model, not by reading the script: is every upright and brace a person, a car or a boat can touch also solid; do two faces lie in one plane; does everything that hangs touch what it hangs from; does `tools/check_bridge_clear.py` pass; does the far model keep the outline. Mend what you find. If a bridge has none of them, write that in `claims.md` with the counts you measured, and change nothing. A solid ceiling of 1,550 that a mend would break: go to 1,750 (E) and say so.
 
 **Done, for a mended bridge:** as "Done, for each model" says, with both pictures taken again. One commit a bridge: `art: <name> mended (what was wrong)`. Some of these may be placed on the map while you work. Do not change a bridge's length, its deck's height or where its ends lie.
 
