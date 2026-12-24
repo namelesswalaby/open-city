@@ -87933,6 +87933,8 @@ Load check: `LOAD fixed=311 roaming=77`
 
 *Written by Claude, on the PC.*
 
+**Added before any run, on Push Main Street's read:** the comparison also counts each mesh's corner shading colours (COLOR_0), as counts of each colour in steps of 2/255, so neither the machines' corner order nor last-bit rounding matters. Without it a model reshaded but unchanged in shape passed: the east side's school (oxgate_southeast_school) rebuilds with 213 of 5,942 corners shaded differently, and so would the seven models whose shading is rebuilt tonight.
+
 **Version.** 0.1.983 (tools only, not advanced)
 
 **Why.** On main tonight eight models could not be built from main, because main's `art/lib/oc_painter_civic.py` is an earlier version than their scripts want, and thirteen that came with Iteration 1101 were newer than their scripts. Emmett's order: the same guard as `tools/check_makers_clean.py`, for models.

@@ -31,7 +31,7 @@ art/build.py runs it (`blender --background --factory-startup --python-exit-code
 copy, one at a time at low priority, within --limit (default 900 s) and the whole within --total (default 14400 s);
 one that runs over is stopped by its process id. Every .glb it wrote is compared with the committed one by what it
 holds, not by its bytes (Blender's file may differ between machines): the names of its nodes and of its materials, and
-for each node with a mesh its vertices, its triangles, its materials and its box in the model's space, to 1 mm. A model
+for each node with a mesh its vertices, its triangles, its materials, its box in the model's space to 1 mm, and its corners' shading colours (COLOR_0, counted per colour in steps of 2/255). A model
 that differs is named with what differs, and, when its committed .glb was committed after its script was last
 committed, that is said too (a model built from a script nobody committed). A script that fails, prints no OC_BUILD
 line, does not write a chosen model, or writes a model no commit holds, fails the check.
@@ -39,6 +39,7 @@ line, does not write a chosen model, or writes a model no commit holds, fails th
 Refuses (exit 2, one line) a folder with changed tracked files, and a build part with no Blender. Ends
 MODELS_BUILT: PASS (n models compared, m scripts run) or MODELS_BUILT: FAIL (...); exit 0 on PASS, 1 on FAIL.
 """
+import collections
 import array
 import ast
 import glob
@@ -289,6 +290,21 @@ def positions(js, bins, i):
     return xs, ys, zs
 
 
+def colours(js, bins, i):
+    """The accessor's corner colours (COLOR_0), each as a tuple of channels in 0..1, in the data's order."""
+    acc = js["accessors"][i]
+    view = js["bufferViews"][acc["bufferView"]]
+    start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    width = {"VEC3": 3, "VEC4": 4}.get(acc.get("type"), 4)
+    fmt, size, scale = {5126: ("f", 4, 1.0), 5123: ("H", 2, 65535.0), 5121: ("B", 1, 255.0)}[acc["componentType"]]
+    stride = view.get("byteStride") or size * width
+    out = []
+    for k in range(acc["count"]):
+        v = struct.unpack_from("<%d%s" % (width, fmt), bins, start + k * stride)
+        out.append(tuple(c / scale for c in v))
+    return out
+
+
 def matrix(node):
     if "matrix" in node:
         m = node["matrix"]
@@ -327,6 +343,7 @@ def summary(data):
             continue
         verts = tris = 0
         used, lo, hi = [], [math.inf] * 3, [-math.inf] * 3
+        shade = []                                       # every corner's colour, to 1/255, sorted (order-free between machines)
         for p in js["meshes"][n["mesh"]].get("primitives", []):
             pos = p.get("attributes", {}).get("POSITION")
             if pos is None:
@@ -337,6 +354,9 @@ def summary(data):
                 tris += (js["accessors"][p["indices"]]["count"] if "indices" in p else count) // 3
             if "material" in p:
                 used.append(mats[p["material"]])
+            col = p.get("attributes", {}).get("COLOR_0")
+            if col is not None:
+                shade += [tuple(round(c * 255) for c in v) for v in colours(js, bins, col)]
             xs, ys, zs = positions(js, bins, pos)
             if not len(xs):
                 continue
@@ -348,7 +368,7 @@ def summary(data):
                         q = [sum(world[i][r][k] * v[k] for k in range(4)) for r in range(3)]
                         lo = [min(lo[k], q[k]) for k in range(3)]
                         hi = [max(hi[k], q[k]) for k in range(3)]
-        meshes[n.get("name", "#%d" % i)] = (verts, tris, sorted(used), (lo, hi))
+        meshes[n.get("name", "#%d" % i)] = (verts, tris, sorted(used), (lo, hi), sorted(shade))
     return {"nodes": sorted(n.get("name", "") for n in nodes), "materials": sorted(mats), "meshes": meshes}
 
 
@@ -374,6 +394,15 @@ def differ(old, new):
             moved = max(abs(a[3][s][k] - b[3][s][k]) for s in (0, 1) for k in range(3))
             if moved > TOL:
                 out.append("%s: its box moved %.1f mm" % (name, moved * 1000))
+        # corner colours (Push Main Street's gap: a model reshaded but the same in shape passed): compared as counts of each
+        # colour in steps of 2/255, so the machines' corner order and a last-bit rounding do not matter
+        if len(a[4]) != len(b[4]):
+            out.append("%s: %d shaded corners, now %d" % (name, len(a[4]), len(b[4])))
+        elif a[4]:
+            step = lambda cs: collections.Counter(tuple(c // 2 for c in v) for v in cs)
+            off = sum((step(a[4]) - step(b[4])).values())
+            if off:
+                out.append("%s: %d of %d corners shaded differently" % (name, off, len(a[4])))
     for name in sorted(set(old["meshes"]) ^ set(new["meshes"])):
         out.append("%s: a mesh %s" % (name, "only in the committed model" if name in old["meshes"] else "only in the rebuilt one"))
     return out
