@@ -2,6 +2,9 @@
 
     python tools/make_painted_json.py --break=color finds no model's color: it must FAIL
     python tools/make_painted_json.py --break=rooms leaves the glass works' furnaces among the windows: it must FAIL
+    python tools/make_painted_json.py --break=sort  files a window of the glass works among its rooms' lights: it must FAIL
+    python tools/make_painted_json.py --check       writes nothing: is every list in painted.json the one made today? (the colors are not looked at: they want numpy)
+    python tools/make_painted_json.py --check --break=stale     one light missing from the file: it must FAIL
     python tools/make_painted_json.py               reads art/data/windows/, what art/painted_windows.py wrote, one .json a script
                                                     (a model it has nothing for takes the list its painter wrote, art/data/<name>_lit.json)
 
@@ -10,6 +13,7 @@ the bricks; so is one whose list was measured on a picture of another size. What
 """
 import glob
 import json
+import math
 import os
 import re
 import struct
@@ -20,6 +24,7 @@ OUT = os.path.join(ROOT, "mods", "base", "painted.json")
 ROOM = 255                                                  # (art/painted_windows.py's number for a shop's own walls and goods, behind its glass)
 SHARE, LAMP, POWER = 0.6, "#ffd08a", 1.4                    # how many windows are lit on a full night, by what, how bright
 ALWAYS = ("oxgate_glass_furnace_hall",)                     # every window of it, every night: the glass works' tanks never go out
+SKY = 0.25                                                  # a light that sees less of the sky than this from everywhere it is drawn is in a room (the glass works' rooms: 0.06 at most, their windows 0.53 at least)
 GLOW_IN = ("oxgate_glass_",)                                # whose lights on their rooms' walls (a furnace's mouth) go in the rooms' own list
 share = lambda name: 1.0 if name.startswith(ALWAYS) else SHARE
 DARK = ("vacant", "kit_shed_", "kit_garage_", "kit_alley_garage_", "kit_compost", "kit_iron_", "kit_raised_bed", "_boards_painted", "campus_bollard", "kit_bay_row", "derelict", "kit_house_frame", "kit_country_church", "oxgate_motors", "alley_garage", "kit_backyard_", "kit_mailbox_", "kit_yard_sale", "kit_dumpster_pen", "oxgate_picnic_table", "oxgate_campus_bollard", "kit_bike_rack", "kit_park_shelter_", "oxgate_playground_", "oxgate_ballfield_", "oxgate_glass_warehouse")    # no windows is no fault: nobody is in a shop to let, a shed, a garage, an empty house or the church at night; bays are paint on the ground
@@ -141,7 +146,60 @@ def split_rooms(name, lit):
     return [list(q[:4]) + [q[4] if len(q) > 4 else i + 1] if rooms else q for i, q in enumerate(lit["windows"]) if q not in rooms], [list(q[:4]) for q in rooms]      # (each window keeps its number, so near and far light the same ones)
 
 
+def skies(name, lit):
+    """How much sky each light of a model sees from where it is drawn: [[light, one share for each place it is drawn at], ...]. This is how a room's
+    light is told from a window without asking what split_rooms asks (whose part of the picture it lies on): 72 looks upwards from 5 cm before
+    the light, at every angle, and the share of them that meets nothing of the model. Under a roof that is next to none."""
+    b = open(os.path.join(ROOT, "mods", "base", "models", name + ".glb"), "rb").read()
+    n = struct.unpack("<I", b[12:16])[0]
+    j, base, tris = json.loads(b[20:20 + n]), 28 + n, []
+
+    def read(i, wide):
+        a = j["accessors"][i]
+        kind = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}[a["componentType"]]
+        q = struct.unpack_from("<%d%s" % (a["count"] * wide, kind), b, base + j["bufferViews"][a["bufferView"]].get("byteOffset", 0) + a.get("byteOffset", 0))
+        return [q[c:c + wide] for c in range(0, len(q), wide)]
+    for node in j["nodes"]:
+        for p in j["meshes"][node["mesh"]]["primitives"] if "mesh" in node and not node["name"].endswith("-colonly") else []:
+            at, uv, k = read(p["attributes"]["POSITION"], 3), read(p["attributes"]["TEXCOORD_0"], 2), [q[0] for q in read(p["indices"], 1)]
+            tris += [([at[c] for c in k[t:t + 3]], [uv[c] for c in k[t:t + 3]]) for t in range(0, len(k), 3)]
+    sub, dot = lambda a, b: [x - y for x, y in zip(a, b)], lambda a, b: sum(x * y for x, y in zip(a, b))
+    cross = lambda a, b: [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    walls = [(q[0], sub(q[1], q[0]), sub(q[2], q[0])) for q, _ in tris]
+
+    def met(o, d):
+        for a, e, f in walls:
+            h = cross(d, f)
+            q = dot(e, h)
+            if abs(q) > 1e-9:
+                to = sub(o, a)
+                u, k = dot(to, h) / q, cross(to, e)
+                v = dot(d, k) / q
+                if 0 <= u <= 1 and v >= 0 and u + v <= 1 and dot(f, k) / q > 1e-3:
+                    return True
+        return False
+    looks = [(math.sin(e) * math.cos(a), math.cos(e), math.sin(e) * math.sin(a)) for e in map(math.radians, (10, 30, 50, 70)) for a in map(math.radians, range(0, 360, 20))]
+    out, (w, h) = [], lit["image"]
+    for q in lit["windows"] + [q for room in lit.get("rooms", []) for q in room]:
+        x, y, seen = (q[0] + q[2]) / 2 / w, (q[1] + q[3]) / 2 / h, []
+        for at, (a, b_, c) in tris:
+            d = (b_[1] - c[1]) * (a[0] - c[0]) + (c[0] - b_[0]) * (a[1] - c[1])
+            if abs(d) < 1e-14:
+                continue
+            s = ((b_[1] - c[1]) * (x - c[0]) + (c[0] - b_[0]) * (y - c[1])) / d
+            t = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d
+            if s >= -1e-6 and t >= -1e-6 and s + t <= 1 + 1e-6:
+                face = cross(sub(at[1], at[0]), sub(at[2], at[0]))
+                long = math.sqrt(dot(face, face))
+                o = [s * at[0][k] + t * at[1][k] + (1 - s - t) * at[2][k] + face[k] / long * .05 for k in range(3)]
+                up = [g for g in looks if dot(g, face) > .05 * long]
+                seen.append(sum(not met(o, g) for g in up) / max(1, len(up)))
+        out.append([q, seen])
+    return out
+
+
 data = json.load(open(OUT, encoding="utf-8"))
+was = {k: json.loads(json.dumps(m.get("lit"))) for k, m in data["models"].items()}
 for m in data["models"].values():                           # (nothing is kept from the last time: a list nobody made again is an old one)
     m.pop("lit", None)
     m.pop("color", None)
@@ -171,14 +229,29 @@ for f in sorted(glob.glob(os.path.join(FOLDER[0] if FOLDER else os.path.join(ROO
         data["models"].setdefault(name, {})["lit"] = {"image": got["image"], "step": step(name), "share": share(name), "lamp": LAMP, "power": POWER, "windows": panes}
         if rooms[0]:                                         # (its painter's own list of the goods, or else its whole room)
             data["models"][name]["lit"]["rooms"] = rooms
+lost = []
 for name, m in data["models"].items():
-    if name.startswith(GLOW_IN) and "lit" in m and not name.endswith("_far") and "rooms" not in m["lit"] and "--break=rooms" not in sys.argv:
+    if not name.startswith(GLOW_IN) or "lit" not in m:
+        continue
+    if name.endswith("_far"):                                # (from far off no room is drawn: a light on nothing that is drawn goes, the others keep their numbers)
+        got = skies(name, m["lit"])
+        m["lit"]["windows"] = [list(q[:4]) + [q[4] if len(q) > 4 else i + 1] if any(not s for _, s in got) else q for i, (q, s) in enumerate(got) if s]
+        lost += ["%s at %s is a room's" % (name, q[:4]) for q, s in got if s and max(s) < SKY]
+        continue
+    if "rooms" not in m["lit"] and "--break=rooms" not in sys.argv:
         m["lit"]["windows"], own = split_rooms(name, m["lit"])
+        if own and "--break=sort" in sys.argv:
+            own.append(m["lit"]["windows"].pop(0)[:4])
         if own:
             m["lit"]["rooms"] = [own]
-lost = [name for name, m in data["models"].items() if name.startswith(GLOW_IN) and "lit" in m and not name.endswith("_far") and split_rooms(name, m["lit"])[1]]
+    if name.startswith(ALWAYS) and "rooms" in m["lit"]:
+        m["lit"]["rooms_share"] = 1.0
+    ours = len(m["lit"]["windows"])
+    for i, (q, s) in enumerate(skies(name, m["lit"])):       # (looked at another way than they were sorted)
+        if not s or (max(s) < SKY) != (i >= ours):
+            lost.append("%s at %s is %s and listed as a %s" % (name, q[:4], "drawn nowhere" if not s else "in a room" if max(s) < SKY else "outside", "room's light" if i >= ours else "window"))
 if lost:
-    print("PAINTED WINDOWS: FAIL, nothing written: lights on a room's walls and not in its list: %s" % ", ".join(lost))
+    print("PAINTED WINDOWS: FAIL, nothing written: lights in the wrong list: %s" % "; ".join(lost))
     raise SystemExit(1)
 for name, m in data["models"].items():
     if "lit" in m:
@@ -206,6 +279,13 @@ dark = sorted(g for g in placed if "lit" not in data["models"].get(g, {}))
 if refused or dark or not n:
     print("PAINTED WINDOWS: FAIL, nothing written: %d models found; pictures that are not the built ones: %s; placed in a block with no windows: %s" % (n, ", ".join(refused) or "none", ", ".join(dark) or "none"))
     raise SystemExit(1)
+if "--check" in sys.argv:
+    if "--break=stale" in sys.argv:
+        next(v for v in was.values() if v)["windows"].pop()
+    now = {k: m.get("lit") for k, m in data["models"].items()}
+    stale = sorted(k for k in set(was) | set(now) if was.get(k) != json.loads(json.dumps(now.get(k))))
+    print("PAINTED WINDOWS: %s" % ("PASS, %d models' lists are the ones made today" % n if not stale else "FAIL, painted.json is not what is made today: %s" % ", ".join(stale)))
+    raise SystemExit(1 if stale else 0)
 for f in sorted(set(glob.glob(os.path.join(ROOT, "mods", "base", "models", "*_painted*.glb")) + glob.glob(os.path.join(ROOT, "mods", "base", "models", "oxgate_pylon_*.glb"))
                    + [os.path.join(ROOT, "mods", "base", "models", g + ".glb") for g in pictured])):
     name = os.path.basename(f)[:-4]

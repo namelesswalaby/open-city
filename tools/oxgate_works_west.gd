@@ -4,10 +4,11 @@ extends "res://tools/oxgate_downtown.gd"
 ##   W1 every building that is open is walked into, at each of its doors, front and back, and has as many open as it says
 ##      ("openings"): a person's own capsule, over a floor with no step higher than STEP;
 ##   W2 there is nothing in the way for 3 m before each of those doors;
-##   W3 every building is on the city's list, so that a teleport into a closed one ends outside its walls, and the ground
-##      under them is level;
+##   W3 every building is on the city's list, so that a teleport into a closed one, asked of the host as the map asks, ends
+##      outside its walls from all over its floor, and the ground under them is level;
 ##   W4 a pickup drives each way in, yard and lane from end to end;
-##   W5 every painted building's windows are ready to light at night, close by and in its far version, and the furnaces inside too.
+##   W5 every painted building's windows are ready to light at night, close by and in its far version, and so is every light its room lists
+##      (the furnaces' mouths), each of them counted.
 ##   W6 every way in a building lists ("doors": the halls' truck doors, the shed's open ends) is walked at its middle and near
 ##      both its sides, 3 m outside to 3 m in;
 ##   W7 every truck a square lists ("trucks") goes its whole way at its own size, back axle on the line and nose swinging out:
@@ -15,7 +16,7 @@ extends "res://tools/oxgate_downtown.gd"
 ##   W8 the way the walkers go in each square, along its pavements and through the yard, is walked from end to end.
 ##     godot --headless --path . tools/oxgate_works_west.tscn -- --solo --map=base:region      (--piece=out or hot for one of them)
 ## Ends with OXGATE_WORKS_WEST_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a door, W1), --break=onedoor (a pane across one of a front's two doors, W1), --break=unlisted (a building off the city's list, W3), --break=path (a box
-## before a door, W2), --break=post (a post in a way in, W4), --break=side (a post at one side of a wide door, W6), --break=truck (a post in a truck's way, W7), --break=pavement (a post on a pavement, W8), --break=gone (a building read as missing, W0).
+## before a door, W2), --break=post (a post in a way in, W4), --break=side (a post at one side of a wide door, W6), --break=furnace (one light of a room put out, W5), --break=truck (a post in a truck's way, W7), --break=pavement (a post on a pavement, W8), --break=gone (a building read as missing, W0).
 
 
 func _say(ok: bool, what: String) -> void:
@@ -128,16 +129,43 @@ func _truck(middle: Vector3, t: Dictionary) -> Array:
 	return [gone, met]
 
 
-## Does a building's own room light at night: a surface under its node "inside" that wears the lit material?
-func _room_lit(b: Node3D) -> bool:
+## The lights on a building's own rooms (the "rooms" list in painted.json): [how many it lists, those that are dark at full night]. One is
+## lit when its place in the mask the room wears holds a number, a surface of the room is drawn with that place of the picture, and the
+## number is lit where the building stands (its share).
+func _room_lights(b: Node3D, model: String, put_out: bool) -> Array:
+	var lit: Dictionary = NightGlass.painted(model).get("lit", {})
+	var worn: Array = []                                   # [the mask, its share, where the surface stands, its places on the picture] of every surface of the room
 	for mi: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
-		var n: Node = mi
-		while n != b and not str(n.name).to_lower().begins_with("inside"):
-			n = n.get_parent()
-		for i in (mi.mesh.get_surface_count() if n != b and mi.mesh != null else 0):
+		if mi.mesh == null or not NightGlass._is_inside(mi, b):
+			continue
+		for i in mi.mesh.get_surface_count():
 			var m := mi.get_surface_override_material(i) as ShaderMaterial
 			if m != null and m.get_shader_parameter("lit_mask") != null:
-				return true
+				var arrays := mi.mesh.surface_get_arrays(i)
+				worn.append([(m.get_shader_parameter("lit_mask") as Texture2D).get_image(), float(m.get_shader_parameter("lit_share")), mi.global_position, arrays[Mesh.ARRAY_TEX_UV], arrays[Mesh.ARRAY_INDEX]])
+	var listed := 0
+	var dark: Array = []
+	for room: Array in lit.get("rooms", []):
+		for r: Array in room:
+			listed += 1
+			if put_out and listed == 1:                    # (the made fault: this one's place in the mask is emptied)
+				for w: Array in worn:
+					var by := float(w[0].get_width()) / float(lit["image"][0])
+					w[0].fill_rect(Rect2i(int(r[0] * by), int(r[1] * by), int((r[2] - r[0]) * by) + 1, int((r[3] - r[1]) * by) + 1), Color.BLACK)
+			var at := Vector2((float(r[0]) + float(r[2])) * 0.5 / float(lit["image"][0]), (float(r[1]) + float(r[3])) * 0.5 / float(lit["image"][1]))
+			if not worn.any(func(w: Array) -> bool:
+					var img: Image = w[0]
+					var id := roundi(img.get_pixel(int(at.x * img.get_width()), int(at.y * img.get_height())).r * 255.0)
+					return id > 0 and NightGlass.window_lit(id, w[2], w[1], 1.0) and _on_it(at, w[3], w[4])):
+				dark.append(str(r))
+	return [listed, dark]
+
+
+## Is a place of the picture on any of a surface's triangles?
+func _on_it(at: Vector2, uv: PackedVector2Array, index: PackedInt32Array) -> bool:
+	for n in range(0, index.size(), 3):
+		if Geometry2D.point_is_inside_triangle(at, uv[index[n]], uv[index[n + 1]], uv[index[n + 2]]):
+			return true
 	return false
 
 
@@ -154,6 +182,7 @@ func run() -> void:
 		await get_tree().physics_frame
 	for r in ["base:police", "base:pedestrians", "base:traffic"]:
 		Rules.set_value(r, 0)
+	Rules.set_value("base:teleport", true)
 	var me: Node3D = main.local_player()
 	var city: Node = main.city
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
@@ -162,7 +191,7 @@ func run() -> void:
 			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
 	me.set_physics_process(false)              # (held up over each square: he looks on, and does not fall)
-	var todo := {"gone": true, "shut": true, "path": true, "onedoor": true, "unlisted": true, "post": true, "side": true, "truck": true, "pavement": true}      # each made fault is made once
+	var todo := {"gone": true, "shut": true, "path": true, "onedoor": true, "unlisted": true, "post": true, "side": true, "truck": true, "pavement": true, "furnace": true}      # each made fault is made once
 	var trucks_of := {}
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]
@@ -259,6 +288,8 @@ func run() -> void:
 			var low := INF
 			var top := -INF
 			var closed := 0
+			var jumps := 0
+			var slow := 0.0
 			for b: Node3D in houses:
 				var here: Array = listed.filter(func(l): return str(l.get("id")) == str(b.name))
 				if here.is_empty():
@@ -274,12 +305,21 @@ func run() -> void:
 				if b.has_meta("front") or b.has_meta("doors"):
 					continue
 				closed += 1
-				for n in 25:                                 # a teleport to places all over its floor
-					var to := at_ + Vector2((n % 5 - 2) * half.x * 0.48, (n / 5 - 2) * half.y * 0.48)
-					var got: Vector2 = city.free_spot(to.x, to.y)
-					if absf(got.x - at_.x) < half.x + 0.35 and absf(got.y - at_.y) < half.y + 0.35:
+				for n in 49:                                 # a teleport, as the map asks the host for one, to places all over its floor and close by its walls
+					var to := at_ + Vector2((n % 7 - 3) * half.x * 0.33, (n / 7 - 3) * half.y * 0.33)
+					me.global_position = Vector3(at_.x, 200.0, at_.y)
+					var from := Time.get_ticks_usec()
+					city.free_spot(to.x, to.y)
+					slow = maxf(slow, (Time.get_ticks_usec() - from) / 1000.0)
+					main.request_teleport(to.x, to.y)
+					var got := Vector2(me.global_position.x, me.global_position.z)
+					jumps += 1
+					if me.global_position.y > 150.0:
+						amiss.append("a teleport to (%.0f, %.0f) did not move the player" % [to.x, to.y])
+					elif absf(got.x - at_.x) < half.x + 0.35 and absf(got.y - at_.y) < half.y + 0.35:
 						amiss.append("a teleport to (%.0f, %.0f) ends in %s" % [to.x, to.y, b.name])
-			_say(amiss.is_empty() and top - low < 0.1, "W3 %s: %d buildings on the city's list, %d of them closed; the ground under them level to %.2f m%s" % [nm, houses.size(), closed, top - low, "" if amiss.is_empty() else "; %d wrong: %s" % [amiss.size(), "; ".join(amiss.slice(0, 3))]])
+			me.global_position = main.ground(middle) + Vector3.UP * 40.0
+			_say(amiss.is_empty() and top - low < 0.025, "W3 %s: %d buildings on the city's list, %d of them closed, %d teleports into them, the slowest free place found in %.2f ms; the ground under them level to %.3f m%s" % [nm, houses.size(), closed, jumps, slow, top - low, "" if amiss.is_empty() else "; %d wrong: %s" % [amiss.size(), "; ".join(amiss.slice(0, 3))]])
 		for line: Array in drives:
 			var met := _drive(middle, line)
 			_say(met.is_empty(), "W4 %s: a pickup goes from %s to %s%s" % [nm, line[0], line[-1], "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])
@@ -317,6 +357,7 @@ func run() -> void:
 			_say(got[1].is_empty() and got[0] > 20.0, "W7 %s: a truck the size of %s (%.1f by %.1f by %.1f m) goes %d m%s" % [nm, lorry["model"], lorry["long"], lorry["wide"], lorry["high"], got[0], "" if got[1].is_empty() else ": in it, %s" % "; ".join(got[1])])
 		var dark: Array = []
 		var lit := 0
+		var rooms := 0
 		for b: Node3D in built:
 			var model := b.scene_file_path.get_file().get_basename()
 			if model.contains("_painted") and not model.contains("shed") and not model.contains("glass_warehouse"):      # (neither has a window: DARK in tools/make_painted_json.py)
@@ -324,10 +365,13 @@ func run() -> void:
 					lit += 1
 				else:
 					dark.append("%s (%s)" % [b.name, model])
-				if (model.contains("furnace_hall") or model.contains("batch_house")) and not _room_lit(b):      # (a furnace's mouth is on the room's walls, which light from a list of their own)
-					dark.append("%s's room" % b.name)
+				if (NightGlass.painted(model).get("lit", {}) as Dictionary).has("rooms"):      # (a furnace's mouth is on the room's walls, which light from a list of their own)
+					var got := _room_lights(b, model, broke == "furnace" and todo.erase("furnace"))
+					rooms += got[0]
+					if not got[1].is_empty():
+						dark.append("%d of %d lights in %s's room, at %s" % [got[1].size(), got[0], b.name, ", ".join(got[1])])
 		if lit + dark.size() > 0:
-			_say(dark.is_empty(), "W5 %s: %d painted buildings with windows to light, near and far%s" % [nm, lit, "" if dark.is_empty() else "; dark: %s" % ", ".join(dark)])
+			_say(dark.is_empty(), "W5 %s: %d painted buildings with windows to light, near and far, and %d lights in their rooms%s" % [nm, lit, rooms, "" if dark.is_empty() else "; dark: %s" % ", ".join(dark)])
 	print("OXGATE_WORKS_WEST_WALK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	var quiet := 0
 	var waited := 0

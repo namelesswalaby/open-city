@@ -12,7 +12,8 @@ everything in a table is in the map's own metres. To add a piece: its table, and
       The bottling hall (a later piece) starts at z 8543: BOTTLING stays bare. The works lane goes on south from z 8550 with it.
 
     python tools/make_oxgate_works_west.py      writes the squares and their checks: OXGATE_WORKS_WEST: PASS or FAIL
-    --break=lot | overlap | lane | door | landing | rail | cars | street | cell | bridge | truck | conveyor | level | post | dark      made faults: each must
+    --break=lot | overlap | lane | door | landing | rail | cars | street | cell | bridge | truck | conveyor | level | post | dark |
+            fence (two panels in one place) | panel (one gone) | gate (one too wide) | end (a run too short)      made faults: each must
                                                   FAIL, and nothing is written
 
 tools/make_region.py puts the squares, their streets and their level ground on the map. A model with no painting yet is named once,
@@ -43,6 +44,10 @@ DOORS = {"furnace": [(x, 42.0, "s", 8.4, 6.1) for x in (-60, -24, 24, 60)], "for
          "batch": [(-18.0, 18.0, "w", 7.6, 6.8), (18.0, 18.0, "e", 7.6, 6.8)]}
 FENCE, TRUCK, CRATE, BAYS = "pharma_fence", "pharma_trailer", "crate", "kit_bay_row_single_12"
 CONCRETE, GRAVEL, WEEDS = "Color(0.6, 0.59, 0.55, 1)", "Color(0.52, 0.5, 0.44, 1)", "Color(0.4, 0.42, 0.3, 1)"
+# Where the fences are open (which way a run faces and where it lies, from and to), and where a run ends at no corner.
+GATES = {11: [(("s", 8318.0), (-7958.21, -7946.06)), (("s", 8738.0), (-8000.25, -7981.8))],
+         12: [(("s", 8318.0), (-7658.05, -7645.04)), (("e", -7833.0), (8530.05, 8539.9))]}
+FENCE_ENDS = {11: [(-8030.79, 8318.0), (-7867.0, 8368.45), (-8031.5, 8648.0), (-7867.5, 8648.0)], 12: [(-7552.46, 8318.0), (-7833.0, 8549.9)]}
 SAND = "Color(0.71, 0.63, 0.47, 1)"
 CARS_MOST = 6
 # The trucks that call, measured off the game's own models: (wide, high, long, from its tail to its back axle).
@@ -409,8 +414,23 @@ def check():
                 runs.setdefault((f, z if f in "ns" else x), []).append(x if f in "ns" else z)
         if BREAK == "fence":
             next(iter(runs.values()))[0] -= .8
-        wide = [(run, round(a, 1), round(b - a - 10.0, 2)) for run, at in runs.items() for a, b in zip(sorted(at), sorted(at)[1:]) if .6 < b - a - 10.0 < 3]      # (10.0 m of a panel is solid; a gate is wider)
-        ok("nobody fits between two panels of a fence", not wide, "%d panels" % sum(map(len, runs.values())) if not wide else "%s" % wide[:4])
+        if BREAK == "panel" and runs:                       # (a whole panel gone from the middle of the longest run)
+            r = max(runs.values(), key=len)
+            r.remove(sorted(r)[-3])
+        if BREAK == "gate" and runs:                        # (a gate a panel too wide)
+            (f, at), (_, b) = GATES[n][0]
+            runs[(f, at)] = [q for q in runs[(f, at)] if abs(q - 5 - b) > .2]
+        if BREAK == "end" and runs:                         # (the last panel of a run gone)
+            r = max(runs.values(), key=len)
+            r.remove(max(r))
+        between = [(run, a + 5, b - 5) for run, at in runs.items() for a, b in zip(sorted(at), sorted(at)[1:]) if b - a - 10 > .6]      # (10.0 m of a panel is solid; two in one place are caught above)
+        gates = [(run, a, b) for run, (a, b) in GATES.get(n, [])]
+        same = lambda p, q: p[0] == q[0] and abs(p[1] - q[1]) < .2 and abs(p[2] - q[2]) < .2
+        wrong = [q for q in between if not any(same(q, g) for g in gates)] + ["no gate at %s" % (g,) for g in gates if not any(same(q, g) for q in between)]
+        ok("the fence is open at its gates and nowhere else", not wrong, "%d panels, %d gates" % (sum(map(len, runs.values())), len(gates)) if not wrong else "%s" % wrong[:4])
+        tips = [(run, (v, run[1]) if run[0] in "ns" else (run[1], v)) for run, at in runs.items() for v in (min(at) - 5, max(at) + 5)]
+        ends = [q for run, q in tips if not any(r != run and math.dist(q, w) < .4 for r, w in tips) and not any(math.dist(q, e) < .2 for e in FENCE_ENDS.get(n, []))]
+        ok("a fence ends at a corner or where it is meant to", not ends, "%d ends" % len(tips) if not ends else "%s" % ends[:4])
         x0, x1 = min(P["cols"]) * 100 - 39 - 11 * ("w" not in P["walks"]), max(P["cols"]) * 100 + 39.05 + 11 * ("e" not in P["walks"])
         z0, z1 = min(P["rows"]) * 100 - 39 - 11 * ("n" not in P["walks"]), max(P["rows"]) * 100 + 39 + 11 * ("s" not in P["walks"])
         out = [a for a, b in houses + loose if b[0] < x0 or b[2] > x1 or b[1] < z0 or b[3] > z1] if BREAK != "rail" else []
@@ -441,7 +461,7 @@ def check():
         if n == 12:                                         # what joins on to what, off the models' own solid shapes
             ends = {b[0]: [(b[2] + lo[0], b[3] + lo[2], b[2] + hi[0], b[3] + hi[2], lo[1], hi[1]) for lo, hi in oxgate_painted.lumps(oxgate_painted.model(MODEL[b[1]][0])["solid"])] for b in B}
             bridge = min((q[1] for q in ends["FormingHall"] if q[4] > 8), default=0)
-            wall = max(q[3] for q in ends["FurnaceHall"])
+            wall = max((q[3] for q in ends["FurnaceHall"] if q[5] > 8), default=0)                  # (the wall up where the bridge meets it: the hoods over the doors below stand out from it)
             ok("the bridge goes into the furnace hall's wall", 0 < wall - bridge < .3, "%.2f m" % (wall - bridge))
             belt = [q for q in ends["BatchConveyor"] if q[2] - q[0] > 20][0]
             west, east = max(q[2] for q in ends["FormingHall"]), min(q[0] for q in ends["BatchHouse"] if q[4] >= 4)

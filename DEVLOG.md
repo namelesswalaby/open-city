@@ -88784,6 +88784,38 @@ Not advanced: a check and its catalog line only, no game file changes.
 
 **Backlog.** The water helper: the face at (-3130, 9790) (named shortfall). The game's W9 on every 2 m square.
 
+## Iteration 1133 (2026-12-24 01:23): Oxgate's glass works: the maker's false red is mended, and its walk counts every furnace light and asks the host for each teleport
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.998
+
+**What a player now sees.** Nearly nothing: this is the glass works' checks. At night the far-off furnace hall no longer keeps lights on places where nothing is drawn. The mirrored corner bank takes the right brown from far off (it kept the old picture's since Iteration 1129).
+
+**The red on main.** `tools/make_oxgate_works_west.py` has ended FAIL since Iteration 1110: "the bridge goes into the furnace hall's wall". Nothing was wrong with the works. That entry made the hoods over the south doors solid, and the check took the southmost solid of the hall for its wall. The maker was not run with 1110; it should have been.
+
+**Checks changed.**
+- `tools/make_oxgate_works_west.py`: the wall is measured where the bridge meets it, over 8 m up. This is neither stricter nor looser for the wall: the same 0 to 30 cm, and the bridge pulled short still fails. Stricter besides: a missing fence panel, a gate too wide and a run of fence that ends short each fail (`panel`, `gate`, `end`).
+- `tools/oxgate_works_west.gd`, stricter: a teleport into a closed building is asked of the host, as the map asks, at 49 places a building (it was 25, and only the search for a free place was asked). Every light that a room lists is looked for in the room (it was: any one). The ground under the buildings must be level to 2.5 cm (it was 10). New made fault `furnace`.
+- `tools/make_painted_json.py`, stricter: a light of the glass works that lies in a room and is listed as a window, or the other way round, fails. It is told by how much sky it sees. `--check` writes nothing and fails if `mods/base/painted.json` is not what is made today. In the sweep as `painted_lights`, with three made faults.
+
+**Verified.**
+- The maker as it was, on these files, the false red: OXGATE_WORKS_WEST: FAIL (the bridge goes into the furnace hall's wall). As it is now: OXGATE_WORKS_WEST: PASS (19 squares) (run on main 1f99789d4); the squares it writes did not change. Made faults: OXGATE_WORKS_WEST: FAIL (the bridge goes into the furnace hall's wall); OXGATE_WORKS_WEST: FAIL (the fence is open at its gates and nowhere else); OXGATE_WORKS_WEST: FAIL (the fence is open at its gates and nowhere else); OXGATE_WORKS_WEST: FAIL (a fence ends at a corner or where it is meant to); OXGATE_WORKS_WEST: FAIL (a fence ends at a corner or where it is meant to; the fence is open at its gates and nowhere else).
+- `painted_lights`: PAINTED WINDOWS: PASS , 434 models' lists are the ones made today (run on main 1f99789d4). Made faults: PAINTED WINDOWS: FAIL , nothing written: lights in the wrong list: oxgate_glass_batch_house_painted at [139, 2256, 153, 2268] is in a room and listed as a window; oxgate_glass_batch_house_painted at [414, 2256, 429, 2268] is in a room and listed as a window; oxg; PAINTED WINDOWS: FAIL , nothing written: lights in the wrong list: oxgate_glass_batch_house_painted at [736, 2018, 802, 2071] is outside and listed as a room's light; oxgate_glass_furnace_hall_painted at [204, 148, 820, 286] is outside and listed as a room's lig; PAINTED WINDOWS: FAIL , painted.json is not what is made today: damhead_hillside_duplex_painted.
+- `oxgate_works_west_walk`, the whole works: OXGATE_WORKS_WEST_WALK: PASS (run on main 1f99789d4). Made faults: `furnace` OXGATE_WORKS_WEST_WALK: FAIL (1); `unlisted` OXGATE_WORKS_WEST_WALK: FAIL (1). It counts seven lights in rooms, four in the furnace hall and three in the batch house. One building there is closed, the full-goods warehouse: 49 teleports into it all end outside, and since a free place is looked for up to 100 m off, the slowest search took 0.05 ms.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Promised and not made.** Iterations 1109 and 1110 promised the walks of the trees that landed as Iterations 1093, 1094 and 1099. They are not made: that folder did not finish importing in two tries of 500 s each, and they would judge trees that nobody plays. The walk above is of the files as they are now.
+
+**Said plainly about those entries.**
+- Iteration 1093's made faults and its `walknet_region` ran on a tree that already held the next three landings.
+- The plain furnace hall's stacks are solid since then, and its drawn shape is the same. No square places that model; the painted one stands in the works.
+- The packing yards' crates come from their squares once, on the first visit. After that they are put away and brought back with the square. Read in the code, not tried with a guest.
+
+**Not verified.** On screen, Windows, a guest. The walk's eight other made faults were not run again.
+
+**Backlog.** 15 other painted models have lights that lie only on their rooms and no list of rooms, so those stay dark. The far batch house lacks the second chute.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
