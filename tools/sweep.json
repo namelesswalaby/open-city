@@ -48,6 +48,7 @@
     {"name": "bridge_clear_prove", "cmd": ["python3", "tools/check_bridge_clear.py", "--prove"], "pass": "^BRIDGE_CLEAR: PASS", "secs": 60},
     {"name": "roof_solids", "cmd": ["python3", "tools/check_roof_solids.py"], "pass": "^ROOF_SOLIDS: PASS", "secs": 60, "break": ["--break=low", "--break=near", "--break=crown", "--break=lantern", "--break=open"]},
     {"name": "roof_solids_prove", "cmd": ["python3", "tools/check_roof_solids.py", "--prove"], "pass": "^ROOF_SOLIDS prove: PASS", "secs": 120},
+    {"name": "far_roofs", "cmd": ["python3", "tools/check_far_roofs.py"], "pass": "^FAR_ROOFS: PASS", "secs": 180, "break": ["--break=high"]},
     {"name": "painted_yards", "cmd": ["python3", "tools/check_painted_yards.py"], "pass": "^PAINTED_YARDS: PASS", "secs": 60, "break": ["--break=bare", "--break=moved", "--break=gone"]},
     {"name": "painted_solid_known", "cmd": ["python3", "tools/check_painted_solid_known.py"], "pass": "^PAINTED_SOLID_KNOWN: PASS", "secs": 60, "break": ["--break=nolist", "--break=loose", "--break=whole"]},
     {"name": "roof_stand", "cmd": ["{godot}", "--headless", "--path", ".", "tools/roof_stand.tscn", "--", "--solo", "--map=base:region"], "pass": "^ROOF_STAND: PASS", "fail": "ROOF_STAND: FAIL|Parse Error|SCRIPT ERROR", "secs": 300, "break": ["--break=gone"]},

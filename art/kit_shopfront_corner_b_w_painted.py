@@ -488,5 +488,5 @@ if __name__ == "__main__":
                      "Main Street kit, painted: the corner of 1924 with its eight-sided tower, its side street on its left. `wall`, its brick, takes "
                      "the game's tint; outside 2 surfaces, its hall 1 in a part of its own (`inside`), one 1024-wide image painted by its script.",
                      mirror=True, west=True,
-                     far={"jut": 0.5, "lip": 0.3, "faces": 2, "size": (512, 256), "dome": (4.95, -2.55, COPPER, ((2.9, 13.3), (2.7, 14.6), (1.68, 15.6), (0.06, 16.45)))})
+                     far={"roof": 13.72, "jut": 0.5, "lip": 0.3, "faces": 2, "size": (512, 256), "dome": (4.95, -2.55, COPPER, ((2.9, 13.3), (2.7, 14.6), (1.68, 15.6), (0.06, 16.45)))})
     M.pictures(nm, 30, 16.0, 15.0, ("front", "back", "in", -5.0), side=-1)
