@@ -1018,6 +1018,7 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 	get_tree().current_scene.add_child(piece)
 	loose.append(piece)
 	piece.global_transform = joint.orthonormalized()
+	preload("res://core/foley.gd").watch(piece, "limb")      # heard as it meets the ground, quieter than a body (card S01)
 	var out := (joint.origin - global_position) * Vector3(1, 0, 1)
 	piece.linear_velocity = out.normalized() * randf_range(1.0, 2.5) + Vector3(randf_range(-0.6, 0.6), randf_range(2.0, 3.5), randf_range(-0.6, 0.6))
 	piece.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))

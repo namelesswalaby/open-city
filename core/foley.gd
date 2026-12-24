@@ -25,6 +25,8 @@ static var off := OS.get_cmdline_user_args().has("--foley-break=impact")   # the
 static var off_car := OS.get_cmdline_user_args().has("--foley-break=car")  # (the same for a car's doors and its engine)
 static var off_door := OS.get_cmdline_user_args().has("--foley-break=door")  # (and for a building's doors)
 static var off_weapon := OS.get_cmdline_user_args().has("--foley-break=weapon")  # (and for a weapon in the hand)
+static var off_fall := OS.get_cmdline_user_args().has("--foley-break=fall")  # (and for a body meeting the ground)
+static var _watching := {}         # instance id -> what is known of a body being watched for its fall
 static var _tried := {}            # "door:body" -> when that body was last found at that locked door (msec)
 
 
@@ -361,3 +363,83 @@ static func _casing(main: Node, def: Dictionary, from: Vector3) -> void:
 			return
 		count("casing")
 		play(main, c.get("_casing", []), at, float(c.get("gain_db", -6.0)) + float(c.get("casing_gain_db", 0.0)), c))
+
+
+# --- A body meets the ground ---------------------------------------------------------------------
+
+## Every machine: watch `body` (a limp person's body, core/limp.gd; a limb cut off, core/figure.gd
+## `sever`) for "watch_for" seconds: when it comes down faster than "speed" m/s and stops, one take for
+## what it met, hard, soft or metal ("kinds"). Not again for "gap" seconds, so a tumbling body does
+## not rattle. Its speed is read from where it is, so a body another machine moves counts the same.
+## `what` "limb" plays "limb_gain_db" quieter. Watched again, it is watched for longer.
+static func watch(body: Node3D, what: String = "body") -> void:
+	if off_fall or body == null or not body.is_inside_tree():
+		return
+	var c: Dictionary = conf().get("fall", {})
+	var id := body.get_instance_id()
+	var until := Time.get_ticks_msec() + int(float(c.get("watch_for", 8.0)) * 1000.0)
+	if _watching.has(id):
+		_watching[id]["until"] = until
+		return
+	var now := Time.get_ticks_msec()
+	var st := {"body": body, "what": what, "until": until, "y": body.global_position.y, "moved": now, "vy": 0.0, "last": -1000000}
+	_watching[id] = st
+	var step := func(): _watch_step(id)
+	st["step"] = step
+	body.get_tree().physics_frame.connect(step)
+
+
+static func _watch_step(id: int) -> void:
+	var st: Dictionary = _watching.get(id, {})
+	if st.is_empty():
+		return
+	var body = st["body"]
+	var now := Time.get_ticks_msec()
+	if not is_instance_valid(body) or not body.is_inside_tree() or now > int(st["until"]):
+		_watching.erase(id)
+		var tree := Engine.get_main_loop() as SceneTree
+		if tree != null and tree.physics_frame.is_connected(st["step"]):
+			tree.physics_frame.disconnect(st["step"])
+		return
+	var c: Dictionary = conf().get("fall", {})
+	var speed := float(c.get("speed", 4.0))
+	var y: float = (body as Node3D).global_position.y
+	var was_vy: float = st["vy"]
+	var landed := false
+	if not is_equal_approx(y, float(st["y"])):
+		# (a body moved by another machine moves in steps: its speed over the time since it last moved)
+		var vy := (y - float(st["y"])) / maxf((now - int(st["moved"])) / 1000.0, 0.001)
+		landed = was_vy < -speed and vy > -speed * float(c.get("stop", 0.3))
+		st["vy"] = vy
+		st["y"] = y
+		st["moved"] = now
+	elif was_vy < -speed and now - int(st["moved"]) > int(float(c.get("still", 0.2)) * 1000.0):
+		landed = true          # (it came down and has not moved since)
+		st["vy"] = 0.0
+	if landed and now - int(st["last"]) >= int(float(c.get("gap", 1.5)) * 1000.0):
+		st["last"] = now
+		_landed(body, str(st["what"]))
+
+
+static func _landed(body: Node3D, what: String) -> void:
+	var c: Dictionary = conf().get("fall", {})
+	var main: Node = body.get_tree().current_scene
+	var at := body.global_position
+	var surface := ""
+	var city = main.get("city") if main != null else null
+	if city != null and float(city.water_depth_at(at)) > 0.0:
+		surface = "water"
+	else:
+		var q := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.3, at + Vector3.DOWN * float(c.get("probe", 1.2)))
+		if body is CollisionObject3D:
+			q.exclude = [(body as CollisionObject3D).get_rid()]
+		var hit := body.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			surface = Footsteps.surface_of(main, Footsteps.shape_node(hit.get("collider") as Node, int(hit.get("shape", -1))), hit["position"])
+	var kind := str(c.get("kinds", {}).get(surface, c.get("kind", "hard")))
+	count("bodyfall")
+	count("bodyfall:" + kind)
+	if what == "limb":
+		count("bodyfall_limb")
+	var k: Dictionary = c.get(kind, {})
+	play(main, k.get("_files", []), at, float(c.get("gain_db", -6.0)) + float(k.get("gain_db", 0.0)) + (float(c.get("limb_gain_db", -8.0)) if what == "limb" else 0.0), c)

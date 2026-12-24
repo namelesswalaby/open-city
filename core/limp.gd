@@ -66,6 +66,7 @@ func start(pose: Dictionary = {}) -> void:
 		return
 	var spec: Dictionary = figure.def["limp"]
 	active = true
+	preload("res://core/foley.gd").watch(core, "body")      # heard as it meets the ground (card S01), on every machine
 	_blend = 0.0
 	figure.limp = true
 	if figure.human != null:

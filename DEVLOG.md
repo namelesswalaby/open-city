@@ -86796,6 +86796,28 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** S01 group 5 (bodies meeting the ground), then the runs owed for groups 2 to 4.
 
+## Windows WNUM-was-764 (2026-12-23 19:53): A body that falls hard, or a limb cut off, is heard hitting the ground
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.951 (not advanced on this branch: the build takes its number at landing)
+
+**Not for landing until its checks have run.** Written after tonight's 19:40 stop on new copies of the game, so nothing below has been run, not even a parse check.
+
+**What a player gets.** A person who goes limp (dead, knocked down, thrown off a bike) and comes down onto the ground faster than 4 m/s is heard landing. The sound has three kinds: hard for asphalt, pavement, stone, tiles and wood; soft for grass, gravel and water; metal for metal and a car. A limb that is cut off makes the same sound, 8 dB quieter. A body that tumbles is heard once in 1.5 s, not on every bounce. The player's own hard landing keeps its `land.wav`, as Emmett ruled. Every machine reads the speed from where the body is, so a body that another machine moves counts the same, and nothing is sent. This is card S01, group 5 of 5.
+
+**What changed.**
+- `core/foley.gd`: `watch()` follows a body for 8 s after it goes limp or comes off, once each physics frame. On a machine where the body moves in steps, its speed is worked out over the time since it last moved. When it comes down faster than "speed" and stops, `_landed()` finds the ground under it the way a footstep does and plays a take of that kind. `--foley-break=fall` switches it off.
+- `core/limp.gd` (`start`) and `core/figure.gd` (`sever`): one line each.
+- `mods/base/sounds/foley.json`: a "fall" section holding the speed, the gap between sounds, the time a body is watched, the limb's gain, the surface-to-kind map and the takes. `mods/base/sounds/bodyfall/bodyfall_hard_1..3.wav`, `bodyfall_soft_1..3.wav` and `bodyfall_metal_1..3.wav` are made by `tools/make_foley_sounds.py`: RMS -18.0 to -20.4 dBFS. `tools/sounds.py` puts them in the "one-shot: hit" kind.
+- `tools/foley.gd`: group FOLEY_FALL. F1: the takes load. F2: a bouncing 40 kg box watched as a body and dropped 6 m counts exactly one fall: hard on asphalt, metal on metal, soft on grass. F3: dropped 0.4 m it counts nothing; watched as a limb it counts one hard fall, marked as a limb. The guest check I4 also has the host's bat swung once at nothing and once at a wall: the guest must count 2 swings and 1 hit, as the host does (Sherry's question to group 4: does a blow's hit agree between machines?).
+
+**Verified.** Nothing ran. Only the maker was run: the levels above are its own figures.
+
+**Not verified.** The parse check, the load check, `FOLEY_FALL` and its failing break, I4, and `SOUNDS` are all owed. Nothing has been heard by ear. The calls in `core/limp.gd` and `core/figure.gd` are checked only by reading: no check makes a real person go limp or cuts off a real limb. A person who crumples where they stand may make no sound. Their body is the one solid shape the host moves, and whether it comes down faster than 4 m/s when they collapse is not known. A guest's own blow is drawn from the guest's own guess of where it ends, never from the host's. So the guest can hear a hit where the host and the others hear only the swing, or the other way round. I4 does not cover that case. Gore bits (`Chunk` in `core/figure.gd`) make no sound: gore is a later card.
+
+**Backlog.** Card S01's five groups are written. Owed before any of them lands, in this order: the guest check I4 with group 1, then for each group its check, its failing break and a clean load check; `SOUNDS` with `--write` for groups 2 to 5; the combat checks (group 4 changes what a missed blow sounds like); the window test of 100 rounds from the automatic rifle against a wall, its worst frame compared with the same run before the change; and listening by ear. Emmett holds all S01 landings until walaby has played. Silent actions found on the way and left alone: a car door shot off plays nothing (one torn off in a crash plays the crash); a motorbike or boat starting plays no start sound; a locked garage door does not rattle; gore chunks make no sound.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

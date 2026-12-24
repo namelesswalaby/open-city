@@ -11,7 +11,10 @@ extends Node
 ##       glass by its name; a vehicle's body), counts one impact of that surface and no other;
 ##   I3  a round that glances off a hard floor (6 degrees) is a ricochet; one straight down into the same
 ##       floor an impact of its surface; one into the empty sky, nothing;
-##   I4  (guest) the guest counts the impacts of the host's shots at the same walls within one.
+##   I4  (guest) the guest counts the impacts of the host's shots at the same walls within one; and for the
+##       host's bat swung at nothing and at the wood wall, the same swings and hits as the host (2 and 1),
+##       so the bat's own sound plays on both or neither. (A guest's own blow is shown from its own guess
+##       of the ends and never from the host's: that case is not covered here.)
 ## Group 2, a car's door and its engine (FOLEY_CAR), host:
 ##   C1  the door's two takes and the engine's start load;
 ##   C2  getting in to drive a sedan (whose file has "doors"): its door opens, then shuts, then the engine
@@ -30,6 +33,13 @@ extends Node
 ##   W3  a pistol round into the sky: one casing, a little after the shot;
 ##   W4  a bat swung at nothing: one swing and no hit; at a wall: one swing, and a hit (only then does the
 ##       bat's own sound play, with a screen; that is not counted here).
+## Group 5, a body meeting the ground (FOLEY_FALL), host:
+##   F1  the takes of hard, soft and metal load;
+##   F2  a box watched as a body (core/foley.gd `watch`, as core/limp.gd does) dropped 6 m onto the asphalt
+##       floor: one hard fall, though it bounces; onto a metal floor, one metal; onto grass, one soft;
+##   F3  dropped 0.4 m (under the speed): nothing; watched as a limb (core/figure.gd `sever`) dropped 6 m:
+##       one hard fall, counted as a limb.
+##   (The calls in core/limp.gd and core/figure.gd are not driven here: no person is made to go limp.)
 ## Each group ends with its own line, NAME: PASS or FAIL (n); a guest's say "guest".
 
 const Foley := preload("res://core/foley.gd")
@@ -108,6 +118,7 @@ func run(m: Node) -> void:
 	await _car()
 	await _door()
 	await _weapon()
+	await _fall()
 	group = "FOLEY_IMPACT"
 
 	if args.has("--foley-guest"):
@@ -124,6 +135,16 @@ func run(m: Node) -> void:
 				sent += 1
 				await get_tree().create_timer(0.15).timeout
 		print("FOLEY_IMPACT I4 the host shot %d rounds at the walls for the guest" % sent)
+		var bat := ""
+		for id: String in main.combat.weapons:
+			if id.get_slice(":", 1) == "bat":
+				bat = id
+		var swung := Foley.counts.duplicate()
+		main.combat.shoot(bat, _base() + Vector3(0, FLOOR + 40.0, 0), _base() + Vector3(0, FLOOR + 42.0, 0))
+		await get_tree().create_timer(0.3).timeout
+		main.combat.shoot(bat, _walls()[0]["at"] + Vector3(0, 0, -1.5), _walls()[0]["at"])
+		var host_saw := _diff(swung)
+		print("FOLEY_IMPACT I4 the host swung the bat twice for the guest: swings %d, hits %d" % [int(host_saw.get("swing", 0)), int(host_saw.get("swing_hit", 0))])
 		await get_tree().create_timer(4.0).timeout
 	_end()
 
@@ -242,6 +263,46 @@ func _weapon() -> void:
 	_say(got == {"swing": 1, "swing_hit": 1}, "W4 the bat swung at the wood wall: a swing and a hit: %s" % got)
 
 
+## Group 5: boxes dropped onto floors of three kinds.
+func _fall() -> void:
+	group = "FOLEY_FALL"
+	var c: Dictionary = Foley.conf().get("fall", {})
+	for kind in ["hard", "soft", "metal"]:
+		_say(not Foley.streams(c.get(kind, {}).get("_files", [])).is_empty(), "F1 a take for %s loads" % kind)
+	var floors := {"asphalt": _base() + Vector3(-30, FLOOR, 0)}
+	var i := 0
+	for step in ["metal", "grass"]:
+		var f := StaticBody3D.new()
+		f.name = "FoleyFallFloor_%s_%s" % [step, "Guest" if guest else "Host"]
+		f.set_meta("step", step)
+		_box(f, Vector3(8, 1, 8))
+		f.position = _base() + Vector3(-50 - 15 * i, FLOOR - 0.5, 0)
+		main.add_child(f)
+		floors[step] = f.position + Vector3(0, 0.5, 0)
+		i += 1
+	await get_tree().physics_frame
+	for case in [["asphalt", 6.0, "body", {"bodyfall": 1, "bodyfall:hard": 1}, "F2"],
+			["metal", 6.0, "body", {"bodyfall": 1, "bodyfall:metal": 1}, "F2"],
+			["grass", 6.0, "body", {"bodyfall": 1, "bodyfall:soft": 1}, "F2"],
+			["asphalt", 0.4, "body", {}, "F3"],
+			["asphalt", 6.0, "limb", {"bodyfall": 1, "bodyfall:hard": 1, "bodyfall_limb": 1}, "F3"]]:
+		var b := RigidBody3D.new()
+		b.name = "FoleyFallBox"
+		b.mass = 40.0
+		var pm := PhysicsMaterial.new()
+		pm.bounce = 0.5
+		b.physics_material_override = pm
+		_box(b, Vector3(0.5, 0.5, 0.5))
+		b.position = floors[case[0]] + Vector3(randf_range(-2, 2), 0.25 + float(case[1]), randf_range(-2, 2))
+		main.add_child(b)
+		var before := Foley.counts.duplicate()
+		Foley.watch(b, case[2])
+		await get_tree().create_timer(3.5).timeout
+		var got := _diff(before)
+		_say(got == case[3], "%s a %s dropped %.1f m onto %s: %s" % [case[4], case[2], case[1], case[0], got])
+		b.queue_free()
+
+
 func _guest() -> void:
 	var want := 3 * _walls().size()
 	var start := Time.get_ticks_msec()
@@ -251,6 +312,12 @@ func _guest() -> void:
 	await get_tree().create_timer(2.0).timeout
 	var got := _total() - first
 	_say(absi(got - want) <= 1, "I4 the guest counted %d impacts of the host's %d rounds (within one): %s" % [got, want, Foley.counts])
+	var swing_start := Time.get_ticks_msec()
+	while int(Foley.counts.get("swing", 0)) < 2 and Time.get_ticks_msec() - swing_start < 15000:
+		await get_tree().create_timer(0.25).timeout
+	await get_tree().create_timer(1.0).timeout
+	_say(int(Foley.counts.get("swing", 0)) == 2 and int(Foley.counts.get("swing_hit", 0)) == 1,
+		"I4 the host's bat, once at nothing and once at the wall: the guest saw %d swings and %d hits (the host 2 and 1)" % [int(Foley.counts.get("swing", 0)), int(Foley.counts.get("swing_hit", 0))])
 	_end()
 
 

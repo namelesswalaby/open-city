@@ -38,6 +38,12 @@ A weapon in the hand (mods/base/sounds/weapons/):
   casing_1..3.wav           a spent case on the ground: a brass tink (modes about 4.6, 7.9 and 11 kHz), and two
                             or three smaller bounces after it
 
+A body meeting the ground (mods/base/sounds/bodyfall/):
+  bodyfall_hard_1..3.wav    a heavy thud (noise under 220 Hz, the body's weight), a slap of cloth and skin (1 to
+                            2.5 kHz), and a second smaller knock of a limb after it
+  bodyfall_soft_1..3.wav    the same weight into earth: a duller thud (under 160 Hz), a scuff of grass or grit
+  bodyfall_metal_1..3.wav   the thud and a sheet's modes at about 210, 520 and 1300 Hz ringing under it
+
 Run:  python tools/make_foley_sounds.py
 
 Plain Python (no numpy). 44.1 kHz, mono, 16-bit. Each file is set to an RMS of LEVEL dBFS (the
@@ -321,6 +327,22 @@ def casing(rng, take):
     return s
 
 
+def bodyfall(kind, rng, take):
+    k = 1.0 + (take - 2) * 0.05 + rng.uniform(-0.03, 0.03)
+    s = blank(0.7 if kind == "metal" else 0.5)
+    lp = 160 if kind == "soft" else 220
+    add(s, burst(rng, 0.25, 0.002, 0.06, [("lp", lp * k, 0.9)]), 0.004, 1.6)
+    if kind == "soft":
+        add(s, burst(rng, 0.25, 0.01, 0.06, [("bp", 3500 * k, 0.7)]), 0.004, 0.3)
+    else:
+        add(s, burst(rng, 0.08, 0.0005, 0.015, [("bp", 1600 * k, 0.8)]), 0.004, 0.45)
+    if kind == "metal":
+        add(s, modes([210 * k, 520 * k, 1300 * k], [0.2, 0.14, 0.08], [0.5, 0.35, 0.2], 0.6, rng), 0.004, 1.0)
+    second = rng.uniform(0.09, 0.16)
+    add(s, burst(rng, 0.12, 0.001, 0.025, [("lp", 400 * k, 0.9)]), second, 0.5)
+    return s
+
+
 def trim(s):
     """Cut the tail once it stays under -60 dB of the peak (keeps a 10 ms fade)."""
     p = max(abs(v) for v in s) or 1.0
@@ -380,6 +402,9 @@ def main():
     made["weapons/swing.wav"] = swing(random.Random(5003))
     for take in (1, 2, 3):
         made["weapons/casing_%d.wav" % take] = casing(random.Random(5010 + take), take)
+    for i, kind in enumerate(("hard", "soft", "metal")):
+        for take in (1, 2, 3):
+            made["bodyfall/bodyfall_%s_%d.wav" % (kind, take)] = bodyfall(kind, random.Random(6000 + i * 10 + take), take)
     for name, s in made.items():
         path = os.path.join(OUT, name)
         s = level(trim(s))
