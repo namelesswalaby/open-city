@@ -756,6 +756,8 @@ func _undo_guest_step(step: String) -> Dictionary:
 		_undo_spawns += 1
 	if step.begins_with("undo-key-"):
 		var what := step.get_slice("-", 2)
+		main.local_player().make_view()          # (a copy with no window has no camera until asked, and its keys belong to the screens)
+		Net.ui_open = false
 		main.toast_label.text = ""
 		main.local_player().weld_first = ""
 		var aimed := await _undo_aim(target)
