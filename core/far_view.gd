@@ -16,6 +16,14 @@ extends RefCounted
 const BuildingDetail := preload("res://core/building_detail.gd")
 const Ways := preload("res://core/ways.gd")
 
+## The colour of ground seen through water: sand at the shore, and from 0.5 m down it goes over, by 3 m, to the seabed's own colour,
+## because the seabed plane (core/city.gd _build_sea) is what a player sees under the water wherever no ground mesh stands, and the
+## far stand-ins of the lake's bed were a darkened sand: three surfaces, three shades, hard-edged bands across open water.
+static func under(sand: Color, bed: Color, wet: float, y: float) -> Color:
+	var base := sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5)
+	return base.lerp(bed, clampf((wet - y - 0.5) / 2.5, 0.0, 1.0))
+
+
 const SQUARE := 20.0             # size of one square of the coarse land
 const SMALLEST := 2.5            # a building lower than this is not worth a box
 const GROUP := 4                 # a far-off group is this many cells a side
@@ -220,6 +228,7 @@ static func _land_arrays(city: Node3D, k: Vector2i) -> Array:
 		lot = city.land_color(k, lot)            # (a block standing in its field: core/square.gd, _ground_look)
 	var road := Color.from_string(str(map.get("road_color", "#3a3a3d")), Color.DIM_GRAY)
 	var sand := Color.from_string(str(map.get("sand_color", "#b9ad86")), Color.KHAKI)
+	var bed_c := Color.from_string(str(map.get("seabed_color", "#3d4a44")), Color.DARK_SLATE_GRAY)
 	var streets: Array = []
 	for side in 4:
 		streets.append(city._side_has_road(k, side))
@@ -239,7 +248,7 @@ static func _land_arrays(city: Node3D, k: Vector2i) -> Array:
 				c = road
 			var wet: float = city.water_of(k)
 			if y < wet + 1.2:
-				c = sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5)
+				c = under(sand, bed_c, wet, y)
 			colours.append(c.srgb_to_linear())      # colours stored in a mesh are read as light, not as paint
 	for j in n - 1:
 		for i in n - 1:

@@ -466,7 +466,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest":
+		elif arg == "--oxwater" or arg == "--waterlook" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest":
 			Net.no_capture = true
 		elif arg == "--bigriver":
 			Net.no_capture = true
@@ -1950,6 +1950,10 @@ func _ready() -> void:
 			var oxwater_tool: Node = load("res://tools/oxgate_water.gd").new()
 			add_child(oxwater_tool)
 			oxwater_tool.run(self)
+		elif arg == "--waterlook":       # development tool: pictures of the open water from a low camera, which surface is which band (tools/water_look.gd, with a window and --map=base:region), then quit
+			var waterlook_tool: Node = load("res://tools/water_look.gd").new()
+			add_child(waterlook_tool)
+			waterlook_tool.run(self)
 		elif arg == "--oxarm":           # check: Oxgate's smaller arm of water as far as it is dug, played: no reef, the banks, a boat up it and back, swimmers out (tools/oxgate_arm.gd; with --map=base:region), then quit
 			var oxarm_tool: Node = load("res://tools/oxgate_arm.gd").new()
 			add_child(oxarm_tool)

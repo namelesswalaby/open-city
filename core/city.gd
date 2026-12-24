@@ -3330,6 +3330,11 @@ func _bank_sheet(verts: PackedVector3Array, k: Vector2i, level: float) -> void:
 
 ## The four uncut corners can conceal an entire finger of the reservoir.
 ## Use the very same triangles in the distant ground and in the clipped sheet.
+## The seabed plane's colour (map "seabed_color"), the colour far ground under water goes over to (FarView.under).
+func _bed_colour() -> Color:
+	return Color.from_string(str(map.get("seabed_color", "#3d4a44")), Color.DARK_SLATE_GRAY)
+
+
 func _far_bank(k: Vector2i, wet: float, sand: Color, own: Color, verts: PackedVector3Array,
 		normals: PackedVector3Array, colours: PackedColorArray, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
 	var points := _bank_points(k)
@@ -3341,7 +3346,7 @@ func _far_bank(k: Vector2i, wet: float, sand: Color, own: Color, verts: PackedVe
 			var p := points[n]
 			var dx := points[n + int(i < 20)] - points[n - int(i > 0)]
 			var dz := points[n + 21 * int(j < 20)] - points[n - 21 * int(j > 0)]
-			var colour := (sand.darkened(clampf((wet - p.y) / 4.0, 0.0, 1.0) * 0.5) if p.y < wet + 1.2 else own).srgb_to_linear()
+			var colour := (FarView.under(sand, _bed_colour(), wet, p.y) if p.y < wet + 1.2 else own).srgb_to_linear()
 			verts.append(p)
 			normals.append(dz.cross(dx).normalized())
 			colours.append(colour)
@@ -3554,7 +3559,7 @@ func _build_far_country() -> void:
 					for corner: Vector3 in top:
 						var y := corner.y
 						# colours stored in a mesh are read as light, not as paint (as far_view.gd does): unconverted, the sheet is paler than the ground it stands for
-						tints.append((sand.darkened(clampf((wet - y) / 4.0, 0.0, 1.0) * 0.5) if y < wet + 1.2 else own).srgb_to_linear())
+						tints.append((FarView.under(sand, _bed_colour(), wet, y) if y < wet + 1.2 else own).srgb_to_linear())
 					for n in 4:
 						verts.append(top[n])
 						normals.append(up)
@@ -3635,7 +3640,7 @@ func _build_far_ring(holder: Node3D, land: Color, sand: Color) -> int:
 					var tints: Array = []
 					for n in 4:
 						var y: float = (top[n] as Vector3).y
-						tints.append((sand if y < water_level + 1.2 else land).srgb_to_linear())
+						tints.append((FarView.under(sand, _bed_colour(), water_level, y) if y < water_level + 1.2 else land).srgb_to_linear())
 						verts.append(top[n])
 						colours.append(tints[n])
 					indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])

@@ -163,6 +163,8 @@ that runs on another thread). Godot frees the script engine before those, and a 
 quits while one is held aborts on the way out (exit code 134). Ask the server each step
 instead (`core/city.gd`, `_collect_routes`). `python3 tools/quit_clean.py` checks it.
 
+Ground seen through water is one colour wherever it is drawn (`FarView.under` in `core/far_view.gd`, used by `core/city.gd`'s far country and ring): sand at the shore, going over to the map's `seabed_color` by 3 m of depth. Another colour there shows as hard-edged bands across open water. `tools/water_look.gd` pictures it and checks it (`docs/testing_catalog.md`).
+
 Models and sounds are loaded from their files when the game runs (`Mods.model`,
 `Mods.sound`), not imported by the editor, so a mod's `.glb` works from a folder the editor
 has never seen.
