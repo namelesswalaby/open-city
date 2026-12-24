@@ -86420,18 +86420,20 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 - `core/city.gd`: a far square of open country an earthwork reaches into, whose real ground is under its water somewhere the corners' sheet stands over it, is drawn from the real ground on a 10 m lattice (`_far_cut_points`, `_far_cut`; `FAR_CUT_STEP`), in the far sheet's colours, with a skirt like every far square. Read from the earthworks and the heights the near ground is made from, for any earthwork: no river is named. 347 squares on `base:region`. `--far-cut-off` draws every square from its corners, as before.
 - `core/earthworks.gd`: `may_go_under(rect, level)`, a quick test from the levels' boxes before the ground is worked out.
 - `tools/far_water.gd` (`--farwater`), new: reads the far country's meshes as built, triangle by triangle, at places 10 m apart in every square an earthwork reaches into, and where the place is open water (its ground and the eight places 10 m round it 0.5 m or more under the water) the far ground drawn there must be under the water too. One verdict, FW1. In the sweep as `far_water`, its break `--far-cut-off`; its line in `docs/testing_catalog.md`.
-- `tools/haze.gd`: the `seam` verdict reads a square drawn from the real ground by its lattice's edge, not its corners (without it, `seam` failed at the quarry's sump, (7820, 5650), on a corner line the far view no longer draws). Neither stricter nor looser for any other square.
+- **A check changed: `tools/haze.gd`'s `seam` verdict.** For the 347 squares drawn from the real ground it now reads each edge as drawn, from the 10 m lattice, not as the line between its corners. That is looser there: their corner lines, which the far view no longer draws, are no longer judged (one failed, at the quarry's sump, (7820, 5650)). In return the edges that are drawn are judged. Every other far square is judged as before, neither stricter nor looser.
+- `core/earthworks.gd` is one of the files a kept square's stamp is hashed from: every kept square's stamp moves with this commit and the kept city is baked again, though `may_go_under` shapes no ground.
 
 **Verified**, on Mark, others' tests running beside:
 - `FAR_WATER`: FAIL with `--far-cut-off` (17,094 of 45,489 places dry from afar; the worst squares at (-1700, 7900), (-1900, 8100), (-4700, 10200), all 100 of 100); PASS after (0 of 45,489), twice.
 - `HAZE: PASS (8 verdicts)` after the change to `seam`: no far square's skirt short anywhere.
 - Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
-- What it costs at loading: the far country built in 13,336 ms with it and 13,557 ms without, back to back (18,183 ms in a busier run): no difference to be seen on a loaded machine. About 125,000 triangles more in the far sheet (347 squares of 200, and their skirts).
+- What it costs at loading: the far country built in 13,336 ms with it and 13,557 ms without, back to back (18,183 ms in a busier run): no difference to be seen on a loaded machine.
 - `python3 tools/check_contributing.py`: the only fault left is `tools/drawn_steps.py`, not named, which fails on main as well.
 
 **Not verified.**
-- A look: the pictures are from Metal on the Mac. In the after picture the gorge's 1 m shelf at about (-8250, 8450), now drawn from afar, flickers against the water's sheet 700 m off (the depth buffer's grain there is about half a metre). A look for the PC.
-- Frame time with the extra triangles; the middle level (kept tiles) over these squares.
+- A look: the pictures are from Metal on the Mac. In the after picture the gorge's 1 m shelf at about (-8250, 8450), now drawn from afar, flickers against the water's sheet 700 m off (the depth buffer's grain there is about half a metre). On the PC's look list.
+- **The frame cost of about 125,000 more far triangles (347 squares of 200, and their skirts) was NOT measured.** It is owed from the Windows PC: the same view before and after, twice each, at 1080p. If it costs more than 0.5 ms, the item comes back to Mark for a coarser lattice on the farthest squares.
+- The middle level (kept tiles) over these squares.
 - The listed blocks' own far land (core/far_view.gd, a 20 m lattice) is judged by FW1 too and passes; a sliver of water narrower than 30 m is not judged.
 - The quarry's benches are drawn up to 20 m off the true ground between lattice places (printed, not judged); its corners' sheet was further off.
 - A guest: the far view is built from the same map on every machine; not run.
