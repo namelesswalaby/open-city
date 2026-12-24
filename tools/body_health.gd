@@ -24,6 +24,8 @@ extends Node
 ## stands off for three seconds (still down), then by the guest: the guest is helped up. The host
 ## ends BODYHEALTH: PASS or FAIL, the guest BODYHEALTH guest: PASS or FAIL.
 ## Then each player in turn is laid open at the hip and helped up by the other: they live, and only a stump bleeds on.
+## Last: laid open by 72, then knifed by 71 with a cut that bleeds more, and not helped, the guest bleeds out by 71 (a cut is a wound of
+## its owner's, core/combat.gd, 2026-12-24).
 ## --bodyhealth-break=unshared (downed not sent to guests) must FAIL.
 ##     -- --host --bodyhealth=partner   with   -- --join=127.0.0.1 --bodyhealth=partner   beside it
 ## Two officers 1.2 m apart, one put down, on the host and as the guest sees it. The real shotgun and the shooter gone at
@@ -588,6 +590,7 @@ func _host_of_guest() -> void:
 	await _open_player(me, 1, guest, false)
 	await _open_player(guest, gid, me, true)
 	await _whose_player(guest, gid, me)
+	await _whose_knife(guest, gid, me)
 	Net.share("bodyhealth_done", true)
 	await _wait(1.0)
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -694,6 +697,33 @@ func _whose_player(who: Node3D, id: int, helper: Node3D) -> void:
 		var want := 71 if helped else 72
 		_say(up and said == [[id, want]], "two attackers, %s: the guest bleeds out by player %d (%s)" % ["helped up, only the first one's stump bleeds" if helped else "not helped, the first one's open wound bleeds the most", want, said])
 		await _wait(0.5)
+
+
+## Host: 72 lays the guest open at the hip, then 71 knifes them with a cut that bleeds more than the open wound. Not
+## helped, they bleed out by player 71: a knife's cut counts as a wound of its owner, like a limb off or an open hip
+## (it went unrecorded until 2026-12-24, so the open wound's owner was blamed for the cut's blood).
+func _whose_knife(who: Node3D, id: int, helper: Node3D) -> void:
+	var said: Array = []
+	Hooks.on("player_killed", func(info: Dictionary): said.append([int(info.get("id", 0)), int(info.get("by", 0))]))
+	var back := 0.0
+	while main.combat.is_dead(id) and back < 10.0:
+		await _wait(0.2)
+		back += 0.2
+	main.combat.heal(id)
+	await _wait(0.6)
+	helper.global_position = who.global_position + Vector3(12.0, 0.3, 0.0)
+	main.combat.health[id] = 150.0
+	said.clear()
+	_open_hip(who, 72)
+	var open_rate: float = float(main.combat._bleed.get(id, 0.0))
+	main.combat.damage(who, 1.0, 71, {"weapon": "base:knife", "bleeds": {"rate": open_rate + 10.0, "time": 30.0}})
+	main.combat.health[id] = 2.0
+	var t := 0.0
+	while t < 6.0 and said.is_empty():
+		await _wait(0.1)
+		t += 0.1
+	_say(said == [[id, 71]], "a knife's cut bleeds more than the open wound it came after: the guest bleeds out by player 71, the cutter (%s; open wound %.1f a second)" % [said, open_rate])
+	await _wait(0.5)
 
 
 ## The guest's half: see itself downed and helped up, and a downed person in the street.

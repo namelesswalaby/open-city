@@ -451,7 +451,10 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 			Hooks.emit("player_blocked", {"id": peer, "by": by, "amount": whole, "took": amount})
 	# A weapon that cuts leaves them bleeding for a while (not through a guard).
 	if info.get("bleeds") is Dictionary and not info.has("blocked"):
-		_cuts[peer] = [float(info["bleeds"].get("rate", 2.0)), _now() + float(info["bleeds"].get("time", 8.0)), by]
+		var cut_rate := float(info["bleeds"].get("rate", 2.0))
+		_cuts[peer] = [cut_rate, _now() + float(info["bleeds"].get("time", 8.0)), by]
+		BodyHealth.wound(_wounds.get_or_add(peer, []), "cut", cut_rate, by)
+		_bled_by[peer] = by
 	# A blow that floors: a player keeps their feet, but is thrown back.
 	# (Not in a vehicle: a throw there was kept until they got out, and a shell into a tank threw its
 	# driver into the sky when they came back from dying in it. walaby, 2026-12-06.)
@@ -809,8 +812,9 @@ func _physics_process(delta: float) -> void:
 		for peer in _cuts.keys():
 			if _now() >= float(_cuts[peer][1]):
 				_cuts.erase(peer)
+				BodyHealth.wound(_wounds.get_or_add(peer, []), "cut", 0.0, 0)
 			elif rate > 0.0 and not _dead.has(peer):
-				_hurt_player(peer, float(_cuts[peer][0]) * rate * 0.5, int(_cuts[peer][2]), {"bleeding": true})
+				_hurt_player(peer, float(_cuts[peer][0]) * rate * 0.5, _bleeder(peer), {"bleeding": true})
 		_regenerate(0.5)
 		_body_step(0.5)
 	for peer in _dead.keys():
