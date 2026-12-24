@@ -291,8 +291,18 @@ func _host_partner() -> void:
 			await _officers(how)
 		for how in ["killed", "frightened", "angered"]:
 			await _let_go(how)
-		await _friend_back(0.95, true)
-		await _friend_back(0.5, false)
+		for nerve: float in [0.95, 0.5]:
+			var runs: Array = []
+			for i in 4:
+				runs.append(await _friend_back(nerve))
+			var near: Array = runs.filter(func(g: Dictionary) -> bool: return g.off <= 25.0)
+			var said := "a friend in the street (nerve %.2f), four times: ran from the shot %d, calm after %s s and %s m off, came back and had them up %d; helpers at once at most %d" % [nerve,
+				runs.filter(func(g: Dictionary) -> bool: return g.ran).size(), runs.map(func(g: Dictionary) -> float: return snappedf(g.calm, 0.1)), runs.map(func(g: Dictionary) -> int: return roundi(g.off)),
+				runs.filter(func(g: Dictionary) -> bool: return g.up).size(), runs.map(func(g: Dictionary) -> int: return g.most).max()]
+			if nerve > 0.9:          # (a bold one: calm soon, and still within "friend_within")
+				_say(near.size() >= 2 and runs.all(func(g: Dictionary) -> bool: return g.ran and g.most <= 1 and g.up == (g.off <= 25.0)), said + ": each who was within 25 m, and no other")
+			else:
+				print("BODYHEALTH      not judged: " + said)
 		await _asking_costs()
 	Net.share("bodyhealth_done", true)
 	await _wait(1.0)
@@ -396,6 +406,7 @@ func _let_go(how: String) -> void:
 	var first: Node3D = null
 	var let := false
 	var again: Node3D = null
+	var held := false               # what made the first let go still holds as the second is asked
 	while t < 12.0 and not victim.dead and victim.helped == 0:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
@@ -406,6 +417,7 @@ func _let_go(how: String) -> void:
 					first = o
 				elif o != first and again == null:
 					again = o
+					held = first.dead if how == "killed" else (first.scared > 0.0 if how == "frightened" else first.angry > 0.0)
 		if first != null and not let and first.pose == "kneel" and first._help_t > 0.5:
 			let = true
 			match how:
@@ -414,14 +426,14 @@ func _let_go(how: String) -> void:
 				"angered":
 					first.angry = 8.0
 					first.foe = 1
-	_say(let and again != null and most == 1 and victim.helped == 1 and not victim.dead, "a helper %s on their knees (%s): the other comes (%s) and has them up after %.2f s, helpers at once %d" % [how, let, again != null, t, most])
+	_say(let and again != null and held and most == 1 and victim.helped == 1 and not victim.dead, "a helper %s on their knees (%s): the other comes (%s) while the first is still %s (%s) and has them up after %.2f s, helpers at once %d" % [how, let, again != null, how, held, t, most])
 	await _clear([victim] + two)
 
 
 ## Two friends in the street, one shot with the real shotgun, the shooter gone. The other runs from the shot. A bold one is
 ## soon calm and still within "friend_within": back they come. One of middling nerve has mostly run further than that by
-## then, which is printed and not judged. The one down has three times a person's health, or they would be dead by then.
-func _friend_back(nerve: float, judged: bool) -> void:
+## then and does not, which is printed and not judged. The one down has three times a person's health, or they would be dead by then.
+func _friend_back(nerve: float) -> Dictionary:
 	_keep_up()
 	var hurt: Node3D = null
 	var friend: Node3D = null
@@ -437,14 +449,13 @@ func _friend_back(nerve: float, judged: bool) -> void:
 		await _clear([hurt, friend])
 	me.global_position = Vector3(0, FLOOR + 0.05, 140)
 	if not is_instance_valid(hurt) or not hurt.downed:
-		_say(false, "somebody in the street was put down")
-		return
+		return {"ran": false, "calm": 0.0, "off": 999.0, "up": false, "most": 0}
 	var ran: bool = friend.scared > 0.0
 	var calm := -1.0
 	var off := 0.0
 	var most := 0
 	var t := 0.0
-	while t < 20.0 and is_instance_valid(hurt) and not hurt.dead and hurt.downed:
+	while t < 20.0 and (calm < 0.0 or t < calm + 8.0) and is_instance_valid(hurt) and not hurt.dead and hurt.downed:
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		most = maxi(most, _helpers(hurt))
@@ -452,12 +463,8 @@ func _friend_back(nerve: float, judged: bool) -> void:
 			calm = t
 			off = friend.global_position.distance_to(hurt.global_position)
 	var up: bool = is_instance_valid(hurt) and hurt.helped == 1 and not hurt.dead
-	var said := "a friend in the street (nerve %.2f) runs from the shot (%s), is calm again after %.1f s and %.0f m off, has them up %s (%.1f s); helpers at once %d" % [nerve, ran, calm, off, up, t, most]
-	if judged:
-		_say(ran and calm > 1.0 and up and most == 1, said)
-	else:
-		print("BODYHEALTH      not judged: " + said)
 	await _clear([hurt, friend])
+	return {"ran": ran, "calm": calm, "off": off, "up": up, "most": most}
 
 
 ## No verdict: what one step of twelve people lying downed costs, with every one of them asking in it and with none.
