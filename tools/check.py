@@ -100,8 +100,8 @@ class Job:
         try:       # only the copies this run started, by their own process group
             if hasattr(os, "killpg"):
                 os.killpg(p.pid, signal.SIGKILL)
-            else:  # Windows has no process groups here: the copy itself, by its own handle (item 296: it hung on p.wait())
-                p.kill()
+            else:  # Windows has no process groups here: the copy and what it started, by its own process id (item 296: it hung on p.wait())
+                subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True, timeout=30)
         except Exception:
             pass
 
@@ -143,7 +143,7 @@ def run(names, cfg, broken=(), jobs=1, even_off=False, window=None, gd=None, out
     known = {c["name"]: c for c in sweep.load_checks(cfg)}
     bad = [n for n in names if n not in known]
     if bad:
-        print("CHECKS: FAIL (not in %s: %s; `tools/check.sh list` names them all)" % (os.path.relpath(cfg, CHECKOUT), ", ".join(bad)))
+        print("CHECKS: FAIL (not in %s: %s; `tools/check.sh list` names them all)" % (shown(cfg), ", ".join(bad)))
         return 1
     if not names:
         print("CHECKS: FAIL (no check named)")
@@ -191,7 +191,7 @@ def run(names, cfg, broken=(), jobs=1, even_off=False, window=None, gd=None, out
                 failed.append(j.c["name"])
                 for l in lines[-TAIL:]:
                     print("      " + scrub(l, gd)[:200])
-                print("      log: " + os.path.relpath(j.path, CHECKOUT) + (" (and .guest.log)" if j.g else ""))
+                print("      log: " + shown(j.path) + (" (and .guest.log)" if j.g else ""))
         time.sleep(0.2)
     if out is None:
         prune()
@@ -210,6 +210,15 @@ def listing(cfg):
 
 
 # ---------------------------------------------------------------- the selftest
+
+def shown(path):
+    """A log's path as it is printed: from the checkout when it is on the checkout's drive, whole when it is not (Windows:
+    a log on G: from a checkout on I: made relpath raise and the run stop)."""
+    try:
+        return os.path.relpath(path, CHECKOUT)
+    except ValueError:
+        return path
+
 
 def selftest():
     """Runs fake checks (small Python scripts, no Godot) through run() and reads what it prints."""

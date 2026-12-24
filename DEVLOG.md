@@ -90200,6 +90200,22 @@ Tools only: no new version.
 
 **Backlog.** 3n, 5n and 6s, with the check's mend. The six with homes and the church, on a decision.
 
+## Windows 779 (2026-12-24 04:55): the sweep stops a timed-out copy on Windows, and the check runner prints a log on another drive
+
+*Written by Claude, on the PC.*
+
+**What changed.**
+- `tools/sweep.py`: a check that runs past its time is stopped by its own process group on a Mac; on Windows there are no process groups and no SIGKILL, so `os.killpg` raised, the error was swallowed, and the copy ran on to its own end, holding its slot. It is now stopped on Windows by its own process id and what it started (`taskkill /PID /T /F`), never by a program's name. `nice` is used only where one is on the PATH.
+- `tools/check.py`: its Windows stop now takes the copy's tree too (it took the copy alone). It printed each log's path from the checkout with `relpath`, which raises when the log is on another drive (a checkout on I:, logs on G:), and the run stopped: it now prints such a path whole.
+
+**Verified.**
+- The old state failing: the sweep's selftest on main as it was SWEEP: FAIL : a timed-out run is stopped (run d1b2787586, the sweep's selftest on main before this change).
+- After, on this tree: the sweep's selftest SWEEP: PASS (run 66131e804a); the check runner's selftest CHECKSH: PASS (18 of 18) (run 1c9309d32e).
+
+**Not verified.** A real game copy stopped at its limit by the sweep on Windows (the selftest's slow run is a Python sleep). The Mac's run of the two selftests (its behaviour is unchanged there).
+
+**Version.** 0.1.1024 (tools only, not advanced).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

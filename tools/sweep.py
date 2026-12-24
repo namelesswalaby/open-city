@@ -297,7 +297,7 @@ class Run:
         host, guest = command(c, wt, port, gd, broken)
         self.f.write("$ " + " ".join(host).replace(wt, ".test/wt_sweep").replace(gd, "godot") + "\n")   # no folder of this machine in a tail that may be posted
         self.f.flush()
-        nice = ["nice", "-n", "19"]
+        nice = ["nice", "-n", "19"] if shutil.which("nice") else []   # (no nice on a Windows PATH outside Git's shell)
         env = dict(os.environ, **c.get("break_env", {})) if broken else None   # a selftest's break is a variable (OC_X_BREAK=1)
         self.p = subprocess.Popen(nice + program(host), cwd=wt, stdout=self.f, stderr=subprocess.STDOUT, start_new_session=True, env=env)
         self.g = None
@@ -308,9 +308,13 @@ class Run:
             self.g = subprocess.Popen(nice + guest, cwd=wt, stdout=self.gf, stderr=subprocess.STDOUT, start_new_session=True)
 
     def stop(self, p):
-        # only the copies this sweep started, by their own process group
+        # only the copies this sweep started: by their own process group, or on Windows (no process groups, no SIGKILL:
+        # os.killpg raised, was swallowed, and a timed-out copy ran on to its end) by their own process id and its tree
         try:
-            os.killpg(p.pid, signal.SIGKILL)
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/PID", str(p.pid), "/T", "/F"], capture_output=True, timeout=30)
+            else:
+                os.killpg(p.pid, signal.SIGKILL)
         except Exception:
             pass
 
