@@ -88419,6 +88419,27 @@ would also cover a change to the scripts that shape a square, which this one doe
 
 **Not verified.** On Windows: how a run is stopped there at its time limit was written and not tried. No other machine has used `run` yet.
 
+## Iteration 1121 (2026-12-24 00:33): the lake's check also looks along the open country's land edges for water painted as land, and all of it is roads
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.992 (a check only: the version is not advanced, the game and the map are as they were)
+
+**What a player sees.** Nothing. This closes the question Sherry's lead put after Iteration 1096: whether the open country's all-land fill in `core/map_view.gd` (line 261) spills a dot of land into a wet neighbour to its west or north.
+
+**What the check is.** `tools/oxgate_water.gd`, `_map_spill()` (W4m spill, called from the same place as W4m fine): all 38,481 all-land open squares of the whole map, the 8 m of their west and north neighbours along the shared edge, every 2 m (15,311,800 places), true wet or dry against the painted map. Places within one painted pixel of the ground's own waterline are left out, as in W4m; so are places within a road's painted width of its line (the way's half width, or the street's, plus two dots and a metre), because a road painted over water is right. Ground's wanted verdict count is 8 (one more, the new check); the pass still needs every verdict ok.
+
+**What it found.** First run, on main as it was: 278 wet places painted as land, all at x -10000 to -8000, z 6000 to 8000, the first at (-8751, 6344). They were decks: (-8751, 6344) is 6 m from `row_4_1`, on a deck along z 6350 over the big river, and `row_6_1` runs on a deck at z 9550. With the road widths left out, the same 278 are the ones set aside as roads, and 0 wet and 0 dry are left. **Line 261 shows no fault anywhere on this map.** Changing it to `_fill_near` did not remove the 278 and added 812 dry places painted as water, so it is left as it is.
+
+**Verified.**
+- The check on this tree: OXGATE_WATER_GAME: PASS (run on main a221e2e28)
+- The made fault `--oxwater-spillwet` (the first wet place away from every road, 6 m of it painted as land): OXGATE_WATER_GAME: FAIL (1 failed, 8 of 8 verdicts)
+- The load check, `--dump=8`, after `godot --headless --path . --import`: `LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1`, exit 0, no ERROR or Parse Error in its log.
+
+**Not verified.** The whole `--oxwater` on this tree (the boat, swimmers, climbs and car are not touched by this change). The lines 278 and 315 of `core/map_view.gd` round outward too, inside one square's shore: noted, not chased. Codex's review is owed after Saturday's reset.
+
+**Backlog.** The same check for the open country's squares that are partly wet (the shore branch), if anyone sees a painted shore off.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

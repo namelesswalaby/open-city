@@ -588,6 +588,96 @@ func _map_fine(cs: float, mv, sea: Color, px_m: float) -> void:
 			step, cells, looked, edge_n, wet_dry, "" if wet_dry == 0 else " (the last at (%.0f, %.0f))" % [wet_dry_at.x, wet_dry_at.y], dry_wet, "" if dry_wet == 0 else " (the last at (%.0f, %.0f))" % [dry_wet_at.x, dry_wet_at.y]])
 
 
+# ---- W4m, spill: the open country's all-land fill rounds outward, so it can spill a dot west and north (Sherry's lead, on Iteration 1096) ----
+# Every all-land open square of the whole map; the 8 m of its west and north neighbours along the shared edge, every 2 m, against the painted map.
+func _map_spill(cs: float, mv, sea: Color, px_m: float) -> void:
+	if mv == null or mv.image == null:
+		return
+	var step := 2.0
+	var squares := 0
+	var looked := 0
+	var wet_dry := 0
+	var dry_wet := 0
+	var first := Vector2.ZERO
+	var edge_n := 0
+	var by_area := {}
+	var faulted := 0
+	var near_road := 0
+	# the roads' own lines and painted half widths (core/map_view.gd: a way is a stroke of its width, a street a ROAD_HALF square), plus the edge and a dot: a road painted over water is not a wrong place
+	var lines: Array = []
+	for seg in city.road_segments():
+		var way = city.way_of(seg[0], seg[1])
+		var half: float = (maxf(float(way["width"]) * 0.5, px_m) if way != null else city.ROAD_HALF) + px_m * 2.0 + 1.0
+		var pa: Vector2 = city.corner_flat(seg[0]) if way != null else Vector2(city.corner_pos(seg[0]).x, city.corner_pos(seg[0]).z)
+		var pb: Vector2 = city.corner_flat(seg[1]) if way != null else Vector2(city.corner_pos(seg[1]).x, city.corner_pos(seg[1]).z)
+		lines.append([pa, pb, half])
+	for j in range(city.lo.y, city.hi.y + 1):
+		for i in range(city.lo.x, city.hi.x + 1):
+			var k := Vector2i(i, j)
+			if city.cells.has(k) or not city.in_map(k) or city._lake_banks.has(k):
+				continue
+			var water: float = city.water_of(k)
+			if minf(minf(city.corner_height(k), city.corner_height(k + Vector2i(1, 0))), minf(city.corner_height(k + Vector2i(0, 1)), city.corner_height(k + Vector2i(1, 1)))) <= water:
+				continue
+			squares += 1
+			var x0 := (i - 0.5) * cs
+			var z0 := (j - 0.5) * cs
+			for side in 2:
+				var nk := k + (Vector2i(-1, 0) if side == 0 else Vector2i(0, -1))
+				if not city.in_map(nk) or (city.cells.has(nk) and false):
+					continue
+				var nw: float = city.water_of(nk)
+				for t in int(cs / step):
+					for d in 4:
+						var x := x0 - 1.0 - d * step if side == 0 else x0 + t * step
+						var z := z0 + t * step if side == 0 else z0 - 1.0 - d * step
+						var true_wet := _h(x, z) < nw
+						if faulted == 0 and true_wet and "--oxwater-spillwet" in OS.get_cmdline_user_args() and mv.colour_at(x, z).is_equal_approx(sea):
+							var clear := true
+							for ln in lines:
+								if Geometry2D.get_closest_point_to_segment(Vector2(x, z), ln[0], ln[1]).distance_to(Vector2(x, z)) <= float(ln[2]) + 20.0:
+									clear = false
+									break
+							if clear:      # a made fault: the first wet place away from every road, 6 m square, painted as land
+								faulted = 1
+								print("OXWATER W4m spill: a made fault, 6 m of water painted as land at (%.0f, %.0f)" % [x, z])
+								var q: Vector2 = mv.to_picture(x - 3.0, z - 3.0)
+								for dz in 7:
+									for dx in 7:
+										mv.image.set_pixel(clampi(int(q.x) + dx, 0, mv.image.get_width() - 1), clampi(int(q.y) + dz, 0, mv.image.get_height() - 1), Color(0.55, 0.45, 0.3))
+						var col: Color = mv.colour_at(x, z)
+						var map_wet := absf(col.r - sea.r) + absf(col.g - sea.g) + absf(col.b - sea.b) < 0.03
+						looked += 1
+						if true_wet == map_wet:
+							continue
+						var edge := false
+						for q in 16:
+							var dir := Vector2.from_angle(q * TAU / 16.0) * px_m
+							for part in [0.25, 0.5, 0.75, 1.0]:
+								if (_h(x + dir.x * part, z + dir.y * part) < nw) != true_wet:
+									edge = true
+						if not edge:
+							for ln in lines:
+								if Geometry2D.get_closest_point_to_segment(Vector2(x, z), ln[0], ln[1]).distance_to(Vector2(x, z)) <= float(ln[2]):
+									near_road += 1
+									edge = true
+									break
+						if edge:
+							edge_n += 1
+						elif true_wet:
+							wet_dry += 1
+							if wet_dry == 1:
+								first = Vector2(x, z)
+							var key := "x %d, z %d" % [floori(x / 2000.0) * 2000, floori(z / 2000.0) * 2000]
+							by_area[key] = int(by_area.get(key, 0)) + 1
+						else:
+							dry_wet += 1
+	if wet_dry > 0:
+		print("OXWATER W4m spill (diagnostic): the first wet-painted-as-land place (%.0f, %.0f); per 2 km: %s" % [first.x, first.y, str(by_area)])
+	_say(wet_dry == 0 and dry_wet == 0 and squares > 0,
+		"W4m spill: %d all-land open squares of the whole map, the 8 m of their west and north neighbours every 2 m (%d places; %d left out as the painting's own edge or a road's painted width, %d of them the road's): %d wet places painted as land, %d dry places painted as water" % [squares, looked, edge_n, near_road, wet_dry, dry_wet])
+
+
 # ---- W4: the far view and the corner map --------------------------------------------------------------------------------
 func _far_and_map() -> void:
 	var cs: float = city.cell_size
@@ -669,6 +759,7 @@ func _far_and_map() -> void:
 	if wet_map_dry > 0 or map_wet_dry > 0:
 		print("OXWATER W4m the places beyond the pixel: wet painted as land, the farthest %.1f m from the line (the last at (%.0f, %.0f)); dry painted as water, the farthest %.1f m inside it" % [map_far_off, map_dry_land_at.x, map_dry_land_at.y, map_wet_dry_most])
 	_map_fine(cs, mv, sea, px_m)
+	_map_spill(cs, mv, sea, px_m)
 	if wet_far_dry > 0 or wet_map_dry > 0:
 		print("OXWATER (not judged) %.0f%% of the wet places are land on the corner map and %.0f%% in the far view's corners" % [100.0 * wet_map_dry / maxf(wet_n, 1), 100.0 * wet_far_dry / maxf(wet_n, 1)])
 
@@ -1188,7 +1279,7 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	var args := OS.get_cmdline_user_args()
-	var want := 7 if "--oxwater-only=ground" in args else (7 if "--oxwater-only=car" in args or "--oxwater-only=west" in args else 12)
+	var want := 8 if "--oxwater-only=ground" in args else (7 if "--oxwater-only=car" in args or "--oxwater-only=west" in args else 12)
 	print("OXGATE_WATER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)
