@@ -58,6 +58,7 @@ import json
 import math
 import os
 import re
+import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -334,13 +335,29 @@ DARK = ast.literal_eval(re.search(r"^DARK = (\(.*?\))", open(os.path.join(HERE, 
 
 
 def roles(g):
+    """The record's "roles": the build's palette, not what this model has (tools/check_model_parts.py). Only for the line phantom() says."""
     f = os.path.join(ART, g + ".json")
     return json.load(open(f, encoding="utf-8"))["roles"] if os.path.exists(f) else []
 
 
+def materials(g):
+    """The built model's own materials, from its .glb (the model is the truth: Emmett, 2026-12-23). None when there is no model there."""
+    f = os.path.join(HERE, "..", "mods", "base", "models", g + ".glb")
+    if not os.path.isfile(f):
+        return None
+    with open(f, "rb") as h:
+        head = h.read(20)
+        return [m.get("name") for m in json.loads(h.read(struct.unpack("<I", head[12:16])[0])).get("materials", [])]
+
+
+def phantom(g):
+    """A model whose record lists glass that the model has not got: left unlit, and said so."""
+    return "glass" in roles(g) and "glass" not in (materials(g) or [])
+
+
 def lights(g):
-    """A model with window glass (its "glass" part, art/data/<model>.json) that somebody is in at night."""
-    return "glass" in roles(g) and not any(k in g for k in DARK)
+    """A model with window glass (a "glass" material in its built .glb) that somebody is in at night."""
+    return "glass" in (materials(g) or []) and not any(k in g for k in DARK)
 
 
 def unlit(text):
@@ -353,7 +370,7 @@ def unlit(text):
         if not path.startswith("Buildings/") or lit.get(g, {}).get("lit", {}).get("windows") or not lights(g):
             continue
         mine = [q for q in re.split(r"\n(?=\[)", text) if 'parent="%s"' % path in q and 'ExtResource("night_glass")' in q]
-        if not any((re.search(r'^role = "([^"]+)"', q, re.M) or [None, "glass"])[1] in roles(g) for q in mine):
+        if not any((re.search(r'^role = "([^"]+)"', q, re.M) or [None, "glass"])[1] in (materials(g) or []) for q in mine):
             out.append("%s (%s)" % (path, g))
     return out
 
@@ -399,6 +416,9 @@ def check():
         print("  the %s side: buildings in %d of its %d squares: %s" % ({"n": "north", "e": "east", "s": "south", "w": "west"}[side], len(built), len(line), "broken up" if ragged else "ONE ROW"))
         ok = ok and ragged
     ok = ok and not twice
+    for g in sorted({MODELS[m[1]][0] for S in EDGE.values() for m in S["models"]}):
+        if phantom(g):
+            print("  %s: its record lists glass and the model has no glass material: left unlit" % g)
     # no edge square is a square the town's own drawings built (tools/plan_oxgate_crossroads.py leaves the edge out of
     # its "no block standing there" rule on the strength of this)
     import make_oxgate_crossroads

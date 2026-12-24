@@ -87058,6 +87058,20 @@ faces and the small gaps.
 
 **Backlog.** Nothing new.
 
+
+
+## Iteration 1080 (2026-12-23 21:31): The Oxgate edge generator lights a model's glass by the model's own materials, not the record's palette
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** In `tools/make_oxgate_edge.py`, `lights()` and `unlit()` now read the built model's materials from its `.glb` (`materials()`), not `art/data/<model>.json`'s `roles`, which is the build's palette (Emmett's ruling: the model is the truth; Iteration 1050's check counts 90 records that list glass the model lacks). A model whose record lists glass and whose model has none is left unlit, and `check()` prints a line saying so (`phantom()`). The hospital maker's lights are Wren's and are not touched.
+
+**Verified.** The 26 scenes are unchanged: `python3 tools/make_oxgate_edge.py` prints `OXGATE_EDGE: PASS (26 squares)`, `git status` shows no block file changed, and none of today's models is a phantom (0 "left unlit" lines). Made fault: `oxgate_gullys` (record lists glass, model has none) placed in a square in memory: `lights()` is False, and the run prints `oxgate_gullys: its record lists glass and the model has no glass material: left unlit` (that run also FAILs, only because the model was placed overlapping another; nothing was written).
+
+**Not verified.** The Windows look at night; the load check was not rerun (tools only, no game file changed).
+
+**Backlog**, after this:
+- The hospital maker's lights read materials too (Wren's).
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
