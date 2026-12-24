@@ -86554,6 +86554,20 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** None.
 
+## Iteration 1049 (2026-12-23 20:48): the strip_2w doors 4, 5 and 6: the earlier walk was wrong, and the guest check passes on the tidied doors
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only: a correction, and the guest check run on the tidied doors file (Iteration 1048).
+
+**The correction.** Iteration 1047 said a real player walks through `oxgate_strip_2w` Anchor doors 4, 5 and 6 in under half a second, and Iteration 1048 then dropped them as "inside a wall, never doors". Both were not true together; the walk was the wrong one. Walked again with the player's own body on the old doors file: the outside end of each door lies inside a solid, so the body, put there, is pushed 0.8 to 1.0 m along the door's own way, and the 0.3 s was the rest of a 1.2 m walk from where it was pushed to. Put 1.2 m further back, the body is lifted 0.8 to 1.0 m (to y 32.3 to 32.5 over a floor at 31.55) and climbs over a solid of that height: a ledge in the gallery's front, not a doorway, and the capsule query's "meets `solid`" at those doors was right. Doors 4, 5 and 6 stay out. Doors 0, 3 and 8 stop the same body at the stucco 1.5 m in, as before. The rule of Iteration 1048 stands.
+
+**Verified.** `--oxtownguest` on the tidied `tools/oxgate_town_doors.json`, two copies: `OXTOWNGUEST: PASS`, 46 `ok` lines, `D1 466 doors: the same place and the same answer on both, 461 open on the guest, 5 shut on both` (it was 472 doors and 11 shut: the six strip_2w doors are gone, the other five shut are `strip_1e` Anchor 0, `strip_4e` Anchor 1 and `clinic_a1` 1, 3 and 4, not looked at again here). The three lots drove as before.
+
+**Not verified.** The made faults of the guest check were not rerun (the doors file is only read by D1 and D2; the four walked doors are in other blocks).
+
+**Backlog.** None.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
