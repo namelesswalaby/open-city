@@ -23,6 +23,7 @@ extends Node
 ## downed (its trigger refused, its pace a crawl), and a downed person in the street. The host
 ## stands off for three seconds (still down), then by the guest: the guest is helped up. The host
 ## ends BODYHEALTH: PASS or FAIL, the guest BODYHEALTH guest: PASS or FAIL.
+## Then each player in turn is laid open at the hip and helped up by the other: they live, and only a stump bleeds on.
 ## --bodyhealth-break=unshared (downed not sent to guests) must FAIL.
 
 const FLOOR := 340.0
@@ -304,9 +305,56 @@ func _host_of_guest() -> void:
 	await _wait(4.0)
 	_say(treated and is_instance_valid(lying) and not lying.downed and not lying.dead and is_equal_approx(lying.health, aided_health),
 		"the host still sees the aided NPC up and alive at %.2f health" % aided_health)
+	# Players laid open, the guest and then the host, each helped up by the other.
+	await _open_player(guest, gid, me, false)
+	await _open_player(me, 1, guest, false)
+	await _open_player(guest, gid, me, true)
+	Net.share("bodyhealth_done", true)
+	await _wait(1.0)
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(1.0)
 	main.quit_quietly()
+
+
+## Host: one player is laid open at the hip (and has a forearm off, with `stump`) and cut with a knife, the other
+## stands by and helps them up. The open wound and the cut must stop with that; the stump must not.
+func _open_player(who: Node3D, id: int, helper: Node3D, stump: bool) -> void:
+	var said := "%s laid open%s, helped by %s" % ["the host" if id == 1 else "the guest", " with a forearm off" if stump else "", "the guest" if id == 1 else "the host"]
+	main.combat.heal(id)
+	await _wait(0.6)
+	if helper == me:
+		me.global_position = who.global_position + Vector3(1.0, 0.3, 0.0)
+	else:
+		helper.teleport.rpc_id(int(helper.peer_id), who.global_position + Vector3(1.0, 0.3, 0.0))
+	await _wait(0.6)
+	if stump:
+		_shoot(who, "forearm_r", 20.0)
+	var limb: float = float(main.combat._bleed.get(id, 0.0))
+	_open_hip(who)
+	main.combat.damage(who, 1.0, 0, {"weapon": "base:knife", "bleeds": {"rate": 2.0, "time": 20.0}})
+	var rate: float = float(main.combat._bleed.get(id, 0.0))
+	var down: bool = main.combat.is_downed(id) and who.figure.opened.has("hips")
+	var had: int = main.combat.helps
+	var t := 0.0
+	while t < 5.0 and main.combat.helps == had and not main.combat.is_dead(id):
+		await _wait(0.1)
+		t += 0.1
+	var up: bool = main.combat.helps == had + 1 and not main.combat.is_dead(id)
+	_say(down and up and rate > limb and (limb > 0.0) == stump, "%s: down %s, bleeding %.1f a second (%.1f of it the stump's), up after %.1f s %s" % [said, down, rate, limb, t, up])
+	var hp: float = main.combat.health_of(id)
+	var after: float = float(main.combat._bleed.get(id, 0.0))
+	var least := hp
+	var died := false
+	t = 0.0
+	while t < (2.0 if stump else 5.0):
+		await _wait(0.1)
+		t += 0.1
+		died = died or main.combat.is_dead(id)
+		least = minf(least, main.combat.health_of(id))
+	if stump:
+		_say(up and not died and is_equal_approx(after, limb) and least < hp - 1.0, "...the stump goes on bleeding: %.1f a second, %.1f health to %.1f in 2 s" % [after, hp, least])
+	else:
+		_say(up and not died and after == 0.0 and least >= hp - 0.01, "...and lives: %.1f health when helped, %.1f at the least in the 5 s after, bleeding %.1f a second, dead %s" % [hp, least, after, died])
 
 
 ## The guest's half: see itself downed and helped up, and a downed person in the street.
@@ -347,12 +395,22 @@ func _guest() -> void:
 			break
 		await _wait(0.1)
 		t += 0.1
+	var opened := false
+	var died := false
 	await _wait(0.5)
 	var upright := absf(me.body_mesh.position.y - 0.9) < 0.05 and absf(me.body_mesh.rotation.x) < 0.05
 	print("BODYHEALTH guest: down at ground level ", grounded, ", upright on recovery ", upright)
 	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and saw_npc_recovered and up_after and grounded and upright
 	print("BODYHEALTH guest: saw the aided NPC down %s and back up alive %s" % [saw_npc, saw_npc_recovered])
 	print("BODYHEALTH guest: saw itself down %s, its trigger refused %s, its pace %.2f m/s, a downed person seen %s, helped up %s" % [saw_down, refused, crawl, saw_npc, up_after])
+	t = 0.0
+	while not Net.shared.get("bodyhealth_done", false) and t < 60.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		opened = opened or main.combat.is_downed(own)
+		died = died or main.combat.is_dead(own)
+		await _wait(0.1)
+		t += 0.1
+	print("BODYHEALTH guest: laid open, it saw itself down again %s, and dead %s" % [opened, died])
+	ok = ok and opened and not died
 	print("BODYHEALTH guest: %s" % ("PASS" if ok else "FAIL"))
 	await _wait(3.0)
 	get_tree().quit()
