@@ -86962,6 +86962,28 @@ Not a mend of the engine, and another sliver could be elsewhere on the lines bet
 
 **Backlog.** W3 (`BUILT = 3`: the river from the split to the map's west edge, `col_-6_1` at (-9650, 5584) as a deck, the plan's `RING` made two lines).
 
+## Iteration 1075 (2026-12-23 21:27): the college shops: the pizza place's flue and the cap on the bookshop's fin are solid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.959
+
+**What a player sees.** The flue on the pizza place's roof stops you, and you can stand on its cap. Before, you walked through the 2.4 m of it that show above the roof. The cap on top of the bookshop's fin holds you as well, 13 cm higher than before.
+
+**What changed.** Found by Codex (its review of Iteration 1028); the flue is older than that landing.
+- `art/oxgate_college_shops.py`: the flue has a solid of its own shape, shaft, collar and cap, and the fin's cap is solid. 1766 solid triangles, before 1692. Drawn: the same. The solid moved, not the look.
+- `tools/roof_pieces.json` names both.
+
+**Verified.**
+- `check_roof_solids.py`: on the model before, both pieces fail. Now both pass, 3% of 3923 places are off, and `--prove` misses each when it is taken out.
+- `helland` on college_a4: 65 drawn tops, every flat one has its solid; every corner within 1 cm, 0.3 degrees from level.
+- That `helland` was one run with this evening's six roofs in together: 16 landings judged, 2 failed. Neither is one of these: the shops and oxgate_strip_7e, where the check chose a place that is not flat.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A person walking at the flue in the game. A picture is owed by the PC. Windows, a window, a guest.
+
+**Backlog.** The round canopy along the bookshop's front and its thin coping still have no solid.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

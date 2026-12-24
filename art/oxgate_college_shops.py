@@ -112,7 +112,7 @@ def bookshop(b):
     b.box((-11.6, 4.33, z1 + 0.1), (7.6, 0.72, 0.1), "sign_panel")
     # the fin
     b.box((-16.9, 6.55, z1 - 0.3), (0.5, 6.1, 1.7), "tile_plain", solid=True)
-    b.box((-16.9, 9.66, z1 - 0.3), (0.62, 0.14, 1.84), "chrome")
+    b.box((-16.9, 9.66, z1 - 0.3), (0.62, 0.14, 1.84), "chrome", solid=True)
     for s in (-1, 1):
         b.box((-16.9 + s * 0.28, 7.0, z1 - 0.3), (0.06, 3.6, 1.1), "sign_panel")
     roof = [(x1 - T, z1 - T)] + ring(R - T) + [(x0 + T, z0 + T), (x1 - T, z0 + T)]
@@ -194,7 +194,9 @@ def pizza(b):
     b.box((x1 + 0.64, CH - 0.02, (z0 + z1) / 2 + 0.2), (0.14, 0.24, z1 - z0 + 1.2), "red")
     b.box((17.4, CH + 1.15, z1 + 0.62), (6.0, 1.5, 0.12), "sign_panel")
     b.box((17.4, CH + 1.15, z1 + 0.34), (6.3, 1.8, 0.5), "red", solid=True)
-    b.drum((11.0, -4.8), [(CH + 1.8, 0.42), (CH + 4.4, 0.42), (CH + 4.45, 0.62), (CH + 4.75, 0.62), (CH + 5.0, 0.0)], 8, "steel")
+    flue = [(CH + 1.8, 0.42), (CH + 4.4, 0.42), (CH + 4.45, 0.62), (CH + 4.75, 0.62), (CH + 5.0, 0.0)]
+    b.drum((11.0, -4.8), flue, 8, "steel")
+    b.solid.lathe((11.0, 4.8), flue, 8, b.first)               # solid as drawn, cap and all
     b.box((18.6, CH + 3.0, -2.0), (1.8, 1.0, 1.4), "steel", solid=True)
     # inside: the counter, the oven, booths under the windows, tables
     b.wall("x", -2.2, 11.4, x1 - T, CH, "plaster", gaps=[(13.0, 1.2, Y0, 2.3), (19.4, 1.0, Y0, 2.2)], bottom=Y0)

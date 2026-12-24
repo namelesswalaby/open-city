@@ -140,7 +140,9 @@
    "the bookshop's skylight, frame": [-11.83, 5.25, 1.93],
    "the copy shop's kerb, front": [0.17, 4.94, 8.24],
    "the copy shop's kerb, back": [0.17, 4.94, -8.66],
-   "the copy shop's kerb, side": [7.04, 4.93, -0.61]
+   "the copy shop's kerb, side": [7.04, 4.93, -0.61],
+   "the pizza place's flue": [11.2, 8.19, -4.6],
+   "the cap on the bookshop's fin": [-16.9, 9.73, 9.9]
   }},
  {"models": ["kit_shopfront_wide_painted", "kit_shopfront_wide_painted_glass", "kit_shopfront_wide_20_painted", "kit_shopfront_wide_20_painted_glass", "kit_shopfront_wide_25_painted", "kit_shopfront_wide_25_painted_glass"],
   "pieces": {
