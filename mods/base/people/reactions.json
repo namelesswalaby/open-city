@@ -39,6 +39,13 @@
         { "do": "rout", "nerve_below": 0.5, "secs": [6, 10], "calls": true },
         { "do": "hold" }
       ]
+    },
+    "thing_knocked": {
+      "within": 15, "sight": true,
+      "answers": [
+        { "do": "back_off", "nerve_below": 0.45, "secs": [1.5, 3] },
+        { "do": "look", "secs": [2, 4] }
+      ]
     }
   }
 }

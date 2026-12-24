@@ -5,6 +5,7 @@ extends Node3D
 const Player := preload("res://core/player.gd")
 const FadeIn := preload("res://core/fade_in.gd")
 const Prop := preload("res://core/prop.gd")
+const Knock := preload("res://core/knock.gd")
 const Vehicle := preload("res://core/vehicle.gd")
 const Npc := preload("res://core/npc.gd")
 const MapBuilder := preload("res://core/map_builder.gd")
@@ -375,6 +376,11 @@ func _ready() -> void:
 	home_bed.name = "HomeBed"                # (the same path on every machine, for its RPCs)
 	add_child(home_bed)
 	home_bed.setup(self)
+	Knock.add_props()                        # a hidden loose prop for each street thing a car can knock down (core/knock.gd)
+	city.knock = Knock.new()
+	city.knock.name = "Knock"
+	add_child(city.knock)
+	city.knock.setup(self, city)
 	seats = Seats.new()                      # sitting (objects job 2): the shared table of who sits where (core/seats.gd)
 	seats.name = "Seats"                     # (the same path on every machine, for its RPCs)
 	add_child(seats)
@@ -470,7 +476,7 @@ func _ready() -> void:
 			Net.no_capture = true
 		elif arg == "--bigriver":
 			Net.no_capture = true
-		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
+		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg.begins_with("--knock") or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--pistolaim") or arg.begins_with("--launcheraim"):
 			Net.no_capture = true
@@ -1477,6 +1483,10 @@ func _ready() -> void:
 			var monument_tool: Node = load("res://tools/monument.gd").new()
 			add_child(monument_tool)
 			monument_tool.run(self)
+		elif arg == "--knock" or arg == "--knock=guest":      # development tool: a car knocks a street thing loose (tools/knock.gd), then quit
+			var knock_tool: Node = load("res://tools/knock.gd").new()
+			add_child(knock_tool)
+			knock_tool.run(self)
 		elif arg == "--fences":          # development tool: wooden fences break under shots, blows, a blast and a fast car (tools/fences.gd), then quit
 			var fences: Node = load("res://tools/fences.gd").new()
 			add_child(fences)

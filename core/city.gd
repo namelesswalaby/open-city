@@ -224,6 +224,7 @@ var lines_box_off := OS.get_cmdline_user_args().has("--lines-break=box")   # mad
 var fault_keptback := OS.get_cmdline_user_args().has("--keptback-break")   # made fault: a square's file never asked for in play (tools/kept_back.gd must FAIL)
 var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle")   # made fault (item 420): the idle bake's squares tallied with the loader's, as before (tools/kept_back.gd --keptback-stale must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
+var knock: Node = null           # a car knocks a street thing loose (core/knock.gd)
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var square_file_log = null       # an Array while a tool measures (tools/ahead.gd --ahead-file): each square's file, [square, reading ms, stamp ms] (item 537)
 var stamp_near_waits := false   # a tool's made fault (tools/ahead.gd --stamp-hole): a square missing beside a player waits for its stamp's files too
@@ -1957,6 +1958,10 @@ func _take_kept(k: Vector2i) -> bool:
 		old_fade.free()
 	if not _fade_square(k, root):  # (item 0, the sweep's helipopin: put back at once, a kept square popped in 900 m off from the air, 430 a minute; it fades in like one built)
 		_far_show(k, false)
+	var mine := "%d,%d," % [k.x, k.y]
+	for key: String in broken_things:         # (broken by somebody else while this machine kept the square in memory)
+		if key.begins_with(mine):
+			_take_out(key, true)
 	_piece_took("putting back", k, began)
 	stats["from_memory"] = int(stats.get("from_memory", 0)) + 1
 	_note_job("put back %s from memory" % k)
@@ -2649,6 +2654,8 @@ func _things_from_file(k: Vector2i, root: Node3D, data) -> void:
 		for key: String in data.things_rows:     # K7: a thing broken in this game since the file was kept stays broken (no splinters: it broke before)
 			if broken_things.has(key):
 				_take_out(key, true)
+		if knock != null:                        # (the kept file has no row for a thing with no body of its own)
+			knock.take_out_of(k, data.things_rows)
 	bake_stats["things_read"] = int(bake_stats.get("things_read", 0)) + 1
 	bake_stats["things_ms"] = float(bake_stats.get("things_ms", 0.0)) + (Time.get_ticks_usec() - a) / 1000.0
 
@@ -3846,13 +3853,11 @@ func _heights_reap_all() -> void:
 
 ## Host: a breakable street thing (see core/street_piece.gd) has been broken. Everyone is
 ## told; each machine takes it out of its block (_take_out), and it stays gone this game.
-func break_thing(key: String, by: int = 0) -> void:
+func break_thing(key: String, by: int = 0, id := "", at := Vector3.ZERO) -> void:      # (id and at: given for a thing with no body of its own, core/knock.gd)
 	if not multiplayer.is_server() or broken_things.has(key):
 		return
 	var all := broken_things.duplicate()
 	all[key] = true
-	var at := Vector3.ZERO
-	var id := ""
 	var piece = _piece_of(key)
 	if piece != null:
 		at = (piece[2] as Node3D).global_position
@@ -3881,7 +3886,9 @@ func _piece_of(key: String):
 func _take_out(key: String, quiet: bool = false) -> void:
 	var piece = _piece_of(key)
 	if piece == null:
-		return                           # not built here: it is left out when it is
+		if knock != null:                # one with no body of its own (a sign), or not built here: it is left out when it is
+			knock.take_out(key, quiet)
+		return
 	var body: Node3D = piece[2]
 	var spec: Dictionary = Mods.data("street").get(body.thing_id, {}).get("breaks", {})
 	var mm: MultiMesh = (piece[0] as MultiMeshInstance3D).multimesh

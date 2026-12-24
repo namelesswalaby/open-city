@@ -32,7 +32,7 @@ const LOOSE := {
 }
 const FIXED := {
 	"anchored": ["marker_post", "sign", "hydrant", "bin", "post_box", "ticket_machine", "bench", "telegraph_pole", "field_gate", "fence"],
-	"static": ["crash_barrier", "trolley_bay", "rock_c", "dry_wall_gateposts", "bus_shelter", "median_barrier", "parapet", "boat", "fencerow", "dry_wall_stile", "dry_wall", "jetty", "rock_b", "hedge", "rock_a"],
+	"static": ["crash_barrier", "trolley_bay", "rock_c", "dry_wall_gateposts", "bus_shelter", "median_barrier", "parapet", "boat", "fencerow", "dry_wall_stile", "dry_wall", "jetty", "rock_b", "hedge", "rock_a", "bike_rack", "bike_rack_painted", "oxgate_yard_fence"],
 	"none": ["reeds"],
 }
 ## Section 3: "Seats found from tops alone".
@@ -90,7 +90,7 @@ func _run() -> void:
 		var want: Dictionary = table[0]
 		var have := {}
 		for k: String in keys:
-			if k.begins_with(table[1] + "/base:"):
+			if k.begins_with(table[1] + "/base:") and not k.ends_with("_knocked"):      # (a street thing's loose twin, core/knock.gd, is no row of its own)
 				var h := str(recs[k].get("heft", ""))
 				if not have.has(h):
 					have[h] = []

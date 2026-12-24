@@ -87120,6 +87120,51 @@ faces and the small gaps.
 
 **Backlog.** The plans are still made on the main thread, 57.6 ms at worst, over three frames at 60 a second. Making them on the heights' thread is written and tried on its own, and comes next as a commit of its own.
 
+## Iteration 1083 (2026-12-23 21:42): a car knocks a sign post down and drives on, and it lies in the road as a real thing (card B02, the sign first)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.963
+
+**What a player sees.** Drive into a sign post at more than 3.45 m/s (12 km/h) and it goes: it clangs, tumbles off the way you were
+going and lies there as a loose thing you can pick up or push. The car keeps nearly all its speed. Slower than that the post stops
+you, as before. People within 15 m look round, or the nervous step back. It stays down until the game is left, also when you drive away and come back.
+
+**What changed.**
+- `core/knock.gd` (new): the host hears a car's touch shape by shape, finds which thing of the square's list that box belongs to by its
+  place, and at the thing's own `loose_at` (`mods/base/kinds/anchored.json`) sends it the broken fence's way (`city.break_thing`,
+  shared with everyone and with whoever joins late). One loose prop of the same model and mass is made where it stood.
+- A guest at the wheel does not wait for the host's word against the post. Before, its car fell from 6.7 to 0.4 m/s at the touch; now its own
+  machine opens that box at once (and shuts it again after 1.5 s if the host has not agreed), and lets its car pass the loose one.
+- The car that hit it passes the loose one until the two are clear of each other. In the first version it caught the sign up 7 m on, wedged on it
+  and stood still (5.7 to 0.9 m/s on 11 kg).
+- `core/city.gd`: a thing broken by somebody else while this machine kept its square in memory now goes when the square comes back. By the code a fence did the same (not tried).
+- No body more in the city, nothing written on a box, and no shaping script touched: **no kept square goes stale**.
+- `mods/base/knocked/loose.json`: which kinds a car knocks down. The sign is the only one yet; a mod's file adds its own.
+- `mods/base/sounds/materials/metal_break.wav`, a synthesised stand-in (`tools/make_knock_sounds.py`): `metal.json` named it and there was no file.
+- `core/npc.gd`, `reactions.json` `thing_knocked`: look round, or step back under a nerve of 0.45 (E).
+- `docs/objects.md` section 4 says what was built: a knocked thing does not mend itself.
+
+**Measured first.** The region holds 6588 anchored things on 1407 squares: 21 on the fullest, 4 on the middle one, none on 504. Signs 750
+(9 at the most), bins 2877, benches 1262, telegraph poles 1114, post boxes 229, hydrants 189, ticket machines 167.
+
+**Verified.** New check `--knock` (`tools/knock.gd`), host and guest, started together and with the guest joining after:
+at 2 m/s the post stops the car and stands; at 10 m/s the car keeps 99%, takes no harm, still rolls at 5.8 m/s a second later (nobody at the wheel)
+and took the next sign with it; a second car goes over the one lying there without stopping. The three cases: the two signs closest together
+on the map (6.53 m) are told apart, and 1326 boxes were asked whose they are with none told wrong; built again live and put back from its kept file
+the square has the same 6 things, the sign not among them; a guest who joins after sees it gone, and the loose one 0.00 m from the host's. A guest at the
+wheel at 6.7 m/s never feels less than 6.8. The swap took 0.7 to 1.4 ms in its step headless, 4.3 with a guest's copy busy beside it.
+Made faults, all FAIL: `rule` (4 lines), `back` (3: two of its own, and 8.2 harm to a car that wedged on the sign, before that was mended), `guest` (0.4 m/s).
+Shown to fail first: put back from its kept file the sign stood again; so did one that fell while its square was kept in memory; the guest's car was stopped.
+Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0 (run on 563a9a012; what came in after it, up to 247e08f23, is words and tools only).
+
+**Not verified.** Windows; how it looks and sounds in a window; the frame it happens in, in a window (`--knock-cost`, for the PC). A guest at
+the wheel was tried on this machine's own network, with no delay put in; the box shut again when the host does not agree was not tried.
+
+**Other checks.** `kinds`: a loose twin is no row of its own there, and its table takes in the two bike racks and the college fence that came with
+Iteration 995 and Windows 734 (it was red on main for those three). `sounds`: the new file is on its list.
+
+**Backlog.** The other materials' `break` sounds are named and have no file yet (stone, wood, plain). B02 goes on a kind a commit: bin, hydrant, post box, ticket machine, bench, field gate, the lamp post last. Then B03.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

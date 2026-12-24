@@ -221,7 +221,7 @@ Fixed things, with the estimate:
 | Heft | Things |
 |---|---|
 | `anchored` | marker post 4 kg, sign 11, hydrant 23, bin 66, post box 96, ticket machine 126, bench 150, telegraph pole 154, field gate 205; the fence (198) keeps its own `breaks` and is driven through, not knocked loose |
-| `static` | crash barrier 270, trolley bay 290, rock C 382 (stone), gateposts 405, bus shelter 410, median barrier 492, parapet 518, boat 663, farm wire fence 720 (Windows 385), stile 1088, dry wall 1092, jetty 1530, rock B 2184, hedge 2250, rock A 9152 |
+| `static` | crash barrier 270, trolley bay 290, rock C 382 (stone), gateposts 405, bus shelter 410, median barrier 492, parapet 518, boat 663, farm wire fence 720 (Windows 385), stile 1088, dry wall 1092, jetty 1530, bike rack 306 (two of them), college fence 792, rock B 2184, hedge 2250, rock A 9152 |
 | none | reeds (no solid: walked through) |
 
 What the trial showed:
@@ -275,19 +275,21 @@ which the guest moves itself and the host follows. Added:
   puppets is off on its own machine): waiting for the host to move a chair would stop the guest for
   the network's delay at every chair. The host's own player gets the same exception, so both feel the
   same. Heavier things stop a guest until the host slides them, which is slow anyway.
-- **Knocking a fixed thing loose.** The host decides, in the car's touch (`core/vehicle.gd`,
-  `_on_touched`, where a fence is `rammed` today). The thing leaves its block on every machine by
+- **Knocking a fixed thing loose** (built for the sign post, 2026-12-23: `core/knock.gd`; which kinds is
+  `mods/base/knocked/loose.json`). The host decides, in the car's touch, heard shape by shape. The thing leaves its block on every machine by
   the table that breaks fences (`broken_things`, key `"cx,cz,n"`: the batch's copy is shrunk to
   nothing and its box taken off), and the host spawns its loose twin where it stood with the car's
   speed: an ordinary entity, so guests get it from the spawner and see a puppet. **The twin is not a
   second file**: `core/prop.gd` is set up from the street thing's own file (its model, the bounds of
   its `solid`, its estimated mass). To find which thing a car or a bullet touched without a body
   each, the box each thing already has on its block's body (`_stand_street_things` makes one
-  `CollisionShape3D` a box) carries the thing's key, and a touch or a ray, which reports the shape,
-  is turned into the key. No new bodies.
-- **The town mends itself out of sight.** At most 48 knocked-loose twins exist; the oldest that no
-  player is within 300 m of is taken away, and its key leaves `broken_things`, so the next time its
-  block is built the thing stands again. (A broken fence stays broken for the game, as now.)
+  `CollisionShape3D` a box) is matched by its place with the square's own list, which gives the key: nothing
+  is written on the box, so no kept square goes stale. No new bodies.
+  **A guest at the wheel** does not wait for the host's word against the post: its own machine hears the
+  touch, opens that one box and drives on, and shuts it again if the host has not agreed in 1.5 s.
+- **A knocked thing stays down** for the game, as a broken fence does: its key stays in `broken_things`, and
+  its block built again, live or from its kept file, leaves it out. (The town mending itself out of sight
+  was the first plan and is not built.)
 - **Seats** are a shared table (section 5). **Someone who joins late** is sent the tables
   (`Net.share`), the entities and their places, so they see who sits where and what is gone.
 - **A guest's requests are checked as every other is** (`main.guest_may`): within reach of the
@@ -498,7 +500,7 @@ The budget, to be held by a check (job 11) and changed there if a measurement sa
 - **At most 64 loose things awake at once on the host.** Over that, the ones furthest from any
   player are put to sleep where they are (frozen if in the air and beyond 150 m, to settle when
   someone comes near). A car through a café's tables wakes about 25 for three seconds.
-- **At most 48 knocked-loose twins** in the world (section 4).
+- **Knocked-loose twins** have no cap of their own: they are loose things like any other, under card B01's.
 - **Frame time**: with nothing awake, the object code adds no more than 0.3 ms to a physics step;
   with 64 awake, no more than 2.0 ms (the Mac; `tools/frames.gd` reads the physics time). **The
   helicopter's standard flight (`tools/heli_frames.gd`) gets no worse**: the same count of frames

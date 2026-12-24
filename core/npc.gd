@@ -2618,6 +2618,44 @@ func partner_maimed(victim: Node3D, knows: String, by: int, by_who: int, doer: N
 	Hooks.emit("person_reacted", {"entity": self, "event": "partner_maimed", "do": answer, "by": by, "by_who": by_who, "about": victim, "knows": knows})
 
 
+## A car has knocked a street thing down near them (card B02; reactions.json "thing_knocked"; host): on their
+## feet, with a clear line to it, they look round at it, or step back from it for "secs". Somebody fighting,
+## running or lying down does not. Event person_reacted {entity, event "thing_knocked", do, by, by_who}.
+var knocked_answer := ""      # how they last answered one (for checks)
+
+func saw_knocked(at: Vector3, by: int, car: Node3D) -> void:
+	if not multiplayer.is_server() or dead or downed or legless or limp or knocked > 0.0 or holder != 0 or aboard != "" or angry > 0.0 or scared > 0.0:
+		return
+	var ev := Reactions.event("thing_knocked", _kind_reactions)
+	if ev.is_empty() or global_position.distance_to(at) > float(ev.get("within", 15.0)):
+		return
+	if bool(ev.get("sight", true)):
+		var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.7, at + Vector3.UP * 1.0, 1, [get_rid(), (car as RigidBody3D).get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty() and hit.collider is StaticBody3D and (hit.position as Vector3).distance_to(at + Vector3.UP * 1.0) > 0.5:
+			return
+	var share := (Figure.number_for(person, "share") % 1000) / 999.0
+	var row := Reactions.answer("thing_knocked", {"nerve": felt_nerve(), "temper": felt_temper(), "fighter": fighter, "armed": carries != "", "manner": manner,
+		"trait": traits(), "sitting": sitting, "share": share, "hour": float(Rules.get_value("base:time_of_day", 12.0))}, _kind_reactions)
+	if row.is_empty():
+		return
+	var answer := str(row.get("do", "look"))
+	if answer == "back_off" and (not flees or sitting):
+		answer = "look"
+	knocked_answer = answer
+	sleeping = false             # (the body's own rest)
+	if answer == "back_off":
+		Hooks.emit("npc_scared", {"entity": self, "from": at})
+		scared = _span(row.get("secs", [1.5, 3]), share)
+		_danger = at
+		_haven = null
+		watching = 0.0
+	else:
+		watching = maxf(watching, _span(row.get("secs", [2, 4]), share))
+		_watch_at = at
+	Hooks.emit("person_reacted", {"entity": self, "event": "thing_knocked", "do": answer, "by": by, "by_who": 0})
+
+
 ## What a blow would cost them through their guard (P65): `amount` if it is not blocked.
 ## Fists up in a fight (`guard`), not knocked down or stunned, a hand weapon's blow from within
 ## the arc in front of them, not just after their own blow, not a move that floors; then a

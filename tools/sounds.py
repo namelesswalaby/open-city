@@ -109,7 +109,7 @@ KINDS = {
     "one-shot: guitar": ["n1.wav", "n2.wav", "n3.wav", "n4.wav", "n5.wav", "n6.wav", "n7.wav", "n8.wav"],
     "one-shot: hit": ["bat.wav", "knife.wav", "punch.wav", "power_fist.wav", "crash_1.wav",
                       "crash_2.wav", "crash_3.wav", "glass.wav", "land.wav", "splash.wav",
-                      "skateboard_land.ogg", "hurt.wav"] +
+                      "skateboard_land.ogg", "hurt.wav", "metal_break.wav"] +
                      ["impact_%s_%d.wav" % (s, n) for s in ("asphalt", "pavement", "stone", "tiles", "wood", "metal", "gravel",
                       "grass", "water", "glass", "car", "body") for n in (1, 2, 3)] +          # card S01, tools/make_foley_sounds.py
                      ["ricochet_%d.wav" % n for n in (1, 2, 3)],
@@ -131,7 +131,8 @@ JOIN_DIP_DB = 1.0
 KIND_OF = {name: kind for kind, names in KINDS.items() for name in names}
 # A material's sounds (mods/<mod>/materials/*.json, Iteration 375) are paths to be filled by a
 # stand-in or a recording, read by nothing yet: a missing one named only there is reported, not
-# judged. When core/ starts playing them, take this out so S1 judges them again.
+# judged. When core/ starts playing them, take this out so S1 judges them again. (Since card B02
+# core/knock.gd plays "break", for the kinds in mods/base/knocked/: metal's is made; the rest are owed.)
 PLANNED = re.compile(r"mods/[^/]+/materials/[^/]+\.json$")
 
 

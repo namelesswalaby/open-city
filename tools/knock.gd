@@ -1,0 +1,558 @@
+extends Node
+## Check, both halves: a car knocks a street thing loose (core/knock.gd; docs/objects.md section 4; card B02).
+##     -- --host --knock [--knock-kind=base:sign] [--knock-alone] [--knock-break=rule|back]
+##     -- --host --knock --knock-count      counts only: the anchored things on each square of the map, by kind
+##     -- --host --knock --knock-cost       in a window: the frame in which 1, and in which 10, are knocked loose at once, five times each
+##     -- --join=127.0.0.1 --knock=guest      (start it when the host has said K4 to see what a late joiner sees; its K6 line says which it was)
+##   K0 the kind is on the list, has a speed it comes loose at, and has a loose twin of its own mass;
+##   K1 three of them with a clear run, on squares that have been kept in their files first;
+##   K2 a car at 2 m/s runs into one: it stands, and the car is stopped;
+##   K3 a car at 10 m/s knocks one down and drives on: its box is gone, one loose thing of its mass lies near, it is in what everyone is told, the car keeps its speed and is unhurt;
+##   K4 what the swap costs the step it happens in (printed; not judged);
+##   K5 its square built again live, put back from memory, and put back from its kept file, leaves it out; live and from the file the same things stand;
+##   K7 of the two that stand closest together on the whole map only the one meant is told and taken, and no box near them is told as another thing;
+##   K8 of two people 6 m off, both look round or step back;
+##   K6 a guest who joins with one already down sees it gone, and the loose one where the host has it;
+##   K9 a guest at the wheel knocks one down and drives on.
+## Made faults: --knock-break=rule (everything stops the car, as until 2026-12-23), --knock-break=back (it stands again when its square is built again);
+## on the guest --knock-break=guest (its own car waits for the host's word against the post: K9).
+## Ends with KNOCK: PASS or FAIL (the guest: KNOCK guest: PASS or FAIL).
+
+const Knock := preload("res://core/knock.gd")
+const Kinds := preload("res://core/kinds.gd")
+
+const AWAY := Vector3(2500, 0, 0)      # far enough for a square to be put away
+var main: Node
+var city: Node
+var me: Node3D
+var failed := 0
+var kind := "base:sign"
+var who := "KNOCK"
+
+
+func run(m: Node) -> void:
+	main = m
+	city = m.city
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--knock-kind="):
+			kind = a.get_slice("=", 1)
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	if OS.get_cmdline_user_args().has("--knock=guest"):
+		who = "KNOCK guest"
+		await _guest()
+		return
+	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+		Rules.set_value(rule, 0)
+	await _wait(1.0)
+	var rec: Dictionary = Kinds.of("street/" + kind)
+	var twin_def: Dictionary = Mods.defs.get(kind + Knock.LOOSE, {})
+	_say(Knock.kinds().has(kind) and float(rec.get("loose_at", 0.0)) > 0.5 and is_equal_approx(float(twin_def.get("mass", -1.0)), float(rec["mass"])),
+		"K0 %s: on the list, %.0f kg, comes loose at %.2f m/s, its loose twin %s kg" % [kind, rec.get("mass", 0.0), rec.get("loose_at", 0.0), twin_def.get("mass", "none:")])
+	if OS.get_cmdline_user_args().has("--knock-count"):
+		await _count()
+		return
+	if OS.get_cmdline_user_args().has("--knock-cost"):
+		await _cost()
+		return
+	var runs := await _runs(3)
+	if not _say(runs.size() >= 3, "K1 %d of them with a clear run of %.1f m" % [runs.size(), RUN]):
+		_end()
+		return
+	var slow: Array = runs[0]
+	var fast: Array = runs[1]
+	var a := await _drive(slow, 2.0, 0.6, true)
+	_say(a["touched"] and not a["through"] and a["asked"] and a["speed"] < 0.6 and _stands(slow) and not city.broken_things.has(slow[0]),
+		"K2 at 2.0 m/s: touched it %s, went past %s, its nose %.2f m past the post, its speed after %.2f m/s, the thing stands %s" % [a["asked"], a["through"], a["past"], a["speed"], _stands(slow)])
+	print("KNOCK note: K2 step by step: %s" % [a["log"]])
+	var side: Vector3 = Vector3.UP.cross(fast[4]) * 6.0
+	var folk: Array = []
+	for s: float in [1.0, -1.0]:
+		var stand: Vector3 = _land(fast[2].origin + side * s) + Vector3.UP
+		folk.append(main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(Vector3.UP, randf() * TAU), stand), "path": [stand], "transient": true, "armed": false}))
+	await _wait(1.0)
+	var b := await _drive(fast, 10.0, 4.0)
+	var twins := _twins()
+	var lies := INF
+	for t in twins:
+		if str(t.get_meta("data", {}).get("knocked", "")) == fast[0]:
+			lies = Vector2(t.global_position.x - fast[2].origin.x, t.global_position.z - fast[2].origin.z).length()
+	var ones: Array = twins.filter(func(e): return str(e.get_meta("data", {}).get("knocked", "")) == fast[0])
+	_say(b["through"] and b["kept"] > 0.9 and b["hurt"] < 1.0 and not _stands(fast) and city.broken_things.has(fast[0]) and ones.size() == 1 and lies < 40.0,
+		"K3 at 10 m/s: went past %s with %.0f%% of its speed, hurt %.1f; its box stands %s, everyone told %s, %d loose one(s), %.1f m from where it stood" % [b["through"], b["kept"] * 100.0, b["hurt"], _stands(fast), city.broken_things.has(fast[0]), ones.size(), lies])
+	print("KNOCK note: K3 step by step: %s" % [b["log"]])
+	print("KNOCK note: everything knocked down so far: %s" % [city.knock.told.get("log", [])])
+	_say(b["after"] > 4.0, "K3 and it rolls on: %.1f m/s one second after the touch (nobody at its wheel), %.1f m past" % [b["after"], b["past"]])
+	var lying: Array = _twins().filter(func(e): return str(e.get_meta("data", {}).get("knocked", "")) == fast[0])
+	if not lying.is_empty():
+		await _wait(1.5)
+		var it: Node3D = lying[0]
+		var c := await _drive([fast[0], kind, Transform3D(Basis(), it.global_position), fast[3], fast[4]], 10.0, 4.0)
+		print("KNOCK note: a second car at 10 m/s over the one lying there: %.1f m/s a second after its nose reached it, hurt %.1f, moved it %.1f m; %s" % [c["after"], c["hurt"], 0.0, c["log"]])
+	var said: Array = folk.map(func(f): return str(f.knocked_answer))
+	_say(said.all(func(w): return w in ["look", "back_off"]), "K8 two people 6 m off: %s" % [said])
+	for f in folk:
+		f.queue_free()
+	print("KNOCK K4 the swap: %.2f ms at the most in its step; a square's list made in %.2f ms at the most" % [city.knock.told["swap_ms_most"], city.knock.told["list_ms_most"]])
+	if city.broken_things.has(fast[0]):
+		# Left and come back to: put back from memory, then, with nothing kept there, from its file.
+		var home := me.global_position
+		await _be(home + AWAY, fast[3] + Vector2i(25, 0))
+		var gone := await _gone(fast[3])
+		await _be(home, fast[3])
+		_say(gone and _built(fast[3]) and not _stands(fast), "K5 its square put away %s and back from memory, it stands %s" % [gone, _stands(fast)])
+		# One that falls while its square is kept in memory here (somebody else knocks it down).
+		var home_slow: Vector3 = slow[2].origin + Vector3(3, 0, 0)
+		await _be(home_slow, slow[3])
+		await _be(home_slow + AWAY, slow[3] + Vector2i(25, 0))
+		await _gone(slow[3])
+		var kept: bool = city._kept.has(slow[3])
+		city.break_thing(slow[0], 0, kind, slow[2].origin)
+		await _be(home_slow, slow[3])
+		_say(kept and _built(slow[3]) and not _stands(slow), "K5 another falls while its square is kept in memory here %s: come back to, it stands %s" % [kept, _stands(slow)])
+		# Live: the maker leaves it out.
+		var again := Node3D.new()
+		city._stand_street_things(fast[3], again)
+		var live := _standing(again, fast[3])
+		again.free()
+		var keep_mb = city.stream["keep_mb"]
+		city.stream["keep_mb"] = 0.0
+		for k in city._kept.keys():
+			city._unkeep(k).queue_free()
+		await _be(home + AWAY, fast[3] + Vector2i(25, 0))
+		gone = await _gone(fast[3])
+		var had = city.cells[fast[3]].get("building")
+		await _be(home, fast[3])
+		var filed := _standing(city.cells[fast[3]].get("root"), fast[3])
+		city.stream["keep_mb"] = keep_mb
+		_say(gone and had == null and city.knock.told.get("from_file", {}).has(fast[3]) and not filed.has(fast[0]) and not live.has(fast[0]) and filed == live and live.size() > 1,
+			"K5 built again live it stands %s; put away %s and back from its kept file %s, it stands %s; %d things stand there as from the file, %d as built live, the same ones %s" % [
+			live.has(fast[0]), gone, city.knock.told.get("from_file", {}).has(fast[3]), filed.has(fast[0]), filed.size(), live.size(), filed == live])
+	else:
+		_say(false, "K5 not asked: nothing came loose")
+	await _close_pair()
+	if OS.get_cmdline_user_args().has("--knock-alone"):
+		print("KNOCK note: K6, the guest's half, NOT RUN (--knock-alone): unknown, not a pass")
+		_end()
+		return
+	Net.share("knock_test", {"key": fast[0], "at": fast[2].origin, "square": fast[3], "kind": kind, "twins": twins.size(), "drive": {"key": runs[2][0], "at": runs[2][2].origin, "way": runs[2][4], "square": runs[2][3]}})
+	var t := 0.0
+	while main.players.get_child_count() < 2 and t < 240.0:
+		await _wait(0.5)
+		t += 0.5
+	if _say(main.players.get_child_count() >= 2, "K6 a guest joined after %.0f s, with the thing already down (its own log judges what it sees)" % t):
+		t = 0.0
+		while main.players.get_child_count() >= 2 and t < 200.0:
+			for tw in _twins():
+				Net.share("knock_twin", {"key": str(tw.get_meta("data", {}).get("knocked", "")), "at": tw.global_position})
+			await _wait(1.0)
+			t += 1.0
+	_end()
+
+
+## The keys of a square's things that have their box under this root.
+func _standing(root: Node, k: Vector2i) -> Array:
+	var out: Array = []
+	var list: Array = city.knock.things(k)
+	for n in list.size():
+		var one := ["%d,%d,%d" % [k.x, k.y, n], str(list[n]["id"]), list[n]["world"], k]
+		if _box_at(root, one) != null:
+			out.append(one[0])
+	return out
+
+
+## K7: the two of this kind that stand closest together on the whole map: each box is told as its own thing, and with one
+## taken the other stands. And every box on every square built here is told as the thing it is.
+func _close_pair() -> void:
+	var best := INF
+	var pair: Array = []
+	var looked := 0
+	for c: Vector2i in city.cells:
+		var mine: Array = []
+		var list: Array = city.street_things(c)
+		for t: Dictionary in list:
+			t["world"] = (t["xform"] as Transform3D).translated(city.origin(c))
+		for n in list.size():
+			if list[n]["id"] == kind and not city.broken_things.has("%d,%d,%d" % [c.x, c.y, n]):
+				mine.append(["%d,%d,%d" % [c.x, c.y, n], kind, list[n]["world"], c])
+		for i in mine.size():
+			for j in range(i + 1, mine.size()):
+				var d: float = mine[i][2].origin.distance_to(mine[j][2].origin)
+				if d < best:
+					best = d
+					pair = [mine[i], mine[j]]
+		looked += 1
+		if looked % 60 == 0:
+			await get_tree().process_frame
+	if not _say(not pair.is_empty(), "K7 two %s on one square" % kind):
+		return
+	var home := me.global_position
+	await _be(pair[0][2].origin + Vector3(3, 1, 0), pair[0][3])
+	var asked := 0
+	var wrong := 0
+	for c: Vector2i in city.cells:
+		var body: Node = city.cells[c]["root"].get_node_or_null("Street") if city.cells[c].get("root") != null else null
+		if body == null:
+			continue
+		var list: Array = city.knock.things(c)
+		for n in list.size():
+			var one := ["%d,%d,%d" % [c.x, c.y, n], str(list[n]["id"]), list[n]["world"], c]
+			var cs = _box_at(city.cells[c]["root"], one)
+			if cs == null:
+				continue
+			asked += 1
+			var got: Array = _told(body, cs)
+			if got.is_empty() or got[0] != one[0]:
+				wrong += 1
+	var street: Node = city.cells[pair[0][3]]["root"].get_node_or_null("Street") if city.cells[pair[0][3]].get("root") != null else null
+	var both: bool = street != null and _stands(pair[0]) and _stands(pair[1])
+	var own := both
+	if both:
+		for one in pair:
+			own = own and _told(street, _box_at(city.cells[one[3]]["root"], one))[0] == one[0]
+	city.break_thing(pair[0][0], 0, kind, pair[0][2].origin)
+	await _wait(0.3)
+	_say(both and own and not _stands(pair[0]) and _stands(pair[1]), "K7 the closest two on the map, %.2f m apart on square %s: both stood %s, each told as itself %s; with one taken it stands %s and the other %s" % [
+		best, pair[0][3], both, own, _stands(pair[0]), _stands(pair[1])])
+	_say(asked > 20 and wrong == 0, "K7 %d boxes on the squares there asked whose they are: %d told wrong" % [asked, wrong])
+	await _be(home, city.cell_of(home))
+
+
+func _told(body: StaticBody3D, cs: Node) -> Array:
+	var got: Array = city.knock.thing_of(body, body.shape_owner_get_shape_index(_owner_of(body, cs), 0))
+	return got if not got.is_empty() else [""]
+
+
+func _owner_of(body: StaticBody3D, cs: Node) -> int:
+	for id in body.get_shape_owners():
+		if body.shape_owner_get_owner(id) == cs:
+			return id
+	return -1
+
+
+func _guest() -> void:
+	var at_join: Array = city.broken_things.keys()
+	var t := 0.0
+	me.global_position = _land(me.global_position + AWAY * -1.0) + Vector3.UP * 0.8      # (out of the way: the host has squares put away that would stay for a guest beside them)
+	while not Net.shared.has("knock_twin") and t < 300.0:
+		await _wait(0.5)
+		t += 0.5
+	var told: Dictionary = Net.shared.get("knock_test", {})
+	if not _say(not told.is_empty() and Net.shared.has("knock_twin"), "K6 the host says what is down (after %.0f s)" % t):
+		_end()
+		return
+	kind = told["kind"]
+	var k: Vector2i = told["square"]
+	await _be(told["at"] + Vector3(3, 1, 0), k)
+	var one := []
+	for r in city.knock.things(k).size():
+		if "%d,%d,%d" % [k.x, k.y, r] == told["key"]:
+			one = [told["key"], kind, city.knock.things(k)[r]["world"], k]
+	await _wait(2.0)
+	var host_at: Vector3 = Net.shared["knock_twin"]["at"]
+	var off := INF
+	for tw in _twins():
+		off = minf(off, tw.global_position.distance_to(host_at))
+	_say(not one.is_empty() and city.is_loaded(k) and not _stands(one) and city.broken_things.has(told["key"]),
+		"K6 its square is built here and it does not stand (box here %s); it was down before this one joined: %s" % [_stands(one) if not one.is_empty() else "not found", at_join.has(told["key"])])
+	_say(off < 0.5, "K6 the loose one lies %.2f m from where the host has it" % off)
+	await _guest_drives(told["drive"])
+	_end()
+
+
+## K9: a guest's own car, at full throttle from 4 m off, knocks one down and keeps its speed as the guest feels it:
+## the least in the second after the touch is over 80% of what it had.
+func _guest_drives(to: Dictionary) -> void:
+	var at: Vector3 = to["at"]
+	var way: Vector3 = to["way"]
+	await _be(at - way * 18.0, to["square"])                     # (away from where it is put: the host moves a car off the asker)
+	await _wait(3.0)                                             # (and the host builds the ground there)
+	var start := _land(at - way * 6.6) + Vector3.UP * 0.6
+	main.rpc_id(1, "request_spawn", "base:sedan", Transform3D(Basis(Vector3.UP, atan2(way.x, way.z)), start))
+	await _wait(2.0)
+	var car = main.find_entity("base:sedan", start, 4.0)
+	if not _say(car != null, "K9 a car for the guest"):
+		print("KNOCK guest note: cars here: %s, wanted at %s" % [main.entities.get_children().filter(func(e): return e.get("def_id") == "base:sedan").map(func(e): return e.global_position), start])
+		return
+	me.global_position = car.global_position + Vector3.UP.cross(way) * 2.2 + Vector3.UP * 0.4
+	await _wait(0.6)
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	await _wait(1.5)
+	Net.ui_open = false
+	var half: float = car.body_size.z * 0.5
+	var before := 0.0
+	var least := INF
+	var gone_at := -1.0
+	var met_at := -1.0
+	var past := -INF
+	var trace: Array = []
+	var t := 0.0
+	while t < 6.0 and past < 4.0:
+		me.auto_drive = Vector3(1, 0, 0)
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		past = (car.global_position - at).dot(way) + half
+		if past > -0.6 and trace.size() < 40:
+			var near: Array = _twins().map(func(e): return snappedf(e.global_position.distance_to(car.global_position), 0.1))
+			trace.append("%.1f at %+.2f%s%s" % [car.linear_velocity.length(), past, " let" if int(city.knock.told.get("let", 0)) > 0 else "", " loose %s" % [near.min()] if not near.is_empty() else ""])
+		if past < -0.15:
+			before = car.linear_velocity.length()
+		else:
+			if met_at < 0.0:
+				met_at = t
+			if t < met_at + 1.0:
+				least = minf(least, car.linear_velocity.length())
+		if gone_at < 0.0 and city.broken_things.has(to["key"]):
+			gone_at = t
+	me.auto_drive = null
+	print("KNOCK guest note: K9 step by step: %s" % [trace])
+	_say(me.vehicle == car and gone_at > 0.0 and past >= 4.0 and least > before * 0.8, "K9 the guest at the wheel: at %.1f m/s, the sign gone here %.2f s after the touch, the least speed felt %.1f m/s, %.1f m past it" % [before, gone_at - met_at, least, past])
+
+
+func _count() -> void:
+	var by := {}              # kind -> [on each square that has any]
+	var all: Array = []
+	for c: Vector2i in city.cells:
+		var here := {}
+		for t in city.street_things(c):
+			if str(Kinds.of("street/" + str(t["id"])).get("heft", "")) == "anchored":
+				here[t["id"]] = int(here.get(t["id"], 0)) + 1
+		var sum := 0
+		for id in here:
+			if not by.has(id):
+				by[id] = []
+			by[id].append(here[id])
+			sum += here[id]
+		all.append(sum)
+		if all.size() % 60 == 0:
+			await get_tree().process_frame
+	all.sort()
+	var total: int = all.reduce(func(a, b): return a + b, 0)
+	print("KNOCK count: %d squares; anchored things: %d in all, %d on the fullest square, %d on the middle one, %d squares with none" % [all.size(), total, all[-1], all[all.size() / 2], all.count(0)])
+	for id: String in by:
+		by[id].sort()
+		print("KNOCK count: %s: %d in all, on %d squares, %d at the most, %.0f kg, loose at %.2f m/s" % [id, by[id].reduce(func(a, b): return a + b, 0), by[id].size(), by[id][-1], Kinds.of("street/" + id)["mass"], Kinds.of("street/" + id)["loose_at"]])
+	print("KNOCK: PASS (a count: nothing judged)")
+	get_tree().quit()
+
+
+## In a window: no cars, the swap alone (the copy shrunk, the box freed, the loose prop made, the sound, people told).
+func _cost() -> void:
+	var here: Vector2i = city.cell_of(me.global_position)
+	var left: Array = []
+	for c: Vector2i in city.cells:
+		if Vector2(c - here).length() < 6.0 and city.is_loaded(c):
+			var list: Array = city.knock.things(c)
+			for n in list.size():
+				var one := ["%d,%d,%d" % [c.x, c.y, n], str(list[n]["id"]), list[n]["world"], c]
+				if Kinds.of("street/" + one[1]).get("heft", "") == "anchored" and _stands(one):
+					left.append(one)
+	left.sort_custom(func(a, b): return a[2].origin.distance_to(me.global_position) < b[2].origin.distance_to(me.global_position))
+	for many in [0, 1, 10]:
+		var worst: Array = []
+		for i in 5:
+			await _wait(1.0)
+			var most := 0.0
+			for f in 6:
+				if f == 1:
+					for j in many:
+						if not left.is_empty():
+							var one: Array = left.pop_front()
+							city.break_thing(one[0], 0, one[1], one[2].origin)
+							if Mods.defs.has(one[1] + Knock.LOOSE):
+								main.spawn_entity({"id": one[1] + Knock.LOOSE, "xform": one[2].orthonormalized().translated(Vector3.UP), "transient": true})
+				var a := Time.get_ticks_usec()
+				await get_tree().process_frame
+				most = maxf(most, (Time.get_ticks_usec() - a) / 1000.0)
+			worst.append(most)
+		worst.sort()
+		print("KNOCK cost: %d at once: the longest frame of the six round it, five times: %s ms" % [many, worst.map(func(w): return snappedf(w, 0.1))])
+	print("KNOCK: PASS (a measure: nothing judged; %s)" % DisplayServer.get_name())
+	get_tree().quit()
+
+
+## [key, kind, where, square] for up to `most` of the kind with 14 m clear on their way, their squares built, kept in their files where they can be.
+func _runs(most: int) -> Array:
+	var out: Array = []
+	var here: Vector2i = city.cell_of(me.global_position)
+	var near: Array = []
+	var no_box := 0
+	for c: Vector2i in city.cells:
+		if Vector2(c - here).length() < 14.0:
+			near.append(c)
+	near.sort_custom(func(x, y): return Vector2(x - here).length() < Vector2(y - here).length())
+	for c: Vector2i in near:
+		if out.size() >= most:
+			break
+		var list: Array = city.knock.things(c)
+		var mine := []
+		for n in list.size():
+			if list[n]["id"] == kind:
+				mine.append(["%d,%d,%d" % [c.x, c.y, n], kind, list[n]["world"], c])
+		if mine.is_empty():
+			continue
+		await _be(mine[0][2].origin + Vector3(0, 1, 0), c)
+		var before := int(city.bake_stats.get("kept", 0))
+		await _wait(2.0)
+		for one in mine:
+			if out.size() >= most:
+				break
+			if not _stands(one):
+				no_box += 1
+				continue
+			var way := _clear_way(one)
+			if way != Vector3.ZERO:
+				one.append(way)
+				out.append(one)
+		print("KNOCK note: square %s has %d, %d usable so far, %d with no box found (%d squares kept meanwhile); in the way: %s" % [c, mine.size(), out.size(), no_box, int(city.bake_stats.get("kept", 0)) - before, _in_way])
+	return out
+
+
+## The way (level) a car can come at it: RUN m clear before and AFTER m behind, on ground that hardly rises. ZERO for none.
+const RUN := 9.5
+const AFTER := 5.0
+var _in_way := {}                 # what stopped a way -> how often
+
+func _clear_way(one: Array) -> Vector3:
+	var at: Vector3 = one[2].origin
+	var space: PhysicsDirectSpaceState3D = me.get_world_3d().direct_space_state
+	for i in 24:
+		var way := Vector3(sin(TAU * i / 24.0), 0, cos(TAU * i / 24.0))
+		var what := ""
+		for part in [[-0.6, -RUN], [0.6, AFTER]]:
+			var box := BoxShape3D.new()
+			box.size = Vector3(2.2, 0.9, absf(part[1] - part[0]))
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = box
+			q.exclude = [me.get_rid()]
+			q.transform = Transform3D(Basis(Vector3.UP, atan2(way.x, way.z)), at + way * (part[0] + part[1]) * 0.5 + Vector3.UP * 0.95)
+			var met := space.intersect_shape(q, 1)
+			if not met.is_empty() and what == "":
+				what = String((met[0].collider as Node).name).rstrip("0123456789")
+		for d in [-RUN, -RUN * 0.5, AFTER]:
+			if absf(_land(at + way * d).y - at.y) > 0.35 and what == "":
+				what = "the ground"
+		if what == "":
+			return way
+		_in_way[what] = int(_in_way.get(what, 0)) + 1
+	return Vector3.ZERO
+
+
+func _drive(one: Array, speed: float, gap: float, held := false) -> Dictionary:
+	var at: Vector3 = one[2].origin
+	var way: Vector3 = one[4]
+	var car: RigidBody3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, atan2(way.x, way.z)), _land(at - way * 9.0) + Vector3.UP * 0.6), "transient": true})
+	var half: float = car.body_size.z * 0.5
+	car.global_position = _land(at - way * (half + gap + 0.06)) + Vector3.UP * 0.6
+	me.global_position = _land(at - way * 9.2) + Vector3.UP * 0.8      # (behind it: looking for the runs left the player on the thing itself, and a slow car was wedged against them, short of it, in one run of three)
+	var early: int = city.knock.told["asked"]
+	var stood := (car.global_position - at).dot(way) + half
+	await _wait(1.0)
+	var health: float = car.health
+	var asked: int = city.knock.told["asked"]
+	var log: Array = ["put at %+.2f, settled at %+.2f, touched it meanwhile %d" % [stood, (car.global_position - at).dot(way) + half, asked - early]]
+	car.linear_velocity = way * speed
+	car.set("_last_vel", way * speed)
+	var before := speed
+	var kept := 0.0
+	var touched := false
+	var past := -INF
+	var met := -1
+	var after := 0.0
+	for i in 180:
+		if held and city.knock.told["asked"] == asked and past < 1.0:  # (nobody is at the wheel: it would roll to a stop short of it)
+			car.linear_velocity = Vector3(way.x * speed, car.linear_velocity.y, way.z * speed)
+		await get_tree().physics_frame
+		past = maxf(past, (car.global_position - at).dot(way) + half)
+		if met < 0 and past > -0.1:
+			met = i
+		if met >= 0 and i == met + 60:
+			after = car.linear_velocity.length()
+		if i % 12 == 0 and log.size() < 16:
+			var on: Array = car.get_colliding_bodies().map(func(b): return "%s/%s" % [b.get_parent().name, b.name])
+			log.append("%.2f at %+.2f%s" % [car.linear_velocity.length(), (car.global_position - at).dot(way) + half, " on %s" % [on] if not on.is_empty() else ""])
+		if float(car.health) < health - 0.05 and not log.has("hurt"):
+			log.append("hurt")
+			log.append("%.1f harm at %+.2f, going %.1f, on %s" % [health - float(car.health), (car.global_position - at).dot(way) + half, car.linear_velocity.length(), car.get_colliding_bodies().map(func(b): return "%s/%s" % [b.get_parent().name, b.name])])
+		if city.knock.told["asked"] == asked and not touched:
+			before = car.linear_velocity.length()
+		elif kept == 0.0:
+			kept = car.linear_velocity.length() / maxf(before, 0.01)
+		touched = touched or city.knock.told["asked"] > asked or past > -0.12
+	var out := {"asked": city.knock.told["asked"] > asked, "touched": touched, "through": past > half * 2.0 + 0.3, "speed": car.linear_velocity.length(), "past": past, "after": after, "kept": kept, "hurt": health - float(car.health)}
+	out["log"] = log
+	car.queue_free()
+	await _wait(0.3)
+	return out
+
+
+func _box_at(root: Node, one: Array) -> Node:
+	var body: Node = root.get_node_or_null("Street") if root != null else null
+	if body == null:
+		return null
+	var own: Transform3D = (one[2] as Transform3D).translated(-city.origin(one[3])).orthonormalized()      # (a box's place is in its square's metres)
+	for cs in body.get_children():
+		if cs is CollisionShape3D and not cs.is_queued_for_deletion():
+			for m: Vector3 in city.knock._middles(one[1]):
+				if (own * m).distance_to(cs.transform.origin) < Knock.NEAR:
+					return cs
+	return null
+
+
+func _stands(one: Array) -> bool:
+	return _box_at(city.cells[one[3]].get("root"), one) != null
+
+
+func _twins() -> Array:
+	return main.entities.get_children().filter(func(e): return str(e.get("def_id")) == kind + Knock.LOOSE)
+
+
+## The land under a place (main.ground adds the height it is given).
+func _land(at: Vector3) -> Vector3:
+	return main.ground(Vector3(at.x, 0, at.z))
+
+
+## Stand somewhere until its square is built (or, far away, until 40 s are up).
+func _be(at: Vector3, k: Vector2i) -> void:
+	me.global_position = _land(at) + Vector3.UP * 0.8
+	city.refresh(true)
+	var t := 0.0
+	while t < 40.0 and not _built(k):
+		await _wait(0.25)
+		t += 0.25
+	await _wait(1.0)
+
+
+func _gone(k: Vector2i) -> bool:
+	for i in 120:
+		if not city.is_loaded(k):
+			return true
+		await _wait(0.5)
+	return false
+
+
+## Is the square there, down to its street things? (it is "loaded" from its first piece on)
+func _built(k: Vector2i) -> bool:
+	if not city.is_loaded(k):
+		return false
+	return city.knock.things(k).is_empty() or city.cells[k]["root"].get_node_or_null("Street") != null
+
+
+func _say(ok: bool, what: String) -> bool:
+	print("%s %s: %s" % [who, "ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+	return ok
+
+
+func _end() -> void:
+	if multiplayer.is_server():
+		print("KNOCK note: everything knocked down in this run: %s" % [city.knock.told.get("log", [])])
+	print("%s: %s" % [who, "PASS" if failed == 0 else "FAIL (%d)" % failed])
+	get_tree().quit(0 if failed == 0 else 1)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
