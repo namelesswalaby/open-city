@@ -261,7 +261,7 @@ func _over(tag: String, id: String, who: int) -> void:
 	var v: Node3D = main.spawn_entity({"id": id, "xform": Transform3D(Basis(), at), "transient": true})
 	await get_tree().physics_frame
 	var box := _box(v)
-	me.teleport(at + Vector3(0, 0.3, box.end.z + 3.0))
+	me.teleport(at + (Vector3(0, 0.3, box.end.z + 3.0) if who == 1 else Vector3(15.0, 0.3, -20.0)))      # (not where the guest will drive)
 	await _wait(1.5)
 	if who == 1:
 		me.pending_ride = v
@@ -309,7 +309,8 @@ func _over(tag: String, id: String, who: int) -> void:
 	if who != 1:
 		_ashore.rpc_id(who)
 	await _wait(0.6)
-	v.queue_free()
+	if is_instance_valid(v):
+		v.queue_free()
 	_build.rpc(AABB(), -1)
 	await _wait(0.4)
 
@@ -356,7 +357,8 @@ func _wreck(tag: String, sealed: bool) -> void:
 		tag, "a low garage in solid ground, nothing free within 16 m" if sealed else "every place blocked", seated, me.vehicle == null, _says.get("spot"), _says.get("in", -1), main.combat.health_of(1), had])
 	me.teleport(main.ground(Vector3(0, 0, 150)) + Vector3.UP * 0.1)
 	await _wait(0.3)
-	v.queue_free()
+	if is_instance_valid(v):
+		v.queue_free()
 	_build.rpc(AABB(), -1)
 	await _wait(0.4)
 
@@ -392,7 +394,8 @@ func _under() -> void:
 			seat, out.get("spot"), out.get("told"), out.get("in", -1), main.combat.health_of(guest), had, _says.get("walked", 0.0), _says.get("up", INF)])
 	_ashore.rpc_id(guest)
 	await _wait(0.6)
-	v.queue_free()
+	if is_instance_valid(v):
+		v.queue_free()
 	_build.rpc(AABB(), -1)
 	await _wait(0.4)
 
@@ -437,7 +440,8 @@ func _ring() -> void:
 	var put: Vector3 = me.exit_spot(v, 1.0, true) - O
 	_say(own == Vector3.INF and put.x < box.position.x and absf(put.z) < 9.0, "W13 no room near a sedan (its own way out: %s), a wall %.1f m to its left and open floor to its right: put out at %s" % [
 		"none" if own == Vector3.INF else str(own - O), box.end.x + 3.8, put.snapped(Vector3.ONE * 0.1)])
-	v.queue_free()
+	if is_instance_valid(v):
+		v.queue_free()
 	_build(AABB(), -1)
 	await _wait(0.4)
 
