@@ -86176,6 +86176,25 @@ with the oldest file gone (neither stricter nor looser). L15 is as it was.
 
 **Backlog.** An empty helicopter still glides on the test's slab (Iteration 883 found it).
 
+## Iteration 1050 (2026-12-23 19:44): The line that ends the flood of shader errors, left out of Iteration 1042
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.940
+
+**What was wrong.** Iteration 1042 (0.1.933) says the engine's room for per-object shader values was raised, and that the flood of "Too many instances using shader instance variables" is gone. Its check and its notes reached main. The one line that does it did not: the Mac's landing script put `project.godot` back whole to clear an old version number, and the setting went with it. So 0.1.933 still has the fault.
+
+**What changed.** `project.godot`: `rendering/limits/global_shader_variables/buffer_size` is 524,288, as Iteration 1042 measured it: 32,768 places instead of 4,096, for 8 MB on the card instead of 1. The landing script now puts back only the version number, and prints any other change to `project.godot` before it pushes.
+
+**Verified** (headless, on the Mac).
+- The check of Iteration 1042 on main as it was, `--shaderplaces --shaderplaces-quick`: `SHADERPLACES: FAIL`, 5,104 places taken on Main Street and 4,096 there.
+- The same with the line in: `SHADERPLACES: PASS`, 5,104 of 32,768.
+- The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**Not verified.** This commit in a window: the trip with no errors in Iteration 1042 was run with the same line on its own branch. Windows and Direct3D 12.
+
+**The checks changed.** None.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
