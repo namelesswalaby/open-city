@@ -103,7 +103,8 @@ MAKERS = [
     (r"mods/base/sounds/(armored_diesel|inboard_v8|tiller_skiff|vtol_ducted|siren_containment|m4|place_river_wharf)\.wav$",
      "tools/sounds.py", "a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)"),
     (r"mods/base/sounds/metro_(arrive|doors|closing)_(open|under)\.wav$", "tools/make_metro_voice_sounds.py", "synthesised"),
-    (r"mods/base/sounds/impacts/(impact_[a-z]+|ricochet)_\d\.wav$", "tools/make_foley_sounds.py", "synthesised stand-ins (card S01)"),
+    (r"mods/base/sounds/(impacts/(impact_[a-z]+|ricochet)|bodyfall/bodyfall_(hard|soft|metal)|weapons/casing)_\d\.wav$",
+     "tools/make_foley_sounds.py", "synthesised stand-ins (card S01)"),
     (r"mods/base/sounds/materials/metal_break\.wav$", "tools/make_knock_sounds.py", "synthesised stand-in (card B02)"),
 ]
 

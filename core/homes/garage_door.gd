@@ -63,6 +63,7 @@ func _ready() -> void:
 
 
 func _roll_to(t: float) -> void:
+	preload("res://core/foley.gd").door(self, open, t, "garage")      # its sound as it starts to roll up and as it comes down shut (card S01)
 	open = t
 	var h := lerpf(size.y, DRUM, t)
 	_box.size = Vector3(size.x, h, size.z)

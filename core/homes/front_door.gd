@@ -93,10 +93,12 @@ func wanted() -> bool:
 		if b is Node3D and b.get("vehicle") == null and (b as Node3D).global_position.distance_to(here) < reach:
 			if _allowed(int(b.get("peer_id")) if b.get("peer_id") != null else 0):
 				return true
+			preload("res://core/foley.gd").locked(self, b)      # locked to them: they try it, and the handle rattles (card S01)
 	return false
 
 
 func set_open(t: float) -> void:
+	preload("res://core/foley.gd").door(self, open, clampf(t, 0.0, 1.0), "front")      # its sound as it starts to open and as it shuts (card S01)
 	open = clampf(t, 0.0, 1.0)
 	transform = _base * Transform3D(Basis(Vector3.UP, deg_to_rad(swing * open)), Vector3.ZERO)
 

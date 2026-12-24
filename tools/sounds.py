@@ -112,7 +112,11 @@ KINDS = {
                       "skateboard_land.ogg", "hurt.wav", "metal_break.wav"] +
                      ["impact_%s_%d.wav" % (s, n) for s in ("asphalt", "pavement", "stone", "tiles", "wood", "metal", "gravel",
                       "grass", "water", "glass", "car", "body") for n in (1, 2, 3)] +          # card S01, tools/make_foley_sounds.py
-                     ["ricochet_%d.wav" % n for n in (1, 2, 3)],
+                     ["ricochet_%d.wav" % n for n in (1, 2, 3)] +
+                     ["car_door_open.wav", "car_door_close.wav", "engine_start.wav",
+                      "door_open.wav", "door_close.wav", "door_locked.wav",
+                      "draw.wav", "holster.wav", "swing.wav", "casing_1.wav", "casing_2.wav", "casing_3.wav"] +
+                     ["bodyfall_%s_%d.wav" % (k, n) for k in ("hard", "soft", "metal") for n in (1, 2, 3)],
     "one-shot: step": ["step_%s_%d.wav" % (s, n) for s in ("asphalt", "pavement", "grass", "gravel", "wood",
                        "metal", "stone", "water", "tiles") for n in (1, 2, 3)] +
                      ["branches_%s_%d.wav" % (s, n) for s in ("stone", "wood") for n in (1, 2, 3)],

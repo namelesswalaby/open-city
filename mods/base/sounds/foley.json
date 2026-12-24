@@ -1,5 +1,5 @@
 {
-  "_about": "Foley (card S01): the sounds of things meeting things, read by core/foley.gd. A mod's sounds/foley.json is laid over this key by key (as movement/steps.json is). Files are from this mod's folder; any number of takes, one picked at random. Every one plays on the 'Foley' bus. 'most' is how many of these may sound at once: a new one past it drops the oldest. 'impact' is a round meeting a surface: the surface is found as a footstep's is (core/footsteps.gd), plus 'glass' (a node or a prop named in 'glass_names', or made of glass), 'car' (a vehicle's body) and 'body' (a person); a round that meets a hard surface ('hard') at under 'ricochet_deg' degrees from it plays a ricochet instead. 'per_shot' caps the impacts one shot sounds (a shotgun's pellets); every one is counted all the same. 'reach' and 'unit_size' are metres, as a step's.",
+  "_about": "Foley (card S01): the sounds of things meeting things, read by core/foley.gd. A mod's sounds/foley.json is laid over this key by key (as movement/steps.json is). Files are from this mod's folder; any number of takes, one picked at random. Every one plays on the 'Foley' bus. 'most' is how many of these may sound at once: a new one past it drops the oldest. 'impact' is a round meeting a surface: the surface is found as a footstep's is (core/footsteps.gd), plus 'glass' (a node or a prop named in 'glass_names', or made of glass), 'car' (a vehicle's body) and 'body' (a person); a round that meets a hard surface ('hard') at under 'ricochet_deg' degrees from it plays a ricochet instead. 'per_shot' caps the impacts one shot sounds (a shotgun's pellets); every one is counted all the same. 'car' is a body getting into or out of a vehicle whose file has 'doors' within 'near' metres: the door opens, and shuts 'close_after' seconds later; getting in to drive a car that was not running, 'engine_start' plays as it shuts. 'door' is a building's door (a home's front door and garage door, Gully's glass pair): 'open' as its leaf starts to move from shut, 'close' as it arrives shut, each kind ('front', 'garage', 'glass') with its own takes or gains in 'kinds' if it has any; 'locked' as a player comes to a locked door they may not open, once until they have been away 'locked_gap' seconds. 'weapon' is a weapon in the hand: 'draw' as one comes into the hand ready, 'holster' as it goes away; 'swing' as every blow of a hand weapon starts (the weapon's own sound then plays only if the blow met something); 'casing' a gun's spent case landing 'casing_delay' [least, most] seconds after each shot, 'casing_drop' metres under where it was fired from, with nothing put in the world (a weapon file's \"casing\": false drops none). 'fall' is a body meeting the ground: a limp person (core/limp.gd) or a limb cut off (core/figure.gd), watched 'watch_for' seconds; coming down faster than 'speed' m/s and stopping (slower than 'stop' of that speed, or not moving for 'still' seconds) it plays one take of its kind ('kinds': what the ground it met is, as a footstep finds it; 'kind' for the rest; 'hard', 'soft' or 'metal'), not again for that body for 'gap' seconds; a limb 'limb_gain_db' quieter. The player's own hard landing is movement/on_foot.json's 'thud', not this. 'reach' and 'unit_size' are metres, as a step's.",
   "most": 12,
   "impact": {
     "gain_db": -6.0,
@@ -27,5 +27,70 @@
       "car": {"files": ["sounds/impacts/impact_car_1.wav", "sounds/impacts/impact_car_2.wav", "sounds/impacts/impact_car_3.wav"]},
       "body": {"files": ["sounds/impacts/impact_body_1.wav", "sounds/impacts/impact_body_2.wav", "sounds/impacts/impact_body_3.wav"]}
     }
+  },
+  "car": {
+    "gain_db": -6.0,
+    "open_gain_db": -2.0,
+    "close_gain_db": 0.0,
+    "engine_start_gain_db": -2.0,
+    "close_after": 0.55,
+    "near": 6.0,
+    "reach": 40.0,
+    "unit_size": 3.0,
+    "pitch": [0.96, 1.04],
+    "open": ["sounds/car_door_open.wav"],
+    "close": ["sounds/car_door_close.wav"],
+    "engine_start": ["sounds/engine_start.wav"]
+  },
+  "door": {
+    "gain_db": -6.0,
+    "open_gain_db": -1.0,
+    "close_gain_db": 0.0,
+    "locked_gain_db": 0.0,
+    "locked_gap": 1.5,
+    "reach": 30.0,
+    "unit_size": 3.0,
+    "pitch": [0.95, 1.05],
+    "open": ["sounds/door_open.wav"],
+    "close": ["sounds/door_close.wav"],
+    "locked": ["sounds/door_locked.wav"],
+    "kinds": {
+      "garage": {"pitch": [0.6, 0.66], "close_gain_db": 2.0},
+      "glass": {"pitch": [1.15, 1.25], "close_gain_db": -3.0}
+    }
+  },
+  "weapon": {
+    "gain_db": -6.0,
+    "draw_gain_db": -2.0,
+    "holster_gain_db": -3.0,
+    "swing_gain_db": -1.0,
+    "casing_gain_db": -6.0,
+    "casing_delay": [0.35, 0.55],
+    "casing_drop": 1.3,
+    "reach": 25.0,
+    "unit_size": 2.0,
+    "pitch": [0.93, 1.07],
+    "draw": ["sounds/weapons/draw.wav"],
+    "holster": ["sounds/weapons/holster.wav"],
+    "swing": ["sounds/weapons/swing.wav"],
+    "casing": ["sounds/weapons/casing_1.wav", "sounds/weapons/casing_2.wav", "sounds/weapons/casing_3.wav"]
+  },
+  "fall": {
+    "gain_db": -5.0,
+    "limb_gain_db": -8.0,
+    "speed": 4.0,
+    "stop": 0.3,
+    "still": 0.2,
+    "gap": 1.5,
+    "watch_for": 8.0,
+    "probe": 1.2,
+    "reach": 35.0,
+    "unit_size": 3.0,
+    "pitch": [0.92, 1.08],
+    "kind": "hard",
+    "kinds": {"grass": "soft", "gravel": "soft", "water": "soft", "branches_wood": "soft", "metal": "metal", "car": "metal"},
+    "hard": {"files": ["sounds/bodyfall/bodyfall_hard_1.wav", "sounds/bodyfall/bodyfall_hard_2.wav", "sounds/bodyfall/bodyfall_hard_3.wav"]},
+    "soft": {"files": ["sounds/bodyfall/bodyfall_soft_1.wav", "sounds/bodyfall/bodyfall_soft_2.wav", "sounds/bodyfall/bodyfall_soft_3.wav"]},
+    "metal": {"files": ["sounds/bodyfall/bodyfall_metal_1.wav", "sounds/bodyfall/bodyfall_metal_2.wav", "sounds/bodyfall/bodyfall_metal_3.wav"], "gain_db": -1.0}
   }
 }

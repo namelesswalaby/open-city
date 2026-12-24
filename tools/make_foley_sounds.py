@@ -19,6 +19,31 @@ A round meeting a surface (mods/base/sounds/impacts/):
   impact_body_1..3.wav      a wet thud: noise under 350 Hz, a slap round 1.2 kHz
   ricochet_1..3.wav         a crack, then a whine falling from about 3.6 kHz to 1.1 kHz
 
+A car's door and its engine (mods/base/sounds/):
+  car_door_open.wav         the handle's two clicks (2.5 and 3.4 kHz), the seal letting go, a hinge's creak
+  car_door_close.wav        a thunk (noise under 260 Hz, the door's modes at 95, 190 and 430 Hz), the latch after
+  engine_start.wav          a starter whirring (a buzz round 180 Hz pulsing 11 times a second), then the engine
+                            catching: firing pulses rising from 14 to 28 a second, settling at idle
+
+A building's door (mods/base/sounds/):
+  door_open.wav             the latch's click (2.8 kHz), a hinge's creak gliding 480 to 330 Hz, a soft knock of the leaf
+  door_close.wav            a wooden thud (the leaf's modes at 140, 330 and 760 Hz) and the latch catching after it
+  door_locked.wav           the handle tried three times: a rattle of clicks (2.2 to 4.5 kHz) and the leaf knocking
+                            against its frame (modes at 160 and 380 Hz)
+
+A weapon in the hand (mods/base/sounds/weapons/):
+  draw.wav                  cloth and leather (noise 1.5 to 5 kHz, 120 ms) and the weapon's metal clicking clear (4 kHz)
+  holster.wav               the same rustle the other way and a soft seat of it (noise under 400 Hz)
+  swing.wav                 a whoosh: noise through a band that rises from 350 Hz to 1.4 kHz and falls, 0.3 s
+  casing_1..3.wav           a spent case on the ground: a brass tink (modes about 4.6, 7.9 and 11 kHz), and two
+                            or three smaller bounces after it
+
+A body meeting the ground (mods/base/sounds/bodyfall/):
+  bodyfall_hard_1..3.wav    a heavy thud (noise under 220 Hz, the body's weight), a slap of cloth and skin (1 to
+                            2.5 kHz), and a second smaller knock of a limb after it
+  bodyfall_soft_1..3.wav    the same weight into earth: a duller thud (under 160 Hz), a scuff of grass or grit
+  bodyfall_metal_1..3.wav   the thud and a sheet's modes at about 210, 520 and 1300 Hz ringing under it
+
 Run:  python tools/make_foley_sounds.py
 
 Plain Python (no numpy). 44.1 kHz, mono, 16-bit. Each file is set to an RMS of LEVEL dBFS (the
@@ -187,6 +212,137 @@ def ricochet(rng, take):
     return s
 
 
+def car_door_open(rng):
+    s = blank(0.6)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 2500, 2.0)]), 0.0, 0.9)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 3400, 2.0)]), 0.045, 0.7)
+    add(s, burst(rng, 0.12, 0.01, 0.03, [("lp", 700, 0.7)]), 0.07, 0.5)          # the seal
+    creak = [v * (0.6 + 0.4 * math.sin(2 * math.pi * 31 * i / RATE)) for i, v in enumerate(sweep(620, 410, 0.32, 0.22))]
+    add(s, creak, 0.13)
+    add(s, burst(rng, 0.35, 0.05, 0.12, [("bp", 900, 0.5)]), 0.12, 0.12)         # air
+    return s
+
+
+def car_door_close(rng):
+    s = blank(0.5)
+    add(s, burst(rng, 0.2, 0.001, 0.045, [("lp", 260, 0.8)]), 0.004, 1.6)
+    add(s, modes([95, 190, 430], [0.07, 0.05, 0.03], [0.7, 0.45, 0.25], 0.4, rng), 0.004, 1.0)
+    add(s, burst(rng, 0.03, 0.0002, 0.004, [("bp", 3000, 1.5)]), 0.02, 0.5)       # the latch
+    add(s, burst(rng, 0.2, 0.002, 0.04, [("bp", 1200, 0.8)]), 0.006, 0.2)         # the glass and trim
+    return s
+
+
+def engine_start(rng):
+    s = blank(1.9)
+    crank = 0.75
+    n = int(crank * RATE)
+    buzz = Biquad("bp", 180, 1.2).run([rng.uniform(-1, 1) for _ in range(n)])
+    for i in range(n):
+        t = i / RATE
+        pulse = 0.55 + 0.45 * math.sin(2 * math.pi * 11 * t) ** 2
+        tone = 0.5 * math.sin(2 * math.pi * 180 * t) + 0.25 * math.sin(2 * math.pi * 360 * t)
+        s[i] += (tone + 1.5 * buzz[i]) * pulse * min(1.0, t / 0.02) * 0.6
+    # the engine catches: firing pulses, faster then settling at idle
+    t = 0.0
+    k = 0
+    while crank + t < 1.85:
+        rate = 14 + 14 * min(1.0, t / 0.25) + 8 * math.exp(-((t - 0.3) / 0.15) ** 2)
+        g = min(1.0, t / 0.05 + 0.4) * (0.9 if t < 0.6 else 0.9 - 0.4 * (t - 0.6) / 0.5)
+        add(s, burst(rng, 0.06, 0.0005, 0.012, [("lp", 420, 0.9)]), crank + t, g * (1.1 if k % 2 else 0.9))
+        add(s, modes([62, 124], [0.02, 0.015], [0.5, 0.3], 0.06, rng), crank + t, g)
+        t += 1.0 / rate
+        k += 1
+    return s
+
+
+def door_open(rng):
+    s = blank(0.7)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 2800, 2.0)]), 0.0, 0.9)
+    creak = [v * (0.55 + 0.45 * math.sin(2 * math.pi * 23 * i / RATE)) for i, v in enumerate(sweep(480, 330, 0.5, 0.3))]
+    add(s, creak, 0.06)
+    add(s, modes([140, 330], [0.04, 0.03], [0.3, 0.2], 0.2, rng), 0.03, 0.6)
+    return s
+
+
+def door_close(rng):
+    s = blank(0.5)
+    add(s, burst(rng, 0.15, 0.001, 0.03, [("lp", 500, 0.8)]), 0.004, 1.2)
+    add(s, modes([140, 330, 760], [0.07, 0.05, 0.03], [0.6, 0.4, 0.25], 0.4, rng), 0.004, 1.0)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 2800, 2.0)]), 0.035, 0.6)
+    return s
+
+
+def door_locked(rng):
+    s = blank(0.9)
+    for n, at in enumerate((0.0, 0.24, 0.5)):
+        for j in range(rng.randint(3, 5)):
+            add(s, burst(rng, 0.02, 0.0002, 0.002, [("bp", rng.uniform(2200, 4500), 2.5)]), at + j * rng.uniform(0.018, 0.03), rng.uniform(0.4, 0.9))
+        add(s, modes([160, 380], [0.03, 0.02], [0.5, 0.3], 0.15, rng), at + 0.01, 0.7 - 0.1 * n)
+        add(s, burst(rng, 0.08, 0.0005, 0.015, [("lp", 700, 0.8)]), at + 0.01, 0.5)
+    return s
+
+
+def rustle(rng, secs, rise):
+    return burst(rng, secs, rise, secs * 0.4, [("bp", 2800, 0.6), ("hp", 1200, 0.7)])
+
+
+def draw(rng):
+    s = blank(0.4)
+    add(s, rustle(rng, 0.14, 0.04), 0.0, 0.8)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 4000, 2.0)]), 0.13, 0.7)
+    add(s, modes([3100, 5300], [0.03, 0.02], [0.25, 0.15], 0.1, rng), 0.13, 1.0)
+    return s
+
+
+def holster(rng):
+    s = blank(0.4)
+    add(s, rustle(rng, 0.16, 0.08), 0.0, 0.8)
+    add(s, burst(rng, 0.1, 0.002, 0.02, [("lp", 400, 0.8)]), 0.15, 1.0)
+    return s
+
+
+def swing(rng):
+    n = int(0.32 * RATE)
+    noise = [rng.uniform(-1, 1) for _ in range(n)]
+    out = []
+    # a band that moves: done in short blocks, each through its own filter
+    block = 256
+    for b0 in range(0, n, block):
+        x = b0 / n
+        f = 350 + 1050 * math.sin(math.pi * min(1.0, x * 1.1))
+        seg = Biquad("bp", f, 1.2).run(noise[max(0, b0 - 64):b0 + block])[-min(block, n - b0):]
+        out.extend(seg)
+    return [v * math.sin(math.pi * i / n) ** 2 for i, v in enumerate(out)]
+
+
+def casing(rng, take):
+    s = blank(0.5)
+    k = 1.0 + (take - 2) * 0.06
+    at, g = 0.0, 1.0
+    for b in range(2 + take % 2 + 1):
+        add(s, modes([4600 * k, 7900 * k, 11000 * k], [0.03, 0.02, 0.012], [0.5, 0.35, 0.2], 0.12, rng), at, g)
+        add(s, burst(rng, 0.01, 0.0002, 0.001, [("hp", 3000, 0.7)]), at, 0.5 * g)
+        at += rng.uniform(0.07, 0.11) * (0.8 ** b)
+        g *= 0.45
+    return s
+
+
+def bodyfall(kind, rng, take):
+    k = 1.0 + (take - 2) * 0.05 + rng.uniform(-0.03, 0.03)
+    s = blank(0.7 if kind == "metal" else 0.5)
+    lp = 160 if kind == "soft" else 220
+    add(s, burst(rng, 0.25, 0.002, 0.06, [("lp", lp * k, 0.9)]), 0.004, 1.6)
+    if kind == "soft":
+        add(s, burst(rng, 0.25, 0.01, 0.06, [("bp", 3500 * k, 0.7)]), 0.004, 0.3)
+    else:
+        add(s, burst(rng, 0.08, 0.0005, 0.015, [("bp", 1600 * k, 0.8)]), 0.004, 0.45)
+    if kind == "metal":
+        add(s, modes([210 * k, 520 * k, 1300 * k], [0.2, 0.14, 0.08], [0.5, 0.35, 0.2], 0.6, rng), 0.004, 1.0)
+    second = rng.uniform(0.09, 0.16)
+    add(s, burst(rng, 0.12, 0.001, 0.025, [("lp", 400 * k, 0.9)]), second, 0.5)
+    return s
+
+
 def trim(s):
     """Cut the tail once it stays under -60 dB of the peak (keeps a 10 ms fade)."""
     p = max(abs(v) for v in s) or 1.0
@@ -235,6 +391,20 @@ def main():
             made["impacts/impact_%s_%d.wav" % (surface, take)] = impact(surface, rng, take)
     for take in (1, 2, 3):
         made["impacts/ricochet_%d.wav" % take] = ricochet(random.Random(2000 + take), take)
+    made["car_door_open.wav"] = car_door_open(random.Random(3001))
+    made["car_door_close.wav"] = car_door_close(random.Random(3002))
+    made["engine_start.wav"] = engine_start(random.Random(3003))
+    made["door_open.wav"] = door_open(random.Random(4001))
+    made["door_close.wav"] = door_close(random.Random(4002))
+    made["door_locked.wav"] = door_locked(random.Random(4003))
+    made["weapons/draw.wav"] = draw(random.Random(5001))
+    made["weapons/holster.wav"] = holster(random.Random(5002))
+    made["weapons/swing.wav"] = swing(random.Random(5003))
+    for take in (1, 2, 3):
+        made["weapons/casing_%d.wav" % take] = casing(random.Random(5010 + take), take)
+    for i, kind in enumerate(("hard", "soft", "metal")):
+        for take in (1, 2, 3):
+            made["bodyfall/bodyfall_%s_%d.wav" % (kind, take)] = bodyfall(kind, random.Random(6000 + i * 10 + take), take)
     for name, s in made.items():
         path = os.path.join(OUT, name)
         s = level(trim(s))

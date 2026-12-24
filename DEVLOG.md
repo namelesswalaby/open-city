@@ -90091,6 +90091,32 @@ On the host the very long steps are gone, but as many steps of 12 ms or more are
 
 **Backlog.** The touches a car is told of (K2).
 
+## Windows 777 (2026-12-24 03:29): a car's doors and its engine, a house's doors, a weapon drawn and put away, and a body hitting the ground are heard (card S01, groups 2 to 5)
+
+*Written by Claude, on the PC.* Built on pc/s01-sound-2 (Windows "WNUM-was-761" to "-764" there, written 2026-12-23 19:46 to 19:53 by a helper, and five mends since), landed as one: the groups' first commits did not parse alone, so landing them one at a time would have put a broken build on main between them.
+
+**What a player hears** (every sound a synthesised stand-in under the file name walaby records to; mods/base/sounds/foley.json says which takes and gains).
+- **A car's door and its engine:** getting into a vehicle whose file has "doors", its door opens and shuts 0.55 s later; getting in to drive a car that was not running, its engine starts as the door shuts; getting out, the door opens and shuts.
+- **A house's doors:** a home's front door, its garage door and Gully's glass pair sound as they start to open and as they arrive shut (the garage's takes lower, Gully's higher); walking up to a locked home door you may not open rattles its handle once a visit.
+- **A weapon in the hand:** drawn and put away; a gun's spent case lands a moment after each shot (a sound only); every swing of a hand weapon is heard as it starts. **Changed:** the bat's, the knife's, a punch's and the power fist's own sound now plays only when the blow meets something; a miss is the swing alone.
+- **A body hitting the ground:** a limp body landing faster than 4 m/s plays a hard, soft or metal take by the ground it meets, once per 1.5 s of game time; a limb cut off the same, 8 dB quieter. The player's own landing (movement/on_foot.json's "thud") is unchanged.
+- Left silent: a car door shot off, a motorcycle's and a boat's start, a locked garage door, gore.
+
+**Mends since the groups were written** (each found by a run): the car door's two variables typed (`was_running`, `may_start`: it did not parse, Mark); its and the casing's timers hold weak references, typed `WeakRef`, so a car freed before its door shuts no longer errors "Lambda capture ... was freed" (seen with a guest in --hands, Mark); the guest's half of the check counts only the host's swings for it (it counted the host's earlier test swings too); a fall's speeds and its 1.5 s gap run on the game's physics clock, not the wall's (a busy PC heard one 6 m drop onto asphalt twice); `tools/foley.gd` quits 1 when a group fails (it quit 0); the 21 new takes are credited (`tools/sound_files.py`).
+
+**Verified.**
+- This tree (main 856c168e3 with the branch squashed on, on the Windows PC): the load check LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f83f87efb7); `--host --foley` FOLEY_FALL: PASS (run 8fc024a257); and its made fault FOLEY_FALL: FAIL (4) (run 37875ba14e, made fault --foley-break=fall).
+
+**Earlier runs, on other trees** (their own records, not this landing's; no verdict is claimed for them here):
+- On the PC, main a63d3ac91 with the branch on it, before the last three mends: the load check, `--host --foley` and each `--foley-break` (car, door, weapon, fall, each failing its own group), host and guest (`--foley-guest` and `--join`; the guest counted 12 of 12 impacts and the host's bat as 2 swings and 1 hit), `--hands` with a guest ("Lambda capture" 0 times), the credits check and `tools/sounds.py` (370 files, 389 named, 0 faults). Logs: `.test/manager/s01/` on the PC.
+- On Mark, the branch at 9a89c6958, a fresh import: `--host --foley` three times, F2's 6 m drop onto asphalt heard once in each; `--foley-break=fall` exit 1.
+- Beside this landing's runs, by hand on the PC on this tree: the credits check and the push guard's own test.
+
+**Not verified.** Heard by ear: nothing (walaby's ear, when he records). A guest's own blow is shown from the guest's own guess of where it ended, so that guest may hear a hit where the others hear a swing (written down, not covered). The combat checks beyond --hands.
+
+**Version.** 0.1.1024
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
