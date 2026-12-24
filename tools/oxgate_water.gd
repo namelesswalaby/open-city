@@ -534,6 +534,10 @@ func _map_fine(cs: float, mv, sea: Color, px_m: float) -> void:
 	var dry_wet_at := Vector2.ZERO
 	var edge_n := 0
 	var cells := 0
+	var wd_first := Vector2.ZERO
+	var wd_far := 0.0
+	var wd_far_at := Vector2.ZERO
+	var by_km := {}
 	for j in range(int(floor(7500.0 / cs)), int(ceil((EDGE_Z + 50.0) / cs)) + 1):
 		for i in range(int(floor(EDGE_X / cs)), int(ceil(-1400.0 / cs)) + 1):
 			var k := Vector2i(i, j)
@@ -566,9 +570,19 @@ func _map_fine(cs: float, mv, sea: Color, px_m: float) -> void:
 					elif true_wet:
 						wet_dry += 1
 						wet_dry_at = Vector2(x, z)
+						if wet_dry == 1:
+							wd_first = wet_dry_at
+						var dq := _depth(wet_dry_at)
+						if dq > wd_far:
+							wd_far = dq
+							wd_far_at = wet_dry_at
+						var kk := "x %d to %d, z %d to %d" % [floori(x / 1000.0) * 1000, floori(x / 1000.0) * 1000 + 1000, floori(z / 1000.0) * 1000, floori(z / 1000.0) * 1000 + 1000]
+						by_km[kk] = int(by_km.get(kk, 0)) + 1
 					else:
 						dry_wet += 1
 						dry_wet_at = Vector2(x, z)
+	if wet_dry > 0:
+		print("OXWATER W4m fine (diagnostic): the first wet-painted-as-land place (%.0f, %.0f); the deepest inside the line %.1f m at (%.0f, %.0f); per km: %s" % [wd_first.x, wd_first.y, wd_far, wd_far_at.x, wd_far_at.y, str(by_km)])
 	_say(wet_dry == 0 and dry_wet == 0 and looked > 0,
 		"W4m fine: the corner map against the ground at every %.0f m over %d cells of the water band (%d places; %d left out as the painting's own edge): %d wet places painted as land%s, %d dry places painted as water%s" % [
 			step, cells, looked, edge_n, wet_dry, "" if wet_dry == 0 else " (the last at (%.0f, %.0f))" % [wet_dry_at.x, wet_dry_at.y], dry_wet, "" if dry_wet == 0 else " (the last at (%.0f, %.0f))" % [dry_wet_at.x, dry_wet_at.y]])
