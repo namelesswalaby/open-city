@@ -4,6 +4,7 @@ extends Node
 ##     -- --host --oxarm --map=base:region
 ##     ... --oxarm-only=ground    the land, the banks, the far view and the corner map only (no boat, swimmer or walk)
 ##     ... --oxarm-break=reef     a made fault: a bar of land over the water across the mouth, where the arm meets the lake: A1 and A5 must FAIL
+##     ... --oxarm-break=bar      a made fault: a bar of land over the water 6 km up, half way along the open stretch: A1 must FAIL
 ##     ... --oxarm-break=far      a made fault: the far country read 40 m to one side: A4 must FAIL
 ##     ... --oxarm-break=nostair  a made fault: the stairs' solid shapes are taken away: A3 must FAIL
 ##     ... --oxarm-break=open     a made fault: the barricades' solid shapes are taken away: A8 must FAIL
@@ -85,6 +86,10 @@ static func made_map(m: Dictionary) -> Dictionary:
 		out["earthworks"].append({"name": "oxarm_break_reef", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
 			"line": [[-2190.0, 8135.0], [-2010.0, 8135.0], [-2010.0, 8165.0], [-2190.0, 8165.0]]}]})
 		print("OXARM --oxarm-break=reef: a bar of land 0.5 m over the water across the mouth, z 8135 to 8165")
+	if "--oxarm-break=bar" in args:
+		out["earthworks"].append({"name": "oxarm_break_bar", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
+			"line": [[-4815.0, 4090.0], [-4785.0, 4090.0], [-4785.0, 4410.0], [-4815.0, 4410.0]]}]})
+		print("OXARM --oxarm-break=bar: a bar of land 0.5 m over the water across the arm, x -4815 to -4785")
 	if "--oxarm-break=heap" in args:
 		var z: float = WALLS_Z[0]
 		out["earthworks"].append({"name": "oxarm_break_heap", "face": 1.0, "levels": [{"how": "fill", "y": 4.0,
