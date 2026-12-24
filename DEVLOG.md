@@ -85085,6 +85085,12 @@ racks that came after they were last written; it does so without this change too
 
 **Backlog.** Unchanged.
 
+## Iteration 1009 (2026-12-23 18:31): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.908
+
 **What a player sees.** The gorge no longer stops at the park's north end. The water runs on north for 1.0 km, 144 to 170 m wide and 4 m deep, under natural banks (the land is 20 to 28 m over it, the banks' tops stand 50 to 90 m behind the water's edge), and round its first bend to the west, where it ends in a rounded, planted slope at (-8608, 6672). A boat goes from the gorge below Main Street's bridge, under it, and up to 120 m short of the end and back; swimmers walk out on both banks. Nothing else moved: no road, no square, no railway is cut (the freight railway of crossing 3 is planned, not in the map: no bridge is built). The far view does not show this water (E, below).
 
 **What changed.**
@@ -85110,42 +85116,6 @@ racks that came after they were last written; it does so without this change too
 **Not verified.** A guest's ground, water and boat; the look (Paul); `--gorge --gorge-alone` was run: G1 to G15 ok but G12 (south of the park, the gorge's south end at z 10150, lake piece 4's) FAIL, as on main, and the run did not finish its last verdict in 15 minutes; the far view (nothing lowered); the freight railway's bridge (crossing 3, planned); W2 and W3.
 
 **Backlog.** W2 (R02) next: the big river to the split, with row_4_1's plain deck; then W3.
-
-## Iteration 1009 (2026-12-23 18:31): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
-
-*Written by Claudia, on the Mac.*
-
-**Version.** 0.1.908
-
-**What a player sees.** You no longer walk through them. A bike rack, a yard sale's folding table and the back of the compost bins
-stop you. You can climb onto a table and stand on it, and stand on the rack's hoops. The bins' bays are still open at the front.
-
-**What changed.** The three plain makers (`art/kit_yard_sale.py`, `art/kit_bike_rack.py`, `art/kit_compost_bins.py`) got plain boxes:
-each table to its top (0.73 m), one box round the row of hoops (3.26 x 0.86 x 0.56 m), and the bins' back board (to 1.08 m) with the
-four walls beside and between the bays. The painted ones take the same shape from them. That is 61 places (5 yard sales, 44 racks, 12 bins) on Oxgate's squares.
-Boxes, lamp, coats, bicycle, slats and heaps are still walked through. The four side walls of the bins go past what was asked, the
-back board (E): without them you walked in through a side. On two lots (`oxgate_porch_71_84`, `oxgate_porch_71_85`) the yard sale
-stands half a metre further from the house's walk (`tools/make_oxgate_downtown.py`): solid, its long table stood in the straight line
-to the door that `oxgate_downtown_walk` tries. The painted walk itself was clear.
-
-**Verified.** New check `oxgate_yard_things` (`tools/oxgate_yard_things.gd`), painted and plain of each. On the models as they were:
-12 fails, a person walks through all six. With the boxes the host is stopped 0.35 m from every face, walks into the open bay as far
-as the back board, climbs onto the table with the jump key (feet 0.73 m up) and stands on the hoops (0.86 m); a guest does the same on
-its own machine, and the host sees it within 0.00 m of where it says it stands.
-Made faults fail: `soft` (not solid), `shut` (a box across the open bay), `guestsoft` on the guest.
-The six models rebuilt from their unchanged scripts were the same byte for byte. The painter's fit rule holds for all three. The
-makers of the edge, Main, downtown, the quad, the campus and the east side: PASS.
-`oxgate_downtown_walk`, `oxgate_quad_walk`, `oxgate_main_walk`: PASS (downtown's was red on one door before the two sales moved).
-`lanes` over the whole map (9277 squares, main at Iteration 1002): none of these things in or beside a lane. Two of its 31 finds are new
-in Oxgate and not from here: what stands along Bottom Road's new bridge (Windows 749) reaches the lane at (-8098, 9550) and (-8044, 9552).
-`walknet_region` is red on three lone squares (`oxgate_main_15n`, `oxgate_glass_77_84`, `oxgate_college_a4`), none of them changed here; that
-check asks no solids, so this change cannot touch it.
-Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0 (run on e76a79e21; what came in after it, up to a50c7dcac, is words and tools only).
-
-**Not verified.** Windows, and the look in a window (nothing drawn was changed). No car was driven into a rack.
-
-**Backlog.** Rerunning `tools/make_oxgate_main.py` today rewrites 16 of Main Street's squares with painted garages, back yards and
-racks that came after they were last written; it does so without this change too, and was left for whoever judges that look.
 
 ## Iteration 1010 (2026-12-23 18:33): The lag report says which part of a long piece of city work was long
 
