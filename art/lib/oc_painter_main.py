@@ -2086,10 +2086,11 @@ def turn_over(k):
         k.panes = [(name, [(-p[0], p[1], p[2]) for p in (q[1], q[0], q[3], q[2])]) for name, q in k.panes]
 
 
-def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, lip=0.5, size=(384, 128), roof_name="roof", tops=None, mirror=False, dome=None):
+def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, lip=0.5, size=(384, 128), roof_name="roof", tops=None, mirror=False, dome=None, roof=None):
     """The same building from the end of the street: pictures of its own front, back and side on a plain box, the wall
     that stands up in front and the cornice as boxes of their own (a middle-of-the-lot tier, as the painter's far_model
-    has, would lift the whole roof). faces: 2 for a corner, whose side street has a picture of its own."""
+    has, would lift the whole roof). faces: 2 for a corner, whose side street has a picture of its own.
+    roof: the height of the near shop's roof, where its walls stand up above it (without it the roof is at their top)."""
     W, E, N, S = k.W, k.E, k.N, k.S
     sides = 0.42 if faces == 2 else 0.46                     # how much of the image the front has; the rest go narrower
     g, plain = op.GUTTER, 16                                 # four pieces side by side: front, back, side, and a strip of plain colours
@@ -2151,11 +2152,16 @@ def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, li
         m.east(N, S, 0, para, E, at[2])
     else:
         m.east(N, S, 0, high, E, part(flip(at[2]), 0, high))
-    m.up(W, E, N, S - 0.3, high, roof_)
+    at_roof = high if roof is None else roof
+    m.up(W, E, N, S - 0.3, at_roof, roof_)
     if para > high + 0.05:
-        m.box(W, E, high, para, S - 0.3, S, side_, "NEWU")
+        m.box(W, E, at_roof, para, S - 0.3, S, side_, "NEWU")
         if faces == 2:
-            m.box(E - 0.3, E, high, para, N, S - 0.3, side_, "WNU")
+            m.box(E - 0.3, E, at_roof, para, N, S - 0.3, side_, "WNU")
+    if high > at_roof + 0.05:                                # the walls round the roof, seen from inside it
+        m.box(W, W + 0.3, at_roof, high, N, S - 0.3, side_, "EU")
+        m.box(E - 0.3, E, at_roof, high, N, S - 0.3, side_, "WU")
+        m.box(W + 0.3, E - 0.3, at_roof, high, N, N + 0.3, side_, "SU")
     if jut:
         m.box(W, E, para - 0.38, para, S, S + jut, trim_, "SUDEW")
         if faces == 2:
@@ -2263,7 +2269,21 @@ def roof_level(faces, low=3.0):
     return max((y for y, area in sums.items() if area > 0.5 * big), default=None)
 
 
-def level_with(k, solid, name):
+def under(solid, x, y, z):
+    """Is there a flat face of the solid at height z (within 3 cm) over the point (x, y), in Blender's own axes."""
+    for q in solid.data.polygons:
+        if q.normal.z < 0.99:
+            continue
+        v = [solid.data.vertices[i].co for i in q.vertices]
+        if abs(v[0].z - z) > 0.03:
+            continue
+        side = [(v[i].x - v[i - 1].x) * (y - v[i - 1].y) - (v[i].y - v[i - 1].y) * (x - v[i - 1].x) for i in range(len(v))]
+        if min(side) >= -1e-4 or max(side) <= 1e-4:
+            return True
+    return False
+
+
+def level_with(k, solid, name, mirror=False):
     """The roof that is seen must lie on the solid's, or people stand over it or sink in it (2026-12-23: five shops drew
     theirs 12 cm low, at the middle of the old model's roof slab instead of its top)."""
     drawn = []
@@ -2277,6 +2297,20 @@ def level_with(k, solid, name):
     seen, stood = roof_level(drawn), roof_level(below)
     if seen is None or stood is None or abs(seen - stood) > 0.03:
         raise SystemExit("%s: its roof is drawn at %s m and its solid is at %s m. Draw it on the solid." % (name, seen, stood))
+    # One height for the whole roof passes a roof with 4 panels of 10 sunk (Codex, 493aa2102): so each flat piece drawn
+    # about the roof's height, inside the walls, has a flat face of the solid under its middle too. (What juts out past
+    # them, a cornice's top, is not asked about.)
+    bare = []
+    for pts, _uv, _tint, _role in k.quads:
+        ys = [q[1] for q in pts]
+        if max(ys) - min(ys) > 0.001 or not stood - 0.5 < ys[0] < stood + 0.3:
+            continue
+        area = 0.5 * sum(pts[i][2] * pts[(i + 1) % 4][0] - pts[(i + 1) % 4][2] * pts[i][0] for i in range(4))
+        x, z = sum(q[0] for q in pts) / 4.0, sum(q[2] for q in pts) / 4.0
+        if area > 0.25 and k.W < x < k.E and k.N < z < k.S and not under(solid, -x if mirror else x, -z, ys[0]):
+            bare.append((round(x, 2), round(ys[0], 2), round(z, 2), round(area, 2)))
+    if bare:
+        raise SystemExit("%s: %d flat piece(s) drawn about its roof's height with no solid there, (x, y, z, m2): %s" % (name, len(bare), bare[:6]))
 
 
 def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, strength=0.58, far=None, tail="", mirror=False, west=False, block=None, own=None, plugs=(), usual=30):
@@ -2311,7 +2345,7 @@ def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, s
                 plug(solid, *q)
             NOW_GLASS = glass
             k = shape(sheet, p, name, deep, turn)
-            level_with(k, solid, name)
+            level_with(k, solid, name, mirror)
             if glass:
                 k.open_up()
             k.bake(strength=strength)

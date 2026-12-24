@@ -142,7 +142,7 @@ def build():
         b.box((bx, PARAPET_Y - 0.46, S + 0.16), (0.14, 0.30, 0.28), m["trim"])
     # Central stepped pediment crest crowning the parapet (x = -2.4 .. +2.4, y = 12.50 .. 13.15)
     b.box((0.0, PARAPET_Y + 0.30, S - 0.06), (4.60, 0.60, 0.38), m["brick"], solid=True)
-    b.box((0.0, PARAPET_Y + 0.64, S - 0.02), (4.90, 0.14, 0.48), m["limestone"])
+    b.box((0.0, PARAPET_Y + 0.64, S - 0.02), (4.90, 0.14, 0.48), m["limestone"], solid=True)
 
     # --- Rear alley facade (-Z = -15.00): open walk-in loading door + 2 floors of alley windows ---
     b.wall("x", N + T / 2, W, E, FLOOR2_Y, m["brick_dark"],

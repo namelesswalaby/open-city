@@ -192,5 +192,5 @@ if __name__ == "__main__":
     M.build_set(BASE, (30, 25, 20), paint, shape, WALL, ("front", "brick"), HIGH, 12.54,
                 "Main Street kit, painted: the buff three-storey front of 1903. `wall` takes the game's tint; outside 2 surfaces, "
                 "its room 1 in a part of its own (`inside`), one 512 x 512 image painted by its script.",
-                far={"jut": 0.57, "lip": 0.25, "crest": [(-2.3, 2.3, 12.54, 13.2, -0.25, 0.2)]})
+                far={"roof": ROOF, "jut": 0.57, "lip": 0.25, "crest": [(-2.3, 2.3, 12.54, 13.2, -0.25, 0.2)]})
     M.pictures(BASE + "_painted", 30, 13.2, 12.0, ("front", "back", "in", -0.75))

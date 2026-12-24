@@ -237,5 +237,5 @@ if __name__ == "__main__":
     M.build_set(BASE, (30,), paint, shape, WALL, ("front", "brick"), HIGH, PARA,
                 "Main Street kit, painted: the black glass front of 1936. `wall` takes the game's tint; outside 2 surfaces, its room "
                 "1 in a part of its own (`inside`), one image painted by its script.",
-                far={"jut": 0.14, "lip": 0.2, "crest": [(PYLON - 1.20, PYLON + 1.20, PARA, 8.52, -0.19, 0.05)]})
+                far={"roof": ROOF, "jut": 0.14, "lip": 0.2, "crest": [(PYLON - 1.20, PYLON + 1.20, PARA, 8.52, -0.19, 0.05)]})
     M.pictures(BASE + "_painted", 30, 8.5, 7.5, ("front", "back", "in", -2.18))

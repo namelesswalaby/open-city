@@ -172,5 +172,5 @@ def shape(sheet, p, name, deep, turn):
 if __name__ == "__main__":
     M.build_set(BASE, (30, 25, 20), paint, shape, WALL, ("front", "brick"), HIGH, 8.78,
                 "Main Street kit, painted: the red two-storey front of 1895. `wall` takes the game's tint; outside 2 surfaces, "
-                "its room 1 in a part of its own (`inside`), one image painted by its script.", far={"jut": 0.50, "lip": 0.6})
+                "its room 1 in a part of its own (`inside`), one image painted by its script.", far={"roof": ROOF, "jut": 0.50, "lip": 0.6})
     M.pictures(BASE + "_painted", 30, 8.8, 7.5, ("front", "back", "in", -0.55))

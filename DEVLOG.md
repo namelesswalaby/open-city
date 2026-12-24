@@ -90514,6 +90514,31 @@ Tools only: no new version.
 
 **Backlog.** As in Iteration 1184.
 
+## Iteration 1186 (2026-12-24 06:23): Oxgate's painted shopfronts: you can stand on the wide shop's crest, and the three fronts' roofs no longer sit higher far off
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1032
+
+**What a player sees.** On the wide buff shopfront, what is set down on the front of its crest stays on it (13.21 m); before, it went through to the cornice, 68 cm down. From the far end of the street the roofs of the wide, the narrow and the black glass front are drawn where they are close up, not 38, 33 and 13 cm higher.
+
+**What changed.** Found by Codex (its review of Iteration 1020).
+- `art/kit_shopfront_wide.py`: the crest's limestone cap is solid (all six painted wide models borrow that solid, and the plain one has it).
+- `art/lib/oc_painter_main.py`: the builder compared one roof height for the whole model. It now asks for a solid under every flat piece drawn about the roof's height inside the walls. Stricter. A far model may be told its roof's height, and then draws the walls round it from inside.
+- The three painted scripts tell it: 14 far models, 12 more drawn triangles each (wide 38 to 50, narrow 28 to 40, black glass 38 to 50). The near models' drawn triangles are unchanged; the wide ones' solid has 12 more.
+
+**Verified.**
+- In the game, a try made for this and not kept, at the real Main Street, Third to Fourth, on the main this lands on: SHOP: PASS (run b2dda03bf9). The host, then a guest, walks in from the pavement through the wide shop's front door and is set down on the front edge of its crest; the host has the guest where it says it is, both times.
+- The same try with the doorway boxed shut: SHOP guest FAIL: FAIL (run cc884488d3, made fault --shop-break=shut --shop-break=shut)
+- Counted: from the .glb files of the 14 near and far models. Far roof against near: at most 0.00 m, was 0.38. Under the wide crest's back edge, middle and front edge the solid is at 13.21 m, was 12.50, 13.10 and 12.53.
+- Looked at: four of the wide shop's ten roof panels sunk 12 cm, as Codex asked: the build stops with "4 flat piece(s) drawn about its roof's height with no solid there".
+- Looked at: all 17 scripts that use this builder still build.
+- The load check on the merged result: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6ee3d1d998)
+
+**Not verified.** Windows, a window (the far roofs and the change of model have not been watched), the other shopfronts' far roofs (not measured). Codex's review owed after Saturday's reset.
+
+**Backlog.** The painted corner with its side street on the left (`kit_shopfront_corner_b_w_painted`) draws the tops of both its cornices, 6.2 and 14.1 m2 at 13.74 m, with no solid: the builder asks only inside the walls, so it does not stop on it. The far roofs of the other 14 scripts' fronts have not been compared with their near ones.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

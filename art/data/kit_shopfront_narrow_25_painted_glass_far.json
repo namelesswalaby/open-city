@@ -1,9 +1,9 @@
 {
-  "bytes": 33792,
-  "triangles_drawn": 28,
+  "bytes": 34824,
+  "triangles_drawn": 40,
   "surfaces_drawn": 1,
   "triangles_solid": 0,
-  "vertices_drawn": 56,
+  "vertices_drawn": 80,
   "images": [
     {
       "size": [
