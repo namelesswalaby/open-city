@@ -227,6 +227,7 @@ static func ground_at(main: Node, x: float, z: float) -> String:
 		var paint: Array = block.get("paint", [])
 		for i in range(paint.size() - 1, -1, -1):          # later ones on top, as they are drawn
 			var slab: Dictionary = paint[i]
+			if slab.has("stripes"): continue   # (stripes are lines on the ground: a step there is on what is under them)
 			var p: Array = slab.get("pos", [0, 0, 0])
 			var size: Array = slab.get("size", [1, 0, 1])
 			if absf(lx - float(p[0])) <= float(size[0]) * 0.5 and absf(lz - float(p[2])) <= float(size[2]) * 0.5:

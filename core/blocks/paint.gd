@@ -14,11 +14,20 @@ extends Node3D
 	set(value):
 		color = value
 		_show()
+## Stripes instead of a solid rectangle: a line of the colour every this many metres, across the
+## rectangle's longer side, the first on its first edge (a row of parking bays: 2.7). 0 is solid.
+## Between the lines, what is under the rectangle shows.
+@export var stripes := 0.0
+## How wide each stripe's line is, in metres.
+@export var stripe_width := 0.12
 
 
 func block_item(at: Transform3D) -> Dictionary:
 	var quarter := absf(at.basis.x.z) > 0.7
-	return {"list": "paint", "data": {"pos": [at.origin.x, 0, at.origin.z], "size": [size.y if quarter else size.x, 0, size.x if quarter else size.y], "color": "#" + color.to_html(false)}}
+	var data := {"pos": [at.origin.x, 0, at.origin.z], "size": [size.y if quarter else size.x, 0, size.x if quarter else size.y], "color": "#" + color.to_html(false)}
+	if stripes > 0.0:
+		data["stripes"] = [stripes, stripe_width]
+	return {"list": "paint", "data": data}
 
 
 func _ready() -> void:

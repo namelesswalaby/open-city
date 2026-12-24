@@ -315,6 +315,7 @@ func _paint() -> void:
 						_fill(x - SHORE_STEP * 0.5, z - SHORE_STEP * 0.5, x + SHORE_STEP * 0.5, z + SHORE_STEP * 0.5, ground)
 			continue                           # (nothing is painted on a shore)
 		for slab in block.get("paint", []):
+			if slab.has("stripes"): continue   # (stripes, a row of bays' lines, are a hand wide: the map shows the ground under them, as before them)
 			var p: Array = slab.get("pos", [0, 0, 0])
 			var size: Array = slab.get("size", [1, 0, 1])
 			var c := Color(str(slab.get("color", "#888888"))).lerp(paper, soften)

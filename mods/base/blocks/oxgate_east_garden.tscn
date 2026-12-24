@@ -40,6 +40,20 @@ script = ExtResource("paint")
 size = Vector2(35.5, 3.4)
 color = Color(0.55, 0.55, 0.53, 1)
 
+[node name="Row1Bays" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, -24.0)
+script = ExtResource("paint")
+size = Vector2(32.4, 10.8)
+color = Color(0.894, 0.882, 0.831, 1)
+stripes = 2.7
+stripe_width = 0.12
+
+[node name="Row1Middle" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, -24.0)
+script = ExtResource("paint")
+size = Vector2(32.4, 0.12)
+color = Color(0.894, 0.882, 0.831, 1)
+
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="Store" parent="Buildings" instance=ExtResource("oxgate_garden_centre")]
@@ -50,10 +64,6 @@ metadata/height = 7.8
 metadata/walk_in = true
 
 [node name="Bays" type="Node3D" parent="."]
-
-[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 30.0, 0, -24.0)
-metadata/pad = false
 
 [node name="Row2" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 30.0, 0, -6.5)

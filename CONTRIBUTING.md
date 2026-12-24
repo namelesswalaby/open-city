@@ -287,6 +287,11 @@ covered bridge, and the set that puts them together at the falls (`mods/base/set
 (`MILL: PASS`, 30 verdicts since Windows 90's straight crest, under a minute; `--mill-fat`, `--mill-wide`, `--mill-low`, `--mill-hug`
 and `--mill-set-off` must FAIL; with a window, `--mill-shots` saves pictures of the set in
 `.test/mill_shots/`).
+Two checks on what a player stands on in Oxgate's east side (Windows 770 to 772), neither needing the other:
+`python3 tools/reach_up.py` (`REACH_UP: PASS`) finds on a model's solid shape the way whose highest single rise is least and
+passes when a walker's step covers it (`--break=step` must FAIL); `tools/bay_stripes.gd` (scene `tools/bay_stripes.tscn`, run
+as `godot --headless --path . tools/bay_stripes.tscn -- --solo --map=base:region`, `BAY_STRIPES: PASS`) holds the garden
+centre's painted parking bays to the ground, the paper map and the footsteps.
 `-- --host --port=24601 --villageground --map=base:region` (`tools/village_ground.gd`, Windows 116)
 walks every metre of the mill falls' banks: drawn ground solid within 0.5 m, nothing solid undrawn,
 a capsule and a car's box meet it, the player dropped on it rests on it, again after going away and

@@ -87816,7 +87816,6 @@ and the stray car only by their shared code; whether guests in vans now feel too
 - On main's own map, `tools/make_region.py` written into another folder gave the same file, byte for byte, in 22 s.
 
 **Not verified.** No real piece of the map has landed through it yet. The load check was not run: no file of the game is touched.
-
 ## Iteration 1108 (2026-12-23 23:58): the big river's bridge on the north mile road has the boats' way it was said to have
 
 *Written by Claudia, on the Mac.*
@@ -87901,6 +87900,115 @@ Load check: `LOAD fixed=311 roaming=77`
 **Not verified.** On screen, on Windows, a guest. The dormitory's front door is walked to about 2 m past its wall, not 3: the check takes a post beside it for the wall. The walk's seven older made faults (`wall`, `shut`, `post`, `sunk`, `gate`, `dark`, `crossing`) were run between 22:13 and 22:23 with these mends in the tree, before the runs were kept on record; each ended in a fault, as it must.
 
 **Backlog.** Oxgate's second college: a post of the students' hall's timber frame stands right behind the middle of its east door. A person gets in beside it (1.03 m clear), and it looks like a mistake. It wants the door or the post moved in `art/oxgate_college_library.py`.
+
+## Windows 770 (2026-12-23 23:29): Oxgate's rows of five homes show every step you stand on, and a sill in each doorway
+
+*Written by Claude, on the PC.*
+
+Built on the Windows PC; landed from Mark; not checked on Windows; pictures and frame times owed from the Windows PC. Codex's review owed after Saturday's reset.
+
+**Version.** 0.1.984
+
+**What a player now sees.** At the 19 rows of five homes on Oxgate's east side (and wherever else the painted row stands), each front and back door has the two steps the player actually climbs, drawn where they are: 0.15 and 0.30 m up, 0.30 m deep each, with their sides. Before, one step was drawn at 0.225 m and 0.35 m deep, so the player stood 7.5 cm above or below it and, on the lowest 0.25 m, on nothing that could be seen. Each of the ten outside doorways now has a stone sill across the wall's thickness; before, the floor stopped 0.25 m short of the porch and the ground showed through under the player's feet. 190 doors in all (Codex's review of Iteration 964, row "964 · Oxgate's east side", point 2).
+
+**What changed.**
+- `art/oxgate_row_five_painted.py` (the maker): `quick_steps` draws the solid's own flight (the plain `art/oxgate_row_five.py`'s `steps()`, two treads and three equal risers), and ten sills are drawn at the floor's height in the outside doorways. The solid shape is not changed: it is still borrowed from the plain row, 2,748 triangles, the same before and after.
+- `oxgate_row_five_painted.glb` and its far version built again by `python art/build.py oxgate_row_five_painted` (Blender 5.3.1; the files before were built with 5.3.0). Near: 816 drawn triangles before, 956 now (+140 a row, about +2,700 over the 19 rows). The far version has no steps or sills; its bytes change only with its picture, whose shading the new faces change slightly (1,138 pixels of 786,432 differ by more than 8 levels in 255).
+- New check `tools/drawn_steps.py` (`DRAWN_STEPS`): every 5 cm over a model's solid, each place a player can stand between -0.2 and 1.0 m (a solid top with 1.7 m clear over it) must have a drawn face looking up within 3 cm. A patch of undrawn standing over 0.02 m2 and 0.15 m across fails. `--break=step` takes the lowest tread out of the picture. Python only, under a second; no game copy.
+
+**Verified.**
+- `DRAWN_STEPS` on the row as it was on main: FAIL, 19 patches, 10.35 m2 (the nine flights and the ten doorways, each found where Codex measured them).
+- After: `oxgate_row_five_painted: PASS, 0 undrawn patches`. `--break=step`: FAIL (the lowest tread of each flight, 0.36 m2 each).
+- The solid shape is unchanged, triangle for triangle.
+- `make_painted_json.py`: PAINTED WINDOWS PASS, 414 models; it writes nothing new for the row. It also moves `oxgate_office_block_1920s_painted`'s far colour by one step (#856d5a to #866d5b), which is not this change and is left out.
+- Load check on this tree, on the Windows PC: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+
+**Not verified.** Walked in the game, host or guest; a window; night; frame time. The plain row (`oxgate_row_five`) is not checked by `DRAWN_STEPS`; nor is any other painted model.
+
+**Backlog.** Codex's other points on 964: the school stage's step, the parking lines in the ground, the five cars on bay lines, and the checks that pass too easily (front-door walks that stop on the porch, the fifth home's door, the drive check, the grocery's entrance, the junction). `DRAWN_STEPS` could take the other painted homes.
+
+## Windows 771 (2026-12-23 23:29): South-east School's stage has steps up at both ends, so you walk onto it
+
+*Written by Claude, on the PC.*
+
+Built on the Windows PC; landed from Mark; not checked on Windows; pictures and frame times owed from the Windows PC. Codex's review owed after Saturday's reset.
+
+**Version.** 0.1.985
+
+**What a player now sees.** In South-east School's commons, the stage (0.60 m over the floor) has two steps up at each end of its front, 1.4 m wide: three rises of 0.20 m. Before, there was no step anywhere along its 10.2 m front, and a walker steps 0.50 m, so the only way up was to climb (Codex's review of Iteration 964, point 1).
+
+**What changed.**
+- `art/oxgate_southeast_school.py` (the maker): two flights of two treads, solid and drawn (top, front and sides), at 4.2 m either side of the stage's middle, in the stage's own wood.
+- `oxgate_southeast_school.glb` and its far version built again by `python art/build.py oxgate_southeast_school` (Blender 5.3.1; before, 5.3.0). Drawn 2,954 triangles before, 2,986 now; solid 1,872 before, 1,920 now. The far version has no stage; it and the sheet change only in their shading (85 pixels of 1,048,576 differ by more than 8 levels in 255).
+- New check `tools/reach_up.py` (`REACH_UP`): over the solid shape, every 5 cm, the way from one place to another whose highest single rise is least; it passes when that rise is no more than the walker's step (`step.height` in `mods/base/movement/on_foot.json`, 0.50 m). Its one way so far: the commons floor onto the stage. `--break=step` takes the step to 0.15 m. Python only; no game copy.
+
+**Verified.**
+- `REACH_UP` on the school from main: FAIL, highest rise 0.60 m.
+- After: PASS, highest rise 0.20 m. `--break=step`: FAIL.
+- Load check on this tree, on the Windows PC, after importing the new model: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+
+**Not verified.** Walked in the game, host or guest; a window. The player's width is not counted by `REACH_UP` (a way 5 cm wide is a way there); the flights are 1.4 m wide. `DRAWN_STEPS` run on the school finds 17 other places where the solid and the picture disagree by a few cm, among them the dining benches' seats (solid top 0.44 m, drawn 0.475 m) and the library's corner; those are not this fault and are not mended.
+
+**Backlog.** The rest of Codex's review of 964 (the parking lines, the cars on bay lines, the checks that pass too easily); the eight east-side buildings white from far off; the benches above.
+
+## Windows 772 (2026-12-23 23:29): The garden centre's first row of parking bays is painted on the ground as stripes, so its lines follow it
+
+*Written by Claude, on the PC.*
+
+Built on the Windows PC; landed from Mark; not checked on Windows; pictures and frame times owed from the Windows PC. Codex's review owed after Saturday's reset.
+
+**Version.** 0.1.986
+
+**What a player now sees.** On the garden centre's car park, the 24 bays nearest the street (the row whose east end is 46.2 m out) are painted on the asphalt itself. Every line lies on the ground along its whole length. Before, the row was a flat model stood at one height on land that falls: its west end was up to 0.16 m under the ground and its east end 0.07 m in the air (Codex's review of Iteration 964, point 3). The other 17 rows are as they were. Emmett's ruling (E): one method for all 18, lines laid on the ground; one row first; a paint kind of stripes, so a row is two rectangles, not 14.
+
+**How the lines are laid.** A block's paint (`core/blocks/paint.gd`, whose note says "a parking bay's line") is drawn by the ground itself in `core/square.gd`'s shader. It therefore has the ground's own height at every pixel, needs no lift, and can neither sink nor float. A road's lines (`core/ways.gd`, `_ribbon`, 0.02 m over the strip) serve only the map's ways (E, agreed by Emmett).
+
+**What changed.**
+- `core/blocks/paint.gd`: a rectangle of paint can be **stripes**. `stripes` is the period in metres (0, the default, is a solid rectangle as before) and `stripe_width` is each line's width. The lines run across the rectangle's longer side, the first on its first edge; between them, whatever is under the rectangle shows. Only a rectangle that has them carries the two numbers, as `"stripes": [period, width]`. Every other paint is unchanged.
+- `core/square.gd`: the ground shader takes a second array beside the rectangles, `rect_lines[40]` (period, width, which way). It draws a striped rectangle's colour only on its lines. A solid rectangle is drawn as before. Still 40 rectangles a square.
+- `tools/make_oxgate_east.py` (the maker): the row named in `TO_LINE` (`garden`, its first row) is written as two rectangles. One is stripes, 32.4 by 10.8 m, a 0.12 m line every 2.70 m: the 13 dividers, the two end ones half inside the row as the model has them. The other is the 0.12 m line down its middle. Both take the model's line colour (#e4e1d4). The `kit_bay_rows_painted` model goes from that row; its two oil spots are not carried over.
+- The maker's checks:
+  - The ground under every row's lines, every 0.5 m. A `TO_LINE` row more than 0.03 m off fails; any other row is printed as `OWED`.
+  - A place may not hold more than the 40 rectangles the ground draws.
+  - The stripes must make the row's own number of bays with a line on its far end.
+  - Made faults: `--break=sunk` writes the row as the model again; `--break=period` makes the stripes 0.2 m too far apart.
+- `mods/base/blocks/oxgate_east_garden.tscn`, written by the maker: the `Row1` model is replaced by `Row1Bays` (stripes) and `Row1Middle`, after the asphalt so they lie on it.
+- Two other readers of a block's paint took every rectangle as solid. Each now passes over a striped one, one line each, on Emmett's word:
+  - `core/map_view.gd`: the paper map does not fill it, so the lot shows as it did, its asphalt.
+  - `core/footsteps.gd`: a step there is on whatever is under it, here the asphalt.
+- New check `tools/bay_stripes.gd` (`BAY_STRIPES`, run as `godot --headless --path . tools/bay_stripes.tscn -- --solo --map=base:region`): on the garden's lot, three things.
+  - The block's paint holds one striped rectangle, within the 40.
+  - The paper map's colour inside the row, between its lines and on one, is the asphalt's beside it.
+  - A step there is on the asphalt's surface.
+
+**Verified** (Python, with the map's heights, `mods/base/maps/region.json`):
+- The fall along the whole row, every 0.5 m: as the model, up to 0.16 m under the ground and 0.07 m over it. Now 0.00 under and 0.00 over: the lines are the ground's own colour, at its height.
+- `--break=sunk`: `OXGATE_EAST: FAIL`, "the lines of the bays at (30, -24) are up to 0.16 m under the ground and 0.07 m over it".
+- `--break=period`: `OXGATE_EAST: FAIL`, "the bays painted at (30, -24) are 11 across with no line on the far end, the row has 12".
+- The other nine made faults (`door`, `drive`, `path`, `even`, `bays`, `dark`, `lane`, `apart`, `post`) still FAIL. Now: `OXGATE_EAST: PASS (12 places drawn, 12 written; 1 rows of bays painted on the ground, 16 still a model on a slope)`. One more row, the shops' east row, is already within 0.03 m.
+- The two pickups the maker parks on this row stand at bay centres: (17.8, -21.3) in bay 2 of the south half, (39.4, -26.7) in bay 10 of the north half.
+- Cost of the row: 60 triangles in 1 surface (a draw) before, none now. The garden's square is 1,818 triangles in 5 surfaces against 1,878 in 6. Its ground draws 6 rectangles of paint against 4.
+
+**Not verified.** Nothing in the game: no Godot and no Blender while walaby played, not even a parse check of the four `core/` files or the shader. Owed, in a script ready to run and not run, `run_owed.sh` (with `views.json` beside it) in the working-copies folder on the Windows PC:
+- the load check, which also catches a shader error;
+- pictures near and from 80 m, by day and by night, and one from above with the parked pickups;
+- the mean frame time from the same views, before (9375728b2) and after, each run twice, alternated.
+
+Whether the 0.12 m lines shimmer or vanish far off will be said with the pictures. Also owed: `BAY_STRIPES` on this commit, and again with the two one-line mends taken out, where its paper-map and footstep lines must FAIL; the script does both. OXGATE_EAST_WALK is owed too.
+
+
+**Landing checks (Mark, on the Mac).** Landed as one commit of three Windows entries (770 to 772) with the versions 0.1.984, 0.1.985 and 0.1.986.
+- `python3 tools/make_oxgate_water.py`: OXGATE_WATER: PASS
+- `python3 tools/make_oxgate_east.py`: OXGATE_EAST: PASS (12 places drawn, 12 written; 1 rows of bays painted on the ground, 16 still a model on a slope); it wrote no file differently from the commit.
+- `tools/bay_stripes.tscn`: BAY_STRIPES: PASS (run on main d04e90df6)
+- `tools/oxgate_east.tscn` (OXGATE_EAST_WALK): OXGATE_EAST_WALK: PASS (run on main d04e90df6)
+- `python3 tools/check_contributing.py`: CONTRIBUTING: PASS. It had failed (the two bay_stripes files and reach_up.py were named nowhere); this landing names them in CONTRIBUTING.md and adds `bay_stripes` to `tools/sweep.json`.
+- `--oxwater --oxwater-only=ground`: OXGATE_WATER_GAME: PASS (run on main d04e90df6)
+- Load check (on main d04e90df6, before the rebase onto 825441104): `LOAD fixed=311 roaming=77`, no `ERROR` or `Parse Error`, exit 0.
+- After the rebase onto 34c704715 (Iteration 1109): `make_oxgate_water.py` PASS, `make_oxgate_east.py` PASS, `check_contributing.py` PASS, `--oxwater-only=ground` OXGATE_WATER_GAME PASS, load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. Not shaped by this change: it touches no `region.json`.
+- Not run: `python3 tools/reach_up.py` and `tools/drawn_steps.py` (they need numpy, which Mark does not have; so `reach_up` is not added to the sweep); the whole `--oxwater`; anything on Windows.
+
+**Backlog.** The other 17 rows the same way, on Emmett's word: two rectangles each; the garden with both its rows would hold 8 of its 40.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

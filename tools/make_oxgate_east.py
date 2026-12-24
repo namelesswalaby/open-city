@@ -24,7 +24,7 @@ Both roads are 20 m/s country roads, so for ARM metres each way they wear the to
 
     python tools/make_oxgate_east.py            writes the scenes, checks them, prints OXGATE_EAST: PASS or FAIL
     godot --headless --path . tools/oxgate_east.tscn -- --solo --map=base:region       the same places in the game itself
-    --break=door | drive | path | even | bays | dark | lane | apart | post   made faults, each must FAIL (nothing is written)
+    --break=door | drive | path | even | bays | dark | lane | apart | post | sunk | period   made faults, each must FAIL (nothing is written)
 """
 import json
 import math
@@ -173,6 +173,39 @@ if BREAK == "post":                         # the bank's way in where it was, on
     PLACES["bank"]["drive"][-1] = ("Way", 38.0, 24.5, 44.5, ROAD)
 if BREAK == "bays":
     PLACES["church"]["bays"] = PLACES["church"]["bays"][:1]
+# A row of bays painted on the ground itself, as the block's other paint is (core/blocks/paint.gd: "a parking bay's line";
+# core/square.gd draws a block's paint in its ground, so it lies at the ground's own height everywhere). The painted row model
+# is a flat sheet stood at one height, so on land that slopes its lines go under the ground at one end and into the air at the
+# other (Codex's review of Iteration 964: 0.16 m under and 0.07 m over at the garden centre). (place, row's index in "bays").
+# One row first; the others are counted as owed.
+TO_LINE = {("garden", 0)}
+LINED = set() if BREAK == "sunk" else TO_LINE           # (--break=sunk: the row written as the model again, and it must FAIL)
+BAY_FALL = 0.03             # m the ground under a row of bays may differ from its lines
+LINE_COLOUR = "Color(0.894, 0.882, 0.831, 1)"           # (#e4e1d4, the painted rows' own line paint: art/kit_bay_row_single_12_painted.py)
+PAINT_MOST = 40             # paint rectangles a block can have (core/square.gd, MAX_PAINT)
+
+
+BAY_W, BAY_LINE = 2.70, 0.12  # a bay's width and its line's (art/kit_bay_row_single_12_painted.py)
+
+
+def bay_lines(model, x, z):
+    """A row of bays as paint: (x0, z0, x1, z1, stripes) each, stripes [period, line width] or None. One rectangle of stripes,
+    a divider every bay across the whole row (the first and last on its ends, half of each inside it, as the model has them),
+    and for a double row the line down its middle."""
+    spaces, across, deep = BAYS[model]
+    period = BAY_W + (0.2 if BREAK == "period" else 0.0)  # (--break=period: the stripes a bay too wide apart, and the check must FAIL)
+    out = [(round(x - across / 2, 3), round(z - deep / 2, 3), round(x + across / 2, 3), round(z + deep / 2, 3), [period, BAY_LINE])]
+    if deep > 6:
+        out.append((round(x - across / 2, 3), round(z - BAY_LINE / 2, 3), round(x + across / 2, 3), round(z + BAY_LINE / 2, 3), None))
+    return out
+
+
+def stripe_bays(q):
+    """How many bays a rectangle of stripes makes across its longer side, and whether its last line falls on its far edge."""
+    x0, z0, x1, z1, st = q
+    long = max(x1 - x0, z1 - z0)
+    n = long / st[0]
+    return round(n), abs(n - round(n)) < 1e-6
 
 
 def turn(model, x, z):
@@ -261,9 +294,11 @@ def write(key):
             out += ['[node name="%s" type="Node3D" parent="Paint"]' % n, 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (round((x0 + x1) / 2, 2), round((z0 + z1) / 2, 2)),
                     'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(x1 - x0, 2), round(z1 - z0, 2)), 'color = %s' % colour, '']
 
-    for n, colour, x0, z0, x1, z1 in P.get("marks", []):
+    for n, colour, x0, z0, x1, z1, *st in P.get("marks", []) + [("Row%d%s" % (r + 1, "Bays" if q[4] else "Middle"), LINE_COLOUR, *q) for r, b in enumerate(P.get("bays", []))
+                                                                if (key, r) in LINED for q in bay_lines(*b)]:
         out += ['[node name="%s" type="Node3D" parent="Paint"]' % n, 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (round((x0 + x1) / 2, 2), round((z0 + z1) / 2, 2)),
-                'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(x1 - x0, 2), round(z1 - z0, 2)), 'color = %s' % colour, '']
+                'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(x1 - x0, 2), round(z1 - z0, 2)), 'color = %s' % colour]
+        out += (['stripes = %s' % round(st[0][0], 3), 'stripe_width = %s' % round(st[0][1], 3)] if st and st[0] else []) + ['']
 
     def basis(deg, x, y, z):
         c, s = round(math.cos(math.radians(deg)), 5) + 0.0, round(math.sin(math.radians(deg)), 5) + 0.0
@@ -276,6 +311,8 @@ def write(key):
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (label, model), basis(deg, x, 0, z), 'metadata/pad = false', '']
     out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for n, (model, x, z) in enumerate(P.get("bays", [])):
+        if (key, n) in LINED:
+            continue                                        # (painted on the ground above)
         out += ['[node name="Row%d" parent="Bays" instance=ExtResource("%s")]' % (n + 1, model), basis(0, x, 0, z), 'metadata/pad = false', '']
     out += ['[node name="Vehicles" type="Node3D" parent="."]', '']
     for n, (kind, x, z, deg, colour) in enumerate(P.get("cars", [])):
@@ -346,6 +383,10 @@ def check():
         w["run"] = [p for p in w["run"] if math.dist(p[:2], SCHOOL) > 1]
         w["look"] = [q for q in w.get("look", []) if q["within"][:2] != list(SCHOOL)]
     posts = marker_posts(theirs + ways(theirs))
+    sys.path.insert(0, HERE)
+    import check_earth
+    land = check_earth.Land(json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8")))
+    sloped = []                                             # rows of bays still a model on sloping ground: owed, one row at a time
     lit = json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"]
     hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
     side_at = {"w": lambda q, m: q[0] * GRID < GRID - m, "e": lambda q, m: q[0] * GRID >= m - GRID, "n": lambda q, m: q[1] * GRID < GRID - m, "s": lambda q, m: q[1] * GRID >= m - GRID}
@@ -380,6 +421,24 @@ def check():
         rows = [(x - BAYS[m][1] / 2, z - BAYS[m][2] / 2, x + BAYS[m][1] / 2, z + BAYS[m][2] / 2) for m, x, z in P["bays"]]
         if any(hit(r, s) for r in rows for _, s in solid) or any(hit(a, b) for i, a in enumerate(rows) for b in rows[i + 1:]):
             say("a car park's bays lie under a building or each other")
+        for n, ((m, x, z), r) in enumerate(zip(P["bays"], rows)):     # the ground under a row's lines, every half metre
+            at = land.at((mx + x, mz + z))                  # (a model stands at the land under its middle)
+            ground = [land.at((mx + r[0] + 0.5 * i, mz + r[1] + 0.5 * j)) for i in range(int((r[2] - r[0]) / 0.5) + 1) for j in range(int((r[3] - r[1]) / 0.5) + 1)]
+            lines = ground if (key, n) in LINED else [at] * len(ground)        # (paint on the ground is at the ground's own height)
+            sunk, raised = max(g - l for g, l in zip(ground, lines)), max(l - g for g, l in zip(ground, lines))
+            if max(sunk, raised) > BAY_FALL:
+                text = "the lines of the bays at (%.0f, %.0f) are up to %.2f m under the ground and %.2f m over it" % (x, z, sunk, raised)
+                (say if (key, n) in TO_LINE else sloped.append)(text if (key, n) in TO_LINE else "%s: %s" % (key, text))
+        paints = len(P["drive"]) + len(P.get("yard", [])) + len(P["walk"]) + len(P.get("marks", [])) + sum(len(bay_lines(*b)) for n, b in enumerate(P["bays"]) if (key, n) in LINED)
+        if paints > PAINT_MOST:
+            say("%d rectangles of paint, the ground draws %d" % (paints, PAINT_MOST))
+        for n, b in enumerate(P["bays"]):                   # the stripes make the row's own bays, a line on each end
+            for q in (bay_lines(*b) if (key, n) in LINED else []):
+                if q[4]:
+                    got, ends = stripe_bays(q)
+                    want = BAYS[b[0]][0] // (2 if BAYS[b[0]][2] > 6 else 1)
+                    if got != want or not ends:
+                        say("the bays painted at (%.0f, %.0f) are %d across with %s on the far end, the row has %d" % (b[1], b[2], got, "a line" if ends else "no line", want))
         spaces = sum(BAYS[b[0]][0] for b in P["bays"])
         if spaces < P["need"]:
             say("%d spaces, it needs %d" % (spaces, P["need"]))
@@ -449,21 +508,24 @@ def check():
         if on_main:
             front = P["models"][0]
             back[key] = (abs((front[3] + mz) - 7950.0), front[2] + mx)
-        tris = sum(painted().model(m[1])["tris"] for m in P["models"] + P["props"]) + sum(painted().model(b[0])["tris"] for b in P["bays"])
-        surf = sum(painted().model(m[1])["surfaces"] for m in P["models"] + P["props"]) + len(P["bays"])
+        tris = sum(painted().model(m[1])["tris"] for m in P["models"] + P["props"]) + sum(painted().model(b[0])["tris"] for n, b in enumerate(P["bays"]) if (key, n) not in LINED)
+        surf = sum(painted().model(m[1])["surfaces"] for m in P["models"] + P["props"]) + sum(1 for n, b in enumerate(P["bays"]) if (key, n) not in LINED)
         print("  %-8s %s: %d buildings, %d spaces (needs %d), %d cars parked, %d doors walked to; %d triangles in %d surfaces, %d paints" % (key, P["at"], len(P["models"]), spaces, P["need"],
-              len(P["cars"]), sum(len(d) for d in P["doors"].values()), tris, surf, len(P["drive"]) + len(P.get("yard", [])) + len(P["walk"]) + len(P.get("marks", []))))
+              len(P["cars"]), sum(len(d) for d in P["doors"].values()), tris, surf, paints))
     # nothing mirrored: no two buildings the same way back from Main, or as far either side of the corner
     for a in back:
         for b in back:
             if a < b and abs(back[a][0] - back[b][0]) < 0.75 and abs(back[a][1] - back[b][1]) < 260:
                 bad.append("%s and %s stand back from Main alike (%.1f m)" % (a, b, back[a][0]))
+    for t in sloped:
+        print("  OWED " + t + " (a model on the slope: not painted on the ground yet)")
     for t in bad:
         print("  FAULT " + t)
     if not BREAK:
         for key in BUILT:
             write(key)
-    print("OXGATE_EAST: %s (%d places drawn, %d written%s)" % ("FAIL" if bad else "PASS", len(PLACES), len(BUILT), ", %d faults" % len(bad) if bad else ""))
+    print("OXGATE_EAST: %s (%d places drawn, %d written%s; %d rows of bays painted on the ground, %d still a model on a slope)" % ("FAIL" if bad else "PASS", len(PLACES), len(BUILT),
+          ", %d faults" % len(bad) if bad else "", len(LINED), len(sloped)))
     return not bad
 
 

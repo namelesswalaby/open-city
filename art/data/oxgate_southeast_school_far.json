@@ -1,5 +1,5 @@
 {
-  "bytes": 67492,
+  "bytes": 66728,
   "triangles_drawn": 64,
   "surfaces_drawn": 1,
   "triangles_solid": 0,
@@ -10,7 +10,7 @@
         512,
         256
       ],
-      "png_bytes": 60086,
+      "png_bytes": 59321,
       "video_memory_rgba8_kb": 683,
       "video_memory_bc1_kb": 85
     }
@@ -30,6 +30,6 @@
   },
   "model": "oxgate_southeast_school_far",
   "file": "mods/base/models/oxgate_southeast_school_far.glb",
-  "blender": "5.3.0",
+  "blender": "5.3.1",
   "notes": "The far copy of oxgate_southeast_school: plain shapes, each wearing what the near model shows in its place. No solid shape."
 }

@@ -291,6 +291,12 @@ def build():
     # --- inside the commons: a stage with its curtain, tables to eat at ---
     b.block((RX, 0.32, -11.4), (10.2, 0.64, 3.2), "stage", solid=True)
     b.rect("s", RX - 5.1, RX + 5.1, 0.52, 0.64, -9.79, "seat")
+    # two treads up at each end of its front, three equal risers of 0.20 m from the floor at 0.04: the stage stands 0.60 m
+    # over the floor and a walker steps 0.50 (Codex's review of Iteration 964)
+    for sx in (RX - 4.2, RX + 4.2):
+        for i, top in enumerate((0.44, 0.24)):
+            z = -9.8 + 0.30 * i + 0.15
+            b.block((sx, top / 2, z), (1.4, top, 0.30), "stage", solid=True, sides="sewu")
     for x in (-17.4, -15.0, -10.5, -8.1):                                         # drawn back between the windows
         b.block((x, 2.7, WZ0 + 0.45), (1.0, 4.1, 0.14), "curtain", pics={"s": k["curtain"]}, sides="nsew")
     for x in (-16.8, -11.2):
