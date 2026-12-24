@@ -90596,6 +90596,46 @@ From other trees: the swim check Iteration 1156 owed was run on main a81dc4348 a
 
 **Backlog.** The stone bank beside the park's boat ramp has no solid. The three plain banks over 27.5 degrees north of z 8352. The Branches' 21 places.
 
+## Iteration 1188 (2026-12-24 06:55): Headlight beams share one shape: a car put down in the street costs half of what it did
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1033
+
+**What was wrong.** Each car put down in the street made a mesh of its own for each headlight's beam, though every car's beams have the same shape. It then read each mesh back from the graphics card, to find two numbers that are also the same for every car. That took 0.9 ms a lamp, 1.7 to 1.8 ms a car, inside the physics step the car was made in: more than half of what making the car cost.
+
+**What a player sees now.** The street at night looks as it did, and putting a car down holds the game up half as long. The beam's shape and its two numbers are made once and shared. Whether a beam shows, and how strong, is still each car's own: one lamp shot out leaves every other lamp bright.
+
+**Measured in a window**, on this branch before landing (not in the record of runs): 240 s standing at Main and Sixth in Oxgate, no guest, 1280 x 720. This Mac was busy with other work: the load was 18 in the middle of the run before and 20 in the run now, so the second had the harder time. The numbers hold as a comparison, not as the best this machine can do. "Before" is this same build with every beam made its own way again:
+
+| | before | now |
+|---|---|---|
+| a car made, mean | 3.35 ms | 1.67 ms |
+| of it, the beams and brake lights | 1.82 ms | 0.06 ms |
+| the longest car | 5.9 ms | 2.2 ms |
+| physics steps with 12 ms or more of script | 30 of 14,399 | 10 of 14,399 |
+| the longest step | 16.3 ms | 13.6 ms |
+| meshes read back for beams | 494 | 1 |
+
+An earlier run with the same kind of clocks gave 3.2 ms a car before, at a lighter load. All these runs had two more clock marks in `core/figure.gd` than this build has; they only read the time. The 10 long steps left had cars, people or both made in them, on top of the street's upkeep, which is done twice a second in one step.
+
+**No headless check could have seen it.** Without a graphics card there is nothing to read back from: the same beams cost 0.09 ms a car headless. So the check counts the reads, and the time has to be measured in a window. `docs/lessons/what_we_missed.md` has a new row 26 for that, and rows 18 and 24 carry these numbers.
+
+**The slow frames.** `tools/long_steps.gd` is the tool that measured this, new in the repository. It is asked for by the environment (`LONG_STEPS`), so it and its clocks are off in the game. In its first runs it counted 485 frames of 25 ms or more in 240 s. They were the tool's own: it looked through the whole scene for new things to time, 17 ms a look, 480 times in those 240 s. It now looks every 5 s and leaves its own frames out of the count: 49 frames in each of these runs. Of the rest, 3 of 20,483 took 25 ms or more before, and none of 20,866 now. So standing in the street there are no slow frames left to explain.
+
+**Verified.**
+- The new check `beams`, host and guest: BEAMS: PASS (run 6d96f7188f, on main ada0a5e48). Four cars side by side at night, one with a lamp shot out: that lamp is dark, all others are lit, and no more than one mesh was read back however many cars were made.
+- It can fail: BEAMS: FAIL (the shot car's headlight_r is dark; base:sedan 1 went dark with another car's lamp; base:police_car 2 went dark with another car's lamp; base:motorcycle 3 went dark with another car's lamp) (run d8086793b6, made fault --beams-break=town --beams-break=town); BEAMS: FAIL (a mesh was read back 51 times, once is enough) (run 2daf66abf5, made fault --beams-break=own --beams-break=own).
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 28ab93bf7f).
+- Looked at: the same place at night before and after, one lamp of the nearest car shot out, a picture each. The two look the same.
+
+**Not verified.** Windows and Direct3D 12: how long a read back takes there is not known, and the tool can be run there from main. A drive through the town with the new beams. A run of 60 s that times nothing but the frames (`LONG_STEPS=frames`), so that nobody has to take the tool's word for what it leaves out: it waits until this Mac is quiet.
+
+**Backlog.**
+- The street's upkeep, 3.6 ms standing and 4.9 ms on a drive, is all done in one step twice a second.
+- Copying and painting a car's model is most of what is left of making one, 1.1 of 1.7 ms.
+- The game's own lag recorder uses the same timer. After a slow second it looks through the whole scene a few times in four seconds, at most once a minute. On this Mac that would be some frames of about 17 ms more. Not measured.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

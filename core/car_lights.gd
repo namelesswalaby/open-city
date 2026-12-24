@@ -39,6 +39,11 @@ void fragment() {
 
 static var _data: Dictionary = {}
 static var _cone_shader: Shader
+static var _cone_mesh: CylinderMesh     # one shape for every car's beams (its size is the data's, never a car's own)
+static var _cone_ends: Array = []       # end_vs of it
+static var read_back := 0               # how often a mesh was read back from the graphics card (tools/beams.gd: once, not once a lamp)
+static var break_own := false           # tools/beams.gd's break, and tools/long_steps.gd's "before": every beam its own mesh, read back each time (until 2026-12-24)
+static var break_town := false          # tools/beams.gd's break: a lamp shot out takes its beam's shape away, which every car shares
 static var _fog_frame := -1
 static var _fog := 0.0
 
@@ -100,14 +105,7 @@ func setup(vehicle: RigidBody3D, lamp_mats: Array, lamp_y: float, lamp_x: float,
 			places.append([Vector3(side * lamp_x, lamp_y, front_z), ""])
 	var length := float(d.get("cone_length", 9.0))
 	for pl in places:
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = float(d.get("cone_radius", 1.6))      # the far end
-		mesh.bottom_radius = float(d.get("cone_lamp_radius", 0.12))
-		mesh.height = length
-		mesh.radial_segments = 14
-		mesh.rings = 1
-		mesh.cap_top = false
-		mesh.cap_bottom = false
+		var mesh := _cone(d, length)
 		var mi := MeshInstance3D.new()
 		mi.name = "Cone"
 		mi.mesh = mesh
@@ -115,7 +113,7 @@ func setup(vehicle: RigidBody3D, lamp_mats: Array, lamp_y: float, lamp_x: float,
 		var mat := ShaderMaterial.new()
 		mat.shader = _shader()
 		mat.set_shader_parameter("colour", Color.from_string(str(d.get("cone_colour", "#fff2d1")), Color(1, 0.95, 0.82)))
-		var ends := end_vs(mesh)                                  # [lamp end, far end]
+		var ends: Array = _cone_ends.duplicate()                  # [lamp end, far end]
 		if break_cone:
 			ends.reverse()
 		mat.set_shader_parameter("lamp_v", ends[0])
@@ -130,8 +128,28 @@ func setup(vehicle: RigidBody3D, lamp_mats: Array, lamp_y: float, lamp_x: float,
 		cones.append([mi, pl[1]])
 
 
+## The beams' shape, made once and shared by every car: what is one car's own (shown or not, how strong) is on its node and its material.
+## Its two numbers (end_vs) are read once too: reading a mesh back from the graphics card took 0.9 ms a lamp in a window, inside the step
+## a car was made in, and next to nothing headless, so no headless check could see it.
+static func _cone(d: Dictionary, length: float) -> CylinderMesh:
+	if _cone_mesh != null and not break_own:
+		return _cone_mesh
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = float(d.get("cone_radius", 1.6))      # the far end
+	mesh.bottom_radius = float(d.get("cone_lamp_radius", 0.12))
+	mesh.height = length
+	mesh.radial_segments = 14
+	mesh.rings = 1
+	mesh.cap_top = false
+	mesh.cap_bottom = false
+	_cone_mesh = mesh
+	_cone_ends = end_vs(mesh)
+	return mesh
+
+
 ## The side's UV.y at the cone's narrow (lamp) end, the mesh's bottom, and at its wide far end, the top.
 static func end_vs(mesh: Mesh) -> Array:
+	read_back += 1
 	var a: Array = mesh.surface_get_arrays(0)
 	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
@@ -235,6 +253,8 @@ func _process(delta: float) -> void:
 		var mi: MeshInstance3D = c[0]
 		var whole: bool = c[1] == "" or (fig != null and fig.parts.has(c[1]))
 		mi.visible = cone_strength > 0.0 and whole
+		if break_town and not whole:
+			(mi.mesh as CylinderMesh).height = 0.01
 		if mi.visible:
 			(mi.material_override as ShaderMaterial).set_shader_parameter("strength", cone_strength)
 	# Wet paint.
