@@ -294,9 +294,9 @@ func _case(who: Node3D, called: String, spots: Array, from: float, pace: Callabl
 		await get_tree().physics_frame
 		t += get_physics_process_delta_time()
 		_look(v, crew, out, id)
+		if busted == start and is_instance_valid(v):      # (the last step before the arrest: after it a guest may be shown where it wakes)
+			out["at_door"] = crew.filter(func(o): return is_instance_valid(o) and cops.at_door(o, who, v)).size()
 	out["down"] = crew.filter(func(o): return not is_instance_valid(o) or o.dead or o.knocked > 0.0).size()
-	for o in crew:
-		out["at_door"] = int(out.get("at_door", 0)) + (1 if is_instance_valid(v) and is_instance_valid(o) and cops.at_door(o, who, v) else 0)
 	out["busts"] = busted - start
 	out["far"] = v.global_position.z - from if is_instance_valid(v) else 0.0
 	print("ARREST trace: %s, %.1f s, the car went %.1f m: %s" % [called, t, out["far"], out["each"]])
@@ -373,9 +373,9 @@ func _clear_case(who: Node3D, v: Node3D, crew: Array) -> void:
 	await _wait(0.5)
 
 
-## A saloon on the floor at `z`, facing along it, with `who` at its wheel.
-func _wheel(who: Node3D, z: float) -> Node3D:
-	var v: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), Vector3(0, FLOOR + 0.6, z)), "transient": true})
+## A `kind` (a saloon) on the floor at `z`, facing along it, with `who` at its wheel.
+func _wheel(who: Node3D, z: float, kind := "base:sedan") -> Node3D:
+	var v: Node3D = main.spawn_entity({"id": kind, "xform": Transform3D(Basis(), Vector3(0, FLOOR + 0.6, z)), "transient": true})
 	if who == me:
 		me.velocity = Vector3.ZERO
 		me.global_position = Vector3(2.5, FLOOR + 1.0, z)
@@ -446,6 +446,7 @@ func _guest_drives() -> void:
 			"%s: nobody touches it on the move (%s); on the guest's own screen, steps with an officer in the car's side %d, nearest %.2f m, its top speed %.1f m/s; arrests %d (wanted %d); officers at its doors at the end %d (at least %d wanted)" % [plan[1], _tale(c), int(g.get("late", -1)), float(g.get("near", -1.0)), float(g.get("fastest", -1.0)), int(c["busts"]), wants, int(c.get("at_door", 0)), doors])
 		if wants == 1:
 			await _guest_was_taken(id, "at the wheel")
+	await _guest_in_a_van(them, id)
 	await _guest_rides(them, id)
 	_end.rpc_id(id)
 	await _wait(0.5)
@@ -466,6 +467,19 @@ func _guest_was_taken(id: int, where: String) -> void:
 		"a guest arrested %s saw it on its own screen: 'an officer has hold of you' shown %s, still in the car %s, taken away from there %s" % [where, g.get("held"), g.get("in_car"), float(g.get("y", FLOOR)) < FLOOR - 50.0])
 
 
+## The van a guest sits in does not hide them (its box stands between them and any eye, as a saloon's low one does
+## not): each officer's own line to them, and what the police see.
+func _guest_in_a_van(them: Node3D, id: int) -> void:
+	var v := await _wheel(them, 0.0, "base:van")
+	var crew := _crew(id, [Vector3(7.0, 0, 0), Vector3(-7.0, 0, 3)], false)
+	await _wait(0.1)
+	var lines := crew.filter(func(o): return cops._line(o, them)).size()
+	var seen: bool = cops.sees(them, id)
+	_say(bool(them.in_car) and lines == 2 and seen, "the police see a guest in a van past the van's own sides (in it %s, officers with a clear line %d of 2, seen %s)" % [them.in_car, lines, seen])
+	await _clear_case(them, v, crew)
+	cops._forget(id)
+
+
 ## A guest in the passenger's seat, the host at the wheel of a car that stands: the guest is wanted, and arrested.
 func _guest_rides(them: Node3D, id: int) -> void:
 	var v := await _wheel(me, 0.0)
@@ -476,11 +490,6 @@ func _guest_rides(them: Node3D, id: int) -> void:
 	var in_seat: bool = v.seat_of(id) >= 0 and bool(them.in_car)
 	_drive.rpc_id(id, "ride")
 	var crew := _crew(id, [Vector3(5.0, 0, 0), Vector3(-5.0, 0, 3)], false)
-	await _wait(0.1)
-	# The car they sit in does not hide them: each officer's own line to them, and what the police see.
-	var lines := crew.filter(func(o): return cops._line(o, them)).size()
-	var seen: bool = cops.sees(them, id)
-	_say(lines == 2 and seen, "the police see a guest in a car past that car's own body (officers with a clear line %d of 2, seen %s)" % [lines, seen])
 	var start := busted
 	var t := 0.0
 	var most := 0.0
