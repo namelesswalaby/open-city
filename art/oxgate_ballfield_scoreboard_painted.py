@@ -55,8 +55,8 @@ def beam(k, a, b, w, h, uv, caps=False, end_uv=None):
         k.quad([pa + c[i], pb + c[i], pb + c[j], pa + c[j]], uv)
     if caps:
         cu = end_uv or uv
-        k.quad([pa + c[0], pa + c[3], pa + c[2], pa + c[1]], cu)
-        k.quad([pb + c[1], pb + c[2], pb + c[3], pb + c[0]], cu)
+        k.quad([pa + c[0], pa + c[1], pa + c[2], pa + c[3]], cu)
+        k.quad([pb + c[1], pb + c[0], pb + c[3], pb + c[2]], cu)
 
 
 def ribbon(k, a, b, normal, width, uv):
@@ -90,7 +90,7 @@ def oct_drum(k, cx, cy, z0, z1, radius, rim_uv, front_r, back_uv):
         uvs_f.append((um + math.cos(ang) * uh, vm - math.sin(ang) * vh))
     for i in range(8):
         j = (i + 1) % 8
-        k.quad([pts_b[i], pts_f[i], pts_f[j], pts_b[j]], rim_uv)
+        k.quad([pts_f[i], pts_b[i], pts_b[j], pts_f[j]], rim_uv)
     # 3 quads cover an octagon cleanly with zero extra center vertex!
     for a, b, c, d in ((0, 1, 2, 3), (0, 3, 4, 7), (7, 4, 5, 6)):
         k.quad_uv([pts_f[a], pts_f[b], pts_f[c], pts_f[d]], [uvs_f[a], uvs_f[b], uvs_f[c], uvs_f[d]])
