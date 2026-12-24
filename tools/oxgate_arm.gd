@@ -13,6 +13,9 @@ extends Node
 ##     ... --oxarm-only=walls     the walled stretch only (A3)
 ##     ... --oxarm-only=roads     the closed roads only (A8, A8t)
 ##     ... --oxarm-only=bridges   the bridges only (A10, A11)
+##     ... --oxarm-only=pictures  (in a window) two pictures into .test/arm_pics: from the bank by row_3_1's first bridge, and from over the big river to the split
+##     ... --oxarm-only=split     the swimmers of the last 250 m only, every 40 m, where the arm opens into the big river (A6)
+##     ... --oxarm-break=cliff    a made fault: the nearest bank there stands up like a wall: A6 must FAIL
 ##     ... --oxarm-break=low      a made fault: a beam hung 4 m over the water under each bridge: A10 must FAIL
 ##     ... --oxarm-break=nofill   a made fault: the ground not filled up at the bridges' ends: A11 must FAIL
 ##     ... --oxarm-break=shortdeck  a made fault: each bridge's deck stops one place (25 m) short, the road on the cut's slope: A2 must FAIL
@@ -62,6 +65,7 @@ const TOLD := [[-2061.3, 7125.3, 1.427], [-2059.4, 7127.7, 1.649], [-2057.6, 713
 const STAIR_AT := {-1.0: -25.0, 1.0: 25.0}        # and, in each whole square of it, the stair of each side
 const WALLS_MID := "oxgate_arm_walls_mid"
 const FAR_EDGE := 6.0
+const ARM_WATER := 100.0         # water wider than this to one side of the middle is not the arm's own any more
 const SWIM_EVERY := 160.0        # swimmers this often along the arm, one to each bank
 
 var main: Node
@@ -90,6 +94,13 @@ static func made_map(m: Dictionary) -> Dictionary:
 		out["earthworks"].append({"name": "oxarm_break_bar", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
 			"line": [[-4815.0, 4090.0], [-4785.0, 4090.0], [-4785.0, 4410.0], [-4815.0, 4410.0]]}]})
 		print("OXARM --oxarm-break=bar: a bar of land 0.5 m over the water across the arm, x -4815 to -4785")
+	if "--oxarm-break=cliff" in args:
+		var end := Vector2(-8740.0, 5561.0)
+		var on := Vector2(-0.886, 0.463)
+		var bank := Vector2(-0.463, -0.886)
+		out["earthworks"].append({"name": "oxarm_break_cliff", "face": 1.0, "levels": [{"how": "fill", "y": 6.0,
+			"line": [[-220.0, 27.0], [160.0, 27.0], [160.0, 70.0], [-220.0, 70.0]].map(func(c): return [(end + on * c[0] + bank * c[1]).x, (end + on * c[0] + bank * c[1]).y])}]})
+		print("OXARM --oxarm-break=cliff: the arm's north bank by the split stands up like a wall, 10 m from the bed")
 	if "--oxarm-break=heap" in args:
 		var z: float = WALLS_Z[0]
 		out["earthworks"].append({"name": "oxarm_break_heap", "face": 1.0, "levels": [{"how": "fill", "y": 4.0,
@@ -137,8 +148,16 @@ func run(m: Node) -> void:
 		await _wall_ends()
 		_end()
 		return
+	if "--oxarm-only=pictures" in OS.get_cmdline_user_args():
+		await _pictures()
+		get_tree().quit(0)
+		return
 	if "--oxarm-only=bridges" in OS.get_cmdline_user_args():
 		await _bridges()
+		_end()
+		return
+	if "--oxarm-only=split" in OS.get_cmdline_user_args():
+		await _swimmers()
 		_end()
 		return
 	if "--oxarm-only=boat" in OS.get_cmdline_user_args():
@@ -734,14 +753,15 @@ func _swimmers() -> void:
 	var tried := 0
 	var good := 0
 	var bad: Array = []
-	var at := 40.0
+	var split := "--oxarm-only=split" in OS.get_cmdline_user_args()
+	var at := length - 250.0 if split else 40.0
 	for q in mid:
 		if _walls_at(q[0]) != "":
 			at = maxf(at, q[3] + 30.0)       # (the count goes on past the walls, not through them: else it catches up in a heap at their end)
 			continue
 		if q[3] < at or q[3] > length - 10.0:
 			continue
-		at += SWIM_EVERY if length > 400.0 else 35.0
+		at += 40.0 if split else SWIM_EVERY if length > 400.0 else 35.0
 		for side: float in [-1.0, 1.0]:
 			tried += 1
 			var note := await _swim_out(q[0], q[2] * side)
@@ -760,10 +780,28 @@ func _swimmers() -> void:
 	_say(tried >= 5 and good == tried, "A6 swimmers out at %d of %d tries, both banks at each place and straight on over the far end%s" % [good, tried, "" if bad.is_empty() else ": " + "; ".join(bad)])
 
 
+## How far the water goes from a place that way, to 600 m.
+func _wet_along(from: Vector2, way: Vector2, water: float) -> float:
+	var far := 0.0
+	while far < 600.0 and _hp(from + way * far) < water:
+		far += 2.0
+	return far
+
+
 ## Someone put in the middle of the water swims to one side with no key but forward; "" when they stand on dry ground over it.
 func _swim_out(from: Vector2, way: Vector2) -> String:
 	var float_at := float((Movement.conf()["swim"] as Dictionary)["float"])
 	var water := _water(from)
+	var note := ""
+	if _wet_along(from, way, water) > ARM_WATER:        # (by the split that way is out into the big river: a player makes for the nearest bank, and so does this one)
+		var near := INF
+		for a in 72:
+			var d := Vector2.from_angle(TAU * a / 72.0)
+			var far := _wet_along(from, d, water)
+			if far < near:
+				near = far
+				way = d
+		note = ", sent to the nearest bank, %.0f m off, and not out into the open river" % near
 	await _put(Vector3(from.x, water - float_at, from.y), Vector3(way.x, 0, way.y))
 	await _wait(1.0)
 	var swam: bool = me.stance == "swim"
@@ -777,7 +815,7 @@ func _swim_out(from: Vector2, way: Vector2) -> String:
 		here = Vector2(me.global_position.x, me.global_position.z)
 		out = me.stance == "" and me.is_on_floor() and me.global_position.y > water + 1.0
 	Input.action_release("move_fwd")
-	print("OXARM A6 from (%.0f, %.0f): %s, %s after %.0f s at (%.0f, %.0f), %.1f m over the water" % [from.x, from.y, "swam" if swam else "NOT swimming ('%s')" % me.stance, "out" if out else "STILL IN ('%s')" % me.stance, t, here.x, here.y, me.global_position.y - water])
+	print("OXARM A6 from (%.0f, %.0f): %s, %s after %.0f s at (%.0f, %.0f), %.1f m over the water%s" % [from.x, from.y, "swam" if swam else "NOT swimming ('%s')" % me.stance, "out" if out else "STILL IN ('%s')" % me.stance, t, here.x, here.y, me.global_position.y - water, note])
 	return "" if swam and out else "from (%.0f, %.0f) %s at (%.0f, %.0f)" % [from.x, from.y, "never swam" if not swam else "still in", here.x, here.y]
 
 
@@ -1122,6 +1160,40 @@ func _corner(p: Vector2) -> Vector2i:
 	return Vector2i(roundi(p.x / city.cell_size + 0.5), roundi(p.y / city.cell_size + 0.5))
 
 
+# ---- the pictures -------------------------------------------------------------------------------------------------------
+## Two places, always the same and at 13:00, so that one taken before the arm is dug lies beside one taken after.
+func _pictures() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("OXARM pictures: none (headless)")
+		return
+	var dir := ProjectSettings.globalize_path("res://.test/arm_pics")
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	Net.ui_open = false
+	var cam := Camera3D.new()
+	cam.far = 4000.0
+	cam.fov = 65.0
+	main.add_child(cam)
+	var views := [["r07_under_row_3_1", Vector3(-3960.0, 26.0, 4850.0), Vector3(-4110.0, 4.0, 4735.0)],
+		["r11_the_split", Vector3(-8800.0, 46.0, 5700.0), Vector3(-8560.0, 0.0, 5510.0)]]
+	for v: Array in views:
+		var at: Vector3 = v[1]
+		await _put(Vector3(at.x, _h(at.x, at.z) + 1.0, at.z), Vector3(0, 0, -1))
+		me.visible = false
+		cam.look_at_from_position(at, v[2], Vector3.UP)
+		cam.current = true
+		await _wait(5.0)
+		await RenderingServer.frame_post_draw
+		var path: String = dir.path_join(str(v[0]) + ".png")
+		var err := get_viewport().get_texture().get_image().save_png(path)
+		print("OXARM picture %s: %s" % [v[0], "saved" if err == OK else "NOT SAVED (%d)" % err])
+	cam.current = false
+	cam.queue_free()
+	me.visible = true
+
+
 # ---- the rest -----------------------------------------------------------------------------------------------------------
 ## Put the player at a point, facing a way, and hold them there until the ground around is built.
 func _put(at: Vector3, facing: Vector3) -> void:
@@ -1164,6 +1236,8 @@ func _end() -> void:
 	want += 2 * int(not bridges.is_empty() and not "--oxarm-only=ground" in OS.get_cmdline_user_args())
 	if "--oxarm-only=bridges" in OS.get_cmdline_user_args() or "--oxarm-only=boat" in OS.get_cmdline_user_args():
 		want = 2 if "--oxarm-only=bridges" in OS.get_cmdline_user_args() else 1
+	if "--oxarm-only=split" in OS.get_cmdline_user_args():
+		want = 1
 	if "--oxarm-only=roads" in OS.get_cmdline_user_args():
 		want = 2
 	if "--oxarm-only=walls" in OS.get_cmdline_user_args():
