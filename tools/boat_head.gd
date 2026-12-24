@@ -22,14 +22,18 @@ extends Node
 ##   H5 the swimmer in its way is hurt
 ##   H6 every view was really seen, and the boat really went
 ##   H7 with the guest at the wheel, full throttle, it goes over the dam's crest three times of three
-##      and lies afloat below, in the same place on both machines (card Q10; its
-##      fault is tools/boat_dam.gd's --boatdam-break=bow, judged there)
+##      and lies afloat below, in the same place on both machines (card Q10)
+##   H8 and the guest's own picture of it goes as high as the host's boat did, and never jumps
+##      Their faults: --boatdam-break=bow (the old square bow, both machines): H7 must FAIL;
+##      --boathead-break=jump (the guest's boat is put 2 m up, once, in each crossing): H8 must FAIL
 ## Ends with BOATHEAD: PASS or FAIL, and BOATHEAD guest: PASS or FAIL.
 
 const ID := "base:motorboat"
 const CELL := Vector2i(-64, -67)
 const POOL := 2.62
 const TAIL := 0.3
+
+const RAKED := "if rake is Array and rake.size() >= 2 else"
 
 var main: Node
 var me: Node3D
@@ -62,6 +66,12 @@ var _track: Dictionary = {}
 func run(m: Node) -> void:
 	main = m
 	name = "BoatHead"
+	if "--boatdam-break=bow" in OS.get_cmdline_user_args():      # (made fault, put into the running script from here, on both machines)
+		var hull: GDScript = load("res://core/vehicle.gd")
+		if not hull.source_code.contains(RAKED):
+			_say(false, "the made fault does not find its place: %s" % RAKED)
+		hull.source_code = hull.source_code.replace(RAKED, "if false else")
+		print("BOATHEAD the made fault is in: %s" % (hull.reload(true) == OK))
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -139,6 +149,8 @@ func _host() -> void:
 	_stage("T1b over the crest")
 	var over := 0
 	var told7: Array = []
+	var smooth := 0
+	var told8: Array = []
 	for k in 3:
 		main.combat.heal(guest)
 		v.health = v.full_health
@@ -149,13 +161,18 @@ func _host() -> void:
 		guest_do.rpc_id(guest, "drive", Vector3.ZERO, Vector3(1, 0, 0))
 		guest_do.rpc_id(guest, "track", Vector3.ZERO, Vector3.ZERO)
 		var gone := false
-		for i in 60 * 14:
+		var top := -INF
+		var i := 0
+		var last := 60 * 14
+		while i < last:
 			await get_tree().physics_frame
-			if (v.global_position - zero).dot(along) > 3.0:
+			i += 1
+			top = maxf(top, v.global_position.y)
+			if not gone and (v.global_position - zero).dot(along) > 3.0:
 				gone = true
-				break
+				last = i + 60 * 6
+				guest_do.rpc_id(guest, "drive", Vector3.ZERO, Vector3.ZERO)
 		guest_do.rpc_id(guest, "drive", Vector3.ZERO, Vector3.ZERO)
-		await _wait(6.0)
 		guest_do.rpc_id(guest, "where", Vector3.ZERO, Vector3.ZERO)
 		var t := 0.0
 		while not guest_says.has("at") and t < 5.0:
@@ -166,9 +183,14 @@ func _host() -> void:
 		var wet := float(v.afloat_stats.get("wet", 0.0))
 		var ok: bool = gone and v.driver_id == guest and wet > 0.5 and v.global_basis.y.y > 0.9 and apart < 0.5 and float(guest_says.get("up", 0.0)) > 0.9
 		over += int(ok)
+		var high: float = guest_says.get("top", -INF)
+		var jump: float = guest_says.get("jump", INF)
+		smooth += int(absf(high - top) < 0.5 and jump < 0.6)
+		told8.append("y %.2f there, %.2f here, %.2f m in one step at most" % [high - zero.y, top - zero.y, jump])
 		told7.append("%s, now z %.1f m, %.0f%% wet; %.2f m apart on the two screens; the guest's own went up to y %.2f and moved %.2f m in one step at most; health %.0f of the guest, %.0f of the boat" % [
 			"over" if gone else "NOT over", (v.global_position - zero).dot(along), 100.0 * wet, apart, guest_says.get("top", 0.0) - zero.y, guest_says.get("jump", 0.0), main.combat.health_of(guest), v.health])
 	_say(over == 3, "H7 the guest's boat over the crest and afloat below it %d times of 3: %s" % [over, "; ".join(told7)])
+	_say(smooth == 3, "H8 the guest's own picture of it as high as the host's boat went, to 0.5 m, and never a jump of 0.6 m or more, %d times of 3: %s" % [smooth, "; ".join(told8)])
 
 	# T2: at the bank, aground, then round over its own wake.
 	_stage("T2 the bank and its own wake")
@@ -274,6 +296,9 @@ func _harm(what: String, who: int) -> void:
 func _physics_process(delta: float) -> void:
 	if not _track.is_empty() and me != null and me.vehicle != null:      # (the guest's own picture of the boat, every step)
 		var now: Vector3 = me.vehicle.global_position
+		if "--boathead-break=jump" in OS.get_cmdline_user_args() and not _track.has("put") and _track.has("last"):      # (made fault: 2 m up, once)
+			_track["put"] = true
+			now += Vector3.UP * 2.0
 		_track["top"] = maxf(_track["top"], now.y)
 		if _track.has("last"):
 			_track["jump"] = maxf(_track["jump"], now.distance_to(_track["last"]))

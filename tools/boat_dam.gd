@@ -16,13 +16,16 @@ extends Node
 ##   D5 driven across the pool at a bank at full throttle, it stays in the water, upright
 ##   D6 E out of the boat on the pool: the driver swims at the pool's surface
 ##   D7 the inlet rises continuously and can be crossed under power without capsizing.
-##   D8 at full throttle over the pool, it goes over the weir every time: five drives down the
-##      boats' channel, each ending below it afloat and upright, and four more along the crest (card Q10; D4 alone also
-##      takes a boat the dam stops). --boatdam-break=bow gives the boat its old square bow: D8 must FAIL
-##   D9 the slope at the bow is the motorboat's own: the houseboat's box is still a box, a car's still
+##   D8 at full throttle over the pool, it goes over the weir every time: nine drives down the boats' channel, at
+##      its middle and up to 5 m either side, each ending below it afloat and upright, and four more along the crest (card Q10; D4 alone also
+##      takes a boat the dam stops). --boatdam-break=bow gives the boat its old square bow: D8 and D9's
+##      first line must FAIL (that run stops there)
+##   D9 the motorboat's box is cut under its front end by its file's own numbers and square at its stern
+##      (--boatdam-break=stern turns it about: must FAIL); that slope is its own: the houseboat's box is still a box, a car's still
 ##      cut the same at both its ends
-##   D10 from a standstill near the dam it gets over or it does not, and says at what speed: never left
-##      lying across the crest. One that ends on its back is counted and not judged
+##   D10 nine starts near the dam, over the crest every time and in the water every time. How many ended upright is
+##      a line of its own, BOATDAM RATE, and not judged: from 4.7 m off it comes down on the dam's own ledge and turned
+##      over once in 15 (Iteration 1097). --boatdam-rate=N measures that start N times and nothing after D3
 ## Then prints the depth below the dam.
 ## Ends with BOATDAM: PASS or FAIL.
 
@@ -31,6 +34,7 @@ const CELL := Vector2i(-64, -67)
 const POOL := 2.62                 # the pool's sheet over the set's zero (mods/base/sets/mill_falls.tscn)
 const TAIL := 0.3                  # the creek below the dam
 const Buoyancy := preload("res://core/buoyancy.gd")
+const RAKED := "if rake is Array and rake.size() >= 2 else"
 const HeldWater := preload("res://core/held_water.gd")
 
 var main: Node
@@ -52,6 +56,11 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
+	if "--boatdam-break=bow" in OS.get_cmdline_user_args():      # (made fault, put into the running script from here: the game's own code has no switch for it)
+		var hull: GDScript = load("res://core/vehicle.gd")
+		_say(hull.source_code.contains(RAKED), "the made fault finds its place: %s" % RAKED)
+		hull.source_code = hull.source_code.replace(RAKED, "if false else")
+		_say(hull.reload(true) == OK, "the made fault is in")
 	Hooks.on("entity_spawned", func(info): _spawned.append(info["entity"]))
 	if "--boatdam-break" in OS.get_cmdline_user_args():
 		HeldWater.off = true
@@ -112,6 +121,11 @@ func run(m: Node) -> void:
 	await _wait(0.8)
 	if not (me.vehicle == v and v.driver_id == 1):
 		_say(false, "D4 the host gets in to drive (in %s)" % [me.vehicle])
+		_end()
+		return
+	if "--boatdam-break=bow" in OS.get_cmdline_user_args() or "--boatdam-break=stern" in OS.get_cmdline_user_args():
+		await _weir(v, rest_y, [0.0, 3.0])           # (a fault in the bow: the lines that guard it, and no more of the ten minutes)
+		_bow(v)
 		_end()
 		return
 	var health0: float = v.health
@@ -187,6 +201,21 @@ func run(m: Node) -> void:
 	me._use()                         # (back in, for the crossing below)
 	await _wait(1.0)
 
+	var rate := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--boatdam-rate="):
+			rate = int(a.get_slice("=", 1))
+	if rate > 0:
+		me.pending_vehicle = v
+		v.rpc_id(1, "request_enter")
+		await _wait(1.0)
+		var starts: Array = []
+		starts.resize(rate)
+		starts.fill(-8.5)
+		await _starts(v, starts, rest_y)
+		_end()
+		return
+
 	# D7. Sample both seams as well as the full-throttle trip. The old
 	# 2.32 m step threw a boat out of the water on entering the pool.
 	var max_error := 0.0
@@ -212,42 +241,13 @@ func run(m: Node) -> void:
 	print("BOATDAM from the river 40 m above the pool's end, full throttle downstream for 10 s: it got to %.0f m from the crest (the sheet ends at -125), rose %.2f m at most over the river, leaned to %.0f degrees, now %.2f m higher than it floated on the river, in %s, health %.0f" % [
 		most_z, rise, rad_to_deg(acos(clampf(upright, -1.0, 1.0))), v.global_position.y - low_y, "the boat" if me.vehicle == v else "no boat", v.health])
 
-	# D8: over the weir, every time: five drives down the boats' channel (the dressing's `clear` keeps x -6 to
-	# 6 free of its rocks; what the scan finds is the dam's own apron and ledges, to z 15), and one at each of four more places along the crest, where the ledges
-	# and boulders the creek is dressed with may ground it, or turn it over, once it is down.
-	var rocks := PackedStringArray()
-	for rz in range(4, 44):
-		for rx: float in [-1.5, 0.0, 1.5]:
-			var p := _at(rx, float(rz))
-			var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, zero.y + 4.0, p.z), Vector3(p.x, zero.y - 0.6, p.z), 0xFFFFFFFF, [v.get_rid(), me.get_rid()])
-			var hit: Dictionary = v.get_world_3d().direct_space_state.intersect_ray(q)
-			if not hit.is_empty():
-				rocks.append("x %.1f z %d (%.2f m)" % [rx, rz, hit.position.y - zero.y])
-	print("BOATDAM the channel below the dam, x -1.5 to 1.5, z 4 to 43: %s" % ("nothing solid in the top 0.9 m of its water" if rocks.is_empty() else "solid at " + ", ".join(rocks)))
-	var over := 0
-	var down := 0
-	var told: Array = []
-	for x: float in [0.0, 0.0, 0.0, 0.0, 0.0, -20.0, -12.0, 16.0, 26.0]:
-		var r := await _over(v, x, -70.0, rest_y)
-		over += int(r["over"])
-		down += int(x == 0.0 and r["over"] and r["afloat"])
-		told.append("at x %.0f %s" % [x, r["line"]])
-	_say(over == 9 and down == 5, "D8 at full throttle over the weir %d times of 9, afloat and upright below it %d times of the 5 down the channel: %s" % [over, down, "; ".join(told)])
-	# D10: from nearer and slower: over or not, never left lying on the crest. From about 5 m off it comes down
-	# on the dam's own ledge 9 m below the crest and may turn over there (1 in 15): counted, and not judged.
-	var fair := 0
-	var turned := 0
-	told = []
-	for z: float in [-4.3, -5.0, -5.5, -6.0, -7.0, -8.5, -10.0, -15.0, -25.0]:
-		var r := await _over(v, 0.0, z, rest_y)
-		fair += int(r["clear"])
-		turned += int(not r["up"])
-		told.append("from %.1f m off %s" % [-z - 0.5 * v.body_size.z - 1.2, r["line"]])
-	_say(fair == 9, "D10 from a standstill near the dam, full throttle, in the water on one side of it or the other and never left on its crest %d times of 9 (%d ended upside down: not judged): %s" % [fair, turned, "; ".join(told)])
+	await _weir(v, rest_y, [0.0, 0.0, 0.0, -5.0, -3.0, -1.5, 1.5, 3.0, 5.0, -20.0, -12.0, 16.0, 26.0])
+	# D10: from nearer and slower.
+	await _starts(v, [-4.3, -5.0, -5.5, -6.0, -7.0, -8.5, -10.0, -15.0, -25.0], rest_y)
 	me._use()
 	await _wait(1.0)
 
-	# D9: the slope belongs to the boat whose file asks for it.
+	_bow(v)
 	var house := await _boat(_at(20.0, -60.0), across, "base:houseboat")
 	var car := await _boat(_at(20.0, -30.0), across, "base:sedan")
 	var hs: Shape3D = _hull_shape(house)
@@ -279,6 +279,65 @@ func run(m: Node) -> void:
 	_end()
 
 
+## D8: over the weir, every time, from each of these places across it. The boats' channel (the dressing's `clear`
+## keeps x -6 to 6 free of its rocks; what the scan finds is the dam's own apron and ledges, to z 15) is judged to
+## CHANNEL m either side of its middle; at the others, along the crest, the creek's ledges and boulders may ground
+## the boat, or turn it over, once it is down.
+const CHANNEL := 5.0
+func _weir(v: Node3D, rest_y: float, from: Array) -> void:
+	var rocks := PackedStringArray()
+	for rz in range(4, 44):
+		for rx: float in [-1.5, 0.0, 1.5]:
+			var p := _at(rx, float(rz))
+			var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, zero.y + 4.0, p.z), Vector3(p.x, zero.y - 0.6, p.z), 0xFFFFFFFF, [v.get_rid(), me.get_rid()])
+			var hit: Dictionary = v.get_world_3d().direct_space_state.intersect_ray(q)
+			if not hit.is_empty():
+				rocks.append("x %.1f z %d (%.2f m)" % [rx, rz, hit.position.y - zero.y])
+	print("BOATDAM the channel below the dam, x -1.5 to 1.5, z 4 to 43: %s" % ("nothing solid in the top 0.9 m of its water" if rocks.is_empty() else "solid at " + ", ".join(rocks)))
+	var over := 0
+	var down := 0
+	var told: Array = []
+	var across_it := 0                    # drives down the channel
+	for x: float in from:
+		var r := await _over(v, x, -70.0, rest_y)
+		over += int(r["over"])
+		down += int(absf(x) <= CHANNEL and r["over"] and r["afloat"])
+		across_it += int(absf(x) <= CHANNEL)
+		told.append("at x %.1f %s" % [x, r["line"]])
+	_say(over == from.size() and down == across_it, "D8 at full throttle over the weir %d times of %d, afloat and upright below it %d times of the %d down the channel (to %.0f m either side of its middle): %s" % [over, from.size(), down, across_it, CHANNEL, "; ".join(told)])
+
+
+## D9: the slope is where the file puts it on this boat.
+func _bow(v: Node3D) -> void:
+	var bs: Shape3D = _hull_shape(v)
+	var half: Vector3 = v.body_size * 0.5
+	var rake: Array = Mods.defs[ID]["boat"]["bow"]
+	var keel: Array = []                 # (ahead is +Z, the way it drives)
+	for x in [-half.x, half.x]:
+		keel.append_array([Vector3(x, half.y, half.z), Vector3(x, half.y, -half.z), Vector3(x, -half.y, -half.z), Vector3(x, -half.y + float(rake[0]), half.z), Vector3(x, -half.y, half.z - float(rake[1]))])
+	var cut: bool = bs is ConvexPolygonShape3D and bs.points.size() == keel.size()
+	for q: Vector3 in keel:
+		cut = cut and Array(bs.points).any(func(o: Vector3): return o.distance_to(q) < 0.001)
+	_say(cut and float(rake[0]) > 0.0 and float(rake[1]) > 0.0, "D9 the motorboat's hull, cut %.2f m up and %.2f m back under its front end alone: %s %s" % [rake[0], rake[1], bs.get_class(), bs.points if bs is ConvexPolygonShape3D else bs.size])
+
+
+## Full throttle from a standstill at each of these places up the channel. Over the crest and in the water: judged.
+## Upright: counted, and said as the rate it is.
+func _starts(v: Node3D, from: Array, rest_y: float) -> void:
+	var over := 0
+	var wet := 0
+	var up := 0
+	var told: Array = []
+	for z: float in from:
+		var r := await _over(v, 0.0, z, rest_y)
+		over += int(r["over"])
+		wet += int(r["wet"])
+		up += int(r["up"])
+		told.append("from %.1f m off %s%s" % [-z - 0.5 * v.body_size.z - 1.2, r["line"], "" if r["up"] else " UPSIDE DOWN OR ON ITS SIDE"])
+	_say(over == from.size() and wet == from.size(), "D10 from a standstill near the dam, full throttle: over the crest %d times of %d, in the water at the end %d times of %d: %s" % [over, from.size(), wet, from.size(), "; ".join(told)])
+	print("BOATDAM RATE: upright at the end %d of %d (not judged)" % [up, from.size()])
+
+
 ## One drive at the dam, from a standstill at (x, z), full throttle until it is over (then hands off) or 14 s
 ## have gone: did it get over, does it lie afloat and upright below, and how fast its bow met the dam.
 func _over(v: Node3D, x: float, z: float, rest_y: float) -> Dictionary:
@@ -304,7 +363,7 @@ func _over(v: Node3D, x: float, z: float, rest_y: float) -> Dictionary:
 	var end: float = (v.global_position - zero).dot(along)
 	var wet := float(v.afloat_stats.get("wet", 0.0))
 	var up: float = v.global_basis.y.dot(Vector3.UP)
-	return {"over": over_at >= 0.0, "afloat": end > 3.0 and wet > 0.5 and up > 0.9, "clear": absf(end) > 3.0 and wet > 0.5, "up": up > 0.9, "line": "(%.1f m/s at the dam) %s, at %.1f m, %.0f%% wet, leaned %.0f degrees at most, health %.0f%s" % [
+	return {"over": over_at >= 0.0, "afloat": end > 3.0 and wet > 0.5 and up > 0.9, "wet": wet > 0.5, "up": up > 0.9, "line": "(%.1f m/s at the dam) %s, at %.1f m, %.0f%% wet, leaned %.0f degrees at most, health %.0f%s" % [
 		met, "over in %.1f s" % over_at if over_at >= 0.0 else "NOT over", end, 100.0 * wet, rad_to_deg(acos(clampf(lean, -1.0, 1.0))), v.health, "" if wet > 0.5 and up > 0.9 else " [" + _hull_line(v, 0.0).strip_edges() + "]"]}
 
 
@@ -341,6 +400,12 @@ func _at(x: float, z: float) -> Vector3:
 func _boat(at: Vector3, dir: Vector3, id := ID) -> Node3D:
 	_spawned.clear()
 	var v: Node3D = main.spawn_entity({"id": id, "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), Vector3(at.x, float(city.water_at(at.x, at.z)) + 0.3, at.z)), "transient": true})
+	if "--boatdam-break=stern" in OS.get_cmdline_user_args() and id == ID:      # (made fault: the slope is under the stern, as a wrong sign would put it)
+		var s: ConvexPolygonShape3D = _hull_shape(v)
+		var about := PackedVector3Array()
+		for q in s.points:
+			about.append(Vector3(q.x, q.y, -q.z))
+		s.points = about
 	await _wait(0.5)
 	return v
 

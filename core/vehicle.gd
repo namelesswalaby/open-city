@@ -2268,7 +2268,7 @@ func _chamfer(def: Dictionary) -> Vector2:
 		return Vector2.ZERO
 	if def.get("boat") is Dictionary:        # a boat's bow alone, as its own model's keel rises (card Q10); its stern stays square, down in the water with the propeller
 		var rake = def["boat"].get("bow")
-		return Vector2(float(rake[0]), float(rake[1])) if rake is Array and rake.size() >= 2 and not OS.get_cmdline_user_args().has("--boatdam-break=bow") else Vector2.ZERO
+		return Vector2(float(rake[0]), float(rake[1])) if rake is Array and rake.size() >= 2 else Vector2.ZERO
 	var c = def.get("body_chamfer")
 	if c is Array and c.size() >= 2:
 		return Vector2(float(c[0]), float(c[1]))
