@@ -1,11 +1,11 @@
 extends Node
-## Check: what a guest sees, ten things (pool P99). On the region map, both halves:
+## Check: what a guest sees, eleven things (pool P99). On the region map, both halves:
 ##     host:  -- --host --map=base:region --guestsees --port=N
 ##     guest: -- --join=127.0.0.1 --map=base:region --guestsees --port=N
 ##     break: --guestsees-break=<thing> on the host (or =all): the guest's reading of that thing is
 ##            frozen at what it first saw, as if the word never came; that thing must FAIL.
 ##            --guestsees-break=late: every word from the guest 1.5 s late; every thing must FAIL.
-## The host does ten things, one at a time, with the guest stood beside it, and for each reads the
+## The host does eleven things, one at a time, with the guest stood beside it, and for each reads the
 ## thing on its own machine and has the guest read the same on its own (the same reader on both: what
 ## is drawn where there is something drawn, else what that machine's own code goes by). The guest
 ## sends each reading when it changes; the host notes when the guest's first equals its own after
@@ -13,6 +13,7 @@ extends Node
 ## the same within LIMIT (1 s) of the host doing it:
 ##   door      a bus's doors opened (doors_open, and its door panels not drawn)
 ##   lights    a car's lights at night, once the game drives it (lights_on and the beam drawn)
+##   seat      a police car's driver got out, the car still the game's (nobody drawn at its wheel)
 ##   fire      a car out of health, alight (fire 1)
 ##   limb      the host's own forearm cut off by two blows (its figure without the part on both)
 ##   weather   the weather held to a storm (Weather.sync_text(): the state, the wet, the fingerprint)
@@ -26,7 +27,7 @@ extends Node
 const Weather := preload("res://core/weather.gd")
 const LIMIT := 1.0                 # seconds: the guest must see it within this of the host doing it
 const WAIT := 4.0                  # how long the host waits for the guest at all (a late sight is still reported)
-const THINGS := ["door", "lights", "fire", "limb", "weather", "train", "shutter", "lock", "boat", "wanted"]
+const THINGS := ["door", "lights", "seat", "fire", "limb", "weather", "train", "shutter", "lock", "boat", "wanted"]
 const HOME := "_guestsees_home"
 
 var main: Node
@@ -77,6 +78,9 @@ func read(thing: String) -> String:
 			if v == null:
 				return ""
 			return "lights=%s beam=%s" % [v.lights_on, v._beam.visible if v._beam != null else "none"]
+		"seat":
+			var v: Node = _node(thing)
+			return "" if v == null else "at_wheel=%d" % int(v.driver_seen()["who"])
 		"fire":
 			var v: Node = _node(thing)
 			return "" if v == null else "fire=%d" % int(v.fire)
@@ -228,6 +232,13 @@ func _host() -> void:
 		car.autopilot = false
 	else:
 		_verdict("lights", false, "no car could be spawned")
+	var cruiser: Node = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), _on(here + Vector3(-10, 0, 18)) + Vector3.UP)})
+	if cruiser != null:
+		cruiser.autopilot = true
+		await _thing("seat", main.get_path_to(cruiser), func(): cruiser.seat_left = true, "at_wheel=0")
+		cruiser.autopilot = false
+	else:
+		_verdict("seat", false, "no police car could be spawned")
 	if car2 != null:
 		await _thing("fire", main.get_path_to(car2), func(): car2.hurt(1.0e6, 0, {}))
 	else:

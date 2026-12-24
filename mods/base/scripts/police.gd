@@ -1247,7 +1247,8 @@ func _manage_units(main: Node, strength: float) -> void:
 			elif not o.routed():                                        # and the others' gunfire does not send them running;
 				o.scared = 0.0                                          # a partner maimed in front of them does: item 656)
 		if car_ok:
-			car.siren = true
+			if car.autopilot:               # (not once a player has had it: the siren would only be switched off again)
+				car.siren = true
 			car.beacons = true
 			# The quarry has got well away from a parked vehicle: those near it get back in and it follows.
 			var far: bool = car.global_position.distance_to(quarry.global_position) > float(response["remount_beyond"])
@@ -1264,6 +1265,8 @@ func _manage_units(main: Node, strength: float) -> void:
 				u["crew"] = []
 				if u["crew_in"] > 0:
 					stats["remounts"] += 1
+					car.autopilot = true    # (a player may have had it since they got out)
+					car.seat_left = false
 			if u["crew_in"] > 0:
 				u["path"] = main.find_path(car.global_position, quarry.global_position)
 	clear_zones = []
@@ -1572,6 +1575,7 @@ func _dismount(main: Node, u: Dictionary, shaken: bool = false) -> void:
 		out.append(o)
 	u["crew"] = u["crew"] + out
 	u["crew_in"] = 0
+	car.seat_left = true
 	stats["dismounts"] += 1
 	stats["when"].append("on foot %.1f s" % (Time.get_ticks_msec() / 1000.0))
 	Hooks.emit("police_dismounted", {"vehicle": car, "crew": out})

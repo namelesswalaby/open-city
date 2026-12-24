@@ -8,6 +8,10 @@ extends Node
 ## 2. Doors that are blocked. A standing car with nothing in the way, with a crate at the
 ##    driver's door, with crates at both doors, with crates at all four places beside it
 ##    (then behind it), and boxed in all round (then onto the roof); never put inside anything.
+## 3. A police car whose officers have got out (a pulled-up unit, a roadblock car): nobody is
+##    shown at its wheel or thrown from it, whoever takes it drives it as their own and it goes
+##    quiet when left; and officers who get back into their own car can drive it off again.
+## With a window and --takecar-shot=<file.png>: a picture of that parked car, its officers hidden.
 ## Prints one TAKECAR line per check and ends with TAKECAR: PASS or FAIL.
 
 var main: Node
@@ -70,8 +74,15 @@ func run(m: Node) -> void:
 	for i in cases.size():
 		await _take_blocked(me, Vector3(20.0 + i * 9.0, 0.5, 48.0), str(cases[i][0]), cases[i][1])
 
+	# --- 3. a police car whose officers are on foot ---
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		v.queue_free()
+	await _wait(0.5)
+	await _take_unit_car(me)
+	await _remount_unit_car(me)
+
 	print("TAKECAR: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)
 
 
 func _take_moving(me: Node3D, car: Node3D, ambient: Node, n: int) -> void:
@@ -200,6 +211,135 @@ func _take_blocked(me: Node3D, at: Vector3, what: String, blocked: Array) -> voi
 	for crate in crates:
 		crate.queue_free()
 	car.autopilot = false
+
+
+## A police unit as the police keep one (mods/base/scripts/police.gd), pulled up at `at` with its
+## two officers just out of it, after the player.
+func _pulled_up(cops: Node, at: Vector3) -> Dictionary:
+	var car: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(Vector3.UP, -PI * 0.5), main.ground(at)), "transient": true})
+	await _wait(1.2)
+	cops.heat[1] = 1.2
+	car.autopilot = true
+	car.siren = true
+	car.beacons = true
+	var unit := {"node": car, "target": 1, "row": cops.row_of(1), "crew_in": 2, "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0,
+		"path": PackedVector3Array(), "fire": 1.0, "born": cops._now(), "met": false}
+	cops.units.append(unit)
+	cops._dismount(main, unit)
+	return unit
+
+
+## Waits, with nobody arrested meanwhile: the officers are not what is being checked here.
+func _wait_unheld(cops: Node, seconds: float) -> void:
+	for i in int(seconds * 10.0):
+		cops.arrest[1] = 0.0
+		await _wait(0.1)
+
+
+func _to_the_door(me: Node3D, car: Node3D) -> void:
+	me.global_position = main.ground(car.global_transform * Vector3(0, 0, car.body_size.z * 0.5 + 3.5)) + Vector3.UP * 0.2
+
+
+## The parked car from before its driver's corner, looking in through the windscreen.
+func _picture(cops: Node, unit: Dictionary, file: String) -> void:
+	var car: Node3D = unit["node"]
+	for o in unit["crew"]:
+		o.visible = false
+	var was: Camera3D = get_viewport().get_camera_3d()
+	var cam := Camera3D.new()
+	main.add_child(cam)
+	cam.fov = 40.0
+	cam.global_position = car.global_transform * Vector3(1.7, 1.55, 4.6)
+	cam.look_at(car.global_transform * Vector3(0.1, 1.0, 0.1))
+	cam.current = true
+	await _wait_unheld(cops, 1.5)
+	cam.current = true
+	await RenderingServer.frame_post_draw
+	var err := get_viewport().get_texture().get_image().save_png(file)
+	print("TAKECAR picture ", "written" if err == OK else "NOT written (%d)" % err)
+	cam.queue_free()
+	if is_instance_valid(was):
+		was.current = true
+	for o in unit["crew"]:
+		o.visible = true
+
+
+func _take_unit_car(me: Node3D) -> void:
+	Rules.set_value("base:police", 1)
+	var cops: Node = Hooks.get_node("base_police")
+	var unit: Dictionary = await _pulled_up(cops, Vector3(20.0, 0.5, 48.0))
+	var car: Node3D = unit["node"]
+	await _wait_unheld(cops, 1.0)
+	_say(car.driver_seen()["who"] == -1 and car.siren,
+		"a police car with its officers on foot: nobody is shown at its wheel (seen %d, -1 wanted), its siren still on (%s)" % [car.driver_seen()["who"], car.siren])
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--takecar-shot="):
+			await _picture(cops, unit, arg.get_slice("=", 1))
+	var events := _put_out.size()
+	var thefts := _stolen.size()
+	_to_the_door(me, car)
+	await _wait_unheld(cops, 0.3)
+	me.pending_vehicle = car
+	car.request_enter()
+	await _wait_unheld(cops, 0.3)
+	_say(me.in_car and _put_out.size() == events and not car.autopilot and car._player_steers() and car.driver_seen()["who"] == 1 and _stolen.size() == thefts + 1,
+		"taking it: in (%s), nobody thrown out (%d), the game no longer driving it (%s), steered as a player's own (%s), reported stolen once (%d)" % [me.in_car, _put_out.size() - events, not car.autopilot, car._player_steers(), _stolen.size() - thefts])
+	me._use()
+	await _wait_unheld(cops, 1.2)
+	_say(not me.in_car and not car.autopilot and not car.siren and car.driver_seen()["who"] == -1,
+		"getting out of it: out (%s), the game not driving it (%s), siren off (%s), nobody shown at the wheel (seen %d)" % [not me.in_car, not car.autopilot, not car.siren, car.driver_seen()["who"]])
+	_to_the_door(me, car)
+	await _wait_unheld(cops, 0.3)
+	me.pending_vehicle = car
+	car.request_enter()
+	await _wait_unheld(cops, 0.3)
+	_say(me.in_car and _put_out.size() == events, "getting back in: nobody thrown out (%d)" % (_put_out.size() - events))
+	me._use()
+	await _wait_unheld(cops, 0.3)
+	_stand_down(cops)
+
+
+func _remount_unit_car(me: Node3D) -> void:
+	var cops: Node = Hooks.get_node("base_police")
+	var unit: Dictionary = await _pulled_up(cops, Vector3(20.0, 0.5, 48.0))
+	var car: Node3D = unit["node"]
+	# A player has had it and got out again first: the game has let go of it, and must take it back.
+	_to_the_door(me, car)
+	await _wait_unheld(cops, 0.3)
+	me.pending_vehicle = car
+	car.request_enter()
+	await _wait_unheld(cops, 0.3)
+	me._use()
+	await _wait_unheld(cops, 0.3)
+	var parked: Vector3 = car.global_position
+	me.global_position = main.ground(parked + Vector3(70.0, 0.0, 0.0)) + Vector3.UP * 0.2
+	var waited := 0.0
+	while unit["crew_in"] == 0 and waited < 3.0:
+		await _wait_unheld(cops, 0.1)
+		waited += 0.1
+	var back: int = unit["crew_in"]
+	var top := 0.0
+	for i in 50:
+		await _wait_unheld(cops, 0.1)
+		if is_instance_valid(car):
+			top = maxf(top, ((car.global_position - parked) * Vector3(1, 0, 1)).length())
+	_say(back > 0 and is_instance_valid(car) and car.autopilot and car.siren and car.driver_seen()["who"] == 0 and top > 3.0,
+		"its quarry 70 m off after having had it: %d officers got back in, and the car drove %.1f m, somebody at its wheel again" % [back, top])
+	_stand_down(cops)
+
+
+func _stand_down(cops: Node) -> void:
+	for u in cops.units.duplicate():
+		for o in u["crew"]:
+			if is_instance_valid(o):
+				o.queue_free()
+		if is_instance_valid(u["node"]):
+			u["node"].queue_free()
+		cops.units.erase(u)
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		v.queue_free()
+	cops.heat.erase(1)
+	cops.arrest.erase(1)
 
 
 func _seen(person: Node3D, landed: Vector3, t: float) -> String:

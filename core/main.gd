@@ -3906,7 +3906,7 @@ func _drivers_seen() -> Dictionary:
 		if not e.is_in_group("vehicles"):
 			continue
 		var seen: Dictionary = e.driver_seen()
-		var should: int = e.driver_id if e.driver_id != 0 else (0 if e.autopilot else -1)
+		var should: int = e.driver_id if e.driver_id != 0 else (0 if e.autopilot and not e.seat_left else -1)
 		if not e._driver_def.has("model"):
 			should = -1
 		if e.driverless and e.driver_id == 0:      # a driverless vehicle (a robot bus, item 321) drives an empty cab

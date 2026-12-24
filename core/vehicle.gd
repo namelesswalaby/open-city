@@ -153,6 +153,7 @@ var _rider_shown: Array = []       # the figures seen in the seats, one per seat
 var _rider_for := PackedInt32Array()   # who each was made for
 var driverless := false            # nobody at the wheel when the game drives: a Megacorp robot vehicle (item 321; the spawn's or the vehicle's "driverless"). Every machine, from the spawn.
 var autopilot := false             # the game is driving (traffic, police, tests), not a player. Set by the host, shared with everyone.
+var seat_left := false             # the game's driver has got out on foot (police): it may stay on autopilot for its siren and lamps, with nobody shown at the wheel or thrown from it. Set by the host, shared.
 var lights_on := false            # headlights and tail lights. Set by the host, shared with everyone.
 ## A vehicle that runs a service (a bus: mods/base/scripts/buses.gd). Its file's "service" says
 ## where people stand inside it ("inside": two corners in its own space; the vehicle is then
@@ -891,7 +892,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 
 	transform = data.get("xform", Transform3D.IDENTITY)
 	var nb := NetBody.new()
-	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:siren_tone", ".:searchlight_on", ".:searchlight_at", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:tyres", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
+	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:seat_left", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:siren_tone", ".:searchlight_on", ".:searchlight_at", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:tyres", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
 	if not fly.is_empty() or not boat.is_empty():
 		shared.append(".:air_seen")
 	if fly.has("rotor"):
@@ -1035,7 +1036,7 @@ func _process(_delta: float) -> void:
 			_cabin_light.visible = lights_on
 		if _beam:
 			_beam.visible = lights_on
-	var at_wheel := driver_id if driver_id != 0 else (0 if autopilot else -1)
+	var at_wheel := driver_id if driver_id != 0 else (0 if autopilot and not seat_left else -1)
 	if at_wheel != _driver_for:
 		_show_driver(at_wheel)
 	if riders != _rider_for:
@@ -1286,7 +1287,7 @@ func riders_seen() -> Array:
 func put_out_driver(by: int = 0) -> Node:
 	var main: Node = get_tree().current_scene
 	var looks := str(_driver_def.get("looks", ""))
-	if not multiplayer.is_server() or driverless or not Mods.defs.has(looks):
+	if not multiplayer.is_server() or driverless or seat_left or not Mods.defs.has(looks):
 		return null
 	# Beside the driver's door if there is room; else the other side; else further back.
 	var seat := _v3(_driver_def.get("seat"), Vector3(0.38, 0.95, 0.3))
@@ -3284,6 +3285,8 @@ func request_enter() -> void:
 		var was_driven := autopilot
 		if autopilot and bool(Rules.get_value("base:drivers_put_out", true)):
 			put_out_driver(Net.sender())          # the game was driving: there is someone in the seat
+		autopilot = false                         # a player's now: nothing else clears it for a unit whose crew are on foot
+		seat_left = false
 		driver_id = Net.sender()
 		# Item 640: a parked car is somebody's. Traffic and a crewed unit report their own theft
 		# (ambient.gd, police.gd); here is the rest, and every police car: a patrol's, a unit's with its

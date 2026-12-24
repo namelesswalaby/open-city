@@ -90792,6 +90792,40 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 
 **Backlog.** Five smaller holes the reader found in the same tool, after Oxgate's town core: a failing run is not tied to the switch that was said to be broken; a game started through `env` or a time limit is not seen as a run of the game; lines added to older entries are only looked at for one word; some words for a verdict are not known; and a push to another branch is not read.
 
+## Windows 782 (2026-12-24 13:47): A police car whose officers have got out is empty, and once a player takes it, it is theirs
+
+*Written by Claude, on the PC.*
+
+**What was wrong.** A police car whose officers were out on foot (any unit that had pulled up, every roadblock car) still counted as driven by the game. Somebody sat at its wheel, and that somebody was thrown out each time a player got in. Once taken it went on steering as traffic does, people in its way were not warned, and its siren started again when the player got out. Nothing cleared the mark: `mods/base/scripts/police.gd` passes over a unit with no crew aboard before the line that would.
+
+**What changed.**
+- `core/vehicle.gd`: a shared `seat_left` says the game's driver has got out. While it is set nobody is shown at the wheel or thrown from it, and the car keeps its siren and lamps. Getting in clears it and `autopilot`.
+- `mods/base/scripts/police.gd`: sets it when the crew get out. When they get back in, the game drives the car again. After a player has had it, its siren is left alone.
+- `core/main.gd`: the driver autotest counts the new flag.
+
+**Version.** 0.1.1036
+
+**Checks changed.** Stricter. `tools/takecar.gd` has five more lines (a unit's car taken, left and taken again; its officers back in after a player had it) and now exits 1 when a line fails. With a window, `--takecar-shot=<file.png>` takes a picture of the parked car. `tools/guest_sees.gd` has an eleventh thing, the empty seat.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 337e8185f8)
+- Counted: the region map (`base:region`), loaded without a window with these files, built 60 fixed things and 38 roaming, with no script error.
+- TAKECAR: PASS (run e10d1c8c37)
+- GUESTSEES: PASS (11 of 11 things the same on the guest within 1 s) (run b30fc7e801)
+- POLICE: PASS (run ac85a35358)
+- ARREST: PASS (run 42fee1bf94)
+- VEHICLES: PASS (0 failed) (run 6fb21e593f)
+- PARKEDTHEFT: PASS (run 7393eead61)
+- CARFIRE: PASS (run db4ddfdf96)
+- The old code under the new lines: TAKECAR: FAIL (4) (run ca5365e070, vehicle.gd, main.gd and police.gd as they were before this change)
+- The car not given back to the game: TAKECAR: FAIL (1) (run 582ec4fc11, the line in police.gd that gives the car back to the game removed)
+- The flag not shared: GUESTSEES: FAIL (10 of 11 things the same on the guest within 1 s) (run c5bb1c0fc3, seat_left left out of what the host shares with a guest)
+- Looked at: the parked car under Direct3D 12, [before](pictures/windows782/police_before.jpg) and [after](pictures/windows782/police_after.jpg).
+
+**Not verified.** Nobody has driven it by hand. A guest stealing such a car themselves (the guest's part above reads what a guest sees). Read and not changed: taking a police car with its officers still aboard puts out the driver the game shows and then both officers, three people from a car of two.
+
+**Backlog.** From the same review, in order: getting into a street chase's police car deletes it (`mods/base/scripts/chases.gd`); a climb is not cancelled by a knock-down; a full disk can replace the save with a cut-off one; Tag's walking speed stays after leaving Tag.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
