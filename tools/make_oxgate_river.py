@@ -175,7 +175,7 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "fold", "noshelf", "even", "notch", "pond")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "stairfoot", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shortleg", "nopiers", "midpier", "short", "sill", "bared", "steepb", "fold", "noshelf", "even", "notch", "pond")
 MAP_FAULTS = ("prior", "pinched", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
@@ -204,7 +204,8 @@ ROAD = "oxgate_park_road"                       # the park's road: down from Wat
 ROAD_TOP = (STREET, 7602.0)                     # where it leaves Water Street: a place of its own on that road
 ROAD_BENDS = [(-8064.9, 7616.9), (-8074.8, 7634.8)]   # it leaves at 45 degrees and comes round to the bank's line in two bends of 16 (no bend of a way is over 20, tools/check_ways.py)...
 ROAD_FOOT = (-8139.0, MAIN - 35.0)              # ...and runs straight down the bank's face to its foot, the bank's own ground within 2 m of it all the way...
-ROAD_PARK = [(-8148.5 - (6.0 if BREAK == "pier" else 0.0), MAIN - 12.0), (-8151.5 - (6.0 if BREAK == "pier" else 0.0), MAIN + 16.0), (-8149.0, MAIN + 42.0)]   # ...then level along the bank's foot: under the bridge between its pier at x -8157 and the stair's foot at -8146, the park all on its west side
+ROAD_ASIDE = {"pier": -6.0, "stairfoot": 4.0}.get(BREAK, 0.0)      # (made faults: the road laid too near the bridge's pier, or the stair's foot)
+ROAD_PARK = [(-8148.5 + ROAD_ASIDE, MAIN - 12.0), (-8151.5 + ROAD_ASIDE, MAIN + 16.0), (-8149.0, MAIN + 42.0)]   # ...then level along the bank's foot: under the bridge between its pier at x -8157 and the stair's foot at -8146, the park all on its west side
 ROAD_UP_FOOT = (-8139.0, MAIN + 70.0)           # where it leaves the park again, 35 m further from Main than it came down
 ROAD_UP_BENDS = [(-8074.8, 8296.0), (-8064.9, 8314.0)]   # up the bank's face in one straight, then round to Water Street in two bends of 16 and 18...
 ROAD_OUT = (STREET, 8328.0)                     # ...which it meets 378 m south of Main (the north end: 348 m north)

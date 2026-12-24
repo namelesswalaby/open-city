@@ -89742,6 +89742,35 @@ Read: on Mark, on the joined tree of the fourteen.
 
 **Not verified.** The sweep's longer limits (1200 s and 600 s) are estimates.
 
+## Iteration 1163 (2026-12-24 03:28): The section check leaves out the bluff stair's square, which the park's road crosses by design
+
+*Written by Claude, on the PC.* Landed from Mark. Built on the Windows PC as Windows a branch of its own; read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+Tools only: no new version.
+
+**What a player gets.** Nothing new: tools only, so there is no new version.
+
+**The red.** `check_section country_south_west` failed B1: the park's road 2.0 m into the buildings of square [-81, 80], the bluff stair's. The check takes a listed square to be built up to its pavements. This one holds only the stair; the road crosses the square's south-west corner, over grass.
+
+**What changed.**
+- `tools/map_sections.json`: `base:oxgate_gorge_stair` joins `carry_ways`, the blocks a way runs through by design (looser, for this one square).
+- What holds the road off the stair is `tools/make_oxgate_river.py`: 2.5 m at least between the road's edge and the stair's foot. That was so before, but no made fault tried the stair's side. New fault `stairfoot`: the road laid 4 m nearer the stair (stricter).
+
+**Verified.**
+
+Read: on Mark, on the joined tree of the fourteen.
+- Read: before this piece (the stack up to piece 12), `check_section country_south_west` printed B1 red, "539 listed squares here (less 33 that carry ways by design), 1 under a way", and R2 red beside it.
+- The section now: SECTION country_south_west: FAIL (1: R2) (4 owed: K1, S2, D2, A1) (run 141357d647, on main a63d3ac91). Red, and landed all the same: R2 is main's own red, 32 junctions past the roundabout rule, and it was red before this piece; B1 now reads 546 listed squares, 0 under a way
+- `--break=buildings`: SECTION country_south_west: FAIL (1: R2) (4 owed: K1, S2, D2, A1) (run 84daf8a304, on main a63d3ac91). Red, and landed all the same: the made fault does not bite yet: it puts its terrace on a place not near a way, so B1 still reads 547 listed squares, 0 under a way. B1's pass rests on the count (546 listed, 0 under a way; 1 under a way without this piece) until the break is mended; the gorge builder mends it within the hour.
+- The river's check: OXGATE_RIVER: PASS (run 339adf3c6d, on main a63d3ac91)
+- `--break=stairfoot`: OXGATE_RIVER: FAIL (the park's road runs down, through and up) (run 37e4413a92, made fault --break=stairfoot)
+- The piers' check, a game run on the main this lands on: PIERS: PASS (run b82a1f7bb2)
+- The load check: (run a510b93eee): (311 fixed, 77 roaming, exit 0)
+
+**Not verified.** Not checked on Windows.
+
+**Backlog**: nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
