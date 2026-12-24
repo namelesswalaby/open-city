@@ -1,10 +1,10 @@
 {
   "model": "kit_bridge_rail_130_far",
   "file": "mods/base/models/kit_bridge_rail_130_far.glb",
-  "bytes": 20084,
+  "bytes": 20064,
   "blender": "5.3.0",
-  "built": "2026-12-23",
-  "build_seconds": 0.01,
+  "built": "2026-12-24",
+  "build_seconds": 0.21,
   "triangles": 324,
   "size_m": [
     130.0,

@@ -1,14 +1,14 @@
 {
   "model": "kit_bridge_rail_130",
   "file": "mods/base/models/kit_bridge_rail_130.glb",
-  "bytes": 213012,
+  "bytes": 274580,
   "blender": "5.3.0",
-  "built": "2026-12-23",
-  "build_seconds": 0.14,
-  "triangles": 3800,
+  "built": "2026-12-24",
+  "build_seconds": 0.19,
+  "triangles": 4940,
   "size_m": [
     130.0,
-    10.06,
+    10.08,
     29.3
   ],
   "roles": [
@@ -20,7 +20,7 @@
     "stone_wet",
     "timber"
   ],
-  "notes": "130 m single-track passenger railway bridge (35, 60 and 35 m) over Oxgate's smaller river arm: 8-panel 60 m riveted steel flat-topped Pratt through truss (4.80 m clear inside, >= 7.0 m overhead) and four 17.5 m deck plate girder approach spans on four older stone piers (+/-30 m to -20.2 m with cutwaters, +/-47.5 m following bank) and +/-65 m stone abutments. 3.80 m open timber deck, 1.20 m approach service walk with 1.07 m handrail, two midspan river lamps, and one blank 0.9 x 0.6 m builder's plate on each portal.",
+  "notes": "130 m single-track passenger railway bridge (35, 60 and 35 m, mended): 8-panel 60 m riveted steel flat-topped Pratt through truss (4.80 m clear inside, >= 7.0 m overhead) with drawn and solid 2-bar inner guard rails (y = +0.60 and +1.20 m), visible and solid longitudinal timber deck boards over cross-ties, non-overlapping approach plate girders on steel pier bearings, 1.20 m clear approach service walk with outboard 1.07 m handrail, four stone piers, two river lamps, and two blank 0.9 x 0.6 m portal builder's plates.",
   "markers": [],
   "parts": [
     {
@@ -32,11 +32,11 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 3388,
+      "triangles": 3664,
       "roles": [
+        "timber",
         "steel_rib",
         "steel",
-        "timber",
         "sign_panel",
         "lamp",
         "stone_wet",
@@ -52,7 +52,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 412,
+      "triangles": 1276,
       "roles": [
         "steel"
       ]
