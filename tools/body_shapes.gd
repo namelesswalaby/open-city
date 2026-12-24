@@ -23,6 +23,7 @@ const SEEN_NEAR := 55.0                # nobody's body comes later than they do 
 const ROUND := [Vector2(-7262, 7962), Vector2(-6600, 7920), Vector2(-6200, 7700), Vector2(-7000, 7750)]
 const DRIVE := 14.0                    # metres a second
 const BODY_MS := 3000                  # a body is there this soon after its person
+const BAD := {"base:bad_outfit": "its file is not JSON", "base:bad_parts": "a part the skeleton asks for is not in it"}      # made by this check, on each machine (_bad_kinds)
 
 var Geometry = load("res://core/human_geometry.gd")      # (not a constant: the check is to run on a copy from before 2026-12-24 too)
 ## Where the shapes are kept: every kind of body that goes through core/bodies.gd is counted, so a new kind (a painted person) needs nothing here.
@@ -41,6 +42,7 @@ var waiting := {}                      # people with no body yet -> [since, fram
 var waits: Array = []                  # frames each waited
 var wait_ms: Array = []
 var bare := 0                          # people who went without a body for too long
+var through: Array = []                # [metres, how see-through] of those, as their body came
 var seen: Array = []                   # metres from the nearest player who saw a body come after its person
 var watching := false
 var last_came := -100000               # when the last of them came
@@ -62,6 +64,7 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	who = "host" if multiplayer.is_server() else "guest"
+	_bad_kinds()
 	process_priority = 1000                # (after everybody else in the frame, so that what was handed in there is known)
 	process_physics_priority = 1000
 	if not Figure.drawn_here:
@@ -116,6 +119,9 @@ func run(m: Node) -> void:
 	if not seen.is_empty():
 		seen.sort()
 		print("BODYSHAPES %s: %d of those bodies came where a player could see the place, the nearest %.0f m off" % [who, seen.size(), seen[0]])
+		through.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		print("BODYSHAPES %s: as they came these were see-through by (1 is not to be seen at all): the nearest %.2f; the least of them %.2f, at %.0f m" % [who, through[0][1],
+				through.map(func(t: Array) -> float: return t[1]).min(), through.reduce(func(a: Array, b: Array) -> Array: return a if a[1] <= b[1] else b)[0]])
 		if seen[0] < SEEN_NEAR:
 			fails.append("a body came late in plain view, %.0f m from a player" % seen[0])
 	elif who == "host" and not waits.is_empty():
@@ -124,6 +130,7 @@ func run(m: Node) -> void:
 		print("BODYSHAPES %s: shapes, all kinds of people: %s; %d kept now" % [who, Kept.told, Kept.cache.size()])
 	if bare > 0:
 		fails.append("%d people had no body %d ms after they came" % [bare, BODY_MS])
+	await _bad_ones()
 	if who == "host" and Kept.get("making") != null:
 		await _asked_early()
 		await _limit()
@@ -233,6 +240,8 @@ func _process(_delta: float) -> void:
 				var from: float = Hooks.get_node("base_ambient")._in_view(main, n.global_position)
 				if from < INF:
 					seen.append(from)
+					var rig: Node = n.figure.get_node_or_null("HumanRig")
+					through.append([from, rig.surface.transparency if rig != null else 0.0])
 			wait_ms.append(since)
 			waiting.erase(n)
 		elif since > BODY_MS:
@@ -288,17 +297,14 @@ func _asked_early() -> void:
 		return
 	gone.queue_free()
 	main.combat.damage(hit, 1000.0)
-	var f: Node = hit.figure
-	print("BODYSHAPES host: one hit as they were put down: body there %s" % (f.human != null))
-	if f.human == null or f.body_to_come() or (f.human.limp_boxes as Dictionary).is_empty():
-		fails.append("somebody hit as they were put down had no body")
 	var cut: Node3D = _somebody(at + Vector3(0, 0, 3))
 	if cut != null:
 		cut.figure.sever("head")
 		print("BODYSHAPES host: one who lost their head as they were put down: %s" % ("body there, head off it" if cut.figure.human != null and cut.figure.human.gone.size() > 0 else "NOT cut"))
 		if cut.figure.human == null or cut.figure.human.gone.is_empty():
 			fails.append("somebody who lost their head as they were put down keeps it")
-	await _wait(1.0)
+	await _wait(3.0)
+	_lies(hit)
 	if is_instance_valid(hit):
 		hit.queue_free()
 	var none := false                      # (others of the street come meanwhile, and wait for theirs: one empty moment is enough)
@@ -309,6 +315,103 @@ func _asked_early() -> void:
 		await get_tree().process_frame
 	if not none:
 		fails.append("%d shapes are still being worked out for nobody" % Kept.making.size())
+
+
+## The one who was hit as they were put down, three seconds on: they lie there, drawn with a body, and what fell was that body's own size
+## (core/limp.gd takes its boxes from it as the fall begins). The body is asked for only once it is there: asking would make it.
+func _lies(hit: Node3D) -> void:
+	if not is_instance_valid(hit):
+		fails.append("somebody hit as they were put down is gone")
+		return
+	var f: Node = hit.figure
+	if f.body_to_come() or f.human == null:
+		fails.append("somebody hit as they were put down lies there with no body")
+		return
+	var limp: Node = hit.get("_limp")
+	var arm: RigidBody3D = limp.bodies.get("upper_arm_l") if limp != null else null
+	var own: Vector3 = ((f.human.limp_boxes["upper_arm_l"] as AABB).size * limp._grown.get("upper_arm_l", Vector3.ONE) * 0.85).max(Vector3(0.05, 0.05, 0.05)) if arm != null else Vector3.ZERO
+	var fell: Vector3 = arm.get_child(0).shape.size if arm != null else Vector3.ZERO
+	var head: Vector3 = f.human.joint_of("head").origin
+	var up: float = head.y - main.city.height(head.x, head.z)
+	print("BODYSHAPES host: one hit as they were put down, 3 s on: head %.2f m over the ground, drawn %s, upper arm fell as %.3v, their own is %.3v" % [up, f.human.surface.is_visible_in_tree(), fell, own])
+	if up > 0.7 or not f.human.surface.is_visible_in_tree() or f.human.surface.mesh == null:
+		fails.append("somebody hit as they were put down does not lie there")
+	if arm == null or not fell.is_equal_approx(own):
+		fails.append("somebody hit as they were put down fell with a body that is not theirs")
+
+
+## Two kinds of person whose outfit cannot be made into a body, on this machine alone: files of their own, the figure otherwise the street's.
+func _bad_kinds() -> void:
+	var good: String = FileAccess.get_file_as_string(Mods.dir_of("base").path_join("models/people/02.json"))
+	for kind: String in BAD:
+		var folder := "../../.test/bodyshapes_%s/%s" % [who, kind.get_slice(":", 1)]
+		var there := ProjectSettings.globalize_path(Mods.dir_of("base").path_join(folder)).simplify_path()
+		DirAccess.make_dir_recursive_absolute(there)
+		var f := FileAccess.open(there.path_join("01.json"), FileAccess.WRITE)
+		f.store_string(good.left(400) if kind == "base:bad_outfit" else good.replace("\"chest\"", "\"chess\""))
+		f.close()
+		var figure: Dictionary = Mods.data("figures")["base:person"].duplicate(true)
+		figure["human_rig"]["folder"] = folder
+		figure["human_rig"]["count"] = 1
+		Mods.data("figures")[kind] = figure
+		var def: Dictionary = Mods.defs["base:pedestrian"].duplicate(true)
+		def["id"] = kind
+		def["figure"] = kind
+		def["no_ambient"] = true
+		Mods.defs[kind] = def
+
+
+## Each of them put down as the street does, then a second and a third, the third wanted at once: drawn as the plain model within
+## BODY_MS, and the shape tried once, not every frame.
+func _bad_ones() -> void:
+	var tried := {}                        # kind -> times a job for it was begun
+	var last := {}
+	var out := {}                          # kind -> its people
+	var me: Node3D = main.local_player()
+	if who == "host":
+		await _wait(4.0)                    # (the guest is here by then)
+		for i in 3:
+			for kind: String in BAD:
+				main.spawn_entity({"id": kind, "xform": Transform3D(Basis(), me.global_position + Vector3(-4.0 - i, 0.5, BAD.keys().find(kind) * 2.0)), "path": [], "transient": true, "body_later": i < 2, "pick": 70001})
+			await _look_at_jobs(tried, last, 1.0)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 60000:
+		await _look_at_jobs(tried, last, 0.05)
+		out.clear()
+		for n: Node in get_tree().get_nodes_in_group("npcs"):
+			if BAD.has(str(n.get("def_id"))):
+				out[n.def_id] = out.get(n.def_id, []) + [n]
+		if out.size() == 2 and out.values().all(func(l: Array) -> bool: return l.size() == 3):
+			break
+	await _look_at_jobs(tried, last, BODY_MS / 1000.0)
+	for kind: String in BAD:
+		var here: Array = out.get(kind, []).filter(func(n: Variant) -> bool: return is_instance_valid(n))
+		var plain := here.filter(func(n: Node) -> bool: return not n.figure.body_to_come() and n.figure.human == null and n.figure._model.is_visible_in_tree()).size()
+		print("BODYSHAPES %s: %s (%s): %d put down, %d of them drawn as the plain model; the shape tried %d times on another thread" % [who, kind, BAD[kind], here.size(), plain, tried.get(kind, 0)])
+		if here.size() != 3 or plain != 3:
+			fails.append("%d of 3 people whose outfit cannot be made (%s) are not drawn at all" % [3 - plain, BAD[kind]])
+		if tried.get(kind, 0) > 1:
+			fails.append("an outfit that cannot be made (%s) was tried %d times" % [BAD[kind], tried[kind]])
+	if who == "host":
+		await _wait(6.0)
+		for kind in out:
+			for n in out[kind]:
+				if is_instance_valid(n):
+					n.queue_free()
+
+
+## Watches for `secs` which jobs are out: every new one for a bad outfit is counted.
+func _look_at_jobs(tried: Dictionary, last: Dictionary, secs: float) -> void:
+	var t0 := Time.get_ticks_msec()
+	while true:
+		for key: String in (Kept.making if Kept.get("making") != null else {}):
+			for kind: String in BAD:
+				if key.contains("/" + kind.get_slice(":", 1) + "/") and not is_same(last.get(kind), Kept.making[key]):
+					last[kind] = Kept.making[key]
+					tried[kind] = tried.get(kind, 0) + 1
+		if Time.get_ticks_msec() - t0 >= secs * 1000.0:
+			return
+		await get_tree().process_frame
 
 
 ## Somebody of the street whose shape is not there yet.
