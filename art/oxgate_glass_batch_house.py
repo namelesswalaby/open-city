@@ -61,7 +61,7 @@ def build():
             b.seen.lathe((bx, 15.0), [(ry - 0.14, 5.05), (ry + 0.14, 5.05)], 14, m["steel_dark"])
     # Enclosed steel penthouse gallery bridging across the tops of all three bins (y = 26.6..29.8 m)
     b.box((0.0, 28.20, -15.0), (28.0, 3.20, 4.40), m["steel"], solid=True)
-    b.box((0.0, 29.95, -15.0), (28.6, 0.30, 5.00), m["roof"])
+    b.box((0.0, 29.95, -15.0), (28.6, 0.30, 5.00), m["roof"], solid=True)
 
     # --- 2. Steel Rail Receiving Shed Straddling the Siding (South half, z = +7..+29, E-W track at z = +18!) ---
     SZ = 18.0
@@ -83,7 +83,7 @@ def build():
     # Vertical enclosed steel bucket-elevator leg rising at (x = +17.5, z = +2.5) from pit to y = 30.2 m!
     EX, EZ = 17.20, 2.00
     b.box((EX, 15.10, EZ), (2.40, 30.20, 2.60), m["steel_light"], solid=True)
-    b.box((EX, 30.45, EZ), (3.10, 0.90, 3.20), m["steel_dark"])
+    b.box((EX, 30.45, EZ), (3.10, 0.90, 3.20), m["steel_dark"], solid=True)
     # Structural lattice-style bracing collar struts tying elevator to bin house & receiving shed
     for cy in (8.0, 16.0, 24.0):
         b.beam((EX, cy, EZ), (11.2, cy, -10.5), 0.36, 0.36, m["steel_dark"])

@@ -98,12 +98,13 @@ def build():
     b.gable((0.0, H_WALL, 0.0), (WX, WZ), 4.20, m["roof"], ridge="x", ends=m["steel"], solid=True)
     # Full-length raised roof monitor straddling the ridge (y = 19.6..23.2 m) with glowing orange louvers!
     b.box((0.0, 21.20, 0.0), (WX - 12.0, 3.20, 14.0), m["steel_dark"], solid=True)
-    b.box((0.0, 22.95, 0.0), (WX - 10.0, 0.36, 15.6), m["roof"])
+    b.box((0.0, 22.95, 0.0), (WX - 10.0, 0.36, 15.6), m["roof"], solid=True)
     for mz in (-7.08, 7.08):
         b.box((0.0, 21.30, mz), (WX - 16.0, 1.85, 0.16), m["glow"])
     # 6 tall steel furnace regenerator stacks rising beside roof monitor (to 27.0 m)
     for sx in (-60.0, -36.0, -12.0, 12.0, 36.0, 60.0):
         b.seen.lathe((sx, 18.0), [(18.50, 1.45), (26.50, 1.15), (27.00, 1.32)], 10, m["steel_light"])
+        b.solid.lathe((sx, 18.0), [(18.50, 1.30), (27.00, 1.30)], 8, m["steel_light"])       # as wide as the painted one is drawn
 
     # --- 4. Interior Forming Machines, Glowing Melting Furnaces & Long Low Annealing Lehrs! ---
     # Seen directly through the 4 huge 8.4 x 6.2 m open South (+Z) doorways!

@@ -87415,6 +87415,36 @@ New check `tools/gate_leaf.gd` and `.tscn` (sweep `gate_leaf`; catalog line): G1
 
 **Backlog.** Oxgate's glass works: 100 fence panels are 8,400 triangles in 200 surfaces, more than the 17 painted buildings together, and have no far version. They want one joined run a side.
 
+## Iteration 1094 (2026-12-23 22:39): Oxgate's glass works: a helicopter stands on the furnace hall's roof, not 33 cm in it, and the six stacks stop what hits them
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.971
+
+**What a player now sees.** A helicopter that lands on the furnace hall at Oxgate's glass works stands on the roof you see. It used to sink 33 cm into it. The hall's six tall stacks are solid to the top, so a helicopter hits them; the top 8 m were only a picture. On the batch house next door the roof of the gallery over the three bins, and the head of the bucket lift, hold you at the height they are drawn. From far off, the conveyor meets the batch house's wall again.
+
+**What was wrong.**
+- The furnace hall's roof monitor has a cap 33 cm thick that was drawn and not solid. Found by the landing check on the whole map, and measured again here.
+- Its stacks are drawn to 27 m and were solid to 18.8 m (Codex's review of Iteration 1000, point 4).
+- The batch house had the same fault twice: the gallery's lid was 30 cm above its solid, the lift's head 70 cm. Found here with `tools/check_roof_solids.py`.
+- The batch house's far model had no collar where the conveyor comes in, so from 160 m there was a gap of 0.9 m (the same review, point 7).
+
+**What changed.** Two models and their scripts in `art/`. Nothing that is drawn near by is different: the near models' pictures come out as the same triangles, only their solids gain some. The batch house's far model gains the collar's outline (120 triangles, now 128).
+
+**Checks changed.** `tools/check_roof_solids.py` is stricter: it holds the furnace hall too, and `tools/roof_pieces.json` names its seven added solids. The hall was not judged by it before. What it still has off its solid is written in `tools/roof_known.json`: four thin hoods over the south doors, 44 cm out from the wall at 6 m, drawn and not solid.
+
+**Verified.**
+- `--helland=roofs` on the works' squares, the same command before and after. Before: FAIL (4), the skids 33 and 34 cm under the drawn roof on `oxgate_glass_77_84` and `oxgate_glass_78_84`. After: PASS, every skid within 1 cm of the drawn roof and of the solid.
+- A level line drawn through all six stacks at 21 m and at 25 m meets the solid where it meets the picture, 12 crossings of 12 at both heights. Before: none.
+- `tools/check_roof_solids.py`: the furnace hall's places off their solid went from 18% to 0.1%, the batch house's from 12% to 4%. The whole check: PASS (44 models, 195 pieces; each piece taken out in turn is missed).
+- `landsolid` PASS on `oxgate_glass_76_85`, `oxgate_glass_77_84` and `oxgate_glass_78_84`.
+- OXGATE_WORKS_WEST_WALK PASS.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** On screen, on Windows, a guest. Nobody has watched the conveyor's join while driving past the distance where the models change over.
+
+**Backlog.** Roofs in Oxgate that are still off their solid: the batch house's bins are round cones drawn over ten-sided ones (5 to 9 cm), and the thin chutes from its lift have no solid. The second college's main hall has its parapet's cap 16 cm over the solid and the cap of its stair hut 30 cm. Neither is in the roof check yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

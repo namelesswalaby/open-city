@@ -195,5 +195,15 @@
  {"models": ["police_garage"],
   "pieces": {
    "the roof": [-0.35, 4.95, -0.29]
+  }},
+ {"models": ["oxgate_glass_furnace_hall_painted"],
+  "pieces": {
+   "the lid of the roof monitor": [30.3, 23.13, 2.1],
+   "stack 1": [-59.6, 27.0, -17.7],
+   "stack 2": [-35.6, 27.0, -17.7],
+   "stack 3": [-11.6, 27.0, -17.7],
+   "stack 4": [12.4, 27.0, -17.7],
+   "stack 5": [36.4, 27.0, -17.7],
+   "stack 6": [60.4, 27.0, -17.7]
   }}
 ]

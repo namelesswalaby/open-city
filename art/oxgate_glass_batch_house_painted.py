@@ -286,7 +286,8 @@ def model(t, p, st, far):
     mixhouse(t, p, far)
     shed(t, p, far)
     leg(t, p, far)
-    if far:
+    if far:                                                                     # (the collar's outline: without it the far conveyor ends 0.9 m short of the wall)
+        t.box((-18.475, 7.15, -11.0), (0.95, 4.78, 4.5), p["dark"], sides="SNUD")
         return
     ow.collar(t, p["dark"], p["mouth"], -18.0, -1, -11.0)
     t.face("south", -7.0, 7.0, 6.8, 8.4, Z1 + 0.11, p["sign"], whole=True, ground=False)
