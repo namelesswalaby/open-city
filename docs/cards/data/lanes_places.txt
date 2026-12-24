@@ -1,5 +1,5 @@
 # The places where something stands in a lane, by `lanes --lanes-all` over base:region, 2026-12-23 (card Q63).
-# 29 things in lanes over 9248 squares (415 s); the one in oxgate_edge_e6 was mended in Iteration 997, 23 are listed. Columns: place (middle, x z) | square | map section | what stands there | the road | size.
+# 29 things in lanes over 9248 squares (415 s); the one in oxgate_edge_e6 was mended in Iteration 997, 22 are listed. Columns: place (middle, x z) | square | map section | what stands there | the road | size.
 # A place leaves this file when its mend lands. 'no section' = in no section's squares in tools/map_sections.json.
 (-2182.2, 305.7) | square (-22, 3) | inside_ring | Ground of open country | way ring_to_east_west_2 | 28 points, 1.4 m into the lane
 (-2289.3, 529.1) | square (-23, 5) | inside_ring | Ground of open country | way east_west_to_ring_2 | 28 points, 1.4 m into the lane
@@ -20,7 +20,6 @@
 (301.5, 4998.0) | square (3, 50) | country_south_west | Ground of open country | way row_3_1_to_north_south_2 | 5 points, 1.4 m into the lane
 (2112.1, 1439.9) | square (21, 14) | inside_ring | Ground of open country | way quarry_road | 4 points, 1.4 m into the lane
 (2078.0, -69.8) | square (21, -1) | inside_ring | Ground of open country | way east_west_to_ring_3 | 4 points, 1.4 m into the lane
-(-4852.3, 150.1) | square (-49, 2) | country_south_west | Street of open country | way col_-3_1 | 3 points, 1.5 m into the lane
 (9547.7, -1449.9) | square (95, -14) | country_north_east | Street of open country | way col_6_2 | 3 points, 1.5 m into the lane
 (532.7, -5097.9) | square (5, -51) | country_north_east | Ground of open country | way north_south_to_row_-3_1_2 | 3 points, 1.4 m into the lane
 (408.0, -1061.2) | square (4, -11) | inside_ring | Ground of open country | way north_south_to_plat_1 | 1 points, 1.4 m into the lane
