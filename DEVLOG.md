@@ -87165,6 +87165,24 @@ Iteration 995 and Windows 734 (it was red on main for those three). `sounds`: th
 
 **Backlog.** The other materials' `break` sounds are named and have no file yet (stone, wood, plain). B02 goes on a kind a commit: bin, hydrant, post box, ticket machine, bench, field gate, the lamp post last. Then B03.
 
+## Iteration 1084 (2026-12-23 21:43): the big river's check accepts a kit bridge's crossing and the kit's own square, and still fails a road with neither
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.963 (unchanged: tools only).
+
+**What a player sees.** Nothing changes in the game. This is the check that lets the PC's bridge kit (`pc/river-decks-2`) land over `row_4_1` and `col_-6_1`.
+
+**What changed.** `tools/make_oxgate_bigriver.py` only, no map file. Merged on a scratch branch with `origin/pc/river-decks-2` (its `make_region.py` hunks joined by hand there), `OXGATE_BIGRIVER` failed two lines, and both are mended:
+- "the town stays dry" counted the kit's block `base:oxgate_crossing_<n>` as town. Its square stands over the water by design (its corners are at -2.6 and -4 m when the river is dug), as the smaller arm's walls do. Blocks with that name prefix are left out of `town`, read from the cells' block names, no place listed. **The check got looser there**; "wet" (a town corner dug to the bed) still fails.
+- "each road the river crosses is a plain deck" accepts a plain deck OR a kit crossing: the road carries a `country_kit_bridge` look centred on the crossing (within 60 m) and a kit block stands in the map, and the road has 8 or more places with heights of their own and 9.1 m over the water within 150 m of the middle (13 places, 25.4 m on the scratch merge). A road with neither still fails. The plain-deck made faults `nodeck`, `lowdeck` and `cutroad` also stand for a road with neither (they switch the kit recognition off). `lowdeck` now picks its place by nearest x, so it works when the road is the kit's.
+
+**Verified.** On main d66cbbbd9 and rebased on the newest: OXGATE_BIGRIVER: PASS; `--break=nodeck`, `lowdeck`, `cutroad` and `wet` each FAIL. On the scratch merge with `origin/pc/river-decks-2`: both lines pass (483 squares, nearest 112 m; "row_4_1: a kit bridge's crossing (13 places, 25.4 m over the water)"), the four faults each FAIL, and `OXGATE_CROSSINGS` PASS.
+
+**Not verified.** The game check (`--bigriver`) on the kit's map; the kit landing over `col_-6_1` (W3 is not on main yet); a kit road with a look but no bridge model drawn.
+
+**Backlog.** R03 (W3) next; then `oxgate/gorge-codex-767`'s edits to this file are joined.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

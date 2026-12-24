@@ -402,7 +402,9 @@ def check():
     mine = next((k for k, e in enumerate(works) if e["name"] == NAME), None)
     got, got_roll = (works[mine], next((e for e in works if e["name"] == NAME + "_roll"), None)) if mine is not None else (None, None)
     got_h = dict(stored)
-    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"])
+    # (not the gorge's own blocks, and not a crossing's: the kit bridge's block "base:oxgate_crossing_<n>", tools/make_oxgate_crossings.py, stands over the water
+    #  by design on the square its deck is laid on, as the smaller arm's walls do; read from the cells' block names, no place listed)
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"] and not str(c["block"]).startswith("base:oxgate_crossing_"))
     if BREAK in TOOL_FAULTS:
         print("  (a fault made in the tool: the map is built from it, not read)")
         got, got_roll = told
@@ -505,7 +507,7 @@ def check():
     if BREAK == "nodeck":
         next(p for p in next(v for v in ways_now if v["name"] == crossings()[0][0])["run"] if abs(p[0] + 8700.0) < 60 and len(p) > 2).pop()
     elif BREAK == "lowdeck":
-        next(p for p in next(v for v in ways_now if v["name"] == crossings()[0][0])["run"] if abs(p[0] + 8866.7) < 1.0)[2] -= 14.0
+        min((p for p in next(v for v in ways_now if v["name"] == crossings()[0][0])["run"] if len(p) > 2 and -8940.0 < p[0] < -8760.0), key=lambda p: abs(p[0] + 8866.7))[2] -= 14.0
     elif BREAK == "cutroad":
         w_ = next(v for v in ways_now if v["name"] == crossings()[0][0])
         w_["run"] = [[p[0], p[1]] for p in w_["run"]]
@@ -551,8 +553,29 @@ def check():
     # 3b. every road the line crosses is a deck: its two ends on the banks' tops (60 m outside the line) at the land's own height, its
     #    places between on the straight line, a place at least every 45 m but the open middle, none buried more than 15 cm (the bank's top it stands on), a boat's room over the water
     bad_deck, shown = [], []
+    kit_cells = [c for c in m["cells"] if str(c["block"]).startswith("base:oxgate_crossing_")]
+
+    def is_kit(w, axis, at, mid):
+        """The road carries a kit bridge's look (`country_kit_bridge`, the PC's tools/make_oxgate_crossings.py) centred on its crossing, and a block of the
+        kit stands in the map: a road the river cuts is then a kit crossing, not a plain deck. (The made faults nodeck, lowdeck and cutroad strip it.)"""
+        if BREAK in ("nodeck", "lowdeck", "cutroad") or not kit_cells:
+            return False
+        looks = w.get("look")
+        looks = looks if isinstance(looks, list) else [looks] if isinstance(looks, dict) else []
+        here = (mid, at) if axis == "x" else (at, mid)
+        return any(isinstance(v, dict) and v.get("name") == "country_kit_bridge" and math.dist(v.get("within", [1e9, 1e9])[:2], here) < 60.0 for v in looks)
     for name, at, axis, (a, b), mid, _ in crossings():
-        run = next(v for v in ways_now if v["name"] == name)["run"]
+        i, j = (0, 1) if axis == "x" else (1, 0)
+        way_ = next(v for v in ways_now if v["name"] == name)
+        if is_kit(way_, axis, at, mid):         # (its own checks are tools/make_oxgate_crossings.py's: here the road stands over the water on heights of its own, a boat's room under it)
+            on = [p for p in way_["run"] if a - 0.1 <= p[i] <= b + 0.1]
+            low_k = min([p[2] for p in on if len(p) > 2 and abs(p[i] - mid) < 150.0] or [-1.0])
+            if len(on) < 8 or any(len(p) < 3 for p in on) or low_k < BOAT + DECK_DEPTH:
+                bad_deck.append("%s is a kit crossing with %d places of its own heights and %.1f m over the water (a boat wants %.1f)" % (name, len(on), low_k, BOAT + DECK_DEPTH))
+            else:
+                shown.append("%s: a kit bridge's crossing (%d places, %.1f m over the water)" % (name, len(on), low_k))
+            continue
+        run = way_["run"]
         on = [p for p in run if a - 0.1 <= p[0] <= b + 0.1]
         y0, y1 = bank((a, at)), bank((b, at))
         if len(on) < 8 or any(len(p) < 3 or abs(p[1] - at) > 0.01 for p in on):
@@ -580,10 +603,14 @@ def check():
     # a road that goes into the water is in neither list above: check 3 holds that. Here: the stored deck is what deck() writes
     told_ways = json.loads(json.dumps(m["ways"]))
     for c in crossings():
+        if is_kit(next(v for v in ways_now if v["name"] == c[0]), c[2], c[1], c[4]):
+            continue
         w = next(v for v in told_ways if v["name"] == c[0])
         w["run"] = [p for p in w["run"] if not (c[3][0] - 0.1 <= p[0] <= c[3][1] + 0.1)]
     deck(told_ways, lambda p: bank(p))
     for c in crossings():
+        if is_kit(next(v for v in ways_now if v["name"] == c[0]), c[2], c[1], c[4]):
+            continue
         a_, b_ = (next(v for v in told_ways if v["name"] == c[0])["run"], next(v for v in m["ways"] if v["name"] == c[0])["run"])
         if BREAK in ("nodeck", "lowdeck", "cutroad"):
             continue
