@@ -1,3 +1,6 @@
+# Reads of tonight's landings · 24 December (PACK.md)
+- e2f95b80d, c5bcd8d90, 34c704715, 4d94ac2d5, a221e2e28, 09c6e819d, 8e1a2e60f, verdicts.py · claimed 2026-12-24 01:20
+
 # Water's edge, second part, and the bridges' mends · 23 December (PACK.md)
 - kit_water_life_ring · claimed 2026-12-24 00:25 · blocked 2026-12-24 00:28 (350 seen-triangle ceiling vs required 20×8 round-tube ring + 3 round throw-line loops + round post + rounded backboard + roof + sign_panel: a closed 20×8 torus alone is 160 quads = 320 triangles, plus 12-sided 0.10 m post 34–44, rounded-top backboard 28, tilted roof 12, peg 12, sign_panel 12, and three 12-sided round throw-line loops 144–288 = 562–716 seen triangles minimum, costing 212–366 triangles over the 350 ceiling)
 - kit_water_lifeguard_chair · claimed 2026-12-24 00:28 · done 2026-12-24 00:37 (4e084b642)
