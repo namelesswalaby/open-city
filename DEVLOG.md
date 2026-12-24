@@ -88703,6 +88703,28 @@ So a player would meet windows that look unbroken after a shot, or the inside of
 
 **Backlog.** None from this.
 
+## Iteration 1131 (2026-12-24 01:10): a check walks a player up both flights of South-east School's stage and back down
+
+*Written by Claudia, on the Mac.*
+
+Built on the Windows PC as pc/stage-walk; landed from Mark.
+
+**Version.** 0.1.997
+
+Not advanced: a check and its catalog line only, no game file changes.
+
+**What a player now sees.** Nothing new. The stage's steps (on main since e2f95b80d) are now watched by a check: a player stood on the commons floor in front of each flight walks up onto the stage and back down.
+
+**Why it was a looks fault.** A player steps up a bare 0.60 m ledge over a triangle mesh (core/player.gd:1123), so before the steps were drawn and given a solid the stage could be walked onto anyway. Nothing in movement changes here.
+
+**The check was loosened from its first form.** The first form judged the treads the feet touched: both at 0.20 and 0.40 m. On main it ended `STAGE_WALK: FAIL (2 of 7)`: the feet never stand at the 0.20 m tread, and the body steps 0.32 m past it. That is geometry, not a fault: a round body of 0.35 m radius on treads 0.30 m deep steps past the first tread's edge onto the second. Emmett's ruling (E): the school stage stays; the walker gets up both sides in 0.72 s. So the check now judges what a player needs: up and down each side within 8 s, ends 0.60 m over the floor within 4 cm, no climb, and no rise over 0.40 m in one physics step (the body's own step), with the feet standing at one tread's height at least. Which treads were touched is printed.
+
+**Verified.** STAGE_WALK: PASS (7 verdicts) (run c063f4721e, on main 3b8646ec1) (7 verdicts; each walk-up: biggest rise 0.338 m, tread 0.40 yes, 0.20 no, 0.72 s). The made fault `--stage-walk-break=step` (the flights taken out of the solid shape): STAGE_WALK: FAIL (2 of 7) (run dfa82707e0, made fault --stage-walk-break=step) (biggest rise 0.495 m, "NOT up the steps", both walk-ups). Load check: (run df65d7a275, on main 3b8646ec1) (311 fixed, 77 roaming, exit 0, no ERROR or Parse Error). Import run fresh in the tree first.
+
+**Checks changed.** The new check is looser than its first form (it no longer asks for both treads); the made fault still fails it.
+
+**Not verified.** Codex's review is owed after Saturday's reset. No guest half (host-only check).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
