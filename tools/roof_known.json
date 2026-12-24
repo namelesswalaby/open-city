@@ -14,15 +14,6 @@
   [9.69, 9.69, 0.2, 0.2, 42.8, 42.8, null],
   [16.18, 16.18, 0.2, 0.2, 42.8, 42.8, null]
  ]},
- {"models": ["kit_alley_garage_1"], "to_mend": "the patch on the roof stands 5.4 cm over its solid, and the cap of the ridge 7.3 cm (between two lines of the grid; the painted ones too)", "off": [
-  [-1.31, -1.31, 0.2, 1.71, 3.05, 3.05, 0.05],
-  [-0.81, -0.81, 0.2, 1.71, 3.38, 3.38, 0.05]
- ]},
- {"models": ["kit_alley_garage_2"], "to_mend": "the patch on the roof stands 5.1 cm over its solid, and the cap of the ridge 8.6 cm (between two lines of the grid; the painted ones too)", "off": [
-  [1.19, 1.19, -1.79, -0.3, 3.83, 3.83, 0.05],
-  [1.69, 1.69, -1.79, -0.3, 3.57, 3.57, 0.05],
-  [2.19, 2.19, -1.79, -0.3, 3.31, 3.31, 0.05]
- ]},
  {"models": ["oxgate_grain_elevator_painted"], "off": [
   [-42.31, -41.31, -4.79, -3.79, 20.5, 20.54, null],
   [-42.31, -36.31, -5.29, 1.21, 20.55, 20.97, 0.47],

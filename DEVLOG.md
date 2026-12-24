@@ -89165,6 +89165,31 @@ Codex's review owed after Saturday's reset.
 
 **Backlog.** Main Street's squares still name the plain yards and garages: made again by their maker next.
 
+## Iteration 1144 (2026-12-24 02:25): the alley garages' ridge caps and roof patches are solid where they are drawn
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1007
+
+**What a player sees.** On an alley garage you stand on the ridge cap and on the roof's repair patch as they are drawn. Before, feet sank 7 to 9 cm into the cap and 5 cm into the patch.
+
+**What changed.** Found by Codex (its review of Iteration 1022).
+- `art/kit_alley_garage_1.py` and `_2.py`: the ridge cap has a solid box of its own size. On the two plain garages the raised repair patch is solid too. The painted ones borrow the plain solid but paint their patch flat, so they take the cap only.
+- Drawn: the same, all six models. Solid: 40 triangles, now 64 on the plain ones and 52 on the painted ones.
+- `tools/roof_pieces.json` names the cap (middle and both edges), both eaves and the plain ones' patch; the garages' "to mend" lines are out of `tools/roof_known.json`.
+
+**Verified.**
+- `roof_solids` ROOF_SOLIDS: PASS (56 models, 326 pieces) (run b83f9e5c43), and `roof_solids_prove` ROOF_SOLIDS prove: PASS (326 pieces taken out one at a time; without its name the grid would have let 58 pass) (run c1812158b2)
+- The old models with the new names, ROOF_SOLIDS: FAIL (22) (50 models, 282 pieces) (run 6c4397de10, the six models as they were before this mend)
+- In the game, a try made for this and not kept in the repository GARAGE: PASS (run b3c278f0ff): on the four garages a person set down on the cap, a slope and an eave stands within 7 cm of what is drawn, and a sedan driven by its own engine at 10.9 m/s into the side wall and the door gets its nose at most 0.095 m past the drawn face and ends short of it. Its nose is judged, not its middle.
+- The same try with the garages not solid, GARAGE: FAIL (20) (run 181ad49f19, the garages' solids switched off)
+- Read: shared planes. no drawn face was added or moved, and the patch's solid stands 5 mm over the roof's.
+- The load check on the merged result, LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2ebb69cb3b)
+
+**Not verified.** Windows, a window, a guest, a hand on the stick, a helicopter. The second painting of each garage was not driven at (same solid). Codex's review owed after Saturday's reset.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -65,7 +65,7 @@ def build():
     off = 0.08 + 0.025  # half roof thick (0.08) + half patch thick (0.02) + 5 mm proud
     def _east_pt(t):
         return (t * run_x + nx * off, y_top + t * (y_bot - y_top) + ny * off, -1.10)
-    b.beam(_east_pt(0.18), _east_pt(0.72), 2.30, 0.04, m["roof_patch"])
+    b.beam(_east_pt(0.18), _east_pt(0.72), 2.30, 0.04, m["roof_patch"], solid=__name__ == "__main__")   # the painted ones borrow this solid and draw no raised patch
     b.box((0.0, 0.85, N - 0.02), (2.40, 0.26, 0.04), m["wood_patch"])
 
     # Wide double overhead lifting door facing +Z (5.00 x 2.16 m) with panel seams & 4 small dusty lights
@@ -90,6 +90,7 @@ def build():
             b.box((sx, (FLOOR_Y + EAVE_Y) / 2.0, sz), (0.13, EAVE_Y - FLOOR_Y, 0.13), m["trim"])
 
     b.hit_gable(WX + 0.08, WZ + 0.08, -0.05, EAVE_Y, RIDGE_Y, run_x, y_top, y_bot, 0.16, WZ / 2.0 + 0.25)
+    b.hit((0.0, RIDGE_Y + 0.14, 0.0), (0.18, 0.10, WZ + 0.52))                        # the ridge cap
 
     notes = (
         "Back-Alley Yard Kit: Two-Car Detached Alley Garage (`kit_alley_garage_2`, 6.50 x 6.50 m, "
