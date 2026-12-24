@@ -7,7 +7,7 @@
 script = ExtResource("block")
 title = "The college, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [], "street_things": [["base:oxgate_yard_fence", -23.75, 3.08, 359.1], ["base:oxgate_yard_fence", -0.39, 3.45, 359.1], ["base:oxgate_yard_fence", 9.82, 3.62, 359.1], ["base:oxgate_yard_fence", 20.04, 3.78, 359.1], ["base:oxgate_yard_fence", 30.25, 3.94, 359.1], ["base:oxgate_yard_fence", 40.46, 4.1, 359.1], ["base:oxgate_yard_fence", -29.0, 42.75, 90.0], ["base:oxgate_yard_fence", -29.0, 34.06, 90.0], ["base:oxgate_yard_fence", -29.0, 25.38, 90.0], ["base:oxgate_yard_fence", -29.0, 16.69, 90.0], ["base:oxgate_yard_fence", -29.0, 8.0, 90.0]], "street_mix": false}
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [], "street_things": [["base:oxgate_yard_fence", -23.75, 3.08, 359.1], ["base:oxgate_yard_fence", -0.39, 3.45, 359.1], ["base:oxgate_yard_fence", 9.82, 3.62, 359.1], ["base:oxgate_yard_fence", 20.04, 3.78, 359.1], ["base:oxgate_yard_fence", 30.25, 3.94, 359.1], ["base:oxgate_yard_fence", 40.46, 4.1, 359.1], ["base:oxgate_yard_fence", -29.0, 8.0, 270.0], ["base:oxgate_yard_fence", -29.0, 18.0, 270.0], ["base:oxgate_yard_fence", -29.0, 28.0, 270.0], ["base:oxgate_yard_fence", -29.0, 38.0, 270.0], ["base:oxgate_yard_fence", -29.0, 48.0, 270.0]], "street_mix": false}
 metadata/_about = "A square of the second college's ground (art/map/oxgate_campus.png). Written by tools/make_oxgate_college.py from the drawing's script: do not edit by hand."
 
 [node name="Laid" type="Node3D" parent="."]

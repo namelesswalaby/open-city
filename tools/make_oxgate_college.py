@@ -67,7 +67,7 @@ STEPS = {"hall_back": [(17.8, -14), (21.9, -12.2), (21.9, -10.0), (18.0, -10.0)]
 HOUSE_OF = {"hall": "main_hall", "hall_back": "main_hall", "wing": "classroom_wing", "wing_north": "classroom_wing", "library": "library", "canteen": "library", "works": "workshops", "west": "dorm_west", "west_common": "dorm_west", "pass_n": "dorm_north", "pass_s": "dorm_north", "shops": "shops"}
 ROOM, FACE = 2.0, 6.0     # level ground kept round a building, and the metres it takes to ease back to the land
 CARS_IN = {0: 6, 1: 6, 2: 4, 3: 4, 4: 4, 5: 4}
-MOST_OVER = 1.4                                                       # m two panels of the yard's fence may overlap along one line
+MOST_OVER = 1.0                                                       # m two panels of the yard's fence may overlap along one line
 CARS_MOST = 6                                                         # parked in each lot of the plan's (the game's cars are real ones: docs/towns/oxgate_traps.md)
 CARS = ["base:sedan", "base:pickup", "base:sedan", "base:van"]
 COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88, 0.86, 0.8, 1)", "Color(0.55, 0.57, 0.6, 1)", "Color(0.2, 0.36, 0.22, 1)", "Color(0.62, 0.5, 0.3, 1)"]
@@ -500,6 +500,8 @@ def things():
             if L > 2:
                 n, (x0, z0), (x1, z1) = max(1, math.ceil(L / 10.55)), run[0], run[-1]      # (a panel is 10 m: up to half a metre open between two, which nobody fits through)
                 past = n > 1 and (10.0 * n - L) / (n - 1) > MOST_OVER      # (squeezed in, two would stand through each other: end to end from the run's start, on past its end toward the workshops, where nothing joins it)
+                if past and b == P.YARD[0] and math.dist(run[-1], b) < .3:      # (the west side ends at the corner where the south side starts: laid from that corner, and past its open end)
+                    (x0, z0), (x1, z1) = (x1, z1), (x0, z0)
                 for i in range(n):
                     t = (5.0 + 10.0 * i) / L if past and BREAK != "fence" else (i + .5) / n if L > 10.0 * n else .5 if n == 1 else (5.0 + i * (L - 10.0) / (n - 1)) / L
                     out.append(["base:oxgate_yard_fence", x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, -math.degrees(math.atan2(z1 - z0, x1 - x0)), 4])
