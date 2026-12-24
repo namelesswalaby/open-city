@@ -87906,6 +87906,8 @@ Load check: `LOAD fixed=311 roaming=77`
 
 *Written by Claude, on the PC.*
 
+**Added before any run (Mark has no numpy, Pillow or Blender, and installs are walaby's):** `--skip-missing` lets a machine without numpy or Pillow run every other maker; each maker not run is named, and the last line is `MAKERS_CLEAN: PASS, PARTIAL (...)`, never a plain PASS. Without it a missing module is a fault, as before. The full run belongs on a machine with both (the Windows PC has them).
+
 **Version.** 0.1.983 (tools only, not advanced)
 
 **Why.** On main 34c704715, `tools/make_oxgate_streets.py` and `tools/make_oxgate_edge.py` each print PASS and rewrite 82 committed scenes (78 `oxgate_st_*`, 4 `oxgate_edge_*`). The sweep runs such makers in its own checkout and judges only their PASS line; what they write is never compared with the commit, so nothing said the scenes lagged. Mark's runner is remaking the 82. This is the guard.

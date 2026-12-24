@@ -7,6 +7,8 @@ nothing said so.)
     python3 tools/check_makers_clean.py --rev=<commit>     the same on that commit, with these lists
     python3 tools/check_makers_clean.py --only=<maker>     only that maker (make_film.py or make_film; several with commas;
                                                            one town's plan as make_town_plan.py:oxgate)
+    python3 tools/check_makers_clean.py --skip-missing     a maker needing a module this Python lacks (numpy, Pillow) is not run
+                                                           and named, and the last line says PASS, PARTIAL, never a plain PASS
     python3 tools/check_makers_clean.py --break=scene      the made fault: after the makers, one committed scene in the copy
                                                            is changed by one character; it must FAIL and name that file
     python3 tools/check_makers_clean.py --limit=S --total=S  one maker's time limit and the whole run's, in seconds
@@ -283,6 +285,7 @@ def main():
     limit = float(arg("--limit", "600"))
     total = float(arg("--total", "5400"))
     keep = "--keep" in sys.argv[1:]
+    partial = []                                # makers not run for a missing module, with --skip-missing
     if brk not in ("", "scene"):
         print("MAKERS_CLEAN: REFUSED, --break=%s is not a made fault this check has (it has scene)" % brk)
         return 2
@@ -339,8 +342,11 @@ def main():
                 continue                        # (said above, under the lists)
             miss = lacking(needs)
             if miss:
-                faults.append("%s cannot be run here: this Python has no %s" % (name, ", ".join(miss)))
                 print("MAKERS_CLEAN %s: NOT RUN, no %s in this Python" % (name, ", ".join(miss)))
+                if "--skip-missing" in sys.argv[1:]:     # a machine without numpy or Pillow runs the rest: the result says it is partial
+                    partial.append("%s (no %s)" % (name, ", ".join(miss)))
+                else:
+                    faults.append("%s cannot be run here: this Python has no %s" % (name, ", ".join(miss)))
                 continue
             left = deadline - time.time()
             if left <= 1:
@@ -410,6 +416,9 @@ def main():
     if faults:
         print("MAKERS_CLEAN: FAIL (%d fault%s; %d makers run, %d skipped)" % (len(faults), "" if len(faults) == 1 else "s", ran, len(SKIP)))
         return 1
+    if partial:                                  # never a plain PASS: what was not run is named
+        print("MAKERS_CLEAN: PASS, PARTIAL (%d makers run, %d skipped, %d not run for want of a module: %s)" % (ran, len(SKIP), len(partial), "; ".join(partial)))
+        return 0
     print("MAKERS_CLEAN: PASS (%d makers run, %d skipped)" % (ran, len(SKIP)))
     return 0
 
