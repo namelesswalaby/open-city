@@ -366,12 +366,13 @@ def join_of(samples, channels, rate, broken=False):
 
 
 def find_godot(arg):
-    if arg:
-        return arg
-    for c in ("/Applications/Godot.app/Contents/MacOS/Godot", shutil.which("godot") or ""):
+    """--godot=, then the order tools/sweep.py's godot() uses (check.py's too): $GODOT, `godot` on PATH, the Mac's app."""
+    for c in (arg, os.environ.get("GODOT", ""), shutil.which("godot") or "", "/Applications/Godot.app/Contents/MacOS/Godot"):
         if c and os.path.exists(c):
             return c
-    return "godot"
+    sys.exit("SOUNDS: FAIL (no Godot found to decode the sounds with: give --godot=<path> or set GODOT; tried %s)"
+             % ", ".join(repr(c) for c in (arg, os.environ.get("GODOT", "")) if c) if (arg or os.environ.get("GODOT")) else
+             "SOUNDS: FAIL (no Godot found to decode the sounds with: give --godot=<path> or set GODOT)")
 
 
 def median(xs):

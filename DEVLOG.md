@@ -86494,6 +86494,20 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** The fifth model Codex named, `kit_warehouse_bay_painted`, asks for `oc_bay.py`, which is still only on that branch. With it added in a folder apart, that model and its far one also come out as the same bytes.
 
+## Windows 768 (2026-12-23 20:54): tools/sounds.py finds Godot from $GODOT, and says how to give it when it can't
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/sounds.py`'s `find_godot()` looked only at `--godot=`, the Mac's app and `godot` on PATH, never at `$GODOT`, and when none existed it passed the bare word `godot` on to `subprocess.run`. On the Windows PC, where Godot is named by `$GODOT` and is not on PATH, SOUNDS died with a `FileNotFoundError` traceback (seen at Windows 766's landing). It now takes `--godot=`, then the order `tools/sweep.py`'s `godot()` uses (and so `tools/check.py`): `$GODOT`, `godot` on PATH, the Mac's app. When none exists it ends with one plain line, `SOUNDS: FAIL (no Godot found to decode the sounds with: give --godot=<path> or set GODOT)`, and exit code 1. Nothing else in the tool changed.
+
+**Verified.** With no `$GODOT` and no Godot on PATH: main's tool ended in `FileNotFoundError: [WinError 2]`; the mended one prints the plain line and exits 1. With `GODOT` set to a path that does not exist it names the path it tried. The file parses; CONTRIBUTING: PASS.
+
+**Not verified.** A full SOUNDS run with Godot found: the PC is closed to Godot tonight. Mark runs SOUNDS on main (owed since Windows 766).
+
+**Version.** 0.1.947 (tools only, not advanced).
+
+**Backlog.** SOUNDS on main after Windows 766 (Mark).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
