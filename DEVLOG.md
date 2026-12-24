@@ -86672,6 +86672,29 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** The outer edge of the cornice, 30.2 m up, still has no solid under it.
 
+## Iteration 1064 (2026-12-23 21:05): the Megacorp tower's crown is solid: you land on the roof and no longer 10 m inside it
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.950
+
+**What a player sees.** On top of the Megacorp tower you stand on the roof that is drawn. Before, you flew into the navy crown and landed 10.3 m down, inside it. The mast on the roof stops you as well.
+
+**What changed.**
+- `art/megacorp.py`: the crown, its stone cap and the mast were drawn without a solid. 336 solid triangles, before 300. Drawn: the same. The solid moved, not the look. The maker's other models are the same files.
+- `tools/check_roof_solids.py` holds the tower.
+
+**Verified.**
+- The whole-map `helland` found it, run on main at Iteration 1028: 22 faults, 2 of them here (18 flat places with the solid 10.3 m too low, and the landing). The run before the first thirteen roofs had 60 faults, but that check looked 50 m beside the square it named (put right in Iteration 1015), so 60 and 22 are not a clean before and after.
+- `helland` on megacorp_tower with this in: 60 drawn tops looked at, every flat one has its solid; the helicopter stands on the top roof at 115 m, every corner within 1 cm, 0.2 degrees from level.
+- `check_roof_solids.py`: 4% of 3316 places off, before 76%.
+- That `helland` was one run with this evening's six roofs in together: 16 landings judged, 2 failed. Neither is one of these: the shops and oxgate_strip_7e, where the check chose a place that is not flat.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** The gold ring of light round the roof's edge has no solid, 24 cm high. Not a fault, and not to be chased again: `helland` finds every bridge's and pier's deck drawn 8 cm over its solid. That is on purpose (item 28, `core/ways.gd` LIFT): a deck is drawn as high over its road as a road is over the land, so the two meet with no step.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

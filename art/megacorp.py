@@ -417,8 +417,8 @@ for k in range(1, FLOORS):
                 t.box((nx * (TX / 2 - 0.12), y, u), (0.05, 2.6, 6.0), m["neon_window"])
 # The crown: navy, the mark lit on each face, a ring of light round its top, a mast.
 CW = TX - 4.0
-t.box((0, GLASS_TOP + CROWN / 2, 0), (CW, CROWN, CW), m["band"])
-t.box((0, GLASS_TOP + CROWN + 0.15, 0), (CW + 0.6, 0.3, CW + 0.6), m["stone"])
+t.box((0, GLASS_TOP + CROWN / 2, 0), (CW, CROWN, CW), m["band"], solid=True)
+t.box((0, GLASS_TOP + CROWN + 0.15, 0), (CW + 0.6, 0.3, CW + 0.6), m["stone"], solid=True)
 for n in ((0, 1), (0, -1), (1, 0), (-1, 0)):
     mark(t, m, (n[0] * (CW / 2 + 0.15), GLASS_TOP + CROWN / 2, n[1] * (CW / 2 + 0.15)), n, 4.2, lit=True, depth=0.15)
 for along, at in (("x", CW / 2 + 0.35), ("x", -CW / 2 - 0.35), ("z", CW / 2 + 0.35), ("z", -CW / 2 - 0.35)):
@@ -426,7 +426,7 @@ for along, at in (("x", CW / 2 + 0.35), ("x", -CW / 2 - 0.35), ("z", CW / 2 + 0.
         t.box((0, GLASS_TOP + CROWN + 0.45, at), (CW + 0.8, 0.18, 0.18), m["neon_ring"])
     else:
         t.box((at, GLASS_TOP + CROWN + 0.45, 0), (0.18, 0.18, CW + 0.8), m["neon_ring"])
-t.box((0, GLASS_TOP + CROWN + 5.0, 0), (0.5, 10.0, 0.5), m["metal"])
+t.box((0, GLASS_TOP + CROWN + 5.0, 0), (0.5, 10.0, 0.5), m["metal"], solid=True)
 t.box((0, GLASS_TOP + CROWN + 10.2, 0), (0.7, 0.5, 0.7), m["neon_red"])
 t.done("The Megacorp tower, the head office downtown: 28 x 28 m, 23 floors of glass and dark bands over a glazed lobby 6 m tall, a navy crown to 108 m "
        "with the Megacorp mark lit on all four faces and a gold ring of light round its top, a mast to 118 m with a red light. The lobby (a 3 m doorway in the "

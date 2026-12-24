@@ -1,11 +1,11 @@
 {
   "model": "megacorp_tower",
   "file": "mods/base/models/megacorp_tower.glb",
-  "bytes": 308328,
-  "blender": "5.3.1",
-  "built": "2026-12-08",
-  "build_seconds": 0.08,
-  "triangles": 5492,
+  "bytes": 310256,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.03,
+  "triangles": 5528,
   "size_m": [
     29.2,
     33.6,
@@ -85,7 +85,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 300,
+      "triangles": 336,
       "roles": [
         "stone"
       ]

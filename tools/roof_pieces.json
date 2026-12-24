@@ -166,5 +166,11 @@
   "pieces": {
    "the lift house's cap": [-10.15, 34.36, 9.83],
    "the courtyard's roof": [-0.25, 8.62, -7.55]
+  }},
+ {"models": ["megacorp_tower"],
+  "pieces": {
+   "the mast": [-0.01, 118.0, -0.01, "under"],
+   "the crown's cap": [-0.62, 108.3, -0.62],
+   "the crown": [-0.6, 108.0, -0.6, "under"]
   }}
 ]

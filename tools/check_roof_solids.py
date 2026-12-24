@@ -69,6 +69,7 @@ MENDED = {
     "oxgate_bowling_alley_painted": 0.05,
     "oxgate_college_shops": 0.05,
     "oxgate_office_block_1920s_painted": 0.06,
+    "megacorp_tower": 0.06,
 }
 
 
