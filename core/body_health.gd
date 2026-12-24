@@ -35,6 +35,7 @@ const People := preload("res://core/people.gd")
 
 static var pain_ignored := _broken("numb")     # tests only (tools/body_health.gd --bodyhealth-break=numb): no pain, nobody goes down, the break
 static var unshared := _broken("unshared")     # tests only (--bodyhealth-break=unshared): downed and the caps are not sent to guests, the break
+static var unbound := _broken("unbound")       # tests only (--bodyhealth-break=unbound): help leaves an open wound bleeding
 static var parts_ignored := _broken("whole")   # tests only (--bodyhealth-break=whole): a hurt part works as a whole one, the break
 static var unrecorded := OS.get_cmdline_user_args().has("--medical-break")   # tests only (tools/medical.gd): nothing is written in the history, as before item 434
 

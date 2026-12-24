@@ -96,7 +96,8 @@ var _haven = null             # while frightened: a place to make for first (see
 var figure: Node3D            # the modelled body, if the data file names one ("figure": "base:person")
 var person := 0               # this person's number: everything about them comes from it (their looks here; their name and the rest in core/people.gd). The same on every machine.
 var lost := ""                # parts that have been cut off, comma separated. Set by the host, shared with everyone.
-var bleed := 0.0              # health lost per second (host only)
+var bleed := 0.0              # health lost per second from severed parts and open wounds (host only)
+var _open_bleed := 0.0        # the share from open wounds that aid can bind
 var cut := 0.0                # ...and from a cut, which stops (a weapon that "bleeds"): the rate, and
 var cut_left := 0.0           # the seconds it has left
 var legless := false          # cannot get up again (host only)
@@ -2370,6 +2371,10 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 				Hooks.emit("limb_severed", {"entity": self, "part": part_name, "by": by, "by_who": by_who})
 		if r["bleed"] > 0.0:
 			bleed += float(r["bleed"])
+			# A burst can both sever a part and open the trunk in one hit.
+			var severed := str(r["severed"])
+			var limb_rate := float(figure.def["parts"].get(severed, {}).get("bleed", 0.0)) if severed != "" else 0.0
+			_open_bleed += maxf(0.0, float(r["bleed"]) - limb_rate)
 			_bled_by = by
 			_bled_by_who = by_who
 		fatal = bool(r["fatal"])
@@ -3603,6 +3608,9 @@ func help_up(_by: Node = null) -> bool:
 		return false
 	health = maxf(health, BodyHealth.help_up(body))
 	cut_left = 0.0
+	if not BodyHealth.unbound:              # (whoever helps binds what is laid open; a stump goes on)
+		bleed = maxf(0.0, bleed - _open_bleed)
+		_open_bleed = 0.0
 	downed = false
 	helped += 1
 	knocked = 0.3

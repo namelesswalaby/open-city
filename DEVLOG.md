@@ -86010,6 +86010,32 @@ Nothing was wrong with the ground. The walls stand on their bank by design, and 
 
 **Backlog.** Let only the walls that take a tint have the value: the middle would then want about 50 places instead of 3,205. That is a change to `core/look.gd`, so every kept square is built again once.
 
+## Iteration 1043 (2026-12-23 19:28): helping somebody up binds their open wounds
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.934
+
+**What a player sees.** A person laid open at the hip by a close shotgun blast, and helped up, stays up and lives. Until now they stood up and bled to death in front of whoever had helped them. A stump goes on bleeding, help or no help.
+
+**What was found.** On the code as it was: two people laid open at the hip, 28 health left, bleeding 8 a second. The one helped up had 0 left five seconds later, like the one nobody helped.
+
+**What changed.**
+- `core/npc.gd`: a person's bleeding from what is laid open is counted apart from what a lost limb bleeds, and `help_up` stops the first. It is the same whoever helps: a friend or an officer's partner uses the same call.
+- Carried from older work of 2026-12-19, never run until now.
+
+**Verified.** Headless on the Mac, `tools/body_health.gd`.
+- `BODYHEALTH: PASS`. The one helped up still has 28 health after 5 seconds, and the one left alone dies. A new cut after that bleeds again (23 to 22 in half a second). With a forearm off as well, bleeding goes from 11 a second to the stump's 3, and goes on. A blunt blow and a knife's cut are as they were.
+- A guest: `BODYHEALTH guest: PASS`: it sees the person go down and get back up, and the host still has them alive at 25 health at the end.
+- Made fault: `--bodyhealth-break=unbound` fails two lines on the host alone and one on the host beside a guest.
+- `LOAD fixed=311 roaming=77`.
+
+**The checks changed.** `body_health` and `body_health_guest` are stricter: open wounds, a limb off as well, blunt and cut controls, and the guest must see the same person go down and get back up (before, any downed person did).
+
+**Not verified.** Windows, a window. A player laid open and helped up by another player: read, not run, and it looks like the same fault (`core/combat.gd`, `_body_step` leaves that player's `_bleed` as it was).
+
+**Backlog.** The same for a player helped up by another. The fire hose's walls and height.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -345,7 +345,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--arterial` (`arterial`; `tools/arterial.gd`): The arterial road's look, mast-arm signals by the map's rule, the avenues' utility poles (item 282).
 - `--bakestamp` (`bakestamp`; `tools/bake_stamp.gd`): A comment-only update keeps the kept city, a code change rebuilds it (item 372).
 - `--barks` (`barks`, `barks_guest`; `tools/barks.gd`): Barks over the head: the table draws a line that fits the answer and names the other (docs/people.md Job 7; =guest).
-- `--bodyhealth` (`body_health`, `body_health_guest`; `tools/body_health.gd`): Health by body part, pain and being downed (item 319; =guest).
+- `--bodyhealth` (`body_health`, `body_health_guest`; `tools/body_health.gd`): Health by body part, pain, being downed and being helped up, which binds an open wound but not a stump (item 319; =guest). `--bodyhealth-break=unbound` must fail.
 - `--bumps` (`bumps`, `bumps_guest`; `tools/bumps.gd`): Walking into people, a nudge; running, down; and how they answer (item 214; =guest).
 - `--busdoor` (`busdoor`; `tools/busdoor.gd`): The bus's passenger doors ride, its driver's door drives, its routes on the map (item 230).
 - `--chases` (`chases_car`, `chases_runner`; `tools/chases.gd`): The police chase other people too, a car or a runner (item 303).
