@@ -15,6 +15,7 @@ extends Node
 ##                                      10600 (core/main.gd lets only the reef through): W1 and the west run of W5 must FAIL
 ##     ... --oxwater-break=reef --oxwater-seam2  the same bar across the seam of pieces 2 and 3, x -4900, z 10200 to 10600:
 ##                                      W1 and the west run of W5 must FAIL
+##     ... --oxwater-break=reef --oxwater-flood  a pit to the bed in one of the smaller arm's own squares, beside its cut: W2 must FAIL
 ##     ... --oxwater-break=reef         a made fault: a bar of land 0.5 m over the water across the channel at x -2600
 ##                                      (a fill earthwork added to the map before the city is built): W1 must FAIL, and W5 too
 ## Checks:
@@ -97,6 +98,11 @@ static func made_map(m: Dictionary) -> Dictionary:
 		out["earthworks"].append({"name": "oxwater_break_seam", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
 			"line": [[-3415.0, 10000.0], [-3385.0, 10000.0], [-3385.0, 10600.0], [-3415.0, 10600.0]]}]})
 		print("OXWATER --oxwater-break=reef --oxwater-seam: a bar of land 0.5 m over the water at x -3415 to -3385, z 10000 to 10600")
+		return out
+	if "--oxwater-flood" in OS.get_cmdline_user_args():     # (a pit to the bed in a square of the smaller arm's walls, 28 m beside the arm's cut: W2 must FAIL)
+		out["earthworks"].append({"name": "oxwater_break_flood", "face": 4.0, "levels": [{"how": "cut", "y": -4.0,
+			"line": [[-2146.0, 7755.0], [-2116.0, 7755.0], [-2116.0, 7795.0], [-2146.0, 7795.0]]}]})
+		print("OXWATER --oxwater-break=reef --oxwater-flood: a pit to the bed at x -2146 to -2116, z 7755 to 7795, beside the smaller arm")
 		return out
 	if not "--oxwater-break=reef" in OS.get_cmdline_user_args():
 		return m
@@ -340,11 +346,28 @@ func _ground() -> void:
 
 
 # ---- W2: nothing wet that was dry --------------------------------------------------------------------------------------
+## The smaller arm's own blocks (tools/make_oxgate_arm.py), which stand in and over its water by design: these four and no
+## other. A place of theirs may be wet inside the arm's cut to the bed, and nowhere else.
+const ARM_BLOCKS := ["base:oxgate_arm_walls_north", "base:oxgate_arm_walls_mid", "base:oxgate_arm_walls_south", "base:oxgate_arm_closed"]
+
+
 func _dry() -> void:
 	var town: Array = []
+	var arm := {}
 	for c in city.map.get("cells", []):
 		if "oxgate" in str(c.get("block", "")):
 			town.append(Vector2i(int(c["at"][0]), int(c["at"][1])))
+			if str(c["block"]) in ARM_BLOCKS:
+				arm[town[-1]] = true
+	var arm_cuts: Array = []
+	for e in city.map.get("earthworks", []):
+		for l in e.get("levels", []) if str(e.get("name", "")).begins_with("oxgate_arm_") else []:
+			if float(l["y"]) < 0.0:
+				var cut := PackedVector2Array()
+				for q in l["line"]:
+					cut.append(Vector2(float(q[0]), float(q[1])))
+				arm_cuts.append(cut)
+	var arm_wet := 0
 	var cs: float = city.cell_size
 	var looked := 0
 	var near_line := 0
@@ -362,7 +385,9 @@ func _dry() -> void:
 				if d > -150.0:
 					near_line += 1
 				if _wet(x, z):
-					if d > -150.0:
+					if arm.has(k) and arm_cuts.any(func(cut): return Earthworks.inside(cut, Vector2(x, z))):
+						arm_wet += 1
+					elif d > -150.0 or arm.has(k):
 						wet.append("an Oxgate square [%d, %d] at (%.0f, %.0f), %.2f m" % [k.x, k.y, x, z, _h(x, z)])
 					else:
 						old_wet += 1
@@ -390,7 +415,7 @@ func _dry() -> void:
 					wet.append("%s inside the water's line at (%.0f, %.0f), %.0f m in" % [w.get("name", "?"), p.x, p.y, d])
 	_say(wet.is_empty() and town.size() >= 150 and ways > 200,
 		"W2 %d places of %d Oxgate squares (%d of them within 150 m of the water's line, the nearest %.0f m from it) and %d places of ways near the piece, every 5 m (the nearest, %s, %.0f m from the line): %s; %d wet places of Oxgate's further than 150 m off (the gorge at Main, the river's own)" % [
-			looked, town.size(), near_line, closest, ways, way_close_name, way_close, "none wet" if wet.is_empty() else "wet: " + "; ".join(wet.slice(0, 5)), old_wet])
+			looked, town.size(), near_line, closest, ways, way_close_name, way_close, ("none wet" if wet.is_empty() else "%d wet: " % wet.size() + "; ".join(wet.slice(0, 5))) + "; %d wet places of the smaller arm's %d blocks inside its own cut, as they should be" % [arm_wet, arm.size()], old_wet])
 
 
 # ---- W3: the launch -----------------------------------------------------------------------------------------------------

@@ -86318,6 +86318,22 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the park's north shore, which the big river's cut (Iteration 1009) put under water, next; Codex's reviews of Windows 741 and 749: every pier meets its deck and its ground, the invisible railings at the west end, the stair's far view, the bridge checks; then the waterside things.
 
+## Iteration 1052 (2026-12-23 20:10): the lake's check knows the smaller arm's walls stand in water
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new: only a check is changed.
+
+**What was wrong.** The lake's game check (`tools/oxgate_water.gd`), verdict W2, asks that no square of Oxgate's is wet near the lake. It has been red on main since the smaller arm's walls landed (Iteration 1012). It counts every block with "oxgate" in its name as the town's, and the arm's ten squares of wall stand in the arm by design. Nothing is flooded: 99 of the places it asks in those ten squares are wet, and all 99 lie inside the arm's cut to the bed. 15 of them are near enough to the lake to turn it red. The other 84, with 10 under the gorge's two bridges, are the 94 it counted further off.
+
+**What changed.** W2 knows the arm's four blocks by name: the three of the walls and the one that closes a road at the bank. **Looser:** a wet place in one of those four is allowed inside the arm's own cut to the bed. **Stricter:** a wet place in one of them outside the cut fails wherever it is, and not only within 150 m of the lake's line. Every other block is judged as before.
+
+**Verified.** The land half of the check (`--oxwater-only=ground`) on main's map: the old check FAILs on W2; the new one is `OXGATE_WATER_GAME: PASS`, with the 99 named as the arm's and none wet besides. Shown to fail: `--oxwater-break=reef --oxwater-flood`, a pit to the bed in one of the arm's own squares 28 m beside its cut, FAILs W2 on that one place, (-2125, 7775). It is in the sweep's list. Load check: `LOAD fixed=311 roaming=77`
+
+**Not verified.** The rest of that check (boats, swimmers, the car) was not run again: nothing it reads was changed.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
