@@ -1306,26 +1306,8 @@ func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
 	return out
 
 
-## Item 807: a bridge is walked ("Nobody in the game walks over a bridge": _footways leaves every deck out). A
-## way named in mods/*/people/footways.json "bridges", with a deck and a look that draws a kerb and a pavement,
-## gets a footway down each pavement from one end of the way to the other (its approaches on the land as well as
-## its deck), at the height of what is walked there: the deck's top and its kerb on a deck, the land elsewhere.
-## Each side is one loop walked there and back (its places, then the same places home), handed out while the square
-## at either end of the way on that side (a block's, where the pavements are) is alive. Each end is drawn back off any street
-## it meets, to that street's pavement line, so the walkers' network (core/walk_net.gd) joins it to the pavements
-## at both ends. --bridgewalk-break=joint draws the ends back BRIDGE_JOINT_BREAK m more: the joint is broken, and
-## tools/bridge_walk.gd must FAIL. Each entry: [the square at its first end, loop, the square at its last end].
-var bridge_joint := not OS.get_cmdline_user_args().has("--bridgewalk-break=joint")
-const BRIDGE_JOINT_BREAK := 60.0
-const BRIDGE_WALK_STEP := 5.0     # a place of the footway this often along the land, which is not flat
-var _bridge_walks = null
-
-func bridge_walks() -> Array:
-	if _bridge_walks != null:
-		return _bridge_walks
-	_bridge_walks = []
-	if ways == null:
-		return _bridge_walks
+## The ways people walk over a deck of, as footways.json lists them: [[the way, the places of it that are walked], ...].
+func _bridge_parts() -> Array:
 	var names: Array = []
 	for file in Mods.data("people").values():
 		if file is Dictionary and file.get("bridges") is Array:
@@ -1347,7 +1329,47 @@ func bridge_walks() -> Array:
 				todo.append([w, (w["keys"] as Array).slice(mini(ends[0], ends[1]), maxi(ends[0], ends[1]) + 1)])
 		if names.has(str(w["name"])):
 			todo.append([w, w["keys"]])
-	for part: Array in todo:
+	return todo
+
+
+## The junctions where a listed footway ends, and how far from their middle it lies: a crossing there starts from the pavement. in_lanes leaves a junction free
+## JUNCTION_ROOM past its widest lanes, 7.5 m where two-lane ways meet, and Main Street's pavement on Oxgate's bridge lies 9.15 m out: nobody could cross Water Street to it.
+var _bridge_ends = null
+func _bridge_end(j: Vector2i) -> float:
+	if _bridge_ends == null:
+		_bridge_ends = {}
+		for part: Array in _bridge_parts():
+			var keys: Array = part[1]
+			if keys.size() < 2:
+				continue
+			for end: Array in [[keys[0], keys[1]], [keys[-1], keys[-2]]]:
+				var look: Dictionary = ways.look_of(ways.look_name_at(end[0], end[1]))
+				if look.get("kerb") is Dictionary:
+					_bridge_ends[end[0]] = float(part[0]["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(look["kerb"].get("width", 0.3)) + float(look["kerb"].get("pavement", 0.0)) * 0.5
+	return float(_bridge_ends.get(j, 0.0))
+
+
+## Item 807: a bridge is walked ("Nobody in the game walks over a bridge": _footways leaves every deck out). A
+## way named in mods/*/people/footways.json "bridges", with a deck and a look that draws a kerb and a pavement,
+## gets a footway down each pavement from one end of the way to the other (its approaches on the land as well as
+## its deck), at the height of what is walked there: the deck's top and its kerb on a deck, the land elsewhere.
+## Each side is one loop walked there and back (its places, then the same places home), handed out while the square
+## at either end of the way on that side (a block's, where the pavements are) is alive. Each end is drawn back off any street
+## it meets, to that street's pavement line, so the walkers' network (core/walk_net.gd) joins it to the pavements
+## at both ends. --bridgewalk-break=joint draws the ends back BRIDGE_JOINT_BREAK m more: the joint is broken, and
+## tools/bridge_walk.gd must FAIL. Each entry: [the square at its first end, loop, the square at its last end].
+var bridge_joint := not OS.get_cmdline_user_args().has("--bridgewalk-break=joint")
+const BRIDGE_JOINT_BREAK := 60.0
+const BRIDGE_WALK_STEP := 5.0     # a place of the footway this often along the land, which is not flat
+var _bridge_walks = null
+
+func bridge_walks() -> Array:
+	if _bridge_walks != null:
+		return _bridge_walks
+	_bridge_walks = []
+	if ways == null:
+		return _bridge_walks
+	for part: Array in _bridge_parts():
 		var w: Dictionary = part[0]
 		var keys: Array = part[1]
 		if keys.size() < 2:
@@ -3327,7 +3349,7 @@ func _lane_bands(k: Vector2i) -> Dictionary:
 			if w == null:          # a street of the squares (a way's own strips are above; a two-way street is listed from both ends)
 				bands.append([fj, corner_flat(n), half - LANE_IN, 0.0, 0.0, false])
 		if out_arms.size() != 2:
-			junctions.append([fj, widest + JUNCTION_ROOM])
+			junctions.append([fj, maxf(widest + JUNCTION_ROOM, (_bridge_end(j) + 1.0) if ways != null else 0.0)])
 	var got := {"bands": bands, "junctions": junctions}
 	_lane_cache[k] = got
 	return got

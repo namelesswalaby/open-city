@@ -30,6 +30,7 @@ extends Node
 ## Ends BRIDGEWALK: PASS or FAIL; the guest BRIDGEWALK guest: PASS or FAIL.
 
 const WalkNet := preload("res://core/walk_net.gd")
+var BRIDGE := "west_bridge"
 var NORTH := Vector3(-750.0, 0.0, -450.0)     # its first end (the east one; "north" from the first bridge tried)
 var SOUTH := Vector3(-1350.0, 0.0, -450.0)    # its far end
 var STAND := Vector3(-1050.0, 0.0, -445.0)    # a verge, mid-river
@@ -62,6 +63,7 @@ func run(m: Node) -> void:
 	_guest = OS.get_cmdline_user_args().has("--bridgewalk=guest")
 	_main = OS.get_cmdline_user_args().has("--bridgewalk-at=main")
 	if _main:
+		BRIDGE = "row_5_1, Main Street's bridge"
 		NORTH = Vector3(-8050.0, 0.0, 7950.0)
 		SOUTH = Vector3(-8450.0, 0.0, 7950.0)
 		STAND = Vector3(-8250.0, 0.0, 7955.3)      # (the paved shoulder: clear of the lane and of the footway)
@@ -85,6 +87,8 @@ func run(m: Node) -> void:
 			if file is Dictionary and file.get("bridges") is Array:
 				file["bridges"] = []
 		city._bridge_walks = null
+		city._bridge_ends = null
+		city._lane_cache.clear()
 	if OS.get_cmdline_user_args().has("--bridgewalk-count"):
 		await _count()
 		return
