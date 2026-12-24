@@ -3,6 +3,7 @@ extends Node
 ## section 1). The python check reads the map; this one plays it. The host only.
 ##     -- --host --oxwater --map=base:region --port=24931
 ##     ... --oxwater-only=ground        the land, the far view and the corner map only (no boat, swimmer or car)
+##     ... --oxwater-only=face          the land and only the lake face at (-3130, 9790): a swimmer 10 m off it climbs out, a walker goes up it
 ##     ... --oxwater-only=west          the land and only piece 2's boat run (west to within 50 m of x -4900 and back)
 ##     ... --oxwater-only=car           the land and the car down the ramp; with a window, also two pictures of the launch
 ##                                      in .test/river_pics/ (from above, and on foot at the road's corner)
@@ -57,6 +58,9 @@ const SHORE_AT := [Vector2(-10040, 10062), Vector2(-9900, 10057), Vector2(-9700,
 ## (-3400, 9890), (-3820, 9980), (-4300, 10010), (-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060), (-7300, 10090), (-7950, 10055), (-8700, 10060)), and back.
 const ROUTE_W := [Vector2(-3060, 9880), Vector2(-3300, 10040), Vector2(-3800, 10200), Vector2(-4300, 10250), Vector2(-4900, 10270), Vector2(-5500, 10260), Vector2(-6000, 10270), Vector2(-6400, 10270), Vector2(-6700, 10270), Vector2(-7300, 10270), Vector2(-7900, 10270), Vector2(-8400, 10270), Vector2(-8700, 10270), Vector2(-9300, 10270), Vector2(-9800, 10270), Vector2(-10030, 10270)]
 const STEEPEST := Vector2(-3230, 9734)
+## The lake's steepest face on the game's own triangles (every 2 m square of the bank, tools/make_oxgate_water.py check 7b): 31.3 degrees
+## here against the 27.5 limit, a place the sections' 10 m samples never read (the foot of the face is 52 m out from the line, so a swimmer 10 m off it starts 62 m out, and must get out; a walker must go up it).
+const FACE_AT := Vector2(-3130, 9790)
 
 var main: Node
 var me: Node3D
@@ -168,10 +172,15 @@ func run(m: Node) -> void:
 		await _car()
 	elif "--oxwater-only=west" in args:
 		await _boat()
+	elif "--oxwater-only=face" in args:
+		await _swimmers([FACE_AT], 62, "W6b", 1, 1.0)
+		await _walk_up(FACE_AT)
 	elif not "--oxwater-only=ground" in args:
 		await _boat()
 		await _swimmers()
+		await _swimmers([FACE_AT], 62, "W6b", 1, 1.0)
 		await _walk_up(STEEPEST)
+		await _walk_up(FACE_AT)
 		await _walk_up(steep3_at)
 		await _walk_up(steep4_at)
 		await _walk_up(steep5_at)
@@ -969,12 +978,12 @@ func _drive(v: Node3D, places: Array, what: String, stop_x := -INF) -> Dictionar
 
 
 # ---- W6: swimmers out ---------------------------------------------------------------------------------------------------
-func _swimmers() -> void:
+func _swimmers(places: Array = SHORE_AT + [STEEPEST], first := 10, tag := "W6", need := 6, deep := 1.6) -> void:
 	var s: Dictionary = Movement.conf()["swim"]
 	var outs: Array = []
 	var good := 0
 	var tried := 0
-	for at: Vector2 in SHORE_AT + [STEEPEST]:
+	for at: Vector2 in places:
 		# The line's place nearest, its normal into the water, and the first place out along it with 1.5 m of water.
 		var best := 0
 		for n in line.size():
@@ -986,14 +995,14 @@ func _swimmers() -> void:
 		if _depth(p + nrm * 5.0) < 0.0:
 			nrm = -nrm
 		var start := Vector2.INF
-		for d in range(10, 160, 2):
+		for d in range(first, 160, 2):
 			var q := p + nrm * d
-			if float(city.water_at(q.x, q.y)) - _h(q.x, q.y) >= 1.6 and _depth(q) > 0.0:
+			if float(city.water_at(q.x, q.y)) - _h(q.x, q.y) >= deep and _depth(q) > 0.0:
 				start = q
 				break
 		if start == Vector2.INF:
-			outs.append("(%.0f, %.0f): no water 1.6 m deep within 160 m of it, along the line's normal (a dry bank)" % [p.x, p.y])
-			print("OXWATER W6 (%.0f, %.0f) has no water in front of it" % [p.x, p.y])
+			outs.append("(%.0f, %.0f): no water %.1f m deep within 160 m of it, along the line's normal (a dry bank)" % [p.x, p.y, deep])
+			print("OXWATER %s (%.0f, %.0f) has no water in front of it" % [tag, p.x, p.y])
 			continue
 		tried += 1
 		var water: float = float(city.water_at(start.x, start.y))
@@ -1015,12 +1024,12 @@ func _swimmers() -> void:
 				break
 		Input.action_release("move_fwd")
 		var here := Vector2(me.global_position.x, me.global_position.z)
-		var out_ok: bool = swam and me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0
+		var out_ok: bool = (swam or deep < 1.6) and me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0
 		good += int(out_ok)
 		outs.append("(%.0f, %.0f): %s from %.0f m out, %s after %.0f s at (%.0f, %.0f), %.1f m over the water, the ground %.0f degrees at its steepest on the way" % [
 			p.x, p.y, "swam" if swam else "NOT swimming ('%s')" % me.stance, p.distance_to(start), "out on its feet" if out_ok else "STILL IN ('%s')" % me.stance, t, here.x, here.y, _h(here.x, here.y) - water, rad_to_deg(atan(steepest))])
-		print("OXWATER W6 %s" % outs[-1])
-	_say(good == tried and tried >= 6, "W6 swimmers out at %d of %d shore places tried with water before them (%d places): %s" % [good, tried, SHORE_AT.size() + 1, "; ".join(outs)])
+		print("OXWATER %s %s" % [tag, outs[-1]])
+	_say(good == tried and tried >= need, "%s swimmers out at %d of %d shore places tried with water before them (%d places): %s" % [tag, good, tried, places.size(), "; ".join(outs)])
 
 
 # ---- W7: up the steepest bank -------------------------------------------------------------------------------------------
