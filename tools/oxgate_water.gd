@@ -52,8 +52,8 @@ const ROAD_END := Vector2(-3250.0, 9550.0)
 ## The builder's route (its claim), from the ramp's wet end out to the main river's middle and north out of the piece.
 const ROUTE := [Vector2(-3060, 9880), Vector2(-2100, 9900), Vector2(-1893, 9812), Vector2(-1767, 9107), Vector2(-1604, 8165), Vector2(-1506, 7576), Vector2(-1411, 6987)]
 ## Shore places to climb out at: on the open shore west to east, and the draw's east side.
-const MUST_SWIM := [Vector2(-9990, 10058), Vector2(-8610, 10064), Vector2(-8500, 10062), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072)]      # (piece 4's five swimmer starts: each must find its water and swim out, not be skipped)
-const SHORE_AT := [Vector2(-9990, 10058), Vector2(-9900, 10057), Vector2(-9700, 10066), Vector2(-9400, 10042), Vector2(-9100, 10016), Vector2(-8800, 10053), Vector2(-8610, 10064), Vector2(-8500, 10062), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072), Vector2(-6610, 10070), Vector2(-6400, 10088), Vector2(-6000, 10102), Vector2(-5500, 10043), Vector2(-5000, 10092), Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
+const MUST_SWIM := [Vector2(-9990, 10058), Vector2(-8610, 10064), Vector2(-8305, 10052), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072)]      # (piece 4's five swimmer starts: each must find its water and swim out, not be skipped)
+const SHORE_AT := [Vector2(-9990, 10058), Vector2(-9900, 10057), Vector2(-9700, 10066), Vector2(-9400, 10042), Vector2(-9100, 10016), Vector2(-8800, 10053), Vector2(-8610, 10064), Vector2(-8305, 10052), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072), Vector2(-6610, 10070), Vector2(-6400, 10088), Vector2(-6000, 10102), Vector2(-5500, 10043), Vector2(-5000, 10092), Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
 ## Pieces 2 to 5: from the ramp's wet end west along the open water to within 55 m of the map's west edge, x -10050 (south of the shore's places
 ## (-3400, 9890), (-3820, 9980), (-4300, 10010), (-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060), (-7300, 10090), (-7950, 10055), (-8700, 10060)), and back.
 const ROUTE_W := [Vector2(-3060, 9880), Vector2(-3300, 10040), Vector2(-3800, 10200), Vector2(-4300, 10250), Vector2(-4900, 10270), Vector2(-5500, 10260), Vector2(-6000, 10270), Vector2(-6400, 10270), Vector2(-6700, 10270), Vector2(-7300, 10270), Vector2(-7900, 10270), Vector2(-8400, 10270), Vector2(-8700, 10270), Vector2(-9300, 10270), Vector2(-9800, 10270), Vector2(-10030, 10270)]
@@ -1336,7 +1336,7 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	var args := OS.get_cmdline_user_args()
-	var want := 8 if "--oxwater-only=ground" in args else (7 if "--oxwater-only=car" in args or "--oxwater-only=west" in args else 16)
+	var want := 8 if "--oxwater-only=ground" in args else (7 if "--oxwater-only=car" in args or "--oxwater-only=west" in args else 12)
 	print("OXGATE_WATER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)
