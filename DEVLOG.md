@@ -86984,6 +86984,25 @@ Not a mend of the engine, and another sliver could be elsewhere on the lines bet
 
 **Backlog.** The round canopy along the bookshop's front and its thin coping still have no solid.
 
+
+## Iteration 1076 (2026-12-23 21:29): The helicopter line-of-sight check is stricter: four ways it could pass without proving its claim are closed (Codex's review of 1f1e25f33)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Tools only (`tools/pursuit.gd`'s `--pursuit-line` part, and its sweep entry's made faults). **The check got stricter.** Codex's four mends:
+1. A runner still lost at the end passed: each accepted run must now end with the helicopter seeing them (`--line-break=blind`, lost from second 11).
+2. A missing helicopter counted as zero seconds unseen, and the stored `sees` flag was read directly: now the game's own `_air_sees` is asked each frame, so a missing, wrecked or leaving helicopter counts as out of sight (`--line-break=gone`).
+3. Ground units could radio the runner's place: every frame of the readiness wait and of the run now clears them, as `_air` does, and the run fails if any stands (`--line-break=ground` leaves them in).
+4. A run into a wall counted as a sprint: a run now counts only if it is 30 m or more and 30 m of it in the last five seconds (a walk is 25), and at least 3 accepted runs each way are needed (`--line-break=wall`: they stand still from second 4.5).
+The note: printed counts, the longest-unseen time and the lost-for-an-instant counts now describe the accepted runs only.
+Two changes of the place the check stands on, which the stricter rules needed: the old start (the spawn) is cramped, 6 of its 10 runs met a wall within 30 to 90 m, and two of those ended out of sight (12.9 s unseen) without counting; the runs now start on the airport's runway (2000, -400), open ground. With no ground unit to tell it, a helicopter that has lost the runner does not find them again in time for the next run, so it is put 50 m off and 40 m up (a different side each run) and told they are seen at the start of each; what follows is its own.
+
+**Verified.** The old check on the spawn: PASS (8 of 10 counted, runs 2 and 3 ended out of sight and were not counted). New check, 10 runs: `PURSUIT: PASS`, all 10 accepted (5 away, 5 at it, 115 to 124 m each), longest unseen 2.9 s, 0 ended unseen, 0 ground-unit frames. Made faults, each its own full run: `blind` FAIL (2: 9 of the accepted runs ended unseen), `gone` FAIL (2: 10 ended unseen, 14.0 s), `ground` FAIL (1: 9004 frames with a ground unit), `wall` FAIL (1: too few sprints), `slow` FAIL (3). Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** The old check on each new made fault was not run (the old code has no way to set them; by its rules a fault that leaves it 4 s unseen, or a 38 m run, passed). The helicopter's behaviour with ground units present is not tested here; the put-in-place at each run's start means "finds them again" is judged within a run, not between runs. Night, rain, a guest.
+
+**Backlog**, after this:
+- Run `--pursuit-line` once with ground units on (a separate check) to say what they add.
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

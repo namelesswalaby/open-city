@@ -27,8 +27,9 @@ extends Node
 ##     --pursuit-seven: this part alone. With --pursuit-guest too, and a guest beside it
 ##     (-- --join=127.0.0.1 --pursuit), it is the guest who flies off, and says what its own screen showed.
 ##     --pursuit-line: this part alone, in its own run: ten runs of the player's own body along the helicopter's line of sight
-##     (five straight away, five straight at it); fails if any is out of its sight more than 5 s or it gives up. --line-break=slow
-##     (its searchlight turns at one degree a second) must FAIL.
+##     (five straight away, five straight at it), with no ground unit in the city; fails if any is out of its sight more than 5 s (a missing helicopter
+##     counts as out of sight), is not seen again at the end, is not a real sprint, or it gives up. --line-break=slow (a searchlight turning at one degree a
+##     second), blind (lost from second 11), gone (the helicopter vanishes), ground (the ground units left in) and wall (stands against a wall) must each FAIL.
 ## Ends with PURSUIT: PASS or FAIL.
 
 const Daylight := preload("res://core/daylight.gd")
@@ -357,23 +358,32 @@ func _keep_up() -> void:
 
 
 ## Does a player running straight along the helicopter's line of sight lose it? The real body (Input's move_fwd and sprint, the
-## player's own speed and turn), ten runs on one open place at four stars, five straight away from the helicopter and five straight
+## player's own speed and turn), ten runs on the airport's runway at four stars, five straight away from the helicopter and five straight
 ## at it (alternating), 15 s each. A helicopter "loses" them when its own look (police.gd `_air_look`) says it no longer sees them: its
 ## searchlight turns at 12 degrees a second and sees them inside a 15 degree cone. Prints how many of the ten lose it.
 func _sight_line() -> void:
 	_clear()
 	cops.heat.clear()
 	await _wait(1.0)
+	me.global_position = Vector3(2000.0, 0.0, -400.0)       # the airport's runway (tools/boarding.gd): open ground to run 130 m on, whichever way the helicopter lies
+	await _wait(3.0)                                        # (the city is built round the player)
 	me.global_position = main.ground(me.global_position) + Vector3.UP
 	me.velocity = Vector3.ZERO
 	var home: Vector3 = me.global_position
 	var four := float(cops.response.get("level_at", [1, 2, 6, 12])[3]) + 0.5
+	var break_by := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--line-break="):
+			break_by = arg.substr(13)
 	var lost_runs := 0
 	var counted := 0
 	var worst := 0.0
 	var gave_was := int(cops.stats.get("air_gave_up", 0))
 	var by_way := {"away": 0, "towards": 0}
-	if OS.get_cmdline_user_args().has("--line-break=slow"):
+	var ok_way := {"away": 0, "towards": 0}         # (runs accepted, by way)
+	var unfinished := 0                             # accepted runs the helicopter did not see at the end of
+	var helped := 0                                 # frames a ground unit stood in the city during a run
+	if break_by == "slow":
 		cops.response["air"]["turn"] = 1.0      # made fault: a searchlight that turns at one degree a second cannot follow a runner
 	for run in 10:
 		var way := "away" if run % 2 == 0 else "towards"
@@ -383,9 +393,22 @@ func _sight_line() -> void:
 		var heli: Node3D = null
 		var began := _now()
 		var ready := false
+		var put := false
 		while _now() - began < 40.0 and not ready:
 			cops.heat[1] = four
 			cops._last_crime[1] = cops._now()
+			var a0 = cops.air.get(1)
+			if not put and a0 != null and is_instance_valid(a0["node"]):
+				# With no ground unit to tell it, a helicopter that lost them last run does not find them again in time: it is put in its
+				# place for the run (50 m off, 40 m up, a different side each run) and told they are seen. What follows is its own.
+				var side := run * 0.9
+				a0["node"].global_position = me.global_position + Vector3(cos(side) * 50.0, 40.0, sin(side) * 50.0)
+				a0["sees"] = true
+				a0["last_at"] = me.global_position
+				put = true
+			if break_by != "ground":
+				cops._last_unit[1] = cops._now() + 100000.0     # (none of the ground units sent at four stars: they could tell it where the runner is)
+				_clear()
 			main.combat.heal(1)
 			var a = cops.air.get(1)
 			if a != null and is_instance_valid(a["node"]):
@@ -407,41 +430,69 @@ func _sight_line() -> void:
 		var from: Vector3 = me.global_position
 		var t0 := _now()
 		var last := t0
+		var along: Array = []                       # how far along their line they have got, each frame: [seconds, metres]
+		var stuck_at := Vector3.ZERO
 		Input.action_press("move_fwd")
 		Input.action_press("sprint")
 		while _now() - t0 < 15.0:
 			cops.heat[1] = four
 			cops._last_crime[1] = cops._now()
+			if break_by != "ground":
+				cops._last_unit[1] = cops._now() + 100000.0
+				_clear()
+			elif not cops.units.is_empty():
+				helped += 1
 			main.combat.heal(1)
 			me.rotation.y = atan2(-face.x, -face.z)
-			var a2 = cops.air.get(1)
 			var t := _now()
+			if break_by == "wall" and t - t0 > 4.5:         # made fault: they run into a wall and stand against it
+				if stuck_at == Vector3.ZERO:
+					stuck_at = me.global_position
+				me.global_position = stuck_at
+				me.velocity = Vector3.ZERO
+			var a2 = cops.air.get(1)
+			if break_by == "gone" and t - t0 > 1.0 and a2 != null and is_instance_valid(a2["node"]):
+				a2["node"].queue_free()                     # made fault: the helicopter is gone a second in
+			if break_by == "blind" and t - t0 > 11.0 and a2 != null:
+				a2["sees"] = false                          # made fault: lost from second 11 and never found again
+				a2["lost_at"] = cops._now()
+			# the game's own question (a wrecked, departing or missing helicopter does not see), not the stored flag
+			if not cops._air_sees(1):
+				unseen += t - last
 			if a2 != null and is_instance_valid(a2["node"]):
-				if not a2["sees"]:
-					unseen += t - last
 				nearest = minf(nearest, Vector2(a2["node"].global_position.x - me.global_position.x, a2["node"].global_position.z - me.global_position.z).length())
+			along.append([t - t0, (me.global_position - from).dot(face)])
 			last = t
 			await get_tree().physics_frame
 		Input.action_release("move_fwd")
 		Input.action_release("sprint")
 		var ran := Vector2(me.global_position.x - from.x, me.global_position.z - from.z).length()
 		var lost := int(cops.stats.get("air_lost", 0)) - lost_was
-		if ran >= 30.0:          # (a run that met a wall at once says nothing)
+		# a sprint along their line: 30 m or more, and still going at 6 m/s or better (a walk is 5) in the last five seconds
+		var at10 := 0.0
+		for q in along:
+			if q[0] <= 10.0:
+				at10 = q[1]
+		var late: float = (along.back()[1] - at10) if not along.is_empty() else 0.0
+		var sprinted: bool = ran >= 30.0 and late >= 30.0
+		var end_sees: bool = cops._air_sees(1)
+		if sprinted:
 			counted += 1
+			ok_way[way] += 1
 			worst = maxf(worst, unseen)
-		var end_sees := false
-		var a3 = cops.air.get(1)
-		if a3 != null:
-			end_sees = bool(a3["sees"])
-		if lost > 0:
-			lost_runs += 1
-			by_way[way] += 1
-		print("PURSUIT line: run %d, %s: ran %.0f m, the helicopter lost them %d times (%.1f s unseen), came within %.0f m flat, sees them at the end %s" % [run + 1, way, ran, lost, unseen, nearest, end_sees])
+			if lost > 0:
+				lost_runs += 1
+				by_way[way] += 1
+			if not end_sees:
+				unfinished += 1
+		print("PURSUIT line: run %d, %s: ran %.0f m (%.0f of them in the last five seconds%s), the helicopter lost them %d times (%.1f s unseen), came within %.0f m flat, sees them at the end %s" % [run + 1, way, ran, late, "" if sprinted else ": not a sprint, not counted", lost, unseen, nearest, end_sees])
 		await _wait(0.5)
-	print("PURSUIT line: %d of 10 runs lost it for an instant (%d of the 5 straight away, %d of the 5 straight at it); the longest out of sight in any run %.1f s" % [lost_runs, by_way["away"], by_way["towards"], worst])
-	# The guard: a straight runner is never lost for good (the most is a swing as they pass under it), and it never gives up.
-	_say(counted >= 7, "at least 7 of the 10 runs ran 30 m or more with the helicopter in its place (%d did)" % counted)
-	_say(worst <= 5.0 and int(cops.stats.get("air_gave_up", 0)) == gave_was, "a player running straight along its line of sight is out of its sight %.1f s at the most in 15 s (5.0 allowed: the runs at it pass under it and the camera swings, 1 to 3.3 s here; a searchlight at 1 degree a second, 8.2), and it does not give up" % worst)
+	print("PURSUIT line: of %d accepted runs (%d straight away, %d straight at it) %d lost it for an instant (%d, %d); the longest out of sight in any run %.1f s; %d ended out of its sight" % [counted, ok_way["away"], ok_way["towards"], lost_runs, by_way["away"], by_way["towards"], worst, unfinished])
+	# The guard: a straight runner is never lost for good (the most is a swing as they pass under it), it never gives up, and it has them in sight again at the end of every run.
+	_say(counted >= 7 and ok_way["away"] >= 3 and ok_way["towards"] >= 3, "at least 7 of the 10 runs were sprints of 30 m or more (still 30 m in the last five seconds) with the helicopter in its place, 3 or more each way (%d did: %d away, %d at it)" % [counted, ok_way["away"], ok_way["towards"]])
+	_say(worst <= 5.0 and int(cops.stats.get("air_gave_up", 0)) == gave_was, "a player running straight along its line of sight is out of its sight %.1f s at the most in 15 s (a missing, wrecked or leaving helicopter counts as out of sight; 5.0 allowed: the runs at it pass under it and the camera swings, 1 to 3.3 s here; a searchlight at 1 degree a second, 8.2), and it does not give up" % worst)
+	_say(unfinished == 0, "the helicopter sees them at the end of every accepted run (%d did not)" % unfinished)
+	_say(helped == 0, "no ground unit stood in the city during the runs, to radio where they are (%d frames)" % helped)
 
 
 ## Item 623. At four a helicopter comes and takes its place over the player (within 80 m, at
