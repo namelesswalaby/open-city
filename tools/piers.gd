@@ -18,7 +18,7 @@ extends Node
 ##   5. planned: each bent the look plans is stood, or left out for a reason that is printed.
 ##      ... --piers-way=row_6_1    one way's squares alone (4. is then not asked)
 ## Prints how many columns and shapes each bridge has, and the bodies a pier adds (none).
-## Ends PIERS: PASS or PIERS: FAIL (n).
+## Ends PIERS: PASS or PIERS: FAIL (n), and exits 1 on FAIL.
 
 const CLEAR := 0.5               # metres a column keeps from a road below (the look asks 1.0)
 
@@ -44,7 +44,7 @@ func run(m: Node) -> void:
 	Rules.set_value("base:traffic", 0)
 	if W == null or W.list.is_empty():
 		print("PIERS: FAIL (the map %s has no ways)" % main.map_id)
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 	var began := Time.get_ticks_msec()
 	var keys: Array = W.in_cell.keys()
@@ -141,7 +141,7 @@ func run(m: Node) -> void:
 	print("PIERS a column's top is %.4f m off its deck's underside at the most" % gap_most)
 	print("PIERS took %.0f s" % ((Time.get_ticks_msec() - began) / 1000.0))
 	print("PIERS: PASS" if fails == 0 else "PIERS: FAIL (%d)" % fails)
-	get_tree().quit()
+	get_tree().quit(0 if fails == 0 else 1)
 
 
 # 1. lanes: the column's footprint (grown by CLEAR) against every other way's paving near it
