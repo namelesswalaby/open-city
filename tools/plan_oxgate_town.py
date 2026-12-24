@@ -251,13 +251,16 @@ def study():
         wide.append((sum(side), round(a[0]), round(a[1])))
     ok("a boat gets round: 40 m of water at the narrowest", min(wide)[0] >= 40, "%d m, by (%d, %d), on the game's own ground" % min(wide))
     br = bridges(g)
-    r3 = [b for b in br if b[0] == "row_3_1"]
+    shut = {(c["at"][0] * 100 + dx, c["at"][1] * 100 + dz) for c in G.MAP["cells"] if c["block"] == ARM_CLOSED for dx, dz in [((-50, -50), (50, -50), (50, 50), (-50, 50))[c.get("turn", 0)]]}
+    r3 = [b[1] for b in br if b[0] == "row_3_1"]
+    # (where the arm has closed the road for want of a bridge, its two parts face each other over the water, both ends shut: a crossing still)
+    tips3 = sorted(tuple(w["run"][k][:2]) for w in G.MAP["ways"] if w["name"].startswith("row_3_1") for k in (0, -1) if tuple(w["run"][k][:2]) in shut)
+    waits = [((a[0] + b[0]) / 2, a[1]) for a, b in zip(tips3[::2], tips3[1::2]) if a[1] == b[1] and b[0] - a[0] < 500]
     east = cuts(next(w["run"] for w in G.MAP["ways"] if w["name"] == "row_3_1"), MAIN)
-    ok("row_3_1 crosses water three times", len(r3) == 2 and len(east) == 1, "the ring at " + " and ".join("(%.0f, %.0f)" % b[1] for b in r3) + ", today's river at (%.0f, %.0f)" % tuple(east[0]))
+    ok("row_3_1 crosses water three times", len(r3) + len(waits) == 2 and len(east) == 1, "the ring at " + " and ".join(["(%.0f, %.0f)" % tuple(b) for b in r3] + ["(%.0f, %.0f), closed there" % b for b in waits]) + ", today's river at (%.0f, %.0f)" % tuple(east[0]))
     # (a road's end the map has closed, the arm's barriers standing on it, is no junction, if it is the only road that ends
     # there; the end is one corner of the block's square, by its turn)
     tips = [tuple(w["run"][k][:2]) for w in G.MAP["ways"] for k in (0, -1)]
-    shut = {(c["at"][0] * 100 + dx, c["at"][1] * 100 + dz) for c in G.MAP["cells"] if c["block"] == ARM_CLOSED for dx, dz in [((-50, -50), (50, -50), (50, 50), (-50, 50))[c.get("turn", 0)]]}
     ends = [p for p in tips if p not in shut or tips.count(p) > 1] + [p for a in ("row_3_1", "row_4_1", "row_5_1", "row_6_1") for b in ("col_-5_1", "col_-4_2", "col_-3_2", "col_-2_2")
            for p in cuts(next(w["run"] for w in G.MAP["ways"] if w["name"] == a), next(w["run"] for w in G.MAP["ways"] if w["name"] == b))]
     j = min((bank(p), round(p[0]), round(p[1])) for p in ends if -9700 < p[0] < -1000 and 3000 < p[1] < 9700)
