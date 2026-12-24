@@ -97,7 +97,7 @@ BRIDGES = [
      "bank_to_bank": 172.0, "at": (-7022.0, 4750.0), "ends": (-7250.0, -6850.0), "cell": (-70, 47), "step": 25.0,
      "title": "Long Bridge over the arm (row_3_1, far west)"},
     {"name": "oxgate_arm_bridge_col_m5_1", "crossing": 6, "card": "R11", "way": "col_-5_1", "kit": "kit_bridge_road_180", "axis": 1,
-     "bank_to_bank": 169.0, "at": (-8050.0, 5273.0), "ends": (5150.0, 5450.0), "cell": (-80, 53), "step": 25.0, "spare_min": 1.5,
+     "bank_to_bank": 169.0, "at": (-8050.0, 5267.0), "ends": (5150.0, 5450.0), "cell": (-80, 53), "step": 25.0, "spare_min": 1.5,
      "title": "Arch Bridge over the arm (col_-5_1)"},
 ]
 for _b in BRIDGES:
