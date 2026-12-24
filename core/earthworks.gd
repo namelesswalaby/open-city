@@ -112,6 +112,23 @@ func setup(records, cell_size: float) -> void:
 					touch[Vector2i(i, j)] = true
 
 
+## Can an earthwork take the land in `rect` under `level`? Some cut or set lower than it whose line's box meets the
+## rect, or a ramp that goes lower whose reach does. A quick test from the boxes alone (core/city.gd _far_cut_points).
+func may_go_under(rect: Rect2, level: float) -> bool:
+	for e: Dictionary in list:
+		for l: Dictionary in e["levels"]:
+			if int(l["how"]) != HOWS["fill"] and float(l["y"]) < level and rect.intersects(Rect2(l["lo"], l["hi"] - l["lo"]), true):
+				return true
+		for rp: Dictionary in e["ramps"]:
+			var low := INF
+			for p: Vector3 in rp["run"]:
+				low = minf(low, p.y)
+			var grow: float = rp["half"] + RAMP_BLEND
+			if low < level and rect.intersects(Rect2(rp["lo"], rp["hi"] - rp["lo"]).grow(grow), true):
+				return true
+	return false
+
+
 ## How far inside a closed line a point is: positive inside, negative outside (metres).
 static func depth_in(line: PackedVector2Array, p: Vector2) -> float:
 	var best := INF

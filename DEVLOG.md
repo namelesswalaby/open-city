@@ -86406,6 +86406,38 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the park's north shore; then every pier meets its deck and its ground, the railings at the west end and the stair's far view, and the park's things.
 
+## Iteration 1060 (2026-12-23 21:03): the far view draws an earthwork's water: Oxgate's big river is seen from afar
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.948 (the next free one when written; renumbered at landing).
+
+**What a player gets.** From the air or from a hill a kilometre or two off, Oxgate's big river runs on as water to where it is dug, instead of stopping where the gorge's water ends and going on as green fields (`pictures/farview_river/before.png` and `after.png`: from 260 m over (-8450, 9100), looking north up the gorge and the river, at 13:00). The lake's shore far off comes out to its true line too: before, it stood up to 250 m inside it.
+
+**The fault.** The far country (core/city.gd `_build_far_country`) draws each square of open country from its four corners. The lake shows far off because `tools/make_oxgate_water.py` lowers the corners its water covers (lower()); the big river lowers none (150 m wide between corners 100 m apart), so its channel lay under a sheet of land from afar. Probe on main (the new check with `--far-cut-off`, the code path main runs): 17,094 of 45,489 places in open water dry from afar, in the squares of the big river, the lake's shore, its arm and the quarry's sump.
+
+**What changed.**
+- `core/city.gd`: a far square of open country an earthwork reaches into, whose real ground is under its water somewhere the corners' sheet stands over it, is drawn from the real ground on a 10 m lattice (`_far_cut_points`, `_far_cut`; `FAR_CUT_STEP`), in the far sheet's colours, with a skirt like every far square. Read from the earthworks and the heights the near ground is made from, for any earthwork: no river is named. 347 squares on `base:region`. `--far-cut-off` draws every square from its corners, as before.
+- `core/earthworks.gd`: `may_go_under(rect, level)`, a quick test from the levels' boxes before the ground is worked out.
+- `tools/far_water.gd` (`--farwater`), new: reads the far country's meshes as built, triangle by triangle, at places 10 m apart in every square an earthwork reaches into, and where the place is open water (its ground and the eight places 10 m round it 0.5 m or more under the water) the far ground drawn there must be under the water too. One verdict, FW1. In the sweep as `far_water`, its break `--far-cut-off`; its line in `docs/testing_catalog.md`.
+- `tools/haze.gd`: the `seam` verdict reads a square drawn from the real ground by its lattice's edge, not its corners (without it, `seam` failed at the quarry's sump, (7820, 5650), on a corner line the far view no longer draws). Neither stricter nor looser for any other square.
+
+**Verified**, on Mark, others' tests running beside:
+- `FAR_WATER`: FAIL with `--far-cut-off` (17,094 of 45,489 places dry from afar; the worst squares at (-1700, 7900), (-1900, 8100), (-4700, 10200), all 100 of 100); PASS after (0 of 45,489), twice.
+- `HAZE: PASS (8 verdicts)` after the change to `seam`: no far square's skirt short anywhere.
+- Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- What it costs at loading: the far country built in 13,336 ms with it and 13,557 ms without, back to back (18,183 ms in a busier run): no difference to be seen on a loaded machine. About 125,000 triangles more in the far sheet (347 squares of 200, and their skirts).
+- `python3 tools/check_contributing.py`: the only fault left is `tools/drawn_steps.py`, not named, which fails on main as well.
+
+**Not verified.**
+- A look: the pictures are from Metal on the Mac. In the after picture the gorge's 1 m shelf at about (-8250, 8450), now drawn from afar, flickers against the water's sheet 700 m off (the depth buffer's grain there is about half a metre). A look for the PC.
+- Frame time with the extra triangles; the middle level (kept tiles) over these squares.
+- The listed blocks' own far land (core/far_view.gd, a 20 m lattice) is judged by FW1 too and passes; a sliver of water narrower than 30 m is not judged.
+- The quarry's benches are drawn up to 20 m off the true ground between lattice places (printed, not judged); its corners' sheet was further off.
+- A guest: the far view is built from the same map on every machine; not run.
+
+**Backlog.** The lake's `lower()` in `tools/make_oxgate_water.py` is no longer what shows its water from afar; whether to keep it is the lake's maker's to say.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
