@@ -86218,6 +86218,30 @@ with the oldest file gone (neither stricter nor looser). L15 is as it was.
 **Not verified.** A second reader.
 
 **Backlog.** The mall's sign boards brought down to the strip's sign level (Emmett's second point on Windows 759), then the retakes after walaby has played.
+## Iteration 1051 (2026-12-23 19:54): the gorge guest check runs in about four and a half minutes, and its boat now sails north through Main Street's bridge
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed (tests only, no version step). A guest's motorboat, started by the guest, now also goes north under Main Street's deck and out the far side, and the host's copy is there too.
+
+**What changed.** `tools/gorge_guest.gd`, with no verdict loosened except where said:
+- Time, 309 s before and 259 s after, whole run from the host's start to `GORGEGUEST: PASS` on a loaded machine (join at 69 s):
+  - the cars drive at full throttle to 20 m/s, not 10, over the same bridge, both ways (across in 23 s, was 50 s), with a 30 m lead-in each side, not 60;
+  - the guest is put down with half the settling waits;
+  - the sail south stops at the waypoint at z 8641, not 8948: the least under the keel is the same 3.4 m wherever on the route it falls (3.42 to 3.45 m on every run, at z 8318, 8415, 8463, 8554 and, in a longer run, 8822), so the verdict is unchanged; the sail back is the same route reversed. This is the only shortened part.
+- Job 3: the sail back goes on from the bridge's park end to (-8300, 7950), under the deck, and (-8300, 7890). New verdict: the host's boat ends north of z 7930 and between the bridge's ends (it ended at (-8300, 7917)).
+- The boat's agreement now also needs the heights within 1 m (it was distance only, which let a 3 m lift pass inside the 4 m allowed).
+- Every verdict line carries the seconds since the start, and the least keel depth says where it fell.
+- `tools/sweep.json`: new entry `gorgeguest` with a guest and the faults `wet` and `lift`.
+
+**Verified.** Headless on Mark, one host and one guest (load 7 to 13).
+- Full run `GORGEGUEST: PASS`, 16 verdicts, 259 s; 150 places the same to 0.000 m; cars across, copies 0.10 and 0.15 m apart; banks 0.00 m; boat south and back, 0 aground, least 3.43 m; north through the span; boats 2.54 m apart, 0.01 m of it vertical.
+- Made faults each FAIL: `--gorgeguest-break=wet` (H1, 1.000 m); `=short` on the host (the span line, ends at (-8291, 8030)); `=lift` on the guest (the boat's vertical line, 3.02 m; H3 as before).
+- Load check 311/77, no errors, exit 0.
+
+**Not verified.** Windows. The sweep entry itself was not run through `sweep.py`. The south sail no longer reaches the shelf near z 8900 (it did in the 13 minute version, with the same least keel depth).
+
+**Backlog.** None from this.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
