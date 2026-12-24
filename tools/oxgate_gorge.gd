@@ -20,6 +20,7 @@ extends Node
 ##     ... --gorge-only=park    G18 to G21 alone (the riverside park's dock, hire boats and landing, and the raft)
 ##     ... --gorge-only=under   G22 alone
 ##     ... --gorge-no-beams     a made fault: the bridge's cross beams drawn and not solid, as they were before Iteration 1155: G22 must FAIL
+##     ... --gorge-only=ramp    G24 to G26 alone (the park's boat ramp: cars down it and out again, a boat up to it)
 ##     ... --gorge-high-raft    a made fault: the raft lifted 1.2 m, its deck out of a swimmer's reach: G21 must FAIL
 ##     ... --gorge-no-dock      a made fault: the park's dock and the raft taken away before G18 and G21 (must FAIL)
 ##     ... --gorge-bar          a made fault: 6 m of ground across the mouth at z 10155, which G12 and G16 must FAIL
@@ -160,6 +161,10 @@ func run(m: Node) -> void:
 		return
 	if only == "under":
 		await _under()
+		_end()
+		return
+	if only == "ramp":
+		await _ramp()
 		_end()
 		return
 	if only == "south":
@@ -907,6 +912,147 @@ func _boat(water: float) -> void:
 	v.queue_free()
 
 
+const RAMP_LINE := 7928.5            # down the middle of the boat ramp's concrete, z 7926 to 7931 (tools/make_oxgate_park.py, art/kit_boat_ramp.py)
+const RAMP_FOOT := -8243.0           # its foot, 0.8 m under the water
+
+## G24 to G26: the park's boat ramp. A car taken down the concrete, stopped with its front wheels on it and backed out again, three times each; the same rolled past the foot; a
+## motorboat brought up to it and its driver out and up on foot.
+func _ramp() -> void:
+	await _put(Vector3(-8216.0, PARK + 1.0, RAMP_LINE + 6.0), Vector3(-1, 0, 0))
+	await _built(60.0)
+	var stuck: Array = []
+	var told: Array = []
+	for kind: String in ["base:sedan", "base:pickup"]:
+		for go in 3:
+			var got: Dictionary = await _down(kind, RAMP_FOOT + 1.5)
+			told.append("%s %s" % [kind.get_slice(":", 1), got["told"]])
+			if not got["out"] or got["wheels"] < RAMP_FOOT:
+				stuck.append(told[-1])
+	_say(stuck.is_empty(), "G24 a car stopped on the boat ramp's concrete backs out again: %s" % "; ".join(told))
+	for past in [1.0, 2.0, 4.0]:
+		for kind: String in ["base:sedan", "base:pickup"]:
+			var got: Dictionary = await _down(kind, RAMP_FOOT - past)
+			print("GORGE note: G25 a %s rolled %.0f m past the ramp's foot: %s" % [kind.get_slice(":", 1), past, got["told"]])
+	# G26: the boat.
+	await _put(Vector3(-8296.0, 0.3 - float(s["float"]), RAMP_LINE), Vector3(1, 0, 0))
+	var v: Node3D = main.spawn_entity({"id": BOAT, "xform": Transform3D(Basis.looking_at(Vector3(-1, 0, 0), Vector3.UP), Vector3(-8290.0, 0.3, RAMP_LINE)), "transient": true})
+	await _wait(2.0)
+	if not await _get_in(v):
+		_say(false, "G26 a motorboat off the ramp: the host could not get in")
+		return
+	var t := 0.0
+	var still := 0.0
+	while t < 60.0 and still < 2.0:
+		var gone: float = v.global_position.x - RAMP_FOOT
+		var fast := 4.0 if gone < -12.0 else 1.5
+		var speed: float = Vector2(v.linear_velocity.x, v.linear_velocity.z).length()
+		me.auto_drive = Vector3(clampf((fast - speed) * 0.5, 0.0, 0.6), _aim(v, RAMP_LINE, 1.0), 0.0)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		still = still + 1.0 / 60.0 if gone > -8.0 and speed < 0.25 else 0.0
+	me.auto_drive = null
+	var lay: Vector3 = v.global_position
+	me._use()
+	await _wait(1.5)
+	var ashore := await _up_from(Vector2(-8224.0, RAMP_LINE), 45.0)
+	_say(me.vehicle == null and ashore >= 0.0, "G26 a motorboat brought up to the ramp from the river: it lay at (%.1f, %.1f), %.0f s after; its driver got out and %s" % [lay.x, lay.z, t,
+		"was up the ramp on their feet after %.1f s" % ashore if ashore >= 0.0 else "was NOT up it after 45 s, at %s, '%s'" % [me.global_position.snapped(Vector3.ONE * 0.1), me.stance]])
+	v.queue_free()
+
+
+func _get_in(v: Node3D) -> bool:
+	if v == null:
+		return false
+	for side in [-2.6, 2.6, -3.5, 3.5]:
+		me.velocity = Vector3.ZERO
+		me.global_position = v.to_global(Vector3(side, 0.5, 0.0))
+		await _wait(0.5)
+		me._use()
+		await _wait(0.8)
+		if me.vehicle == v:
+			return true
+	return false
+
+
+## The steering that keeps a vehicle going `way` along x (1 east, -1 west) on the line z.
+func _aim(v: Node3D, z: float, way: float) -> float:
+	var want := Vector2(10.0 * way, z - v.global_position.z).normalized()
+	var fwd := Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized()
+	var side := Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized()
+	return clampf(atan2(want.dot(side), want.dot(fwd)) * 2.0, -1.0, 1.0)
+
+
+## The most westerly place of a car's wheels on the ground's plan: its front ones, going down the ramp.
+func _front(v: Node3D) -> float:
+	var x := INF
+	for w in v.get_children():
+		if w is VehicleWheel3D:
+			x = minf(x, (w as Node3D).global_position.x)
+	return x
+
+
+## A car down the ramp from its lot at 3 m/s, braked where its front wheels are at x `to`, held 3 s, then backed out at full throttle for 25 s at most.
+func _down(kind: String, to: float) -> Dictionary:
+	await _put(Vector3(-8216.0, PARK + 1.0, RAMP_LINE + 6.0), Vector3(-1, 0, 0))
+	var v: Node3D = main.spawn_entity({"id": kind, "xform": Transform3D(Basis.looking_at(Vector3(1, 0, 0), Vector3.UP), Vector3(-8219.0, PARK + 0.8, RAMP_LINE)), "transient": true})
+	await _wait(1.5)
+	if not await _get_in(v):
+		if v != null:
+			v.queue_free()
+		return {"out": false, "wheels": to, "told": "nobody could get in"}
+	var t := 0.0
+	while _front(v) > to + 0.5 and t < 25.0:
+		var speed: float = v.linear_velocity.length()
+		me.auto_drive = Vector3(clampf((3.0 - speed) * 0.5, 0.0, 0.6), _aim(v, RAMP_LINE, -1.0), clampf((speed - 3.0) * 0.5, 0.0, 1.0))
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	me.auto_drive = Vector3(0.0, 0.0, 1.0)
+	me.auto_hand = 1.0
+	await _wait(3.0)
+	var wheels := _front(v)
+	var at: Vector3 = v.global_position
+	var lean := rad_to_deg(asin(clampf(-v.global_basis.z.y, -1.0, 1.0)))
+	me.auto_hand = 0.0
+	var b := 0.0
+	while v.global_position.x < -8226.0 and b < 25.0:
+		me.auto_drive = Vector3(-1.0, 0.0, 0.0)
+		await get_tree().physics_frame
+		b += 1.0 / 60.0
+	var out: bool = v.global_position.x >= -8226.0
+	me.auto_drive = Vector3(0.0, 0.0, 1.0)
+	await _wait(1.0)
+	var told := "stopped with its front wheels at x %.1f (%.1f m %s the foot), %.2f m of water over its floor, nose down %.0f degrees, %s; %s" % [wheels, absf(wheels - RAMP_FOOT), "short of" if wheels > RAMP_FOOT else "past",
+		-at.y, lean, "engine DROWNED" if v.get("flooded") else "engine running", "backed out in %.1f s" % b if out else "NOT backed out after 25 s, at x %.1f, %.2f m under" % [v.global_position.x, -v.global_position.y]]
+	me.auto_drive = null
+	me._use()
+	await _wait(1.5)
+	v.queue_free()
+	await _wait(0.5)
+	return {"out": out, "wheels": wheels, "told": told}
+
+
+## On foot from where they are to `to`, forward, with Space every half second while they swim: the seconds it took, or -1.
+func _up_from(to: Vector2, most: float) -> float:
+	var t := 0.0
+	var n := 0
+	while t < most:
+		var way := to - Vector2(me.global_position.x, me.global_position.z)
+		if way.length() < 2.0 and me.stance != "swim":
+			break
+		me.rotation.y = atan2(-way.x, -way.y)
+		Input.action_press("move_fwd")
+		if me.stance == "swim" and n % 30 == 0:
+			Input.action_press("jump")
+		elif n % 30 == 4:
+			Input.action_release("jump")
+		await get_tree().physics_frame
+		n += 1
+		t += 1.0 / 60.0
+	Input.action_release("move_fwd")
+	Input.action_release("jump")
+	return t if t < most else -1.0
+
+
 ## Steers the boat through the places in turn, as tools/oxgate_water.gd does.
 func _sail(v: Node3D, places: Array, _water: float) -> Dictionary:
 	var got := {"there": false, "secs": 0.0, "aground": 0, "least": INF, "least_at": Vector2.ZERO, "at": Vector2.ZERO}
@@ -1239,7 +1385,7 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	if multiplayer.is_server():
 		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
-		var want := {"": 22 if alone else 23, "road": 1, "south": 5, "park": 5}.get(only, 1) as int
+		var want := {"": 22 if alone else 23, "road": 1, "south": 5, "park": 5, "ramp": 2}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)
