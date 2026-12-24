@@ -44,7 +44,7 @@ SQUARES = {(-82, 78): ("oxgate_park_north", "The riverside park, the shelter"), 
            (-82, 94): ("oxgate_park_gauge", "The river gauge"), (-83, 102): ("oxgate_park_daymark", "The gorge's mouth, the daymark")}
 WORKS, FACE = "oxgate_park_ground", 3.0           # (no step of the ground is taller than its face is wide: tools/check_earth.py, E3)
 LANDING_FACE = 5.0
-BERTH, BERTH_FACE = -1.0, 6.0                     # the shore under the dock's floats: this deep, and up to the grass over this: 27 degrees, a bank a swimmer walks out over
+BERTH, BERTH_FACE = -1.0, 6.0                     # the shore under the dock's floats: this deep, and up to the grass over this: 31.9 degrees at the steepest square, under the water; a bank a swimmer walks out over
 
 DOCK_Z, RAMP_Z, STEPS_Z, PIER_Z = 7868.0, 7914.0, 7826.0, 8092.0
 DOCK_X = round(R.shore(DOCK_Z) - 6.3, 1)            # (its concrete head on the shore's edge, 6.3 m in from its middle)

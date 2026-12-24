@@ -65,6 +65,7 @@ extends Node
 ##   G22 under Main Street's deck: a body meets each of the bridge's 28 cross beams in each of the three bays between its girders
 ##       (it went through all of them before Iteration 1155), and the four girders from the side
 ##   G23 a swimmer out where the park's bank is steepest: its north shore at z 7753, beside the dock at z 7857, and in the dock's own berth
+##     ... --gorge-steep-berth  a made fault: the shore behind the dock as it was before Iteration 1180, 3.2 m down in 2 m; G23 must FAIL beside the dock and in its berth
 ##     ... --gorge-walled       a made fault: a wall along the bank at each place; G23 must FAIL
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
@@ -126,6 +127,18 @@ static func made_map(m: Dictionary) -> Dictionary:
 						for p: Array in l["line"]:
 							if float(p[0]) < -8249.0:
 								p[0] = -8246.4
+	if OS.get_cmdline_user_args().has("--gorge-steep-berth"):     # (a made fault: the dock's hole runs on under the shore, and no eased bank behind it)
+		out["earthworks"] = out["earthworks"].filter(func(e): return e["name"] != "oxgate_park_ground_berth")
+		for e: Dictionary in out["earthworks"]:
+			if e["name"] == "oxgate_park_ground":
+				for l: Dictionary in e["levels"]:
+					if float(l["y"]) == -3.2:
+						var east := -INF
+						for p: Array in l["line"]:
+							east = maxf(east, float(p[0]))
+						for p: Array in l["line"]:
+							if float(p[0]) == east:
+								p[0] = east + 5.0
 	if not OS.get_cmdline_user_args().has("--gorge-bar"):
 		return out
 	out["earthworks"].append({"name": "gorge_break_bar", "face": 1.0, "levels": [{"how": "fill", "y": 0.5,
@@ -759,8 +772,8 @@ func _park(water: float) -> void:
 	await _steep_out(water)
 
 
-# G23: a swimmer straight at the park's bank where its face is steepest: the north shore's worst place, and beside the dock's dug berth. Forward alone; one who
-# has not walked out in 20 s presses Space as well, as at any bank, and the line says so.
+# G23: a swimmer straight at the park's bank where its face is steepest: the north shore's worst place, and beside the dock's dug berth. Forward alone, Space never
+# pressed: one who has not walked out in 20 s has failed. (Until 2026-12-24 they pressed Space from then on, and passed if that got them out.)
 func _steep_out(water: float) -> void:
 	var s: Dictionary = Movement.conf()["swim"]
 	var outs: Array = []
@@ -781,23 +794,16 @@ func _steep_out(water: float) -> void:
 		var swam: bool = me.stance == "swim"
 		Input.action_press("move_fwd")
 		var t := 0.0
-		var jumps := 0
-		while t < 40.0 and not (me.is_on_floor() and me.stance != "swim" and me.global_position.y > water + 0.8 and me.global_position.x > at.x):
-			if t > 20.0 and int(t * 60.0) % 60 == 0:
-				Input.action_press("jump")
-				jumps += 1
-			elif int(t * 60.0) % 60 == 6:
-				Input.action_release("jump")
+		while t < 20.0 and not (me.is_on_floor() and me.stance != "swim" and me.global_position.y > water + 0.8 and me.global_position.x > at.x):
 			await get_tree().physics_frame
 			t += 1.0 / 60.0
-		Input.action_release("jump")
 		Input.action_release("move_fwd")
 		await _wait(0.5)
 		var here: Vector3 = me.global_position
 		var ok: bool = swam and me.is_on_floor() and me.stance != "swim" and here.y > water + 0.8 and here.x > at.x
 		good += int(ok)
 		outs.append("(%.0f, %.0f): in the water '%s', %s after %.1f s at (%.1f, %.1f), %.2f m over the water, %s" % [at.x, at.y, "swim" if swam else me.stance,
-			"out on their feet" if ok else "STILL IN ('%s')" % me.stance, t, here.x, here.z, here.y - water, "forward alone" if jumps == 0 else "forward and Space, %d presses" % jumps])
+			"out on their feet" if ok else "STILL IN ('%s')" % me.stance, t, here.x, here.z, here.y - water, "forward alone"])
 	_say(good == STEEP_OUT.size(), "G23 a swimmer out where the park's bank is steepest: %s" % "; ".join(outs))
 
 
