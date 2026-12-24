@@ -1169,7 +1169,17 @@ func _sump_beaches() -> Array:
 					if _sump_wet(q.x, q.y) and _sump_wet(q2.x, q2.y):
 						var slope := maxf(absf(hd - _h(q.x, q.y)), absf(_h(q.x, q.y) - _h(q2.x, q2.y))) / 2.0
 						if rad_to_deg(atan(slope)) < 27.5:
-							out.append([Vector2(x, z), -d])
+							# and on up the bank: six more steps of 2 m, none steeper than 27.5 degrees, ending 1 m or more over the water
+							var up := true
+							var prev := hd
+							for k in range(1, 7):
+								var u: Vector2 = Vector2(x, z) - d * 2.0 * k
+								var hu := _h(u.x, u.y)
+								if rad_to_deg(atan(absf(hu - prev) / 2.0)) >= 27.5:
+									up = false
+								prev = hu
+							if up and prev > water + 1.0:
+								out.append([Vector2(x, z), -d])
 			z += 2.0
 		x += 2.0
 	return out
