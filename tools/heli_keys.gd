@@ -33,7 +33,10 @@ extends Node
 ##   K16 both    in a hover, A and the Left key held together 3 s, then D and the Right key, turn it as far as that
 ##               arrow key alone, within a tenth: the two were added up, twice the turning speed (Gemini, 2026-12-23)
 ##   K15 dial    in the helicopter LB and RB leave the station alone; the full stop and comma keys change it
+##   K17 prompt  on a pad the driving HUD names a button for the dial only when one works there: none as shipped, the
+##               bumpers once the yaw is moved off them, the new ones once the dial is moved
 ##     ... --helikeys-break=yaw                  the yaw is not passed on: K13 and K14 must FAIL
+##     ... --helikeys-break=prompt               no button is ever named in a helicopter: K17 must FAIL
 ##     ... --helikeys-break=double               the two turns added up with no limit: K16 must FAIL
 ##     ... --helikeys-break=half                 the two together turn it half as hard: K16 must FAIL
 ##     ... --helikeys-break=weak                 the yaw weaker the faster it flies: K14 must FAIL
@@ -47,6 +50,7 @@ extends Node
 ## --helikeys-break=jump on the guest: its nose jumps 10 degrees back and forth again after the key is let go, must FAIL.
 ## Ends HELIKEYS: PASS or HELIKEYS: FAIL (n).
 
+const Controls := preload("res://core/controls.gd")
 const RUNWAY_Z := -400.0
 const RUNWAY_EAST := 2238.0
 
@@ -450,6 +454,37 @@ func _dial() -> void:
 		keys.append(before != main.radio.station_of(craft))
 	_check("K15 in the helicopter RB and LB left the station alone: %s; the full stop and comma keys changed it: %s" % [seen, keys],
 		seen == [true, true] and keys == [true, true])
+	await _prompt()
+
+
+## What the HUD names for the dial on a pad, and whether RB and the D-pad's right side change the station.
+func _prompt() -> void:
+	var kept: bool = Controls.keep_user
+	var was: Dictionary = Controls.user.duplicate(true)
+	Controls.keep_user = false       # (nothing of this is written to the player's own file)
+	for step in [["as shipped", {}, false, false, false],
+			["the yaw moved to the D-pad", {"heli_yaw_left": ["left"], "heli_yaw_right": ["right"]}, true, true, false],
+			["the dial moved to the D-pad", {"radio_prev": ["left"], "radio_next": ["right"]}, true, false, true]]:
+		Controls.reset()
+		for a in step[1]:
+			Controls.rebind(a, "pad", step[1][a])
+		var changed: Array = []
+		for b in [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_RIGHT]:
+			var before: String = main.radio.station_of(craft)
+			_button(b, true)
+			await _wait(0.3)
+			_button(b, false)
+			await _wait(0.6)
+			changed.append(before != main.radio.station_of(craft))
+		var named := str(main.drive_hud.read.get("key", ""))
+		_check("K17 on a pad, %s: the HUD names '%s' for the dial (a button named: %s wanted); RB and the D-pad's right side change the station: %s (%s wanted)" % [
+				step[0], named, step[2], changed, [step[3], step[4]]],
+			Controls.pad and (named != "") == step[2] and changed == [step[3], step[4]] and (step[0] != "the dial moved to the D-pad" or not named.contains("rb")))
+	Controls.reset()
+	for a in was:
+		Controls.user[a] = was[a]
+		Controls._bind(a)
+	Controls.keep_user = kept
 
 
 ## The host's half with a guest: a helicopter for them, and how far it turns here.

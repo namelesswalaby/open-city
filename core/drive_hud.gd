@@ -38,6 +38,7 @@ const Ui := preload("res://core/ui.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
 const Options := preload("res://core/options.gd")
+const HelpView := preload("res://core/help_view.gd")
 const PER := {"km/h": 3.6, "mph": 2.236936}
 const DEFAULTS := {"units": "mph", "h": "end", "needle_top_kmh": 200.0, "font_size": 15, "speed_size": 30,
 	"needle_size": [170, 8], "health_size": [170, 6], "low_at": 0.3, "bar_linger": 5.0, "bar_fade": 0.6, "still_kmh": 1.5, "radio_action": "radio_next",
@@ -266,8 +267,19 @@ func radio_key() -> String:
 	for section in Controls.help:
 		for row in (Controls.help[section] as Dictionary).get("rows", []):
 			if row is Dictionary and action in (row.get("actions", []) as Array):
-				return str(row.get("pad" if Controls.pad else "keys", row.get("keys", "")))
+				return HelpView.line_of(row, Controls.pad)     # (what they are bound to now, when the player has moved them)
 	return ""
+
+
+## Whether the pad's button for the dial turns this helicopter's nose instead (the bumpers do, until a player moves one
+## of the two), as core/radio.gd tells them apart.
+func dial_yaws(car: Node) -> bool:
+	if not (car.get("fly") as Dictionary).has("rotor") or "--helikeys-break=prompt" in OS.get_cmdline_user_args():
+		return (car.get("fly") as Dictionary).has("rotor")      # (made fault: hidden in every helicopter, as it was)
+	for e in InputMap.action_get_events(str(conf["radio_action"])):
+		if e is InputEventJoypadButton and (e.is_action("heli_yaw_left") or e.is_action("heli_yaw_right")):
+			return true
+	return false
 
 
 func _refresh(car: Node, delta: float) -> void:
@@ -313,7 +325,7 @@ func _refresh(car: Node, delta: float) -> void:
 			if not on.is_empty():
 				song = str(on["title"])
 				artist = str(on.get("by", "")).strip_edges()
-	var key := "" if Controls.pad and (car.get("fly") as Dictionary).has("rotor") else radio_key()      # (a helicopter's bumpers yaw: no pad button for the dial)
+	var key := "" if Controls.pad and dial_yaws(car) else radio_key()      # (a helicopter's bumpers yaw: no pad button for the dial)
 	read = {"speed": shown, "units": u, "speed_ms": ms, "needle": clampf(ms / _top_ms, 0.0, 1.0), "gear": gear,
 		"health": health, "warn": warn, "hand": hand, "station": station, "song": song, "artist": artist, "key": key}
 	# Put it on the screen.
