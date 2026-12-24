@@ -90691,6 +90691,37 @@ Each change was read by a second agent looking for a failing path still quitting
 
 **Version.** 0.1.1033 (tools only, not advanced).
 
+## Iteration 1190 (2026-12-24 07:03): Three more squares of Main Street are painted, and their check no longer starts a body inside a heap
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1034
+
+**What a player sees.** Three more squares of Main Street west of the highway (3n, 5n, 6s) have their alley garages, back yards, bike racks and compost bins painted, like the six of Iteration 1176. You walk into them and stand on the garage roofs as before.
+
+**What was wrong.** These squares still named the plain models. Their check was red on one spot, the same on all three (the paver stack of a back yard, walked at from one side), and the fault was the check's: it put the body down inside the tarp heap beside the stack, the body was thrown out sideways, and that was counted as walking through.
+
+**What changed.** The three squares are the street maker's output: models swapped, nothing moved, added or taken away. The six squares with homes or the church still wait for a decision.
+
+**Checks changed.** `tools/oxgate_garage_yards.gd`. Looser by those starts alone: a side is "not tried" when the body, taken 10 cm thinner and asked for at the start, is already inside a solid (a start that only grazes something is still tried), and each such side is printed with what it met. It replaces the old rule (the body had been pushed more than 0.3 m before the walk). Each square says how many sides were tried and how many not. Every part must still be come up against from some side, and a new made fault (`--yards-break=walled`) walls one part in and must fail. The squares it had been red on: 3n, 5n, 6s.
+
+The body is 10 cm thinner for that question because of square 15n, one of the six: asked at full size, a sedan standing beside its shed grazed the starts there, sides that had been walked were no longer tried, and the check was red. Starts not tried, of all sides, at this landing: 3n 9 of 78, 5n 13 of 64, 6s 15 of 98, 15n 8 of 20. A number that grows means the check sees less.
+
+**Verified:**
+- GARAGE_YARDS: PASS (run 6c73b3edfa, on main 7b2aee424): square 3n.
+- GARAGE_YARDS: PASS (run 3d8437ea17, on main 7b2aee424): square 5n.
+- GARAGE_YARDS: PASS (run 9846e41346, on main 7b2aee424): square 6s.
+- GARAGE_YARDS: PASS (run 5270674e11, on main 7b2aee424): square 15n, one of the six, run again with the mend.
+- GARAGE_YARDS: FAIL (1) (run a0eda05319, made fault --yards-break=walled)
+- GARAGE_YARDS: FAIL (20) (run 3a47f75e26, made fault --yards-break=soft)
+- LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run ff1f90d487)
+- LAND_SOLID: PASS (1 squares, 1791 walkable points, 0 small gaps not failed) (run 8cb4ed50f1, with --landsolid-at=-6800,7900): every walkable place on square 3n is solid.
+- Looked at: pictures of squares 3s and 7n after Iteration 1176, at 05:05, the game clock at two in the afternoon, clear, from the places of the ones taken before at 03:09. Painted garages, roofs, garden beds, patio sets and bins; nothing in a road, no garage turned, no flat yard block left in them.
+
+**Not verified.** Night. Windows. A guest. Pictures of 5n and 6s.
+
+**Backlog.** The six squares with homes and the church, on a decision.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

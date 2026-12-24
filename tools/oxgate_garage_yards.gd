@@ -6,6 +6,8 @@ extends "res://tools/oxgate_field_gate.gd"
 ##      beds: their painted plants are not good enough yet, tools/make_oxgate_main.py);
 ##   W1 every yard thing the square's file places as a model is found in the game, and has a solid (painted ground
 ##      is named "Yard..." too and is not a thing to walk against: it is listed as not looked at);
+##      A side whose start would put the body inside a solid (asked with a shape of the body's own) is not tried,
+##      and is printed with what it met; each square says how many sides were tried and how many not;
 ##   W2 each part of a thing's solid that stands in a walker's way (from under 1.2 m to over 0.45 m) is walked at with the walk
 ##      key, a garage from all four sides and a yard's part from two: the body never crosses a face of the thing's solid...
 ##   W3 ...and comes up against that part from at least one side (so it was really tried, not stopped short by a neighbor);
@@ -14,7 +16,8 @@ extends "res://tools/oxgate_field_gate.gd"
 ##     ... --yards-at=x,z;x,z      these squares of Main (else the ten whose maker changes only yards and garages)
 ## Ends GARAGE_YARDS: PASS or FAIL. To see it fail: --yards-break=soft (every one drawn and not solid: W2, W4),
 ## --yards-break=plain (the square's file is read as naming the plain ones: W0), --yards-break=missing (the first
-## yard thing is taken out of the game before it is looked for: W1, by name).
+## yard thing is taken out of the game before it is looked for: W1, by name), --yards-break=walled (a solid stands
+## round one part of the first yard thing, so that no side of it can be tried: W3).
 
 var squares: Array = [Vector2i(-66, 79), Vector2i(-66, 80), Vector2i(-68, 79), Vector2i(-68, 80), Vector2i(-69, 80),
 	Vector2i(-70, 79), Vector2i(-71, 79), Vector2i(-71, 80), Vector2i(-72, 79), Vector2i(-80, 79)]
@@ -31,6 +34,31 @@ func _ready() -> void:
 			for s in a.get_slice("=", 1).split(";"):
 				squares.append(Vector2i(int(s.get_slice(",", 0)), int(s.get_slice(",", 1))))
 	call_deferred("run")
+
+
+var sides := [0, 0]                 # tried, and not tried, on the square in hand
+
+
+## What the body would be inside if it were put down there: the names of what it meets.
+func _met(at: Vector3) -> Array:
+	var ask := PhysicsShapeQueryParameters3D.new()
+	var thin: CapsuleShape3D = me.col.shape.duplicate()
+	thin.radius -= 0.1                  # a start that only grazes something is still tried: the body slides off it
+	thin.height -= 0.2
+	ask.shape = thin
+	ask.transform = Transform3D(Basis.IDENTITY, at) * me.col.transform
+	ask.collision_mask = me.collision_mask
+	ask.exclude = [me.get_rid()]
+	var out: Array = []
+	for hit: Dictionary in main.get_world_3d().direct_space_state.intersect_shape(ask, 8):
+		var node: Node = hit["collider"]
+		var names: Array = []
+		while node != null and names.size() < 3:
+			names.push_front(String(node.name))
+			node = node.get_parent()
+		if not "/".join(names) in out:
+			out.append("/".join(names))
+	return out
 
 
 ## The thing's solid faces in its own metres (three corners each).
@@ -88,10 +116,14 @@ func _at(thing: Node3D, faces: PackedVector3Array, part: AABB, way: Vector3) -> 
 	var half := absf(way.x) * part.size.x / 2.0 + absf(way.z) * part.size.z / 2.0
 	var from: Vector3 = thing.to_global(mid + way * (half + 1.3))
 	from = main.ground(Vector3(from.x, 0, from.z)) + Vector3.UP * 0.15
+	var met := _met(from)
+	if not met.is_empty():
+		sides[1] += 1
+		print("%s note: not tried: %s part %s from %s: the start is inside %s" % [tag, thing.name, part.get_center().snapped(Vector3.ONE * 0.1), way, ", ".join(met)])
+		return {"crossed": false, "off": INF}
+	sides[0] += 1
 	_hold(from)
 	await _wait(0.6)
-	if _flat(me.global_position).distance_to(_flat(from)) > 0.3:
-		return {"crossed": false, "off": INF}                # (something else stands there: not this side)
 	var goal := _flat(thing.to_global(mid - way * (half + 0.3)))
 	var was := thing.to_local(me.global_position)
 	var crossed := false
@@ -150,6 +182,7 @@ func run() -> void:
 		Rules.set_value(rule, 0)
 	for k: Vector2i in squares:
 		var named := _named(k)
+		sides = [0, 0]
 		var root: Node = await _go(k, Vector2(0, -46 if k.y == 80 else 46))
 		if "missing" in broke and root != null and not named.is_empty():
 			var gone: Node = root.find_child(named[0], true, false)
@@ -163,6 +196,18 @@ func run() -> void:
 		var lost: Array = named.filter(func(n: String) -> bool: return not n in found)
 		print("%s note: %s not looked at (painted ground, not a model the file places): %s" % [tag, k, "none" if left.is_empty() else ", ".join(left)])
 		_say(not things.is_empty() and lost.is_empty() and things.size() == named.size(), "W1 %d of %d yard things on square %s, missing: %s" % [things.size(), named.size(), k, "none" if lost.is_empty() else ", ".join(lost)])
+		if "walled" in broke and not things.is_empty():
+			var first: Node3D = things[0]
+			var part: AABB = _parts(_faces(first)).filter(func(p: AABB) -> bool: return p.position.y <= 1.2 and p.end.y >= 0.45)[0]
+			var wall := StaticBody3D.new()
+			var shape := CollisionShape3D.new()
+			shape.shape = BoxShape3D.new()
+			(shape.shape as BoxShape3D).size = Vector3(part.size.x + 3.4, 2.0, part.size.z + 3.4)
+			wall.add_child(shape)
+			root.add_child(wall)
+			wall.global_transform = first.global_transform * Transform3D(Basis.IDENTITY, Vector3(part.get_center().x, 1.0, part.get_center().z))
+			await get_tree().physics_frame
+			await get_tree().physics_frame
 		for thing: Node3D in things:
 			var faces := _faces(thing)
 			var what := "%s %s" % [k, thing.name]
@@ -211,4 +256,5 @@ func run() -> void:
 					var feet := me.global_position.y - _drawn(thing, here)
 					_say(absf(feet) < NEAR and me.global_position.y - thing.global_position.y > 2.0, "W4 %s: let go over its roof (%+.1f), feet %.2f m from what is drawn, %.2f m up" % [
 						what, side, feet, me.global_position.y - thing.global_position.y])
+		print("%s note: %s sides tried %d, not tried %d" % [tag, k, sides[0], sides[1]])
 	_done()
