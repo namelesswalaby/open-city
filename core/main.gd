@@ -2595,8 +2595,17 @@ func in_use_by_other(e: Node, who: int) -> bool:
 		if (v is int) and v != 0 and v != who:
 			return true
 	var r = e.get("riders")
-	if r is Array and r.any(func(x): return int(x) != 0 and int(x) != who):
-		return true
+	if r is Array or r is PackedInt32Array:
+		for rider in r:
+			if int(rider) != 0 and int(rider) != who:
+				return true
+	if seats != null and e is Prop:
+		var prefix := "p:%s:" % e.name
+		for seat: String in seats.taken:
+			if seat.begins_with(prefix):
+				var sitter := Seats.peer_in(seats.taken[seat])
+				if sitter > 0 and sitter != who:
+					return true
 	var by := int(e.get_meta("spawned_by", 0))
 	return by != 0 and by != who and players.get_node_or_null(str(by)) != null
 
@@ -6039,13 +6048,20 @@ func request_unweld(entity_name: String) -> void:
 func request_undo() -> void:
 	if not multiplayer.is_server():
 		return
-	var mine: Array = spawned_by.get(Net.sender(), [])
+	var who := Net.sender()
+	var mine: Array = spawned_by.get(who, [])
 	while not mine.is_empty():
-		var node = mine.pop_back()
-		if is_instance_valid(node) and not node.is_queued_for_deletion():
-			Hooks.emit("entity_removed", {"entity": node, "by": Net.sender(), "undo": true})
-			node.queue_free()
+		var node = mine.back()
+		if not is_instance_valid(node) or node.is_queued_for_deletion():
+			mine.pop_back()
+			continue
+		if in_use_by_other(node, who) and not Net.hole("undo"):      # (it stays the next to go, once they let it go)
+			tell.rpc_id(who, "Someone else is using the last thing you spawned.")
 			return
+		mine.pop_back()
+		Hooks.emit("entity_removed", {"entity": node, "by": who, "undo": true})
+		node.queue_free()
+		return
 
 
 ## The host tells one player something, in one short line at the top of their screen. `line` may name keys

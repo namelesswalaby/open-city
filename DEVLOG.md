@@ -85709,6 +85709,33 @@ is built and waits for its last check.
 
 **Backlog.** The plans made on the heights' own thread, a commit of its own.
 
+## Iteration 1030 (2026-12-23 19:04): Undo leaves alone what another player is using
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.929
+
+**What a player sees.** Undo no longer takes away a car with a friend at its wheel or in a seat, a crate in their hands or a bench they sit on. A line at the top of the screen says somebody else is using it. When they let go of it, the next Undo takes it, and the older things after it in order.
+
+**What was found.** On the code as it was, Undo deleted the car under the guest driving it and the one a guest was a passenger in, the crate in the guest's hands, the bench under them, and the guest's own crate out of the host's hands. Nobody was told anything.
+
+**What changed.**
+- `core/main.gd`: `request_undo` asks `in_use_by_other` first, as removing and welding already do, and says so to whoever asked. A thing in use stays the next to go, so nothing older is undone past it (E).
+- `in_use_by_other` now sees passengers: a car keeps its riders as a packed list, which it did not look into. Removing and welding ask the same thing, so they now refuse a car with somebody else riding in it too. It also sees whoever sits on a placed bench.
+- Carried from older work of 2026-12-19, never run until now. Its check seated the guest as a passenger without the guest having asked for the seat, and the game puts such a one out again: mended in the check.
+
+**Verified.** Headless on the Mac, a host and a guest: `tools/troll.gd` with `--troll-undo=all`.
+- `UNDO: PASS`, 33 lines. On the code as it was each case that was run (all but the guest leaving) fails.
+- Six cases: the host's car with the guest driving, and riding; the host's crate in the guest's hands; the host's bench with the guest on it; the guest's own crate in the host's hands; the guest leaving the game from the seat. Each time the thing and the older one stay on both machines and the asker is told why; let go of, it goes.
+- Made fault: `--troll-break=undo` on the host fails 11 lines.
+- The hostile-guest check it lives beside still passes (`TROLL: PASS`). `LOAD fixed=311 roaming=77`.
+
+**The checks changed.** One new in the sweep, `troll_undo`. `troll` itself is as it was.
+
+**Not verified.** Windows, a window. Something welded to a car in use goes by its own entry and is not held back by the car. Three players.
+
+**Backlog.** Helping up binds open wounds, then the fire hose's walls and height.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -45,6 +45,7 @@ const STALL_MS := 500.0
 const ATTACKS := ["spawn", "teleport", "remove", "weld", "grab", "board", "drive", "fire", "homes", "misc", "look", "mark", "report", "types", "body"]
 const CRATE := "base:crate"
 const CAR := "base:sedan"
+const Seats := preload("res://core/seats.gd")
 
 var main: Node
 var failed := 0
@@ -59,6 +60,9 @@ var _last_us := 0
 var _stall_in := ""
 var _teleported := 0
 var _body_bad := 0
+var _undo_mode := ""
+var _hearing := false
+var _told := ""                     # the last line the game told this machine's player
 
 
 func _process(_delta: float) -> void:
@@ -80,9 +84,6 @@ func _physics_process(_delta: float) -> void:
 
 func run(m: Node) -> void:
 	main = m
-	if not multiplayer.is_server():
-		await _guest()
-		return
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--troll-break="):
 			var hole := arg.get_slice("=", 1)
@@ -90,6 +91,19 @@ func run(m: Node) -> void:
 				_stall_in = hole.get_slice(":", 1)
 			else:
 				Net.troll_hole = hole
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--troll-undo="):
+			_undo_mode = arg.get_slice("=", 1)
+	if _undo_mode != "":
+		if multiplayer.is_server():
+			await _undo_host()
+		else:
+			_ended = true
+			await _guest()
+		return
+	if not multiplayer.is_server():
+		await _guest()
+		return
 	# Inside the sweep's 300 s (tools/sweep.json): until Iteration 293 these were 440 and 420, so a break that slows
 	# every frame (drive: the host's place NaN, frames of a second) ran past the sweep's limit with its CHECK FAILs
 	# printed and no verdict, a TIMEOUT. A whole run takes 55 to 94 s on the Mac.
@@ -417,6 +431,11 @@ func _guest() -> void:
 @rpc("authority", "call_remote", "reliable")
 func guest_step(step: String) -> void:
 	_names = Net.shared.get("troll_things", {})
+	if _undo_mode != "":
+		var observation := await _undo_guest_step(step)
+		print("UNDO guest %s: %s" % [step, observation])
+		guest_says.rpc_id(1, step, observation)
+		return
 	var r: Dictionary = {}
 	match step:
 		"ready":
@@ -429,6 +448,198 @@ func guest_step(step: String) -> void:
 			r = await call("_" + step)
 	print("TROLL guest step %s: %s" % [step, r])
 	guest_says.rpc_id(1, step, r)
+
+
+## The same two copies, using ordinary boarding, holding and Undo. Start each with
+## --troll --troll-undo=all (or driver, passenger, held, bench or disconnect).
+func _undo_host() -> void:
+	get_tree().create_timer(270.0).timeout.connect(get_tree().quit.bind(2))
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	for rule in ["base:police", "base:traffic", "base:pedestrians"]:
+		Rules.set_value(rule, 0)
+	Hooks.on("player_told", func(info: Dictionary): _told = str(info.text))
+	for i in 480:
+		for p in main.players.get_children():
+			if p.peer_id != 1:
+				guest = p.peer_id
+		if guest != 0:
+			break
+		await _wait(0.25)
+	_check(guest != 0, "Undo owner is host 1, guest is %d" % guest)
+	if guest != 0:
+		var cases: Array = ["driver", "passenger", "held", "bench", "guests", "disconnect"] if _undo_mode == "all" else [_undo_mode]
+		for which: String in cases:
+			var on := true
+			if which == "guests":
+				on = await _undo_guests()
+			else:
+				on = await _undo_case(which)
+			if not on:
+				break
+	_ended = true
+	print("UNDO: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit(1 if failed else 0)
+
+
+func _undo_case(which: String) -> bool:
+	var property: String = {"held": "holder", "bench": "sitter", "driver": "driver"}.get(which, "passenger")
+	var release: String = {"holder": "drop", "sitter": "stand", "driver": "exit", "passenger": "unseat"}[property]
+	var id: String = {"held": CRATE, "bench": "base:bench"}.get(which, CAR)
+	var at: Vector3 = main.local_player().global_position
+	var older := _undo_spawn(CRATE, at + Vector3(5, 0, 0))
+	var target := _undo_spawn(id, at + Vector3(0, 0, 7))
+	var stale := _undo_spawn(CRATE, at + Vector3(-5, 0, 0))
+	if older == null or target == null or stale == null:
+		_check(false, "%s fixture created all three objects" % which)
+		return false
+	stale.queue_free()
+	var mine: Array = main.spawned_by[1]
+	var other: Node3D = main.players.get_node(str(guest))
+	var name_at := {"undo_target": str(target.name), "undo_older": str(older.name)}
+	Net.share("troll_things", name_at)
+	await _wait(0.6)
+	var beside: Vector3 = target.global_position + Vector3(1.6, 0.35, 0.0)
+	if which == "bench":
+		var place = main.seats.place("p:%s:0" % target.name)
+		if place is Transform3D:
+			beside = _on_ground(place.origin - place.basis.z * 0.7) + Vector3.UP * 0.2
+	other.teleport.rpc_id(guest, beside)
+	await _wait(0.6)
+	var boarded := await _ask("undo-" + property, 12.0)
+	var has_other: bool = boarded.get(property, 0) == guest and _undo_occupant(target, property) == guest
+	_check(has_other and int(target.get_meta("spawned_by")) == 1,
+		"%s fixture: host owns %s, guest uses it, both report %s" % [which, name_at["undo_target"], boarded])
+	if not has_other:
+		return false
+	_check(main.in_use_by_other(target, 1), "%s: in_use_by_other, which guards remove and weld as well, says so" % which)
+	_told = ""
+	main.request_undo()
+	await _wait(0.4)
+	var view := await _ask("undo-observe", 12.0)
+	var blocked: bool = is_instance_valid(target) and not target.is_queued_for_deletion() and mine == [older, target] \
+		and view.get(property, 0) == guest and view.get("older", false)
+	_check(blocked, "%s Undo blocked with occupied target and older entry still in order: %s, guest sees %s" % [which, mine, view])
+	_check(not _told.is_empty(), "%s: the owner is told why (%s)" % [which, _told])
+	if not blocked:
+		while not mine.is_empty():          # (what is left of this case, out of the way of the next)
+			main.request_undo()
+		await _wait(1.0)
+		return which != "disconnect"
+	if which == "disconnect":
+		await _ask("undo-disconnect", 12.0)
+		for i in 80:
+			if not main.players.has_node(str(guest)):
+				break
+			await _wait(0.1)
+	else:
+		await _ask("undo-" + release, 12.0)
+	var free := _undo_occupant(target, property) == 0
+	main.request_undo()
+	await _wait(0.3)
+	var removed := not is_instance_valid(target) and mine == [older]
+	if which != "disconnect":
+		view = await _ask("undo-observe", 12.0)
+		removed = removed and not view.is_empty() and not view.get("exists", true) and view.get("older", false)
+	_check(free and removed, "%s release: object is free and only its entry was undone" % which)
+	main.request_undo()
+	await _wait(0.2)
+	_check(mine.is_empty() and not is_instance_valid(older), "%s ordinary Undo removes the remaining empty object" % which)
+	return free and removed
+
+
+## The other way round: the guest's own crate, in the host's hands, and the guest's Undo.
+func _undo_guests() -> bool:
+	(main.players.get_node(str(guest)) as Node3D).teleport.rpc_id(guest, main.local_player().global_position + Vector3(0, 0.2, 3))
+	await _wait(0.6)
+	await _ask("undo-spawn", 12.0)
+	var theirs: Array = main.spawned_by.get(guest, [])
+	if theirs.is_empty():
+		_check(false, "guests: the guest spawned a crate")
+		return false
+	var crate = theirs.back()
+	Net.share("troll_things", {"undo_target": str(crate.name)})
+	await _wait(0.4)
+	crate.grab_begin()
+	var held: bool = int(crate.holder) == 1
+	var after := await _ask("undo-ask", 12.0)
+	_check(held and is_instance_valid(crate) and not crate.is_queued_for_deletion() and after.get("exists", false) and str(after.get("told", "")) != "",
+		"guests: the guest's Undo leaves its crate in the host's hands (held %s), and the guest is told why (%s)" % [held, after.get("told", "")])
+	if is_instance_valid(crate):
+		crate.grab_end(false)
+	await _wait(0.4)
+	after = await _ask("undo-ask", 12.0)
+	_check(not is_instance_valid(crate) and not after.get("exists", true), "guests: let go of, the guest's Undo takes it away")
+	return true
+
+
+func _undo_spawn(id: String, at: Vector3) -> Node3D:
+	var before: int = main.spawned_by.get(1, []).size()
+	main.request_spawn(id, Transform3D(Basis(), _on_ground(at) + Vector3.UP * 0.8))
+	var after: Array = main.spawned_by.get(1, [])
+	return after.back() if after.size() > before else null
+
+
+func _undo_occupant(node: Node, property: String) -> int:
+	if property == "sitter":
+		return Seats.sitter("p:%s:0" % node.name)
+	if property == "passenger":
+		for id: int in node.get("riders"):
+			if id != 0:
+				return id
+		return 0
+	return int(node.get("driver_id" if property == "driver" else property))
+
+
+func _undo_guest_step(step: String) -> Dictionary:
+	var target := _thing("undo_target")
+	if step == "undo-disconnect":
+		get_tree().create_timer(0.5).timeout.connect(get_tree().quit.bind(0))
+		return {"leaving": true}
+	if step == "undo-spawn":
+		main.request_spawn.rpc_id(1, CRATE, Transform3D(Basis(), main.local_player().global_position + Vector3(0, 0.6, 2)))
+	if step == "undo-ask":
+		if not _hearing:
+			_hearing = true
+			Hooks.on("player_told", func(info: Dictionary): _told = str(info.text))
+		_told = ""
+		main.request_undo.rpc_id(1)
+	if target != null:
+		match step:
+			"undo-driver":
+				main.local_player().pending_vehicle = target
+				target.request_enter.rpc_id(1)
+			"undo-passenger":
+				main.local_player().pending_ride = target      # (as the use key does: a seat not asked for is left at once)
+				target.request_ride.rpc_id(1, 0)
+			"undo-holder":
+				target.grab_begin.rpc_id(1)
+			"undo-sitter":
+				var local: Node = main.local_player()
+				for i in 8:
+					if local.can_sit():
+						break
+					await _wait(0.15)
+				local.sit("p:%s:0" % target.name)
+			"undo-exit":
+				target.request_exit.rpc_id(1)
+			"undo-unseat":
+				target.request_leave_seat.rpc_id(1)
+			"undo-drop":
+				target.grab_end.rpc_id(1, false)
+			"undo-stand":
+				main.local_player().unseat()
+	await _wait(0.6)
+	target = _thing("undo_target")
+	var seen := {"told": _told, "exists": target != null, "older": _thing("undo_older") != null}
+	if target != null:
+		if target.get("riders") is PackedInt32Array:
+			seen["driver"] = _undo_occupant(target, "driver")
+			seen["passenger"] = _undo_occupant(target, "passenger")
+		else:
+			seen["holder"] = _undo_occupant(target, "holder")
+			seen["sitter"] = _undo_occupant(target, "sitter")
+	return seen
 
 
 func _missing() -> String:
