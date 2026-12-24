@@ -75,27 +75,33 @@ def make_mats(include_lamp_and_sign=True):
 
 
 def add_pier(b, m, x_mid, in_water):
-    """Concrete pier at x = +/-35 m (in water, cutwaters) or x = +/-105 m (on bank), foot -32.80 m."""
+    """Concrete pier at x = +/-35 m (in water, flush cutwaters) or x = +/-105 m (on bank), foot -32.80 m."""
     z_half = 4.35
     cap_top = -9.18
     if in_water:
         wet_top = -23.50
         plinth_top = -18.20
-        b.box((x_mid, 0.5 * (PIER_FOOT + wet_top), 0.0), (3.80, wet_top - PIER_FOOT, 2.0 * z_half), m["concrete_wet"], solid=True)
-        b.box((x_mid, 0.5 * (wet_top + plinth_top), 0.0), (3.55, plinth_top - wet_top, 2.0 * (z_half - 0.10)), m["concrete_dark"], solid=True)
+        b.box((x_mid, 0.5 * (PIER_FOOT + wet_top), 0.0), (3.80, wet_top - PIER_FOOT, 2.0 * z_half), m["concrete_wet"])
+        b.box((x_mid, 0.5 * (wet_top + plinth_top), 0.0), (3.55, plinth_top - wet_top, 2.0 * (z_half - 0.10)), m["concrete_dark"])
+        b.hit((x_mid, 0.5 * (PIER_FOOT + plinth_top), 0.0), (3.80, plinth_top - PIER_FOOT, 2.0 * z_half))
         nose = z_half + 1.85
         for sz in (-1.0, 1.0):
-            zb = sz * (z_half - 0.14)
-            zp = sz * nose
-            pts = [(x_mid - 1.70, zb), (x_mid, zp), (x_mid + 1.70, zb)]
+            zb_wet = sz * z_half
+            pts_wet = [(x_mid - 1.70, zb_wet), (x_mid, sz * nose), (x_mid + 1.70, zb_wet)]
             if sz > 0:
-                pts = pts[::-1]
-            b.slab(pts, PIER_FOOT, wet_top, m["concrete_wet"], solid=True)
-            b.slab(pts, wet_top, plinth_top + 0.14, m["concrete_dark"], solid=True)
-        # Twin upper columns + shear tie + cap beam
+                pts_wet = pts_wet[::-1]
+            b.slab(pts_wet, PIER_FOOT, wet_top, m["concrete_wet"])
+
+            zb_dark = sz * (z_half - 0.10)
+            pts_dark = [(x_mid - 1.62, zb_dark), (x_mid, sz * (nose - 0.08)), (x_mid + 1.62, zb_dark)]
+            if sz > 0:
+                pts_dark = pts_dark[::-1]
+            b.slab(pts_dark, wet_top, plinth_top, m["concrete_dark"])
+            b.slab(pts_wet, PIER_FOOT, plinth_top, m["concrete_wet"], solid=True, seen=False)
+        # Twin upper columns + shear tie (strictly between column inner faces) + cap beam
         for sz in (-1.0, 1.0):
             b.box((x_mid, 0.5 * (plinth_top + cap_top - 0.90), sz * 2.75), (2.70, (cap_top - 0.90) - plinth_top, 2.15), m["concrete"], solid=True)
-        b.box((x_mid, -14.00, 0.0), (1.60, 1.10, 3.60), m["concrete_dark"], solid=True)
+        b.box((x_mid, -14.00, 0.0), (1.60, 1.10, 3.35), m["concrete_dark"], solid=True)
         b.box((x_mid, cap_top - 0.45, 0.0), (3.20, 0.90, 2.0 * z_half), m["concrete"], solid=True)
     else:
         # Bank pier at +/-105 m: twin columns from -32.80 m to deck-truss cap + stepped pedestal for approach girders
@@ -114,42 +120,47 @@ def add_approach_bent(b, m, x_mid):
     cap_top = -2.42
     for sz in (-1.0, 1.0):
         b.box((x_mid, 0.5 * (foot_y + cap_bot), sz * 2.65), (1.60, cap_bot - foot_y, 1.65), m["concrete"], solid=True)
-    b.box((x_mid, -10.80, 0.0), (1.10, 0.95, 3.80), m["concrete_dark"], solid=True)
+    b.box((x_mid, -10.80, 0.0), (1.10, 0.95, 3.65), m["concrete_dark"], solid=True)
     b.box((x_mid, 0.5 * (cap_bot + cap_top), 0.0), (1.95, cap_top - cap_bot, 2.0 * (ROAD_HALF + PARAPET_W)), m["concrete"], solid=True)
 
 
 def add_abutment(b, m, sign_x):
-    """Plain concrete abutment and wing walls at x = +/-150 m (strictly inside +/-150 m)."""
+    """Stepped concrete abutment and wing walls at x = +/-150 m (zero coplanar faces with edge beams or girders)."""
     foot_y = -11.80
-    xm = sign_x * (HALF_L - 2.60)
-    b.box((xm, 0.5 * (foot_y + SLAB_BOT), 0.0), (5.20, SLAB_BOT - foot_y, 2.0 * (ROAD_HALF + PARAPET_W)), m["concrete_dark"], solid=True)
-    wxm = sign_x * (HALF_L - 4.00)
+    seat_y = -2.42
+    xm_low = sign_x * (HALF_L - 2.60)
+    b.box((xm_low, 0.5 * (foot_y + seat_y), 0.0), (5.20, seat_y - foot_y, 2.0 * ROAD_HALF + 0.04), m["concrete_dark"])
+    xm_back = sign_x * (HALF_L - 2.20)
+    b.box((xm_back, 0.5 * (seat_y + SLAB_BOT), 0.0), (4.40, SLAB_BOT - seat_y, 2.0 * ROAD_HALF), m["concrete_dark"])
+    b.hit((xm_low, 0.5 * (foot_y + SLAB_BOT), 0.0), (5.20, SLAB_BOT - foot_y, 2.0 * ROAD_HALF + 0.04))
+    wxm = sign_x * (HALF_L - 4.01)
     for sz in (-1.0, 1.0):
-        wz = sz * (ROAD_HALF + 0.5 * PARAPET_W)
-        b.box((wxm, 0.5 * (foot_y + 0.00), wz), (8.00, -foot_y, PARAPET_W), m["concrete"], solid=True)
+        wz = sz * (ROAD_HALF + 0.02 + 0.5 * PARAPET_W)
+        b.box((wxm, 0.5 * (foot_y + 0.02 + -1.16), wz), (7.98, -1.16 - (foot_y + 0.02), PARAPET_W), m["concrete"], solid=True)
 
 
 def add_parapets_plaques_and_lamps(b, m):
-    """0.50 m edge beam, 0.84/1.14 m parapets, two 0.6 x 0.4 m date plaques, and four alternating pier lamps."""
+    """0.50 m edge beam, 0.84/1.14 m parapets matching solid, two 0.6 x 0.4 m date plaques, and four pier lamps."""
     end_len = 0.90
     body_span = 2.0 * (HALF_L - end_len)
     for sz in (-1.0, 1.0):
         ez = sz * (ROAD_HALF + 0.5 * PARAPET_W)
         b.box((0.0, -0.58, ez), (2.0 * HALF_L, 1.16, PARAPET_W), m["concrete_dark"])
-        b.hit((0.0, 0.62, ez), (2.0 * HALF_L, 1.24, PARAPET_W))
+        # Continuous solid matching the -1.16 m edge beam and +1.14 m visible steel railing top
+        b.hit((0.0, 0.5 * (-1.16 + RAIL_TOP), ez), (2.0 * HALF_L, RAIL_TOP - -1.16, PARAPET_W))
 
         b.box((0.0, 0.5 * PARAPET_H, ez), (body_span, PARAPET_H, PARAPET_W - 0.02), m["concrete"])
         b.box((0.0, RAIL_TOP - 0.035, ez), (body_span, 0.07, 0.10), m["rail_dark"])
         n_posts = 36
         for i in range(n_posts):
             px = -0.5 * body_span + (i + 0.5) * (body_span / n_posts)
-            b.box((px, 0.97, ez), (0.09, 0.26, 0.09), m["rail_dark"])
+            b.box((px, 0.955, ez), (0.09, 0.23, 0.09), m["rail_dark"])
 
         for sx in (-1.0, 1.0):
             xm = sx * (HALF_L - 0.5 * end_len)
             with_plaque = (sx < 0 and sz > 0) or (sx > 0 and sz < 0)
             if not with_plaque:
-                b.box((xm, 0.60, ez), (end_len, 1.20, PARAPET_W), m["concrete"])
+                b.box((xm, 0.60, ez), (end_len, 1.20, PARAPET_W), m["concrete"], solid=True)
             else:
                 b.box((xm, 0.20, ez), (end_len, 0.40, PARAPET_W), m["concrete"])
                 b.box((xm, 1.00, ez), (end_len, 0.40, PARAPET_W), m["concrete"])
@@ -157,6 +168,7 @@ def add_parapets_plaques_and_lamps(b, m):
                     b.box((xm + dx, 0.60, ez), (0.15, 0.40, PARAPET_W), m["concrete"])
                 inner_face = "back" if sz > 0 else "front"
                 b.box((xm, 0.60, ez), (0.60, 0.40, PARAPET_W), m["concrete"], faces={inner_face: m["sign_panel"]})
+                b.hit((xm, 0.60, ez), (end_len, 1.20, PARAPET_W))
 
     # One lamp on the parapet over each of the four piers, on alternate sides, face 6.36 m over road
     for lx, sz in ((-TRUSS_HALF, -1.0), (-WATER_PIER_X, 1.0), (WATER_PIER_X, -1.0), (TRUSS_HALF, 1.0)):
@@ -169,49 +181,60 @@ def add_parapets_plaques_and_lamps(b, m):
 
 
 def add_deck_truss_and_approaches(b, m):
-    """Continuous 210 m steel deck truss (three 70 m spans, 10 m panels, 8 m deep) + two 45 m girder approaches."""
-    # Continuous top and bottom chords across -105 .. +105 m
+    """Continuous 210 m solid steel deck truss (three 70 m spans, 10 m panels, 8 m deep) + two 45 m girder approaches."""
+    chord_h = 0.52
+    # Continuous top and bottom chords across -105 .. +105 m (all solid!)
     for sz in (-1.0, 1.0):
         tz = sz * TRUSS_Z
-        b.box((0.0, TRUSS_TOP_Y, tz), (2.0 * TRUSS_HALF, 0.52, 0.52), m["steel_slate"])
-        b.box((0.0, TRUSS_BOT_Y, tz), (2.0 * TRUSS_HALF, 0.52, 0.52), m["steel_slate"])
+        b.box((0.0, TRUSS_TOP_Y, tz), (2.0 * TRUSS_HALF, chord_h, chord_h), m["steel_slate"], solid=True)
+        b.box((0.0, TRUSS_BOT_Y, tz), (2.0 * TRUSS_HALF, chord_h, chord_h), m["steel_slate"], solid=True)
 
     xs = [-TRUSS_HALF + 10.0 * i for i in range(22)]   # 21 panels of 10 m
+    vert_bot = TRUSS_BOT_Y + 0.5 * chord_h
+    vert_top = TRUSS_TOP_Y - 0.5 * chord_h
+    sway_inner = 2.0 * (TRUSS_Z - 0.5 * chord_h)
     for idx, px in enumerate(xs):
         for sz in (-1.0, 1.0):
             tz = sz * TRUSS_Z
-            b.box((px, 0.5 * (TRUSS_BOT_Y + TRUSS_TOP_Y), tz), (0.44, TRUSS_TOP_Y - TRUSS_BOT_Y, 0.46), m["steel_slate"])
-        # Transverse floorbeams & lower sway struts every 20 m and at all four pier stations
-        if idx % 2 == 0 or abs(px) in (35.0, 105.0):
-            b.box((px, -0.84, 0.0), (0.40, 0.48, 2.0 * (ROAD_HALF + PARAPET_W - 0.04)), m["steel_dark"])
-            b.box((px, TRUSS_BOT_Y, 0.0), (0.36, 0.36, 2.0 * TRUSS_Z), m["steel_dark"])
+            b.box((px, 0.5 * (vert_bot + vert_top), tz), (0.44, vert_top - vert_bot, 0.46), m["steel_slate"], solid=True)
+        # Symmetric transverse floorbeams & lower sway struts every 20 m and at all four pier stations
+        if abs(px) in (5.0, 25.0, 35.0, 55.0, 75.0, 95.0, 105.0):
+            b.box((px, -0.84, 0.0), (0.40, 0.48, 2.0 * ROAD_HALF - 0.04), m["steel_dark"])
+            over_channel = abs(px) in (5.0, 25.0)
+            b.box((px, TRUSS_BOT_Y, 0.0), (0.36, 0.36, sway_inner), m["steel_dark"], solid=over_channel)
         if idx < 21:
             nx = xs[idx + 1]
             going_up = (idx % 2 == 0)
             ya = TRUSS_BOT_Y + 0.16 if going_up else TRUSS_TOP_Y - 0.16
             yb = TRUSS_TOP_Y - 0.16 if going_up else TRUSS_BOT_Y + 0.16
+            diag_w = 0.38 if (idx % 2 == 0) else 0.34
             for sz in (-1.0, 1.0):
-                b.beam((px, ya, sz * TRUSS_Z), (nx, yb, sz * TRUSS_Z), 0.38, 0.34, m["steel_dark"])
+                b.beam((px, ya, sz * TRUSS_Z), (nx, yb, sz * TRUSS_Z), diag_w, 0.34, m["steel_dark"], solid=True)
             if idx % 3 == 0:
                 s = 1.0 if idx % 2 == 0 else -1.0
-                b.beam((px, TRUSS_BOT_Y, -s * (TRUSS_Z - 0.22)), (nx, TRUSS_BOT_Y, s * (TRUSS_Z - 0.22)), 0.18, 0.14, m["steel_dark"])
+                b.beam((px + 0.25, TRUSS_BOT_Y, -s * (TRUSS_Z - 0.26)), (nx - 0.25, TRUSS_BOT_Y, s * (TRUSS_Z - 0.26)), 0.18, 0.14, m["steel_dark"])
 
-    # Two river navigation lamp faces under the middle span at x = 0, facing -Z and +Z
-    lamp_y = TRUSS_BOT_Y - 0.42   # -9.34 m (well above -12.10 m boat ceiling!)
-    b.box((0.0, lamp_y, -(TRUSS_Z + 0.12)), (0.48, 0.28, 0.24), m["steel_dark"], faces={"back": m["lamp"]})
-    b.box((0.0, lamp_y, (TRUSS_Z + 0.12)), (0.48, 0.28, 0.24), m["steel_dark"], faces={"front": m["lamp"]})
+    # Two river navigation lamp faces under the middle span at x = 0 with brackets embedded 10 cm into -9.18 m bottom chords
+    for sz, face_key in ((-1.0, "back"), (1.0, "front")):
+        lz = sz * (TRUSS_Z + 0.08)
+        b.box((0.0, -9.16, lz), (0.34, 0.16, 0.20), m["steel_dark"])
+        b.box((0.0, -9.35, lz), (0.48, 0.26, 0.24), m["steel_dark"], faces={face_key: m["lamp"]})
 
-    # Two 45 m approach steel plate-girder spans (-150..-105 and +105..+150, strictly <= -0.60 m)
+    # Two 45 m approach steel plate-girder spans (webs strictly between flanges, resting on stepped abutments, solid)
+    fl_h = 0.12
+    web_bot = -2.42 + fl_h   # -2.30 m
+    web_top = SLAB_BOT - fl_h  # -0.72 m
     for sign_x in (-1.0, 1.0):
-        x0, x1 = sorted((sign_x * TRUSS_HALF, sign_x * (HALF_L - 0.40)))
+        x0, x1 = sorted((sign_x * (TRUSS_HALF + 0.26), sign_x * (HALF_L - 4.40)))
         xm, span = 0.5 * (x0 + x1), x1 - x0
         for sz in (-1.0, 1.0):
             gz = sz * 2.75
-            b.box((xm, 0.5 * (-2.42 + SLAB_BOT), gz), (span, SLAB_BOT - -2.42, 0.20), m["steel_slate"])
-            b.box((xm, SLAB_BOT - 0.06, gz), (span, 0.12, 0.48), m["steel_dark"])
-            b.box((xm, -2.36, gz), (span, 0.12, 0.50), m["steel_dark"])
+            b.box((xm, 0.5 * (web_bot + web_top), gz), (span, web_top - web_bot, 0.20), m["steel_slate"])
+            b.box((xm, SLAB_BOT - 0.5 * fl_h, gz), (span, fl_h, 0.48), m["steel_dark"])
+            b.box((xm, -2.42 + 0.5 * fl_h, gz), (span, fl_h, 0.50), m["steel_dark"])
+            b.hit((xm, 0.5 * (-2.42 + SLAB_BOT), gz), (span, SLAB_BOT - -2.42, 0.50))
         for ax in (116.25, BENT_X, 138.75):
-            b.box((sign_x * ax, -1.50, 0.0), (0.20, 1.35, 5.50), m["steel_dark"])
+            b.box((sign_x * ax, -1.51, 0.0), (0.20, 1.36, 5.30), m["steel_dark"])
 
 
 def build_near():
@@ -232,10 +255,11 @@ def build_near():
     notes = (
         "300 m state steel deck-truss road bridge (45, 70, 70, 70 and 45 m) over Oxgate's big river, "
         "less the country road's 7.60 m deck and 0.60 m slab (ROAD_HALF = 3.80 m). Continuous 210 m "
-        "deck truss (10 m panels, 8.0 m deep) on two +/-35 m water piers (cutwaters) and two +/-105 m "
-        "bank piers (feet -32.8 m), two 45 m steel girder approaches with +/-127.5 m concrete bents, "
-        "+/-150 m abutments, 0.84/1.14 m parapets on 0.50 m edge beams, four alternating pier lamps "
-        "(face 6.36 m), two midspan river lamps, and two blank 0.6 x 0.4 m date plaques."
+        "solid deck truss (10 m panels, 8.0 m deep) on two +/-35 m water piers (flush cutwaters) and "
+        "two +/-105 m bank piers (feet -32.8 m), two 45 m solid steel girder approaches with +/-127.5 m "
+        "concrete bents, +/-150 m stepped abutments, 0.84/1.14 m parapets matching solid on 0.50 m edge "
+        "beams, four alternating pier lamps (face 6.36 m), two chord-bracketed midspan river lamps, and "
+        "two blank 0.6 x 0.4 m date plaques."
     )
     rec = oc.export(NAME, [b.seen, b.solid], notes=notes)
     check_near_invariants(b, rec)
@@ -253,30 +277,30 @@ def build_far():
     for sz in (-1.0, 1.0):
         bf.box((0.0, -0.02, sz * (ROAD_HALF + 0.5 * PARAPET_W)), (2.0 * HALF_L, 2.32, PARAPET_W), m["concrete"])
     for sx in (-1.0, 1.0):
-        bf.box((sx * 127.5, -1.51, 0.0), (45.0, 1.82, 5.80), m["steel_slate"])
+        bf.box((sx * 125.3, -1.51, 0.0), (40.6, 1.82, 5.80), m["steel_slate"])
 
-    # 210 m deck-truss silhouette: 2 top chords + 2 bottom chords + 6 diagonals + 4 pier cross-frames (14 boxes = 168 tris)
+    # 210 m deck-truss silhouette: 2 bottom chords + 12 symmetric V-truss diagonals + 4 pier cross-frames (18 boxes = 216 tris)
     for sz in (-1.0, 1.0):
         tz = sz * TRUSS_Z
-        bf.box((0.0, TRUSS_TOP_Y, tz), (210.0, 0.56, 0.56), m["steel_slate"])
         bf.box((0.0, TRUSS_BOT_Y, tz), (210.0, 0.56, 0.56), m["steel_slate"])
-        for x0, x1 in ((-105.0, -35.0), (-35.0, 35.0), (35.0, 105.0)):
-            bf.beam((x0, TRUSS_BOT_Y, tz), (x1, TRUSS_TOP_Y, tz), 0.48, 0.44, m["steel_dark"])
+        for x0, xm, x1 in ((-105.0, -70.0, -35.0), (-35.0, 0.0, 35.0), (35.0, 70.0, 105.0)):
+            bf.beam((x0, TRUSS_BOT_Y, tz), (xm, TRUSS_TOP_Y, tz), 0.48, 0.44, m["steel_dark"])
+            bf.beam((xm, TRUSS_TOP_Y, tz), (x1, TRUSS_BOT_Y, tz), 0.48, 0.44, m["steel_dark"])
     for px in (-105.0, -35.0, 35.0, 105.0):
         bf.box((px, -4.92, 0.0), (0.56, 8.00, 2.0 * TRUSS_Z + 0.56), m["steel_slate"])
 
-    # 4 piers + 2 approach bents + 2 abutments (8 boxes = 96 tris) -> total = 48 + 168 + 96 = 312 tris (<= 360)
+    # 4 piers + 2 approach bents + 2 abutments (8 boxes = 96 tris) -> total = 48 + 216 + 96 = 360 tris (<= 360)
     for px in (-105.0, -35.0, 35.0, 105.0):
         bf.box((px, 0.5 * (PIER_FOOT + -9.18), 0.0), (3.50, -9.18 - PIER_FOOT, 8.60), m["concrete"])
     for bx in (-BENT_X, BENT_X):
         bf.box((bx, 0.5 * (-18.60 + -2.42), 0.0), (1.80, -2.42 - -18.60, 7.00), m["concrete"])
     for sx in (-1.0, 1.0):
-        bf.box((sx * (HALF_L - 2.60), 0.5 * (-11.80 + SLAB_BOT), 0.0), (5.20, SLAB_BOT - -11.80, 2.0 * (ROAD_HALF + PARAPET_W)), m["concrete_dark"])
+        bf.box((sx * (HALF_L - 2.60), 0.5 * (-11.80 + SLAB_BOT), 0.0), (5.20, SLAB_BOT - -11.80, 2.0 * ROAD_HALF), m["concrete_dark"])
 
     rec = oc.export(
         NAME + "_far",
         [bf.seen],
-        notes="Far LOD of kit_bridge_road_300: same origin, 210 m deck truss, four piers and approach bents, no solid, no lamps.",
+        notes="Far LOD of kit_bridge_road_300: same origin, 210 m symmetric V-truss deck spans, four piers and approach bents, no solid, no lamps.",
     )
     assert rec["triangles"] <= 360, "far triangles %d > 360" % rec["triangles"]
     pictures(NAME + "_far", None)
@@ -288,7 +312,7 @@ def check_near_invariants(b, rec):
     solid_t = rec["parts"][1]["triangles"]
     roles_n = len(rec["roles"])
     assert seen_t <= 3700, "seen triangles %d > 3700" % seen_t
-    assert solid_t <= 1550, "solid triangles %d > 1550" % solid_t
+    assert solid_t <= 1750, "solid triangles %d > 1750" % solid_t
     assert roles_n <= 13, "roles %d > 13" % roles_n
     for v in b.seen.mesh.vertices:
         gx, gy, gz = v.co.x, v.co.z, -v.co.y
