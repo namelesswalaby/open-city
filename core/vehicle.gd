@@ -667,8 +667,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	# "cabin_at": how far forward of the middle the cabin sits (a pickup's is well forward).
 	_add_box(cabin_size, Vector3(0, body_at + body_size.y + cabin_size.y * 0.5, float(def.get("cabin_at", -0.2))), roof_color if def.has("roof_color") or def.has("cabin_color") else color.darkened(0.45), true, figure == null)
 	# "solid": more boxes to bump into, for shapes two boxes cannot make (the walls of a load bed):
-	# [{"size": [x, y, z], "pos": [x, y, z]}], measured like the model, front towards +Z.
+	# [{"size": [x, y, z], "pos": [x, y, z]}], measured like the model, front towards +Z. With "round": true
+	# it is a bar with round sides and ends, lying along z, as thick as it is wide: what a helicopter stands on.
 	for extra in def.get("solid", []):
+		if extra.get("round", false):
+			_add_bar(_v3(extra.get("size"), Vector3.ONE * 0.2), _v3(extra.get("pos"), Vector3.ZERO))
+			continue
 		_add_box(_v3(extra.get("size"), Vector3.ONE * 0.2), _v3(extra.get("pos"), Vector3.ZERO), color, true, figure == null)
 	for pn in def.get("panels", []):      # (seen, not bumped into: windows, doors; see doors_open)
 		if not pn is Dictionary:
@@ -2269,6 +2273,19 @@ func _chamfer(def: Dictionary) -> Vector2:
 	if c is Array and c.size() >= 2:
 		return Vector2(float(c[0]), float(c[1]))
 	return Vector2(minf(0.2, body_size.y * 0.45), 0.8)
+
+
+## A "solid" with "round": true. A square skid that came to a roof was now and then pushed down through it, not up
+## (2 landings in 61 on one flat roof; tools/heli_land.gd, "skids"); a round one never was.
+func _add_bar(size: Vector3, at: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var bar := CapsuleShape3D.new()
+	bar.radius = size.x * 0.5
+	bar.height = maxf(size.z, size.x)
+	cs.shape = bar
+	cs.position = at
+	cs.rotation.x = PI * 0.5
+	add_child(cs)
 
 
 func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool = true, chamfer := Vector2.ZERO, both_ends := true) -> void:
