@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bl0vm032ad5qj"
+uid="uid://dyranjbq2rmqe"
 path="res://.godot/imported/damhead_water_office.glb-f4d0d1973c4086e2816041aceea31314.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

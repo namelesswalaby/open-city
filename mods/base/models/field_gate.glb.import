@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cftjkek1ov73"
+uid="uid://cos7sye2cji5"
 path="res://.godot/imported/field_gate.glb-a5cc96e6cae92a2616d8e18a75a2cbb9.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

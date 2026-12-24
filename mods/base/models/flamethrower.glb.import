@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b63l8kh5484hn"
+uid="uid://bcshl0vl7wx"
 path="res://.godot/imported/flamethrower.glb-be4a53f28e29501ac3f4e5adf4b5357c.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

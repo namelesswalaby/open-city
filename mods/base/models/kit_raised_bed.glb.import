@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bf4lhyo8e35sx"
+uid="uid://cpy51jhkso2r3"
 path="res://.godot/imported/kit_raised_bed.glb-5168464ac1a0058c62e026c984481fd0.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

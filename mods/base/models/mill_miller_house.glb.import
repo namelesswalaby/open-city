@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dxxemtoorxij3"
+uid="uid://e8k1osh3bddt"
 path="res://.godot/imported/mill_miller_house.glb-26b9d2ab6becbe83d1be55722c92f240.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

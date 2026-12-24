@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://drohkov5svjhs"
+uid="uid://yfpmey0u6mr5"
 path="res://.godot/imported/damhead_boardwalk_hotel.glb-e9091e195cb1faf8240684365e713995.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

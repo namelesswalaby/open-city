@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://di8lxhjp2sn0c"
+uid="uid://cbtc03opjxjfl"
 path="res://.godot/imported/kit_branches_lockers.glb-560a4f4bc298aff0b18a626444367752.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

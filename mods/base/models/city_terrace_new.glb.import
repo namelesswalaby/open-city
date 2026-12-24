@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dx1lp30ohacif"
+uid="uid://bj4s4i52eq6yx"
 path="res://.godot/imported/city_terrace_new.glb-00ab7b21fec4336e4cfbdbaadd7fc9d4.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bnkfn4s6dgco0"
+uid="uid://dyl5hy5ip4syv"
 path="res://.godot/imported/damhead_arts_hall.glb-a06ff6b60dd50524122440b66c16600b.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bypxqstm8w8gg"
+uid="uid://cuqc0ndddnd44"
 path="res://.godot/imported/branches_private.glb-9c0ee93a0064cf02ca36dcc2dd4dae9c.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

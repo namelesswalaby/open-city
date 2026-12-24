@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://kruh04snebyg"
+uid="uid://bx1q6e53j58tb"
 path="res://.godot/imported/kit_deck_parapet.glb-2f898eea926abd591cf9da53299ff3cf.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

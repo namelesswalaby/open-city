@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d2cbdps64kfps"
+uid="uid://c0w5g2c67f2f6"
 path="res://.godot/imported/kit_backyard_wide_b.glb-402cf2298dba73858cf1ad3e922cf050.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

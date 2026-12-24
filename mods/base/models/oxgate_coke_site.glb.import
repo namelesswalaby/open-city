@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://n8xwm4yr1twd"
+uid="uid://dsibx6brlk6d8"
 path="res://.godot/imported/oxgate_coke_site.glb-40206fa576ba0d46138b0f9709a48f7a.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

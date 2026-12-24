@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://hyroe23j0oc4"
+uid="uid://dxleixlglsnhw"
 path="res://.godot/imported/city_fronts_72_old.glb-99dc15f9d66de0d87d716be3000a94d0.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cxox43nhtuqfx"
+uid="uid://yl3l5sf2uqk6"
 path="res://.godot/imported/city_library_new.glb-a6665a8295c25ece29b0b46bdaf7b6ee.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

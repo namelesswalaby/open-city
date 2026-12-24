@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cstes7juvqf8h"
+uid="uid://bcm13qs537esx"
 path="res://.godot/imported/damhead_medical_office.glb-c7a9a1eb8f65d89405ffe7250ba77a78.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

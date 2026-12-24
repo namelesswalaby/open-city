@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bpkbueirfvhpr"
+uid="uid://b4yucw17ur5cd"
 path="res://.godot/imported/kit_blast_edge.glb-3c53f6054db581ccda1285c547dce015.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

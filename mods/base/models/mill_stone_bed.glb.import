@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://qx2p6u5dpmjb"
+uid="uid://dbrhwv8bbnbl1"
 path="res://.godot/imported/mill_stone_bed.glb-84f000ea7b3686ad6c3cf61acb57ad8a.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

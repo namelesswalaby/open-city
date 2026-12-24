@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c0psmg5pevcat"
+uid="uid://bef2gxwil2qlr"
 path="res://.godot/imported/kit_boat_ramp.glb-916e4f1342549339aa15e016ae52a395.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

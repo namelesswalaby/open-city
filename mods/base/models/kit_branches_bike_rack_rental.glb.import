@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dp60cmgdyawqt"
+uid="uid://ddd8gwwptmupy"
 path="res://.godot/imported/kit_branches_bike_rack_rental.glb-53f9c4b56da0ffa31b687b60cf364766.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

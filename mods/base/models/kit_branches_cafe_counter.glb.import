@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dooudfj870edg"
+uid="uid://8hyer3ae4c0p"
 path="res://.godot/imported/kit_branches_cafe_counter.glb-ce160917ebb0ff1dbd2e24b60b042cc8.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

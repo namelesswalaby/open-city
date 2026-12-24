@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://carg8sitckuuv"
+uid="uid://c8ja8v7hoylkf"
 path="res://.godot/imported/kit_porch_rocker.glb-20c6549bc01251772db5b31bf99761d4.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

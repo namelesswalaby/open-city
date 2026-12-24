@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bmofxbuq8jliy"
+uid="uid://d0aas3lo0glp6"
 path="res://.godot/imported/kit_branches_ticket_desk.glb-dc7b7a6e9c28364b7ec8cf0c73c52f6e.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bh82vk1xvutdx"
+uid="uid://bgox4wdhqjmle"
 path="res://.godot/imported/mill_hardware.glb-80df4d199dbf6753aed254e1f59c95ca.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

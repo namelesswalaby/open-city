@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://h0jp174eucki"
+uid="uid://cr2anxjv5swen"
 path="res://.godot/imported/branches_masonry_w.glb-6fe0e4c500672cde6dbcb784cb25076b.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://do715vvwpuy7t"
+uid="uid://d2dfknyg52p47"
 path="res://.godot/imported/kit_carnival_booths.glb-722a79b16d09d0a0bf57d8a9d1a5b0f8.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

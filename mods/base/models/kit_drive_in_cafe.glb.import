@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://yrv1do2rqtgw"
+uid="uid://bmv0yvq0pxi4d"
 path="res://.godot/imported/kit_drive_in_cafe.glb-5845f1922889b71dc4094f96531e2c05.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

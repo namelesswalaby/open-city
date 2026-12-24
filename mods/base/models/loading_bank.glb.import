@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dlf4mx01b1vyc"
+uid="uid://c5uqsgwcu11rb"
 path="res://.godot/imported/loading_bank.glb-0cff173439d344f3bc60624dbf940645.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

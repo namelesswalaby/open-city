@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://4s0nq12bms0i"
+uid="uid://d014qiu51utoq"
 path="res://.godot/imported/damhead_marina_clubhouse.glb-f25ac07fd36981004708d80c8f53c9b4.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

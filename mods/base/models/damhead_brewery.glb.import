@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://l4ladicbhy7s"
+uid="uid://c7ou5oeiajqv6"
 path="res://.godot/imported/damhead_brewery.glb-4d46906571839bbc959f3cbb4dd9cc70.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

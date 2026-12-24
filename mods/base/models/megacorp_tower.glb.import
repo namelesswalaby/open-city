@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cjnvyhjib0b1y"
+uid="uid://7ywdr4bgeo5o"
 path="res://.godot/imported/megacorp_tower.glb-b2e671ed6d082016e11be300d36a1394.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

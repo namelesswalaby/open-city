@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cfh74i7tu0w5j"
+uid="uid://ba81bdx6qfriv"
 path="res://.godot/imported/damhead_market_chalets.glb-2e65664c280c5b881afa8e3eba7ede21.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

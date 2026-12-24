@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://hgiwta8pfgtp"
+uid="uid://b3d01ajokv77"
 path="res://.godot/imported/damhead_camp_cabin.glb-bd74844a22bfddf13241a0f0ca017340.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

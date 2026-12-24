@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cmyal2eiypr2j"
+uid="uid://go7jj4yir7r6"
 path="res://.godot/imported/damhead_canteen.glb-4677ae900c5daf9c7bf3c564e946980b.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b4p6powi6qad"
+uid="uid://y1m5io2ws7nm"
 path="res://.godot/imported/damhead_outlet.glb-3618e2fec4a65c3d545d66f0eef2442e.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

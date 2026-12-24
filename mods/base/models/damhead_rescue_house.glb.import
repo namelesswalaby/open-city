@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://clvyud0ueqtex"
+uid="uid://tc621hytq1wg"
 path="res://.godot/imported/damhead_rescue_house.glb-e65c7caa7f10ea09b2ad2ac97103928d.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

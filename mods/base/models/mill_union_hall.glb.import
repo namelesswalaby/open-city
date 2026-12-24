@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cctdmr2o6mu48"
+uid="uid://dmwquagjd66ls"
 path="res://.godot/imported/mill_union_hall.glb-0adf6fb216bbddb5ec49f46133c636a3.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

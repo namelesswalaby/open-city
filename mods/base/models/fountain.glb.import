@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://tmaa0t3ugid1"
+uid="uid://biiyj2787ji2o"
 path="res://.godot/imported/fountain.glb-b89f963c9435e52fb0d9f7e06b62421d.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

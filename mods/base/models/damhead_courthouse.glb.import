@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cyh7j8jtimwgn"
+uid="uid://dmbjqllhqxh26"
 path="res://.godot/imported/damhead_courthouse.glb-ffb584e99c9887c49e7922deb5cffa5e.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

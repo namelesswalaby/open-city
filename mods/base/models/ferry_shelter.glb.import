@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bfg74dpegwwcv"
+uid="uid://ddeb2hkqhbqlj"
 path="res://.godot/imported/ferry_shelter.glb-3cb229d317afe4618bf23cc3a969ee08.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

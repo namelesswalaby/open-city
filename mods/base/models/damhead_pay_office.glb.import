@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ewkt6axgwhde"
+uid="uid://dmdbxqfte6cfv"
 path="res://.godot/imported/damhead_pay_office.glb-a6bc6e67e8f1b53e36baa05bb24c0e24.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

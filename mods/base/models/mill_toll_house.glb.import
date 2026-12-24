@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ccofwyyajg44u"
+uid="uid://cu25omh0yktf0"
 path="res://.godot/imported/mill_toll_house.glb-8fb87aecab2a672d71808f554a6465f3.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

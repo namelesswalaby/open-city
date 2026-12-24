@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dr8sq8lefhltg"
+uid="uid://iefuvlw55v0f"
 path="res://.godot/imported/kit_clearance_bar.glb-f4847f9035f4ca53f4a4d71e9c56beec.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

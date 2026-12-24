@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c01ypbnjb6lm"
+uid="uid://bdf4itde4v888"
 path="res://.godot/imported/mill_grain_barn.glb-b45757ca14d71078652c06429de7fca1.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

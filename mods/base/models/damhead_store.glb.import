@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d1jiixubcrank"
+uid="uid://bjrjo8g54jyqv"
 path="res://.godot/imported/damhead_store.glb-bad2f5d63354d0a9f97ef71fb62f5050.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

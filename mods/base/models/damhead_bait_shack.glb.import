@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bccvahdp3yxin"
+uid="uid://c5q280brh0yfd"
 path="res://.godot/imported/damhead_bait_shack.glb-0fa7c75acbdd032714cf5c7d461e83e9.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

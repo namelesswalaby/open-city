@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bdak67ar6c34u"
+uid="uid://btnmsnlmi0une"
 path="res://.godot/imported/kit_pond_weir.glb-3e006574c004c85b690df7499c042292.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

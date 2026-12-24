@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://hb66fm4k4yyo"
+uid="uid://cv3msj0o6ga7m"
 path="res://.godot/imported/kit_lot_bollard.glb-80091eca1ec3c7ed82f06bd88bf6278d.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

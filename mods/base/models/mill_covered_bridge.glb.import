@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dmoyfrq710125"
+uid="uid://bs87jtwtwt3rb"
 path="res://.godot/imported/mill_covered_bridge.glb-d433796c775a4f4ff4c7b5261896439b.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

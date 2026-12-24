@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://30elo5kpyff3"
+uid="uid://1tgmiric4uer"
 path="res://.godot/imported/motel_office.glb-aab4d11d9175177a5b6df3020fe7de39.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

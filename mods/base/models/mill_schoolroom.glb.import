@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c0ydx6diusuyr"
+uid="uid://dls3ivuo2pihq"
 path="res://.godot/imported/mill_schoolroom.glb-d1afd906943204891792ce145b6b9b0d.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

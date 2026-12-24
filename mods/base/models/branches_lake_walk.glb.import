@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://3dh8vsf6jrrq"
+uid="uid://dj8i7rsvqofwc"
 path="res://.godot/imported/branches_lake_walk.glb-7505f52af41772a6664c9828b5cba420.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://nsic7mkaog5t"
+uid="uid://qrvpqg0d1cc4"
 path="res://.godot/imported/mill_smithy.glb-b571e0f4be240df6d38f4f94ebf38f4f.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

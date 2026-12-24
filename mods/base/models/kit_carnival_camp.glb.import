@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://duhbg2yuq76im"
+uid="uid://dgaqxjarwxrki"
 path="res://.godot/imported/kit_carnival_camp.glb-4c503b9d17ab86f5eb0c554672229eba.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

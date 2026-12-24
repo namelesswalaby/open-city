@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cnk3osq2ludmj"
+uid="uid://b2qnbiowrci28"
 path="res://.godot/imported/megacorp_billboard.glb-bb9270d9b3b81d94d26e40256cf1c35a.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

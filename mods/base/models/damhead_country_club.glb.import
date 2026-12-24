@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cd16p62u1rsfs"
+uid="uid://dbvo1jpu6v1v6"
 path="res://.godot/imported/damhead_country_club.glb-41eb74ca342ddbf605f80ebc1c3fbcea.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

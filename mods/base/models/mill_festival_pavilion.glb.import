@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://csxaom0qvx6uv"
+uid="uid://cfqw3o01je2qr"
 path="res://.godot/imported/mill_festival_pavilion.glb-0e095fee6689ffd774a8d9e6a9b7ce2a.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

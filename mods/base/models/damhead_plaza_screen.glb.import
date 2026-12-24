@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dn0ksbnwhkp1t"
+uid="uid://c6q5w46acid6v"
 path="res://.godot/imported/damhead_plaza_screen.glb-a5febbc4e129695c78142b3a9f286d6f.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bsbslnmf6jo44"
+uid="uid://bdrct3el0a4d5"
 path="res://.godot/imported/kit_branches_housing_desk.glb-4176b8b789acf8aa2dfd48b9328b2981.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0
