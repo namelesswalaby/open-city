@@ -87027,6 +87027,21 @@ faces and the small gaps.
 
 **Not checked.** The figures themselves against a ship or a train in the game; how the bridges look.
 
+
+## Iteration 1078 (2026-12-23 21:30): A check that every part a model's record names is in the model (red on main: 6 records)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** New `tools/check_model_parts.py` reads each `art/data/*.json` record and the built `.glb` it names (the glTF JSON chunk, no Blender) and fails when a part the record names is no node or mesh of the model, a part's role is no material of the model, or a marker is no node. Emmett's ruling (E): the model is the truth, and `roles` is the build's palette by design (29 names for a bank trolley that uses 4), so a record that lists "glass" with no glass material is not a failure: its count is printed on a line of its own, unjudged. Added: the catalog line and a non-core `check_model_parts` entry in `tools/sweep.json` (break `--break=part`). Records and models are not mended.
+
+**Verified.** On main (`86bc8370f`): `CHECK_MODEL_PARTS: FAIL (6 records)` of 1432 looked at, none without a model; the unjudged line says 90 records list glass with no glass material (`oxgate_gullys` among them). No record names a missing part or marker. `--break=part` (a fake part name in memory) adds `airliner.json: part no_such_part_here` and makes it 7 records. `check_contributing`: PASS.
+
+**The six, so they are not lost** (waiting until Oxgate is done): `branches_cafe`, `branches_care`, `branches_classroom`, `branches_inside_a`, `branches_inside_b` and `branches_market` each name a furniture part (CafeFurniture, ClinicFurniture, SchoolFurniture, GardenFurniture, FamilyFurniture, MarketFurniture) whose roles are not materials of the model.
+
+**Not verified.** The sweep's own run of the new entry.
+
+**Backlog**, after this:
+- The six Branches records, after Oxgate; the makers read the model's materials, not `roles` (the edge maker first).
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
