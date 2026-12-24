@@ -1,5 +1,5 @@
 {
-  "_about": "Foley (card S01): the sounds of things meeting things, read by core/foley.gd. A mod's sounds/foley.json is laid over this key by key (as movement/steps.json is). Files are from this mod's folder; any number of takes, one picked at random. Every one plays on the 'Foley' bus. 'most' is how many of these may sound at once: a new one past it drops the oldest. 'impact' is a round meeting a surface: the surface is found as a footstep's is (core/footsteps.gd), plus 'glass' (a node or a prop named in 'glass_names', or made of glass), 'car' (a vehicle's body) and 'body' (a person); a round that meets a hard surface ('hard') at under 'ricochet_deg' degrees from it plays a ricochet instead. 'per_shot' caps the impacts one shot sounds (a shotgun's pellets); every one is counted all the same. 'reach' and 'unit_size' are metres, as a step's.",
+  "_about": "Foley (card S01): the sounds of things meeting things, read by core/foley.gd. A mod's sounds/foley.json is laid over this key by key (as movement/steps.json is). Files are from this mod's folder; any number of takes, one picked at random. Every one plays on the 'Foley' bus. 'most' is how many of these may sound at once: a new one past it drops the oldest. 'impact' is a round meeting a surface: the surface is found as a footstep's is (core/footsteps.gd), plus 'glass' (a node or a prop named in 'glass_names', or made of glass), 'car' (a vehicle's body) and 'body' (a person); a round that meets a hard surface ('hard') at under 'ricochet_deg' degrees from it plays a ricochet instead. 'per_shot' caps the impacts one shot sounds (a shotgun's pellets); every one is counted all the same. 'car' is a body getting into or out of a vehicle whose file has 'doors' within 'near' metres: the door opens, and shuts 'close_after' seconds later; getting in to drive a car that was not running, 'engine_start' plays as it shuts. 'reach' and 'unit_size' are metres, as a step's.",
   "most": 12,
   "impact": {
     "gain_db": -6.0,
@@ -27,5 +27,19 @@
       "car": {"files": ["sounds/impacts/impact_car_1.wav", "sounds/impacts/impact_car_2.wav", "sounds/impacts/impact_car_3.wav"]},
       "body": {"files": ["sounds/impacts/impact_body_1.wav", "sounds/impacts/impact_body_2.wav", "sounds/impacts/impact_body_3.wav"]}
     }
+  },
+  "car": {
+    "gain_db": -6.0,
+    "open_gain_db": -2.0,
+    "close_gain_db": 0.0,
+    "engine_start_gain_db": -2.0,
+    "close_after": 0.55,
+    "near": 6.0,
+    "reach": 40.0,
+    "unit_size": 3.0,
+    "pitch": [0.96, 1.04],
+    "open": ["sounds/car_door_open.wav"],
+    "close": ["sounds/car_door_close.wav"],
+    "engine_start": ["sounds/engine_start.wav"]
   }
 }

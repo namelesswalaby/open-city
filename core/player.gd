@@ -563,6 +563,7 @@ func _physics_process(delta: float) -> void:
 	_foot_step(delta)
 	if in_car != _car_state_applied:
 		_car_state_applied = in_car
+		preload("res://core/foley.gd").car(_main, self, in_car)      # the car's door, and its engine starting (card S01), on every machine
 		body_mesh.visible = not in_car and not (is_local and first_person)      # (your own body is never drawn over your own eyes: it used to come back when you got out)
 		# In a car the body touches nothing. It is switched off by layer, not by disabling the
 		# shape, and switched back on a few frames after getting out: a body that jumps a long

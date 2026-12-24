@@ -86185,6 +86185,29 @@ with the oldest file gone (neither stricter nor looser). L15 is as it was.
 
 **Backlog.** Card S01, still to do, in its order: 2 car doors and the engine start; 3 building doors (front, garage and Gully's glass pair open and close; a locked home's door rattles when a player tries it); 4 the weapon in hand (draw, holster, a casing after each shot, and `weapons/swing.wav` as every swing starts, with the weapon's own sound only when the swing meets something; no reload exists, so no `reload.wav`); 5 bodies meeting the ground (ragdolls, limp and downed bodies, people going down, severed limbs at a lower gain from the data; the player's own `land.wav` stays). Each group lands on its own.
 
+## Windows 761 (2026-12-23 19:46): Getting into a car, its door opens and shuts and the engine starts
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.940 (the next build after Windows 760's; if another build lands first, the next free one is taken at landing).
+
+**Not for landing until its checks have run.** Written after tonight's 19:40 stop on new copies of the game, so nothing below has been run, not even a parse check.
+
+**What a player gets.** Getting into a vehicle that has doors (one whose file has "doors": the sedan, pickup, van, bus, police cars and the rest), its door opens, then shuts about half a second later. Getting in to drive a car that was not already running, its engine starts as the door shuts, before the engine loop that already exists. Getting out, the door opens and shuts, and nothing new plays for the engine, which the game already stops. Every machine plays it when it sees a player's `in_car` change, so nothing new is sent. This is card S01, group 2 of 5.
+
+**What changed.**
+- `core/foley.gd`: `car()` finds the nearest vehicle with doors within 6 m of the body, plays the door opening, and after "close_after" seconds the door shutting, then the engine start if the body is now its driver. Bikes, boats and aircraft have no "doors" in their files and stay silent. A helicopter is left out because its engine has its own key (item 240).
+- `core/player.gd`: one line where `in_car` changes (the block every machine runs) calls `core/foley.gd`. This file is in the Mac's lane.
+- `mods/base/sounds/foley.json`: a "car" section holding the gains, the delay before the door shuts (0.55 s), the reach (6 m) and the takes. `mods/base/sounds/car_door_open.wav`, `car_door_close.wav` and `engine_start.wav` are made by `tools/make_foley_sounds.py`: mono, 44.1 kHz, 16-bit, RMS -18.0, -19.4 and -18.0 dBFS.
+- `tools/foley.gd`: group FOLEY_CAR. C1: the takes load. C2: getting in to drive a sedan counts one door opening, one door shutting and one engine start. C3: getting out counts one door opening and one door shutting, and no engine start. `--foley-break=car` must fail it.
+- `tools/sounds.py`: the three files go in the "one-shot: hit" kind.
+
+**Verified.** Nothing ran. Only the maker was run: the three files' levels above are its own figures.
+
+**Not verified.** The parse check, the load check, `FOLEY_CAR` and its failing break, and `SOUNDS` (`docs/sounds.md` is not rewritten for these three files) are all owed. Nothing has been heard by ear. On another machine, the engine start depends on the car's driver having reached that machine by the time the door shuts; that is untested. A player who is already in a car when a guest joins may play a door on the guest's machine as it joins; that is untested too. A door torn off a car (card: "plays the crash that exists") is not hooked yet. A door that comes off in a crash already plays the crash, but one shot off plays nothing. Reported, not built.
+
+**Backlog.** S01 groups 3 to 5, as Windows 760 lists them, then the owed runs for this group and the next ones.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

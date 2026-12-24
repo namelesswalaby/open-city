@@ -22,6 +22,7 @@ static var dropped := 0            # voices cut short to keep under "most"
 static var _voices: Array = []
 static var _rng := RandomNumberGenerator.new()
 static var off := OS.get_cmdline_user_args().has("--foley-break=impact")   # the check's own fault: rounds meet surfaces in silence, uncounted (tools/foley.gd must FAIL)
+static var off_car := OS.get_cmdline_user_args().has("--foley-break=car")  # (the same for a car's doors and its engine)
 
 
 ## foley.json, every mod's laid over the base's, key by key; each file named from its own mod's folder.
@@ -191,3 +192,55 @@ static func surface_of(main: Node, thing: Node, at: Vector3) -> String:
 		return "glass"                          # a building's painted pane (core/windows.gd)
 	var s := Footsteps.surface_of(main, thing, at)
 	return s
+
+
+# --- A car's door and its engine -----------------------------------------------------------------
+
+## Every machine, as a body gets into a vehicle or out of one (core/player.gd, when `in_car` changes):
+## the door opens, and "close_after" seconds later it shuts. A vehicle with no doors (its file has no
+## "doors": a bike, a boat, an aircraft) makes neither. Getting in to drive a car that was not running,
+## its engine starts as the door shuts. Getting out plays nothing of the engine's.
+static func car(main: Node, body: Node3D, getting_in: bool) -> void:
+	if off_car or main == null or body == null or not body.is_inside_tree():
+		return
+	var c: Dictionary = conf().get("car", {})
+	var v := car_near(body, float(c.get("near", 6.0)))
+	if v == null:
+		return
+	var was_running := int(v.get("driver_id")) != 0 and int(v.get("driver_id")) != int(body.get("peer_id")) or v.get("autopilot") == true
+	count("car_door_open")
+	play(main, c.get("_open", []), body.global_position, float(c.get("gain_db", -6.0)) + float(c.get("open_gain_db", 0.0)), c)
+	var may_start := getting_in and not was_running
+	main.get_tree().create_timer(float(c.get("close_after", 0.55))).timeout.connect(func(): _car_shut(main, v, body, may_start))
+
+
+static func _car_shut(main: Node, v, body, may_start: bool) -> void:      # (v, body untyped: either may be gone by now)
+	if main == null or not main.is_inside_tree() or not is_instance_valid(v):
+		return
+	var c: Dictionary = conf().get("car", {})
+	var at: Vector3 = body.global_position if is_instance_valid(body) else v.global_position
+	count("car_door_close")
+	play(main, c.get("_close", []), at, float(c.get("gain_db", -6.0)) + float(c.get("close_gain_db", 0.0)), c)
+	if not may_start or not is_instance_valid(body) or int(v.get("driver_id")) != int(body.get("peer_id")):
+		return
+	if v.get("wrecked") == true or v.get("flooded") == true or (v.get("fly") is Dictionary and (v.get("fly") as Dictionary).has("rotor")):
+		return                # (a helicopter's engine is its own key, item 240)
+	count("engine_start")
+	play(main, c.get("_engine_start", []), v.global_position, float(c.get("gain_db", -6.0)) + float(c.get("engine_start_gain_db", 0.0)), c)
+
+
+## The nearest vehicle with doors within `near` metres of `body` (null if none).
+static func car_near(body: Node3D, near: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := near
+	for v in body.get_tree().get_nodes_in_group("vehicles"):
+		if not (v is Node3D) or not (v as Node3D).is_inside_tree():
+			continue
+		var doors = v.get("doors")
+		if not (doors is Dictionary) or (doors as Dictionary).is_empty():
+			continue
+		var d := (v as Node3D).global_position.distance_to(body.global_position)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
