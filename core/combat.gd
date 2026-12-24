@@ -171,6 +171,7 @@ var bodies: Dictionary = {}        # host: peer id -> pain, wound bleeding, bloo
 var _caps_sent: Dictionary = {}    # host: the last "body" shared (peer -> [pace share, hands share, downed])
 var helps := 0                     # host: players helped up by another (for the checks)
 var _bleed: Dictionary = {}        # peer id -> health lost per second
+var _open_bleed: Dictionary = {}   # ...and the share of it from what is laid open, which whoever helps them up binds
 var _bled_by: Dictionary = {}      # peer id -> who to blame if they bleed out
 var _bleed_wait := 0.0
 var _cuts: Dictionary = {}         # peer id -> [health lost per second, the time it stops, who did it]: a cut from a weapon that "bleeds"
@@ -398,6 +399,7 @@ func _whole_again(peer: int) -> void:
 	_wear.erase(peer)
 	bodies.erase(peer)
 	_bleed.erase(peer)
+	_open_bleed.erase(peer)
 	_bled_by.erase(peer)
 	_cuts.erase(peer)
 	if lost.has(peer):
@@ -467,6 +469,8 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 				Hooks.emit("limb_severed", {"id": peer, "part": part_name, "by": by})
 		if r["bleed"] > 0.0:
 			_bleed[peer] = float(_bleed.get(peer, 0.0)) + float(r["bleed"])
+			var limb: float = float(p.figure.def["parts"].get(str(r["severed"]), {}).get("bleed", 0.0)) if str(r["severed"]) != "" else 0.0
+			_open_bleed[peer] = float(_open_bleed.get(peer, 0.0)) + maxf(0.0, float(r["bleed"]) - limb)      # (as a person's: core/npc.gd hurt)
 			_bled_by[peer] = by
 		if r["fatal"]:
 			amount = float(health[peer])
@@ -502,6 +506,7 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 		_dead[peer] = _now() + float(Rules.get_value("base:respawn_time", 3.0))
 		_asked.erase(peer)
 		_bleed.erase(peer)
+		_open_bleed.erase(peer)
 		_cuts.erase(peer)
 		for e in main.entities.get_children():      # let go of everything
 			if e is Prop and e.holder == peer:
@@ -956,6 +961,14 @@ func _body_step(step: float) -> void:
 		if by_them != 0 and float(s["help"]) >= float(d.get("help_secs", 2.0)):
 			health[peer] = maxf(float(health[peer]), BodyHealth.help_up(s))
 			helps += 1
+			if not BodyHealth.unbound:             # (what is laid open and what is cut is bound; a stump goes on: core/npc.gd help_up)
+				_cuts.erase(peer)
+				var stump := float(_bleed.get(peer, 0.0)) - float(_open_bleed.get(peer, 0.0))
+				_open_bleed.erase(peer)
+				if stump > 0.01:
+					_bleed[peer] = stump
+				else:
+					_bleed.erase(peer)
 			Hooks.emit("player_helped_up", {"id": peer, "by": by_them})
 		elif bool(s.get("stand_requested", false)) and float(s["down_for"]) >= float(d.get("least_secs", 6.0)):
 			# No free HP or regrown limbs. Get ordinary wound clotting moving again.
