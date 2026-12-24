@@ -190,6 +190,8 @@ func run(m: Node) -> void:
 		await _walk_up(FACE_AT)
 	elif "--oxwater-only=mouth" in args:
 		await _mouth_swimmer()
+	elif "--oxwater-only=sump" in args:
+		await _sump()
 	elif not "--oxwater-only=ground" in args:
 		await _boat()
 		await _swimmers()
@@ -1146,6 +1148,88 @@ func _mouth_swimmer() -> void:
 		"swam" if got["swam"] else "NOT swimming", got["text"]])
 
 
+
+# ---- the Sump (Stanehollow's pit): a swimmer put in at four places round it gets out on their feet inside 60 s (Emmett's play fault, Windows 31fec2dde) ----
+const SUMP_STARTS := [Vector2(7842, 5600), Vector2(7831, 5639), Vector2(7544, 5598), Vector2(7829, 5589)]      # (east, south, west, north: the checker's)
+const SUMP_MIDDLE := Vector2(7690, 5600)
+
+## The waterline places of the Sump whose bank is gentler than 27.5 degrees across the waterline (a place where a swimmer can walk out): [dry place, direction up the bank].
+func _sump_beaches() -> Array:
+	var out: Array = []
+	var x := 7520.0
+	while x <= 7860.0:
+		var z := 5470.0
+		while z <= 5720.0:
+			var water: float = float(city.water_at(x, z))
+			var hd := _h(x, z)
+			if hd >= water and not (_sump_wet(x, z)):
+				for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+					var q: Vector2 = Vector2(x, z) + d * 2.0
+					var q2: Vector2 = Vector2(x, z) + d * 4.0
+					if _sump_wet(q.x, q.y) and _sump_wet(q2.x, q2.y):
+						var slope := maxf(absf(hd - _h(q.x, q.y)), absf(_h(q.x, q.y) - _h(q2.x, q2.y))) / 2.0
+						if rad_to_deg(atan(slope)) < 27.5:
+							out.append([Vector2(x, z), -d])
+			z += 2.0
+		x += 2.0
+	return out
+
+
+func _sump_wet(x: float, z: float) -> bool:
+	return _h(x, z) < float(city.water_at(x, z)) and city.water_at(x, z) >= 36.5
+
+
+func _sump_swim(start: Vector2, target: Vector2, limit: float) -> Dictionary:
+	var water: float = float(city.water_at(start.x, start.y))
+	var s: Dictionary = Movement.conf()["swim"]
+	var way := (target - start).normalized()
+	await _put(Vector3(start.x, water - float(s["float"]), start.y), Vector3(way.x, 0, way.y))
+	await _wait(1.0)
+	var swam: bool = me.stance == "swim"
+	Input.action_press("move_fwd")
+	var t := 0.0
+	while t < limit:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		var here := Vector2(me.global_position.x, me.global_position.z)
+		if here.distance_to(target) > 2.0:
+			var to := (target - here).normalized()
+			me.rotation.y = atan2(-to.x, -to.y)
+		if me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0:
+			break
+	Input.action_release("move_fwd")
+	var end := Vector2(me.global_position.x, me.global_position.z)
+	var ok: bool = swam and me.stance == "" and me.is_on_floor() and _h(end.x, end.y) > water + 1.0
+	return {"ok": ok, "t": t, "text": "%s after %.0f s at (%.0f, %.0f), %.1f m over the water" % ["out on its feet" if ok else "STILL IN ('%s')" % me.stance, t, end.x, end.y, _h(end.x, end.y) - water]}
+
+
+func _sump() -> void:
+	var beaches := _sump_beaches()
+	var outs: Array = []
+	var good := 0
+	for named: Vector2 in SUMP_STARTS:
+		# 6 m or more off the bank, in water 2 m deep or more: from the named place towards the middle
+		var start := named
+		var water: float = float(city.water_at(named.x, named.y))
+		var d := 0.0
+		while d < 120.0 and (water - _h(start.x, start.y) < 2.0 or named.distance_to(start) < 6.0):
+			d += 2.0
+			start = named + (SUMP_MIDDLE - named).normalized() * d
+		if beaches.is_empty():
+			outs.append("(%.0f, %.0f): the Sump has no bank gentler than 27.5 degrees to walk out by" % [named.x, named.y])
+			print("OXWATER W6s %s" % outs[-1])
+			continue
+		var best: Array = beaches[0]
+		for b: Array in beaches:
+			if start.distance_to(b[0]) < start.distance_to(best[0]):
+				best = b
+		var target: Vector2 = best[0] + best[1] * 12.0
+		var got := await _sump_swim(start, target, 60.0)
+		good += int(got["ok"])
+		outs.append("from (%.0f, %.0f) %.0f m from its bank, %.0f m to the nearest walk-out at (%.0f, %.0f): %s" % [start.x, start.y, start.distance_to(named), start.distance_to(best[0]), best[0].x, best[0].y, got["text"]])
+		print("OXWATER W6s %s" % outs[-1])
+	_say(good == SUMP_STARTS.size(), "W6s the Sump: swimmers out on their feet inside 60 s at %d of %d places (%d walk-out places of the bank): %s" % [good, SUMP_STARTS.size(), beaches.size(), "; ".join(outs)])
+
 # ---- W7: up the steepest bank -------------------------------------------------------------------------------------------
 func _walk_up(at: Vector2) -> void:
 	var best := 0
@@ -1402,7 +1486,7 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	var args := OS.get_cmdline_user_args()
-	var want := 9 if "--oxwater-only=ground" in args else (10 if "--oxwater-only=car" in args or "--oxwater-only=west" in args or "--oxwater-only=mouth" in args or "--oxwater-only=face" in args else 17)
+	var want := 9 if "--oxwater-only=ground" in args else (10 if "--oxwater-only=car" in args or "--oxwater-only=west" in args or "--oxwater-only=mouth" in args or "--oxwater-only=face" in args or "--oxwater-only=sump" in args else 17)
 	print("OXGATE_WATER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)
