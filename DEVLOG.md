@@ -90105,7 +90105,7 @@ On the host the very long steps are gone, but as many steps of 12 ms or more are
 **Mends since the groups were written** (each found by a run): the car door's two variables typed (`was_running`, `may_start`: it did not parse, Mark); its and the casing's timers hold weak references, typed `WeakRef`, so a car freed before its door shuts no longer errors "Lambda capture ... was freed" (seen with a guest in --hands, Mark); the guest's half of the check counts only the host's swings for it (it counted the host's earlier test swings too); a fall's speeds and its 1.5 s gap run on the game's physics clock, not the wall's (a busy PC heard one 6 m drop onto asphalt twice); `tools/foley.gd` quits 1 when a group fails (it quit 0); the 21 new takes are credited (`tools/sound_files.py`).
 
 **Verified.**
-- This tree (main 856c168e3 with the branch squashed on, on the Windows PC): the load check LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f83f87efb7); `--host --foley` FOLEY_FALL: PASS (run 8fc024a257); and its made fault FOLEY_FALL: FAIL (4) (run 37875ba14e, made fault --foley-break=fall).
+- This tree (main 04319a8fb with the branch squashed on (this commit), on the Windows PC): the load check LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dcc84f821c); `--host --foley` FOLEY_FALL: PASS (run 093808f796); and its made fault FOLEY_FALL: FAIL (4) (run 982d2fbea2, made fault --foley-break=fall).
 
 **Earlier runs, on other trees** (their own records, not this landing's; no verdict is claimed for them here):
 - On the PC, main a63d3ac91 with the branch on it, before the last three mends: the load check, `--host --foley` and each `--foley-break` (car, door, weapon, fall, each failing its own group), host and guest (`--foley-guest` and `--join`; the guest counted 12 of 12 impacts and the host's bat as 2 swings and 1 hit), `--hands` with a guest ("Lambda capture" 0 times), the credits check and `tools/sounds.py` (370 files, 389 named, 0 faults). Logs: `.test/manager/s01/` on the PC.
@@ -90115,7 +90115,6 @@ On the host the very long steps are gone, but as many steps of 12 ms or more are
 **Not verified.** Heard by ear: nothing (walaby's ear, when he records). A guest's own blow is shown from the guest's own guess of where it ended, so that guest may hear a hit where the others hear a swing (written down, not covered). The combat checks beyond --hands.
 
 **Version.** 0.1.1024
-
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
