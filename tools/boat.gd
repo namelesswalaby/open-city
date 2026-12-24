@@ -4,6 +4,7 @@ extends Node
 ##     -- --join=127.0.0.1 --boat --port=24611        (the guest does what the host tells it)
 ##     -- --host --boat --boat-alone                  the host's checks only (the guest's fail)
 ##     -- --host --boat --boat-break                  the water lifts nothing: it must sink, and FAIL
+##     -- --host --boat --boat-alone --keep-perimeter  the map edge's beam left on: it draws the boat out of the water, and FAIL
 ## In the map's own sea (found as tools/swim.gd finds it). Checks:
 ##   B1 asked for from the spawn menu while standing on land, it is put on the nearest water deep enough
 ##   B2 left alone it floats at its "draft": its bottom that far under the surface, level, still
@@ -48,6 +49,10 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
+	# The deep water it finds on the city's own map is past the map's south edge (z 750), and since Iteration 1079 the perimeter's beam draws a boat
+	# back from there, up out of the water. What the beam does is tools/perimeter.gd's to check. --keep-perimeter leaves it on: FAIL.
+	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
+		Rules.set_value("base:perimeter", false)
 	Hooks.on("entity_spawned", func(info): _spawned.append(info["entity"]))
 	var def: Dictionary = Mods.defs.get(ID, {})
 	if def.is_empty() or not def.get("boat") is Dictionary:
