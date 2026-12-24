@@ -263,7 +263,7 @@ func run(m: Node) -> void:
 		failed.append("%d verdicts given, %d expected" % [said, VERDICTS])
 	print("WAYTRAFFIC %s took %.0f s (%.0f s of game time)" % [_town_name(), (Time.get_ticks_msec() - began) / 1000.0, clock])
 	print("WAYTRAFFIC: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
-	get_tree().quit()
+	get_tree().quit(0 if failed.is_empty() else 1)
 
 
 func _physics_process(delta: float) -> void:

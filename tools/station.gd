@@ -58,7 +58,7 @@ func run(m: Node) -> void:
 	var lines = city.ways.lines if city.ways != null and city.ways.lines != null else null
 	if lines == null:
 		print("STATION: FAIL (no lines on this map: run with --map=base:region)")
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 	if OS.get_cmdline_user_args().has("--station-break=fit"):
 		lines._made = false
@@ -78,7 +78,7 @@ func run(m: Node) -> void:
 			s = st
 	if s.is_empty():
 		print("STATION: FAIL (no station %s on the map's lines)" % NAME)
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 	var xf: Transform3D = s["xf"]
 	var k: Vector2i = s["k"]

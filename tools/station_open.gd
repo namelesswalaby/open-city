@@ -33,7 +33,7 @@ func run(m: Node) -> void:
 	var lines = city.ways.lines if city.ways != null and city.ways.lines != null else null
 	if lines == null:
 		print("STATION_OPEN: FAIL (no lines on this map: run with --map=base:region)")
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 	var args := OS.get_cmdline_user_args()
 	lines._make(city.cell_size)

@@ -110,7 +110,7 @@ func _host() -> void:
 	var bad := _host_failed + maxi(_guest_failed, 0)
 	print("HANDPLAY host: the guest's verdicts %d, %d failed; the host's own %d failed" % [_guest_steps, _guest_failed, _host_failed])
 	print("HANDPLAY: %s" % ("PASS" if bad == 0 and _guest_failed >= 0 and _guest_steps >= _steps_wanted() else "FAIL (%d)" % bad))
-	_quit(0)
+	_quit(0 if bad == 0 and _guest_failed >= 0 and _guest_steps >= _steps_wanted() else 1)
 
 
 func _steps_wanted() -> int:
