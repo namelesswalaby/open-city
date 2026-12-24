@@ -87482,6 +87482,25 @@ touches at the most; that they are all the ground's is the likely cause, not yet
 **Not verified.** Windows; the sound, by ear. The picture is this Mac's; a look is judged on the Windows PC.
 
 **Backlog.** The touch not heard; the mod's material sound; then the bin (B02), which was waiting on this; then B03.
+## Iteration 1096 (2026-12-23 22:53): the corner map's land no longer spills one dot into the square beside it (corrects Iteration 924's painted map); the lake's check looks at every 2 m
+
+*Written by Claudia, on the Mac.*
+
+Version 0.1.973.
+
+**What was wrong.** `core/map_view.gd` painted a block's whole 100 m square as land with `_fill`, which rounds outward to whole dots (about 5 m). A square's land therefore spilled one dot into the square beside it, and where that neighbour was water the water was painted over as land. The lake's old W4m looks every 25 m inside the water's outline and could not see it. A new look at every 2 m over the whole water band found it: 51 wet places in a strip at the smaller arm's south walls (first (-2104, 8050), last (-2072, 8054)) and 59 more at x -4000 to -3000, z 9000 to 10000 (the deepest 107 m inside the lake's line, at (-3048, 9852)), 110 in all. This corrects Iteration 924's painted map by name: that is where the outward rounding came in.
+
+**What changed.** One word, `core/map_view.gd` line 304: a block's whole square is filled with `_fill_near` (to the nearest dot), so squares side by side share an edge. The lake's check, `tools/oxgate_water.gd`, gains W4m fine: every 2 m of ground over 749 cells of the water band (1,872,500 places) against the painted map, both ways, leaving out the painting's own edge (the same rule as W4m). A made fault, `--oxwater-badtile`, paints a dry 4 m tile at (-3578, 9776) as water. Ground's wanted verdict count is 7 (one more, for the new check); the pass still needs every verdict ok, so that is unchanged in strictness. The lake's check is stricter by the new look: 1,872,500 places against 6,720.
+
+**Verified** (`--oxwater --oxwater-only=ground --map=base:region`, through the queue, on this tree):
+- On main as it stood, the fine check: `FAIL: W4m fine: ... 749 cells of the water band (1872500 places; 5325 left out as the painting's own edge): 110 wet places painted as land (the last at (-3048, 9852)), 0 dry places painted as water`; `OXGATE_WATER_GAME: FAIL`.
+- With the mend: `W4m fine: ... (1872500 places; 5303 left out as the painting's own edge): 0 wet places painted as land, 0 dry places painted as water`; the old W4m 0 and 0 over 6720 wet places; `OXGATE_WATER_GAME: PASS`.
+- With the mend and `--oxwater-badtile`: `FAIL: ... 0 wet places painted as land, 15 dry places painted as water (the last at (-3576, 9780))`.
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** The open-country fill for all-land squares (`_fill` at line 261) rounds the same way and is unchanged and untested: the fine check passes over the whole band, which showed no case there. Why the arm's strip stopped at x -2072 while the water goes on to about -2062 is unexplained. On screen, on Windows, a guest. Codex's review is owed after Saturday's reset.
+
+**Backlog.** The line-261 fill; the strip's end at x -2072; the check over the map beyond the lake's band.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
