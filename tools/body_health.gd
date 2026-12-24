@@ -58,6 +58,10 @@ func run(m: Node, mode: String = "") -> void:
 	me.velocity = Vector3.ZERO
 	await _wait(0.5)
 
+	if mode == "officers":
+		await _officer_numbers()
+		main.quit_quietly()
+		return
 	if mode == "rescue":
 		Rules.set_value("base:respawn_on_click", false)
 		await _rescue_numbers()
@@ -283,6 +287,65 @@ func _rescue_numbers() -> void:
 			await _wait(0.5)
 		me.global_position = Vector3(0, FLOOR + 1.0, 40)
 	print("BODYHEALTH: MEASURED")
+
+
+## --bodyhealth=officers: no verdict, only numbers. An officer shot down with the real shotgun, their partner 1.2 m off:
+## does the partner stay and help, with the shooter standing there, with the shooter gone, and after a quiet wound?
+func _officer_numbers() -> void:
+	BodyHealth.conf()
+	var downed: Dictionary = People.body["downed"]
+	for secs in [2.0, 1.0]:
+		People.body["downed"] = downed.duplicate()
+		People.body["downed"]["help_secs"] = secs
+		for how in ["shooter stays", "shooter gone", "quiet wound"]:
+			for dist: float in [2.0, 3.9]:
+				for i in 3:
+					await _officer_row(secs, how, dist)
+	People.body["downed"] = downed
+	print("BODYHEALTH: MEASURED")
+
+
+func _officer_row(secs: float, how: String, dist: float) -> void:
+	var pair: Array = []
+	for x in [0.0, 1.2]:
+		var where := Vector3(x, FLOOR + 0.95, 0)
+		var o: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), where), "path": [where], "transient": true})
+		o.set_meta("police_unit", true)
+		pair.append(o)
+	main.combat.heal(1)
+	main.combat.health[1] = 100000.0
+	me.global_position = Vector3(0, FLOOR + 0.05, dist)
+	me.velocity = Vector3.ZERO
+	await _wait(0.5)
+	var victim: Node3D = pair[0]
+	var partner: Node3D = pair[1]
+	var had: float = victim.health
+	var hips: Vector3 = victim.figure.parts["hips"].global_position
+	if how == "quiet wound":
+		_pellets(victim, "hips", 6)
+	else:
+		main.combat.shoot("base:shotgun", me.global_position + Vector3.UP * me.shot_height(), hips, 1, [me.get_rid()])
+	if how != "shooter stays":
+		me.global_position = Vector3(0, FLOOR + 0.05, 140)
+	var left: float = victim.health
+	var state := "dead at once" if victim.dead else (("open" if not victim.figure.opened.is_empty() else "down") if victim.downed else "standing")
+	var t := 0.0
+	var end := ""
+	var log := ""
+	var last := ""
+	while t < 14.0 and end == "" and state in ["open", "down"]:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var now := "gone" if not is_instance_valid(partner) else ("down" if partner.downed or partner.dead else ("helping" if partner._helping != null else ("scared" if partner.scared > 0.0 else ("angry" if partner.angry > 0.0 else "idle"))))
+		if now != last:
+			log += " %s at %.1f s," % [now, t]
+			last = now
+		if not is_instance_valid(victim) or victim.dead:
+			end = "died"
+		elif victim.helped > 0:
+			end = "helped up"
+	print("OFFICERS help %.1f s, %s, %.1f m: %.0f of %.0f left%s, %s, %s after %.2f s; the partner (nerve %.2f):%s" % [secs, how, dist, left, had, " (off: %s)" % victim.lost if is_instance_valid(victim) and victim.lost != "" else "", state, end if end != "" else "neither", t, partner.nerve if is_instance_valid(partner) else 0.0, log])
+	await _clear(pair)
 
 
 func _rescue_row(what: String, part_name: String, dist: float, friends: bool, with: Dictionary) -> void:
