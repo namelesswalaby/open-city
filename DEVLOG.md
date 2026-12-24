@@ -86036,6 +86036,33 @@ Nothing was wrong with the ground. The walls stand on their bank by design, and 
 
 **Backlog.** The same for a player helped up by another. The fire hose's walls and height.
 
+## Iteration 1044 (2026-12-23 19:33): The roofs of Oxgate's batch house and college hall hold you where they are drawn
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.935
+
+**What a player now sees.** On the glass works' batch house you stand on the roof as it is drawn, out to its edge. Before, your feet sank 32 cm into it, and its outer 30 cm held nothing: a step onto the lip was a fall of 9.9 m. On the college's main hall the air duct and the three vents on the roof stop you. Before, you walked through them.
+
+**What was wrong.** Two reds of `landsolid`. In both models a part of the roof was drawn and never given a solid.
+- `oxgate_glass_76_85`: 52 m2 "low", 13 points in one line. It is not a floor you fall through: it is the roof slab's lip along the east wall, 30 cm wide and 26 m long, 9.92 m over the ground. Each point counts for 4 m2. The slab was drawn at 9.92 m over a solid that ended at 9.60 m, at the wall.
+- `oxgate_college_d4`: 8 m2, two points on the hall roof's air duct, 0.60 m over the solid roof.
+
+**What changed.** `art/oxgate_glass_batch_house.py`: the roof slab is solid. The painted model takes its solid from there. `art/oxgate_college_main_hall.py`: the duct is solid, and the three vents beside it, which had the same fault and which the check's grid had missed (E). Three models rebuilt in Blender: the batch house, its painted one, the main hall.
+
+**Verified.**
+- The same scripts, unchanged, first gave main's three models back byte for byte. After the change each model's drawn meshes, materials and pictures are the same as main's, part by part. Only the solid differs: 12 triangles more on the batch house, 48 on the hall.
+- `landsolid` on the two blocks, before and after on the same main: the batch house FAIL (13 points) then PASS (0 of 2395), the hall FAIL (5 points, 2 of them together) then PASS (3 lone points, which the check counts and does not fail).
+- In the game OXGATE_WORKS_WEST_WALK PASS (77 s) and OXGATE_COLLEGE PASS (80 s), no ERROR line.
+- The makers OXGATE_WORKS_WEST PASS (19 squares; all 14 made faults FAIL) and OXGATE_COLLEGE_BLOCKS PASS (all 5 made faults FAIL), and every scene they write is the committed one.
+- The load check on this main: `LOAD fixed=311 roaming=76`, no ERROR, exit 0.
+
+**Checks changed.** None. A note on the check: it takes the outermost row of its grid as a place people walk in from, and here that row lies on the batch house's own roof, which reaches 17 m past its square. So it asks about a roof nobody walks to. It found a real fault that way, so it stays.
+
+**Not verified.** On screen, on Windows, a guest, a landing on either roof by helicopter. The whole map's `landsolid` (the sweep runs it). The runs above were on main as it was at 18:52; the load check is on the main this landed on.
+
+**Backlog.** The painted batch house cannot be rebuilt from main alone: its script asks for `oc_works.py`, `oc_civic.py` and a `beam` in `oc_shape.py`, which are on `ready/oxgate-painted-models` and not on main. It was rebuilt with the libraries of the commit that first made it (bffbba6a2). The three other painted glass works models ask for the same files.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

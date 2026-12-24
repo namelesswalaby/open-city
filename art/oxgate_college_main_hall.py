@@ -606,9 +606,9 @@ def inside(b):
 
 def roofs(b):
     b.box((-30.0, ROOF + 0.7, -2.0), (3.4, 1.4, 2.4), "concrete", solid=True)      # the air handler, 1981
-    b.box((-26.8, ROOF + 0.35, -2.0), (3.2, 0.5, 0.8), "concrete")
+    b.box((-26.8, ROOF + 0.35, -2.0), (3.2, 0.5, 0.8), "concrete", solid=True)      # its duct
     for x, z in ((2.0, -3.0), (5.0, 4.6), (19.6, -5.4)):
-        b.box((x, ROOF + 0.5, z), (0.5, 1.0, 0.5), "iron")
+        b.box((x, ROOF + 0.5, z), (0.5, 1.0, 0.5), "iron", solid=True)
     b.gable((13.0, ROOF + 0.35, 1.0), (7.0, 2.6), 0.9, "glass", ends="steel_sash")   # the skylight over the corridor
     b.box((13.0, ROOF + 0.17, 1.0), (7.2, 0.36, 2.8), "limestone", solid=True)
     b.box((33.0, AR + 1.2, 0.0), (4.2, 1.6, 3.0), "bronze", solid=True)

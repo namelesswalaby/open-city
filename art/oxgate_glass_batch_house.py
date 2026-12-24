@@ -47,7 +47,7 @@ def build():
 
     # --- 1. Concrete Mixing House Base (0..9.60 m, clear above 5.0..9.3 m collar!) & Three Tall Steel Batch Bins ---
     b.box((0.0, 4.55, -15.0), (36.0, 10.10, 26.0), m["concrete"], solid=True)
-    b.box((0.0, 9.75, -15.0), (36.6, 0.34, 26.6), m["steel_dark"])
+    b.box((0.0, 9.75, -15.0), (36.6, 0.34, 26.6), m["steel_dark"], solid=True)      # the roof you stand on, out to its lip
     # Three tall steel batch silos in an E-W row (sand, soda ash, lime) rising from y = 9.60 to y = 27.6 m!
     bin_specs = [
         (-11.2, m["bin_sand"]),
