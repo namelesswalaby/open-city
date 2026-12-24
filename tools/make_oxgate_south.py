@@ -888,7 +888,8 @@ def check():
     if BREAK == "lane":
         laid[1]["run"][0][0] += 12.0
     if BREAK == "grass":
-        laid[3]["run"] = laid[3]["run"][:-3]
+        w = next(w for w in laid[2:] if on_map(w) and len(w["run"]) > 4)     # (a lane the check below looks at: one that is not on the map yet is passed over)
+        w["run"] = w["run"][:-3]
     dirt = [w for y in laid for w in strip([tuple(p) for p in y["run"]] + ([tuple(y["run"][0])] if y.get("closed") else []), DIRT_CLEAR)]
     rows, made = {}, {}
     for k, s in S.items():
