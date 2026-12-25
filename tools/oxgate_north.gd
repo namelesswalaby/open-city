@@ -162,6 +162,11 @@ func run() -> void:
 					continue
 				for s in mi.mesh.get_surface_count():
 					var m := mi.get_surface_override_material(s)
+					# a room behind the glass is lit only from a list of its goods; with none the game leaves it dark (core/blocks/night_glass.gd)
+					if NightGlass._is_inside(mi, n) and (NightGlass.painted(model).get("lit", {}) as Dictionary).get("rooms", []).is_empty():
+						if m is ShaderMaterial and m.get_shader_parameter("lit_mask") != null:
+							dark.append(model + " (a room lit with no list)")
+						continue
 					if m is ShaderMaterial and m.get_shader_parameter("lit_mask") != null:
 						shine += 1
 					elif m is ShaderMaterial and m.get_shader_parameter("image") != null:
