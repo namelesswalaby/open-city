@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_park_shelter.glb" id="kit_park_shelter"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_park_shelter_painted.glb" id="kit_park_shelter_painted"]
 
 [node name="oxgate_flats_flint_0" type="Node3D"]
 script = ExtResource("block")
@@ -14,7 +14,7 @@ metadata/_about = "One block of Oxgate's river flats (docs/towns/oxgate.md, deta
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Shelter" parent="Buildings" instance=ExtResource("kit_park_shelter")]
+[node name="Shelter" parent="Buildings" instance=ExtResource("kit_park_shelter_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.0, 0, -26.0)
 metadata/pad = "shelter"
 metadata/height = 5.5

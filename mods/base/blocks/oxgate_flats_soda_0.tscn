@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bandstand.glb" id="kit_bandstand"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bandstand_painted.glb" id="kit_bandstand_painted"]
 
 [node name="oxgate_flats_soda_0" type="Node3D"]
 script = ExtResource("block")
@@ -14,7 +14,7 @@ metadata/_about = "One block of Oxgate's river flats (docs/towns/oxgate.md, deta
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Bandstand" parent="Buildings" instance=ExtResource("kit_bandstand")]
+[node name="Bandstand" parent="Buildings" instance=ExtResource("kit_bandstand_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, 0.0)
 metadata/pad = "bandstand"
 metadata/height = 8.3

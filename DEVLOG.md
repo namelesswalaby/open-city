@@ -91277,6 +91277,43 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 - Dark patches where the north streets meet the mile road (picture n02); the mile road's other junctions were not compared.
 - `tools/sweep.json` could not be edited: the entries `oxgate_north_blocks`, `oxgate_north_walk` and `oxgate_bend` are not in the sweep, so it does not rerun them.
 
+## Windows 798 (2026-12-25 16:37): Oxgate's river flats run on to the railroad
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1049.
+
+**What a player sees.** Oxgate's river flats reach the first railroad at both ends: 13 new squares with 116 houses, and the older flats squares painted.
+
+**What changed.**
+- The port of `ready/oxgate-river-flats`: `tools/make_oxgate_flats.py`, 13 new and 24 repainted block scenes, the painted small school, fence row and corner tavern, and the check `tools/oxgate_flats`.
+- `mods/base/maps/region.json`: 13 cells and district squares added, and one ground height at the south end (27.49 to 28). `mods/base/painted.json`: 3 new entries.
+- Where the branch was older than main, main was kept: the six big and county blocks, the ranch house, the country church and the back yards.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 12b2714906)
+- The flats walked in the game: OXGATE_FLATS_WALK: PASS (13 squares, 116 houses, 0 failed) (run 0589b23e91)
+- A made fault in that walk: OXGATE_FLATS_WALK: FAIL (13 squares, 116 houses, 1 failed) (run d6bfdc426a, made fault --break=shut)
+- The maker's check of the two ends: OXGATE_FLATS_ENDS: PASS (13 squares) (run 053ea26a70)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run d26368e000)
+- The cereal works walk, on the new map: OXGATE_CEREAL_WALK: PASS (run 08de5e60b8)
+- The north side walk, on the new map: OXGATE_NORTH_WALK: PASS (95 squares, 0 failed) (run fd7fbf3dcf)
+- The section `country_south_west`: SECTION country_south_west: FAIL (1: R2) (4 owed: K1, S2, D2, A1) (run 87baec02bf). Red, and landed all the same: R2: six junctions, the same count as before this port
+- The flats drawing: PLAN_FLATS: FAIL (run a959cffe76). Red, and landed all the same: 51 blocks inside the drawing belong to other pieces (glass, south side, park); the builder counted the same 51 on main's map
+- A host and a guest on `base:region`: (run 3da1f2cd73)
+- Read: in that run's logs the guest reports `MODCHECK ok` and both copies count 2 players.
+- Looked at: 19 Direct3D 12 pictures in `.test/sections/oxgate_tour/river_flats/`. No floating or clipping pieces seen; they are mostly high views.
+
+**Not verified.**
+- The guest did not walk the flats; it joined and loaded. No night pictures, no frame-time measure, and nobody has played it.
+- The downtown walk was run by the builder outside `tools/verdicts.py`; no record of it is cited here.
+- Of the flats walk's made faults only `shut` was run. The full sweep was not run.
+
+**Backlog.**
+- Hard straight colour edges where the new squares' grass meets the fields beside them (pictures r08, r09, r10).
+- Dark patches where the streets meet Bottom Road and Water Street (pictures f09, r07).
+- `tools/sweep.json` was not edited: `oxgate_flats_ends` and `oxgate_flats_walk` are still owed to it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

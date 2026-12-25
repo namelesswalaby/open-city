@@ -7,5 +7,15 @@
   {"name": "f06_walks_and_aprons", "from": [-7915, 48, 8925], "at": [-7900, 29, 8895], "hour": 15.0, "settle": 6.0},
   {"name": "f07_front_walks_kiln", "from": [-7895, 42, 8828], "at": [-7895, 29, 8866], "hour": 15.0, "settle": 6.0},
   {"name": "f08_two_blocks_from_above", "from": [-8090, 110, 9010], "at": [-7950, 29, 8900], "hour": 15.0, "settle": 8.0},
-  {"name": "f09_water_street_at_kiln", "from": [-8075, 40, 8815], "at": [-8040, 29, 8852], "hour": 15.0, "settle": 6.0}
+  {"name": "f09_water_street_at_kiln", "from": [-8075, 40, 8815], "at": [-8040, 29, 8852], "hour": 15.0, "settle": 6.0},
+  {"name": "r01_north_end_from_above", "from": [-7900, 150, 9050], "at": [-7760, 29, 8870], "hour": 15.0, "settle": 8.0},
+  {"name": "r02_viaduct_gardens", "from": [-7850, 55, 8855], "at": [-7775, 29, 8790], "hour": 15.0, "settle": 6.0},
+  {"name": "r03_kiln_street_end", "from": [-7745, 34, 8853], "at": [-7690, 29, 8849], "hour": 15.0, "settle": 6.0},
+  {"name": "r04_third_street_by_rails", "from": [-7750, 36, 8880], "at": [-7740, 29, 8960], "hour": 15.0, "settle": 6.0},
+  {"name": "r05_flint_and_lime_from_above", "from": [-7900, 110, 9250], "at": [-7790, 29, 9130], "hour": 15.0, "settle": 8.0},
+  {"name": "r06_cullet_street_end", "from": [-7842, 34, 9354], "at": [-7785, 29, 9350], "hour": 15.0, "settle": 6.0},
+  {"name": "r07_south_end_from_above", "from": [-7940, 130, 9620], "at": [-7810, 29, 9480], "hour": 15.0, "settle": 8.0},
+  {"name": "r08_bottom_road_by_rails", "from": [-7835, 36, 9556], "at": [-7770, 29, 9545], "hour": 15.0, "settle": 6.0},
+  {"name": "r09_soda_street_end", "from": [-7842, 34, 9653], "at": [-7795, 29, 9650], "hour": 15.0, "settle": 6.0},
+  {"name": "r10_railroad_edge_down", "from": [-7720, 180, 9250], "at": [-7775, 29, 9200], "hour": 13.0, "settle": 8.0}
 ]
