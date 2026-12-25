@@ -29,8 +29,16 @@ static var _packed: Dictionary = {}     # a block scene's path -> its PackedScen
 static var _asked: Dictionary = {}      # a block scene's path -> the name its threaded load was asked under ("" if the asking failed): out on Godot's loading threads (item 38)
 ## How the block scenes were read: "thread" by Godot's threaded loading (request()), "main" by
 ## pieces() on the main thread, "fallback" sent to a thread that failed and read again on the
-## main thread, "waited" pieces() wanting one still on its way.
-static var stats := {"asked": 0, "thread": 0, "main": 0, "main_ms": 0.0, "fallback": 0, "fallback_ms": 0.0, "waited": 0}
+## main thread, "waited" pieces() wanting one still on its way, "far_main" a far model (attach_far)
+## read from the disk on the main thread.
+static var stats := {"asked": 0, "thread": 0, "main": 0, "main_ms": 0.0, "fallback": 0, "fallback_ms": 0.0, "waited": 0, "far_main": 0, "far_main_ms": 0.0}
+## The far models of each block scene's pieces (noted by read()), asked of the loading threads with
+## the scene and then held, as the scenes are: read inside one piece of pieces_more, from a disk that
+## had not given it yet, one piece took 84 ms and no slice could cut it (Piece 7 B).
+static var _far_of: Dictionary = {}     # a block scene's path -> {far file: true}
+static var _far_asked: Dictionary = {}  # a far file out on the loading threads
+static var _far_held: Dictionary = {}   # a far file -> its PackedScene
+static var _farload_break := "--farload-break" in OS.get_cmdline_user_args()    # (tools/build_tail.gd's fault: far models not asked for, read on the main thread as before)
 
 
 ## Starts loading a block's scene on Godot's loading threads, the first time a square of it
@@ -41,7 +49,13 @@ static func request(block: Dictionary) -> void:
 	if not block.has("scene") or block.get("pieces", []).is_empty():
 		return
 	var path := str(block["scene"])
-	if _packed.has(path) or _asked.has(path) or Mods.models_on_main:
+	if Mods.models_on_main:
+		return
+	if not Mods.models_fault and not _far_break and not _farload_break:
+		for far: String in _far_of.get(path, {}):
+			if not _far_held.has(far) and not _far_asked.has(far) and ResourceLoader.load_threaded_request(far, "PackedScene") == OK:
+				_far_asked[far] = true
+	if _packed.has(path) or _asked.has(path):
 		return
 	stats["asked"] += 1
 	if Mods.models_fault:
@@ -54,6 +68,11 @@ static func request(block: Dictionary) -> void:
 ## asked for, or back from the loading threads (taken in here).
 static func ready(block: Dictionary) -> bool:
 	var path := str(block.get("scene", ""))
+	for far: String in _far_of.get(path, {}):
+		if _far_asked.has(far):
+			if ResourceLoader.load_threaded_get_status(far) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				return false
+			_take_far(far)
 	if not _asked.has(path):
 		return true
 	var name: String = _asked[path]
@@ -61,6 +80,15 @@ static func ready(block: Dictionary) -> bool:
 		return false
 	_take(path)
 	return true
+
+
+## Takes a far model back from the loading threads (waiting if it is not done); one that failed there
+## is left for far_copy to read.
+static func _take_far(far_path: String) -> void:
+	_far_asked.erase(far_path)
+	var got := ResourceLoader.load_threaded_get(far_path) as PackedScene
+	if got != null:
+		_far_held[far_path] = got
 
 
 ## Takes a scene back from the loading threads (waiting if it is not done); one that failed
@@ -168,6 +196,12 @@ static func _gather(top: Node3D, parent: Node, at: Transform3D, block: Dictionar
 
 static func _piece(top: Node3D, node: Node3D, at: Transform3D, block: Dictionary) -> void:
 	block["pieces"].append({"path": top.get_path_to(node), "id": str(node.name), "pos": [at.origin.x, at.origin.y, at.origin.z], "basis": at.basis})
+	if node.scene_file_path != "":
+		var far_file := _far_path(node.scene_file_path)
+		if ResourceLoader.exists(far_file, "PackedScene"):
+			if not _far_of.has(block["scene"]):
+				_far_of[block["scene"]] = {}
+			_far_of[block["scene"]][far_file] = true
 	var pad = _meta(node, "pad", null)
 	if node is Light3D or (pad is bool and not pad) or node.has_meta("dry"):
 		return                                   # (item 354: a dry box is a sealed volume, not a building)
@@ -295,7 +329,7 @@ static var _room_break := "--room-fade-break" in OS.get_cmdline_user_args()    #
 static func attach_far(node: Node3D, model_path: String) -> Node3D:
 	if _far_break or node.has_node("Far"):
 		return null
-	var far_path := model_path.get_basename() + "_far." + model_path.get_extension()
+	var far_path := _far_path(model_path)
 	var near: Array = node.find_children("*", "MeshInstance3D", true, false)
 	if node is MeshInstance3D:
 		near.append(node)
@@ -335,13 +369,24 @@ static func attach_far(node: Node3D, model_path: String) -> Node3D:
 	return far
 
 
+static func _far_path(model_path: String) -> String:
+	return model_path.get_basename() + "_far." + model_path.get_extension()
+
+
 ## A copy of a far model wearing the game's look and its lit windows, named "Far" and holding the
 ## metadata "far_path" (the kept city makes it again from that file: core/baked.gd, item 817);
 ## null when there is no such file. Its distances and box are attach_far's to set.
 static func far_copy(far_path: String) -> Node3D:
 	var far: Node3D = null
 	if ResourceLoader.exists(far_path, "PackedScene"):
-		var packed := load(far_path) as PackedScene
+		if _far_asked.has(far_path):
+			_take_far(far_path)
+		if not _far_held.has(far_path):
+			var began := Time.get_ticks_usec()
+			_far_held[far_path] = load(far_path) as PackedScene
+			stats["far_main"] += 1
+			stats["far_main_ms"] += (Time.get_ticks_usec() - began) / 1000.0
+		var packed: PackedScene = _far_held[far_path]
 		far = packed.instantiate() as Node3D if packed else null
 	elif FileAccess.file_exists(far_path):
 		far = Mods.model(far_path)

@@ -1649,6 +1649,11 @@ func _ready() -> void:
 			var stepcost: Node = load("res://tools/step_cost.gd").new()
 			add_child(stepcost)
 			stepcost.run(self)
+		elif arg == "--buildtail":      # check: the worst single step of a square's buildings stage on Oxgate's heaviest squares (tools/build_tail.gd; Piece 7 B), then quit
+			Net.no_capture = true
+			var buildtail: Node = load("res://tools/build_tail.gd").new()
+			add_child(buildtail)
+			buildtail.run(self)
 		elif arg == "--keptback":       # check: a square built, left and come back to is read from the kept city, not built again (tools/kept_back.gd; item 380), then quit
 			Net.no_capture = true
 			var keptback: Node = load("res://tools/kept_back.gd").new()

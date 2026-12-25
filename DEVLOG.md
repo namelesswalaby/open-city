@@ -91036,6 +91036,45 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 **Backlog.**
 - `--world-break=unguarded` is not in `tools/sweep.json`.
 
+## Windows 791 (2026-12-25 05:35): A square's far models are read off the main thread
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1043.
+
+**What a player sees.** Nothing that has been shown. A square's far models are no longer read from the disk on the main thread as its buildings are made, so a slow disk has one less way to hold a frame. The hitches in the live report are not shown gone.
+
+**What changed.**
+- `core/block_scene.gd`: a block scene's far models are asked of Godot's loading threads with the scene, then held. A square waits for them as it waits for its scene.
+- `tools/build_tail.gd` (new), `--buildtail` in `core/main.gd`: times each step of the "buildings" stage on Oxgate's heaviest squares (ceiling 12 ms) and counts far models read on the main thread. `--farload-break` reads them as before. `--buildtail-cold` only measures.
+- `CONTRIBUTING.md`: the new check named (the push guard refused the commit without it).
+
+**Verified.**
+- With the far models not asked of the loading threads, 7 are read on the main thread: BUILDTAIL: FAIL : 7 far models were read on the main thread as squares were built (run 4dff8feda5, made fault --farload-break)
+- In a window, on a fresh bake folder, none are: BUILDTAIL: PASS (run aeb94dd8d4)
+- The same folder again, 7 of 7 squares' first build read from its file, 0 stale: BUILDTAIL: PASS (run c6dfc488f7)
+- Host and guest, headless with `--models=thread`: (run 19a6d59e9c). The guest's log reports 0 far models read on the main thread and a worst buildings step of 11.2 ms against the ceiling of 12, with the host running beside it. Its worst first-visit step was 15.1 ms, above the ceiling, which the check does not judge it by. The host only measured, so the run as a whole has no verdict.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 43d45e6570)
+- A square left and come back to: KEPTBACK: PASS (run bab2466b65)
+- Painted surfaces put back from the kept file: KEPT_PAINTED: PASS (run 6a2919ba8d)
+- Painted windows at night: PAINTED_NIGHT: PASS (run 78087d22cd)
+- Read: the worst buildings step on the heavy squares is not really changed on a warm disk. It was 7.3 ms with the fault on and 7.1 and 7.3 ms with it off, in the three window runs above.
+- Read: the stale kept squares seen in the gorge runs came from check switches that differed. Two identical runs read 118 squares back with 0 stale (`.test/w791_stale_read.log`, run 4d5706216d).
+
+**Not verified.**
+- No run made a far-model load fail. That fallback is checked by reading only.
+- The headless host of the host-and-guest run printed engine RID errors (run 19a6d59e9c); the earlier run of the same game code printed none. `core/mod_loader.gd` says model loading on threads is not safe headless. The window runs printed none.
+- No helicopter flight, export or cold disk. The live report's 50 to 80 ms spikes are not shown gone.
+- The worst single piece of a first run fell from 84 ms to 48.8 ms, but the disk cache differed between the two runs, so the change is not shown to have done it.
+- The 48.8 ms piece on `oxgate_hall_75_78` has an unknown cause. The timing log for it was not analyzed.
+- The tail of the stage was not split. `ahead_old` is never true in normal flight, and the tail's worst figures on a first visit to every Oxgate square were stand 9.3, lights 0.1 and read_buildings 2.6 ms (`.test/w791_cold.log`).
+- The check's two new refusals (a square not built after 4000 tries, or with no buildings step timed) were not made to happen.
+
+**Backlog.**
+- Piece 8 is next, then 5.1, 5.2 and 7 A.
+- Piece 7 C is not done.
+- `buildtail` is not in `tools/sweep.json`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

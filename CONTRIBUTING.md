@@ -292,6 +292,9 @@ Two checks on what a player stands on in Oxgate's east side (Windows 770 to 772)
 passes when a walker's step covers it (`--break=step` must FAIL); `tools/bay_stripes.gd` (scene `tools/bay_stripes.tscn`, run
 as `godot --headless --path . tools/bay_stripes.tscn -- --solo --map=base:region`, `BAY_STRIPES: PASS`) holds the garden
 centre's painted parking bays to the ground, the paper map and the footsteps.
+`-- --host --port=24601 --buildtail --bake-dir=buildtail --map=base:region --models=thread` (`tools/build_tail.gd`,
+`BUILDTAIL: PASS`) builds Oxgate's heaviest squares and fails if a far model is read on the main thread or a "buildings"
+step runs over its ceiling; `--farload-break` must FAIL, and `--buildtail-cold` only measures each square's first visit.
 `-- --host --port=24601 --villageground --map=base:region` (`tools/village_ground.gd`, Windows 116)
 walks every metre of the mill falls' banks: drawn ground solid within 0.5 m, nothing solid undrawn,
 a capsule and a car's box meet it, the player dropped on it rests on it, again after going away and
