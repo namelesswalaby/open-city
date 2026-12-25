@@ -91103,6 +91103,32 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 - Pieces 5.1, 5.2 and 7 A are next.
 - The five junctions of `country_south_west` that break the roundabout rule (R2): waiting until after January 1st.
 
+## Windows 793 (2026-12-25 10:40): The sound of knocked street things follows the Tyres and crashes level
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1044.
+
+**What a player sees.** The sound of a street thing breaking off is now turned up and down by the menu's Tyres and crashes level. Before, only Master reached it.
+
+**What changed.**
+- `core/knock.gd`: the sound plays on the `Crashes` bus.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1c847f5f43)
+- The options check, which looks for every sound player's bus: OPTIONS: PASS (run 3ed59a6642)
+- The same check without the line: OPTIONS: FAIL (1) (run b792afdb08, the bus line taken out of core/knock.gd)
+- The knock check, host and guest, each on its own bake folder: KNOCK: FAIL (1) (run 077c340359). Red, and landed all the same: only K6 is red: no guest had joined when the host's 240 s wait ran out, and the headless guest wrote no verdict; walaby's helm decision is to land with it
+- Read: with host and guest on one bake folder the host's K5 also failed. That was how the check was run, and with a folder each K5 holds.
+
+**Not verified.**
+- Nobody has listened to it. The knock check does not listen for the sound.
+- The guest half of `knock` has no verdict.
+- `knock` was not run to its end without the line: the host alone was cut off at 420 s, with its three K5 lines all ok.
+
+**Backlog.**
+- Pieces 5.2 and 7 A are next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
