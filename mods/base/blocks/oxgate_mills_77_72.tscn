@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_mills_77_72" type="Node3D"]
+script = ExtResource("block")
+title = "The works' yard road, Oxgate"
+ground_color = Color(0.4, 0.42, 0.3, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [35.9, -19.1, 36.1, -18.9], "gap": 0.5, "seed": 3860, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [44.4, 3.9, 44.6, 4.1], "gap": 0.5, "seed": 3861, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 46.5], [49, 0, 46.5]]}}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-54, 40], [43, 40]]]
+metadata/paths = [[[50, 46.1], [-50, 46.1]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="YardRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 40.0)
+script = ExtResource("paint")
+size = Vector2(100, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MillWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 46.75)
+script = ExtResource("paint")
+size = Vector2(100, 5.7)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.0, 0, 34.8)
+script = ExtResource("lamp")

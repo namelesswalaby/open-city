@@ -91208,6 +91208,40 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 - Headless `lagrec` frames: measure again on a quiet PC.
 - Wider Oxgate view tour is next.
 
+## Windows 796 (2026-12-25 13:48): Oxgate's cereal works and Mill Street
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1047.
+
+**What a player sees.** South-west of the farm town stand the Beepis packing hall, its truck court, the finished-goods warehouse, the grain bins and headhouse, the cereal mills, the ovens hall and a yard road, on 22 squares: 43 buildings, 30 of them walk-in, and 19 parked cars. Mill Street, a new road of about 420 m, runs south from Market Road. There are no homes, and the dark mills (pieces 22 and 24) are not built.
+
+**What changed.**
+- `tools/make_oxgate_cereal.py` and its 22 block scenes in `mods/base/blocks/`, with painted kit models from `art/`.
+- `tools/make_region.py`: Mill Street is laid, meeting the farm town link between two of its corners; `mods/base/maps/region.json` rebuilt.
+- `tools/oxgate_cereal.gd` and `.tscn`: a new check that walks in at the open doors and along the ways, drives the lanes and reads the windows.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 20ea35bd8f)
+- The cereal works, walked and driven in the game: OXGATE_CEREAL_WALK: PASS (run 88d4a56209)
+- A made fault in that walk (--break=shut): OXGATE_CEREAL_WALK: FAIL (1) (run aec12bb607, made fault --break=shut)
+- The maker's own check of the 22 squares: OXGATE_CEREAL: PASS (22 squares) (run a3f36f5c1f)
+- The Oxgate farm town section, which holds none of the new squares: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run 75583c69e2)
+- The gorge bridge, host and guest: GORGE: PASS (run 97624d41b4, with --gorge-only=bridge)
+- The section that holds the works, `country_south_west`: SECTION country_south_west: FAIL (1: R2) (4 owed: K1, S2, D2, A1) (run 9df66ccac5). Red, and landed all the same: R2: Mill Street meets the farm town link at (-7450, 7230) with a sharpest corner of 40 degrees, under the rule's 50, with no roundabout. Five other junctions there were already red on main
+- Looked at: 12 Direct3D 12 pictures shot after the map rebuild, in `.test/sections/oxgate_tour/cereal/`. No missing texture and no street through a building was seen.
+
+**Not verified.**
+- No guest run of the cereal works.
+- No frame-time measure of the works.
+- The other five R2 junctions were taken from this morning's report; the check was not run on the old map again.
+
+**Backlog.**
+- Mill Street's junction with Market Road: a sixth R2 junction in `country_south_west`. It joins the five that wait for walaby's yes.
+- Mills: the roof cornice is a single face, so sky shows between it and the wall at the end of a long range (pictures c08, c12; likely `art/lib/oc_bay.py`).
+- The long mill end walls are blank brick.
+- A stepped asphalt edge at the yard road junction, a pavement that starts with a slanted cut in grass, and a dark patch on a Market Road crossing (pictures c08, c12, c02).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
