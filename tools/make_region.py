@@ -3880,7 +3880,7 @@ ON_HIGHWAY = (-66, -64)
 
 
 def oxgate_district(tool, square):
-    if tool is make_oxgate_campus:
+    if tool in (make_oxgate_campus, make_oxgate_quad):          # (the quad is the campus's north half: walaby, 2026-12-25)
         return CAMPUS_DISTRICT
     if (tool in (make_oxgate_crossroads, make_oxgate_hospital) or (tool in (make_oxgate_edge, make_oxgate_main) and square[0] > -67)
             or ON_HIGHWAY[0] <= square[0] <= ON_HIGHWAY[1]):
