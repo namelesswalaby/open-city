@@ -91129,6 +91129,46 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 **Backlog.**
 - Pieces 5.2 and 7 A are next.
 
+## Windows 794 (2026-12-25 10:51): A "3D resolution" option: 720p, 1080p or Native
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1045.
+
+**What a player sees.** Options has "3D resolution": 720p, 1080p (as shipped) or Native. Menus and HUD stay at the window's size. **The default changes the picture:** in a window taller than 1080 the 3D view is now drawn at 1080 lines and scaled up, where before it was drawn at the window's size. Native gives the old picture.
+
+**What changed.**
+- `core/options.gd`: the setting, kept in `options.cfg`; a bad value reads as 1080p; it follows the window when that is resized.
+- `tools/text_size.gd`: the setting through the file and back, the scale for seven window heights, what the root draws in a window, matched pictures (`--textsize-shots=<dir>`), and a made fault (`--textsize-break=cap`, `--textsize-3d=cap`).
+- `docs/testing_catalog.md`: says so.
+
+**Checks changed.** `textsize` is stricter: two more lines headless, four in a window.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d5600aae64)
+- The text size check, headless: TEXTSIZE: PASS (run 5bbbc2cd8c)
+- The options check: OPTIONS: PASS (run 582fd138ab)
+- The 3D resolution in a Direct3D 12 window, with --textsize-3d: RENDERCAP: PASS (run 5ee8ac9c4d)
+- The setting kept but never drawn: RENDERCAP: FAIL (3) (run b1ab9ae88d, the setting kept but never drawn)
+- Matched pictures of one stopped view in a 4096x2160 window, native and 720p: RENDERSHOTS: PASS (run 168af85208)
+- Looked at: `.test/shots/render_cap/render_native.png` and `render_720p.png`. The HUD, map and hint bar are equally sharp in both; the 3D view is softer at 720p.
+- The whole text size check in a Direct3D 12 window: TEXTSIZE: FAIL (1) (run db00a52ee9, with --rendering-driver d3d12). Red, and landed all the same: an older line, going from full screen to maximized may keep "fullscreen"; the same line is red with this piece taken out
+- The same without this piece: TEXTSIZE: FAIL (1) (run 8d607e80a1, with --rendering-driver d3d12, the older maximize line, with core/options.gd and tools/text_size.gd as before this piece)
+
+**Not verified.**
+- Nobody has picked the option by hand, and the menu row was not looked at.
+- No picture at the shipped 1080p cap was saved.
+- No frame time at any setting, so no speed gain is claimed.
+- No guest: the setting is this machine's alone and nothing is sent.
+- The `files` check was not run.
+- `--longdrive` sets its own render scale, so it does not measure the shipped cap.
+
+**Backlog.**
+- Choosing Maximized from full screen may keep "fullscreen" (the red above).
+- `textsize`'s `--textsize-break=cap` and a windowed `--textsize-3d` are not in `tools/sweep.json`.
+- No row in `docs/lessons/` covers render scaling.
+- Piece 7 A is next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

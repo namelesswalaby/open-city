@@ -85,6 +85,8 @@ const HUD_BARS := ["auto", "always", "off"]
 const TEXT_SIZES := {"small": 0.92, "normal": 1.0, "large": 1.3, "larger": 1.6}
 const TEXT_NAMES := ["small", "normal", "large", "larger"]
 const WINDOWS := ["windowed", "maximized", "fullscreen"]
+const RENDER_CAPS := ["720p", "1080p", "native"]
+const RENDER_HEIGHTS := {"720p": 720, "1080p": 1080, "native": 0}
 const LABEL_WIDE := 180                  # (the menus' pixel font runs wide: Windows 63)
 const MIX_LABEL_WIDE := 232
 ## [level, its name in the menu, the buses it moves]. start() makes these buses in this
@@ -131,6 +133,8 @@ static var flashes := "full"             # lightning's flash: "full", "soft", "o
 static var play_log := OS.is_debug_build()   # write the play log (core/play_info.gd)
 static var text_size := "normal"         # TEXT_SIZES: how big menus, cards and the HUD are drawn
 static var window := "maximized"         # WINDOWS: how the window opens, as it was last left
+static var render_cap := "1080p"         # RENDER_CAPS: tallest 3D view drawn (2D menus and HUD stay sharp at window size)
+static var fault_render_cap := false     # tools/text_size.gd --textsize-break=cap: the setting is kept but never drawn
 static var fault_text_scale := false     # tools/text_size.gd --textsize-break=scale: the setting is kept but never drawn (as before item 216)
 static var _window_watched := false
 static var writes := 0                   # times the file was written (for tests)
@@ -149,6 +153,7 @@ var _mph_box: CheckBox
 var _flash_pick: OptionButton
 var _bars_pick: OptionButton             # "HUD bars" (item 457)
 var _text_pick: OptionButton             # "Text size" (item 216)
+var _render_pick: OptionButton           # "3D resolution"
 var _window_pick: OptionButton           # "Window"
 var _log_box: CheckBox
 var _kind_pick: OptionButton
@@ -187,6 +192,7 @@ static func start(use_file: bool) -> void:
 	play_log = OS.is_debug_build()
 	text_size = "normal"
 	window = "maximized"
+	render_cap = "1080p"
 	keep = use_file
 	if use_file:
 		var file := ConfigFile.new()
@@ -245,6 +251,9 @@ static func start(use_file: bool) -> void:
 			window = _text(file, "look", "window", "maximized")
 			if not window in WINDOWS:
 				window = "maximized"
+			render_cap = _text(file, "look", "render_cap", "1080p")
+			if not render_cap in RENDER_CAPS:
+				render_cap = "1080p"
 			var text := FileAccess.get_file_as_string(path)
 			if text != "" and not text.ends_with("\n") and OS.get_environment("OC_FILES_FAULT") != "options":     # (the game writes whole lines: one not whole was cut short)
 				print("FILES dropped: options.cfg: its end (the last line is not whole, so it was cut short): what was read is used, the shipped value for the rest")
@@ -262,14 +271,17 @@ static func start(use_file: bool) -> void:
 				bus(bus_name, row[0], 0.0, null, "Cars" if bus_name in CAR_BUSES else "Effects")
 	_apply()
 	apply_text_size()
+	apply_render_cap()
 	if keep and DisplayServer.get_name() != "headless":
 		_apply_window()
+		apply_render_cap()
 		var root := _root()
 		if root != null and not _window_watched:        # (the player maximizes, restores or goes full screen: kept for the next start)
 			_window_watched = true
 			root.size_changed.connect(_window_moved)
 			root.get_tree().create_timer(1.0).timeout.connect(func():         # (said once in the log, for a bug report)
-				print("OPTIONS window: %s asked, %s now, %dx%d, text %s" % [window, window_now(), root.size.x, root.size.y, text_size]))
+				apply_render_cap()
+				print("OPTIONS window: %s asked, %s now, %dx%d, 3d %s (%.2fx), text %s" % [window, window_now(), root.size.x, root.size.y, render_cap, root.scaling_3d_scale, text_size]))
 
 
 static var _wrong: Array = []          # the settings start() found of the wrong kind (said in the log)
@@ -366,6 +378,7 @@ static func save() -> void:
 	file.set_value("debug", "play_log", play_log)
 	file.set_value("look", "text_size", text_size)
 	file.set_value("look", "window", window)
+	file.set_value("look", "render_cap", render_cap)
 	file.save(path)
 	writes += 1
 
@@ -508,6 +521,30 @@ static func set_text_size(setting: String, write: bool = true) -> void:
 		save()
 
 
+## The scale of the 3D view in a window of `screen` pixels, under a 3D resolution setting.
+static func render_scale(screen: Vector2, setting: String = "") -> float:
+	var cap := int(RENDER_HEIGHTS.get(setting if setting != "" else render_cap, 1080))
+	if fault_render_cap or cap <= 0 or screen.y <= float(cap):
+		return 1.0
+	return clampf(float(cap) / screen.y, 0.25, 1.0)
+
+
+static func apply_render_cap() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var root := _root()
+	if root != null:
+		root.scaling_3d_scale = render_scale(Vector2(root.size))
+
+
+## Tallest 3D view drawn: "720p", "1080p" (as shipped) or "native".
+static func set_render_cap(setting: String, write: bool = true) -> void:
+	render_cap = setting if setting in RENDER_CAPS else "1080p"
+	apply_render_cap()
+	if write:
+		save()
+
+
 ## How the window opens: "windowed", "maximized" or "fullscreen"; set now, kept for the next start.
 static func set_window(mode: String, write: bool = true) -> void:
 	window = mode if mode in WINDOWS else "maximized"
@@ -540,6 +577,7 @@ static func window_now() -> String:
 
 
 static func _window_moved() -> void:
+	apply_render_cap()
 	var now := window_now()
 	if keep and now != "" and now != window:
 		window = now
@@ -691,6 +729,8 @@ func _ready() -> void:
 		func(i: int): set_hud_bars(HUD_BARS[i]))
 	_text_pick = _pick_row(list, "Text size", ["Small", "Normal", "Large", "Larger"],
 		func(i: int): set_text_size(TEXT_NAMES[i]))
+	_render_pick = _pick_row(list, "3D resolution", ["720p", "1080p", "Native"],
+		func(i: int): set_render_cap(RENDER_CAPS[i]))
 	_window_pick = _pick_row(list, "Window", ["Windowed", "Maximized", "Full screen"],
 		func(i: int): set_window(WINDOWS[i]))
 	_log_box = CheckBox.new()
@@ -893,6 +933,7 @@ static func as_shipped() -> void:
 	set_hud_bars("auto", false)
 	set_play_log(OS.is_debug_build(), false)
 	set_text_size("normal", false)
+	set_render_cap("1080p", false)
 	hints_on = true
 	save()
 
@@ -948,6 +989,8 @@ func refresh() -> void:
 		_bars_pick.select(HUD_BARS.find(hud_bars))
 	if _text_pick != null:
 		_text_pick.select(TEXT_NAMES.find(text_size))
+	if _render_pick != null:
+		_render_pick.select(RENDER_CAPS.find(render_cap))
 	if _window_pick != null:
 		var now := window_now() if keep and DisplayServer.get_name() != "headless" else ""
 		_window_pick.select(WINDOWS.find(now if now != "" else window))
