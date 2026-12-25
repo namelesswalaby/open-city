@@ -18,7 +18,8 @@
                  "base:oxgate_st_49_83", "base:oxgate_st_50_83", "base:oxgate_st_51_81", "base:oxgate_st_51_82", "base:oxgate_st_51_83", "base:oxgate_st_52_80",
                  "base:oxgate_st_52_81", "base:oxgate_st_52_82", "base:oxgate_st_52_83", "base:oxgate_st_53_83", "base:oxgate_st_54_83", "base:oxgate_st_54_84",
                  "base:oxgate_st_54_85",
-                 "base:oxgate_mills_75_72", "base:oxgate_packing_75_73", "base:oxgate_packing_76_74", "base:oxgate_packing_76_75", "base:oxgate_packing_77_75"],
+                 "base:oxgate_mills_75_72", "base:oxgate_packing_75_73", "base:oxgate_packing_76_74", "base:oxgate_packing_76_75", "base:oxgate_packing_77_75",
+                 "base:oxgate_north_72_69"],
   "town_extents": {
     "_source": "Walaby's 2026-12-12 blue marks, traced from the annotated 732 by 786 copy with the later Tolvermill rectangle excluded by owner direction. Red marks are terrain. Approximate stroke centres at the four extremes of each mark were rounded to the nearest square using (366, 402) as origin and 3.3 pixels per square.",
     "_use": "Planning limits only. Use the inclusive squares convention above. Take the union within a town. A box around a circle includes corners. These limits give no permission to build, fill land, or change the ordering or ownership of sections.",

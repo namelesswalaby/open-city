@@ -91242,6 +91242,41 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 - The long mill end walls are blank brick.
 - A stepped asphalt edge at the yard road junction, a pavement that starts with a slanted cut in grass, and a dark patch on a Market Road crossing (pictures c08, c12, c02).
 
+## Windows 797 (2026-12-25 14:42): Oxgate's north side
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1048.
+
+**What a player sees.** North of Station Street, 95 new squares: 340 houses holding 713 homes, their drives, the second corner and its shops, Mill School, the church hall, the old mill, hospital and school made into flats, and Mill Park with a ballfield and playground. 296 parked cars.
+
+**What changed.**
+- The port of `origin/port/oxgate-north-side`: `tools/make_oxgate_north.py`, its block scenes and models, and the checks `tools/oxgate_north` and `tools/oxgate_bend`.
+- `tools/make_region.py`: the north side's streets are laid and the farm road is bent to meet Station Street. `mods/base/maps/region.json` and `mods/base/painted.json` were made again by their makers, with the cereal works and Mill Street kept. 15 of the painted colours already there moved by one step.
+- `tools/make_region.py`, `tools/map_sections.json` and `docs/testing_catalog.md` had both sides' own entries; both were kept.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ae47534c88)
+- The north side walked in the game: OXGATE_NORTH_WALK: PASS (95 squares, 0 failed) (run 7708be19b5)
+- A made fault in that walk (--break=shut): OXGATE_NORTH_WALK: FAIL (1 squares, 1 failed) (run 9ff95b22e6, made fault --break=shut)
+- The farm road's bend, driven: OXGATE_BEND: PASS (run f60a8c5789)
+- The maker's own check of the 95 squares: OXGATE_NORTH: PASS (95 squares) (run 6c5fa73913)
+- The Oxgate farm town section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run 7430ad5db0)
+- The south side walk, run alone: OXGATE_SOUTH_WALK: PASS (102 squares, 359 buildings, 427 walks, 336 drives, 258 stretches of pavement, 13905 m of street, 0 failed) (run f9353a12cc)
+- The cereal works walk, on the new map: OXGATE_CEREAL_WALK: PASS (run d3efb4b90f)
+- The section `country_south_west`: SECTION country_south_west: FAIL (1: R2) (4 owed: K1, S2, D2, A1) (run 3d1dc93478). Red, and landed all the same: R2: the same six junctions as before this port
+- The district plan: PLAN_DISTRICTS: FAIL (duplexes, fourplexes and apartments in every part) (run f886e62117). Red, and landed all the same: the south side has no apartments; main's copy of the script fails the same rule with the same counts on this tree
+- Looked at: 14 Direct3D 12 pictures in `.test/sections/oxgate_tour/north/`.
+
+**Not verified.**
+- No guest run, no night pictures, no frame-time measure, and nobody has played it.
+- The full sweep was not run.
+
+**Backlog.**
+- The farm road at Station Street: the two road surfaces overlap in different shades and a dark slab sticks out past the farm road into the grass (picture n14). It drives.
+- Dark patches where the north streets meet the mile road (picture n02); the mile road's other junctions were not compared.
+- `tools/sweep.json` could not be edited: the entries `oxgate_north_blocks`, `oxgate_north_walk` and `oxgate_bend` are not in the sweep, so it does not rerun them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

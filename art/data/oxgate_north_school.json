@@ -1,0 +1,47 @@
+{
+  "bytes": 1077640,
+  "triangles_drawn": 5868,
+  "surfaces_drawn": 4,
+  "triangles_solid": 3588,
+  "vertices_drawn": 11862,
+  "images": [
+    {
+      "size": [
+        1024,
+        1344
+      ],
+      "png_bytes": 369481,
+      "video_memory_rgba8_kb": 7168,
+      "video_memory_bc1_kb": 896
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.716,
+      0.474,
+      0.209
+    ]
+  },
+  "model": "oxgate_north_school",
+  "file": "mods/base/models/oxgate_north_school.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate north side: North School, 1957, on a lot of about 63 x 32 m. One storey of blond brick, glass and enamel panels: classrooms either side of a corridor with a raised strip of glass, a folded white roof over the glass lobby and the step-free 2.0 m front doors, a round twelve-sided kindergarten on the west, a hall under a barrel roof on the east with a mosaic on its front, a slab chimney (12.4 m) off the middle. All walkable: lobby, office, staff room, five classrooms, kindergarten, washrooms, hall, kitchen; doors to the yard with its climbing dome, swings and painted four-square. One image, 1024 across, painted by the script; the blond brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    63.6,
+    31.9,
+    13.1
+  ],
+  "triangles_outside": 1992,
+  "triangles_inside": 3876
+}
