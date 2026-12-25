@@ -1,0 +1,35 @@
+{
+  "bytes": 64012,
+  "triangles_drawn": 60,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 120,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 57298,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_housing_office_far",
+  "file": "mods/base/models/oxgate_housing_office_far.glb",
+  "blender": "5.3.0",
+  "notes": "The far copy of oxgate_housing_office: plain shapes, each wearing what the near model shows in its place. No solid shape."
+}

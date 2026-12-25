@@ -1,87 +1,47 @@
 {
+  "bytes": 471508,
+  "triangles_drawn": 1834,
+  "surfaces_drawn": 3,
+  "triangles_solid": 736,
+  "vertices_drawn": 3656,
+  "images": [
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 270514,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.479,
+      0.309,
+      0.114
+    ]
+  },
   "model": "oxgate_second_corner_grocer",
   "file": "mods/base/models/oxgate_second_corner_grocer.glb",
-  "bytes": 387272,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.1,
-  "triangles": 6920,
+  "notes": "Oxgate north side, the second corner: the grocer's, 1904. Three storeys of buff brick, 20 x 16 m, parapet 11.3 m, corner parapet 12.7 m. The shop has a step-free 1.5 m door in the cut-off corner, shelves, counter, fruit in the window, a dairy cooler and a van door behind; two flats a floor over it are reached by their own 1.3 m street door and a stair a player can climb. Bay on the side street, awning, fire escape. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
   "size_m": [
-    21.39,
-    22.2,
-    15.12
+    20.92,
+    22.11,
+    13.54
   ],
-  "roles": [
-    "awning",
-    "brick",
-    "brick_dark",
-    "concrete",
-    "door",
-    "floor",
-    "glass",
-    "goods_a",
-    "goods_b",
-    "goods_c",
-    "iron",
-    "lamp",
-    "limestone",
-    "plaster",
-    "produce",
-    "roof",
-    "shelf",
-    "sign_panel",
-    "trim",
-    "wood"
-  ],
-  "notes": "Oxgate north side, the second corner: the grocer's. Three storeys of buff brick, 20 x 16 m, parapet 11.3 m, corner parapet 12.7 m. Grocer's shop on the ground floor with a step-free 1.6 m door in the -X/+Z corner cut, shelves, counter, produce crates and a dairy cooler; two flats a floor over, reached by their own 1.3 m street door at the +X end of the front and a stair a player can climb (drawn as steps, solid as a 35-degree ramp). Bay window on the side street only, a red awning over the shop window, a van door, bins and a fire escape behind. Blank sign boards (sign_panel).",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_second_corner_grocer",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 5036,
-      "roles": [
-        "floor",
-        "concrete",
-        "brick_dark",
-        "brick",
-        "trim",
-        "glass",
-        "sign_panel",
-        "limestone",
-        "door",
-        "iron",
-        "awning",
-        "roof",
-        "wood",
-        "plaster",
-        "shelf",
-        "goods_a",
-        "goods_b",
-        "goods_c",
-        "produce",
-        "lamp"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1884,
-      "roles": [
-        "brick"
-      ]
-    }
-  ]
+  "triangles_outside": 756,
+  "triangles_inside": 1078
 }

@@ -1,0 +1,35 @@
+{
+  "bytes": 596168,
+  "triangles_drawn": 1136,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1400,
+  "vertices_drawn": 2276,
+  "images": [
+    {
+      "size": [
+        1024,
+        2304
+      ],
+      "png_bytes": 420224,
+      "video_memory_rgba8_kb": 12288,
+      "video_memory_bc1_kb": 1536
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_second_corner_bar_painted",
+  "file": "mods/base/models/oxgate_second_corner_bar_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's second-corner bar, painted: cream brick on green glazed tile round a curved corner door and canopy, blank blade sign, the barman's flat over it with its own side door and stair; counter, booths and pool table inside. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_second_corner_bar."
+}

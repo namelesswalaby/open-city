@@ -7,6 +7,10 @@ in the game reads it. x is east, z is south, metres.
     python tools/plan_oxgate_districts.py            the checks (PLAN_DISTRICTS: PASS or FAIL)
     python tools/plan_oxgate_districts.py --draw     and art/map/oxgate_district_*.png
     --break=overlap | built | island | thin | even | houses | grass | parking | gate | train | walk     made faults, each must FAIL
+
+A district's sites may stand on the squares that district's own builder has put in the game from these lots (the north side's,
+tools/make_oxgate_north.py, as base:oxgate_north_*): that is the site built, not a site on something else. Any other built square is
+still a fault (--break=built puts a north site on one of the college's).
 """
 import math
 import os
@@ -313,7 +317,7 @@ def layout():
     t.add(rect(-6720, 5390, -6500, 5580), "place yards")
     sites = Taken()
     for d, n, _, _, bs, ps, _ in SITES:
-        own = BUILT_AS.get(n, ())               # a site already built stands on its own built squares, and on nothing else
+        own = BUILT_AS.get(n, ("base:oxgate_north_",) if d == "north" else ())      # a site already built stands on its own built squares, and on nothing else
         own = (own,) if isinstance(own, str) else own
         for q in [rect(*b[2]) for b in bs] + [rect(*p) for p in ps]:
             h = sites.hit(q) or next((w for k in t.keys(q) for s, w in t.at.get(k, ()) if not w.startswith("place") and not any(w.startswith("built " + o) for o in own) and meet(q, s)), None)
