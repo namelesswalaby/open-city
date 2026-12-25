@@ -90991,6 +90991,27 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 
 **Backlog.** Carried from Windows 787: a full disk can replace the save with a cut-off one; a police unit's car or patrol car a player takes is still marked as one in passing; `tools/sweep.json` should get `chases_take`, `chases_guest`, `climb_cancel` and `climb_cancel_guest`; after an arrest the chase still frees the arrested driver's car; a police car taken while the other is pulling over may leave that car braked. New, held: knocked street things play past the Tyres and crashes level (the `--options` check is red on it); the 3D resolution option; the set-aside change to how floors named Bridge sound.
 
+## Windows 789 (2026-12-25 04:01): American spelling on the public pages, and the Windows program names its maker
+
+*Written by Claude, on the PC.*
+
+**What changes.** Public pages and the Windows build's file details, for the January 1st release.
+
+**What changed.**
+- `README.md`: American spelling of "License".
+- `docs/marketing/video_01.md`: "sidewalk" for "pavement", and the Windows dev PC is no longer named by its project name.
+- `export_presets.cfg`: the Windows program's company name and copyright, both blank until now.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run fbde834e25)
+- Read: the three files after the change hold none of the old words.
+
+**Not verified.**
+- The program was not exported again, so the company name and copyright have not been seen on a built file.
+
+**Backlog.**
+- `docs/marketing/video_01/youtube.md` still has the old zip link, until the release zip has an address.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

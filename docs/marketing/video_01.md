@@ -12,7 +12,7 @@ The first video for the studio's channel: a 90-second introduction that works as
 | The voice-over, one recording | walaby |
 | Three clips of play (below) | walaby |
 | The stills, the plan drawings, the pans over them, a title card | Claude, from the repository |
-| The edit (cuts, the voice laid over, captions, loudness) | Claude, with ffmpeg on Paul |
+| The edit (cuts, the voice laid over, captions, loudness) | Claude, with ffmpeg on the Windows dev PC |
 | Title, description, tags, a thumbnail | Claude |
 | Putting the finished file on YouTube and pressing publish | walaby (Claude's browser tool cannot send a file over 10 MB); Claude can fill in the title and description on the page once the file is up |
 
@@ -43,9 +43,9 @@ Record it as one file, reading each numbered line with a second of silence betwe
 | 4 | The build log scrolling | Claude |
 | 5 | The town's plan, a slow push in on downtown | Claude, from `art/map/plan_oxgate.svg` |
 | 6 | The six district drawings, one after another, then a check printing PASS | Claude |
-| 7 | Downtown's drawing as it was, streets with no pavements | Claude, from the drawing's history |
+| 7 | Downtown's drawing as it was, streets with no sidewalks | Claude, from the drawing's history |
 | 8 | Hold on it. One beat of silence | Claude |
-| 9 | The same drawing with pavements, stop signs and gates, then the police station's block | Claude |
+| 9 | The same drawing with sidewalks, stop signs and gates, then the police station's block | Claude |
 | 10 | Walking down Kiln Street past the porches to the corner tavern | **clip C**, walaby |
 | 11 | Something going wrong: a car flipping, a pile-up, anything funny | from clip A's leftovers, or any clip walaby has |
 | 12 | The end card: the game's name, "free and open source", the address | Claude |
@@ -56,9 +56,9 @@ Any screen recorder, 1920 by 1080, 60 frames a second if it will, the game's own
 
 - **Clip A, a minute**: fly over the city at night (the helicopter or the airliner), then drive a car on the ring road. Crash it if you can.
 - **Clip B, twenty seconds**: one agent's terminal while it works. Crop to the terminal's text alone: nothing of the desktop, the window's title or a folder's path may show.
-- **Clip C, a minute**: on foot in the flats. Map, middle-click near x -7900, z 8900 (teleport on in the rules panel). Walk along Kiln Street on the pavement, look at the porches, end at the tavern on the corner.
+- **Clip C, a minute**: on foot in the flats. Map, middle-click near x -7900, z 8900 (teleport on in the rules panel). Walk along Kiln Street on the sidewalk, look at the porches, end at the tavern on the corner.
 
-Put the recordings and the voice file in `.test/video_01/` on Paul (that folder is not published). Any names.
+Put the recordings and the voice file in `.test/video_01/` on the Windows dev PC (that folder is not published). Any names.
 
 ## What goes out with it
 

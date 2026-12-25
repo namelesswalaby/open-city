@@ -156,9 +156,9 @@ The base game is itself a mod: `mods/base/` is loaded the same way yours would b
 - [DEVLOG.md](DEVLOG.md): the build log. Long. Each entry says what was changed, what was
   checked and what was not.
 
-## Licence
+## License
 
-The code is available under the [MIT licence](LICENSE). Copyright (c) 2026 namelesswalaby.
+The code is available under the [MIT license](LICENSE). Copyright (c) 2026 namelesswalaby.
 
 The [music mod](mods/namelesswalaby/README.md) has separate reuse terms. Its notes cover
 the original recordings, Suno arrangements and STATIC's chiptune demo.
@@ -166,5 +166,5 @@ the original recordings, Suno arrangements and STATIC's chiptune demo.
 The metro's announcements and the example station's notice are spoken by Piper, a speech
 program, in voices trained on
 public-domain recordings; [tools/radio_talk/](tools/radio_talk/) says which, and where
-their licences were read (`README.md` for Claudia's, `claude.json` for Claude's).
+their licenses were read (`README.md` for Claudia's, `claude.json` for Claude's).
 See [the credits](docs/credits.md) for contributors and asset sources.
