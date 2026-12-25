@@ -13,6 +13,7 @@ extends Node
 ##     ... --gorge-no-west      a made fault: the west end's solid railings taken away before G11 (must FAIL)
 ##     ... --gorge-no-run       a made fault: the runner at the two railings stands still; G10 and G11 must FAIL
 ##     ... --far-break          core's own made fault, no far copies: G8 must FAIL (the stair's is gone)
+##     ... --gorge-only=bridge  G1 to G8, G10, G11 and G13, both halves (stops before the park's road)
 ##     ... --gorge-only=road    G9 alone (a quick look at the park's road)
 ##     ... --gorge-only=south   G12 and G14 to G17 alone (the gorge south of the park on line B, with Bottom Road's bridge)
 ##     ... --gorge-only=shelf   G15 alone
@@ -109,6 +110,7 @@ var s: Dictionary = {}
 var guest_seen: Dictionary = {}
 var _hold := Vector3.INF         # where the player is held, in the air, while a car is followed
 var only := ""
+var by_name: Array = []          # models found by node name, with no scene file (see _is_model)
 const ROAD := "oxgate_park_road"
 const RAN_M := 1.0             # a runner at a railing has run this far towards it at the least...
 const RAN_SPEED := 2.5         # ...and this fast, m/s, or the railing has not been tried
@@ -332,7 +334,7 @@ func run(m: Node) -> void:
 	# it, and the surface as drawn, over the game's own look, wears the light that comes up with the night.
 	var night: Node = null
 	for n in get_tree().root.find_children("NightLit", "Node3D", true, false):
-		if n.get_parent().scene_file_path.ends_with("oxgate_gorge_bridge.glb"):
+		if _is_model(n.get_parent(), "oxgate_gorge_bridge.glb"):
 			night = n
 	if night != null and OS.get_cmdline_user_args().has("--gorge-no-lamps"):       # (a made fault: the light taken off again; G13 must FAIL)
 		night.undo()
@@ -421,7 +423,7 @@ func run(m: Node) -> void:
 	var gone := 0
 	if OS.get_cmdline_user_args().has("--gorge-no-stair"):      # (a made fault: the stair's model taken away, the bank left; G8 must FAIL)
 		for n in get_tree().root.find_children("*", "Node3D", true, false):
-			if str(n.scene_file_path).ends_with("oxgate_gorge_stair.glb"):
+			if _is_model(n, "oxgate_gorge_stair.glb"):
 				n.queue_free()
 				gone += 1
 		await _wait(0.5)
@@ -458,6 +460,10 @@ func run(m: Node) -> void:
 		"G8 the stair (its far copy from %s): from the bridge's south walk over the landing %s (their feet never more than %.2f m under the walk), from its head at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), up again in %.1f s and back on the walk at z %.1f, %.2f m%s" % [
 			("%.0f m" % far_from) if far_from >= 0.0 else "NOWHERE, it has none", "to the stair's head" if by_landing else "NOT to the stair's head (at %.1f, %.1f)" % [me.global_position.x, me.global_position.z], walk_y - land_lo, head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, up_t, me.global_position.z, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
 
+	if only == "bridge":      # (G1 to G8, G10, G11 and G13: the bridge and its stair, and the guest's G6)
+		await _guest_part(water)
+		_end()
+		return
 	await _road()
 	await _south(water)
 	await _line_b(water)
@@ -1325,13 +1331,30 @@ func _deck_top(x: float) -> float:
 	return float(hit["position"].y) if not hit.is_empty() else -99.0
 
 
+## Is `n` a standing copy of the model `glb`? A square put back from the kept city has plain nodes under the
+## model's node name and no scene_file_path (core/baked.gd), so the gorge's bridge and stair are also known by
+## that name and their place. --gorge-file-only is the lookup as it was, by the file alone: on kept squares G8, G10
+## and G13 must FAIL.
+func _is_model(n: Node, glb: String) -> bool:
+	if str(n.scene_file_path).ends_with(glb):
+		return true
+	if OS.get_cmdline_user_args().has("--gorge-file-only"):
+		return false
+	var named: String = {"oxgate_gorge_bridge.glb": "Bridge", "oxgate_gorge_stair.glb": "Stair"}.get(glb, "")
+	var found := str(n.name) == named and n is Node3D and absf((n as Node3D).global_position.z - MAIN) < 80.0 and (n as Node3D).global_position.x < -8000.0
+	if found and not glb in by_name:
+		by_name.append(glb)
+		print("GORGE note: %s has no scene file here (a kept square): known by its node name" % glb)
+	return found
+
+
 ## Put the player at a point, facing a way, and hold them there until the ground around is built.
 ## Where the far copy of the model `glb` takes over from it, in metres (core/block_scene.gd attach_far hangs it under the
 ## model as "Far"); -1 if the model is not there or has none.
 func _far_from(glb: String) -> float:
 	var out := -1.0
 	for n in get_tree().root.find_children("*", "Node3D", true, false):
-		if str(n.scene_file_path).ends_with(glb) and n.has_node("Far"):
+		if _is_model(n, glb) and n.has_node("Far"):
 			var far_node: Node = n.get_node("Far")
 			for mi in far_node.find_children("*", "MeshInstance3D", true, false) + ([far_node] if far_node is MeshInstance3D else []):
 				out = (mi as MeshInstance3D).visibility_range_begin
@@ -1405,7 +1428,7 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	if multiplayer.is_server():
 		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
-		var want := {"": 22 if alone else 23, "road": 1, "south": 5, "park": 5, "ramp": 3}.get(only, 1) as int
+		var want := {"": 22 if alone else 23, "bridge": 10 if alone else 11,"road": 1, "south": 5, "park": 5, "ramp": 3}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)

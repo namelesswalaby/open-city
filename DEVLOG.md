@@ -91075,6 +91075,34 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 - Piece 7 C is not done.
 - `buildtail` is not in `tools/sweep.json`.
 
+## Windows 792 (2026-12-25 10:12): The gorge check finds its bridge and stair on a kept square
+
+*Written by Claude, on the PC.*
+
+**What a player sees.** Nothing changes in the game. A check of Oxgate's gorge that reported three faults now looks for the bridge and the stair the right way.
+
+**What was wrong.** The three failures (G8, G10, G13) were the check's. It knew the bridge's and the stair's models by the scene file they came from, and a square put back from the kept city has plain nodes with no such file, so it found none. The gate, the lamps and the stair themselves are there.
+
+**What changed.**
+- `tools/oxgate_gorge.gd`: the two models are also known by their node name and place. A new `--gorge-only=bridge` runs G1 to G8, G10, G11, G13 and the guest's G6 and expects 11 verdicts, so a run that stops short fails. `--gorge-file-only` is the old lookup. No verdict's own test changed; neither stricter nor looser.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 15e94bd3c2)
+- The bridge and the stair, host and guest, with --gorge-only=bridge, on a bake folder with nothing of these switches in it: GORGE: PASS (run ac7c1d4658, with --fixed-fps --gorge-only=bridge 60)
+- The same command again, the squares read from their files with 0 stale and both models known by node name: GORGE: PASS (run ba4bc2eceb, with --fixed-fps --gorge-only=bridge 60)
+- The old lookup on squares kept under its own switches, G8, G10 and G13 failing: GORGE: FAIL (3 failed, 11 of 11 verdicts) (run dfdb504022, with --fixed-fps --gorge-file-only --gorge-only=bridge 60, the models looked for by scene file alone)
+- Read: in the first run with `--gorge-file-only` the old lookup found both models, because the switch was part of every square's stamp, so all 296 were stale and built live. It shows nothing against the old lookup; the second run of that command is the one that does.
+
+**Not verified.**
+- The rest of the gorge check (G9, G12, G14 onward) was not run.
+- No window: headless only.
+- The made faults `--gorge-no-gate`, `--gorge-no-lamps` and `--gorge-no-stair` were not run on kept squares. A new switch makes every square stale, so each needs two identical runs to reach one.
+
+**Backlog.**
+- `tools/oxgate_gorge.gd` (`--gorge-no-dock`, the raft) and `tools/gorge_guest.gd` (`--gorgeguest-break=stair`) still know models by scene file alone.
+- Pieces 5.1, 5.2 and 7 A are next.
+- The five junctions of `country_south_west` that break the roundabout rule (R2): waiting until after January 1st.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
