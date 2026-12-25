@@ -21,7 +21,14 @@ extends Node
 ## ways with their vertex colours (item 441); --bakefiles-fault=waysmat hands them the material as
 ## it stands, as before, and that verdict must FAIL.
 ## --bakefiles-fault=part saves through one part name for all, as before: the two writers'
-## verdict must FAIL. Ends BAKEFILES: PASS or BAKEFILES: FAIL (...).
+## verdict must FAIL, and so it must with --bakefiles-fault=oneread (an empty read, met while a new
+## file was being moved into place, believed at once, as before). A refusal is also said, not only done: the lag report's kept-city line names the
+## reason and how many, and a square built at once over a refused file is tallied "file refused" (it
+## was "no file": the refusal had already deleted it). --bakefiles-fault=unsaid leaves the reason out of
+## the line and --bakefiles-fault=tally asks for the file only after it is read, both as before: that
+## verdict must FAIL. --bakefiles-block=<block id> spoils the first square of that block instead of one
+## near the start, and leaves the two writers out. Ends
+## BAKEFILES: PASS or BAKEFILES: FAIL (...).
 
 const Baked := preload("res://core/baked.gd")
 
@@ -30,6 +37,7 @@ var city: Node
 var said := 0
 var failed: Array = []
 var _logger = null
+var block := ""        # --bakefiles-block=: the block whose square is spoiled ("": one near the start)
 
 
 class Counter extends Logger:
@@ -57,13 +65,20 @@ func run(m: Node) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--bakefiles-poison="):
 			poison = a.get_slice("=", 1)
+		elif a.begins_with("--bakefiles-block="):
+			block = a.get_slice("=", 1)
 		elif a == "--bakefiles-fault=part":
 			Baked.fault_shared_part = true
+		elif a == "--bakefiles-fault=oneread":
+			Baked.fault_one_read = true
 		elif a == "--bakefiles-fault=waysmat":
 			Baked.fault_ways_mat = true
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
+	var args := OS.get_cmdline_user_args()
+	main.lag_recorder.fault_reasons_unsaid = "--bakefiles-fault=unsaid" in args
+	city.fault_refused_unasked = "--bakefiles-fault=tally" in args
 	for r in ["base:police", "base:traffic", "base:pedestrians"]:
 		Rules.set_value(r, 0)
 	for i in 20:
@@ -81,7 +96,8 @@ func run(m: Node) -> void:
 		_verdict("a square to spoil", false, "no free square with a way near the start")
 	else:
 		_spoiled(k, poison)
-	await _two_writers()
+	if block == "":                      # (the writers have nothing to do with which block was asked for)
+		await _two_writers()
 	# Tidy: this check's own cache taken away.
 	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
 	for f in DirAccess.get_files_at(dir):
@@ -105,7 +121,9 @@ func _square():
 		var cell = city.cell_at(k)
 		if cell == null or cell.has("building") or cell.has("waking"):
 			continue
-		if city.ways != null and not city.ways.in_cell.is_empty() and city.ways.strips(k).is_empty():
+		if block != "" and str(cell.get("block_id", "")) != block:
+			continue
+		if block == "" and city.ways != null and not city.ways.in_cell.is_empty() and city.ways.strips(k).is_empty():
 			continue                          # (on a map with ways, a square with one: its file holds the most)
 		if cell["root"] != null:
 			city._unload(k, false)
@@ -164,6 +182,27 @@ func _spoiled(k: Vector2i, poison: String) -> void:
 		var errs: int = _logger.n - e0
 		_verdict(name, refused == 1 and kept == 1 and read == 0 and after == "" and errs == 0,
 			"%d bytes spoiled: %d refused, %d read, %d kept again, the file after %s; %d engine errors while building%s" % [(spoils[name] as PackedByteArray).size(), refused, read, kept, "whole" if after == "" else after, errs, (" (last: %s)" % _logger.last) if errs > 0 else ""])
+	# Said, not only done: the lag report names the reason the "form" file went, and how many.
+	var reason := "form %d, not %d" % [Baked.FORM - 1, Baked.FORM]
+	var said_line: String = main.lag_recorder.kept_city()
+	_verdict("the reason in the lag report", said_line.contains("%s %d" % [reason, int(Baked.refused.get(reason, 0))]),
+		"'%s' wanted in: %s" % [reason, said_line])
+	# A square built at once reads its file there and then (no thread): refused, it is tallied as refused.
+	_build(k)
+	city._unload(k, false)
+	var g := FileAccess.open(path, FileAccess.WRITE)
+	g.store_buffer(spoils["form"])
+	g.close()
+	var live0: Dictionary = city.bake_stats.get("live", {}).duplicate()
+	if city._kept.has(k):
+		city._unkeep(k).free()
+	city._load(k)
+	Baked.disk_finish()
+	var live1: Dictionary = city.bake_stats.get("live", {})
+	var as_refused := int(live1.get("file refused", 0)) - int(live0.get("file refused", 0))
+	var as_none := int(live1.get("no file", 0)) - int(live0.get("no file", 0))
+	_verdict("built at once, tallied refused", as_refused == 1 and as_none == 0, "%d tallied 'file refused', %d 'no file'" % [as_refused, as_none])
+	city._unload(k, false)
 	# And a good file is read, not refused.
 	_build(k)
 	city._unload(k, false)
@@ -210,7 +249,9 @@ func _refused() -> int:
 
 
 ## Three writers of one file (this copy, a thread of it, a second copy of Godot), this copy
-## reading it between its own saves: every read whole.
+## reading it between its own saves: every read whole, and nothing refused or deleted. A read that
+## finds no file for an instant, mid replace, is let through, at 5% of reads at the most (walaby,
+## 2026-12-25: the game builds such a square live).
 func _two_writers() -> void:
 	var path := Baked.dir_of(city).path_join("writers.res")
 	var abs := ProjectSettings.globalize_path(path)
@@ -251,6 +292,7 @@ func _two_writers() -> void:
 	var reads := 0
 	var whole := 0
 	var gone := 0
+	var missed := 0      # reads that found no file for an instant, mid replace: nothing refused, nothing deleted
 	var saves := 0
 	var end := Time.get_ticks_msec() + 2000
 	while Time.get_ticks_msec() < end:
@@ -269,9 +311,12 @@ func _two_writers() -> void:
 			else:
 				Baked.refused[torn] = int(Baked.refused.get(torn, 0)) + 1
 			continue
+		var before := _refused()
 		var got = Baked.load_file(path)
 		if got != null and got.heights.size() in [9000, 3000, 6000]:
 			whole += 1
+		elif got == null and _refused() == before:      # (the game builds such a square live)
+			missed += 1
 	stop[0] = true
 	var thread_saves = th.wait_to_finish()
 	var waited2 := 0
@@ -279,5 +324,5 @@ func _two_writers() -> void:
 		await get_tree().process_frame
 		waited2 += 1
 	var refused := _refused() - r0
-	_verdict("two writers", reads > 50 and whole == reads and refused == 0,
-		"this copy %d saves and %d reads, %d whole, %d refused as torn; its thread %d saves; the second copy %s; %d times the file was not there" % [saves, reads, whole, refused, int(thread_saves), "ran" if waited2 < 600 else "did NOT finish", gone])
+	_verdict("two writers", whole > 50 and whole + missed == reads and missed * 20 <= reads and refused == 0,
+		"this copy %d saves and %d reads, %d whole, %d found no file for an instant (5%% at the most), %d refused as torn; its thread %d saves; the second copy %s; %d times the file was not there before the read" % [saves, reads, whole, missed, refused, int(thread_saves), "ran" if waited2 < 600 else "did NOT finish", gone])

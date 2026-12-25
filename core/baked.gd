@@ -1259,6 +1259,8 @@ static var fault_main_disk := "--bake-fault=maindisk" in OS.get_cmdline_user_arg
 static var disk_main := [0, 0.0, 0.0, ""]   # kept files read or finished off on the main thread this run: [times, ms, the most ms, that file]
 static var parts_log = null            # an Array while a tool measures (tools/ahead.gd --ahead-file): each file read, [file, disk ms, checksum ms, unpacking ms] (item 537)
 static var fault_ways_mat := false     # --bakefiles-fault=waysmat: the ways' material handed over as it stands, null before any square is built live (tools/bake_files.gd must FAIL; item 441)
+const EMPTY_TRIES := 50               # reads, 1 ms apart, of a file that gave nothing (see _fetched)
+static var fault_one_read := false    # --bakefiles-fault=oneread: an empty read is believed at once, as before (the two writers' verdict must FAIL on Windows)
 static var fault_shared_part := false # --bakefiles-fault=part: every copy saves through the one part name, as before Iteration 230 (the two writers' verdict must FAIL)
 
 
@@ -1509,6 +1511,13 @@ static func _fetched(path: String, tmp: String) -> Dictionary:
 		return {"why": "a folder" if DirAccess.dir_exists_absolute(path) else "no file"}
 	var began := Time.get_ticks_usec()
 	var bytes := FileAccess.get_file_as_bytes(path)
+	# Nothing came back from a file that is there: another writer is moving a new one into its place
+	# (on Windows that is not one step). Read again for a moment before calling it bad and deleting it.
+	var tries := 0
+	while bytes.is_empty() and tries < EMPTY_TRIES and not fault_one_read:
+		OS.delay_msec(1)
+		bytes = FileAccess.get_file_as_bytes(path)
+		tries += 1
 	reads += 1
 	var disk := (Time.get_ticks_usec() - began) / 1000.0
 	var why := file_fault(bytes)

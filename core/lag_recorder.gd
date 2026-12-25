@@ -69,6 +69,7 @@ extends Node
 
 const BugReport := preload("res://core/bug_report.gd")
 const StepSystems := preload("res://tools/step_systems.gd")
+const Baked := preload("res://core/baked.gd")
 const SHIPPED := {"frame_ms": 60.0, "low_fps": 30.0, "min_frames": 5, "grace_secs": 5.0, "near_m": 80.0,
 	"keep_files": 5, "file_bytes": 1000000, "hitch_rows_a_second": 4, "worst": 8, "rose": 1.5,
 	"start_secs": 60.0, "cell_m": 100.0, "places": 0, "cap_slack": 0.1, "doing_secs": 5.0,
@@ -89,6 +90,7 @@ const PLAYER_FOLDER := "user://logs/"
 var folder := PLAYER_FOLDER      # where the files go; "" writes none (a test run; tools/lag_recorder.gd gives its runs a folder of their own)
 var player_run := true           # a player's game (not headless, no test switch): only it writes to PLAYER_FOLDER
 var break_places := false        # --lagrec-break=places: places ranked by their single worst moment (L6 must FAIL)
+var fault_reasons_unsaid := false   # --bakefiles-fault=unsaid: kept_city names no refusal's reason (tools/bake_files.gd must FAIL)
 var conf := SHIPPED.duplicate(true)
 var off := false                 # --lagrec-break: nothing is recorded (tools/lag_recorder.gd must FAIL)
 var rows := 0                    # rows written this run (tests)
@@ -788,6 +790,7 @@ func read_rows() -> Array:
 ## say it: a square put back from its file does block work for several frames, and squares_read counts
 ## only the one frame its street was read in (walaby's 0.526 report read as "never from the bake").
 func kept_city() -> String:
+	# (fault_reasons_unsaid, --bakefiles-fault=unsaid: the line as before, naming no reason)
 	var city = main.get("city") if main != null else null
 	if city == null:
 		return ""
@@ -808,7 +811,24 @@ func kept_city() -> String:
 	var out := "%d squares from the kept file, %d from memory, %d built live%s" % [int(city.bake_stats.get("squares_read", 0)), int(city.stats.get("from_memory", 0)), n, (" (" + ", ".join(whys) + ")") if n > 0 else ""]
 	if m > 0 or int(city.bake_stats.get("idle_read", 0)) > 0:
 		out += "; the idle bake, far off: %d built%s, %d read" % [m, (" (" + ", ".join(idle_whys) + ")") if m > 0 else "", int(city.bake_stats.get("idle_read", 0))]
+	# Why each refused file went, and why a piece was not kept: "file refused 108" alone named no cause,
+	# and core/baked.gd prints only the first three of each. A file's own numbers, after " (", are left
+	# off so that one reason is one entry.
+	var files := {}
+	for why: String in Baked.refused:
+		var short := why.get_slice(" (", 0)
+		files[short] = int(files.get(short, 0)) + int(Baked.refused[why])
+	if not fault_reasons_unsaid:
+		out += _reasons("files refused", files)
+		out += _reasons("pieces not kept", city.bake_stats.get("refused", {}))
 	return out
+
+
+func _reasons(title: String, counts: Dictionary) -> String:
+	var said := PackedStringArray()
+	for why in counts:
+		said.append("%s %d" % [why, int(counts[why])])
+	return "" if said.is_empty() else "; %s: %s" % [title, ", ".join(said)]
 
 
 ## Was the city building squares in a row's moment: squares waiting, or read from the kept city (item 422).

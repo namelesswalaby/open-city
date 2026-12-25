@@ -91169,6 +91169,45 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 - No row in `docs/lessons/` covers render scaling.
 - Piece 7 A is next.
 
+## Windows 795 (2026-12-25 11:20): The lag report says why a kept square was refused, and a file met mid replace is read again
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1046.
+
+**What a player sees.** The lag report's kept-city line now says why kept files were refused (for example "form 8, not 9") and why pieces were not kept. A square built at once over a refused file is tallied "file refused"; it was tallied "no file". A kept file met while another copy is replacing it is read again for a moment instead of being deleted.
+
+**What changed.**
+- `core/lag_recorder.gd`: the kept-city line adds the refusal reasons and the reasons for pieces not kept, each with its count.
+- `core/city.gd`: whether the file is there is asked before it is read.
+- `core/baked.gd`: a file that is there and reads as empty is read again, up to 50 times 1 ms apart.
+- `tools/bake_files.gd`: two new verdicts, "the reason in the lag report" and "built at once, tallied refused", with their made faults, `--bakefiles-fault=oneread` and `--bakefiles-block=<block id>`.
+
+**Checks changed.** `bakefiles` is stricter by the two new verdicts, and **looser** in "two writers": a read that finds no file for an instant, with nothing refused or deleted, is now let through, at 5% of reads at the most (walaby's decision: the game builds such a square live). It still needs more than 50 whole reads and no refusal.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6a1f7b01e6)
+- The kept-file check, small map: BAKEFILES: PASS (10 verdicts) (run f2bba2c9df)
+- The kept-file check, big map, with --map=base:region: BAKEFILES: PASS (11 verdicts) (run 5f7b866aa3)
+- An empty read believed at once, as before: BAKEFILES: FAIL (1 of 10): two writers (run ac61823174, with --bakefiles-fault=oneread, an empty read believed at once)
+- One part name for every writer: BAKEFILES: FAIL (1 of 10): two writers (run 154f7f027d, made fault --bakefiles-fault=part)
+- The reason left out of the report line: BAKEFILES: FAIL (1 of 10): the reason in the lag report (run 8857ca74c2, with --bakefiles-fault=unsaid, the reason left out of the line)
+- The file looked for only after it is read: BAKEFILES: FAIL (1 of 10): built at once, tallied refused (run 09eeb9acc9, with --bakefiles-fault=tally, the file looked for too late)
+- A square left and come back to: KEPTBACK: PASS (run 7cd9c968ca)
+- The lag recorder: LAGREC: PASS (run 80808bf36e)
+- An earlier run of it on the same code, five verdicts down: LAGREC: FAIL (5) (run 7653709731, the forced hitch was not recorded on a slow run)
+- Read: that earlier run's calm minute had about 2000 frames with 384 hitch rows, and a run with the game code of this piece taken out had about 2200 with 383 and also lost a forced hitch. A run at 02:45 had 5506 frames and 2 hitch rows; the passing run here had 3526. The recorder writes at most 4 hitch rows a second, so on a slow run a forced hitch can go unwritten. That this is what dropped it is an inference.
+
+**Not verified.**
+- Why the headless game ran slower than at 02:45. The PC was in ordinary desktop use; no run on older code was made to rule out the code.
+- No repeat of the flight, so the new report line has not been seen in a player's report.
+- In the two-writers runs the second copy did not finish inside the check's wait; why is not known. The verdict does not judge it.
+- No guest run.
+
+**Backlog.**
+- Headless `lagrec` frames: measure again on a quiet PC.
+- Wider Oxgate view tour is next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

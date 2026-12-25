@@ -274,6 +274,7 @@ var _named_ms := 0.0             # the pieces' time added up: what is left of a 
 const NAMED_MS := 12.0           # a part of the step with this much unnamed is named in the frame's log, so the lag report's "Doing" is never empty for it
 var fault_unnamed := "--lagrec-break=parts" in OS.get_cmdline_user_args()   # neither is named, as before (L19 must FAIL)
 var fault_stall_ms := 0          # tools/lag_recorder.gd (L19): the city's work and a kept file's opening each take this much longer
+var fault_refused_unasked := false   # --bakefiles-fault=tally: a refused file is looked for only after it is read, and it is gone by then (tools/bake_files.gd must FAIL)
 var _routes_frame := -1           # the frame a block's routes were last placed in, and how many were placed in it
 var _routes_in_frame := 0
 var _baking: Array = []          # blocks whose routes are being worked out on another thread: [mesh, cell, its waking, root id] (see _collect_routes)
@@ -2579,11 +2580,12 @@ func _square_file(k: Vector2i, b: Dictionary) -> void:
 		return
 	if fault_stall_ms > 0:
 		OS.delay_msec(fault_stall_ms)
+	var there := not fault_refused_unasked and FileAccess.file_exists(path)      # (asked first: a refused file is deleted as it is read)
 	var data = Baked.load_file(path)
 	var t_stamp := Time.get_ticks_usec()
 	b["file_parts"] = [(t_stamp - a) / 1000.0, 0.0]      # (item 537: the file read, then its stamp worked out, in ms)
 	if data == null:
-		if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
+		if there or FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
 			b["live_why"] = "file refused"
 		return
 	var want := Baked.expected(self, k)
