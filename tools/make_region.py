@@ -3872,12 +3872,27 @@ def city_districts():
 # Windows 372: the squares Oxgate grew into, beyond its TOWN_PLANS squares, are a district of their own
 # (mods/base/districts/oxgate_edge.json), for how many walk there: with none, the whole Pedestrians rule.
 EDGE_DISTRICT = ("base:oxgate_edge", "x")
+# The name the game shows there (walaby, 2026-12-22): the campus says "Oxgate University", downtown and Main say "Oxgate",
+# and the highway's strip, the hospital and the mall keep "the Crossroads" (mods/base/lore/city.json). A square of any later
+# part says "Oxgate", unless it is in the highway's columns, ON_HIGHWAY (the road itself is at x -6450, between -65 and -64).
+TOWN_DISTRICT, CAMPUS_DISTRICT = ("base:oxgate_town", "t"), ("base:oxgate_university", "u")
+ON_HIGHWAY = (-66, -64)
+
+
+def oxgate_district(tool, square):
+    if tool is make_oxgate_campus:
+        return CAMPUS_DISTRICT
+    if (tool in (make_oxgate_crossroads, make_oxgate_hospital) or (tool in (make_oxgate_edge, make_oxgate_main) and square[0] > -67)
+            or ON_HIGHWAY[0] <= square[0] <= ON_HIGHWAY[1]):
+        return EDGE_DISTRICT
+    return TOWN_DISTRICT
 
 
 def edge_squares():
-    out = []
+    out = {}
     for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_edge, make_oxgate_main, make_oxgate_downtown, make_oxgate_county, make_oxgate_campus, make_oxgate_quad, make_oxgate_college, make_oxgate_east, make_oxgate_streets, make_oxgate_works_west, make_oxgate_south, make_oxgate_cereal, make_oxgate_north):
-        out += [tuple(c["at"]) for c in tool.cells()]
+        for c in tool.cells():
+            out.setdefault(tuple(c["at"]), oxgate_district(tool, c["at"]))
     return out
 
 
@@ -3892,10 +3907,10 @@ def districts_record():
         legend[plan["letter"]] = plan["district"]
         for k in plan_squares(plan):
             letter_at[k] = plan["letter"]
-    for k in edge_squares():
+    for k, (district, letter) in edge_squares().items():
         if k not in letter_at:
-            legend[EDGE_DISTRICT[1]] = EDGE_DISTRICT[0]
-            letter_at[k] = EDGE_DISTRICT[1]
+            legend[letter] = district
+            letter_at[k] = letter
     if not letter_at:
         return {}
     i0, i1 = min(k[0] for k in letter_at), max(k[0] for k in letter_at)
