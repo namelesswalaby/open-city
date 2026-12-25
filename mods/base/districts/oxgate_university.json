@@ -1,0 +1,9 @@
+{
+  "_about": "Oxgate University: the campus's squares (tools/make_region.py, oxgate_district). The same as oxgate_edge.json in all but its name (mods/base/lore/city.json).",
+  "map_color": "#b7a58c",
+  "era": "motorway",
+  "year": 1962,
+  "floors": [1, 5],
+  "crowd": {"walkers": 0.35, "cars": 1.0, "_about": "item 399: how many walk and drive here, times the Pedestrians and Traffic rules (1 each where no district is named; mods/base/scripts/ambient.gd crowd_here). 0.35 as the city's quieter districts: people drive to the strip, the hospital and the mall and walk across the lots"},
+  "wear": 0.0, "crossing_pads": "#b08d2e"
+}

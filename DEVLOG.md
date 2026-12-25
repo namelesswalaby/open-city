@@ -91314,6 +91314,42 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 - Dark patches where the streets meet Bottom Road and Water Street (pictures f09, r07).
 - `tools/sweep.json` was not edited: `oxgate_flats_ends` and `oxgate_flats_walk` are still owed to it.
 
+## Windows 799 (2026-12-25 18:06): Oxgate says its own name, and six Main Street squares are painted
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1050
+
+**What changed.** Ported from `port/oxgate-main-street`.
+- The town downtown and Main Street are the district "Oxgate"; the campus is "Oxgate University". The highway columns, hospital and mall stay "the Crossroads". `region.json` was made again by `tools/make_region.py`: 544 squares changed from `oxgate_edge` to `oxgate_town`, 12 to `oxgate_university`, nothing else.
+- Six squares of Main Street (2n, 2s, 4n, 5s, 7s, 10s) use their painted models. The painted buildings (the church on 10s among them) drop their `night_glass` nodes; windows still light in the night pictures.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 4c89accb6c)
+- The downtown walked: OXGATE_DOWNTOWN_WALK: PASS (run 9637403ecd)
+- A made fault in that walk: OXGATE_DOWNTOWN_WALK: FAIL (36) (run aec2cf22f7, made fault --break=name)
+- The Main Street maker: OXGATE_MAIN: PASS (30 squares) (run f478007938)
+- Main Street walked: OXGATE_MAIN_WALK: PASS (run f7669d2186)
+- Main Street driven: OXGATE_TRIP: PASS (run 6f9e2419b3)
+- The quad walked: OXGATE_QUAD_WALK: PASS (run aa2314e644)
+- The lore, host and guest: LORE: PASS (run 3cfa46b7eb)
+- The city's districts: CITY_DISTRICTS: PASS (run 92d946835f)
+- The city's name, counted by a run the script does not take as a verdict: (run 536ef81026)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run 658e231e2f)
+- The big map: MAPSHOTS: FAIL (2) (run 7fb41ae648). Red, and landed all the same: labels already overlapped on the old map (all city-centre names); this change adds one pair, Oxgate over Oxgate University
+- The section `country_south_west`: SECTION country_south_west: FAIL (1: R2) (4 owed: K1, S2, D2, A1) (run eeb5829a77). Red, and landed all the same: R2, six junctions, as before
+- The district plan: PLAN_DISTRICTS: FAIL (duplexes, fourplexes and apartments in every part) (run 573927cdd6). Red, and landed all the same: the south side has no apartments, as before
+- Looked at: Direct3D 12 pictures by day and at 23:00 in `.test/sections/oxgate_tour/main_street/`. "Oxgate University" shows on screen on the quad.
+
+**The big map, plainly.** It was run on the old map too: five overlapping label pairs at the whole-map view and two at city view. This change adds one at the whole-map view, and the map now reads "Oxgate" twice (the farm town and the downtown district).
+
+**Not verified.** No guest walked Main Street, no frame-time measure, no full sweep, and nobody has played it.
+
+**Backlog.**
+- Big map labels: district names are never moved far enough or merged, so they overlap (`core/map_view.gd`, `label_boxes`).
+- The side wall of the building west of the church on 10s is long blank brick (picture `m06_10s_homes`).
+- `tools/sweep.json` was not edited (editing it is denied here): add `"--break=name"` to the `break` list of `oxgate_downtown_walk`, after `"--break=gate"`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
