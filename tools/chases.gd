@@ -11,6 +11,10 @@ extends Node
 ##                                                          it is never taken from them, and nothing else steers it
 ##   godot --headless --path . -- --host --chases=guest     with   -- --join=127.0.0.1 --chases=guest   beside it: a
 ##                                                          guest takes it, drives it and leaves it; both still see it
+##   godot --headless --path . -- --host --chases=after     what a player's taking leaves behind: a police car taken and left
+##                                                          far off is kept (not one put on in passing), a stand-down does not
+##                                                          clear it away, an arrested driver's car taken is not freed, and a
+##                                                          quarry pulling over when the police car is taken drives on
 ## Made faults: --chases-break=still (the police car never moves: "follows" must FAIL), --chases-break=take (the chase
 ## frees a car a player is driving, as it did until 2026-12-24: "take" and "guest" must FAIL).
 ## Prints one CHASES line per verdict and ends with CHASES <PART>: PASS or FAIL (the guest, CHASES GUEST guest:), and
@@ -26,6 +30,7 @@ var part := ""
 var failed := 0
 var chases: Node
 var put_out := 0            # every "driver_put_out" there has been
+var car_of_chase: Node3D
 
 
 func run(m: Node) -> void:
@@ -59,10 +64,12 @@ func run(m: Node) -> void:
 				await _runner()
 			"take":
 				await _take()
+			"after":
+				await _after()
 			"guest":
 				await _host_of_guest()
 			_:
-				_say(false, "a part this tool knows (car, runner, take, guest), not '%s'" % part)
+				_say(false, "a part this tool knows (car, runner, take, after, guest), not '%s'" % part)
 	print("CHASES %s: %s" % [part.to_upper(), "PASS" if failed == 0 else "FAIL (%d)" % failed])
 	main.quit_quietly(0 if failed == 0 else 1)
 
@@ -335,6 +342,108 @@ func _take() -> void:
 	await _wait(0.5)
 	_say(aboard and _there(car) and not chases.chases.has(ch),
 		"a passenger in it as it is wrecked: aboard (%s), the wreck still there (%s), the chase over (%s)" % [aboard, _there(car), not chases.chases.has(ch)])
+
+
+## Gives a car the traffic's driver, as a car among the traffic has.
+func _traffic_drives(amb: Node, v: Node3D) -> void:
+	var c: Dictionary = {"node": v, "a": Vector2i(0, 0), "b": Vector2i(1, 0), "next": Vector2i(2, 0), "from": v.global_position, "born": Time.get_ticks_msec(),
+			"wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": 0}
+	c.merge(amb._new_driver(v), true)
+	amb.cars.append(c)
+
+
+func _after() -> void:
+	Rules.set_value("base:police", 0)
+	chases.conf["stays"] = 1.0
+	chases.conf["gone"] = 120.0
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+
+	# (1) a patrol car put on in passing: a player's once taken
+	me.global_position = main.ground(Vector3(RUNWAY_WEST + 40.0, 1.0, ROAD_Z - 14.0)) + Vector3.UP * 0.2
+	await _wait(0.8)
+	var patrol: Node3D = main.spawn_entity({"id": str(chases.conf["vehicle"]), "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), main.ground(Vector3(RUNWAY_WEST + 40.0, 0.6, ROAD_Z))), "transient": true})
+	await _wait(0.6)
+	patrol.add_to_group("patrols")
+	await _take_it(patrol)
+	var took: bool = me.in_car and me.vehicle == patrol
+	var marked: bool = patrol.is_in_group("patrols")
+	var left: Dictionary = await _leave_it(patrol)
+	_say(took and not marked and left["found"], "a police car put on in passing, taken (%s), is no police unit's (%s), and is where it was left after the player has been far off (%s)" % [took, not marked, left["found"]])
+	await _clear()
+
+	# (2) a police unit's car, its officers on foot, taken and left: the stand-down does not clear it away
+	var police: Node = Hooks.get_node_or_null("base_police")
+	var at: Vector3 = main.ground(Vector3(RUNWAY_WEST + 40.0, 0.6, ROAD_Z))
+	me.global_position = at + Vector3(0.0, 1.0, -14.0)
+	await _wait(0.8)
+	var unit: Node3D = main.spawn_entity({"id": str(chases.conf["vehicle"]), "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), at), "transient": true})
+	var officer: Node3D = main.spawn_entity({"id": str(chases.conf["npc"]), "xform": Transform3D(Basis(), main.ground(at + Vector3(0.0, 0.0, 30.0))), "transient": true})
+	await _wait(0.6)
+	unit.autopilot = true
+	await _take_it(unit)
+	me._use()
+	await _wait(0.5)
+	var u := {"node": unit, "target": 1, "row": {}, "crew_in": 0, "crew": [officer], "stuck": 0.0, "reverse": 0.0, "idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": 0.0, "met": false}
+	police.units.append(u)
+	for i in 6:
+		police._manage_units(main, 0.0)
+	await _wait(0.3)
+	_say(_there(unit) and not police.units.has(u), "the police stand down: the car the player took and left is still there (%s), the unit over (%s)" % [_there(unit), not police.units.has(u)])
+	if _there(officer):
+		officer.queue_free()
+	await _clear()
+
+	# (3) after an arrest the player takes the arrested driver's car and drives off in it
+	var ch: Dictionary = await _a_chase(RUNWAY_WEST + 20.0)
+	if ch.is_empty():
+		return
+	var quarry: Node3D = ch["quarry"]
+	chases.conf["arrest_share"] = 1.0
+	ch["lasts"] = float(ch["t"]) + 1.0
+	await _until(func(): return ch["state"] == "done", 20.0)
+	await _wait(0.5)
+	var police_car = ch["car"]
+	await _take_it(quarry)
+	took = me.in_car and me.vehicle == quarry
+	await _drive_it(quarry, 9.0, Vector3(1.0, 0.0, 0.0))
+	var away: float = quarry.global_position.distance_to(police_car.global_position) if _there(quarry) and _there(police_car) else -1.0
+	await _wait(1.0)
+	_say(ch["how"] == "arrest" and took and _there(quarry) and me.in_car and not chases.chases.has(ch),
+		"the arrested driver's car taken (%s) and driven off (%.0f m from the police car when last seen): still there (%s), still in it (%s), the chase over (%s)" % [took, away, _there(quarry), me.in_car, not chases.chases.has(ch)])
+	left = await _leave_it(quarry) if _there(quarry) else {"at": Vector3.ZERO}
+	var kept := false
+	if _there(quarry):
+		kept = true
+	else:
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			if _there(v) and v.def_id == "base:sedan" and v.global_position.distance_to(left["at"]) < 5.0:
+				kept = true
+	_say(kept, "left, the player far off and back again: it is where it was left (%s)" % kept)
+	await _clear()
+
+	# (4) the police car taken while the quarry is pulling over: the quarry drives on
+	me.global_position = main.ground(Vector3(RUNWAY_WEST + 20.0, 1.0, ROAD_Z - 14.0)) + Vector3.UP * 0.2
+	await _wait(0.8)
+	var v: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), main.ground(Vector3(RUNWAY_WEST + 80.0, 0.6, ROAD_Z))), "transient": true})
+	await _wait(0.6)
+	v.autopilot = true
+	_traffic_drives(amb, v)
+	if not chases.start_on(v, "car"):
+		_say(false, "a chase begins of a car among the traffic (stats %s)" % [chases.stats])
+		return
+	ch = chases.chases[-1]
+	car_of_chase = ch["car"]
+	chases.conf["arrest_share"] = 1.0
+	ch["lasts"] = 0.0
+	await _until(func(): return ch["state"] == "stop", 2.0)
+	var pulling: bool = ch["state"] == "stop"
+	me.global_position = car_of_chase.global_transform * Vector3(2.2, 0.4, 0.0)
+	me.pending_vehicle = car_of_chase
+	car_of_chase.request_enter()
+	await _wait(0.5)
+	var back: bool = chases._traffic_of(v) != null
+	_say(pulling and me.in_car and _there(v) and back and v.in_brake < 0.99 and not bool(chases._traffic_of(v).get("flee", false) if back else true),
+		"the police car taken while the quarry pulls over (%s): the quarry is back among the traffic (%s), not held braked (brake %.2f), and not fleeing" % [pulling, back, v.in_brake if _there(v) else -1.0])
 
 
 ## The chases and every car gone before the next part, and the player on foot.

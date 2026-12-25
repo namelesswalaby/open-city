@@ -3288,12 +3288,18 @@ func request_enter() -> void:
 		autopilot = false                         # a player's now: nothing else clears it for a unit whose crew are on foot
 		seat_left = false
 		driver_id = Net.sender()
+		# A police car put on in passing (a unit's, a patrol's) is a player's once taken: no police unit's,
+		# and kept where it is left when its square is put away (core/city.gd _stash).
+		if is_police_car() and bool(get_meta("data", {}).get("transient", false)):
+			set_meta("data", {"id": def_id, "xform": transform})
 		# Item 640: a parked car is somebody's. Traffic and a crewed unit report their own theft
 		# (ambient.gd, police.gd); here is the rest, and every police car: a patrol's, a unit's with its
 		# crew aboard or on foot, a parked one. Whether anyone saw is the crime file's "seen".
 		if (not was_driven or is_police_car()) and home_place == "" and not has_meta("spawned_by") and int(get_meta("taken_by", -1)) != driver_id:
 			set_meta("taken_by", driver_id)
 			Hooks.emit("police_car_stolen" if is_police_car() else "vehicle_stolen", {"vehicle": self, "by": driver_id})
+		if is_police_car():
+			remove_from_group("patrols")      # (only now: the patrol it was is a witness to its own theft, above)
 		# Taken over in the air (item 439), the rotor is turning already: the engine stays on at full
 		# revs rather than falling while it runs up. On its skids it starts cold (tools/heli_keys.gd).
 		if fly.has("rotor") and not wrecked and not has_lost("rotor") and leave_hold() > 0.0:
