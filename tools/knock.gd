@@ -44,6 +44,9 @@ class Ear extends Logger:
 			heard.append((code + " " + rationale).strip_edges().substr(0, 90))
 
 
+const JOIN_WITHIN := 270      # seconds a guest goes on asking to join
+
+
 func run(m: Node) -> void:
 	main = m
 	city = m.city
@@ -51,6 +54,9 @@ func run(m: Node) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--knock-kind="):
 			kind = a.get_slice("=", 1)
+	if OS.get_cmdline_user_args().has("--knock=guest"):
+		if not await _get_in():
+			return
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -252,6 +258,31 @@ func _owner_of(body: StaticBody3D, cs: Node) -> int:
 		if body.shape_owner_get_owner(id) == cs:
 			return id
 	return -1
+
+
+## The game tries to join once, and a host still building its city may not answer in time: the guest then stood at
+## the title for good and wrote no verdict. So it asks again each time it is refused, and says so if it never gets in.
+func _get_in() -> bool:
+	var address := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--join="):
+			address = a.get_slice("=", 1)
+	var refused := [0]
+	main.multiplayer.connection_failed.connect(func(): refused[0] += 1)
+	var asked := 0
+	var began := Time.get_ticks_msec()
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+		if refused[0] > asked:
+			asked = refused[0]
+			print("KNOCK guest note: the host did not answer, asking again (%d)" % asked)
+			main._join(address)
+		if Time.get_ticks_msec() - began > JOIN_WITHIN * 1000:
+			who = "KNOCK guest"
+			_say(false, "K6 the guest got into the host's game within %d s (refused %d time(s))" % [JOIN_WITHIN, asked])
+			_end()
+			return false
+	return true
 
 
 func _guest() -> void:
