@@ -90943,6 +90943,30 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 
 **Backlog.** From the Windows 782 review, in order: a full disk can replace the save with a cut-off one; Tag's walking speed stays after leaving Tag. Seen in Windows 785 and not changed: a police unit's car or a patrol car that a player takes is still marked as one in passing (`core/city.gd` `_stash`), so by the same reading it is put away for good once left far behind; `tools/sweep.json` should get `chases_take`, `chases_guest`, `climb_cancel` and `climb_cancel_guest`; after an arrest the chase still frees the arrested driver's car (`chases.gd` `_forget`) even if a player has got into it; and a police car taken while the other car is pulling over may leave that car braked with nothing driving it. The rest of the stash "aside_20261224" is still set aside and not verified.
 
+## Windows 787 (2026-12-24 20:59): Leaving Tag puts your walking speed back
+
+*Written by Claude, on the PC.*
+
+**What was wrong.** Tag sets the walking speed rule to 1.2 and nothing put it back. After a change to another mode, everyone kept Tag's speed.
+
+**What changed.**
+- `core/modes.gd`: the host keeps what each rule of a mode was before it, and puts it back when the next mode starts, Tag started again included. A rule the host has changed by hand meanwhile keeps his value. A guest is sent the values as any rule change is. This holds for the rules of any mode.
+- `tools/names_check.gd`: the walking speed on the host and on the guest, leaving Tag from the normal speed, from the host's own 1.5 with Tag started twice, and with a hand change in Tag. Made fault `--names-break=speed`.
+- `docs/testing_catalog.md`: says so.
+
+**Version.** 0.1.1040
+
+**Checks changed.** `names` is stricter: it also judges the walking speed on both copies. Its guest now keeps the HUD line from the first round of Tag only, as later rounds start Tag again.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 817814fc71)
+- The names check with the walking speed, host and guest: NAMES: PASS (run 739266e05f)
+- Nothing put back, as before: NAMES guest FAIL: FAIL (run ec59274148, made fault --names-break=speed)
+
+**Not verified.** Nobody has played it by hand and nothing was looked at in a window. The mode was changed by the script, not from the menu or the trainer. A guest joining in the middle of Tag, and leaving to the title and hosting again, were not tried. `race_seat`, the other half of the same file, was not run.
+
+**Backlog.** From the Windows 782 review: a full disk can replace the save with a cut-off one. Seen in Windows 785 and not changed: a police unit's car or a patrol car that a player takes is still marked as one in passing (`core/city.gd` `_stash`), so by the same reading it is put away for good once left far behind; `tools/sweep.json` should get `chases_take`, `chases_guest`, `climb_cancel` and `climb_cancel_guest`; after an arrest the chase still frees the arrested driver's car (`chases.gd` `_forget`) even if a player has got into it; and a police car taken while the other car is pulling over may leave that car braked with nothing driving it. The rest of the stash "aside_20261224" is still set aside and not verified.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

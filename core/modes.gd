@@ -3,7 +3,8 @@ extends Node
 ##
 ## A mode is a folder inside a mod:  modes/<name>/mode.json  (+ optional mode.gd)
 ##     { "name": "Tag", "description": "...", "rules": { "base:player_speed": 1.2 } }
-## Its id is "mod:name". "rules" are rule values the mode sets when it starts.
+## Its id is "mod:name". "rules" are rule values the mode sets when it starts; they are put back when
+## the next mode starts, unless the host changed one by hand meanwhile.
 ##
 ## mode.gd extends Node and runs on every player's machine while the mode is on.
 ## Use multiplayer.is_server() for logic only the host should run. Optional
@@ -25,7 +26,9 @@ var current: Node
 var state: Dictionary = {}
 var _numbers: Dictionary = {}      # host: peer -> short number, by join order (item 620; shared as Net "player_numbers")
 var _next_number := 1
+var _overridden: Dictionary = {}   # host: rule -> [value before the running mode, value the mode set]
 static var break_numbers := OS.get_cmdline_user_args().has("--names-break=ids")      # made fault (tools/names_check.gd): labels are peer ids, as before
+static var break_rules := OS.get_cmdline_user_args().has("--names-break=speed")      # made fault (tools/names_check.gd): a mode's rules are never put back, as before
 
 
 func _ready() -> void:
@@ -77,11 +80,24 @@ func _number(peer: int) -> int:
 func start(id: String) -> bool:
 	if not multiplayer.is_server() or not available.has(id):
 		return false
+	_put_rules_back()
 	var overrides: Dictionary = available[id].get("rules", {})
 	for rule in overrides:
+		var before = Rules.get_value(rule)
+		if before == null:
+			continue        # (no such rule here: nothing to set or put back)
 		Rules.set_value(rule, overrides[rule])
+		_overridden[rule] = [before, Rules.get_value(rule)]      # (as stored: set_value holds it in the rule's range)
 	_begin.rpc(id, {})
 	return true
+
+
+## The last mode's rules go back to what they were before it, except one the host has since changed by hand.
+func _put_rules_back() -> void:
+	for rule in _overridden:
+		if not break_rules and Rules.get_value(rule) == _overridden[rule][1]:
+			Rules.set_value(rule, _overridden[rule][0])
+	_overridden = {}
 
 
 func set_state(key: String, value) -> void:
@@ -152,3 +168,4 @@ func reset() -> void:
 	state = {}
 	_numbers = {}
 	_next_number = 1
+	_overridden = {}        # (main.leave_to_title resets the rules themselves)

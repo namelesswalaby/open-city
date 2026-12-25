@@ -7,7 +7,9 @@ extends Node
 ## Races (mods/base/scripts/races.gd): the guest tells the host a finish of 60 s on PLAT RUN, the host one
 ## of 75 s and then 50 s; the course's record is the host's 50 s ("Player 1"), after the guest's 60 s
 ## held it as "Player 2". The guest's half reads the shared HUD line and the record:
-## NAMES guest: PASS. Made faults --names-break=ids (peer ids, as before) and --race-break=local (a
+## NAMES guest: PASS. Walking speed (core/modes.gd): Tag's 1.2 is put back on leaving it, to 1.0 or to the
+## host's own 1.5 (also after Tag twice over), and a hand change made in Tag stays; the guest sees the same. Made faults
+## --names-break=speed (nothing is put back, as before), --names-break=ids (peer ids, as before) and --race-break=local (a
 ## finish is not told to the host): NAMES: FAIL. Ends with NAMES: PASS or FAIL.
 ##     -- --host --namescheck --names-seat --map=base:region     and a guest with the same three
 ## A car removed under a seated guest at PLAT RUN's flags, six times: for one step the guest is still "in" a car
@@ -67,6 +69,7 @@ func run(m: Node) -> void:
 	_say(int(Modes.state.get("it", 0)) == gid and hud.begins_with("Player 2 is IT") and hud.contains("Player 1 3 s") and not hud.contains(str(gid)),
 		"IT passed to the guest; the HUD line reads \"%s\" (IT seconds: %s)" % [hud, secs])
 	Modes.start("base:sandbox")
+	await _speeds()
 
 	# --- races: the course's record, kept by the host ---
 	var races: Node = Hooks.get_node_or_null("base_races")
@@ -89,7 +92,46 @@ func run(m: Node) -> void:
 	_end()
 
 
+## The host's half of the walking speed: a mode's rule is put back when the mode is left.
+func _speeds() -> void:
+	await _speed(1.0, "leaving Tag, the speed from before it is back")
+	Rules.set_value("base:player_speed", 1.5)
+	await _speed(1.5, "the host sets his own speed")
+	Modes.start("base:tag")
+	await _speed(1.2, "Tag sets its speed")
+	Modes.start("base:tag")
+	await _speed(1.2, "Tag started again")
+	Modes.start("base:sandbox")
+	await _speed(1.5, "after Tag twice over, the host's own speed is back")
+	Modes.start("base:tag")
+	await _speed(1.2, "Tag once more")
+	Rules.set_value("base:player_speed", 1.8)
+	await _speed(1.8, "the host changes it by hand in Tag")
+	Modes.start("base:sandbox")
+	await _speed(1.8, "leaving Tag keeps the hand change")
+	Rules.set_value("base:player_speed", 1.0)
+	await _speed(1.0, "put back for the rest of the check")
+
+
+func _speed(want: float, what: String) -> void:
+	await _wait(0.8)
+	var got := float(Rules.get_value("base:player_speed"))
+	_say(is_equal_approx(got, want), "%s: %.2f, wanted %.2f" % [what, got, want])
+
+
+## The guest's half: every walking speed it is given, frame by frame (two sent in one go are one change).
+const GUEST_SPEEDS := ["1.20", "1.00", "1.50", "1.20", "1.50", "1.20", "1.80", "1.00"]
+var speeds_seen: Array[String] = []
+func _watch_speed() -> void:
+	while is_inside_tree():
+		var now := "%.2f" % float(Rules.get_value("base:player_speed"))
+		if (speeds_seen.is_empty() and now != "1.00") or (not speeds_seen.is_empty() and speeds_seen.back() != now):
+			speeds_seen.append(now)
+		await get_tree().process_frame
+
+
 func _guest() -> void:
+	_watch_speed()
 	var waited := 0.0
 	while (main.local_player() == null or not main.in_game) and waited < 60.0:
 		await _wait(0.5)
@@ -103,17 +145,22 @@ func _guest() -> void:
 	var me_label := ""
 	var my_id := multiplayer.get_unique_id()
 	var t := 0.0
+	var tag_seen := false
+	var tag_over := false        # (the speed rounds start Tag again: the HUD line is the first round's)
 	while t < 40.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		await _wait(0.25)
 		t += 0.25
 		var hud := str(Modes.state.get("hud", ""))
-		if hud.contains("Longest IT"):
+		tag_seen = tag_seen or Modes.current_id == "base:tag"
+		tag_over = tag_over or (tag_seen and Modes.current_id != "base:tag")
+		if not tag_over and hud.contains("Longest IT"):
 			hud_seen = hud
 		if races != null and races.record_line("PLAT RUN") != "":
 			record_seen = races.record_line("PLAT RUN")
 		me_label = Modes.player_label(my_id)        # (read while joined: the shared numbers go with the link)
 	_say(me_label == "Player 2" and hud_seen.contains("Player 2") and not hud_seen.contains(str(my_id)) and record_seen != "",
 		"the guest is '%s'; it saw the HUD line \"%s\" and the record '%s'" % [me_label, hud_seen, record_seen])
+	_say(speeds_seen == Array(GUEST_SPEEDS, TYPE_STRING, "", null), "the guest's walking speed went %s, wanted %s" % [speeds_seen, GUEST_SPEEDS])
 	print("%s: %s" % [tag, "PASS" if failed == 0 else "FAIL (%d)" % failed])
 	get_tree().quit()
 
