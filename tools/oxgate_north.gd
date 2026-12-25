@@ -60,6 +60,7 @@ func run() -> void:
 		await get_tree().physics_frame
 	for r in ["base:police", "base:pedestrians", "base:traffic"]:
 		Rules.set_value(r, 0)
+	main.city.bake = false                                          # (every square built live: one read from the kept city has no model names to judge by)
 	if broke == "dark":                                          # the game forgets every window
 		NightGlass._read_painted()
 		NightGlass._painted_data.clear()
