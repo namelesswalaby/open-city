@@ -341,7 +341,9 @@ static func painted_image(tex: Texture2D) -> Texture2D:
 			squeeze = Image.COMPRESS_S3TC
 		elif RenderingServer.has_os_feature("etc2"):
 			squeeze = Image.COMPRESS_ETC2
-		if squeeze >= 0:
+		# GPU support does not imply an encoder. The player zip uses the editor
+		# binary. Export templates can sample the mipmaps but cannot encode them.
+		if squeeze >= 0 and OS.has_feature("editor"):
 			var packed := img.duplicate() as Image
 			if packed.compress(squeeze, Image.COMPRESS_SOURCE_SRGB) == OK:
 				img = packed
@@ -353,7 +355,7 @@ static func painted_image(tex: Texture2D) -> Texture2D:
 		wrong.clear_mipmaps()
 		wrong.flip_x()
 		wrong.generate_mipmaps()
-		if RenderingServer.has_os_feature("s3tc"):
+		if OS.has_feature("editor") and RenderingServer.has_os_feature("s3tc"):
 			wrong.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_SRGB)
 		out = ImageTexture.create_from_image(wrong)
 	_images[id] = out
