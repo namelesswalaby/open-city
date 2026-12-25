@@ -119,6 +119,7 @@ var _land_for := 0.0           # seconds left bent double after a hard landing
 var _duck := 0.0               # how far down the body is now, 0 standing .. 1 crouched (it eases)
 var _eye := 1.6                # how high the camera's pivot sits above the feet now
 var climbs := 0                # how many climbs and vaults this player has finished on this machine (its own)
+var thrashes := 0              # how many times this player, down in the water, has heaved at it with the jump key and got nowhere (its own)
 var bails_out := 0             # times this player bailed out of a fast vehicle, the use key held (item 297)
 var knocked_downs := 0         # times the host knocked this player off their feet (knock_down; items 611, 612)
 var crash_kicks := 0           # crashes that jolted this player's camera (item 611), and the last one's size in metres
@@ -128,6 +129,8 @@ var _crash_kick_t := 0.0
 static var crash_kick_break := OS.get_cmdline_user_args().has("--crashkick-break")
 var _stance_shown := ""
 var _climb: Dictionary = {}    # the climb under way: {from, top, target, height, vault, into, t, time}
+# Made faults (tools/climb_cancel.gd): "keep" cancels no climb, "stay" cancels it where the body is.
+static var climb_cancel_break := "keep" if OS.get_cmdline_user_args().has("--climbcancel-break=keep") else ("stay" if OS.get_cmdline_user_args().has("--climbcancel-break=stay") else "")
 var _probe: CapsuleShape3D     # a body a little smaller than our own, for asking whether there is room
 
 var is_local := false
@@ -681,6 +684,8 @@ func _physics_process(delta: float) -> void:
 	var now_dead: bool = combat != null and combat.is_dead(peer_id)
 	if now_dead != dead:
 		dead = now_dead
+		if dead:
+			_cancel_climb()      # (before the limbs go limp: they start where the body is free to fall)
 		if is_local:        # (into the log the watchdog keeps: a stall after a death says where it began, item 190)
 			var city_now = _main.get("city")
 			var here := global_position
@@ -788,6 +793,7 @@ func _physics_process(delta: float) -> void:
 	if vehicle == null and is_instance_valid(pending_vehicle) and (pending_vehicle.driver_id == peer_id or riding >= 0):
 		vehicle = pending_vehicle
 		pending_vehicle = null
+		_cancel_climb(false)
 		in_car = true
 		collision_layer = 0          # before the body is moved into the car, see above
 		collision_mask = 0
@@ -1257,9 +1263,10 @@ func _room_at(feet: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
-## Climb what is ahead (see find_ledge). False if there is nothing to climb or a climb is under way.
+## Climb what is ahead (see find_ledge). False if there is nothing to climb, a climb is under way or the
+## player is downed.
 func try_climb() -> bool:
-	if not _climb.is_empty():
+	if not _climb.is_empty() or downed_now():
 		return false
 	var ledge := find_ledge()
 	if ledge.is_empty():
@@ -1279,10 +1286,10 @@ func try_climb() -> bool:
 ## One step of the climb under way: up the face, then onto the top. The body is carried
 ## there (nothing pushes it about on the way); it is its own again at the end.
 func _climb_step(delta: float) -> void:
-	if dead or in_car:
-		_climb = {}
-		stance = ""
-		return
+	if dead or in_car or downed_now():
+		_cancel_climb(not in_car)
+		if _climb.is_empty():
+			return
 	_climb["t"] += delta
 	var u := clampf(float(_climb["t"]) / maxf(0.05, float(_climb["time"])), 0.0, 1.0)
 	var from: Vector3 = _climb["from"]
@@ -1299,6 +1306,22 @@ func _climb_step(delta: float) -> void:
 		if done["vault"]:
 			_knock = done["into"] * 3.0                # a vault keeps going for a moment
 		Hooks.emit("player_climbed", {"id": peer_id, "height": done["height"], "vault": done["vault"]})
+
+
+## The climb or vault under way is off (knocked down, staggered, downed, killed, moved or seated).
+## `back`: the body goes back out over where it began, at the height it has reached, and falls from
+## there; the climb's own path goes through the wall and over its top. If something has come into that
+## space, it goes where it began. Not `back`: whoever cancels puts the body somewhere themselves.
+func _cancel_climb(back := true) -> void:
+	if _climb.is_empty() or climb_cancel_break == "keep":
+		return
+	if back and climb_cancel_break != "stay":
+		var from: Vector3 = _climb["from"]
+		var here := Vector3(from.x, global_position.y, from.z)
+		global_position = here if _room_at(here) else from
+	_climb = {}
+	if stance == "climb" or stance == "vault":
+		stance = ""
 
 
 ## How deep the water is over this player's feet (negative: that far above it, or dry land).
@@ -1328,7 +1351,12 @@ func _swim_step(delta: float, swim: Dictionary, depth: float) -> void:
 		input = _pushed(delta)
 		up_down = (1.0 if Input.is_action_pressed("jump") else 0.0) - (1.0 if Input.is_action_pressed("crouch") and Time.get_ticks_msec() >= Net.look_from else 0.0)      # (B closes menus too)
 		fast = _run_held() and not winded
-		if Input.is_action_just_pressed("jump") and not under and try_climb():
+		if Input.is_action_just_pressed("jump") and downed_now() and Time.get_ticks_msec() >= Net.look_from:
+			_main.combat.try_stand.rpc_id(1)       # (as on land: down, the jump key asks to come round)
+			if not under:
+				thrashes += 1
+				_splash()                          # (and at the bank it is a heave that gets nowhere: seen and heard)
+		elif Input.is_action_just_pressed("jump") and not under and try_climb():
 			return
 	var drag := 30.0 if velocity.y < -3.0 else 12.0          # falling in, the water stops you quickly
 	var vy_was := velocity.y
@@ -2389,6 +2417,7 @@ func dismount() -> void:
 
 
 func _begin_ride(b: Node3D) -> void:
+	_cancel_climb(false)
 	board = b
 	_riding_board = true
 	pending_board = null
@@ -3479,6 +3508,7 @@ func shove(v: Vector3) -> void:
 	# Not while in a vehicle: driving never spends a throw, so it was kept, and thrown them
 	# on getting out, or on coming back from dying in it (walaby, 2026-12-06, the army).
 	if Net.sender() == 1 and is_local and vehicle == null:
+		_cancel_climb()
 		if seat != "":
 			unseat(true)                # thrown off a seat: from where there is room by it (core/seats.gd)
 		_knock = v
@@ -3491,6 +3521,7 @@ func shove(v: Vector3) -> void:
 func knock_down(v: Vector3) -> void:
 	if Net.sender() != 1 or not is_local or dead:
 		return
+	_cancel_climb()
 	if vehicle != null:
 		_use(true)
 	if seat != "":
@@ -3543,6 +3574,7 @@ func _crash_kick_step(delta: float) -> void:
 func teleport(to: Vector3) -> void:
 	if Net.sender() != 1 or not is_local:
 		return
+	_cancel_climb(false)
 	if vehicle != null:
 		_use(true)
 	# A seat asked for and not yet given must not be given after the jump (item 724): withdraw both

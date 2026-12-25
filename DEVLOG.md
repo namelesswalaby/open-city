@@ -90907,6 +90907,42 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 
 **Backlog.** From the Windows 782 review, in order: a climb is not cancelled by a knock-down; a full disk can replace the save with a cut-off one; Tag's walking speed stays after leaving Tag. Seen here and not changed: a police unit's car or a patrol car that a player takes is still marked as one in passing (`core/city.gd` `_stash`), so by the same reading it is put away for good once left far behind; `tools/sweep.json` should get `chases_take` and `chases_guest`; by the same reading, after an arrest the chase still frees the arrested driver's car (`chases.gd` `_forget`) even if a player has got into it; and a police car taken while the other car is pulling over may leave that car braked with nothing driving it. The rest of the stash "aside_20261224" is still set aside and not verified.
 
+## Windows 786 (2026-12-24 20:14): A knock-down, a death or a stagger calls off a climb
+
+*Written by Claude, on the PC.*
+
+**What was wrong.** A player knocked down, staggered or downed during a climb or a vault kept the climb. It froze while they were down and then dragged the body up onto the ledge. A player killed mid-climb was left where the climb had carried them, on the lip of the wall, and a teleport was undone by the climb that was still under way.
+
+**What changed.**
+- `core/player.gd`: one function, `_cancel_climb`, clears the climb and its stance. It is called from a knock-down, a shove, death (before the limbs go limp), a teleport, taking a seat in a car and getting on a board, and `_climb_step` calls it for a downed, dead or seated body.
+- Where the body goes: back out over where the climb began, at the height it had reached, and it falls from there. If something has come into that space, it goes where the climb began. A vault cancelled late therefore goes back to the near side. What was held stays dropped.
+- A downed player cannot start a climb. On land the jump key asked the host to stand them up and never started a climb; in water it could still climb out, and now cannot until they come round. A downed swimmer's jump now asks the host the same thing, so they come round after the stun if they press it, and at the surface each press throws up a splash, with its sound, and gets nowhere. The line on screen that says to press jump is the one already there. Under water the key still swims up.
+- `tools/climb_cancel.gd` (new) and its switch in `core/main.gd`: nine cancel cases and a swimmer on the host, five cases with the climbing done by a guest and judged by both copies. Made faults `--climbcancel-break=keep` and `--climbcancel-break=stay`.
+- `docs/testing_catalog.md`: names the check.
+
+**Version.** 0.1.1039
+
+**Checks changed.** One new check; no old one changed. It is not in `tools/sweep.json`: the edit was refused by the session's permission settings, so the sweep does not run it.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 449b9083e2)
+- On the host, knocked early and late, vaulting, staggered, downed, killed, moved, seated, with the way back blocked, and the swimmer unhurt, down and come round: CLIMBCANCEL: PASS (run 78675b9000)
+- The swimmer's cases without the jump key's branch for a downed swimmer: CLIMBCANCEL: FAIL (2) (run 7017715d08, core/player.gd without the swimmer's ask to stand, only its count of splashes declared)
+- A guest climbs and the host does the harm, seen on both copies: CLIMBCANCEL_GUEST: PASS (run 3b45468d44)
+- The new check against `core/player.gd` as it was: CLIMBCANCEL: FAIL (9) (run 8205185644, core/player.gd as it was before this change, and the check's first form)
+- Nothing cancelled: CLIMBCANCEL: FAIL (9) (run 7aa0f7b9ba, made fault --climbcancel-break=keep)
+- Cancelled where the body is, not brought back out: CLIMBCANCEL: FAIL (5) (run ab080a2060, made fault --climbcancel-break=stay)
+- Nothing cancelled, host and guest: CLIMBCANCEL guest FAIL: FAIL (run fe3f457ea3, made fault --climbcancel-break=keep --climbcancel-break=keep)
+- On foot: ONFOOT: PASS (run 7546903361)
+- Fighting: FIGHT: PASS (run 32b9996112)
+- Crashes: CRASHJOLT: PASS (run 353de1bb74)
+- A person going after a person: BRAWL: PASS (run c1ee95089b)
+- The same with a guest: BRAWL_GUEST: PASS (run d008a8a43d)
+
+**Not verified.** Nobody has played it by hand and nothing was looked at in a window. The harm was given directly (the knock-down and shove calls, damage, the downed state set), not by a car, a fist or a train. Not tried: getting on a board or a train mid-climb, cancelling a climb caught from a jump or begun from the water, a sloped bank or an overhanging wall, and a guest with network lag. The swimmer was tried on the host only, in a sheet of water made for the check. The splash was counted, not seen or heard (a copy with no window draws none), and it is made only on the swimmer's own machine. The measure of how deep the body is in the wall read zero in every run, the made faults included, so it has not been shown able to fail; what the faults showed is the body left up on or past the ledge. `core/debug_menu.gd`'s start-up `--at=` still writes a position without calling off a climb.
+
+**Backlog.** From the Windows 782 review, in order: a full disk can replace the save with a cut-off one; Tag's walking speed stays after leaving Tag. Seen in Windows 785 and not changed: a police unit's car or a patrol car that a player takes is still marked as one in passing (`core/city.gd` `_stash`), so by the same reading it is put away for good once left far behind; `tools/sweep.json` should get `chases_take`, `chases_guest`, `climb_cancel` and `climb_cancel_guest`; after an arrest the chase still frees the arrested driver's car (`chases.gd` `_forget`) even if a player has got into it; and a police car taken while the other car is pulling over may leave that car braked with nothing driving it. The rest of the stash "aside_20261224" is still set aside and not verified.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

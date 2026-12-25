@@ -1404,6 +1404,10 @@ func _ready() -> void:
 			var jolt_tool: Node = load("res://tools/crash_jolt.gd").new()
 			add_child(jolt_tool)
 			jolt_tool.run(self)
+		elif arg == "--climbcancel" or arg == "--climbcancel=guest":         # check: a climb is off when the climber is knocked down, downed, killed, moved or seated (tools/climb_cancel.gd; =guest both halves), then quit
+			var cancel_tool: Node = load("res://tools/climb_cancel.gd").new()
+			add_child(cancel_tool)
+			cancel_tool.run(self, "guest" if arg.contains("=") else "")
 		elif arg == "--afterburn":         # check: the flamethrower's burn lasts and the burned run (tools/afterburn.gd, item 618), then quit
 			var burn_tool: Node = load("res://tools/afterburn.gd").new()
 			add_child(burn_tool)
