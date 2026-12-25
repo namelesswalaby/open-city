@@ -3,7 +3,7 @@ extends Node
 ## Iteration 216, S1 to S3), both halves:
 ##     host:  -- --host --world --port=P
 ##     guest: -- --join=127.0.0.1 --world --player-secret=guest-one --port=P   (a few seconds after the host)
-## The host checks W1 to W7 on its own world and on made-up players (marks made here from made-up
+## The host checks W1 to W8 on its own world and on made-up players (marks made here from made-up
 ## secrets, handed to world_save.take() as if they had come over the network), then G1 on the real
 ## guest, tells it to finish (Net.share "world") and ends with WORLD: PASS or FAIL. The guest checks
 ## its own half (G2, G3). Everything is written under user://worlds/_test_<port>/ and taken away.
@@ -16,6 +16,8 @@ extends Node
 ##   W6 a record's parts this step does not know (an id from a mod taken out, a home, a later part)
 ##      and a part of the file beside "players" are written back untouched
 ##   W7 no mark and no secret in any line this machine logged
+##   W8 a write that comes out half (a full disk) leaves the good file as it was; --world-break=unguarded
+##      renames it over the file all the same, and W8 must FAIL
 ##   G1 the real guest's mark came over the game's connection: its record is the key of the mark its
 ##      secret makes for this world
 ##   G2 (guest) its machine wrote no world file and began no world
@@ -227,6 +229,24 @@ func _host() -> void:
 	_check(same and str(after.get("seen")) == Time.get_date_string_from_system() and _file().get("a_later_part_of_the_file") == "left alone",
 		"W6 unknown ids and parts written back untouched (%s; seen now %s; the file's own later part %s)" % [same, after.get("seen"), _file().get("a_later_part_of_the_file")])
 
+	# W8: a write that fails leaves the good file as it was
+	_restart()
+	ws.save()
+	var good := FileAccess.get_file_as_string(TEST + "world.json")
+	ws.data["a_change_not_to_be_written"] = true
+	ws.fault_short = true
+	ws.unguarded = brk == "unguarded"
+	var said_saved: bool = ws.save()
+	ws.fault_short = false
+	ws.unguarded = false
+	var kept := FileAccess.get_file_as_string(TEST + "world.json")
+	_check(not good.is_empty() and kept == good and not said_saved,
+		"W8 a write that comes out half: save says %s, the file %s (%d characters, was %d)" % [said_saved, "as it was" if kept == good else "REPLACED", kept.length(), good.length()])
+	if kept != good:
+		_write(good)
+	ws.data.erase("a_change_not_to_be_written")
+	DirAccess.remove_absolute(TEST + "world.json.new")
+
 	# G1: the real guest
 	_restart()
 	var started := Time.get_ticks_msec()
@@ -258,9 +278,9 @@ func _end() -> void:
 	ws.keep = false                # (a kept world is written on every quit since P32: nothing left behind)
 	_clear()
 	DirAccess.remove_absolute(TEST)
-	if checks != 10:
+	if checks != 11:
 		failed += 1
-		print("CHECK FAIL: world file, %d verdicts, 10 expected (a step did not run)" % checks)
+		print("CHECK FAIL: world file, %d verdicts, 11 expected (a step did not run)" % checks)
 	print("WORLD: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
 	get_tree().quit()
 

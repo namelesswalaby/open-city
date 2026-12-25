@@ -71,6 +71,8 @@ var main: Node
 var folder := ""                          # where this world's file lives (begin() sets it from the map)
 var keep := false                         # write the file at all (a real game, or a test that says so)
 var unchecked := false                    # tools/world.gd --world-break=unchecked: the file used as it was read (to show the check fails)
+var fault_short := false                  # tools/world.gd W8: the next write comes out half with nothing said, as on a full disk
+var unguarded := false                    # tools/world.gd --world-break=unguarded: that write renamed over the good file all the same, as before
 var data: Dictionary = {}                 # the world, as in the file
 var keys: Dictionary = {}                 # peer -> its record's key ("" for a visitor), while they are in
 var written := 0                          # how many times this machine wrote the file (a guest: always 0)
@@ -247,11 +249,18 @@ func save() -> bool:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var path := folder + "world.json"
 	var tmp := folder + "world.json.new"
+	var text := JSON.stringify(data, "  ")
+	if text == "":
+		return false
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(data, "  "))
+	f.store_string(text.left(text.length() / 2) if fault_short else text)
 	f.close()
+	# Read back before it takes the good file's place: a full disk can cut a write short with nothing said
+	# until the file is closed.
+	if not unguarded and FileAccess.get_file_as_bytes(tmp) != text.to_utf8_buffer():
+		return false
 	if DirAccess.rename_absolute(tmp, path) != OK:
 		return false
 	written += 1
