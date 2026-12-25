@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mill_bay_painted.glb" id="kit_mill_bay_painted"]
+
+[node name="oxgate_mill_78_74" type="Node3D"]
+script = ExtResource("block")
+title = "The cereal mills, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [-40.1, -40.1, -39.9, -39.9], "gap": 0.5, "seed": 3660, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [-42.1, -26.1, -41.9, -25.9], "gap": 0.5, "seed": 3661, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6, 6.4], "kind": "tree", "count": 1, "area": [-19.6, 8.9, -19.4, 9.1], "gap": 0.5, "seed": 3662, "clear": [], "anywhere": true}]}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."
+metadata/holds = 4
+metadata/drives = [[[-53, -5], [48, -5]], [[-32, -5], [-32, 40]], [[-27, 43.2], [48, 43.2]]]
+metadata/paths = [[[49, -6.8], [-27, -6.8]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="CrossRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -5.2)
+script = ExtResource("paint")
+size = Vector2(100, 6.6)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CrossCorner" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.0, 0, -10.5)
+script = ExtResource("paint")
+size = Vector2(4, 4)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="OvensWay" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.0, 0, 22.35)
+script = ExtResource("paint")
+size = Vector2(6.2, 48.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="OvensWayCorner" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.9, 0, 0.1)
+script = ExtResource("paint")
+size = Vector2(4, 4)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="OvensLaneCorner" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.9, 0, 37.4)
+script = ExtResource("paint")
+size = Vector2(4, 4)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="OvensLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.55, 0, 43.0)
+script = ExtResource("paint")
+size = Vector2(78.9, 7.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="MillSouth1" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillSouth2" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillSouth3" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillSouth4" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.0, 0, 21.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.0, 0, -9.4)
+script = ExtResource("lamp")
