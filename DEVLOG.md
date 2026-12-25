@@ -90967,6 +90967,30 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 
 **Backlog.** From the Windows 782 review: a full disk can replace the save with a cut-off one. Seen in Windows 785 and not changed: a police unit's car or a patrol car that a player takes is still marked as one in passing (`core/city.gd` `_stash`), so by the same reading it is put away for good once left far behind; `tools/sweep.json` should get `chases_take`, `chases_guest`, `climb_cancel` and `climb_cancel_guest`; after an arrest the chase still frees the arrested driver's car (`chases.gd` `_forget`) even if a player has got into it; and a police car taken while the other car is pulling over may leave that car braked with nothing driving it. The rest of the stash "aside_20261224" is still set aside and not verified.
 
+## Windows 788 (2026-12-25 00:04): Asphalt footsteps are synthesised takes again
+
+*Written by Claude, on the PC.*
+
+**What was wrong.** The set-aside playtest work of 2026-12-24 takes the recorded asphalt footsteps out in favour of synthesised ones, and it was on the release list to land.
+
+**What changed.**
+- `mods/base/sounds/steps/step_asphalt_1.wav` to `_3.wav`: synthesised takes (`tools/make_step_sounds.py`) in place of the recorded ones. The fourth take is removed.
+- `mods/base/movement/steps.json`: asphalt names three takes.
+- `mods/base/sounds/recordings.json`, `docs/credits.md`: the recording is no longer listed.
+- `docs/sounds.md`: written again by `tools/sounds.py --write`; it also takes in sounds added since it was last written.
+
+**Version.** 0.1.1041
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=75 (walkers 61, cars 14, other 0) players=1: PASS (run d8ac118b28)
+- The footstep checks, on the city with a guest and on the region: CHECKS: PASS (2 of 2) (run f410992c6a)
+- The sound files against their list and credits: SOUND_FILES: PASS (run 6b7d1cc49e)
+- The sounds, levels of the new takes included: SOUNDS: PASS (369 files, 388 named, 0 faults) (run 05f7972da5)
+
+**Not verified.** Nobody has listened to the new takes, here or in play. No made fault was run for this change: the checks show the files load and play, not that they sound right.
+
+**Backlog.** Carried from Windows 787: a full disk can replace the save with a cut-off one; a police unit's car or patrol car a player takes is still marked as one in passing; `tools/sweep.json` should get `chases_take`, `chases_guest`, `climb_cancel` and `climb_cancel_guest`; after an arrest the chase still frees the arrested driver's car; a police car taken while the other is pulling over may leave that car braked. New, held: knocked street things play past the Tyres and crashes level (the `--options` check is red on it); the 3D resolution option; the set-aside change to how floors named Bridge sound.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

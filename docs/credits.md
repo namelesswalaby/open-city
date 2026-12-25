@@ -49,7 +49,6 @@ The game was directed by walaby and built with Claude (Anthropic's AI model) on 
   - freesound_community, "dumbfounded pain" (Pixabay 102130), Pixabay Content License; a recording of a person's voice, published on Pixabay under that account's name: `mods/base/sounds/hurt.wav`
   - freesound_community, "punch boxing 02wav" (Pixabay 14897), Pixabay Content License: `mods/base/sounds/punch.wav`
   - universfield, "water splash 02" (Pixabay 352021), Pixabay Content License: `mods/base/sounds/splash.wav`
-  - freesound_community, "concrete footsteps 1" (Pixabay 6265), Pixabay Content License: `mods/base/sounds/steps/step_asphalt_1.wav`, `mods/base/sounds/steps/step_asphalt_2.wav`, `mods/base/sounds/steps/step_asphalt_3.wav`, `mods/base/sounds/steps/step_asphalt_4.wav`
   - joentnt, "walk on grass 1" (Pixabay 291984), Pixabay Content License: `mods/base/sounds/steps/step_grass_4.wav`
   - freesound_community, "concrete footsteps" (Pixabay 6752), Pixabay Content License: `mods/base/sounds/steps/step_pavement_1.wav`, `mods/base/sounds/steps/step_pavement_2.wav`, `mods/base/sounds/steps/step_pavement_3.wav`, `mods/base/sounds/steps/step_pavement_4.wav`, `mods/base/sounds/steps/step_pavement_5.wav`, `mods/base/sounds/steps/step_pavement_6.wav`
   - freesound_community, "stone steps" (Pixabay 6748), Pixabay Content License: `mods/base/sounds/steps/step_stone_1.wav`, `mods/base/sounds/steps/step_stone_2.wav`, `mods/base/sounds/steps/step_stone_3.wav`, `mods/base/sounds/steps/step_stone_4.wav`, `mods/base/sounds/steps/step_stone_5.wav`, `mods/base/sounds/steps/step_stone_6.wav`
@@ -335,10 +334,9 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/skid.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/smg.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/splash.wav`: a recording, not made by a script: cut from "water splash 02" by universfield (Pixabay 352021), Pixabay Content License
-- `mods/base/sounds/steps/step_asphalt_1.wav`: a recording, not made by a script: cut from "concrete footsteps 1" by freesound_community (Pixabay 6265), Pixabay Content License
-- `mods/base/sounds/steps/step_asphalt_2.wav`: a recording, not made by a script: cut from "concrete footsteps 1" by freesound_community (Pixabay 6265), Pixabay Content License
-- `mods/base/sounds/steps/step_asphalt_3.wav`: a recording, not made by a script: cut from "concrete footsteps 1" by freesound_community (Pixabay 6265), Pixabay Content License
-- `mods/base/sounds/steps/step_asphalt_4.wav`: a recording, not made by a script: cut from "concrete footsteps 1" by freesound_community (Pixabay 6265), Pixabay Content License
+- `mods/base/sounds/steps/step_asphalt_1.wav`: `tools/make_step_sounds.py`; synthesised
+- `mods/base/sounds/steps/step_asphalt_2.wav`: `tools/make_step_sounds.py`; synthesised
+- `mods/base/sounds/steps/step_asphalt_3.wav`: `tools/make_step_sounds.py`; synthesised
 - `mods/base/sounds/steps/step_grass_1.wav`: `tools/make_step_sounds.py`; synthesised
 - `mods/base/sounds/steps/step_grass_2.wav`: `tools/make_step_sounds.py`; synthesised
 - `mods/base/sounds/steps/step_grass_3.wav`: `tools/make_step_sounds.py`; synthesised
