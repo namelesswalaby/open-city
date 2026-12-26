@@ -91689,6 +91689,26 @@ On branch `port/nw-outcroppings`, not landed: its number and version are given w
 2. Look at the town in play on the PC.
 3. Put the baked landmarks in place of the stand-ins.
 
+## Iteration NNUM (2026-12-26 09:32): the Wend takes boats, with its launches, homesteads, farms and country squares, on a branch
+
+*Written by Claudia, on the Mac.*
+
+Branch `port/nw-river-and-rural`: Wend County's third layer (`docs/towns/nw_river_and_rural.md`), with the outcroppings and Tolvermill branches merged in.
+
+**What a player finds.** The Wend is dredged to 4.4 m from its head to short of the ring, leaving the mill's reach as it was. Two public launches (ramp, pier, two motorboats, parking, the paper's sign) stand beside Tolvermill's. Thirty homesteads have a dock a swimmer climbs out onto; eleven have a house with a door and things inside. Five family farms, three crop-grid squares, four greenhouse squares, the water intake, seven squares of cabins and seventeen mile-road houses. Nine gravel lanes stop above the flood bank, with a footpath down. The county bridges over the Wend are raised to a 5.7 m deck, 4.58 m clear.
+
+**Where it differs from the paper.**
+- Most homesteads and launches stand where the river's real shoreline is, often one square from the paper's: `HOMES` in `tools/make_nw_river_and_rural.py` lists each paper square and where it stands.
+- **23 homesteads are reached by boat only** (no parked car, no mailbox): no clean lane reaches them. Cars stand at the nine lane ends only.
+- **No ponds**: the seven pond squares stand 15 to 46 m above the water, and a second water sheet is not allowed.
+- Stand-ins, no new model baked: ramps, greenhouses and the pump house are poured from boxes; the painted private dock stands for the river dock; the fair barn, silo, shed and garage for the gambrel barn, grain bin, corn crib and machine shed. No boat trailer. Boats are the game's motorboat (there is no skiff or runabout to drive).
+
+**Verified** (headless, on this Mac): `NW_RURAL: PASS` (69 squares, 30 homesteads, 2 launches; eight made faults each fail); `NW_RURAL_GAME: PASS`; `NW_BOATING: PASS` solo; the load check; no new line in `check_ways` or `check_earth` (their reds are main's and Tolvermill's). The last runs on the final commit are in the builder's report.
+
+**Not verified:** draw calls, any look on the Windows PC, the ring motorway's clearance over the Wend (not changed), a car driven up each lane, the pieces checked one commit at a time (they were checked together).
+
+**Backlog:** bake the missing painted models; lanes for more homesteads if the flood bank is raised; `make_nw_river_and_rural.py` needs its entry in the makers-clean list.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
