@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a_painted.glb" id="kit_backyard_a_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_mill_flats_painted.glb" id="oxgate_mill_flats_painted"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.52, 0.33, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.62, 0.28, 0.36, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(11, 3.2, 0.6)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(8, 2.4, 0.05)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m0")
+size = Vector3(11, 2.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(11, 3.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(8, 2.4, 0.05)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(11, 2.2, 0.6)
+
+[node name="sw_h_35_13" type="Node3D"]
+script = ExtResource("block")
+title = "West Wing"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+more = {"street_mix": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 10.0], "kind": "tree", "count": 8, "area": [-34.0, 30.0, 34.0, 36.0], "gap": 5.0, "seed": 102, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site1.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Path1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+script = ExtResource("paint")
+size = Vector2(72, 4)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Path2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9.5)
+script = ExtResource("paint")
+size = Vector2(4, 3)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Lawn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
+script = ExtResource("paint")
+size = Vector2(68, 18)
+color = Color(0.36, 0.45, 0.26, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Flats" parent="Buildings" instance=ExtResource("oxgate_mill_flats_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0, -13)
+metadata/pad = "west13"
+metadata/height = 25
+metadata/walk_in = true
+
+[node name="Yard20" parent="Buildings" instance=ExtResource("kit_backyard_a_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 24)
+metadata/pad = false
+
+[node name="Yard36" parent="Buildings" instance=ExtResource("kit_backyard_a_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 24)
+metadata/pad = false
+
+[node name="Yard52" parent="Buildings" instance=ExtResource("kit_backyard_a_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 24)
+metadata/pad = false
+
+[node name="WallW_0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37.6, 1.6, -30)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallW_0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="WallW_0"]
+shape = SubResource("s0")
+
+[node name="MuralWallW0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37.26, 1.7, -30)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="MuralWallW0"]
+mesh = SubResource("b1")
+
+[node name="WallW_1" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37.6, 1.1, -15)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallW_1"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="WallW_1"]
+shape = SubResource("s2")
+
+[node name="WallW_3" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37.6, 1.1, 15)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallW_3"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="WallW_3"]
+shape = SubResource("s2")
+
+[node name="WallW_4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37.6, 1.6, 30)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallW_4"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="WallW_4"]
+shape = SubResource("s0")
+
+[node name="MuralWallW4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -37.26, 1.7, 30)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="MuralWallW4"]
+mesh = SubResource("b1")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0.47, 17.5)
+script = ExtResource("spawn")
+thing = "base:bench"

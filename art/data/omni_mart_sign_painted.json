@@ -1,0 +1,35 @@
+{
+  "bytes": 102500,
+  "triangles_drawn": 78,
+  "surfaces_drawn": 1,
+  "triangles_solid": 60,
+  "vertices_drawn": 156,
+  "images": [
+    {
+      "size": [
+        1024,
+        448
+      ],
+      "png_bytes": 90369,
+      "video_memory_rgba8_kb": 2389,
+      "video_memory_bc1_kb": 299
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "omni_mart_sign_painted",
+  "file": "mods/base/models/omni_mart_sign_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Omni Mart's 17.5 m tall double-sided highway pylon sign at station offset (-12, +5), painted on one sheet. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as omni_mart_sign."
+}

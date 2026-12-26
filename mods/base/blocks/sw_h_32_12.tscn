@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_old_hospital_flats_painted.glb" id="oxgate_old_hospital_flats_painted"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.52, 0.33, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.82, 0.55, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(11, 3.2, 0.6)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(8, 2.4, 0.05)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m0")
+size = Vector3(11, 2.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(11, 3.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(8, 2.4, 0.05)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(11, 2.2, 0.6)
+
+[node name="sw_h_32_12" type="Node3D"]
+script = ExtResource("block")
+title = "Social Services and Job Center"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+more = {"street_mix": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site1.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Path1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.5)
+script = ExtResource("paint")
+size = Vector2(72, 5)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Path2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+script = ExtResource("paint")
+size = Vector2(6, 4)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 27)
+script = ExtResource("paint")
+size = Vector2(58, 14)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Center" parent="Buildings" instance=ExtResource("oxgate_old_hospital_flats_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+metadata/pad = "services"
+metadata/height = 22.9
+metadata/walk_in = true
+
+[node name="Bays0" parent="Buildings" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 27)
+metadata/pad = false
+
+[node name="Bays1" parent="Buildings" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 27)
+metadata/pad = false
+
+[node name="Bays2" parent="Buildings" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 27)
+metadata/pad = false
+
+[node name="WallE_0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.6, 1.6, -30)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallE_0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="WallE_0"]
+shape = SubResource("s0")
+
+[node name="MuralWallE0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.26, 1.7, -30)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="MuralWallE0"]
+mesh = SubResource("b1")
+
+[node name="WallE_1" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.6, 1.1, -15)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallE_1"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="WallE_1"]
+shape = SubResource("s2")
+
+[node name="WallE_4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.6, 1.6, 30)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallE_4"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="WallE_4"]
+shape = SubResource("s0")
+
+[node name="MuralWallE4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.26, 1.7, 30)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="MuralWallE4"]
+mesh = SubResource("b1")
+
+[node name="Sign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 8.6)
+metadata/pad = false
+pixel_size = 0.024
+text = "Social Services and Job Center"
+font_size = 64
+outline_size = 12
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.3, 27)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.3, 27)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.47, 10.5)
+script = ExtResource("spawn")
+thing = "base:bench"

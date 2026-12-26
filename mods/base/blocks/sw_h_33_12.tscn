@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fourplex_painted.glb" id="oxgate_fourplex_painted"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.52, 0.33, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(11, 2.2, 0.6)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m0")
+size = Vector3(11, 3.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(11, 2.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(11, 3.2, 0.6)
+
+[node name="sw_h_33_12" type="Node3D"]
+script = ExtResource("block")
+title = "North Row"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+more = {"street_mix": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 10.0], "kind": "tree", "count": 12, "area": [-35.0, 12.0, 35.0, 35.0], "gap": 5.0, "seed": 107, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site1.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Path1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+script = ExtResource("paint")
+size = Vector2(72, 4)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Homes1" parent="Buildings" instance=ExtResource("oxgate_fourplex_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -10)
+metadata/pad = "homes1"
+metadata/height = 9.93
+metadata/walk_in = true
+
+[node name="Homes2" parent="Buildings" instance=ExtResource("oxgate_fourplex_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -10)
+metadata/pad = "homes2"
+metadata/height = 9.93
+metadata/walk_in = true
+
+[node name="Dumpsters" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -12)
+metadata/pad = false
+
+[node name="WallN_1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.1, -37.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallN_1"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="WallN_1"]
+shape = SubResource("s0")
+
+[node name="WallN_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -37.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallN_2"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="WallN_2"]
+shape = SubResource("s1")
+
+[node name="WallN_3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1.1, -37.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallN_3"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="WallN_3"]
+shape = SubResource("s0")
