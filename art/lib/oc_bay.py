@@ -182,7 +182,12 @@ def shell(t, p, y_roof, y_top, edge, ceil, front, back, far):
     parapet(t, p["cope"], y_roof, y_top, edge)
     if edge:
         for way, z in (("south", HD + edge), ("north", -HD - edge)):
-            t.face(way, -HW, HW, y_top - 0.55, y_top, z, p["cornice"], ground=False)
+            y = y_top - 0.55
+            a, b = (HD, z) if z > 0 else (z, -HD)
+            t.face(way, -HW, HW, y, y_top, z, p["cornice"], ground=False)
+            t.flat_up(-HW, HW, a, b, y, p["cornice"], down=True, whole=True)
+            for side, x in (("east", HW), ("west", -HW)):
+                t.face(side, a, b, y, y_top, x, p["cornice"], ground=False)
 
 
 def inside(t, p, ceil, front, back):
@@ -280,6 +285,24 @@ def mill_paint(s, st):
         r.drip(x + 0.6, 2.8, 2.0, 0.2, "#8a4a26", 0.6 if empty else 0.25)
     r.shade(op.ramp(r.Y, M_CEIL - 0.8, M_CEIL), "#2a1c10", 0.6)
     common(s, p, st, M_BRICK, M_TRIM, M_TOP)
+    # A blind party wall, two repeats along its 40 m. Recessed brick panels
+    # between the piers and iron louvres under the eaves. Keep the lower
+    # courses plain where this strip also lines the ground floor.
+    r = p["end"]
+    for x in (0.0, 5.0, 10.0, 15.0, 20.0):
+        pier(r, x, 0.88, 4.7, M_TOP, M_TRIM, empty)
+    for x in (2.5, 7.5, 12.5, 17.5):
+        for y in (5.0, 12.8):
+            r.shade(r.box(x - 1.75, y, x + 1.75, y + 7.0), "#391e19", 0.25)
+            r.shade(r.box(x - 1.75, y + 6.66, x + 1.75, y + 7.0), "#211812", 0.6)
+            r.light(r.box(x - 1.82, y - 0.15, x + 1.82, y), LIME, 0.52)
+        r.fill("#282322", r.box(x - 1.05, 21.6, x + 1.05, 23.6))
+        for n in range(8):
+            y = 21.65 + n * 0.24
+            r.fill("#694638" if empty else "#555a57", r.box(x - 0.95, y, x + 0.95, y + 0.14))
+            r.light(r.box(x - 0.95, y, x + 0.95, y + 0.05), LIME, 0.4)
+        r.fill(LIME, r.box(x - 1.2, 21.44, x + 1.2, 21.6))
+    course(r, 20.4)
     p["cornice"] = r = ot.strip(s, "cornice", 20.0, 0.55, 38)
     brick(r, M_TRIM, empty)
     r.fill(LIME, r.box(0, 0.38, 20, 0.55))

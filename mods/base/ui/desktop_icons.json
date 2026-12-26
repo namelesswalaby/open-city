@@ -11,32 +11,39 @@
     "hold_s": 20.0,
     "views": [
       {"name": "Damhead inn", "eye": [16, 1.35, 6], "travel_m": 13, "look_height_m": 4, "curve_m": 3, "cast": [
-        {"kind": "person", "xz": [7543, -6030], "velocity": [0, 1.25], "color": "#be633d", "at": 10},
-        {"kind": "person", "xz": [7542, -6031], "velocity": [0, -1.05], "color": "#376481", "at": 5},
-        {"kind": "sedan", "xz": [7548, -6030], "velocity": [0, 8], "color": "#2f5765", "at": 9.8},
-        {"kind": "van", "xz": [7552, -6026], "velocity": [0, -9], "color": "#9b3c33", "at": 15}
+        {"kind": "person", "xz": [-208, -559], "velocity": [1.25, 0], "color": "#be633d", "at": 10},
+        {"kind": "person", "xz": [-206, -560], "velocity": [-1.05, 0], "color": "#376481", "at": 5},
+        {"kind": "sedan", "xz": [-200, -548], "velocity": [6, 0], "color": "#2f5765", "at": 9.8},
+        {"kind": "van", "xz": [-202, -552], "velocity": [-6, 0], "color": "#9b3c33", "at": 15}
       ]},
-      {"name": "Downtown", "eye": [38, 1.3, 53], "travel_m": 16, "look_height_m": 22, "curve_m": 2.5, "xz": [-250, -450]},
+      {"name": "Oxgate Main Street / Gully's", "xz": [-6425, 7788], "eye": [-21, 3.6, -13], "travel_m": 10, "look_height_m": 3.3, "curve_m": 1.5, "cast": [
+        {"kind": "sedan", "xz": [-6444, 7788], "velocity": [0, -6], "color": "#923937", "at": 9}
+      ]},
       {"name": "Walaby\u2019s Road Stop", "eye": [12, 1.25, -26], "travel_m": 22, "look_height_m": 6, "curve_m": 4, "xz": [800, 5464], "cast": [
         {"kind": "person", "xz": [818, 5456], "velocity": [0, 1.2], "color": "#b96638", "at": 10},
         {"kind": "person", "xz": [782, 5456], "velocity": [0, -1.1], "color": "#335782", "at": 10},
         {"kind": "sedan", "xz": [803, 5447], "velocity": [6, 0], "color": "#933739", "at": 10}
       ]},
-      {"name": "Interstate interchange", "eye": [-41, 1.6, 16], "travel_m": 10, "look_height_m": 9, "curve_m": 5, "xz": [398, 164], "cast": [
-        {"kind": "sedan", "xz": [398, 168], "velocity": [19, -0.99], "color": "#466379", "at": 5},
-        {"kind": "van", "xz": [398, 160], "velocity": [-18, 0.94], "color": "#e4d6b6", "at": 10.7},
-        {"kind": "sedan", "xz": [398, 168], "velocity": [21, -1.09], "color": "#99402f", "at": 16}
+      {"name": "Oxgate Cereal Works & Mill Street", "xz": [-7810, 7249], "eye": [-37, 7.8, -14], "travel_m": 11, "look_height_m": 10, "curve_m": 1.5, "cast": [
+        {"kind": "person", "xz": [-7812, 7246.1], "velocity": [1.05, 0], "color": "#c77a37", "at": 10},
+        {"kind": "van", "xz": [-7821, 7240], "velocity": [4.5, 0], "color": "#476379", "at": 13}
       ]},
-      {"name": "Waterfront", "eye": [22, 9, 31], "travel_m": 19, "look_height_m": 2, "curve_m": 4, "xz": [6522, -5481]},
-      {"name": "Quarry Road", "xz": [2229, 1564], "eye": [11, 1.6, -28], "travel_m": 14, "look_height_m": 6, "curve_m": 3}
+      {"name": "Oxgate River Flats", "xz": [-7928, 8861], "eye": [-20, 3.7, -13], "travel_m": 9, "look_height_m": 3.4, "curve_m": 1.8, "cast": [
+        {"kind": "person", "xz": [-7924, 8859], "velocity": [1.1, 0], "color": "#375f74", "at": 10},
+        {"kind": "sedan", "xz": [-7926, 8852.5], "velocity": [5, 0], "color": "#b48953", "at": 7}
+      ]},
+      {"name": "Oxgate North Side", "xz": [-7128, 6437], "eye": [-20, 2.7, 14], "travel_m": 10, "look_height_m": 3.7, "curve_m": 1.6, "cast": [
+        {"kind": "person", "xz": [-7130, 6441], "velocity": [1.05, 0], "color": "#aa4937", "at": 10},
+        {"kind": "sedan", "xz": [-7129, 6447.5], "velocity": [-5.2, 0], "color": "#427367", "at": 12}
+      ]}
     ]
   },
   "icons": [
     {"id": "game", "label": "Open City.exe", "icon": "ui/icons/single_player.png", "order": 10},
-    {"id": "mods", "label": "Mod Folder", "icon": "ui/icons/options.png", "order": 20},
+    {"id": "mods", "label": "Mod Folder", "icon": "ui/icons/mod_folder.png", "order": 20},
     {"id": "servers", "label": "Server Browser", "icon": "ui/icons/join_game.png", "order": 30},
-    {"id": "court", "label": "AI Court Records", "icon": "ui/icons/how_to_play.png", "order": 40},
-    {"id": "radio", "label": "Radio Guide", "icon": "ui/icons/benchmark.png", "order": 50}
+    {"id": "court", "label": "AI Court Records", "icon": "ui/icons/court_records.png", "order": 40},
+    {"id": "radio", "label": "Radio Guide", "icon": "ui/icons/radio_guide.png", "order": 50}
   ],
   "benchmark": {
     "settle_frames_after_stream": 90,

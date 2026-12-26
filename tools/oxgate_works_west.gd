@@ -212,6 +212,9 @@ func run() -> void:
 		var holds: int = scene.get_meta("holds", 0)
 		trucks_of[nm] = scene.get_meta("trucks", [])
 		var foot: Array = (scene.get("more") as Dictionary).get("paths", {}).get("pavement", [])
+		# A baked copy can lose scene_file_path. Identify the overhead belt on the original scene.
+		var belt := scene.get_node_or_null("Buildings/BatchConveyor")
+		var overhead: bool = belt != null and belt.scene_file_path == "res://mods/base/models/oxgate_conveyor_half_painted.glb" and belt.get_meta("pad", true) == false
 		scene.free()
 		var built: Array = (root as Node).find_children("*", "Node3D", true, false).filter(func(n): return n.has_meta("about"))
 		if broke == "gone" and not built.is_empty() and todo.erase("gone"):
@@ -282,7 +285,9 @@ func run() -> void:
 		var listed: Array = (city.cells[k]["block"] as Dictionary).get("buildings", [])
 		if broke == "unlisted" and not listed.is_empty() and todo.erase("unlisted"):
 			listed.pop_back()
-		var houses: Array = built.filter(func(n): return n.get_meta("height", 0.0) > 0.0 and not n.scene_file_path.contains("conveyor"))      # (people walk under the conveyor)
+		if overhead:
+			_say(not listed.any(func(l): return str(l.get("id")) == "BatchConveyor"), "W3 %s: the overhead conveyor leaves the ground free" % nm)
+		var houses: Array = built.filter(func(n): return n.get_meta("height", 0.0) > 0.0 and not (overhead and n.name == &"BatchConveyor"))
 		if not houses.is_empty():
 			var amiss: Array = []
 			var low := INF

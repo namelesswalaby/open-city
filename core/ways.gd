@@ -2587,12 +2587,18 @@ func junction_surface(rec: Dictionary, polys = null) -> Array:
 	return out
 
 
-## Is a drawn junction's surface wound to face up? Only at a slip junction the map marks
-## ("slip_junctions", Windows 294); elsewhere its triangles face down, and on the ways' two-sided
-## material Godot lights a face turned away by its normal turned over: from below, nearly black
-## (the DEVLOG's K5 and K6). tools/ramp_ends.gd counts a ramp's road there as "dark".
+## The back of the ways' two-sided material goes black in daylight. Face the
+## surface up at slips, ramps and the map's marked runs of street corners.
 func junction_faces_up(rec: Dictionary) -> bool:
-	return _slips.has(rec["key"]) or ramped(rec)
+	var j: Vector2i = rec["key"]
+	if _slips.has(j) or ramped(rec):
+		return true
+	var jm = city.map.get("junctions") if "map" in city and city.map is Dictionary else null
+	if jm is Dictionary and jm.get("face_up") is Array:
+		for box in jm["face_up"]:
+			if box is Array and box.size() == 4 and j.x >= int(box[0]) and j.x <= int(box[2]) and j.y >= int(box[1]) and j.y <= int(box[3]):
+				return true
+	return false
 
 
 const DRAPE_TOL := 0.01     # a junction's surface is bent where the land would stand this far over it...
@@ -2694,8 +2700,9 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 	# road's own strip, which runs on through and where it bends a little at the place, its
 	# mitre reaches past the straight edge the record closes the side along).
 	var polys := _junction_polys(rec)
+	var face_up := junction_faces_up(rec)
 	for t: Array in junction_surface(rec, polys):
-		_tri(mesh, t[0] - off, t[1] - off, t[2] - off, col, junction_faces_up(rec))
+		_tri(mesh, t[0] - off, t[1] - off, t[2] - off, col, face_up)
 	if keep_drawn:
 		for poly: PackedVector2Array in polys:
 			if absf(_area2(poly)) >= 0.01:

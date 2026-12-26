@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fair_stand_painted.glb" id="kit_fair_stand_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fair_gate_painted.glb" id="oxgate_fair_gate_painted"]
+
+[node name="oxgate_south_61_96" type="Node3D"]
+script = ExtResource("block")
+title = "The county fairgrounds, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/walks = [["Gate", 37.0, 28.0, 37.0, 40.0]]
+metadata/ways_out = []
+metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="GateWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, 2.3)
+script = ExtResource("paint")
+size = Vector2(8, 95.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Gate" parent="Buildings" instance=ExtResource("oxgate_fair_gate_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 37, 0, 22)
+metadata/pad = "gate"
+metadata/height = 9.5
+metadata/walk_in = true
+metadata/_who = "the county; a retired teacher keeps the ticket booth"
+
+[node name="Food1" parent="Buildings" instance=ExtResource("kit_fair_stand_painted")]
+transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, -6.5, 0, 44.4)
+metadata/pad = "food1"
+metadata/height = 3.69
+metadata/walk_in = true
+
+[node name="Food2" parent="Buildings" instance=ExtResource("kit_fair_stand_painted")]
+transform = Transform3D(0.99939, 0, -0.0349, 0, 1, 0, 0.0349, 0, 0.99939, 5, 0, 45.2)
+metadata/pad = "food2"
+metadata/height = 3.69
+metadata/walk_in = true
+
+[node name="Food3" parent="Buildings" instance=ExtResource("kit_fair_stand_painted")]
+transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 17.6, 0, 43.6)
+metadata/pad = "food3"
+metadata/height = 3.69
+metadata/walk_in = true
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 28.5, 0, 12)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]

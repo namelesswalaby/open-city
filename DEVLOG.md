@@ -91382,6 +91382,242 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 - The bend drive with its wall fault takes over 400 s on the PC.
 - `tools/sweep.json` still lacks the Oxgate north and bend checks.
 
+## Windows 801 (2026-12-25 22:20): The release export boots clean, and the player zip was started from a cold folder
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1052
+
+**What changed.** `tools/build.ps1` (Codex's `codex/release-export`, 299d5e2dc) now stages the mods' resources into the export, so scenes and scripts that load by `res://` find them, and takes `-Port`. `core/look.gd` compresses painted textures only where the program can (the editor program, which is what the player zip uses). Two additions on top: `build.ps1` takes each process handle, without which every step read as failed, and names the exit code when the import fails; `tools/pack.ps1` takes `-Port` for its own load check (default unchanged, 24565).
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d649d4e5d2)
+- The zip from `tools/pack.ps1`, unpacked into an empty folder, then its own program started as a host alone and as a host with a guest: PACK_COLD: PASS (run 602749d272)
+- Read: `tools/pack.ps1 -Zip` ran its own start check on the copy with no errors. The zip is 1,343 MB, 1,699 MB unpacked.
+- Read: the export from `tools/build.ps1` starts with no window on `base:city` (389 objects) and `base:region` (105 objects) and in a window, with no error lines and no `Image.compress` line in those logs.
+
+**Not verified.**
+- Read: the export's own two-copy step reports 13 checks ok and 2 not (a guest's carried thing ended 3.178 m off; the guest's car radio). Its host also reported no object lists, so the shared-state comparison and the missing-mod scenario did not get an answer either, and `build.ps1` ended `RESULT: FAIL (3)`. From the project those two were ok in one run, where a different one was not (the guest's own car, 0.660 m apart), and that run was stopped by the harness before the host wrote its lists. So it is not known whether the export is the cause.
+- `build.ps1`'s moved-folder step expects "3 loaded" mods and there are now 7 before the dropped one; its printed result showed the new mod loaded with no errors. Its mixed step (build host, project guest) gave the guest 9 s and it was still loading.
+- The first export attempts stopped at the import step; the cause was the missing process handle.
+- No window picture of the zip copy, no frame-time measure, no full sweep, no second machine.
+
+**Backlog.**
+- Mend `build.ps1`'s moved-folder expectation and mixed-step times.
+- The guest's carried thing, radio and own car in the two-copy test: unsteady, cause not looked into.
+
+## Windows 802 (2026-12-25 23:26): The Oxgate street maker leaves other districts' lane rows where they are
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/make_oxgate_streets.py` (Codex's `port/oxgate-east-side`, b545d3ab4). It no longer rewrites `carry_ways` in `tools/map_sections.json` when only the order differs, and its `--break=carry` fault takes out one of its own squares, not whichever district's row came last. No map or game file changes, so no new version.
+
+**Verified.**
+- The street maker: OXGATE_STREETS: PASS (18 streets, 179 squares) (run b1450c0ab0)
+- Its carry fault: OXGATE_STREETS: FAIL (18 streets, 179 squares) (run 68fbd02454, made fault --break=carry)
+- The east side maker: OXGATE_EAST: PASS (12 places drawn, 12 written; 1 rows of bays painted on the ground, 16 still a model on a slope) (run e168c56dcc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 372a864932)
+- The east side walked: OXGATE_EAST_WALK: PASS (run 38a7ac8e30)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run 3bb4ba614f)
+- The streets walk: OXGATE_STREETS_WALK: FAIL (run 5372847f53). Red, and landed all the same: one square, oxgate_st_33_80: the probe finds no ground on Drive451 and Drive452. No file under core/ or mods/ differs from main here, so this port is not the cause
+- Looked at: Direct3D 12 pictures of the east side in `.test/sections/oxgate_tour/east_side/`. The one of square 33_80 missed it (wrong spot), so it says nothing about the drives.
+
+**Not verified.** No guest, no frame-time measure, no full sweep.
+
+**Backlog.**
+- `oxgate_st_33_80`: Drive451 and Drive452 reach the square's north edge and the walk finds nothing under them. Whether a car or a player drops there in play is not known.
+
+## Windows 803 (2026-12-25 23:47): Oxgate's south side gets its fairground and lanes
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1053
+
+**What changed.** Codex's `port/oxgate-south-side` (21e54a2b1). The last two pieces of the south side go on the map, the fairground with its oval track and Heron Lane: 46 more squares, 148 in all. Two Heron Lane drives move 6 m along the street to leave room for the bank round the house pad. `tools/map_sections.json` takes the squares that carry a lane.
+
+**Verified.**
+- The south side maker: OXGATE_SOUTH: PASS (0 faults) (run fbfae37f3e)
+- Counted: `python tools/make_region.py` run on the applied change left `region.json` as ported.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ee924f2c5b)
+- The south side walked and driven: OXGATE_SOUTH_WALK: PASS (148 squares, 394 buildings, 458 walks, 369 drives, 258 stretches of pavement, 15250 m of street, 0 failed) (run 0c0797d327)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run 2c05bfca57)
+- Looked at: Direct3D 12 day pictures in `.test/sections/oxgate_tour/south_side/`: the fairground and its track, Heron Lane's houses and drives.
+
+**Not verified.** No guest, no night or wet pictures, no frame-time measure, no made fault run this time, no full sweep.
+
+**Backlog.**
+- Seen in the pictures: gravel drives have stepped edges, and grass changes colour along hard straight lines between squares.
+- Ten lots are left as open grass: nine apartment lots (the district plan check's standing red) and one house with no room, at (-7240, 9511).
+
+## Windows 804 (2026-12-26 00:13): Oxgate's street joins draw light, the mills get end walls and a closed cornice
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1054
+
+**What changed.** Codex's `codex/oxgate-visual-polish` (1898365cb). `core/ways.gd` faces the joins up where the map lists them (`face_up` in `junctions`, written by `tools/make_region.py`: the north mile road, Water Street and Bottom Road), so they are no longer lit from below. The cereal mills' cornice is closed underneath and at its ends, and their blind walls have piers, panels and louvres (`art/lib/oc_bay.py`, four models rebuilt by Codex). Eight river flats squares on the railroad side take the land's own ground.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 77bd2e1853)
+- The flats maker: OXGATE_FLATS: PASS (run 03630b3192)
+- The flats' end squares, where the eight changed ones are: OXGATE_FLATS_ENDS: PASS (13 squares) (run 38c62c725f)
+- Those end squares walked and driven: OXGATE_FLATS_WALK: PASS (13 squares, 116 houses, 0 failed) (run fcbbc9d557)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run fd818b399a)
+- Looked at: Direct3D 12 day pictures in `.test/sections/oxgate_tour/polish/`: the joins at the north corner, Water Street and Bottom Road drawn like the streets into them; the mill end wall.
+
+**Not verified.** No before pictures at these spots this time, no guest, no night or wet pictures, no frame-time or draw-call measure, the models were not built again on the PC (imported as sent), no full sweep.
+
+**Backlog.**
+- `oxgate_st_33_80`'s two drives (Windows 802) still have no ground under them in the walk.
+- `tools/sweep.json` still lacks the Oxgate north, bend and flats checks: this session is refused edits to that file.
+
+## Windows 805 (2026-12-26 00:35): The fire hose no longer reaches through walls
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1055
+
+**What changed.** Codex's `port/codex-audit-07` (809990ff8). `core/vehicle.gd`: a fire engine's hose now measures to the burning vehicle's body in all three directions and needs a clear line to it. A wall stops it, and a car on a bridge far overhead is out of reach; so would any other body in the way, a person or another wreck (not tested). `tools/carfire.gd` checks a wall, a bridge 12 m above, a car on an incline, and the engine placed past the wall (moved there by the test, not driven).
+
+**Verified.**
+- The new wall and bridge cases on the old `core/vehicle.gd` (the other two held there too): CARFIRE: FAIL (1) (run 3364ed3081, the old hose code under the new test)
+- With the fix: CARFIRE: PASS (run 5e773cb72e)
+- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run 682e2ffe71)
+
+**Not verified.** No guest (the host alone decides what the hose puts out), no pictures, no full sweep.
+
+**Backlog.**
+- `oxgate_st_33_80`'s two drives still have no ground under them in the walk.
+
+## Windows 806 (2026-12-26 00:49): Undo's "not while someone is using it" check runs on one host
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex's `port/codex-audit-09` (1257be28c). `tools/troll.gd` takes `--troll-undo=host`: the real Undo handler, on one copy, with a second player written down as driver, passenger, holder or sitter. No game file changes, so no new version.
+
+**Verified.**
+- The single-host check: UNDO: PASS (run c6b842522e, with --troll-undo=host)
+- With Undo's protection switched off: UNDO: FAIL (1) (run 1815efa747, with --troll-undo=host, made fault --troll-break=undo)
+- The load check, added after the entry was first pushed (it was run before the push, and left out by a failed edit): LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e500c67167)
+
+**Not verified.** The two-copy Undo check was not run this time, and no full sweep.
+
+**Backlog.**
+- `oxgate_st_33_80`'s two drives still have no ground under them in the walk.
+- `tools/sweep.json` has no entry for `--troll-undo=host`.
+
+## Windows 807 (2026-12-26 01:32): Oxgate measured by day and wet night, and the player zip made again from main
+
+*Written by Claude, on the PC.*
+
+**What changed.** Nothing in the game. Measurements and a fresh zip from main at b8c3cfd58 (0.1.1055), in `.test/build/pack_final/OpenCity-windows.zip`, 1,343 MB.
+
+**Verified.**
+- Frame cost at five Oxgate cameras, day and wet night, each read twice in one window: OXGATECOST: PASS (10 views, 2 times) (run 558b198efc)
+- The zip unpacked into an empty folder and its own program run: a host alone, then a host and a guest on `base:city`, then on `base:region`: PACK_COLD: PASS (run 9b97e550a9)
+- Read: `tools/pack.ps1 -Zip` ran its own start check on the copy with no errors.
+
+**Not verified.**
+- The cameras stand still with traffic, walkers and police switched off, at the tool's own window size, not 1080p. This is not the cost of play, and there is no number from before today's landings to compare.
+- No guest was walked through the districts: no tool does it. The region host and guest above load it and agree, no more.
+- The five missing Oxgate checks are still not in `tools/sweep.json`: this session is refused edits to that file.
+- Sherry's `port/oxgate-painted-models` was not landed: it arrived during the run, reports no checks of its own, and needs district walks and a before and after frame cost.
+
+**Frame cost per camera.** From the measuring run's log, over both reads: the middle frame and the draw calls.
+
+| camera | day | wet night |
+|---|---|---|
+| cereal works (street) | 2.1 to 2.4 ms, 168 to 174 calls | 2.1 to 2.2 ms, 86 to 110 calls |
+| north side (street) | 2.3 to 2.7 ms, 422 to 432 calls | 2.2 to 2.5 ms, 222 to 224 calls |
+| river flats (25 m up) | 1.9 to 2.1 ms, 40 to 42 calls | 1.9 to 2.5 ms, 38 to 45 calls |
+| east side (street) | 2.0 to 2.2 ms, 97 to 103 calls | 2.0 to 2.6 ms, 44 to 47 calls |
+| south side (25 m up) | 2.6 to 2.8 ms, 317 to 330 calls | 2.0 to 2.6 ms, 42 calls |
+
+**Backlog.**
+- `oxgate_st_33_80`'s two drives have no ground under them in the streets walk.
+- `port/oxgate-painted-models`; the `sweep.json` entries; a guest walk through Oxgate.
+
+## Windows 808 (2026-12-26 01:37): the north-west and south-west town specs are in the repository
+
+*Written by Claude, on the PC.*
+
+**What changed.** Six paper files under `docs/towns/` (five `nw_*.md`, `sw_spec.md`), so every worktree has them. No game files.
+
+**Verified.**
+- Read: a search of the six for names, mail addresses and machine folders found none.
+
+**Not verified.** No load check: nothing the game reads changed.
+
+**Backlog.** As Windows 807.
+
+## Windows 809 (2026-12-26 05:33): the title screen has its own desktop icons and tours Oxgate
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1056.
+
+**What changed.** From `codex/title-screen-refresh`: Mod Folder, AI Court Records and Radio Guide have their own pixel icons, drawn sharp. The title camera's Downtown, interchange, Waterfront and Quarry Road stops and the old Damhead positions give way to new ones, four of them in Oxgate. Leaving the city while a block's pieces are half made now frees them, on leaving as well as on dropping the square (`core/city.gd`).
+
+**Verified.**
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f7b9c4866c)
+- In a Direct3D 12 window at 1920x1080, all six camera stops, with the Oxgate tracks and casts clear: TITLE: PASS (run dace00a0ec)
+- The desktop's shortcuts and labels: TITLE: PASS (run f5adc850d2, with --map=base:region --rendering-driver --resolution --windowed 1920x1080 d3d12)
+- From the title into a game and back: TITLE: PASS (run a547a6e113)
+- The other title checks: TITLE: PASS (run 69054fe656), TITLE: PASS (run 5db123f956), TITLE: PASS (run 0ea9f7b1b8), TITLE: PASS (run 07f65599db), TITLE: PASS (run f07315719b)
+- TITLE: FAIL (1) (run 0d4514e010, made fault --title-break=icons)
+- TITLE: FAIL (1) (run 07e3313980, made fault --title-break=track)
+- Looked at: the desktop and four tour stops in `.test/desktop/`; icons clear the captions, no camera is inside a wall.
+
+**Not verified.**
+- No check counts the freed pieces: the leak fix is read, not measured.
+- The tour pictures were taken with squares still streaming at distance.
+- No frame cost measured at the new stops.
+
+**Backlog.** As Windows 807.
+
+## Windows 810 (2026-12-26 05:38): Oxgate's flats drawing check reads blocks by address, and the districts drawing keeps the apartment lot
+
+*Written by Claude, on the PC.*
+
+**What changed.** From `codex/oxgate-plan-cleanup`, tools only, nothing in the game. `plan_oxgate_flats.py` now matches each block inside its drawing by block and address against the five tools that build there, instead of refusing every block not its own (the reason it failed on main). `plan_oxgate_districts.py` sets the drawn south-side apartment lot aside before filling the frontage. The glass works walk picks out the overhead belt from its original scene. The check is looser about which tools may stand in the flats drawing, and stricter about the address each stands at.
+
+**Verified.**
+- PLAN_FLATS: PASS (run 7a149fb054)
+- PLAN_FLATS: FAIL (run d002bd7de3, made fault --break=missing)
+- PLAN_DISTRICTS: PASS (run 1828b040a5)
+- PLAN_DISTRICTS: FAIL (duplexes, fourplexes and apartments in every part) (run 1fd2d0e9af, made fault --break=apartments)
+- The glass works walked in the game: OXGATE_WORKS_WEST_WALK: PASS (run d470955646)
+
+**Not verified.**
+- The new `plan_flats` entry and `--break=apartments` are not in `tools/sweep.json`: edits to that file are denied in this checkout.
+- The other three flats faults (foreign, moved, duplicate) were not run here.
+- The walk's new overhead-belt line was not shown failing: it has no switch of its own.
+
+**Backlog.** As Windows 807, less PLAN_FLATS. The south side still has no apartments in the game.
+
+## Windows 811 (2026-12-26 06:00): a police car or a chased car that a player takes stays theirs
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1057.
+
+**What changed.** From `fix/police-chase-cleanup` (written by Claudia on the Mac). A police car taken in passing is kept where the player leaves it and is no longer a patrol. A police stand-down no longer frees a unit's car a player has had. A chase lets go of the car it is chasing once a player is in it. A car pulling over when a chase ends without an arrest drives on.
+
+**Verified.**
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d319520137)
+- CHASES AFTER: PASS (run ba21930f5b)
+- CHASES AFTER: FAIL (5) (run 001c8c833d, the police and vehicle code as main had it)
+- CHASES CAR: PASS (run b525b3b10a), CHASES TAKE: PASS (run 4ae7d438f8)
+- A host and a guest: CHASES GUEST: PASS (run 24034c6fc0), ARREST: PASS (run 36e0a53abf)
+- POLICE: PASS (run e55fe14b7f), TAKECAR: PASS (run ec9132365d), PARKEDTHEFT: PASS (run 60e90a161d)
+
+**Not verified.**
+- The new chase part was not run with a guest.
+- `chases_after` is not in `tools/sweep.json`: edits to that file are denied in this checkout.
+- Not played by hand in a window.
+
+**Backlog.** As Windows 810, and: officers standing close by can get back into a car a player took and left (older code in `police.gd`); it then counts as theirs again and the stand-down clears it.
+
 ## Iteration NNUM (2026-12-26 00:36): Wend County's three shopping crossroads stand, on a branch
 
 *Written by Claudia, on the Mac.*

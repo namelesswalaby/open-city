@@ -299,16 +299,17 @@ func _shortcut(id: String, caption: String, icon: Texture2D) -> void:
 	var b := Button.new()
 	b.name = id.capitalize() + "Shortcut"
 	b.flat = true
-	b.custom_minimum_size = Vector2(174, 96)
+	b.custom_minimum_size = Vector2(190, 96)
 	b.tooltip_text = caption
 	column.add_child(b)
 	shortcuts[id] = b
 	var art := TextureRect.new()
 	art.texture = icon
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.mouse_filter = MOUSE_FILTER_IGNORE
-	art.position = Vector2(55, 2)
+	art.position = Vector2(63, 2)
 	art.size = Vector2(64, 64)
 	b.add_child(art)
 	var label := Label.new()

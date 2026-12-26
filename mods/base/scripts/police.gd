@@ -1224,7 +1224,7 @@ func _manage_units(main: Node, strength: float) -> void:
 						o.queue_free()
 					else:
 						strays.append([o, _now() + 30.0])
-				if car_ok:
+				if car_ok and car.autopilot:      # (not once a player has had it: it stays where they left it)
 					car.queue_free()
 				elif is_instance_valid(car):
 					car.siren = false

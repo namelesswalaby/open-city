@@ -1145,7 +1145,9 @@ CORNERS_IN_HAND = ""
 def corners_gate():
     secs = json.load(open(os.path.join(HERE, "map_sections.json"), encoding="utf-8"))["sections"]
     return {"corners": [list(b) + [1 if CORNERS_ITEM in s.get("done", {}) or s["name"] == CORNERS_IN_HAND else 0]
-                        for s in secs for b in s.get("squares", [])]}
+                        for s in secs for b in s.get("squares", [])],
+            # Oxgate: the north mile road, Water Street and Bottom Road. Inclusive corner keys, surface winding only.
+            "face_up": [[-78, 64, -69, 64], [-80, 88, -80, 97], [-80, 96, -77, 96]]}
 
 
 # --- geometry ----------------------------------------------------------------------------

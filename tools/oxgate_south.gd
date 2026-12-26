@@ -19,7 +19,7 @@ extends "res://tools/oxgate_main.gd"
 ## --break=kerb (a block 0.3 m high across the first drive, W3), --break=parked (a car's box in the first drive, W3),
 ## --break=foot (a post on the first pavement, W4), --break=street (a wall across Saddler Street, W5), --break=lost (a square less, W0).
 
-const SQUARES := 102             # as many as the map has (tools/make_oxgate_south.py, ON_THE_MAP): a new piece puts its own to it
+const SQUARES := 148             # as many as the map has (tools/make_oxgate_south.py, ON_THE_MAP): a new piece puts its own to it
 ## The town's streets as long as they are now: corner to corner, corner (i, j) at ((i - .5) * 100, (j - .5) * 100).
 const STREETS := {"Seventh Street": [-67, 88, -67, 93], "Ninth Street": [-69, 91, -69, 96], "Tenth Street": [-66, 91, -66, 96], "Viaduct Street": [-72, 88, -64, 88],
 		"Forge Street": [-67, 89, -65, 89], "Saddler Street": [-75, 91, -65, 91], "Turner Street": [-75, 93, -67, 93], "Wheeler Street": [-69, 94, -64, 94],

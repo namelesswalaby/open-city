@@ -450,7 +450,7 @@ func guest_step(step: String) -> void:
 	guest_says.rpc_id(1, step, r)
 
 
-## The same two copies, using ordinary boarding, holding and Undo. Start each with
+## --host --troll --troll-undo=host runs the occupancy cases on one host. For two copies use
 ## --troll --troll-undo=all (or driver, passenger, held, bench or disconnect).
 func _undo_host() -> void:
 	get_tree().create_timer(270.0).timeout.connect(get_tree().quit.bind(2))
@@ -459,6 +459,16 @@ func _undo_host() -> void:
 	for rule in ["base:police", "base:traffic", "base:pedestrians"]:
 		Rules.set_value(rule, 0)
 	Hooks.on("player_told", func(info: Dictionary): _told = str(info.text))
+	if _undo_mode == "host":
+		await _undo_local()
+	else:
+		await _undo_remote()
+	_ended = true
+	print("UNDO: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit(1 if failed else 0)
+
+
+func _undo_remote() -> void:
 	for i in 480:
 		for p in main.players.get_children():
 			if p.peer_id != 1:
@@ -477,9 +487,45 @@ func _undo_host() -> void:
 				on = await _undo_case(which)
 			if not on:
 				break
-	_ended = true
-	print("UNDO: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-	get_tree().quit(1 if failed else 0)
+
+
+## A single host can exercise the real Undo handler with a second peer's occupancy
+## recorded for one frame. The two-copy test still checks requests and replication.
+func _undo_local() -> void:
+	var at: Vector3 = main.local_player().global_position
+	var older := _undo_spawn(CRATE, at + Vector3(-5, 0, 0))
+	if older == null:
+		_check(false, "created the older entry")
+		return
+	var mine: Array = main.spawned_by[1]
+	for which: String in ["driver", "passenger", "held", "bench"]:
+		var id: String = {"held": CRATE, "bench": "base:bench"}.get(which, CAR)
+		var target := _undo_spawn(id, at + Vector3(0, 0, 7))
+		if target == null:
+			_check(false, "%s target spawned" % which)
+			return
+		var seat := "p:%s:0" % target.name
+		match which:
+			"driver": target.set("driver_id", 2)
+			"passenger": target.set("riders", PackedInt32Array([0, 2]))
+			"held": target.set("holder", 2)
+			"bench": main.seats.taken[seat] = 2
+		_told = ""
+		main.request_undo()
+		var blocked := not target.is_queued_for_deletion() and mine == [older, target]
+		_check(blocked and not _told.is_empty(), "%s protected, owner told and stack intact" % which)
+		match which:
+			"driver": target.set("driver_id", 0)
+			"passenger": target.set("riders", PackedInt32Array([0, 0]))
+			"held": target.set("holder", 0)
+			"bench": main.seats.taken.erase(seat)
+		if not blocked:
+			return
+		main.request_undo()
+		_check(target.is_queued_for_deletion() and mine == [older], "%s can be removed after release" % which)
+		await _wait(0.4)
+	main.request_undo()
+	_check(older.is_queued_for_deletion() and mine.is_empty(), "older entry can still be removed")
 
 
 func _undo_case(which: String) -> bool:
