@@ -21,6 +21,13 @@ func run(m: Node) -> void:
 	_watch_own_death()
 	_watch_wounds()
 	var me := multiplayer.get_unique_id()
+	# The host's script says when it has seen this copy come ("test_met", core/main.gd _autotest). A host that
+	# stood still as it joined, 9 s on a busy machine, has not, and hears nothing yet: every step below
+	# then failed for that alone. (--bot-break=hurry: not waited for.)
+	var began := Time.get_ticks_msec()
+	while not Net.shared.has("test_met") and Time.get_ticks_msec() - began < 240000 and not OS.get_cmdline_user_args().has("--bot-break=hurry"):
+		await get_tree().physics_frame
+	print("BOT the host had seen it come %.1f s after it began (%s)" % [(Time.get_ticks_msec() - began) / 1000.0, "yes" if Net.shared.has("test_met") else "NO"])
 	await _wait(2.0)           # let everything the host already has arrive first
 
 	# Pick up a traffic cone, carry it into the air, freeze it there.
@@ -64,11 +71,16 @@ func run(m: Node) -> void:
 		if own_body != null:
 			own_body.stance = ""
 		_crouch_and_fall(own_body)       # (not waited for: it goes on while the crate below is thrown, and the body stands idle)
+		if cone.carried_here:                  # (a host that is standing still has not answered yet: its word is waited for, then judged as ever)
+			var silent := Time.get_ticks_msec()
+			while cone.carried_here and Time.get_ticks_msec() - silent < 8000:
+				await get_tree().physics_frame
+			await _wait(0.5)
 		var c: Dictionary = cone.carry_stats
 		var carry_fine: bool = here_at_once and not cone.carried_here and int(c["steps"]) > 60 and got_there < 0.1 			and int(c["host_knew_better"]) == 0 and int(c["refused"]) == 0 and cone.position.distance_to(up) < 0.15
 		print("CHECK ", "ok" if carry_fine else "FAIL", ": a guest moves the thing it carries on its own machine and ends where the host has it (moved here at once ",
 			here_at_once, ", ", c["steps"], " steps, ", snappedf(got_there, 0.001), " m from where it was wanted, host's copy never further than ", snappedf(float(c["worst"]), 0.001),
-			" m from where ours had been, host knew better ", c["host_knew_better"], " times, handed back ", c["handed_back_after"], " ms after letting go, now ",
+			" m from where ours had been, host knew better ", c["host_knew_better"], " times, gave it up ", c["refused"], " times, handed back ", c["handed_back_after"], " ms after letting go, now ",
 			snappedf(cone.position.distance_to(up), 0.001), " m off)")
 	print("BOT cone: ", cone != null)
 
@@ -88,6 +100,7 @@ func run(m: Node) -> void:
 
 	# Take a car the game is driving, standing at its driver's door as a player would: the
 	# driver must land on the road here as on the host, the same person, and get up and run.
+	_watch_radio_clock()               # (not waited for: until the radio is judged, below)
 	var driven: Node3D = null
 	var put_out := {}                  # what was seen of it, judged at the end (the driver needs a few seconds to get up and run)
 	var looked := 0.0
@@ -178,11 +191,12 @@ func run(m: Node) -> void:
 		while not radio.ready_to_play(other) and Time.get_ticks_msec() - radio_wait < 4000:
 			await get_tree().process_frame
 		var on: Dictionary = radio.what_is_on(other)
+		_radio_judged = true
 		var radio_fine: bool = radio.stations.has(came_on) and other != "" and at_once and car.radio == other and not_mine != null and not_mine.radio == "?" \
-			and radio.clock_known() and int(radio.stats["clock_words"]) >= 3 and float(radio.stats["clock_off_first"]) < 1.0 and float(radio.stats["clock_off_worst"]) < 0.1 and not on.is_empty()
+			and radio.clock_known() and int(radio.stats["clock_words"]) >= 3 and _clock_looks > 100 and _clock_out < 0.1 and not on.is_empty()
 		print("CHECK ", "ok" if radio_fine else "FAIL", ": a guest's car radio came on when it got in (", came_on, "), retuned at once on its own machine and then by the host (", car.radio,
 			"), a car it was not driving stayed as it was (", not_mine.radio if not_mine else "none found", "), and its clock keeps with the host's (told ", radio.stats["clock_words"],
-			" times; the first word, which may come while it is still joining, was put right by ", snappedf(float(radio.stats["clock_off_first"]) * 1000.0, 0.1), " ms, and after that it was never more than ", snappedf(float(radio.stats["clock_off_worst"]) * 1000.0, 0.1), " ms out; on now: track ", on.get("index", -1), " at ", snappedf(float(on.get("at", -1.0)), 0.1), " s)")
+			" times, the latest word ", snappedf(float(radio.stats["clock_late_worst"]) * 1000.0, 0.1), " ms late; held against the host's by this machine's own clock, it was never more than ", snappedf(_clock_out * 1000.0, 0.1), " ms out in ", _clock_looks, " looks; on now: track ", on.get("index", -1), " at ", snappedf(float(on.get("at", -1.0)), 0.1), " s)")
 		# Steering, with the car standing. Our own driver's steering wheel turns at once, here;
 		# the host's word of it follows. A car the host is steering shows its steering here too.
 		car.honk(true)                         # the horn, held through the first of this: heard here at once, then the host says so
@@ -552,6 +566,21 @@ func _crouch_and_fall(body: Node) -> void:
 	body.stance = ""
 	body.global_position.y += 6.5
 	body.velocity = Vector3.ZERO
+
+
+## How far this copy's radio clock is from the host's, a look every step from its first car until the
+## radio is judged. Not by the host's words, which come late when either copy stands still: by the
+## machine's own clock, which both copies read (the host shares what its radio's zero is on it).
+var _clock_out := 0.0
+var _clock_looks := 0
+var _radio_judged := false
+
+func _watch_radio_clock() -> void:
+	while not _radio_judged:
+		var truly: float = float(Net.shared.get("test_radio_zero", INF)) + Time.get_unix_time_from_system()
+		_clock_out = maxf(_clock_out, absf(main.radio.now() - truly))
+		_clock_looks += 1
+		await get_tree().physics_frame
 
 
 func _wait(seconds: float) -> void:

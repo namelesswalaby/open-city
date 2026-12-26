@@ -7,7 +7,10 @@ extends RigidBody3D
 ## view by the network's delay, so the guest moves its puppet itself with the same rule the
 ## host uses (pick_up, carry, let_go below), and still sends the host where it wants it.
 ## The host's copy is the real one: it is what everyone else sees, what hits things, and
-## where the thing is left when it is let go. If the host's copy ends up somewhere the
+## where the thing is left when it is let go: letting go says where it was wanted and how
+## near it had come here, and the host carries its copy that far before it lets go too (its
+## own can be behind: the calls of a whole carry come in one go to a host that has stood still
+## for a moment, or over a line that did, see grab_end). If the host's copy ends up somewhere the
 ## guest's never was (something only the host can work out got in its way), the guest
 ## shows the host's until the two agree again.
 
@@ -29,8 +32,16 @@ var _been: Array = []              # guest: where it has been in the last second
 var _aims: Array = []              # guest: where it has been wanted in the last second and a half
 var _host_knows := false           # guest: the host's copy is somewhere this one never was; show the host's
 var _off_for := 0.0
+var _had_it := false               # guest: the host has said since the pick-up that we hold it
+var _told_no := false              # guest: the host has said we may not have it (_grab_no)
+const ANSWER_MS := 1000            # guest: the host's word of a carry (a drop, where it was left) is given this long to get here once it has said we hold it
+const SILENT_MS := 5000            # guest: and a host that has said nothing yet is waited for this long: it answers every pick-up, one way or the other, so it is only standing still
+static var give_up_soon := OS.get_cmdline_user_args().has("--carry-break=wait")   # testing, the guest: a silent host taken for a no after ANSWER_MS, as before
+static var doubt_soon := OS.get_cmdline_user_args().has("--carry-break=doubt")   # testing, the guest: ...and a silent host's copy, not yet moved, taken for one that knows better, as before
 var _outbox: Array = []            # testing a slow network (Net.lag): [when to send (ms), call, arguments]
 var grab_target := Vector3.ZERO
+var _ending: Array = []            # host: let go by a guest, but not yet where the guest had it: [freeze it?, how near it must come to grab_target (m), steps so far, steps in a row that got it no nearer, how near it was]
+static var end_at_once := OS.get_cmdline_user_args().has("--carry-break=end")   # testing, the host: let go wherever its copy is, as before (the bot's carry check must FAIL with --stall-when=prop_grabbed:1700)
 var break_speed := 0.0             # > 0 means it shatters when hit this fast
 var _break_area: Area3D
 var last_holder := 0             # who carried this most recently
@@ -241,6 +252,8 @@ func _physics_process(delta: float) -> void:
 	if _break_area != null and multiplayer.is_server() and _break_area.has_overlapping_bodies():
 		for other in _break_area.get_overlapping_bodies():
 			_on_touched(other)
+	if not _ending.is_empty() and _ended():
+		_let_it_go(_ending[0])
 	if holder != 0 and multiplayer.is_server():
 		linear_velocity = ((grab_target - global_position) * CARRY_PULL).limit_length(CARRY_TOP)
 		angular_velocity *= 0.8
@@ -286,6 +299,8 @@ func pick_up() -> void:
 	_carry_since = Time.get_ticks_msec()
 	_let_go_at = 0
 	_host_knows = false
+	_had_it = false
+	_told_no = false
 	_off_for = 0.0
 	_been = [position]
 	_aims = [position]
@@ -298,7 +313,10 @@ func carry(target: Vector3) -> void:
 
 
 func let_go(freeze_it: bool) -> void:
-	_ask("grab_end", [freeze_it])
+	if carried_here:
+		_ask("grab_end", [freeze_it, _carry_to, position.distance_to(_carry_to)])
+	else:
+		_ask("grab_end", [freeze_it])
 	if carried_here:
 		_let_go_at = Time.get_ticks_msec()
 
@@ -320,11 +338,14 @@ func _guest_step(delta: float) -> void:
 		return
 	var net: Node = get_node("NetBody")
 	var seen: Vector3 = net.seen_pos
-	if _let_go_at == 0 and holder != multiplayer.get_unique_id() and now - _carry_since > 1000 + int(Net.lag * 1000.0):
+	var held: bool = holder == multiplayer.get_unique_id()
+	_had_it = _had_it or held
+	var patience := (ANSWER_MS if _had_it or give_up_soon else SILENT_MS) + int(Net.lag * 1000.0)
+	if _told_no or (_let_go_at == 0 and not held and now - _carry_since > patience):
 		carry_stats["refused"] += 1            # the host never agreed that we hold it
 		carried_here = false
 		return
-	if _let_go_at != 0 and (position.distance_to(seen) < 0.25 or now - _let_go_at > 1000 + int(Net.lag * 1000.0)):
+	if _let_go_at != 0 and (position.distance_to(seen) < 0.25 or now - _let_go_at > patience):
 		carry_stats["handed_back_after"] = now - _let_go_at
 		carried_here = false                   # the host's copy has caught up: it is a puppet again
 		return
@@ -350,7 +371,9 @@ func _guest_step(delta: float) -> void:
 		# The host's copy does what this one did a moment ago, so it should be somewhere this one has been.
 		var off := _nearest(seen, _been)
 		carry_stats["worst"] = maxf(float(carry_stats["worst"]), off)
-		_off_for = _off_for + delta if off > 0.6 else 0.0
+		# (Once it has said that we hold it: a copy nobody has moved yet, on a host that has stood still since
+		# before the pick-up, knows nothing, and the thing leapt out of the guest's hands back to it.)
+		_off_for = _off_for + delta if off > 0.6 and (_had_it or doubt_soon) else 0.0
 		if _off_for > 0.4:
 			_host_knows = true
 			carry_stats["host_knew_better"] += 1
@@ -366,23 +389,46 @@ func _nearest(to: Vector3, among: Array) -> float:
 
 @rpc("any_peer", "call_local", "reliable")
 func grab_begin() -> void:
-	if not multiplayer.is_server() or holder != 0 or not is_in_group("grabbable"):
+	if not multiplayer.is_server():
+		return
+	if (holder != 0 and _ending.is_empty()) or not is_in_group("grabbable"):
+		if holder != Net.sender():
+			_say_no()
 		return
 	if rider != 0:                        # a ridden board is not taken from under its rider
 		board_stats["refused"] += 1
+		_say_no()
 		return
 	var scene_now := get_tree().current_scene
 	if scene_now != null and scene_now.get("seats") != null and scene_now.seats.sat_on(self):
 		scene_now.seats.grabs_refused += 1   # nor a seat from under its sitter (docs/objects.md, section 5)
+		_say_no()
 		return
 	var by := _body_of(Net.sender())
 	if not Net.hole("grab") and Net.sender() != multiplayer.get_unique_id() and (by == null or by.global_position.distance_to(global_position) > GRAB_REACH):
+		_say_no()
 		return                                # (from across the map: the crosshair reaches 8 m)
+	if not _ending.is_empty():
+		_let_it_go(_ending[0])            # (taken again before the last carry was quite over)
 	holder = Net.sender()
 	Hooks.emit("prop_grabbed", {"entity": self, "by": holder})
 	grab_target = global_position
 	freeze = false
 	sleeping = false
+
+
+## Host: every pick-up is answered. A yes is `holder`, which everyone is told; a no is said to the
+## one who asked. (A guest used to take a second without a yes for a no, and a host that stood
+## still for that second had the thing leap back out of the guest's hands, then into them again.)
+func _say_no() -> void:
+	if Net.sender() != 1 and Net.sender() in multiplayer.get_peers():
+		_grab_no.rpc_id(Net.sender())
+
+
+@rpc("authority", "call_remote", "reliable")
+func _grab_no() -> void:
+	if carried_here:
+		_told_no = true
 
 
 ## How far from the holder's body the host takes a grab and a carried thing (its picture of the
@@ -397,7 +443,7 @@ func _body_of(peer: int) -> Node3D:
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func grab_move(target: Vector3) -> void:
-	if multiplayer.is_server() and Net.sender() == holder:
+	if multiplayer.is_server() and Net.sender() == holder and _ending.is_empty():      # (a move that comes after the letting go, on its other channel, is an old one)
 		if Net.hole("grab"):
 			grab_target = target
 			return
@@ -410,10 +456,38 @@ func grab_move(target: Vector3) -> void:
 		grab_target = by.global_position + off.limit_length(GRAB_REACH)
 
 
+## `to` and `left`, from a guest that moved it on its own machine: where it was wanted at the
+## last, and how far from there it was. The moves are the kind of message that may be lost or
+## come after this one, and a host that stood still for the length of a carry gets the grab, the
+## moves and this in one go, with no step between them to move the thing in: let go at once it
+## stayed where it was picked up, while the guest had it three metres off. So the host's copy
+## goes on to where the guest's was, for a second at most, and stops where something is in its way.
 @rpc("any_peer", "call_local", "reliable")
-func grab_end(freeze_it: bool) -> void:
-	if not multiplayer.is_server() or Net.sender() != holder:
+func grab_end(freeze_it: bool, to: Vector3 = Vector3.INF, left: float = INF) -> void:
+	if not multiplayer.is_server() or Net.sender() != holder or not _ending.is_empty():
 		return
+	if not end_at_once and is_finite(left) and Net.finite(to):
+		grab_move(to)                        # (held to the same reach as any move)
+		_ending = [freeze_it, maxf(left, 0.0) + END_NEAR, 0, 0, INF]
+		if not _ended():
+			return
+	_let_it_go(freeze_it)
+
+
+const END_NEAR := 0.05             # m: the host's copy is where the guest's was, near enough
+const END_STEPS := 60              # and it goes on for no longer than this
+const END_STUCK := 10              # nor after this many steps that brought it no nearer (something is in its way)
+
+## Host, once a step: has a thing its guest let go of come as near as the guest's had?
+func _ended() -> bool:
+	var off := global_position.distance_to(grab_target)
+	_ending[2] += 1
+	_ending[3] = 0 if off < float(_ending[4]) - 0.001 else int(_ending[3]) + 1
+	_ending[4] = minf(off, float(_ending[4]))
+	return off <= float(_ending[1]) or int(_ending[2]) > END_STEPS or int(_ending[3]) >= END_STUCK
+
+
+func _let_it_go(freeze_it: bool) -> void:
 	last_holder = holder
 	last_held_at = Time.get_ticks_msec() / 1000.0
 	Hooks.emit("prop_released", {"entity": self, "by": holder, "frozen": freeze_it})
@@ -444,6 +518,7 @@ func _carry_pinned() -> void:
 
 func drop() -> void:
 	holder = 0
+	_ending = []
 	linear_velocity = linear_velocity.limit_length(12.0)
 
 

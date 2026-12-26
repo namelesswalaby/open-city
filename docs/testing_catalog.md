@@ -327,6 +327,23 @@ frames takes over 60 ms and say which game events were raised in it (`tools/stal
 `-- --stalls` adds the same to any run). A copy that stops for a moment holds every message
 up, and a check can fail for that reason alone.
 
+A busy machine can be had on an idle one: `--stall-when=EVENT:MS:AFTER:NTH` and `--stall-every=GAP:MS`
+stop a copy for a moment (`tools/stalls.gd`), and `--slow-start=MS` makes it slow to load. `tools/test.ps1`
+passes them on with `-HostArgs` and `-GuestArgs`. With each of these stops the two-copy test's line about
+that thing must still be `CHECK ok`, and must be `CHECK FAIL` with the made fault beside it (other lines may
+fail: a copy really is standing still). A guest's machine that stops for more than about 0.13 s while its
+player drives fails the own-car line rightly: the host's car went on without it.
+
+| What a busy machine did | The stop | The made fault |
+|---|---|---|
+| The host left a guest's carried thing where it was picked up | host `--stall-when=prop_grabbed:1700` | host `--carry-break=end` |
+| The guest gave up a carry because the host was silent for a second | host `--stall-when=prop_grabbed:1700` | guest `--carry-break=wait` |
+| The host dropped the controls of the steps it missed, and the guest's car was dragged back | host `--stall-when=radio_tuned:250:1200:3` | host `--drive-break=latest` |
+| The guest stood still again and again, and its car was never put right | guest `--stall-every=600:110` | guest `--drive-break=gap` |
+| The guest's radio clock was set back by a word that came late | guest `--stall-every=300:400` | guest `--break-radio=word` |
+| ...and took that host's copy, not yet moved, for the truth: the thing leapt out of its hands | host `--stall-when=prop_grabbed:4000` | guest `--carry-break=doubt` |
+| The bot began while the host stood still over its joining | host `--stall-when=player_joined:9000` | guest `--bot-break=hurry` |
+
 Each test is a script in `tools/` with a comment at the top saying what it does. The full
 list of switches is in `_ready()` in `core/main.gd`. If you add a system, add checks for it
 to `_autotest()` in `core/main.gd` (the host's half of `tools/test.ps1`) or give it a tool
