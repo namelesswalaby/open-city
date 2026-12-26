@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[node name="sw_r_77_2" type="Node3D"]
+script = ExtResource("block")
+title = "Old Wyrlstone, the Motorway Trees"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_pine.glb"], "leaves": ["#1e3c32", "#294835", "#31563e"], "height": [6.0, 10.0], "kind": "tree", "count": 18, "area": [-38.0, -38.0, 38.0, 38.0], "gap": 5.0, "seed": 433, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_rural.py: do not edit by hand."

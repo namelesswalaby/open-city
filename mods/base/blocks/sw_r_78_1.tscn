@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_water_tower_painted.glb" id="kit_water_tower_painted"]
+
+[node name="sw_r_78_1" type="Node3D"]
+script = ExtResource("block")
+title = "Old Wyrlstone, the Stock Pond"
+ground_color = Color(0.42, 0.45, 0.28, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 10.0], "kind": "tree", "count": 10, "area": [24.0, -36.0, 36.0, 36.0], "gap": 5.0, "seed": 424, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Mud" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("paint")
+size = Vector2(40, 32)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Pond" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("paint")
+size = Vector2(30, 22)
+color = Color(0.24, 0.34, 0.38, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Tank" parent="Buildings" instance=ExtResource("kit_water_tower_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -26)
+metadata/pad = "tank"
+metadata/height = 28.89

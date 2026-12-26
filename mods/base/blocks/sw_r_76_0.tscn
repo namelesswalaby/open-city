@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fencerow_20_painted.glb" id="kit_fencerow_20_painted"]
+
+[node name="sw_r_76_0" type="Node3D"]
+script = ExtResource("block")
+title = "Old Wyrlstone, the Robot Works Buffer"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_pine.glb"], "leaves": ["#1e3c32", "#294835", "#31563e"], "height": [6.0, 10.0], "kind": "tree", "count": 22, "area": [-36.0, -34.0, 28.0, 36.0], "gap": 5.0, "seed": 412, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_rural.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Fence0" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, -28)
+metadata/pad = false
+
+[node name="Fence1" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, -8)
+metadata/pad = false
+
+[node name="Fence2" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, 12)
+metadata/pad = false
+
+[node name="Fence3" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, 32)
+metadata/pad = false
