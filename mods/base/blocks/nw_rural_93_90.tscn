@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_rural.glb" id="kit_mailbox_rural"]
+
+[node name="nw_rural_93_90" type="Node3D"]
+script = ExtResource("block")
+title = "Wend County: the drive to a homestead"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="P1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, 23.2)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.201, 0, 24.546)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.902, 0, 25.891)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.603, 0, 27.237)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.303, 0, 28.583)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.004, 0, 29.929)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.705, 0, 31.274)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.406, 0, 32.62)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P9" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.107, 0, 33.966)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P10" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.808, 0, 35.312)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P11" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.508, 0, 36.657)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P12" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.209, 0, 38.003)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P13" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.91, 0, 39.349)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P14" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.611, 0, 40.695)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P15" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.312, 0, 42.04)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P16" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.013, 0, 43.386)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P17" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.714, 0, 44.732)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P18" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.414, 0, 46.078)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P19" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.115, 0, 47.423)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Mailbox" parent="Buildings" instance=ExtResource("kit_mailbox_rural")]
+transform = Transform3D(0.837, 0, -0.547, 0, 1, 0, 0.547, 0, 0.837, -8.654, 0, 25.06)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-0.837, 0, 0.547, 0, 1, 0, -0.547, 0, -0.837, -11.5, 0.3, 23.2)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.68, 0.66, 0.6, 1)

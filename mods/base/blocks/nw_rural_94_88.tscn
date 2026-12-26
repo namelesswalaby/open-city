@@ -38,6 +38,36 @@ script = ExtResource("paint")
 size = Vector2(2.4, 2.4)
 color = Color(0.47, 0.42, 0.3, 1)
 
+[node name="P4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.613, 0, 47.583)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.474, 0, 45.363)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.334, 0, 43.142)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.195, 0, 40.921)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.055, 0, 38.701)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="AtDock" type="Node3D" parent="Buildings"]

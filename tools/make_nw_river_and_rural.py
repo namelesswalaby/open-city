@@ -4,7 +4,7 @@ and the inland rural squares (docs/towns/nw_river_and_rural.md, docs/towns/nw_sp
 
     python3 tools/make_nw_river_and_rural.py                writes the scenes, the game checks' routes, checks them
     python3 tools/make_nw_river_and_rural.py --check        the checks only, nothing written (NW_RURAL: PASS or FAIL)
-    --break=mats | cars | road | wet | deck | words | door | ponds       made faults (nothing is written), each must FAIL
+    --break=mats | cars | road | wet | deck | words | door | ponds | lane       made faults (nothing is written), each must FAIL
 Then tools/make_region.py puts the squares, the earthworks and the lanes on the map, and
     godot --headless --path . tools/nw_rural_blocks.tscn -- --solo --map=base:region     walks them in the game.
 
@@ -108,6 +108,26 @@ HOMES = [
     ((-33, -38), (-33, -38), "SW", "kit_gable_cottage_painted", "dock", [], False, 2, ""),
     ((-31, -35), (-30, -36), "NE", "kit_ranch_house_painted_b", "dock", [], False, 2, ""),
     ((-28, -32), (-28, -32), "SW", "kit_house_frame_painted", "shed", [], True, 2, ""),
+]
+# The lanes laid by hand, for houses no straight lane from one road reaches: the homestead's square, the road or lane
+# it leaves, and its places from there to its parking. Where the parking is in the next square inland (the house's
+# own is all river bank), that square gets the cars, the mailbox and the drive ("drive" squares).
+# In this order: a lane may leave one listed above it.
+LANES = [
+    ((-41, -48), "row_-3_1", [(-3950.0, -4850.0), (-3978.9, -4796.1), (-4062.5, -4778.4)]),
+    ((-47, -52), "col_-3_1", [(-4850.0, -4950.0), (-4756.8, -5000.5), (-4736.0, -5104.4)]),
+    ((-77, -77), "wend_lane_79_79", [(-7828.9, -7962.9), (-7643.2, -7845.2), (-7636.0, -7775.4)]),
+    ((-94, -88), "col_-6_1", [(-9650.0, -8550.0), (-9447.0, -8618.3), (-9439.1, -8696.9)]),
+    ((-83, -81), "wend_lane_86_84", [(-8524.7, -8457.6), (-8269.3, -8203.8)]),
+    ((-77, -75), "wend_lane_74_73", [(-7423.1, -7233.6), (-7505.5, -7244.8), (-7688.9, -7460.7)]),
+    ((-28, -32), "col_-2_1", [(-3250.0, -3350.0), (-2904.4, -3162.7)]),
+    ((-71, -73), "old_highway", [(-6806.0, -7743.9), (-7012.4, -7376.9)]),
+    ((-74, -75), "wend_lane_71_73", [(-6960.8, -7468.6), (-7150.6, -7493.7), (-7324.1, -7536.1)]),
+    ((-90, -86), "wend_lane_86_84", [(-8451.9, -8543.9), (-8677.8, -8617.0), (-8911.1, -8661.1)]),
+    ((-94, -89), "old_highway", [(-8995.2, -9367.6), (-9311.5, -8976.8)]),
+    ((-60, -64), "old_highway", [(-5753.6, -6975.2), (-5936.2, -6604.5), (-5964.8, -6504.1)]),
+    ((-30, -36), "old_highway", [(-2430.0, -3896.0), (-2906.6, -3665.2)]),
+    ((-56, -61), "wend_lane_52_58", [(-5125.9, -5831.6), (-5334.9, -6132.8), (-5508.9, -6164.9)]),
 ]
 LAUNCHES = [
     {"paper": (-79, -78), "at": (-79, -79), "bank": "NE", "lane": "old_highway", "cars": 4, "title": "Upper Wend Public Boat Launch",
@@ -223,7 +243,12 @@ def places():
         _places = [(e, e["at"], Frame(e["at"], e["bank"])) for e in LAUNCHES]
         for e, _, f in _places:
             f.head = e.get("head", f.head)         # (a lane's end chosen by hand, so that it leaves its road square: 50 degrees or more)
-        _places += [(h, h[1], Frame(h[1], h[2])) for h in HOMES]
+        laid = {at: (road, pts) for at, road, pts in LANES}
+        for h in HOMES:
+            f = Frame(h[1], h[2])
+            if h[1] in laid:
+                h, f.head = h[:8] + (laid[h[1]][0],), laid[h[1]][1][-1]
+            _places.append((h, h[1], f))
     return _places
 
 
@@ -608,7 +633,13 @@ def build():
         else:
             s = home_square(i, e, sq, f)
             if e[8]:
-                head_cars(s, sq, f, min(e[7], 2), i)
+                end = square_of(*f.head)
+                if end == sq:
+                    head_cars(s, sq, f, min(e[7], 2), i)
+                else:
+                    S[end] = square("Wend County: the drive to a homestead", "drive")
+                    head_cars(S[end], end, f, min(e[7], 2), i)
+                    paint_path(s, sq, f.head, f.at(0.0, f.depth - 2.0))
         S[sq] = s
     for part in (farms(), belt(), inland()):
         clash = set(part) & set(S)
@@ -723,11 +754,11 @@ def close_ways(line, ways):
 def lanes(ways, heights=None):
     """The gravel lanes to the launches and homesteads a road can reach: straight from one of the road's own places
     on the land to the lane's head, on dry ground, off every taken square, clear of every other way, under 750 m."""
-    taken = set(all_squares()) | {tuple(c["at"]) for c in mapped()["cells"]}
+    taken = (set(all_squares()) | {tuple(c["at"]) for c in mapped()["cells"]}) - set(drives())
     out = []
     for e, sq, f in places():
         road = e["lane"] if isinstance(e, dict) else e[8]
-        if not road:
+        if not road or sq in {at for at, _, _ in LANES}:
             continue
         end, best = f.head, None
         for w in ways:
@@ -758,10 +789,79 @@ def lanes(ways, heights=None):
         assert best, "no lane can be laid to %s from %s" % (sq, road)
         length, a = best
         n = max(1, int(math.ceil(length / 60.0)))
-        out.append({"name": "wend_lane_%d_%d" % (-sq[0], -sq[1]), "kind": "dirt_track",
-                    "run": [[round(a[0] + (end[0] - a[0]) * k / n, 1), round(a[1] + (end[1] - a[1]) * k / n, 1)] for k in range(n + 1)],
-                    "lanes": 2, "speed": 8, "rank": 1})
+        out.append(lane_way(sq, [a, end]))
+    for sq, road, pts in LANES:
+        assert any(w["name"] == road and any(math.dist(q[:2], pts[0]) < 0.15 for q in w["run"]) for w in ways + out), "%s has no place at %s for the lane to %s" % (road, pts[0], sq)
+        out.append(lane_way(sq, pts))
     return out
+
+
+def eased(pts):
+    """A bend of more than 18 degrees is taken in steps of 19 or less, its places 20 m or more apart."""
+    out = [pts[0]]
+    for i, (a, v, b) in enumerate(zip(pts, pts[1:], pts[2:])):
+        la, lb = math.dist(a, v), math.dist(v, b)
+        turn = abs((math.degrees(math.atan2(b[1] - v[1], b[0] - v[0]) - math.atan2(v[1] - a[1], v[0] - a[0])) + 180.0) % 360.0 - 180.0)
+        if turn <= 18.0:
+            out.append(v)
+            continue
+        ra, rb = max(10.0, la - 25.0) if i == 0 else la / 2, lb if i == len(pts) - 3 else lb / 2      # a leg between two bends is shared
+        d = min(50.0, ra, rb)          # (the first 25 m stay straight: a lane leaves its road as it was laid)
+        da, db = (ra if i and ra - d < 20.0 else d), (rb if rb - d < 20.0 else d)
+        n = int(math.ceil(turn / 19.0))
+        p, q = (v[0] + (a[0] - v[0]) * da / la, v[1] + (a[1] - v[1]) * da / la), (v[0] + (b[0] - v[0]) * db / lb, v[1] + (b[1] - v[1]) * db / lb)
+        curve = [tuple((1 - t) ** 2 * p[i] + 2 * t * (1 - t) * v[i] + t * t * q[i] for i in (0, 1)) for t in (k / n for k in range(n + 1))]
+        out += [c for c in curve if math.dist(c, out[-1]) > 0.1]
+    return out + ([pts[-1]] if math.dist(pts[-1], out[-1]) > 0.1 else [])
+
+
+def lane_way(sq, pts):
+    pts = eased(pts)
+    run = [[round(pts[0][0], 1), round(pts[0][1], 1)]]
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, int(math.ceil(math.dist(a, b) / 60.0)))
+        run += [[round(a[0] + (b[0] - a[0]) * k / n, 1), round(a[1] + (b[1] - a[1]) * k / n, 1)] for k in range(1, n + 1)]
+    return {"name": "wend_lane_%d_%d" % (-sq[0], -sq[1]), "kind": "dirt_track", "run": run, "lanes": 2, "speed": 8, "rank": 1}
+
+
+def drives():
+    """The squares that hold only a homestead's parking and drive: the lane ends there, not on the house's own."""
+    return [square_of(*pts[-1]) for sq, _, pts in LANES if square_of(*pts[-1]) != sq]
+
+
+def lane_faults(S):
+    """Every homestead with a road has its lane, to its cars and mailbox; a lane is on dry ground, off other
+    people's squares, and runs into no building."""
+    bad = []
+    built = {w["name"]: w for w in lanes([w for w in mapped()["ways"] if not w["name"].startswith("wend_lane_")])}
+    taken = {tuple(c["at"]) for c in mapped()["cells"] if not str(c["block"]).startswith("base:nw_rural_")}
+    shapes = [corners(m["model"], m["x"], m["z"], m["deg"]) for s in S.values() for m in s["models"] if m["model"] not in SMALL]
+    for e, sq, f in places():
+        if isinstance(e, dict) or not e[8]:
+            continue
+        name = "wend_lane_%d_%d" % (-sq[0], -sq[1])
+        run = [list(p) for p in built[name]["run"]]
+        if BREAK == "lane" and sq == LANES[0][0]:
+            run[len(run) // 2] = list(nearest(*run[len(run) // 2])[1])
+        if math.dist(run[-1], f.head) > 0.3:
+            bad.append("%s does not end at its homestead's parking" % name)
+        end = S.get(square_of(*f.head))
+        if end is None or not end["cars"] or not any(m["name"] == "Mailbox" for m in end["models"]):
+            bad.append("%s: no cars or no mailbox at the lane's end" % name)
+        said = set()
+        for a, b in zip(run, run[1:]):
+            for k in range(int(math.dist(a, b) / 2.0) + 1):
+                t = k * 2.0 / max(0.1, math.dist(a, b))
+                x, z = a[0] + (b[0] - a[0]) * min(1.0, t), a[1] + (b[1] - a[1]) * min(1.0, t)
+                if land(x, z) < 0.8 or (land(x, z) < 2.1 and water_near(x, z)):
+                    said.add("%s is on wet ground" % name)
+                if square_of(x, z) in taken and math.dist((x, z), run[0]) > 75.0:
+                    said.add("%s crosses %s, which is taken" % (name, square_of(x, z)))
+                box = [(x - 2, z - 2), (x + 2, z - 2), (x + 2, z + 2), (x - 2, z + 2)]
+                if any(abs(q[0][0] - x) < 60 and abs(q[0][1] - z) < 60 and meet(box, q) for q in shapes):
+                    said.add("%s runs into a building" % name)
+        bad += sorted(said)
+    return bad
 
 
 def earthworks(ways):
@@ -799,7 +899,7 @@ def cells():
 
 
 def all_squares():
-    return sorted({sq for _, sq, _ in places()} | set(farms()) | set(belt()) | set(PONDS) | set(MILE))
+    return sorted({sq for _, sq, _ in places()} | set(drives()) | set(farms()) | set(belt()) | set(PONDS) | set(MILE))
 
 
 def scene(sq, s):
@@ -978,6 +1078,7 @@ def check(S):
         enter_up = enter_down = 0
     if enter_up < 5 or enter_down < 6:
         bad.append("%d upper and %d lower homesteads can be walked into, 5 and 6 are wanted" % (enter_up, enter_down))
+    bad += lane_faults(S)
     for line in bad[:40]:
         print("  " + line)
     tally = "%d squares, %d homesteads, %d launches, %d models of %d kinds, %d parked cars, %d+%d homes to walk into" % (
@@ -1016,7 +1117,8 @@ def main():
     open(ROUTES, "w", encoding="utf-8", newline="\n").write(routes(S))
     text = open(SECTIONS, encoding="utf-8").read()
     have = set(json.loads(text)["carry_ways"])
-    lane_squares = [at for e, at, _ in places() if (e["lane"] if isinstance(e, dict) else e[8])] + [(-74, -66), (-78, -65)]
+    laid = {at for at, _, _ in LANES}                        # (a hand-laid lane enters only the square it ends in)
+    lane_squares = [at for e, at, _ in places() if (e["lane"] if isinstance(e, dict) else e[8]) and at not in laid] + [square_of(*pts[-1]) for _, _, pts in LANES] + [(-74, -66), (-78, -65)]
     new = ["base:" + name_of(sq) for sq in sorted(set(lane_squares)) if "base:" + name_of(sq) not in have]
     if new:
         at = text.index("]", text.index('"carry_ways": ['))

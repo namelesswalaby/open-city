@@ -91689,27 +91689,29 @@ On branch `port/nw-outcroppings`, not landed: its number and version are given w
 2. Look at the town in play on the PC.
 3. Put the baked landmarks in place of the stand-ins.
 
-## Iteration NNUM (2026-12-26 09:32): the Wend takes boats, with its launches, homesteads, farms and country squares, on a branch
+## Iteration NNUM (2026-12-26 12:52): the Wend takes boats, with its launches, homesteads, farms and country squares, on a branch
 
 *Written by Claudia, on the Mac.*
 
 Branch `port/nw-river-and-rural`: Wend County's third layer (`docs/towns/nw_river_and_rural.md`), with the outcroppings and Tolvermill branches merged in.
 
-**What a player finds.** The Wend is dredged to 4.4 m from its head to short of the ring, leaving the mill's reach as it was. Two public launches (ramp, pier, two motorboats, parking, the paper's sign) stand beside Tolvermill's. Thirty homesteads have a dock a swimmer climbs out onto; eleven have a house with a door and things inside. Five family farms, three crop-grid squares, four greenhouse squares, the water intake, seven squares of cabins and seventeen mile-road houses. Nine gravel lanes stop above the flood bank, with a footpath down. The county bridges over the Wend are raised to a 5.7 m deck, 4.58 m clear.
+**What a player finds.** The Wend is dredged to 4.4 m from its head to short of the ring, leaving the mill's reach as it was. Two public launches (ramp, pier, two motorboats, parking, the paper's sign) stand beside Tolvermill's. Thirty homesteads have a dock a swimmer climbs out onto; eleven have a house with a door and things inside. Every homestead the paper gives a road now has a gravel lane to its cars and mailbox. Five family farms, three crop-grid squares, four greenhouse squares, the water intake, seven squares of cabins and seventeen mile-road houses. Twenty-three gravel lanes stop above the flood bank, with a footpath down. The county bridges over the Wend are raised to a 5.7 m deck, 4.58 m clear.
 
 **Where it differs from the paper.**
 - Most homesteads and launches stand where the river's real shoreline is, often one square from the paper's: `HOMES` in `tools/make_nw_river_and_rural.py` lists each paper square and where it stands.
-- **23 homesteads are reached by boat only** (no parked car, no mailbox): no clean lane reaches them. Cars stand at the nine lane ends only.
+- **Nine homesteads are reached by boat only**: no road is on their bank within about 700 m. Fourteen lanes are laid by hand (`LANES` in the same file); where the house's square is all river bank, the cars, mailbox and drive are on the next square inland (twelve such squares, 81 squares in all).
 - **No ponds**: the seven pond squares stand 15 to 46 m above the water, and a second water sheet is not allowed.
 - Stand-ins, no new model baked: ramps, greenhouses and the pump house are poured from boxes; the painted private dock stands for the river dock; the fair barn, silo, shed and garage for the gambrel barn, grain bin, corn crib and machine shed. No boat trailer. Boats are the game's motorboat (there is no skiff or runabout to drive).
 
+**Mends the section needed** (`check_section.py country_north_west` is green with them). Three crossroads on the old highway met it at 37 to 43 degrees: `col_-2_1`, `mill_town_link` and `row_-6_1` are turned over their last metres to 50 or more (nw_spec 2.2). `mill_town_link` crosses Tolvermill's squares [-63,-70] and [-63,-71] with nothing built within 13 m of it, so both are in `carry_ways`. The boat basin stood 9.3 m off open land over a 3 m face: its face is 10 m, inward of the rim.
+
 **Two checks changed.** `tools/make_painted_json.py`, `DARK` (the models with no windows by their nature): one new entry, `"nw_private_dock"`, after `"kit_fencerow_"` (before: not listed, so no block could place the painted private dock; it is one painted sheet with no window). The coordinator asked for it; nothing else in the list changed, and `--check --break=stale` still fails. `tools/nw_tolvermill_blocks.gd` N0 counted every `nw_` square as Tolvermill's (104 of 23 with the other layers on the map): it now leaves out `nw_outcrop_` and `nw_rural_`, and still wants exactly 23.
 
-**Verified** (headless, on this Mac): `NW_RURAL: PASS` (69 squares, 30 homesteads, 2 launches; eight made faults each fail); `NW_RURAL_GAME: PASS`; `NW_BOATING: PASS`, host and guest, and each of its three made faults fails; `BOATDAM`, `MILLPLACE`, the Tolvermill and outcroppings checks, `PAINTED WINDOWS` and `BRIDGE_CLEAR` pass; the load check; no new line in `check_ways` or `check_earth` (their reds are main's and Tolvermill's). Still red and not this layer's: `mill_town_link` runs into two of Tolvermill's squares (`check_ways`, section R1 and B1), three country junctions (section R2), main's own lines in `check_ways`, `check_earth`, `check_models_built` and `check_makers_clean`.
+**Verified** (headless, on this Mac): `NW_RURAL: PASS` (81 squares, 30 homesteads, 2 launches; nine made faults each fail, the new one a lane through the river); `NW_RURAL_GAME: PASS`; `NW_BOATING: PASS`, host and guest, and each of its three made faults fails; `BOATDAM`, `MILLPLACE`, the Tolvermill and outcroppings checks, `PAINTED WINDOWS` and `BRIDGE_CLEAR` pass; the load check; no new line in `check_ways` or `check_earth` (their reds are main's and Tolvermill's). `check_section.py country_north_west`: PASS. Still red and not this layer's: main's own lines in `check_ways`, `check_earth`, `check_models_built` and `check_makers_clean`.
 
-**Not verified:** draw calls, any look on the Windows PC, the ring motorway's clearance over the Wend (not changed), a car driven up each lane, the pieces checked one commit at a time (they were checked together).
+**Not verified:** draw calls, any look on the Windows PC, the ring motorway's clearance over the Wend (not changed), a car driven up any lane, the pieces checked one commit at a time (they were checked together).
 
-**Backlog:** bake the missing painted models; lanes for more homesteads if the flood bank is raised; `make_nw_river_and_rural.py` needs its entry in the makers-clean list.
+**Backlog:** bake the missing painted models; lanes for the nine boat-only homesteads need a road on their bank; `make_nw_river_and_rural.py` needs its entry in the makers-clean list.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
