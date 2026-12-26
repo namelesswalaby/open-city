@@ -91350,6 +91350,38 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 - The side wall of the building west of the church on 10s is long blank brick (picture `m06_10s_homes`).
 - `tools/sweep.json` was not edited (editing it is denied here): add `"--break=name"` to the `break` list of `oxgate_downtown_walk`, after `"--break=gate"`.
 
+## Windows 800 (2026-12-25 21:00): No crossing paint in the grass where Farm Road meets Station Street
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1051
+
+**What changed.** `core/square.gd`, the ground shader. Where the ways draw a junction, a square with no street on either side of that corner no longer paints its quarter of a grid crossing. At Station Street that quarter stuck out past Farm Road into the grass.
+
+The same rule reaches 37 other corners of `base:region` where a grid street ends on a road, three of them in the city. All 38 were pictured before and after.
+
+`core/footsteps.gd` follows the same rule, so a step there no longer sounds of asphalt. `tools/oxgate_bend.gd` now checks that on every such built corner of the map.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d9b845b402)
+- The north side walked: OXGATE_NORTH_WALK: PASS (95 squares, 0 failed) (run a674a0673d)
+- The farm road bend driven both ways, and the step sounds: OXGATE_BEND: PASS (run 3e1de58e1d)
+- The same check with the footsteps change taken out: OXGATE_BEND: FAIL (run 32907f5241, core/footsteps.gd left on the old rule)
+- A made fault in that drive: OXGATE_BEND: FAIL (run dcd40ba42c, made fault --break=wall)
+- Footsteps, host and guest: FOOTSTEPS: PASS (run 773f40bff1)
+- Footsteps on `base:region`: FOOTSTEPS: PASS (run 0b0318c17d)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run 63d6373101)
+- Looked at: Direct3D 12 pictures of the corner before and after, from above, from near and from the pavement, in `.test/sections/oxgate_tour/north_n14/`. The paint past the road is gone; a sliver under a metre wide stays on the east side.
+- Looked at: before and after pairs of the 38 corners (`.test/sections/oxgate_tour/north_n14/corners/`). Where they differ, a stray quarter is gone or a car has moved. No gap or hole seen.
+
+**Not verified.** No guest at these corners (the shader and footsteps run on each copy alike), no night pictures, no frame-time measure, no full sweep. No automatic check looks at the painted quarter itself; the pictures are the evidence.
+
+**Backlog.**
+- The junction surface the ways draw is darker than the streets leading into it (seen at this corner and many of the 38). Likely the face-down lighting noted at `core/ways.gd` `junction_faces_up`; not tested.
+- `tools/make_oxgate_north.py`, run alone, rewrote three squares (71_64, 71_65, 79_68) differently from main. They were put back; not looked into.
+- The bend drive with its wall fault takes over 400 s on the PC.
+- `tools/sweep.json` still lacks the Oxgate north and bend checks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -1884,6 +1884,13 @@ void fragment() {
 	bool on_z = (north < road_half && sides.z > 0.5) || (south < road_half && sides.w > 0.5);
 	bool corner = min(west, east) < road_half && min(north, south) < road_half;
 	float junction = p.x < 0.0 ? (p.y < 0.0 ? junctions.x : junctions.z) : (p.y < 0.0 ? junctions.y : junctions.w);
+	// Where the ways draw the junction and this square has no street on either side of that corner, its quarter
+	// of a crossing is not painted: it stuck out into the grass past a road the streets end on (Farm Road at
+	// Station Street).
+	float drawn_here = p.x < 0.0 ? (p.y < 0.0 ? owned.x : owned.z) : (p.y < 0.0 ? owned.y : owned.w);
+	if (drawn_here > 0.5 && (p.x < 0.0 ? sides.x : sides.y) < 0.5 && (p.y < 0.0 ? sides.z : sides.w) < 0.5) {
+		junction = 0.0;
+	}
 	if (corner ? junction > 0.5 : (on_x || on_z)) {
 		col = asphalt;
 		// The line down the middle of the road (each block paints its half): single, or double on a main road.

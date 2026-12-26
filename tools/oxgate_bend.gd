@@ -6,6 +6,7 @@ extends Node
 ## Faults it must catch: --break=wall (a wall across the bend), --break=off (the paving counted 3 m narrower a side).
 ## Ends OXGATE_BEND: PASS or FAIL.
 const SelfDrive := preload("res://core/self_drive.gd")
+const Footsteps := preload("res://core/footsteps.gd")
 const LAST := 5                                             # the corner of the road it drives to, well past the bend
 var failed := 0
 
@@ -127,5 +128,23 @@ func _run() -> void:
 			me._toggle_drive()
 		car.rpc_id(1, "request_exit")
 		await get_tree().create_timer(1.5).timeout
+	# Every drawn junction on a squares' corner, map wide: a square there with no street on either side of the
+	# corner has no crossing painted in it, so 5 m into it a step must not sound of the street's asphalt.
+	var tried := 0
+	var wrong: Array = []
+	for key: Vector2i in city.ways.junctions.records:
+		if not city.roads.has(key) or not city.ways.junctions.records[key].get("drawn", false):
+			continue
+		for q: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+			var k := key + Vector2i(0 if q.x > 0 else -1, 0 if q.y > 0 else -1)
+			if city.cell_at(k) == null or city._side_has_road(k, 0 if q.x > 0 else 1) or city._side_has_road(k, 2 if q.y > 0 else 3):
+				continue
+			var at: Vector2 = (Vector2(key) - Vector2(0.5, 0.5)) * city.cell_size + Vector2(q) * 5.0
+			if not city.ways.paved_at(at.x, at.y).is_empty():
+				continue
+			tried += 1
+			if Footsteps.ground_at(main, at.x, at.y) == "asphalt":
+				wrong.append(at)
+	_say(tried > 0 and wrong.is_empty(), "%d built squares' corners with no street: a step sounds of asphalt at %d of them %s" % [tried, wrong.size(), str(wrong.slice(0, 4))])
 	print("OXGATE_BEND: ", "PASS" if failed == 0 else "FAIL")
 	get_tree().quit(0 if failed == 0 else 1)

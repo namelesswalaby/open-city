@@ -218,7 +218,11 @@ static func ground_at(main: Node, x: float, z: float) -> String:
 	var corner: bool = minf(west, east) < road_half and minf(north, south) < road_half
 	if corner:
 		var at_corner := k + Vector2i(0 if lx < 0.0 else 1, 0 if lz < 0.0 else 1)
-		if city.roads.has(at_corner):
+		# (but not the quarter of a drawn junction with no street on either side of this square: it is not painted)
+		var bare: bool = ways != null and ways.junctions != null and ways.junction_paint \
+			and bool(ways.junctions.records.get(at_corner, {}).get("drawn", false)) \
+			and not city._side_has_road(k, 0 if lx < 0.0 else 1) and not city._side_has_road(k, 2 if lz < 0.0 else 3)
+		if city.roads.has(at_corner) and not bare:
 			return str(c.get("ways", {}).get("default", {}).get("road", "asphalt"))
 	elif on_x or on_z:
 		return str(c.get("ways", {}).get("default", {}).get("road", "asphalt"))
