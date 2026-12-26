@@ -18,6 +18,10 @@ extends RefCounted
 ##     var far := FarCar.new(vehicle)          # once, after its figure is built and its wheels hung
 ##     far.step(delta, standing)               # every frame from the vehicle's _process
 ##
+## A painted model's colours are in its picture, not in its materials (whose own colour is white):
+## each of its triangles takes the picture's colour at its middle, times what the shader would.
+##
+## --farcar-break=flat: the materials' own colours, as before painted cars (tools/car_body.gd must FAIL).
 ## --farcar-break=keep: the far mesh is kept when the car is driven, hurt or lit (tools/far_car.gd
 ## must FAIL).
 
@@ -40,6 +44,9 @@ void fragment() {
 """
 
 static var _material: ShaderMaterial
+static var _pictures: Dictionary = {}     # a painted model's image -> its pixels, read back once
+static var _means: Dictionary = {}     # [picture, shape] -> the mean colour under each triangle
+static var break_flat := "--farcar-break=flat" in OS.get_cmdline_user_args()
 static var break_keep := "--farcar-break=keep" in OS.get_cmdline_user_args()
 
 var car: Node3D
@@ -89,7 +96,7 @@ func _on() -> void:
 			spoilt = true
 			return
 	for e in parts:
-		var g: GeometryInstance3D = e[0]
+		var g = e[0]        # (untyped: a car's one-piece body is freed when it is hurt, core/car_body.gd)
 		if is_instance_valid(g):
 			g.visibility_range_end = FROM if float(e[1]) <= 0.0 else minf(float(e[1]), FROM)
 			g.visibility_range_end_margin = MARGIN
@@ -100,7 +107,7 @@ func _on() -> void:
 
 func _off() -> void:
 	for e in parts:
-		var g: GeometryInstance3D = e[0]
+		var g = e[0]        # (untyped: a car's one-piece body is freed when it is hurt, core/car_body.gd)
 		if is_instance_valid(g):
 			g.visibility_range_end = float(e[1])
 			g.visibility_range_end_margin = float(e[2])
@@ -122,6 +129,10 @@ func _build() -> void:
 	var colours := PackedColorArray()
 	var indices := PackedInt32Array()
 	var to_car: Transform3D = car.global_transform.affine_inverse()
+	var whole = car.get("car_body")          # (its one-piece body ends where the parts do: core/car_body.gd)
+	if whole != null:
+		for g: MeshInstance3D in whole.made:
+			parts.append([g, 0.0, g.visibility_range_end_margin])
 	var dict: Dictionary = figure.get("parts")
 	for n in dict.values():
 		var mi := n as MeshInstance3D
@@ -136,6 +147,9 @@ func _build() -> void:
 			var m: Material = mi.get_surface_override_material(i)
 			if m == null:
 				m = mi.mesh.surface_get_material(i)
+			if m is ShaderMaterial and m.get_shader_parameter("image") is Texture2D and not break_flat:
+				_add_painted(m, mi.mesh.surface_get_arrays(i), xf, verts, normals, colours, indices)
+				continue
 			var c := Color.GRAY
 			if m is ShaderMaterial and m.get_shader_parameter("albedo") is Color:
 				c = m.get_shader_parameter("albedo")
@@ -178,3 +192,74 @@ func _build() -> void:
 	far.visibility_range_begin_margin = MARGIN
 	far.visible = false
 	car.add_child(far)
+
+
+## A painted surface, triangle by triangle: its picture's colour at the middle of each, times the tint
+## (by the corner's alpha on a car's "paint": core/look.gd, PAINT_MASK_ALBEDO) and the baked shade.
+## The mean of 36 places spread evenly over the triangle. One place in the middle (the first try) landed on a
+## dark line or a wheel arch as often as not, and the car was blotched with dark triangles from far off.
+static func _mean(picture: Image, a: Vector2, b: Vector2, c: Vector2) -> Color:
+	var sum := Color(0, 0, 0, 0)
+	var w := picture.get_width()
+	var h := picture.get_height()
+	for i in 8:
+		for j in 8 - i:
+			var u := (i + 1.0 / 3.0) / 8.0
+			var v := (j + 1.0 / 3.0) / 8.0
+			var uv := a * (1.0 - u - v) + b * u + c * v
+			var p := picture.get_pixel(int(fposmod(uv.x, 1.0) * w) % w, int(fposmod(uv.y, 1.0) * h) % h).srgb_to_linear()
+			sum += p
+	return sum / 36.0
+
+
+func _add_painted(m: ShaderMaterial, arrays: Array, xf: Transform3D, verts: PackedVector3Array,
+		normals: PackedVector3Array, colours: PackedColorArray, indices: PackedInt32Array) -> void:
+	var tex: Texture2D = m.get_shader_parameter("image")
+	if not _pictures.has(tex):
+		var img := tex.get_image()
+		if img != null and img.is_compressed():
+			img.decompress()
+		_pictures[tex] = img
+	var picture: Image = _pictures[tex]
+	var sv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var sn = arrays[Mesh.ARRAY_NORMAL]
+	var uvs = arrays[Mesh.ARRAY_TEX_UV]
+	var shades = arrays[Mesh.ARRAY_COLOR]
+	var si = arrays[Mesh.ARRAY_INDEX]
+	var count: int = si.size() if si != null and si.size() > 0 else sv.size()
+	var masked := m.get_shader_parameter("roof") is Color
+	var albedo = m.get_shader_parameter("albedo")
+	var use_shade := masked or float(m.get_shader_parameter("use_vertex")) > 0.0 if m.get_shader_parameter("use_vertex") != null else masked
+	var clear := Look.is_clear(m)
+	# the picture's mean colour under each triangle (linear), worked out once for each shape and picture
+	var key := [tex, hash(uvs), hash(si)]
+	if not _means.has(key):
+		var means := PackedColorArray()
+		for t in range(0, count - 2, 3):
+			var corner := [t, t + 1, t + 2]
+			if si != null and si.size() > 0:
+				corner = [si[t], si[t + 1], si[t + 2]]
+			means.append(Color.WHITE if picture == null or uvs == null else _mean(picture, uvs[corner[0]], uvs[corner[1]], uvs[corner[2]]))
+		_means[key] = means
+	var texels: PackedColorArray = _means[key]
+	for t in range(0, count - 2, 3):
+		var corner := [t, t + 1, t + 2]
+		if si != null and si.size() > 0:
+			corner = [si[t], si[t + 1], si[t + 2]]
+		var texel: Color = texels[t / 3]
+		var shade: Color = shades[corner[0]] if shades != null and shades.size() > 0 else Color.WHITE
+		var tint: Color = albedo if albedo is Color else Color.WHITE
+		if masked and shade.a <= 0.75:
+			tint = m.get_shader_parameter("roof") if shade.a > 0.25 else m.get_shader_parameter("bare")
+		var c := tint.srgb_to_linear() * texel
+		if use_shade:
+			c *= Color(shade.r, shade.g, shade.b)
+		if clear:
+			c = c.lerp(Color(0.06, 0.07, 0.08).srgb_to_linear(), 1.0 - tint.a * texel.a)
+		c.a = 1.0
+		for k in 3:
+			var v: int = corner[k]
+			indices.append(verts.size())
+			verts.append(xf * sv[v])
+			normals.append((xf.basis * sn[v]).normalized() if sn != null and v < sn.size() else Vector3.UP)
+			colours.append(c)

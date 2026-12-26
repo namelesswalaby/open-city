@@ -13,6 +13,8 @@ Walaby chose **Gully’s on Elm Street, Windows 402** on 16 December 2026. Aim f
 | ![Daylight, the gull, roof trim, glass and walk](../pictures/windows402/gullys_day_hero.png) | ![Booths, pendants and the tiled aisle](../pictures/windows402/gullys_day_lobby.png) |
 | ![Night rain, the sign and the warm pavement](../pictures/windows402/gullys_rain_hero.png) | ![The menu, serving counter, cups and trays](../pictures/windows402/gullys_rain_counter.png) |
 
+**The standard for vehicles (walaby, 2026-12-26), on the painted saloon:** "this new look should be the standard going forward". A curved outline, one painted picture for what is flat (lamps, grille, seams, trim, wear), the body colour put on by the game, and the whole unhurt body drawn in a few pieces (`"one_body"` in its figure file, `core/car_body.gd`). `art/sedan_painted.py` is the example. People follow the same idea when their turn comes. Real cars may be studied; no real badge, name or grille, and no private photo in the repository.
+
 ## When you touch an asset
 
 1. Find the version that actually appears in play. Start with a picture of it in context. Keep the work that already gives it character, including local colours, lettering, proportions and purpose. Reuse its source, rig, parts and materials where they work. Keep private photos out of the repository. Study their proportions, construction and wear, then draw original details.
