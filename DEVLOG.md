@@ -91498,6 +91498,7 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 **Verified.**
 - The single-host check: UNDO: PASS (run c6b842522e, with --troll-undo=host)
 - With Undo's protection switched off: UNDO: FAIL (1) (run 1815efa747, with --troll-undo=host, made fault --troll-break=undo)
+- The load check, added after the entry was first pushed (it was run before the push, and left out by a failed edit): LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e500c67167)
 
 **Not verified.** The two-copy Undo check was not run this time, and no full sweep.
 
