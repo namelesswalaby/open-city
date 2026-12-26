@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_diner_painted.glb" id="kit_roadside_diner_painted"]
+
+[node name="nw_outcrop_33_80" type="Node3D"]
+script = ExtResource("block")
+title = "The Shift-Line Diner"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County's outcroppings (Layer 2). Written by tools/make_nw_outcroppings.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -12)
+script = ExtResource("paint")
+size = Vector2(26, 36)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Front" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -34)
+script = ExtResource("paint")
+size = Vector2(22, 8)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Way" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, -12)
+script = ExtResource("paint")
+size = Vector2(8, 10)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="MouthE1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -12)
+script = ExtResource("paint")
+size = Vector2(3, 8)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthE2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, -12)
+script = ExtResource("paint")
+size = Vector2(1, 10.4)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthE3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -12)
+script = ExtResource("paint")
+size = Vector2(1, 16)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Diner" parent="Buildings" instance=ExtResource("kit_roadside_diner_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 0, -21)
+metadata/pad = "diner"
+metadata/height = 4.7
+metadata/walk_in = true
+metadata/far_color = "#8fa3a6"
+
+[node name="BayRows" parent="Buildings" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -14)
+metadata/pad = false
+
+[node name="Words" type="Label3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 3.84, -29.06)
+metadata/pad = false
+pixel_size = 0.0085
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.14, 0.22, 1)
+outline_size = 0
+font_size = 64
+text = "SHIFT-LINE DINER"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.95, 0.3, -16.7)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 29.35, 0.3, -16.7)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.05, 0.3, -11.3)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Diner1" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0.54, -25.6)
+script = ExtResource("spawn")
+thing = "base:table"
+
+[node name="Diner2" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 7, 0.61, -17.2)
+script = ExtResource("spawn")
+thing = "base:chair"
+
+[node name="Diner3" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5, 0.61, -17.4)
+script = ExtResource("spawn")
+thing = "base:chair"
+
+[node name="Diner4" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.2, 0.82, -17.4)
+script = ExtResource("spawn")
+thing = "base:cabinet"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -26)
+script = ExtResource("lamp")

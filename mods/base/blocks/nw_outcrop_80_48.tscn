@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fencerow_20_painted.glb" id="kit_fencerow_20_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_field_gate.glb" id="kit_field_gate"]
+
+[node name="nw_outcrop_80_48" type="Node3D"]
+script = ExtResource("block")
+title = "The field gate at West County Corners"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 10, "area": [-40, -20, 40, 40], "gap": 8.0, "seed": 2104, "height": [7, 11], "clear": []}]}
+metadata/_about = "Wend County's outcroppings (Layer 2). Written by tools/make_nw_outcroppings.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Fence1" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 0, -36)
+metadata/pad = false
+
+[node name="Gate" parent="Buildings" instance=ExtResource("kit_field_gate")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 0, -36)
+metadata/pad = false
+
+[node name="Fence2" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -36)
+metadata/pad = false
+
+[node name="Fence3" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 0, -36)
+metadata/pad = false

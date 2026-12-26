@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_grocery_painted.glb" id="kit_grocery_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_seed_cabinet.glb" id="kit_seed_cabinet"]
+
+[sub_resource type="StandardMaterial3D" id="mat_post"]
+albedo_color = Color(0.33, 0.23, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="box_post"]
+material = SubResource("mat_post")
+size = Vector3(0.18, 2.6, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="mat_roof"]
+albedo_color = Color(0.42, 0.3, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="box_roof"]
+material = SubResource("mat_roof")
+size = Vector3(6.6, 0.18, 18)
+
+[sub_resource type="StandardMaterial3D" id="mat_beam"]
+albedo_color = Color(0.33, 0.23, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="box_beam"]
+material = SubResource("mat_beam")
+size = Vector3(0.2, 3.2, 0.2)
+
+[node name="nw_outcrop_81_49" type="Node3D"]
+script = ExtResource("block")
+title = "Westside Hardware & Feed"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County's outcroppings (Layer 2). Written by tools/make_nw_outcroppings.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Apron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 36.5)
+script = ExtResource("paint")
+size = Vector2(64, 11)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="WestLot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 17.5)
+script = ExtResource("paint")
+size = Vector2(23, 27)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="MouthS1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(8, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 45.5)
+script = ExtResource("paint")
+size = Vector2(10.4, 1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 46.5)
+script = ExtResource("paint")
+size = Vector2(16, 1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Hardware" parent="Buildings" instance=ExtResource("kit_grocery_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 15)
+metadata/pad = "hardware"
+metadata/height = 6.6
+metadata/walk_in = true
+metadata/far_color = "#b08a5e"
+
+[node name="SeedCabinet" parent="Buildings" instance=ExtResource("kit_seed_cabinet")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 28.9)
+metadata/pad = false
+
+[node name="Overhang" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7, 3.3, 17)
+mesh = SubResource("box_roof")
+metadata/pad = false
+
+[node name="OverhangPost1" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 1.6, 8.2)
+mesh = SubResource("box_beam")
+metadata/pad = false
+
+[node name="OverhangPost2" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 1.6, 17)
+mesh = SubResource("box_beam")
+metadata/pad = false
+
+[node name="OverhangPost3" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 1.6, 25.8)
+mesh = SubResource("box_beam")
+metadata/pad = false
+
+[node name="Words" type="Label3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 5.18, 28.2)
+metadata/pad = false
+pixel_size = 0.0095
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.14, 0.22, 1)
+outline_size = 0
+font_size = 64
+text = "WESTSIDE HARDWARE & FEED"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.3, 35)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22, 0.3, 35)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4, 0.3, 36)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Hardware1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 0.66, 14.4)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Hardware2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 0.66, 5.8)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Hardware3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 0.66, 26.6)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Hardware4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 1.06, 26.8)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="Hardware5" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.785, 26.6)
+script = ExtResource("spawn")
+thing = "base:counter"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 39)
+script = ExtResource("lamp")

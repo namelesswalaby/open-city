@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ev_charger.glb" id="kit_ev_charger"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_canopy_painted.glb" id="omni_mart_canopy_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_shop_painted.glb" id="omni_mart_shop_painted"]
+
+[node name="nw_outcrop_33_81" type="Node3D"]
+script = ExtResource("block")
+title = "Omni Mart, the 24-hour shift stop"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County's outcroppings (Layer 2). Written by tools/make_nw_outcroppings.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Apron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 33)
+script = ExtResource("paint")
+size = Vector2(58, 18)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Behind" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 14)
+script = ExtResource("paint")
+size = Vector2(54, 20)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(8, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 45.5)
+script = ExtResource("paint")
+size = Vector2(10.4, 1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 46.5)
+script = ExtResource("paint")
+size = Vector2(16, 1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthE1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.5, 0, 30)
+script = ExtResource("paint")
+size = Vector2(11, 8)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthE2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.5, 0, 30)
+script = ExtResource("paint")
+size = Vector2(1, 10.4)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthE3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, 30)
+script = ExtResource("paint")
+size = Vector2(1, 16)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="OmniMart" parent="Buildings" instance=ExtResource("omni_mart_shop_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 38)
+metadata/pad = "shop"
+metadata/height = 5.4
+metadata/walk_in = true
+metadata/far_color = "#c9b98f"
+
+[node name="Canopy" parent="Buildings" instance=ExtResource("omni_mart_canopy_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 34)
+metadata/pad = "shop"
+metadata/height = 6.2
+metadata/walk_in = true
+metadata/far_color = "#d8d2c4"
+
+[node name="Charger1" parent="Buildings" instance=ExtResource("kit_ev_charger")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 31, 0, 20)
+metadata/pad = false
+
+[node name="Charger2" parent="Buildings" instance=ExtResource("kit_ev_charger")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 31, 0, 27)
+metadata/pad = false
+
+[node name="Dumpsters" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 10)
+metadata/pad = false
+
+[node name="ShiftWords" type="Label3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.65, 39.66)
+metadata/pad = false
+pixel_size = 0.007
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.14, 0.22, 1)
+outline_size = 0
+font_size = 64
+text = "24 HOURS  •  HOT COFFEE & FOOD"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.3, 34)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.5, 0.3, 34)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27, 0.3, 20)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27, 0.3, 27)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car5" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0.3, 29)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car6" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -15, 0.3, 29)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="OmniMart1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.06, 22.6)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="OmniMart2" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.2, 1.06, 20)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="OmniMart3" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.6, 0.785, 20.2)
+script = ExtResource("spawn")
+thing = "base:counter"
+
+[node name="OmniMart4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 1.05, 16)
+script = ExtResource("spawn")
+thing = "base:fridge"
+
+[node name="OmniMart5" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0.54, 16)
+script = ExtResource("spawn")
+thing = "base:table"
+
+[node name="OmniMart6" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.66, 22.6)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 39)
+script = ExtResource("lamp")

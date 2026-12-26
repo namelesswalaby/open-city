@@ -1,0 +1,16 @@
+{
+  "models": {
+    "omni_mart_sign_painted_far": {
+      "lit": {
+        "image": [1024, 448],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [29, 30, 427, 406],
+          [480, 24, 848, 252]
+        ]
+      }
+    }
+  }
+}

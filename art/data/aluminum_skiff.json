@@ -1,0 +1,35 @@
+{
+  "bytes": 120584,
+  "triangles_drawn": 288,
+  "surfaces_drawn": 1,
+  "triangles_solid": 36,
+  "vertices_drawn": 608,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 90378,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "aluminum_skiff",
+  "file": "mods/base/models/aluminum_skiff.glb",
+  "blender": "5.3.0",
+  "notes": "4.6 m x 1.65 m flat-bottomed welded aluminum river/fishing skiff with 3 riveted thwart benches, portable fuel tank, stowed oar, and clamped 15 HP rear outboard motor with forward-reaching tiller handle. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as its own walls."
+}

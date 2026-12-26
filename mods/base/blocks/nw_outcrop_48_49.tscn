@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/aluminum_skiff.glb" id="aluminum_skiff"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_grocery_painted.glb" id="kit_grocery_painted"]
+
+[node name="nw_outcrop_48_49" type="Node3D"]
+script = ExtResource("block")
+title = "Wend Bait & Marine Supply"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County's outcroppings (Layer 2). Written by tools/make_nw_outcroppings.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Apron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 35)
+script = ExtResource("paint")
+size = Vector2(42, 14)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="BoaterLot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 23)
+script = ExtResource("paint")
+size = Vector2(20, 38)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="SkiffYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 20)
+script = ExtResource("paint")
+size = Vector2(8, 20)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="MouthS1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(8, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 45.5)
+script = ExtResource("paint")
+size = Vector2(10.4, 1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 46.5)
+script = ExtResource("paint")
+size = Vector2(16, 1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="BaitAndMarine" parent="Buildings" instance=ExtResource("kit_grocery_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 13)
+metadata/pad = "baitandmarine"
+metadata/height = 6.6
+metadata/walk_in = true
+metadata/far_color = "#b49a72"
+
+[node name="BayRows" parent="Buildings" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 14)
+metadata/pad = false
+
+[node name="Skiff1" parent="Buildings" instance=ExtResource("aluminum_skiff")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -25, 0, 16)
+metadata/pad = false
+
+[node name="Skiff2" parent="Buildings" instance=ExtResource("aluminum_skiff")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22, 0, 16)
+metadata/pad = false
+
+[node name="Skiff3" parent="Buildings" instance=ExtResource("aluminum_skiff")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -19, 0, 16)
+metadata/pad = false
+
+[node name="Words" type="Label3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.18, 26.2)
+metadata/pad = false
+pixel_size = 0.012
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.14, 0.22, 1)
+outline_size = 0
+font_size = 64
+text = "WEND BAIT & MARINE"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.95, 0.3, 11.3)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.35, 0.3, 11.3)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.05, 0.3, 16.7)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="BaitAndMarine1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.06, 24.8)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="BaitAndMarine2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.06, 5.2)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="BaitAndMarine3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 1.05, 12.8)
+script = ExtResource("spawn")
+thing = "base:fridge"
+
+[node name="BaitAndMarine4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0.785, 5.2)
+script = ExtResource("spawn")
+thing = "base:counter"
+
+[node name="BaitAndMarine5" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0.66, 4)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="BaitAndMarine6" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0.66, 4.2)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 34)
+script = ExtResource("lamp")

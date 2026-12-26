@@ -1,0 +1,148 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+
+[sub_resource type="StandardMaterial3D" id="mat_post"]
+albedo_color = Color(0.33, 0.23, 0.15, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="box_post"]
+material = SubResource("mat_post")
+size = Vector3(0.18, 2.6, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="mat_face_Wendwater"]
+albedo_color = Color(0.38, 0.26, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="box_face_Wendwater"]
+material = SubResource("mat_face_Wendwater")
+size = Vector3(5, 1.2, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="mat_stripe_Wendwater"]
+albedo_color = Color(0.04, 0.35, 0.37, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="box_stripe_Wendwater"]
+material = SubResource("mat_stripe_Wendwater")
+size = Vector3(5, 0.12, 0.02)
+
+[node name="nw_outcrop_32_80" type="Node3D"]
+script = ExtResource("block")
+title = "Row crops and the Wendwater sign"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County's outcroppings (Layer 2). Written by tools/make_nw_outcroppings.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Field0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -11.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="Field1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -6.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Field2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -1.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="Field3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 3.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Field4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 8.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="Field5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 13.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Field6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 18.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="Field7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 23.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Field8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 28.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="Field9" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 33.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Field10" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 38.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="Field11" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(66, 5)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="WendwaterPostL" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -25.8, 1.3, -36.9)
+mesh = SubResource("box_post")
+metadata/pad = false
+
+[node name="WendwaterPostR" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30.2, 1.3, -36.9)
+mesh = SubResource("box_post")
+metadata/pad = false
+
+[node name="WendwaterBoard" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 2, -37)
+mesh = SubResource("box_face_Wendwater")
+metadata/pad = false
+
+[node name="WendwaterStripe1" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 1.46, -37.05)
+mesh = SubResource("box_stripe_Wendwater")
+metadata/pad = false
+
+[node name="WendwaterStripe2" type="MeshInstance3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 2.54, -37.05)
+mesh = SubResource("box_stripe_Wendwater")
+metadata/pad = false
+
+[node name="WendwaterWords" type="Label3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28, 2, -37.09)
+metadata/pad = false
+pixel_size = 0.0046
+shaded = true
+double_sided = false
+modulate = Color(0.94, 0.91, 0.82, 1)
+outline_size = 0
+font_size = 64
+text = "WENDWATER LABORATORIES — 1.5 MI EAST
+EMPLOYEES & DELIVERIES ONLY"

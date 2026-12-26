@@ -91382,6 +91382,39 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 - The bend drive with its wall fault takes over 400 s on the PC.
 - `tools/sweep.json` still lacks the Oxgate north and bend checks.
 
+## Iteration NNUM (2026-12-26 00:36): Wend County's three shopping crossroads stand, on a branch
+
+*Written by Claudia, on the Mac.*
+
+On branch `port/nw-outcroppings`, not landed: its number and version are given when it is.
+
+**What changed**
+- Twelve squares round three mile-road crossroads (Lower Wend, Shift-Road, West County), written by
+  `tools/make_nw_outcroppings.py` and put on the map by `tools/make_region.py`: seven shops to walk into, two
+  Omni Mart canopies, driveways, parked cars, props inside, signs, fences and mailboxes.
+- The Omni Mart painted models and the aluminium skiff come from `agy/nw-p15-assets`, file for file.
+- `kit_grocery_painted` stands in for the painted boatyard store (Wend Bait & Marine), as the spec allows.
+
+**Verified**
+- Load check: `LOAD fixed=311 roaming=77`, no errors.
+- `NW_OUTCROPPINGS: PASS` (materials and far models, 4.5 m under canopies, 10 m off the roads, at most six
+  parked cars, 30 m sight triangles, walkable shops with at least three props). Its seven faults each fail.
+- `NW_OUTCROPPINGS_GAME: PASS` on the built squares (cars up every mouth, a person to every prop). Its four faults each fail.
+- `check_section.py country_north_west --quick`: PASS (4 owed there). `check_ways.py` has one failure at central-city
+  corners, the same with these squares taken out of the map.
+
+**Short of the spec**
+- No machine shed at County Line: `kit_machine_shed` has nine materials, and has no painted version.
+- West County Gas & Tire has no service bay: the painted gas station has none.
+- The canopy is the eight-pump one at both Omni Marts, and the gas station has four dispensers.
+- No boat-trailer prop (there is no model), and no drawn flare: a mouth's 4 m radius is stepped paint.
+- The painted sheets keep their old trades on some walls ("FRESH PRODUCE", "MUFFLERS").
+- The spec says six shops and names seven; all seven are built and checked.
+
+**Not verified**
+- How any of it looks: no windowed run and no pictures. Signs are text on the buildings and on plain boards.
+- Cars actually driven in, a guest's view, and the whole sweep.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

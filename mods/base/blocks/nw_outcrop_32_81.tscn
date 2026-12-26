@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fencerow_20_painted.glb" id="kit_fencerow_20_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fuel_tanks_farm.glb" id="kit_fuel_tanks_farm"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_muffler_shop_painted.glb" id="kit_muffler_shop_painted"]
+
+[node name="nw_outcrop_32_81" type="Node3D"]
+script = ExtResource("block")
+title = "County Line Auto & Farm Supply"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County's outcroppings (Layer 2). Written by tools/make_nw_outcroppings.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Apron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 34)
+script = ExtResource("paint")
+size = Vector2(50, 16)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="EastYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 0, 12)
+script = ExtResource("paint")
+size = Vector2(17, 28)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="DieselPad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -12.5)
+script = ExtResource("paint")
+size = Vector2(18, 21)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="MouthS1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(9, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 45.5)
+script = ExtResource("paint")
+size = Vector2(11.4, 1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MouthS3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 46.5)
+script = ExtResource("paint")
+size = Vector2(17, 1)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="CountyLine" parent="Buildings" instance=ExtResource("kit_muffler_shop_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 17.5)
+metadata/pad = "countyline"
+metadata/height = 5.9
+metadata/walk_in = true
+metadata/far_color = "#a89f8c"
+
+[node name="FuelTanks" parent="Buildings" instance=ExtResource("kit_fuel_tanks_farm")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28, 0, -14)
+metadata/pad = false
+
+[node name="FenceNorth" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -25)
+metadata/pad = false
+
+[node name="FenceWest" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17, 0, -14)
+metadata/pad = false
+
+[node name="FenceEast" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 39, 0, -14)
+metadata/pad = false
+
+[node name="Words" type="Label3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.82, 25.62)
+metadata/pad = false
+pixel_size = 0.0095
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.14, 0.22, 1)
+outline_size = 0
+font_size = 64
+text = "COUNTY LINE AUTO & FARM SUPPLY"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0.3, 12)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27, 0.3, 12)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0.3, 12)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="CountyLine1" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.2, 0.785, 22.2)
+script = ExtResource("spawn")
+thing = "base:counter"
+
+[node name="CountyLine2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 1.06, 15.8)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="CountyLine3" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.4, 1.06, 19.2)
+script = ExtResource("spawn")
+thing = "base:shelf"
+
+[node name="CountyLine4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.27, 18.8)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="CountyLine5" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.66, 24)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 36)
+script = ExtResource("lamp")
