@@ -1,0 +1,49 @@
+{
+  "bytes": 115596,
+  "triangles_drawn": 180,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 400,
+  "images": [
+    {
+      "size": [
+        1024,
+        320
+      ],
+      "png_bytes": 27220,
+      "video_memory_rgba8_kb": 1707,
+      "video_memory_bc1_kb": 213
+    },
+    {
+      "size": [
+        548,
+        316
+      ],
+      "png_bytes": 68509,
+      "video_memory_rgba8_kb": 901,
+      "video_memory_bc1_kb": 113
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "painted_cutout": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_fire_stair_3_painted",
+  "file": "mods/base/models/kit_fire_stair_3_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Outside iron fire stair for a three-storey brick house: landings at 0.72, 3.92 and 7.12 m, see-through rails and bracing, house face at -x, tomatoes on the middle landing. One role, `painted`, in its own colours: not for a block to tint. No solid shape, as kit_fire_stair."
+}

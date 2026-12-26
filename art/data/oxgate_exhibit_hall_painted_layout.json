@@ -1,0 +1,21 @@
+{"size": [1024, 3264], "pieces": [
+{"name": "roof", "rect": [8, 856, 900, 668], "wrap": false, "metres": [50.0, 37.123]},
+{"name": "front end", "rect": [8, 2456, 960, 378], "wrap": false, "metres": [30.0, 11.8]},
+{"name": "back end", "rect": [8, 2152, 720, 283], "wrap": false, "metres": [30.0, 11.8]},
+{"name": "knee wall", "rect": [0, 8, 1024, 328], "wrap": true, "metres": [10.0, 3.2]},
+{"name": "roof edge", "rect": [0, 744, 1024, 16], "wrap": true, "metres": [4.0, 0.4]},
+{"name": "blue", "rect": [744, 3048, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "slid door", "rect": [744, 2856, 112, 176], "wrap": false, "metres": [2.8, 4.4]},
+{"name": "sign", "rect": [8, 3152, 576, 80], "wrap": false, "metres": [14.4, 2.0]},
+{"name": "vent", "rect": [0, 648, 1024, 40], "wrap": true, "metres": [3.0, 1.0]},
+{"name": "vault", "rect": [8, 1544, 500, 371], "wrap": false, "metres": [50.0, 37.123]},
+{"name": "end inside", "rect": [8, 2856, 720, 276], "wrap": false, "metres": [30.0, 11.5]},
+{"name": "wall inside", "rect": [0, 352, 1024, 273], "wrap": true, "metres": [12.0, 3.2]},
+{"name": "floor", "rect": [528, 1544, 352, 592], "wrap": false, "metres": [29.3, 49.3]},
+{"name": "table 0", "rect": [928, 856, 45, 188], "wrap": false, "metres": [1.12, 4.68]},
+{"name": "table 1", "rect": [936, 2856, 45, 188], "wrap": false, "metres": [1.12, 4.68]},
+{"name": "table 2", "rect": [872, 2856, 45, 188], "wrap": false, "metres": [1.12, 4.68]},
+{"name": "cloth 0", "rect": [0, 816, 1024, 19], "wrap": true, "metres": [4.6, 0.8]},
+{"name": "cloth 1", "rect": [0, 776, 1024, 19], "wrap": true, "metres": [4.6, 0.8]},
+{"name": "cloth 2", "rect": [0, 704, 1024, 19], "wrap": true, "metres": [4.6, 0.8]}
+]}

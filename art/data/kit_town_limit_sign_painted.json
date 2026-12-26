@@ -1,0 +1,35 @@
+{
+  "bytes": 84544,
+  "triangles_drawn": 112,
+  "surfaces_drawn": 1,
+  "triangles_solid": 24,
+  "vertices_drawn": 224,
+  "images": [
+    {
+      "size": [
+        1024,
+        320
+      ],
+      "png_bytes": 71404,
+      "video_memory_rgba8_kb": 1707,
+      "video_memory_bc1_kb": 213
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_town_limit_sign_painted",
+  "file": "mods/base/models/kit_town_limit_sign_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The town-limit sign: two steel posts, a welcome board lettered for Oxgate, four made-up club plaques and the school's champions board (collision on the posts only, +Z to road). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_town_limit_sign."
+}

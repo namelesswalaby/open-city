@@ -2,9 +2,8 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_town_limit_sign.glb" id="kit_town_limit_sign"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_drive_in.glb" id="oxgate_drive_in"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_town_limit_sign_painted.glb" id="kit_town_limit_sign_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_drive_in_painted.glb" id="oxgate_drive_in_painted"]
 
 [node name="oxgate_edge_e5" type="Node3D"]
 script = ExtResource("block")
@@ -77,19 +76,13 @@ color = Color(0.56, 0.54, 0.48, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="DriveIn" parent="Buildings" instance=ExtResource("oxgate_drive_in")]
+[node name="DriveIn" parent="Buildings" instance=ExtResource("oxgate_drive_in_painted")]
 transform = Transform3D(0.78801, 0, -0.61566, 0, 1, 0, 0.61566, 0, 0.78801, 0.0, 0, -4.0)
 metadata/pad = "drivein"
 metadata/height = 1.0
 metadata/walk_in = true
 metadata/far_color = "#8f8a7a"
 
-[node name="NightGlass" type="Node3D" parent="Buildings/DriveIn"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 0.45
-by_world = true
-
-[node name="TownLimit" parent="Buildings" instance=ExtResource("kit_town_limit_sign")]
+[node name="TownLimit" parent="Buildings" instance=ExtResource("kit_town_limit_sign_painted")]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 44.0, 0, 38.0)
 metadata/pad = false

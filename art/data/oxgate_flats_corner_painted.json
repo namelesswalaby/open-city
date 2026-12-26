@@ -1,0 +1,35 @@
+{
+  "bytes": 334956,
+  "triangles_drawn": 358,
+  "surfaces_drawn": 2,
+  "triangles_solid": 768,
+  "vertices_drawn": 716,
+  "images": [
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "png_bytes": 259548,
+      "video_memory_rgba8_kb": 8192,
+      "video_memory_bc1_kb": 1024
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_flats_corner_painted",
+  "file": "mods/base/models/oxgate_flats_corner_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Bottom Road grocery and laundromat, painted: brick to the street with two blank sign boards, block to the alley, both doors and the pass-through open, the stocked shop and the six washers walked in. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_flats_corner."
+}
