@@ -3,7 +3,8 @@
   "kinds": [
     "base:sign",
     "base:bin",
-    "base:hydrant"
+    "base:hydrant",
+    "base:post_box"
   ],
   "heard": {
     "loudness": 9.0,

@@ -484,16 +484,17 @@ func _runs(most: int) -> Array:
 
 ## The way (level) a car can come at it: RUN m clear before and AFTER m behind, on ground that hardly rises. ZERO for none.
 const RUN := 9.5
-const AFTER := 5.0
+const AFTER := 5.0                # (more for a heavy thing: the car coasts to a stop with nobody at its wheel and a wall at 5 m ended it at 0 m/s, hurt 12.8, with a 96 kg post box: B02)
 var _in_way := {}                 # what stopped a way -> how often
 
 func _clear_way(one: Array) -> Vector3:
+	var after := AFTER + maxf(0.0, float(Kinds.of("street/" + str(one[1])).get("mass", 0.0)) - 30.0) * 0.08      # (96 kg: 10.3 m, 150 kg: 14.6 m, 205 kg: 19 m)
 	var at: Vector3 = one[2].origin
 	var space: PhysicsDirectSpaceState3D = me.get_world_3d().direct_space_state
 	for i in 24:
 		var way := Vector3(sin(TAU * i / 24.0), 0, cos(TAU * i / 24.0))
 		var what := ""
-		for part in [[-0.6, -RUN], [0.6, AFTER]]:
+		for part in [[-0.6, -RUN], [0.6, after]]:
 			var box := BoxShape3D.new()
 			box.size = Vector3(2.2, 0.9, absf(part[1] - part[0]))
 			var q := PhysicsShapeQueryParameters3D.new()
@@ -503,7 +504,7 @@ func _clear_way(one: Array) -> Vector3:
 			var met := space.intersect_shape(q, 1)
 			if not met.is_empty() and what == "":
 				what = String((met[0].collider as Node).name).rstrip("0123456789")
-		for d in [-RUN, -RUN * 0.5, AFTER]:
+		for d in [-RUN, -RUN * 0.5, after]:
 			if absf(_land(at + way * d).y - at.y) > 0.35 and what == "":
 				what = "the ground"
 		if what == "":
