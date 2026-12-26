@@ -91550,6 +91550,31 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** As Windows 807.
 
+## Windows 809 (2026-12-26 05:33): the title screen has its own desktop icons and tours Oxgate
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1056.
+
+**What changed.** From `codex/title-screen-refresh`: Mod Folder, AI Court Records and Radio Guide have their own pixel icons, drawn sharp. The title camera's Downtown, interchange, Waterfront and Quarry Road stops and the old Damhead positions give way to new ones, four of them in Oxgate. Leaving the city while a block's pieces are half made now frees them, on leaving as well as on dropping the square (`core/city.gd`).
+
+**Verified.**
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f7b9c4866c)
+- In a Direct3D 12 window at 1920x1080, all six camera stops, with the Oxgate tracks and casts clear: TITLE: PASS (run dace00a0ec)
+- The desktop's shortcuts and labels: TITLE: PASS (run f5adc850d2, with --map=base:region --rendering-driver --resolution --windowed 1920x1080 d3d12)
+- From the title into a game and back: TITLE: PASS (run a547a6e113)
+- The other title checks: TITLE: PASS (run 69054fe656), TITLE: PASS (run 5db123f956), TITLE: PASS (run 0ea9f7b1b8), TITLE: PASS (run 07f65599db), TITLE: PASS (run f07315719b)
+- TITLE: FAIL (1) (run 0d4514e010, made fault --title-break=icons)
+- TITLE: FAIL (1) (run 07e3313980, made fault --title-break=track)
+- Looked at: the desktop and four tour stops in `.test/desktop/`; icons clear the captions, no camera is inside a wall.
+
+**Not verified.**
+- No check counts the freed pieces: the leak fix is read, not measured.
+- The tour pictures were taken with squares still streaming at distance.
+- No frame cost measured at the new stops.
+
+**Backlog.** As Windows 807.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

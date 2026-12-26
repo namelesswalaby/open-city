@@ -16,7 +16,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 9, "orbit": 6, "tour": 11, "pad": 9, "padjoin": 1}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 10, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
 
 
 func run(m: String) -> void:
@@ -194,6 +194,46 @@ func _check_orbit() -> void:
 	_say(city.shell_within == play_view and (not main.haze or main.haze.view == play_view), "play restores the selected view distance")
 
 
+## Sample the actual dolly, including its bowed ends. Keep a near-plane margin,
+## a clear line ahead and space for each actor all the way through the fade.
+func _clear_track(desk: Control, city: Node, space: PhysicsDirectSpaceState3D) -> bool:
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	probe.shape = ball
+	var original: float = desk._view_time
+	var clear := not (desk._cast as Array).is_empty()
+	var count := 0
+	for step in range(81):
+		desk._view_time = desk._camera_data.hold_s * step / 80.0
+		desk._dolly()
+		var pos: Vector3 = desk.camera.position
+		if "--title-break=track" in OS.get_cmdline_user_args() and step == 40:
+			pos.y = city.height(pos.x, pos.z)
+		ball.radius = 0.35
+		probe.transform = Transform3D(Basis(), pos)
+		var ahead: Vector3 = pos - desk.camera.basis.z * 8.0
+		if pos.y - city.height(pos.x, pos.z) < 0.5 or not space.intersect_shape(probe, 1).is_empty() \
+				or not space.intersect_ray(PhysicsRayQueryParameters3D.create(pos, ahead)).is_empty():
+			print("TITLE obstructed camera ", desk._view_index, " at ", pos)
+			clear = false
+			break
+		for actor in desk._cast:
+			ball.radius = 0.7 if actor.radius > 0 else 0.25
+			probe.transform = Transform3D(Basis(), actor.body.position + Vector3.UP * 0.95)
+			var hit := space.intersect_shape(probe, 1)
+			if not hit.is_empty():
+				print("TITLE obstructed ", actor.path.kind, " at ", actor.body.position, " by ", hit[0].collider)
+				clear = false
+				break
+		if not clear:
+			break
+		count += 1
+	desk._view_time = original
+	desk._dolly()
+	print("TITLE track ", desk._view_index, " clear samples ", count, " cast ", desk._cast.size())
+	return clear and count == 81
+
+
 func _check_tour() -> void:
 	var main: Node = get_tree().current_scene
 	var desk = main.start_menu
@@ -206,6 +246,7 @@ func _check_tour() -> void:
 			and float(Rules.get_value("base:time_of_day", 13.0)) == world_hour, "local lighting at %s leaves world time unchanged" % desk.clock.text)
 	var motion := true
 	var supported := true
+	var clear_stops := 0
 	var samples := 0
 	for index in range(6):
 		var limit := Time.get_ticks_msec() + 30000
@@ -215,6 +256,8 @@ func _check_tour() -> void:
 		await _picture("tour_%d" % index)
 		await get_tree().physics_frame
 		var space = desk.camera.get_world_3d().direct_space_state
+		if index in [1, 3, 4, 5] and _clear_track(desk, main.city, space):
+			clear_stops += 1
 		for actor in desk._cast:
 			if actor.radius > 0:
 				continue
@@ -250,6 +293,7 @@ func _check_tour() -> void:
 			desk._tour(0.05)
 			desk._dolly()
 			motion = motion and desk._fading_in and desk._fade.color.a < 1 and before.distance_to(desk.camera.position) > 0.0001
+	_say(clear_stops == 4, "all four Oxgate tracks and casts clear")
 	_say(motion, "camera keeps moving throughout the fades")
 	_say(supported and samples > 0, "footing along pedestrian routes (%d samples)" % samples)
 	var until := Time.get_ticks_msec() + 10000
@@ -268,6 +312,29 @@ func _desktop() -> void:
 	var desk = get_tree().current_scene.start_menu
 	_say(desk.active == "" and desk.tabs.get_child_count() == 0 and desk.shortcuts.game.has_focus()
 			and desk.windows.values().all(func(w): return not w.visible), "boots with only shortcuts and the taskbar")
+	var bounds: Array[Rect2] = []
+	var distinct := {}
+	var fits := true
+	for entry: Dictionary in desk.config.icons:
+		var button: Button = desk.shortcuts[entry.id]
+		button.grab_focus()
+		await get_tree().process_frame
+		var art := button.get_child(0) as TextureRect
+		var caption: Label = button.get_node("ShortcutLabel")
+		if entry.id == "mods" and "--title-break=icons" in OS.get_cmdline_user_args():
+			art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var box := button.get_global_rect()
+		var text := caption.get_global_rect()
+		fits = fits and art.texture != null and art.texture.get_size() == Vector2(32, 32) and art.size == Vector2(64, 64) \
+			and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and not distinct.has(entry.icon) \
+			and box.encloses(text) and box.encloses(art.get_global_rect()) and not text.intersects(art.get_global_rect()) \
+			and caption.size.x >= caption.get_combined_minimum_size().x and caption.size.y >= caption.get_combined_minimum_size().y \
+			and desk.area.get_global_rect().encloses(box) and not bounds.any(func(r): return r.intersects(box))
+		distinct[entry.icon] = true
+		bounds.append(box)
+		print("TITLE shortcut ", entry.id, " ", box, " label ", text, " art ", art.get_global_rect())
+	desk.shortcuts.game.grab_focus()
+	_say(fits and bounds.size() == 5, "five distinct nearest-filtered shortcuts and labels fit above the taskbar")
 	await _picture("desktop")
 	# The radio icon opens the guide to every station; a station's name or number on it must be one a player can tune to.
 	var label := str(desk.shortcuts.radio.get_node("ShortcutLabel").text).strip_edges()
