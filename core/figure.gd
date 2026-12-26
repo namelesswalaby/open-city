@@ -128,6 +128,9 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	name = "Figure"
 	pick = int(o.get("pick", 0))
 	mod_dir = Mods.dir_of(figure_id.get_slice(":", 0))
+	for solid in model.find_children("*", "StaticBody3D", true, false):     # (a prop's own solids, the skiff's: what wears a figure has its own body, and a still one inside it would hold it)
+		solid.get_parent().remove_child(solid)
+		solid.free()
 	add_child(model)
 	_model = model
 	size = o.get("size", Vector3.ONE)

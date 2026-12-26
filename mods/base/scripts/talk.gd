@@ -48,6 +48,7 @@ extends Node
 const People := preload("res://core/people.gd")
 const Weather := preload("res://core/weather.gd")
 const Ui := preload("res://core/ui.gd")
+const Events := preload("res://core/events.gd")
 const Controls := preload("res://core/controls.gd")
 
 const ACTION := "talk"
@@ -398,6 +399,11 @@ func _weight(l: Dictionary, role: String, mood: String, job: String, manner: Str
 		return 0
 	# Item 624 (walaby, 2026-12-18: "the further you are from the perimeter the easier it is to pretend"):
 	# how far the speaker stands from the map's edge, and a line's chance to be in the draw at all.
+	for when in ["days", "event", "not_event"]:      # (a day of the week, something on: core/events.gd)
+		if l.has(when):
+			if not Events.holds(l, int(Net.shared.get("day", 0))):
+				return 0
+			break
 	if l.has("edge_within") and not edge_break and edge > float(l["edge_within"]):
 		return 0
 	if l.has("edge_beyond") and not edge_break and edge <= float(l["edge_beyond"]):
@@ -429,6 +435,8 @@ func _weight(l: Dictionary, role: String, mood: String, job: String, manner: Str
 	if l.has("weather"):
 		if not (l["weather"] as Array).has(weather):
 			return 0
+		named += 1
+	if l.has("event") or l.has("not_event") or l.has("days"):
 		named += 1
 	if l.has("saw"):
 		if not lately.has(str(l["saw"])):

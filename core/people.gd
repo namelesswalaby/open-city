@@ -86,6 +86,7 @@ static var _by_kind: Dictionary = {}       # block id -> its cells, in order
 static var _home_cells: Array = []         # cells somebody lives in, in order
 static var _households: Dictionary = {}    # cell -> for each place, which household it is in
 static var _known: Dictionary = {}         # who -> what describe() worked out
+static var named: Dictionary = {}          # who -> somebody a mod's cast/ file names (mods/base/cast/README.md): their entry, with "id", "name", "first", "last"
 static var _placed_jobs: Array = []        # the jobs with a block of their kinds on this map (item 272)
 static var settled: Dictionary = {}        # district id -> its "settlers" "people" (item 279)
 static var _settled_jobs: Dictionary = {}  # district id -> its people's jobs with a block on this map
@@ -208,6 +209,7 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 		either_names = ["Somebody"]
 	if last_names.is_empty():
 		last_names = ["Nobody"]
+	name_the_cast()
 	_job_total = 0
 	for job in jobs:
 		_job_total += maxi(0, int(job.get("share", 1)))
@@ -359,6 +361,26 @@ static func first_of(who: int, own: Array = []) -> String:
 	return str(pool[Figure.number_for(who, "first name") % pool.size()])
 
 
+## The people the mods' cast/ files name, each given a number whose body fits ("body": "man" or "woman"),
+## the same on every machine. After the body list is read (learn_map).
+static func name_the_cast() -> void:
+	named = {}
+	for file in Mods.data("cast"):
+		var people: Dictionary = Mods.data("cast")[file].get("people", {})
+		for id in people:
+			var n: Dictionary = (people[id] as Dictionary).duplicate()
+			var who := 0
+			for i in 400:
+				who = 900_000_000 + absi(hash("%s:%s:%d" % [file, id, i])) % 90_000_000
+				if not named.has(who) and body_of(who) in [str(n.get("body", "either")), "either"]:
+					break
+			n["id"] = str(id)
+			n["name"] = str(n.get("name", id))
+			n["first"] = (n["name"] as String).get_slice(" ", 0)
+			n["last"] = (n["name"] as String).trim_prefix(n["first"]).strip_edges()
+			named[who] = n
+
+
 ## Select an eligible nonresident at spawn. Keep the same number for
 ## clothes, cards, dialogue, repeat spawns and lookups that only have an ID.
 static func roster_pick(pick: int, roster: String) -> int:
@@ -382,6 +404,10 @@ static func roster_pick(pick: int, roster: String) -> int:
 ## Everything about one person. `job` is used for somebody with no address (an officer's
 ## file says what they are); a resident's comes from the jobs.
 static func describe(who: int, job: String = "") -> Dictionary:
+	if named.has(who):
+		var n: Dictionary = named[who]
+		return {"who": who, "resident": false, "job": str(n.get("job", job)), "hours": [0, 0], "household": -1, "home_kind": "", "work_kind": "",
+			"evening": "", "evening_at": null, "evening_hours": [0, 0], "drinks": false, "first": n["first"], "last": n["last"], "name": n["name"]}
 	if _known.has(who):
 		return _known[who]
 	if first_names.is_empty():

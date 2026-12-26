@@ -1,0 +1,651 @@
+{
+ "about": "Tolvermill's seven named people and the festival's crowd (docs/towns/nw_lore_cast_festival.md, sections 2 and 4). README.md here says how a file is written.",
+ "people": {
+  "gideon_stonegrind": {
+   "name": "Gideon Stonegrind",
+   "job": "Miller",
+   "body": "man",
+   "home": [
+    -63,
+    -68
+   ],
+   "nerve": 0.8,
+   "routine": [
+    {
+     "hours": [
+      9,
+      18
+     ],
+     "at": [
+      [
+       -6348.7,
+       -6702.0
+      ]
+     ],
+     "doing": "Showing how the stones run",
+     "face": 53,
+     "event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      9,
+      15
+     ],
+     "at": [
+      [
+       -6343.3,
+       -6700.9
+      ]
+     ],
+     "doing": "Minding the mill",
+     "face": 53,
+     "not_event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      15,
+      16.5
+     ],
+     "at": [
+      [
+       -6361.7,
+       -6705.9
+      ]
+     ],
+     "doing": "Looking over the headgate",
+     "face": 320,
+     "not_event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      18,
+      20.5
+     ],
+     "at": [
+      [
+       -6293,
+       -6891
+      ],
+      [
+       -6307,
+       -6891
+      ],
+      [
+       -6307,
+       -6909
+      ],
+      [
+       -6293,
+       -6909
+      ]
+     ],
+     "doing": "Walking the green"
+    }
+   ]
+  },
+  "marge_counter": {
+   "name": "Marge Counter",
+   "job": "Storekeeper",
+   "body": "woman",
+   "home": [
+    -63,
+    -68
+   ],
+   "nerve": 0.7,
+   "routine": [
+    {
+     "hours": [
+      7,
+      20
+     ],
+     "at": [
+      [
+       -6308,
+       -6815.5
+      ]
+     ],
+     "doing": "Stacking ice and flour",
+     "face": 0,
+     "event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      7.5,
+      9
+     ],
+     "at": [
+      [
+       -6308,
+       -6815.5
+      ],
+      [
+       -6316,
+       -6815.5
+      ]
+     ],
+     "doing": "Sweeping the porch",
+     "not_event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      9,
+      10.5
+     ],
+     "at": [
+      [
+       -6282,
+       -6816.5
+      ]
+     ],
+     "doing": "Seeing to the mail",
+     "face": 0,
+     "not_event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      10.5,
+      17
+     ],
+     "at": [
+      [
+       -6308,
+       -6815.5
+      ]
+     ],
+     "doing": "Minding the store",
+     "face": 0,
+     "not_event": "base:tolvermill_festival"
+    }
+   ]
+  },
+  "ray_percolate": {
+   "name": "Ray Percolate",
+   "job": "Cafe owner",
+   "body": "man",
+   "home": [
+    -62,
+    -68
+   ],
+   "routine": [
+    {
+     "hours": [
+      6,
+      22
+     ],
+     "at": [
+      [
+       -6181,
+       -6825
+      ],
+      [
+       -6181,
+       -6832
+      ]
+     ],
+     "doing": "Serving the patio",
+     "event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      4.5,
+      6.5
+     ],
+     "at": [
+      [
+       -6181,
+       -6826
+      ]
+     ],
+     "doing": "Opening for the morning bus",
+     "face": 270,
+     "not_event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      20.5,
+      22.5
+     ],
+     "at": [
+      [
+       -6181,
+       -6826
+      ]
+     ],
+     "doing": "Open for the night bus",
+     "face": 270,
+     "not_event": "base:tolvermill_festival"
+    }
+   ]
+  },
+  "nora_pillwright": {
+   "name": "Nora Pillwright",
+   "job": "Farmstand help",
+   "body": "woman",
+   "home": [
+    -62,
+    -67
+   ],
+   "routine": [
+    {
+     "hours": [
+      8.5,
+      20
+     ],
+     "at": [
+      [
+       -6589.5,
+       -6573.4
+      ]
+     ],
+     "doing": "Running the information booth",
+     "face": 0,
+     "event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      10,
+      16
+     ],
+     "at": [
+      [
+       -7396,
+       -6610.5
+      ]
+     ],
+     "doing": "Working the farmstand",
+     "face": 0,
+     "not_event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      17.5,
+      20.5
+     ],
+     "at": [
+      [
+       -6545,
+       -6496
+      ],
+      [
+       -6478,
+       -6496
+      ]
+     ],
+     "doing": "Walking the riverbank",
+     "not_event": "base:tolvermill_festival"
+    }
+   ]
+  },
+  "hank_dockery": {
+   "name": "Hank Dockery",
+   "job": "Dockmaster",
+   "body": "man",
+   "home": [
+    -64,
+    -66
+   ],
+   "nerve": 0.75,
+   "routine": [
+    {
+     "hours": [
+      7,
+      21
+     ],
+     "at": [
+      [
+       -6497,
+       -6570
+      ],
+      [
+       -6497,
+       -6550
+      ]
+     ],
+     "doing": "Running the slips",
+     "event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      8,
+      16
+     ],
+     "at": [
+      [
+       -6497,
+       -6568
+      ]
+     ],
+     "doing": "Mending a skiff",
+     "face": 90,
+     "not_event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      16,
+      18
+     ],
+     "at": [
+      [
+       -6421,
+       -6590.5
+      ]
+     ],
+     "doing": "Minding the bait shop",
+     "face": 0,
+     "not_event": "base:tolvermill_festival"
+    }
+   ]
+  },
+  "tessa_shiftman": {
+   "name": "Tessa Shiftman",
+   "job": "Night-shift technician",
+   "body": "woman",
+   "home": [
+    -62,
+    -70
+   ],
+   "routine": [
+    {
+     "hours": [
+      17,
+      23
+     ],
+     "at": [
+      [
+       -6413.5,
+       -6578
+      ]
+     ],
+     "doing": "Off shift",
+     "face": 270,
+     "days": [
+      "friday",
+      "saturday"
+     ]
+    },
+    {
+     "hours": [
+      15,
+      16.5
+     ],
+     "at": [
+      [
+       -6290,
+       -6886
+      ]
+     ],
+     "doing": "Waking up slowly",
+     "face": 0,
+     "days": [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday"
+     ]
+    },
+    {
+     "hours": [
+      21,
+      21.72
+     ],
+     "at": [
+      [
+       -6258.6,
+       -6863.5
+      ]
+     ],
+     "doing": "Waiting for the works bus",
+     "face": 90,
+     "days": [
+      "sunday",
+      "monday",
+      "tuesday",
+      "wednesday",
+      "thursday"
+     ]
+    }
+   ]
+  },
+  "caleb_orchard": {
+   "name": "Caleb Orchard",
+   "job": "Orchard farmer",
+   "body": "man",
+   "home": [
+    -74,
+    -66
+   ],
+   "nerve": 0.7,
+   "routine": [
+    {
+     "hours": [
+      8,
+      22
+     ],
+     "at": [
+      [
+       -6597,
+       -6600.9
+      ]
+     ],
+     "doing": "Selling cider and apples",
+     "face": 0,
+     "event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      6,
+      12
+     ],
+     "at": [
+      [
+       -7398,
+       -6590
+      ],
+      [
+       -7420,
+       -6590
+      ]
+     ],
+     "doing": "Seeing to the apple rows",
+     "not_event": "base:tolvermill_festival"
+    },
+    {
+     "hours": [
+      12,
+      17
+     ],
+     "at": [
+      [
+       -7391,
+       -6610.5
+      ]
+     ],
+     "doing": "Stocking the farmstand",
+     "face": 0,
+     "not_event": "base:tolvermill_festival"
+    }
+   ]
+  }
+ },
+ "crowds": {
+  "festival": {
+   "role": "festival_goer",
+   "event": "base:tolvermill_festival",
+   "hours": [
+    8,
+    23
+   ],
+   "places": [
+    {
+     "at": [
+      [
+       -6588.6,
+       -6569.8
+      ]
+     ],
+     "doing": "Asking the way",
+     "face": 180
+    },
+    {
+     "at": [
+      [
+       -6596.2,
+       -6597.8
+      ]
+     ],
+     "doing": "Buying cider",
+     "face": 180
+    },
+    {
+     "at": [
+      [
+       -6598.4,
+       -6597.6
+      ]
+     ],
+     "doing": "Buying cider",
+     "face": 170
+    },
+    {
+     "at": [
+      [
+       -6604,
+       -6590
+      ],
+      [
+       -6604,
+       -6520
+      ]
+     ],
+     "doing": "Strolling the midway",
+     "face": 0
+    },
+    {
+     "at": [
+      [
+       -6594,
+       -6518
+      ],
+      [
+       -6594,
+       -6590
+      ]
+     ],
+     "doing": "Strolling the midway",
+     "face": 0
+    },
+    {
+     "at": [
+      [
+       -6588,
+       -6483
+      ]
+     ],
+     "doing": "Watching the wheel",
+     "face": 290
+    },
+    {
+     "at": [
+      [
+       -6588.5,
+       -6480
+      ]
+     ],
+     "doing": "Watching the wheel",
+     "face": 275
+    },
+    {
+     "at": [
+      [
+       -6589,
+       -6503
+      ]
+     ],
+     "doing": "Watching the spinner",
+     "face": 270
+    },
+    {
+     "at": [
+      [
+       -6524,
+       -6489
+      ]
+     ],
+     "doing": "Looking over the runabouts",
+     "face": 330
+    },
+    {
+     "at": [
+      [
+       -6500.5,
+       -6487
+      ]
+     ],
+     "doing": "Looking over the runabouts",
+     "face": 30
+    },
+    {
+     "at": [
+      [
+       -6512,
+       -6515
+      ]
+     ],
+     "doing": "Looking at the visiting boats",
+     "face": 90
+    },
+    {
+     "at": [
+      [
+       -6486,
+       -6515
+      ]
+     ],
+     "doing": "Looking at the visiting boats",
+     "face": 90
+    },
+    {
+     "at": [
+      [
+       -6300,
+       -6891
+      ]
+     ],
+     "doing": "Listening to the music",
+     "face": 180
+    },
+    {
+     "at": [
+      [
+       -6303,
+       -6890
+      ]
+     ],
+     "doing": "Listening to the music",
+     "face": 160
+    },
+    {
+     "at": [
+      [
+       -6298.6,
+       -6900
+      ]
+     ],
+     "doing": "Playing the guitar",
+     "face": 0
+    },
+    {
+     "at": [
+      [
+       -6301.6,
+       -6900
+      ]
+     ],
+     "doing": "Playing along",
+     "face": 0
+    }
+   ]
+  }
+ }
+}

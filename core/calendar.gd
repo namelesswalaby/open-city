@@ -8,6 +8,8 @@ extends RefCounted
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August",
 	"September", "October", "November", "December"]
 
+const WEEKDAYS := ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
 static var fault_noleap := OS.get_cmdline_user_args().has("--calendar-break=noleap")
 
 
@@ -53,3 +55,18 @@ static func date_of(days: int, from: Array = []) -> Dictionary:
 ## Today's date, as words ("1 June 2030"): the shared day count, on host and guest alike.
 static func today() -> String:
 	return str(date_of(int(Net.shared.get("day", 0)))["text"])
+
+
+## The day of the week `days` after day 0: 0 Sunday to 6 Saturday (1 June 2030, day 0, is a Saturday).
+static func weekday(days: int, from: Array = []) -> int:
+	var d := date_of(days, from)
+	var y := int(d["year"]) - (1 if int(d["month"]) < 3 else 0)
+	return (y + y / 4 - y / 100 + y / 400 + [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4][int(d["month"]) - 1] + int(d["day"])) % 7
+
+
+## A day's place in the week from its name ("thursday", "Thu"): 0 Sunday to 6 Saturday, -1 for no such day.
+static func day_named(called: String) -> int:
+	for i in WEEKDAYS.size():
+		if called.length() >= 3 and (WEEKDAYS[i] as String).to_lower().begins_with(called.to_lower()):
+			return i
+	return -1

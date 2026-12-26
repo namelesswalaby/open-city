@@ -69,6 +69,8 @@ conditions do:
 | `trait` | text or list | any | only somebody with this trait, or any of a list (`people/traits.json`: "nosy", "brave"; `core/people.gd` traits()); counts 2 |
 | `hours` | [from, to] hours | any | only between these hours of the game's clock (a pair past midnight wraps) |
 | `weather` | list of text | any | only in one of these weathers (`weather/states.json`'s names) |
+| `days` | list of text | any | only on these days of the week (`["friday", "saturday"]`) |
+| `event`, `not_event` | text | any | only while an `events/` file is on ("mod:file"), or only while it is not |
 | `saw` | text | any | only somebody who saw this lately: "crime", "crash", "fire", or "fright" (they ran from something: a shot, a killing, a fight) |
 | `weight` | count | 1 | how much more often it is drawn than a line that names as much |
 | `edge_within` | metres | any | only somebody standing within this of the map's edge, where the perimeter runs (item 624); names nothing |

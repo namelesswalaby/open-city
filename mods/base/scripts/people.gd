@@ -621,6 +621,8 @@ func _activity(body: Node, pace: float) -> String:
 			return label
 	if body.get("pose") == "lean":
 		return "Leaning"
+	if body.has_meta("doing") and not body.get("one_way") and float(body.get("scared")) <= 0.0 and float(body.get("angry")) <= 0.0:      # one of the cast, at it (mods/base/scripts/cast.gd)
+		return str(body.get_meta("doing"))
 	if body.get("sheltered") and float(body.get("sheltered")) > 0.0 and pace < 0.25:
 		return "Sheltering"
 	if pace >= 0.25 and body.has_meta("heading") and not body.get("arrived") and float(body.get("scared")) <= 0.0 and float(body.get("angry")) <= 0.0 and not break_card:

@@ -1,0 +1,307 @@
+{
+ "about": "What the seven people of cast/tolvermill.json say, and the festival's visitors: \"role\" \"cast:<id>\" is that one person. \"event\", \"not_event\" and \"days\" are in talk/README.md.",
+ "lines": [
+  {
+   "id": "tolv_gideon_1",
+   "role": "cast:gideon_stonegrind",
+   "text": "Wendwater's river water lease is up next year. They sent a pen with the renewal. I kept the pen."
+  },
+  {
+   "id": "tolv_gideon_2",
+   "role": "cast:gideon_stonegrind",
+   "text": "Five generations of us on these stones. Tolvermill Flour is my family's name on my family's sack, and it isn't for sale."
+  },
+  {
+   "id": "tolv_gideon_3",
+   "role": "cast:gideon_stonegrind",
+   "text": "Their plant drinks from the same river that turns my wheel. One of us was here first."
+  },
+  {
+   "id": "tolv_gideon_4",
+   "role": "cast:gideon_stonegrind",
+   "not_event": "base:tolvermill_festival",
+   "text": "Quiet days I just listen to her turn. You can hear a bad bearing a week before you see it."
+  },
+  {
+   "id": "tolv_gideon_5",
+   "role": "cast:gideon_stonegrind",
+   "event": "base:tolvermill_festival",
+   "text": "Watch the hopper, not your phone. Corn in the top, meal in the bottom, and no app in between."
+  },
+  {
+   "id": "tolv_gideon_6",
+   "role": "cast:gideon_stonegrind",
+   "event": "base:tolvermill_festival",
+   "text": "Three times today somebody asked me what the wheel is for."
+  },
+  {
+   "id": "tolv_gideon_7",
+   "role": "cast:gideon_stonegrind",
+   "hours": [
+    18,
+    21
+   ],
+   "text": "I walk the green about now. Somebody has to tell the church its clock is still wrong."
+  },
+  {
+   "id": "tolv_marge_1",
+   "role": "cast:marge_counter",
+   "text": "This store was boarded up from 1979 to 2007. I bought it with the 1979 calendar still on the wall."
+  },
+  {
+   "id": "tolv_marge_2",
+   "role": "cast:marge_counter",
+   "text": "I can tell you who owns every boarded house in town. Two of them don't know it themselves."
+  },
+  {
+   "id": "tolv_marge_3",
+   "role": "cast:marge_counter",
+   "text": "Stamps, flour, fishing line. If you need a fourth thing, there's an Omni Mart out on the highway."
+  },
+  {
+   "id": "tolv_marge_4",
+   "role": "cast:marge_counter",
+   "not_event": "base:tolvermill_festival",
+   "text": "Mail truck brings more boxes than letters now. The driver still stops to talk, so I still sweep."
+  },
+  {
+   "id": "tolv_marge_5",
+   "role": "cast:marge_counter",
+   "event": "base:tolvermill_festival",
+   "text": "I ordered twice the ice and it still won't last to Saturday."
+  },
+  {
+   "id": "tolv_marge_6",
+   "role": "cast:marge_counter",
+   "event": "base:tolvermill_festival",
+   "text": "Take a sack of flour home. It's the only souvenir here you can eat."
+  },
+  {
+   "id": "tolv_ray_1",
+   "role": "cast:ray_percolate",
+   "text": "That sweet smell off Wendwater's tanks? Best advertising I never paid for. Wind goes west and folks walk in hungry."
+  },
+  {
+   "id": "tolv_ray_2",
+   "role": "cast:ray_percolate",
+   "text": "I've got two rushes a day, and both of them come off a bus."
+  },
+  {
+   "id": "tolv_ray_3",
+   "role": "cast:ray_percolate",
+   "text": "The clock on the church runs four minutes fast. I sell a lot of coffee to people who thought they were late."
+  },
+  {
+   "id": "tolv_ray_4",
+   "role": "cast:ray_percolate",
+   "not_event": "base:tolvermill_festival",
+   "text": "Middle of the day you could nap on my counter. I have."
+  },
+  {
+   "id": "tolv_ray_5",
+   "role": "cast:ray_percolate",
+   "event": "base:tolvermill_festival",
+   "text": "Patio's been full since six. I'd complain, but I've seen February."
+  },
+  {
+   "id": "tolv_ray_6",
+   "role": "cast:ray_percolate",
+   "hours": [
+    4,
+    7
+   ],
+   "text": "Morning crew wants it hot, night crew wants it strong. Nobody has ever wanted it fancy."
+  },
+  {
+   "id": "tolv_nora_1",
+   "role": "cast:nora_pillwright",
+   "text": "I wrote a memo in 2014. In 2015 they pulled the pill, and I'd already been out of a job for months."
+  },
+  {
+   "id": "tolv_nora_2",
+   "role": "cast:nora_pillwright",
+   "text": "Half this village says I did right. The other half has a mortgage paid by the plant. I don't blame them on weekdays."
+  },
+  {
+   "id": "tolv_nora_3",
+   "role": "cast:nora_pillwright",
+   "text": "I kept a copy of the memo. No, you can't see it. Yes, there's more than one copy."
+  },
+  {
+   "id": "tolv_nora_4",
+   "role": "cast:nora_pillwright",
+   "not_event": "base:tolvermill_festival",
+   "text": "I sell apples now. When I say something's gone bad, people believe me."
+  },
+  {
+   "id": "tolv_nora_5",
+   "role": "cast:nora_pillwright",
+   "event": "base:tolvermill_festival",
+   "text": "Wheel's that way, boats are that way, and the bathrooms are where the line is."
+  },
+  {
+   "id": "tolv_nora_6",
+   "role": "cast:nora_pillwright",
+   "event": "base:tolvermill_festival",
+   "text": "Wendwater paid for the banners. They asked me not to stand in front of them."
+  },
+  {
+   "id": "tolv_hank_1",
+   "role": "cast:hank_dockery",
+   "text": "I write down the water every morning, right below the falls. When Wendwater draws hard in August, my docks sit in mud."
+  },
+  {
+   "id": "tolv_hank_2",
+   "role": "cast:hank_dockery",
+   "text": "Skiff's slow and forgiving. The runabout is neither. Don't mix them up."
+  },
+  {
+   "id": "tolv_hank_3",
+   "role": "cast:hank_dockery",
+   "text": "Bring it back with the same number of holes it left with."
+  },
+  {
+   "id": "tolv_hank_4",
+   "role": "cast:hank_dockery",
+   "not_event": "base:tolvermill_festival",
+   "text": "Quiet week. I fix skiffs, the skiffs break, and we understand each other."
+  },
+  {
+   "id": "tolv_hank_5",
+   "role": "cast:hank_dockery",
+   "event": "base:tolvermill_festival",
+   "text": "All four slips are spoken for and somebody still asks if they can park a canoe."
+  },
+  {
+   "id": "tolv_hank_6",
+   "role": "cast:hank_dockery",
+   "event": "base:tolvermill_festival",
+   "text": "Ferry goes down to the landing and back. The dam doesn't move, so mind it."
+  },
+  {
+   "id": "tolv_tessa_1",
+   "role": "cast:tessa_shiftman",
+   "text": "I work nights at Wendwater. If you've got kids, keep them off the green until noon. Some of us are asleep."
+  },
+  {
+   "id": "tolv_tessa_2",
+   "role": "cast:tessa_shiftman",
+   "text": "The 9:40 leaves at 9:40. Not by the church clock, by the real one."
+  },
+  {
+   "id": "tolv_tessa_3",
+   "role": "cast:tessa_shiftman",
+   "text": "I watch dials until six in the morning. Nothing happens, and that's the good kind of night."
+  },
+  {
+   "id": "tolv_tessa_4",
+   "role": "cast:tessa_shiftman",
+   "hours": [
+    20.9,
+    21.8
+   ],
+   "text": "Bus should be along any minute. I've got one good yawn left in me."
+  },
+  {
+   "id": "tolv_tessa_5",
+   "role": "cast:tessa_shiftman",
+   "days": [
+    "friday",
+    "saturday"
+   ],
+   "text": "I'm off tonight. Ask me about work and you're buying."
+  },
+  {
+   "id": "tolv_tessa_6",
+   "role": "cast:tessa_shiftman",
+   "event": "base:tolvermill_festival",
+   "text": "I woke up to a guitar. At eleven in the morning. A guitar."
+  },
+  {
+   "id": "tolv_caleb_1",
+   "role": "cast:caleb_orchard",
+   "text": "Megacorp's got greenhouses three miles east with nobody in them. Mine has me, and I'm cheaper to talk to."
+  },
+  {
+   "id": "tolv_caleb_2",
+   "role": "cast:caleb_orchard",
+   "text": "They want my land for a second bridge. I told them they've already got one, and I drive on it."
+  },
+  {
+   "id": "tolv_caleb_3",
+   "role": "cast:caleb_orchard",
+   "text": "A robot can pick an apple. It just can't tell you which one to eat first."
+  },
+  {
+   "id": "tolv_caleb_4",
+   "role": "cast:caleb_orchard",
+   "not_event": "base:tolvermill_festival",
+   "text": "Eggs, corn and honey at the stand. There's a jar for the money, and it's usually right."
+  },
+  {
+   "id": "tolv_caleb_5",
+   "role": "cast:caleb_orchard",
+   "event": "base:tolvermill_festival",
+   "text": "Cider's cold and the apples were on a tree this morning. Beat that with a greenhouse."
+  },
+  {
+   "id": "tolv_caleb_6",
+   "role": "cast:caleb_orchard",
+   "event": "base:tolvermill_festival",
+   "text": "I took the stall right under a Wendwater banner. Keeps the sun off."
+  },
+  {
+   "id": "tolv_festival_1",
+   "role": "festival_goer",
+   "text": "I came for the boats and stayed for the cider."
+  },
+  {
+   "id": "tolv_festival_2",
+   "role": "festival_goer",
+   "text": "Do you suppose the miller does this every week? I would lie down."
+  },
+  {
+   "id": "tolv_festival_3",
+   "role": "festival_goer",
+   "text": "That wheel is taller than anything else in town, and four days a week it isn't here at all."
+  },
+  {
+   "id": "tolv_festival_4",
+   "role": "festival_goer",
+   "text": "We drove in from Port Accord. My ears are still getting used to it."
+  },
+  {
+   "id": "tolv_festival_5",
+   "role": "festival_goer",
+   "text": "Somebody told me the clock is wrong. Everybody told me, actually."
+  },
+  {
+   "id": "tolv_festival_6",
+   "role": "festival_goer",
+   "text": "I've eaten three apples and I still can't tell you what a grist is."
+  },
+  {
+   "id": "tolv_festival_7",
+   "role": "festival_goer",
+   "text": "The runabouts are all varnish and noise. I love them."
+  },
+  {
+   "id": "tolv_festival_8",
+   "role": "festival_goer",
+   "hours": [
+    15,
+    20
+   ],
+   "text": "Wait till they light the strings. The whole river goes gold."
+  },
+  {
+   "id": "tolv_festival_9",
+   "role": "festival_goer",
+   "hours": [
+    20,
+    23
+   ],
+   "text": "One more song and then we're going home. We said that two songs ago."
+  }
+ ]
+}
