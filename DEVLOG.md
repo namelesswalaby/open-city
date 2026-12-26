@@ -91449,6 +91449,28 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 - Seen in the pictures: gravel drives have stepped edges, and grass changes colour along hard straight lines between squares.
 - Ten lots are left as open grass: nine apartment lots (the district plan check's standing red) and one house with no room, at (-7240, 9511).
 
+## Windows 804 (2026-12-26 00:13): Oxgate's street joins draw light, the mills get end walls and a closed cornice
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1054
+
+**What changed.** Codex's `codex/oxgate-visual-polish` (1898365cb). `core/ways.gd` faces the joins up where the map lists them (`face_up` in `junctions`, written by `tools/make_region.py`: the north mile road, Water Street and Bottom Road), so they are no longer lit from below. The cereal mills' cornice is closed underneath and at its ends, and their blind walls have piers, panels and louvres (`art/lib/oc_bay.py`, four models rebuilt by Codex). Eight river flats squares on the railroad side take the land's own ground.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 77bd2e1853)
+- The flats maker: OXGATE_FLATS: PASS (run 03630b3192)
+- The flats' end squares, where the eight changed ones are: OXGATE_FLATS_ENDS: PASS (13 squares) (run 38c62c725f)
+- Those end squares walked and driven: OXGATE_FLATS_WALK: PASS (13 squares, 116 houses, 0 failed) (run fcbbc9d557)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run fd818b399a)
+- Looked at: Direct3D 12 day pictures in `.test/sections/oxgate_tour/polish/`: the joins at the north corner, Water Street and Bottom Road drawn like the streets into them; the mill end wall.
+
+**Not verified.** No before pictures at these spots this time, no guest, no night or wet pictures, no frame-time or draw-call measure, the models were not built again on the PC (imported as sent), no full sweep.
+
+**Backlog.**
+- `oxgate_st_33_80`'s two drives (Windows 802) still have no ground under them in the walk.
+- `tools/sweep.json` still lacks the Oxgate north, bend and flats checks: this session is refused edits to that file.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
