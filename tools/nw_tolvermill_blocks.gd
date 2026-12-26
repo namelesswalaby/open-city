@@ -66,7 +66,7 @@ func run() -> void:
 	var map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))
 	for c: Dictionary in map["cells"]:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
-		if nm.begins_with("nw_") or nm == "mill_falls":
+		if (nm.begins_with("nw_") and not nm.begins_with("nw_outcrop_") and not nm.begins_with("nw_rural_")) or nm == "mill_falls":      # (not the county's other layers)
 			var key := nm.trim_prefix("nw_") if nm != "mill_falls" else "64_67"
 			squares[key] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	for a in OS.get_cmdline_user_args():

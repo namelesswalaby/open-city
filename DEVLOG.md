@@ -91703,6 +91703,8 @@ Branch `port/nw-river-and-rural`: Wend County's third layer (`docs/towns/nw_rive
 - **No ponds**: the seven pond squares stand 15 to 46 m above the water, and a second water sheet is not allowed.
 - Stand-ins, no new model baked: ramps, greenhouses and the pump house are poured from boxes; the painted private dock stands for the river dock; the fair barn, silo, shed and garage for the gambrel barn, grain bin, corn crib and machine shed. No boat trailer. Boats are the game's motorboat (there is no skiff or runabout to drive).
 
+**Two checks changed.** `tools/make_painted_json.py`, `DARK` (the models with no windows by their nature): one new entry, `"nw_private_dock"`, after `"kit_fencerow_"` (before: not listed, so no block could place the painted private dock; it is one painted sheet with no window). The coordinator asked for it; nothing else in the list changed, and `--check --break=stale` still fails. `tools/nw_tolvermill_blocks.gd` N0 counted every `nw_` square as Tolvermill's (104 of 23 with the other layers on the map): it now leaves out `nw_outcrop_` and `nw_rural_`, and still wants exactly 23.
+
 **Verified** (headless, on this Mac): `NW_RURAL: PASS` (69 squares, 30 homesteads, 2 launches; eight made faults each fail); `NW_RURAL_GAME: PASS`; `NW_BOATING: PASS` solo; the load check; no new line in `check_ways` or `check_earth` (their reds are main's and Tolvermill's). The last runs on the final commit are in the builder's report.
 
 **Not verified:** draw calls, any look on the Windows PC, the ring motorway's clearance over the Wend (not changed), a car driven up each lane, the pieces checked one commit at a time (they were checked together).

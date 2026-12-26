@@ -167,6 +167,11 @@ func _launch(name: String, first: bool) -> void:
 		"B1 %s: %.2f m of water off the landing; the ramp's highest step %.2f m, %.1f m with no floor, its foot %.2f m over the water" % [name, deep, w[0], w[1], w[2] - _water(foot)])
 	await _wait(3.0)
 	var boats := _boats(out, 30.0)
+	var waited := 0.0
+	while guest and boats.size() < 2 and waited < 420.0:      # (the host shows them once it holds the landings, after its own run)
+		await _wait(2.0)
+		waited += 2.0
+		boats = _boats(out, 30.0)
 	var wrong := boats.filter(func(v): return absf((v as Node3D).global_position.y - _water(out)) > 0.9)
 	_say(boats.size() >= 2 and wrong.is_empty(), "B1 %s: %d motorboats afloat at the landing" % [name, boats.size()])
 
@@ -348,6 +353,11 @@ func run() -> void:
 	if not guest and "--nwguest" in OS.get_cmdline_user_args():     # (the guest looks at squares this machine keeps)
 		var began := Time.get_ticks_msec()
 		var seen := false
+		var held: Array = []                                     # (both landings kept built while the guest counts their boats)
+		for n: String in LAUNCHES:
+			held.append(city.origin(Vector2i(int(routes[n]["at"][0]), int(routes[n]["at"][1]))))
+		city.extra_anchors = held
+		city.refresh(false, false)
 		while Time.get_ticks_msec() - began < 600000 and not (seen and multiplayer.get_peers().is_empty()):
 			seen = seen or not multiplayer.get_peers().is_empty()
 			await _wait(1.0)

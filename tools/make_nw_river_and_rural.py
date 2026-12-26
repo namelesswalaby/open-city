@@ -112,7 +112,7 @@ HOMES = [
 LAUNCHES = [
     {"paper": (-79, -78), "at": (-79, -79), "bank": "NE", "lane": "old_highway", "cars": 4, "title": "Upper Wend Public Boat Launch",
      "sign": "UPPER WEND PUBLIC BOAT LAUNCH •\nNO WAKE NEAR DOCKS"},
-    {"paper": (-44, -49), "at": (-45, -49), "bank": "SW", "lane": "row_-3_1", "cars": 6, "title": "Lower Wend Public Boat Launch",
+    {"paper": (-44, -49), "at": (-45, -49), "bank": "SW", "lane": "row_-3_1", "head": (-4533.0, -4872.0), "cars": 6, "title": "Lower Wend Public Boat Launch",
      "sign": "LOWER WEND PUBLIC BOAT LAUNCH\nBRIDGE CLEARANCE 15 FT"},
 ]
 
@@ -221,6 +221,8 @@ def places():
     global _places
     if _places is None:
         _places = [(e, e["at"], Frame(e["at"], e["bank"])) for e in LAUNCHES]
+        for e, _, f in _places:
+            f.head = e.get("head", f.head)         # (a lane's end chosen by hand, so that it leaves its road square: 50 degrees or more)
         _places += [(h, h[1], Frame(h[1], h[2])) for h in HOMES]
     return _places
 
@@ -742,7 +744,7 @@ def lanes(ways, heights=None):
                 other = run[k - 1] if k else run[k + 1]
                 d = ((end[0] - q[0]) / length, (end[1] - q[1]) / length)
                 e2 = (other[0] - q[0], other[1] - q[1])
-                if abs(d[0] * e2[0] + d[1] * e2[1]) / math.hypot(*e2) > math.cos(math.radians(40)):
+                if abs(d[0] * e2[0] + d[1] * e2[1]) / math.hypot(*e2) > math.cos(math.radians(52)):
                     continue
                 steps = int(length / 5) + 1
                 pts = [(q[0] + (end[0] - q[0]) * i / steps, q[1] + (end[1] - q[1]) * i / steps) for i in range(steps + 1)]
