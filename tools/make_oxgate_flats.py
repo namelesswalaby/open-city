@@ -527,8 +527,9 @@ def end_text(k, q):
     more = {}
     if k not in RING:
         more = {"roads": False, "pavement_ring": False, "paint_reach": 50}
-        if k in BARE:
-            more["land_ground"] = True
+    if (k[0] + 1, k[1]) not in ENDS:                      # exposed to the field along the railroad
+        more["land_ground"] = True
+    if k not in RING:
         foot = [(max(ox - 49, min(ox + 49, x)), max(oz - 49, min(oz + 49, z))) for x, z in FOOT[k]]
         more["paths"] = {"pavement": [[num(x - ox), 0, num(z - oz)] for x, z in foot + foot[-2:0:-1]]}
         more["lamps"] = [[num(x - ox), num(z - oz), deg] for x, z, deg in q["lamps"]]
