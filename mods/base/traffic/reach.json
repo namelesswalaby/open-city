@@ -3,7 +3,7 @@
 	"_about": "Where traffic is put on the road and taken off it (mods/base/scripts/ambient.gd). Metres from the nearest player, seconds. A mod's traffic/ file with the same id replaces this one whole.",
 	"near": 30,
 	"seen_near": 100,
-	"far": 110,
+	"far": 125,
 	"gone": 130,
 	"_near_far_gone": "item 373, nearer the PS2-era games' 15 to 70 m made and 25 to 90 m removed (docs/lessons/what_we_missed.md row 5): 45, 140 and 175 before (--reach-wide puts them back). A car any player can see is never removed (item 291), so this thins only the cars nobody sees; the cars wanted are the roads' room within 'far' (one per 80 m), so the same number is nearer",
 	"bus_far": 140,
