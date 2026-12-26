@@ -8,6 +8,9 @@ extends Node
 ##    go; one 200 m ahead, in the player's view, stays.
 ## C  The cap (mods/base/wreckage/wreckage.json parts_most): twenty more than it, all near, all past their
 ##    clocks and all unseen: the count holds at the cap and those taken are the farthest.
+## W  Wrecks of traffic (mods/base/scripts/ambient.gd _quiet_wrecks), wreck_secs cut to 1 s and wrecks_most to 4: a
+##    wreck 10 m behind the player, past its time, stays; one 200 m behind, unseen, goes; one 200 m ahead and
+##    up in view stays; seven more near and past their time: four stay, the farthest three go. (The host's.)
 ## Made faults: --wreckage-break=clock (today's clocks: P must FAIL), --wreckage-break=cap (the cap ignored: C must FAIL).
 ## Ends with WRECKAGE: PASS or WRECKAGE: FAIL (n).
 
@@ -17,6 +20,7 @@ var main: Node
 var me: Node3D
 var failed := 0
 var guest := false
+var ambient: Node
 
 
 func run(m: Node) -> void:
@@ -40,6 +44,8 @@ func run(m: Node) -> void:
 	me.view_lens = Vector2(70.0, 16.0 / 9.0)
 	await _parts()
 	await _cap()
+	if not guest:
+		await _wrecks()
 	if not guest and OS.get_cmdline_user_args().has("--wreckage-wait"):
 		await _wait(5.0)
 	print("WRECKAGE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -106,6 +112,57 @@ func _cap() -> void:
 	for n in all:
 		if is_instance_valid(n):
 			n.queue_free()
+
+
+func _wreck(at: Vector3, aged: float = 5.0) -> Node3D:
+	var v: Node3D = main._server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), at)}, 1)
+	v.freeze = true
+	v.global_position = at
+	ambient.wrecks.append({"node": v, "at": Time.get_ticks_msec() - int(aged * 1000.0)})
+	return v
+
+
+func _gone(n: Variant) -> bool:
+	return not is_instance_valid(n) or n.is_queued_for_deletion()
+
+
+func _wrecks() -> void:
+	ambient = Hooks.get_node_or_null("base_ambient")
+	_say(ambient != null, "the traffic script is running")
+	if ambient == null:
+		return
+	ambient.reach["wreck_secs"] = 1.0
+	ambient.reach["wrecks_most"] = 4.0
+	var here := me.global_position
+	var near := _wreck(here + Vector3(0, 0, 10))
+	var behind := _wreck(here + Vector3(0, 0, 200))
+	var ahead := _wreck(here + Vector3(0, 150, -200))
+	await _wait(2.5)
+	_say(not _gone(near), "a wreck 10 m off, 5 s old (its time 1 s), is still there")
+	_say(_gone(behind), "a wreck 200 m behind, unseen, is gone")
+	_say(not _gone(ahead), "a wreck 200 m ahead, in view, stays")
+	for n in [near, ahead]:
+		if is_instance_valid(n):
+			n.queue_free()
+	ambient.wrecks.clear()
+	await _wait(0.5)
+	var seven: Array = []
+	for i in 7:
+		seven.append(_wreck(here + Vector3(20.0 + 5.0 * i, 0, 0), 5.0 + i))
+	await _wait(2.5)
+	var live := 0
+	var right := true
+	for i in seven.size():
+		if not _gone(seven[i]):
+			live += 1
+		if (i >= 4) != _gone(seven[i]):
+			right = false
+	_say(live == 4, "past wrecks_most (4) the count holds: %d of 7 stay" % live)
+	_say(right, "those taken were the 3 farthest")
+	for n in seven:
+		if is_instance_valid(n):
+			n.queue_free()
+	ambient.wrecks.clear()
 
 
 func _person(at: Vector3) -> Node:

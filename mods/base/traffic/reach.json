@@ -32,7 +32,7 @@
 	"hand_extra": 4,
 	"_hand_extra": "far stand-in cars handed over to the real traffic as they cross into a player's sight may take it this many over the cars wanted (item 291)",
 	"wreck_secs": 60,
-	"_wreck_secs": "a wreck of traffic, once burnt out, is taken away this many seconds after it was wrecked, when no player can see it (pool P53)",
+	"_wreck_secs": "a wreck of traffic, once burnt out, stays at least this many seconds after it was wrecked (pool P53). Nobody wanted (card B01): after it, it goes only when every player is farther off than wreckage/wreckage.json's far and none can see it. Anyone wanted: taken away when no player can see it, as before",
 	"wrecks_most": 8,
 	"ahead_from": 8,
 	"_ahead_from": "metres a second: a player going faster has new traffic put on ahead of them (item 246)",
@@ -46,5 +46,5 @@
 	"_far_night_floor": "the far crowd's cars follow hours/traffic.json's curve but never below this share of the Traffic rule (a town street at 02:00 seen from 150 to 700 m was empty in 98% of the looks at the curve's 0.38: tools/road_life.gd, item 246)",
 	"far_way_fill": 1.6,
 	"_far_way_fill": "the far crowd's stand-in cars (core/far_crowd.gd) on a way's lanes (motorways, main roads) are this many times as many as on a street's",
-	"_wrecks_most": "more wrecks of traffic than this at once: the oldest burnt out one goes even if a player can see it, faded out over fade_out"
+	"_wrecks_most": "the most wrecks of traffic at once. Nobody wanted (card B01): over it the farthest go first, then the unseen, then the oldest, even if a player can see it. Anyone wanted: the oldest burnt out one goes, faded out over fade_out if it is seen, as before. (E) 8 is unmeasured: card B01 step 5 asks for the Windows PC's measure at 8, 16 and 32"
 }
