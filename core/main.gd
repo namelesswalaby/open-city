@@ -1449,6 +1449,10 @@ func _ready() -> void:
 			var crowd_tool: Node = load("res://tools/crowd_fight.gd").new()
 			add_child(crowd_tool)
 			crowd_tool.run(self)
+		elif arg == "--wreckage" or arg == "--wreckage=guest":      # check: what comes off lies where it fell while a player is near, goes when far and unseen, and the cap holds (tools/wreckage.gd, card B01; =guest on the guest's machine), then quit
+			var wreckage_tool: Node = load("res://tools/wreckage.gd").new()
+			add_child(wreckage_tool)
+			wreckage_tool.run(self)
 		elif arg == "--shootout":        # check: a staged police shootout downtown, alive then dead, its counts and its step's scripts, and the lag recorder's look at them (tools/shootout.gd, item 483), then quit
 			var shootout_tool: Node = load("res://tools/shootout.gd").new()
 			add_child(shootout_tool)

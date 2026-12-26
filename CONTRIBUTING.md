@@ -287,6 +287,10 @@ covered bridge, and the set that puts them together at the falls (`mods/base/set
 (`MILL: PASS`, 30 verdicts since Windows 90's straight crest, under a minute; `--mill-fat`, `--mill-wide`, `--mill-low`, `--mill-hug`
 and `--mill-set-off` must FAIL; with a window, `--mill-shots` saves pictures of the set in
 `.test/mill_shots/`).
+What comes off in a crash or a fight lies where it fell while a player is near (card B01, `core/wreckage.gd`, numbers in
+`mods/base/wreckage/wreckage.json`): `-- --host --wreckage` (`tools/wreckage.gd`, `WRECKAGE: PASS`; add `--wreckage-wait` and run
+`-- --join=127.0.0.1 --wreckage=guest` beside it for the guest's half). `--wreckage-break=clock` (today's clocks) and
+`--wreckage-break=cap` (the caps ignored) must FAIL.
 Two checks on what a player stands on in Oxgate's east side (Windows 770 to 772), neither needing the other:
 `python3 tools/reach_up.py` (`REACH_UP: PASS`) finds on a model's solid shape the way whose highest single rise is least and
 passes when a walker's step covers it (`--break=step` must FAIL); `tools/bay_stripes.gd` (scene `tools/bay_stripes.tscn`, run
