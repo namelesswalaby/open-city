@@ -706,7 +706,9 @@ def carry(names):
     more = [n for n in names if '"%s"' % n not in ",".join(rows)]
     new = text[:i] + gap.join(rows + [", ".join('"%s"' % n for n in q) for q in [[n for n in more if not n.startswith("base:" + PRE)]] if q]
                               + [", ".join('"%s"' % n for n in q) for q in [[n for n in more if n.startswith("base:" + PRE)][a:a + 6] for a in range(0, len(more), 6)] if q]) + text[j:]
-    if new != text:
+    # Other districts can append rows after ours. Preserve their order when the
+    # same blocks still carry lanes, including the count of each entry.
+    if new != text and sorted(json.loads(new)["carry_ways"]) != sorted(json.loads(text)["carry_ways"]):
         open(SECTIONS, "w", encoding="utf-8", newline="\n").write(new)
 
 
@@ -806,7 +808,10 @@ def check():
     lanes = carried(keys, others)
     if not bad and not BREAK:
         carry(lanes)
-    listed = json.load(open(SECTIONS, encoding="utf-8"))["carry_ways"][:-1 if BREAK == "carry" else None]
+    listed = json.load(open(SECTIONS, encoding="utf-8"))["carry_ways"]
+    if BREAK == "carry" and lanes:
+        # The last entry can belong to a different district.
+        listed = [name for name in listed if name != lanes[-1]]
     bad += ["%s carries a lane and is not on carry_ways in tools/map_sections.json" % n for n in lanes if n not in listed and not bad]
     if not bad and not BREAK:
         for k, (t, _) in made.items():
