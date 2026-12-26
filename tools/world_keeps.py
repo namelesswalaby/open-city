@@ -5,9 +5,9 @@
 
 Three copies of the game, headless, in this checkout: a host that plays a day into a new world in
 user://worlds/_keeps_<port>/ and quits (the file written as a real game writes it), then a fresh host
-on the same folder, and a guest that joins it. The host compares each part (K1 to K8), the guest what
-it was sent (G1 to G6). Ends WORLDKEEPS: PASS or FAIL. Switches after the known ones go to the save
-copy: the made faults `--world-drop=hour`, `--world-drop=trains`, `--world-drop=locks`, `--world-drop=meets` (that part not
+on the same folder, and a guest that joins it. The host compares each part (K1 to K11), the guest what
+it was sent (G1 to G7). Ends WORLDKEEPS: PASS or FAIL. Switches after the known ones go to the save
+copy: the made faults `--world-drop=hour`, `--world-drop=trains`, `--world-drop=locks`, `--world-drop=broken`, `--world-drop=meets` (that part not
 written) must each turn it red.
 """
 import os

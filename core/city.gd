@@ -233,6 +233,7 @@ var lines_box_off := OS.get_cmdline_user_args().has("--lines-break=box")   # mad
 var fault_keptback := OS.get_cmdline_user_args().has("--keptback-break")   # made fault: a square's file never asked for in play (tools/kept_back.gd must FAIL)
 var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle")   # made fault (item 420): the idle bake's squares tallied with the loader's, as before (tools/kept_back.gd --keptback-stale must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
+var broken_kinds: Dictionary = {}   # host: what each thing in broken_things was and the day it broke, {"cx,cz,n": {"id", "day"}} (kept in the world file, core/main.gd _keep_world; what machines share stays key to true)
 var knock: Node = null           # a car knocks a street thing loose (core/knock.gd)
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var square_file_log = null       # an Array while a tool measures (tools/ahead.gd --ahead-file): each square's file, [square, reading ms, stamp ms] (item 537)
@@ -4033,6 +4034,8 @@ func break_thing(key: String, by: int = 0, id := "", at := Vector3.ZERO) -> void
 		at = (piece[2] as Node3D).global_position
 		id = piece[2].thing_id
 	stats["things_broken"] = int(stats.get("things_broken", 0)) + 1
+	if id != "":
+		broken_kinds[key] = {"id": id, "day": int(Net.shared.get("day", 0))}
 	Net.share("broken_things", all)
 	Hooks.emit("thing_broken", {"key": key, "id": id, "at": at, "by": by})
 

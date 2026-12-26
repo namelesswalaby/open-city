@@ -47,6 +47,8 @@ func run(m: Node, which: String) -> void:
 		await _guest()
 	elif phase == "save":
 		await _save()
+	elif phase == "measure":
+		await _measure()
 	else:
 		await _load()
 
@@ -85,10 +87,114 @@ func _a_shop(hk: Node) -> Vector3:
 	return Vector3(INF, INF, INF)
 
 
+## Break one thing a ram breaks (a fence, a fencerow, a marker post: "breaks" in mods/base/street/) and the first sign on the map (the keys
+## "cx,cz,n"): { key: kind }. The way a car breaks them (core/city.gd break_thing). The ram's is a real one standing in a square built here
+## (a way's, its n below zero) if there is one, else the first fence's number in the first square, which still tests the file and not the fence.
+func _break_things() -> Dictionary:
+	var out := {}
+	var ks: Array = main.city.cells.keys()
+	ks.sort()
+	for k: Vector2i in ks:
+		var root = main.city.cells[k].get("root")
+		if root != null and root.has_meta("street_pieces"):
+			var pieces: Dictionary = root.get_meta("street_pieces")
+			for key: String in pieces:
+				if is_instance_valid(pieces[key][2]) and out.is_empty():
+					var id := str(pieces[key][2].thing_id)
+					main.city.break_thing(key, 1, id, (pieces[key][2] as Node3D).global_position)
+					out[key] = id
+		if not out.is_empty():
+			break
+	if out.is_empty():
+		var k0: Vector2i = ks[0]
+		main.city.break_thing("%d,%d,-1" % [k0.x, k0.y], 1, "base:fence", main.city.origin(k0))
+		out["%d,%d,-1" % [k0.x, k0.y]] = "base:fence"
+	var looked := 0
+	for k: Vector2i in ks:
+		var list: Array = main.city.street_things(k)
+		var found := false
+		for n in list.size():
+			if str(list[n]["id"]) == "base:sign":
+				var key := "%d,%d,%d" % [k.x, k.y, n]
+				main.city.break_thing(key, 1, "base:sign", (list[n]["xform"] as Transform3D).translated(main.city.origin(k)).origin)
+				out[key] = "base:sign"
+				found = true
+				break
+		if found:
+			break
+		looked += 1
+		if looked % 60 == 0:
+			await get_tree().process_frame
+	return out
+
+
 func _first_line() -> String:
 	var names: Array = main.trains.circuits.keys()
 	names.sort()
 	return names[0] if not names.is_empty() else ""
+
+
+# --- B03 step 1 and 7: what 1,000 broken things cost the file (not a check; prints numbers) ---
+##     -- --host --worldkeeps=measure --world-folder=_measure_P --map=base:region
+## The file's size and the time of ten writes with 0 and with 1,000 broken things (random ones of the kinds a car or a ram can break), the bytes
+## of the table that is shared on each break, and how many squares those 1,000 are on (a square with one broken is not kept in its file).
+
+func _measure() -> void:
+	var city: Node = main.city
+	var pool: Array = []
+	var ks: Array = city.cells.keys()
+	ks.sort()
+	var kinds: Array = ["base:fence", "base:sign", "base:bin", "base:hydrant", "base:post_box", "base:ticket_machine", "base:bench", "base:field_gate"]
+	var looked := 0
+	for k: Vector2i in ks:
+		var list: Array = city.street_things(k)
+		for n in list.size():
+			if kinds.has(str(list[n]["id"])):
+				pool.append(["%d,%d,%d" % [k.x, k.y, n], str(list[n]["id"]), k])
+		looked += 1
+		if looked % 60 == 0:
+			await get_tree().process_frame
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	var picks: Array = []
+	var taken := {}
+	while picks.size() < mini(1000, pool.size()):
+		var i := rng.randi_range(0, pool.size() - 1)
+		if not taken.has(i):
+			taken[i] = true
+			picks.append(pool[i])
+	var on_squares := {}
+	for p in picks:
+		on_squares[p[2]] = true
+	print("MEASURE things of those kinds on the map %d on %d squares of %d; 1,000 picked at random lie on %d squares" % [pool.size(), pool.map(func(p): return p[2]).reduce(func(a, p): a[p] = true; return a, {}).size(), ks.size(), on_squares.size()])
+	for count in [0, 1000]:
+		city.broken_things.clear()
+		city.broken_kinds.clear()
+		var table := {}
+		for i in mini(count, picks.size()):
+			city.broken_things[picks[i][0]] = true
+			city.broken_kinds[picks[i][0]] = {"id": picks[i][1], "day": 12}
+			table[picks[i][0]] = true
+		var times: Array = []
+		var size := 0
+		for r in 10:
+			var a := Time.get_ticks_usec()
+			var ok: bool = ws.save()
+			times.append((Time.get_ticks_usec() - a) / 1000.0)
+			if ok:
+				size = FileAccess.open(ws.folder + "world.json", FileAccess.READ).get_length()
+			await get_tree().process_frame
+		var mean := 0.0
+		var most := 0.0
+		for t: float in times:
+			mean += t / times.size()
+			most = maxf(most, t)
+		print("MEASURE %d broken: world.json %d bytes, ten writes mean %.2f ms, most %.2f ms; the shared table %d bytes (as a Variant)" % [count, size, mean, most, var_to_bytes(table).size()])
+	ws.keep = false
+	for f in ["world.json", "world.json.new"]:
+		DirAccess.remove_absolute(ws.folder + f)
+	DirAccess.remove_absolute(ws.folder)
+	get_tree().quit()
 
 
 # --- the save copy: a day played into a new world ---
@@ -139,6 +245,10 @@ func _save() -> void:
 	did = did and lock_key != "" and int(hk.stats["break_ins"]) == 1
 	print("WORLDKEEPS broke a lock: '%s' at %s (break-ins %d)" % [lock_key, shop_at, int(hk.stats["break_ins"])])
 
+	var things := await _break_things()      # K9: a fence rammed and a sign knocked loose, as a car does it (core/city.gd break_thing)
+	did = did and things.size() == 2
+	print("WORLDKEEPS broke street things: %s" % [things])
+
 	var line := _first_line()
 	did = did and line != ""
 	if line != "":
@@ -155,7 +265,7 @@ func _save() -> void:
 	var c: Dictionary = ws.data.get("clock", {})
 	var expect := {"day": int(c.get("day", -1)), "seed": int(c.get("seed", -1)), "born": c.get("born", []),
 		"hour": hour, "home": PID, "door": "open", "chest": CHEST, "berths": BERTHS, "trades": trades,
-		"broken": Net.shared.get(HoursKeeper.BROKEN, {}), "line": line,
+		"broken": Net.shared.get(HoursKeeper.BROKEN, {}), "things": things, "line": line,
 		"late": Net.shared.get("trains", {}), "t": main.trains.now(), "key": ws.keys.get(1, ""),
 		"held_n": held_n, "door_held": held_n >= 0 and main.trains.meets.has("%s/%d" % [line, held_n])}
 	var f := FileAccess.open(ws.folder + "expect.json", FileAccess.WRITE)
@@ -234,11 +344,18 @@ func _load() -> void:
 		and float(kt["late"][line][hn][1]) >= 0.0 and kt.get("meets") is Dictionary and str((kt["meets"] as Dictionary).get("%s/%d" % [line, hn], {}).get("why", "")) == "door"
 	_check(bool(e.get("door_held", false)) and in_file and not _held(line, hn) and stray.is_empty(),
 		"K9 train %d, held at a door when the world was written (held then %s, in the file held at a door %s), goes on (held now %s), and no train is held without a reason (%s)" % [hn, e.get("door_held"), in_file, _held(line, hn), stray])
+	var things: Dictionary = e.get("things", {})
+	var all_down := not things.is_empty() and things.keys().all(func(k): return main.city.broken_things.has(k) and Net.shared.get("broken_things", {}).has(k))
+	var junk: Dictionary = main.kept_broken({"999999,999999,0": {"id": "base:sign", "day": 1}, "x,2,3": {"id": "base:sign", "day": 1}, "1,2": {"id": "base:sign", "day": 1}, "1,2,4": "yes", "1,2,5": {"id": 7, "day": 1}, "1,2,6": {"day": 1}, "1,2,-1": {"id": "base:sign", "day": 1}, "1,2,8": {"id": "base:sign", "day": "x"}})
+	var ghost: Dictionary = main.kept_broken({"1,2,7": {"id": "ghostmod:thing", "day": 3}})      # (a mod no longer on: kept as it was)
+	var kt2 = main.kept_read.get("broken_things")
+	_check(all_down and kt2 is Dictionary and things.keys().all(func(k): return (kt2 as Dictionary).has(k) and str(kt2[k].get("id", "")) == str(things[k])) and junk.is_empty() and ghost.size() == 1,
+		"K11 the street things broken are still broken: %s (everyone told %s, in the file %s); of eight entries of the wrong shape or place none is taken (%s), one of a mod that is not on is (%s)" % [things, all_down, kt2 is Dictionary, junk.keys(), ghost.keys()])
 	Net.share("worldkeeps", e)
 	var started := Time.get_ticks_msec()
 	while guest_said.is_empty() and Time.get_ticks_msec() - started < 90000:
 		await _wait(0.25)
-	_check(not guest_said.is_empty() and int(guest_said[1]) == 0 and int(guest_said[0]) == 6,
+	_check(not guest_said.is_empty() and int(guest_said[1]) == 0 and int(guest_said[0]) == 7,
 		"G the guest's own comparison: %s" % ("%d checks, %d failed" % guest_said if not guest_said.is_empty() else "no word in 90 s"))
 	_end()
 
@@ -285,7 +402,7 @@ func _end() -> void:
 	for f in ["world.json", "world.json.new", "expect.json"]:
 		DirAccess.remove_absolute(ws.folder + f)
 	DirAccess.remove_absolute(ws.folder)
-	var want := 12 if boat else 11
+	var want := 13 if boat else 12
 	if checks != want:
 		failed += 1
 		print("CHECK FAIL: world keeps, %d verdicts, %d expected (a step did not run)" % [checks, want])
@@ -326,6 +443,9 @@ func _guest() -> void:
 	_check(_late_kept(Net.shared.get("trains", {}), e), "G5 guest: train 0 late %s s (12.5 kept), none less late than kept" % [_late0(Net.shared.get("trains", {}), e)])
 	var now: float = main.trains.now()
 	_check(now >= float(e["t"]) and now < float(e["t"]) + 120.0, "G6 guest: its trains' clock %.1f s, %.1f at saving (it asks the host's)" % [now, float(e["t"])])
+	var told: Dictionary = e.get("things", {})
+	_check(not told.is_empty() and told.keys().all(func(k): return main.city.broken_things.has(k)) and ws.written == 0,
+		"G7 guest: the street things broken before it joined are broken here %s, and it has written no world file (written %d)" % [told.keys(), ws.written])
 	print("WORLDKEEPS guest: %s (%d checks, %d failed)" % ["PASS" if failed == 0 else "FAIL", checks, failed])
 	_said.rpc_id(1, checks, failed)
 	started = Time.get_ticks_msec()

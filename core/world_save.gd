@@ -33,7 +33,8 @@ extends Node
 ## Beside "players", what the world itself keeps (pool P32): "clock" {"day", "seed", "born", "hour"}
 ## (core/main.gd, begin_clock and keep_back), "trains" {"t": the trains' clock, "late": each line's
 ## [lateness, held since]} (core/trains.gd) and "hours_broken" {door key: trade}, the shop locks broken
-## and not yet mended (core/hours_keeper.gd). The file is written on quitting, on a change (at most
+## and not yet mended (core/hours_keeper.gd), and "broken_things" {"cx,cz,n": {"id": the kind, "day": the world's day it broke}},
+## the street things a car or a ram broke and nothing has mended (core/city.gd break_thing, card B03). The file is written on quitting, on a change (at most
 ## every EVERY seconds) and every TICK seconds while it runs, so the hour and the trains are kept too.
 
 ## The version rules (pool P47; checked by tools/save_compat.gd against worlds saved by Iteration 250
@@ -49,7 +50,7 @@ extends Node
 ## 5. FORM goes up only when a part keeps its name but changes its meaning, so that an older build
 ##    would misread the file: an older build puts a later form aside, never reads it.
 const FIELDS := {
-	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken", "money", "flybys"],
+	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken", "money", "flybys", "broken_things"],
 	"record": ["seen", "home", "more", "door", "chest", "berths", "arrival"],
 }
 const RENAMED := {"top": {}, "record": {}}

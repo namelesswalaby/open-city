@@ -2827,7 +2827,7 @@ func begin_clock() -> void:
 ## read back by keep_back() once, when a game begins on the host, after begin_clock(). Each part is
 ## checked before use; a part that is not right is left out and the game begins as a new world would.
 ## A bell that is ringing is not kept (it rings for a minute); the broken lock it rang for is.
-var keep_drop := ""                       # --world-drop=<hour|trains|locks|meets>: that part is not written (tools/world_keeps.py must FAIL)
+var keep_drop := ""                       # --world-drop=<hour|trains|locks|broken|meets>: that part is not written (tools/world_keeps.py must FAIL)
 
 func _keep_world(d: Dictionary) -> void:
 	var c = d.get("clock")
@@ -2848,6 +2848,14 @@ func _keep_world(d: Dictionary) -> void:
 		d.erase("hours_broken")
 	else:
 		d["hours_broken"] = (Net.shared.get(HoursKeeper.BROKEN, {}) as Dictionary).duplicate()
+	if keep_drop == "broken" or city == null:
+		d.erase("broken_things")
+	else:
+		var broke := {}                    # the street things broken: key -> what it was and the day (card B03; what machines share while playing stays key to true)
+		for key: String in city.broken_things:
+			if city.broken_kinds.has(key):
+				broke[key] = (city.broken_kinds[key] as Dictionary).duplicate()
+		d["broken_things"] = broke
 	if economy != null:
 		d["money"] = economy.kept()        # purses, accounts, the vault: item 325
 	if flybys != null:
@@ -2898,6 +2906,14 @@ func keep_back() -> void:
 					trains.meets[k] = {"why": m["why"], "since": float(m["since"]), "dir": float(m["dir"])}
 					if m.get("shoved") == true:
 						trains.meets[k]["shoved"] = true
+	var down := kept_broken(d.get("broken_things"))
+	kept_read["broken_things"] = down
+	if not down.is_empty() and city != null:
+		var all: Dictionary = city.broken_things.duplicate()
+		for key: String in down:
+			all[key] = true
+			city.broken_kinds[key] = down[key]
+		Net.share("broken_things", all)    # (everyone is told, and each machine takes them out of the squares it builds: core/city.gd _on_shared)
 	var b = d.get("hours_broken")
 	if b is Dictionary:
 		var broken := {}
@@ -2906,6 +2922,42 @@ func keep_back() -> void:
 				broken[key] = b[key]
 		if not broken.is_empty():
 			Net.share(HoursKeeper.BROKEN, broken)
+
+
+## The street things the world file says were broken (card B03), each entry checked: of the wrong shape, or at a square that now
+## holds another kind at that number, it is left out (the second said in the log in one line). A kind this build does not know (a mod
+## taken out) is kept as it was, to be written back.
+func kept_broken(raw) -> Dictionary:
+	var out := {}
+	if not raw is Dictionary:
+		return out
+	var lists := {}
+	var changed := 0
+	for key in raw:
+		var m = raw[key]
+		if not key is String or not m is Dictionary or not m.get("id") is String or str(m["id"]) == "" or not _num(m.get("day")):
+			continue
+		var p: PackedStringArray = (key as String).split(",")
+		if p.size() != 3 or not (p[0].is_valid_int() and p[1].is_valid_int() and p[2].is_valid_int()):
+			continue
+		var id := str(m["id"])
+		if city != null and Mods.data("street").has(id):
+			var k := Vector2i(int(p[0]), int(p[1]))
+			var n := int(p[2])
+			if n < 0:                      # (a road's own thing, numbered below zero: its list is made as the road is built, so only its kind is held to: a fence still breaks)
+				if not (Mods.data("street")[id] as Dictionary).has("breaks"):
+					changed += 1
+					continue
+			else:
+				if not lists.has(k):
+					lists[k] = city.street_things(k) if city.cells.has(k) else []
+				if n >= (lists[k] as Array).size() or str(lists[k][n]["id"]) != id:
+					changed += 1
+					continue
+		out[key] = {"id": id, "day": int(m["day"])}
+	if changed > 0:
+		print("FILES world.json: broken_things: %d left out, their squares hold another kind there now" % changed)
+	return out
 
 
 ## A player asks the host to delete something.
