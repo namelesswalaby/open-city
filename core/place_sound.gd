@@ -25,6 +25,7 @@ extends Node
 ##   "station"      in place of "sound": a radio station's id ("mod:folder", core/radio.gd). The place
 ##                  plays that station's broadcast, the same song at the same moment as a car tuned
 ##                  to it (and as every other player hears), at the track's own trim under gain_db
+##   "event"        heard only while this event is on ("mod:file" of an events/ folder; core/events.gd)
 ##   "ease_s"       seconds a change of level takes (0.5 if not given): going under the land or
 ##                  coming up crosses over in that time, not in a step
 ## Checked by `--placesound` (tools/place_sound.gd); `--placesound-break=range` hears every bed
@@ -34,6 +35,7 @@ extends Node
 ## A station's place is silent while the listener's own car is playing that station (the car's radio is
 ## the one copy heard); `--placesound-break=double` leaves it playing, which A8 must catch.
 
+const Events := preload("res://core/events.gd")
 const SILENT := -80.0
 const FOLDER := "ambience"
 const STATION_OFF_S := 2.0       # a station's place this far from the broadcast is moved to it (core/radio.gd, SEEK_IF_OFF_BY)
@@ -72,7 +74,7 @@ func _make() -> bool:
 	for id: String in keys:
 		var c: Dictionary = all[id]
 		var at: Dictionary = c.get("at", {}) if c.get("at") is Dictionary else {}
-		var p := {"id": id, "title": str(c.get("title", id)), "where": str(c.get("where", "above")),
+		var p := {"id": id, "title": str(c.get("title", id)), "where": str(c.get("where", "above")), "event": str(c.get("event", "")),
 			"gain_db": float(c.get("gain_db", -6.0)), "full": float(c.get("full_within", 30.0)),
 			"reach": float(c.get("reach", 90.0)), "ease": maxf(0.01, float(c.get("ease_s", 0.5))),
 			"anchors": [], "amp": 0.0, "target_db": SILENT, "d": INF,
@@ -204,7 +206,7 @@ func _process(delta: float) -> void:
 	var own := _own_station()
 	for p: Dictionary in places:
 		p["d"] = distance(p, at) if is_finite(at.x) else INF
-		p["target_db"] = level_at(p, at, under)
+		p["target_db"] = level_at(p, at, under) if p["event"] == "" or Events.on(p["event"]) else SILENT
 		if p["station"] != "" and p["station"] == own and not break_double:
 			p["target_db"] = SILENT      # (the listener's own car is playing this station: one copy of the song, not two a moment apart)
 		var want := 0.0 if p["target_db"] <= SILENT else db_to_linear(p["target_db"])

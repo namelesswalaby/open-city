@@ -1,0 +1,32 @@
+{
+  "name": "Tolvermill River & Boat Festival",
+  "about": "Every Thursday to Saturday on the fairground and the green (docs/towns/nw_lore_cast_festival.md, section 4).",
+  "from": [
+    "thursday",
+    8.0
+  ],
+  "to": [
+    "saturday",
+    23.0
+  ],
+  "things": [
+    {
+      "id": "base:wooden_runabout",
+      "at": [
+        -6509.4,
+        -6519.0
+      ],
+      "yaw": 0.0,
+      "color": "#7a3417"
+    },
+    {
+      "id": "base:wooden_runabout",
+      "at": [
+        -6483.4,
+        -6519.0
+      ],
+      "yaw": 0.0,
+      "color": "#4a2a18"
+    }
+  ]
+}

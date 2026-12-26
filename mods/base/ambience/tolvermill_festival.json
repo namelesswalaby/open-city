@@ -1,0 +1,30 @@
+{
+  "title": "The bandstand on Tolvermill's green, and the pavilion: two guitars and a bass, while the festival is on",
+  "at": {
+    "blocks": [
+      "base:nw_63_69",
+      "base:nw_66_66"
+    ]
+  },
+  "offsets": {
+    "base:nw_63_69": [
+      [
+        0,
+        0
+      ]
+    ],
+    "base:nw_66_66": [
+      [
+        0,
+        -2
+      ]
+    ]
+  },
+  "event": "base:tolvermill_festival",
+  "sound": "sounds/place_festival.wav",
+  "gain_db": -9.0,
+  "full_within": 14.0,
+  "falloff_m": 20.0,
+  "reach": 110.0,
+  "where": "above"
+}
