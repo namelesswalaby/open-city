@@ -91,7 +91,7 @@ func run(m: Node) -> void:
 		var stand: Vector3 = _land(fast[2].origin + side * s) + Vector3.UP
 		folk.append(main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(Vector3.UP, randf() * TAU), stand), "path": [stand], "transient": true, "armed": false}))
 	await _wait(1.0)
-	var b := await _drive(fast, 10.0, 4.0)
+	var b := await _drive(fast, _fast(), 4.0)
 	var twins := _twins()
 	var lies := INF
 	for t in twins:
@@ -99,7 +99,7 @@ func run(m: Node) -> void:
 			lies = Vector2(t.global_position.x - fast[2].origin.x, t.global_position.z - fast[2].origin.z).length()
 	var ones: Array = twins.filter(func(e): return str(e.get_meta("data", {}).get("knocked", "")) == fast[0])
 	_say(b["through"] and b["kept"] > minf(0.9, 1100.0 / (1100.0 + float(rec["mass"])) - 0.05) and b["hurt"] < 1.0 and not _stands(fast) and city.broken_things.has(fast[0]) and ones.size() == 1 and lies < 40.0,
-		"K3 at 10 m/s: went past %s with %.0f%% of its speed, hurt %.1f; its box stands %s, everyone told %s, %d loose one(s), %.1f m from where it stood" % [b["through"], b["kept"] * 100.0, b["hurt"], _stands(fast), city.broken_things.has(fast[0]), ones.size(), lies])
+		"K3 at %.1f m/s: went past %s with %.0f%% of its speed, hurt %.1f; its box stands %s, everyone told %s, %d loose one(s), %.1f m from where it stood" % [_fast(), b["through"], b["kept"] * 100.0, b["hurt"], _stands(fast), city.broken_things.has(fast[0]), ones.size(), lies])
 	if not ones.is_empty():
 		_own_shape(ones[0], kind, ", knocked down by that car,")
 	print("KNOCK note: K3 step by step: %s" % [b["log"]])
@@ -109,7 +109,7 @@ func run(m: Node) -> void:
 	if not lying.is_empty():
 		await _wait(1.5)
 		var it: Node3D = lying[0]
-		var c := await _drive([fast[0], kind, Transform3D(Basis(), it.global_position), fast[3], fast[4]], 10.0, 4.0)
+		var c := await _drive([fast[0], kind, Transform3D(Basis(), it.global_position), fast[3], fast[4]], _fast(), 4.0)
 		print("KNOCK note: a second car at 10 m/s over the one lying there: %.1f m/s a second after its nose reached it, hurt %.1f, moved it %.1f m; %s" % [c["after"], c["hurt"], 0.0, c["log"]])
 	var said: Array = folk.map(func(f): return str(f.knocked_answer))
 	_say(said.all(func(w): return w in ["look", "back_off"]), "K8 two people 6 m off: %s" % [said])
@@ -368,7 +368,7 @@ func _picture(one: Array) -> void:
 	for shot in ["standing", "knocked"]:
 		var at: Vector3 = one[2].origin
 		if shot == "knocked":
-			var d := await _drive(one, 10.0, 4.0)
+			var d := await _drive(one, _fast(), 4.0)
 			await _wait(3.0)
 			for t in _twins():
 				if str(t.get_meta("data", {}).get("knocked", "")) == one[0]:
@@ -446,6 +446,12 @@ func _cost() -> void:
 
 
 ## [key, kind, where, square] for up to `most` of the kind with 14 m clear on their way, their squares built, kept in their files where they can be.
+## How fast the car is sent at it: 10 m/s, or 2.5 m/s over what the thing comes loose at (a bench takes 9.0, a field gate 11.2, and a car sent at 10 m/s
+## has 1.3 less by the time it arrives, with nobody at the wheel).
+func _fast() -> float:
+	return maxf(10.0, float(Kinds.of("street/" + kind).get("loose_at", 0.0)) + 2.5)
+
+
 func _runs(most: int) -> Array:
 	var out: Array = []
 	var here: Vector2i = city.cell_of(me.global_position)
@@ -656,7 +662,7 @@ func _no_model(one: Array) -> void:
 	Knock.add_props()
 	var none := not Mods.defs.has(kind + Knock.LOOSE)
 	var props: int = _twins().size()
-	var a := await _drive(one, 10.0, 2.0, true)
+	var a := await _drive(one, _fast(), 2.0, true)
 	var more: int = _twins().size() - props
 	var why := str(Knock.cannot.get(kind, ""))
 	def["model"] = was

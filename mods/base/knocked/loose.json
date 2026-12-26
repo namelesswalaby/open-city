@@ -5,7 +5,8 @@
     "base:bin",
     "base:hydrant",
     "base:post_box",
-    "base:ticket_machine"
+    "base:ticket_machine",
+    "base:bench"
   ],
   "heard": {
     "loudness": 9.0,
