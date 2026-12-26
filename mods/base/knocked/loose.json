@@ -1,7 +1,8 @@
 {
   "about": "The street things (mods/base/street/) a car knocks loose: core/knock.gd. Each comes loose at its own loose_at (kinds/anchored.json: 3.0 m/s and 0.04 more for each kg) and lies where it falls; under that it stops the car. A mod's file here adds to the list. 'heard': how loud, and how far off (m).",
   "kinds": [
-    "base:sign"
+    "base:sign",
+    "base:bin"
   ],
   "heard": {
     "loudness": 9.0,
