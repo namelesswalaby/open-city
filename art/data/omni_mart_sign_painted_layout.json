@@ -1,0 +1,9 @@
+{"size": [1024, 448], "pieces": [
+{"name": "pylon main board", "rect": [8, 8, 440, 420], "wrap": false, "metres": [4.4, 4.2]},
+{"name": "pylon price board", "rect": [464, 8, 400, 260], "wrap": false, "metres": [4.0, 2.6]},
+{"name": "sign lime cap", "rect": [528, 344, 192, 28], "wrap": false, "metres": [4.6, 0.22]},
+{"name": "pylon steel post", "rect": [880, 8, 48, 256], "wrap": false, "metres": [0.35, 17.5]},
+{"name": "cabinet edge", "rect": [464, 288, 48, 48], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "concrete plinth side", "rect": [528, 288, 160, 36], "wrap": false, "metres": [3.6, 0.6]},
+{"name": "concrete plinth top", "rect": [880, 280, 80, 160], "wrap": false, "metres": [1.4, 3.6]}
+]}
