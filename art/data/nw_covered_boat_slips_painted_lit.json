@@ -1,0 +1,15 @@
+{
+  "models": {
+    "nw_covered_boat_slips_painted": {
+      "lit": {
+        "image": [1024, 896],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [956, 572, 984, 600]
+        ]
+      }
+    }
+  }
+}
