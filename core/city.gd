@@ -3846,18 +3846,40 @@ func _build_far_ring(holder: Node3D, land: Color, sand: Color) -> int:
 
 ## A corner of the far ring: the height at the extent's nearest corner, rising with the distance past
 ## it into low hills ("far_ring_hills" metres at their highest, default 40) that roll along the horizon.
+## Where that nearest corner is under the water (the lake, a river's mouth) the ring does not climb out of
+## it: it sinks to the seabed and stays flat, so the water goes on to the horizon. Where the edge is dry
+## but the corners along it (within FAR_RING_TAPER_N of them) are wet, the ground slopes down to the
+## seabed as it leaves the edge and its hills fade, so land and water meet with no seam.
+const FAR_RING_TAPER_N := 4
 func _far_ring_at(c: Vector2i, lo_c: Vector2i, hi_c: Vector2i) -> Vector3:
 	var near := Vector2i(clampi(c.x, lo_c.x, hi_c.x), clampi(c.y, lo_c.y, hi_c.y))
 	var h0: float = corner_h.get(near, seabed)
-	if h0 <= seabed + 0.01:
-		h0 = water_level + 2.0                       # (the edge is under the sea there: the ring's shore starts just above it)
 	var x := (c.x - 0.5) * cell_size
 	var z := (c.y - 0.5) * cell_size
 	var past := Vector2(c - near).length() * cell_size
+	var gone := smoothstep(0.0, 300.0, past)
+	if h0 <= water_level:
+		return Vector3(x, lerpf(minf(h0, water_level), seabed, gone), z)     # (under the water: on down to the seabed, flat)
+	# Dry: how much of the edge about this corner is wet (along the edge only; a corner of the extent has just itself).
+	var along := Vector2i.ZERO
+	if c.x != near.x and c.y == near.y:
+		along = Vector2i(0, 1)
+	elif c.y != near.y and c.x == near.x:
+		along = Vector2i(1, 0)
+	var wet := 0.0
+	if along != Vector2i.ZERO:
+		for n in range(-FAR_RING_TAPER_N, FAR_RING_TAPER_N + 1):
+			var k := near + along * n
+			if k.x < lo_c.x or k.x > hi_c.x or k.y < lo_c.y or k.y > hi_c.y:
+				continue
+			if float(corner_h.get(k, seabed)) <= water_level:
+				wet += 1.0 - absf(float(n)) / float(FAR_RING_TAPER_N + 1)
+		wet = minf(wet / float(FAR_RING_TAPER_N + 1), 1.0)
 	var hills := float(map.get("far_ring_hills", 40.0))
 	var roll := 0.55 + 0.25 * sin(x / 900.0 + 0.7) * cos(z / 1300.0 - 1.1) + 0.2 * sin((x - z) / 2100.0)
-	var rise := smoothstep(200.0, 2200.0, past)
-	return Vector3(x, lerpf(h0, maxf(h0, water_level + 4.0) + hills * roll, rise), z)
+	var rise := smoothstep(200.0, 2200.0, past) * (1.0 - wet)
+	var y := lerpf(h0, maxf(h0, water_level + 4.0) + hills * roll, rise)
+	return Vector3(x, lerpf(y, seabed, wet * gone), z)
 
 
 # --- a square's heights on another thread (item 23; Ada's design, Iteration 135, Part 1, 8) ---
