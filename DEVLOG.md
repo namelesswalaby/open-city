@@ -91674,11 +91674,29 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **What changed.** `art/oxgate_school_flats_painted.py`, `art/oxgate_old_hospital_flats_painted.py` and `art/oxgate_county_home_flats_painted.py` import `oc_home_paint` (added by Windows 812) in place of `oc_home`, which has none of the eight names they use. No model and nothing in the game changes.
 
-**Verified.** Before: `check_models_built.py --cheap` on 421e3ed4d: MODELS_BUILT: FAIL (17 faults), all M3 in these three scripts. After: see the next line of this log.
+**Verified.** Before: `check_models_built.py --cheap` on 421e3ed4d: MODELS_BUILT: FAIL (17 faults), all M3 in these three scripts. After, on d2ebe1b51: MODELS_BUILT: PASS (204 models compared, 79 scripts run).
 
 **Not verified.** Nothing in play: no file the game reads changed.
 
 **Backlog.** As Windows 812.
+
+## Windows 815 (2026-12-26 10:25): the flats drawing check and the chase aftermath check are in the sweep
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/sweep.json`: new entries `plan_flats` and `chases_after`, and `--break=apartments` added to `plan_districts`. The sweep is stricter.
+
+**Verified.**
+- PLAN_FLATS: PASS; PLAN_FLATS: FAIL under each of --break=foreign, moved, duplicate, missing.
+- CHASES AFTER: PASS; CHASES AFTER: FAIL (1) under --chases-break=take.
+- SWEEP: PASS (`tools/sweep.py selftest`).
+- MAKERS_CLEAN on d2ebe1b51: FAIL (9 faults). The seven content faults also show on origin/main (13c18b0f6, the same files and line counts, MAKERS_CLEAN: FAIL (7 faults)). The other two are `tools/make_oxgate_cereal.py` and `tools/make_oxgate_north.py`, pushed in Windows 796 and 797 and in neither list of the locked `tools/check_makers_clean.py`. So 812 to 815 are not pushed.
+
+**Not verified.**
+- SWEEPAUDIT: FAIL (`tools/sweep_audit.py selftest`): `twocopy`'s break holds `-HostArgs`, one dash. The same entry is on origin/main; not mended here.
+- The new entries have not been run by the sweep itself.
+
+**Backlog.** As Windows 812, and: the MAKERS_CLEAN faults above; the `twocopy` break against the audit's rule.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
