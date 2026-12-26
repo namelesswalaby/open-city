@@ -96,6 +96,7 @@ RUN = [
     ("make_sw_site1.py", [], ()),
     ("make_sw_site2.py", [], ()),
     ("make_sw_rural.py", [], ()),
+    ("make_sw_launches.py", [], ()),
     ("make_oxgate.py", [], ()),
     ("make_oxgate_flats.py", [], ()),
     ("make_oxgate_crossroads.py", [], ()),

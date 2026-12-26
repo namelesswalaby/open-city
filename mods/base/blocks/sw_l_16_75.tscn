@@ -1,0 +1,324 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.52, 0.51, 0.47, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.6, 0.59, 0.55, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.55, 0.43, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m3"]
+albedo_color = Color(0.45, 0.38, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m4"]
+albedo_color = Color(0.13, 0.3, 0.42, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(8, 0.14, 2.04)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(8, 0.14, 2.04)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m2")
+size = Vector3(4, 0.3, 2.4)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m3")
+size = Vector3(0.3, 0.8474, 0.3)
+
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m3")
+size = Vector3(0.3, 1.7963, 0.3)
+
+[sub_resource type="BoxMesh" id="b5"]
+material = SubResource("m3")
+size = Vector3(0.3, 2.7883, 0.3)
+
+[sub_resource type="BoxMesh" id="b6"]
+material = SubResource("m3")
+size = Vector3(0.18, 2.4, 0.18)
+
+[sub_resource type="BoxMesh" id="b7"]
+material = SubResource("m4")
+size = Vector3(0.1, 0.9, 3.4)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(8, 0.14, 2.04)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(4, 0.3, 2.4)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.3, 0.8474, 0.3)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.3, 1.7963, 0.3)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(0.3, 2.7883, 0.3)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(0.18, 2.4, 0.18)
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(0.1, 0.9, 3.4)
+
+[node name="sw_l_16_75" type="Node3D"]
+script = ExtResource("block")
+title = "South Wend Boat Launch, South"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 10.0], "kind": "tree", "count": 7, "area": [-39, -37, -20, -24], "gap": 5.0, "seed": 502, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_launches.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0, -1)
+script = ExtResource("paint")
+size = Vector2(21, 34)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Apron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -1)
+script = ExtResource("paint")
+size = Vector2(4, 34)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Ramp_0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -17, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_0"]
+mesh = SubResource("b0")
+
+[node name="Ramp_1" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -15, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_1"]
+mesh = SubResource("b1")
+
+[node name="Ramp_2" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -13, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_2"]
+mesh = SubResource("b0")
+
+[node name="Ramp_3" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -11, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_3"]
+mesh = SubResource("b1")
+
+[node name="Ramp_4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -9, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_4"]
+mesh = SubResource("b0")
+
+[node name="Ramp_5" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -7, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_5"]
+mesh = SubResource("b1")
+
+[node name="Ramp_6" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -5, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_6"]
+mesh = SubResource("b0")
+
+[node name="Ramp_7" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -3, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_7"]
+mesh = SubResource("b1")
+
+[node name="Ramp_8" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, -1, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_8"]
+mesh = SubResource("b0")
+
+[node name="Ramp_9" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, 1, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_9"]
+mesh = SubResource("b1")
+
+[node name="Ramp_10" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, 3, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_10"]
+mesh = SubResource("b0")
+
+[node name="Ramp_11" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, 5, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_11"]
+mesh = SubResource("b1")
+
+[node name="Ramp_12" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.0863, 0.9963, 0, 0.9963, -0.0863, -1, 0, 0, 7, 0, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Ramp_12"]
+mesh = SubResource("b0")
+
+[node name="Dock_0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.1813, 6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Dock_0"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Dock_0"]
+shape = SubResource("s1")
+
+[node name="Dock_1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.5265, 6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Dock_1"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Dock_1"]
+shape = SubResource("s1")
+
+[node name="Dock_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.8718, 6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Dock_2"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Dock_2"]
+shape = SubResource("s1")
+
+[node name="Dock_3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.2171, 6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Dock_3"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Dock_3"]
+shape = SubResource("s1")
+
+[node name="Dock_4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.5623, 6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Dock_4"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Dock_4"]
+shape = SubResource("s1")
+
+[node name="Dock_5" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.9076, 6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Dock_5"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Dock_5"]
+shape = SubResource("s1")
+
+[node name="Pile_0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.4237, 7.4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Pile_0"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Pile_0"]
+shape = SubResource("s2")
+
+[node name="Pile_1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.8981, 7.4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Pile_1"]
+mesh = SubResource("b4")
+
+[node name="Shape" type="CollisionShape3D" parent="Pile_1"]
+shape = SubResource("s3")
+
+[node name="Pile_2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.3941, 7.4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Pile_2"]
+mesh = SubResource("b5")
+
+[node name="Shape" type="CollisionShape3D" parent="Pile_2"]
+shape = SubResource("s4")
+
+[node name="Post_1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 1.2, 20)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Post_1"]
+mesh = SubResource("b6")
+
+[node name="Shape" type="CollisionShape3D" parent="Post_1"]
+shape = SubResource("s5")
+
+[node name="Board_1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 2.6, 20)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Board_1"]
+mesh = SubResource("b7")
+
+[node name="Name" type="Label3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -37.08, 2.62, 20)
+metadata/pad = false
+pixel_size = 0.0066
+text = "PUBLIC BOAT LAUNCH"
+font_size = 64
+outline_size = 12
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19, 2.7494, 8)
+script = ExtResource("spawn")
+thing = "base:motorboat"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0.43, -15)
+script = ExtResource("spawn")
+thing = "base:trash_can"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0.3, -12)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.24, 0.34, 0.45, 1)
