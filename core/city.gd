@@ -2824,17 +2824,24 @@ func scene_sync_line(only: Array = []) -> String:
 	return "%d kinds in %d cells, read %d; built: %s" % [kinds.size(), count, read, "; ".join(built) if not built.is_empty() else "none"]
 
 
+## During BlockScene.pieces_more the source scene and the pieces already
+## taken out of it have no parent. Leaving the city can interrupt that work
+## just as leaving the square can. Placed pieces belong to the tree.
+static func _free_unplaced(building: Dictionary) -> void:
+	var job: Dictionary = building.get("pc_job", {})
+	if is_instance_valid(job.get("top")):
+		job["top"].free()
+	for made in job.get("out", []):
+		if is_instance_valid(made[1]) and made[1].get_parent() == null:
+			made[1].free()
+
+
 ## A half-built block has been left far behind: throw away what there is of it.
 func _drop_build(k: Vector2i) -> void:
 	var cell: Dictionary = cell_at(k)
 	if cell["building"].has("ground_task"):          # (its ground's points still being made: let the task go)
 		WorkerThreadPool.wait_for_task_completion(int(cell["building"]["ground_task"]))
-	var pj: Dictionary = cell["building"].get("pc_job", {})       # (a block scene's pieces half made, item 60: not in the tree, so freed here)
-	if pj.get("top") != null:
-		(pj["top"] as Node).free()
-	for made in pj.get("out", []):
-		if (made[1] as Node).get_parent() == null:
-			(made[1] as Node).free()
+	_free_unplaced(cell["building"])
 	cell["building"]["root"].queue_free()
 	cell.erase("building")
 	_stamp_out.erase(k)              # (its stamp's files go on being hashed: the next to need them has them)
@@ -3992,8 +3999,10 @@ func _exit_tree() -> void:
 		_unkeep(k).free()
 	for k: Vector2i in _up:              # (a square half built: its ground's points may still be being made)
 		var c = _have(k)
-		if c != null and c.has("building") and c["building"].has("ground_task"):
-			WorkerThreadPool.wait_for_task_completion(int(c["building"]["ground_task"]))
+		if c != null and c.has("building"):
+			if c["building"].has("ground_task"):
+				WorkerThreadPool.wait_for_task_completion(int(c["building"]["ground_task"]))
+			_free_unplaced(c["building"])
 	if bake:                             # (what --bake did this run: tools say it with --ahead --bake)
 		print("BAKE GROUNDS: %d squares' heights read from their files (files opened in %.1f ms in all); street things put back from %d (%.1f ms in all); trees put back from %d (%.1f ms in all); buildings put back from %d (%.1f ms in all; the most in one frame %.2f, %s; at most %d frames a square)" % [int(bake_stats.get("heights", 0)), float(bake_stats.get("file_ms", 0.0)), int(bake_stats.get("things_read", 0)), float(bake_stats.get("things_ms", 0.0)), int(bake_stats.get("trees_read", 0)), float(bake_stats.get("trees_ms", 0.0)), int(bake_stats.get("buildings_read", 0)), float(bake_stats.get("buildings_ms", 0.0)), float(bake_stats.get("buildings_most", 0.0)), str(bake_stats.get("buildings_most_at", "")), int(bake_stats.get("buildings_frames", 0))])
 		var st: Array = Baked.stamp_stats()
