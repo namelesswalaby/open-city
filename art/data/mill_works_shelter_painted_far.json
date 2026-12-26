@@ -1,0 +1,35 @@
+{
+  "bytes": 31356,
+  "triangles_drawn": 218,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 436,
+  "images": [
+    {
+      "size": [
+        256,
+        96
+      ],
+      "png_bytes": 10999,
+      "video_memory_rgba8_kb": 128,
+      "video_memory_bc1_kb": 16
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "mill_works_shelter_painted_far",
+  "file": "mods/base/models/mill_works_shelter_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}

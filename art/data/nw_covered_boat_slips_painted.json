@@ -1,0 +1,35 @@
+{
+  "bytes": 269320,
+  "triangles_drawn": 1426,
+  "surfaces_drawn": 1,
+  "triangles_solid": 564,
+  "vertices_drawn": 2860,
+  "images": [
+    {
+      "size": [
+        1024,
+        896
+      ],
+      "png_bytes": 113665,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "nw_covered_boat_slips_painted",
+  "file": "mods/base/models/nw_covered_boat_slips_painted.glb",
+  "blender": "5.3.0",
+  "notes": "NW 4-slip timber-roofed wharf dock (16.4 x 10.3 m, deck y = 0.9 m above water y = 0) on coursed red-brick wharf piers and treated-timber slip pilings down to -5.5 m. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as its own walls."
+}

@@ -1,0 +1,21 @@
+{"size": [1024, 1280], "pieces": [
+{"name": "store front wall", "rect": [448, 720, 520, 264], "wrap": false, "metres": [13.0, 6.6]},
+{"name": "store rear wall", "rect": [8, 472, 440, 224], "wrap": false, "metres": [13.0, 6.6]},
+{"name": "store west wall", "rect": [464, 472, 420, 232], "wrap": false, "metres": [12.0, 6.6]},
+{"name": "store east wall", "rect": [8, 712, 420, 232], "wrap": false, "metres": [12.0, 6.6]},
+{"name": "store gable triangle", "rect": [8, 1160, 390, 96], "wrap": false, "metres": [13.0, 2.4]},
+{"name": "general store sign", "rect": [416, 1216, 480, 56], "wrap": false, "metres": [8.0, 0.8]},
+{"name": "tin roof", "rect": [0, 8, 1024, 179], "wrap": true, "metres": [4.0, 3.2]},
+{"name": "stone footing", "rect": [0, 384, 1024, 72], "wrap": true, "metres": [3.6, 1.5]},
+{"name": "white trim", "rect": [952, 1064, 48, 48], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "cast iron", "rect": [952, 1128, 48, 48], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "store plank floor", "rect": [344, 1000, 179, 134], "wrap": false, "metres": [3.2, 2.4]},
+{"name": "store plank ceiling", "rect": [624, 1000, 141, 106], "wrap": false, "metres": [3.2, 2.4]},
+{"name": "store indoor wall", "rect": [0, 208, 1024, 158], "wrap": true, "metres": [4.0, 3.6]},
+{"name": "oak store counter", "rect": [544, 1128, 280, 72], "wrap": false, "metres": [3.5, 1.0]},
+{"name": "counter timber top", "rect": [840, 1000, 134, 47], "wrap": false, "metres": [2.4, 0.85]},
+{"name": "stocked grocery shelves", "rect": [8, 960, 320, 180], "wrap": false, "metres": [4.5, 2.6]},
+{"name": "oak dry goods barrel", "rect": [840, 1064, 96, 96], "wrap": false, "metres": [1.0, 0.9]},
+{"name": "burlap flour sack", "rect": [544, 1000, 64, 64], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "store hanging lamp", "rect": [912, 1192, 36, 36], "wrap": false, "metres": [0.32, 0.16]}
+]}

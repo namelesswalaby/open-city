@@ -1,0 +1,10 @@
+{"size": [1024, 640], "pieces": [
+{"name": "dock plank deck", "rect": [8, 8, 240, 600], "wrap": false, "metres": [2.4, 6.0]},
+{"name": "dock side stringer", "rect": [432, 8, 360, 32], "wrap": false, "metres": [6.0, 0.24]},
+{"name": "treated timber piling", "rect": [264, 8, 48, 320], "wrap": false, "metres": [0.26, 6.68]},
+{"name": "pile cap", "rect": [808, 8, 32, 32], "wrap": false, "metres": [0.3, 0.3]},
+{"name": "subdeck brace", "rect": [576, 56, 115, 13], "wrap": false, "metres": [2.4, 0.28]},
+{"name": "cast iron cleat", "rect": [856, 8, 32, 32], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "water entry step tread", "rect": [328, 8, 88, 36], "wrap": false, "metres": [0.88, 0.3]},
+{"name": "stair handrail", "rect": [432, 56, 125, 12], "wrap": false, "metres": [2.6, 0.24]}
+]}
