@@ -8,11 +8,11 @@
 
 ## 1. Source Map (Where Everything Lives)
 
-**Latest additions** [Docs] [Ultimate with six residents](#7-ultimate-with-six-residents) · [Video 9 and the cost of a busy world](#8-video-9-and-the-cost-of-a-busy-world)
+**Latest additions** [Docs] [Video 10 and the shape of a journey](#9-video-10--commercial-levels-and-rolling-countryside) · [Ultimate with six residents](#7-ultimate-with-six-residents) · [Video 9 and the cost of a busy world](#8-video-9-and-the-cost-of-a-busy-world)
 
 **Activity study** [Docs] [How to race in the current checkout](#a-race-today) · [Public comparisons](#b-comparisons-from-public-sources) · [Activity families](#d-activity-families-and-reasons-to-stop) · [Proposed experiments](RESEARCH_PROPOSAL_20261226.md#extracurriculars-for-a-free-evening)
 
-**December 26 follow-up** [Docs] [Nine video discussions](#4-nine-video-discussions-for-open-city) map each supplied account to a proposed comparison. [Owner review](RESEARCH_PROPOSAL_20261226.md) gives the combined priorities and five decisions.
+**December 26 follow-up** [Docs] [Ten video discussions](#4-ten-video-discussions-for-open-city) map each supplied account to a proposed comparison. [Owner review](RESEARCH_PROPOSAL_20261226.md) gives the combined priorities and five decisions.
 
 ### Technical & Engine Lessons (`docs/lessons/`)
 | File | Date / Updated | Source Material | Scope |
@@ -207,9 +207,11 @@ The engine question is grouped with density in E. G covers destruction and pursu
 
 **Scope of confidence.** [Inferred] The most useful joint test is a single drive past a real door, a sealed pane and a witness, followed by a hidden turn and a return with a guest. It can expose an incorrect shot surface, a stale light, perfect police knowledge, a duplicate obstacle and a forgotten person without adding a mission. This is a proposed observation route. No run or map placement is claimed.
 
-## 4. Nine video discussions for Open City
+<a id="4-nine-video-discussions-for-open-city"></a>
 
-[Docs] V1–V9 below identify the nine owner-supplied texts in order of receipt. The descriptions are topic labels for finding the source again. They are private leads, with no transcript text, filenames or third-party assets reproduced here. [Inferred] These are proposals drawn from those leads. A narrated demonstration can suggest a test without establishing what code ran. No independent frame counts, platform comparisons, historical quotations or claims about an unreleased or released feature were verified from these texts. Use §§3 and 5–8 for public comparisons. In particular, V1, V3 and V7 retell some of the same material.
+## 4. Ten video discussions for Open City
+
+[Docs] V1–V10 below identify the ten owner-supplied texts in order of receipt. The descriptions are topic labels for finding the source again. They are private leads, with no transcript text, filenames or third-party assets reproduced here. [Inferred] These are proposals drawn from those leads. A narrated demonstration can suggest a test without establishing what code ran. No independent frame counts, platform comparisons, historical quotations or claims about an unreleased or released feature were verified from these texts. Use §§3 and 5–9 for public comparisons and selected frame checks. In particular, V1, V3 and V7 retell some of the same material.
 
 | Supplied source [Docs] | Question worth testing [Inferred] | Proposal ranks |
 |---|---|---|
@@ -222,6 +224,7 @@ The engine question is grouped with density in E. G covers destruction and pursu
 | V7 • Comparison of player freedom, personal change and production scope | Can two players share one street and receive different, understandable welcomes without daily chores? | 2, 8, 15, 26, 33, 39 |
 | V8 • Regional exploration, criticism of long retries and optional pursuits | Can you find something surprising, learn the route and enjoy a second attempt without repeating the journey? | 5, 10, 12, 13, 17, 19, 21, 25, 26, 27, 35, 37, 39 |
 | V9 • Building and releasing a continuous world | Can players return to a crowded activity at speed without visible gaps, stale actors or unintended test content? See §8. | 12, 24, 31, 32 |
+| V10 • Touring a connected region | Can a driver read a bend from the hillside, or a walker find a shop by seeing it from another level? See [§9](#9-video-10--commercial-levels-and-rolling-countryside). | 16A, 16B, 12, 14, 17, 19, 21 |
 
 ### A. A familiar face can be good news • V2, V5, V7
 
@@ -444,3 +447,51 @@ The engine question is grouped with density in E. G covers destruction and pursu
 **What is packaged is a separate question from what can be reached.** [Measured] `tools/pack.ps1:58–70` archives a selected commit and removes `launcher.json` exclusions. The checked list excludes documentation and staging. It does not exclude every tool or mod. `tools/arcade_place.tscn` and `tools/cinema_place.tscn` are tracked. `core/hooks.gd` discovers mod scripts. This static check proves neither that a particular archive contains a file nor that a venue is playable. [Inferred] Before a release compare intended contents against the actual archive, then launch that same build and check each offered activity. Classify base feature, optional example, test-only item and unknown separately. Verify dependencies before excluding anything. Hiding a menu option is insufficient evidence of absence. Keep legitimate mods working. No legal conclusions, historic controversy, third-party files or raw dialogue are needed.
 
 **Where the lesson stops.** [Inferred] Reuse the soak before inventing another test rig. Keep one playable area continuous, preserve normal multiplayer separation and cut any optional rule that makes an unfinished activity take the city down with it. The first version of Ultimate does not need league tables, stadium crowds, sports careers, mirrors, a separate interior map or round-the-clock fixtures. [Owner proposal](RESEARCH_PROPOSAL_20261226.md) ranks the match and folds the release checks into the existing city and mod comparisons.
+
+## 9. Video 10 • Commercial levels and rolling countryside
+
+[Docs] The owner supplied a [regional driving and walking tour](https://www.youtube.com/watch?v=Kzcm5oe36ps) and its narration. [Measured] The linked frames below are selected views. They show spatial relationships. They cannot establish gradients, collision, pedestrian routing, how buildings load or which doors work. Local checks describe the working tree with HEAD at `e2d31c374`. [Inferred] The useful question in both settings is **can I see somewhere I want to go, choose how to get there, then recognise it on arrival?** See [owner priorities 16A and 16B](RESEARCH_PROPOSAL_20261226.md#16a-winding-roads-through-rolling-countryside--impact-5--cost-4).
+
+### A. A commercial block with two ground floors
+
+[Measured] At [13:20](https://www.youtube.com/watch?v=Kzcm5oe36ps&t=800s) a broad ramp, pedestrians, a low glazed edge and shopfronts across an opening share the view. A bridge rises behind them. At [13:34](https://www.youtube.com/watch?v=Kzcm5oe36ps&t=814s) steps drop beside the walk, with planting, lit entrances and a second change of level visible beyond. [Docs] The narrator also describes parking beneath businesses elsewhere. The shots do not establish a continuous route from that garage to this plaza.
+
+[Inferred] **Use the slope to give the same address two entrances.** Arrive on foot from uphill and step straight into the upper arcade. Look over the rail and see a friend waiting by the lower café. The stairs take you straight there. The longer ramp passes a window and comes out beside the trail. From downhill the café is already at street level, with a garage and loading access around the corner. Let a driver park once, walk through and find the car again by the same painted stairwell. Give the two routes different views and shelter. Keep a public line through the block when the shops shut. That makes the change of level useful during an ordinary evening, a meeting or a pursuit.
+
+[Docs] [Damhead's walk and street rules](../towns/damhead.md) put independent shops, reused industrial buildings, a flat civic centre, underground parking and a marina along one walk. [Measured] The brief's four-square placement claim differs from `mods/base/maps/region.json`. Of those four, only `base:damhead_boathouse` appears in the checked cells, at (65, −55). The file's spawn is [−200, 1, −559]. `mods/base/blocks/damhead_upper.tscn` and `mods/base/blocks/damhead_promenade.tscn` supply shop and terrace references. Their existence does not establish placement. [Inferred] Look for an edge where two streets already meet different grades in a future survey. Keep the main trail level, deliveries off the promenade and the civic square flat. Reject a site that needs a manufactured hill or a severed path.
+
+[Measured] `core/city.gd` uses a reference height in `walk_ground` to distinguish land from a nearby road deck. Its driving route starts and ends on roads. `core/map_view.gd` can retire an ordinary waypoint within 15 m horizontally. `core/block_scene.gd` handles walk-in buildings. None of those observations proves a shop above a garage is reachable by a pedestrian. [Inferred] Compare standing at the door with standing directly below it. A road instruction may legitimately end at the garage. A request to meet at the shop should survive that same arrival. Check a second person can find the right landing without a floating marker. A painted stair number, the same awning visible from both approaches and an actual sightline across the opening are worth testing before a floor map.
+
+### B. Bends that belong to the land
+
+[Measured] At [5:38](https://www.youtube.com/watch?v=Kzcm5oe36ps&t=338s) headlights pick out a narrow route between wooded banks. At [7:23](https://www.youtube.com/watch?v=Kzcm5oe36ps&t=443s) a broad bend climbs past a working yard below, with trees, utility lines and more open ground beyond. At [7:35](https://www.youtube.com/watch?v=Kzcm5oe36ps&t=455s) traffic approaches a direction sign with a fuel stop higher on the right. At [7:42](https://www.youtube.com/watch?v=Kzcm5oe36ps&t=462s) a smaller road curves up through farm buildings at different elevations. The [airborne car at 7:47](https://www.youtube.com/watch?v=Kzcm5oe36ps&t=467s) is a useful warning when testing the ordinary road.
+
+[Inferred] **Give every bend a reason and every crest a payoff.** Follow the shoulder of a hill above a yard. Let the roof and silo disappear behind a stand of trees, then bring them back below the driver on the outside of a long curve. Leave the fork visible before the point where the driver has to choose. The through road holds a gentle grade around the slope. A slower, shorter lane drops to the yard and rejoins beyond it. On the return drive the silo gives way to a water tower on the ridge. An optional field jump needs a visible landing clear of the public lane. A stock car following the road should stay planted. Avoid a repeating left-right wave or a bump at every change of direction.
+
+[Measured] Scale controls from the existing `ways` in `mods/base/maps/region.json`. Sum the horizontal distances between successive (x, z) pairs in each run, then round once. The last column counts points with a third coordinate. These are plan lengths and authoring data, without a terrain survey, deck count or timing run.
+
+| Run | Points | Horizontal length | Explicit heights |
+|---|---:|---:|---:|
+| `farm_town_link` | 21 | 1,570 m | 0 |
+| `lake_road` | 26 | 2,467 m | 0 |
+| `lake_road_east` | 56 | 4,456 m | 10 |
+| `quarry_road` | 59 | 5,504 m | 0 |
+
+[Measured] `core/ways.gd:41–62` shapes terrain between road points and blends the shoulders. Higher-ranked ways affect joins. Two adjacent explicit heights normally create a solid deck over the land. An explicit cut has different treatment. `core/road_scene.gd` and `core/roads/road.gd` convert an optional editor path into additional ways. Zero editor height follows land. [Inferred] Use one authoring source per run. Start with horizontal points on suitable terrain, inspect the resulting centre and both verges, then adjust the path or the underlying land. Reserve paired heights for a deliberate structure. Check joins again after connecting another road.
+
+[Docs] [Damhead's proposed corridors](../towns/damhead.md) distinguish a shelf road below 2%, a flank road below 3% and a summit drive up to 8%. [Measured] The last example rises 195 m, so even at a constant 8% it needs at least 2,437.5 m of horizontal travel before easing the grade or inserting flat sections. `tools/check_ways.py` includes a 1-in-10 place-to-place check. [Inferred] Passing that check alone would still permit a poor fit on the shelf. Use broad curves for rolling country. Save hairpins for a climb that actually needs the distance. These figures describe a brief and a lower bound, with no site approved.
+
+[Inferred] **Compare the view from the driver's seat.** At the same endpoints and with the same car, compare the direct alignment, the contour route and the service lane. Record when the exit first becomes recognisable, missed turns, braking corrections, unplanned wheel lift and travel time in both directions. As a trial, three seconds of preview at 55 mph spans about 74 m and at 80 mph about 107 m (speed × 0.44704 × 3). These are gameplay probes, independent of stopping distance or posted limits. Repeat at night, in rain and behind a van. If only the overhead camera explains the junction, move the reveal or the junction before adding HUD arrows.
+
+### C. Smaller discoveries worth carrying over
+
+[Docs] The remaining leads come from the supplied narration. [Inferred] Keep the part a player can discover or use twice. [Proposal crosswalk](RESEARCH_PROPOSAL_20261226.md#video-10-refinements-to-existing-priorities) gives file scope and dependencies.
+
+| Narrated lead [Docs] | Open City comparison [Inferred] |
+|---|---|
+| A distant landmark across water, a tunnel exit and a hilltop lookout with decorative optics | Frame a real destination from the approach, let a walking path and a road reach it, then look back through usable optics and recognise the starting point. Only sign a through route that really connects. |
+| A familiar waste service has a yard in another town | Repeat a small original mark on bins and a depot. Follow one working vehicle from the shop's rear door to that yard. See whether the route explains why the neighbourhoods belong together. |
+| A utility line leads away from an isolated building | Follow poles to a service gate and a usable foot connection. A neighbour can give a partial clue. A curious visitor can also find it alone, with no quest or collection counter. |
+| A skate space and a dirt circuit with several paths | Make one rail rideable with a clear run-out. Give two dirt lines a shared visible finish so friends can watch a late pass. Use the ground around a real venue only after separate approval. |
+
+[Inferred] Leave out copied districts, replica businesses, hidden reward quotas, scenery advertised as playable and dead ends dressed as routes to another region. A larger boundary would add little if the same shop, hill and yard still felt disconnected.
