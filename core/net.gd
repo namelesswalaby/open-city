@@ -176,6 +176,20 @@ func share(key: String, value) -> void:
 		_share.rpc(key, value)
 
 
+## One entry of a shared table, told to everyone in (a break of a street thing sent its whole table, 24 kB at 1,000: card B03). A late joiner is sent the table whole, by _send_shared_to.
+func share_add(key: String, sub: String, value) -> void:
+	if multiplayer.is_server():
+		_share_add.rpc(key, sub, value)
+
+
+@rpc("authority", "call_local", "reliable")
+func _share_add(key: String, sub: String, value) -> void:
+	var d: Dictionary = shared.get(key, {})
+	d[sub] = value
+	shared[key] = d
+	shared_changed.emit(key, d)
+
+
 func _send_shared_to(peer: int) -> void:
 	if multiplayer.is_server() and not hole("share"):     # (tools/churn.gd --churn-break=share: a joiner sent nothing, the check must FAIL)
 		for key in shared:

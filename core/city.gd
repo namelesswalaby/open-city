@@ -4027,8 +4027,6 @@ func _heights_reap_all() -> void:
 func break_thing(key: String, by: int = 0, id := "", at := Vector3.ZERO) -> void:      # (id and at: given for a thing with no body of its own, core/knock.gd)
 	if not multiplayer.is_server() or broken_things.has(key):
 		return
-	var all := broken_things.duplicate()
-	all[key] = true
 	var piece = _piece_of(key)
 	if piece != null:
 		at = (piece[2] as Node3D).global_position
@@ -4036,7 +4034,7 @@ func break_thing(key: String, by: int = 0, id := "", at := Vector3.ZERO) -> void
 	stats["things_broken"] = int(stats.get("things_broken", 0)) + 1
 	if id != "":
 		broken_kinds[key] = {"id": id, "day": int(Net.shared.get("day", 0))}
-	Net.share("broken_things", all)
+	Net.share_add("broken_things", key, true)      # (this one entry, not the table: a late joiner is sent the table whole)
 	Hooks.emit("thing_broken", {"key": key, "id": id, "at": at, "by": by})
 
 

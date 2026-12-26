@@ -189,7 +189,7 @@ func _measure() -> void:
 		for t: float in times:
 			mean += t / times.size()
 			most = maxf(most, t)
-		print("MEASURE %d broken: world.json %d bytes, ten writes mean %.2f ms, most %.2f ms; the shared table %d bytes (as a Variant)" % [count, size, mean, most, var_to_bytes(table).size()])
+		print("MEASURE %d broken: world.json %d bytes, ten writes mean %.2f ms, most %.2f ms; a join sends the table, %d bytes; a break sends one entry, %d bytes (as Variants)" % [count, size, mean, most, var_to_bytes(table).size(), var_to_bytes(["broken_things", "-87,79,-1", true]).size()])
 	ws.keep = false
 	for f in ["world.json", "world.json.new"]:
 		DirAccess.remove_absolute(ws.folder + f)
