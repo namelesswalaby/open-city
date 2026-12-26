@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ditch_culvert.glb" id="kit_ditch_culvert"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mast_beacon.glb" id="kit_mast_beacon"]
+
+[node name="nw_rural_19_81" type="Node3D"]
+script = ExtResource("block")
+title = "Megacorp precision crop grid"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="P1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -44)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="P2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -38)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="P3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -32)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="P4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -26)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="P5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -20)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="P6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -14)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="P7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -8)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="P8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -2)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="P9" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 4)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="P10" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 10)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="P11" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 16)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="P12" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 22)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="P13" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 28)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="P14" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 34)
+script = ExtResource("paint")
+size = Vector2(76, 4)
+color = Color(0.3, 0.42, 0.2, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Mast" parent="Buildings" instance=ExtResource("kit_mast_beacon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 0)
+metadata/pad = false
+
+[node name="Culvert" parent="Buildings" instance=ExtResource("kit_ditch_culvert")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, 28)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]

@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_chain_link_10.glb" id="kit_chain_link_10"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_chain_link_gate.glb" id="kit_chain_link_gate"]
+
+[node name="nw_rural_27_81" type="Node3D"]
+script = ExtResource("block")
+title = "Wendwater River Water Intake #1"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="P1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0, 8)
+script = ExtResource("paint")
+size = Vector2(28, 4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 35)
+script = ExtResource("paint")
+size = Vector2(8, 22)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Fence1" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -6)
+metadata/pad = false
+
+[node name="Fence2" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 24)
+metadata/pad = false
+
+[node name="Fence3" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -6)
+metadata/pad = false
+
+[node name="Gate" parent="Buildings" instance=ExtResource("kit_chain_link_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 24)
+metadata/pad = false
+
+[node name="Fence4" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -6)
+metadata/pad = false
+
+[node name="Fence5" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 24)
+metadata/pad = false
+
+[node name="Fence6" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -6)
+metadata/pad = false
+
+[node name="Fence7" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 24)
+metadata/pad = false
+
+[node name="Fence8" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, -1)
+metadata/pad = false
+
+[node name="Fence9" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, -1)
+metadata/pad = false
+
+[node name="Fence10" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, 9)
+metadata/pad = false
+
+[node name="Fence11" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, 9)
+metadata/pad = false
+
+[node name="Fence12" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 0, 19)
+metadata/pad = false
+
+[node name="Fence13" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 20, 0, 19)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="PumpHouse" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 8)
+script = ExtResource("bits")
+boxes = [{"size": [9, 3.6, 7], "at": [0, 1.8, 0], "color": "#9a9891"}, {"size": [9.1, 0.5, 7.1], "at": [0, 2.7, 0], "color": "#0a5a5e", "solid": false}, {"size": [9.4, 0.3, 7.4], "at": [0, 3.75, 0], "color": "#6f7276"}, {"size": [1.2, 2.3, 0.1], "at": [2, 1.15, 3.55], "color": "#3c4650", "solid": false}, {"size": [22, 0.7, 0.7], "at": [-15.6, 0.45, 0], "color": "#77736b"}]
+metadata/pad = false
+
+[node name="IntakeSign" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 34)
+script = ExtResource("bits")
+boxes = [{"size": [0.14, 1.9, 0.14], "at": [-2.1999999999999997, 0.95, -0.08], "color": "#5a4330"}, {"size": [0.14, 1.9, 0.14], "at": [2.1999999999999997, 0.95, -0.08], "color": "#5a4330"}, {"size": [4.8, 0.9, 0.06], "at": [0, 1.7, -0.08], "color": "#e9e4d2"}]
+metadata/pad = false
+
+[node name="IntakeSignWords" type="Label3D" parent="Bits/IntakeSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.02)
+pixel_size = 0.006
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "WENDWATER LABORATORIES —\nWATER INTAKE #1 — LICENSED DRAW"
+metadata/pad = false

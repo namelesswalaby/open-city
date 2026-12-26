@@ -1,0 +1,162 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_chain_link_10.glb" id="kit_chain_link_10"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_chain_link_gate.glb" id="kit_chain_link_gate"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ev_charger.glb" id="kit_ev_charger"]
+
+[node name="nw_rural_15_80" type="Node3D"]
+script = ExtResource("block")
+title = "Megacorp automated greenhouses"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="P1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 9.5)
+script = ExtResource("paint")
+size = Vector2(3, 17)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 9.5)
+script = ExtResource("paint")
+size = Vector2(3, 17)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 9.5)
+script = ExtResource("paint")
+size = Vector2(3, 17)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 21)
+script = ExtResource("paint")
+size = Vector2(58, 6)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Charger1" parent="Buildings" instance=ExtResource("kit_ev_charger")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26, 0, -12)
+metadata/pad = false
+
+[node name="Charger2" parent="Buildings" instance=ExtResource("kit_ev_charger")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26, 0, -6)
+metadata/pad = false
+
+[node name="Fence1" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -20)
+metadata/pad = false
+
+[node name="Fence2" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, 30)
+metadata/pad = false
+
+[node name="Fence3" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -20)
+metadata/pad = false
+
+[node name="Gate" parent="Buildings" instance=ExtResource("kit_chain_link_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 30)
+metadata/pad = false
+
+[node name="Fence4" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -20)
+metadata/pad = false
+
+[node name="Fence5" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 30)
+metadata/pad = false
+
+[node name="Fence6" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -20)
+metadata/pad = false
+
+[node name="Fence7" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 30)
+metadata/pad = false
+
+[node name="Fence8" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -20)
+metadata/pad = false
+
+[node name="Fence9" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 30)
+metadata/pad = false
+
+[node name="Fence10" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -20)
+metadata/pad = false
+
+[node name="Fence11" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 30)
+metadata/pad = false
+
+[node name="Fence12" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, -15)
+metadata/pad = false
+
+[node name="Fence13" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, -15)
+metadata/pad = false
+
+[node name="Fence14" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, -5)
+metadata/pad = false
+
+[node name="Fence15" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, -5)
+metadata/pad = false
+
+[node name="Fence16" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, 5)
+metadata/pad = false
+
+[node name="Fence17" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, 5)
+metadata/pad = false
+
+[node name="Fence18" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, 15)
+metadata/pad = false
+
+[node name="Fence19" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, 15)
+metadata/pad = false
+
+[node name="Fence20" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -30, 0, 25)
+metadata/pad = false
+
+[node name="Fence21" parent="Buildings" instance=ExtResource("kit_chain_link_10")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, 25)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="Greenhouse1" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -6)
+script = ExtResource("bits")
+boxes = [{"size": [0.15, 2.6, 14.0], "at": [-4.0, 1.3, 0], "color": "#c2e0dc"}, {"size": [0.22, 0.2, 14.1], "at": [-4.0, 2.7, 0], "color": "#0a5a5e", "solid": false}, {"size": [4.3, 0.1, 14.0], "at": [-2.0, 3.35, 0], "color": "#c2e0dc", "solid": false, "yaw": 0}, {"size": [0.15, 2.6, 14.0], "at": [4.0, 1.3, 0], "color": "#c2e0dc"}, {"size": [0.22, 0.2, 14.1], "at": [4.0, 2.7, 0], "color": "#0a5a5e", "solid": false}, {"size": [4.3, 0.1, 14.0], "at": [2.0, 3.35, 0], "color": "#c2e0dc", "solid": false, "yaw": 0}, {"size": [8.0, 2.6, 0.15], "at": [0, 1.3, -7.0], "color": "#e8ecea"}, {"size": [2.8, 2.6, 0.15], "at": [-2.6, 1.3, 7.0], "color": "#e8ecea"}, {"size": [2.8, 2.6, 0.15], "at": [2.6, 1.3, 7.0], "color": "#e8ecea"}, {"size": [0.4, 0.3, 14.3], "at": [0, 3.55, 0], "color": "#0a5a5e", "solid": false}, {"size": [2.4, 0.7, 12.0], "at": [-2.3, 0.35, -0.5], "color": "#4f7e45"}, {"size": [2.4, 0.7, 12.0], "at": [2.3, 0.35, -0.5], "color": "#66944f"}]
+metadata/pad = false
+
+[node name="Greenhouse2" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -6)
+script = ExtResource("bits")
+boxes = [{"size": [0.15, 2.6, 14.0], "at": [-4.0, 1.3, 0], "color": "#c2e0dc"}, {"size": [0.22, 0.2, 14.1], "at": [-4.0, 2.7, 0], "color": "#0a5a5e", "solid": false}, {"size": [4.3, 0.1, 14.0], "at": [-2.0, 3.35, 0], "color": "#c2e0dc", "solid": false, "yaw": 0}, {"size": [0.15, 2.6, 14.0], "at": [4.0, 1.3, 0], "color": "#c2e0dc"}, {"size": [0.22, 0.2, 14.1], "at": [4.0, 2.7, 0], "color": "#0a5a5e", "solid": false}, {"size": [4.3, 0.1, 14.0], "at": [2.0, 3.35, 0], "color": "#c2e0dc", "solid": false, "yaw": 0}, {"size": [8.0, 2.6, 0.15], "at": [0, 1.3, -7.0], "color": "#e8ecea"}, {"size": [2.8, 2.6, 0.15], "at": [-2.6, 1.3, 7.0], "color": "#e8ecea"}, {"size": [2.8, 2.6, 0.15], "at": [2.6, 1.3, 7.0], "color": "#e8ecea"}, {"size": [0.4, 0.3, 14.3], "at": [0, 3.55, 0], "color": "#0a5a5e", "solid": false}, {"size": [2.4, 0.7, 12.0], "at": [-2.3, 0.35, -0.5], "color": "#4f7e45"}, {"size": [2.4, 0.7, 12.0], "at": [2.3, 0.35, -0.5], "color": "#66944f"}]
+metadata/pad = false
+
+[node name="Greenhouse3" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -6)
+script = ExtResource("bits")
+boxes = [{"size": [0.15, 2.6, 14.0], "at": [-4.0, 1.3, 0], "color": "#c2e0dc"}, {"size": [0.22, 0.2, 14.1], "at": [-4.0, 2.7, 0], "color": "#0a5a5e", "solid": false}, {"size": [4.3, 0.1, 14.0], "at": [-2.0, 3.35, 0], "color": "#c2e0dc", "solid": false, "yaw": 0}, {"size": [0.15, 2.6, 14.0], "at": [4.0, 1.3, 0], "color": "#c2e0dc"}, {"size": [0.22, 0.2, 14.1], "at": [4.0, 2.7, 0], "color": "#0a5a5e", "solid": false}, {"size": [4.3, 0.1, 14.0], "at": [2.0, 3.35, 0], "color": "#c2e0dc", "solid": false, "yaw": 0}, {"size": [8.0, 2.6, 0.15], "at": [0, 1.3, -7.0], "color": "#e8ecea"}, {"size": [2.8, 2.6, 0.15], "at": [-2.6, 1.3, 7.0], "color": "#e8ecea"}, {"size": [2.8, 2.6, 0.15], "at": [2.6, 1.3, 7.0], "color": "#e8ecea"}, {"size": [0.4, 0.3, 14.3], "at": [0, 3.55, 0], "color": "#0a5a5e", "solid": false}, {"size": [2.4, 0.7, 12.0], "at": [-2.3, 0.35, -0.5], "color": "#4f7e45"}, {"size": [2.4, 0.7, 12.0], "at": [2.3, 0.35, -0.5], "color": "#66944f"}]
+metadata/pad = false

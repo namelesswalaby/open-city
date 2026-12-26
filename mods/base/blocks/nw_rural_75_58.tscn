@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fencerow_grown_a.glb" id="kit_fencerow_grown_a"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_raised_bed_painted.glb" id="kit_raised_bed_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted_c.glb" id="kit_ranch_house_painted_c"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
+
+[node name="nw_rural_75_58" type="Node3D"]
+script = ExtResource("block")
+title = "South Bridge Berry and Orchard Lot"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "count": 1, "area": [-36.6, -4.6, -35.4, -3.4], "gap": 1.0, "seed": 7440, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-36.6, 5.4, -35.4, 6.6], "gap": 1.0, "seed": 7441, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-36.6, 15.4, -35.4, 16.6], "gap": 1.0, "seed": 7442, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-36.6, 25.4, -35.4, 26.6], "gap": 1.0, "seed": 7443, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-26.6, -4.6, -25.4, -3.4], "gap": 1.0, "seed": 7457, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-26.6, 5.4, -25.4, 6.6], "gap": 1.0, "seed": 7458, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-26.6, 15.4, -25.4, 16.6], "gap": 1.0, "seed": 7459, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-26.6, 25.4, -25.4, 26.6], "gap": 1.0, "seed": 7460, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-16.6, -4.6, -15.4, -3.4], "gap": 1.0, "seed": 7474, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-16.6, 5.4, -15.4, 6.6], "gap": 1.0, "seed": 7475, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-16.6, 15.4, -15.4, 16.6], "gap": 1.0, "seed": 7476, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-16.6, 25.4, -15.4, 26.6], "gap": 1.0, "seed": 7477, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-6.6, -4.6, -5.4, -3.4], "gap": 1.0, "seed": 7491, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-6.6, 5.4, -5.4, 6.6], "gap": 1.0, "seed": 7492, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-6.6, 15.4, -5.4, 16.6], "gap": 1.0, "seed": 7493, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [-6.6, 25.4, -5.4, 26.6], "gap": 1.0, "seed": 7494, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [3.4, -4.6, 4.6, -3.4], "gap": 1.0, "seed": 7508, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [3.4, 5.4, 4.6, 6.6], "gap": 1.0, "seed": 7509, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [3.4, 15.4, 4.6, 16.6], "gap": 1.0, "seed": 7510, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [3.4, 25.4, 4.6, 26.6], "gap": 1.0, "seed": 7511, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [13.4, -4.6, 14.6, -3.4], "gap": 1.0, "seed": 7525, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [13.4, 5.4, 14.6, 6.6], "gap": 1.0, "seed": 7526, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [13.4, 15.4, 14.6, 16.6], "gap": 1.0, "seed": 7527, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [13.4, 25.4, 14.6, 26.6], "gap": 1.0, "seed": 7528, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [23.4, -4.6, 24.6, -3.4], "gap": 1.0, "seed": 7542, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [23.4, 5.4, 24.6, 6.6], "gap": 1.0, "seed": 7543, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [23.4, 15.4, 24.6, 16.6], "gap": 1.0, "seed": 7544, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [23.4, 25.4, 24.6, 26.6], "gap": 1.0, "seed": 7545, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [33.4, -4.6, 34.6, -3.4], "gap": 1.0, "seed": 7559, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [33.4, 5.4, 34.6, 6.6], "gap": 1.0, "seed": 7560, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [33.4, 15.4, 34.6, 16.6], "gap": 1.0, "seed": 7561, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 1, "area": [33.4, 25.4, 34.6, 26.6], "gap": 1.0, "seed": 7562, "height": [3, 5], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}]}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="House" parent="Buildings" instance=ExtResource("kit_ranch_house_painted_c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -26)
+metadata/pad = "house"
+metadata/height = 5.94
+metadata/walk_in = true
+
+[node name="Shed" parent="Buildings" instance=ExtResource("kit_shed_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -30)
+metadata/pad = "shed"
+metadata/height = 3.36
+metadata/walk_in = true
+
+[node name="Bed1" parent="Buildings" instance=ExtResource("kit_raised_bed_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -24)
+metadata/pad = false
+
+[node name="Bed2" parent="Buildings" instance=ExtResource("kit_raised_bed_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -24)
+metadata/pad = false
+
+[node name="Bed3" parent="Buildings" instance=ExtResource("kit_raised_bed_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, -24)
+metadata/pad = false
+
+[node name="Fencerow" parent="Buildings" instance=ExtResource("kit_fencerow_grown_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 44)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]
