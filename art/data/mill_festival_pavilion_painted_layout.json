@@ -1,0 +1,18 @@
+{"size": [1024, 960], "pieces": [
+{"name": "flagstone paving", "rect": [0, 8, 1024, 202], "wrap": true, "metres": [3.6, 3.6]},
+{"name": "limestone pier", "rect": [360, 776, 80, 96], "wrap": false, "metres": [0.56, 0.72]},
+{"name": "limestone pier cap", "rect": [912, 776, 48, 48], "wrap": false, "metres": [0.7, 0.7]},
+{"name": "heavy oak beam", "rect": [72, 888, 168, 25], "wrap": false, "metres": [3.0, 0.44]},
+{"name": "aged dark oak", "rect": [256, 888, 125, 19], "wrap": false, "metres": [2.4, 0.36]},
+{"name": "heritage green trim", "rect": [912, 840, 48, 48], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "wrought iron", "rect": [976, 776, 32, 32], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "harvest bushel basket", "rect": [8, 888, 48, 48], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "barn red standing seam", "rect": [0, 232, 1024, 192], "wrap": true, "metres": [4.0, 3.2]},
+{"name": "pavilion roof decking", "rect": [0, 648, 1024, 106], "wrap": true, "metres": [3.2, 2.4]},
+{"name": "cream board and batten", "rect": [0, 440, 1024, 186], "wrap": true, "metres": [3.4, 3.32]},
+{"name": "pavilion gable", "rect": [8, 776, 336, 96], "wrap": false, "metres": [8.4, 2.1]},
+{"name": "pavilion cupola louvers", "rect": [696, 776, 128, 80], "wrap": false, "metres": [1.46, 0.62]},
+{"name": "harvest pavilion sign", "rect": [456, 880, 440, 64], "wrap": false, "metres": [5.0, 0.7]},
+{"name": "cider booth menu", "rect": [456, 776, 224, 88], "wrap": false, "metres": [1.94, 0.78]},
+{"name": "festoon globe lamp", "rect": [976, 824, 32, 32], "wrap": false, "metres": [0.2, 0.2]}
+]}

@@ -1,0 +1,23 @@
+{"size": [1024, 896], "pieces": [
+{"name": "post office front", "rect": [384, 328, 456, 216], "wrap": false, "metres": [7.6, 3.6]},
+{"name": "post office back", "rect": [384, 560, 420, 200], "wrap": false, "metres": [7.6, 3.6]},
+{"name": "post office west", "rect": [8, 328, 360, 200], "wrap": false, "metres": [6.4, 3.6]},
+{"name": "post office east", "rect": [8, 544, 360, 200], "wrap": false, "metres": [6.4, 3.6]},
+{"name": "slate roof", "rect": [0, 8, 1024, 134], "wrap": true, "metres": [3.6, 2.4]},
+{"name": "cupola louver side", "rect": [856, 512, 96, 96], "wrap": false, "metres": [0.86, 0.86]},
+{"name": "limestone", "rect": [848, 808, 64, 64], "wrap": false, "metres": [1.2, 1.2]},
+{"name": "cream trim", "rect": [552, 776, 48, 48], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "dark iron", "rect": [680, 776, 48, 48], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "brass", "rect": [800, 808, 32, 32], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "steel pole", "rect": [928, 808, 32, 32], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "postal navy", "rect": [616, 776, 48, 48], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "mail drop box", "rect": [168, 760, 72, 112], "wrap": false, "metres": [0.58, 1.04]},
+{"name": "terrazzo floor", "rect": [0, 160, 1024, 146], "wrap": true, "metres": [2.8, 2.8]},
+{"name": "indoor plaster", "rect": [88, 760, 64, 64], "wrap": false, "metres": [2.0, 2.0]},
+{"name": "oak joinery", "rect": [8, 760, 64, 64], "wrap": false, "metres": [1.2, 1.0]},
+{"name": "canvas mail hamper", "rect": [488, 776, 48, 48], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "oak postal counter", "rect": [256, 776, 216, 76], "wrap": false, "metres": [2.9, 0.96]},
+{"name": "bronze po boxes", "rect": [856, 328, 152, 168], "wrap": false, "metres": [1.9, 2.1]},
+{"name": "parcel lockers", "rect": [824, 624, 184, 164], "wrap": false, "metres": [2.3, 2.04]},
+{"name": "ceiling lamp", "rect": [744, 776, 36, 36], "wrap": false, "metres": [0.32, 0.32]}
+]}

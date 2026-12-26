@@ -1,0 +1,35 @@
+{
+  "bytes": 40400,
+  "triangles_drawn": 154,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 308,
+  "images": [
+    {
+      "size": [
+        256,
+        224
+      ],
+      "png_bytes": 25556,
+      "video_memory_rgba8_kb": 299,
+      "video_memory_bc1_kb": 37
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "mill_post_office_painted_far",
+  "file": "mods/base/models/mill_post_office_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}

@@ -1,0 +1,12 @@
+{"size": [1024, 384], "pieces": [
+{"name": "shelter concrete pad", "rect": [144, 200, 260, 144], "wrap": false, "metres": [4.36, 2.36]},
+{"name": "pad footing", "rect": [808, 8, 48, 48], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "treated timber post", "rect": [808, 72, 134, 18], "wrap": false, "metres": [2.4, 0.32]},
+{"name": "green shelter trim", "rect": [872, 8, 48, 48], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "galvanized steel", "rect": [936, 8, 48, 48], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "rear windbreak inside", "rect": [144, 8, 320, 176], "wrap": false, "metres": [3.84, 2.08]},
+{"name": "rear windbreak outside", "rect": [424, 200, 256, 140], "wrap": false, "metres": [3.84, 2.08]},
+{"name": "side sightline screen", "rect": [8, 8, 116, 208], "wrap": false, "metres": [1.16, 2.08]},
+{"name": "corrugated shelter roof", "rect": [480, 8, 308, 172], "wrap": false, "metres": [4.4, 2.45]},
+{"name": "caged bulkhead lamp", "rect": [808, 112, 64, 24], "wrap": false, "metres": [0.82, 0.16]}
+]}

@@ -1,0 +1,35 @@
+{
+  "bytes": 78036,
+  "triangles_drawn": 448,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 900,
+  "images": [
+    {
+      "size": [
+        256,
+        336
+      ],
+      "png_bytes": 37746,
+      "video_memory_rgba8_kb": 448,
+      "video_memory_bc1_kb": 56
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "mill_boathouse_painted_far",
+  "file": "mods/base/models/mill_boathouse_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}
