@@ -1,0 +1,495 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.66, 0.5, 0.31, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.62, 0.66, 0.68, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.55, 0.52, 0.46, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m3"]
+albedo_color = Color(0.62, 0.75, 0.86, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m4"]
+albedo_color = Color(0.79, 0.62, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(9, 0.12, 3.6)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(9, 2.7, 0.14)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m1")
+size = Vector3(0.14, 2.7, 3.6)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m1")
+size = Vector3(3.7, 2.7, 0.14)
+
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m1")
+size = Vector3(1.6, 0.5, 0.14)
+
+[sub_resource type="BoxMesh" id="b5"]
+material = SubResource("m2")
+size = Vector3(9.4, 0.2, 4)
+
+[sub_resource type="BoxMesh" id="b6"]
+material = SubResource("m3")
+size = Vector3(1, 0.02, 0.6)
+
+[sub_resource type="BoxMesh" id="b7"]
+material = SubResource("m4")
+size = Vector3(0.28, 0.16, 0.3)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(9, 0.12, 3.6)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(9, 2.7, 0.14)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.14, 2.7, 3.6)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(3.7, 2.7, 0.14)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(1.6, 0.5, 0.14)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(9.4, 0.2, 4)
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(1, 0.02, 0.6)
+
+[sub_resource type="BoxShape3D" id="s7"]
+size = Vector3(0.28, 0.16, 0.3)
+
+[node name="sw_t_49_26" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Trailer Camp"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 10.0], "kind": "tree", "count": 8, "area": [-36.0, 24.0, 36.0, 36.0], "gap": 5.0, "seed": 250, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Yard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+script = ExtResource("paint")
+size = Vector2(60, 36)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="OfficeA_floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.06, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_floor"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeA_floor"]
+shape = SubResource("s0")
+
+[node name="OfficeA_back" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 1.35, -15.73)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_back"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeA_back"]
+shape = SubResource("s1")
+
+[node name="OfficeA_west" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.43, 1.35, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_west"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeA_west"]
+shape = SubResource("s2")
+
+[node name="OfficeA_east" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.57, 1.35, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_east"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeA_east"]
+shape = SubResource("s2")
+
+[node name="OfficeA_frontl" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.65, 1.35, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_frontl"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeA_frontl"]
+shape = SubResource("s3")
+
+[node name="OfficeA_frontr" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.35, 1.35, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_frontr"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeA_frontr"]
+shape = SubResource("s3")
+
+[node name="OfficeA_lintel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.45, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_lintel"]
+mesh = SubResource("b4")
+
+[node name="OfficeA_roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.8, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_roof"]
+mesh = SubResource("b5")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeA_roof"]
+shape = SubResource("s5")
+
+[node name="OfficeA_plans" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.2, 0.925, -14.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_plans"]
+mesh = SubResource("b6")
+
+[node name="OfficeA_hat" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.7, 1, -14.45)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeA_hat"]
+mesh = SubResource("b7")
+
+[node name="OfficeB_floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_floor"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeB_floor"]
+shape = SubResource("s0")
+
+[node name="OfficeB_back" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -15.73)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_back"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeB_back"]
+shape = SubResource("s1")
+
+[node name="OfficeB_west" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.43, 1.35, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_west"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeB_west"]
+shape = SubResource("s2")
+
+[node name="OfficeB_east" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.43, 1.35, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_east"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeB_east"]
+shape = SubResource("s2")
+
+[node name="OfficeB_frontl" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 1.35, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_frontl"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeB_frontl"]
+shape = SubResource("s3")
+
+[node name="OfficeB_frontr" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 1.35, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_frontr"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeB_frontr"]
+shape = SubResource("s3")
+
+[node name="OfficeB_lintel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_lintel"]
+mesh = SubResource("b4")
+
+[node name="OfficeB_roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_roof"]
+mesh = SubResource("b5")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeB_roof"]
+shape = SubResource("s5")
+
+[node name="OfficeB_plans" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.925, -14.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_plans"]
+mesh = SubResource("b6")
+
+[node name="OfficeB_hat" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 1, -14.45)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeB_hat"]
+mesh = SubResource("b7")
+
+[node name="OfficeC_floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.06, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_floor"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeC_floor"]
+shape = SubResource("s0")
+
+[node name="OfficeC_back" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.35, -15.73)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_back"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeC_back"]
+shape = SubResource("s1")
+
+[node name="OfficeC_west" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.57, 1.35, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_west"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeC_west"]
+shape = SubResource("s2")
+
+[node name="OfficeC_east" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.43, 1.35, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_east"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeC_east"]
+shape = SubResource("s2")
+
+[node name="OfficeC_frontl" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.35, 1.35, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_frontl"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeC_frontl"]
+shape = SubResource("s3")
+
+[node name="OfficeC_frontr" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.65, 1.35, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_frontr"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeC_frontr"]
+shape = SubResource("s3")
+
+[node name="OfficeC_lintel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.45, -12.27)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_lintel"]
+mesh = SubResource("b4")
+
+[node name="OfficeC_roof" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.8, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_roof"]
+mesh = SubResource("b5")
+
+[node name="Shape" type="CollisionShape3D" parent="OfficeC_roof"]
+shape = SubResource("s5")
+
+[node name="OfficeC_plans" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 0.925, -14.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_plans"]
+mesh = SubResource("b6")
+
+[node name="OfficeC_hat" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.3, 1, -14.45)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="OfficeC_hat"]
+mesh = SubResource("b7")
+
+[node name="OfficeANote" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 1.7, -15.58)
+metadata/pad = false
+pixel_size = 0.006
+text = "Payroll stopped Friday.
+The developer says Monday."
+font_size = 64
+outline_size = 12
+
+[node name="OfficeASign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 3.25, -11.95)
+metadata/pad = false
+pixel_size = 0.012
+text = "Site Office"
+font_size = 64
+outline_size = 12
+
+[node name="OfficeBNote" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.7, -15.58)
+metadata/pad = false
+pixel_size = 0.006
+text = "Steel order canceled.
+Ride 3 is a hole in the ground."
+font_size = 64
+outline_size = 12
+
+[node name="OfficeBSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, -11.95)
+metadata/pad = false
+pixel_size = 0.012
+text = "Site Office"
+font_size = 64
+outline_size = 12
+
+[node name="OfficeCNote" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 1.7, -15.58)
+metadata/pad = false
+pixel_size = 0.006
+text = "Lenders walked. Lock up
+the generator. - R."
+font_size = 64
+outline_size = 12
+
+[node name="OfficeCSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.25, -11.95)
+metadata/pad = false
+pixel_size = 0.012
+text = "Site Office"
+font_size = 64
+outline_size = 12
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.2, 0.5, -14.6)
+script = ExtResource("spawn")
+thing = "base:table"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.2, 0.58, -13.6)
+script = ExtResource("spawn")
+thing = "base:chair"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 1.05, -15)
+script = ExtResource("spawn")
+thing = "base:cabinet"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.5, -14.6)
+script = ExtResource("spawn")
+thing = "base:table"
+
+[node name="Thing5" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.2, 0.58, -13.6)
+script = ExtResource("spawn")
+thing = "base:chair"
+
+[node name="Thing6" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.05, -15)
+script = ExtResource("spawn")
+thing = "base:cabinet"
+
+[node name="Thing7" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 0.5, -14.6)
+script = ExtResource("spawn")
+thing = "base:table"
+
+[node name="Thing8" type="Node3D" parent="Things"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 15.8, 0.58, -13.6)
+script = ExtResource("spawn")
+thing = "base:chair"
+
+[node name="Thing9" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.4, 1.05, -15)
+script = ExtResource("spawn")
+thing = "base:cabinet"
+
+[node name="Thing10" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.48, 6)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Thing11" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.48, 6)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Thing12" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.48, 6)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Thing13" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.73, 6)
+script = ExtResource("spawn")
+thing = "base:dumpster"
+
+[node name="Thing14" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8, 0.3, 6)
+script = ExtResource("spawn")
+thing = "base:van"
+use_color = true
+color = Color(0.85, 0.84, 0.8, 1)

@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.64, 0.63, 0.59, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(14, 0.35, 7)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(14, 0.35, 7)
+
+[node name="sw_t_50_28" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Lazy River Bowl"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Trough" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("paint")
+size = Vector2(52, 52)
+color = Color(0.64, 0.63, 0.59, 1)
+
+[node name="Island" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("paint")
+size = Vector2(20, 20)
+color = Color(0.36, 0.45, 0.26, 1)
+
+[node name="Bank0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, -0.4067, 0.9135, 0, 0.9135, 0.4067, -1, 0, 0, 29, 1.35, 0)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank0"]
+shape = SubResource("s0")
+
+[node name="Bank1" type="StaticBody3D" parent="."]
+transform = Transform3D(0.5, -0.3522, 0.7912, 0, 0.9135, 0.4067, -0.866, -0.2034, 0.4568, 25.1147, 1.35, 14.5)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank1"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank1"]
+shape = SubResource("s0")
+
+[node name="Bank2" type="StaticBody3D" parent="."]
+transform = Transform3D(0.866, -0.2034, 0.4568, 0, 0.9135, 0.4067, -0.5, -0.3522, 0.7912, 14.5, 1.35, 25.1147)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank2"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank2"]
+shape = SubResource("s0")
+
+[node name="Bank4" type="StaticBody3D" parent="."]
+transform = Transform3D(0.866, 0.2034, -0.4568, 0, 0.9135, 0.4067, 0.5, -0.3522, 0.7912, -14.5, 1.35, 25.1147)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank4"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank4"]
+shape = SubResource("s0")
+
+[node name="Bank5" type="StaticBody3D" parent="."]
+transform = Transform3D(0.5, 0.3522, -0.7912, 0, 0.9135, 0.4067, 0.866, -0.2034, 0.4568, -25.1147, 1.35, 14.5)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank5"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank5"]
+shape = SubResource("s0")
+
+[node name="Bank6" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.4067, -0.9135, 0, 0.9135, 0.4067, 1, 0, 0, -29, 1.35, 0)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank6"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank6"]
+shape = SubResource("s0")
+
+[node name="Bank7" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.5, 0.3522, -0.7912, 0, 0.9135, 0.4067, 0.866, 0.2034, -0.4568, -25.1147, 1.35, -14.5)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank7"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank7"]
+shape = SubResource("s0")
+
+[node name="Bank8" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.866, 0.2034, -0.4568, 0, 0.9135, 0.4067, 0.5, 0.3522, -0.7912, -14.5, 1.35, -25.1147)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank8"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank8"]
+shape = SubResource("s0")
+
+[node name="Bank9" type="StaticBody3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.9135, 0.4067, 0, 0.4067, -0.9135, 0, 1.35, -29)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank9"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank9"]
+shape = SubResource("s0")
+
+[node name="Bank10" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.866, -0.2034, 0.4568, 0, 0.9135, 0.4067, -0.5, 0.3522, -0.7912, 14.5, 1.35, -25.1147)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank10"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank10"]
+shape = SubResource("s0")
+
+[node name="Bank11" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.5, -0.3522, 0.7912, 0, 0.9135, 0.4067, -0.866, 0.2034, -0.4568, 25.1147, 1.35, -14.5)
+metadata/pad = "bowl"
+
+[node name="Mesh" type="MeshInstance3D" parent="Bank11"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Bank11"]
+shape = SubResource("s0")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.12, 0)
+script = ExtResource("spawn")
+thing = "base:skateboard"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.3, -4)
+script = ExtResource("spawn")
+thing = "base:dirtbike"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.21, 8)
+script = ExtResource("spawn")
+thing = "base:grind_rail"

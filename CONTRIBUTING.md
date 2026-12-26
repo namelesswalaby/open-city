@@ -351,6 +351,7 @@ or edit the file and leave the script alone from then on.
 | `mill`, `mill_falls` | scenes; `mill_falls.tscn`'s set is placed by `python3 tools/make_region.py` (`HAND_CELLS`) |
 | `motel`, `car_dealer`, `stanehollow_pub`, `stanehollow_works`, `stanehollow_shops`, `quarry_gate`, `quarry_crusher`, `quarry_yard`, `quarry_bench`, `quarry_crane`, `quarry_slip`, `quarry_leap` | scenes written by `python3 tools/make_motel.py`, `make_car_dealer.py`, `make_stanehollow_pub.py`, `make_stanehollow_works_shops.py`, `make_quarry_works.py`, `make_quarry_pit.py` The quarry's drive and lever in `quarry_crane`, `quarry_crusher` and `quarry_bench` are written through `tools/quarry_machines.py` (P55). |
 | `sw_h_*` (the outer south-west's converted-housing quarter, twelve squares; `docs/towns/sw_site1_blocks.md`) | scenes written by `python3 tools/make_sw_site1.py` (`SW_SITE1: PASS`; faults: `--break=overlap`, `words`, `outside`), with what it shares with the other south-west makers in `tools/sw_common.py` |
+| `sw_t_*` (the unfinished theme park, a yard to drive and break things in; `docs/towns/sw_site2_blocks.md`) | scenes written by `python3 tools/make_sw_site2.py` (`SW_SITE2: PASS`; faults: `--break=overlap`, `words`, `outside`) |
 | `avenue_square`, `circle_green`, `circle_monument` | scenes written by `python3 tools/make_green_blocks.py` |
 | the dry-stone wall's sets (`mods/base/sets/dry_wall*.tscn`) and street things | `python3 tools/make_dry_wall.py` |
 | `town_hall`, `fire_station`, `hospital`, `school` | `python3 tools/make_civic.py` |

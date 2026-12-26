@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.45, 0.39, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(16, 2.6, 7)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m0")
+size = Vector3(12, 2.2, 8)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(16, 2.6, 7)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(12, 2.2, 8)
+
+[node name="sw_t_47_30" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, Back Lots"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_pine.glb"], "leaves": ["#1e3c32", "#294835", "#31563e"], "height": [6.0, 10.0], "kind": "tree", "count": 6, "area": [-38.0, -38.0, 38.0, -28.0], "gap": 5.0, "seed": 324, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Berm_a" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.9781, 0.0432, 0.2034, 0, 0.9781, -0.2079, -0.2079, -0.2034, -0.9568, -14, 0, -10)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Berm_a"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Berm_a"]
+shape = SubResource("s0")
+
+[node name="Berm_b" type="StaticBody3D" parent="."]
+transform = Transform3D(0.1045, -0.2068, 0.9728, 0, 0.9781, 0.2079, -0.9945, -0.0217, 0.1022, 16, 0, 14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Berm_b"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="Berm_b"]
+shape = SubResource("s1")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.48, -26)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.48, -26)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.38, 30)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.38, -30)
+script = ExtResource("spawn")
+thing = "base:cone"

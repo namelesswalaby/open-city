@@ -1,0 +1,354 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.55, 0.52, 0.46, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.85, 0.84, 0.8, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.52, 0.27, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(0.8, 17, 0.8)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(0.25, 0.25, 15)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m2")
+size = Vector3(0.35, 0.35, 7)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m2")
+size = Vector3(1.2, 1.2, 8)
+
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m2")
+size = Vector3(8, 0.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.8, 17, 0.8)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.25, 0.25, 15)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.35, 0.35, 7)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(1.2, 1.2, 8)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(8, 0.4, 0.5)
+
+[node name="sw_t_49_29" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Half Wheel"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Base" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("paint")
+size = Vector2(52, 28)
+color = Color(0.64, 0.63, 0.59, 1)
+
+[node name="Wheel_leg00" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.5, -6.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_leg00"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Wheel_leg00"]
+shape = SubResource("s0")
+
+[node name="Wheel_leg01" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 8.5, -6.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_leg01"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Wheel_leg01"]
+shape = SubResource("s0")
+
+[node name="Wheel_spoke0-0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.342, -0.9397, 0, -0.9397, -0.342, -1, 0, 0, -7.0477, 14.4348, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke0-0"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke0-1" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.7071, -0.7071, 0, -0.7071, -0.7071, -1, 0, 0, -5.3033, 11.6967, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke0-1"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke0-2" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.9397, -0.342, 0, -0.342, -0.9397, -1, 0, 0, -2.5652, 9.9523, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke0-2"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke0-3" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 0, 9.5, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke0-3"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke0-4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.9397, 0.342, 0, 0.342, -0.9397, -1, 0, 0, 2.5652, 9.9523, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke0-4"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke0-5" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.7071, 0.7071, 0, 0.7071, -0.7071, -1, 0, 0, 5.3033, 11.6967, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke0-5"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke0-6" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.342, 0.9397, 0, 0.9397, -0.342, -1, 0, 0, 7.0477, 14.4348, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke0-6"]
+mesh = SubResource("b1")
+
+[node name="Wheel_rim0-0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.8434, 0.5373, 0, 0.5373, -0.8434, -1, 0, 0, -12.6509, 8.9405, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim0-0"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim0-1" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.5373, 0.8434, 0, 0.8434, -0.5373, -1, 0, 0, -8.0595, 4.3491, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim0-1"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim0-2" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.1736, 0.9848, 0, 0.9848, -0.1736, -1, 0, 0, -2.6047, 2.2279, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim0-2"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim0-3" type="StaticBody3D" parent="."]
+transform = Transform3D(0, -0.1736, 0.9848, 0, 0.9848, 0.1736, -1, 0, 0, 2.6047, 2.2279, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim0-3"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim0-4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, -0.5373, 0.8434, 0, 0.8434, 0.5373, -1, 0, 0, 8.0595, 4.3491, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim0-4"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim0-5" type="StaticBody3D" parent="."]
+transform = Transform3D(0, -0.8434, 0.5373, 0, 0.5373, 0.8434, -1, 0, 0, 12.6509, 8.9405, -3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim0-5"]
+mesh = SubResource("b2")
+
+[node name="Wheel_leg10" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 8.5, 6.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_leg10"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Wheel_leg10"]
+shape = SubResource("s0")
+
+[node name="Wheel_leg11" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 8.5, 6.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_leg11"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Wheel_leg11"]
+shape = SubResource("s0")
+
+[node name="Wheel_spoke1-0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.342, -0.9397, 0, -0.9397, -0.342, -1, 0, 0, -7.0477, 14.4348, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke1-0"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke1-1" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.7071, -0.7071, 0, -0.7071, -0.7071, -1, 0, 0, -5.3033, 11.6967, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke1-1"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke1-2" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.9397, -0.342, 0, -0.342, -0.9397, -1, 0, 0, -2.5652, 9.9523, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke1-2"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke1-3" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 0, 9.5, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke1-3"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke1-4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.9397, 0.342, 0, 0.342, -0.9397, -1, 0, 0, 2.5652, 9.9523, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke1-4"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke1-5" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.7071, 0.7071, 0, 0.7071, -0.7071, -1, 0, 0, 5.3033, 11.6967, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke1-5"]
+mesh = SubResource("b1")
+
+[node name="Wheel_spoke1-6" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.342, 0.9397, 0, 0.9397, -0.342, -1, 0, 0, 7.0477, 14.4348, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_spoke1-6"]
+mesh = SubResource("b1")
+
+[node name="Wheel_rim1-0" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.8434, 0.5373, 0, 0.5373, -0.8434, -1, 0, 0, -12.6509, 8.9405, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim1-0"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim1-1" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.5373, 0.8434, 0, 0.8434, -0.5373, -1, 0, 0, -8.0595, 4.3491, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim1-1"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim1-2" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.1736, 0.9848, 0, 0.9848, -0.1736, -1, 0, 0, -2.6047, 2.2279, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim1-2"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim1-3" type="StaticBody3D" parent="."]
+transform = Transform3D(0, -0.1736, 0.9848, 0, 0.9848, 0.1736, -1, 0, 0, 2.6047, 2.2279, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim1-3"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim1-4" type="StaticBody3D" parent="."]
+transform = Transform3D(0, -0.5373, 0.8434, 0, 0.8434, 0.5373, -1, 0, 0, 8.0595, 4.3491, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim1-4"]
+mesh = SubResource("b2")
+
+[node name="Wheel_rim1-5" type="StaticBody3D" parent="."]
+transform = Transform3D(0, -0.8434, 0.5373, 0, 0.5373, 0.8434, -1, 0, 0, 12.6509, 8.9405, 3)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_rim1-5"]
+mesh = SubResource("b2")
+
+[node name="Wheel_axle" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Wheel_axle"]
+mesh = SubResource("b3")
+
+[node name="Rim0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.2, 26)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Rim0"]
+mesh = SubResource("b4")
+
+[node name="Shape" type="CollisionShape3D" parent="Rim0"]
+shape = SubResource("s4")
+
+[node name="Rim1" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -6, 0.2, 26)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Rim1"]
+mesh = SubResource("b4")
+
+[node name="Shape" type="CollisionShape3D" parent="Rim1"]
+shape = SubResource("s4")
+
+[node name="Rim2" type="StaticBody3D" parent="."]
+transform = Transform3D(0.866, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866, 6, 0.2, 26)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Rim2"]
+mesh = SubResource("b4")
+
+[node name="Shape" type="CollisionShape3D" parent="Rim2"]
+shape = SubResource("s4")
+
+[node name="Rim3" type="StaticBody3D" parent="."]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, 18, 0.2, 26)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Rim3"]
+mesh = SubResource("b4")
+
+[node name="Shape" type="CollisionShape3D" parent="Rim3"]
+shape = SubResource("s4")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.38, 20)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 20)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0.38, 20)
+script = ExtResource("spawn")
+thing = "base:cone"

@@ -94,6 +94,7 @@ RUN = [
     ("make_branches_spans.py", [], ()),
     ("make_branches_faces.py", [], ()),
     ("make_sw_site1.py", [], ()),
+    ("make_sw_site2.py", [], ()),
     ("make_oxgate.py", [], ()),
     ("make_oxgate_flats.py", [], ()),
     ("make_oxgate_crossroads.py", [], ()),

@@ -37,6 +37,7 @@ class Square:
         self.name = "%s_%d_%d" % (prefix, -i, j)
         self.models, self.paint, self.boxes, self.things, self.labels, self.scatter = [], [], [], [], [], []
         self.about = ""
+        self.level = False                                  # one level pad: parts of one structure stay together
         self.more = {}                                      # block settings, e.g. {"roads": False}
 
     # a painted model; `pad` False lies on the ground as it is, a string levels it (shared by name)
@@ -185,7 +186,7 @@ def scene(sq, script):
     if sq.scatter:
         more["scatter"] = sq.scatter
     out += ['', '[node name="%s" type="Node3D"]' % sq.name, 'script = ExtResource("block")', 'title = "%s"' % sq.title,
-            'ground_color = %s' % colour(sq.ground), 'more = %s' % json.dumps(more),
+            'ground_color = %s' % colour(sq.ground)] + (['level = true'] if sq.level else []) + ['more = %s' % json.dumps(more),
             'metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by %s: do not edit by hand."' % script, '']
     if sq.paint:
         out += ['[node name="Paint" type="Node3D" parent="."]', '']
@@ -290,7 +291,8 @@ def run(tag, script, squares, box, roads, extra=None, plain=()):
             bad.append(name)
             print("  %-48s FAIL  %s" % (name, note))
     if brk == "overlap":
-        squares[0].model("Broken", squares[0].models[0]["g"], squares[0].models[0]["x"], squares[0].models[0]["z"])
+        for n in ("Brokena_1", "Brokenb_1"):
+            squares[0].box(n, 0.0, 1.0, 0.0, (4.0, 2.0, 4.0), STEEL)
     elif brk == "words":
         squares[0].label("Broken", 0, 2, 0, "Old Prison Jail")
     elif brk == "outside":

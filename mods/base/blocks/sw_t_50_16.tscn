@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.52, 0.27, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(0.9, 7, 0.9)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m0")
+size = Vector3(11, 0.6, 0.9)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.9, 7, 0.9)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(11, 0.6, 0.9)
+
+[node name="sw_t_50_16" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Main Gate"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_pine.glb"], "leaves": ["#1e3c32", "#294835", "#31563e"], "height": [6.0, 10.0], "kind": "tree", "count": 10, "area": [-38.0, -28.0, -14.0, 34.0], "gap": 5.0, "seed": 201, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Road" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("paint")
+size = Vector2(10, 100)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, -16)
+script = ExtResource("paint")
+size = Vector2(29, 40)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="LotUnpaved" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 20)
+script = ExtResource("paint")
+size = Vector2(29, 32)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Stripe0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -28)
+script = ExtResource("paint")
+size = Vector2(22, 0.2)
+color = Color(0.85, 0.84, 0.8, 1)
+
+[node name="Stripe1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -18)
+script = ExtResource("paint")
+size = Vector2(22, 0.2)
+color = Color(0.85, 0.84, 0.8, 1)
+
+[node name="Stripe2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -8)
+script = ExtResource("paint")
+size = Vector2(22, 0.2)
+color = Color(0.85, 0.84, 0.8, 1)
+
+[node name="Gate_leg0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 3.5, -34)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gate_leg0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Gate_leg0"]
+shape = SubResource("s0")
+
+[node name="Gate_leg1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 3.5, -34)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gate_leg1"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Gate_leg1"]
+shape = SubResource("s0")
+
+[node name="Gate_beam" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7.3, -34)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gate_beam"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="Gate_beam"]
+shape = SubResource("s1")
+
+[node name="GateSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.2, -33.4)
+metadata/pad = false
+pixel_size = 0.0312
+text = "THUNDER MESA - Opening Soon"
+font_size = 64
+outline_size = 12
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.48, -34)
+script = ExtResource("spawn")
+thing = "base:barrier"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0.48, -34)
+script = ExtResource("spawn")
+thing = "base:barrier"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0.48, -34)
+script = ExtResource("spawn")
+thing = "base:barrier"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.38, 8)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing5" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.38, 12)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing6" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.38, 16)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing7" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22, 0.3, -23)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.68, 0.66, 0.6, 1)
