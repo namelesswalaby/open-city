@@ -6,6 +6,7 @@ extends Node
 ## the end the quarry is stopped and arrested (an officer gets out and takes them down), or gets
 ## away (the car gives up, its siren off). Nobody's heat changes: it is the city's, not the player's.
 ## A player who gets into the police car has it from then on: the chase lets go of it, never takes it away.
+## The same for the car they chase. A car pulling over when the chase ends any other way than by an arrest drives on.
 ## An ordinary script mod; everything is the host's, and a guest sees it through the cars and people
 ## the host puts on (their places, the siren and the stop come with them).
 ##
@@ -121,6 +122,7 @@ func start_on(q: Node3D, kind: String) -> bool:
 		"state": "chase", "crumbs": [q.global_position], "crumb_t": 0.0, "officer": null, "ended": 0.0, "how": "",
 		"stuck": 0.0, "reverse": 0.0}
 	if kind == "car":
+		ch["was_driven"] = q.autopilot
 		var c = _traffic_of(q)
 		if c != null:
 			c["flee"] = true
@@ -186,6 +188,9 @@ func _behind(q: Node3D) -> Variant:
 func _step(main: Node, ch: Dictionary, delta: float) -> void:
 	var q = ch["quarry"]
 	var car = ch["car"]
+	if ch["kind"] == "car" and is_instance_valid(q) and _taken(ch, q):
+		_leave_quarry(ch, q)
+		q = null
 	if ch.has("left_at"):       # a player has the police car: the officer and the one arrested are still here
 		ch["ended"] = float(ch["ended"]) + delta
 		_clear_away(main, ch, ch["left_at"])
@@ -234,6 +239,7 @@ func _step(main: Node, ch: Dictionary, delta: float) -> void:
 			ch["state"] = "stop"
 			var c = _traffic_of(q)
 			if c != null:
+				ch["driver"] = c          # its place among the traffic, to give back if it is not arrested after all
 				Hooks.get_node_or_null("base_ambient").let_go(q)
 		else:
 			_end(ch, "escape")
@@ -301,9 +307,25 @@ func _drive(ch: Dictionary, car: Node, q: Node3D, dist: float, q_speed: float, d
 		ch["reverse"] = 1.2
 
 
+## Has a player taken the car being chased, to drive or to ride in?
+func _taken(ch: Dictionary, q: Node) -> bool:
+	return q.driver_id != 0 or (bool(ch.get("was_driven", false)) and not q.autopilot and not q.wrecked) \
+			or Array(q.riders).any(func(r): return int(r) != 0)
+
+
+## The quarry's car is a player's: the chase ends if it had not, and never stops it or takes it away.
+func _leave_quarry(ch: Dictionary, q: Node) -> void:
+	ch["taken"] = true
+	_end(ch, "lost")
+	ch["quarry"] = null
+	# No longer one put on in passing: kept where it is left when its square is put away.
+	q.set_meta("data", {"id": q.def_id, "xform": q.transform})
+
+
 func _end(ch: Dictionary, how: String) -> void:
 	if ch["state"] == "done":
 		return
+	var pulling: bool = ch["state"] == "stop" and ch["kind"] == "car"
 	ch["state"] = "done"
 	ch["how"] = how
 	ch["ended"] = 0.0
@@ -315,6 +337,11 @@ func _end(ch: Dictionary, how: String) -> void:
 		_:
 			stats["lost"] += 1
 	var q = ch["quarry"]
+	if how != "arrest" and pulling and not ch.get("taken", false) and is_instance_valid(q) and not q.wrecked:
+		q.in_brake = 0.0       # nobody is arresting them: off the brake and on their way
+		var amb: Node = Hooks.get_node_or_null("base_ambient")
+		if amb != null and ch.has("driver"):
+			amb.cars.append(ch["driver"])
 	if how != "arrest" and is_instance_valid(q) and ch["kind"] == "car":
 		var c = _traffic_of(q)
 		if c != null:       # got away: back to driving as traffic does, at its own pace
