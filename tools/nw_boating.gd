@@ -183,6 +183,11 @@ func _tolvermill() -> void:
 	await _wait(3.0)
 	var at := Vector2(-6482, -6556)
 	var boats := _boats(at, 30.0)
+	var waited := 0.0
+	while guest and boats.size() < 3 and waited < 420.0:
+		await _wait(2.0)
+		waited += 2.0
+		boats = _boats(at, 30.0)
 	_say(_depth(at) >= 4.0 and boats.size() >= 3, "B1 Tolvermill's launch: %.2f m of water, %d boats afloat" % [_depth(at), boats.size()])
 
 
@@ -353,7 +358,7 @@ func run() -> void:
 	if not guest and "--nwguest" in OS.get_cmdline_user_args():     # (the guest looks at squares this machine keeps)
 		var began := Time.get_ticks_msec()
 		var seen := false
-		var held: Array = []                                     # (both landings kept built while the guest counts their boats)
+		var held: Array = [city.origin(Vector2i(-65, -66))]       # (the three landings kept built while the guest counts their boats)
 		for n: String in LAUNCHES:
 			held.append(city.origin(Vector2i(int(routes[n]["at"][0]), int(routes[n]["at"][1]))))
 		city.extra_anchors = held
