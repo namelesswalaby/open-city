@@ -2060,6 +2060,10 @@ func _ready() -> void:
 			var churn_tool: Node = load("res://tools/churn.gd").new()
 			add_child(churn_tool)
 			churn_tool.run(self)
+		elif arg == "--rejoin":          # check: a guest drops out in the middle of something and comes back, the host with guests it starts itself (tools/rejoin.gd), then quit
+			var rejoin_tool: Node = load("res://tools/rejoin.gd").new()
+			add_child(rejoin_tool)
+			rejoin_tool.run(self)
 		elif arg == "--world":           # check, both halves (host and guest): the world file and the player's mark (tools/world.gd; core/world_save.gd)
 			var world_tool: Node = load("res://tools/world.gd").new()
 			add_child(world_tool)
@@ -2431,6 +2435,10 @@ func _on_peer_disconnected(id: int) -> void:
 	if p and not Net.hole("keep"):          # (tools/churn.gd --churn-break=keep: the leaver's body kept, L and M must FAIL)
 		p.queue_free()
 	_waiting_for_mark.erase(id)
+	if not Net.hole("ids"):          # (one entry for each thing they ever asked for; tools/rejoin.gd K)
+		for asked in _guest_asks.keys():
+			if str(asked).begins_with("%d:" % id):
+				_guest_asks.erase(asked)
 	world_save.left(id)
 	_spawned_left(id)
 	city.note_guest_left()          # (item 495: the squares only its disc built go, not kept in the margin)
@@ -2444,6 +2452,10 @@ func _on_peer_disconnected(id: int) -> void:
 			if e.driver_id == id:
 				e.clear_driver()
 			e.drop_rider(id)              # (a passenger seat)
+		if e is Prop and e.last_holder == id and not Net.hole("ids"):      # (what they threw is nobody's now: Prop.culprit; tools/rejoin.gd K)
+			e.last_holder = 0
+		elif e is Vehicle and e._bumped_by == id and not Net.hole("ids"):      # (nor is the harm of a car they ran into)
+			e._bumped_by = 0
 	# A host that only serves a guest's test (sweep.json playinfo_guest, item 408) ends when its last guest has gone.
 	if "--host-until-alone" in OS.get_cmdline_user_args() and Array(multiplayer.get_peers()).filter(func(p: int) -> bool: return p != id).is_empty():
 		print("HOST: the last guest left; quitting (--host-until-alone)")
