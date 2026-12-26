@@ -91382,6 +91382,30 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 - The bend drive with its wall fault takes over 400 s on the PC.
 - `tools/sweep.json` still lacks the Oxgate north and bend checks.
 
+## Windows 801 (2026-12-25 22:20): The release export boots clean, and the player zip was started from a cold folder
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1052
+
+**What changed.** `tools/build.ps1` (Codex's `codex/release-export`, 299d5e2dc) now stages the mods' resources into the export, so scenes and scripts that load by `res://` find them, and takes `-Port`. `core/look.gd` compresses painted textures only where the program can (the editor program, which is what the player zip uses). Two additions on top: `build.ps1` takes each process handle, without which every step read as failed, and names the exit code when the import fails; `tools/pack.ps1` takes `-Port` for its own load check (default unchanged, 24565).
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d649d4e5d2)
+- The zip from `tools/pack.ps1`, unpacked into an empty folder, then its own program started as a host alone and as a host with a guest: PACK_COLD: PASS (run 602749d272)
+- Read: `tools/pack.ps1 -Zip` ran its own start check on the copy with no errors. The zip is 1,343 MB, 1,699 MB unpacked.
+- Read: the export from `tools/build.ps1` starts with no window on `base:city` (389 objects) and `base:region` (105 objects) and in a window, with no error lines and no `Image.compress` line in those logs.
+
+**Not verified.**
+- Read: the export's own two-copy step reports 13 checks ok and 2 not (a guest's carried thing ended 3.178 m off; the guest's car radio). Its host also reported no object lists, so the shared-state comparison and the missing-mod scenario did not get an answer either, and `build.ps1` ended `RESULT: FAIL (3)`. From the project those two were ok in one run, where a different one was not (the guest's own car, 0.660 m apart), and that run was stopped by the harness before the host wrote its lists. So it is not known whether the export is the cause.
+- `build.ps1`'s moved-folder step expects "3 loaded" mods and there are now 7 before the dropped one; its printed result showed the new mod loaded with no errors. Its mixed step (build host, project guest) gave the guest 9 s and it was still loading.
+- The first export attempts stopped at the import step; the cause was the missing process handle.
+- No window picture of the zip copy, no frame-time measure, no full sweep, no second machine.
+
+**Backlog.**
+- Mend `build.ps1`'s moved-folder expectation and mixed-step times.
+- The guest's carried thing, radio and own car in the two-copy test: unsteady, cause not looked into.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

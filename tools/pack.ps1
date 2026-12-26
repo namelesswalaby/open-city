@@ -19,14 +19,15 @@
 # build): no install.json, so core/updater.gd asks nobody and fetches nothing, and the zip
 # carries the commit in its name (OpenCity-windows-<sha7>.zip). Give it an -Out of its own:
 # the default folder is wiped by every run, and its update.log with it.
-# Usage:  powershell -File tools/pack.ps1 [-Zip] [-Pinned | -FollowMain] [-NoCheck] [-Commit <sha>] [-Out <folder>]
+# Usage:  powershell -File tools/pack.ps1 [-Zip] [-Pinned | -FollowMain] [-NoCheck] [-Port <n>] [-Commit <sha>] [-Out <folder>]
 param(
     [string]$Godot = "",
     [string]$Commit = "HEAD",
     [string]$Out = "",
     [string]$Repo = "namelesswalaby/open-city",
     [string]$Branch = "approved",   # the branch the copy follows (item 721); -FollowMain for "main"
-    [switch]$Zip,        # also write OpenCity-windows.zip beside the folder
+    [ValidateRange(1,65535)][int]$Port = 24565,   # the port the load check hosts on
+    [switch]$Zip,       # also write OpenCity-windows.zip beside the folder
     [switch]$Pinned,     # a copy that never updates itself: no install.json
     [switch]$FollowMain, # the old kind: follows the tip of main
     [switch]$NoCheck
@@ -124,7 +125,7 @@ The game is built on the Godot engine; its licence and notices are in licences/.
 
 if (-not $NoCheck) {
     # 6. Does it start, and does a double-click find the game? (No --path: started in its own folder, as Explorer does.)
-    $r = Run @('--headless', '--', '--host', '--dump=8') 150 (Join-Path $logs "load.log") $Out
+    $r = Run @('--headless', '--', '--host', "--port=$Port", '--dump=8') 150 (Join-Path $logs "load.log") $Out
     $objects = @($r.lines | Where-Object { $_ -like 'DUMP *' }).Count
     $bad = @($r.lines | Where-Object { $_ -match 'SCRIPT ERROR|Parse Error|^ERROR' })
     Say ($r.done -and $r.code -eq 0 -and $objects -gt 300 -and $bad.Count -eq 0) "started in its own folder with no path given, it finds the game and loads it: $objects objects listed, $($bad.Count) errors, exit $($r.code)"
