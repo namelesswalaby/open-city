@@ -539,7 +539,7 @@ func _process(delta: float) -> void:
 				_outside_cars[_outside_cars.find(null)] = car
 	for i in OUTSIDE:
 		var car = _outside_cars[i]
-		if car != null and is_instance_valid(car):
+		if car != null and is_instance_valid(car) and (car.is_inside_tree() or Net.hole("radio")):      # (a guest's car taken away by the host is out of the tree before it is freed: tools/rejoin.gd E)
 			_outside[i].global_position = car.global_position + Vector3.UP * 0.8
 			_play(_outside[i], station_of(car), delta)
 		else:
