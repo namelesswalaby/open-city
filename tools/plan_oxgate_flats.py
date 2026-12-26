@@ -2,6 +2,7 @@
 """Oxgate's glass works, the viaduct and the river flats (items 12, 35 and 3 of docs/towns/oxgate.md): detail drawing 3.
 
     python tools/plan_oxgate_flats.py              runs the checks (PLAN_FLATS: PASS / FAIL)
+    --break=foreign | moved | duplicate | missing    wrong block, address, two at one address, or a gap: each must FAIL
     python tools/make_town_plan.py oxgate_flats    draws it, to art/map/plan_oxgate_flats.svg
 
 South of downtown, between Water Street on the bank and the first railroad. The glass and bottling works fill the
@@ -258,9 +259,45 @@ def check(svg_path=None):
     wat = all(abs(p[0] + 8050) < 0.1 for p in ways["col_-5_1"] if BOX[1] <= p[1] <= BOX[3])
     bot = all(abs(p[1] - 9550) < 0.1 for p in ways["row_6_1"] if BOX[0] <= p[0] <= BOX[2])
     res("mile roads as on the map", wat and bot, "Water Street x -8050, Bottom Road z 9550")
-    cells = [c for c in m["cells"] if isinstance(c, dict) and "at" in c and not str(c.get("block", "")).startswith(("base:oxgate_flats", "base:oxgate_gorge")) and BOX[0] <= c["at"][0] * 100 <= BOX[2] and BOX[1] <= c["at"][1] * 100 <= BOX[3]]
-    # (the river's own blocks, base:oxgate_gorge_*, stand in the drawing's west edge, which is the gorge: Bottom Road's east closure, Windows 724)
-    res("no block standing there but its own", not cells, "%d blocks inside the drawing that are not the flats' own (tools/make_oxgate_flats.py)" % len(cells))
+    # BOX frames the drawing, including the glass works, the riverside park and part
+    # of the south side across the rails. Match each builder's exact block AND address.
+    import make_oxgate_flats as built
+    import make_oxgate_works_west as works
+    import make_oxgate_park as park
+    import make_oxgate_river as river
+    import make_oxgate_south as south
+
+    def inside(c):
+        x, z = c["at"]
+        return BOX[0] <= x * 100 <= BOX[2] and BOX[1] <= z * 100 <= BOX[3]
+
+    expected, clashes = {}, []
+    for maker in (built, works, park, river, south):
+        for c in maker.cells():
+            if inside(c):
+                at = tuple(c["at"])
+                if at in expected:
+                    clashes.append((at, expected[at], c["block"]))
+                expected[at] = c["block"]
+    cells = [dict(c) for c in m["cells"] if isinstance(c, dict) and "at" in c and inside(c)]
+    if "--break=foreign" in sys.argv:
+        cells[0]["block"] = "base:oxgate_flats_impostor"
+    if "--break=moved" in sys.argv:
+        cells[0]["block"], cells[1]["block"] = cells[1]["block"], cells[0]["block"]
+    if "--break=duplicate" in sys.argv:
+        cells.append(cells[0])
+    if "--break=missing" in sys.argv:
+        cells.pop()
+    left = expected.copy()
+    for c in cells:
+        at = tuple(c["at"])
+        want = left.pop(at, None)
+        if want is None or want != c.get("block"):
+            clashes.append((at, want, c.get("block")))
+    summary = "%d blocks, %d conflicts, %d missing" % (len(cells), len(clashes), len(left))
+    if clashes or left:
+        summary += ": %s" % (clashes[:3] or list(left.items())[:3])
+    res("each block at its own address", expected and not clashes and not left, summary)
     bad = [(t["label"] or t["use"], s["name"] or s["kind"]) for t in things + [{"poly": p, "label": "park", "use": "park"} for p in L["parks"]]
            for s in S for j in range(len(s["line"]) - 1) if D.poly_line_dist(t["poly"], [s["line"][j], s["line"][j + 1]]) < s["w"] / 2 - 0.05]
     res("clear of every road and alley", not bad, "%d in the way%s" % (len(bad), (": %s" % bad[:3]) if bad else ""))
@@ -329,7 +366,6 @@ def check(svg_path=None):
     res("a grocery in reach", len(gro) == 1 and reach <= 800 and gsig and D.area(glot[0]["poly"]) >= D.area(gro[0]["poly"]),
         "the furthest house %d m from it; its lot (%d m2) at a signalled corner" % (reach, D.area(glot[0]["poly"]) if glot else 0))
     # The blocks already on the map are the drawing's: the same number of houses on the same block.
-    import make_oxgate_flats as built
     diff = []
     for name, b in built.BLOCKS.items():
         cx, cz = b["square"][0] * 100, b["square"][1] * 100

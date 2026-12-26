@@ -6,7 +6,7 @@ in the game reads it. x is east, z is south, metres.
 
     python tools/plan_oxgate_districts.py            the checks (PLAN_DISTRICTS: PASS or FAIL)
     python tools/plan_oxgate_districts.py --draw     and art/map/oxgate_district_*.png
-    --break=overlap | built | island | thin | even | houses | grass | parking | gate | train | walk     made faults, each must FAIL
+    --break=overlap | built | island | thin | even | houses | apartments | grass | parking | gate | train | walk     made faults, each must FAIL
 
 A district's sites may stand on the squares that district's own builder has put in the game from these lots (the north side's,
 tools/make_oxgate_north.py, as base:oxgate_north_*): that is the site built, not a site on something else. Any other built square is
@@ -289,6 +289,38 @@ def backs(t, homes):
     return out
 
 
+def south_apartments(t, faults):
+    """Keep the drawn apartment lots on unbuilt ground before filling the frontage at random.
+    The maker accounts for squares already built, including its lots still left as grass."""
+    import make_oxgate_south as south
+    homes = []
+    for q in south.lots():
+        if q["kind"] != "apartments" or south.square_of(q) in south.HERE_NOW:
+            continue
+        n, _, _, bw, bd, st = KINDS[q["kind"]]
+        w, depth, back = q["wide"], q["deep"], q["back"]
+
+        def box(x0, z0, x1, z1):
+            return [south.at_lot(q, u, v) for u, v in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+
+        lot = box(0, 0, w, depth)
+        hit = t.hit(lot)
+        if hit or any(O.any_bank(p) < 25 for p in lot):
+            faults.append("south apartments at %s on %s" % (south.square_of(q), hit or "bank"))
+            continue
+        x = 1.5 if q["left"] else w - bw - 1.5
+        v = back + bd + 3
+        if x < 0 or x + bw > w or back < 0 or v + 5 > depth - 1:
+            faults.append("south apartments do not fit at %s" % (south.square_of(q),))
+            continue
+        room = int((w - 4) / 2.7) * (2 if depth - 1 - v >= 16 else 1)
+        t.add(lot, "south apartments")
+        homes.append({"d": "south", "street": q["street"], "kind": q["kind"], "n": n, "lot": lot,
+                      "house": box(x, back, x + bw, back + bd), "cars": box(2, v, w - 2, depth - 1),
+                      "room": min(room, q["room"]), "storeys": st, "area": w * depth})
+    return homes
+
+
 def layout():
     t, faults = Taken(), []
     for n, q in MILES:
@@ -355,7 +387,7 @@ def layout():
                 break
         else:
             closed.append(n)
-    homes = []
+    homes = [] if BREAK == "apartments" else south_apartments(t, faults)
     for d, name, k, q in ROADS + FRONTS:
         if k == "n":
             continue
@@ -451,8 +483,8 @@ def study():
         sum(since), len(since), STORES_HOMES, there, len(grass)))
     total = sum(h["n"] for h in homes) + sum(since)
     shared = (sum(h["n"] for h in homes if h["n"] > 1) + sum(n for n in since if n > 1)) / total
-    want = [d for d in ("north", "east", "south") for k in ("duplex", "fourplex", "apartments") if k not in kinds.get(d, {}) and not (d == "south" and k in here)]
-    ok("duplexes, fourplexes and apartments in every part", not want and .35 < shared < .8, "%d homes; %.0f%% of them share a building" % (total, 100 * shared))
+    want = ["%s %s" % (d, k) for d in ("north", "east", "south") for k in ("duplex", "fourplex", "apartments") if k not in kinds.get(d, {}) and not (d == "south" and k in here)]
+    ok("duplexes, fourplexes and apartments in every part", not want and .35 < shared < .8, "%d homes; %.0f%% of them share a building" % (total, 100 * shared) + ("; missing " + ", ".join(want) if want else ""))
     for d, v in kinds.items():
         print("    %-8s %s" % (d, ", ".join("%d %s (%d homes)" % (v[k][0], k, v[k][1]) for k in KINDS if k in v)))
     short = [h for h in homes if h["room"] < h["n"]]

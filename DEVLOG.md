@@ -91575,6 +91575,26 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** As Windows 807.
 
+## Windows 810 (2026-12-26 05:38): Oxgate's flats drawing check reads blocks by address, and the districts drawing keeps the apartment lot
+
+*Written by Claude, on the PC.*
+
+**What changed.** From `codex/oxgate-plan-cleanup`, tools only, nothing in the game. `plan_oxgate_flats.py` now matches each block inside its drawing by block and address against the five tools that build there, instead of refusing every block not its own (the reason it failed on main). `plan_oxgate_districts.py` sets the drawn south-side apartment lot aside before filling the frontage. The glass works walk picks out the overhead belt from its original scene. The check is looser about which tools may stand in the flats drawing, and stricter about the address each stands at.
+
+**Verified.**
+- PLAN_FLATS: PASS (run 7a149fb054)
+- PLAN_FLATS: FAIL (run d002bd7de3, made fault --break=missing)
+- PLAN_DISTRICTS: PASS (run 1828b040a5)
+- PLAN_DISTRICTS: FAIL (duplexes, fourplexes and apartments in every part) (run 1fd2d0e9af, made fault --break=apartments)
+- The glass works walked in the game: OXGATE_WORKS_WEST_WALK: PASS (run d470955646)
+
+**Not verified.**
+- The new `plan_flats` entry and `--break=apartments` are not in `tools/sweep.json`: edits to that file are denied in this checkout.
+- The other three flats faults (foreign, moved, duplicate) were not run here.
+- The walk's new overhead-belt line was not shown failing: it has no switch of its own.
+
+**Backlog.** As Windows 807, less PLAN_FLATS. The south side still has no apartments in the game.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
