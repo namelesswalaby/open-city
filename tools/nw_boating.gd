@@ -83,7 +83,7 @@ func _there(k: Vector2i) -> bool:
 	city.extra_anchors = [city.origin(k)]
 	city.refresh(false, false)
 	var began := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - began < 120000 and not (city.is_loaded(k) and city.is_live(k)):
+	while Time.get_ticks_msec() - began < 120000 and not (city.is_loaded(k) and (guest or city.is_live(k))):      # (a far square is never live on a guest)
 		await get_tree().process_frame
 	await _wait(2.0)
 	return city.is_loaded(k)
