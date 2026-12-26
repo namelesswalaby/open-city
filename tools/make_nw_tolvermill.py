@@ -703,7 +703,7 @@ def check(S):
 
 def earthworks():
     """The boat basin (tools/make_region.py)."""
-    return [{"name": "nw_boat_basin", "kind": "works", "ways": [], "face": 3.0, "bare": True,
+    return [{"name": "nw_boat_basin", "kind": "works", "ways": [], "face": 10.0, "bare": True,     # (the land stands 9.3 m over the bed at its south-west corner: inward of the rim, so nothing on the rim moves)
              "levels": [{"how": "set", "y": BASIN_BED, "line": [[x, z] for x, z in BASIN]}], "ramps": []}]
 
 
