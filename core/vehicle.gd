@@ -302,6 +302,7 @@ var _rear: Array = []             # the back wheels
 ##   "wet_grip": 0.72   a vehicle file's own share on a road wet through (else weather/states.json's)
 var wet_grip := 0.72
 var wet_open := 0.0               # wet x open where it is now (0 dry or under a roof, 1 wet through under the sky)
+var _body_mid_y := 0.6             # centre of the chassis collision box above the vehicle origin
 var _wet_in := 0                  # physics steps to the next asking
 ## Tests only (tools/weathers_grip.gd, --weathers-break=host): a guest's own car feels no wet,
 ## so it brakes and corners as on a dry road while the host's copy slides.
@@ -666,7 +667,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		linear_damp = 0.0
 		angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		angular_damp = 0.0
-	_add_box(body_size, Vector3(0, body_at + body_size.y * 0.5, 0), color, true, figure == null, _chamfer(def), not def.get("boat") is Dictionary)
+	_body_mid_y = body_at + body_size.y * 0.5
+	_add_box(body_size, Vector3(0, _body_mid_y, 0), color, true, figure == null, _chamfer(def), not def.get("boat") is Dictionary)
 	# "cabin_at": how far forward of the middle the cabin sits (a pickup's is well forward).
 	_add_box(cabin_size, Vector3(0, body_at + body_size.y + cabin_size.y * 0.5, float(def.get("cabin_at", -0.2))), roof_color if def.has("roof_color") or def.has("cabin_color") else color.darkened(0.45), true, figure == null)
 	# "solid": more boxes to bump into, for shapes two boxes cannot make (the walls of a load bed):
@@ -1565,20 +1567,30 @@ func _throw_rider(dv: Vector3) -> void:
 
 
 ## Host only (item 616): a fire engine with its siren on puts out every vehicle alight whose middle is within
-## the hose's "reach" metres of its front and "half_angle" degrees of straight ahead. Four times a second.
+## the hose's "reach" metres of its front and "half_angle" degrees of straight ahead, with a clear
+## path for the water. Four times a second.
 func _hose_step() -> void:
-	var fwd := Vector3(global_basis.z.x, 0.0, global_basis.z.z).normalized()
-	var front := global_position + fwd * body_size.z * 0.5
+	var fwd := global_basis.z.normalized()
+	var front := global_transform * Vector3(0.0, _body_mid_y, body_size.z * 0.5)
 	var reach := float(hose.get("reach", 8.0))
 	var half := deg_to_rad(float(hose.get("half_angle", 30.0)))
+	var space := get_world_3d().direct_space_state
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		if v == self or v.get("fire") != 1:
 			continue
-		var to: Vector3 = v.global_position - front
-		to.y = 0.0
-		if to.length() <= reach and (to.length() < 0.5 or fwd.angle_to(to) <= half):
-			v.douse()
-			Hooks.emit("vehicle_hosed", {"vehicle": v, "by": self})
+		var target: Vector3 = v.global_transform * Vector3(0.0, v._body_mid_y, 0.0)
+		var to := target - front
+		var distance := to.length()
+		if distance > reach or (distance >= 0.5 and fwd.angle_to(to) > half):
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(front, target)
+		ray.exclude = [get_rid()]
+		ray.hit_from_inside = true
+		var hit := space.intersect_ray(ray)
+		if not hit.is_empty() and hit.collider != v:
+			continue
+		v.douse()
+		Hooks.emit("vehicle_hosed", {"vehicle": v, "by": self})
 
 
 ## Host only: put the fire out (water does it). It does not burst; it is a burnt-out wreck.

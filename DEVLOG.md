@@ -91471,6 +91471,24 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 - `oxgate_st_33_80`'s two drives (Windows 802) still have no ground under them in the walk.
 - `tools/sweep.json` still lacks the Oxgate north, bend and flats checks: this session is refused edits to that file.
 
+## Windows 805 (2026-12-26 00:35): The fire hose no longer reaches through walls
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1055
+
+**What changed.** Codex's `port/codex-audit-07` (809990ff8). `core/vehicle.gd`: a fire engine's hose now measures to the burning vehicle's body in all three directions and needs a clear line to it. A wall stops it, and a car on a bridge far overhead is out of reach; so would any other body in the way, a person or another wreck (not tested). `tools/carfire.gd` checks a wall, a bridge 12 m above, a car on an incline, and the engine placed past the wall (moved there by the test, not driven).
+
+**Verified.**
+- The new wall and bridge cases on the old `core/vehicle.gd` (the other two held there too): CARFIRE: FAIL (1) (run 3364ed3081, the old hose code under the new test)
+- With the fix: CARFIRE: PASS (run 5e773cb72e)
+- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run 682e2ffe71)
+
+**Not verified.** No guest (the host alone decides what the hose puts out), no pictures, no full sweep.
+
+**Backlog.**
+- `oxgate_st_33_80`'s two drives still have no ground under them in the walk.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
