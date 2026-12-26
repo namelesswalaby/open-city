@@ -12,6 +12,10 @@ BLOCKS = ROOT/"mods/base/blocks"
 C,S = .985528318,.169510871
 
 
+# West 1 at night: (u, v, height, range, energy) of each warm light.
+W1_LIGHTS = [(-30, 8.5, 39.4, 13.0, 1.6), (-30, 21.5, 39.4, 13.0, 1.6), (-10, 8.5, 39.4, 13.0, 1.6), (-10, 21.5, 39.4, 13.0, 1.6), (10, 8.5, 39.4, 13.0, 1.6), (10, 21.5, 39.4, 13.0, 1.6), (38, 8.5, 39.4, 13.0, 1.6), (38, 21.5, 39.4, 13.0, 1.6), (6.5, 28.0, 36.9, 7.0, 2.0), (24, 3, 39.8, 9.0, 1.6), (24, 27, 39.8, 9.0, 1.6), (30, 15, 37.9, 11.0, 1.4), (35, -6, 38.0, 11.0, 1.6)]
+
+
 def write(site,x,z):
     key = site.lower()
     east = site[0]=="E"
@@ -31,13 +35,15 @@ def write(site,x,z):
     if site=="W2":
         extra += ["school_r1","canopy"]
     gallery += "_base"
+    if site=="W1":
+        gallery = "station_gallery_base"   # Option C: the trains pass its walls
     lines = []
     def add(line=""):
         lines.append(line)
 
     sets = ["classroom","care"] if site=="W2" else []
     shops = ["market","cafe"] if link else []
-    count = 14+bool(link)+bool(approach)+len(extra)+len(sets)+len(shops)+2*(site=="W1")
+    count = 14+bool(link)+bool(approach)+len(extra)+len(sets)+len(shops)+7*(site=="W1")
     add('[gd_scene load_steps=%d format=3]\n'%(count+(site in WALKS)+(site=="W4")))
     if site=="W4":
         add('[ext_resource type="Script" path="res://mods/base/sets/branches_watch.gd" id="watch"]')
@@ -46,6 +52,11 @@ def write(site,x,z):
     if site=="W1":
         add('[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]')
         add('[ext_resource type="Script" path="res://mods/base/sets/branches_carts.gd" id="carts"]')
+        add('[ext_resource type="Script" path="res://core/blocks/night_light.gd" id="night"]')
+        add('[ext_resource type="Script" path="res://core/blocks/lift.gd" id="crossing"]')
+        add('[ext_resource type="PackedScene" path="res://mods/base/models/station_lift_car.glb" id="lift_car"]')
+        add('[ext_resource type="PackedScene" path="res://mods/base/models/station_lift_door.glb" id="lift_door"]')
+        add('[ext_resource type="PackedScene" path="res://mods/base/models/kit_branches_cafe_counter.glb" id="counter"]')
     for script in ("block","stand_at","glow"):
         add(f'[ext_resource type="Script" path="res://core/blocks/{script}.gd" id="{script}"]')
     for model in [key,gallery,"a","b",link,approach]+extra:
@@ -90,7 +101,7 @@ def write(site,x,z):
     add(f'\n[node name="BelowLiner" type="Node3D" parent="{label}"]')
     add('position = Vector3(0,22.34,0)\nmetadata/dry = Vector3(13.71,52.68,35.71)')
     add(f'\n[node name="Soffit" type="Node3D" parent="{label}"]')
-    add('script = ExtResource("glow")\nroles = {"lamp": Color(1, 0.91, 0.74, 1)}\npower = 1.4')
+    add('script = ExtResource("glow")\nroles = {"lamp": Color(1, 0.91, 0.74, 1)' + (', "ivory": Color(1, 0.93, 0.76, 1)' if site=="W1" else "") + '}\npower = 1.4')
 
     def put(model,name,u,v,h=49.59,cos=1,sin=0):
         add(f'\n[node name="{name}" parent="{label}/Soffit" instance=ExtResource("{model}")]')
@@ -111,6 +122,18 @@ def write(site,x,z):
         put("lift_vines","LivingPiers",0,0)
         put("waiting","Waiting",0,0,34.35)
         add('script = ExtResource("carts")')
+        # Option C: Overlook Coffee's counter faces the south platform, and an
+        # elevator on each platform serves the crossing over the trains.
+        add('\n[node name="NightLights" type="Node3D" parent="%s"]\nscript = ExtResource("night")' % label)
+        for i,(u,v,h,reach,energy) in enumerate(W1_LIGHTS,1):
+            add(f'\n[node name="Light{i}" type="OmniLight3D" parent="{label}/NightLights"]\nposition = Vector3({u}, {h}, {v})\nlight_color = Color(1, 0.8, 0.55, 1)\nlight_energy = {energy}\nomni_range = {reach}\ndistance_fade_enabled = true\ndistance_fade_begin = 90.0')
+        add(f'\n[node name="Counter" parent="{label}/Soffit" instance=ExtResource("counter")]')
+        add('transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.5, 34.35, 28.65)')
+        for name,v in (("CrossingLiftNorth",3),("CrossingLiftSouth",27)):
+            add(f'\n[node name="{name}" type="Node3D" parent="{label}"]')
+            add(f'position = Vector3(33.75, 34.35, {v})')
+            add('script = ExtResource("crossing")\ntravel = 5.0\nspeed = 1.2\non_call = true')
+            add('car_model = ExtResource("lift_car")\ndoor_model = ExtResource("lift_door")')
     put(gallery,"Galleries",0,0)
     if site[1]=="2":
         put("roof_"+key[0],"Skylights",0,-180)

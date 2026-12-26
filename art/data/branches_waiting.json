@@ -1,10 +1,10 @@
 {
   "model": "branches_waiting",
   "file": "mods/base/models/branches_waiting.glb",
-  "bytes": 174020,
+  "bytes": 173684,
   "blender": "5.3.1",
-  "built": "2026-12-16",
-  "build_seconds": 0.18,
+  "built": "2026-12-26",
+  "build_seconds": 0.13,
   "triangles": 3056,
   "size_m": [
     9.045,

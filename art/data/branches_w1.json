@@ -1,11 +1,11 @@
 {
   "model": "branches_w1",
   "file": "mods/base/models/branches_w1.glb",
-  "bytes": 2423972,
+  "bytes": 6382812,
   "blender": "5.3.1",
-  "built": "2026-12-16",
-  "build_seconds": 0.33,
-  "triangles": 42520,
+  "built": "2026-12-26",
+  "build_seconds": 0.56,
+  "triangles": 109224,
   "size_m": [
     172.0,
     231.27,
@@ -14,6 +14,7 @@
   "roles": [
     "bark",
     "bed",
+    "boards",
     "brass",
     "bud",
     "cap",
@@ -23,6 +24,7 @@
     "grass",
     "green",
     "holly",
+    "ivory",
     "joint",
     "lamp",
     "leaf",
@@ -31,6 +33,7 @@
     "sage",
     "shade",
     "shadow",
+    "sign",
     "sleeper",
     "soffit",
     "soil",
@@ -39,7 +42,7 @@
     "terracotta",
     "tile"
   ],
-  "notes": "West 1. Reversing track +33.35, platform +34.35 and walk to the lake. Garden +49.59, pond +49.50 m.",
+  "notes": "West 1. Two through tracks +33.35, platforms +34.35, crossing and walk to the lake. Garden +49.59, pond +49.50 m.",
   "markers": [],
   "parts": [
     {
@@ -51,7 +54,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 38328,
+      "triangles": 102544,
       "roles": [
         "concrete",
         "cap",
@@ -60,16 +63,19 @@
         "stone",
         "bed",
         "green",
-        "edge",
         "sleeper",
         "steel",
+        "edge",
         "paving",
         "tile",
-        "cart",
+        "boards",
+        "sign",
         "brass",
+        "ivory",
+        "lamp",
+        "cart",
         "bark",
         "terracotta",
-        "lamp",
         "shade",
         "holly",
         "leaf",
@@ -90,7 +96,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 4192,
+      "triangles": 6680,
       "roles": [
         "concrete"
       ]

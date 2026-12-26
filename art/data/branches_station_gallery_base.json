@@ -1,0 +1,78 @@
+{
+  "model": "branches_station_gallery_base",
+  "file": "mods/base/models/branches_station_gallery_base.glb",
+  "bytes": 803656,
+  "blender": "5.3.1",
+  "built": "2026-12-26",
+  "build_seconds": 0.16,
+  "triangles": 14736,
+  "size_m": [
+    169.58,
+    120.0,
+    20.19
+  ],
+  "roles": [
+    "boards",
+    "brass",
+    "clear",
+    "green",
+    "lamp",
+    "oak",
+    "plaster",
+    "shadow",
+    "silver",
+    "sky",
+    "slate",
+    "soffit",
+    "stone",
+    "tile",
+    "tint",
+    "vein",
+    "walnut",
+    "wash"
+  ],
+  "notes": "Long galleries, paired lift lobbies and 4 m entrances on the pond axis.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "WestGallery",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 13680,
+      "roles": [
+        "vein",
+        "green",
+        "brass",
+        "lamp",
+        "slate",
+        "soffit",
+        "stone",
+        "tile",
+        "walnut",
+        "oak",
+        "boards",
+        "wash",
+        "plaster"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1056,
+      "roles": [
+        "vein"
+      ]
+    }
+  ]
+}

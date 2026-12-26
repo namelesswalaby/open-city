@@ -46,7 +46,7 @@ def dock(s):
 
 if __name__ == "__main__":
     s = Fit("PlatformSeating")
-    for v in (-35,-10,9,30,61):
+    for v in (-35,-10,6,30,61):   # (6: clear of the north track's boarding strip)
         row(s,v)
     dock(s)
     s.save("branches_waiting","West 1. Twenty seats facing the track and three open trolley bays.",

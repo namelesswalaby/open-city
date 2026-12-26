@@ -2208,6 +2208,11 @@ func _ready() -> void:
 			shop_tool.name = "ShopHoursCheck"    # (the same path on both machines: the guest reports to it)
 			add_child(shop_tool)
 			shop_tool.run(self)
+		elif arg == "--west1":           # check, host and guest: Option C, West 1's through tracks, platforms, crossing (tools/west1.gd)
+			var west1_tool: Node = load("res://tools/west1.gd").new()
+			west1_tool.name = "West1Check"
+			add_child(west1_tool)
+			west1_tool.run(self)
 		elif arg == "--tall-lift":       # check, both halves (host and guest): item 797, the tall outdoor lift that comes when called (tools/tall_lift.gd)
 			var tall_lift_tool: Node = load("res://tools/tall_lift.gd").new()
 			tall_lift_tool.name = "TallLiftCheck"     # (the same path on both machines: the lift's shared run and the guest's reports)

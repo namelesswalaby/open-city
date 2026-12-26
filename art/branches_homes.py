@@ -338,7 +338,7 @@ def connection(s, side, end, floors=1):
         box(left,right,3.51,3.66,y+1.10,y+1.16,"brass")
 
 
-def gallery(school=False, tall=False):
+def gallery(school=False, tall=False, through=False):
     """Studies 09 and 10. The 10 m galleries turn into a 4.5 m link north and south."""
     s = Shell("WestGallery")
     box = s.box
@@ -352,9 +352,24 @@ def gallery(school=False, tall=False):
         # Foundation section A-A. The four strips below the station continue
         # through the hall to the underside of the 550 mm residential slab.
         for u in (65,84):
-            box(*span(u-.6,u+.6),-60,60,-15.24,-.68,"vein",True)
+            # West 1 (through): the trains pass each wall. The opening is in
+            # z = v - 0 of the West 1 frame, 8.88 m wide, from the station floor
+            # to 5.61 m over it, between green jambs under a green header.
+            opening = (10.56, 19.44) if through else None
+            head = -15.24+5.61
+            runs = [(-60, opening[0]), (opening[1], 60)] if opening else [(-60, 60)]
+            for v0,v1 in runs:
+                box(*span(u-.6,u+.6),v0,v1,-15.24,-.68,"vein",True)
+            if opening:
+                box(*span(u-.6,u+.6),*opening,head,-.68,"vein",True)
+                for v0,v1 in ((opening[0],opening[0]+.56),(opening[1]-.56,opening[1])):
+                    box(*span(u-.71,u+.71),v0,v1,-15.24,head,"green",True)
+                box(*span(u-.76,u+.76),10,20,head,head+1.18,"green",True)
+                box(*span(u-.79,u+.79),10,20,head+.12,head+.255,"brass")
+                box(*span(u-.21,u+.21),11.2,18.8,head-.08,head,"lamp")
             for y in (-14.5,-10.5,-6.5,-2.5):
-                box(*span(u-.606,u+.606),-59.99,59.99,y,y+.045,"slate")
+                for v0,v1 in (runs if y < head+1.2 else [(-59.99, 59.99)]):
+                    box(*span(u-.606,u+.606),max(v0,-59.99),min(v1,59.99),y,y+.045,"slate")
             for v in range(-50,60,10):
                 box(*span(u-.61,u+.61),v-.032,v+.032,-15.23,-.69,"slate")
         box(*span(43.36,84.6),-40,40,-.68,-.13,"soffit",True)
@@ -461,6 +476,8 @@ def gallery(school=False, tall=False):
             if not tall:
                 connection(s,side,end)
     name = "branches_school_gallery" if school else "branches_gallery"
+    if through:
+        name = "branches_station_gallery"
     s.save(name+("_base" if tall else ""),
            "Long galleries, paired lift lobbies and 4 m entrances on the pond axis.",
            (0,1,0),(202,148,14))

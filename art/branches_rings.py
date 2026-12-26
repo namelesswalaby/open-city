@@ -106,6 +106,7 @@ def gallery_ring(r, school=False):
 
 if __name__=="__main__":
     gallery(tall=True)
+    gallery(tall=True, through=True)
     cores()
     for ring in range(4):
         gallery_ring(ring)

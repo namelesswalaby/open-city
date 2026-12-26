@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "art/lib"))
 sys.path.insert(0, str(ROOT / "tools"))
 import oc_build as oc
+import strokes
 from check_earth import Land
 from oc_game import Build, bl
 
@@ -32,6 +33,7 @@ COLOURS = {
     "lamp": "#ffe7ac", "edge": "#edbb53", "soil": "#897254",
     "paving": "#e8d4ab", "cart": "#a87d59",
     "grass": "#9eb277", "bark": "#72513c", "terracotta": "#a86c49",
+    "sign": "#193638", "ivory": "#fff3d3", "boards": "#996542",
     "shade": "#315a45", "holly": "#43755a", "leaf": "#63905a",
     "bud": "#95b966", "sage": "#86a978", "liner": "#245969",
 }
@@ -88,12 +90,193 @@ def foundations(slab, site="W1"):
         x = u - 18
         top = grade(x, -10)
         slab(x-2, x+2, -70, 50, top-1.5, top, "concrete", True)
-        slab(x-.6, x+.6, -70, 50, top, 33.95, "concrete", True)
+        if site == "W1":
+            # Option C: the track bed passes through at z = v - 10.
+            gap = (MID-HALF-.26-10, MID+HALF+.26-10)
+            for z0, z1 in ((-70, gap[0]), (gap[1], 50)):
+                slab(x-.6, x+.6, z0, z1, top, 33.95, "concrete", True)
+            slab(x-.6, x+.6, *gap, top, 32.84, "concrete", True)
+        else:
+            slab(x-.6, x+.6, -70, 50, top, 33.95, "concrete", True)
         for y in range(6, 33, 4):
             if y > top:
                 slab(x-.606, x+.606, -69.99, 49.99, y, y+.045, "joint")
         for z in range(-60, 50, 10):
             slab(x-.61, x+.61, z-.032, z+.032, top+.01, 33.94, "joint")
+
+
+MID, HALF = 15.0, 3.32   # Option C: the middle of the two tracks in v, and half the bed
+PLATFORM = (-37.75, 42.25)   # 80 m, centred at u = 2.25
+LIFTS = (MID-12.0, MID+12.0)   # the crossing's stairs and elevators, in v
+UPPER = 39.35   # the crossing's walking surface
+
+
+def board(b, mats, rect, u, v, y, face, w, h, text, unit, ground="sign"):
+    """A hung board lettered on both faces. face "u": read walking along u; "v": along v."""
+    t = .07
+    if face == "u":
+        rect(u-t, u+t, v-w/2, v+w/2, y-h/2, y+h/2, ground)
+        rect(u-t-.004, u+t+.004, v-w/2, v+w/2, y-h/2, y-h/2+.07, "brass")
+        sides = [((u+t+.02-18, y, v-10), (0, -1)), ((u-t-.02-18, y, v-10), (0, 1))]
+    else:
+        rect(u-w/2, u+w/2, v-t, v+t, y-h/2, y+h/2, ground)
+        rect(u-w/2, u+w/2, v-t-.004, v+t+.004, y-h/2, y-h/2+.07, "brass")
+        sides = [((u-18, y, v+t+.02-10), (1, 0)), ((u-18, y, v-t-.02-10), (-1, 0))]
+    size = strokes.fit(text, w-.3, unit)
+    for at, right in sides:
+        strokes.paint(b, mats["ivory"], text, at, right, size, size*.9)
+
+
+def platforms(b, mats, rect):
+    a, c = PLATFORM
+    for k in (-1, 1):
+        def v(d):
+            return MID + k*d
+        def strip(d, e, u0, u1, y0, y1, role, solid=False):
+            rect(u0, u1, *sorted((v(d), v(e))), y0, y1, role, solid)
+        strip(HALF, 9.74, a, c, FLOOR, FLOOR+.005, "paving")
+        strip(HALF, HALF+.06, a, c, FLOOR+.012, FLOOR+.015, "cap")
+        strip(HALF+.06, HALF+.54, a, c, FLOOR+.008, FLOOR+.013, "edge")
+        strip(9.66, 9.74, a, c, FLOOR+.008, FLOOR+.012, "green")
+        for i in range(int((c-a)*2)):
+            u = a + .25 + i*.5
+            strip(HALF+.1, HALF+.5, u-.02, u+.02, FLOOR+.013, FLOOR+.017, "tile")
+        for i in range(1, int((c-a)/2)):
+            strip(HALF+.6, 9.6, a+i*2-.008, a+i*2+.008, FLOOR+.006, FLOOR+.007, "joint")
+        for d in (4, 6, 8):
+            strip(d-.008, d+.008, a, c, FLOOR+.006, FLOOR+.007, "joint")
+        # A rail keeps people off the bed past each end of the platform.
+        for u0, u1 in ((-84.6, a), (c, 84.6)):
+            for y in (34.95, 35.4):
+                strip(3.5, 3.6, u0, u1, y, y+.07, "green", True)
+            n = int((u1-u0)//2.4)+1
+            for i in range(n+1):
+                u = u0 + (u1-u0-.09)*i/n
+                strip(3.505, 3.595, u, u+.09, FLOOR, 35.4, "green", True)
+        for u in (-27, -7, 12):
+            for end in (-1.5, 1.5):
+                strip(8.7, 9.3, u+end-.07, u+end+.07, FLOOR, 34.84, "green", True)
+            for i in (-1, 0, 1):
+                strip(9+i*.2-.09, 9+i*.2+.09, u-1.9, u+1.9, 34.84, 34.93, "boards", True)
+            for i in (0, 1):
+                strip(9.24, 9.33, u-1.9, u+1.9, 35.03+i*.22, 35.22+i*.22, "boards", True)
+        name = "1  DOWNTOWN" if k < 0 else "2  CIVIC CAMPUS"
+        for u in (-31, -10, 9):
+            board(b, mats, rect, u, v(6.25), 37.63, "u", 4.6, .91, name, .075)
+            for end in (-1.7, 1.7):
+                rect(u-.035, u+.035, v(6.25)+end-.035, v(6.25)+end+.035, 38.08, 47.19, "green")
+        board(b, mats, rect, -20, v(6.25), 37.63, "u", 4.6, .7, "LAKE LINE OPENING SOON", .05)
+        for end in (-1.7, 1.7):
+            rect(-20.035, -19.965, v(6.25)+end-.035, v(6.25)+end+.035, 37.98, 47.19, "green")
+        for u in (-32, -12, 8, 31):
+            for d in (6.2, 9.6):
+                # The crossing passes through this run at u = 30.
+                if u == 31:
+                    continue
+                strip(d-.18, d+.18, u-7.5, u+7.5, 40.12, 40.37, "green")
+                strip(d-.135, d+.135, u-7.42, u+7.42, 40.065, 40.12, "lamp")
+                for end in (-6, 6):
+                    rect(u+end-.025, u+end+.025, v(d)-.025, v(d)+.025, 40.37, 47.19, "steel")
+        for u in (-20, 0, 18):
+            for side in (-1, 1):
+                x = u + side*.41
+                rect(x-.025, x+.025, v(10.15)-.345, v(10.15)+.345, 35.5, 36.82, "sign")
+                rect(x-.03, x+.03, v(10.15)-.345, v(10.15)+.345, 35.74, 35.8, "brass")
+                strokes.paint(b, mats["ivory"], "W1", (u+side*.45-18, 36.3, v(10.15)-10),
+                              (0, -side), .055, .045)
+    board(b, mats, rect, 35, .2, 37.8, "v", 5.0, .8, "EXIT  LAKE WALK", .075)
+    board(b, mats, rect, 35, 29.9, 37.8, "v", 5.6, .8, "LAKE WALK - USE CROSSING", .055)
+    for u, v_ in ((35, .2), (35, 29.9)):
+        for end in (-2.0, 2.0):
+            rect(u+end-.035, u+end+.035, v_-.035, v_+.035, 38.2, 47.19, "green")
+
+
+def crossing(b, mats, rect, shape):
+    """Stairs and an elevator on each platform, joined above the trains."""
+    n, s = LIFTS
+    rect(28, 32, n+1.55, s-1.55, 38.6, UPPER-.04, "green", True)
+    rect(28, 32, n+1.55, s-1.55, UPPER-.04, UPPER, "stone", True)
+    for u in (28.06, 31.94):
+        for y, h, role in ((39.95, .08, "green"), (40.45, .1, "brass")):
+            rect(u-.06, u+.06, n+1.55, s-1.55, y, y+h, role, True)
+        v = n+1.6
+        while v < s-1.55:
+            rect(u-.03, u+.03, v-.03, v+.03, UPPER, 40.45, "green")
+            v += .7
+    for u, face in ((27.9, (0, 1)), (32.1, (0, -1))):
+        rect(u-.06, u+.06, MID-4.75, MID+4.75, 38.66, 39.3, "sign")
+        strokes.paint(b, mats["ivory"], "THE BRANCHES  WEST 1", (u+(-.08 if u < 30 else .08)-18, 38.98, MID-10),
+                      face, .068, .06)
+    for u in (29, 31):
+        rect(u-.12, u+.12, n+1.8, s-1.8, 38.55, 38.6, "lamp")
+    for v in LIFTS:
+        outer = v-MID > 0 and 1 or -1
+        # The landing.
+        rect(28, 32, v-1.55, v+1.55, 38.6, UPPER, "stone", True)
+        rect(28, 32, v+outer*1.49-.06, v+outer*1.49+.06, 40.45, 40.55, "brass", True)
+        rect(28, 32, v+outer*1.49-.04, v+outer*1.49+.04, UPPER, 40.45, "green", True)
+        # One smooth ramp to walk on; the treads are only drawn.
+        corners = [(20.5, v-1.4), (28, v-1.4), (28, v+1.4), (20.5, v+1.4)]
+        heights = [FLOOR, UPPER, UPPER, FLOOR]
+        b.slab([(u-18, w-10) for u, w in corners], 0, 0, mats["stone"], solid=True, seen=False,
+               top_y=heights, bottom_y=[y-.3 for y in heights])
+        for j in range(30):
+            u = 20.5+j*.25
+            y = FLOOR+(j+1)/6
+            rect(u, u+.25, v-1.4, v+1.4, y-.3, y-.06, "stone")
+            rect(u, u+.045, v-1.4, v+1.4, y-.06, y-.044, "brass")
+        for side in (-1, 1):
+            w = v+side*1.46
+            for rise, high, role in ((-.1, .35, "green"), (1.0, .1, "brass")):
+                b.beam((20.5-18, FLOOR+rise, w-10), (28-18, UPPER+rise, w-10), .13, high, mats[role], solid=True)
+            for i in range(11):
+                u = 20.5+i*.75
+                y = FLOOR+i*.5
+                rect(u-.04, u+.04, w-.04, w+.04, y, y+1.0, "green")
+        # The elevator's shaft. The car and its doors are the block's own.
+        for w in (v-1.45, v+1.45):
+            rect(32, 35.5, w-.06, w+.06, FLOOR, 36.0, "tile", True)
+            b.hit((33.75-18, (36+42.85)/2, w-10), (3.5, 6.85, .12))
+            for y in (38.45, 39.35, 41.75):
+                rect(32, 35.5, w-.07, w+.07, y-.09, y+.09, "green")
+        rect(35.38, 35.5, v-1.51, v+1.51, FLOOR, 36.0, "tile", True)
+        b.hit((35.44-18, (36+42.85)/2, v-10), (.12, 6.85, 3.02))
+        for u in (32.08, 35.42):
+            for w in (v-1.45, v+1.45):
+                rect(u-.08, u+.08, w-.08, w+.08, FLOOR, 42.85, "green", True)
+        for u0, u1 in ((v-1.45, v-.62), (v+.62, v+1.45)):
+            rect(32, 32.1, u0, u1, FLOOR, 36.65, "tile", True)
+            rect(32, 32.1, u0, u1, UPPER, 41.65, "tile", True)
+        rect(32, 32.1, v-1.45, v+1.45, 36.65, UPPER-.12, "green", True)
+        rect(32, 32.1, v-1.45, v+1.45, 41.65, 42.85, "green", True)
+        rect(32, 32.53, v-.62, v+.62, UPPER-.12, UPPER, "brass", True)
+        rect(31.9, 35.6, v-1.6, v+1.6, 42.85, 43.15, "green", True)
+        for y in (FLOOR+2.5, UPPER+2.45):
+            rect(31.96, 32.0, v-.55, v+.55, y, y+.12, "lamp")
+        board(b, mats, rect, 31.9, v, 37.3, "u", 2.6, .5, "ELEVATOR", .06)
+
+
+def cafe(b, mats, rect, line):
+    """Overlook Coffee behind the south platform. The counter itself is its own model."""
+    u, v = 6.5, 28.65
+    b.hit((u-18, FLOOR+.52, v-10), (3.66, 1.04, .95))
+    rect(u-3, u+3, v-1.45, v+1.35, FLOOR+.002, FLOOR+.012, "boards")
+    for x in (u-2.55, u+2.55):
+        rect(x-.07, x+.07, v+.95, v+1.09, FLOOR, 37.55, "green", True)
+    rect(u-2.9, u+2.9, v-.75, v+1.2, 37.55, 37.75, "green", True)
+    rect(u-2.7, u+2.7, v-.6, v+1.05, 37.5, 37.55, "lamp")
+    rect(u-2.9, u+2.9, v-.87, v-.75, 37.45, 38.15, "sign")
+    rect(u-2.9, u+2.9, v-.89, v-.75, 37.45, 37.52, "lamp")
+    strokes.paint(b, mats["ivory"], "OVERLOOK COFFEE", (u-18, 37.84, v-.9-10), (-1, 0), .058, .052)
+    board(b, mats, rect, u-1.9, v-.55, 37.05, "v", 1.3, .42, "ORDER", .045)
+    board(b, mats, rect, u+1.9, v-.55, 37.05, "v", 1.3, .42, "PICK UP", .04)
+
+
+def menu(b, mats, rect):
+    """The counter's blank board, lettered on the side the platform reads."""
+    rect(5.72, 7.28, 28.815, 28.842, 36.29, 36.97, "sign")
+    for i, text in enumerate(("DRIP COFFEE  $2", "CAFE LATTE  $4", "CIDER DONUT  $2")):
+        strokes.paint(b, mats["ivory"], text, (6.5-18, 36.82-i*.2, 28.808-10), (-1, 0), .017, .016)
 
 
 def station(b, mats, slab):
@@ -108,68 +291,34 @@ def station(b, mats, slab):
     def line(a, c, w, h, y, role, solid=False):
         b.beam((a[0]-18, y, a[1]-10), (c[0]-18, y, c[1]-10), w, h, mats[role], solid=solid)
 
-    # Sheet 02 cuts the hall just beyond the walls. Continue only the platform,
-    # track and approaches past the cut so the angled ends in 35B remain intact.
+    # Option C (2026-12-26): two through tracks run along u across the hall, at
+    # v = 13.2 and 16.8, between opposing platforms. Rail heads stay one metre
+    # below the boarding surface. The old reversing track is floored over.
     north = -82.161
-    shape([(-84.6, -60), (-84.6, 60), (18, 60), (18, 84), (bed, 84),
-           (bed, -66.568), (edge, -65.873), (edge, north), (18, north), (18, -60)],
-          33.95, FLOOR, "stone", True)
-    shape([(edge, north), (edge, 84), (45, 84), (45, 60), (84.6, 60), (84.6, -60),
-           (65, -60), (65, north)], 33.95, FLOOR, "stone", True)
-
-    # Recessed track and solid end stop. Rail heads are one metre below the sill.
-    shape([(bed-.3, -66.62), (bed-.3, 84), (edge+.3, 84), (edge+.3, -65.82)],
-          32.84, 33.19, "bed", True)
-    for a in (bed-.3, edge):
-        rect(a, a+.3, -66.14, 84, 33.19, 33.95, "concrete", True)
-    rect(bed, edge, -66.65, -65.78, 33.19, 33.95, "concrete", True)
-    rect(bed-.25, edge+.25, -66.75, -65.72, 33.95, 34.8, "green", True)
-    rect(bed-.25, edge+.25, -65.72, -65.69, 34.55, 34.69, "edge")
-    for i in range(240):
-        v = (i+.5)*.625 - 66
-        rect(centre-1.14, centre+1.14, v-.115, v+.115, 33.19, 33.253, "sleeper")
-    for u in (centre-.72, centre+.72):
-        rect(u-.082, u+.082, -66.14, 84, 33.19, 33.35, "steel", True)
-
-    # Flush floor finishes sit on one walking surface. The back of the platform
-    # pulls in at each lift core. Leave the spur open through its back border.
-    outline = [(edge,-50.652), (40.5,-48.306), (40.5,-43), (back,-43), (back,43),
-               (40.5,43), (40.5,55), (back,55), (back,73.725), (edge,71.109)]
-    shape(outline[::-1], FLOOR, FLOOR+.005, "paving")
-    for a, c in zip(outline, outline[1:]):
-        if a[0] == c[0]:
-            # Keep the entire border inside the recess. The outside edge is
-            # exactly 500 mm from the face of each core.
-            spans = [(-43, -27), (-23, 43)] if a == (back, -43) else [(a[1], c[1])]
-            for v0, v1 in spans:
-                rect(a[0]-.15, a[0], v0, v1, FLOOR+.007, FLOOR+.011, "green")
-        else:
-            line(a, c, .15, .004, FLOOR+.009, "green")
-    # Floor joints follow the support grid. Keep the track itself clear.
-    for u in (-65, -43, -20, 0, 18, 43, 65):
-        rect(u-.055, u+.055, -60, 60, FLOOR, FLOOR+.002, "joint")
-    for v in range(-50, 60, 10):
-        for a, c in [(-84.6, bed), (back+.1, 84.6)]:
-            rect(a, c, v-.042, v+.042, FLOOR, FLOOR+.002, "joint")
-    for v in range(-50, 74):
-        u0 = max(edge, back + (v-73.725)/.172)
-        u1 = min(40.5 if -51 <= v <= -43 or 43 <= v <= 55 else back,
-                 edge + (v+50.652)/.172)
-        if u0 < u1:
-            rect(u0, u1, v-.012, v+.012, FLOOR+.005, FLOOR+.007, "joint")
-    for i in range(1, 14):
-        u = edge+i
-        rect(u-.012, u+.012, -50.652+i*.172, 71.109+i*.172,
-             FLOOR+.005, FLOOR+.007, "joint")
-    rect(bed-.24, bed, -65.72, 84, FLOOR, FLOOR+.008, "green")
-    rect(edge-.002, edge, -50.65, 71.11, 33.95, 34.19, "green")
-    for a, c, role in [(0,.28,"green"), (.32,.53,"edge"), (.59,.63,"green")]:
-        rect(edge+a, edge+c, -50.53, 71.10, FLOOR+.007, FLOOR+.012, role)
-    for i in range(243):
-        v = i*.5 - 50.5
-        rect(edge+.04, edge+.24, v+.04, v+.46, FLOOR+.012, FLOOR+.017, "tile")
-    for a, c in [(-65.72,-50.65), (71.11,84)]:
-        rect(edge, edge+.24, a, c, FLOOR, FLOOR+.006, "green")
+    lo, hi = MID-HALF, MID+HALF
+    shape([(-84.6,-60), (-84.6,lo), (84.6,lo), (84.6,-60), (65,-60), (65,north),
+           (18,north), (18,-60)][::-1], 33.95, FLOOR, "stone", True)
+    shape([(-84.6,hi), (-84.6,60), (18,60), (18,84), (45,84), (45,60), (84.6,60),
+           (84.6,hi)][::-1], 33.95, FLOOR, "stone", True)
+    # The recessed bed, its two side walls and the rails.
+    rect(-84.6, 84.6, lo-.26, hi+.26, 32.84, 33.19, "bed", True)
+    for a in (lo-.26, hi):
+        rect(-84.6, 84.6, a, a+.26, 33.19, 33.95, "green", True)
+    for track in (MID-1.8, MID+1.8):
+        for i in range(270):
+            u = -84.6 + (i+.5)*(169.2/270)
+            rect(u-.115, u+.115, track-1.23, track+1.23, 33.19, 33.253, "sleeper")
+        for v in (track-.72, track+.72):
+            rect(-84.6, 84.6, v-.082, v+.082, 33.19, 33.35, "steel", True)
+    # Until the Lake Line runs, a low gate closes each mouth of the bed, so
+    # nobody walks out of the hall into the air. Take these out with the line.
+    for u in (-84.6, 84.45):
+        rect(u, u+.15, lo, hi, 33.19, 35.2, "green", True)
+        rect(u-.005, u+.155, lo, hi, 34.95, 35.05, "edge")
+    platforms(b, mats, rect)
+    crossing(b, mats, rect, shape)
+    cafe(b, mats, rect, line)
+    menu(b, mats, rect)
 
     # The stair and lift cores now rise from this floor in branches_homes.
 
@@ -458,6 +607,10 @@ def build(site="W1"):
     for u in (-43,-20,0,18,43):
         x = river*u-18
         for z in range(-50, 31, 10):
+            # Option C: the six posts beside the tracks stand 5.15 m further out.
+            moved = site == "W1" and u in (-20, 0, 18) and z in (0, 10)
+            if moved:
+                z = 4.85-10 if z == 0 else 25.15-10
             def square(width, bottom, top, role, solid=False):
                 r = width/2
                 slab(x-r, x+r, z-r, z+r, bottom, top, role, solid)
@@ -468,13 +621,16 @@ def build(site="W1"):
                                     (35.10, 44.97, "stone"), (44.97, 45.05, "brass"),
                                     (45.05, 45.99, "green")]:
                 square(.72, low, high, role)
+            if moved:
+                # Off the beam grid: carry the post on up to the soffit.
+                square(.72, 45.99, 47.19, "green", True)
             for side in [-1, 1]:
                 slab(x-.132, x+.132, z+side*.36-.005, z+side*.36+.005, 35.1, 44.97, "tile")
                 slab(x+side*.36-.005, x+side*.36+.005, z-.132, z+.132, 35.1, 44.97, "tile")
 
     garden(b, mats, slab,544+int(site[1])-1+(4 if river<0 else 0))
     name = "branches_"+site.lower()
-    notes = ("West 1. Reversing track +33.35, platform +34.35 and walk to the lake. " if site=="W1"
+    notes = ("West 1. Two through tracks +33.35, platforms +34.35, crossing and walk to the lake. " if site=="W1"
              else site+". Study 35 footings and lower hall +34.35 m. ")
     record = oc.export(name, [b.seen, b.solid],notes=notes+"Garden +49.59, pond +49.50 m.")
     b.solid.obj.hide_render = True
