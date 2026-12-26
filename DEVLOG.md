@@ -91506,6 +91506,37 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 - `oxgate_st_33_80`'s two drives still have no ground under them in the walk.
 - `tools/sweep.json` has no entry for `--troll-undo=host`.
 
+## Windows 807 (2026-12-26 01:32): Oxgate measured by day and wet night, and the player zip made again from main
+
+*Written by Claude, on the PC.*
+
+**What changed.** Nothing in the game. Measurements and a fresh zip from main at b8c3cfd58 (0.1.1055), in `.test/build/pack_final/OpenCity-windows.zip`, 1,343 MB.
+
+**Verified.**
+- Frame cost at five Oxgate cameras, day and wet night, each read twice in one window: OXGATECOST: PASS (10 views, 2 times) (run 558b198efc)
+- The zip unpacked into an empty folder and its own program run: a host alone, then a host and a guest on `base:city`, then on `base:region`: PACK_COLD: PASS (run 9b97e550a9)
+- Read: `tools/pack.ps1 -Zip` ran its own start check on the copy with no errors.
+
+**Not verified.**
+- The cameras stand still with traffic, walkers and police switched off, at the tool's own window size, not 1080p. This is not the cost of play, and there is no number from before today's landings to compare.
+- No guest was walked through the districts: no tool does it. The region host and guest above load it and agree, no more.
+- The five missing Oxgate checks are still not in `tools/sweep.json`: this session is refused edits to that file.
+- Sherry's `port/oxgate-painted-models` was not landed: it arrived during the run, reports no checks of its own, and needs district walks and a before and after frame cost.
+
+**Frame cost per camera.** From the measuring run's log, over both reads: the middle frame and the draw calls.
+
+| camera | day | wet night |
+|---|---|---|
+| cereal works (street) | 2.1 to 2.4 ms, 168 to 174 calls | 2.1 to 2.2 ms, 86 to 110 calls |
+| north side (street) | 2.3 to 2.7 ms, 422 to 432 calls | 2.2 to 2.5 ms, 222 to 224 calls |
+| river flats (25 m up) | 1.9 to 2.1 ms, 40 to 42 calls | 1.9 to 2.5 ms, 38 to 45 calls |
+| east side (street) | 2.0 to 2.2 ms, 97 to 103 calls | 2.0 to 2.6 ms, 44 to 47 calls |
+| south side (25 m up) | 2.6 to 2.8 ms, 317 to 330 calls | 2.0 to 2.6 ms, 42 calls |
+
+**Backlog.**
+- `oxgate_st_33_80`'s two drives have no ground under them in the streets walk.
+- `port/oxgate-painted-models`; the `sweep.json` entries; a guest walk through Oxgate.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
