@@ -1,0 +1,53 @@
+{
+  "_about": "Wendwater's works bus (docs/towns/nw_lore_cast_festival.md, section 3): placed on Wend County's map (tools/make_region.py, bus_lines) with its stops, Tolvermill's shelter and the laboratories' gate. The three shifts leave Tolvermill at 5:40, 13:40 and 21:40, and the shift before comes home at 6:25, 14:25 and 22:25.",
+  "name": "Works bus",
+  "placed": true,
+  "ways": true,
+  "vehicle": "base:bus",
+  "calls": [
+    {
+      "stop": 0,
+      "at": 5.583,
+      "leaves": 5.6667
+    },
+    {
+      "stop": 0,
+      "at": 6.4167
+    },
+    {
+      "stop": 0,
+      "at": 13.583,
+      "leaves": 13.6667
+    },
+    {
+      "stop": 0,
+      "at": 14.4167
+    },
+    {
+      "stop": 0,
+      "at": 21.583,
+      "leaves": 21.6667
+    },
+    {
+      "stop": 0,
+      "at": 22.4167
+    }
+  ],
+  "dwell": 5.0,
+  "wait_most": 12.0,
+  "waiting": [
+    2,
+    4
+  ],
+  "riding": [
+    1,
+    3
+  ],
+  "off_after": [
+    1,
+    1
+  ],
+  "driverless": true,
+  "color": "#1f8a8a",
+  "sign": "WENDWATER WORKS"
+}

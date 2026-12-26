@@ -3592,6 +3592,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()] + make_oxgate_college.ways(),
         "lines": [line, q_line] + mega_lines,
+        "bus_lines": [{"id": "wendwater_works", "line": "base:works_line", "stops": make_nw_tolvermill.WORKS_STOPS}],
         "cells": HAND_CELLS + make_oxgate_works_west.cells() + make_oxgate_cereal.cells() + make_oxgate_south.cells() + make_oxgate_lakeside.cells() + (make_oxgate_river.cells() + make_oxgate_park.cells() if river else []) + (make_oxgate_arm.cells() if arm else []) + (make_oxgate_arm_bridges.cells() if arm and make_oxgate_arm_bridges.IN_THE_MAP else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + make_oxgate_quad.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_nw_tolvermill.cells() + make_nw_outcroppings.cells() + make_nw_river_and_rural.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_highway.cells() + make_oxgate_north.cells() + make_oxgate_main.cells() + make_oxgate_college.cells() + make_oxgate_east.cells() + make_oxgate_streets.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),

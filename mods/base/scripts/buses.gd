@@ -22,6 +22,12 @@ extends Node
 ##       "headway": 600,        seconds between buses at a stop: it keeps out (a round's time) / headway buses, at least
 ##       "cruise": 8.0,         one, at most "most"; a round's time is its length at "cruise" m/s and "dwell" at each stop.
 ##       "most": 4              Without a headway, the rule base:buses says how many.
+## A line in the country, with a timetable (Wend County's works bus: mods/base/buses/works_line.json, tools/nw_festival.gd):
+##       "ways": true,          it may drive the map's own roads (core/ways.gd) too, and turn round where one ends
+##       "calls": [ {"stop": 0, "at": 5.583, "leaves": 5.667}, {"stop": 0, "at": 6.417} ]
+##                              the hours (on the game's clock) a bus comes to a stop, the first of its stops being 0, and
+##                              the hour it leaves, never sooner. With calls it has no headway: a bus is sent out for each
+##                              call a player is near enough to see, and drives its whole round while somebody is near it.
 ## The stops are found from the map (city.street_things, the same on every machine): a shelter
 ## stands on the kerb of a street, and the bus stops in the lane beside it, the street driven the
 ## way that has the shelter on its right (traffic keeps right). Shelters too near a junction for a
@@ -68,6 +74,7 @@ var _break_reboard := OS.get_cmdline_user_args().has("--bus-break=reboard")   # 
 var _break_slowmap := OS.get_cmdline_user_args().has("--busdoor-break=slowmap")   # made fault: an empty map_routes() answer not kept, as before item 462 (tools/busdoor.gd's B6 must FAIL)
 var _break_order := OS.get_cmdline_user_args().has("--bus-break=order")   # made fault: a map's stops served nearest first, not in its order (item 798: tools/bus_street.gd must FAIL)
 var _break_hours := OS.get_cmdline_user_args().has("--bus-break=hours")   # made fault: a route's hours not kept (item 798: tools/bus_street.gd must FAIL)
+var _break_early := OS.get_cmdline_user_args().has("--break=early")   # made fault: a timetable's bus does not wait for its hour (tools/nw_festival.gd must FAIL)
 var _break_twice :=OS.get_cmdline_user_args().has("--bus-break=twice")   # made fault: those called to a door left among the traffic's walkers too, as before item 260 (tools/weathers_people.gd's P2b must FAIL)
 var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
 var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
@@ -160,6 +167,8 @@ func wanted(r: Dictionary, rule: int, hour: float) -> int:
 	var def: Dictionary = r["def"]
 	if rule <= 0 or (not in_hours(def, hour) and not _break_hours):
 		return 0
+	if def.has("calls"):
+		return 99                    # (as many as are on the road: _call sends each out)
 	if not def.has("headway"):
 		return rule
 	var round_secs: float = float(r["length"]) / float(def.get("cruise", 8.0)) + (r["stops"] as Array).size() * float(def.get("dwell", 5.0))
@@ -242,7 +251,7 @@ func _placed_route(city: Node, ambient: Node, id: String, r: Dictionary, vid: St
 	for p in r["stops"]:
 		var at := Vector3(float(p[0]), 0.0, float(p[1]))
 		at.y = city.height(at.x, at.z)
-		var leg := _kerb_leg(city, ambient, at)
+		var leg := _kerb_leg(city, ambient, at, bool(r.get("ways", false)))
 		if leg.is_empty():
 			print("BUSES route %s: no street beside the stop at %s" % [id, str(p)])
 			return {}
@@ -256,7 +265,7 @@ func _placed_route(city: Node, ambient: Node, id: String, r: Dictionary, vid: St
 	var legs: Array = []
 	for i in order.size():
 		var j := (i + 1) % order.size()
-		var way := _streets(city, order[i]["a"], order[i]["b"], order[j]["a"], order[j]["b"])
+		var way := _streets(city, order[i]["a"], order[i]["b"], order[j]["a"], order[j]["b"], bool(r.get("ways", false)))
 		if way.is_empty():
 			print("BUSES route %s: no way from stop %d to stop %d" % [id, i + 1, j + 1])
 			return {}
@@ -275,14 +284,14 @@ func _placed_route(city: Node, ambient: Node, id: String, r: Dictionary, vid: St
 
 ## The street a shelter at `at` is the stop of: {a, b, along, at}, driven from a to b with the
 ## shelter on its right, or {} (none near, or too near a junction).
-func _kerb_leg(city: Node, ambient: Node, at: Vector3) -> Dictionary:
+func _kerb_leg(city: Node, ambient: Node, at: Vector3, ways: bool = false) -> Dictionary:
 	var best := {}
 	var nearest := INF
 	for seg in city.road_segments_near([at], 160.0):
 		for pair in [[seg[0], seg[1]], [seg[1], seg[0]]]:
 			var a: Vector2i = pair[0]
 			var b: Vector2i = pair[1]
-			if not city.roads.get(a, []).has(b) or city.way_of(a, b) != null or city.road_broken(a, b):      # (item 268: no stop on a broken street)
+			if not city.roads.get(a, []).has(b) or (city.way_of(a, b) != null and not ways) or city.road_broken(a, b):      # (item 268: no stop on a broken street)
 				continue
 			var from: Vector3 = city.corner_pos(a)
 			var flat: Vector3 = (city.corner_pos(b) - from) * Vector3(1, 0, 1)
@@ -301,7 +310,7 @@ func _kerb_leg(city: Node, ambient: Node, at: Vector3) -> Dictionary:
 
 ## The junctions from the street a0 > b0 to the street a1 > b1, both included, by the fewest
 ## streets and never turning back: [a0, b0, ..., a1, b1], or [] if there is no such way near.
-func _streets(city: Node, a0: Vector2i, b0: Vector2i, a1: Vector2i, b1: Vector2i) -> Array:
+func _streets(city: Node, a0: Vector2i, b0: Vector2i, a1: Vector2i, b1: Vector2i, ways: bool = false) -> Array:
 	var start := [a0, b0]
 	var came: Dictionary = {start: null}
 	var queue: Array = [start]
@@ -320,7 +329,7 @@ func _streets(city: Node, a0: Vector2i, b0: Vector2i, a1: Vector2i, b1: Vector2i
 				cur = prev
 			return out
 		for nx: Vector2i in city.roads.get(s[1], []):
-			if nx == s[0] or city.way_of(s[1], nx) != null or city.road_broken(s[1], nx):      # (item 268: never along a broken street, the metro cut in it)
+			if (nx == s[0] and not (ways and (city.roads.get(s[1], []) as Array).size() == 1)) or (city.way_of(s[1], nx) != null and not ways) or city.road_broken(s[1], nx):      # (item 268: never along a broken street, the metro cut in it)
 				continue
 			var st := [s[1], nx]
 			if not came.has(st):
@@ -431,6 +440,8 @@ func _keep(main: Node, ambient: Node) -> void:
 		var count_here: int = buses.filter(func(o): return is_same(o["route"], c["route"]) and ambient.cars.has(o)).size()
 		var wanted_off: bool = d > ambient._r("bus_gone") and (ambient._in_view(main, v.global_position) == INF or d > float(ambient.reach["gone_seen"])) or (count_here > wanted(c["route"], rule, hour) and not c.get("kept", false))
 		# Item 291: never while a player can see it (it drives on until nobody does); no ground under it, at once.
+		if c.get("due", false):
+			wanted_off = false             # a timetable's bus on its way to its call
 		if wanted_off and not ambient.view_old and ambient._in_view(main, v.global_position) < INF:
 			wanted_off = false
 		if wanted_off or not city.is_loaded(city.cell_of(v.global_position)):
@@ -438,26 +449,87 @@ func _keep(main: Node, ambient: Node) -> void:
 	if anchors.is_empty():
 		return
 	for r in routes:
+		if (r["def"] as Dictionary).has("calls"):
+			_call(main, ambient, r, rule, hour, anchors)
+			continue
 		var awake: int = buses.filter(func(o): return is_same(o["route"], r) and ambient.cars.has(o)).size()
 		if awake < wanted(r, rule, hour):
 			_send_out(main, ambient, r, anchors)
+
+
+const CALL_FROM := [70.0, 520.0]   # how far up the road from its stop a timetable's bus is put on, m
+const CALL_PACE := 9.0             # m/s it is reckoned to come at, with CALL_SPARE seconds in hand
+const CALL_SPARE := 6.0
+const CALL_SEEN := 300.0           # past this many metres from every player it may be put on in sight, if there is nowhere else
+
+## A timetable's bus: when a call is due and a player is near its stop, one bus is put on the road short of
+## it, out of sight, as far off as there is time for. One a call; none once the hour has come (it would be late).
+func _call(main: Node, ambient: Node, r: Dictionary, rule: int, hour: float, anchors: Array) -> void:
+	var minutes := float(Rules.get_value("base:day_length", 60.0))
+	if rule <= 0 or minutes <= 0.0:
+		return                       # (a clock that stands: no hour comes)
+	var calls: Array = r["def"]["calls"]
+	for n in calls.size():
+		var due: float = fposmod(float(calls[n]["at"]) - hour, 24.0) * minutes * 60.0 / 24.0      # seconds of play until then
+		var sent := "%d:%d" % [int(Net.shared.get("day", 0)), n]
+		if due <= 0.0 or due > CALL_FROM[1] / CALL_PACE + CALL_SPARE or r.get("sent", "") == sent:
+			continue
+		var stop: Dictionary = r["stops"][int(calls[n].get("stop", 0))]
+		if ambient._nearest(stop["at"], anchors) > ambient._r("bus_far"):
+			continue
+		var path: Array = r["path"]
+		var tries: Array = []
+		var back: float = float(stop["along"])
+		for i in path.size():
+			var leg: int = posmod(int(stop["leg"]) - 1 - i, path.size())
+			var long: float = main.city.corner_flat(path[leg]).distance_to(main.city.corner_flat(path[(leg + 1) % path.size()]))
+			for share: float in [0.8, 0.5, 0.2]:
+				var off: float = back + long * (1.0 - share)
+				if off >= CALL_FROM[0] and off <= CALL_FROM[1] and off / CALL_PACE + CALL_SPARE >= due and off / CALL_PACE <= due + CALL_SPARE:
+					tries.push_front([leg, share])
+			back += long
+			if back > CALL_FROM[1]:
+				break
+		var c := _send_out(main, ambient, r, anchors, -1, 0.3, tries) if not tries.is_empty() else {}
+		if not c.is_empty():
+			r["sent"] = sent
+			c["due"] = true              # (not taken away before it has been there)
+			c["stop_i"] = int(calls[n].get("stop", 0))
+			if calls[n].has("leaves"):
+				c["leaves"] = float(calls[n]["leaves"])
+
+
+## Is it still standing for its hour to leave?
+func _early(c: Dictionary) -> bool:
+	if not c.has("leaves"):
+		return false
+	var left := fposmod(float(c["leaves"]) - float(Rules.get_value("base:time_of_day", 13.0)), 24.0)
+	if left > 0.0 and left < 1.0 and not _break_early:
+		return true
+	c.erase("leaves")
+	return false
 
 
 ## (Item 373: its own far and gone in traffic/reach.json, bus_far and bus_gone, wider than the cars':
 ## a bus keeps to its route, and at the cars' 90 m it was seldom near enough to be put on at all.)
 ## A bus put on its route: on a street of it between the traffic's near and far reach of the
 ## players, out of their sight, already under way.
-func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: int = -1, along_share: float = 0.3) -> Dictionary:
+func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: int = -1, along_share: float = 0.3, only: Array = []) -> Dictionary:
 	var city: Node = main.city
 	var path: Array = r["path"]
 	var tries: Array = []
 	if leg >= 0:
 		tries = [leg]
+	elif not only.is_empty():
+		tries = only
 	else:
 		for i in path.size():
 			tries.append(i)
 		tries.shuffle()
-	for i in tries:
+	for one in tries:
+		var i: int = one[0] if one is Array else one
+		if one is Array:
+			along_share = one[1]
 		var a: Vector2i = path[i]
 		var b: Vector2i = path[(i + 1) % path.size()]
 		var from: Vector3 = city.corner_pos(a)
@@ -467,9 +539,9 @@ func _send_out(main: Node, ambient: Node, r: Dictionary, anchors: Array, leg: in
 		var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.08, spot.z)
 		if leg < 0:
 			var d: float = ambient._nearest(at, anchors)
-			if d < ambient._r("near") or d > ambient._r("bus_far") or not city.ground_ready(at) or not ambient._space_is_clear(at, 22.0) or ambient._cleared(at):
+			if d < ambient._r("near") or d > (ambient._r("bus_far") if only.is_empty() else INF) or not city.ground_ready(at) or not ambient._space_is_clear(at, 22.0) or ambient._cleared(at):
 				continue
-			if ambient._in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) < (ambient._r("seen_near") if ambient.view_old else INF):      # (item 291: only where nobody sees it)
+			if ambient._in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD) < (ambient._r("seen_near") if ambient.view_old else INF if only.is_empty() else CALL_SEEN):      # (item 291: only where nobody sees it)
 				continue
 		var node: Node = main.spawn_entity({"id": r["vehicle"], "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "transient": true, "color": str(r["def"].get("color", "#2f6d9e")), "sign": str(r["def"].get("sign", r["def"].get("name", ""))), "driverless": bool(r["def"].get("driverless", false))})
 		if node == null:
@@ -600,7 +672,7 @@ func _step(main: Node, ambient: Node, delta: float) -> void:
 				else:
 					_hand_back(ambient, npc)      # (did not make it: on foot again)
 		var most := float(r["def"].get("wait_most", 12.0))
-		if c["dwell_left"] <= 0.0 and (c["boarding"].is_empty() or float(c["open_for"]) > most):
+		if c["dwell_left"] <= 0.0 and not _early(c) and (c["boarding"].is_empty() or float(c["open_for"]) > most):
 			for npc in c["boarding"]:
 				if is_instance_valid(npc):
 					_hand_back(ambient, npc)
@@ -624,6 +696,7 @@ func _next_stop(c: Dictionary) -> void:
 func _open(main: Node, ambient: Node, c: Dictionary, s: Dictionary) -> void:
 	var v = c["node"]
 	v.doors_open = true
+	c.erase("due")
 	c["open"] = true
 	c["dwell_left"] = float(c["dwell"])
 	c["open_for"] = 0.0
