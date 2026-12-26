@@ -655,6 +655,42 @@ EAST_END_INNER = 20.0           # ...and no fill nearer East-West's middle line 
 EAST_END_KEEP = 16.0            # a ramp's place in the parallel lane this far or more along from East-West's places (check_ways.py J7: 20 m apart)
 
 
+def old_highway_junctions(ways):
+    """Turn the three skew northwest side roads towards a square crossing of the old highway.
+
+    Keep the shared places and the highway. On each side of a crossing, ease the
+    side road back onto its straight line over 200 m, before the next junction.
+    """
+    runs = {w["name"]: w["run"] for w in ways}
+    highway = {tuple(p[:2]) for p in runs["old_highway"]}
+
+    def approach(at, end, slope):
+        along = unit(sub(end, at))
+        across = right_of(along)
+        points = []
+        for n in range(1, 10):  # 22 m or more between places
+            t = n / 9
+            # Cubic offset: zero at both ends, with zero slope at the far end.
+            p = add(at, mul(add(along, mul(across, slope * (1 - t) ** 2)), 200 * t))
+            points.append([round(q, 1) for q in p])
+        return points
+
+    for name, slope in (("col_-2_1", 0.7), ("mill_town_link", 0.7), ("row_-6_1", -0.7)):
+        run = runs[name]
+        i, = (j for j, p in enumerate(run) if tuple(p[:2]) in highway)
+        at = run[i]
+        # Two intermediate places on either arm, then at least 20 m to the next untouched place.
+        other = {tuple(p[:2]) for w in ways if w["name"] != name for p in w["run"]}
+        for side in (-1, 1):
+            assert dist(at, run[i + 3 * side]) >= 220, (name, at)
+            for n in (1, 2):
+                p = run[i + n * side]
+                assert len(p) == 2 and dist(at, p) < 200 and tuple(p) not in other, (name, p)
+        before = approach(at, run[i - 3], slope)
+        after = approach(at, run[i + 3], slope)
+        run[i - 2:i + 3] = before[::-1] + [at] + after
+
+
 def lake_road_junctions(ways):
     """The two failed northeast crossings on the drive to the Branches.
 
@@ -3351,6 +3387,7 @@ def build():
         said.append("the east end's roundabouts at (%.0f, %.0f) and (%.0f, %.0f), %.0f m apart, %.1f and %.1f m up on their shelves" % (
             centres[0][0], centres[0][1], centres[1][0], centres[1][1], dist(centres[0], centres[1]), ring_y[0], ring_y[1]))
 
+    old_highway_junctions(out_ways)
     lake_road_junctions(out_ways)
     damhead_lake.shoulder(out_ways)
 
