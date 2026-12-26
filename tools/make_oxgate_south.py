@@ -296,7 +296,7 @@ def meet(p, q, by=0.05):
 
 
 def lots():
-    return [dict(zip(("street", "kind", "x", "z", "deg", "side", "wide", "deep", "back", "left", "room"), r))
+    return [dict(zip(("street", "kind", "x", "z", "deg", "side", "wide", "deep", "back", "left", "room", "drive_shift"), r))
             for r in json.load(open(os.path.join(HERE, "oxgate_south_lots.json"), encoding="utf-8"))["lots"]]
 
 
@@ -326,7 +326,7 @@ SQUARES = {k: t or "%s, Oxgate's south side" % next(sides(k)[q] for q in "snew" 
 PIECES["bottom_west"] = {k: PIECES["heron"].pop(k) for k in ((-74, 95), (-73, 95), (-73, 96), (-72, 95), (-72, 96), (-71, 96))}
 
 # The pieces on the map so far. Every square is drawn and checked each time, so none changes when its neighbours come; only these are written.
-ON_THE_MAP = ("bottom_east", "east", "west", "bottom_west",)
+ON_THE_MAP = ("bottom_east", "east", "west", "bottom_west", "heron", "fair")
 HERE_NOW = [k for k in SQUARES if any(k in PIECES[p] for p in ON_THE_MAP)]
 WAY_OF = {"oxgate_fair_oval": "fair", "oxgate_fair_lane": "fair", "oxgate_heron_lane": "heron", "oxgate_withy_lane": "heron", "oxgate_kiln_end": "west", "oxgate_bottom_street": "west"}
 
@@ -414,6 +414,9 @@ def build():
         off = 0.7 + rnd.uniform(0, spare)                   # the wall's distance from the lot's side away from the drive
         uc = off + (x1 - x0) / 2 if q["left"] else q["wide"] - off - (x1 - x0) / 2
         ud = q["wide"] - 2.4 if q["left"] else 2.4          # the drive's middle
+        # On the sloping side of Heron Lane leave room for the bank round a level
+        # house pad. Move the whole drive, including its gravel, cars and way out.
+        ud += q.get("drive_shift", 0.0)
         back = q["back"] if BREAK != "road" else -6.0
         # a lot that lies over two squares: all of it goes along the street until what stands on it is in one
         move = 0.0

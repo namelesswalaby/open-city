@@ -91427,6 +91427,28 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 **Backlog.**
 - `oxgate_st_33_80`: Drive451 and Drive452 reach the square's north edge and the walk finds nothing under them. Whether a car or a player drops there in play is not known.
 
+## Windows 803 (2026-12-25 23:47): Oxgate's south side gets its fairground and lanes
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1053
+
+**What changed.** Codex's `port/oxgate-south-side` (21e54a2b1). The last two pieces of the south side go on the map, the fairground with its oval track and Heron Lane: 46 more squares, 148 in all. Two Heron Lane drives move 6 m along the street to leave room for the bank round the house pad. `tools/map_sections.json` takes the squares that carry a lane.
+
+**Verified.**
+- The south side maker: OXGATE_SOUTH: PASS (0 faults) (run fbfae37f3e)
+- Counted: `python tools/make_region.py` run on the applied change left `region.json` as ported.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ee924f2c5b)
+- The south side walked and driven: OXGATE_SOUTH_WALK: PASS (148 squares, 394 buildings, 458 walks, 369 drives, 258 stretches of pavement, 15250 m of street, 0 failed) (run 0c0797d327)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run 2c05bfca57)
+- Looked at: Direct3D 12 day pictures in `.test/sections/oxgate_tour/south_side/`: the fairground and its track, Heron Lane's houses and drives.
+
+**Not verified.** No guest, no night or wet pictures, no frame-time measure, no made fault run this time, no full sweep.
+
+**Backlog.**
+- Seen in the pictures: gravel drives have stepped edges, and grass changes colour along hard straight lines between squares.
+- Ten lots are left as open grass: nine apartment lots (the district plan check's standing red) and one house with no room, at (-7240, 9511).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
