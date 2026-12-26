@@ -376,6 +376,9 @@ func _drawn(g: GeometryInstance3D, eye: Vector3) -> bool:
 	return (e <= 0.0 or d < e) and (b <= 0.0 or d >= b)
 
 
+const SEEN_FAR := 2400.0      # metres: as far as a change is counted (the haze's end in the air until the land ran to the horizon, 2026-12-26)
+
+
 func _note(what: String, g: GeometryInstance3D, p: Array, faded: bool) -> void:
 	if p[2] == "":
 		p[2] = _kind(g)
@@ -387,7 +390,8 @@ func _note(what: String, g: GeometryInstance3D, p: Array, faded: bool) -> void:
 	var size := box.size.length()
 	var seen := ViewCone.sees(eye, -cam.global_basis.z, FOV, ASPECT, c, size * 0.5)
 	var px := size / maxf(0.5, eye.distance_to(c)) * LINES / (2.0 * tan(deg_to_rad(FOV * 0.5)))
-	var haze := float(main.haze.env.fog_depth_end)
+	var haze := minf(float(main.haze.env.fog_depth_end), SEEN_FAR)
+	main.haze.as_before = "--helipopin-oldhaze" in OS.get_cmdline_user_args()     # (to compare: the haze as it was)
 	_hz_lo = minf(_hz_lo, haze)
 	_hz_hi = maxf(_hz_hi, haze)
 	_notes.append({"what": what, "kind": p[2], "d": d, "seen": seen, "px": px, "faded": faded, "haze": haze, "holder": _holder(g), "t": _clock, "name": _short(g)})

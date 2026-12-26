@@ -157,6 +157,9 @@ const STAND_REACH := 8           # ...it is stood on gentler ground up to this m
 const NO_FOOT_KINDS := ["motorway", "ramp"]      # ways nobody walks on, beside or across (a map may give its own "no_foot_kinds")
 const FOOT_ROOM := 3.0           # ...out to this far past the edge of their lanes (a hard shoulder)
 const FOOT_HEIGHT := 3.0       # ...at the road's own height: this far over or under it (a bridge over it, a deck over you) is not on it
+const FAR_APRON := 30000.0       # metres of coarse land past the far ring, to the horizon
+const FAR_APRON_STEP := 16       # squares a side of one quad of it
+const FAR_APRON_SKIRT := 80.0
 const FAR_COUNTRY_TILE := 16     # open country seen from far off is one sheet, cut into pieces this many squares a side
 # The far sheet of open country leaves out every square whose real ground is built: one
 # dot of `built` for each square of the map's extent says which.
@@ -3789,6 +3792,7 @@ func _build_far_ring(holder: Node3D, land: Color, sand: Color) -> int:
 	mat.roughness = 1.0
 	var lo_c := _ext_lo                              # the extent's corners, in corners
 	var hi_c := _ext_hi + Vector2i.ONE
+	_build_far_apron(holder, land.srgb_to_linear(), mat, lo_c - Vector2i(ring, ring), hi_c + Vector2i(ring, ring))
 	var piece_n := 0
 	var tile := FAR_COUNTRY_TILE
 	for tj in range(lo_c.y - ring, hi_c.y + ring, tile):
@@ -3846,6 +3850,61 @@ func _build_far_ring(holder: Node3D, land: Color, sand: Color) -> int:
 
 ## A corner of the far ring: the height at the extent's nearest corner, rising with the distance past
 ## it into low hills ("far_ring_hills" metres at their highest, default 40) that roll along the horizon.
+func _far_apron_height(c: Vector2i) -> Vector3:
+	return _far_ring_at(c, _ext_lo, _ext_hi + Vector2i.ONE)
+
+
+## Past the ring the same hills go on, in quads eight times as wide, to FAR_APRON metres: seen
+## from a height, land runs to the horizon (walaby, 2026-12-26). One mesh. Its inner edge hangs
+## a skirt, to hide where its long chords and the ring's short ones part.
+func _build_far_apron(holder: Node3D, land: Color, mat: Material, inner_lo: Vector2i, inner_hi: Vector2i) -> void:
+	var step := FAR_APRON_STEP
+	var out := int(ceil(FAR_APRON / cell_size / step))
+	var across := Vector2i(int(ceil(float(inner_hi.x - inner_lo.x) / step)), int(ceil(float(inner_hi.y - inner_lo.y) / step)))
+	var verts := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for j in range(-out, across.y + out):
+		for i in range(-out, across.x + out):
+			if i >= 0 and i < across.x and j >= 0 and j < across.y:
+				continue
+			var c := inner_lo + Vector2i(i, j) * step
+			var first := verts.size()
+			var top: Array = [_far_apron_height(c), _far_apron_height(c + Vector2i(step, 0)), _far_apron_height(c + Vector2i(step, step)), _far_apron_height(c + Vector2i(0, step))]
+			verts.append_array(top)
+			indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+			# (edge n runs from corner n to the next; only those on the ring's side of the quad hang a skirt)
+			var sides: Array = [j == across.y and i >= 0 and i < across.x, i == -1 and j >= 0 and j < across.y,
+				j == -1 and i >= 0 and i < across.x, i == across.x and j >= 0 and j < across.y]
+			for n in 4:
+				if not sides[n]:
+					continue
+				var e0: Vector3 = top[n]
+				var e1: Vector3 = top[(n + 1) % 4]
+				var s0 := verts.size()
+				verts.append_array([e0, e1, e1 - Vector3(0.0, FAR_APRON_SKIRT, 0.0), e0 - Vector3(0.0, FAR_APRON_SKIRT, 0.0)])
+				indices.append_array([s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3, s0, s0 + 2, s0 + 1, s0, s0 + 3, s0 + 2])
+	var normals := PackedVector3Array()
+	var colours := PackedColorArray()
+	normals.resize(verts.size())
+	normals.fill(Vector3.UP)
+	colours.resize(verts.size())
+	colours.fill(land)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mi := MeshInstance3D.new()
+	mi.name = "FarApron"
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(mi)
+
+
 func _far_ring_at(c: Vector2i, lo_c: Vector2i, hi_c: Vector2i) -> Vector3:
 	var near := Vector2i(clampi(c.x, lo_c.x, hi_c.x), clampi(c.y, lo_c.y, hi_c.y))
 	var h0: float = corner_h.get(near, seabed)

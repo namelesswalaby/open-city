@@ -107,7 +107,7 @@ void sky() {
 	if (up >= 0.0) {
 		col = mix(horizon_color, top_color, pow(clamp(up, 0.0, 1.0), 0.55));
 	} else {
-		col = mix(horizon_color, ground_color, clamp(-up * 5.0, 0.0, 1.0));
+		col = mix(horizon_color, ground_color, clamp((-up - 0.06) * 4.0, 0.0, 1.0));     // (the haze's colour down to where the far land ends)
 	}
 	// Dusk and dawn: a warm band low round the whole sky, strongest towards the sun.
 	float toward = max(dot(normalize(vec3(d.x, 0.0, d.z) + vec3(0.0001)), normalize(vec3(sun_dir.x, 0.0, sun_dir.z) + vec3(0.0001))), 0.0);
