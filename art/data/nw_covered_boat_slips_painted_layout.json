@@ -1,0 +1,21 @@
+{"size": [1024, 896], "pieces": [
+{"name": "wharf timber deck", "rect": [0, 8, 1024, 205], "wrap": true, "metres": [3.2, 3.2]},
+{"name": "brick wharf piling", "rect": [8, 568, 96, 320], "wrap": false, "metres": [0.72, 6.18]},
+{"name": "timber slip piling", "rect": [120, 568, 48, 320], "wrap": false, "metres": [0.3, 6.72]},
+{"name": "slip bumper skirt", "rect": [584, 688, 320, 32], "wrap": false, "metres": [6.8, 0.24]},
+{"name": "heavy timber beam", "rect": [312, 704, 179, 27], "wrap": false, "metres": [3.2, 0.48]},
+{"name": "dark timber brace", "rect": [512, 736, 115, 17], "wrap": false, "metres": [2.4, 0.36]},
+{"name": "cedar shingle roof", "rect": [0, 232, 1024, 192], "wrap": true, "metres": [4.0, 3.0]},
+{"name": "timber roof underside", "rect": [0, 440, 1024, 106], "wrap": true, "metres": [3.2, 2.4]},
+{"name": "gable board and batten", "rect": [184, 568, 256, 96], "wrap": false, "metres": [8.4, 1.8]},
+{"name": "slip 1 plaque", "rect": [680, 632, 112, 40], "wrap": false, "metres": [1.1, 0.36]},
+{"name": "slip 2 plaque", "rect": [808, 632, 112, 40], "wrap": false, "metres": [1.1, 0.36]},
+{"name": "slip 3 plaque", "rect": [456, 648, 112, 40], "wrap": false, "metres": [1.1, 0.36]},
+{"name": "slip 4 plaque", "rect": [184, 680, 112, 40], "wrap": false, "metres": [1.1, 0.36]},
+{"name": "wharf header sign", "rect": [680, 568, 256, 48], "wrap": false, "metres": [3.2, 0.48]},
+{"name": "dock gear locker", "rect": [456, 568, 128, 64], "wrap": false, "metres": [1.35, 0.56]},
+{"name": "life ring buoy", "rect": [600, 568, 64, 64], "wrap": false, "metres": [0.56, 0.56]},
+{"name": "marine bulkhead lamp", "rect": [952, 568, 36, 36], "wrap": false, "metres": [0.24, 0.24]},
+{"name": "cast iron", "rect": [952, 624, 32, 32], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "stone pier cap", "rect": [936, 672, 32, 32], "wrap": false, "metres": [0.7, 0.7]}
+]}

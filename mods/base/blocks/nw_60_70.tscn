@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted.glb" id="kit_bungalow_painted"]
+
+[node name="nw_60_70" type="Node3D"]
+script = ExtResource("block")
+title = "The Glebe, Tolvermill"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_pine.glb"], "leaves": ["#1e3c32", "#294835", "#31563e"], "kind": "tree", "count": 24, "area": [8.0, -48.0, 46.0, 48.0], "gap": 5.0, "seed": 6070, "height": [9, 14], "clear": []}]}
+metadata/_about = "A square of Tolvermill, Wend County (docs/towns/nw_tolvermill_blocks.md). Written by tools/make_nw_tolvermill.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -7)
+script = ExtResource("paint")
+size = Vector2(20, 6)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Bungalow" parent="Buildings" instance=ExtResource("kit_bungalow_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -22, 0, 0)
+metadata/pad = "bungalow"
+metadata/height = 7.68
+metadata/walk_in = true
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -36, 0.3, -7)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.28, 0.2, 1)
+
+[node name="Boats" type="Node3D" parent="."]

@@ -1,0 +1,35 @@
+{
+  "bytes": 247852,
+  "triangles_drawn": 148,
+  "surfaces_drawn": 1,
+  "triangles_solid": 192,
+  "vertices_drawn": 306,
+  "images": [
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 221953,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "mill_boarded_house_painted",
+  "file": "mods/base/models/mill_boarded_house_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Tolvermill's vacant 9 x 8 m 1840s boarded frame cottage with shored sagging porch, painted on one sheet. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as mill_boarded_house."
+}

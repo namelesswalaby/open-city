@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_country_church_painted.glb" id="kit_country_church_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_house_frame_painted.glb" id="kit_house_frame_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_school_small_painted.glb" id="kit_school_small_painted"]
+
+[node name="nw_62_69" type="Node3D"]
+script = ExtResource("block")
+title = "Tolvermill: the church and schoolroom"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 3, "area": [-47.0, -47.0, -16.0, -28.0], "gap": 9.0, "seed": 6221, "height": [7, 12], "clear": []}]}
+metadata/_about = "A square of Tolvermill, Wend County (docs/towns/nw_tolvermill_blocks.md). Written by tools/make_nw_tolvermill.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="SchoolYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 19)
+script = ExtResource("paint")
+size = Vector2(22, 38)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="ChurchWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.25, 0, 15)
+script = ExtResource("paint")
+size = Vector2(11.5, 4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Church" parent="Buildings" instance=ExtResource("kit_country_church_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25, 0, 15)
+metadata/pad = "church"
+metadata/height = 20.54
+metadata/walk_in = true
+
+[node name="School" parent="Buildings" instance=ExtResource("kit_school_small_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -19)
+metadata/pad = "school"
+metadata/height = 14.3
+metadata/walk_in = true
+
+[node name="Parsonage" parent="Buildings" instance=ExtResource("kit_house_frame_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 28)
+metadata/pad = "parsonage"
+metadata/height = 5.43
+metadata/walk_in = true
+
+[node name="BikeRack" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 6)
+metadata/pad = false
+
+[node name="Clock" type="Node3D" parent="Buildings/Church"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.2, 10.86)
+script = ExtResource("clock")
+radius = 0.55
+ahead = 4.0
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="ChurchSign" type="Node3D" parent="Bits"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -41, 0, 26)
+script = ExtResource("bits")
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="ChurchSignWords" type="Label3D" parent="Bits/ChurchSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.02)
+pixel_size = 0.005
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "TOLVERMILL CHURCH\nRaised 1834 — School 1852"
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.3, 34)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.55, 0.17, 0.13, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1, 0.3, 34)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.24, 0.33, 0.42, 1)
+
+[node name="Boats" type="Node3D" parent="."]

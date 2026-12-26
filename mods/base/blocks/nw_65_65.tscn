@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+
+[node name="nw_65_65" type="Node3D"]
+script = ExtResource("block")
+title = "Wend County Fairground: the lawn"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 4, "area": [-48.0, 38.0, 30.0, 48.0], "gap": 12.0, "seed": 6516, "height": [7, 12], "clear": []}]}
+metadata/_about = "A square of Tolvermill, Wend County (docs/towns/nw_tolvermill_blocks.md). Written by tools/make_nw_tolvermill.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="AtPier1" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -5)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Pier1" type="Node3D" parent="Bits/AtPier1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.4, 0.2, 12.0], "at": [0, 0.8, -13.0], "color": "#8a6a48", "name": "Deck"}, {"size": [0.25, 5.8, 0.25], "at": [-1.05, -2.2, -18.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [-1.05, -2.2, -12.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [-1.05, -2.2, -8.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [1.05, -2.2, -18.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [1.05, -2.2, -12.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [1.05, -2.2, -8.0], "color": "#5a4330", "name": "Pile"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="AtGangway1" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -5)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Gangway1" type="Node3D" parent="Bits/AtGangway1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.0, 0.2, 4.0], "at": [0, 4.050000000000001, 1.0], "color": "#8a6a48", "name": "Landing"}, {"size": [2.0, 0.2, 7.267220926874317], "at": [0, 2.4250000000000003, -4.25], "color": "#8a6a48", "pitch": -26.565051177077994, "name": "Gang"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="AtPier2" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -5)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Pier2" type="Node3D" parent="Bits/AtPier2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.4, 0.2, 12.0], "at": [0, 0.8, -13.0], "color": "#8a6a48", "name": "Deck"}, {"size": [0.25, 5.8, 0.25], "at": [-1.05, -2.2, -18.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [-1.05, -2.2, -12.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [-1.05, -2.2, -8.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [1.05, -2.2, -18.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [1.05, -2.2, -12.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 5.8, 0.25], "at": [1.05, -2.2, -8.0], "color": "#5a4330", "name": "Pile"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="AtGangway2" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -5)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Gangway2" type="Node3D" parent="Bits/AtGangway2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.0, 0.2, 4.0], "at": [0, 3.52, 1.0], "color": "#8a6a48", "name": "Landing"}, {"size": [2.0, 0.2, 7.046162075910545], "at": [0, 2.16, -4.25], "color": "#8a6a48", "pitch": -22.707434848542036, "name": "Gang"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0.3, 20)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.68, 0.66, 0.6, 1)
+
+[node name="Boats" type="Node3D" parent="."]

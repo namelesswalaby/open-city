@@ -1,0 +1,18 @@
+{"size": [1024, 832], "pieces": [
+{"name": "boarded house front", "rect": [120, 248, 450, 198], "wrap": false, "metres": [9.0, 3.95]},
+{"name": "boarded house rear", "rect": [424, 464, 420, 184], "wrap": false, "metres": [9.0, 3.95]},
+{"name": "boarded house west", "rect": [592, 248, 400, 198], "wrap": false, "metres": [8.0, 3.95]},
+{"name": "boarded house east", "rect": [8, 464, 400, 198], "wrap": false, "metres": [8.0, 3.95]},
+{"name": "boarded house gable", "rect": [640, 664, 320, 112], "wrap": false, "metres": [8.0, 2.45]},
+{"name": "lean-to rear", "rect": [424, 664, 198, 144], "wrap": false, "metres": [3.3, 2.4]},
+{"name": "lean-to side", "rect": [864, 464, 120, 160], "wrap": false, "metres": [1.35, 2.94]},
+{"name": "tarp patched front roof", "rect": [120, 8, 380, 220], "wrap": false, "metres": [9.44, 5.0]},
+{"name": "tar patched rear roof", "rect": [520, 8, 380, 220], "wrap": false, "metres": [9.44, 5.0]},
+{"name": "strapped brick chimney", "rect": [8, 8, 96, 320], "wrap": false, "metres": [1.04, 6.75]},
+{"name": "rotted porch deck", "rect": [88, 680, 190, 54], "wrap": false, "metres": [3.4, 0.96]},
+{"name": "stone footing", "rect": [8, 680, 64, 64], "wrap": false, "metres": [1.2, 1.2]},
+{"name": "cinder block", "rect": [296, 680, 48, 48], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "faded green trim", "rect": [360, 680, 48, 48], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "galvanized jack", "rect": [976, 640, 32, 32], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "rusted gutter", "rect": [976, 688, 32, 32], "wrap": false, "metres": [0.5, 0.5]}
+]}

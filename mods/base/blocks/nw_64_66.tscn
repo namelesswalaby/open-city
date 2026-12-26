@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/ferry_board.glb" id="ferry_board"]
+[ext_resource type="PackedScene" path="res://mods/base/models/ferry_shelter.glb" id="ferry_shelter"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse_painted.glb" id="kit_farmhouse_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted.glb" id="kit_gable_cottage_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_water_fishing_pier.glb" id="kit_water_fishing_pier"]
+
+[node name="nw_64_66" type="Node3D"]
+script = ExtResource("block")
+title = "Tolvermill: the wharf"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Tolvermill, Wend County (docs/towns/nw_tolvermill_blocks.md). Written by tools/make_nw_tolvermill.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="AtWharf_Bait" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, 0)
+script = ExtResource("stand_at")
+height = 4
+metadata/pad = false
+
+[node name="Wharf_Bait" parent="Buildings/AtWharf_Bait" instance=ExtResource("kit_gable_cottage_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="AtWharf_Tap" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, 0, 25)
+script = ExtResource("stand_at")
+height = 4
+metadata/pad = false
+
+[node name="Wharf_Tap" parent="Buildings/AtWharf_Tap" instance=ExtResource("kit_farmhouse_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="AtFerryShelter" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 37)
+script = ExtResource("stand_at")
+height = 4
+metadata/pad = false
+
+[node name="FerryShelter" parent="Buildings/AtFerryShelter" instance=ExtResource("ferry_shelter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="AtFerryBoard" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 37)
+script = ExtResource("stand_at")
+height = 4
+metadata/pad = false
+
+[node name="FerryBoard" parent="Buildings/AtFerryBoard" instance=ExtResource("ferry_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="AtPier" type="Node3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 0, 8)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Pier" parent="Buildings/AtPier" instance=ExtResource("kit_water_fishing_pier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="AtBaitSign" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 10)
+script = ExtResource("stand_at")
+height = 4
+metadata/pad = false
+
+[node name="BaitSign" type="Node3D" parent="Bits/AtBaitSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="AtTapSign" type="Node3D" parent="Bits"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -17, 0, 28)
+script = ExtResource("stand_at")
+height = 4
+metadata/pad = false
+
+[node name="TapSign" type="Node3D" parent="Bits/AtTapSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="BaitSignWords" type="Label3D" parent="Bits/AtBaitSign/BaitSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.02)
+pixel_size = 0.005
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "WENDWATER MARINE & BAIT"
+metadata/pad = false
+
+[node name="TapSignWords" type="Label3D" parent="Bits/AtTapSign/TapSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.02)
+pixel_size = 0.006
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "MILL BANK TAP & CIDER"
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 0.3, 44)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.5, 0.42, 0.28, 1)
+
+[node name="Boats" type="Node3D" parent="."]
