@@ -3016,6 +3016,38 @@
 ],
 "oxgate_strip_3w": [
 {
+"doors": [
+[
+[
+10.195,
+0.04,
+-6.0
+],
+[
+10.195,
+0.04,
+-3.6
+]
+],
+[
+[
+11.5,
+0.04,
+-11.05
+],
+[
+11.5,
+0.04,
+-8.65
+]
+]
+],
+"model": "kit_showroom_painted",
+"node": "CarDealer",
+"surfaces": 2,
+"tris": 590
+},
+{
 "doors": [],
 "model": "oxgate_motors_painted",
 "node": "CarDealerTrim",
@@ -7407,6 +7439,50 @@
 "node": "Bays7",
 "surfaces": 2,
 "tris": 192
+},
+{
+"doors": [
+[
+[
+-3.3,
+0.06,
+11.66
+],
+[
+-3.3,
+0.06,
+14.06
+]
+],
+[
+[
+-3.3,
+0.06,
+11.66
+],
+[
+-3.3,
+0.06,
+14.06
+]
+],
+[
+[
+-3.3,
+0.06,
+11.66
+],
+[
+-3.3,
+0.06,
+14.06
+]
+]
+],
+"model": "kit_tunnel_wash_painted",
+"node": "OutCarWash",
+"surfaces": 2,
+"tris": 640
 },
 {
 "doors": [

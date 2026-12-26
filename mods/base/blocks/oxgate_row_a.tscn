@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_old_painted_b.glb" id="oxgate_house_old_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_old_painted_c.glb" id="oxgate_house_old_painted_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_new.glb" id="oxgate_shed_new"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_new_painted.glb" id="oxgate_shed_new_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old.glb" id="oxgate_shed_old"]
 
 [node name="oxgate_row_a" type="Node3D"]
@@ -53,7 +53,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27.0, 0, -18.0)
 [node name="Gate2" parent="Yards" instance=ExtResource("oxgate_gate_new")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -36.0)
 
-[node name="Shed2" parent="Yards" instance=ExtResource("oxgate_shed_new")]
+[node name="Shed2" parent="Yards" instance=ExtResource("oxgate_shed_new_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9.0, 0, -18.0)
 
 [node name="Gate3" parent="Yards" instance=ExtResource("oxgate_gate_old")]

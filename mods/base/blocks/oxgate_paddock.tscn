@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_derelict.glb" id="oxgate_shed_derelict"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_derelict_painted.glb" id="oxgate_shed_derelict_painted"]
 
 [node name="oxgate_paddock" type="Node3D"]
 script = ExtResource("block")
@@ -13,7 +13,7 @@ metadata/_about = "An Oxgate paddock: post-and-rail all round, a gateway to the 
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Barn" parent="Buildings" instance=ExtResource("oxgate_shed_derelict")]
+[node name="Barn" parent="Buildings" instance=ExtResource("oxgate_shed_derelict_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 26.0)
 metadata/pad = "oxgate"
 metadata/height = 3.5

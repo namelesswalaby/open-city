@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_sale_ring.glb" id="oxgate_sale_ring"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_sale_ring_painted.glb" id="oxgate_sale_ring_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old.glb" id="oxgate_shed_old"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_silo.glb" id="oxgate_silo"]
 
@@ -17,7 +17,7 @@ metadata/_about = "Oxgate's Yard End (1921): the sale ring, the co-operative's s
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="SaleRing" parent="Buildings" instance=ExtResource("oxgate_sale_ring")]
+[node name="SaleRing" parent="Buildings" instance=ExtResource("oxgate_sale_ring_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.0, 0, -22.0)
 metadata/pad = "oxgate"
 metadata/height = 7.0

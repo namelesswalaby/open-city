@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_25_painted.glb" id="kit_shopfront_wide_b_25_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_painted.glb" id="kit_shopfront_wide_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_painted.glb" id="kit_shopfront_wide_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_church_portico.glb" id="oxgate_church_portico"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_church_portico_painted.glb" id="oxgate_church_portico_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_downtown_signs_77_81n.glb" id="oxgate_downtown_signs_77_81n"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_downtown_signs_77_81s.glb" id="oxgate_downtown_signs_77_81s"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fire_boards_painted.glb" id="oxgate_fire_boards_painted"]
@@ -168,7 +168,7 @@ metadata/walk_in = true
 metadata/front = 10
 metadata/about = "Chili Parlor"
 
-[node name="Church" parent="Buildings" instance=ExtResource("oxgate_church_portico")]
+[node name="Church" parent="Buildings" instance=ExtResource("oxgate_church_portico_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 23.0)
 metadata/stairs = true
 metadata/pad = "shops"

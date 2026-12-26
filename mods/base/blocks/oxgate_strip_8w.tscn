@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_drive_in_cafe_painted.glb" id="kit_drive_in_cafe_painted"]
@@ -12,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_d_painted.glb" id="kit_strip_mall_unit_d_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_painted.glb" id="kit_strip_mall_unit_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_tunnel_wash.glb" id="kit_tunnel_wash"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_tunnel_wash_painted.glb" id="kit_tunnel_wash_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_8w.glb" id="oxgate_pylon_8w"]
 
 [node name="oxgate_strip_8w" type="Node3D"]
@@ -105,17 +104,11 @@ metadata/pad = "bays"
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="OutCarWash" parent="Buildings" instance=ExtResource("kit_tunnel_wash")]
+[node name="OutCarWash" parent="Buildings" instance=ExtResource("kit_tunnel_wash_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -9.0)
 metadata/pad = "outcarwash"
 metadata/height = 6.4
 metadata/walk_in = true
-
-[node name="NightGlass" type="Node3D" parent="Buildings/OutCarWash"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 0.45
-by_world = true
 
 [node name="OutFastFood" parent="Buildings" instance=ExtResource("kit_drive_in_cafe_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 11.8, 0, 16.0)
