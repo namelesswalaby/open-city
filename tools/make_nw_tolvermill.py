@@ -65,6 +65,9 @@ COLOURS = ["Color(0.55, 0.17, 0.13, 1)", "Color(0.24, 0.33, 0.42, 1)", "Color(0.
 BASIN = [(-6525, -6590), (-6470, -6590), (-6470, -6535), (-6360, -6535), (-6360, -6505), (-6525, -6505)]
 BASIN_BED = -5.0
 BANK_TOP = 4.0                                    # the mill's banks' top on the map (base:mill_falls), which covers most of the wharf's square
+BOARDED = "MEGACORP PROPERTIES •\nPRIVATE PROPERTY •\nNO TRESPASSING"
+WORKS_STOPS = [[-6260.5, -6871.0], [-1100.0, -8058.0]]    # the works bus (tools/make_region.py, "bus_lines"): the shelter on the green, Wendwater's gate
+FESTIVAL = "base:tolvermill_festival"            # mods/base/events/
 TEAL = "#c4e0dc"                                  # Wendwater teal, as a tint over the clinic's white walls
 
 # The roads walaby named: nothing solid stands within ROAD_CLEAR of their middle lines.
@@ -90,7 +93,7 @@ def _key(i, j):
 
 def square():
     return {"title": "Tolvermill", "ground": GRASS, "level": False, "models": [], "paint": [], "cars": [], "boats": [], "trees": [],
-            "bits": [], "signs": [], "clock": []}
+            "bits": [], "signs": [], "clock": [], "posters": [], "events": []}
 
 
 def M(s, name, model, x, z, deg=0.0, **more):
@@ -122,10 +125,22 @@ def box(size, at, colour, **more):
 def sign(s, name, x, z, deg, text, y=1.55, wide=2.4, board=True, stand=None):
     """A board on two posts with words on its face (its face towards `deg`), or words alone hung at y."""
     if board:
+        high = max(0.7, 0.1 + 0.27 * len(text.split("\n")))
         boxes = [box((0.1, y, 0.1), (-wide / 2 + 0.15, y / 2, -0.06), TIMBER_DARK), box((0.1, y, 0.1), (wide / 2 - 0.15, y / 2, -0.06), TIMBER_DARK),
-                 box((wide, 0.7, 0.06), (0, y, -0.06), "#e9e4d2")]
+                 box((wide, high, 0.06), (0, y, -0.06), "#e9e4d2")]
         B(s, name, x, z, boxes, deg=deg, stand=stand)
     s["signs"].append({"name": name + "Words", "x": x, "z": z, "deg": deg, "y": y, "text": text, "wide": wide, "of": name if board else None, "stand": stand})
+
+
+def event(s, name, x, z, parts, deg=0.0, when=True):
+    """What is there only while the festival is on (when=False: only while it is not): core/blocks/event.gd over its parts,
+    each (kind, name, (x, y, z, deg) in the piece's own frame, {its script's settings})."""
+    s["events"].append((name, x, z, deg, when, parts))
+
+
+def poster(s, name, x, z, deg, ad, high):
+    """A poster of mods/base/ads on a board of its own (core/blocks/poster.gd)."""
+    s["posters"].append((name, x, z, deg, ad, high))
 
 
 def build():
@@ -145,6 +160,8 @@ def build():
     B(s, "OverlookRail", -6458.0, -6700.0, [box((0.12, 1.0, 0.12), (0, 0.5, z), TIMBER_DARK) for z in (-6, -3, 0, 3, 6)] +
       [box((0.08, 0.1, 12.1), (0, 1.0, 0), TIMBER)])
     sign(s, "OverlookSign", -6478.0, -6720.0, 0.0, "MILL OVERLOOK\nWalk to the mill. No trucks or cars.")
+    poster(s, "PosterTall", -6473.6, -6724.0, 0.0, "base:tolvermill_fest_tall", 1.8)
+    poster(s, "PosterWide", -6483.2, -6724.0, 0.0, "base:tolvermill_festival_wide", 1.0)
     C(s, -6514.0, -6727.0, 0, 0, 2)
     C(s, -6506.0, -6729.0, 180, 1, 4)
     T(s, MIXED, 7, -6548, -6748, -6530, -6660, 6501)
@@ -154,7 +171,11 @@ def build():
     s = at(-63, -69, "Tolvermill: the village green")
     M(s, "WorksShelter", "mill_works_shelter_painted", -6262.0, -6862.0, 90.0)
     M(s, "Bandstand", "kit_bandstand_painted", -6300.0, -6900.0, 0.0)
-    sign(s, "Timetable", -6262.0, -6870.0, 90.0, "WENDWATER WORKS SHUTTLE\n05:40 / 13:40 / 21:40")
+    sign(s, "Timetable", -6262.0, -6870.0, 90.0, "WENDWATER WORKS SHUTTLE •\nDEPARTS 5:40 AM / 1:40 PM / 9:40 PM", wide=3.0)
+    poster(s, "PosterDrawn", -6262.4, -6875.4, 90.0, "base:wendwater_drawn_wide", 1.0)
+    poster(s, "PosterWendwater", -6262.4, -6879.4, 90.0, "base:wendwater_wide", 1.0)
+    event(s, "GreenLights", -6300.0, -6900.0, [("bits", "Poles", (0, 0, 0, 0), {"boxes": [box((0.14, 4.6, 0.14), (px, 2.0, pz), TIMBER_DARK) for px in (-9, 9) for pz in (-9, 9)]}),
+                                               ("string_lights", "Strings", (0, 0, 0, 0), {"runs": [[[-9, 4.2, -9], [9, 4.2, -9]], [[9, 4.2, -9], [9, 4.2, 9]], [[9, 4.2, 9], [-9, 4.2, 9]], [[-9, 4.2, 9], [-9, 4.2, -9]]]})])
     P(s, "GreenPath", -6301.5, -6895, -6298.5, -6851, GRAVEL)
     P(s, "Layby", -6260.5, -6888, -6253.5, -6872, GRAVEL)
     C(s, -6257.0, -6880.0, 0, 4, 2)
@@ -180,7 +201,7 @@ def build():
     M(s, "Shed", "kit_shed_painted", -6141.0, -6917.0, 0.0)
     M(s, "Boarded", "mill_boarded_house_painted", -6078.0, -6890.0, 0.0)
     M(s, "Fencerow", "kit_fencerow_grown_a", -6098.0, -6938.0, 0.0)
-    sign(s, "Megacorp", -6076.0, -6872.0, 0.0, "MEGACORP PROPERTIES\nNO TRESPASSING", y=0.95, wide=1.8)
+    sign(s, "Megacorp", -6076.0, -6872.0, 0.0, BOARDED, y=0.95, wide=2.0)
     P(s, "Drive", -6138, -6892, -6133, -6852, GRAVEL)
     C(s, -6135.5, -6872.0, 0, 1, 3)
     T(s, MIXED, 6, -6064, -6946, -6052, -6852, 6131, 8.0)
@@ -192,7 +213,8 @@ def build():
     M(s, "Mailbox", "kit_mailbox_rural_4", -6270.0, -6812.0, 0.0)
     M(s, "MillerHouse", STANDIN["miller_house"], -6305.0, -6780.0, 180.0)
     P(s, "Footpath", -6349, -6781, -6310, -6779, DIRT)
-    sign(s, "StoreSign", -6300.0, -6815.0, 0.0, "GENERAL STORE & POST OFFICE")
+    sign(s, "StoreSign", -6300.0, -6815.0, 0.0, "TOLVERMILL GENERAL STORE\n& U.S. POST OFFICE", wide=2.8)
+    poster(s, "PosterFlour", -6323.0, -6815.0, 0.0, "base:tolvermill_flour_wide", 1.0)
     C(s, -6336.0, -6812.0, 90, 1, 2)
     C(s, -6262.0, -6826.0, 0, 0, 5)
     T(s, MIXED, 4, -6346, -6772, -6328, -6754, 6331, 7.0)
@@ -203,8 +225,8 @@ def build():
     M(s, "FireHouse", "kit_fire_house_painted", -6170.0, -6777.0, -90.0)
     M(s, "Boarded", "mill_boarded_house_painted", -6229.0, -6775.0, 90.0)
     P(s, "CafeForecourt", -6192, -6836, -6178, -6820, GRAVEL)
-    sign(s, "CafeSign", -6182.0, -6817.0, -90.0, "EARLY SHIFT CAFE")
-    sign(s, "HallSign", -6207.0, -6769.0, -90.0, "TOLVER TOWNSHIP HALL")
+    sign(s, "CafeSign", -6182.0, -6817.0, -90.0, "EARLY SHIFT CAFE •\nCOFFEE & HOT BREAKFAST •\nOPEN 4:30 AM – 10:30 PM", wide=2.8)
+    sign(s, "HallSign", -6207.0, -6769.0, -90.0, "WEND COUNTY —\nTOLVERMILL TOWNSHIP HALL", wide=2.8)
     sign(s, "FireSign", -6183.0, -6759.0, -90.0, "VOLUNTEER FIRE CO.\nBay closed Sun–Wed")
     C(s, -6188.0, -6832.0, 0, 0, 1)
     C(s, -6187.0, -6822.0, 180, 3, 3)
@@ -219,7 +241,7 @@ def build():
     P(s, "Lot", -6132, -6796, -6110, -6784, GRAVEL)
     for n in range(5):
         P(s, "Stall%d" % n, -6130 + n * 4.5, -6795, -6129.85 + n * 4.5, -6785, "Color(0.85, 0.85, 0.8, 1)")
-    sign(s, "ClinicSign", -6102.0, -6793.0, 180.0, "WEND COUNTY CLINIC\nParking Lot")
+    sign(s, "ClinicSign", -6102.0, -6793.0, 180.0, "WENDWATER COMMUNITY CLINIC —\nWALK-INS 8 AM – 5 PM", wide=3.0)
     C(s, -6127.75, -6790.0, 180, 0, 2)
     T(s, MIXED, 5, -6064, -6846, -6052, -6756, 6141, 8.0)
 
@@ -237,6 +259,7 @@ def build():
     M(s, "Home2", "kit_house_frame_painted", -6184.0, -6722.0, -90.0)
     M(s, "Boarded", "mill_boarded_house_painted", -6222.0, -6680.0, -90.0)
     M(s, "Yard", "kit_backyard_a_painted", -6186.0, -6690.0, 0.0)
+    sign(s, "Megacorp", -6231.0, -6671.0, -90.0, BOARDED, y=0.95, wide=2.0)
     P(s, "Drive1", -6240, -6716, -6230, -6712, GRAVEL)
     P(s, "Lane", -6244, -6750, -6240, -6676, GRAVEL)
     C(s, -6234.0, -6714.0, 90, 0, 3)
@@ -321,8 +344,21 @@ def build():
         P(s, name, *rect, GRAVEL)
     B(s, "Arch", -6600.0, -6555.0, [box((0.4, 4.6, 0.4), (-4.4, 2.3, 0), TIMBER), box((0.4, 4.6, 0.4), (4.4, 2.3, 0), TIMBER),
                                     box((9.4, 0.9, 0.25), (0, 4.6, 0), TIMBER_DARK)])
-    s["signs"].append({"name": "ArchWords", "x": -6600.0, "z": -6554.8, "deg": 0.0, "y": 4.6, "text": "WEND COUNTY FAIRGROUND", "wide": 9.0, "of": None})
+    s["signs"].append({"name": "ArchWords", "x": -6600.0, "z": -6554.8, "deg": 0.0, "y": 4.6, "text": "TOLVERMILL RIVER & BOAT FESTIVAL •\nEVERY THURSDAY–SATURDAY", "wide": 9.0, "size": 0.0105, "of": None})
     sign(s, "Opens", -6590.0, -6553.0, 0.0, "FESTIVAL THU–SAT\nBooths shuttered Sun–Wed")
+    poster(s, "PosterTall", -6608.5, -6554.0, 0.0, "base:tolvermill_fest_tall", 1.8)
+    poster(s, "PosterWide", -6584.0, -6554.0, 0.0, "base:tolvermill_festival_wide", 1.0)
+    for side, ad in ((-1, "base:wendwater_wide"), (1, "base:wendwater_drawn_wide")):      # the sponsor's banners, either side of the pavilion's front
+        event(s, "Banner%s" % ("West" if side < 0 else "East"), -6600.0 + side * 10.4, -6596.5, [("poster", "Banner", (0, 0, 0, 0), {"ad": ad, "high": 1.1, "middle": 2.4})])
+    event(s, "InfoStall", -6589.5, -6572.0, [("bits", "Stall", (0, 0, 0, 0), {"boxes": [
+        box((2.4, 0.95, 0.7), (0, 0.475, 0), "#2f6f73", name="Desk"), box((0.08, 2.4, 0.08), (-1.15, 1.2, -0.3), TIMBER_DARK, solid=False), box((0.08, 2.4, 0.08), (1.15, 1.2, -0.3), TIMBER_DARK, solid=False),
+        box((2.4, 0.5, 0.06), (0, 2.2, -0.3), "#f2ead8", solid=False)]}),
+        ("words", "InfoWords", (0, 2.2, -0.26, 0), {"text": "FESTIVAL INFORMATION", "pixel_size": 0.0055})])
+    event(s, "CiderStall", -6597.0, -6599.5, [("bits", "Stall", (0, 0, 0, 0), {"boxes": [
+        box((2.6, 0.9, 0.8), (0, 0.45, 0), TIMBER, name="Table"), box((2.7, 0.05, 0.95), (0, 0.93, 0), "#e6d9b8", solid=False),
+        box((0.5, 0.3, 0.4), (-0.9, 1.1, 0), "#8a6a48", solid=False), box((0.4, 0.12, 0.3), (-0.9, 1.27, 0), "#b3261e", solid=False),
+        box((0.5, 0.3, 0.4), (-0.3, 1.1, 0), "#8a6a48", solid=False), box((0.4, 0.12, 0.3), (-0.3, 1.27, 0), "#6f9a3a", solid=False),
+        box((0.3, 0.42, 0.3), (0.75, 1.17, 0), "#b06a2c", solid=False)]})])
     C(s, -6632.0, -6610.0, 0, 1, 0)
     C(s, -6632.0, -6598.0, 0, 0, 2)
 
@@ -332,7 +368,13 @@ def build():
     P(s, "Midway", -6630, -6532, -6566, -6468, GRAVEL)           # (the square's edges slope down to its neighbours)
     for n, (x, z, deg) in enumerate(((-6620, -6528, 90), (-6620, -6505, 90), (-6620, -6482, 90), (-6578, -6528, -90), (-6578, -6505, -90), (-6578, -6482, -90))):
         M(s, "Booth%d" % (n + 1), "kit_fair_stand_painted", x, z, deg)
-        B(s, "Shutter%d" % (n + 1), x + (2.85 if deg == 90 else -2.85), z, [box((0.12, 1.3, 4.2), (0, 1.55, 0), "#6f6a5f", name="Shutter")])
+        event(s, "Shutter%d" % (n + 1), x + (2.85 if deg == 90 else -2.85), z, [("bits", "Board", (0, 0, 0, 0), {"boxes": [box((0.12, 1.3, 4.2), (0, 1.55, 0), "#6f6a5f", name="Shutter")]})], when=False)
+    event(s, "BigWheel", -6599.0, -6479.0, [("ride", "Ride", (0, 0, 0, 0), {"part": "wheel", "axis": (0, 0, 1), "rpm": 1.2, "upright": "gondola_", "model": "kit_carnival_wheel"})])
+    event(s, "Spinner", -6599.0, -6504.0, [("ride", "Ride", (0, 0, 0, 0), {"part": "ring", "axis": (0, 1, 0), "rpm": 5.0, "upright": "", "model": "kit_carnival_spinner"})])
+    # the strings go from pole to pole and down to the booths' roofs, round the big wheel and over the spinner
+    event(s, "MidwayLights", -6599.0, -6504.0, [("string_lights", "Strings", (0, 0, 0, 0), {"runs": [
+        [[-7, 5.75, -36], [7, 5.75, -12]], [[7, 5.75, -12], [-7, 5.75, 12]], [[-7, 5.75, -36], [-18, 3.75, -24]], [[7, 5.75, -12], [18, 3.75, -1]],
+        [[-7, 5.75, 12], [-18, 3.75, 22]], [[7, 5.75, 36], [18, 3.75, 22]]]})])
     M(s, "Shelter", "kit_park_shelter_painted", -6641.0, -6505.0, 90.0)
     for n, (x, z) in enumerate(((-6606, -6540), (-6592, -6516), (-6606, -6492), (-6592, -6468))):
         B(s, "Pole%d" % (n + 1), x, z, [box((0.2, 6.0, 0.2), (0, 3.0, 0), TIMBER_DARK), box((0.9, 0.08, 0.08), (0, 5.7, 0), TIMBER_DARK),
@@ -349,6 +391,10 @@ def build():
         B(s, "Gangway%d" % (n + 1), x, -6505.0, [box((2.0, 0.2, 4.0), (0, top - 0.1, 1.0), TIMBER, name="Landing"),
                                                 box((2.0, 0.2, math.hypot(run, drop)), (0, (top + 0.9) / 2 - 0.1, -1.0 - run / 2), TIMBER,
                                                     pitch=-math.degrees(math.atan2(drop, run)), name="Gang")], stand=0.0)
+    for n, (x, z, deg) in enumerate(((-6527.0, -6485.0, 55.0), (-6498.0, -6483.0, -50.0))):     # the boat show: two classic runabouts on cradles
+        event(s, "Cradle%d" % (n + 1), x, z, [("bits", "Boat", (0, 0, 0, 0), {"boxes": [
+            box((2.0, 0.9, 0.2), (0, 0.05, bz), TIMBER) for bz in (-1.6, 0.9)] + [box((0.16, 0.5, 0.2), (side * 0.98, 0.7, bz), TIMBER_DARK) for side in (-1, 1) for bz in (-1.6, 0.9)],
+            "models": [{"model": "res://mods/base/models/wooden_runabout.glb", "at": [0, 0.5, 0], "yaw": 0, "solid": [2.1, 0.9, 5.8], "name": "Runabout"}]})], deg=deg)
     C(s, -6540.0, -6480.0, 0, 1, 2)
     T(s, OAKS, 4, -6548, -6462, -6470, -6452, 6516, 12.0)
 
@@ -369,8 +415,8 @@ def build():
       [box((0.25, 6.0, 0.25), (0, -2.1, z), TIMBER_DARK, name="Pile") for z in (-12.0, -6.0, 0.0, 6.0, 12.0)], stand=0.0)
     M(s, "Boathouse", "mill_boathouse_painted", -6531.0, -6558.0, 90.0)
     M(s, "Slips", "nw_covered_boat_slips_painted", -6482.0, -6578.0, 0.0, keep=0.0)
-    for x, z in ((-6486.0, -6566.0), (-6482.0, -6566.0), (-6478.0, -6566.0)):
-        s["boats"].append((x, z, 180.0))
+    # the festival's three boats, here all week: the ferry along the boardwalk, the skiff and the runabout in the slips
+    s["boats"] += [(-6493.6, -6553.0, 0.0, "base:river_ferry"), (-6486.0, -6566.0, 180.0, "base:aluminum_skiff"), (-6478.0, -6566.0, 180.0, "base:wooden_runabout")]
     P(s, "LaunchApron", -6540, -6586, -6526, -6564, GRAVEL)
     sign(s, "LaunchSign", -6532.0, -6592.0, 90.0, "PUBLIC BOAT LAUNCH 2\nTrucks and trailers only past here")
     C(s, -6540.0, -6600.0, 90, 1, 3)
@@ -384,8 +430,8 @@ def build():
     M(s, "FerryShelter", "ferry_shelter", -6415.0, -6563.0, 0.0, stand=BANK_TOP)
     M(s, "FerryBoard", "ferry_board", -6408.0, -6563.0, 0.0, stand=BANK_TOP)
     M(s, "Pier", "kit_water_fishing_pier", -6376.0, -6592.0, -90.0, keep=0.0)
-    sign(s, "BaitSign", -6440.0, -6590.0, 0.0, "WENDWATER MARINE & BAIT", stand=BANK_TOP)
-    sign(s, "TapSign", -6417.0, -6572.0, -90.0, "MILL BANK TAP & CIDER", stand=BANK_TOP)
+    sign(s, "BaitSign", -6440.0, -6590.0, 0.0, "WENDWATER MARINE & BAIT —\nSLIPS, TACKLE & SKIFF RENTALS", wide=3.0, stand=BANK_TOP)
+    sign(s, "TapSign", -6417.0, -6572.0, -90.0, "MILL BANK TAP & CIDER —\nLOCAL ORCHARD PRESS", stand=BANK_TOP)
     C(s, -6446.0, -6556.0, 0, 1, 4)
     return S
 
@@ -407,7 +453,13 @@ def mill_bits():
     for n, z in enumerate((27.0, 32.0)):                     # two benches on the east bank over the falls, clear of the porch walk
         models.append({"model": "res://mods/base/models/bench.glb", "at": [62.0, 4.3, z], "yaw": -90, "solid": [0.6, 0.5, 1.8], "name": "OverlookBench%d" % (n + 1)})
     offer = {"label": "Ask about the flour", "at": [cx + 0.9, 5.2, cz], "answer": "Stone-ground here since 1808. Sacks go out Thursdays."}
-    words = {"text": "Tolvermill Flour — Family Ground Since 1808", "at": [cx + 0.42, 5.35, cz], "yaw": 90}
+    words = [{"name": "NwFlourWords", "text": "TOLVERMILL FLOUR —\nFAMILY GROUND SINCE 1808 —\nINDEPENDENT", "at": [cx + 0.42, 5.3, cz], "yaw": 90, "ink": "Color(0.95, 0.93, 0.85, 1)", "size": 0.0032}]
+    for apron, x, out in (("East", 50.0, 1), ("West", -41.8, -1)):     # beside the bollards, read by whoever comes up to them
+        z = -13.4
+        boxes += [{"size": [0.1, 3.0, 0.1], "at": [x, 6.5, z + side], "color": TIMBER_DARK} for side in (-1.0, 1.0)]
+        boxes.append({"size": [0.06, 0.92, 2.4], "at": [x, 7.9, z], "color": "#e9e4d2", "name": "%sBollardBoard" % apron})
+        words.append({"name": "NwBollardWords" + apron, "text": "MILL GROUNDS —\nFOOT & BIKE TRAFFIC ONLY —\nNO MOTOR VEHICLES", "at": [x + 0.05 * out, 7.9, z], "yaw": 90 * out,
+                      "ink": "Color(0.12, 0.11, 0.1, 1)", "size": 0.005})
     return boxes, models, offer, words
 
 
@@ -418,6 +470,10 @@ def num(v):
 def xf(x, y, z, deg):
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
     return "transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s, %s, %s)" % (num(c), num(s), num(-s), num(c), num(x), num(y), num(z))
+
+
+def num4(v):
+    return "%g" % round(v, 5)
 
 
 def gd(v):
@@ -525,14 +581,22 @@ def old_village():
     return out
 
 
+def poster_node(name, parent, place, script, ad, high, middle=1.6, legs=True):
+    """A poster's lines in a scene (make_nw_outcroppings.py and make_nw_river_and_rural.py write theirs with this too)."""
+    return ['[node name="%s" type="Node3D" parent="%s"]' % (name, parent), place, 'script = ExtResource("%s")' % script, 'ad = "%s"' % ad,
+            'high = %s' % num(high), 'middle = %s' % num(middle), 'legs = %s' % ("true" if legs else "false"), 'metadata/pad = false', '']
+
+
 # ---- writing -------------------------------------------------------------------------------------------------------
 def scene(k, s):
     name, cx, cz = name_of(k), k[0] * CELL, k[1] * CELL
-    used = sorted({m["model"] for m in s["models"]})
+    parts = [p for e in s["events"] for p in e[5]]
+    used = sorted({m["model"] for m in s["models"]} | {p[3]["model"] for p in parts if p[0] == "ride"})
+    scripts = ["block", "paint", "spawn", "bits", "clock", "stand_at"] + sorted(({"poster"} if s["posters"] else set()) | ({"event"} if parts else set()) | {p[0] for p in parts if p[0] not in ("bits", "words")})
     scatter = [dict(kind, kind="tree", count=c, area=[round(a[0] - cx, 1), round(a[1] - cz, 1), round(a[2] - cx, 1), round(a[3] - cz, 1)], gap=g, seed=sd, height=list(h), clear=[])
                for kind, c, a, g, sd, h in s["trees"]]
     o = ['[gd_scene format=3]', '']
-    o += ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (f, f) for f in ("block", "paint", "spawn", "bits", "clock", "stand_at")]
+    o += ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (f, f) for f in scripts]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in used]
     o += ['', '[node name="%s" type="Node3D"]' % name, 'script = ExtResource("block")', 'title = "%s"' % s["title"], 'ground_color = %s' % s["ground"],
           'level = %s' % ("true" if s["level"] else "false"),
@@ -581,31 +645,49 @@ def scene(k, s):
             where, place = ".", xf(w["x"] - cx + sn * 0.16, w["y"], w["z"] - cz + c * 0.16, w["deg"])
         longest = max(len(line) for line in w["text"].split("\n"))
         o += ['[node name="%s" type="Label3D" parent="%s"]' % (w["name"], where), place,
-              'pixel_size = %s' % num(min(0.006, (w["wide"] - 0.15) / (longest * 18.0))), 'shaded = true', 'double_sided = false',
+              'pixel_size = %s' % num(min(w.get("size", 0.006), (w["wide"] - 0.15) / (longest * 18.0))), 'shaded = true', 'double_sided = false',
               'modulate = Color(0.12, 0.11, 0.1, 1)' if w["of"] else 'modulate = Color(0.95, 0.93, 0.85, 1)', 'outline_size = 0', 'font_size = 32',
               'text = %s' % gd(w["text"]), 'metadata/pad = false', '']
+    for n, x, z, deg, ad, high in s["posters"]:
+        o += poster_node(n, "Bits", xf(x - cx, 0, z - cz, deg), "poster", ad, high)
+    for n, x, z, deg, when, inside in s["events"]:
+        o += ['[node name="%s" type="Node3D" parent="Bits"]' % n, xf(x - cx, 0, z - cz, deg), 'script = ExtResource("event")', 'event = "%s"' % FESTIVAL,
+              'shown_when = %s' % ("true" if when else "false"), 'metadata/pad = false', '']
+        for kind, called, at, given in inside:
+            if kind == "words":
+                o += ['[node name="%s" type="Label3D" parent="Bits/%s"]' % (called, n), xf(*at), 'pixel_size = %s' % given["pixel_size"], 'double_sided = false',
+                      'modulate = Color(0.17, 0.15, 0.14, 1)', 'outline_size = 0', 'font_size = 32', 'text = %s' % gd(given["text"]), '']
+                continue
+            o += ['[node name="%s" type="Node3D" parent="Bits/%s"]' % (called, n), xf(*at), 'script = ExtResource("%s")' % kind]
+            o += ['%s = %s' % (k, "Vector3(%s, %s, %s)" % v if isinstance(v, tuple) else gd(v)) for k, v in given.items() if k != "model"] + ['']
+            if kind == "ride":
+                o += ['[node name="Model" parent="Bits/%s/%s" instance=ExtResource("%s")]' % (n, called, given["model"]), '']
     o += ['[node name="Vehicles" type="Node3D" parent="."]', '']
     for n, (x, z, deg, kind, colour) in enumerate(s["cars"]):
         o += ['[node name="Car%d" type="Node3D" parent="Vehicles"]' % (n + 1), xf(x - cx, 0.3, z - cz, deg), 'script = ExtResource("spawn")',
               'thing = "%s"' % CAR_TYPES[kind], 'use_color = true', 'color = %s' % COLOURS[colour], '']
     o += ['[node name="Boats" type="Node3D" parent="."]', '']
-    for n, (x, z, deg) in enumerate(s["boats"]):
-        o += ['[node name="Berth%d" type="Node3D" parent="Boats"]' % (n + 1), xf(x - cx, 0.4, z - cz, deg), 'script = ExtResource("spawn")', 'thing = "base:motorboat"', '']
+    for n, (x, z, deg, thing) in enumerate(s["boats"]):
+        o += ['[node name="Berth%d" type="Node3D" parent="Boats"]' % (n + 1), xf(x - cx, 0.4, z - cz, deg), 'script = ExtResource("spawn")', 'thing = "%s"' % thing, '']
     return "\n".join(o)
 
 
 def mill_scene(text):
     """mill_falls.tscn with our one node under its set, and nothing else changed (ours is taken out first)."""
     text = re.sub(r'\n\[ext_resource type="Script" path="res://core/blocks/bits\.gd" id="nw_bits"\]', "", text)
-    text = re.sub(r'\n*\[node name="Nw(?:Additions|FlourWords)"[^\n]*\n(?:(?!\[)[^\n]*\n?)*', "\n", text).rstrip("\n") + "\n"
+    text = re.sub(r'\n*\[node name="Nw(?:Additions|FlourWords|BollardWords\w*|FlourPoster)"[^\n]*\n(?:(?!\[)[^\n]*\n?)*', "\n", text).rstrip("\n") + "\n"
     boxes, models, offer, words = mill_bits()
     lines = text.split("\n")
     last = max(n for n, line in enumerate(lines) if line.startswith("[ext_resource"))
     lines.insert(last + 1, '[ext_resource type="Script" path="res://core/blocks/bits.gd" id="nw_bits"]')
-    wx, wy, wz = words["at"]
+    if 'id="nw_poster"' not in text:
+        lines.insert(last + 2, '[ext_resource type="Script" path="res://core/blocks/poster.gd" id="nw_poster"]')
     ours = ['', '[node name="NwAdditions" type="Node3D" parent="MillFalls"]', 'script = ExtResource("nw_bits")', 'boxes = %s' % gd(boxes), 'models = %s' % gd(models),
-            'offer = %s' % gd(offer), '', '[node name="NwFlourWords" type="Label3D" parent="MillFalls"]', xf(wx, wy, wz, words["yaw"]), 'pixel_size = 0.0028',
-            'shaded = true', 'double_sided = false', 'modulate = Color(0.95, 0.93, 0.85, 1)', 'font_size = 32', 'text = %s' % gd(words["text"]), '']
+            'offer = %s' % gd(offer), '']
+    for w in words:
+        ours += ['[node name="%s" type="Label3D" parent="MillFalls"]' % w["name"], xf(*w["at"], w["yaw"]), 'pixel_size = %s' % num4(w["size"]), 'shaded = true',
+                 'double_sided = false', 'modulate = %s' % w["ink"], 'outline_size = 0', 'font_size = 32', 'text = %s' % gd(w["text"]), '']
+    ours += poster_node("NwFlourPoster", "MillFalls", xf(61.75, 5.68, 3.1, 90), "nw_poster", "base:tolvermill_flour_wide", 0.6, 0.55)      # standing on the counter's top
     return "\n".join(lines).rstrip("\n") + "\n" + "\n".join(ours)
 
 
@@ -682,12 +764,13 @@ def check(S):
         for b in s["bits"]:
             if b["offer"]:
                 bad += ['%s: an answer says "%s"' % (name, word) for word in BAD_WORDS if re.search(r"\b%s\b" % re.escape(word), json.dumps(b["offer"]).lower())]
+        for b in s["bits"] + [{"x": e[1], "z": e[2], "name": e[0]} for e in s["events"]] + [{"x": q[1], "z": q[2], "name": q[0]} for q in s["posters"]]:
             p = (b["x"], b["z"])
             for road, a, c in ways:
                 if to_segment(p, a, c) < ROAD_CLEAR:
                     bad.append("%s %s is within %g m of %s" % (name, b["name"], ROAD_CLEAR, road))
     _, _, offer, words = mill_bits()
-    bad += ['the flour counter says "%s"' % w for w in BAD_WORDS if re.search(r"\b%s\b" % re.escape(w), (offer["answer"] + words["text"] + offer["label"]).lower())]
+    bad += ['the flour counter says "%s"' % w for w in BAD_WORDS if re.search(r"\b%s\b" % re.escape(w), (offer["answer"] + " ".join(w["text"] for w in words) + offer["label"]).lower())]
     if len(cars) > CARS_ALL:
         bad.append("%d parked cars in all (%d at most)" % (len(cars), CARS_ALL))
     most = max((sum(math.dist(a, b) <= NEAR for b in cars) for a in cars), default=0)

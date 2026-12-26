@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="poster"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
 
@@ -217,6 +218,24 @@ modulate = Color(0.12, 0.11, 0.1, 1)
 outline_size = 0
 font_size = 32
 text = "LOWER WEND PUBLIC BOAT LAUNCH\nBRIDGE CLEARANCE 15 FT"
+metadata/pad = false
+
+[node name="PosterTall" type="Node3D" parent="Bits"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, -1.606, 0, -14.342)
+script = ExtResource("poster")
+ad = "base:tolvermill_fest_tall"
+high = 1.8
+middle = 1.6
+legs = true
+metadata/pad = false
+
+[node name="PosterWide" type="Node3D" parent="Bits"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, -4.691, 0, -11.065)
+script = ExtResource("poster")
+ad = "base:tolvermill_festival_wide"
+high = 1
+middle = 1.6
+legs = true
 metadata/pad = false
 
 [node name="Vehicles" type="Node3D" parent="."]

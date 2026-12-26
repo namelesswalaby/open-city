@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
 [ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="poster"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_cape_cod_painted.glb" id="kit_cape_cod_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_rural_4.glb" id="kit_mailbox_rural_4"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_post_office_painted.glb" id="mill_post_office_painted"]
@@ -62,20 +63,29 @@ metadata/walk_in = true
 [node name="StoreSign" type="Node3D" parent="Bits"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
 script = ExtResource("bits")
-boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.25, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.25, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.8, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
 models = []
 offer = {}
 metadata/pad = false
 
 [node name="StoreSignWords" type="Label3D" parent="Bits/StoreSign"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.02)
-pixel_size = 0.005
+pixel_size = 0.006
 shaded = true
 double_sided = false
 modulate = Color(0.12, 0.11, 0.1, 1)
 outline_size = 0
 font_size = 32
-text = "GENERAL STORE & POST OFFICE"
+text = "TOLVERMILL GENERAL STORE\n& U.S. POST OFFICE"
+metadata/pad = false
+
+[node name="PosterFlour" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 0, -15)
+script = ExtResource("poster")
+ad = "base:tolvermill_flour_wide"
+high = 1
+middle = 1.6
+legs = true
 metadata/pad = false
 
 [node name="Vehicles" type="Node3D" parent="."]

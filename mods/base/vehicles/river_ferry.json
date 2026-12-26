@@ -1,0 +1,200 @@
+{
+  "name": "Passenger river ferry",
+  "note": "The Tolvermill river ferry (docs/towns/nw_lore_cast_festival.md, section 5): 11.5 x 3.8 m, 18 mph, a pilot and eight passengers under a canopy whose top stands 3.1 m over the water. The canopy and the bulwarks are solid.",
+  "menu": "ride",
+  "hud": {
+    "needle_top_kmh": 40,
+    "gears": false
+  },
+  "no_ambient": true,
+  "color": "#2f5b4c",
+  "mass": 6800,
+  "center_of_mass": [
+    0,
+    0.15,
+    0
+  ],
+  "max_steer": 0.55,
+  "health": 700,
+  "burn": false,
+  "crash_from": 4.0,
+  "crash_damage": 10,
+  "body": [
+    3.8,
+    0.95,
+    11.2
+  ],
+  "body_at": 0.0,
+  "cabin": [
+    0.9,
+    0.9,
+    0.5
+  ],
+  "cabin_at": 3.0,
+  "chase_distance": 15.0,
+  "headlight_range": 60,
+  "sounds": "base:boat",
+  "figure": "base:river_ferry",
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      -0.75,
+      1.45,
+      2.15
+    ],
+    "looks": "base:pedestrian"
+  },
+  "passengers": {
+    "seats": [
+      [
+        1.4,
+        1.39,
+        0.75
+      ],
+      [
+        -1.4,
+        1.39,
+        0.75
+      ],
+      [
+        1.4,
+        1.39,
+        -2.4
+      ],
+      [
+        -1.4,
+        1.39,
+        -2.4
+      ],
+      [
+        1.4,
+        1.39,
+        -3.5
+      ],
+      [
+        -1.4,
+        1.39,
+        -3.5
+      ],
+      [
+        1.4,
+        1.39,
+        -4.6
+      ],
+      [
+        -1.4,
+        1.39,
+        -4.6
+      ]
+    ]
+  },
+  "solid": [
+    {
+      "size": [
+        3.76,
+        0.1,
+        8.9
+      ],
+      "pos": [
+        0,
+        3.45,
+        -0.65
+      ]
+    },
+    {
+      "size": [
+        0.08,
+        0.6,
+        3.3
+      ],
+      "pos": [
+        1.85,
+        1.25,
+        -2.75
+      ]
+    },
+    {
+      "size": [
+        0.08,
+        0.6,
+        3.1
+      ],
+      "pos": [
+        1.85,
+        1.25,
+        1.65
+      ]
+    },
+    {
+      "size": [
+        0.08,
+        0.6,
+        3.3
+      ],
+      "pos": [
+        -1.85,
+        1.25,
+        -2.75
+      ]
+    },
+    {
+      "size": [
+        0.08,
+        0.6,
+        3.1
+      ],
+      "pos": [
+        -1.85,
+        1.25,
+        1.65
+      ]
+    }
+  ],
+  "entrances": [
+    [
+      1.9,
+      0.9,
+      -0.5
+    ],
+    [
+      -1.9,
+      0.9,
+      -0.5
+    ]
+  ],
+  "enter_reach": 3.4,
+  "boat": {
+    "draft": 0.4,
+    "depth": 0.95,
+    "points": [
+      3,
+      7
+    ],
+    "damp": 0.6,
+    "thrust": 16000,
+    "reverse": 0.6,
+    "top_speed": 8.0,
+    "still_drag": 0.3,
+    "side_drag": 14,
+    "turn_damp": 14,
+    "prop": [
+      0,
+      -0.2,
+      -5.4
+    ],
+    "bow": [
+      0.55,
+      1.6
+    ],
+    "hull_friction": 0.4,
+    "trim": 0.01,
+    "chop": 0.03,
+    "aground_drag": 8,
+    "sink_time": 60,
+    "spawn_depth": 1.4,
+    "wake": {
+      "color": "#e8eef0",
+      "amount": 50
+    }
+  }
+}

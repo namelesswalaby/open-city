@@ -1,0 +1,61 @@
+{
+  "model": "wooden_runabout",
+  "file": "mods/base/models/wooden_runabout.glb",
+  "bytes": 48820,
+  "blender": "5.3.0",
+  "built": "2026-12-26",
+  "build_seconds": 0.16,
+  "triangles": 780,
+  "size_m": [
+    2.17,
+    5.956,
+    1.52
+  ],
+  "roles": [
+    "deck",
+    "engine",
+    "glass",
+    "paint",
+    "plank",
+    "seat",
+    "trim"
+  ],
+  "notes": "Wooden runabout: 5.8 x 2.1 m, gunwale 0.86 m over the hull's bottom, floor 0.28 m up. Zero at the middle of the bottom.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "hull",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 732,
+      "roles": [
+        "paint",
+        "deck",
+        "trim",
+        "plank",
+        "engine",
+        "seat"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        -0.85,
+        0.87
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "glass",
+        "trim"
+      ]
+    }
+  ]
+}

@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
 [ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/event.gd" id="event"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="poster"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_fair_stand_painted.glb" id="kit_fair_stand_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_festival_pavilion_painted.glb" id="mill_festival_pavilion_painted"]
 
@@ -89,13 +91,13 @@ metadata/pad = false
 
 [node name="ArchWords" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 45.36)
-pixel_size = 0.006
+pixel_size = 0.011
 shaded = true
 double_sided = false
 modulate = Color(0.95, 0.93, 0.85, 1)
 outline_size = 0
 font_size = 32
-text = "WEND COUNTY FAIRGROUND"
+text = "TOLVERMILL RIVER & BOAT FESTIVAL •\nEVERY THURSDAY–SATURDAY"
 metadata/pad = false
 
 [node name="OpensWords" type="Label3D" parent="Bits/Opens"]
@@ -108,6 +110,85 @@ outline_size = 0
 font_size = 32
 text = "FESTIVAL THU–SAT\nBooths shuttered Sun–Wed"
 metadata/pad = false
+
+[node name="PosterTall" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 46)
+script = ExtResource("poster")
+ad = "base:tolvermill_fest_tall"
+high = 1.8
+middle = 1.6
+legs = true
+metadata/pad = false
+
+[node name="PosterWide" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 46)
+script = ExtResource("poster")
+ad = "base:tolvermill_festival_wide"
+high = 1
+middle = 1.6
+legs = true
+metadata/pad = false
+
+[node name="BannerWest" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0, 3.5)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Banner" type="Node3D" parent="Bits/BannerWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("poster")
+ad = "base:wendwater_wide"
+high = 1.1
+middle = 2.4
+
+[node name="BannerEast" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0, 3.5)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Banner" type="Node3D" parent="Bits/BannerEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("poster")
+ad = "base:wendwater_drawn_wide"
+high = 1.1
+middle = 2.4
+
+[node name="InfoStall" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 28)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Stall" type="Node3D" parent="Bits/InfoStall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.4, 0.95, 0.7], "at": [0, 0.475, 0], "color": "#2f6f73", "name": "Desk"}, {"size": [0.08, 2.4, 0.08], "at": [-1.15, 1.2, -0.3], "color": "#5a4330", "solid": false}, {"size": [0.08, 2.4, 0.08], "at": [1.15, 1.2, -0.3], "color": "#5a4330", "solid": false}, {"size": [2.4, 0.5, 0.06], "at": [0, 2.2, -0.3], "color": "#f2ead8", "solid": false}]
+
+[node name="InfoWords" type="Label3D" parent="Bits/InfoStall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -0.26)
+pixel_size = 0.0055
+double_sided = false
+modulate = Color(0.17, 0.15, 0.14, 1)
+outline_size = 0
+font_size = 32
+text = "FESTIVAL INFORMATION"
+
+[node name="CiderStall" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0.5)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Stall" type="Node3D" parent="Bits/CiderStall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.6, 0.9, 0.8], "at": [0, 0.45, 0], "color": "#8a6a48", "name": "Table"}, {"size": [2.7, 0.05, 0.95], "at": [0, 0.93, 0], "color": "#e6d9b8", "solid": false}, {"size": [0.5, 0.3, 0.4], "at": [-0.9, 1.1, 0], "color": "#8a6a48", "solid": false}, {"size": [0.4, 0.12, 0.3], "at": [-0.9, 1.27, 0], "color": "#b3261e", "solid": false}, {"size": [0.5, 0.3, 0.4], "at": [-0.3, 1.1, 0], "color": "#8a6a48", "solid": false}, {"size": [0.4, 0.12, 0.3], "at": [-0.3, 1.27, 0], "color": "#6f9a3a", "solid": false}, {"size": [0.3, 0.42, 0.3], "at": [0.75, 1.17, 0], "color": "#b06a2c", "solid": false}]
 
 [node name="Vehicles" type="Node3D" parent="."]
 

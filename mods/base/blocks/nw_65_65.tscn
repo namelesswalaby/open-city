@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
 [ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/event.gd" id="event"]
 
 [node name="nw_65_65" type="Node3D"]
 script = ExtResource("block")
@@ -76,6 +77,32 @@ boxes = [{"size": [2.0, 0.2, 4.0], "at": [0, 3.52, 1.0], "color": "#8a6a48", "na
 models = []
 offer = {}
 metadata/pad = false
+
+[node name="Cradle1" type="Node3D" parent="Bits"]
+transform = Transform3D(0.574, 0, 0.819, 0, 1, 0, -0.819, 0, 0.574, -27, 0, 15)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Boat" type="Node3D" parent="Bits/Cradle1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.0, 0.9, 0.2], "at": [0, 0.05, -1.6], "color": "#8a6a48"}, {"size": [2.0, 0.9, 0.2], "at": [0, 0.05, 0.9], "color": "#8a6a48"}, {"size": [0.16, 0.5, 0.2], "at": [-0.98, 0.7, -1.6], "color": "#5a4330"}, {"size": [0.16, 0.5, 0.2], "at": [-0.98, 0.7, 0.9], "color": "#5a4330"}, {"size": [0.16, 0.5, 0.2], "at": [0.98, 0.7, -1.6], "color": "#5a4330"}, {"size": [0.16, 0.5, 0.2], "at": [0.98, 0.7, 0.9], "color": "#5a4330"}]
+models = [{"model": "res://mods/base/models/wooden_runabout.glb", "at": [0, 0.5, 0], "yaw": 0, "solid": [2.1, 0.9, 5.8], "name": "Runabout"}]
+
+[node name="Cradle2" type="Node3D" parent="Bits"]
+transform = Transform3D(0.643, 0, -0.766, 0, 1, 0, 0.766, 0, 0.643, 2, 0, 17)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Boat" type="Node3D" parent="Bits/Cradle2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.0, 0.9, 0.2], "at": [0, 0.05, -1.6], "color": "#8a6a48"}, {"size": [2.0, 0.9, 0.2], "at": [0, 0.05, 0.9], "color": "#8a6a48"}, {"size": [0.16, 0.5, 0.2], "at": [-0.98, 0.7, -1.6], "color": "#5a4330"}, {"size": [0.16, 0.5, 0.2], "at": [-0.98, 0.7, 0.9], "color": "#5a4330"}, {"size": [0.16, 0.5, 0.2], "at": [0.98, 0.7, -1.6], "color": "#5a4330"}, {"size": [0.16, 0.5, 0.2], "at": [0.98, 0.7, 0.9], "color": "#5a4330"}]
+models = [{"model": "res://mods/base/models/wooden_runabout.glb", "at": [0, 0.5, 0], "yaw": 0, "solid": [2.1, 0.9, 5.8], "name": "Runabout"}]
 
 [node name="Vehicles" type="Node3D" parent="."]
 

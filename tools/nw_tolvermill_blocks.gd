@@ -361,7 +361,7 @@ func _launch(me: Node3D) -> void:
 	var afloat: Array = []
 	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
 		var p := v.global_position
-		if p.x > -6492 and p.x < -6472 and p.z > -6575 and p.z < -6540:
+		if p.x > -6496 and p.x < -6472 and p.z > -6575 and p.z < -6540:
 			afloat.append("%.2f" % p.y)
 	var sunk := afloat.filter(func(y): return absf(float(y)) > 0.9)
 	_say(afloat.size() >= 3 and sunk.is_empty(), "N4 %d boats at the berths, at heights %s" % [afloat.size(), ", ".join(afloat)])

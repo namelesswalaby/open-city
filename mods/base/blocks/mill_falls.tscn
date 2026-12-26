@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://core/blocks/dress.gd" id="dress"]
 [ext_resource type="Script" path="res://core/blocks/village.gd" id="village"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="nw_poster"]
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="nw_bits"]
 
 [node name="mill_falls" type="Node3D"]
@@ -87,15 +88,45 @@ metadata/about = "The village round the mill (DEVLOG, Windows 76), in the set's 
 
 [node name="NwAdditions" type="Node3D" parent="MillFalls"]
 script = ExtResource("nw_bits")
-boxes = [{"size": [0.7, 1.0, 2.2], "at": [62.0, 5.1, 3.1], "color": "#8a6a48", "name": "FlourCounter"}, {"size": [0.8, 0.08, 2.35], "at": [62.0, 5.64, 3.1], "color": "#5a4330", "solid": false}, {"size": [0.45, 0.55, 0.34], "at": [62.0, 4.875, 1.6], "color": "#d8c9a0", "name": "FlourSack1"}, {"size": [0.45, 0.7, 0.34], "at": [62.0, 4.949999999999999, 1.1500000000000001], "color": "#d8c9a0", "name": "FlourSack2"}, {"size": [0.45, 0.4, 0.34], "at": [62.25, 4.8, 1.4000000000000001], "color": "#d8c9a0", "name": "FlourSack3"}]
+boxes = [{"size": [0.7, 1.0, 2.2], "at": [62.0, 5.1, 3.1], "color": "#8a6a48", "name": "FlourCounter"}, {"size": [0.8, 0.08, 2.35], "at": [62.0, 5.64, 3.1], "color": "#5a4330", "solid": false}, {"size": [0.45, 0.55, 0.34], "at": [62.0, 4.875, 1.6], "color": "#d8c9a0", "name": "FlourSack1"}, {"size": [0.45, 0.7, 0.34], "at": [62.0, 4.949999999999999, 1.1500000000000001], "color": "#d8c9a0", "name": "FlourSack2"}, {"size": [0.45, 0.4, 0.34], "at": [62.25, 4.8, 1.4000000000000001], "color": "#d8c9a0", "name": "FlourSack3"}, {"size": [0.1, 3.0, 0.1], "at": [50.0, 6.5, -14.4], "color": "#5a4330"}, {"size": [0.1, 3.0, 0.1], "at": [50.0, 6.5, -12.4], "color": "#5a4330"}, {"size": [0.06, 0.92, 2.4], "at": [50.0, 7.9, -13.4], "color": "#e9e4d2", "name": "EastBollardBoard"}, {"size": [0.1, 3.0, 0.1], "at": [-41.8, 6.5, -14.4], "color": "#5a4330"}, {"size": [0.1, 3.0, 0.1], "at": [-41.8, 6.5, -12.4], "color": "#5a4330"}, {"size": [0.06, 0.92, 2.4], "at": [-41.8, 7.9, -13.4], "color": "#e9e4d2", "name": "WestBollardBoard"}]
 models = [{"model": "res://mods/base/models/kit_lot_bollard.glb", "at": [50.0, 6.5, -11.3], "yaw": 0, "hide": ["Gate"], "solid": [0.16, 1.0, 0.16], "name": "EastBollard1"}, {"model": "res://mods/base/models/kit_lot_bollard.glb", "at": [50.0, 6.5, -9.5], "yaw": 0, "hide": ["Gate"], "solid": [0.16, 1.0, 0.16], "name": "EastBollard2"}, {"model": "res://mods/base/models/kit_lot_bollard.glb", "at": [50.0, 6.5, -7.7], "yaw": 0, "hide": ["Gate"], "solid": [0.16, 1.0, 0.16], "name": "EastBollard3"}, {"model": "res://mods/base/models/kit_lot_bollard.glb", "at": [-41.8, 6.5, -11.3], "yaw": 0, "hide": ["Gate"], "solid": [0.16, 1.0, 0.16], "name": "WestBollard1"}, {"model": "res://mods/base/models/kit_lot_bollard.glb", "at": [-41.8, 6.5, -9.5], "yaw": 0, "hide": ["Gate"], "solid": [0.16, 1.0, 0.16], "name": "WestBollard2"}, {"model": "res://mods/base/models/kit_lot_bollard.glb", "at": [-41.8, 6.5, -7.7], "yaw": 0, "hide": ["Gate"], "solid": [0.16, 1.0, 0.16], "name": "WestBollard3"}, {"model": "res://mods/base/models/bench.glb", "at": [62.0, 4.3, 27.0], "yaw": -90, "solid": [0.6, 0.5, 1.8], "name": "OverlookBench1"}, {"model": "res://mods/base/models/bench.glb", "at": [62.0, 4.3, 32.0], "yaw": -90, "solid": [0.6, 0.5, 1.8], "name": "OverlookBench2"}]
 offer = {"label": "Ask about the flour", "at": [62.9, 5.2, 3.1], "answer": "Stone-ground here since 1808. Sacks go out Thursdays."}
 
 [node name="NwFlourWords" type="Label3D" parent="MillFalls"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 62.42, 5.35, 3.1)
-pixel_size = 0.0028
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 62.42, 5.3, 3.1)
+pixel_size = 0.0032
 shaded = true
 double_sided = false
 modulate = Color(0.95, 0.93, 0.85, 1)
+outline_size = 0
 font_size = 32
-text = "Tolvermill Flour — Family Ground Since 1808"
+text = "TOLVERMILL FLOUR —\nFAMILY GROUND SINCE 1808 —\nINDEPENDENT"
+
+[node name="NwBollardWordsEast" type="Label3D" parent="MillFalls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50.05, 7.9, -13.4)
+pixel_size = 0.005
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "MILL GROUNDS —\nFOOT & BIKE TRAFFIC ONLY —\nNO MOTOR VEHICLES"
+
+[node name="NwBollardWordsWest" type="Label3D" parent="MillFalls"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -41.85, 7.9, -13.4)
+pixel_size = 0.005
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "MILL GROUNDS —\nFOOT & BIKE TRAFFIC ONLY —\nNO MOTOR VEHICLES"
+
+[node name="NwFlourPoster" type="Node3D" parent="MillFalls"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 61.75, 5.68, 3.1)
+script = ExtResource("nw_poster")
+ad = "base:tolvermill_flour_wide"
+high = 0.6
+middle = 0.55
+legs = true
+metadata/pad = false

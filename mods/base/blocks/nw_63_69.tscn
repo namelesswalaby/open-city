@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
 [ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/event.gd" id="event"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="poster"]
+[ext_resource type="Script" path="res://core/blocks/string_lights.gd" id="string_lights"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bandstand_painted.glb" id="kit_bandstand_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_works_shelter_painted.glb" id="mill_works_shelter_painted"]
 
@@ -50,7 +53,7 @@ metadata/walk_in = true
 [node name="Timetable" type="Node3D" parent="Bits"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, 30)
 script = ExtResource("bits")
-boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.35, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.35, 0.775, -0.06], "color": "#5a4330"}, {"size": [3.0, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
 models = []
 offer = {}
 metadata/pad = false
@@ -63,8 +66,43 @@ double_sided = false
 modulate = Color(0.12, 0.11, 0.1, 1)
 outline_size = 0
 font_size = 32
-text = "WENDWATER WORKS SHUTTLE\n05:40 / 13:40 / 21:40"
+text = "WENDWATER WORKS SHUTTLE •\nDEPARTS 5:40 AM / 1:40 PM / 9:40 PM"
 metadata/pad = false
+
+[node name="PosterDrawn" type="Node3D" parent="Bits"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.6, 0, 24.6)
+script = ExtResource("poster")
+ad = "base:wendwater_drawn_wide"
+high = 1
+middle = 1.6
+legs = true
+metadata/pad = false
+
+[node name="PosterWendwater" type="Node3D" parent="Bits"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.6, 0, 20.6)
+script = ExtResource("poster")
+ad = "base:wendwater_wide"
+high = 1
+middle = 1.6
+legs = true
+metadata/pad = false
+
+[node name="GreenLights" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Poles" type="Node3D" parent="Bits/GreenLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.14, 4.6, 0.14], "at": [-9, 2.0, -9], "color": "#5a4330"}, {"size": [0.14, 4.6, 0.14], "at": [-9, 2.0, 9], "color": "#5a4330"}, {"size": [0.14, 4.6, 0.14], "at": [9, 2.0, -9], "color": "#5a4330"}, {"size": [0.14, 4.6, 0.14], "at": [9, 2.0, 9], "color": "#5a4330"}]
+
+[node name="Strings" type="Node3D" parent="Bits/GreenLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("string_lights")
+runs = [[[-9, 4.2, -9], [9, 4.2, -9]], [[9, 4.2, -9], [9, 4.2, 9]], [[9, 4.2, 9], [-9, 4.2, 9]], [[-9, 4.2, 9], [-9, 4.2, -9]]]
 
 [node name="Vehicles" type="Node3D" parent="."]
 

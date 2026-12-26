@@ -6,6 +6,11 @@
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
 [ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/event.gd" id="event"]
+[ext_resource type="Script" path="res://core/blocks/ride.gd" id="ride"]
+[ext_resource type="Script" path="res://core/blocks/string_lights.gd" id="string_lights"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_carnival_spinner.glb" id="kit_carnival_spinner"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_carnival_wheel.glb" id="kit_carnival_wheel"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_fair_stand_painted.glb" id="kit_fair_stand_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_park_shelter_painted.glb" id="kit_park_shelter_painted"]
 
@@ -71,54 +76,6 @@ metadata/walk_in = true
 
 [node name="Bits" type="Node3D" parent="."]
 
-[node name="Shutter1" type="Node3D" parent="Bits"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.15, 0, -28)
-script = ExtResource("bits")
-boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
-models = []
-offer = {}
-metadata/pad = false
-
-[node name="Shutter2" type="Node3D" parent="Bits"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.15, 0, -5)
-script = ExtResource("bits")
-boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
-models = []
-offer = {}
-metadata/pad = false
-
-[node name="Shutter3" type="Node3D" parent="Bits"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.15, 0, 18)
-script = ExtResource("bits")
-boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
-models = []
-offer = {}
-metadata/pad = false
-
-[node name="Shutter4" type="Node3D" parent="Bits"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.15, 0, -28)
-script = ExtResource("bits")
-boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
-models = []
-offer = {}
-metadata/pad = false
-
-[node name="Shutter5" type="Node3D" parent="Bits"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.15, 0, -5)
-script = ExtResource("bits")
-boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
-models = []
-offer = {}
-metadata/pad = false
-
-[node name="Shutter6" type="Node3D" parent="Bits"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.15, 0, 18)
-script = ExtResource("bits")
-boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
-models = []
-offer = {}
-metadata/pad = false
-
 [node name="Pole1" type="Node3D" parent="Bits"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -40)
 script = ExtResource("bits")
@@ -150,6 +107,124 @@ boxes = [{"size": [0.2, 6.0, 0.2], "at": [0, 3.0, 0], "color": "#5a4330"}, {"siz
 models = []
 offer = {}
 metadata/pad = false
+
+[node name="Shutter1" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.15, 0, -28)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = false
+metadata/pad = false
+
+[node name="Board" type="Node3D" parent="Bits/Shutter1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
+
+[node name="Shutter2" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.15, 0, -5)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = false
+metadata/pad = false
+
+[node name="Board" type="Node3D" parent="Bits/Shutter2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
+
+[node name="Shutter3" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.15, 0, 18)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = false
+metadata/pad = false
+
+[node name="Board" type="Node3D" parent="Bits/Shutter3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
+
+[node name="Shutter4" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.15, 0, -28)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = false
+metadata/pad = false
+
+[node name="Board" type="Node3D" parent="Bits/Shutter4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
+
+[node name="Shutter5" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.15, 0, -5)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = false
+metadata/pad = false
+
+[node name="Board" type="Node3D" parent="Bits/Shutter5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
+
+[node name="Shutter6" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.15, 0, 18)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = false
+metadata/pad = false
+
+[node name="Board" type="Node3D" parent="Bits/Shutter6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.12, 1.3, 4.2], "at": [0, 1.55, 0], "color": "#6f6a5f", "name": "Shutter"}]
+
+[node name="BigWheel" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 21)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Ride" type="Node3D" parent="Bits/BigWheel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("ride")
+part = "wheel"
+axis = Vector3(0, 0, 1)
+rpm = 1.2
+upright = "gondola_"
+
+[node name="Model" parent="Bits/BigWheel/Ride" instance=ExtResource("kit_carnival_wheel")]
+
+[node name="Spinner" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Ride" type="Node3D" parent="Bits/Spinner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("ride")
+part = "ring"
+axis = Vector3(0, 1, 0)
+rpm = 5.0
+upright = ""
+
+[node name="Model" parent="Bits/Spinner/Ride" instance=ExtResource("kit_carnival_spinner")]
+
+[node name="MidwayLights" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -4)
+script = ExtResource("event")
+event = "base:tolvermill_festival"
+shown_when = true
+metadata/pad = false
+
+[node name="Strings" type="Node3D" parent="Bits/MidwayLights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("string_lights")
+runs = [[[-7, 5.75, -36], [7, 5.75, -12]], [[7, 5.75, -12], [-7, 5.75, 12]], [[-7, 5.75, -36], [-18, 3.75, -24]], [[7, 5.75, -12], [18, 3.75, -1]], [[-7, 5.75, 12], [-18, 3.75, 22]], [[7, 5.75, 36], [18, 3.75, 22]]]
 
 [node name="Vehicles" type="Node3D" parent="."]
 

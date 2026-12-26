@@ -22,6 +22,7 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import make_nw_outcroppings as O     # noqa: E402  (walking into a painted building: furnish(), outline(), P)
 import all_or_nothing                # noqa: E402
+import make_nw_tolvermill as T        # noqa: E402  (a poster's lines in a scene)
 
 ROOT = os.path.dirname(HERE)
 BLOCKS = os.path.join(ROOT, "mods", "base", "blocks")
@@ -255,7 +256,7 @@ def places():
 # ------------------------------------------------------------------ the squares' contents
 def square(title, kind):
     return {"title": title, "kind": kind, "models": [], "paint": [], "cars": [], "boats": [], "boxes": [], "signs": [], "trees": [],
-            "inside": [], "walks": [], "things": []}
+            "inside": [], "walks": [], "things": [], "posters": []}
 
 
 def M(s, name, model, x, z, deg=0.0, stand=None):
@@ -379,6 +380,9 @@ def launch_square(e, sq, f):
     M(s, "Shelter" if sq == (-78, -78) else "Dumpsters", "kit_park_shelter_painted" if sq == (-78, -78) else "kit_dumpster_pen_painted", x, z, face)
     x, z = f.at(-f.half + 3.0, 6.0)
     sign(s, "LaunchSign", x, z, f.land, e["sign"])
+    if "LOWER" in e["sign"]:                       # both festival posters, up the bank behind the sign
+        for name, u, v, ad, high in (("PosterTall", -f.half + 3.0, 9.5, "base:tolvermill_fest_tall", 1.8), ("PosterWide", -f.half + 3.0, 14.0, "base:tolvermill_festival_wide", 1.0)):
+            s["posters"].append((name, *f.at(u, v), f.land, ad, high))
     paint_path(s, sq, f.at(-5.0, 4.0), f.at(-5.0, 12.0), GRAVEL, 5.0)
     paint_path(s, sq, f.at(-5.0, 12.0), f.at(0.0, f.depth - 2.0), GRAVEL, 5.0)
     trees(s, 3, *around(f.at(-f.half - 4, 18), sq), 7900, 4.0)
@@ -456,6 +460,7 @@ def farms():
     m(a, "Farmhouse", "kit_farmhouse_painted", -22, -30, 0)
     m(a, "Farmstand", "kit_farm_stand_painted", 6, -15, 0)
     sign(s, "StandSign", *cell_xz(a, -8, -15), 0, "MILL BRIDGE ORCHARD — FRESH APPLES,\nSWEET CORN & TOLVERMILL FLOUR", wide=5.0)
+    s["posters"].append(("PosterFlour", *cell_xz(a, -13, -13.5), 0, "base:tolvermill_flour_wide", 1.0))
     P(s, *cell_xz(a, 0, -20), *cell_xz(a, 24, -10), GRAVEL)
     car(a, 15, -17, 90, 1, 0)
     car(a, 21, -17, 90, 0, 2)
@@ -906,7 +911,7 @@ def scene(sq, s):
     cx, cz = sq[0] * 100.0, sq[1] * 100.0
     used = sorted({m["model"] for m in s["models"]})
     o = ['[gd_scene format=3]', '']
-    o += ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (f, f) for f in ("block", "paint", "spawn", "bits", "stand_at")]
+    o += ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (f, f) for f in ("block", "paint", "spawn", "bits", "stand_at") + (("poster",) if s["posters"] else ())]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in used]
     scatter = []
     for count, a, seed, gap in s["trees"]:
@@ -948,6 +953,8 @@ def scene(sq, s):
         o += ['[node name="%s" type="Label3D" parent="%s"]' % (w["name"], where), O_xf(0, 1.7, -0.02, 0),
               'pixel_size = %s' % num(min(0.006, (w["wide"] - 0.2) / (longest * 18.0))), 'shaded = true', 'double_sided = false',
               'modulate = Color(0.12, 0.11, 0.1, 1)', 'outline_size = 0', 'font_size = 32', 'text = %s' % json.dumps(w["text"], ensure_ascii=False), 'metadata/pad = false', '']
+    for n, x, z, deg, ad, high in s["posters"]:
+        o += T.poster_node(n, "Bits", O_xf(x - cx, 0, z - cz, deg), "poster", ad, high)
     if s["cars"]:
         o += ['[node name="Vehicles" type="Node3D" parent="."]', '']
         for n, (x, z, deg, thing, colour) in enumerate(s["cars"]):

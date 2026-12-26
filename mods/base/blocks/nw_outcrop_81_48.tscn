@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="poster"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_rural_4.glb" id="kit_mailbox_rural_4"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_trailhead_kiosk.glb" id="kit_trailhead_kiosk"]
 
@@ -37,20 +38,35 @@ metadata/pad = false
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -36)
 metadata/pad = false
 
-[node name="Poster" type="Label3D" parent="Buildings"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 1.75, -37)
+[node name="Notice" type="Label3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 1.2, -37)
 metadata/pad = false
-pixel_size = 0.0022
+pixel_size = 0.0016
 shaded = true
 double_sided = false
 modulate = Color(0.12, 0.14, 0.22, 1)
 outline_size = 0
 font_size = 64
-text = "TOLVERMILL
-BOAT FESTIVAL
-
-FARMSTAND
+text = "FARMSTAND
 EGGS • CORN • HONEY"
+
+[node name="PosterTall" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20, 0, -37)
+script = ExtResource("poster")
+ad = "base:tolvermill_fest_tall"
+high = 0.8
+middle = 1.78
+legs = false
+metadata/pad = false
+
+[node name="PosterWide" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.5, 0, -36.5)
+script = ExtResource("poster")
+ad = "base:tolvermill_festival_wide"
+high = 1
+middle = 1.6
+legs = true
+metadata/pad = false
 
 [node name="Vehicles" type="Node3D" parent="."]
 

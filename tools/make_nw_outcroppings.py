@@ -23,6 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import oxgate_painted as P                                  # noqa: E402  (what a model's file holds, and its doorways)
+import make_nw_tolvermill as T                              # noqa: E402  (a poster's lines in a scene)
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 ROUTES_FILE = os.path.join(HERE, "nw_outcroppings_routes.json")
@@ -94,8 +95,8 @@ SQUARES = {
         "stands": [("Sign", "omni_mart_sign_painted", -8, 32, 0), ("Dumpsters", "kit_dumpster_pen_painted", -14, 8, 0)],
         "paint": [("Apron", "asphalt", -24, 22, 32, 42), ("Behind", "asphalt", -18, 2, 32, 22), ("EastWay", "asphalt", 32, 26, 42, 34)],
         "mouths": [("s", -10, 8), ("e", 30, 8, 42)],
-        "boards": [("BoatFuel", -24, 24, 0, 3.0, False)],
-        "words": [("BoatFuelWords", -24, 2.0, 24.09, 0, 0.006, INK_CREAM, "BOAT FUEL / ICE")],
+        "boards": [("BoatFuel", -24, 24, 0, 3.4, False)],
+        "words": [("BoatFuelWords", -24, 2.0, 24.09, 0, 0.006, INK_CREAM, "OMNI MART • GAS •\nBOAT FUEL • ICE")],
         "cars": [("base:pickup", -1.5, 34.0, 0, TAN), ("base:sedan", 9.5, 34.0, 180, BLUE), ("base:sedan", -2.0, 26.0, 90, CREAM), ("base:pickup", 12.0, 26.0, 90, GREEN)],
         "lamps": [(-22, 24, 0)]},
     (-48, -49): {"title": "Wend Bait & Marine Supply", "corner": (-50, 50),
@@ -104,13 +105,13 @@ SQUARES = {
         "stands": [("BayRows", "kit_bay_rows_6_painted", 31, 14, 0), ("Skiff1", "aluminum_skiff", -25, 16, 180), ("Skiff2", "aluminum_skiff", -22, 16, 180), ("Skiff3", "aluminum_skiff", -19, 16, 180)],
         "paint": [("Apron", "gravel", -20, 28, 22, 42), ("BoaterLot", "gravel", 22, 4, 42, 42), ("SkiffYard", "gravel", -28, 10, -20, 30)],
         "mouths": [("s", 2, 8)],
-        "words": [("Words", 2, 5.18, 26.2, 0, 0.012, INK_DARK, "WEND BAIT & MARINE")],
+        "words": [("Words", 2, 5.18, 26.2, 0, 0.012, INK_DARK, "WEND BAIT & MARINE SUPPLY")],
         "cars": [("base:pickup", 25.95, 11.3, 0, GREY), ("base:sedan", 31.35, 11.3, 180, RED), ("base:pickup", 34.05, 16.7, 0, BLUE)],
         "lamps": [(-18, 34, 0)]},
     (-49, -48): {"title": "The mileage sign at the Lower Wend crossroads", "corner": (50, -50),
         "buildings": [],
         "boards": [("Mileage", 24, -34, 180, 4.6, False)],
-        "words": [("MileageWords", 24, 2.0, -34.09, 180, 0.0046, INK_CREAM, "TOLVERMILL 3 MI\nLOWER WEND LAUNCH 0.3 MI\nPORT ACCORD 4 MI")],
+        "words": [("MileageWords", 24, 2.0, -34.09, 180, 0.0046, INK_CREAM, "TOLVERMILL 3 MI •\nLOWER WEND LAUNCH 0.3 MI •\nPORT ACCORD 4 MI")],
         "trees": [trees(9, (-44, -20, 30, 40), 2101)]},
     (-48, -48): {"title": "Mailboxes at the Lower Wend crossroads", "corner": (-50, -50),
         "buildings": [],
@@ -125,7 +126,7 @@ SQUARES = {
         "stands": [("Charger1", "kit_ev_charger", 31, 20, -90), ("Charger2", "kit_ev_charger", 31, 27, -90), ("Dumpsters", "kit_dumpster_pen_painted", -16, 10, 0)],
         "paint": [("Apron", "asphalt", -24, 24, 34, 42), ("Behind", "asphalt", -20, 4, 34, 24)],
         "mouths": [("s", -10, 8), ("e", 30, 8, 34)],
-        "words": [("ShiftWords", 4, 5.65, 39.66, 0, 0.007, INK_DARK, "24 HOURS  •  HOT COFFEE & FOOD")],
+        "words": [("ShiftWords", 4, 5.65, 39.66, 0, 0.007, INK_DARK, "OMNI MART • OPEN 24 HOURS •\nFLEET CHARGING")],
         "cars": [("base:pickup", -1.5, 34.0, 0, GREY), ("base:sedan", 9.5, 34.0, 180, RED), ("base:sedan", 27.0, 20.0, 90, CREAM),
                  ("base:sedan", 27.0, 27.0, 90, BLUE), ("base:pickup", -19.0, 29.0, 0, TAN), ("base:sedan", -15.0, 29.0, 180, GREEN)],
         "lamps": [(-22, 39, 0)]},
@@ -144,14 +145,15 @@ SQUARES = {
         "stands": [("BayRows", "kit_bay_rows_6_painted", 28, -14, 0)],
         "paint": [("Lot", "gravel", 14, -30, 40, 6), ("Front", "gravel", -2, -38, 20, -30), ("Way", "gravel", 34, -17, 42, -7)],
         "mouths": [("e", -12, 8)],
-        "words": [("Words", 8, 3.84, -29.06, 180, 0.0085, INK_DARK, "SHIFT-LINE DINER")],
+        "words": [("Words", 8, 3.84, -29.06, 180, 0.0065, INK_DARK, "SHIFT-LINE DINER •\nBREAKFAST ALL DAY")],
         "cars": [("base:sedan", 23.95, -16.7, 0, RED), ("base:pickup", 29.35, -16.7, 180, GREY), ("base:sedan", 32.05, -11.3, 0, CREAM)],
         "lamps": [(36, -26, 0)]},
     (-32, -80): {"title": "Row crops and the Wendwater sign", "corner": (-50, -50),
         "buildings": [],
         "paint": [("Field%d" % k, "dirt" if k % 2 else "crop", -20, -14 + 5 * k, 46, -9 + 5 * k) for k in range(12)],
         "boards": [("Wendwater", -28, -37, 180, 5.0, True)],
-        "words": [("WendwaterWords", -28, 2.0, -37.09, 180, 0.0046, INK_CREAM, "WENDWATER LABORATORIES — 1.5 MI EAST\nEMPLOYEES & DELIVERIES ONLY")]},
+        "posters": [("PosterDrawn", -20, -37, 180, "base:wendwater_drawn_wide", 1.2, 1.7, True), ("PosterWendwater", -14, -37, 180, "base:wendwater_wide", 1.2, 1.7, True)],
+        "words": [("WendwaterWords", -28, 2.0, -37.09, 180, 0.0046, INK_CREAM, "WENDWATER LABORATORIES —\n1.5 MI EAST —\nEMPLOYEES & DELIVERIES ONLY")]},
     # ---- Outcropping 3: West County Corners -------------------------------------------------------------------
     (-81, -49): {"title": "Westside Hardware & Feed", "corner": (50, 50),
         "buildings": [building("Hardware", "kit_grocery_painted", 8, 15, 0, "#b08a5e", ["base:crate", "base:crate", "base:crate", "base:shelf", "base:counter"])],
@@ -159,7 +161,7 @@ SQUARES = {
         "paint": [("Apron", "gravel", -34, 31, 30, 42), ("WestLot", "gravel", -34, 4, -11, 31)],
         "mouths": [("s", 8, 8)],
         "overhang": (-16.0, 8.0, -9.4, 26.0),
-        "words": [("Words", 8, 5.18, 28.2, 0, 0.0095, INK_DARK, "WESTSIDE HARDWARE & FEED")],
+        "words": [("Words", 8, 5.18, 28.2, 0, 0.0065, INK_DARK, "WESTSIDE HARDWARE & FEED —\nSEED, GRAIN & ORCHARD SUPPLIES")],
         "cars": [("base:pickup", -28.0, 35.0, 0, RED), ("base:pickup", -22.0, 35.0, 180, GREY), ("base:sedan", -4.0, 36.0, 90, GREEN)],
         "lamps": [(-30, 39, 0)]},
     (-80, -49): {"title": "West County Gas & Tire", "corner": (-50, 50),
@@ -175,7 +177,8 @@ SQUARES = {
         "buildings": [],
         "stands": [("Mailboxes", "kit_mailbox_rural_4", 30, -37, 180), ("Kiosk", "kit_trailhead_kiosk", 20, -36, 180)],
         "paint": [("Turnout", "gravel", 14, -36, 40, -27), ("Link", "gravel", 14, -47, 24, -36)],
-        "words": [("Poster", 20, 1.75, -37.0, 180, 0.0022, INK_DARK, "TOLVERMILL\nBOAT FESTIVAL\n\nFARMSTAND\nEGGS • CORN • HONEY")],
+        "words": [("Notice", 20, 1.2, -37.0, 180, 0.0016, INK_DARK, "FARMSTAND\nEGGS • CORN • HONEY")],
+        "posters": [("PosterTall", 20, -37.0, 180, "base:tolvermill_fest_tall", 0.8, 1.78, False), ("PosterWide", 14.5, -36.5, 180, "base:tolvermill_festival_wide", 1.0, 1.6, True)],
         "cars": [("base:pickup", 33.0, -31.0, -90, TAN)],
         "trees": [trees(6, (-40, -10, 30, 40), 2103)]},
     (-80, -48): {"title": "The field gate at West County Corners", "corner": (-50, -50),
@@ -401,7 +404,7 @@ def write(sq, S, furniture):
     boards = S.get("boards", [])
     over = S.get("overhang")
     ext = ['[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]']
-    for script, used in (("paint", paint), ("spawn", cars or furniture), ("lamp", lamps)):
+    for script, used in (("paint", paint), ("spawn", cars or furniture), ("lamp", lamps), ("poster", S.get("posters"))):
         if used:
             ext.append('[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (script, script))
     models = sorted({b["model"] for b in S["buildings"]} | {s[1] for s in stands})
@@ -458,6 +461,8 @@ def write(sq, S, furniture):
     for label, x, y, z, yaw, size, colour, text in S.get("words", []):
         nodes += ['[node name="%s" type="Label3D" parent="Buildings"]' % label, 'transform = %s' % transform(x, y, z, yaw), 'metadata/pad = false',
                   'pixel_size = %s' % size, 'shaded = true', 'double_sided = false', 'modulate = %s' % colour, 'outline_size = 0', 'font_size = 64', 'text = "%s"' % text, '']
+    for label, x, z, yaw, ad, high, middle, legs in S.get("posters", []):
+        nodes += T.poster_node(label, "Buildings", 'transform = %s' % transform(x, 0, z, yaw), "poster", ad, high, middle, legs)
     spawned = 0
     if cars:
         nodes += ['[node name="Vehicles" type="Node3D" parent="."]', '']
@@ -522,6 +527,8 @@ def check_square(sq, S):
     standing = [(l, outline(m, x, z, f)) for l, m, x, z, f in built + list(S.get("stands", []))]
     standing += [("car %d" % (k + 1), car_box(c)) for k, c in enumerate(cars)]
     standing += [("sign " + l, [turned(a, b, x, z, f) for a, b in ((-w / 2, -.2), (w / 2, -.2), (w / 2, .2), (-w / 2, .2))]) for l, x, z, f, w, _ in S.get("boards", [])]
+    standing += [("poster " + p[0], [turned(a, b, p[1], p[2], p[3]) for a, b in ((-w / 2, -.2), (w / 2, -.2), (w / 2, .2), (-w / 2, .2))])
+                 for p in S.get("posters", []) if p[7] for w in [p[5] * (3.0 if p[4].endswith("wide") else 2 / 3)]]
     standing += [("lamp %d" % (k + 1), rect(x - .1, z - .1, x + .1, z + .1)) for k, (x, z, _) in enumerate(S.get("lamps", []))]
     if S.get("overhang"):
         standing.append(("overhang", rect(*S["overhang"])))

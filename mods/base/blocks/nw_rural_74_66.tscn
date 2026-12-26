@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="poster"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_farm_stand_painted.glb" id="kit_farm_stand_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse_painted.glb" id="kit_farmhouse_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_fencerow_20_painted.glb" id="kit_fencerow_20_painted"]
@@ -60,6 +61,15 @@ modulate = Color(0.12, 0.11, 0.1, 1)
 outline_size = 0
 font_size = 32
 text = "MILL BRIDGE ORCHARD — FRESH APPLES,\nSWEET CORN & TOLVERMILL FLOUR"
+metadata/pad = false
+
+[node name="PosterFlour" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -13.5)
+script = ExtResource("poster")
+ad = "base:tolvermill_flour_wide"
+high = 1
+middle = 1.6
+legs = true
 metadata/pad = false
 
 [node name="Vehicles" type="Node3D" parent="."]

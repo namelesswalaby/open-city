@@ -125,16 +125,16 @@ color = Color(0.24, 0.33, 0.42, 1)
 [node name="Boats" type="Node3D" parent="."]
 
 [node name="Berth1" type="Node3D" parent="Boats"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14, 0.4, 34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.4, 47)
 script = ExtResource("spawn")
-thing = "base:motorboat"
+thing = "base:river_ferry"
 
 [node name="Berth2" type="Node3D" parent="Boats"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 0.4, 34)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14, 0.4, 34)
 script = ExtResource("spawn")
-thing = "base:motorboat"
+thing = "base:aluminum_skiff"
 
 [node name="Berth3" type="Node3D" parent="Boats"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, 0.4, 34)
 script = ExtResource("spawn")
-thing = "base:motorboat"
+thing = "base:wooden_runabout"

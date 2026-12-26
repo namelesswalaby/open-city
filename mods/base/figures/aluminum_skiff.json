@@ -1,0 +1,18 @@
+{
+  "name": "Aluminum skiff",
+  "model": "models/aluminum_skiff.glb",
+  "blood": "",
+  "debris_time": 40,
+  "debris_mass": 10,
+  "crash": {
+    "front": [],
+    "back": [],
+    "left": [],
+    "right": []
+  },
+  "parts": {
+    "aluminum_skiff": {
+      "scale": 1.0
+    }
+  }
+}

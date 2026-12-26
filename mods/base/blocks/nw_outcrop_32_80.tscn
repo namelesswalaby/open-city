@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="poster"]
 
 [sub_resource type="StandardMaterial3D" id="mat_post"]
 albedo_color = Color(0.33, 0.23, 0.15, 1)
@@ -144,5 +145,24 @@ double_sided = false
 modulate = Color(0.94, 0.91, 0.82, 1)
 outline_size = 0
 font_size = 64
-text = "WENDWATER LABORATORIES — 1.5 MI EAST
+text = "WENDWATER LABORATORIES —
+1.5 MI EAST —
 EMPLOYEES & DELIVERIES ONLY"
+
+[node name="PosterDrawn" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, 0, -37)
+script = ExtResource("poster")
+ad = "base:wendwater_drawn_wide"
+high = 1.2
+middle = 1.7
+legs = true
+metadata/pad = false
+
+[node name="PosterWendwater" type="Node3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, 0, -37)
+script = ExtResource("poster")
+ad = "base:wendwater_wide"
+high = 1.2
+middle = 1.7
+legs = true
+metadata/pad = false

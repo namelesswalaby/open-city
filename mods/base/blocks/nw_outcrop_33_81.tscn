@@ -103,7 +103,8 @@ double_sided = false
 modulate = Color(0.12, 0.14, 0.22, 1)
 outline_size = 0
 font_size = 64
-text = "24 HOURS  •  HOT COFFEE & FOOD"
+text = "OMNI MART • OPEN 24 HOURS •
+FLEET CHARGING"
 
 [node name="Vehicles" type="Node3D" parent="."]
 

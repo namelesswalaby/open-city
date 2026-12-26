@@ -1,0 +1,100 @@
+{
+  "name": "Wooden runabout",
+  "note": "The festival's showpiece (docs/towns/nw_lore_cast_festival.md, section 5): 5.8 x 2.1 m of varnished mahogany, 38 mph, a pilot and three more. The horn and the engine are the inboard V8's.",
+  "menu": "ride",
+  "hud": {
+    "needle_top_kmh": 80,
+    "gears": false
+  },
+  "no_ambient": true,
+  "color": "#7a3417",
+  "mass": 1400,
+  "center_of_mass": [
+    0,
+    0.3,
+    -0.1
+  ],
+  "max_steer": 0.5,
+  "health": 240,
+  "burn": false,
+  "crash_from": 4.0,
+  "crash_damage": 10,
+  "body": [
+    2.05,
+    0.84,
+    5.8
+  ],
+  "body_at": 0.0,
+  "cabin": [
+    1.5,
+    0.3,
+    0.1
+  ],
+  "cabin_at": 0.85,
+  "chase_distance": 9.5,
+  "headlight_range": 40,
+  "sounds": "base:runabout_boat",
+  "figure": "base:wooden_runabout",
+  "driver": {
+    "model": "models/driver.glb",
+    "seat": [
+      -0.42,
+      0.62,
+      0.05
+    ],
+    "looks": "base:pedestrian"
+  },
+  "passengers": {
+    "seats": [
+      [
+        0.42,
+        0.62,
+        0.05
+      ],
+      [
+        -0.42,
+        0.62,
+        -1.05
+      ],
+      [
+        0.42,
+        0.62,
+        -1.05
+      ]
+    ]
+  },
+  "boat": {
+    "draft": 0.3,
+    "depth": 0.84,
+    "points": [
+      3,
+      5
+    ],
+    "damp": 0.45,
+    "thrust": 10500,
+    "reverse": 0.4,
+    "top_speed": 17.0,
+    "still_drag": 0.25,
+    "side_drag": 14,
+    "turn_damp": 8,
+    "prop": [
+      0,
+      -0.14,
+      -2.6
+    ],
+    "bow": [
+      0.45,
+      1.7
+    ],
+    "hull_friction": 0.4,
+    "trim": 0.07,
+    "chop": 0.04,
+    "aground_drag": 8,
+    "sink_time": 25,
+    "spawn_depth": 1.2,
+    "wake": {
+      "color": "#f2f6f8",
+      "amount": 70
+    }
+  }
+}

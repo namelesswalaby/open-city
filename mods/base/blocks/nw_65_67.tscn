@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
 [ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/poster.gd" id="poster"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
 
@@ -70,6 +71,24 @@ modulate = Color(0.12, 0.11, 0.1, 1)
 outline_size = 0
 font_size = 32
 text = "MILL OVERLOOK\nWalk to the mill. No trucks or cars."
+metadata/pad = false
+
+[node name="PosterTall" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0, -24)
+script = ExtResource("poster")
+ad = "base:tolvermill_fest_tall"
+high = 1.8
+middle = 1.6
+legs = true
+metadata/pad = false
+
+[node name="PosterWide" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0, -24)
+script = ExtResource("poster")
+ad = "base:tolvermill_festival_wide"
+high = 1
+middle = 1.6
+legs = true
 metadata/pad = false
 
 [node name="Vehicles" type="Node3D" parent="."]
