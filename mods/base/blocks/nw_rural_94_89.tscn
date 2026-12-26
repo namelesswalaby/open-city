@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/nw_private_dock_painted.glb" id="nw_private_dock_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_sawmill_cabin.glb" id="oxgate_sawmill_cabin"]
+
+[node name="nw_rural_94_89" type="Node3D"]
+script = ExtResource("block")
+title = "Wend County: a homestead on the upper Wend"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "count": 4, "area": [2.6, -36.7, 12.6, -26.7], "gap": 4.0, "seed": 7006, "height": [7, 12], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 4, "area": [35.5, -17.6, 45.5, -7.6], "gap": 4.0, "seed": 7007, "height": [7, 12], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}, {"kind": "tree", "count": 4, "area": [32.8, -40.9, 42.8, -30.9], "gap": 4.0, "seed": 7008, "height": [7, 12], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}]}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="P1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.738, 0, -14.342)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.545, 0, -13.702)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.352, 0, -13.062)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="AtDock" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.837, 0, 0.547, 0, 1, 0, -0.547, 0, -0.837, 15.549, 0, -10.994)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Dock" parent="Buildings/AtDock" instance=ExtResource("nw_private_dock_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="House" parent="Buildings" instance=ExtResource("oxgate_sawmill_cabin")]
+transform = Transform3D(0.837, 0, -0.547, 0, 1, 0, 0.547, 0, 0.837, 27.729, 0, -19.758)
+metadata/pad = "house"
+metadata/height = 6.945
+metadata/walk_in = true
+
+[node name="Bits" type="Node3D" parent="."]

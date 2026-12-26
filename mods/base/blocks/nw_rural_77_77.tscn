@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/bench.glb" id="bench"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_b.glb" id="kit_gable_cottage_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/nw_private_dock_painted.glb" id="nw_private_dock_painted"]
+
+[node name="nw_rural_77_77" type="Node3D"]
+script = ExtResource("block")
+title = "Wend County: a homestead on the upper Wend"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "count": 4, "area": [9.8, -44.4, 19.8, -34.4], "gap": 4.0, "seed": 7030, "height": [7, 12], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}]}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="P1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.124, 0, -21.578)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.679, 0, -20.563)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.234, 0, -19.548)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.788, 0, -18.534)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="AtDock" type="Node3D" parent="Buildings"]
+transform = Transform3D(-0.812, 0, 0.584, 0, 1, 0, -0.584, 0, -0.812, 21.79, 0, -18.329)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Dock" parent="Buildings/AtDock" instance=ExtResource("nw_private_dock_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="House" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted_b")]
+transform = Transform3D(0.812, 0, -0.584, 0, 1, 0, 0.584, 0, 0.812, 36.457, 0, -25.03)
+metadata/pad = "house"
+metadata/height = 8.12
+metadata/walk_in = true
+
+[node name="Bench" parent="Buildings" instance=ExtResource("bench")]
+transform = Transform3D(0.812, 0, -0.584, 0, 1, 0, 0.584, 0, 0.812, 27.144, 0, -20.639)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]

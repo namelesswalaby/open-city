@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/aluminum_skiff.glb" id="aluminum_skiff"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted.glb" id="kit_ranch_house_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/nw_private_dock_painted.glb" id="nw_private_dock_painted"]
+
+[node name="nw_rural_94_88" type="Node3D"]
+script = ExtResource("block")
+title = "Wend County: a homestead on the upper Wend"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "count": 4, "area": [-19.8, 37.5, -9.8, 47.5], "gap": 4.0, "seed": 7010, "height": [7, 12], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}]}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="P1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.443, 0, 22.281)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.738, 0, 24.601)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="P3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.032, 0, 26.921)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="AtDock" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.835, 0, -0.55, 0, 1, 0, 0.55, 0, 0.835, -23.244, 0, 18.94)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Dock" parent="Buildings/AtDock" instance=ExtResource("nw_private_dock_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="House" parent="Buildings" instance=ExtResource("kit_ranch_house_painted")]
+transform = Transform3D(-0.835, 0, 0.55, 0, 1, 0, -0.55, 0, -0.835, -26.431, 0, 33.603)
+metadata/pad = "house"
+metadata/height = 5.94
+metadata/walk_in = true
+
+[node name="Shed" parent="Buildings" instance=ExtResource("kit_shed_painted")]
+transform = Transform3D(-0.835, 0, 0.55, 0, 1, 0, -0.55, 0, -0.835, -43.143, 0, 30.982)
+metadata/pad = "shed"
+metadata/height = 3.36
+metadata/walk_in = true
+
+[node name="AtRowboat" type="Node3D" parent="Buildings"]
+transform = Transform3D(0.55, 0, 0.835, 0, 1, 0, -0.835, 0, 0.55, -24.817, 0, 15.51)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Rowboat" parent="Buildings/AtRowboat" instance=ExtResource("aluminum_skiff")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(-0.835, 0, 0.55, 0, 1, 0, -0.55, 0, -0.835, -23.2, 0.64, 33.4)
+script = ExtResource("spawn")
+thing = "base:table"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(-0.835, 0, 0.55, 0, 1, 0, -0.55, 0, -0.835, -29.6, 0.71, 35.4)
+script = ExtResource("spawn")
+thing = "base:chair"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(-0.835, 0, 0.55, 0, 1, 0, -0.55, 0, -0.835, -23.8, 0.92, 39.2)
+script = ExtResource("spawn")
+thing = "base:cabinet"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(-0.835, 0, 0.55, 0, 1, 0, -0.55, 0, -0.835, -30, 0.76, 32.6)
+script = ExtResource("spawn")
+thing = "base:crate"
