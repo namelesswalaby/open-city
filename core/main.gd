@@ -128,7 +128,8 @@ var address: LineEdit
 var port_box: SpinBox
 var in_game := false
 var run_bot := false
-var autotest_done := false     # the host's scripted test has done its last step (see _dump_later)
+var autotest_met := false      # the host's scripted test has its guest, or none was to be waited for (--await-guest)
+var autotest_done := false     # ...and has done its last step (see _dump_later)
 var _dumped := false
 var start_mode := "base:sandbox"
 
@@ -504,6 +505,8 @@ func _ready() -> void:
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
 		elif arg.begins_with("--world-drop="):     # (tools/world_keeps.py's made fault: a part of the world not written)
 			keep_drop = arg.get_slice("=", 1)
+		elif arg.begins_with("--slow-start="):     # testing: this copy takes this many ms longer to load (a slow machine's; tools/test.ps1 must not mind)
+			OS.delay_msec(int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--seed="):     # --seed=N: a new world's weather seed (a test's; a kept world keeps its own)
 			seed_arg = maxi(int(arg.get_slice("=", 1)), 0)
 		elif arg.begins_with("--weather="):  # --weather=storm stands that state (rule "Weather: hold"), as --time= stands an hour
@@ -2374,6 +2377,7 @@ func _host() -> void:
 	Modes.start(start_mode)
 	_enter_game()
 	city.refresh()      # the host brings the nearby blocks to life
+	print("HOSTING on port %d, %.1f s after the start" % [_port(), Time.get_ticks_msec() / 1000.0])      # (tools/test.ps1 starts its guest on this line)
 
 
 ## Single player (the title's first button, --solo): the host's start with no network, so
@@ -3391,6 +3395,7 @@ func _autotest() -> void:
 	if not multiplayer.is_server():
 		return
 	local_player().pitch = 0.37       # looking up a little: the guest must see this (the SYNC aim line)
+	Net.share("test_radio_zero", radio.now() - Time.get_unix_time_from_system())      # (both copies are on one machine, so the guest's bot can hold its radio clock against the host's by the machine's own)
 	Hooks.on("hurt_felt", func(info): if info.get("known", false): _last_shot_felt = info)
 	Hooks.on("player_stance", func(info):
 		var who: Node = players.get_node_or_null(str(info.id))
@@ -3463,14 +3468,15 @@ func _autotest() -> void:
 	print("AUTOTEST car at ", car.position, " speed ", car.linear_velocity.length())
 	car.in_throttle = 0.0
 	car.in_brake = 1.0
-	Rules.set_value("base:time_of_day", 20.5)
-	Modes.start("base:tag")
 	# Streaming: send the host's player to a far block and back, twice. (A player moved in one
 	# go has the blocks round them built at once, not a piece at a time, so each of these is a
 	# long frame: about 0.3 s for three blocks. The note is for tools/stalls.gd.)
 	var me := local_player()
 	var far := Vector2i(2, 2)
 	var home := me.position
+	while not combat_test.has("put_out"):      # (_take_car_test watches the driver it threw out get up and run: with nobody near, the base mod takes them away)
+		await get_tree().physics_frame
+	city.extra_anchors = [home]      # (the middle of town stays awake: the cars and people of the rest of this test are there, and whether a guest had come in time to keep it so was chance)
 	me.position = city.origin(far) + Vector3(0, 1, 0)
 	stall_note("the test's own doing: it moved the host's player to a far block or back")
 	city.refresh()
@@ -3502,7 +3508,7 @@ func _autotest() -> void:
 			break
 	if arrival["cell"] != null:
 		var arr_to: Vector2i = arrival["cell"]
-		city.extra_anchors = [city.origin(arr_to)]
+		city.extra_anchors = [city.origin(arr_to), home]
 		city.refresh(false, false)
 		arrival["at_once"] = city.is_loaded(arr_to)
 		var arr_began := Time.get_ticks_usec()
@@ -3514,9 +3520,23 @@ func _autotest() -> void:
 			arr_last = arr_now
 		if city.is_loaded(arr_to) and city.is_live(arr_to):
 			arrival["ready_s"] = (Time.get_ticks_usec() - arr_began) / 1000000.0
-		city.extra_anchors = []
+	city.extra_anchors = []
 	stream_test["arrival"] = arrival
 	print("AUTOTEST streaming ", stream_test, " ", city.stats)
+	# With a guest coming (tools/test.ps1), the rest is for two: what the guest's bot does and what is
+	# done here answer each other, so it waits for the guest, not for how long a machine takes to load
+	# one. (Here, after the moves above: each stops this copy for a third of a second or more, and with
+	# a guest that loaded quickly they fell in the middle of its carrying and driving.)
+	if "--await-guest" in OS.get_cmdline_user_args():
+		while players.get_child_count() < 2:
+			await get_tree().physics_frame
+		print("AUTOTEST the guest came at %.1f s" % (Time.get_ticks_msec() / 1000.0))
+		Net.share("test_met", true)        # (its bot begins on this)
+		await get_tree().create_timer(3.0).timeout
+	Net.share("test_met", true)
+	autotest_met = true
+	Rules.set_value("base:time_of_day", 20.5)
+	Modes.start("base:tag")
 	# Ambient life: switch it on for a few seconds, then off again so nothing is moving at the end.
 	await get_tree().create_timer(6.0).timeout
 	Rules.set_value("base:pedestrians", 4)
@@ -4032,7 +4052,9 @@ func _dump_later(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 	if multiplayer.is_server() and "--autotest" in OS.get_cmdline_user_args():
 		var waited := 0.0
-		while not autotest_done and waited < 25.0:
+		while not autotest_met:
+			await get_tree().create_timer(0.25).timeout
+		while not autotest_done and waited < 60.0:
 			await get_tree().create_timer(0.25).timeout
 			waited += 0.25
 		await get_tree().create_timer(1.0).timeout
