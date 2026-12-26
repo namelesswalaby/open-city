@@ -24,6 +24,10 @@ extends RefCounted
 ##               "hull_friction": 0.4,   how hard the hull rubs on what is solid (a weir's crest, a rock, a
 ##                                       dock); left out: 1, as a car's body. The bed has its own grip
 ##                                       (aground_grip, below)
+##               "righting": 0.3,        metres of righting arm: a hull heeled past 60 degrees (landed hard
+##                                       off a weir) is turned back upright by the water, and lifts less
+##                                       the further over it lies, so it has no upside-down way to float;
+##                                       left out: 0, no such help
 ##               "trim": 0.07,           radians the bow lifts at top speed (it planes)
 ##               "chop": 0.04,           metres the water's surface rocks up and down
 ##               "aground_drag": 2.5,    how hard the bottom holds it, for each share of its
@@ -44,7 +48,7 @@ extends RefCounted
 
 const DEFAULTS := {"draft": 0.32, "depth": 0.9, "points": [3, 5], "damp": 0.45, "thrust": 9000.0, "reverse": 0.45,
 	"top_speed": 15.0, "side_drag": 14.0, "turn_damp": 2.2, "prop": [0.0, 0.15, -2.3], "trim": 0.07, "chop": 0.04,
-	"still_drag": 0.25, "aground_drag": 2.5, "aground_grip": 0.6, "sink_time": 25.0}
+	"still_drag": 0.25, "righting": 0.0, "aground_drag": 2.5, "aground_grip": 0.6, "sink_time": 25.0}
 
 
 ## The boat's section with what it leaves out filled in, and its hull points made from the body
@@ -133,6 +137,10 @@ static func step(v: RigidBody3D, b: Dictionary, city, throttle: float, steer: fl
 	var t := Time.get_ticks_msec() / 1000.0
 	var chop := float(b["chop"])
 	var xf := v.global_transform
+	var righting := float(b["righting"])
+	# a hull lying over (up < 0.3) lifts less, and none upside down, so it cannot float on its keel plane
+	var up_share := smoothstep(-0.6, 0.3, xf.basis.y.y) if righting > 0.0 else 1.0
+	k *= up_share
 	var wet := 0
 	var aground := 0
 	var under := -INF
@@ -177,6 +185,11 @@ static func step(v: RigidBody3D, b: Dictionary, city, throttle: float, steer: fl
 		v.apply_torque(-basis.y * yaw * m * float(b["turn_damp"]) * wet_share)
 		var rest := spin - basis.y * yaw
 		v.apply_torque(-rest * m * 0.6 * wet_share)
+		# Heeled past 60 degrees, the water rights it (about its own length axis when it lies upside down).
+		if righting > 0.0 and basis.y.y < 0.5:
+			var axis := basis.y.cross(Vector3.UP)
+			axis = axis.normalized() if axis.length() > 0.1 else basis.z
+			v.apply_torque(axis * m * g * righting * (1.0 - basis.y.y) * 0.5 * wet_share)
 		# It planes: the bow lifts with speed (against the hull's own stiffness in pitch).
 		var stiff := 0.0
 		for p_local: Vector3 in hull:
