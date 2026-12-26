@@ -716,6 +716,55 @@ def lake_road_junctions(ways):
                      "closed": True, "lanes": 1, "one_way": True, "speed": 7, "rank": 2, "look": "roundabout"})
 
 
+SQUARE_HELD = 40.0              # metres each side of a squared crossing that the turned road runs straight
+SQUARE_EASE = 200.0             # ...and where it is back on its own line
+SQUARE_PLACES = (25.0, 50.0, 80.0, 110.0, 140.0, 170.0, 200.0)
+
+
+def square_nw_junctions(ways):
+    """nw_spec 2.2 point 1: three of the north-west's crossroads met the old highway at 37 to 43 degrees. The
+    smaller road is turned within SQUARE_HELD metres of the crossing and eased back onto its own line by
+    SQUARE_EASE; the old highway, the crossing's place and every other junction stay where they were.
+    Each: the road, the crossing, the axis it runs along (0 x, 1 z), its new slope across that axis."""
+    for name, at, axis, slope in (("col_-2_1", (-3250.0, -5080.4), 1, -math.tan(math.radians(15))),
+                                  ("mill_town_link", (-6330.1, -7390.8), 1, -math.tan(math.radians(3))),
+                                  ("row_-6_1", (-9376.0, -9650.0), 0, -math.tan(math.radians(16)))):
+        road = next(w for w in ways if w["name"] == name)
+        assert not set(road) & {"slip_junctions", "cut", "joins"}, (name, "its places are named by number")
+        run = road["run"]
+        way_on = 1.0 if run[-1][axis] > run[0][axis] else -1.0
+        along = lambda q: (q[axis] - at[axis]) * way_on
+        j = min(range(len(run)), key=lambda i: math.dist(run[i][:2], at))
+        assert math.dist(run[j][:2], at) < 0.2, (name, "has no place at the crossing")
+
+        def line(a):
+            u = at[axis] + a * way_on
+            for p, q in zip(run, run[1:]):
+                if min(p[axis], q[axis]) <= u <= max(p[axis], q[axis]):
+                    return p[1 - axis] + (q[1 - axis] - p[1 - axis]) * (u - p[axis]) / (q[axis] - p[axis])
+            raise ValueError("%s ends inside its turn" % name)
+
+        lo, hi = line(-SQUARE_HELD), line(SQUARE_HELD)
+        turn = slope - (hi - lo) / (2 * SQUARE_HELD) * way_on        # how far the slope changes, per metre of the axis
+        new = []
+        for a in sorted([-v for v in SQUARE_PLACES] + list(SQUARE_PLACES)):
+            u, d = a * way_on, abs(a)
+            off = turn * u
+            if d > SQUARE_HELD:
+                t = (d - SQUARE_HELD) / (SQUARE_EASE - SQUARE_HELD)
+                side = math.copysign(1.0, u)
+                off = turn * side * (SQUARE_HELD * (2 * t ** 3 - 3 * t ** 2 + 1) + (SQUARE_EASE - SQUARE_HELD) * (t ** 3 - 2 * t ** 2 + t))
+            q = [0.0, 0.0]
+            q[axis], q[1 - axis] = round(at[axis] + u, 1), round(line(a) + off, 1)
+            new.append((a, q))
+        gone = [q for q in run if abs(along(q)) <= SQUARE_EASE + 20.0 and q is not run[j]]
+        assert all(len(q) == 2 for q in gone), (name, "a deck inside its turn")
+        assert not any(math.dist(q[:2], r[:2]) < 0.5 for w in ways if w is not road for r in w["run"] for q in gone), (name, "another road joins it inside its turn")
+        before = [q for q in run if along(q) < -(SQUARE_EASE + 20.0)]
+        after = [q for q in run if along(q) > SQUARE_EASE + 20.0]
+        road["run"] = before + [q for a, q in new if a < 0] + [run[j]] + [q for a, q in new if a > 0] + after
+
+
 def roundabout_places(centre):
     """The four hard places of a roundabout's lane, due north, west, south and east of its centre, in the order
     traffic keeps right goes round them: against the clock seen from above (north is -z)."""
@@ -3510,6 +3559,7 @@ def build():
         make_oxgate_arm.cut_roads(out_ways)         # (the roads the smaller arm cuts: each ends at the bank, closed by a block of cells())
         if make_oxgate_arm_bridges.IN_THE_MAP:
             make_oxgate_arm_bridges.bridge(out_ways, land)   # (a kit bridge's road over the arm: its places between the banks become a deck)
+    square_nw_junctions(out_ways)           # (nw_spec 2.2: the three skew crossroads of the north-west; before the lanes, which branch from these roads)
     out_ways += make_nw_river_and_rural.lanes(out_ways, land)   # (Wend County's gravel lanes to the river lots a road can reach)
     return {
         "name": "Open City: the new map",
