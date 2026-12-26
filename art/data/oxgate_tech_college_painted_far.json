@@ -1,0 +1,35 @@
+{
+  "bytes": 91648,
+  "triangles_drawn": 104,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 208,
+  "images": [
+    {
+      "size": [
+        256,
+        640
+      ],
+      "png_bytes": 81111,
+      "video_memory_rgba8_kb": 853,
+      "video_memory_bc1_kb": 107
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_tech_college_painted_far",
+  "file": "mods/base/models/oxgate_tech_college_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}

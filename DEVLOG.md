@@ -91662,6 +91662,36 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** As Windows 813, and: `twocopy`'s break against the audit's rule; Windows 812 and 814 are still on their branch.
 
+## Windows 812 (2026-12-26 07:08): Oxgate's older blocks wear the new paintings
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1058.
+
+**What changed.** From `port/oxgate-painted-models`. Sixteen of Oxgate's older block scenes place painted models in place of plain ones: the old village's rows, paddock, sale yard and Steve's, the car dealers, a hospital block, a county square and the edge squares. The painted models, their records and painters, `mods/base/painted.json` and `tools/oxgate_town_doors.json` come with them.
+
+**Verified.**
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1b3aa79b16)
+- PAINTED WINDOWS: PASS , 582 models' lists are the ones made today (run 3e0fef4df7), OXGATE_TOWN_DOORS: PASS (the file is the blocks and models) (run c963851c67)
+- OXGATE: PASS (run e82c6101b7), OXGATE_HIGHWAY_GAME: PASS (run 80e7f5c3d1)
+- A host and a guest: OXTOWNGUEST: PASS (run f6abe554d5)
+- The strip's sightlines check is red on the new files: OXGATE_SIGHTLINES: FAIL (run e22859a16c). Red, and landed all the same: main's own files give the same three lines, the two frontages dark at 23:00 and no lit pane on Gully's sign
+- OXGATE_SIGHTLINES: FAIL (run 1aeac98f43, the old state: the blocks and models as main has them)
+- Frame cost on Direct3D 12 at 1920x1080, cameras beside the changed blocks, new files: (run d35a6bdb7c), (run fb6296455b), (run 7ce8b254cd)
+- Read: the same cameras on main's files, in runs 6d4fe1d91b, 782e4eed8f and 496a079b87, gave the figures compared below.
+- Cameras with the player at the town centre, new files: (run bb8a0457f4)
+- Counted: at the 25 close cameras the new files drew as many or fewer draw calls at every one. Frame time ranged from 1.52 ms less to 0.38 ms more.
+- Looked at: matched pictures of the two car dealers on strips 3 and 8, the large dealer, the hospital block and the county square, by day and some by night. No building is missing, floating or black, and the windows light.
+
+**Not verified.**
+- `tools/check_models_built.py` refuses a tree with uncommitted files, so it was not run.
+- Whether the block makers would write these scenes as they now stand: `tools/check_makers_clean.py` also wants a committed tree, and a run of the makers in an exported copy was denied.
+- The edge squares were not pictured close up, and the county and edge squares and the large dealer were not walked in the game.
+- The repainted courthouse, office block, garden flats and mill house were not pictured.
+- Not played by hand.
+
+**Backlog.** As Windows 811, and: run the two checks above on the committed tree; Gully's and Motors are dark at 23:00 on main.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

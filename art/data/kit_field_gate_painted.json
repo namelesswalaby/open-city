@@ -1,0 +1,35 @@
+{
+  "bytes": 67900,
+  "triangles_drawn": 106,
+  "surfaces_drawn": 2,
+  "triangles_solid": 36,
+  "vertices_drawn": 212,
+  "images": [
+    {
+      "size": [
+        1024,
+        256
+      ],
+      "png_bytes": 53028,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_field_gate_painted",
+  "file": "mods/base/models/kit_field_gate_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The field gate: two timber posts, a five-bar galvanized tube gate chained shut (`gate`, turning on its hinge post, with `gate-colonly`) and a gravel apron (+Z to road). One role, `painted`. Same solid shape as kit_field_gate."
+}
