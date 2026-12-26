@@ -21,6 +21,7 @@ that bend, Kiln End and Bottom Street, which come out on Bottom Road; the Viaduc
     python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | saddler | turner | viaduct | track | shore | lane | grass | dark | path | orphan | short | carry | air | pave | marker | lamp      made faults, each must FAIL
                                                     (nothing is written)
 """
+import re
 import json
 import math
 import os
@@ -306,7 +307,7 @@ def square_of(q):
 
 
 def new_square():
-    return {"models": [], "paint": [], "cars": [], "trees": [], "lamps": [], "homes": 0, "bays": 0, "doors": [], "rows": [], "drives": [], "mouths": []}
+    return {"models": [], "paint": [], "cars": [], "trees": [], "lamps": [], "homes": 0, "bays": 0, "doors": [], "rows": [], "drives": [], "mouths": [], "laid": []}
 
 
 def at_lot(q, u, v):
@@ -365,6 +366,21 @@ def lay(S, k, name, r, colour):
         x0, z0, x1, z1 = max(r[0][0], j[0] * CELL - 50), max(r[0][1], j[1] * CELL - 50), min(r[2][0], j[0] * CELL + 50), min(r[2][1], j[1] * CELL + 50)
         if j in S and x1 - x0 > .1 and z1 - z0 > .1 and (j == k or BREAK != "short"):
             S[j]["paint"].append((name if j == k else "%s_%d_%d" % (name, -k[0], k[1]), rect(x0, z0, x1, z1), colour))
+
+
+def ribbon(S, k, P, u, v0, v1, colour):
+    """A drive on a street that runs askew: paint lies square to the block and would step, so it is laid on the land
+    (mods/base/ways/laid_ground.gd), 3.2 m wide, in pieces of about a metre and a half, each in the square it stands in."""
+    n = max(1, math.ceil((v1 - v0) / 1.5))
+    for i in range(n):
+        a, b = v0 + (v1 - v0) * i / n, v0 + (v1 - v0) * (i + 1) / n
+        for du in (-1.6, 0.0):
+            c = [P(u + du, a), P(u + du + 1.6, a), P(u + du + 1.6, b), P(u + du, b)]
+            for t in ((c[0], c[1], c[2]), (c[0], c[2], c[3])):
+                if (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]) < 0:
+                    t = (t[0], t[2], t[1])      # (seen from above, as laid ground is read)
+                j = tuple(math.floor(sum(p[x] for p in t) / 3 / CELL + .5) for x in (0, 1))
+                S[j if j in S else k]["laid"].append((colour, t))
 
 
 def build():
@@ -482,9 +498,13 @@ def build():
             if square_on:
                 lay(S, k, "Drive%d" % n, rect(*P(ud - lane / 2, near - .1), *P(ud + lane / 2, end)), GRAVEL if rnd.random() < .7 else ASPHALT)
             else:
-                for t in range(int((end - near - 3.4) / (2.9 if slant else 2.4)) + 1):
-                    x, z = P(ud, near + 1.2 + (2.9 if slant else 2.4) * t)
-                    lay(S, k, "Drive%d_%d" % (n, t), rect(x - 1.6, z - 1.6, x + 1.6, z + 1.6), GRAVEL)
+                tile_step = 2.9 if slant else 2.4
+                last_t = int((end - near - 3.4) / tile_step)
+                for t in range(last_t + 1):      # (the steps are the drive's ground for the checks here; what is drawn is one straight ribbon)
+                    x, z = P(ud, near + 1.2 + tile_step * t)
+                    lay(S, k, "Drive%d_step%d" % (n, t), rect(x - 1.6, z - 1.6, x + 1.6, z + 1.6), GRAVEL)
+                if last_t >= 0:
+                    ribbon(S, k, P, ud, near - .4, near + 2.8 + tile_step * last_t, GRAVEL)
             s["drives"].append(("Drive%d" % n, q["street"], P(ud, near + .3), P(ud, min(back + 2.0, end - .4)), P(ud, near - (PAVE if grid else 3.6))))
         if q["kind"] == "row":                              # five front doors, each with its own way to it
             for d, at_x in enumerate(ROW_DOORS[1:]):
@@ -837,6 +857,7 @@ def scene(k, s):
     scatter = [dict(kind, kind="tree", count=c, area=[round(a[0] - cx, 1), round(a[1] - cz, 1), round(a[2] - cx, 1), round(a[3] - cz, 1)], gap=g, seed=sd, height=list(h), clear=[])
                for kind, c, a, g, sd, h in s["trees"] + fields(k, s)]
     o = ['[gd_scene format=3]', ''] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (f, f) for f in ["block", "paint", "spawn"] + (["lamp"] if s["lamps"] else [])]
+    o += ['[ext_resource type="Script" path="res://mods/base/ways/laid_ground.gd" id="laid"]'] * bool(s["laid"])
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in sorted({m[1] for m in s["models"]})]
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % SQUARES[k], 'ground_color = %s' % PASTURE,
           'more = ' + json.dumps({"roads": False, "pavement_ring": False, "land_ground": True, "paint_reach": 50, "scatter": scatter, **({"paths": {"pavement": [[p[0], 0, p[1]] for p in footpath(k)]}} if footpath(k) else {})}),
@@ -845,9 +866,17 @@ def scene(k, s):
           *(['metadata/open_ground = ' + json.dumps({m[0]: OPEN_GROUND[m[0]] for m in s["models"] if m[0] in OPEN_GROUND})] if any(m[0] in OPEN_GROUND for m in s["models"]) else []),      # (entered with no path to the door, and why)
           'metadata/_about = "A square of Oxgate\'s south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."', '', '[node name="Paint" type="Node3D" parent="."]', '']
     for n, r, colour in s["paint"]:
+        if "_step" in n and BREAK != "steps":
+            continue
         xs, zs = [max(-50, min(50, p[0] - cx)) for p in r], [max(-50, min(50, p[1] - cz)) for p in r]
         o += ['[node name="%s" type="Node3D" parent="Paint"]' % n, 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (num((min(xs) + max(xs)) / 2), num((min(zs) + max(zs)) / 2)),
               'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (num(max(xs) - min(xs)), num(max(zs) - min(zs))), 'color = %s' % colour, '']
+    if s["laid"] and BREAK != "steps":
+        rows = []
+        for colour in sorted({c for c, _ in s["laid"]}):
+            rgb = "#%02x%02x%02x" % tuple(round(float(v) * 255) for v in colour[6:-1].split(",")[:3])
+            rows.append('{\n"color": "%s",\n"lift": 0.032,\n"at": PackedVector2Array(%s)\n}' % (rgb, ", ".join("%s, %s" % (num(x - cx), num(z - cz)) for c, t in s["laid"] if c == colour for x, z in t)))
+        o += ['[node name="Laid" type="Node3D" parent="."]', 'script = ExtResource("laid")', 'laid = [%s]' % ", ".join(rows), '']
     o += ['[node name="Buildings" type="Node3D" parent="."]', '']
     flat = {STAND[f] for f in FLAT}
     for n, g, x, z, deg, who in s["models"]:
@@ -966,6 +995,9 @@ def check():
         if len(gaps) > 4 and max(gaps) - min(gaps) < 4:
             bad.append("row %s is evenly spaced: %s" % (key[0], gaps))
     # What is above is asked of the scenes, before one of them is put in place; what is below, of the map, which is made from them afterwards.
+    stepped = [name_of(k) for k in HERE_NOW if re.search(r'name="Drive\d+_[^"]*" type="Node3D" parent="Paint"\]\n[^\n]*\nscript = [^\n]*\nsize = Vector2\(3\.2, 3\.2\)', made[k])]
+    bad += ["%s paints a drive in square steps" % n for n in stepped]
+    print("  drives painted in square steps: %d squares; drives laid straight on the land: %d squares" % (len(stepped), sum(1 for k in HERE_NOW if 'name="Laid"' in made[k])))
     if not BREAK:
         all_or_nothing.put({os.path.join(OUT, name_of(k) + ".tscn"): made[k] for k in HERE_NOW}, bad)
     whole = json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8"))
