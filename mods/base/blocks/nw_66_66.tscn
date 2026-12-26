@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fair_stand_painted.glb" id="kit_fair_stand_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mill_festival_pavilion_painted.glb" id="mill_festival_pavilion_painted"]
+
+[node name="nw_66_66" type="Node3D"]
+script = ExtResource("block")
+title = "Wend County Fairground: the gate"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Tolvermill, Wend County (docs/towns/nw_tolvermill_blocks.md). Written by tools/make_nw_tolvermill.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="LaneN" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -37)
+script = ExtResource("paint")
+size = Vector2(90, 6)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="LaneS" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 37)
+script = ExtResource("paint")
+size = Vector2(90, 6)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="LaneW" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, 0)
+script = ExtResource("paint")
+size = Vector2(6, 68)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="LaneE" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 0)
+script = ExtResource("paint")
+size = Vector2(6, 68)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="GateRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 45)
+script = ExtResource("paint")
+size = Vector2(6, 10)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Pavilion" parent="Buildings" instance=ExtResource("mill_festival_pavilion_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+metadata/pad = "pavilion"
+metadata/height = 7.37
+metadata/walk_in = true
+
+[node name="StandWest" parent="Buildings" instance=ExtResource("kit_fair_stand_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, 22)
+metadata/pad = "standwest"
+metadata/height = 3.69
+metadata/walk_in = true
+
+[node name="StandEast" parent="Buildings" instance=ExtResource("kit_fair_stand_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 22)
+metadata/pad = "standeast"
+metadata/height = 3.69
+metadata/walk_in = true
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="Arch" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 45)
+script = ExtResource("bits")
+boxes = [{"size": [0.4, 4.6, 0.4], "at": [-4.4, 2.3, 0], "color": "#8a6a48"}, {"size": [0.4, 4.6, 0.4], "at": [4.4, 2.3, 0], "color": "#8a6a48"}, {"size": [9.4, 0.9, 0.25], "at": [0, 4.6, 0], "color": "#5a4330"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="Opens" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 47)
+script = ExtResource("bits")
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="ArchWords" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, 45.36)
+pixel_size = 0.006
+shaded = true
+double_sided = false
+modulate = Color(0.95, 0.93, 0.85, 1)
+outline_size = 0
+font_size = 32
+text = "WEND COUNTY FAIRGROUND"
+metadata/pad = false
+
+[node name="OpensWords" type="Label3D" parent="Bits/Opens"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.02)
+pixel_size = 0.005
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "FESTIVAL THU–SAT\nBooths shuttered Sun–Wed"
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.3, -10)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.55, 0.17, 0.13, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 0.3, 2)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.68, 0.66, 0.6, 1)
+
+[node name="Boats" type="Node3D" parent="."]

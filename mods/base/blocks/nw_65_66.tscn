@@ -1,0 +1,140 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mill_boathouse_painted.glb" id="mill_boathouse_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/nw_covered_boat_slips_painted.glb" id="nw_covered_boat_slips_painted"]
+
+[node name="nw_65_66" type="Node3D"]
+script = ExtResource("block")
+title = "Tolvermill: Launch 2"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Tolvermill, Wend County (docs/towns/nw_tolvermill_blocks.md). Written by tools/make_nw_tolvermill.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="LaunchApron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0, 25)
+script = ExtResource("paint")
+size = Vector2(14, 22)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Boathouse" parent="Buildings" instance=ExtResource("mill_boathouse_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -31, 0, 42)
+metadata/pad = "boathouse"
+metadata/height = 7.54
+metadata/walk_in = true
+
+[node name="AtSlips" type="Node3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 22)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Slips" parent="Buildings/AtSlips" instance=ExtResource("nw_covered_boat_slips_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="AtRamp" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 25)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Ramp" type="Node3D" parent="Bits/AtRamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [3.5, 0.4, 7.0], "at": [-9.75, 2.82, 0], "color": "#9a9891", "name": "RampHead"}, {"size": [7.0, 0.4, 17.46884083160643], "at": [0.5, 0.81, 0], "color": "#9a9891", "yaw": 90, "pitch": 13.304373845203388, "name": "RampSlab"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="AtGangway" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 0, 51)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Gangway" type="Node3D" parent="Bits/AtGangway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [3.5, 0.2, 2.2], "at": [-14.15, 3.26, 0], "color": "#8a6a48", "name": "Landing"}, {"size": [2.2, 0.2, 26.10688797999486], "at": [0.6, 2.08, 0], "color": "#8a6a48", "yaw": 90, "pitch": 5.186481095396674, "name": "Gang"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="AtBoardwalk" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 40)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Boardwalk" type="Node3D" parent="Bits/AtBoardwalk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.6, 0.2, 26.0], "at": [0, 0.9, 0], "color": "#8a6a48", "name": "Walk"}, {"size": [0.25, 6.0, 0.25], "at": [0, -2.1, -12.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 6.0, 0.25], "at": [0, -2.1, -6.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 6.0, 0.25], "at": [0, -2.1, 0.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 6.0, 0.25], "at": [0, -2.1, 6.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.25, 6.0, 0.25], "at": [0, -2.1, 12.0], "color": "#5a4330", "name": "Pile"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="LaunchSign" type="Node3D" parent="Bits"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -32, 0, 8)
+script = ExtResource("bits")
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="LaunchSignWords" type="Label3D" parent="Bits/LaunchSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.02)
+pixel_size = 0.004
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "PUBLIC BOAT LAUNCH 2\nTrucks and trailers only past here"
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40, 0.3, 0)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.2, 0.28, 0.2, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40, 0.3, -8)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.24, 0.33, 0.42, 1)
+
+[node name="Boats" type="Node3D" parent="."]
+
+[node name="Berth1" type="Node3D" parent="Boats"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14, 0.4, 34)
+script = ExtResource("spawn")
+thing = "base:motorboat"
+
+[node name="Berth2" type="Node3D" parent="Boats"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18, 0.4, 34)
+script = ExtResource("spawn")
+thing = "base:motorboat"
+
+[node name="Berth3" type="Node3D" parent="Boats"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, 0.4, 34)
+script = ExtResource("spawn")
+thing = "base:motorboat"

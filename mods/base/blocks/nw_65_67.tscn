@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
+
+[node name="nw_65_67" type="Node3D"]
+script = ExtResource("block")
+title = "Tolvermill: the mill overlook"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 7, "area": [-48.0, -48.0, -30.0, 40.0], "gap": 6.0, "seed": 6501, "height": [7, 12], "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 4, "area": [0.0, 32.0, 34.0, 48.0], "gap": 7.0, "seed": 6502, "height": [7, 12], "clear": []}]}
+metadata/_about = "A square of Tolvermill, Wend County (docs/towns/nw_tolvermill_blocks.md). Written by tools/make_nw_tolvermill.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PullOffGravel" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -28)
+script = ExtResource("paint")
+size = Vector2(24, 18)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="PathNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -4)
+script = ExtResource("paint")
+size = Vector2(4, 28)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="TollKiosk" parent="Buildings" instance=ExtResource("kit_shed_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -28)
+metadata/pad = "tollkiosk"
+metadata/height = 3.36
+metadata/walk_in = true
+
+[node name="PullOff" parent="Buildings" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -28)
+metadata/pad = false
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="OverlookRail" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [0.12, 1.0, 0.12], "at": [0, 0.5, -6], "color": "#5a4330"}, {"size": [0.12, 1.0, 0.12], "at": [0, 0.5, -3], "color": "#5a4330"}, {"size": [0.12, 1.0, 0.12], "at": [0, 0.5, 0], "color": "#5a4330"}, {"size": [0.12, 1.0, 0.12], "at": [0, 0.5, 3], "color": "#5a4330"}, {"size": [0.12, 1.0, 0.12], "at": [0, 0.5, 6], "color": "#5a4330"}, {"size": [0.08, 0.1, 12.1], "at": [0, 1.0, 0], "color": "#8a6a48"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="OverlookSign" type="Node3D" parent="Bits"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -20)
+script = ExtResource("bits")
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="OverlookSignWords" type="Label3D" parent="Bits/OverlookSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.02)
+pixel_size = 0.003
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "MILL OVERLOOK\nWalk to the mill. No trucks or cars."
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.3, -27)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.68, 0.66, 0.6, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0.3, -29)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.5, 0.42, 0.28, 1)
+
+[node name="Boats" type="Node3D" parent="."]

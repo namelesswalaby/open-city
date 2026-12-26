@@ -91382,6 +91382,44 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 - The bend drive with its wall fault takes over 400 s on the PC.
 - `tools/sweep.json` still lacks the Oxgate north and bend checks.
 
+## Iteration 1194 (2026-12-26 01:19): Tolvermill, the first layer of Wend County, on the branch port/nw-tolvermill
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** 23 squares of Tolvermill in the northwest, from the spec walaby gave on 2026-12-25 (saved as `docs/towns/nw_tolvermill_blocks.md`; the `nw_spec.md` it was to go with is not in the repository). This is on the branch `port/nw-tolvermill`, with `agy/nw-p15-assets` merged in. It is not on main, so the game's version is unchanged, and the entry's number may need changing when it lands.
+- `tools/make_nw_tolvermill.py` writes 22 block scenes (`nw_*`) and adds bollards, a flour counter with its sacks and two benches to `base:mill_falls`. Nothing already in that block is changed. 67 models, 35 parked cars.
+- A boat basin is dug off the lower Wend (`nw_boat_basin`): the launch's and the fairground's squares had no water of their own. The launch ramp, boardwalk, gangways and two piers stand in it.
+- `core/blocks/bits.gd`: small solid things built from data, and one thing to ask. `core/blocks/clock.gd`: the church clock, four minutes fast.
+- `mill_boarded_house` is listed in `tools/make_painted_json.py` as a building with no lit windows.
+
+**Where the spec was read another way.**
+- The bollards are at the covered bridge's real ends, about (-6366, -6700) and (-6421, -6630): the bridge runs at an angle, and the spec's two points are not on it.
+- The main street is the north edge of the shop squares, so "north of the street" could not be in them: the store and post office face a gravel lane mid-square.
+- Stand-ins, each a TODO line in the generator: toll house, miller's house, township hall, hardware, barber, clinic, cooperage, cider house, boat yard store, carport. `aluminum_skiff` is not placed.
+- The ramp, boardwalk and piers are built from boxes: `kit_boat_ramp` is 18 materials. Pines stand for `kit_forest_wall`.
+- The midway's gravel is 64 m square: the square's edges slope to its neighbours.
+- The wharf stands on top of the mill's banks, between their trees.
+- The village already in the mill's block still stands with its many-material models. It was left alone.
+
+**Verified**, headless on the Mac, on the branch:
+- `NW_TOLVERMILL: PASS`; each of its seven breaks fails.
+- `NW_TOLVERMILL_BLOCKS: PASS`: every building named for it walked into, a sedan stopped and a person through at both bollard lines, 122 five-metre lengths of road clear, the piers over 5 m of water and walked from the bank with a highest step of 0.05 m, the ramp and gangway 0.02 m, the channel clear, three boats afloat, the midway flat, the clock and the counter. Its ten breaks were each made to fail, most on the one square they touch.
+- Load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+- `MILLPLACE: PASS`, `BOATDAM: PASS` (D1 to D10), `SECTION mill: PASS` with `--quick` on the final files (4 parts owed: K1, S2, D2, A1).
+- The first runs found real faults: the basin's lip had a dip that left a step of up to 1 m at the ramp and gangways, the benches blocked the mill porch's walk, and a wharf shop stood on a bank tree. All three are mended.
+
+**Not verified.**
+- How any of it looks: no window was opened and there are no pictures.
+- No guest test, and no measure of what the squares cost to draw or build.
+- A bike through the bollards' gaps (the gaps are 1.64 m; only a person's capsule was sent).
+- That the river channel past the boat yard is 60 m clear, and that the overlook path reaches the pond's edge.
+- **`painted_lights` will fail on this branch:** `mods/base/painted.json` does not list the merged painted models (the seven `mill_*`, `nw_covered_boat_slips`, the `omni_mart` three), so their windows stay dark. It needs `python3 tools/make_painted_json.py` on a machine whose Python has numpy and Pillow; this Mac's has neither.
+
+**Backlog (in order), for this branch.**
+1. Run `tools/make_painted_json.py` and commit `painted.json`.
+2. Look at the town in play on the PC.
+3. Put the baked landmarks in place of the stand-ins.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

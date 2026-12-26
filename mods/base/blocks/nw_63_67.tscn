@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/clock.gd" id="clock"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_park_shelter_painted.glb" id="kit_park_shelter_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
+
+[node name="nw_63_67" type="Node3D"]
+script = ExtResource("block")
+title = "Tolvermill: the riverbank terrace"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 4, "area": [40.0, -14.0, 48.0, 44.0], "gap": 9.0, "seed": 6321, "height": [7, 12], "clear": []}]}
+metadata/_about = "A square of Tolvermill, Wend County (docs/towns/nw_tolvermill_blocks.md). Written by tools/make_nw_tolvermill.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PathToGreen" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, -18)
+script = ExtResource("paint")
+size = Vector2(3, 64)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="PathToShelter" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 9.5)
+script = ExtResource("paint")
+size = Vector2(9, 3)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="FlourShed" parent="Buildings" instance=ExtResource("kit_shed_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30, 0, -28)
+metadata/pad = "flourshed"
+metadata/height = 3.36
+metadata/walk_in = true
+
+[node name="Overlook" parent="Buildings" instance=ExtResource("kit_park_shelter_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30, 0, 10)
+metadata/pad = "overlook"
+metadata/height = 5.18
+metadata/walk_in = true
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="ShedSign" type="Node3D" parent="Bits"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38, 0, -28)
+script = ExtResource("bits")
+boxes = [{"size": [0.1, 1.55, 0.1], "at": [-1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [0.1, 1.55, 0.1], "at": [1.05, 0.775, -0.06], "color": "#5a4330"}, {"size": [2.4, 0.7, 0.06], "at": [0, 1.55, -0.06], "color": "#e9e4d2"}]
+models = []
+offer = {}
+metadata/pad = false
+
+[node name="ShedSignWords" type="Label3D" parent="Bits/ShedSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.02)
+pixel_size = 0.006
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "FLOUR LOADING"
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.3, -40)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.5, 0.42, 0.28, 1)
+
+[node name="Boats" type="Node3D" parent="."]

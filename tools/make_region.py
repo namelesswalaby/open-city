@@ -104,6 +104,7 @@ import make_oxgate_quad  # noqa: E402
 import make_oxgate_east  # noqa: E402  (Oxgate's east side, a place at a time: docs/towns/oxgate_town.md)
 import make_oxgate_streets  # noqa: E402  (Oxgate's streets of homes, each a line of data in tools/oxgate_streets/)
 import make_oxgate_lakeside  # noqa: E402  (Oxgate's lake shore: the boat launch and what else stands by the water, tools/make_oxgate_lakeside.py)
+import make_nw_tolvermill  # noqa: E402  (Tolvermill's squares, Wend County Layer 1: docs/towns/nw_tolvermill_blocks.md)
 import make_oxgate_south  # noqa: E402  (Oxgate's south side and the fairgrounds, a piece at a time: docs/towns/oxgate_town.md)
 import make_oxgate_works_west  # noqa: E402  (Oxgate's glass works' way out and the dark mills: docs/towns/oxgate.md, detail drawings 2 and 3)
 import make_oxgate_cereal  # noqa: E402  (Oxgate's cereal works: docs/towns/oxgate.md, detail drawing 2)
@@ -3450,6 +3451,7 @@ def build():
     rows = [[H[(i, j)] for i in range(i_lo, i_hi + 1)] for j in range(j_lo, j_hi + 1)]
     squares =[(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
     squares += [tuple(c["at"]) for c in HAND_CELLS]
+    squares += [tuple(c["at"]) for c in make_nw_tolvermill.cells()]
     squares += [tuple(c["at"]) for c in make_pharma_works.cells()]
     squares += [tuple(c["at"]) for c in make_mrmc.cells()]
     squares += [tuple(c["at"]) for c in make_prison.cells()]
@@ -3522,13 +3524,13 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads() + make_oxgate_campus.roads() + make_oxgate_works_west.roads() + make_oxgate_cereal.roads() + make_oxgate_south.roads() + make_oxgate_quad.roads() + make_oxgate_streets.roads() + make_oxgate_north.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks(river_road["run"], land) if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + (make_oxgate_bigriver.earthworks(H, out_rivers) if bigriver else []) + (make_oxgate_river.north_shore() + make_oxgate_park.earthworks() if river else []) + make_oxgate_college.earthworks() + make_oxgate_highway.earthworks() + make_oxgate_south.earthworks(),
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks(river_road["run"], land) if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + (make_oxgate_bigriver.earthworks(H, out_rivers) if bigriver else []) + (make_oxgate_river.north_shore() + make_oxgate_park.earthworks() if river else []) + make_oxgate_college.earthworks() + make_oxgate_highway.earthworks() + make_oxgate_south.earthworks() + make_nw_tolvermill.earthworks(),
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()] + make_oxgate_college.ways(),
         "lines": [line, q_line] + mega_lines,
-        "cells": HAND_CELLS + make_oxgate_works_west.cells() + make_oxgate_cereal.cells() + make_oxgate_south.cells() + make_oxgate_lakeside.cells() + (make_oxgate_river.cells() + make_oxgate_park.cells() if river else []) + (make_oxgate_arm.cells() if arm else []) + (make_oxgate_arm_bridges.cells() if arm and make_oxgate_arm_bridges.IN_THE_MAP else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + make_oxgate_quad.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_highway.cells() + make_oxgate_north.cells() + make_oxgate_main.cells() + make_oxgate_college.cells() + make_oxgate_east.cells() + make_oxgate_streets.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + make_nw_tolvermill.cells() + make_oxgate_works_west.cells() + make_oxgate_cereal.cells() + make_oxgate_south.cells() + make_oxgate_lakeside.cells() + (make_oxgate_river.cells() + make_oxgate_park.cells() if river else []) + (make_oxgate_arm.cells() if arm else []) + (make_oxgate_arm_bridges.cells() if arm and make_oxgate_arm_bridges.IN_THE_MAP else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + make_oxgate_quad.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_highway.cells() + make_oxgate_north.cells() + make_oxgate_main.cells() + make_oxgate_college.cells() + make_oxgate_east.cells() + make_oxgate_streets.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole) + [north_arrivals.PLACE], "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
