@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/bits.gd" id="bits"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
+
+[node name="nw_rural_45_49" type="Node3D"]
+script = ExtResource("block")
+title = "Lower Wend Public Boat Launch"
+ground_color = Color(0.36, 0.44, 0.27, 1)
+level = false
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "count": 3, "area": [-17.5, -18.0, -7.5, -8.0], "gap": 4.0, "seed": 7900, "height": [7, 12], "clear": [], "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"]}]}
+metadata/_about = "Wend County, Layer 3. Written by tools/make_nw_river_and_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="P1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.532, 0, -14.234)
+script = ExtResource("paint")
+size = Vector2(5, 5)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.049, 0, -8.409)
+script = ExtResource("paint")
+size = Vector2(5, 5)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.049, 0, -8.409)
+script = ExtResource("paint")
+size = Vector2(5, 5)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.558, 0, -3.055)
+script = ExtResource("paint")
+size = Vector2(5, 5)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.164, 0, 2.299)
+script = ExtResource("paint")
+size = Vector2(5, 5)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.469, 0, 27.056)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.915, 0, 25.406)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.361, 0, 23.756)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P9" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.808, 0, 22.105)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P10" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.254, 0, 20.455)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P11" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.701, 0, 18.804)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P12" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.147, 0, 17.154)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P13" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.593, 0, 15.503)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P14" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.04, 0, 13.853)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P15" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.486, 0, 12.202)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P16" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.932, 0, 10.552)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P17" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.379, 0, 8.901)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P18" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.825, 0, 7.251)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P19" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.272, 0, 5.6)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P20" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.718, 0, 3.95)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="P21" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.164, 0, 2.299)
+script = ExtResource("paint")
+size = Vector2(2.4, 2.4)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Dumpsters" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
+transform = Transform3D(-0.728, 0, 0.685, 0, 1, 0, -0.685, 0, -0.728, 6.488, 0, 7.697)
+metadata/pad = "dumpsters"
+metadata/height = 2.18
+metadata/walk_in = true
+
+[node name="Parking" parent="Buildings" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, -25.469, 0, 27.056)
+metadata/pad = "parking"
+metadata/height = 0.018
+metadata/walk_in = true
+
+[node name="Bits" type="Node3D" parent="."]
+
+[node name="AtRamp" type="Node3D" parent="Bits"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, 9.274, 0, -17.147)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Ramp" type="Node3D" parent="Bits/AtRamp"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [4.5, 0.4, 17.132297715134417], "at": [0, -0.44249999999999995, -5.7], "color": "#9a9891", "pitch": -7.125016348901798, "name": "RampSlab"}]
+metadata/pad = false
+
+[node name="AtPier" type="Node3D" parent="Bits"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, 17.798, 0, -15.99)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Pier" type="Node3D" parent="Bits/AtPier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("bits")
+boxes = [{"size": [2.4, 0.2, 14.0], "at": [0, 0.8, 0], "color": "#8a6a48", "name": "Deck"}, {"size": [0.26, 6.2, 0.26], "at": [-1.05, -2.2, -6.2], "color": "#5a4330", "name": "Pile"}, {"size": [0.26, 6.2, 0.26], "at": [-1.05, -2.2, -1.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.26, 6.2, 0.26], "at": [-1.05, -2.2, 4.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.26, 6.2, 0.26], "at": [1.05, -2.2, -6.2], "color": "#5a4330", "name": "Pile"}, {"size": [0.26, 6.2, 0.26], "at": [1.05, -2.2, -1.0], "color": "#5a4330", "name": "Pile"}, {"size": [0.26, 6.2, 0.26], "at": [1.05, -2.2, 4.0], "color": "#5a4330", "name": "Pile"}]
+metadata/pad = false
+
+[node name="LaunchSign" type="Node3D" parent="Bits"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, 0.793, 0, -16.891)
+script = ExtResource("bits")
+boxes = [{"size": [0.14, 1.9, 0.14], "at": [-1.4000000000000001, 0.95, -0.08], "color": "#5a4330"}, {"size": [0.14, 1.9, 0.14], "at": [1.4000000000000001, 0.95, -0.08], "color": "#5a4330"}, {"size": [3.2, 0.9, 0.06], "at": [0, 1.7, -0.08], "color": "#e9e4d2"}]
+metadata/pad = false
+
+[node name="LaunchSignWords" type="Label3D" parent="Bits/LaunchSign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.02)
+pixel_size = 0.006
+shaded = true
+double_sided = false
+modulate = Color(0.12, 0.11, 0.1, 1)
+outline_size = 0
+font_size = 32
+text = "LOWER WEND PUBLIC BOAT LAUNCH\nBRIDGE CLEARANCE 15 FT"
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, -28.964, 0.3, 23.766)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.24, 0.33, 0.42, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, -26.634, 0.3, 25.96)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.68, 0.66, 0.6, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, -24.304, 0.3, 28.153)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.2, 0.28, 0.2, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.728, 0, -0.685, 0, 1, 0, 0.685, 0, 0.728, -21.973, 0.3, 30.346)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.5, 0.42, 0.28, 1)
+
+[node name="Boats" type="Node3D" parent="."]
+
+[node name="Berth1" type="Node3D" parent="Boats"]
+transform = Transform3D(-0.728, 0, 0.685, 0, 1, 0, -0.685, 0, -0.728, 20.025, 0.4, -12.52)
+script = ExtResource("spawn")
+thing = "base:motorboat"
+
+[node name="Berth2" type="Node3D" parent="Boats"]
+transform = Transform3D(-0.728, 0, 0.685, 0, 1, 0, -0.685, 0, -0.728, 24.138, 0.4, -16.889)
+script = ExtResource("spawn")
+thing = "base:motorboat"
