@@ -4,7 +4,8 @@
     "base:sign",
     "base:bin",
     "base:hydrant",
-    "base:post_box"
+    "base:post_box",
+    "base:ticket_machine"
   ],
   "heard": {
     "loudness": 9.0,
