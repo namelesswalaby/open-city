@@ -1,6 +1,7 @@
 {
   "name": "Saloon car",
-  "model": "models/sedan.glb",
+  "model": "models/sedan_painted.glb",
+  "one_body": true,
   "blood": "",
   "glass_sound": "sounds/glass.wav", "glass_gain_db": -3, "dent_depth": 0.06, "dents_at": [60, 160],
   "debris_time": 40,

@@ -91698,6 +91698,29 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** As Windows 812, and: the MAKERS_CLEAN faults above; the `twocopy` break against the audit's rule.
 
+## Windows 816 (2026-12-26 14:07): the saloon is painted, and an unhurt one is drawn whole
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1060.
+
+**What changed.** The saloon and the police car, which shares its figure, use the painted model (`art/sedan_painted.py`): a curved outline with lamps, grille, seams and trim painted on. While unhurt, the parts that do not turn are drawn as two merged meshes (`core/car_body.gd`, `"one_body"` in the figure file); the first hurt puts the parts back for good. Past 60 m the far mesh takes each triangle's colour as the mean of 36 places on the painting under it (`core/far_car.gd`). Before, a painted car had white wheels and sills far off, and one sample a triangle blotched it with dark triangles. `art/ART_DIRECTION.md`: walaby made this look the standard for vehicles (2026-12-26).
+
+**Verified.**
+- Draws, a row of 12 parked saloons on Direct3D 12 at 1920x1080, shadows included: 101.9 a car before, 37.9 after.
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS
+- CARBODY: PASS (B1 to B6); CARBODY: FAIL (1) under --carbody-break=keep (B5) and under --farcar-break=flat (B6).
+- CARBODY, host and guest (`car_body_guest`): PASS, the guest draws the host's car whole and takes the parts back when the host dents it; FAIL (1) with --carbody-break=keep on the guest.
+- FARCAR: PASS, and on a host and guest (guest: FARCAR: PASS, the hurt car taken apart). PAINTEDCAR: PASS (run before the last change to `core/far_car.gd`).
+- Looked at on Direct3D 12: the old and new side by side from front, rear, side, at night and hurt; the police car; far off.
+
+**Not verified.**
+- Frame rate was not measured, only draw calls.
+- Not pictured in rain. Not played by hand.
+- A ring-like shadow shows under the new car's nose, merged or not. Not mended.
+
+**Backlog.** As Windows 815, and: the other vehicles in the painted look, a wagon first; then people.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

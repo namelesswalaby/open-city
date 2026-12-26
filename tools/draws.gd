@@ -215,6 +215,8 @@ func _census(from: Array = [main.world, main.city, main.entities]) -> Dictionary
 		if not (n is GeometryInstance3D):
 			continue
 		var g := n as GeometryInstance3D
+		if g.layers == 0:      # (kept but never drawn: a part of a car drawn whole, a person's blocks under their skin)
+			continue
 		var surfaces := 0
 		if g is MeshInstance3D:
 			var mesh: Mesh = (g as MeshInstance3D).mesh

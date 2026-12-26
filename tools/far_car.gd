@@ -61,11 +61,11 @@ func run(m: Node) -> void:
 		if mesh.get_surface_count() != 1 or mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() < 24 or f.far.visibility_range_begin != FarCar.FROM:
 			bad = "%s far mesh %d surfaces" % [v.name, mesh.get_surface_count()]
 		for e in f.parts:
-			var g: GeometryInstance3D = e[0]
+			var g = e[0]        # (untyped: a car's one-piece body is freed when it is hurt, core/car_body.gd)
 			if g.visibility_range_end <= 0.0 or g.visibility_range_end > FarCar.FROM:
 				bad = "%s part %s ends at %.0f" % [v.name, g.name, g.visibility_range_end]
 			if g is MeshInstance3D and g.mesh:
-				surfaces += g.mesh.get_surface_count()
+				surfaces += g.mesh.get_surface_count() if g.layers != 0 else 0
 	print("FARCAR FC1: %d of %d standing cars far; their parts are %d surfaces, %.1f a car, drawn past %.0f m as one" % [on, cars.size(), surfaces, float(surfaces) / maxf(on, 1), FarCar.FROM])
 	if on < cars.size() or bad != "":
 		failed.append("FC1 %d of %d far %s" % [on, cars.size(), bad])
@@ -146,7 +146,7 @@ func _expect(what: String, car: Node, far_on: bool) -> void:
 	var f = car.far_car
 	var whole := true
 	for e in f.parts:
-		var g: GeometryInstance3D = e[0]
+		var g = e[0]        # (untyped: a car's one-piece body is freed when it is hurt, core/car_body.gd)
 		if is_instance_valid(g) and g.visibility_range_end != float(e[1]):
 			whole = false
 	var ok: bool = f.on == far_on and (f.far.visible == far_on) and (whole != far_on)
