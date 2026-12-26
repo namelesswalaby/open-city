@@ -91406,6 +91406,27 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 - Mend `build.ps1`'s moved-folder expectation and mixed-step times.
 - The guest's carried thing, radio and own car in the two-copy test: unsteady, cause not looked into.
 
+## Windows 802 (2026-12-25 23:26): The Oxgate street maker leaves other districts' lane rows where they are
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/make_oxgate_streets.py` (Codex's `port/oxgate-east-side`, b545d3ab4). It no longer rewrites `carry_ways` in `tools/map_sections.json` when only the order differs, and its `--break=carry` fault takes out one of its own squares, not whichever district's row came last. No map or game file changes, so no new version.
+
+**Verified.**
+- The street maker: OXGATE_STREETS: PASS (18 streets, 179 squares) (run b1450c0ab0)
+- Its carry fault: OXGATE_STREETS: FAIL (18 streets, 179 squares) (run 68fbd02454, made fault --break=carry)
+- The east side maker: OXGATE_EAST: PASS (12 places drawn, 12 written; 1 rows of bays painted on the ground, 16 still a model on a slope) (run e168c56dcc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 372a864932)
+- The east side walked: OXGATE_EAST_WALK: PASS (run 38a7ac8e30)
+- The Oxgate section: SECTION oxgate: PASS (4 owed: K1, S2, D2, A1) (run 3bb4ba614f)
+- The streets walk: OXGATE_STREETS_WALK: FAIL (run 5372847f53). Red, and landed all the same: one square, oxgate_st_33_80: the probe finds no ground on Drive451 and Drive452. No file under core/ or mods/ differs from main here, so this port is not the cause
+- Looked at: Direct3D 12 pictures of the east side in `.test/sections/oxgate_tour/east_side/`. The one of square 33_80 missed it (wrong spot), so it says nothing about the drives.
+
+**Not verified.** No guest, no frame-time measure, no full sweep.
+
+**Backlog.**
+- `oxgate_st_33_80`: Drive451 and Drive452 reach the square's north edge and the walk finds nothing under them. Whether a car or a player drops there in play is not known.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
