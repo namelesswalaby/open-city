@@ -1,0 +1,9 @@
+{"size": [1024, 320], "pieces": [
+{"name": "wall", "rect": [8, 152, 1000, 83], "wrap": false, "metres": [43.482, 3.6]},
+{"name": "roof", "rect": [120, 8, 744, 96], "wrap": false, "metres": [46.525, 6.0]},
+{"name": "lantern", "rect": [8, 256, 144, 48], "wrap": false, "metres": [3.0, 1.0]},
+{"name": "gable", "rect": [280, 256, 136, 36], "wrap": false, "metres": [3.4, 0.9]},
+{"name": "door", "rect": [8, 8, 90, 124], "wrap": false, "metres": [1.6, 2.2]},
+{"name": "trim", "rect": [432, 256, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "step", "rect": [168, 256, 96, 48], "wrap": false, "metres": [2.2, 1.0]}
+]}

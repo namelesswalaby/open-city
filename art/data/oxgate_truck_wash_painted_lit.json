@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_truck_wash_painted": {
+      "lit": {
+        "image": [1024, 1600],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [774, 622, 956, 692]
+        ]
+      }
+    }
+  }
+}

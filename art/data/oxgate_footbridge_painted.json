@@ -1,0 +1,35 @@
+{
+  "bytes": 751872,
+  "triangles_drawn": 3592,
+  "surfaces_drawn": 1,
+  "triangles_solid": 2796,
+  "vertices_drawn": 7576,
+  "images": [
+    {
+      "size": [
+        1024,
+        1600
+      ],
+      "png_bytes": 274027,
+      "video_memory_rgba8_kb": 8533,
+      "video_memory_bc1_kb": 1067
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_footbridge_painted",
+  "file": "mods/base/models/oxgate_footbridge_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's steel footbridge over the railroad, painted: 85 m Warren trusses, lamps and clearance stripes, two-flight stairs and four-pass ramps at both ends, with thin posts and rails. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_footbridge."
+}

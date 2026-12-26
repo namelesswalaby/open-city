@@ -1,0 +1,35 @@
+{
+  "bytes": 20916,
+  "triangles_drawn": 116,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 244,
+  "images": [
+    {
+      "size": [
+        256,
+        80
+      ],
+      "png_bytes": 7911,
+      "video_memory_rgba8_kb": 107,
+      "video_memory_bc1_kb": 13
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_crossing_gate_painted_far",
+  "file": "mods/base/models/oxgate_crossing_gate_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's railroad crossing signal, painted: parts post and arm (origin at the pivot; +85 degrees about Blender's Y raises it). From far off, one image, no lamps or solid."
+}

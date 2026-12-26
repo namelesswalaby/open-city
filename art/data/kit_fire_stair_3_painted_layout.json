@@ -1,0 +1,8 @@
+{"size": [1024, 320], "pieces": [
+{"name": "short flight treads", "rect": [192, 32, 40, 57], "wrap": false, "metres": [0.92, 1.3]},
+{"name": "long flight treads", "rect": [8, 32, 37, 229], "wrap": false, "metres": [0.92, 5.7]},
+{"name": "landing", "rect": [64, 32, 105, 72], "wrap": false, "metres": [2.18, 1.5]},
+{"name": "iron section", "rect": [0, 8, 1024, 8], "wrap": true, "metres": [6.0, 0.2]},
+{"name": "clay pot", "rect": [248, 32, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "tomato plant", "rect": [312, 32, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

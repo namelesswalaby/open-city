@@ -1,0 +1,11 @@
+{"size": [1024, 320], "pieces": [
+{"name": "welcome board", "rect": [8, 8, 488, 216], "wrap": false, "metres": [2.44, 1.08]},
+{"name": "board back", "rect": [512, 224, 64, 64], "wrap": false, "metres": [2.44, 1.08]},
+{"name": "post", "rect": [592, 224, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "footing", "rect": [672, 224, 64, 64], "wrap": false, "metres": [0.2, 0.2]},
+{"name": "club plaque 0", "rect": [512, 8, 92, 92], "wrap": false, "metres": [0.46, 0.46]},
+{"name": "club plaque 1", "rect": [624, 8, 92, 92], "wrap": false, "metres": [0.46, 0.46]},
+{"name": "club plaque 2", "rect": [736, 8, 92, 92], "wrap": false, "metres": [0.46, 0.46]},
+{"name": "club plaque 3", "rect": [848, 8, 92, 92], "wrap": false, "metres": [0.46, 0.46]},
+{"name": "champions board", "rect": [512, 120, 474, 83], "wrap": false, "metres": [2.06, 0.36]}
+]}

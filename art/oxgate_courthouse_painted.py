@@ -385,7 +385,7 @@ def inside_pieces(sheet):
     r.fill(OAK, r.box(0, 0, 2.8, 1.12))
     for i in range(5):
         r.fill("#d6e4dc", r.box(0.08 + i * 0.54, 0.34, 0.56 + i * 0.54, 1.02))
-    r.letters("WAY OUT", 1.4, 0.07, 0.20, GOLD, thick=0.2, thin=0.14, serif=False)
+    r.letters("EXIT", 1.4, 0.07, 0.20, GOLD, thick=0.2, thin=0.14, serif=False)
     r.fill(mix(PLASTER, "#ffffff", 0.35), r.box(0, 1.12, 2.8, 1.44))
     r = p["marble"] = sheet.place(136, 124, 6.0, 5.5, name="office floor")
     r.fill("#dcd2ba")

@@ -1,0 +1,35 @@
+{
+  "bytes": 1053944,
+  "triangles_drawn": 428,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1452,
+  "vertices_drawn": 856,
+  "images": [
+    {
+      "size": [
+        1024,
+        3328
+      ],
+      "png_bytes": 935551,
+      "video_memory_rgba8_kb": 17749,
+      "video_memory_bc1_kb": 2219
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_hotel_painted",
+  "file": "mods/base/models/oxgate_hotel_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's Grand Station Hotel, painted: a two-storey limestone base, buff-brick room floors round a front light court, deep cornices, a blank roof sign and door valance, and the walkable marble lobby with desk, columns, seats and shut elevators. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_hotel."
+}

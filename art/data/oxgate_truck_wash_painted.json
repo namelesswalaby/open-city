@@ -1,0 +1,35 @@
+{
+  "bytes": 386548,
+  "triangles_drawn": 422,
+  "surfaces_drawn": 2,
+  "triangles_solid": 324,
+  "vertices_drawn": 924,
+  "images": [
+    {
+      "size": [
+        1024,
+        1600
+      ],
+      "png_bytes": 326578,
+      "video_memory_rgba8_kb": 8533,
+      "video_memory_bc1_kb": 1067
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_truck_wash_painted",
+  "file": "mods/base/models/oxgate_truck_wash_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Ostrander's truck wash: a 32 m drive-through bay open at both ends (4.8 x 5.1 m clear), side brushes, gantries and a drain, a walk-in pay office, a water tank and pump shed, a 48 x 18 m wet slab; blank boards. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as its own walls."
+}
