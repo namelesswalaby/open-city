@@ -11,6 +11,9 @@ extends Node
 ## W  Wrecks of traffic (mods/base/scripts/ambient.gd _quiet_wrecks), wreck_secs cut to 1 s and wrecks_most to 4: a
 ##    wreck 10 m behind the player, past its time, stays; one 200 m behind, unseen, goes; one 200 m ahead and
 ##    up in view stays; seven more near and past their time: four stay, the farthest three go. (The host's.)
+## B  The dead (core/npc.gd, the host's), corpse_time cut to 1 s and corpses_most as the file says: a body 10 m
+##    behind the player lies there 3 s after; one 200 m behind, unseen, is gone; one 200 m ahead in view stays;
+##    twenty-five near ones: the file's cap stay, the farthest go. Somebody standing round one keeps it (_keep_until).
 ## Made faults: --wreckage-break=clock (today's clocks: P must FAIL), --wreckage-break=cap (the cap ignored: C must FAIL).
 ## Ends with WRECKAGE: PASS or WRECKAGE: FAIL (n).
 
@@ -46,6 +49,7 @@ func run(m: Node) -> void:
 	await _cap()
 	if not guest:
 		await _wrecks()
+		await _bodies()
 	if not guest and OS.get_cmdline_user_args().has("--wreckage-wait"):
 		await _wait(5.0)
 	print("WRECKAGE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -163,6 +167,52 @@ func _wrecks() -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	ambient.wrecks.clear()
+
+
+func _body(at: Vector3) -> Node:
+	var someone: Node = main._server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at], "transient": true})
+	someone.freeze = true
+	someone.corpse_time = 25.0
+	someone.global_position = at
+	someone._die(0)
+	return someone
+
+
+func _bodies() -> void:
+	var here := me.global_position + Vector3(0, 0.9, 0)
+	var near := _body(here + Vector3(0, 0, 10))
+	var behind := _body(here + Vector3(0, 0, 200))
+	var ahead := _body(here + Vector3(0, 0, -200))
+	var held := _body(here + Vector3(0, 0, 12))
+	held._keep_until = Time.get_ticks_msec() / 1000.0 + 600.0
+	var far_held := _body(here + Vector3(300, 0, 0))
+	far_held._keep_until = Time.get_ticks_msec() / 1000.0 + 600.0
+	await _wait(3.0)
+	_say(not _gone(near), "a body 10 m off lies there 3 s after its 1 s clock")
+	_say(_gone(behind), "a body 200 m behind, unseen, is gone")
+	_say(not _gone(ahead), "a body 200 m ahead, in view, stays")
+	_say(not _gone(far_held), "people stood round one far off: it is kept as before (_keep_until)")
+	for n in [near, ahead, held, far_held]:
+		if is_instance_valid(n):
+			n.queue_free()
+	await _wait(0.5)
+	var cap := int(Wreckage.conf()["corpses_most"])
+	var many: Array = []
+	for i in cap + 5:
+		many.append(_body(here + Vector3(20.0 + 3.0 * i, 0, 0)))
+	await _wait(3.0)
+	var live := 0
+	var right := true
+	for i in many.size():
+		if not _gone(many[i]):
+			live += 1
+		if (i >= cap) != _gone(many[i]):
+			right = false
+	_say(live == cap, "past corpses_most (%d) the count holds: %d of %d stay" % [cap, live, many.size()])
+	_say(right, "those taken were the 5 farthest")
+	for n in many:
+		if is_instance_valid(n):
+			n.queue_free()
 
 
 func _person(at: Vector3) -> Node:

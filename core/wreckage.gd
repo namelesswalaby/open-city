@@ -22,13 +22,13 @@ static var _file: Dictionary = {}
 static var _node: Node = null
 
 var _since := 0.0
-var stats := {"cleared": 0, "capped": 0}
+var stats := {"cleared": 0, "capped": 0, "bodies": 0}
 
 
 ## The numbers (the file's, or these when no file).
 static func conf() -> Dictionary:
 	if _file.is_empty():
-		_file = {"far": 160.0, "look": 0.5, "parts_most": 200.0}
+		_file = {"far": 160.0, "look": 0.5, "parts_most": 200.0, "corpses_most": 20.0}
 		var got: Dictionary = Mods.data_by_id("wreckage").get("base:wreckage", {})
 		for k in _file:
 			_file[k] = float(got.get(k, _file[k]))
@@ -46,6 +46,26 @@ static func keep(piece: Node3D, min_time: float) -> void:
 		return
 	piece.set_meta("wreck_at", Time.get_ticks_msec())
 	piece.set_meta("wreck_min", min_time)
+	_manager(tree)
+
+
+## A dead person (core/npc.gd, host): lies at least `min_time` seconds (corpse_time), longer while people stand
+## round it (its `_keep_until`), and after that, nobody wanted, while a player is within `far` or can see it.
+static func keep_body(body: Node3D, min_time: float) -> void:
+	var tree := body.get_tree()
+	if tree == null:
+		return
+	min_time *= min_scale
+	if break_clock:
+		tree.create_timer(min_time).timeout.connect(Callable(body, "_corpse_due"))
+		return
+	body.set_meta("wreck_at", Time.get_ticks_msec())
+	body.set_meta("wreck_min", min_time)
+	body.add_to_group("wreck_bodies")
+	_manager(tree)
+
+
+static func _manager(tree: SceneTree) -> void:
 	if _node == null or not is_instance_valid(_node):
 		_node = load("res://core/wreckage.gd").new()
 		_node.name = "Wreckage"
@@ -98,6 +118,41 @@ func _process(delta: float) -> void:
 		return
 	_since = 0.0
 	_look_parts()
+	if multiplayer.is_server():
+		_look_bodies()
+
+
+## The dead (host): past corpse_time and the people round them, they go when far and unseen; over
+## corpses_most, as parts. While anyone is wanted, the old rule: they go when their time is up.
+func _look_bodies() -> void:
+	var main := get_parent()
+	if main.get("players") == null or (main.players as Node).get_child_count() == 0:
+		return
+	var far := float(conf()["far"])
+	var now := Time.get_ticks_msec()
+	var fight := wanted(get_tree())
+	var held: Array = []
+	for body in get_tree().get_nodes_in_group("wreck_bodies"):
+		if not is_instance_valid(body) or body.is_queued_for_deletion():
+			continue
+		var age := float(now - int(body.get_meta("wreck_at"))) / 1000.0
+		var r := reach_of(main, (body as Node3D).global_position)
+		if age < float(body.get_meta("wreck_min", 0.0)) or float(body.get("_keep_until")) > now / 1000.0:
+			held.append([body, r[0], r[1], age])      # (not yet due, or people stand round it: counted, never taken for being far)
+			continue
+		if fight or (float(r[0]) > far and not bool(r[1])):
+			body.queue_free()
+			stats["bodies"] += 1
+			continue
+		held.append([body, r[0], r[1], age])
+	var over: int = held.size() - int(conf()["corpses_most"])
+	if over > 0 and not break_cap and not fight:
+		for e in order(held, far):
+			if over <= 0:
+				break
+			(e[0] as Node).queue_free()
+			stats["bodies"] += 1
+			over -= 1
 
 
 func _look_parts() -> void:

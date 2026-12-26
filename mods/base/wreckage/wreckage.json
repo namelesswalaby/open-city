@@ -1,7 +1,8 @@
 {
   "id": "base:wreckage",
-  "_about": "What stays where it fell while a player is near (core/wreckage.gd, card B01). far: metres; a loose part, a wreck or a body whose own time is up still stays while any player is nearer than this or can see it. look: seconds between the looks that take away what is far, unseen and past its time, and hold the caps. parts_most: loose parts (cut-off limbs, chunks, paste, car parts) at most; over it the farthest go first, then the unseen, then the oldest. (E) The caps are a plain first guess: the measure on the Windows PC (card B01 step 1) has not been made. Anyone wanted: the police's own rule (mods/base/police/response.json, pileup) holds, nothing here.",
+  "_about": "What stays where it fell while a player is near (core/wreckage.gd, card B01). far: metres; a loose part, a wreck or a body whose own time is up still stays while any player is nearer than this or can see it. look: seconds between the looks that take away what is far, unseen and past its time, and hold the caps. parts_most: loose parts (cut-off limbs, chunks, paste, car parts) at most; over it the farthest go first, then the unseen, then the oldest. (E) The caps are a plain first guess: the measure on the Windows PC (card B01 step 1) has not been made. corpses_most: dead bodies at most, as parts (the host's). Anyone wanted: the police's own rule (mods/base/police/response.json, pileup) holds, nothing here.",
   "far": 160,
   "look": 0.5,
-  "parts_most": 200
+  "parts_most": 200,
+  "corpses_most": 20
 }

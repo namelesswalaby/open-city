@@ -222,6 +222,7 @@ var _bled_by_who := 0          # the person whose blow left them bleeding (a per
 
 const Figure := preload("res://core/figure.gd")
 const Limp := preload("res://core/limp.gd")
+const Wreckage := preload("res://core/wreckage.gd")      # (a body lies where it fell while a player is near: card B01)
 const Stagger := preload("res://core/stagger.gd")
 const Aboard := preload("res://core/aboard.gd")
 const People := preload("res://core/people.gd")
@@ -3765,7 +3766,7 @@ func _die(by: int, by_who: int = 0) -> void:
 	Hooks.emit("npc_killed", {"entity": self, "by": by, "by_who": by_who})
 	if multiplayer.is_server():
 		_alarm()
-	get_tree().create_timer(corpse_time).timeout.connect(_corpse_due)
+	Wreckage.keep_body(self, corpse_time)      # (card B01: corpse_time is "at least"; while a player is near it lies there)
 
 
 ## The body's time is up: cleared away, unless people are still round it (body_found's "keeps_body").
