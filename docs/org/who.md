@@ -11,7 +11,7 @@ We tried managers, shifts and job boards. What worked was the Enterprise: everyo
 | **Mr. Spock** | Gemini | Reads and compares: the code, the rules, and what the captain actually said. Reports what the evidence shows, and how sure it is | Changes a file, or gives a guess as a fact |
 | **Dr. McCoy** | the core checks | Says whether she's healthy. A red is a red | Gets talked out of a red |
 | **Redshirts** | short-term workers | Beam down, do one job, report, gone | Wander off and find more work |
-| **Codex** | the Codex app, one instance | A specialist redshirt and independent checker. One bounded task at a time from Mr. Scott: check a Claude branch's diff with made faults, or build one self-contained bugfix or tool branch | Manages, coordinates, or runs an overnight or open-ended loop. Runs two at once, or hands work to other Codex agents: they share one weekly quota |
+| **Codex** | offline | Nothing. Evacuated on 2026-12-27 on walaby's word: its work was moved to GitHub and its branches are Mr. Scott's (`NOW.md`) | Owns, builds, checks or waits on anything until walaby brings it back |
 
 ## Ship's rules
 
@@ -28,6 +28,6 @@ We tried managers, shifts and job boards. What worked was the Enterprise: everyo
 
 `NOW.md` in git is the only handoff board between posts. Each active post has one short entry there: the target (`file:line`), the exact check command, and what "done" looks like. Mr. Scott writes the entries. Mr. Sulu and Lt. Uhura pull `main` and take their line from it. Captain Kirk does not carry messages between chats.
 
-Codex takes a job only from an entry with its name on it, written by Mr. Scott. Ship's rule 8 applies strictly: one job with "done" written down, then report back and stop. Stuck twice, report and stop. It is parked until its weekly quota resets.
+Codex is offline (walaby, 2026-12-27). No job waits on it, and nobody writes it one. If walaby brings it back, it works as a short-term worker under ship's rule 8: one job with "done" written down, one instance, then report back and stop.
 
 The machines are **Paul** (the Windows PC), **Sherry** (the Mac Studio) and **Mark** (the M2 Mac mini). What stood on this page before is in git history.

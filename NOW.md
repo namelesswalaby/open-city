@@ -20,7 +20,7 @@ Toward the **January 1st playable release**. Main is at `fe908aaa7`, version `0.
 ## In hand
 
 - All machines · the automatic watchers and queues stay paused until: walaby opens them · since 2026-12-24 08:15
-- Codex · paused until: about January 2, when its weekly quota resets (walaby, 2026-12-27), and Mr. Scott writes it an entry here · then one bounded task at a time, one instance, no loops (`docs/org/who.md`)
+- Codex · offline, evacuated on 2026-12-27 on walaby's word (11:29) · nothing waits on it, and it owns nothing · its branches are Mr. Scott's, listed under "Codex's branches" below
 
 **Mr. Scott (Sherry): Oxgate's small pieces, then the multiplayer fixes**
 - First: Windows 815's checks, then items 2 and 4 of the checklist below.
@@ -39,6 +39,24 @@ Toward the **January 1st playable release**. Main is at `fe908aaa7`, version `0.
 - Done: the cause is named, five of five pass, and a run with the mend taken out fails. The branch waits for Mark's GitHub sign-in.
 - Next: on `land/mp-1227`, the rows for `tools/rejoin.gd` and `tools/oxgate_guest_walk.gd` in `docs/testing_catalog.md`, each with its made faults. Done: every deciding line is reported; nothing is rerun until green.
 
+## West Ox (part of "Oxgate first")
+
+**West Ox is its own town on the west bank of the Oxgate river, with FOB Toadhop behind it.** It is not the west half of Oxgate. The design walaby locked on 2026-12-26 is `docs/towns/west_ox_spec.md`. Nothing of it is built on main.
+
+- Ground, levee, wetlands, streets and the bridgehead: begun on Mark, never committed. First job there: commit it as it is and push it.
+- Drawings (the way in; the town, checkpoint and levee): on the PC, not pushed yet. Mr. Sulu has the order.
+- Buildings: not started.
+- It needs `port/terrain-map-edge-fix` first. The map has three roads over the river there and the design has one.
+
+## Codex's branches, now Mr. Scott's (walaby, 2026-12-27 11:29)
+
+All on `origin`, none on main. Each lands by the rules above, one at a time.
+
+- **Oxgate and the south-west, first:** `port/oxgate-sightlines-and-drives` (`f981edf42`; it holds `0c9ab8e4f`, Gully's and the Motors lit at night, and `26ec0bdd4`, the streets walk), `port/sw-site1-prison-housing` (`4747202f8`), `port/sw-site2-theme-park` (`c3c28c290`), `port/sw-old-wyrlstone-rural` (`6f7a86d10`), `port/sw-boat-launches` (`d9cb9c5ac`).
+- **Multiplayer, for January 1:** `port/mp-reliability` (`38a505a76`), `port/mp-rejoin-cleanup` (`cf57b07d2`), `port/mp-oxgate-guest-nav` (`03c08caf0`).
+- **Play and world mends, sorted after Oxgate:** `port/h04-busier-streets` (`d7a503445`), `port/terrain-map-edge-fix` (`57250773a`; West Ox needs it, so it goes first), `port/b02-b03-breakables` (`014f830ed`), `port/q10-boatdam` (`956711377`), `port/b01-wreckage` (`446b9a195`).
+- **The north-west, parked until after Oxgate:** `port/nw-tolvermill` (`75895a693`), `port/nw-outcroppings` (`49c43386c`), `port/nw-river-and-rural` (`9e30735d7`), `codex/nw-r2-junctions` (`4d5c7db19`), `port/nw-lore-cast-festival` (`2131d7dc7`: `3ee741f69` and the credit line for its tune).
+
 ## January 1st Release Checklist (in order)
 
 1. **Land what is in hand** above.
@@ -54,7 +72,7 @@ Nobody starts these early (walaby's brief, 2026-12-27).
 
 - **Side work:** every `save/1227/*` branch, NW and Tolvermill, the Damhead branches, and the Steam Supporter Pack (`docs/org/ideas.md`).
 - **`tools/board.py`** (Sonnet, medium), about 150 lines: job tickets as six lines of JSON (`id`, `post`, `branch`, `depends_on`, `check_cmd`, `done`) on an orphan branch, `board`, so handoffs make no commits on main and wake no model.
-  - Posts: Claude on Sherry, Paul and Mark; Codex; Gemini (reads only); Antigravity.
+  - Posts: Claude on Sherry, Paul and Mark; Codex (offline since 2026-12-27); Gemini (reads only); Antigravity.
   - A ticket stays locked until its `depends_on` commit is an ancestor of `origin/main`. A builder cannot mark its own ticket `verified`. `board.py status` shows what is on `origin/main` apart from branches in flight.
   - Done: its self-test ends `BOARD: PASS`, and `FAIL` with a made fault.
   - Its first job: sort every unmerged branch (`save/1227/*`, `port/*`, `agy/*`, `damhead/*`). Sorting only: a deletion needs walaby's yes.
