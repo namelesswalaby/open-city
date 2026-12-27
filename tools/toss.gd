@@ -84,7 +84,7 @@ func _wait_for_stones() -> void:
 		DirAccess.remove_absolute(_flag())
 		return
 	var t := 0
-	while not FileAccess.file_exists(_flag()) and t < 1200:
+	while not FileAccess.file_exists(_flag()) and t < 6000:
 		OS.delay_msec(100)
 		t += 1
 
@@ -307,7 +307,7 @@ func _late_guest() -> void:
 	await _wait(1.0)
 	FileAccess.open(_flag(), FileAccess.WRITE).store_string("laid")
 	var waited := 0.0
-	while multiplayer.get_peers().is_empty() and waited < 180.0:
+	while multiplayer.get_peers().is_empty() and waited < 480.0:
 		await _wait(0.5)
 		waited += 0.5
 	if multiplayer.get_peers().is_empty():
