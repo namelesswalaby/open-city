@@ -39,6 +39,8 @@ Toward the **January 1st playable release**. Main is at `fe908aaa7`, version `0.
 - Done: the cause is named, five of five pass, and a run with the mend taken out fails. The branch waits for Mark's GitHub sign-in.
 - Next: on `land/mp-1227`, the rows for `tools/rejoin.gd` and `tools/oxgate_guest_walk.gd` in `docs/testing_catalog.md`, each with its made faults. Done: every deciding line is reported; nothing is rerun until green.
 
+**What is built and not on main:** `docs/org/unlanded_work.md`, for walaby's order of 2026-12-27 12:03. Nothing on it is landed or deleted until walaby says go. Mark is still to be counted.
+
 ## West Ox (part of "Oxgate first")
 
 **West Ox is its own town on the west bank of the Oxgate River, with FOB Toadhop behind it.** Walaby confirmed [West Ox v4](docs/towns/west_ox/west_ox_v4.webp) as the approved layout on December 27, 2026. The [written specification](docs/towns/west_ox_spec.md) covers the existing construction hold. Nothing of West Ox is built on main.
