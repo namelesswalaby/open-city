@@ -3,7 +3,8 @@ extends Node
 ## Everything about them is in mods/base/toys/*.json.
 ##
 ## At a shore with nothing in hand the use key offers a stone (core/offers.gd). Flat shale is offered
-## instead at the places the data names. A thrown stone lies where it lands and can be picked up
+## instead at the places the data names. With one in hand and nothing else offered, the use key puts it
+## down at the feet; a drawn weapon, a car, a fall or death lets go of it too. A thrown or dropped stone lies where it lands and can be picked up
 ## again; at most "max_loose" of a player's lie about, the oldest goes first. They are "transient":
 ## put away with the block they are in, not kept.
 
@@ -13,13 +14,19 @@ const Look := preload("res://core/look.gd")
 var conf: Dictionary = {}
 var toss: Node
 var loose: Dictionary = {}           # host: peer -> the stones they threw that still lie, oldest first
-var _hands: Dictionary = {}          # peer -> the stone drawn in their hand
+var _hands: Dictionary = {}          # peer -> [the stone drawn in their hand, the toy]
+var _stood: Dictionary = {}          # host: peer -> where they last were on foot with it
 
 
 func _ready() -> void:
+	process_priority = 100      # (after the player has put the camera where it goes)
 	for d: Dictionary in Mods.data_by_id("toys").values():
+		var toys_so_far: Dictionary = conf.get("toys", {})      # (a file of another toy adds its toys and places to these)
+		var places_so_far: Array = conf.get("places", [])
 		conf.merge(d, true)
-	if not conf.has("toys"):
+		conf["toys"] = toys_so_far.merged(d.get("toys", {}), true)
+		conf["places"] = places_so_far + d.get("places", [])
+	if (conf.get("toys", {}) as Dictionary).is_empty():
 		return
 	toss = Toss.new()
 	toss.name = "Toss"
@@ -60,7 +67,13 @@ func at_shore(p: Vector3) -> bool:
 
 func offers_for(player: Node3D) -> Array:
 	var main := get_tree().current_scene
-	if main == null or main.get("entities") == null or toss.holding(player.peer_id) != "" or player.weapon != "" or player.held != null:
+	if main == null or main.get("entities") == null:
+		return []
+	if toss.holding(player.peer_id) != "":
+		# (counted very far and not faced: it wins only when there is nothing else at all)
+		return [{"verb": "stone", "label": "Put the stone down", "at": player.global_position, "d": 1000.0, "faced": false,
+			"thing": self, "do": request_drop.rpc_id.bind(1)}]
+	if player.weapon != "" or player.held != null:
 		return []
 	var pos := player.global_position
 	var near: Node3D = null
@@ -90,7 +103,7 @@ func request_pick(named: String) -> void:
 	var main := get_tree().current_scene
 	var id: int = Net.sender()
 	var p := main.players.get_node_or_null(str(id)) as Node3D
-	if p == null or p.dead or p.in_car or toss.holding(id) != "":
+	if p == null or _cannot_hold(p) or toss.holding(id) != "":
 		return
 	if named != "":
 		var e: Node = Net.child_named(main.entities, named)
@@ -101,6 +114,49 @@ func request_pick(named: String) -> void:
 		e.queue_free()
 	elif at_shore(p.global_position):
 		toss.give(id, kind_at(p.global_position))
+
+
+## Can this player have a stone in hand just now? (Not with a weapon drawn, in a car, down or dead.)
+func _cannot_hold(p: Node3D) -> bool:
+	return p.weapon != "" or p.in_car or p.dead or p.downed_now() or p.stance == "bail"
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_drop() -> void:
+	if not multiplayer.is_server():
+		return
+	var main := get_tree().current_scene
+	var id: int = Net.sender()
+	var p := main.players.get_node_or_null(str(id)) as Node3D
+	if p != null and toss.holding(id) != "":
+		_let_go(id, p.global_position - p.global_basis.z * 0.5)
+
+
+## Host: the stone leaves the hand unthrown and lies at `feet`.
+func _let_go(id: int, feet: Vector3) -> void:
+	var toy: Dictionary = toss.toys.get(toss.holding(id), {})
+	toss.give(id, "")
+	if toy.is_empty():
+		return
+	var stone: Node3D = get_tree().current_scene.spawn_entity({"id": toy["prop"], "xform": Transform3D(Basis(), feet + Vector3.UP * 0.15), "transient": true})
+	if stone != null:
+		_thrown(stone, id)
+
+
+func _physics_process(_delta: float) -> void:
+	if toss == null or not multiplayer.has_multiplayer_peer() or not multiplayer.is_server():
+		return
+	var main := get_tree().current_scene
+	if main == null or main.get("players") == null:
+		return
+	for id: int in (Net.shared.get("toss", {}) as Dictionary).keys():
+		var p := main.players.get_node_or_null(str(id)) as Node3D
+		if p == null:
+			continue
+		if _cannot_hold(p):
+			_let_go(id, _stood.get(id, p.global_position))      # (in a car: where they stood, not inside it)
+		else:
+			_stood[id] = p.global_position
 
 
 ## Host: one more lies about.
@@ -120,7 +176,13 @@ func clear_loose() -> void:
 	loose.clear()
 
 
-## Every machine: the stone seen in the hand of whoever holds one.
+## The stone drawn in this player's hand on this machine, or null.
+func drawn(peer: int) -> Node3D:
+	return _hands[peer][0] if _hands.has(peer) and is_instance_valid(_hands[peer][0]) else null
+
+
+## Every machine: the stone seen in the hand of whoever holds one. Its own player in first person
+## sees it before the eye (the body is not drawn then), everybody else in the body's hand.
 func _process(_delta: float) -> void:
 	var main := get_tree().current_scene
 	if toss == null or main == null or main.get("players") == null:
@@ -141,7 +203,19 @@ func _process(_delta: float) -> void:
 			continue
 		Look.convert(model, {}, true)
 		p.add_child(model)
-		model.position = Vector3(0.4, 0.95, -0.05)
 		_hands[id] = [model, str(held[id])]
 	for id in _hands:
-		_hands[id][0].visible = not bool(_hands[id][0].get_parent().get("in_car"))
+		var p := main.players.get_node_or_null(str(id)) as Node3D
+		if p == null:
+			continue
+		var eye: bool = id == multiplayer.get_unique_id() and p.first_person and p.cam != null
+		var on: Node3D = p.cam if eye else p
+		var model: Node3D = _hands[id][0]
+		if model.get_parent() != on:
+			model.reparent(on, false)
+		model.position = _v(conf["hand_eye" if eye else "hand"])
+		model.visible = not p.in_car
+
+
+static func _v(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])

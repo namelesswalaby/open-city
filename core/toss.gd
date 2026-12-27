@@ -75,7 +75,7 @@ func primary(p: Node3D, pressed: bool) -> bool:
 
 
 func _process(delta: float) -> void:
-	if Net.ui_open and _charge >= 0.0:      # (a menu came up: the let-go may never arrive)
+	if _charge >= 0.0 and (Net.ui_open or holding(multiplayer.get_unique_id()) == ""):      # (a menu came up, or it left the hand)
 		_charge = -1.0
 		_label.text = ""
 	if _charge >= 0.0:
@@ -114,6 +114,11 @@ func request_throw(aim: Vector3, share: float) -> void:
 	if s == null:
 		return
 	var spin := lerpf(float(toy["spin"][0]), float(toy["spin"][1]), share)
+	if toy.has("bounce") or toy.has("friction"):      # (on land: a ball bounces, a bag does not)
+		var m := PhysicsMaterial.new()
+		m.bounce = float(toy.get("bounce", 0.0))
+		m.friction = float(toy.get("friction", 1.0))
+		s.physics_material_override = m
 	s.continuous_cd = true
 	s.linear_velocity = aim * lerpf(float(toy["speed"][0]), float(toy["speed"][1]), share)
 	s.angular_velocity = Vector3.UP * spin
@@ -230,10 +235,10 @@ func _touch(at: Vector3, key: String, kind: String) -> void:
 		return
 	var spray := Player.splash_spray()
 	spray.amount = int(conf["drops"])
-	spray.initial_velocity_max *= 0.6
-	spray.initial_velocity_min *= 0.6
-	spray.scale_amount_min = 0.5
-	spray.scale_amount_max = 0.5
+	spray.initial_velocity_max *= float(conf["speed"])
+	spray.initial_velocity_min *= float(conf["speed"])
+	spray.scale_amount_min = float(conf["size"])
+	spray.scale_amount_max = float(conf["size"])
 	main.add_child(spray)
 	spray.global_position = at
 	spray.emitting = true

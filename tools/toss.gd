@@ -134,8 +134,16 @@ func run() -> void:
 	_finish()
 
 
+## (how many verdicts a whole run says: one that stopped half way, at a script error, is no PASS)
+const ALONE := 16
+const WITH_GUEST := 27
+
+
 func _finish() -> void:
-	var ok := failed == 0 and said > 0
+	var want := WITH_GUEST if OS.get_cmdline_user_args().has("--toss-guest") else ALONE
+	if said < want:
+		_say(false, "only %d of %d verdicts were reached" % [said, want])
+	var ok := failed == 0
 	print("TOSS: %s" % ("PASS" if ok else "FAIL (%d of %d)" % [failed, said]))
 	if guest != 0 and multiplayer.get_peers().has(guest):
 		_cmd.rpc_id(guest, "bye", [])
@@ -403,6 +411,7 @@ func _hands() -> void:
 	await _stand(_shore(PARK_Z), WEST)
 	me.pitch = 0.0
 	toss.give(me.peer_id, "rough")
+	me.make_view()                  # (a headless copy makes no camera of its own: core/player.gd)
 	var was: bool = me.first_person
 	me.first_person = true
 	me._update_camera()
