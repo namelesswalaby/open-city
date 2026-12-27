@@ -676,6 +676,7 @@ Landed after that list (item 825, run 2), one line each:
 - `tools/name_fit.gd`: a person's first name fits the body; sweep check `name_fit` (`--namefit`).
 - `tools/no_traffic.gd`: a way the map marks `"traffic": false` stays free of everyday cars, near and far (about six minutes); sweep check `notraffic` (`--notraffic`).
 - `tools/painted_car.gd`: the game draws a painted car by its mask: body, roof, bare trim, doors, dents and soot; sweep check `painted_car` (`--paintedcar`).
+- `tools/car_body.gd`: an unhurt car is drawn whole, its body as two meshes (solid and glass), and part by part again once it is hurt; sweep checks `car_body` (`--carbody`; `--carbody-break=keep` must FAIL) and `car_body_guest` (a host and a guest).
 - `tools/stand_spot.gd`: somebody getting up from a seat stands in sight of it and inside no loose thing; sweep check `standspot` (`--standspot`).
 - `tools/oxgate_trip.tscn` drives into Oxgate and out again: `oxgate_main_drive` (`--oxgate-trip-main`) by Main Street, `oxgate_market_drive` (`--oxgate-trip-market`) by Market Road; `--oxgate-trip-break=wall` must FAIL.
 - `tools/make_painted_json.py`: writes the painted buildings' windows, from `art/data/windows/`, into `mods/base/painted.json`; fails if a placed painted model is not listed, or if a light of the glass works lies in a room and is listed as a window, or the other way round (told by how much sky it sees). `--check` writes nothing and fails if the lists in the file are not the ones made today; `--break=rooms`, `sort` and `stale` must fail.
