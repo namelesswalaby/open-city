@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Check of tools/board.py: tickets, the fence, and who may say what. No Godot, no network, under a minute.
 
-    python3 tools/board_test.py [--board-break=selfverify]
+    python3 tools/board_test.py [--board-break=selfverify|stale]
 
 It makes two throwaway bare repositories under .test/ (one stands for the game's, one for the board's), works
 in clones of them and takes them away again. The real board is never opened. Ends BOARD: PASS or BOARD: FAIL (n).
 --board-break=selfverify lets a builder verify their own work, and must FAIL.
+--board-break=stale approves a ticket that changed while it was being shown, and must FAIL.
 """
 import contextlib
 import io
@@ -59,7 +60,7 @@ def setup():
     for n in ("game", "board"):
         bare = os.path.join(WORK, n + ".git")
         subprocess.check_call(["git", "init", "-q", "--bare", bare])
-        git(bare, "symbolic-ref", "HEAD", "refs/heads/main")
+        subprocess.check_call(["git", "--git-dir", bare, "symbolic-ref", "HEAD", "refs/heads/main"])
         subprocess.check_call(["git", "clone", "-q", bare, os.path.join(WORK, n)], stderr=subprocess.DEVNULL)
     subprocess.check_call(["git", "clone", "-q", os.path.join(WORK, "board.git"), OTHER], stderr=subprocess.DEVNULL)
     git(GAME, "config", "user.name", "t")
@@ -81,6 +82,8 @@ def tests(board):
     real_ask = board.ask
     if "--board-break=selfverify" in sys.argv:
         board.may_verify = lambda ticket, who: True
+    if "--board-break=stale" in sys.argv:
+        board.still_same = lambda ticket, shown_digest: ticket is not None
 
     def run(*argv):
         """(did it go through, what it said)"""
@@ -439,6 +442,65 @@ def tests(board):
     no("a board folder inside the game's own repository", "clone", "status")
     board.BOARD = GAME
     no("the game's repository as the board", "clone", "status")
+
+    # --- Part A: approve in one go (batch, short summary, Gate 1 zip, changed-since-approved, mid-read race)
+    board.BOARD = BOARD
+    yes("add", "batch-a", "--title", "Gate 1 tool fix", "--spec", "GATE 1: lands before the zip.", "--done", "done",
+        "--post", "scott", "--runner", "script", "--tools", "git --version", "--branch", "feat/batch-a",
+        "--check-cmd", "true", "--owned-paths", "tools/a_demo.py")
+    yes("add", "batch-b", "--title", "Gate 2 boat", "--spec", "GATE 2 SIDE WORK: after the zip.", "--done", "done",
+        "--post", "sulu", "--runner", "script", "--tools", "git --version", "--branch", "feat/batch-b",
+        "--check-cmd", "true", "--owned-paths", "mods/base/vehicles/b_demo.json")
+    # Batch approve with no tty is refused
+    r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import board; board.ROOT, board.BOARD = "
+                        "sys.argv[2:4]; sys.exit(board.main(['approve', '--all']))", HERE, GAME, BOARD], input=b"APPROVE 2\n",
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    check(r.returncode != 0 and b"keyboard" in r.stdout, "refused: batch approve with no person at a terminal", str(r.stdout))
+    # Wrong confirmation approves none
+    board.ask = lambda question: "APPROVE 1"
+    no("batch approve with wrong count", "not approved", "approve", "batch-a", "batch-b")
+    check(ticket("batch-a")["status"] == "parked" and ticket("batch-b")["status"] == "parked", "wrong batch answer approves none")
+    # Multi-id approve shows short fields + Gate 1 zip status and approves all on APPROVE 2
+    board.ask = lambda question: "APPROVE 2"
+    said = yes("approve", "batch-a", "batch-b")
+    board.ask = real_ask
+    check("batch-a" in said and "before Gate 1 zip" in said and "tools/a_demo.py" in said
+          and "batch-b" in said and "after Gate 1 zip" in said and "feat/batch-b" in said,
+          "batch approve shows id, branch, owned_paths and Gate 1 zip status", said)
+    check(ticket("batch-a")["status"] == "approved" and ticket("batch-b")["status"] == "approved", "APPROVE 2 approves both")
+    # Ticket changed after approval shows which field changed; --all --full prints full text
+    rewrite("batch-a", spec="GATE 1: updated spec text.")
+    yes("add", "batch-c", "--title", "Batch C", "--spec", "unique-full-spec-marker", "--done", "done",
+        "--post", "uhura", "--runner", "script", "--tools", "git --version", "--branch", "feat/batch-c",
+        "--check-cmd", "true", "--owned-paths", "docs/batch_c.md")
+    board.ask = lambda question: "no"
+    ok, said_short = run("approve", "--all")
+    check(not ok and "changed since approved: spec" in said_short and "unique-full-spec-marker" not in said_short,
+          "approve --all shows changed field and keeps short summary", said_short)
+    ok, said_full = run("approve", "--all", "--full")
+    check(not ok and "unique-full-spec-marker" in said_full and "changed since approved: spec" in said_full,
+          "approve --all --full shows full text", said_full)
+    # Mid-read change on single approve <id>: refused by name and newer text left alone
+    def tamper_single(_q):
+        rewrite("batch-c", spec="newer text written mid-read")
+        return "batch-c"
+    board.ask = tamper_single
+    no("single approve when ticket changed mid-read", "batch-c", "approve", "batch-c")
+    board.ask = real_ask
+    check(ticket("batch-c")["status"] == "parked" and ticket("batch-c")["spec"] == "newer text written mid-read",
+          "single mid-read edit is refused and newer text stays intact")
+    # Mid-read change in batch approve --all: changed one refused & untouched, unchanged sibling approved
+    approvable_now = [t["id"] for t in board.tickets().values() if board.approvable(t)]
+    def tamper_batch_n(_q):
+        rewrite("batch-c", spec="even newer text mid-batch")
+        return "APPROVE %d" % len(approvable_now)
+    board.ask = tamper_batch_n
+    no("batch approve when one ticket changed mid-read", "batch-c", "approve", "--all")
+    board.ask = real_ask
+    check(ticket("batch-c")["status"] == "parked" and ticket("batch-c")["spec"] == "even newer text mid-batch",
+          "changed ticket in batch stays parked with its newer text")
+    check(ticket("batch-a")["approved_digest"] == board.digest(ticket("batch-a")),
+          "unchanged sibling in the same batch goes through")
 
 
 def _writable(func, path, _why):

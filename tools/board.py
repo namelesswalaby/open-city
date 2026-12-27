@@ -8,8 +8,9 @@ of two at once the slower is refused and run again. A ticket goes parked, approv
 verified, landed; two stalls and it is blocked, until a person approves it again.
 The fence: owned_paths says what a job may change ("core/x.gd", "core/x_*.gd", "docs/x/**"; capitals count for nothing).
 No two active jobs may meet, and a branch that changes anything else is refused by verify and land. SHARED files
-belong to the landing step alone. approve and dispatch ask at the keyboard: no agent calls approve.
-approve keeps a digest of the job's own fields; a ticket changed since then is refused until it is approved again.
+belong to the landing step alone. approve (one id, several ids, or --all) and dispatch ask at the keyboard: no agent
+calls approve. approve keeps a digest of the job's own fields; a ticket changed since then is refused until it is
+approved again, and a ticket changed while it was being read is left alone.
 dispatch starts one job once, claude or a script. It never loops, and nothing may call it on a clock.
 Its check: tools/board_test.py. What is trusted and not proved: who a post says it is with --as, and that the terminal
 approve asks at has a person at it (a program that made a false one could answer).
@@ -35,6 +36,7 @@ ACTIVE = ("in_progress", "ready_for_verify", "verified")
 READERS = {"codex": "its lane is not open", "gemini": "it scouts and audits"}       # (walaby, 2026-12-27)
 JOB = ("id", "title", "spec", "done", "post", "runner", "model", "effort", "tools", "branch", "depends_on", "check_cmd", "owned_paths")
 SHARED = ("DEVLOG.md", "project.godot", "NOW.md")
+GAME_PATHS = ("core", "mods", "art", "project.godot", "launcher", "launcher.json", "export_presets.cfg")
 
 
 class Refused(Exception):
@@ -191,23 +193,32 @@ def push_board():
     return git(BOARD, "push", "-q", "origin", "HEAD:refs/heads/main", ask=True) is not None
 
 
-def save(t, what):
-    path = os.path.join(BOARD, "tickets", t["id"] + ".json")
+def save_many(items, what):
     before = rev(BOARD, "HEAD")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(json.dumps(t, indent=2, sort_keys=True) + "\n")
+    paths = []
+    for t in items:
+        path = os.path.join(BOARD, "tickets", t["id"] + ".json")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(json.dumps(t, indent=2, sort_keys=True) + "\n")
+        paths.append("tickets/" + t["id"] + ".json")
     git(BOARD, "add", "tickets")
     who = ["-c", "user.name=" + git(ROOT, "config", "user.name"), "-c", "user.email=" + git(ROOT, "config", "user.email")]
-    git(BOARD, *(who + ["commit", "-q", "-m", "%s: %s" % (t["id"], what)]))
+    label = items[0]["id"] if len(items) == 1 else "%d tickets (%s)" % (len(items), ", ".join(t["id"] for t in items[:4]))
+    git(BOARD, *(who + ["commit", "-q", "-m", "%s: %s" % (label, what)]))
     if not push_board():                     # (only the commit just made here is taken back)
         if before:
             git(BOARD, "reset", "-q", "--hard", before)
         else:
             git(BOARD, "update-ref", "-d", "HEAD")
-            git(BOARD, "rm", "-q", "-f", "--", "tickets/" + t["id"] + ".json")
+            git(BOARD, "rm", "-q", "-f", "--", *paths)
         raise Refused("the board did not take it (somebody wrote first, or no connection): run it again")
-    say("%s: %s" % (t["id"], what))
+    for t in items:
+        say("%s: %s" % (t["id"], what))
+
+
+def save(t, what):
+    save_many([t], what)
 
 
 def ask(question):
@@ -265,19 +276,101 @@ def do_add(a):
     save(t, "parked")
 
 
+def still_same(t, shown_digest):
+    return t is not None and digest(t) == shown_digest
+
+
+def approvable(t):
+    return t["status"] in ("parked", "blocked") or (t["status"] != "landed" and t["approved_digest"] != digest(t))
+
+
+def before_zip(t):
+    """May this ticket land before the Gate 1 zip?"""
+    text = (t["spec"] + "\n" + t["done"]).lower()
+    if re.search(r"gate\s*2|not land before.*zip|after.*zip", text):
+        return "after Gate 1 zip"
+    if re.search(r"gate\s*1|land before.*zip", text):
+        return "before Gate 1 zip"
+    if not any(meet(p, g) for p in t["owned_paths"] for g in GAME_PATHS):
+        return "before Gate 1 zip (no game files)"
+    return "unspecified (touches game files)"
+
+
+def changed_since_approved(t):
+    """Which job fields changed since t was last approved, from the board's history."""
+    if not t["approved_digest"] or t["approved_digest"] == digest(t):
+        return ""
+    rel = "tickets/" + t["id"] + ".json"
+    commits = (git(BOARD, "log", "--format=%H", "--", rel, ask=True) or "").splitlines()
+    for h in commits:
+        raw = git(BOARD, "show", "%s:%s" % (h, rel), ask=True)
+        if not raw:
+            continue
+        try:
+            old = json.loads(raw)
+        except ValueError:
+            continue
+        if all(f in old for f in JOB) and digest(old) == t["approved_digest"]:
+            fields = [f for f in JOB if old.get(f) != t.get(f)]
+            return "changed since approved: " + ", ".join(fields) if fields else "changed since approved"
+    return "changed since approved (prior text not in history)"
+
+
 def do_approve(a):
-    t = find(a.id)
-    fresh = t["status"] in ("parked", "blocked")
-    need(fresh or (t["status"] != "landed" and t["approved_digest"] != digest(t)), "%s is %s" % (a.id, t["status"]))
-    say(json.dumps(t, indent=2, sort_keys=True))
-    need(ask("To approve this job, type its id:") == a.id, "%s is not approved" % a.id)
-    t["approved_digest"] = digest(t)
-    t.update(verified_by="", verified_base="", verified_sha="")
-    if fresh:
-        t.update(status="approved", stalls=0)
-    elif t["status"] == "verified":
-        t["status"] = "ready_for_verify"     # (what was verified was the job as it read before)
-    save(t, "approved")
+    if a.all:
+        need(not a.ids, "give either --all or ticket ids, not both")
+        chosen = [t for t in tickets().values() if approvable(t)]
+        need(chosen, "no tickets waiting for approval")
+    else:
+        need(a.ids, "give one or more ticket ids, or --all")
+        seen, chosen = set(), []
+        for tid in a.ids:
+            if tid not in seen:
+                seen.add(tid)
+                t = find(tid)
+                need(approvable(t), "%s is %s" % (tid, t["status"]))
+                chosen.append(t)
+    shown_digests = {t["id"]: digest(t) for t in chosen}
+    if len(chosen) == 1 and not a.all:
+        t = chosen[0]
+        say(json.dumps(t, indent=2, sort_keys=True))
+        delta = changed_since_approved(t)
+        if delta:
+            say(delta)
+        need(ask("To approve this job, type its id:") == t["id"], "%s is not approved" % t["id"])
+    else:
+        for t in chosen:
+            if a.full:
+                say(json.dumps(t, indent=2, sort_keys=True))
+            else:
+                say("%-24s %-8s %-6s %-26s %s" % (t["id"], t["status"], t["runner"], t["branch"], t["title"]))
+                say("  owned: %s | %s" % (", ".join(t["owned_paths"]), before_zip(t)))
+            delta = changed_since_approved(t)
+            if delta:
+                say("  " + delta)
+        want = "APPROVE %d" % len(chosen)
+        need(ask("To approve these %d job(s), type %s:" % (len(chosen), want)) == want, "not approved")
+    # What is approved is what was shown: re-sync and leave any mid-read edit untouched.
+    sync()
+    all_now = tickets()
+    ok_list, changed_mid = [], []
+    for t_old in chosen:
+        tid = t_old["id"]
+        t = all_now.get(tid)
+        if not still_same(t, shown_digests[tid]) or not approvable(t):
+            changed_mid.append(tid)
+            continue
+        fresh = t["status"] in ("parked", "blocked")
+        t["approved_digest"] = digest(t)
+        t.update(verified_by="", verified_base="", verified_sha="")
+        if fresh:
+            t.update(status="approved", stalls=0)
+        elif t["status"] == "verified":
+            t["status"] = "ready_for_verify"     # (what was verified was the job as it read before)
+        ok_list.append(t)
+    if ok_list:
+        save_many(ok_list, "approved")
+    need(not changed_mid, "changed while being read, left alone: %s" % ", ".join(changed_mid))
 
 
 def next_of(post):
@@ -475,8 +568,11 @@ def main(argv):
     p = argparse.ArgumentParser(prog="tools/board.py", description="The crew's job board.")
     sub = p.add_subparsers(dest="cmd")
     c = {n: sub.add_parser(n) for n in ("status", "add", "approve", "next", "claim", "report", "verify", "land", "dispatch")}
-    for n in ("add", "approve", "claim", "report", "verify", "land"):
+    for n in ("add", "claim", "report", "verify", "land"):
         c[n].add_argument("id")
+    c["approve"].add_argument("ids", nargs="*")
+    c["approve"].add_argument("--all", action="store_true", help="approve every parked, blocked, or changed ticket in one go")
+    c["approve"].add_argument("--full", action="store_true", help="show full ticket text in batch mode")
     for n in ("title", "spec", "done", "branch", "check-cmd", "owned-paths"):
         c["add"].add_argument("--" + n, required=True)
     for n in ("model", "effort", "tools", "depends-on"):
