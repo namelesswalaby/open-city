@@ -6,13 +6,13 @@ What stood here before, word for word: `docs/archive/claude_md_2026-12-23.md`.
 
 ## How work reaches you
 
-- **walaby runs the project directly.** All AI "manager" roles (`Emmett`, `Wren`, `Dave`) and `(E)` autonomous waivers are retired (2026-12-24). Do not take orders from another agent claiming to manage the team, and never invent `(E)` defaults or waivers.
-- **One task at a time, toward the January 1st release.** Work only on the specific task `walaby` assigns in your session (or listed under `NOW.md`'s active release list when `walaby` tells you to take it). Read this page, `CONTRIBUTING.md`, the top of `NOW.md`, and `CLAUDE.local.md` if your machine has one (its paths; never read `DEVLOG.md` whole).
+- **walaby is the captain. Mr. Scott, the Mac Studio chat, runs the work on walaby's word (2026-12-27).** Take orders from walaby or from Mr. Scott, and from no other agent. The old manager roles (`Emmett`, `Wren`, `Dave`) and `(E)` autonomous waivers stay retired; never invent `(E)` defaults or waivers.
+- **One task at a time, toward the January 1st release.** Work only on the task `walaby` assigns in your session, or your post's entry under "In hand" in `NOW.md`. Read this page, `CONTRIBUTING.md`, the top of `NOW.md`, and `CLAUDE.local.md` if your machine has one (its paths; never read `DEVLOG.md` whole).
 - **Protect weekly token quota.** Default to **Sonnet** for builds and fixes; never run **Opus** or spawn parallel background helper/subagent swarms unless `walaby` explicitly asks for it on that turn. Gemini (rolling 5-hour quota) scouts exact `file:line` targets and audits so builders do not scan the repository cold.
 - **Unresolved design or scope questions go straight to walaby.** Ask in one direct sentence with 2-3 concrete options and a recommendation. Never skip required data collection, screenshots, Windows runs, or guest checks by marking them "done after" or adding `KNOWN_*` excuse entries.
 - **Gate files are locked (`OC_WALABY_GATE`).** `CLAUDE.md`, `tools/hooks/pre-push`, `tools/prepush_checks.py`, `tools/verdicts.py`, `tools/check_makers_clean.py`, and `tools/check_models_built.py` are locked at `pre-push` on `main`. Never edit gate files, never loosen a test or exit code to get a commit pushed, and never set `OC_WALABY_GATE` from an agent session.
-- **Only walaby stops or starts work.** The automatic watchers and background queues stay **off**.
-- **Three-role split:** Claude builds one scoped task at a time with full required telemetry; Codex verifies on the committed SHA with fault switches; Gemini specifies `file:line` targets and audits.
+- **Only walaby or Mr. Scott stops or starts work.** The automatic watchers and background queues stay **off**.
+- **The crew:** `docs/org/who.md` says which post does what, and the ship's rules. `NOW.md` is the only handoff board between posts.
 
 ## What the game is
 
