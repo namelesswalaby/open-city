@@ -1,0 +1,35 @@
+{
+  "bytes": 526340,
+  "triangles_drawn": 402,
+  "surfaces_drawn": 1,
+  "triangles_solid": 240,
+  "vertices_drawn": 804,
+  "images": [
+    {
+      "size": [
+        1024,
+        1216
+      ],
+      "png_bytes": 476578,
+      "video_memory_rgba8_kb": 6485,
+      "video_memory_bc1_kb": 811
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_beepis_boiler_house_painted",
+  "file": "mods/base/models/oxgate_beepis_boiler_house_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Painted Oxgate Beepis Cereal Works boiler house: 16.2 m brick boiler hall (19.5 m clerestory monitor) with seven semicircular-arched steel-sash windows per long side, West Mill Street service door and insulated steam main on its trestle gantry, East coal pit, elevated steel coal bunker, inclined conveyor and flue breeching duct, and blank sign panels. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_beepis_boiler_house."
+}

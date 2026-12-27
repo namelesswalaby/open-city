@@ -1,0 +1,38 @@
+{
+  "bytes": 889244,
+  "triangles_drawn": 1850,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1260,
+  "vertices_drawn": 3728,
+  "images": [
+    {
+      "size": [
+        1024,
+        3264
+      ],
+      "png_bytes": 658541,
+      "video_memory_rgba8_kb": 17408,
+      "video_memory_bc1_kb": 2176
+    }
+  ],
+  "attributes": [
+    "NORMAL",
+    "POSITION"
+  ],
+  "roles": {
+    "glass_clear.001": [
+      0.34,
+      0.5,
+      0.55
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_brewery_painted",
+  "file": "mods/base/models/oxgate_brewery_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's brewery and beer garden, painted: the two-storey brick freight warehouse, the walkable taproom with its bar, fermenters and copper kettles behind real see-through glass (node `glass`), and the fenced garden with picnic tables and string lights. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_brewery."
+}

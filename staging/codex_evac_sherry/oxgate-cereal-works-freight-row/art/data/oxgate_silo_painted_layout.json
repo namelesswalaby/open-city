@@ -1,0 +1,7 @@
+{"size": [1024, 1536], "pieces": [
+{"name": "silo wall", "rect": [0, 8, 1024, 600], "wrap": true, "metres": [20.106, 24.0]},
+{"name": "rim", "rect": [288, 624, 500, 8], "wrap": false, "metres": [20.106, 0.3]},
+{"name": "roof slab", "rect": [184, 624, 82, 82], "wrap": false, "metres": [6.8, 6.8]},
+{"name": "headhouse tin", "rect": [48, 624, 120, 120], "wrap": false, "metres": [3.0, 3.0]},
+{"name": "elevator leg", "rect": [8, 624, 24, 857], "wrap": false, "metres": [0.7, 25.0]}
+]}

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_mills_79_72" type="Node3D"]
+script = ExtResource("block")
+title = "The works' yard road, Oxgate"
+ground_color = Color(0.4, 0.42, 0.3, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-41.1, 27.9, -40.9, 28.1], "gap": 0.5, "seed": 3780, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [37.9, -28.1, 38.1, -27.9], "gap": 0.5, "seed": 3781, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 6, "area": [-45, -40, -34, -4], "gap": 2.6, "seed": 4070, "clear": [], "anywhere": true}]}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-145, 40], [-48, 40]], [[-48, 40], [49, 40]], [[45.6, 40], [45.6, 49]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="YardRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 40.0)
+script = ExtResource("paint")
+size = Vector2(100, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="EastLaneTop" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.75, 0, 46.55)
+script = ExtResource("paint")
+size = Vector2(10.5, 6.9)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.0, 0, 34.8)
+script = ExtResource("lamp")

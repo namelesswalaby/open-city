@@ -1,0 +1,16 @@
+{"size": [1024, 1408], "pieces": [
+{"name": "north two tier wall", "rect": [0, 8, 1024, 507], "wrap": true, "metres": [20.0, 11.52]},
+{"name": "south rail dock wall", "rect": [0, 536, 1024, 507], "wrap": true, "metres": [20.0, 11.52]},
+{"name": "oven clerestory monitor", "rect": [0, 1064, 1024, 106], "wrap": true, "metres": [20.0, 2.4]},
+{"name": "roaster exhaust stack", "rect": [8, 1240, 106, 146], "wrap": false, "metres": [4.8, 6.6]},
+{"name": "toaster blower housing", "rect": [408, 1240, 83, 54], "wrap": false, "metres": [3.2, 2.1]},
+{"name": "blank sign panel", "rect": [512, 1240, 480, 36], "wrap": false, "metres": [24.0, 1.8]},
+{"name": "tar roof deck", "rect": [136, 1240, 252, 120], "wrap": false, "metres": [42.0, 20.0]},
+{"name": "concrete dock apron", "rect": [0, 1192, 1024, 26], "wrap": true, "metres": [20.0, 1.1]},
+{"name": "limestone coping", "rect": [512, 1296, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dark brick parapet", "rect": [576, 1296, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dark steel", "rect": [640, 1296, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "medium steel", "rect": [704, 1296, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "galvanized cap", "rect": [768, 1296, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "plain concrete", "rect": [832, 1296, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

@@ -1,0 +1,15 @@
+{"group": "rye",
+ "about": "Behind the church, south of Main: two bent streets with the fields showing at the end of them.",
+ "streets": [
+  {"name": "Tern Street", "kind": "lane",
+   "about": "Past the side of the church. Everybody here can hear the choir practise, and says so.",
+   "houses": {"kit_foursquare": 3, "kit_cape_cod": 4, "kit_gable_cottage": 3},
+   "folk": {"old couple": 5, "widow": 4, "hospital shift": 2, "young family": 2},
+   "trees": [8, "oak", 10.0], "lawn": "kept", "drive": "asphalt", "setback": 0.0},
+  {"name": "Rye Street", "kind": "lane", "reverse": true,
+   "stops": "Sexton Street crosses its end, and is another group's.",
+   "about": "A farmer sold it off one lot at a time whenever the corn was bad, so no two houses are the same age.",
+   "houses": {"kit_ranch_house": 4, "kit_bungalow": 4, "kit_shotgun_house": 2, "kit_gable_cottage": 3, "kit_cape_cod": 3, "kit_foursquare": 2},
+   "folk": {"young family": 4, "mechanic": 4, "old couple": 2, "tenants": 3, "nobody since spring": 1},
+   "trees": [6, "mixed", 11.0], "lawn": "long", "drive": "gravel", "setback": 1.0}
+ ]}

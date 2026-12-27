@@ -1,0 +1,22 @@
+{"size": [1024, 1216], "pieces": [
+{"name": "south boiler wall", "rect": [8, 248, 1006, 222], "wrap": false, "metres": [68.0, 15.0]},
+{"name": "north boiler wall", "rect": [8, 8, 1006, 222], "wrap": false, "metres": [68.0, 15.0]},
+{"name": "west mill street wall", "rect": [8, 488, 594, 270], "wrap": false, "metres": [33.0, 15.0]},
+{"name": "east coal yard wall", "rect": [8, 776, 594, 270], "wrap": false, "metres": [33.0, 15.0]},
+{"name": "clerestory monitor", "rect": [8, 1064, 928, 43], "wrap": false, "metres": [58.0, 2.7]},
+{"name": "west service door", "rect": [840, 640, 137, 144], "wrap": false, "metres": [3.8, 4.0]},
+{"name": "blank sign panel", "rect": [544, 1168, 432, 34], "wrap": false, "metres": [18.0, 1.4]},
+{"name": "coal bunker steel", "rect": [664, 488, 160, 144], "wrap": false, "metres": [8.0, 7.2]},
+{"name": "conveyor gallery", "rect": [224, 1128, 304, 32], "wrap": false, "metres": [16.9, 1.8]},
+{"name": "flue breeching", "rect": [624, 952, 379, 51], "wrap": false, "metres": [23.7, 3.2]},
+{"name": "insulated steam pipe", "rect": [8, 1128, 196, 32], "wrap": false, "metres": [7.0, 1.15]},
+{"name": "brick pilaster", "rect": [624, 488, 20, 273], "wrap": false, "metres": [1.1, 15.0]},
+{"name": "concrete plinth", "rect": [8, 1176, 288, 30], "wrap": false, "metres": [12.0, 1.25]},
+{"name": "tar roof", "rect": [624, 800, 272, 132], "wrap": false, "metres": [34.0, 16.5]},
+{"name": "coal heap", "rect": [840, 488, 122, 135], "wrap": false, "metres": [7.6, 8.4]},
+{"name": "limestone coping", "rect": [952, 1072, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dark brick parapet", "rect": [312, 1176, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dark steel", "rect": [952, 1024, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "medium steel", "rect": [952, 1120, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "plain concrete", "rect": [376, 1176, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

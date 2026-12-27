@@ -1,0 +1,23 @@
+{"size": [1024, 2048], "pieces": [
+{"name": "truck side", "rect": [8, 1568, 1008, 71], "wrap": false, "metres": [56.0, 3.97]},
+{"name": "rail side", "rect": [8, 1656, 1008, 71], "wrap": false, "metres": [56.0, 3.97]},
+{"name": "inside truck wall", "rect": [8, 1744, 1000, 72], "wrap": false, "metres": [55.28, 3.97]},
+{"name": "inside rail wall", "rect": [8, 1832, 1000, 72], "wrap": false, "metres": [55.28, 3.97]},
+{"name": "slid door", "rect": [8, 1384, 167, 161], "wrap": false, "metres": [2.78, 2.68]},
+{"name": "east end", "rect": [8, 1192, 449, 175], "wrap": false, "metres": [10.2, 3.97]},
+{"name": "west end", "rect": [480, 1192, 449, 175], "wrap": false, "metres": [10.2, 3.97]},
+{"name": "name board", "rect": [280, 1920, 323, 58], "wrap": false, "metres": [5.38, 0.96]},
+{"name": "gable", "rect": [592, 1384, 408, 112], "wrap": false, "metres": [10.2, 2.8]},
+{"name": "slate", "rect": [0, 8, 1024, 258], "wrap": true, "metres": [10.0, 8.6]},
+{"name": "roof boards", "rect": [0, 288, 1024, 189], "wrap": true, "metres": [10.0, 8.6]},
+{"name": "eave board", "rect": [0, 920, 1024, 18], "wrap": true, "metres": [6.0, 0.18]},
+{"name": "heavy timber", "rect": [0, 960, 1024, 24], "wrap": true, "metres": [4.0, 0.3]},
+{"name": "dock face", "rect": [0, 832, 1024, 65], "wrap": true, "metres": [6.0, 1.08]},
+{"name": "dock boards", "rect": [0, 704, 1024, 108], "wrap": true, "metres": [6.0, 2.4]},
+{"name": "plank floor", "rect": [8, 1000, 1000, 171], "wrap": false, "metres": [55.28, 9.48]},
+{"name": "crate", "rect": [8, 1920, 120, 72], "wrap": false, "metres": [2.0, 1.2]},
+{"name": "crate dark", "rect": [144, 1920, 120, 72], "wrap": false, "metres": [2.0, 1.2]},
+{"name": "partition", "rect": [192, 1384, 379, 137], "wrap": false, "metres": [9.48, 3.42]},
+{"name": "chimney brick", "rect": [0, 496, 1024, 190], "wrap": true, "metres": [3.0, 3.8]},
+{"name": "dressed", "rect": [624, 1920, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

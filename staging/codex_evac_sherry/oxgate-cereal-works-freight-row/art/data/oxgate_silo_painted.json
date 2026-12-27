@@ -1,0 +1,35 @@
+{
+  "bytes": 333068,
+  "triangles_drawn": 92,
+  "surfaces_drawn": 1,
+  "triangles_solid": 168,
+  "vertices_drawn": 188,
+  "images": [
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "png_bytes": 314874,
+      "video_memory_rgba8_kb": 8192,
+      "video_memory_bc1_kb": 1024
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_silo_painted",
+  "file": "mods/base/models/oxgate_silo_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The co-operative's concrete silo, 24 m, painted: pour lines and ladder on the wall, tin headhouse, elevator leg and hopper. One role, `painted`. Same solid shape as oxgate_silo."
+}

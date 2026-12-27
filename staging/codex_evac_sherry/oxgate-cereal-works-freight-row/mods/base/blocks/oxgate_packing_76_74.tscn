@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mill_bay_painted.glb" id="kit_mill_bay_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_beepis_packaging_painted.glb" id="oxgate_beepis_packaging_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="pharma_fence"]
+
+[node name="oxgate_packing_76_74" type="Node3D"]
+script = ExtResource("block")
+title = "The cereal works' packing hall, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."
+metadata/holds = 3
+metadata/drives = [[[-4.2, -6], [-4.2, -48]], [[-51, -5], [12, -5]], [[-57, 43.2], [-47.5, 43.2]]]
+metadata/paths = [[[7, -6.8], [-49, -6.8]], [[-4, -6.8], [-4, -49]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="CrossRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, -5.2)
+script = ExtResource("paint")
+size = Vector2(55, 6.6)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CrossMouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 0, -6.75)
+script = ExtResource("paint")
+size = Vector2(3.5, 3.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CrossMouthEnd" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0, -4.0)
+script = ExtResource("paint")
+size = Vector2(2.2, 2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="EastCourtWay" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -29.25)
+script = ExtResource("paint")
+size = Vector2(7, 41.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="OvensLaneEnd" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.5, 0, 43.0)
+script = ExtResource("paint")
+size = Vector2(5, 7.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Packing" parent="Buildings" instance=ExtResource("oxgate_beepis_packaging_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, -11.6)
+metadata/pad = false
+metadata/height = 9.8
+metadata/walk_in = false
+metadata/about = "Beepis: the cereal comes in loose and goes out in cartons, three shifts a day"
+
+[node name="MillSouthEast1" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillSouthEast2" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.4, 0, -44.53)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.4, 0, -34.38)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.4, 0, -24.23)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.4, 0, -14.07)
+metadata/pad = false
