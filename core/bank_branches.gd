@@ -125,7 +125,7 @@ func offers_for(me: Node3D) -> Array:
 	if id == "":
 		return []
 	var what := want_of(me)
-	var label: String = {"hold_up": "Hold up the teller", "deposit": "Pay in your purse", "withdraw": "Draw out %s" % _shown(int(file().get("use", {}).get("withdraw", 100)))}[what]
+	var label: String = {"hold_up": "Hold up the teller", "deposit": "Deposit your cash", "withdraw": "Withdraw %s" %_shown(int(file().get("use", {}).get("withdraw", 100)))}[what]
 	return [{"verb": "bank", "label": label, "at": (placed[id].get_node("Counter") as Node3D).global_position, "thing": placed[id], "do": ask.bind(id, what)}]
 
 

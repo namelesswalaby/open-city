@@ -14,7 +14,7 @@ func offers_for(player: Node3D) -> Array:
 		if d.is_empty() or d.shape.disabled:
 			continue
 		var key: String = lift.service_id()
-		out.append({"verb":"call_lift","label":"Call lift","at":d.body.global_position,
+		out.append({"verb":"call_lift","label":"Call elevator","at":d.body.global_position,
 				"thing":lift,"do":_call.bind(key,d.level)})
 	return out
 
@@ -42,16 +42,16 @@ func request(key: String, level: int) -> void:
 		var plans: Dictionary = Net.shared.get("branches_calls",{}).duplicate()
 		var last: Dictionary = plans.get(key,{})
 		if not last.is_empty() and t<last.arrival+lift.dwell:
-			_notice.rpc_id(id,"Lift on its way" if last.target==level else "Lift busy · call again shortly")
+			_notice.rpc_id(id,"Elevator on its way" if last.target==level else "Elevator busy · call again shortly")
 			return
 		for passenger in main.players.get_children():
 			var at: Vector3 = lift.car.to_local(passenger.global_position)
 			if absf(at.x)<lift.car_size.x*.5 and absf(at.z)<lift.car_size.z*.5 and absf(at.y)<1.5:
-				_notice.rpc_id(id,"Lift occupied · following regular stops")
+				_notice.rpc_id(id,"Elevator occupied · following regular stops")
 				return
 		plans[key] = lift.dispatch(level,t,last.get("shift",0.0))
 		Net.share("branches_calls",plans)
-		_notice.rpc_id(id,"Lift called · arriving in %d s" % ceili(plans[key].arrival-t+lift.door_seconds))
+		_notice.rpc_id(id,"Elevator called · arriving in %d s" % ceili(plans[key].arrival-t+lift.door_seconds))
 		return
 
 
