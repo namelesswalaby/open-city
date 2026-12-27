@@ -143,3 +143,5 @@ func _process(_delta: float) -> void:
 		p.add_child(model)
 		model.position = Vector3(0.4, 0.95, -0.05)
 		_hands[id] = [model, str(held[id])]
+	for id in _hands:
+		_hands[id][0].visible = not bool(_hands[id][0].get_parent().get("in_car"))

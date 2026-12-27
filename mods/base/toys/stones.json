@@ -11,14 +11,14 @@
       "speed": [6, 17], "charge": 1.0, "loft": 4, "spin": [8, 30], "deep": 0.5,
       "skip": { "min_speed": 8, "max_angle": 32, "min_spin": 12, "keep": 0.62, "lift": 0.35, "lift_least": 0.7, "lift_most": 2.2, "spin_keep": 0.7, "most": 3 },
       "splash": { "drops": 10, "strength": 0.35, "sound": "sounds/splash.wav", "gain_db": -16 },
-      "knock": { "sound": "sounds/impacts/impact_asphalt_1.wav", "gain_db": -12 }
+      "knock": { "sound": "sounds/impacts/impact_stone_1.wav", "gain_db": -12 }
     },
     "shale": {
       "prop": "base:stone_shale", "offer": "Pick up a flat stone", "loose": "Pick up the flat stone",
       "speed": [8, 19], "charge": 1.0, "loft": 3, "spin": [15, 50], "deep": 0.5,
       "skip": { "min_speed": 4.5, "max_angle": 32, "min_spin": 10, "keep": 0.915, "lift": 0.35, "lift_least": 0.7, "lift_most": 2.0, "spin_keep": 0.93, "most": 40 },
       "splash": { "drops": 8, "strength": 0.25, "sound": "sounds/splash.wav", "gain_db": -18 },
-      "knock": { "sound": "sounds/impacts/impact_asphalt_2.wav", "gain_db": -12 }
+      "knock": { "sound": "sounds/impacts/impact_stone_2.wav", "gain_db": -12 }
     }
   }
 }

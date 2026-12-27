@@ -75,6 +75,9 @@ func primary(p: Node3D, pressed: bool) -> bool:
 
 
 func _process(delta: float) -> void:
+	if Net.ui_open and _charge >= 0.0:      # (a menu came up: the let-go may never arrive)
+		_charge = -1.0
+		_label.text = ""
 	if _charge >= 0.0:
 		_charge += delta
 		var toy: Dictionary = toys.get(holding(multiplayer.get_unique_id()), {})
