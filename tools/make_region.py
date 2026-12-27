@@ -114,6 +114,7 @@ import make_oxgate_park  # noqa: E402  (what stands in the riverside park, and t
 import make_oxgate_bigriver  # noqa: E402  (Oxgate's big river, W1 to W3, dug from the gorge's north end: cards R01 to R03)
 import make_oxgate_arm_bridges  # noqa: E402  (bridges over the smaller arm's crossings, one as each piece of the water lands)
 import make_oxgate_arm  # noqa: E402  (Oxgate's smaller arm of water, S1 to S8, dug beside the lake on a branch of its own)
+import make_west_ox  # noqa: E402  (West Ox's first piece: its foundation and streets, added to the finished map: tools/make_west_ox.py)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -3937,6 +3938,7 @@ def write():
     if not RING_1968:
         OUT = ELLIPSE_OUT
     m, notes = build()
+    make_west_ox.apply(m)       # (West Ox: appends to "ways" and "earthworks" only; a map without the mile road is left as it is)
     if RING_1968:
         check_walabys_site(m["cells"])
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
