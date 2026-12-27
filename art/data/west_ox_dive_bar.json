@@ -1,0 +1,44 @@
+{
+  "bytes": 282268,
+  "triangles_drawn": 284,
+  "surfaces_drawn": 2,
+  "triangles_solid": 264,
+  "vertices_drawn": 568,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 7849,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 232522,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_dive_bar",
+  "file": "mods/base/models/west_ox_dive_bar.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. The Sluice, a roadside block bar with a glowing spillway sign."
+}

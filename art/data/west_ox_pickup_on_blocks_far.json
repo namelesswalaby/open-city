@@ -1,0 +1,35 @@
+{
+  "bytes": 19988,
+  "triangles_drawn": 98,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 196,
+  "images": [
+    {
+      "size": [
+        192,
+        128
+      ],
+      "png_bytes": 10037,
+      "video_memory_rgba8_kb": 128,
+      "video_memory_bc1_kb": 16
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_pickup_on_blocks_far",
+  "file": "mods/base/models/west_ox_pickup_on_blocks_far.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. A stripped blue-green pickup, facing broadside to the street. Bed tied down with a sagging tarp."
+}

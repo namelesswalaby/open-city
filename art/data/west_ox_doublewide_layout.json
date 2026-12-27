@@ -1,0 +1,20 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "trim", "rect": [760, 320, 27, 102], "wrap": false, "metres": [0.4, 1.5]},
+{"name": "iron", "rect": [984, 544, 32, 48], "wrap": false, "metres": [0.4, 0.6]},
+{"name": "timber", "rect": [760, 8, 24, 166], "wrap": false, "metres": [0.38, 2.6]},
+{"name": "block", "rect": [568, 640, 106, 53], "wrap": false, "metres": [1.2, 0.6]},
+{"name": "front", "rect": [272, 256, 471, 175], "wrap": false, "metres": [6.92, 2.58]},
+{"name": "back", "rect": [760, 440, 235, 88], "wrap": false, "metres": [6.92, 2.58]},
+{"name": "side", "rect": [8, 584, 463, 93], "wrap": false, "metres": [12.86, 2.58]},
+{"name": "porch bulb", "rect": [696, 640, 38, 38], "wrap": false, "metres": [0.18, 0.18]},
+{"name": "porch boards", "rect": [808, 544, 158, 79], "wrap": false, "metres": [3.5, 1.75]},
+{"name": "floor", "rect": [800, 8, 158, 158], "wrap": false, "metres": [3.5, 3.5]},
+{"name": "wallpaper", "rect": [800, 184, 176, 114], "wrap": false, "metres": [4, 2.58]},
+{"name": "back wall", "rect": [272, 448, 290, 114], "wrap": false, "metres": [6.6, 2.58]},
+{"name": "ceiling", "rect": [488, 584, 64, 64], "wrap": false, "metres": [1, 1]},
+{"name": "roof", "rect": [8, 8, 245, 449], "wrap": false, "metres": [7.22, 13.22]},
+{"name": "tarp", "rect": [272, 8, 261, 226], "wrap": false, "metres": [3.95, 3.42]},
+{"name": "skirt", "rect": [8, 696, 457, 30], "wrap": false, "metres": [6.92, 0.45]},
+{"name": "propane", "rect": [584, 544, 202, 77], "wrap": false, "metres": [2.35, 0.9]},
+{"name": "valve", "rect": [752, 640, 36, 24], "wrap": false, "metres": [0.3, 0.2]}
+]}

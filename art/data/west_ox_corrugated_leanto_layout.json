@@ -1,0 +1,8 @@
+{"size": [512, 640], "pieces": [
+{"name": "trim", "rect": [344, 8, 27, 102], "wrap": false, "metres": [0.4, 1.5]},
+{"name": "iron", "rect": [392, 80, 32, 48], "wrap": false, "metres": [0.4, 0.6]},
+{"name": "timber", "rect": [304, 8, 24, 166], "wrap": false, "metres": [0.38, 2.6]},
+{"name": "block", "rect": [392, 8, 106, 53], "wrap": false, "metres": [1.2, 0.6]},
+{"name": "tin", "rect": [8, 8, 277, 363], "wrap": false, "metres": [4.2, 5.5]},
+{"name": "curtain", "rect": [8, 392, 258, 100], "wrap": false, "metres": [4.97, 1.92]}
+]}

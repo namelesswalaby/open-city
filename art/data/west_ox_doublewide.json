@@ -1,0 +1,44 @@
+{
+  "bytes": 237528,
+  "triangles_drawn": 504,
+  "surfaces_drawn": 2,
+  "triangles_solid": 348,
+  "vertices_drawn": 1026,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 1368,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 170009,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_doublewide",
+  "file": "mods/base/models/west_ox_doublewide.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. A double-wide with an aluminum skirt, porch steps and a strapped propane tank."
+}

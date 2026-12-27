@@ -1,0 +1,44 @@
+{
+  "bytes": 26472,
+  "triangles_drawn": 92,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 184,
+  "images": [
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 562,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    },
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 16241,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_shotgun_house_far",
+  "file": "mods/base/models/west_ox_shotgun_house_far.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Clapboard shotgun on block piers, with a patched ridge and a tin porch."
+}

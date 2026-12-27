@@ -1,0 +1,44 @@
+{
+  "bytes": 37380,
+  "triangles_drawn": 92,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 184,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 1251,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 26507,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_bait_pawn_far",
+  "file": "mods/base/models/west_ox_bait_pawn_far.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. River Bend Bait & Pawn, a minnow tank and a sign salvaged from a bait dock."
+}

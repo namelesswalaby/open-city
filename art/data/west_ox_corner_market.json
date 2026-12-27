@@ -1,0 +1,44 @@
+{
+  "bytes": 275780,
+  "triangles_drawn": 504,
+  "surfaces_drawn": 2,
+  "triangles_solid": 264,
+  "vertices_drawn": 1008,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 1281,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 213703,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_corner_market",
+  "file": "mods/base/models/west_ox_corner_market.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Oxbow Cash Market, a striped canvas shade over the barred displays and ice chest."
+}

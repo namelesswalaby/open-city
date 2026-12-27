@@ -1,0 +1,12 @@
+{"size": [768, 512], "pieces": [
+{"name": "trim", "rect": [488, 8, 27, 102], "wrap": false, "metres": [0.4, 1.5]},
+{"name": "iron", "rect": [720, 96, 32, 48], "wrap": false, "metres": [0.4, 0.6]},
+{"name": "timber", "rect": [232, 8, 24, 166], "wrap": false, "metres": [0.38, 2.6]},
+{"name": "block", "rect": [520, 176, 106, 53], "wrap": false, "metres": [1.2, 0.6]},
+{"name": "body", "rect": [8, 232, 480, 69], "wrap": false, "metres": [4.8, 0.69]},
+{"name": "cab", "rect": [272, 8, 200, 100], "wrap": false, "metres": [1.38, 0.69]},
+{"name": "windshield", "rect": [536, 8, 184, 68], "wrap": false, "metres": [1.84, 0.68]},
+{"name": "grille", "rect": [272, 128, 230, 83], "wrap": false, "metres": [1.92, 0.69]},
+{"name": "tailgate", "rect": [536, 96, 165, 59], "wrap": false, "metres": [1.92, 0.69]},
+{"name": "tarp", "rect": [8, 8, 206, 202], "wrap": false, "metres": [2.04, 2]}
+]}
