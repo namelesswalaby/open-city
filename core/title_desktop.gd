@@ -15,6 +15,7 @@ var area := Control.new()
 var column := VBoxContainer.new()
 var bar := PanelContainer.new()
 var tabs := HBoxContainer.new()
+var menu := PanelContainer.new()       # the Start menu: over the windows, and never a task on the bar
 var clock := Label.new()
 var background := TextureRect.new()
 var _elapsed := 0.0
@@ -367,7 +368,13 @@ func _taskbar(dir: String) -> void:
 	start.custom_minimum_size = Vector2(94, 32)
 	row.add_child(start)
 	shortcuts.start = start
-	_bind_shortcut(start, "start")
+	start.toggle_mode = true               # (held down for as long as its menu is up)
+	start.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	start.toggled.connect(func(on: bool):
+		if on:
+			open_start()
+		else:
+			close_start())
 	tabs.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(tabs)
 	main.status = Label.new()
@@ -390,6 +397,8 @@ func _taskbar(dir: String) -> void:
 
 func _layout() -> void:
 	area.offset_bottom = -bar.size.y
+	if menu.visible:
+		_place_start()
 	var factor := minf(1.0, (area.size.y - 12.0) / maxf(1.0, column.get_combined_minimum_size().y))
 	column.scale = Vector2.ONE * maxf(0.1, factor)
 
@@ -468,10 +477,7 @@ func _applications() -> void:
 	_button(game, "Single player", main._host_solo, "SoloButton")
 	_button(game, "Multiplayer", open_app.bind("servers"))
 	_button(game, "Mod Manager", open_app.bind("mods"))
-	_button(game, "Options", func():
-		main.options_panel.set_title(true)
-		main.options_panel.show()
-		main._focus_first(main.options_panel), "OptionsButton")
+	_button(game, "Options", _open_options, "OptionsButton")
 	_button(game, "How to play", func(): main.howto.show_card("title"), "HowToButton")
 	_button(game, "Quit", func(): get_tree().quit(), "QuitButton")
 	var server := _window("servers", "Server Browser", 570)
@@ -536,19 +542,128 @@ func _applications() -> void:
 			stations.add_item("%.1f FM   %s" % [station.dial, station.name])
 		if stations.item_count > 0:
 			stations.item_selected.emit(0))
-	var start := _window("start", str(config.get("taskbar_title", "Open City")), 280)
-	for id in shortcuts:
-		if id != "start":
-			_button(start, shortcuts[id].tooltip_text, _launch.bind(id))
-	_button(start, "Shut down Open City", func(): get_tree().quit())
+	_start_menu()
 
 
-func _launch(id: String) -> void:
-	close_app("start")
-	open_app(id)
+## The Start menu: what ui/desktop_icons.json's "start_menu" lists, "-" being a line between two groups.
+func _start_menu() -> void:
+	menu.name = "StartMenu"
+	menu.add_theme_stylebox_override("panel", MT.raised(Vector2i(3, 3)))
+	menu.hide()
+	menu.resized.connect(_place_start)
+	add_child(menu)
+	windows["start"] = menu
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	menu.add_child(row)
+	var band := Control.new()
+	band.custom_minimum_size.x = 30
+	band.mouse_filter = MOUSE_FILTER_IGNORE
+	band.draw.connect(func():
+		var from := MT.colour("title_from")
+		var to := MT.colour("title_to")
+		var ends := PackedVector2Array([Vector2.ZERO, Vector2(band.size.x, 0), band.size, Vector2(0, band.size.y)])
+		band.draw_polygon(ends, PackedColorArray([to, to, from, from]))
+		var font: Font = MT.font()
+		var said := str(config.get("taskbar_title", "Open City"))
+		var tall := 24                          # as large as the strip is wide and the words are long
+		while tall > 8 and (font.get_height(tall) > band.size.x or font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x > band.size.y - 16):
+			tall -= 1
+		band.draw_set_transform(Vector2((band.size.x + font.get_ascent(tall) - font.get_descent(tall)) / 2.0, band.size.y - 8), -PI / 2.0)
+		band.draw_string(font, Vector2.ZERO, said, HORIZONTAL_ALIGNMENT_LEFT, -1, tall, MT.colour("title_text")))
+	row.add_child(band)
+	var list := VBoxContainer.new()
+	list.name = "List"
+	list.add_theme_constant_override("separation", 0)
+	row.add_child(list)
+	var does := {"solo": main._host_solo, "options": _open_options, "help": func(): main.howto.show_card("title"),
+			"quit": func(): get_tree().quit()}
+	var picked := StyleBoxFlat.new()
+	picked.bg_color = MT.colour("select")
+	var plain := StyleBoxEmpty.new()
+	for box: StyleBox in [picked, plain]:
+		box.content_margin_left = 6
+		box.content_margin_right = 18
+	var items: Array[Button] = []
+	for entry in config.get("start_menu", []):
+		if not entry is Dictionary:
+			list.add_child(HSeparator.new())
+			continue
+		var id := str(entry.get("id", ""))
+		if not does.has(id) and not windows.has(id) or id == "start":
+			push_warning("ui/desktop_icons.json: start_menu has no '%s' to open" % id)
+			continue
+		var b := Button.new()
+		b.name = "Start" + id.capitalize()
+		b.text = str(entry.get("label", id))
+		b.icon = _picture(Mods.dir_of("base").path_join(str(entry.get("icon", ""))))
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(210, 38)
+		b.add_theme_constant_override("h_separation", 10)
+		b.add_theme_stylebox_override("normal", plain)
+		for state in ["hover", "focus", "pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(state, picked)
+		for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			b.add_theme_color_override(state, MT.colour("select_text"))
+		b.mouse_entered.connect(b.grab_focus)      # (one line lit, whether by the mouse or the keys)
+		b.pressed.connect(func():
+			close_start()
+			if does.has(id):
+				does[id].call()
+			else:
+				open_app(id))
+		list.add_child(b)
+		items.append(b)
+	for n in items.size():                         # up and down go round it, and nothing else leaves it: B or Escape does
+		var b := items[n]
+		b.focus_neighbor_top = b.get_path_to(items[n - 1])
+		b.focus_neighbor_bottom = b.get_path_to(items[(n + 1) % items.size()])
+		b.focus_neighbor_left = NodePath(".")
+		b.focus_neighbor_right = NodePath(".")
+
+
+func _open_options() -> void:
+	main.options_panel.set_title(true)
+	main.options_panel.show()
+	main._focus_first(main.options_panel)
+
+
+func open_start() -> void:
+	shortcuts.start.set_pressed_no_signal(true)
+	menu.show()
+	menu.reset_size()
+	_place_start()
+	var first := menu.find_children("Start*", "Button", true, false)
+	if not first.is_empty():
+		first[0].grab_focus()
+
+
+## Standing on the taskbar. Its lines take their full height only once it has been drawn, so it is
+## placed again whenever its size changes.
+func _place_start() -> void:
+	menu.scale = Vector2.ONE * minf(1.0, (area.size.y - 4.0) / maxf(1.0, menu.size.y))
+	menu.position = Vector2(2, bar.position.y - menu.size.y * menu.scale.y)
+
+
+func close_start(back := false) -> void:
+	shortcuts.start.set_pressed_no_signal(false)
+	menu.hide()
+	if back and gives_back:
+		shortcuts.start.grab_focus()
+
+
+## A press anywhere but on the menu or its button puts it away, and still does what it was for.
+func _input(event: InputEvent) -> void:
+	if menu.visible and event is InputEventMouseButton and event.pressed \
+			and not menu.get_global_rect().has_point(event.position) and not shortcuts.start.get_global_rect().has_point(event.position):
+		close_start()
 
 
 func open_app(id: String) -> void:
+	if id == "start":
+		open_start()
+		return
 	if not windows.has(id):
 		return
 	_openers.erase(id)
@@ -561,8 +676,6 @@ func open_app(id: String) -> void:
 	if not tasks.has(id):
 		var task := Button.new()
 		task.text = "Open City" if id == "game" else shortcuts[id].tooltip_text
-		if id == "start":
-			task.text = shortcuts.start.text
 		task.clip_text = true
 		task.tooltip_text = task.text
 		task.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -617,7 +730,10 @@ func close_app(id: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if main.in_game:
 		return
-	if active != "" and event.is_action_pressed("ui_cancel"):
+	if menu.visible and event.is_action_pressed("ui_cancel"):
+		close_start(true)
+		get_viewport().set_input_as_handled()
+	elif active != "" and event.is_action_pressed("ui_cancel"):
 		var opener: Array = _openers.get(active, [])
 		close_app(active)
 		if gives_back and not opener.is_empty() and tasks.has(opener[0]):
@@ -628,6 +744,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		# (after a mouse nothing may hold the focus, and then Godot has nowhere to move it from)
 		if main.options_panel.visible:
 			main._focus_first(main.options_panel)
+		elif menu.visible:
+			open_start()
 		elif active != "":
 			_focus_in(active)
 		elif shortcuts.has("game"):

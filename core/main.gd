@@ -8,6 +8,7 @@ const Player := preload("res://core/player.gd")
 const FadeIn := preload("res://core/fade_in.gd")
 const Prop := preload("res://core/prop.gd")
 const Knock := preload("res://core/knock.gd")
+const Kinds := preload("res://core/kinds.gd")
 const Vehicle := preload("res://core/vehicle.gd")
 const Npc := preload("res://core/npc.gd")
 const MapBuilder := preload("res://core/map_builder.gd")
@@ -5250,8 +5251,8 @@ func _checks() -> void:
 			inner["buildings"], inner["walls"], inner["doors"], "yes" if inner["turned"] else "NO", inner["lamps"], inner["hung"], "" if inner["wrong"].is_empty() else "; wrong: " + "; ".join(inner["wrong"].slice(0, 5))],
 		inner["wrong"].is_empty() and inner["buildings"] >= 1 and inner["walls"] >= 3 and inner["doors"] >= 2 and inner["turned"] and inner["lamps"] == 3 and absf(inner["hung"] - 1.5) < 0.01)
 	var furn := _furniture_checks()
-	_check("rooms are furnished: %d things have models of their own (%s); each model stands on its own zero and is the size its file says, and a live one is solid as one box round its middle (%d looked at); in the map's blocks %d rooms hold %d modelled things of %d kinds, every one stood on its floor%s" % [
-			furn["models"], ", ".join(furn["names"]), furn["live"], furn["rooms"], furn["things"], furn["kinds"].size(), "" if furn["wrong"].is_empty() else "; wrong: " + "; ".join(furn["wrong"].slice(0, 6))],
+	_check("rooms are furnished: %d things have models of their own (%s); each model stands on its own zero and is the size its file says, and a live one is solid as one box round its middle (%d looked at); %d more are knocked street things, each with its street thing's model and weight; in the map's blocks %d rooms hold %d modelled things of %d kinds, every one stood on its floor%s" % [
+			furn["models"], ", ".join(furn["names"]), furn["live"], furn["twins"], furn["rooms"], furn["things"], furn["kinds"].size(), "" if furn["wrong"].is_empty() else "; wrong: " + "; ".join(furn["wrong"].slice(0, 6))],
 		furn["wrong"].is_empty() and furn["models"] >= 12 and furn["rooms"] >= 15 and furn["things"] >= 150 and furn["kinds"].size() >= 12 and furn["live"] >= 1)
 	var at: Dictionary = aircraft_test
 	var built: Dictionary = at.get("built", {})
@@ -5912,8 +5913,12 @@ func _building_detail() -> Dictionary:
 ## its own zero and is as big as its file says; a live one is solid as one box round its
 ## middle, with the model hung on that middle; and in every block of the map each modelled
 ## thing in a room is stood on the floor (its middle half its own height up), not in it or over it.
+## A knocked street thing's loose twin (core/knock.gd) is made at run time and has no file to agree
+## with: its model is the street one, planted as that is (a sign's post goes into the ground). It is
+## held to the thing it was made from instead (the same model and weight), is not counted among the
+## modelled things, and no room may name it.
 func _furniture_checks() -> Dictionary:
-	var out := {"models": 0, "names": [], "wrong": [], "rooms": 0, "things": 0, "kinds": {}, "live": 0}
+	var out := {"models": 0, "names": [], "wrong": [], "rooms": 0, "things": 0, "kinds": {}, "live": 0, "twins": 0}
 	var tall := {}      # prop id -> the height of its model, as the game measures it
 	for id in Mods.defs:
 		var def: Dictionary = Mods.defs[id]
@@ -5925,9 +5930,24 @@ func _furniture_checks() -> Dictionary:
 			continue
 		var box: AABB = Prop._bounds(model)
 		model.free()
+		tall[id] = box.size.y
+		var of := str(def.get("knocked_from", ""))
+		if of != "":
+			out["twins"] += 1
+			var from: Dictionary = Mods.data("street").get(of, {})
+			var named := str(from.get("model", ""))
+			var at_mod := of
+			if named.contains(":"):
+				at_mod = named
+				named = named.get_slice(":", 1)
+			var file: String = Mods.dir_of(at_mod.get_slice(":", 0)).path_join(named)
+			if id != of + Knock.LOOSE or not Knock.kinds().has(of) or not def.get("hidden", false) or from.is_empty() \
+					or str(def["mod_dir"]).path_join(str(def["model"])) != file \
+					or not is_equal_approx(float(def.get("mass", -1.0)), float(Kinds.of("street/" + of).get("mass", -2.0))):
+				out["wrong"].append("%s is not the street thing it was made from (%s)" % [id, of])
+			continue
 		out["models"] += 1
 		out["names"].append(str(id).get_slice(":", 1))
-		tall[id] = box.size.y
 		var says := Prop._v3(def.get("size"), Vector3.ZERO)
 		if absf(box.position.y) > 0.01:
 			out["wrong"].append("%s's model stands %.2f m off its zero" % [id, box.position.y])
@@ -5958,6 +5978,8 @@ func _furniture_checks() -> Dictionary:
 					continue
 				here += 1
 				out["kinds"][id] = true
+				if Mods.defs[id].has("knocked_from"):
+					out["wrong"].append("%s/%s names %s, which is only made when a car knocks one down" % [block_id, b.get("id", "?"), id])
 				var y := float(e["pos"][1])
 				var low: float = y - tall[id] * 0.5
 				if low < -0.001 or (low > 0.03 and y < tall[id] * 0.5 + 0.1):
