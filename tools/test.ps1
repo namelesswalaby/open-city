@@ -8,7 +8,9 @@ param(
     [string]$Game = "",          # a built game to test in place of the project run by Godot
     [double]$Tolerance = 0.3,
     [int]$HostSeconds = 32,      # the host writes its lists after this long, or when its script has finished if that is later
-    [int]$ClientSeconds = 70,    # the guest writes its lists when the host says; this is only for a host that never does
+    [int]$ClientSeconds = 150,   # the guest writes its lists when the host says; this is only for a host that never does
+    [int]$StartSeconds = 300,    # how long a copy may take to load: a slow machine is not a failed test, a copy that never comes up is
+    [int]$RunSeconds = 240,      # how long the host may take from there to the end of its script and its lists
     [int]$Port = 0,              # host and join on this port, not the game's own (a second test run beside another)
     [string]$HostArgs = "",      # more switches for the host's first run, and...
     [string]$GuestArgs = ""      # ...the guest's (the kept city's K6: -GuestArgs --bake-dir=empty gives the guest a cache of its own, empty)
@@ -28,15 +30,42 @@ $start = @('--headless','--path',$proj,'--')
 if ($Game) { $Godot = (Resolve-Path $Game).Path; $start = @('--headless','--') }
 if ($Port -gt 0) { $start += @("--port=$Port") }
 
-$h = Start-Process $Godot -ArgumentList ($start + @('--host','--autotest',"--dump=$HostSeconds") + @($HostArgs -split ' ' | Where-Object { $_ })) `
-    -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru @hide
-Start-Sleep -Seconds 2
-$c = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--bot',"--dump=$ClientSeconds") + @($GuestArgs -split ' ' | Where-Object { $_ })) `
-    -RedirectStandardOutput "$out\client.log" -RedirectStandardError "$out\client.err" -PassThru @hide
-$h.WaitForExit(($HostSeconds + 30) * 1000) | Out-Null
-$c.WaitForExit(10000) | Out-Null
-if (-not $h.HasExited) { $h.Kill() }
-if (-not $c.HasExited) { $c.Kill() }
+# Nothing here is timed from when a program was started: how long a copy takes to load is the
+# machine's doing (3 s to over a minute), and the test used to stop the host 64 s after starting it,
+# before it had written its lists on a slow one ("host reported no objects"), and to start guests
+# that had not finished loading when the host they were to join had already gone. A guest is started
+# once its host says it is hosting, and a copy that has to be stopped is named with what it was at.
+$harness = @()
+function Wait-Line($log, $pattern, $seconds, $proc) {
+    $began = Get-Date
+    while (((Get-Date) - $began).TotalSeconds -lt $seconds) {
+        if (Select-String -Path $log -Pattern $pattern -Quiet -ErrorAction SilentlyContinue) { return $true }
+        if ($proc -and $proc.HasExited) { return [bool](Select-String -Path $log -Pattern $pattern -Quiet -ErrorAction SilentlyContinue) }
+        Start-Sleep -Milliseconds 100
+    }
+    return $false
+}
+function Start-Copy($name, $switches) {
+    $p = Start-Process $Godot -ArgumentList ($start + $switches) -RedirectStandardOutput (Join-Path $out "$name.log") -RedirectStandardError (Join-Path $out "$name.err") -PassThru @hide
+    $null = $p.Handle
+    return $p
+}
+function Start-Hosting($name, $switches) {
+    $p = Start-Copy $name $switches
+    if (-not (Wait-Line (Join-Path $out "$name.log") '^HOSTING ' $StartSeconds $p)) { $script:harness += "$name was not hosting after $StartSeconds s (or ended first): the machine, or a fault in starting" }
+    return $p
+}
+function Stop-Late($name, $proc, $seconds) {
+    if ($proc.WaitForExit([int]($seconds * 1000))) { return }
+    $last = Get-Content (Join-Path $out "$name.log") -ErrorAction SilentlyContinue | Select-Object -Last 1
+    $script:harness += "$name was still running after its $seconds s and was stopped; the last it said: $last"
+    $proc.Kill(); $proc.WaitForExit()
+}
+
+$h = Start-Hosting 'host' (@('--host','--autotest','--await-guest',"--dump=$HostSeconds") + @($HostArgs -split ' ' | Where-Object { $_ }))
+$c = Start-Copy 'client' (@('--join=127.0.0.1','--bot',"--dump=$ClientSeconds") + @($GuestArgs -split ' ' | Where-Object { $_ }))
+Stop-Late 'host' $h ($StartSeconds + $RunSeconds)
+Stop-Late 'client' $c 30
 
 function Read-Dump($path) {
     $map = @{}
@@ -75,22 +104,21 @@ if (-not $hr -or $hr -ne $cr) { $problems += "shared state differs: host [$hr] c
 if (-not (Select-String -Path (Join-Path $out "client.log") -Pattern '^MODCHECK ok' -Quiet)) { $problems += "guest did not confirm matching mods" }
 
 # Second, short scenario: a guest who lacks the example mod must be told so.
-$h2 = Start-Process $Godot -ArgumentList ($start + @('--host','--dump=6')) -RedirectStandardOutput (Join-Path $out "host2.log") -RedirectStandardError (Join-Path $out "host2.err") -PassThru @hide
-Start-Sleep -Seconds 2
-$c2 = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--skip-mod=example')) -RedirectStandardOutput (Join-Path $out "client2.log") -RedirectStandardError (Join-Path $out "client2.err") -PassThru @hide
-$h2.WaitForExit(30000) | Out-Null; $c2.WaitForExit(10000) | Out-Null
-if (-not $h2.HasExited) { $h2.Kill() }; if (-not $c2.HasExited) { $c2.Kill() }
+# (The host stays until the guest has said what it was told, however long the guest took to load.)
+$h2 = Start-Hosting 'host2' @('--host')
+$c2 = Start-Copy 'client2' @('--join=127.0.0.1','--skip-mod=example')
+if (-not (Wait-Line (Join-Path $out 'client2.log') '^MODCHECK' $StartSeconds $c2)) { $harness += "client2 said nothing of its mods in $StartSeconds s (or ended first)" }
+foreach ($p in $c2, $h2) { if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() } }
 $mm = Get-Content (Join-Path $out "client2.log") | Where-Object { $_ -like 'MODCHECK*' }
 if (-not $mm -or $mm -notlike '*missing=`["example"`]*') { $problems += "mismatch scenario: expected a missing-mod report, got [$mm]" }
 
 # Third, a board (tools/skate_net.gd, G1 to G6): the guest, on a 150 ms line, rides a board the
 # host spawned, rides into a wall, watches the host bail, asks for a board with the host at once,
 # grinds a rail, and leaves the game while riding. Each copy prints its own CHECK lines; the host ends SKATENET.
-$h3 = Start-Process $Godot -ArgumentList ($start + @('--host','--skatenet')) -RedirectStandardOutput (Join-Path $out "host3.log") -RedirectStandardError (Join-Path $out "host3.err") -PassThru @hide
-Start-Sleep -Seconds 2
-$c3 = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--skatenet','--lag=150')) -RedirectStandardOutput (Join-Path $out "client3.log") -RedirectStandardError (Join-Path $out "client3.err") -PassThru @hide
-$h3.WaitForExit(120000) | Out-Null; $c3.WaitForExit(10000) | Out-Null
-if (-not $h3.HasExited) { $h3.Kill() }; if (-not $c3.HasExited) { $c3.Kill() }
+$h3 = Start-Hosting 'host3' @('--host','--skatenet')
+$c3 = Start-Copy 'client3' @('--join=127.0.0.1','--skatenet','--lag=150')
+Stop-Late 'host3' $h3 ($StartSeconds + 120)
+Stop-Late 'client3' $c3 30
 $board = @(Get-Content (Join-Path $out "host3.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'CHECK *' }) + @(Get-Content (Join-Path $out "client3.log") -ErrorAction SilentlyContinue | Where-Object { $_ -like 'CHECK *' })
 $checks += $board
 $failed = $checks | Where-Object { $_ -like 'CHECK FAIL*' }
@@ -119,5 +147,6 @@ foreach ($who in 'host','client') {
 if ($late) { "LONG FRAMES that the test did not cause itself:"; $late }
 if ($failed -and $late) { "(a check failed and a copy stopped for a moment during the run: the machine may have been busy; run it again before looking for a bug)" }
 if ($errs) { "ERRORS/WARNINGS:"; $errs | Select-Object -First 30 }
+if ($harness) { "NOT FINISHED (the copies were not compared fairly; nothing below says the game is wrong):"; $harness }
 if ($problems) { "MISMATCHES:"; $problems }
-if ($problems -or $errs -or $failed) { "RESULT: FAIL"; exit 1 } else { "RESULT: PASS"; exit 0 }
+if ($harness -or $problems -or $errs -or $failed) { "RESULT: FAIL"; exit 1 } else { "RESULT: PASS"; exit 0 }
