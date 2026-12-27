@@ -1,0 +1,11 @@
+{"size": [1024, 768], "pieces": [
+{"name": "galvanized edges", "rect": [936, 384, 56, 22], "wrap": false, "metres": [1, 0.4]},
+{"name": "powder coat", "rect": [856, 384, 64, 20], "wrap": false, "metres": [1, 0.32]},
+{"name": "LED array", "rect": [760, 344, 80, 38], "wrap": false, "metres": [0.5, 0.24]},
+{"name": "entry side", "rect": [8, 240, 734, 160], "wrap": false, "metres": [13.6, 2.96]},
+{"name": "bunk side", "rect": [8, 416, 734, 160], "wrap": false, "metres": [13.6, 2.96]},
+{"name": "end wall", "rect": [520, 8, 358, 189], "wrap": false, "metres": [5.6, 2.96]},
+{"name": "sealed roof", "rect": [8, 8, 490, 210], "wrap": false, "metres": [14, 6]},
+{"name": "condenser", "rect": [760, 216, 167, 112], "wrap": false, "metres": [1.16, 0.78]},
+{"name": "step nosing", "rect": [856, 344, 122, 23], "wrap": false, "metres": [1.6, 0.3]}
+]}

@@ -1,0 +1,44 @@
+{
+  "bytes": 27352,
+  "triangles_drawn": 48,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 96,
+  "images": [
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 507,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    },
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 21008,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_toadhop_barracks_far",
+  "file": "mods/base/models/fob_toadhop_barracks_far.glb",
+  "blender": "5.3.0",
+  "notes": "Toadhop Barracks. One painted material, distant silhouette."
+}

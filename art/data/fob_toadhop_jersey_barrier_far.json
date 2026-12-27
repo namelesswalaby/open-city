@@ -1,0 +1,35 @@
+{
+  "bytes": 9488,
+  "triangles_drawn": 20,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 40,
+  "images": [
+    {
+      "size": [
+        128,
+        80
+      ],
+      "png_bytes": 6218,
+      "video_memory_rgba8_kb": 53,
+      "video_memory_bc1_kb": 7
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_toadhop_jersey_barrier_far",
+  "file": "mods/base/models/fob_toadhop_jersey_barrier_far.glb",
+  "blender": "5.3.0",
+  "notes": "Toadhop Jersey Barrier. One painted material, distant silhouette."
+}

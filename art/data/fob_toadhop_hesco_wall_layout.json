@@ -1,0 +1,5 @@
+{"size": [512, 512], "pieces": [
+{"name": "liner and mesh", "rect": [8, 8, 476, 262], "wrap": false, "metres": [4, 2.2]},
+{"name": "washed gravel", "rect": [8, 288, 380, 114], "wrap": false, "metres": [4, 1.2]},
+{"name": "galvanized rim", "rect": [408, 288, 49, 10], "wrap": false, "metres": [0.38, 0.08]}
+]}

@@ -1,0 +1,44 @@
+{
+  "bytes": 231748,
+  "triangles_drawn": 286,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 572,
+  "images": [
+    {
+      "size": [
+        512,
+        384
+      ],
+      "png_bytes": 1093,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    },
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "png_bytes": 204345,
+      "video_memory_rgba8_kb": 4096,
+      "video_memory_bc1_kb": 512
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_toadhop_barracks",
+  "file": "mods/base/models/fob_toadhop_barracks.glb",
+  "blender": "5.3.0",
+  "notes": "Toadhop Barracks. One painted material, full detail."
+}

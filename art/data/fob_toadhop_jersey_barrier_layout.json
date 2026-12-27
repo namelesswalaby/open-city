@@ -1,0 +1,5 @@
+{"size": [512, 320], "pieces": [
+{"name": "formed face", "rect": [8, 8, 462, 131], "wrap": false, "metres": [3, 0.85]},
+{"name": "cap", "rect": [88, 160, 366, 22], "wrap": false, "metres": [3, 0.18]},
+{"name": "end", "rect": [8, 160, 63, 89], "wrap": false, "metres": [0.6, 0.85]}
+]}

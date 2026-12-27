@@ -1,0 +1,12 @@
+{"size": [768, 512], "pieces": [
+{"name": "galvanized edges", "rect": [456, 408, 56, 22], "wrap": false, "metres": [1, 0.4]},
+{"name": "powder coat", "rect": [376, 408, 64, 20], "wrap": false, "metres": [1, 0.32]},
+{"name": "LED array", "rect": [8, 408, 80, 38], "wrap": false, "metres": [0.5, 0.24]},
+{"name": "inspection booth", "rect": [88, 8, 235, 263], "wrap": false, "metres": [2.5, 2.8]},
+{"name": "staff entrance", "rect": [344, 8, 175, 196], "wrap": false, "metres": [2.5, 2.8]},
+{"name": "island", "rect": [104, 408, 255, 29], "wrap": false, "metres": [3, 0.34]},
+{"name": "columns", "rect": [8, 8, 31, 339], "wrap": false, "metres": [0.48, 5.3]},
+{"name": "overhead legend", "rect": [88, 288, 662, 103], "wrap": false, "metres": [7.2, 1.12]},
+{"name": "reflective boom", "rect": [56, 8, 13, 321], "wrap": false, "metres": [0.16, 3.96]},
+{"name": "walkway", "rect": [536, 8, 99, 198], "wrap": false, "metres": [3, 6]}
+]}

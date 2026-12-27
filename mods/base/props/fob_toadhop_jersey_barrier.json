@@ -1,0 +1,12 @@
+{
+  "name": "Toadhop Jersey Barrier",
+  "shape": "box",
+  "size": [
+    3,
+    0.85,
+    0.6
+  ],
+  "mass": 1450,
+  "model": "models/fob_toadhop_jersey_barrier.glb",
+  "model_far": "models/fob_toadhop_jersey_barrier_far.glb"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Toadhop Bridgehead",
+  "shape": "box",
+  "size": [
+    27,
+    6.5,
+    6
+  ],
+  "mass": 17000,
+  "model": "models/fob_toadhop_gatehouse.glb",
+  "model_far": "models/fob_toadhop_gatehouse_far.glb"
+}

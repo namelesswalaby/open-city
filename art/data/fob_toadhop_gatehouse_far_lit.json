@@ -1,0 +1,15 @@
+{
+  "models": {
+    "fob_toadhop_gatehouse_far": {
+      "lit": {
+        "image": [768, 512],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [110, 46, 301, 156]
+        ]
+      }
+    }
+  }
+}
