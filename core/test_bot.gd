@@ -84,16 +84,9 @@ func run(m: Node) -> void:
 			snappedf(cone.position.distance_to(up), 0.001), " m off)")
 	print("BOT cone: ", cone != null)
 
-	# Commit a crime: throw a crate through the garage's side window.
-	main.rpc_id(1, "request_spawn", "base:crate", Transform3D(Basis(), main.ground(Vector3(18, 1.7, -8))))
-	await _wait(0.4)
-	var thrown: Node = main.find_entity("base:crate", main.ground(Vector3(18, 1.7, -8)), 2.0)
-	if thrown:
-		thrown.pick_up()
-		await _each_frame(0.6, func(): thrown.carry(main.ground(Vector3(18, 1.7, -8))))
-		await _each_frame(0.8, func(): thrown.carry(main.ground(Vector3(13, 1.7, -8))))
-		thrown.let_go(false)
-	print("BOT threw a crate: ", thrown != null)
+	# (The body stands idle here while _crouch_and_fall, above, has it crouch and fall.)
+	var stood: Vector3 = main.local_player().global_position if main.local_player() != null else main.ground(Vector3.ZERO)
+	await _wait(1.8)
 
 	# Spawn something that only exists because of the example mod.
 	main.rpc_id(1, "request_spawn", "example:beach_ball", Transform3D(Basis(), main.ground(Vector3(-9, 1.3, 16))))
@@ -248,6 +241,22 @@ func run(m: Node) -> void:
 		car.rpc_id(1, "request_exit")
 		print("BOT drove the car to ", car.position, ", own body at ", main.local_player().position, ", health ", main.combat.health_of(me))
 
+	# Commit a crime: throw a crate through the garage's side window. After the drive, not before it: a
+	# patrol car was then on its way while this guest drove, and in one run of three it took the guest out of
+	# the car before the handbrake was judged. The host lets the police out when it sees this crate picked up.
+	await _wait(0.6)                   # (out of the car, on the host's word)
+	if main.local_player() != null:
+		main.local_player().global_position = stood
+	main.rpc_id(1, "request_spawn", "base:crate", Transform3D(Basis(), main.ground(Vector3(18, 1.7, -8))))
+	await _wait(0.4)
+	var thrown: Node = main.find_entity("base:crate", main.ground(Vector3(18, 1.7, -8)), 2.0)
+	if thrown:
+		thrown.pick_up()
+		await _each_frame(0.6, func(): thrown.carry(main.ground(Vector3(18, 1.7, -8))))
+		await _each_frame(0.8, func(): thrown.carry(main.ground(Vector3(13, 1.7, -8))))
+		thrown.let_go(false)
+	print("BOT threw a crate: ", thrown != null)
+
 	# Spawn two crates, weld them, lift one: the other must come with it.
 	main.rpc_id(1, "request_spawn", "base:crate", Transform3D(Basis(), main.ground(Vector3(20, 0.5, 30))))
 	main.rpc_id(1, "request_spawn", "base:crate", Transform3D(Basis(), main.ground(Vector3(21.2, 0.5, 30))))
@@ -273,7 +282,10 @@ func run(m: Node) -> void:
 	# Shooting. Stand near the host's parked player, shove a crate with one shot, then hit the host twice.
 	# First let the police finish with us: walking off now would lose them, and the host checks for a bust.
 	var waited := 0.0
-	while Net.shared.get("heat", {}).has(me) and waited < 14.0:
+	while not Net.shared.get("heat", {}).has(me) and waited < 3.0:      # (the host's word that we are wanted may still be on its way)
+		await _wait(0.2)
+		waited += 0.2
+	while Net.shared.get("heat", {}).has(me) and waited < 30.0:
 		await _wait(0.2)
 		waited += 0.2
 	print("BOT free of the police after waiting ", waited, " s, at ", Time.get_ticks_msec() / 1000, " s")

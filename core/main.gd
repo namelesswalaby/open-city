@@ -110,6 +110,7 @@ var person_card: PersonCard      # who somebody is, while a button is held; see 
 var _last_shot_felt: Dictionary = {}   # the test's own: the last hurt the host's player was told a source for (a bleed after a shot is told none, and comes after it)
 var _host_hurts: Array = []      # the test's own: hurts to the host's player, kept to print when no check is counting frames
 var _car_bursts: Array = []        # ...and every burst that no weapon made (a car's)
+var _cars_burst: Array = []        # ...and every "vehicle_exploded" event: which car, where, by whom and when
 var _shell_bursts: Array = []      # two-copy test: every burst a weapon made (the "explosion" event's own words)
 var hurt_view: HurtView          # what being hurt looks and sounds like to the one hurt; see core/hurt_view.gd
 var world: Node3D
@@ -3432,6 +3433,7 @@ func _autotest() -> void:
 		if int(info.get("by", 0)) != 1 and bot != null and crate != null and crate.get("def_id") == "base:crate" and not combat_test.has("witness") \
 				and Vector2(crate.global_position.x - 18.0, crate.global_position.z + 8.0).length() < 4.0:
 			var spot: Vector3 = ground(bot.global_position + Vector3(4.0, 0.0, 1.5))
+			Rules.set_value("base:police", 1)      # (off since the guest came: its drive is over now, so nobody is taken out of a car in the middle of it)
 			combat_test["witness"] = spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), spot), "path": [spot], "transient": true, "armed": false}))
 	Hooks.on("vehicle_entered", func(info):
 		if info.driver != 1:
@@ -3543,6 +3545,7 @@ func _autotest() -> void:
 		while players.get_child_count() < 2:
 			await get_tree().physics_frame
 		print("AUTOTEST the guest came at %.1f s" % (Time.get_ticks_msec() / 1000.0))
+		Rules.set_value("base:police", 0)  # (until its bot picks up the crate for its crime: the "witness", above)
 		Net.share("test_met", true)        # (its bot begins on this)
 		await get_tree().create_timer(3.0).timeout
 	Net.share("test_met", true)
@@ -3713,7 +3716,7 @@ func _autotest() -> void:
 		if int(info.get("id", 0)) == 1:
 			_host_hurts.append("%.1f by %d at %.2f s, health now %.1f" % [float(info.get("amount", 0.0)), int(info.get("by", 0)), Time.get_ticks_msec() / 1000.0, float(info.get("health", 0.0))]))
 	var waited := 0.0
-	while combat.health_of(1) > 70.0 and waited < 12.0:
+	while combat.health_of(1) > 70.0 and waited < 45.0:      # (the bot shoots when the police have finished with it, and they are called after its drive)
 		await get_tree().create_timer(0.2).timeout
 		waited += 0.2
 	combat_test["host_health_after_two_shots"] = combat.health_of(1)
@@ -3723,7 +3726,7 @@ func _autotest() -> void:
 	print("AUTOTEST shots landed at ", Time.get_ticks_msec() / 1000.0, " s")
 	_fire_test_alongside()         # not awaited, for the same reason; it starts here because the guest's launcher check is over by now
 	# Dying wipes a player's heat, so let the police finish catching the bot first.
-	while int(Hooks.counts.get("player_busted", 0)) < 1 and waited < 14.0:
+	while int(Hooks.counts.get("player_busted", 0)) < 1 and waited < 47.0:
 		await get_tree().create_timer(0.2).timeout
 		waited += 0.2
 	print("AUTOTEST bust seen at ", Time.get_ticks_msec() / 1000.0, " s")
@@ -4707,6 +4710,9 @@ func _aircraft_seen() -> String:
 ## beside the driver's door, the same person as was seen at the wheel, go down limp, get
 ## up and run. The guest must see the same person (the SYNC put out line).
 func _take_car_test() -> void:
+	Hooks.on("vehicle_exploded", func(info):
+		var burst: Node3D = info.vehicle
+		_cars_burst.append({"id": burst.get_instance_id(), "what": "%s %s" % [burst.name, burst.get("def_id")], "at": burst.global_position.snappedf(0.1), "by": int(info.get("by", 0)), "driver": burst.driver_id, "autopilot": burst.autopilot, "s": snappedf(Time.get_ticks_msec() / 1000.0, 0.1)}))
 	Hooks.on("explosion", func(info):
 		if str(info.get("weapon", "")) != "":          # (a car that bursts names no weapon)
 			_shell_bursts.append(info)
@@ -4766,7 +4772,8 @@ func _fire_test_alongside() -> void:
 	var took := (Time.get_ticks_msec() - began) / 1000.0
 	await get_tree().create_timer(0.5).timeout
 	combat_test["car_fire"] = {"lit": lit, "took": snappedf(took, 0.01), "time": float(burner.burn.get("time", 6.0)), "fire": burner.fire,
-		"bursts": _car_bursts.filter(func(b): return b["at"].distance_to(burner.global_position) < 6.0).size(), "others": _car_bursts.size(), "lost": parts_before - (burner.figure.parts.size() if burner.figure else 0), "event": int(Hooks.counts.get("vehicle_exploded", 0))}
+		"bursts": _car_bursts.filter(func(b): return b["at"].distance_to(burner.global_position) < 6.0).size(), "others": _car_bursts.size(), "lost": parts_before - (burner.figure.parts.size() if burner.figure else 0), "event": _cars_burst.filter(func(b): return b["id"] == burner.get_instance_id()).size(),
+		"other_cars": _cars_burst.filter(func(b): return b["id"] != burner.get_instance_id())}      # (another car's burst is its own affair, and said, not counted as this one's)
 
 
 func _watch_put_out(info: Dictionary) -> void:
