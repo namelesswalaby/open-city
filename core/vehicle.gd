@@ -4069,6 +4069,7 @@ func clear_driver() -> void:
 	driver_id = 0
 	engine_on = false
 	_let_go_controls()
+	_waiting_of = 0                   # (whose controls it waited for: nobody's now, and not kept under a leaver's number)
 
 
 ## Host: a guest at the wheel sends its controls every step. When none has come for this many seconds of the
