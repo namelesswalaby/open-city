@@ -1,0 +1,35 @@
+{
+  "bytes": 482744,
+  "triangles_drawn": 166,
+  "surfaces_drawn": 1,
+  "triangles_solid": 192,
+  "vertices_drawn": 332,
+  "images": [
+    {
+      "size": [
+        1024,
+        2368
+      ],
+      "png_bytes": 455936,
+      "video_memory_rgba8_kb": 12629,
+      "video_memory_bc1_kb": 1579
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_glass_bottling_hall_painted",
+  "file": "mods/base/models/oxgate_glass_bottling_hall_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate Glass & Bottling Works' bottling hall, painted: red brick with pilasters and wide steel sash, five saw-tooth north lights, two service doors on the south, a conveyor collar at each end and two blank sign boards. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_glass_bottling_hall."
+}

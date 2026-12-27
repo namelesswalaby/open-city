@@ -3,7 +3,7 @@ stair halls to walk through) drawn the painted way, and twenty-four flats with s
 
 Two stretches of front, 18 m each, are painted, A and B, and cut at the first floor, so the four entries come out as
 A/A, B/B, A/B, B/A and no two are alike. One stretch of back, one end wall. Same doors, halls, stairs and solid shape as
-today's model, which is not changed, but for a couch somebody left by the second entry, which is solid too.
+today's model, which is not changed, and a couch somebody left by the second entry, drawn only.
 
 Run with:  python3 art/build.py kit_garden_flats_painted
 """
@@ -324,7 +324,7 @@ def model(s, p, st, far, hits):
                 k.box(x - wide / 2, x + wide / 2, 0.0, top, lo, hi, stoop.uv(0, 0.60 - min(0.6, top), 2.0, 0.6), "EWU" + ("S" if d > 0 else "N"), uvs={"U": stoop.uv(0, 0.1, 2.0, 0.5)})
             oh.jambs(k, tr, way, x - 0.625, x + 0.625, FL, FL + 2.25, d * D, T, stoop.uv(0, 0.1, 1.2, 0.4))
     if not far:
-        oh.couch(k, p["couch"], "south", STAIRS[1] + 5.0, D, 0.0, hits=hits)
+        oh.couch(k, p["couch"], "south", STAIRS[1] + 5.0, D, 0.0)
         oh.hoop(k, p, "north", STAIRS[1] - 5.0, 3.05, -D)
         k.start_inside()
         halls(k, p)

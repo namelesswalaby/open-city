@@ -5,7 +5,7 @@ Two homes under one roof, so each painting shows two lots of people who do not a
     mill_glebe_duplex_painted_b    three lads, a couch outside and a bedsheet for a curtain; a widow with lace and fairy lights
     mill_glebe_duplex_painted_c    a night worker with foil on the glass; a houseful, with a hoop, and boxes never unpacked
 
-Same doors, rooms, furniture and solid shape as today's model, which is not changed (the couch of _b is solid too).
+Same doors, rooms, furniture and solid shape as today's model, which is not changed (the couch of _b is drawn only).
 Each wall of the house is one picture, windows and all (art/lib/oc_house.py). Each has a far copy, <name>_far.
 
 Run with:  python3 art/build.py mill_glebe_duplex_painted
@@ -326,7 +326,7 @@ def outside(k, p, st, far, hits):
                 k.quad(a, tr)
                 k.quad(a[::-1], tr)
         if h.get("couch"):
-            oh.couch(k, p["couch"], "south", d * 2.22, S, 0.0, hits=hits)
+            oh.couch(k, p["couch"], "south", d * 2.22, S, 0.0)
         elif h.get("bench") and d < 0 or (d < 0):
             k.box(-2.94, -2.02, 0.0, 0.46, S + 0.08, S + 0.44, p["wood"].uv(), "SU" if far else "SEWU")
         if d > 0:

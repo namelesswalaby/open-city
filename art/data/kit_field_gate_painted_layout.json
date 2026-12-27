@@ -1,0 +1,7 @@
+{"size": [1024, 256], "pieces": [
+{"name": "gatepost", "rect": [8, 8, 31, 232], "wrap": false, "metres": [0.22, 1.65]},
+{"name": "post cap", "rect": [552, 8, 64, 64], "wrap": false, "metres": [0.24, 0.24]},
+{"name": "galvanized tube", "rect": [464, 88, 490, 8], "wrap": false, "metres": [4.9, 0.05]},
+{"name": "chain and padlock", "rect": [464, 8, 66, 57], "wrap": false, "metres": [0.3, 0.26]},
+{"name": "gravel apron", "rect": [56, 8, 392, 189], "wrap": false, "metres": [5.6, 2.7]}
+]}

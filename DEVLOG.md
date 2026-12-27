@@ -91843,6 +91843,41 @@ A test alone, so the version stays where it was.
 
 **Backlog.** None from this.
 
+## Windows 812 (2026-12-27 17:27): Oxgate's older blocks wear the new paintings
+
+*Written by Claude, on the PC. Checked again on today's main and landed by Claude, on the Mac.*
+
+**Version.** 0.1.1062.
+
+**What changed.** From `port/oxgate-painted-models`. Sixteen of Oxgate's older block scenes place painted models in place of plain ones: the old village's rows, paddock, sale yard and Steve's, the car dealers, a hospital block, a county square and the edge squares. The painted models, their records and painters, `mods/base/painted.json` and `tools/oxgate_town_doors.json` come with them. It was written on 2026-12-26 on an older main and kept on a branch; it lands with Windows 814, and every run here is of 2026-12-27 on the two together. The PC's own push was stopped by the push guard's limit of 120 seconds before it had read all 735 files, with no fault found; the same guard read them whole on the Mac.
+
+**Verified.**
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 423ee96d99)
+- Every painted model's windows and lights are in the list made from the models: PAINTED WINDOWS: PASS , 582 models' lists are the ones made today (run 6c6dab5a60)
+- Every door the town's guest check walks through is where the blocks and models have it: OXGATE_TOWN_DOORS: PASS (the file is the blocks and models) (run ae22d721b5)
+- The town: OXGATE: PASS (run 67294707d5)
+- A car up every drive, a person through every door, a truck all the way round: OXGATE_HIGHWAY_GAME: PASS (run 02dc182445)
+- A part of the guest check run here, the 39 squares alone: OXTOWNGUEST: FAIL (0 failed, 14 verdicts) (run 38a9e3b46f). Red, and landed all the same: the check asks for 20 verdicts or more, and this part has 14 of them, none failed, so a part always ends so. The whole check was run on the PC, below
+- Counted: the game's files here are those of commit 1e41f56f1, the PC's, file for file. Only this log, `NOW.md`, `docs/testing_catalog.md` and `tools/rejoin.gd` differ, which main has changed since.
+
+**Run on another machine.**
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, run afe39f2eb2: the whole guest check, host and guest, ended with every verdict met.
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, run 39298e982a: the strip's sightlines check is red with these files, on three lines: the Motors frontage and Gully's frontage dark at 23:00, and no lit pane on Gully's sign.
+- The PC, plain main 8cb7b2fdb, run 2a1cd45302: the same check without this change is red on the same three lines. `port/oxgate-sightlines-and-drives` is the mend and comes next.
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, run 5431673555: the makers check is red with 9 faults.
+- The PC, plain main 8e009516b, run a069c2d6bd: the makers check without this change is red with the same 9 faults, the same files and counts.
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, Direct3D 12 at 1920x1080, run 5ac83b7d71 (with a72fc147a5 and 39ad0b69a1; plain main in 9dac3402c4, b4d4b22131 and c0810b0780): at 25 cameras beside the changed blocks, 18 to 114 fewer draw calls at every one and fewer triangles at every one. Frame time from 0.45 ms less to 0.37 ms more.
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, Direct3D 12 at 1920x1080, run e721341c88 (plain main in dbe58d2895): at 20 cameras from the town centre, the same draw calls or up to 28 fewer. Frame time from 0.25 ms less to 0.19 ms more.
+- The PC, the files of commit 1e41f56f1 on main 156f5a650, run d4066e089c (with c64a2257f4, c9775dbbf2, 199c2a31f6, b4a09f6820, 5476f7d235, c6fd08e360, 5cf0268c88 and cdb2b2fd0b, and on main 8e009516b 97530ecbba and 05b3f0ec6b): every model script in this change's range, 79 of them, run again in Blender. All 204 models came out as committed.
+- The PC, the files of commit 1e41f56f1 on main 156f5a650, Direct3D 12 at 1920x1080, run d84979ad65 (with 9b9eb43c69, dd37b3797e, 3d9f3d04d9, 9ccaf148d7, 32dfa5dc39, 20193eb96e, b18140ff6c, 447907013d and 3205b9dd46): 70 pictures looked at there, each changed place from four sides by day and once at 23:00. No building is missing, floating or black, and the windows light. One view of the hospital block has a pale band across the sky, which main's own files had on 2026-12-26 too.
+
+**Not verified.**
+- Not played by hand. The county square, the edge squares and the large dealer were not walked in the game.
+- The makers check's 9 faults are not mended here. Two makers would take the paint off nine shops, because `kit_shopfront_wide_25_painted` no longer fits its old outline. Three would put finished paintings on five dumpster pens and the sale yard's silo. One writes a film still whose picture is the same and whose file bytes differ on the PC. Three are for the check's own lists: `make_oxgate_north.py` and `make_oxgate_cereal.py` are in neither list, and `make_oxgate_main.py` no longer lags.
+- Whether the frame cost differs on a Mac.
+
+**Backlog.** The dumpster pens and the silo get their paintings, as a landing of their own. `port/oxgate-sightlines-and-drives` for the two dark frontages and Gully's sign. The wide shop's painting is mended to stay inside the old outline. The three lines for the makers check's lists go to walaby. The push guard's limit is too short for a landing this size from the PC: a gate file, so walaby's to change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
