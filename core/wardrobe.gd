@@ -417,7 +417,7 @@ func _fill() -> void:
 		for key in allowed[part]:
 			var row := HBoxContainer.new()
 			var name_label := Label.new()
-			name_label.text = ("%s colour" % key) if part == "colours" else str(key)
+			name_label.text = ("%s color" % key) if part == "colours" else str(key)
 			name_label.custom_minimum_size.x = 140
 			row.add_child(name_label)
 			var back := Button.new()
@@ -720,7 +720,7 @@ func _fill_shop() -> void:
 		for key in sells[part]:
 			var row := HBoxContainer.new()
 			var name_label := Label.new()
-			name_label.text = ("%s colour" % key) if part == "colours" else str(key)
+			name_label.text = ("%s color" % key) if part == "colours" else str(key)
 			name_label.custom_minimum_size.x = 140
 			row.add_child(name_label)
 			var back := Button.new()

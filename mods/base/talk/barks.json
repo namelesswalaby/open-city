@@ -96,7 +96,7 @@
     ],
     "honked_at": [
       {"text": "Yeah, I heard you."},
-      {"text": "I'm on the pavement!", "temper_from": 0.45},
+      {"text": "I'm on the sidewalk!", "temper_from": 0.45},
       {"text": "What? What did I do?", "nerve_below": 0.45}
     ],
     "driven_at": [

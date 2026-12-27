@@ -97,7 +97,7 @@ const MIX := [
 	["engines", "Engines", ["Engines"]],
 	["sirens", "Sirens", ["Sirens"]],
 	["horns", "Horns", ["Horns"]],
-	["crashes", "Tyres and crashes", ["Crashes"]],
+	["crashes", "Tires and crashes", ["Crashes"]],
 	["gunfire", "Gunfire", ["Gunfire"]],
 	["explosions", "Explosions", ["Explosions"]],
 	["voices", "Voices", ["Voices"]],

@@ -450,7 +450,7 @@ func offers_for(me: Node3D) -> Array:
 	for level in 2:
 		var b := to_global(Vector3(door_x, travel * level, 0) + button)
 		if absf(pos.y - (b.y - 1.1)) < 1.2 and Vector2(pos.x - b.x, pos.z - b.z).length() < 1.8:
-			out.append({"verb": "lift", "label": "Call the lift", "action": "use", "at": b, "thing": self, "do": press.bind(level)})
+			out.append({"verb": "lift", "label": "Call the elevator", "action": "use", "at": b, "thing": self, "do": press.bind(level)})
 	var local := to_local(pos) - car.position
 	if absf(local.x) < car_size.x * 0.5 and absf(local.z) < car_size.z * 0.5 and local.y > -0.6 and local.y < car_size.y:
 		var other := 0 if height_at(now()) > travel * 0.5 else 1
