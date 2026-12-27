@@ -91,6 +91,7 @@ extends "res://core/city_shape.gd"
 ## whole map (FarView.build_ways); "far_ways": false leaves only them out.
 
 const FarView := preload("res://core/far_view.gd")
+const WaterView := preload("res://core/water_view.gd")
 const Baked := preload("res://core/baked.gd")
 const BlockMerge := preload("res://core/block_merge.gd")
 const BakeAhead := preload("res://core/bake_ahead.gd")
@@ -3566,7 +3567,8 @@ func _build_sea() -> void:
 	# only "water_night" of it is left, and what shows is what the water reflects (item 365: at 02:48
 	# the night's blue fill lit it as a royal-blue paint, brighter than the land and the sky).
 	var water_look := {"rough": 0.08, "metal": 0.2, "snap": false, "night": float(map.get("water_night", 0.12))}
-	water.material_override = Look.mat(water_color, water_look)
+	water.material_override = WaterView.sheet(water_color, water_look)
+	water.add_to_group("water_sheets")
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 	var underside := MeshInstance3D.new()       # the same surface seen from below, for a swimmer who has dived
@@ -3612,7 +3614,8 @@ func _build_sea() -> void:
 		var still := MeshInstance3D.new()
 		still.name = "Water%d" % (n + 2)
 		still.mesh = sheet
-		still.material_override = Look.mat(Color.from_string(str(waters[n].get("color", "")), water_color), water_look)
+		still.material_override = WaterView.sheet(Color.from_string(str(waters[n].get("color", "")), water_color), water_look)
+		still.add_to_group("water_sheets")
 		still.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		still.set_meta("water", str(waters[n].get("name", "")))
 		add_child(still)

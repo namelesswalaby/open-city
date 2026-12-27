@@ -1192,6 +1192,10 @@ func _ready() -> void:
 			var rb_tool: Node = load("res://tools/rail_bridge.gd").new()
 			add_child(rb_tool)
 			rb_tool.run(self)
+		elif arg == "--waterlook":       # check: the water's own shader on every sheet, rings from splashes and boats, the waver under water (tools/water_look.gd), then quit
+			var wl_tool: Node = load("res://tools/water_look.gd").new()
+			add_child(wl_tool)
+			wl_tool.run(self)
 		elif arg == "--waternight":      # check: water is dark at night, its colour going with the day (tools/water_night.gd; item 365), then quit
 			var wn_tool: Node = load("res://tools/water_night.gd").new()
 			add_child(wn_tool)
