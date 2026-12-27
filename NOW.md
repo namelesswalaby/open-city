@@ -22,22 +22,30 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 - All machines · the automatic watchers and queues stay paused until: walaby opens them · since 2026-12-24 08:15
 - Codex · offline, evacuated on 2026-12-27 on walaby's word (11:29) · nothing waits on it, and it owns nothing · its branches are Mr. Scott's
 
-**FREEZE (walaby, 2026-12-27).** Nobody builds, merges, lands, deletes, or starts a branch. walaby lifts it one job at a time, through Mr. Scott. Reading and answering a question is fine. A fault or an idea is written down, not started.
+**Phase 1A is open (walaby's order, 2026-12-27 13:07).** It lifts that day's freeze for the jobs below and for nothing else. Three posts work side by side, but **only one landing goes onto main at a time**: fetch right before the push, take the next free version number, and tell Mr. Scott main's commit and version. A branch that stalls twice is parked with the reason, and the post moves to its next job. Nothing is deleted. A change to a gate file is split out for walaby.
 
-**The six jobs for January 1, one at a time, in this order.** The next one starts only when walaby has seen the last one in the launcher.
+**Mr. Sulu (Paul), in order.** No test runs while walaby is playing on that machine.
+1. `unpushed/paul/land/812-814` (`0c4041c9b`): the makers check's 9 faults mended, the load check, each build's checks, Direct3D 12 pictures. Done: on main, or parked after two stalls.
+2. `port/oxgate-sightlines-and-drives` (`f981edf42`): it clashes with job 1 in `oxgate_strip_3w` only. Checks: load, `oxgate_streets`, `oxgate_sightlines`, pictures at 23:00.
+3. `fix/start-menu` (`ce16cd857`): one Windows picture, `--title=desktop --map=base:region`. Its other checks passed on the Mac.
+4. `pc/sedan-painted` (`d876686c3`), its last two commits: its checks run again, since no record of them exists.
+5. `tools/build.ps1`, checklist item 3 below. Once multiplayer is on main: `tools/build.ps1` whole, then `tools/pack.ps1 -Zip` started cold.
 
-| # | What a player notices | Branch | Post | What it still needs |
-|---|---|---|---|---|
-| 1 | A real Start menu | `fix/start-menu` (`ce16cd857`) | Sulu | One Windows picture |
-| 2 | No false sea along the map's dry edges | `port/terrain-map-edge-fix` (`57250773a`) | Scott, then Sulu | Never tested: the load check, its own probe, Windows pictures |
-| 3 | A guest no longer sees people under the west bridge | `mark/bridge-guest-peds` (`f9c72db69`) | Uhura, then Sulu | A Windows run. 3 of 3 on Mark, but the fault comes and goes |
-| 4 | Oxgate's older blocks painted; Gully's and the Motors lit at night | `unpushed/paul/land/812-814` (`0c4041c9b`), then `port/oxgate-sightlines-and-drives` (`f981edf42`) | Sulu | The makers check's 9 faults explained, then checks and pictures |
-| 5 | Multiplayer that holds together | `save/1227/mp-knocked-sign` (`7d88a85bd`), `land/mp-1227` (`bee938b51`), and the Gully's seat fix in `pc/save-uncommitted-20261227` | Scott, then Uhura | Mending: the two-copy test failed 3 of 3 |
-| 6 | One launcher window that shows its progress | `fix/launcher-says` (`884e9ebf2`) | Sulu | A whole first run; its slower download looked at |
+**Mr. Scott (Sherry), in order.**
+1. `save/1227/mp-knocked-sign` (`7d88a85bd`): the furniture check holds a knocked sign to the sign it came from. Checks: load, knock, twocopy, and its made fault `twin`.
+2. `land/mp-1227` (`bee938b51`): mend what the two-copy test fails, then load, knock, twocopy, worldkeeps, takecar. The Gully's seat fix goes with it: only `mods/base/scripts/gullys_meal.gd` from `pc/save-uncommitted-20261227`, never that branch whole.
+3. Checklist items 2 and 4 below: the ground under two drives, and the five missing Oxgate checks.
 
-**Only if those six are done:** the host's world saved before leaving to the title (`codex/audit-02`, on Paul); the field wall across the pavement at Main Street's bridge (`wallpush`, on Mark); the game drawn at the window's own size (`land/native-3d`); American wording, as one job.
+**Lt. Uhura (Mark), in order.** The branch count is done.
+1. `bridgewalk` five times in a row on `mark/bridge-guest-peds` (`f9c72db69`), every result kept. The host sees this fault too, not only a guest.
+2. On `land/mp-1227`: the rows for `tools/rejoin.gd` and `tools/oxgate_guest_walk.gd` in `docs/testing_catalog.md`, each with its made faults. A red is reported with its line, not rerun until green.
+3. Once multiplayer is on main: the two-machine smoke test with Mr. Sulu, checklist item 5.
 
-**Everything else is shelved until after January 1.** Shelved is not deleted. That is Oxgate's 68 unfinished squares, its seven unplaced buildings and the painted saloon; West Ox; the outer south-west, the north-west and Damhead; and every other branch in `docs/org/unlanded_work.md`, which has all three machines' counts.
+**Phase 1B, only after all of 1A is on main, and never delaying January 1:** `port/terrain-map-edge-fix` (`57250773a`: the false sea along the map's dry edges); `port/sw-boat-launches` (`d9cb9c5ac`), with its gate file split out; Oxgate's empty squares and seven unplaced buildings, made again on today's main.
+
+**Finished or begun, but not in this order; they wait for walaby's word:** landing `mark/bridge-guest-peds`; `fix/launcher-says` (`884e9ebf2`; `tools/build_launcher.ps1` has to be run too, since the `.exe` still holds the old script); `land/native-3d`; `codex/audit-02` (on Paul alone).
+
+**Everything else is shelved until after January 1.** Shelved is not deleted. `docs/org/unlanded_work.md` has all three machines' counts.
 
 ## West Ox (after January 1)
 
@@ -50,7 +58,7 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 
 ## January 1st Release Checklist (in order)
 
-1. **The six jobs** above.
+1. **Phase 1A** above.
 2. **Ground under two drives:** `mods/base/blocks/oxgate_st_33_80.tscn:17`, Drive451 and Drive452, written by `tools/make_oxgate_streets.py`. Check: `godot --headless --path . tools/oxgate_streets.tscn -- --solo --map=base:region --squares=33_80` ends `OXGATE_STREETS_WALK: PASS`.
 3. **`tools/build.ps1`:** line 197 expects 3 mods where there are now 7 and the one dropped in; line 176 gives the mixed step's guest too little time; and two guest checks were shaky on the build, the carried thing and the car radio (the multiplayer branch changes both). Check: `powershell -File tools/build.ps1` ends `RESULT: PASS`.
 4. **Five Oxgate checks missing from `tools/sweep.json`:** `oxgate_north_blocks`, `oxgate_north_walk`, `oxgate_bend`, `oxgate_flats_ends` and `oxgate_flats_walk`. (Build 815 adds the flats drawing and chase checks.) Done: each is listed, passes, and fails with its made fault.
