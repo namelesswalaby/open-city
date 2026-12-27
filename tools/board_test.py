@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Check of tools/board.py: tickets, the fence, and who may say what. No Godot, no network, under a minute.
 
-    python3 tools/board_test.py [--board-break=selfverify|stale]
+    python3 tools/board_test.py [--board-break=selfverify|fence|stale]
 
 It makes two throwaway bare repositories under .test/ (one stands for the game's, one for the board's), works
 in clones of them and takes them away again. The real board is never opened. Ends BOARD: PASS or BOARD: FAIL (n).
 --board-break=selfverify lets a builder verify their own work, and must FAIL.
+--board-break=fence lets a codex or gemini ticket own core/, and must FAIL.
 --board-break=stale approves a ticket that changed while it was being shown, and must FAIL.
 """
 import contextlib
@@ -82,6 +83,8 @@ def tests(board):
     real_ask = board.ask
     if "--board-break=selfverify" in sys.argv:
         board.may_verify = lambda ticket, who: True
+    if "--board-break=fence" in sys.argv:
+        board.runner_fence = lambda ticket: None
     if "--board-break=stale" in sys.argv:
         board.still_same = lambda ticket, shown_digest: ticket is not None
 
@@ -352,16 +355,94 @@ def tests(board):
     board.ask = real_ask
     check("Done means" in seen[1] and all(c == "\n" or c.isprintable() for s in seen for c in s), "no control character of a ticket reaches the terminal", ascii(seen[1]))
 
-    # --- runners that only read
-    for n, kind in enumerate(("codex", "gemini")):
-        tid = "read%d" % n
-        yes("add", tid, "--title", "t", "--spec", "s", "--done", "d", "--post", "spock", "--runner", kind, "--branch", "feat/" + tid, "--check-cmd", "c",
-            "--owned-paths", "core/%s.gd" % tid)
-        approve(tid)
-        board.ask = lambda question: tid
-        no("dispatch of %s, which only reads for now" % kind, "only reads", "dispatch", "--post", "spock", "--ticket", tid)
-        board.ask = real_ask
-        check(ticket(tid)["status"] == "approved", "and its ticket is untouched")
+    # --- Part B: codex & gemini fence, command lines, isolated --in checkout, missing program, and post-run stray check
+    for kind in ("codex", "gemini"):
+        for bad_path in ("core/x.gd", "mods/base/maps/city.json", "mods/base/scripts/x.gd", "art/lib/util.py",
+                         "CLAUDE.md", "tools/verdicts.py", "tools/hooks/pre-push", "tools/check_makers_clean.py"):
+            no("add %s owning forbidden %s" % (kind, bad_path), "cannot own",
+               "add", "bad-" + kind, "--title", "t", "--spec", "s", "--done", "d", "--post", "spock",
+               "--runner", kind, "--branch", "feat/bad-" + kind, "--check-cmd", "c", "--owned-paths", bad_path)
+    no("add gemini owning non-check .gd", "cannot own GDScript",
+       "add", "bad-gem-gd", "--title", "t", "--spec", "s", "--done", "d", "--post", "spock",
+       "--runner", "gemini", "--branch", "feat/bad-gem-gd", "--check-cmd", "c", "--owned-paths", "tools/other.gd")
+    yes("add", "gem-chk", "--title", "gem check", "--spec", "s", "--done", "d", "--post", "spock",
+        "--runner", "gemini", "--branch", "feat/gem-chk", "--check-cmd", "c", "--owned-paths", "tools/check_demo.gd")
+    approve("gem-chk")
+    yes("add", "cdx-ok", "--title", "codex content", "--spec", "s", "--done", "d", "--post", "spock",
+        "--runner", "codex", "--model", "o3-test", "--branch", "feat/cdx-ok", "--check-cmd", "c", "--owned-paths", "docs/cdx_demo.md")
+    approve("cdx-ok")
+    # Hand-edited forbidden ticket is also refused by approve and dispatch
+    before_bad = git(BOARD, "rev-parse", "HEAD")
+    rewrite("cdx-ok", owned_paths=["core/sneaky.gd"])
+    board.ask = lambda question: "cdx-ok"
+    no("approve refuses hand-edited codex ticket owning core/", "cannot own", "approve", "cdx-ok")
+    no("dispatch refuses hand-edited codex ticket owning core/", "cannot own", "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--dry-run")
+    board.ask = real_ask
+    git(BOARD, "reset", "-q", "--hard", before_bad)
+    git(BOARD, "push", "-q", "-f", "origin", "HEAD:main")
+    # Exact command lines, stdin order, model only when set, and never yolo/danger/agy
+    cdx_line, cdx_ord = board.runner_line(ticket("cdx-ok"))
+    check(cdx_line == ["codex", "exec", "--sandbox", "workspace-write", "-m", "o3-test", "-"] and "Ticket cdx-ok" in cdx_ord,
+          "codex command line uses workspace-write, model when set, and stdin", str(cdx_line))
+    gem_line, gem_ord = board.runner_line(ticket("gem-chk"))
+    check(gem_line == ["gemini", "-p", "", "--approval-mode", "auto_edit"] and "Ticket gem-chk" in gem_ord,
+          "gemini command line uses auto_edit, no -m when unset, never agy", str(gem_line))
+    for ln in (cdx_line, gem_line):
+        joined = " ".join(ln).lower()
+        check(not any(w in joined for w in ("yolo", "danger", "bypass", "full-access", "agy")), "no unsafe bypass flags", joined)
+    # Missing program refuses and changes nothing
+    real_which = board.shutil.which
+    board.shutil.which = lambda name: None
+    head_before = git(BOARD, "rev-parse", "HEAD")
+    board.ask = lambda question: "cdx-ok"
+    no("dispatch codex when binary missing", "not found", "dispatch", "--post", "spock", "--ticket", "cdx-ok")
+    board.shutil.which = real_which
+    board.ask = real_ask
+    check(ticket("cdx-ok")["status"] == "approved" and ticket("cdx-ok")["stalls"] == 0 and git(BOARD, "rev-parse", "HEAD") == head_before,
+          "missing codex leaves ticket and board untouched")
+    # --in pointing to main repo ROOT is refused
+    board.ask = lambda question: "cdx-ok"
+    no("dispatch --in pointing to project main folder", "main folder",
+       "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--in", GAME, "--dry-run")
+    board.ask = real_ask
+    # Stand-in codex & gemini programs in an isolated --in checkout (never real binaries)
+    fake_bin = os.path.join(WORK, "fake_bin")
+    os.makedirs(fake_bin, exist_ok=True)
+    record_file = os.path.join(WORK, "fake_record.json")
+    for prog, touch_rel in (("codex", "docs/cdx_demo.md"), ("gemini", "core/stray_by_gemini.gd")):
+        script_path = os.path.join(fake_bin, prog)
+        with open(script_path, "w") as f:
+            f.write("#!%s\nimport json, os, sys\n" % sys.executable
+                    + "inp = sys.stdin.read()\n"
+                    + "open(%r, 'w').write(json.dumps({'argv': sys.argv, 'cwd': os.getcwd(), 'stdin': inp}))\n" % record_file
+                    + "p = os.path.join(os.getcwd(), %r)\n" % touch_rel
+                    + "os.makedirs(os.path.dirname(p), exist_ok=True)\n"
+                    + "open(p, 'w').write('touched\\n')\n"
+                    + "sys.exit(0)\n")
+        os.chmod(script_path, 0o755)
+    cdx_lane = os.path.join(WORK, "lane_cdx")
+    gem_lane = os.path.join(WORK, "lane_gem")
+    board.shutil.which = lambda name: os.path.join(fake_bin, name) if name in ("codex", "gemini") else real_which(name)
+    board.ask = lambda question: "cdx-ok"
+    yes("dispatch", "--post", "spock", "--ticket", "cdx-ok", "--in", cdx_lane)
+    rec = json.load(open(record_file))
+    check(os.path.realpath(rec["cwd"]) == os.path.realpath(cdx_lane)
+          and git(cdx_lane, "rev-parse", "--abbrev-ref", "HEAD") == "feat/cdx-ok"
+          and "Ticket cdx-ok" in rec["stdin"] and "--sandbox" in rec["argv"] and "workspace-write" in rec["argv"],
+          "stand-in codex ran in isolated --in checkout on ticket branch with order on stdin", str(rec))
+    # Dirty --in checkout is refused
+    no("dispatch into dirty --in checkout", "uncommitted changes",
+       "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--retry", "--in", cdx_lane)
+    # Mark cdx-ok blocked so spock can dispatch gem-chk and test stray-file stall naming
+    yes("report", "cdx-ok", "--as", "spock", "--stall", "--result", "done testing")
+    board.ask = lambda question: "gem-chk"
+    yes("dispatch", "--post", "spock", "--ticket", "gem-chk", "--in", gem_lane)
+    board.shutil.which = real_which
+    board.ask = real_ask
+    t_gem = ticket("gem-chk")
+    check(t_gem["stalls"] == 1 and "core/stray_by_gemini.gd" in t_gem["result"],
+          "post-run stray file outside owned_paths triggers stall and names file", t_gem["result"])
+    yes("report", "gem-chk", "--as", "spock", "--stall", "--result", "done testing")
 
     # --- a run that will not end takes its children with it; a runner that is not there is no stall
     py = sys.executable.replace("\\", "/")

@@ -11,7 +11,7 @@ No two active jobs may meet, and a branch that changes anything else is refused 
 belong to the landing step alone. approve (one id, several ids, or --all) and dispatch ask at the keyboard: no agent
 calls approve. approve keeps a digest of the job's own fields; a ticket changed since then is refused until it is
 approved again, and a ticket changed while it was being read is left alone.
-dispatch starts one job once, claude or a script. It never loops, and nothing may call it on a clock.
+dispatch starts one job once: claude, codex, gemini or a script. It never loops, and nothing may call it on a clock.
 Its check: tools/board_test.py. What is trusted and not proved: who a post says it is with --as, and that the terminal
 approve asks at has a person at it (a program that made a false one could answer).
 """
@@ -33,10 +33,16 @@ POSTS = ("scott", "sulu", "uhura", "spock")
 RUNNERS = ("claude", "gemini", "codex", "script")
 STATUSES = ("parked", "approved", "in_progress", "ready_for_verify", "verified", "landed", "blocked")
 ACTIVE = ("in_progress", "ready_for_verify", "verified")
-READERS = {"codex": "its lane is not open", "gemini": "it scouts and audits"}       # (walaby, 2026-12-27)
+READERS = {}
 JOB = ("id", "title", "spec", "done", "post", "runner", "model", "effort", "tools", "branch", "depends_on", "check_cmd", "owned_paths")
 SHARED = ("DEVLOG.md", "project.godot", "NOW.md")
 GAME_PATHS = ("core", "mods", "art", "project.godot", "launcher", "launcher.json", "export_presets.cfg")
+FORBIDDEN_CONTENT = (
+    "core", "mods/base/maps", "mods/base/scripts", "art/lib",
+    "CLAUDE.md", "NOW.md", "DEVLOG.md", "project.godot",
+    "tools/hooks/pre-push", "tools/prepush_checks.py", "tools/verdicts.py",
+    "tools/check_makers_clean.py", "tools/check_models_built.py",
+)
 
 
 class Refused(Exception):
@@ -131,6 +137,16 @@ def fence(files, t, what):
 
 # --- the tickets
 
+def runner_fence(t):
+    if t["runner"] not in ("codex", "gemini"):
+        return
+    for p in t["owned_paths"]:
+        for f in FORBIDDEN_CONTENT:
+            need(not meet(p, f), "%s cannot own %s (touches %s)" % (t["runner"], p, f))
+        if t["runner"] == "gemini" and meet(p, "**.gd"):
+            need(re.match(r"tools/check_[^/]+\.gd\Z", p.lower()), "gemini cannot own GDScript %s (only tools/check_*.gd)" % p)
+
+
 def sound(t):
     need(re.match(r"[a-z0-9][a-z0-9-]*\Z", t["id"]), "an id is small letters, numbers and dashes")
     need(t["post"] in POSTS and t["runner"] in RUNNERS and t["status"] in STATUSES, "%s: no such post, runner or status" % t["id"])
@@ -140,6 +156,7 @@ def sound(t):
         need(not re.search(r"^[/~]|\\|:|[\[\]{}]|//|(^|/)\.\.?(/|$)", p) and p.strip("/ ") == p.rstrip("/"), "not a path from the project's root: %s" % p)
         for s in SHARED:
             need(not meet(p, s), "%s takes in %s, which only the landing step writes" % (p, s))
+    runner_fence(t)
 
 
 def sync():
@@ -486,12 +503,18 @@ def runner_line(t):
     if t["runner"] == "script":
         need(t["tools"], "a script ticket's tools are its command line")
         return shlex.split(t["tools"]), ""
-    # (claude reads its order from its input: on Windows a .cmd would cut it at the first line and read its signs as commands)
+    # (runners read their order from standard input: avoids shell quoting and Windows .cmd truncation)
     for f in ("model", "effort", "tools"):
         need(re.match(r"[\w .,:*()/\[\]-]*\Z", t[f]) and not t[f].startswith("-"), "%s: %s has signs a command line cannot carry" % (t["id"], f))
     order = ("Ticket %(id)s: %(title)s\n\n%(spec)s\n\nDone means: %(done)s\nIts check: %(check_cmd)s\nBranch: %(branch)s, from origin/main. " % t
              + "Change only: %s. Read CLAUDE.md first. Push the branch, never main.\n" % ", ".join(t["owned_paths"])
              + "At the end run: python3 tools/board.py report %(id)s --as %(post)s --done --result \"...\" (or --stall, with the reason)." % t)
+    if t["runner"] == "codex":
+        return (["codex", "exec", "--sandbox", "workspace-write"]
+                + (["-m", t["model"]] if t["model"] else []) + ["-"]), order
+    if t["runner"] == "gemini":
+        return (["gemini", "-p", "", "--approval-mode", "auto_edit"]
+                + (["-m", t["model"]] if t["model"] else [])), order
     return (["claude", "-p"] + (["--model", t["model"]] if t["model"] else []) + (["--effort", t["effort"]] if t["effort"] else [])
             + (["--allowedTools", t["tools"]] if t["tools"] else [])), order
 
@@ -509,9 +532,9 @@ def end_all(p):
     p.wait()
 
 
-def run_once(line, order, seconds):
+def run_once(line, order, seconds, cwd=None):
     """How it ended: its exit code, or None when the time ran out."""
-    p = subprocess.Popen(line, cwd=ROOT, stdin=subprocess.PIPE, start_new_session=os.name != "nt")
+    p = subprocess.Popen(line, cwd=cwd or ROOT, stdin=subprocess.PIPE, start_new_session=os.name != "nt")
     try:
         p.communicate(order.encode("utf-8"), timeout=seconds)
         return p.returncode
@@ -521,14 +544,70 @@ def run_once(line, order, seconds):
         end_all(p)
 
 
+def prepare_lane(t, where):
+    """Ensure an isolated, clean checkout on the ticket's branch (never ROOT itself)."""
+    where = os.path.abspath(where)
+    need(os.path.realpath(where) != os.path.realpath(ROOT), "dispatch refuses the project's main folder: use --in <folder>")
+    if not os.path.exists(where):
+        os.makedirs(os.path.dirname(where), exist_ok=True)
+        r = subprocess.run(["git", "clone", "--shared", "--no-checkout", ROOT, where], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        need(r.returncode == 0, "git clone failed: %s" % r.stderr.decode("utf-8", "replace").strip()[-300:])
+        origin_url = git(ROOT, "remote", "get-url", "origin", ask=True)
+        if origin_url:
+            git(where, "remote", "set-url", "origin", origin_url)
+    top = git(where, "rev-parse", "--show-toplevel", ask=True)
+    need(top and os.path.realpath(top) == os.path.realpath(where), "%s is not a clean git checkout" % where)
+    need(not git(where, "status", "--porcelain"), "%s has uncommitted changes; clean it first" % where)
+    if rev(where, "HEAD"):
+        ahead = git(where, "rev-list", "--count", "HEAD", "--not", "--remotes=origin", ask=True)
+        need(ahead in (None, "0"), "%s has %s unpushed commits; push or clean it first" % (where, ahead))
+    git(where, "fetch", "-q", "origin")
+    remote_br = rev(where, "refs/remotes/origin/" + t["branch"])
+    start = remote_br if remote_br else "origin/main"
+    git(where, "checkout", "-q", "-B", t["branch"], start)
+    return where
+
+
+def lane_strays(t, where):
+    """Files touched in the worker checkout (uncommitted or committed since origin/main) outside owned_paths."""
+    touched = set()
+    r = subprocess.run(["git", "-C", where, "status", "--porcelain", "-uall", "-z"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if r.returncode == 0:
+        parts = r.stdout.decode("utf-8", "backslashreplace").split("\0")
+        i = 0
+        while i < len(parts):
+            entry = parts[i]
+            if len(entry) > 3:
+                code, path = entry[:2], entry[3:]
+                touched.add(path)
+                if "R" in code or "C" in code:
+                    i += 1
+                    if i < len(parts) and parts[i]:
+                        touched.add(parts[i])
+            i += 1
+    base = git(where, "merge-base", "origin/main", "HEAD", ask=True)
+    if base:
+        r2 = subprocess.run(["git", "-C", where, "diff", "--name-only", "--no-renames", "-z", base, "HEAD"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if r2.returncode == 0:
+            for f in r2.stdout.decode("utf-8", "backslashreplace").split("\0"):
+                if f:
+                    touched.add(f)
+    return outside(sorted(touched), t["owned_paths"])
+
+
 def do_dispatch(a):
     t = find(a.ticket) if a.ticket else next_of(a.post)
     need(t["post"] == a.post, "%s is %s's" % (t["id"], t["post"]))
     need(t["status"] in ("approved", "in_progress"), "%s is %s" % (t["id"], t["status"]))
     need(t["status"] == "approved" or a.retry, "%s is in progress already: somebody may be running it. --retry starts it again" % t["id"])
     may_start(t)
+    runner_fence(t)
+    need_lane = t["runner"] in ("codex", "gemini") or bool(a.in_dir)
+    lane_target = os.path.abspath(a.in_dir) if a.in_dir else (os.path.join(ROOT, ".test", "lane_" + t["runner"]) if need_lane else ROOT)
+    if need_lane:
+        need(os.path.realpath(lane_target) != os.path.realpath(ROOT), "dispatch refuses the project's main folder: use --in <folder>")
     line, order = runner_line(t)
-    print(shown("%s would run: %s" % (t["id"], " ".join(shlex.quote(p) for p in line))))
+    print(shown("%s would run%s: %s" % (t["id"], (" in %s" % lane_target) if need_lane else "", " ".join(shlex.quote(p) for p in line))))
     for part in order.split("\n"):
         print(shown("    | " + part))
     if a.dry_run:
@@ -536,6 +615,7 @@ def do_dispatch(a):
     program = shutil.which(line[0])
     need(program, "%s is not found on this machine" % line[0])
     need(ask("To start it once, type its id:") == t["id"], "%s is not started" % t["id"])
+    run_cwd = prepare_lane(t, lane_target) if need_lane else ROOT
     if t["status"] == "approved":
         t["status"] = "in_progress"
         save(t, "claimed by %s, dispatched" % a.post)
@@ -544,12 +624,18 @@ def do_dispatch(a):
         save(t, "dispatched again, retry %d" % t["dispatch_run"])
     before = (t["status"], t["stalls"], t["result"])
     try:
-        code = run_once([program] + line[1:], order, a.minutes * 60)
+        code = run_once([program] + line[1:], order, a.minutes * 60, cwd=run_cwd)
         how = "out of time" if code is None else "exit %d" % code
     except OSError as e:
         code, how = 1, type(e).__name__
     sync()
     t = find(t["id"])
+    if need_lane:
+        strays = lane_strays(t, run_cwd)
+        if strays:
+            t["result"] = "%s changed files outside its own: %s" % (t["runner"], ", ".join(strays[:8]))
+            stalled(t)
+            return
     if (t["status"], t["stalls"], t["result"]) != before:
         return                               # (it reported for itself)
     t["result"] = "%s ended without a report: %s" % (t["runner"], how)
@@ -591,6 +677,7 @@ def main(argv):
     c["dispatch"].add_argument("--ticket", default="")
     c["dispatch"].add_argument("--dry-run", action="store_true")
     c["dispatch"].add_argument("--retry", action="store_true", help="start again a job that is in progress")
+    c["dispatch"].add_argument("--in", dest="in_dir", default="", help="isolated clean checkout folder for the run")
     c["verify"].add_argument("--force", action="store_true", help="verify on an empty result, or one that says FAIL")
     c["dispatch"].add_argument("--minutes", type=float, default=60.0)
     a = p.parse_args(argv)
