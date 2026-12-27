@@ -1,6 +1,6 @@
 # Who is doing what, now
 
-Toward the **January 1st playable release**. The game on main is version `0.1.1059` (Iteration 1194); later commits change only notes. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
+Toward the **January 1st playable release**. The game on main is version `0.1.1060` (Iteration 1195); later commits change only notes. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
 
 ## Standing orders (January 1st Release Sprint)
 
@@ -27,23 +27,23 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 **Mr. Sulu (Paul), in order.** No test runs while walaby is playing on that machine.
 1. `unpushed/paul/land/812-814` (`0c4041c9b`): the makers check's 9 faults mended, the load check, each build's checks, Direct3D 12 pictures. Done: on main, or parked after two stalls.
 2. `port/oxgate-sightlines-and-drives` (`f981edf42`): it clashes with job 1 in `oxgate_strip_3w` only. Checks: load, `oxgate_streets`, `oxgate_sightlines`, pictures at 23:00.
-3. `fix/start-menu` (`ce16cd857`): one Windows picture, `--title=desktop --map=base:region`. Its other checks passed on the Mac.
+3. The Start menu: on main (Iteration 1194). Next in its place, on walaby's yes (2026-12-27): `mark/bridge-guest-peds` (`f9c72db69`) put on main, and `bridgewalk` with a guest on Windows. Mr. Scott lands it if that run passes.
 4. `pc/sedan-painted` (`d876686c3`), its last two commits: its checks run again, since no record of them exists.
 5. `tools/build.ps1`, checklist item 3 below. Once multiplayer is on main: `tools/build.ps1` whole, then `tools/pack.ps1 -Zip` started cold.
 
 **Mr. Scott (Sherry), in order.**
-1. `save/1227/mp-knocked-sign` (`7d88a85bd`): the furniture check holds a knocked sign to the sign it came from. Checks: load, knock, twocopy, and its made fault `twin`.
-2. `land/mp-1227` (`bee938b51`): mend what the two-copy test fails, then load, knock, twocopy, worldkeeps, takecar. The Gully's seat fix goes with it: only `mods/base/scripts/gullys_meal.gd` from `pc/save-uncommitted-20261227`, never that branch whole.
-3. Checklist items 2 and 4 below: the ground under two drives, and the five missing Oxgate checks.
+1. Multiplayer with the knocked sign: on main (Iteration 1195, `land/mp-1227` and `save/1227/mp-knocked-sign`). The Gully's seat fix is not in it: no check with a guest covers it yet.
+2. `mark/bridge-guest-peds`, once Mr. Sulu's Windows run passes.
+3. Checklist item 4 below: the five missing Oxgate checks. (Item 2 needs nothing of its own: the ground under both drives is there, the check looked before the next square was built, and Mr. Sulu's job 2 mends it.)
 
 **Lt. Uhura (Mark), in order.** The branch count is done.
-1. `bridgewalk` five times in a row on `mark/bridge-guest-peds` (`f9c72db69`), every result kept. The host sees this fault too, not only a guest.
+1. `bridgewalk` on `mark/bridge-guest-peds`: done, five of five.
 2. On `land/mp-1227`: the rows for `tools/rejoin.gd` and `tools/oxgate_guest_walk.gd` in `docs/testing_catalog.md`, each with its made faults. A red is reported with its line, not rerun until green.
 3. Once multiplayer is on main: the two-machine smoke test with Mr. Sulu, checklist item 5.
 
 **Phase 1B, only after all of 1A is on main, and never delaying January 1:** `port/terrain-map-edge-fix` (`57250773a`: the false sea along the map's dry edges); `port/sw-boat-launches` (`d9cb9c5ac`), with its gate file split out; Oxgate's empty squares and seven unplaced buildings, made again on today's main.
 
-**Finished or begun, but not in this order; they wait for walaby's word:** landing `mark/bridge-guest-peds`; `fix/launcher-says` (`884e9ebf2`; `tools/build_launcher.ps1` has to be run too, since the `.exe` still holds the old script); `land/native-3d`; `codex/audit-02` (on Paul alone).
+**Finished or begun, but not in this order; they wait for walaby's word:** `fix/launcher-says` (`884e9ebf2`; `tools/build_launcher.ps1` has to be run too, since the `.exe` still holds the old script); `land/native-3d`; `codex/audit-02` (on Paul alone).
 
 **Everything else is shelved until after January 1.** Shelved is not deleted. `docs/org/unlanded_work.md` has all three machines' counts.
 

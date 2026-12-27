@@ -91690,6 +91690,56 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** The icons on the desktop now say again what the menu says; whether they stay is walaby's choice (item 635). The people and the buildings behind the menu are the old ones: next.
 
+## Iteration 1195 (2026-12-27 15:11): multiplayer for January 1: a host that stutters no longer pulls a guest's car, cargo or radio out of step, and a guest who drops out comes back as themselves
+
+*Written by Claude, on the Mac.*
+
+**What changed, for a player.**
+- A host that stands still for a moment no longer costs a guest anything. It uses a guest's driving controls one to a step and in order, so the guest's car is not dragged back half a metre; what a guest was carrying lands where they let go of it; their radio stays in time with everybody's. A guest whose own computer stutters again and again while driving drifts about half as far as before, which is better and not solved (below).
+- A guest whose game or network dies lets go of the wheel after 1.5 s. Their car used to drive on with the last throttle pressed until the link was given up, 5 to 30 s later.
+- They come back as themselves. A player who was back before the host had given up the old link was a visitor, with no record, for the rest of the evening. The host now asks the old link whether anybody is there.
+- Nothing of a player who has left is kept under their number (health, hits, asks, a thrown thing, a bumped car, the controls of a car they drove).
+- A guest's body is moved to where they come back before the game says so, so a blast at the place they died no longer hurts them (OC-058).
+
+**What changed in the checks.**
+- The two-copy test (`tools/test.ps1`) waits for what each copy says, not for a time counted from its start. On main it stopped the host before the host had judged anything, on this Mac, so its own checks had not been heard there.
+- **The furniture check changed.** A knocked street sign's loose copy (`core/knock.gd`) was judged as furniture and failed for standing 0.20 m into the ground, as a sign post does. Looser: it need not stand on its own zero. Stricter: it must have the model and the weight of the sign it came from, and no room may name one. `--knock-break=twin` makes it twice as heavy and must FAIL.
+- **The bot's crime comes after its drive.** The police it called were on their way while it drove, and took it out of the car before the handbrake was judged, in one run of three (and on main). The police rule is off from the guest's coming until it picks up the crate. As strict as before: they must still catch it.
+- **A car's burst is counted for that car.** The check counted every car that burst in the city. Any other is now named in the printed line, with its place and time; there was none in these runs, and what the second one was in the morning's run is not known.
+- New: `tools/rejoin.gd`, a guest leaving in the middle of 13 things and coming back, and `tools/oxgate_guest_walk.gd`, Oxgate on a guest's screen (`docs/testing_catalog.md`).
+
+- Every run below was on the Mac, with two or more copies on the one machine. "Made to stand still" is `--stall-when` and `--stall-every` (`docs/testing_catalog.md`, "What a busy machine did"), each with its old fault put back beside it.
+
+**Version.** 0.1.1060
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f15741e9ca)
+- The two-copy test, whole: RESULT: PASS (run 71880710ce, on main 156f5a650)
+- The same with a loose sign made twice as heavy as its original: RESULT: FAIL (run 33e7ae4236, made fault --knock-break=twin)
+- Dropping out while driving, riding, in a boat, in a helicopter, carrying a crate and carrying a body, and coming back: REJOIN: PASS (107 verdicts) (run f81532eef2, on main 156f5a650) Its first run found seven faults of one kind, a vehicle that kept the number of a guest who had left it (`_waiting_of`); mended, and run again whole.
+- The other seven ways of dropping out: REJOIN: PASS (97 verdicts) (run 78828ffe7d, on main 156f5a650)
+- Taking a car the game drives: TAKECAR: PASS (run fe1537951b, on main 156f5a650)
+- A car alight: CARFIRE: PASS (run 2ac5c36340, on main 156f5a650)
+- The world kept and opened again, with a guest: WORLDKEEPS: PASS (exits: save 0, host 0, guest 0) (run 81f5e3e3fc, on main 156f5a650)
+- A guest's radio: HOST: the last guest left; quitting (--host-until-alone): PASS (run 4e42d65804, on main f42aeb3f8)
+- Skateboards, host and guest: SKATENET: PASS (run 613d71952c, on main f42aeb3f8)
+- Street things knocked down: KNOCK: PASS (run 835c18178a, on main 156f5a650) Not a steady check: step K2 failed 3 of the 12 runs on record before this one, two of them before this work (d8e9f513e2, f7f6549cb6). A car at 2 m/s is stopped by a sign and the sign stands, as they should, and the game is not always told of the touch. Counted on main with a throwaway probe: unheard 4 times of 12 at 2.0 m/s, and never in 32 at 3.6 to 8.0 m/s, where every sign fell.
+- Made to stand still: the host stops as a guest picks a thing up, 1.7 s: RESULT: PASS (run 9ae35d8fa1, on main f42aeb3f8) The host leaving the thing where it was picked up: RESULT: FAIL (run 07de175597, the carry lines) The guest giving up on a silent host: RESULT: FAIL (run d20d4e3e47, the carry lines)
+- Made to stand still: the host stops as a guest drives: RESULT: PASS (run d848c41653, on main f42aeb3f8) Only the newest controls used, as before: RESULT: FAIL (run 7dc0d3bb29, the guest's own car, 1.44 m apart, and no other line)
+- Made to stand still: the host stops 9 s as the guest joins: RESULT: PASS (run 7e7fe60452, on main f42aeb3f8) The bot not waiting for it: RESULT: FAIL (run e02de76eab, five lines, the carry among them)
+- Made to stand still: the host stops 4 s as a guest picks a thing up: RESULT: FAIL (run cdf53a6030, on main f42aeb3f8). Red, and landed all the same: the carry lines are ok; the climb, guard, swim and crouch lines fail because the host was standing still while they were shown to it. The unmoved copy taken for the truth: RESULT: FAIL (run e225fb9fa8, the thing ends 3.18 m off)
+- Made to stand still: the guest stops 0.4 s of every 0.7 s: RESULT: FAIL (run 5fba654ae6, on main f42aeb3f8). Red, and landed all the same: the radio line is ok, at most 1.7 ms out; the car, launcher, crouch and respawn lines fail because the guest stands still more than half the time. The late word believed: RESULT: FAIL (run 458870f4dc, the radio line, 418 ms out)
+- Made to stand still: the guest stops 110 ms of every 710: RESULT: FAIL (run c92a46cffe, on main f42aeb3f8). Red, and landed all the same: the car line is ok, 0.47 m apart; the launcher's burst is seen late. **The old fault is not caught by the car line at this length on this Mac**: RESULT: FAIL (run 1e5c0ca5da, the launcher line alone; the car line says ok, 0.37 m)
+- Made to stand still: the guest stops 125 ms of every 725: RESULT: FAIL (run df5836035a, on main f42aeb3f8). Red, and landed all the same: the car is 0.68 m apart at worst, and the check allows 0.5 m. The old fault: RESULT: FAIL (run 2e4e03beef, 1.20 m apart, and 54 of 102 answers matched where the mend matches 88 of 96)
+
+**Not verified.**
+- That a guest whose own machine stutters again and again stays within the car check's half metre. At 110 ms it does, and so does the old way; at 125 ms neither does, and the mend is off by about half as much.
+- On Windows, and between two machines: the smoke test in the January 1 checklist, next.
+- `tools/oxgate_guest_walk.gd` and the made faults of `tools/rejoin.gd` on this commit. The second Mac runs both.
+- By two people playing.
+
+**Backlog.** A guest's car on a machine that stutters: find a stop at which the check tells the mend from the old way, then close the rest of the distance. K2: hear a slow touch, or ask the check only what a player could notice. `police.gd` still keeps a leaver's number in four tables ("REJOIN known"). The Gully's seat fix waits for a check with a guest in it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

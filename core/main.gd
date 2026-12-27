@@ -8,6 +8,7 @@ const Player := preload("res://core/player.gd")
 const FadeIn := preload("res://core/fade_in.gd")
 const Prop := preload("res://core/prop.gd")
 const Knock := preload("res://core/knock.gd")
+const Kinds := preload("res://core/kinds.gd")
 const Vehicle := preload("res://core/vehicle.gd")
 const Npc := preload("res://core/npc.gd")
 const MapBuilder := preload("res://core/map_builder.gd")
@@ -110,6 +111,7 @@ var person_card: PersonCard      # who somebody is, while a button is held; see 
 var _last_shot_felt: Dictionary = {}   # the test's own: the last hurt the host's player was told a source for (a bleed after a shot is told none, and comes after it)
 var _host_hurts: Array = []      # the test's own: hurts to the host's player, kept to print when no check is counting frames
 var _car_bursts: Array = []        # ...and every burst that no weapon made (a car's)
+var _cars_burst: Array = []        # ...and every "vehicle_exploded" event: which car, where, by whom and when
 var _shell_bursts: Array = []      # two-copy test: every burst a weapon made (the "explosion" event's own words)
 var hurt_view: HurtView          # what being hurt looks and sounds like to the one hurt; see core/hurt_view.gd
 var world: Node3D
@@ -128,7 +130,8 @@ var address: LineEdit
 var port_box: SpinBox
 var in_game := false
 var run_bot := false
-var autotest_done := false     # the host's scripted test has done its last step (see _dump_later)
+var autotest_met := false      # the host's scripted test has its guest, or none was to be waited for (--await-guest)
+var autotest_done := false     # ...and has done its last step (see _dump_later)
 var _dumped := false
 var start_mode := "base:sandbox"
 
@@ -504,6 +507,8 @@ func _ready() -> void:
 			Rules.set_value(arg.get_slice("=", 1), float(arg.get_slice("=", 2)))
 		elif arg.begins_with("--world-drop="):     # (tools/world_keeps.py's made fault: a part of the world not written)
 			keep_drop = arg.get_slice("=", 1)
+		elif arg.begins_with("--slow-start="):     # testing: this copy takes this many ms longer to load (a slow machine's; tools/test.ps1 must not mind)
+			OS.delay_msec(int(arg.get_slice("=", 1)))
 		elif arg.begins_with("--seed="):     # --seed=N: a new world's weather seed (a test's; a kept world keeps its own)
 			seed_arg = maxi(int(arg.get_slice("=", 1)), 0)
 		elif arg.begins_with("--weather="):  # --weather=storm stands that state (rule "Weather: hold"), as --time= stands an hour
@@ -2060,6 +2065,10 @@ func _ready() -> void:
 			var churn_tool: Node = load("res://tools/churn.gd").new()
 			add_child(churn_tool)
 			churn_tool.run(self)
+		elif arg == "--rejoin":          # check: a guest drops out in the middle of something and comes back, the host with guests it starts itself (tools/rejoin.gd), then quit
+			var rejoin_tool: Node = load("res://tools/rejoin.gd").new()
+			add_child(rejoin_tool)
+			rejoin_tool.run(self)
 		elif arg == "--world":           # check, both halves (host and guest): the world file and the player's mark (tools/world.gd; core/world_save.gd)
 			var world_tool: Node = load("res://tools/world.gd").new()
 			add_child(world_tool)
@@ -2374,6 +2383,7 @@ func _host() -> void:
 	Modes.start(start_mode)
 	_enter_game()
 	city.refresh()      # the host brings the nearby blocks to life
+	print("HOSTING on port %d, %.1f s after the start" % [_port(), Time.get_ticks_msec() / 1000.0])      # (tools/test.ps1 starts its guest on this line)
 
 
 ## Single player (the title's first button, --solo): the host's start with no network, so
@@ -2431,6 +2441,10 @@ func _on_peer_disconnected(id: int) -> void:
 	if p and not Net.hole("keep"):          # (tools/churn.gd --churn-break=keep: the leaver's body kept, L and M must FAIL)
 		p.queue_free()
 	_waiting_for_mark.erase(id)
+	if not Net.hole("ids"):          # (one entry for each thing they ever asked for; tools/rejoin.gd K)
+		for asked in _guest_asks.keys():
+			if str(asked).begins_with("%d:" % id):
+				_guest_asks.erase(asked)
 	world_save.left(id)
 	_spawned_left(id)
 	city.note_guest_left()          # (item 495: the squares only its disc built go, not kept in the margin)
@@ -2444,6 +2458,10 @@ func _on_peer_disconnected(id: int) -> void:
 			if e.driver_id == id:
 				e.clear_driver()
 			e.drop_rider(id)              # (a passenger seat)
+		if e is Prop and e.last_holder == id and not Net.hole("ids"):      # (what they threw is nobody's now: Prop.culprit; tools/rejoin.gd K)
+			e.last_holder = 0
+		elif e is Vehicle and e._bumped_by == id and not Net.hole("ids"):      # (nor is the harm of a car they ran into)
+			e._bumped_by = 0
 	# A host that only serves a guest's test (sweep.json playinfo_guest, item 408) ends when its last guest has gone.
 	if "--host-until-alone" in OS.get_cmdline_user_args() and Array(multiplayer.get_peers()).filter(func(p: int) -> bool: return p != id).is_empty():
 		print("HOST: the last guest left; quitting (--host-until-alone)")
@@ -3391,6 +3409,7 @@ func _autotest() -> void:
 	if not multiplayer.is_server():
 		return
 	local_player().pitch = 0.37       # looking up a little: the guest must see this (the SYNC aim line)
+	Net.share("test_radio_zero", radio.now() - Time.get_unix_time_from_system())      # (both copies are on one machine, so the guest's bot can hold its radio clock against the host's by the machine's own)
 	Hooks.on("hurt_felt", func(info): if info.get("known", false): _last_shot_felt = info)
 	Hooks.on("player_stance", func(info):
 		var who: Node = players.get_node_or_null(str(info.id))
@@ -3415,6 +3434,7 @@ func _autotest() -> void:
 		if int(info.get("by", 0)) != 1 and bot != null and crate != null and crate.get("def_id") == "base:crate" and not combat_test.has("witness") \
 				and Vector2(crate.global_position.x - 18.0, crate.global_position.z + 8.0).length() < 4.0:
 			var spot: Vector3 = ground(bot.global_position + Vector3(4.0, 0.0, 1.5))
+			Rules.set_value("base:police", 1)      # (off since the guest came: its drive is over now, so nobody is taken out of a car in the middle of it)
 			combat_test["witness"] = spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), spot), "path": [spot], "transient": true, "armed": false}))
 	Hooks.on("vehicle_entered", func(info):
 		if info.driver != 1:
@@ -3463,14 +3483,15 @@ func _autotest() -> void:
 	print("AUTOTEST car at ", car.position, " speed ", car.linear_velocity.length())
 	car.in_throttle = 0.0
 	car.in_brake = 1.0
-	Rules.set_value("base:time_of_day", 20.5)
-	Modes.start("base:tag")
 	# Streaming: send the host's player to a far block and back, twice. (A player moved in one
 	# go has the blocks round them built at once, not a piece at a time, so each of these is a
 	# long frame: about 0.3 s for three blocks. The note is for tools/stalls.gd.)
 	var me := local_player()
 	var far := Vector2i(2, 2)
 	var home := me.position
+	while not combat_test.has("put_out"):      # (_take_car_test watches the driver it threw out get up and run: with nobody near, the base mod takes them away)
+		await get_tree().physics_frame
+	city.extra_anchors = [home]      # (the middle of town stays awake: the cars and people of the rest of this test are there, and whether a guest had come in time to keep it so was chance)
 	me.position = city.origin(far) + Vector3(0, 1, 0)
 	stall_note("the test's own doing: it moved the host's player to a far block or back")
 	city.refresh()
@@ -3502,7 +3523,7 @@ func _autotest() -> void:
 			break
 	if arrival["cell"] != null:
 		var arr_to: Vector2i = arrival["cell"]
-		city.extra_anchors = [city.origin(arr_to)]
+		city.extra_anchors = [city.origin(arr_to), home]
 		city.refresh(false, false)
 		arrival["at_once"] = city.is_loaded(arr_to)
 		var arr_began := Time.get_ticks_usec()
@@ -3514,9 +3535,24 @@ func _autotest() -> void:
 			arr_last = arr_now
 		if city.is_loaded(arr_to) and city.is_live(arr_to):
 			arrival["ready_s"] = (Time.get_ticks_usec() - arr_began) / 1000000.0
-		city.extra_anchors = []
+	city.extra_anchors = []
 	stream_test["arrival"] = arrival
 	print("AUTOTEST streaming ", stream_test, " ", city.stats)
+	# With a guest coming (tools/test.ps1), the rest is for two: what the guest's bot does and what is
+	# done here answer each other, so it waits for the guest, not for how long a machine takes to load
+	# one. (Here, after the moves above: each stops this copy for a third of a second or more, and with
+	# a guest that loaded quickly they fell in the middle of its carrying and driving.)
+	if "--await-guest" in OS.get_cmdline_user_args():
+		while players.get_child_count() < 2:
+			await get_tree().physics_frame
+		print("AUTOTEST the guest came at %.1f s" % (Time.get_ticks_msec() / 1000.0))
+		Rules.set_value("base:police", 0)  # (until its bot picks up the crate for its crime: the "witness", above)
+		Net.share("test_met", true)        # (its bot begins on this)
+		await get_tree().create_timer(3.0).timeout
+	Net.share("test_met", true)
+	autotest_met = true
+	Rules.set_value("base:time_of_day", 20.5)
+	Modes.start("base:tag")
 	# Ambient life: switch it on for a few seconds, then off again so nothing is moving at the end.
 	await get_tree().create_timer(6.0).timeout
 	Rules.set_value("base:pedestrians", 4)
@@ -3681,7 +3717,7 @@ func _autotest() -> void:
 		if int(info.get("id", 0)) == 1:
 			_host_hurts.append("%.1f by %d at %.2f s, health now %.1f" % [float(info.get("amount", 0.0)), int(info.get("by", 0)), Time.get_ticks_msec() / 1000.0, float(info.get("health", 0.0))]))
 	var waited := 0.0
-	while combat.health_of(1) > 70.0 and waited < 12.0:
+	while combat.health_of(1) > 70.0 and waited < 45.0:      # (the bot shoots when the police have finished with it, and they are called after its drive)
 		await get_tree().create_timer(0.2).timeout
 		waited += 0.2
 	combat_test["host_health_after_two_shots"] = combat.health_of(1)
@@ -3691,7 +3727,7 @@ func _autotest() -> void:
 	print("AUTOTEST shots landed at ", Time.get_ticks_msec() / 1000.0, " s")
 	_fire_test_alongside()         # not awaited, for the same reason; it starts here because the guest's launcher check is over by now
 	# Dying wipes a player's heat, so let the police finish catching the bot first.
-	while int(Hooks.counts.get("player_busted", 0)) < 1 and waited < 14.0:
+	while int(Hooks.counts.get("player_busted", 0)) < 1 and waited < 47.0:
 		await get_tree().create_timer(0.2).timeout
 		waited += 0.2
 	print("AUTOTEST bust seen at ", Time.get_ticks_msec() / 1000.0, " s")
@@ -4032,7 +4068,9 @@ func _dump_later(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 	if multiplayer.is_server() and "--autotest" in OS.get_cmdline_user_args():
 		var waited := 0.0
-		while not autotest_done and waited < 25.0:
+		while not autotest_met:
+			await get_tree().create_timer(0.25).timeout
+		while not autotest_done and waited < 60.0:
 			await get_tree().create_timer(0.25).timeout
 			waited += 0.25
 		await get_tree().create_timer(1.0).timeout
@@ -4673,6 +4711,9 @@ func _aircraft_seen() -> String:
 ## beside the driver's door, the same person as was seen at the wheel, go down limp, get
 ## up and run. The guest must see the same person (the SYNC put out line).
 func _take_car_test() -> void:
+	Hooks.on("vehicle_exploded", func(info):
+		var burst: Node3D = info.vehicle
+		_cars_burst.append({"id": burst.get_instance_id(), "what": "%s %s" % [burst.name, burst.get("def_id")], "at": burst.global_position.snappedf(0.1), "by": int(info.get("by", 0)), "driver": burst.driver_id, "autopilot": burst.autopilot, "s": snappedf(Time.get_ticks_msec() / 1000.0, 0.1)}))
 	Hooks.on("explosion", func(info):
 		if str(info.get("weapon", "")) != "":          # (a car that bursts names no weapon)
 			_shell_bursts.append(info)
@@ -4732,7 +4773,8 @@ func _fire_test_alongside() -> void:
 	var took := (Time.get_ticks_msec() - began) / 1000.0
 	await get_tree().create_timer(0.5).timeout
 	combat_test["car_fire"] = {"lit": lit, "took": snappedf(took, 0.01), "time": float(burner.burn.get("time", 6.0)), "fire": burner.fire,
-		"bursts": _car_bursts.filter(func(b): return b["at"].distance_to(burner.global_position) < 6.0).size(), "others": _car_bursts.size(), "lost": parts_before - (burner.figure.parts.size() if burner.figure else 0), "event": int(Hooks.counts.get("vehicle_exploded", 0))}
+		"bursts": _car_bursts.filter(func(b): return b["at"].distance_to(burner.global_position) < 6.0).size(), "others": _car_bursts.size(), "lost": parts_before - (burner.figure.parts.size() if burner.figure else 0), "event": _cars_burst.filter(func(b): return b["id"] == burner.get_instance_id()).size(),
+		"other_cars": _cars_burst.filter(func(b): return b["id"] != burner.get_instance_id())}      # (another car's burst is its own affair, and said, not counted as this one's)
 
 
 func _watch_put_out(info: Dictionary) -> void:
@@ -5209,8 +5251,8 @@ func _checks() -> void:
 			inner["buildings"], inner["walls"], inner["doors"], "yes" if inner["turned"] else "NO", inner["lamps"], inner["hung"], "" if inner["wrong"].is_empty() else "; wrong: " + "; ".join(inner["wrong"].slice(0, 5))],
 		inner["wrong"].is_empty() and inner["buildings"] >= 1 and inner["walls"] >= 3 and inner["doors"] >= 2 and inner["turned"] and inner["lamps"] == 3 and absf(inner["hung"] - 1.5) < 0.01)
 	var furn := _furniture_checks()
-	_check("rooms are furnished: %d things have models of their own (%s); each model stands on its own zero and is the size its file says, and a live one is solid as one box round its middle (%d looked at); in the map's blocks %d rooms hold %d modelled things of %d kinds, every one stood on its floor%s" % [
-			furn["models"], ", ".join(furn["names"]), furn["live"], furn["rooms"], furn["things"], furn["kinds"].size(), "" if furn["wrong"].is_empty() else "; wrong: " + "; ".join(furn["wrong"].slice(0, 6))],
+	_check("rooms are furnished: %d things have models of their own (%s); each model stands on its own zero and is the size its file says, and a live one is solid as one box round its middle (%d looked at); %d more are knocked street things, each with its street thing's model and weight; in the map's blocks %d rooms hold %d modelled things of %d kinds, every one stood on its floor%s" % [
+			furn["models"], ", ".join(furn["names"]), furn["live"], furn["twins"], furn["rooms"], furn["things"], furn["kinds"].size(), "" if furn["wrong"].is_empty() else "; wrong: " + "; ".join(furn["wrong"].slice(0, 6))],
 		furn["wrong"].is_empty() and furn["models"] >= 12 and furn["rooms"] >= 15 and furn["things"] >= 150 and furn["kinds"].size() >= 12 and furn["live"] >= 1)
 	var at: Dictionary = aircraft_test
 	var built: Dictionary = at.get("built", {})
@@ -5871,8 +5913,12 @@ func _building_detail() -> Dictionary:
 ## its own zero and is as big as its file says; a live one is solid as one box round its
 ## middle, with the model hung on that middle; and in every block of the map each modelled
 ## thing in a room is stood on the floor (its middle half its own height up), not in it or over it.
+## A knocked street thing's loose twin (core/knock.gd) is made at run time and has no file to agree
+## with: its model is the street one, planted as that is (a sign's post goes into the ground). It is
+## held to the thing it was made from instead (the same model and weight), is not counted among the
+## modelled things, and no room may name it.
 func _furniture_checks() -> Dictionary:
-	var out := {"models": 0, "names": [], "wrong": [], "rooms": 0, "things": 0, "kinds": {}, "live": 0}
+	var out := {"models": 0, "names": [], "wrong": [], "rooms": 0, "things": 0, "kinds": {}, "live": 0, "twins": 0}
 	var tall := {}      # prop id -> the height of its model, as the game measures it
 	for id in Mods.defs:
 		var def: Dictionary = Mods.defs[id]
@@ -5884,9 +5930,24 @@ func _furniture_checks() -> Dictionary:
 			continue
 		var box: AABB = Prop._bounds(model)
 		model.free()
+		tall[id] = box.size.y
+		var of := str(def.get("knocked_from", ""))
+		if of != "":
+			out["twins"] += 1
+			var from: Dictionary = Mods.data("street").get(of, {})
+			var named := str(from.get("model", ""))
+			var at_mod := of
+			if named.contains(":"):
+				at_mod = named
+				named = named.get_slice(":", 1)
+			var file: String = Mods.dir_of(at_mod.get_slice(":", 0)).path_join(named)
+			if id != of + Knock.LOOSE or not Knock.kinds().has(of) or not def.get("hidden", false) or from.is_empty() \
+					or str(def["mod_dir"]).path_join(str(def["model"])) != file \
+					or not is_equal_approx(float(def.get("mass", -1.0)), float(Kinds.of("street/" + of).get("mass", -2.0))):
+				out["wrong"].append("%s is not the street thing it was made from (%s)" % [id, of])
+			continue
 		out["models"] += 1
 		out["names"].append(str(id).get_slice(":", 1))
-		tall[id] = box.size.y
 		var says := Prop._v3(def.get("size"), Vector3.ZERO)
 		if absf(box.position.y) > 0.01:
 			out["wrong"].append("%s's model stands %.2f m off its zero" % [id, box.position.y])
@@ -5917,6 +5978,8 @@ func _furniture_checks() -> Dictionary:
 					continue
 				here += 1
 				out["kinds"][id] = true
+				if Mods.defs[id].has("knocked_from"):
+					out["wrong"].append("%s/%s names %s, which is only made when a car knocks one down" % [block_id, b.get("id", "?"), id])
 				var y := float(e["pos"][1])
 				var low: float = y - tall[id] * 0.5
 				if low < -0.001 or (low > 0.03 and y < tall[id] * 0.5 + 0.1):

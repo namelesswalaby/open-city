@@ -18,6 +18,12 @@ extends Node
 ##     LINK throttle down to 14 of 32 at 13.2 s (round trip 46 ms)
 ##     LINK: throttle lowest 14 of 32 (at 13.2 s), round trip 3 ms on average and 46 ms at worst
 ##
+## It can also make a copy stop, so that a fault that needs a busy machine can be had on an idle one
+## (switches of either copy, times in ms; each is said as a STALL line like any other):
+##     --stall-when=EVENT:MS[:AFTER[:NTH]]   when that event (core/hooks.gd) is raised on this copy the
+##                                 first (or NTH) time, or AFTER ms later
+##     --stall-every=GAP:MS        for MS after every GAP of running, from the third second on
+##
 ## From anywhere:  var s = get_tree().current_scene.get_node_or_null("Stalls");  if s: s.note("what just began")
 
 const LONG := 60.0         # milliseconds
@@ -37,6 +43,8 @@ var _trip_n := 0
 var _samples: Array = []        # the lowest throttle in each half second
 var _sample_low := 32
 var _sample_at := 0
+var _every := [0, 0]            # --stall-every: [ms of running, ms stopped]
+var _ran_from := 0
 
 
 func _ready() -> void:
@@ -44,6 +52,21 @@ func _ready() -> void:
 	process_priority = -1000       # first in the frame, so the gap is the whole frame before
 	_start = Time.get_ticks_usec()
 	_last = _start
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--stall-when="):
+			var of: PackedStringArray = arg.trim_prefix("--stall-when=").split(":")
+			var nth := int(of[3]) if of.size() > 3 else 1
+			var heard := [0]
+			Hooks.on(of[0], func(_info):
+				heard[0] += 1
+				if heard[0] == nth:
+					if of.size() > 2 and int(of[2]) > 0:
+						await get_tree().create_timer(int(of[2]) / 1000.0).timeout
+					note("made: %s" % arg)
+					OS.delay_msec(int(of[1])))
+		elif arg.begins_with("--stall-every="):
+			var every: PackedStringArray = arg.trim_prefix("--stall-every=").split(":")
+			_every = [int(every[0]), int(every[1])]
 
 
 ## Something that might take long has just begun or ended; the next long frame names it.
@@ -69,6 +92,10 @@ func _process(_delta: float) -> void:
 		print("STALL %.0f ms at %.1f s; during it: %s%s" % [gap, (now - _start) / 1000000.0, ", ".join(during) if not during.is_empty() else "no events", about])
 	_counts = Hooks.counts.duplicate()
 	_last = now
+	if _every[1] > 0 and now - _start > 3000000 and now - _ran_from > _every[0] * 1000:
+		note("made: --stall-every")
+		OS.delay_msec(_every[1])
+		_ran_from = Time.get_ticks_usec()
 	var link := multiplayer.multiplayer_peer as ENetMultiplayerPeer
 	if _trip_n > 0 and now - _sample_at >= 500000:
 		_samples.append(_sample_low)
