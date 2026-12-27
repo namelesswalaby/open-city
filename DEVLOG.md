@@ -91618,6 +91618,29 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** As Windows 810, and: officers standing close by can get back into a car a player took and left (older code in `police.gd`); it then counts as theirs again and the stand-down clears it.
 
+## Windows 813 (2026-12-26 07:20): district names on the big map no longer sit on each other
+
+*Written by Claude, on the PC. Checked again on today's main and landed by Claude, on the Mac, 2026-12-27.*
+
+**Version.** 0.1.1058.
+
+**What changed.** `core/map_view.gd`: a district's name tries its middle first, then places ever further off, and takes the nearest that covers no name and no mark, or failing that no name. It is still never left off, and takes its middle when there is room nowhere. It lands ahead of Windows 812, which it does not need, and so takes 812's version number.
+
+**Verified.**
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ae15b5c232)
+- No name covers another on the big map: MAPSHOTS: PASS (run c6f4e01338)
+- With names allowed to overlap: MAPSHOTS: FAIL (3) (run 5c0b99dd3e, made fault --mapshots-break=overlap)
+
+**Run on another machine.**
+- The PC, commit 421e3ed4d, run 2131aea2c3: the map's picture check on the labels as they were before found 7 overlapping pairs at the whole map and 2 at city zoom.
+- The PC, commit 421e3ed4d, run 73389b486a: the same check on the new labels found none. The whole map and the city view were looked at there on Direct3D 12 at 1920x1080.
+
+**Not verified.**
+- Where the city's districts crowd together at the whole map, a name can stand well off its own district: the Circle and Statehouse Quarter are pushed south of the ring. No leader line is drawn.
+- Not played by hand. The Direct3D 12 pictures are those of 2026-12-26 and were not taken again.
+
+**Backlog.** As Windows 811, and: Windows 812, once its four buildings nobody pictured are pictured; the core check `land` is red on main (table; fields).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
