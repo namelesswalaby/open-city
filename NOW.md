@@ -1,6 +1,6 @@
 # Who is doing what, now
 
-Toward the **January 1st playable release**. The game on main is version `0.1.1058` (Windows 815); later commits change only notes. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
+Toward the **January 1st playable release**. The game on main is version `0.1.1059` (Iteration 1194); later commits change only notes. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
 
 ## Standing orders (January 1st Release Sprint)
 
@@ -70,11 +70,9 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 Nobody starts these early (walaby's brief, 2026-12-27).
 
 - **Side work:** every `save/1227/*` branch, NW and Tolvermill, the Damhead branches, and the Steam Supporter Pack (`docs/org/ideas.md`).
-- **`tools/board.py`** (Sonnet, medium), about 150 lines: job tickets as six lines of JSON (`id`, `post`, `branch`, `depends_on`, `check_cmd`, `done`) on an orphan branch, `board`, so handoffs make no commits on main and wake no model.
-  - Posts: Claude on Sherry, Paul and Mark; Codex (offline since 2026-12-27); Gemini (reads only); Antigravity.
-  - A ticket stays locked until its `depends_on` commit is an ancestor of `origin/main`. A builder cannot mark its own ticket `verified`. `board.py status` shows what is on `origin/main` apart from branches in flight.
-  - Done: its self-test ends `BOARD: PASS`, and `FAIL` with a made fault.
+- **`tools/board.py`** (Sonnet, medium), about 180 lines: job tickets in a private repository, `open-city-board`, so handoffs make no commits on main and wake no model. The spec is `docs/ideas/post_jan1_specs.md`, section 1. The repository is an empty shell and no post is wired to it.
   - Its first job: sort every unmerged branch (`save/1227/*`, `port/*`, `agy/*`, `damhead/*`). Sorting only: a deletion needs walaby's yes.
+- **A preset character with a week of their own** and **three cheap looks**: sections 2 and 3 of the same page. Saved, not to be built.
 
 ## Queue for the Mac (Claudia), in order
 
