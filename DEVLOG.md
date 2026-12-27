@@ -91662,6 +91662,34 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** As Windows 813, and: `twocopy`'s break against the audit's rule; Windows 812 and 814 are still on their branch.
 
+## Iteration 1194 (2026-12-27 11:52): the title's Start button opens a Start menu
+
+*Written by Claude, on the Mac.*
+
+**What changed.** walaby has asked for a working Start menu more than once. Until now Start wanted a double-click, like an icon, and then opened a plain window of buttons with a task of its own on the bar.
+- One click on Start raises a menu that stands on the taskbar: Single player, Multiplayer, Mod Folder, Radio Guide, AI Court Records, Options, How to play and Shut Down, each with its picture, and the name of the system up the side. A second click, a click anywhere else, Escape or B puts it away. The mouse, the arrow keys and the controller all light one line at a time.
+- What it lists is data: "start_menu" in `mods/base/ui/desktop_icons.json`, explained in `mods/base/ui/README.md`. A line that names nothing the desktop can open is left out with a warning.
+- `--title=desktop` has five more verdicts and got stricter: 15, from 10. The Start window it used to open is gone, so "other shortcuts" counts four and not five, and the menu has its own five. `--title=pad` still walks Start, now as a menu, and asks as well that it is gone after B.
+
+**Version.** 0.1.1059
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3aa48626ae)
+- The desktop by the mouse, with no window: TITLE: PASS (run b6ba73cba7)
+- The same with Start wanting a double-click again, as it was: TITLE: FAIL (2) (run 81801a7d95, made fault --title-break=start)
+- The title by a controller alone: TITLE: PASS (run 5c5a2d0dfb)
+- Single player from the title: TITLE: PASS (run 8532644c97)
+- The desktop by the mouse, in a window with the city behind it: TITLE: PASS (run 06a223c0b4, with --map=base:region --resolution 1600x900)
+- Looked at: the menu in a 1600 by 900 window on the Mac. The first picture showed the name on the side cut off at the strip's edge; it now fits itself to the strip.
+
+**Run on another machine.**
+- The Windows PC, on ce16cd857: the desktop by the mouse in a window at 1920 by 1080 with the city behind it, drawn by Direct3D 12; all 15 verdicts held and it ended with exit code 0 (run 9ed060132d, `--title=desktop --map=base:region`). Its picture is `docs/pictures/iteration1194/start_menu_windows.png`.
+
+**Not verified.**
+- The menu by a player's own hand; every press here was the check's.
+
+**Backlog.** The icons on the desktop now say again what the menu says; whether they stay is walaby's choice (item 635). The people and the buildings behind the menu are the old ones: next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

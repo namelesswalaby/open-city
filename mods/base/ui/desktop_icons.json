@@ -3,6 +3,19 @@
   "single_click": false,
   "taskbar_title": "Open City OS 98",
   "start_label": "Start",
+  "start_menu": [
+    {"id": "solo", "label": "Single player", "icon": "ui/icons/single_player.png"},
+    {"id": "servers", "label": "Multiplayer", "icon": "ui/icons/join_game.png"},
+    "-",
+    {"id": "mods", "label": "Mod Folder", "icon": "ui/icons/mod_folder.png"},
+    {"id": "radio", "label": "Radio Guide", "icon": "ui/icons/radio_guide.png"},
+    {"id": "court", "label": "AI Court Records", "icon": "ui/icons/court_records.png"},
+    "-",
+    {"id": "options", "label": "Options", "icon": "ui/icons/options.png"},
+    {"id": "help", "label": "How to play", "icon": "ui/icons/how_to_play.png"},
+    "-",
+    {"id": "quit", "label": "Shut Down", "icon": "ui/icons/shut_down.png"}
+  ],
   "title_music": {"station": "namelesswalaby:low_light", "file": "idle_process.mp3"},
   "wallpaper_camera": {
     "mode": "dolly",
