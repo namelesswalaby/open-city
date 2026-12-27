@@ -2,7 +2,7 @@ extends "res://tools/boat.gd"
 ## godot --headless --path . tools/river_boats.tscn -- --host --port=24662
 ## Same host and guest controls as the motorboat sweep. The host starts its own local guest.
 ## --break=sink removes lift. --break=guest withholds the guest's throttle.
-const CRAFT := {"base:jon_skiff": "outboard", "base:wood_runabout": "windscreen"}
+const CRAFT := {"base:jon_skiff": "oar_l", "base:wood_runabout": "windscreen"}
 var peer := 0
 var guest_pid := -1
 var deep: Vector3
@@ -57,7 +57,7 @@ func _trials() -> void:
 				port = arg
 		guest_pid = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
 				"res://tools/river_boats.tscn", "--", "--join=127.0.0.1", port])
-		for i in 90:
+		for i in 150:
 			await _wait(0.5)
 			if not multiplayer.get_peers().is_empty():
 				peer = multiplayer.get_peers()[0]
@@ -131,8 +131,6 @@ func _trial(id: String) -> void:
 	var turn := rad_to_deg(forward.angle_to(v.global_basis.z))
 	_say(turn > 20 and v.global_basis.y.y > 0.75, "%s turned %.1f degrees" % [id, turn])
 	me.auto_drive = Vector3.ZERO
-	guest_do.rpc_id(peer, "use", Vector3.ZERO, Vector3.ZERO)
-	await _wait(1.6)
 	await _shoal(v, id, rest)
 	_place(v, deep, -heading, rest)
 	await _wait(1)
@@ -143,6 +141,10 @@ func _trial(id: String) -> void:
 	await _wait(5)
 	_say(tipped < 0.8 and v.global_basis.y.y > 0.98 and absf(v.global_position.y - rest) < 0.1,
 			"%s recovers from roll, up %.2f to %.2f" % [id, tipped, v.global_basis.y.y])
+	# Transfer control at rest, keeping the guest aboard through the roll and the bank.
+	guest_do.rpc_id(peer, "use", Vector3.ZERO, Vector3.ZERO)
+	await _wait(1.6)
+	_say(v.seat_of(peer) < 0 and not guest_seen.get("in_car", true), id + " guest leaves at rest")
 	me.auto_drive = null
 	me._use()
 	await _wait(1.0)
@@ -152,6 +154,10 @@ func _trial(id: String) -> void:
 	await _wait(1.5)
 	guest_do.rpc_id(peer, "use", Vector3.ZERO, Vector3.ZERO)
 	await _wait(1.6)
+	_say(v.driver_id == peer and guest_seen.get("in_car", false),
+			"%s guest takes helm, driver %s peer %s seat %d report %s" % [id, v.driver_id, peer, v.seat_of(peer), guest_seen])
+	if failed:
+		return
 	var part: String = CRAFT[id]
 	v.hurt(110.0, 0, {"part": part})
 	_say(v.has_lost(part) and not v.wrecked and v.health > 0, id + " lost " + part + " with hull intact")
@@ -165,7 +171,15 @@ func _trial(id: String) -> void:
 	var travel := start.distance_to(v.global_position)
 	_say(v.driver_id == peer and travel > 18 and guest_seen.get("predicting", false)
 			and guest_seen.get("in_car", false) and guest_seen.get("boat", Vector3.INF).distance_to(start) > 15,
-			"%s guest drives after damage, %.1f m on host" % [id, travel])
+			"%s guest drives after damage, %.1f m on host, guest %s" % [id, travel, guest_seen])
+	if light and not failed:
+		# An oar can be lost under power. A lost outboard must cut thrust.
+		v.hurt(110.0, 0, {"part": "outboard"})
+		guest_do.rpc_id(peer, "drive", Vector3.ZERO, Vector3(1, 0, 0))
+		await _wait(1.2)
+		_say(v.has_lost("outboard") and v.air_seen == Vector3.ZERO and v.driver_id == peer,
+				id + " lost motor cuts thrust")
+		guest_do.rpc_id(peer, "drive", Vector3.ZERO, Vector3.ZERO)
 	guest_do.rpc_id(peer, "use", Vector3.ZERO, Vector3.ZERO)
 	await _wait(1)
 	v.queue_free()

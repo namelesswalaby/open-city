@@ -1,0 +1,86 @@
+{
+  "model": "jon_skiff",
+  "file": "mods/base/models/jon_skiff.glb",
+  "bytes": 35424,
+  "blender": "5.3.0",
+  "built": "2026-12-27",
+  "build_seconds": 0.12,
+  "triangles": 540,
+  "size_m": [
+    1.775,
+    5.107,
+    1.23
+  ],
+  "roles": [
+    "deck",
+    "engine",
+    "metal",
+    "paint",
+    "trim",
+    "wood"
+  ],
+  "notes": "Flat-bottomed aluminium river skiff: 4.6 x 1.64 m, gunwale 0.68 m, floor 0.22 m. Parts: hull (paint tinted per boat), two breakaway oars, outboard (origin at transom clamp).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "hull",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 420,
+      "roles": [
+        "paint",
+        "deck",
+        "trim",
+        "metal"
+      ]
+    },
+    {
+      "name": "outboard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        2.34,
+        0.64
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "engine",
+        "metal"
+      ]
+    },
+    {
+      "name": "oar_l",
+      "hangs_from": null,
+      "joint_m": [
+        0.76,
+        0.1,
+        0.58
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "wood"
+      ]
+    },
+    {
+      "name": "oar_r",
+      "hangs_from": null,
+      "joint_m": [
+        -0.76,
+        0.1,
+        0.58
+      ],
+      "lean_deg": 0.0,
+      "triangles": 24,
+      "roles": [
+        "wood"
+      ]
+    }
+  ]
+}

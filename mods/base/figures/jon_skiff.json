@@ -1,0 +1,36 @@
+{
+  "name": "River skiff",
+  "model": "models/jon_skiff.glb",
+  "blood": "",
+  "debris_time": 35,
+  "debris_mass": 14,
+  "crash": {
+    "front": [],
+    "back": [
+      "outboard"
+    ],
+    "left": [
+      "oar_l"
+    ],
+    "right": [
+      "oar_r"
+    ]
+  },
+  "parts": {
+    "hull": {
+      "scale": 1.0
+    },
+    "outboard": {
+      "scale": 0.4,
+      "health": 95
+    },
+    "oar_l": {
+      "scale": 0.2,
+      "health": 35
+    },
+    "oar_r": {
+      "scale": 0.2,
+      "health": 35
+    }
+  }
+}
