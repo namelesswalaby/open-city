@@ -138,13 +138,20 @@ def fence(files, t, what):
 
 # --- the tickets
 
+def reaches_gd(pattern):
+    """Could this owned_paths pattern match a .gd file directly or as a folder?"""
+    if common(tokens(pattern), tokens("**.gd")):
+        return True
+    return not re.search(r"\.[a-z0-9_-]+\Z", pattern.lower())
+
+
 def runner_fence(t):
     if t["runner"] not in ("codex", "gemini"):
         return
     for p in t["owned_paths"]:
         for f in FORBIDDEN_CONTENT:
             need(not meet(p, f), "%s cannot own %s (touches %s)" % (t["runner"], p, f))
-        if t["runner"] == "gemini" and meet(p, "**.gd"):
+        if t["runner"] == "gemini" and reaches_gd(p):
             need(re.match(r"tools/check_[^/]+\.gd\Z", p.lower()), "gemini cannot own GDScript %s (only tools/check_*.gd)" % p)
 
 

@@ -367,8 +367,12 @@ def tests(board):
     no("add gemini owning non-check .gd", "cannot own GDScript",
        "add", "bad-gem-gd", "--title", "t", "--spec", "s", "--done", "d", "--post", "spock",
        "--runner", "gemini", "--branch", "feat/bad-gem-gd", "--check-cmd", "c", "--owned-paths", "tools/other.gd")
+    no("add gemini owning bare directory that could hold .gd", "cannot own GDScript",
+       "add", "bad-gem-dir", "--title", "t", "--spec", "s", "--done", "d", "--post", "spock",
+       "--runner", "gemini", "--branch", "feat/bad-gem-dir", "--check-cmd", "c", "--owned-paths", "docs/sub")
     yes("add", "gem-chk", "--title", "gem check", "--spec", "s", "--done", "d", "--post", "spock",
-        "--runner", "gemini", "--branch", "feat/gem-chk", "--check-cmd", "c", "--owned-paths", "tools/check_demo.gd")
+        "--runner", "gemini", "--branch", "feat/gem-chk", "--check-cmd", "c",
+        "--owned-paths", "tools/check_demo.gd,docs/gem_note.md,art/gem_prop.py,mods/base/talk/gem.json")
     approve("gem-chk")
     yes("add", "cdx-ok", "--title", "codex content", "--spec", "s", "--done", "d", "--post", "spock",
         "--runner", "codex", "--model", "o3-test", "--branch", "feat/cdx-ok", "--check-cmd", "c", "--owned-paths", "docs/cdx_demo.md")
