@@ -91641,6 +91641,27 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** As Windows 811, and: Windows 812, once its four buildings nobody pictured are pictured; the core check `land` is red on main (table; fields).
 
+## Windows 815 (2026-12-26 10:25): the flats drawing check and the chase aftermath check are in the sweep
+
+*Written by Claude, on the PC. Run again on today's main and landed by Claude, on the Mac, 2026-12-27.*
+
+**What changed.** `tools/sweep.json`: new entries `plan_flats` and `chases_after`, and `--break=apartments` added to `plan_districts`. The sweep is stricter. Nothing a player sees changes, so the version stays.
+
+**Verified.**
+- The flats drawing: PLAN_FLATS: PASS (run 85f1a6e175, on main fe908aaa7)
+- Its four made faults: PLAN_FLATS: FAIL (run 8054f6f938, made fault --break=foreign), PLAN_FLATS: FAIL (run c72cfcadd7, made fault --break=moved), PLAN_FLATS: FAIL (run 529dee3d11, made fault --break=duplicate), PLAN_FLATS: FAIL (run e257cc1251, made fault --break=missing)
+- The districts drawing: PLAN_DISTRICTS: PASS (run 46d812bd57, on main fe908aaa7)
+- With the apartments taken out: PLAN_DISTRICTS: FAIL (duplexes, fourplexes and apartments in every part) (run 47a3ced3c8, made fault --break=apartments)
+- What a chase leaves behind it: CHASES AFTER: PASS (run 5df9c65b7f, on main fe908aaa7)
+- With a taken car handed back: CHASES AFTER: FAIL (1) (run 14e16840fc, made fault --chases-break=take)
+- The sweep's own test: SWEEP: PASS (run 3e34afa92d)
+
+**Not verified.**
+- `tools/sweep_audit.py selftest` fails on main: `twocopy`'s break holds `-HostArgs`, one dash. Not mended here.
+- The new entries have not been run by the sweep itself.
+
+**Backlog.** As Windows 813, and: `twocopy`'s break against the audit's rule; Windows 812 and 814 are still on their branch.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
