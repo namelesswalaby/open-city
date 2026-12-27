@@ -18,7 +18,7 @@ extends Node
 ## and back. Ends with TEXTSIZE: PASS or FAIL.
 ##
 ## Also the "3D resolution" setting (RENDER_CAPS), which shrinks the 3D view only: kept through
-## a file and back, a word it does not know read as 1080p, and the scale right for several
+## a file and back, a word it does not know read as native, and the scale right for several
 ## window heights. In a window (no --headless) two more: the root's 3D scale follows the
 ## setting and a resize, with the window's size and the 2D content scale left alone.
 ##     -- --host --textsize-break=cap       the setting kept but never drawn: must FAIL
@@ -198,7 +198,7 @@ func _cap_alone() -> void:
 func _cap_kept(file: String) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	Options.start(true)
-	var fresh: bool = str(opts.get("render_cap")) == "1080p"
+	var fresh: bool = str(opts.get("render_cap")) == "native"
 	var back := true
 	for setting: String in ["720p", "native", "1080p", "720p"]:
 		opts.call("set_render_cap", setting)
@@ -212,8 +212,8 @@ func _cap_kept(file: String) -> void:
 		cfg.set_value("look", "render_cap", bad)
 		cfg.save(file)
 		Options.start(true)
-		odd = odd and str(opts.get("render_cap")) == "1080p"
-	_say(fresh and back and odd, "3D resolution: 1080p with no file (%s); each choice kept and read back (%s); a bad value in the file is 1080p (%s)" % [fresh, back, odd])
+		odd = odd and str(opts.get("render_cap")) == "native"
+	_say(fresh and back and odd, "3D resolution: native with no file (%s); each choice kept and read back (%s); a bad value in the file is native (%s)" % [fresh, back, odd])
 
 
 func _cap_scales() -> void:
