@@ -443,6 +443,15 @@ func _record(who: int, body: Node3D) -> Dictionary:
 	return r
 
 
+## The same for somebody who is not on the street (core/life.gd): theirs, made if they have none.
+func record_of(who: int) -> Dictionary:
+	if not cast.has(who):
+		var d := People.describe(who)
+		cast[who] = {"who": who, "name": d["name"], "job": d["job"], "deeds": [], "lost": "", "dead": false, "housebound": false, "grudge": {}, "last": now}
+		Hooks.emit("person_remembered", {"who": who})
+	return cast[who]
+
+
 ## A thought felt (core/mood.gd feel): one marked "keep_hours" in moods.json goes into their cast
 ## record's "thoughts" (core/mood.gd keep: at most "kept"."most", pruned as it is read), and its push
 ## on their nerve and temper is put on the body at once (docs/people.md section 13 part C, item 456).
@@ -567,7 +576,7 @@ func _keep_history(r: Dictionary, body: Node) -> void:
 func _weight(r: Dictionary) -> int:
 	if r["dead"]:
 		return 1                 # (a dead stranger's story is over; a dead resident whose place is empty is kept above)
-	if not r["grudge"].is_empty() or str(r["lost"]) != "":
+	if not r["grudge"].is_empty() or str(r["lost"]) != "" or not (r.get("dates", []) as Array).is_empty():
 		return 2
 	return 0
 
@@ -783,14 +792,21 @@ func sync_line() -> String:
 
 # --- for the day the game has saves ---
 
-## Everything this script would have to remember between two sittings, as plain data.
-func to_data() -> Dictionary:
-	return {"gens": gens.duplicate(true), "cast": cast.duplicate(true), "empty": empty.duplicate(true), "now": now}
+## Everything this script would have to remember between two sittings, as plain data. `key_of`: a player's
+## number -> what stands for them in the file, null for one who is not kept (core/life.gd); none: the number.
+func to_data(key_of := Callable()) -> Dictionary:
+	var data := {"gens": gens.duplicate(true), "cast": cast.duplicate(true), "empty": empty.duplicate(true), "now": now}
+	if key_of.is_valid():
+		_swap(data["cast"], data["empty"], key_of)
+	return data
 
 
 ## Take it back. JSON turns every whole number into a decimal and every key into words:
-## they are put right here.
-func from_data(data: Dictionary) -> void:
+## they are put right here. `number_of`: what to_data's `key_of` gave -> the player's number now.
+func from_data(data: Dictionary, number_of := Callable()) -> void:
+	data = data.duplicate(true)
+	if number_of.is_valid():
+		_swap(data.get("cast", {}), data.get("empty", {}), number_of)
 	gens = {}
 	for key in data.get("gens", {}):
 		gens[int(key)] = int(data["gens"][key])
@@ -800,7 +816,7 @@ func from_data(data: Dictionary) -> void:
 		empty[int(key)] = {"who": int(e["who"]), "by": int(e["by"]), "since": float(e["since"])}
 	cast = {}
 	for key in data.get("cast", {}):
-		var r: Dictionary = data["cast"][key].duplicate(true)
+		var r: Dictionary = data["cast"][key]
 		r["who"] = int(r["who"])
 		var grudge: Dictionary = {}
 		for peer in r.get("grudge", {}):
@@ -811,7 +827,40 @@ func from_data(data: Dictionary) -> void:
 			if d.has("by_who"):
 				d["by_who"] = int(d["by_who"])
 			d["seen"] = d["seen"].map(func(p): return int(p))
+		for part in ["thoughts", "dates"]:
+			for th in r.get(part, []):
+				if th.has("by"):
+					th["by"] = int(th["by"])
 		cast[int(key)] = r
 	now = float(data.get("now", 0.0))
 	out = {}
 	_ready_for = null            # (the census is taken again, with the strangers in their places)
+
+
+## A player is known by another number from now on (somebody back after leaving: core/life.gd).
+func renumber(to: Callable) -> void:
+	_swap(cast, empty, to)
+
+
+## Every player named in the cast and the empty places, as `to` gives them. One it gives null for is not
+## kept: what they did goes with them. 0 (nobody) stays 0.
+func _swap(people_cast: Dictionary, places: Dictionary, to: Callable) -> void:
+	var other := func(n: Variant) -> Variant: return n if str(n) in ["0", "0.0"] else to.call(n)
+	for who in people_cast:
+		var r: Dictionary = people_cast[who]
+		var grudge: Dictionary = {}
+		for peer in r.get("grudge", {}):
+			if other.call(peer) != null:
+				grudge[other.call(peer)] = r["grudge"][peer]
+		r["grudge"] = grudge
+		for part in ["deeds", "thoughts", "dates"]:
+			if r.get(part) is Array:
+				r[part] = r[part].filter(func(d): return not d.has("by") or other.call(d["by"]) != null)
+				for d in r[part]:
+					if d.has("by"):
+						d["by"] = other.call(d["by"])
+					if d.get("seen") is Array:
+						d["seen"] = d["seen"].map(other).filter(func(p): return p != null)
+	for key in places:
+		var by: Variant = other.call(places[key].get("by", 0))
+		places[key]["by"] = by if by != null else 0

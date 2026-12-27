@@ -115,7 +115,13 @@
       {"text": "You nearly ran me over before.", "do": "driven_at"},
       {"text": "Keep that car off the path this time.", "do": "driven_at", "temper_from": 0.4},
       {"text": "You again? Still lost?", "do": "walked_up"},
-      {"text": "Back again, are we?", "do": "walked_up"}
+      {"text": "Back again, are we?", "do": "walked_up"},
+      {"text": "You came. Good.", "do": "kept_date"},
+      {"text": "Said you'd be there, and you were.", "do": "kept_date"},
+      {"text": "We kept you a place. Where were you?", "do": "no_show"},
+      {"text": "Waited for you, you know.", "do": "no_show"},
+      {"text": "Nobody's seen you in days. We'd stopped asking.", "do": "off_grid"},
+      {"text": "Look who's back from nowhere.", "do": "off_grid"}
     ]
   }
 }

@@ -6,7 +6,8 @@ extends Node
 ##              and the next a Wednesday, 29 February 2032 a Sunday
 ##   L2 lot     where the life's file puts the home: nothing solid in the ground the house and its drive
 ##              take, no tree within TREE_ROOM of it, and level
-##   L3 start   the home stood there and his, his car on the drive, the three people real residents
+##   L3 start   the title offers it; the home stood there and his, his car on the drive, the three people real residents
+##   L11 card   his week is on the screen, Esc puts it away, and it is beside the open map
 ##   L4 kept    there in the hours: all three keep "kept_date" about him, and one near him says so
 ##   L5 horns   ten horns later the kept date is still remembered
 ##   L6 missed  away for the hours: "no_show", and a line
@@ -15,7 +16,7 @@ extends Node
 ##   L9 number  a guest with a mark leaves and is back under a new number: the same person; a visitor's
 ##              deeds are in no file; the file holds no network number
 ##   L10 plain  an ordinary world's file has neither "life" nor "people"
-## Ends LIFE: PASS or LIFE: FAIL. Made faults, each to FAIL on its own line:
+## Ends LIFE: PASS or LIFE: FAIL. Made faults (with --map=base:region), each to FAIL on its own line:
 ##     --life-break=nolog  a date kept or missed is written nowhere (L4)
 ##     --life-break=peer   memories are saved under the network number (L9)
 
@@ -24,7 +25,7 @@ const People := preload("res://core/people.gd")
 const WorldSave := preload("res://core/world_save.gd")
 const ID := "base:oxgate_regular"
 const FILE := "res://mods/base/lives/oxgate_regular.json"
-const EXPECTED := 10
+const EXPECTED := 11
 const FOOT := Rect2(-6, -7, 18, 17)      # the house and its drive, metres from its middle, its door to +y
 const TREE_ROOM := 1.5                   # metres from that to the nearest trunk
 const GUEST := 501
@@ -40,6 +41,7 @@ var def: Dictionary = {}
 var fails := 0
 var verdicts := 0
 var heard: Array = []                    # [who, event, do, by] of every person_noticed
+var spoken: Array = []                   # [who, line] of every line said over a head
 
 
 func _ready() -> void:
@@ -75,12 +77,15 @@ func run() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(FILE)) if FileAccess.file_exists(FILE) else null
 	def = parsed if parsed is Dictionary else {}
 	_days()
-	if life == null or def.is_empty():
+	if main.map_id != str(def.get("map", main.map_id)):
+		_verdict(false, "this is %s: with any switch but --host, add --map=%s" % [main.map_id, def["map"]])
+	elif life == null or def.is_empty():
 		_verdict(false, "there is no life to start as (core/life.gd %s, %s %s)" % ["there" if life != null else "missing", FILE.get_file(), "read" if not def.is_empty() else "missing"])
 	else:
 		await _lot()
 		await _plain()
 		await _start()
+		await _card()
 		await _week()
 		await _again()
 		await _number()
@@ -110,7 +115,7 @@ func _days() -> void:
 
 
 func _live(at: Vector3) -> void:
-	me.teleport(main.ground(at) + Vector3.UP)
+	me.teleport(main.ground(Vector3(at.x, 0.0, at.z)) + Vector3.UP)      # (ground() lifts the y it is given)
 	await _wait(0.3)
 	main.city.refresh()
 	var t := 0.0
@@ -145,8 +150,12 @@ func _lot() -> void:
 		there[str((hit["collider"] as Node).name)] = true
 	var nearest := INF
 	var trees := 0
-	for body in main.city.find_children("Trees*", "StaticBody3D", true, false):
-		for trunk in body.find_children("*", "CollisionShape3D", false, false):
+	for cell in main.city.cells.values():
+		if cell.get("root") == null:
+			continue
+		for trunk in cell["root"].find_children("*", "CollisionShape3D", true, false):
+			if not str(trunk.get_parent().name).begins_with("Trees"):
+				continue
 			trees += 1
 			var l: Vector3 = turn.inverse() * (trunk.global_position - at)
 			nearest = minf(nearest, Vector2(maxf(maxf(FOOT.position.x - l.x, l.x - FOOT.end.x), 0.0), maxf(maxf(FOOT.position.y - l.z, l.z - FOOT.end.y), 0.0)).length())
@@ -156,6 +165,9 @@ func _lot() -> void:
 
 ## A world of this check's own, begun as `as_life` ("" for an ordinary one).
 func _open(name_: String, as_life: String) -> void:
+	for k in main.home_berth.stood.keys():      # (a car long gone from this process: a game is opened once in a real one)
+		if not is_instance_valid(main.home_berth.stood[k]):
+			main.home_berth.stood.erase(k)
 	save.folder = "user://worlds/_test_life_%s/" % name_
 	life.chosen = as_life
 	save.restart(main.map_id)
@@ -183,15 +195,39 @@ func _plain() -> void:
 func _start() -> void:
 	_rm("user://worlds/_test_life_life/")
 	Hooks.on("person_noticed", func(i): heard.append([int(i["entity"].person), str(i["event"]), str(i["do"]), int(i["by"])]))
+	Hooks.on("npc_barked", func(i): spoken.append([int(i["entity"].person), str(i["line"])]))
 	await _open("life", ID)
 	await _wait(1.0)
 	var pid := str(def["home"]["id"])
 	var car: Variant = main.home_berth.stood.get(pid + "/drive")
 	var known: Array = life.people_of()
+	var wakes: Vector3 = main.come_back_at(1, "join")
+	var far: float = Vector2(wakes.x - float(def["home"]["at"][0]), wakes.z - float(def["home"]["at"][1])).length()
 	var real: Array = known.filter(func(w): return People.everyone().has(w))
-	_verdict(main.homes.places.has(pid) and main.homes.owner_key(pid) == str(save.keys.get(1, "-")) and car != null and is_instance_valid(car) and known.size() == 3 and real.size() == 3,
-		"L3 start: the home %s and %s, %s on the drive, he knows %s" % ["stands" if main.homes.places.has(pid) else "is not there", "his" if main.homes.owner_key(pid) == str(save.keys.get(1, "-")) else "not his",
+	var line: Node = main.start_menu.find_child("LifeButton_*", true, false)      # (the title's own line for it)
+	_verdict(line is Button and line.text == str(def["start"]) and far < 5.0 and not save.record(1).has("arrival") and main.homes.places.has(pid) and main.homes.owner_key(pid) == str(save.keys.get(1, "-")) and car != null and is_instance_valid(car) and known.size() == 3 and real.size() == 3,
+		"L3 start: the title's line \"%s\"; he begins %.1f m from its middle; the home %s and %s, %s on the drive, he knows %s" % [line.text if line is Button else "missing", far, "stands" if main.homes.places.has(pid) else "is not there", "his" if main.homes.owner_key(pid) == str(save.keys.get(1, "-")) else "not his",
 		str(car.def_id) if car != null and is_instance_valid(car) else "nothing", ", ".join(known.map(func(w): return People.describe(w)["name"]))])
+
+
+func _card() -> void:
+	if main.howto != null:
+		main.howto.hide_card()
+	await _wait(0.3)
+	var words := " / ".join(life._rows.get_children().map(func(l): return l.text))
+	var up: bool = life._card.visible
+	var esc := InputEventAction.new()
+	esc.action = "pause"
+	esc.pressed = true
+	life._input(esc)
+	await _wait(0.2)
+	var away: bool = not life._card.visible
+	main.map_view.toggle()
+	await _wait(0.2)
+	var beside: bool = life._card.visible
+	main.map_view.close()
+	var whole: bool = def["week"].all(func(d): return words.contains(str(d["name"]))) and not words.contains("<")
+	_verdict(up and away and beside and whole, "L11 card: %s, %s, %s: %s" % ["up" if up else "not up", "put away" if away else "not put away", "beside the map" if beside else "not beside the map", words])
 
 
 ## What each of the three keeps about player `peer`.
@@ -208,6 +244,7 @@ func _next(date: Dictionary, day: int) -> int:
 
 ## Through one date's hours, there or not, looking once a game minute as the game does.
 func _through(date: Dictionary, day: int, there: bool) -> void:
+	Rules.set_value("base:time_of_day", float(date["hours"][0]) - 0.1)      # (the hour first: the game itself looks as well)
 	Net.share("day", day)
 	me.teleport(main.ground(Vector3(date["at"][0], 0, date["at"][1]) + (Vector3.ZERO if there else Vector3(400, 0, 0))) + Vector3.UP)
 	await _wait(0.2)
@@ -220,7 +257,13 @@ func _through(date: Dictionary, day: int, there: bool) -> void:
 
 ## One of the three stood in front of him: what they say.
 func _meets(who: int) -> Array:
+	if is_instance_valid(people.out.get(who)):      # (the one who waited for him, sent off first)
+		people.out[who].queue_free()
+		await _wait(0.7)
 	heard.clear()
+	spoken.clear()
+	main.barks._person_at.clear()        # (nobody has just spoken: the rates are tools/barks.gd's to check)
+	main.barks._player_at.clear()
 	var data: Dictionary = {"id": "base:pedestrian", "xform": Transform3D(Basis(), me.global_position + Vector3(4, 0.2, 0))}
 	data.merge(people.spawn_data(who, me.global_position))
 	var body: Node = main.spawn_entity(data)
@@ -232,19 +275,15 @@ func _meets(who: int) -> Array:
 	return [said, body]
 
 
-func _line_for(what: String) -> String:
-	for l in main.barks.lines.get("noticed_again", []):
-		if str(l.get("do", "")) == what:
-			return str(l["text"])
-	return ""
-
-
-func _says(who: int, what: String) -> bool:
+## The line they say on meeting him, when it is one of `what`'s and about him; "" otherwise.
+func _says(who: int, what: String) -> String:
 	var got: Array = await _meets(who)
 	if is_instance_valid(got[1]):
 		got[1].queue_free()
 	await _wait(0.7)
-	return got[0].any(func(h): return h[2] == what and h[3] == 1) and _line_for(what) != ""
+	var its: Array = main.barks.lines.get("noticed_again", []).filter(func(l): return str(l.get("do", "")) == what).map(func(l): return str(l["text"]))
+	var said: Array = spoken.filter(func(l): return l[0] == who and its.has(l[1]))
+	return str(said[0][1]) if not said.is_empty() and got[0].any(func(h): return h[2] == what and h[3] == 1) else ""
 
 
 func _week() -> void:
@@ -253,8 +292,8 @@ func _week() -> void:
 	var day := _next(shift, 1)
 	await _through(shift, day, true)
 	var kept := _kept(1)
-	var said: bool = await _says(who, "kept_date")
-	_verdict(kept == ["kept_date", "kept_date", "kept_date"] and said, "L4 kept: at \"%s\", they keep %s; %s" % [shift["name"], kept, "said: " + _line_for("kept_date") if said else "nothing said"])
+	var said: String = await _says(who, "kept_date")
+	_verdict(kept == ["kept_date", "kept_date", "kept_date"] and said != "", "L4 kept: at \"%s\", they keep %s; %s" % [shift["name"], kept, "said: " + said if said != "" else "nothing said"])
 	var out_: Array = await _meets(who)
 	for i in 10:
 		people.Notice._last.clear()
@@ -267,24 +306,32 @@ func _week() -> void:
 	await _through(shift, day, false)
 	kept = _kept(1)
 	said = await _says(who, "no_show")
-	_verdict(kept == ["no_show", "no_show", "no_show"] and said, "L6 missed: they keep %s; %s" % [kept, "said: " + _line_for("no_show") if said else "nothing said"])
+	_verdict(kept == ["no_show", "no_show", "no_show"] and said != "", "L6 missed: they keep %s; %s" % [kept, "said: " + said if said != "" else "nothing said"])
 	for i in 2:
 		day = _next(shift, day + 1)
 		await _through(shift, day, false)
 	kept = _kept(1)
 	said = await _says(who, "off_grid")
-	_verdict(kept == ["off_grid", "off_grid", "off_grid"] and said, "L7 grid: three missed, they keep %s; %s" % [kept, "said: " + _line_for("off_grid") if said else "nothing said"])
+	_verdict(kept == ["off_grid", "off_grid", "off_grid"] and said != "", "L7 grid: three missed, they keep %s; %s" % [kept, "said: " + said if said != "" else "nothing said"])
+
+
+## His dates done and missed, as words (JSON gives whole numbers back as decimals).
+func _past() -> String:
+	var l: Dictionary = save.record(1).get("life", {})
+	var done: Array = (l.get("done", {}) as Dictionary).keys().map(func(k): return "%s %d" % [k, int(l["done"][k])])
+	done.sort()
+	return "%s, missed %d" % [", ".join(done), int(l.get("missed", -1))]
 
 
 func _again() -> void:
 	var before := _kept(1)
-	var lifes: String = JSON.stringify(save.record(1).get("life", {}), "", true)
+	var lifes := _past()
 	_file()
 	people.cast.clear()
 	await _open("life", "")
 	var after := _kept(1)
-	var same: bool = JSON.stringify(save.record(1).get("life", {}), "", true) == lifes
-	_verdict(life.on() and before == after and str(before[0]) != "" and same, "L8 saved: before %s, opened again %s, his week %s" % [before, after, "the same" if same else "not the same"])
+	var same: bool = _past() == lifes
+	_verdict(life.on() and before == after and str(before[0]) != "" and same, "L8 saved: before %s, opened again %s, his week %s (%s)" % [before, after, "the same" if same else "not the same, now " + _past(), lifes])
 
 
 ## A guest by their mark, as the network brings one (world_save.gd take and left).
@@ -294,11 +341,11 @@ func _number() -> void:
 	var mark: PackedByteArray = "life-guest".sha256_buffer()
 	save.take(GUEST, mark)
 	save._visits(VISITOR)
-	var r: Dictionary = people.cast[who]
+	var r: Dictionary = people.record_of(who)
 	r["grudge"][GUEST] = 2.0
 	r["deeds"].append({"what": "hurt", "by": GUEST, "at": 1.0, "seen": [GUEST, 1]})
 	r["thoughts"] = [{"id": "honked_at", "value": -4.0, "until_hour": 1.0e9, "by": GUEST}]
-	people.cast[other]["grudge"][VISITOR] = 1.0
+	people.record_of(other)["grudge"][VISITOR] = 1.0
 	save.left(GUEST)
 	var text := JSON.stringify(_file().get("people", {}))
 	var key := WorldSave.key_for(mark)

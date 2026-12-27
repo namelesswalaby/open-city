@@ -15,6 +15,7 @@ extends RefCounted
 ##     --oxgate-reactions-break=last   the times of the last reactions are kept over a change of city
 
 const Mood := preload("res://core/mood.gd")
+const Life := preload("res://core/life.gd")
 
 const THOUGHTS := ["honked_at", "driven_at", "walked_up"]
 
@@ -72,7 +73,7 @@ static func step(people: Node, main: Node) -> void:
 		var body: Variant = people.out[who]
 		if not is_instance_valid(body) or body.dead or body.legless or body.knocked > 0.0 or body.angry > 0.0 or body.freeze:
 			continue
-		if not in_place(main.city, body.global_position):
+		if not in_place(main.city, body.global_position) and not (main.get("life") != null and main.life.expects(int(who))):      # (a preset life's people know him anywhere)
 			continue
 		for player in main.players.get_children():
 			var peer := int(str(player.name)) if str(player.name).is_valid_int() else 0
@@ -109,6 +110,9 @@ static func _look_at(people: Node, who: int, body: Node3D, player: Node3D, peer:
 
 ## What `who` still keeps about player `peer` (the thought's name), "" for nothing. A read: prunes.
 static func remembered(people: Node, who: int, peer: int) -> String:
+	var word := Life.remembered(people, who, peer)      # (his word kept or broken comes before a horn: core/life.gd)
+	if word != "":
+		return word
 	var r: Dictionary = people.cast.get(who, {})
 	if not r.get("thoughts") is Array:
 		return ""

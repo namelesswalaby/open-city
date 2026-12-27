@@ -42,6 +42,7 @@ const Watchdog := preload("res://core/watchdog.gd")
 const LagRecorder := preload("res://core/lag_recorder.gd")
 const HarmRecorder := preload("res://core/harm_recorder.gd")
 const WorldSave := preload("res://core/world_save.gd")
+const Life := preload("res://core/life.gd")
 const Wardrobe := preload("res://core/wardrobe.gd")
 const HomeBed := preload("res://core/home_bed.gd")
 const Seats := preload("res://core/seats.gd")
@@ -412,6 +413,10 @@ func _ready() -> void:
 	home_hull.name = "HomeHull"              # (the same path on every machine, for its RPCs)
 	add_child(home_hull)
 	home_hull.setup(self)
+	life = Life.new()                        # a preset life: a home, a car and a week already under way (core/life.gd)
+	life.name = "Life"
+	add_child(life)
+	life.setup(self)
 	options_panel.copy_log = func() -> String:
 		var t: String = watchdog.copy_text()
 		toast("The game's last %d lines are copied: paste them into your message to us (no folders or names in them)" % Watchdog.KEEP)
@@ -2393,10 +2398,18 @@ func _host_solo() -> void:
 	world_save.begin(map_id)      # (a single-player game is the host of its own world)
 	begin_clock()
 	keep_back()
+	life.begin()
 	_add_player(1)
 	Modes.start(start_mode)
 	_enter_game()
 	city.refresh()
+
+
+## Single player as somebody whose week is already under way, in a world of its own (core/life.gd).
+func _host_life(id: String) -> void:
+	life.chosen = id
+	world_save.folder = Life.folder_for(id)
+	_host_solo()
 
 
 func _join(ip: String) -> void:
@@ -6247,6 +6260,7 @@ var hours_keeper: Node                  # core/hours_keeper.gd: shops and the pu
 var economy                             # core/economy.gd, the host's: money in places, one mover (item 325; null on a guest)
 var bank                                # core/bank.gd, the host's: Open City Bank, its vans and vault (item 325)
 var homes: Node                         # core/home.gd: player homes, the map's homes stood, taken and kept (H3)
+var life: Node                          # core/life.gd: a preset life, when one is lived
 var world_save: Node                    # core/world_save.gd: the world file and the player's mark (player homes H1)
 var home_bed: Node                      # core/home_bed.gd: the bed (player homes H6)
 var seats: Node                         # core/seats.gd: who sits where (objects job 2)
