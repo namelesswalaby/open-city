@@ -39,7 +39,7 @@ const FADE := 0.1                   # s: a player fades out before it is moved, 
 var main: Node
 var stations: Dictionary = {}       # "mod:folder" -> {id, name, dial, about, order, gain_db, dir, tracks: [{file, path, title, by, gain_db}]}
 var dial: Array = []                # station ids, by "dial" number then name
-var stats := {"tunes": 0, "refused": 0, "starts": 0, "seeks": 0, "clock_words": 0, "clock_off_first": 0.0, "clock_off_worst": 0.0, "load_ms": 0, "tracks_read": 0}
+var stats := {"tunes": 0, "refused": 0, "starts": 0, "seeks": 0, "clock_words": 0, "clock_late_worst": 0.0, "load_ms": 0, "tracks_read": 0}
 var volume_db := -5.0               # the "Radio" bus; music sits under gunshots (--radio-volume=DB)
 
 var _streams: Dictionary = {}       # station id -> [AudioStream or null per track]
@@ -58,7 +58,8 @@ var _track_tasks: Dictionary = {}   # "station#index" -> the worker task reading
 var _track_failed: Dictionary = {}  # "station#index" -> true: read, and no stream came of it
 var break_nokeep := "--break-radio=nokeep" in OS.get_cmdline_user_args()   # tests: the kept lengths are not used (tools/radio.gd must fail)
 var _base := 0.0                    # host: what the clock read when the game started
-var _ref := []                      # guest: [the host's clock, this machine's time (ms) when it was told]
+var _ref := []                      # guest: [the host's clock, the trains' clock at that same moment, this machine's time (ms) when it was told]
+var break_word := "--break-radio=word" in OS.get_cmdline_user_args()   # tests: a guest's clock set by when the host's word came, as before (the bot's radio check must FAIL with --stall-every=300:400)
 var _clock_wait := 0.0
 var _wish: Array = []               # the local player's own retune, shown before the host confirms: [car, station, until (ms)]
 var _inside: AudioStreamPlayer
@@ -173,12 +174,18 @@ func _exit_tree() -> void:
 
 # --- the clock ---
 
-## Seconds on the radio's clock: the host's, which guests are told every two seconds and
-## run on from in between (so a guest is behind by the network's delay, one way).
+## Seconds on the radio's clock: the host's. A guest is told every two seconds what it read, and
+## what the trains' clock read at that same moment, and runs on from there by the trains' clock,
+## which is asked for there and back and keeps the quickest answer (core/trains.gd). So a word
+## that comes late is still right. (It was taken as it came, for the time now: a machine that
+## stood still for a quarter of a second as it came put its clock a quarter of a second back
+## until the next word, and with it what is on and the people and cars in the distance.)
 func now() -> float:
 	if multiplayer.is_server() or _ref.is_empty():
 		return _base + Time.get_ticks_msec() / 1000.0
-	return float(_ref[0]) + (Time.get_ticks_msec() - int(_ref[1])) / 1000.0
+	if not break_word and main.trains != null and main.trains.clock_known():
+		return float(_ref[0]) + main.trains.now() - float(_ref[1])
+	return float(_ref[0]) + (Time.get_ticks_msec() - int(_ref[2])) / 1000.0
 
 
 ## A guest has been told the time by the host (until then it does not play anything).
@@ -187,16 +194,12 @@ func clock_known() -> bool:
 
 
 @rpc("authority", "call_remote", "unreliable")
-func _clock(t: float) -> void:
-	# How far out the clock here was when the host's word came. The first word may arrive
-	# while this machine is still busy joining, and so be late; the second puts that right,
-	# and how much it had to is kept apart from the rest ("clock_off_first").
-	if int(stats["clock_words"]) == 1:
-		stats["clock_off_first"] = absf(t - now())
-	elif not _ref.is_empty():
-		stats["clock_off_worst"] = maxf(float(stats["clock_off_worst"]), absf(t - now()))
+func _clock(t: float, trains_t: float) -> void:
+	# (How long ago the word was said, as far as this machine can tell: for reading a failure.)
+	if main.trains != null and main.trains.clock_known():
+		stats["clock_late_worst"] = maxf(float(stats["clock_late_worst"]), main.trains.now() - trains_t)
 	stats["clock_words"] += 1
-	_ref = [t, Time.get_ticks_msec()]
+	_ref = [t, trains_t, Time.get_ticks_msec()]
 
 
 # --- what is on ---
@@ -507,7 +510,7 @@ func _process(delta: float) -> void:
 		_clock_wait -= delta
 		if _clock_wait <= 0.0:
 			_clock_wait = 2.0
-			_clock.rpc(now())
+			_clock.rpc(now(), main.trains.now() if main.trains != null else 0.0)
 	var me: Node3D = main.local_player()
 	var mine: Node = me.vehicle if me and is_instance_valid(me.vehicle) else null
 	var id := station_of(mine)

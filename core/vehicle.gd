@@ -96,7 +96,11 @@ extends VehicleBody3D
 ## too, from the guest's own controls, so it answers at once instead of after a trip to
 ## the host and back. Each step's controls go to the host with a number. The host's
 ## replies carry its own count of steps and the number of the controls that step used.
-## Controls reach the host in bunches (two in one step, none in the next), so the guest
+## The host uses them in order, one number to a step (_next_controls): a host that stood still
+## for a sixth of a second takes only a few steps for it (project.godot, max_physics_steps_per_frame)
+## and finds the controls of the rest waiting; it once used the last and threw the others away, so its car had
+## driven that much less than the guest's, which was then dragged back half a metre and more.
+## They reach it in bunches (two in one step, none in the next), so the guest
 ## does not trust any one reply's pairing: it takes the usual gap between the two counts
 ## over the last half second, and compares the host's car after its step T with its own
 ## car after its step T + that gap. It moves itself part of the way to agree (all the
@@ -473,10 +477,21 @@ var predict_stats := {"steps": 0, "replies": 0, "matched": 0, "pulls": 0, "snaps
 var _want := Vector3.ZERO         # guest: the controls asked for (throttle, steer, brake)
 var _want_fresh := false
 var _seq := 0                     # guest: number of the last controls sent
-var _in_seq := 0                  # host: number of the last controls received
+var _in_seq := 0                  # host: number of the last controls taken up (_next_controls)
+var _waiting: Array = []          # host: the guest driver's controls not yet used, oldest first: [number, throttle, steer, brake, pitch, hand, yaw]
+var _waiting_of := 0              # host: whose they are
+var _waited_least := 0            # host: the fewest left waiting after a step, of the last LOOK_WAIT steps
+var _wait_look := 0
+var _held_steps := 0              # host: steps run on the last controls because the next had not come
+const WAIT_MOST := 15             # controls kept waiting at most (a quarter of a second behind the guest); past that the oldest go
+const LOOK_WAIT := 20             # steps: if more than one was left waiting all that while, one is passed over, so the host catches up a step at a time
+static var latest_only := OS.get_cmdline_user_args().has("--drive-break=latest")   # testing, the host: the newest controls used and the rest thrown away, as before (the bot's own-car check must FAIL with --stall-when=radio_tuned:250:1200:3)
 var _used_seq := 0                # host: the number the last physics step used
 var _lead: Array = []             # guest: the last replies' (controls number - host step count)
 var _gap := 0                     # guest: the usual value of that
+var _ahead := 0                   # guest: replies in a row that the usual gap pairs with a step not run yet
+const AHEAD_MOST := 4
+static var slow_gap := OS.get_cmdline_user_args().has("--drive-break=gap")   # testing, the guest: the gap left to the count, as before (the bot's own-car check must FAIL with --stall-every=600:110)
 var _history: Array = []          # guest: [number, position, rotation, speed, spin] after each step
 var _seen_seq := -1
 var _outbox: Array = []           # testing a slow network: [when to send (ms), controls]
@@ -2356,6 +2371,7 @@ func _physics_process(delta: float) -> void:
 		net_seq = _used_seq
 		net_vel = linear_velocity
 		net_spin = angular_velocity
+		_next_controls()
 		_used_seq = _in_seq
 		net_tick += 1
 	# Crashes: a sharp change of speed in the frames just after something touched the body.
@@ -3605,13 +3621,51 @@ func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pi
 			in_yaw = clampf(yaw, -1.0, 1.0)
 			_in_seq = seq
 			return
-		in_throttle = Net.control(throttle, -1.0, 1.0)
-		in_steer = Net.control(steer, -1.0, 1.0)
-		in_brake = Net.control(braking, 0.0, 1.0, 1.0)      # (a NaN brake reads as the brake on)
-		in_pitch = Net.control(pitch, -1.0, 1.0)
-		in_hand = Net.control(hand, 0.0, 1.0)
-		in_yaw = Net.control(yaw, -1.0, 1.0)
-		_in_seq = seq
+		var c := [seq, Net.control(throttle, -1.0, 1.0), Net.control(steer, -1.0, 1.0), Net.control(braking, 0.0, 1.0, 1.0),      # (a NaN brake reads as the brake on)
+			Net.control(pitch, -1.0, 1.0), Net.control(hand, 0.0, 1.0), Net.control(yaw, -1.0, 1.0)]
+		if driver_id == 1:                 # the host's own player: nothing to wait for
+			_use_controls(c)
+			return
+		if _waiting_of != driver_id:
+			_waiting.clear()               # (what the last driver sent and never used)
+			_held_steps = 0
+			_waiting_of = driver_id
+		_waiting.append(c)
+		if _waiting.size() > (1 if latest_only else WAIT_MOST * 4):      # (a flood)
+			_waiting.pop_front()
+
+
+## Host, each step of a car a guest drives: the next of its controls. None there (they are late, or
+## lost): the last ones hold, as a foot stays where it is, and when the late ones come as many of
+## them are passed over as there were steps run without them. So the host's car has always run as many
+## steps as the guest's had at the same controls, and the two agree.
+func _next_controls() -> void:
+	if _waiting_of != driver_id or _waiting.is_empty():
+		_held_steps += 1
+		return
+	while _waiting.size() > 1 and (_held_steps > 0 or _waiting.size() > WAIT_MOST):
+		_waiting.pop_front()
+		_held_steps -= 1
+	_held_steps = 0
+	var c: Array = _waiting.pop_front()
+	_waited_least = mini(_waited_least, _waiting.size())
+	_wait_look += 1
+	if _wait_look >= LOOK_WAIT:
+		for i in (_waited_least - 1 if linear_velocity.length() < 1.0 else mini(_waited_least - 1, 1)):      # (all at once with the car standing, where nobody can see it)
+			c = _waiting.pop_front()
+		_wait_look = 0
+		_waited_least = _waiting.size()
+	_use_controls(c)
+
+
+func _use_controls(c: Array) -> void:
+	_in_seq = c[0]
+	in_throttle = c[1]
+	in_steer = c[2]
+	in_brake = c[3]
+	in_pitch = c[4]
+	in_hand = c[5]
+	in_yaw = c[6]
 
 
 ## A guest's machine, every physics step: send the controls, and if this is the car its
@@ -3689,6 +3743,17 @@ func _agree_with_host(told: Array) -> void:
 		_gap = sorted[sorted.size() / 2]
 		predict_stats["gaps"] = int(predict_stats.get("gaps", 0)) + 1
 	var wanted: int = told[0] + _gap
+	# A step this machine has not run yet, reply after reply: it stood still and ran fewer steps than
+	# the host did meanwhile, so the usual gap is not the usual one any more. (Left to the count above,
+	# that took most of a second, and a machine that stopped again before then was never put right: its
+	# car ended 4 to 8 m from the host's.)
+	_ahead = _ahead + 1 if not _history.is_empty() and wanted > int(_history[-1][0]) else 0
+	if _ahead >= AHEAD_MOST and not slow_gap:
+		_ahead = 0
+		_gap = told[5] - told[0]
+		_lead = [_gap]
+		wanted = told[5]
+		predict_stats["gaps"] = int(predict_stats.get("gaps", 0)) + 1
 	var at := -1
 	for i in _history.size():
 		if _history[i][0] == wanted:
@@ -3738,6 +3803,7 @@ func _set_predicting(on: bool) -> void:
 	_history.clear()
 	_inbox.clear()
 	_lead.clear()
+	_ahead = 0
 	_told = []
 	_seen_seq = net_tick
 	if on:
@@ -4003,6 +4069,7 @@ func clear_driver() -> void:
 	in_pitch = 0.0
 	in_hand = 0.0
 	in_yaw = 0.0
+	_waiting.clear()
 
 
 static func _v3(a, fallback: Vector3) -> Vector3:

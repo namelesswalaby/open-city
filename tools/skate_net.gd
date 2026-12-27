@@ -72,7 +72,7 @@ func _host() -> void:
 		Rules.set_value(rule, 0)
 	var gid := 0
 	var waited := 0.0
-	while gid == 0 and waited < 40.0:
+	while gid == 0 and waited < 300.0:      # (as long as a slow machine takes to load a guest: 40 s was not always enough)
 		for p in main.players.get_children():
 			if p.get("peer_id") != null and int(p.peer_id) != multiplayer.get_unique_id():
 				gid = p.peer_id
