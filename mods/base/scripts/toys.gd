@@ -36,6 +36,8 @@ func _ready() -> void:
 	toss.thrown.connect(_thrown)
 	add_to_group("offer_providers")
 	Hooks.on("player_left", func(info): toss.give(int(info["id"]), ""))
+	if toss.fault == "late":        # made fault (tools/toss.gd G0): somebody joining sweeps the stones away
+		Hooks.on("player_joined", func(_info): clear_loose())
 
 
 ## Which toy of ours a thing on the ground is, or "".
@@ -166,6 +168,13 @@ func _thrown(stone: Node3D, by: int) -> void:
 	while list.size() > int(conf["max_loose"]):
 		(list.pop_front() as Node).queue_free()
 	loose[by] = list
+	if toss.fault == "limit":       # made fault (tools/toss.gd G4): one limit for everybody together
+		var all: Array = []
+		for theirs: Array in loose.values():
+			all.append_array(theirs.filter(func(s): return is_instance_valid(s) and not s.is_queued_for_deletion()))
+		while all.size() > int(conf["max_loose"]):
+			var oldest: Node = all.pop_front()
+			oldest.queue_free()
 
 
 func clear_loose() -> void:
@@ -176,13 +185,20 @@ func clear_loose() -> void:
 	loose.clear()
 
 
-## The stone drawn in this player's hand on this machine, or null.
+## The stone this machine sees in this player's hand, or null: before the eye for its own player in
+## first person, else in the body's hand.
 func drawn(peer: int) -> Node3D:
-	return _hands[peer][0] if _hands.has(peer) and is_instance_valid(_hands[peer][0]) else null
+	if not _hands.has(peer):
+		return null
+	var eye = _hands[peer][2]
+	if is_instance_valid(eye) and eye.visible:
+		return eye.get_child(0)
+	return _hands[peer][0] if is_instance_valid(_hands[peer][0]) else null
 
 
-## Every machine: the stone seen in the hand of whoever holds one. Its own player in first person
-## sees it before the eye (the body is not drawn then), everybody else in the body's hand.
+## Every machine: the stone seen in the hand of whoever holds one, put there as a gun is
+## (core/figure.gd hold). This machine's own player has a second one before the eye, on a fist and a
+## forearm like the bare fists' first-person view (the body is not drawn then).
 func _process(_delta: float) -> void:
 	var main := get_tree().current_scene
 	if toss == null or main == null or main.get("players") == null:
@@ -190,31 +206,71 @@ func _process(_delta: float) -> void:
 	var held: Dictionary = Net.shared.get("toss", {})
 	for id in _hands.keys():
 		if not is_instance_valid(_hands[id][0]) or str(held.get(id, "")) != _hands[id][1]:
-			if is_instance_valid(_hands[id][0]):
-				_hands[id][0].queue_free()
-			_hands.erase(id)
+			_unhand(id)
 	for id in held:
 		var p := main.players.get_node_or_null(str(id)) as Node3D
-		if p == null or _hands.has(id) or not toss.toys.has(held[id]):
+		if p == null or not toss.toys.has(held[id]):
 			continue
-		var def: Dictionary = Mods.defs.get(str(toss.toys[held[id]]["prop"]), {})
-		var model: Node3D = Mods.model(str(def.get("mod_dir", "")).path_join(str(def.get("model", ""))))
-		if model == null:
+		if not _hands.has(id):
+			if p.weapon != "":        # (a guest's, the moment before the host has let go of it: the gun has the hand)
+				continue
+			var body := _stone_model(str(held[id]))
+			if body == null:
+				continue
+			if p.figure == null or not p.figure.hold(body):
+				p.body_mesh.add_child(body)
+				body.position = _v(conf["hand"])
+			_hands[id] = [body, str(held[id]), null]
+		if id != multiplayer.get_unique_id() or p.cam == null:
 			continue
+		var eye = _hands[id][2]
+		if not is_instance_valid(eye):
+			eye = _before_the_eye(p, str(held[id]), main)
+			_hands[id][2] = eye
+		eye.visible = p.first_person and not p.in_car and not p.dead
+
+
+func _unhand(id: int) -> void:
+	for n in [_hands[id][0], _hands[id][2]]:
+		if is_instance_valid(n):
+			n.queue_free()          # (a figure's hand lets go of a freed thing by itself)
+	_hands.erase(id)
+
+
+func _stone_model(toy: String) -> Node3D:
+	var def: Dictionary = Mods.defs.get(str(toss.toys[toy]["prop"]), {})
+	var model: Node3D = Mods.model(str(def.get("mod_dir", "")).path_join(str(def.get("model", ""))))
+	if model != null:
 		Look.convert(model, {}, true)
-		p.add_child(model)
-		_hands[id] = [model, str(held[id])]
-	for id in _hands:
-		var p := main.players.get_node_or_null(str(id)) as Node3D
-		if p == null:
-			continue
-		var eye: bool = id == multiplayer.get_unique_id() and p.first_person and p.cam != null
-		var on: Node3D = p.cam if eye else p
-		var model: Node3D = _hands[id][0]
-		if model.get_parent() != on:
-			model.reparent(on, false)
-		model.position = _v(conf["hand_eye" if eye else "hand"])
-		model.visible = not p.in_car
+	return model
+
+
+## The stone on a fist, before the camera: the sizes are the bare fists' own ("view_hands").
+func _before_the_eye(p: Node3D, toy: String, main: Node) -> Node3D:
+	var root := Node3D.new()
+	root.name = "ToyInHand"
+	root.add_child(_stone_model(toy))
+	root.position = _v(conf["hand_eye"])
+	var view: Dictionary = main.combat.weapons.get(main.combat.bare, {}).get("view_hands", {})
+	var fist := _v(view.get("fist", [0.1, 0.1, 0.12]))
+	var fore := _v(view.get("arm", [0.085, 0.085, 0.34]))
+	var skin = p.figure.roles.get("skin") if p.figure != null else null
+	var arm := Node3D.new()
+	arm.name = "Hand"
+	for piece in [[fist, 0.0], [fore, (fist.z + fore.z) * 0.5]]:       # (the forearm runs back from the fist)
+		var mi := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = piece[0]
+		mi.mesh = box
+		mi.material_override = skin if skin != null else Look.mat("#c8a184")
+		mi.position.z = piece[1]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arm.add_child(mi)
+	arm.position = _v(conf["fist_under"])
+	arm.basis = Basis.looking_at(-_v(conf["elbow"]).normalized(), Vector3.UP)
+	root.add_child(arm)
+	p.cam.add_child(root)
+	return root
 
 
 static func _v(a: Array) -> Vector3:

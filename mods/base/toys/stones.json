@@ -5,21 +5,23 @@
   "shore_drop": 2.5,
   "default": "rough",
   "hand": [0.4, 0.95, -0.05],
-  "hand_eye": [0.2, -0.16, -0.45],
+  "hand_eye": [0.2, -0.17, -0.45],
+  "fist_under": [0.0, -0.065, 0.02],
+  "elbow": [0.38, -0.55, 0.75],
   "places": [ { "name": "the bend in the Oxgate gorge", "at": [-8398, 8900], "radius": 45, "stone": "shale" } ],
   "toys": {
     "rough": {
       "prop": "base:stone_rough", "offer": "Pick up a stone", "loose": "Pick up the stone",
       "speed": [6, 17], "charge": 1.0, "loft": 4, "spin": [8, 30], "deep": 0.5,
       "skip": { "min_speed": 8, "max_angle": 32, "min_spin": 12, "keep": 0.62, "lift": 0.35, "lift_least": 0.7, "lift_most": 2.2, "spin_keep": 0.7, "most": 3 },
-      "splash": { "drops": 10, "speed": 0.6, "size": 0.5, "strength": 0.35, "sound": "sounds/splash.wav", "gain_db": -16 },
+      "splash": { "drops": 22, "speed": 0.8, "size": 1.0, "strength": 0.35, "sound": "sounds/splash.wav", "gain_db": -16 },
       "knock": { "sound": "sounds/impacts/impact_stone_1.wav", "gain_db": -12 }
     },
     "shale": {
       "prop": "base:stone_shale", "offer": "Pick up a flat stone", "loose": "Pick up the flat stone",
       "speed": [8, 19], "charge": 1.0, "loft": 3, "spin": [15, 50], "deep": 0.5,
       "skip": { "min_speed": 4.5, "max_angle": 32, "min_spin": 10, "keep": 0.915, "lift": 0.35, "lift_least": 0.7, "lift_most": 2.0, "spin_keep": 0.93, "most": 40 },
-      "splash": { "drops": 8, "speed": 0.6, "size": 0.5, "strength": 0.25, "sound": "sounds/splash.wav", "gain_db": -18 },
+      "splash": { "drops": 18, "speed": 0.75, "size": 0.9, "strength": 0.25, "sound": "sounds/splash.wav", "gain_db": -18 },
       "knock": { "sound": "sounds/impacts/impact_stone_2.wav", "gain_db": -12 }
     }
   }

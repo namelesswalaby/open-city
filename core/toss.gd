@@ -17,7 +17,7 @@ var dir := ""                        # the mod folder the toys' sounds are in
 var flying: Dictionary = {}          # host: thing's name -> its flight
 var results: Array = []              # every machine: {"stone", "by", "skips", "how"}, newest last
 var shown := ""                      # what this machine's thrower was last told
-var fault := ""                      # tools/toss.gd --toss-break=steep|guest
+var fault := ""                      # tools/toss.gd --toss-break=steep|guest|late|limit
 var _charge := -1.0                  # s the button has been held; -1: not held
 var _label: Label
 var _told := 0.0

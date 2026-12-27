@@ -15,7 +15,8 @@ extends Node
 ## G0 a guest who joins while stones lie sees them; G4 the limit is each player's own.
 ##     -- --host --map=base:region --toss-pics=<folder>, with a window: six pictures from play, then quit.
 ## Ends TOSS: PASS or FAIL. Made faults, each must FAIL: --toss-break=steep (a steep throw skips; T5),
-## --toss-break=guest, on the guest (it counts for itself; G2).
+## --toss-break=guest, on the guest (it counts for itself; G2), --toss-break=late on the host (a joiner sweeps the
+## stones away; G0), --toss-break=limit on the host (one limit for everybody; G4).
 
 const PARK_Z := 7920.0          # a shore with rough stones: the gorge's riverside park
 const SHELF_Z := 8900.0         # the bend in the gorge: the shelf inside it, where the shale lies
@@ -418,7 +419,8 @@ func _hands() -> void:
 	await _wait(0.6)
 	var held: Node3D = toys.drawn(me.peer_id)
 	var seen: bool = held != null and held.is_visible_in_tree() and me.cam.is_position_in_frustum(held.global_position)
-	_say(seen, "T13 in first person the thrower sees the stone in hand: %s" % ("in the view" if seen else ("not drawn" if held == null else "out of the view")))
+	var hand: bool = seen and held.get_parent().has_node("Hand")
+	_say(seen and hand, "T13 in first person the thrower sees the stone, on a hand: %s" % (("in the view" + ("" if hand else ", with no hand")) if seen else ("not drawn" if held == null else "out of the view")))
 	me.first_person = was
 	me._update_camera()
 	toss.give(me.peer_id, "")
@@ -444,7 +446,7 @@ func _pictures(folder: String) -> void:
 	me._update_camera()
 	await _wait(1.0)
 	await _shot(folder, "2_in_hand")
-	me.pitch = -0.04
+	me.pitch = -0.1
 	me._primary(true)
 	await _wait(0.6)
 	await _shot(folder, "3_charge")
@@ -465,15 +467,18 @@ func _pictures(folder: String) -> void:
 		t += 1.0 / 60.0
 	await _wait(0.2)
 	await _shot(folder, "5_count")
-	me.first_person = false
-	me._update_camera()
+	# (a stone put down, seen from a step and a half behind it, looking down)
 	var park := _shore(PARK_Z) + Vector3(3.0, 0.0, 0.0)
 	await _stand(park, EAST)
-	me.pitch = -0.45
-	toss.give(me.peer_id, "rough")
-	await _wait(0.3)
-	main.offers.press(me, "use")
-	await _wait(4.0)
+	toys.clear_loose()
+	var named := await _put_down(me.peer_id)
+	await _wait(3.0)
+	var lies := _stone(named)
+	if lies != null:
+		await _stand(lies.global_position + Vector3(-1.4, 0.0, 0.0), EAST)
+		me.pitch = -0.85
+		me._update_camera()
+		await _wait(5.0)
 	await _shot(folder, "6_lying_on_land")
 
 
