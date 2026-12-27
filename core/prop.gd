@@ -33,6 +33,7 @@ var _aims: Array = []              # guest: where it has been wanted in the last
 var _host_knows := false           # guest: the host's copy is somewhere this one never was; show the host's
 var _off_for := 0.0
 var _had_it := false               # guest: the host has said since the pick-up that we hold it
+var _grab_n := 0                   # guest: which pick-up this is; the host's no says which one it answers
 var _told_no := false              # guest: the host has said we may not have it (_grab_no)
 const ANSWER_MS := 1000            # guest: the host's word of a carry (a drop, where it was left) is given this long to get here once it has said we hold it
 const SILENT_MS := 5000            # guest: and a host that has said nothing yet is waited for this long: it answers every pick-up, one way or the other, so it is only standing still
@@ -291,7 +292,8 @@ func can_pick_up() -> bool:
 
 
 func pick_up() -> void:
-	_ask("grab_begin", [])
+	_grab_n += 1
+	_ask("grab_begin", [_grab_n])
 	if multiplayer.is_server() or not Net.predict or not is_in_group("grabbable"):
 		return
 	carried_here = true
@@ -388,25 +390,25 @@ func _nearest(to: Vector3, among: Array) -> float:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func grab_begin() -> void:
+func grab_begin(n: int = 0) -> void:
 	if not multiplayer.is_server():
 		return
 	if (holder != 0 and _ending.is_empty()) or not is_in_group("grabbable"):
 		if holder != Net.sender():
-			_say_no()
+			_say_no(n)
 		return
 	if rider != 0:                        # a ridden board is not taken from under its rider
 		board_stats["refused"] += 1
-		_say_no()
+		_say_no(n)
 		return
 	var scene_now := get_tree().current_scene
 	if scene_now != null and scene_now.get("seats") != null and scene_now.seats.sat_on(self):
 		scene_now.seats.grabs_refused += 1   # nor a seat from under its sitter (docs/objects.md, section 5)
-		_say_no()
+		_say_no(n)
 		return
 	var by := _body_of(Net.sender())
 	if not Net.hole("grab") and Net.sender() != multiplayer.get_unique_id() and (by == null or by.global_position.distance_to(global_position) > GRAB_REACH):
-		_say_no()
+		_say_no(n)
 		return                                # (from across the map: the crosshair reaches 8 m)
 	if not _ending.is_empty():
 		_let_it_go(_ending[0])            # (taken again before the last carry was quite over)
@@ -420,14 +422,14 @@ func grab_begin() -> void:
 ## Host: every pick-up is answered. A yes is `holder`, which everyone is told; a no is said to the
 ## one who asked. (A guest used to take a second without a yes for a no, and a host that stood
 ## still for that second had the thing leap back out of the guest's hands, then into them again.)
-func _say_no() -> void:
+func _say_no(n: int) -> void:
 	if Net.sender() != 1 and Net.sender() in multiplayer.get_peers():
-		_grab_no.rpc_id(Net.sender())
+		_grab_no.rpc_id(Net.sender(), n)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _grab_no() -> void:
-	if carried_here:
+func _grab_no(n: int) -> void:
+	if carried_here and (n == _grab_n or Net.hole("stale")):      # (a late no to an earlier pick-up is not about this one)
 		_told_no = true
 
 

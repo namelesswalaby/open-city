@@ -14,14 +14,22 @@ extends Node
 ##   H  the host is clean: no body, wheel, seat, carried thing, board, bench or mark still theirs, no
 ##      control still pressed, a carried thing loose and lying still
 ##   K  their network id is in no script's variables under the game, and in nothing shared (but for NOT_IDS,
-##      NEWEST and KNOWN below; KNOWN, the police's, is printed as "REJOIN known" whenever it is found)
+##      NEWEST below)
 ##   S  (kill, at the wheel) the controls were let go within SILENT s of the last word from them
 ##   O  the witness sees what the host sees, and can use what the leaver had
 ##   R  the returned player sees what the host sees, is alive, and has the record they had before
 ##   A  ...and can use it themselves
 ## before them T: a second copy with the secret of someone who is in and well is a visitor, as it was;
 ## and at the end E: no engine or script error on the host, the witness or any guest that could still say so.
-## Breaks (each must FAIL): --rejoin-break=left (main's cleanup of a leaver skipped: H), =keep (their body
+## Two more before the rounds, by themselves with --rejoin-only=mark or =regrab (and T with =twin):
+##   M  a map that waits for the mark before it gives a body (north_arrivals), and the dead link outlasting
+##      that wait: the returning player still comes in as themselves, never first as a visitor
+##   G  a pick-up refused, let go and tried again: the late no to the first does not end the second
+## A run with nothing to do, or a name it does not know, is a FAIL; so is a guest that does not answer when
+## asked for its errors.
+## Breaks (each must FAIL): --rejoin-break=hurry (a body once the wait is over, whoever they are: M), =stale (any
+## no ends any carry: G), =mute (no guest answers for its errors: E), =police (police.gd keeps the leaver's number: K),
+## and =left (main's cleanup of a leaver skipped: H), =keep (their body
 ## kept: H), =silent (a silent driver's controls kept: S), =ghost (a mark still held by a dead link makes
 ## the returning player a visitor for good: R), =ids (the ids of who has left are not forgotten: K), =radio
 ## (a passing car's radio asks where a car is that has just been taken away: E).
@@ -32,14 +40,14 @@ const Prop := preload("res://core/prop.gd")
 const CASES := ["drive", "ride", "boat", "heli", "carry", "body", "throw", "dead", "down", "wanted", "sit", "board", "fists"]
 const WAYS := ["quit", "kill"]                 # each case is left in both; GHOSTS are the cases left in the third way as well
 const GHOSTS := ["drive"]
+const FIRST := ["twin", "mark", "regrab"]      # before the rounds
 const SILENT := 3.0
+const NO_WORD := "no answer when asked for its errors"
 ## Not a leaver's leavings: said for the checks only, one value, written over by the next; and what the
 ## town's people remember of who did what in front of whom (people.gd "cast", at most "deeds_kept" each).
 const NOT_IDS := ["last_come_back", "last_struck", "combat_test", "cast"]
 ## The same, by place: the newest answer or arrest, one value, written over by the next.
 const NEWEST := ["base_wake_places.last[", "Net.shared[busted]"]
-## Found, and not mended here (police.gd is in other hands): each is said in a "REJOIN known" line, not failed.
-const KNOWN := ["base_police.units", "base_police.seen", "base_police._last_crime", "base_police._last_unit"]
 
 class Ear extends Logger:
 	var heard: Array = []
@@ -116,7 +124,13 @@ func run(m: Node) -> void:
 		for w in WAYS + (["ghost"] if GHOSTS.has(c) else []):
 			if ways.is_empty() or ways.has(w):
 				rounds.append([c, w])
-	get_tree().create_timer(120.0 + 100.0 * rounds.size()).timeout.connect(func():
+	var firsts := FIRST.filter(func(f): return only.is_empty() or only.has(f))
+	var unknown := only.filter(func(o): return not CASES.has(o) and not FIRST.has(o)) + ways.filter(func(w): return not WAYS.has(w) and w != "ghost")
+	if not unknown.is_empty() or (rounds.is_empty() and firsts.is_empty()):
+		_check(false, "nothing to run, or a name that is not one of its own: %s" % [unknown])
+		_end()
+		return
+	get_tree().create_timer(120.0 + 100.0 * (rounds.size() + firsts.size())).timeout.connect(func():
 		_check(false, "out of time")
 		_end())
 	witness = await _bring("witness")
@@ -125,7 +139,7 @@ func run(m: Node) -> void:
 		_check(false, "the first two guests came in")
 		_end()
 		return
-	if only.is_empty():
+	if firsts.has("twin"):
 		var twin := await _bring("witness")
 		await _until(func(): return main.world_save.keys.has(peers.get(twin, 0)), 8.0)
 		_check(twin >= 0 and main.world_save.is_visitor(peers[twin]) and main.world_save.keys.get(peers[witness], "") != "",
@@ -133,11 +147,68 @@ func run(m: Node) -> void:
 		if twin >= 0:
 			do_step.rpc_id(peers[twin], "quit", {})
 			await _until(func(): return left_at.has(peers[twin]), 20.0)
+	if firsts.has("mark"):
+		me = await _late_mark(me)
+	if firsts.has("regrab") and me >= 0:
+		await _regrab(me)
 	for r in rounds:
+		if me < 0:
+			break
 		me = await _round(r[0], r[1], me)
 		if me < 0:
 			break
 	_end()
+
+
+## M: the map waits for a mark before it gives a body, and stops waiting while the old link is still dying.
+func _late_mark(me: int) -> int:
+	var save: Node = main.world_save
+	var key: String = save.keys.get(peers[me], "")
+	var came_as := {}
+	Hooks.on("player_joined", func(info): came_as[info.id] = save.keys.get(info.id, "nobody yet"))
+	save.wait_for_identity = true
+	main.mark_patience = 1.0
+	errors["guest %d" % me] = (await _ask(me, "errors", {}, 5.0)).get("errors", [NO_WORD])
+	var old: int = peers[me]
+	var before := multiplayer.get_peers().size()
+	var after := _start("player")
+	await _until(func(): return multiplayer.get_peers().size() > before, 90.0)
+	var t0 := Time.get_ticks_msec()
+	OS.kill(pids[me])
+	pids.erase(me)
+	var is_in: bool = await _in(after)
+	await _until(func(): return left_at.has(old), 40.0)          # (with the fault they are in before the old link ends)
+	save.wait_for_identity = false
+	main.mark_patience = 15.0
+	var took: float = (int(left_at.get(old, t0)) - t0) / 1000.0
+	_check(left_at.has(old) and took > 1.5, "M staged: the dead link lasted %.1f s, the wait for a mark 1.0 s" % took)
+	var got: String = came_as.get(peers.get(after, 0), "no body")
+	_check(is_in and key != "" and got == key, "M they come in as themselves: %s" % ("yes" if got == key else "as '%s'" % got))
+	return after if is_in else -1
+
+
+## G: the host holds a crate, refuses the guest's pick-up and lets go; the guest, a second's lag away, has let
+## go and picked it up again before that no arrives.
+func _regrab(me: int) -> void:
+	var c: Node = main.spawn_entity({"id": "base:crate", "xform": Transform3D(Basis(), main.ground(home + Vector3(6, 0, 8)) + Vector3.UP * 0.6)})
+	await _wait(1.0)
+	await _put(me, main.ground(c.global_position + Vector3(0, 0, 3)))
+	c.grab_begin()
+	said.erase("%d/asked" % me)
+	said.erase("%d/regrab" % me)
+	do_step.rpc_id(peers[me], "regrab", {"name": str(c.name)})
+	var asked: bool = await _until(func(): return said.has("%d/asked" % me), 10.0)
+	var refused_first: bool = c.holder == 1
+	c.grab_end(false)
+	await _until(func(): return said.has("%d/regrab" % me), 10.0)
+	var a: Dictionary = said.get("%d/regrab" % me, {})
+	_check(asked and refused_first and a.get("again", false), "G staged: refused once, tried again before the no came (%s)" % [a])
+	_check(a.get("held", false) and int(a.get("refused", -1)) == 0 and c.holder == peers[me],
+		"G the second pick-up stands: held there %s, given up %s times, the host says held by %d (they are %d)" % [a.get("held"), a.get("refused"), c.holder, peers[me]])
+	await _ask(me, "drop", {})
+	await _until(func(): return c.holder == 0, 3.0)
+	await _wait(1.0)
+	c.queue_free()
 
 
 func _end() -> void:
@@ -260,10 +331,10 @@ func _round(what: String, how: String, me: int) -> int:
 	var t0 := Time.get_ticks_msec()
 	if how == "quit":
 		var v: Dictionary = await _ask(me, "errors", {}, 5.0)
-		errors["guest %d" % me] = v.get("errors", [])
+		errors["guest %d" % me] = v.get("errors", [NO_WORD])
 		do_step.rpc_id(peer, "quit", {})
 	else:
-		errors["guest %d" % me] = (await _ask(me, "errors", {}, 5.0)).get("errors", [])
+		errors["guest %d" % me] = (await _ask(me, "errors", {}, 5.0)).get("errors", [NO_WORD])
 		OS.kill(pids[me])
 		pids.erase(me)
 	# How long the controls stay pressed with nobody there.
@@ -283,10 +354,6 @@ func _round(what: String, how: String, me: int) -> int:
 	var ids := _ids_of(peer)
 	print("REJOIN %s: looked for their id in %d ms" % [tag, Time.get_ticks_msec() - began])
 	ids = ids.filter(func(i): return not NEWEST.any(func(k): return str(i).begins_with(k)))
-	var known := ids.filter(func(i): return KNOWN.any(func(k): return str(i).begins_with(k + "[")))
-	if not known.is_empty():
-		print("REJOIN known %s: %s" % [tag, ", ".join(known)])
-		ids = ids.filter(func(i): return not known.has(i))
 	_check(ids.is_empty(), "K %s nothing kept under their id: %s" % [tag, "nothing" if ids.is_empty() else ", ".join(ids.slice(0, 12))])
 	await _judge_seen("O %s the witness sees what the host sees" % tag, witness)
 	await _judge_use("O %s the witness can use it" % tag, witness, what, e)
@@ -640,6 +707,8 @@ func do_step(step: String, arg: Dictionary) -> void:
 		"view":
 			answer = view()
 		"errors":
+			if Net.hole("mute"):
+				return
 			answer = {"errors": ear.take()}
 		"enter":
 			var car: Node = await _named(arg["car"])
@@ -656,6 +725,25 @@ func do_step(step: String, arg: Dictionary) -> void:
 			me.held = p
 			carrying = p
 			p.pick_up()
+		"regrab":
+			var p: Node = await _named(arg["name"])
+			Net.lag = 1.0                     # (what this copy asks leaves it half a second late)
+			p.pick_up()
+			await _wait(0.05)
+			p.let_go(false)
+			await _wait(0.25)
+			var had: int = int(p.carry_stats["refused"])
+			me.held = p
+			carrying = p
+			p.pick_up()
+			var again: bool = not p._outbox.is_empty() and p._outbox[0][1] == "grab_begin"      # (the first has not even gone yet)
+			await _until(func(): return not p._outbox.any(func(o): return o[1] == "grab_begin" and o[2][0] < p._grab_n), 3.0)
+			says.rpc_id(1, my_n, "asked", {})
+			await _wait(1.5)
+			answer = {"again": again, "held": p.carried_here, "refused": int(p.carry_stats["refused"]) - had}
+			carrying = null
+			Net.lag = 0.0
+			await _until(func(): return p._outbox.is_empty(), 3.0)          # (nothing of this still on its way once the crate has gone)
 		"drop":
 			carrying = null
 			me._release(false)

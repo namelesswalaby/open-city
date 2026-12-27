@@ -159,6 +159,11 @@ func record(peer: int) -> Dictionary:
 	return data["players"][key]
 
 
+## Their mark has come, but another link still holds it, and it is not known yet if anyone is there.
+func in_doubt(peer: int) -> bool:
+	return _doubted.has(peer)
+
+
 func is_visitor(peer: int) -> bool:
 	return keys.has(peer) and keys[peer] == ""
 

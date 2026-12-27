@@ -16,6 +16,7 @@ extends Node
 ##   --guestwalk-break=piece    one building of the square is taken out of the guest's copy (G1 or G2)
 ##   --guestwalk-break=thing    the guest loses its copy of one car or prop (G3)
 ##   --guestwalk-break=post     a wall stands across the guest's walk, on its screen only (G4)
+##   --guestwalk-break=bare     the host's own copy has no ground where the walk starts (G4: it used to pass, not walked)
 ##   --guestwalk-break=error    the guest prints an error (G5)
 ## Several at once, comma separated, go one to a square in turn (the first to the first square...): each must show its own FAIL line.
 ## A square with no car or prop cannot show "thing": break it on a district that has some (flats, north).
@@ -171,7 +172,9 @@ func _square(k: Vector2i, block: String, district: String, fault: String) -> boo
 		_fail("G1 %s: the square did not load on the guest in %.0f s" % [block, loaded["after"]])
 		return true
 	await _wait(0.6)
-	if fault != "":
+	if fault == "bare":
+		print("OXGATE_GUEST_WALK made fault 'bare' on %s" % block)
+	elif fault != "":
 		print("OXGATE_GUEST_WALK made fault '%s' on %s" % [fault, block])
 		await _ask("break", [fault, k])
 		await _wait(0.5)
@@ -183,6 +186,9 @@ func _square(k: Vector2i, block: String, district: String, fault: String) -> boo
 	_ground(block, mine["floor"], theirs["floor"])
 	_pieces(block, mine["pieces"], theirs["pieces"])
 	await _things(block, mine["things"], theirs["things"])
+	if fault == "bare":
+		_break("ground", k)
+		await _wait(0.2)
 	await _walk(k, block, gp, fault == "post")
 	return true
 
@@ -255,7 +261,9 @@ func _walk(k: Vector2i, block: String, gp: Node3D, post: bool) -> void:
 	var b: Vector3 = line[1]
 	a.y = _top(a)
 	b.y = _top(b)
-	if a.y < -999.0:
+	if a.y < -999.0 or b.y < -999.0:
+		_fail("G4 %s: no ground on the host at the walk's %s, (%.0f, %.0f): not walked" % [block, "start" if a.y < -999.0 else "end",
+			a.x if a.y < -999.0 else b.x, a.z if a.y < -999.0 else b.z])
 		return
 	var clear := _sweep(a, b)
 	gp.teleport.rpc_id(guest, a + Vector3.UP * 0.4)

@@ -2415,8 +2415,13 @@ func _on_joined() -> void:
 
 # A map with a first-visit start needs a mark before choosing the spawn.
 var _waiting_for_mark := {}
+var mark_patience := 15.0         # seconds a guest with no mark is waited for (tools/rejoin.gd shortens it)
 
 func _spawn_identified(id: int, _key: String) -> void:
+	# (Their mark is here, and whoever held it is being asked if they are still there: that answer, or the
+	# old link's end, says who they are and calls this again. Not a visitor's body meanwhile.)
+	if world_save.in_doubt(id) and not Net.hole("hurry"):
+		return
 	if _waiting_for_mark.erase(id) and is_inside_tree() and multiplayer.is_server():
 		_add_player(id)
 
@@ -2426,7 +2431,7 @@ func _on_peer_connected(id: int) -> void:
 		if world_save.wait_for_identity:
 			_waiting_for_mark[id] = true
 			# A client without a mark can still play as a visitor.
-			get_tree().create_timer(15).timeout.connect(_spawn_identified.bind(id, ""))
+			get_tree().create_timer(mark_patience).timeout.connect(_spawn_identified.bind(id, ""))
 		world_save.greet(id)
 		lore.greet(id)            # the host's district names (core/lore.gd)
 		if not world_save.wait_for_identity:

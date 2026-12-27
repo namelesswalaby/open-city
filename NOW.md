@@ -1,6 +1,6 @@
 # Who is doing what, now
 
-Toward the **January 1st playable release**. The game on main is version `0.1.1060` (Iteration 1195); later commits change only notes. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
+Toward the **January 1st playable release**. The game on main is version `0.1.1061` (Iteration 1197); later commits change only notes. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
 
 ## Standing orders (January 1st Release Sprint)
 
@@ -38,12 +38,12 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 
 **Lt. Uhura (Mark), in order.** The branch count is done.
 1. `bridgewalk` on `mark/bridge-guest-peds`: done, five of five.
-2. On `land/mp-1227`: the rows for `tools/rejoin.gd` and `tools/oxgate_guest_walk.gd` in `docs/testing_catalog.md`, each with its made faults. A red is reported with its line, not rerun until green.
+2. On main as of Iteration 1197 (the walk before it left squares out without a word): all 370 squares of `tools/oxgate_guest_walk.gd`, and the older made faults of `tools/rejoin.gd`. A red is reported with its line, not rerun until green.
 3. Once multiplayer is on main: the two-machine smoke test with Mr. Sulu, checklist item 5.
 
 **Side branches for a post with nothing to do (walaby, 2026-12-27, afternoon).** One job a post at a time, parked at two stalls. Neither goes to main before Phase 1A is done, and neither touches `mods/base/maps/region.json`.
-- `feat/board-v1`, `tools/board.py`: Lt. Uhura, whenever no guest check is running. Mr. Scott reviews it.
-- `feat/water-2004`, the water shader: nobody yet. It waits on its branch for Direct3D 12 pictures from Mr. Sulu after the January 1 zip.
+- `feat/board-v1`, `tools/board.py`: done and reviewed (`48e2a892e`). It waits there for Phase 1A; its first live use, on Windows and the private board, comes after.
+- `feat/water-2004`, the water shader: Mr. Scott, in progress. It waits on its branch for Direct3D 12 pictures from Mr. Sulu after the January 1 zip.
 
 **Phase 1B, only after all of 1A is on main, and never delaying January 1:** `port/terrain-map-edge-fix` (`57250773a`: the false sea along the map's dry edges); `port/sw-boat-launches` (`d9cb9c5ac`), with its gate file split out; Oxgate's empty squares and seven unplaced buildings, made again on today's main.
 

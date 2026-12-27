@@ -91760,6 +91760,42 @@ Tests alone, so the version stays where it was.
 
 **Backlog.** The fifth, `oxgate_north_blocks` (`tools/make_oxgate_north.py`), waits for the dumpster pens and the silo, next in the PC's list. The writer still rewrites three squares as it runs (`oxgate_north_71_64`, `71_65` and `79_68`: the pens' paint), so a run of it says nothing about what is on main. Once the pens are on, its row goes in with its eight made faults.
 
+## Iteration 1197 (2026-12-27 16:14): a player back after a crash is never a stranger, a crate picked up twice stays in the hand, and two multiplayer checks no longer take a run that looked at nothing
+
+*Written by Claude, on the Mac.*
+
+**What changed, for a player.**
+- On a map that waits to know who you are before it gives you a body (Oxgate's arrivals), a player back after a crash could come in as a stranger, with no record: the wait is 15 s, and the old dead link can be held for up to 30. They now wait until the host knows who they are.
+- A thing the host refused you once, and which you picked up again at once, no longer drops out of your hand. The late "no" to the first try ended the second one, while the host still counted you as holding it. Each pick-up now has a number and the "no" says which one it answers.
+- The police no longer keep the number of a player who has left. It stood in several tables and on the units sent after them; those units now go back in, as they do for anyone no longer wanted.
+
+**What changed in the checks.** All stricter.
+- `tools/rejoin.gd` has two new steps before its rounds, `mark` and `regrab`, for the first two faults above. A run with nothing to do, or with a name it does not know, is a FAIL; so is a guest that does not answer when asked for its errors, which used to count as none. What `police.gd` kept was printed as known and let through; now it fails.
+- `tools/oxgate_guest_walk.gd` left a square out of its walk without a word when the host had no ground at the walk's start. That is a FAIL now, at the start and at the end. **So the walks counted before this say nothing about squares left out.**
+
+The first four were found by a read-only review of 62ca90ca1 by another model; the police tables were in the last entry's backlog.
+
+**Version.** 0.1.1061
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0248df9965)
+- The two-copy test, whole: RESULT: PASS (run 990cf8004f)
+- Dropping out and coming back, all 13 ways and the three steps before them, in four parts: REJOIN: PASS (60 verdicts) (run 5475854293), REJOIN: PASS (64 verdicts) (run 27c33edbc6), REJOIN: PASS (53 verdicts) (run 34d30dff3a), REJOIN: PASS (34 verdicts) (run 58592f2df8)
+- A body once the wait is over, whoever they are: REJOIN: FAIL (1 of 3) (3 verdicts) (run 0d759e901d, made fault --rejoin-break=hurry)
+- Any "no" ends any carry: REJOIN: FAIL (1 of 3) (3 verdicts) (run b4090998ac, made fault --rejoin-break=stale)
+- The police keep the number: REJOIN: FAIL (1 of 7) (7 verdicts) (run 1ee4c5211d, made fault --rejoin-break=police)
+- No guest answers for its errors: REJOIN: FAIL (1 of 7) (7 verdicts) (run ca2859b90e, made fault --rejoin-break=mute)
+- A part that has no round in it: REJOIN: FAIL (1 of 2) (2 verdicts) (run 4aa1e2d48b, --rejoin-only=boat --rejoin-ways=ghost)
+- Oxgate on a guest's screen, every 20th square: OXGATE_GUEST_WALK: PASS (21 of 21 squares, 0 faults) (run 333c7cdbb8)
+- The host's ground taken away where the walk starts: OXGATE_GUEST_WALK: FAIL (1 of 1 squares, 1 faults) (run 99550820ea, made fault --guestwalk-break=bare)
+
+**Not verified.**
+- All 370 squares with the walk that no longer leaves any out, and the older made faults of `tools/rejoin.gd` on this commit: the second Mac runs both next.
+- On Windows, and between two machines: the smoke test in the January 1 checklist.
+- The 110 ms stutter still tells the mend from the old way no better than before (`docs/testing_catalog.md`, "What a busy machine did").
+
+**Backlog.** A guest's car on a machine that stutters, as in Iteration 1195. K2: hear a slow touch.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
