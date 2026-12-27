@@ -7,6 +7,7 @@ extends RefCounted
 
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July", "August",
 	"September", "October", "November", "December"]
+const WEEKDAYS := ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 static var fault_noleap := OS.get_cmdline_user_args().has("--calendar-break=noleap")
 
@@ -48,6 +49,15 @@ static func date_of(days: int, from: Array = []) -> Dictionary:
 			m = 1
 			y += 1
 	return {"year": y, "month": m, "day": d, "text": "%d %s %d" % [d, MONTHS[m - 1], y]}
+
+
+## The day of the week `days` after day 0, as a word: day 0, 1 June 2030, is a Saturday (Sakamoto's sum).
+static func weekday(days: int, from: Array = []) -> String:
+	var d := date_of(days, from)
+	var m := int(d["month"])
+	var y := int(d["year"]) - (1 if m < 3 else 0)
+	@warning_ignore("integer_division")
+	return WEEKDAYS[(y + y / 4 - y / 100 + y / 400 + [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4][m - 1] + int(d["day"])) % 7]
 
 
 ## Today's date, as words ("1 June 2030"): the shared day count, on host and guest alike.
