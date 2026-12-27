@@ -18,7 +18,7 @@ Toward the **January 1st playable release**. Main is at `13c18b0f6`, version `0.
 ## In hand
 
 - All machines · the automatic watchers and queues stay paused until: walaby opens them · since 2026-12-24 08:15
-- Codex · paused until: its weekly quota resets and Mr. Scott writes it an entry here · then one bounded task at a time, one instance, no loops (`docs/org/who.md`)
+- Codex · paused until: about January 2, when its weekly quota resets (walaby, 2026-12-27), and Mr. Scott writes it an entry here · then one bounded task at a time, one instance, no loops (`docs/org/who.md`)
 
 **Mr. Scott (Sherry): the multiplayer fixes**
 - Target: branch `land/mp-1227` (`bee938b51`): `core/vehicle.gd:3648` (a guest's controls), `core/prop.gd:466` (a carried thing let go).
