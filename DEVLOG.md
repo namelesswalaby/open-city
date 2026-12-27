@@ -91816,6 +91816,33 @@ Tools alone, so the version stays where it was.
 
 **Backlog.** The board has no post for Codex, and `dispatch` starts neither Codex nor Gemini: walaby starts Codex by hand, and a ticket for it stands under another post's name.
 
+## Iteration 1199 (2026-12-27 17:45): the check of a player who drops out now asks the last one back for errors too
+
+*Written by Claude, on the Mac.*
+
+**What changed.** Nothing in the game. `tools/rejoin.gd` asked a guest for its errors just before it left, and at the end asked the witness and the host. The guest who came back in the last round never leaves, so nobody asked it, and an error there went by (Lt. Uhura found it). Now everybody still in at the end is asked, and so is the second copy in `twin`. The E line says how many copies were asked. The check got stricter.
+
+A new made fault, `--rejoin-break=cry`: whoever comes back has an error. `=radio` depends on a car being taken away at the right moment, and let a run through today with no error in it at all; the catalog says so now.
+
+A test alone, so the version stays where it was.
+
+**Verified.**
+- Read: the four full runs of Iteration 1197 have no error line in their logs, so nothing had gone by in them.
+- Looked at: with the old ending and the new fault, the log had the made error and the check let it by.
+- The new fault on the new ending: REJOIN: FAIL (1 of 9) (9 verdicts) (run 0bbbe63598, made fault --rejoin-break=cry)
+- No guest answers: REJOIN: FAIL (1 of 9) (9 verdicts) (run 057e0bd358, made fault --rejoin-break=mute)
+- Driving, riding, a boat: REJOIN: PASS (60 verdicts) (run 242925ab61)
+- A helicopter, carrying, a body, throwing: REJOIN: PASS (64 verdicts) (run d71c366d9b)
+- Dead, down, wanted, on a bench: REJOIN: PASS (53 verdicts) (run 096547f350)
+- A twin, a late mark, a second grab, a board, a fist fight: REJOIN: PASS (34 verdicts) (run 8141481f40)
+- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run 0619b54850)
+- The catalog: CONTRIBUTING: PASS (run 5b1e775040)
+
+**Not verified.**
+- On Windows.
+
+**Backlog.** None from this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
