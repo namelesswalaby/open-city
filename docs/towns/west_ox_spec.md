@@ -1,6 +1,6 @@
 # West Ox & FOB Toadhop (`country_south_west`, West of Oxgate River) — Master Spec
 
-> Copied here on 2026-12-27, word for word, from the chat it was handed over in; it had never been in the repository. Later than the status line below: on 2026-12-26 the hold was lifted for work on side branches, and on 2026-12-27 walaby asked for West Ox's design on main. Nothing of West Ox is built on main yet.
+> Copied here on 2026-12-27, word for word, from the chat it was handed over in. **Not confirmed by walaby:** the status line below is what the page said of itself. The "v4 map" it names has not been found yet. Nothing of West Ox is built on main.
 
 **Status:** LOCKED DESIGN SPEC — Approved by walaby (2026-12-26). **HELD POST–JAN 1** (do not modify `region.json` or begin construction until Jan 1 RC is shipped, NW/SW stacks are reconciled, and a live `region.json` elevation/road audit is run).  
 **Prerequisite Engine Fix:** `port/terrain-map-edge-fix` (`core/city.gd` + `core/map_view.gd`, queued on Mark #4) — keeps the west edge dry forested hills beyond the Perimeter Wall (muted borderland on the map, zero fake blue ocean) and keeps the south lake open water to the horizon.  

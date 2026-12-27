@@ -41,12 +41,12 @@ Toward the **January 1st playable release**. Main is at `fe908aaa7`, version `0.
 
 ## West Ox (part of "Oxgate first")
 
-**West Ox is its own town on the west bank of the Oxgate river, with FOB Toadhop behind it.** It is not the west half of Oxgate. The design walaby locked on 2026-12-26 is `docs/towns/west_ox_spec.md`. Nothing of it is built on main.
+**West Ox is its own town on the west bank of the Oxgate river, with FOB Toadhop behind it.** It is not the west half of Oxgate. The written design is `docs/towns/west_ox_spec.md`. The page says walaby approved it on 2026-12-26; walaby has not confirmed that, so nobody builds from it until walaby does. Nothing of it is built on main.
 
 - Ground, levee, wetlands, streets and the bridgehead: begun on Mark, never committed. First job there: commit it as it is and push it.
-- Drawings: `docs/towns/west_ox_town.png` and `docs/towns/west_ox_access.png`, with `docs/towns/west_ox_access.md` (the single gate) and `docs/towns/west_ox_development_notes.md`.
+- Drawings: walaby's own map is still being looked for (the design calls it the "v4 map"). The two sheets that were on main for a few minutes on 2026-12-27 were Codex's, drawn the night before, and walaby says they are a different design. Nobody builds from them, or from `west.py` and `west-ox.json`.
 - Buildings: not started.
-- It needs `port/terrain-map-edge-fix` first. The map has four crossings of the river there and the design keeps one: `col_-6_1`, `row_4_1` and `row_6_1` are cut, Main Street's bridge stays.
+- It needs `port/terrain-map-edge-fix` first. The map has more than one road over the river there and the written design has one.
 
 ## Codex's branches, now Mr. Scott's (walaby, 2026-12-27 11:29)
 
