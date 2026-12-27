@@ -1,6 +1,10 @@
 # Who is doing what, now
 
-Toward the **January 1st playable release**. The game on main is version `0.1.1061` (Iteration 1197); later commits change only notes. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
+Toward the **January 1st playable release**. The game on main is version `0.1.1061` (Iteration 1197); later commits change only notes and tools. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
+
+**Two gates (walaby, 2026-12-27, late afternoon; this order replaces the earlier ones).**
+- **Gate 1, now:** Phase 1A below, ending in a tested `0.1.x` zip, started cold, that walaby has approved. January 1st is then safe whatever comes after.
+- **Gate 2, straight after it: `0.2.0`, "West Ox & The Living World".** Four fenced jobs side by side: West Ox version 4 as a greybox, then the town and FOB Toadhop's garrison; the water; Preset Life, a first version; stone skipping and world toys. Only walaby sets `project.godot` to `0.2.0` and moves the `approved` branch, once the final zip has been played.
 
 ## Standing orders (January 1st Release Sprint)
 
@@ -20,30 +24,28 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 ## In hand
 
 - All machines · the automatic watchers and queues stay paused until: walaby opens them · since 2026-12-24 08:15
-- Codex · offline, evacuated on 2026-12-27 on walaby's word (11:29) · nothing waits on it, and it owns nothing; from that afternoon Mr. Scott may ask it to review a pushed side branch, reading only (walaby) · its branches are Mr. Scott's
+- Codex · back on 2026-12-27 on walaby's word, inside a fence: the files its one ticket names and no other (`codex/fob-toadhop-kit-1`, FOB Toadhop's first five pieces), and read-only reviews when Mr. Scott asks · never `core/`, `region.json`, `mods/base/scripts/`, `DEVLOG.md`, `NOW.md`, `project.godot`, a gate file or `main`; it runs no watcher and leads nobody · Mr. Scott verifies its work
 
 **Phase 1A is open (walaby's order, 2026-12-27 13:07).** It lifts that day's freeze for the jobs below and for nothing else. Three posts work side by side, but **only one landing goes onto main at a time**: fetch right before the push, take the next free version number, and tell Mr. Scott main's commit and version. A branch that stalls twice is parked with the reason, and the post moves to its next job. Nothing is deleted. A change to a gate file is split out for walaby.
 
 **Mr. Sulu (Paul), in order.** No test runs while walaby is playing on that machine.
-1. `unpushed/paul/land/812-814` (`0c4041c9b`): the makers check's 9 faults mended, the load check, each build's checks, Direct3D 12 pictures. Done: on main, or parked after two stalls.
-2. `port/oxgate-sightlines-and-drives` (`f981edf42`): it clashes with job 1 in `oxgate_strip_3w` only. Checks: load, `oxgate_streets`, `oxgate_sightlines`, pictures at 23:00.
-3. The Start menu: on main (Iteration 1194). Next in its place, on walaby's yes (2026-12-27): `mark/bridge-guest-peds` (`f9c72db69`) put on main, and `bridgewalk` with a guest on Windows. Mr. Scott lands it if that run passes.
+1. `unpushed/paul/land/812-814`: its checks are done but for 13 last models; then on main as the next build.
+2. `port/oxgate-sightlines-and-drives` (`f981edf42`): it clashes with job 1 in `oxgate_strip_3w` only. Checks: load, `oxgate_streets`, `oxgate_sightlines`, Direct3D 12 pictures at 23:00. Closes checklist item 2.
+3. `mark/bridge-guest-peds` (`f9c72db69`): `bridgewalk` with a guest on Windows. Mr. Scott lands it if that run passes.
 4. `pc/sedan-painted` (`d876686c3`), its last two commits: its checks run again, since no record of them exists.
-5. `tools/build.ps1`, checklist item 3 below. Once multiplayer is on main: `tools/build.ps1` whole, then `tools/pack.ps1 -Zip` started cold.
+5. `tools/build.ps1`, checklist item 3 below, then the Gate 1 zip: `tools/pack.ps1 -Zip`, started cold.
 
 **Mr. Scott (Sherry), in order.**
-1. Multiplayer with the knocked sign: on main (Iteration 1195, `land/mp-1227` and `save/1227/mp-knocked-sign`). The Gully's seat fix is not in it: no check with a guest covers it yet.
-2. `mark/bridge-guest-peds`, once Mr. Sulu's Windows run passes.
-3. Checklist item 4 below: four of the five Oxgate checks are on main (Iteration 1196). The fifth, `oxgate_north_blocks`, goes in once Mr. Sulu's dumpster pens and silo are on. (Item 2 needs nothing of its own: the ground under both drives is there, the check looked before the next square was built, and Mr. Sulu's job 2 mends it.)
+1. `tools/board.py`: on main (Iteration 1198). The first ticket, `fob-toadhop-kit-1`, is written and parked until walaby approves it at the keyboard.
+2. The fifth Oxgate check, `oxgate_north_blocks`, once 812-814 is on main. Closes checklist item 4.
+3. `mark/bridge-guest-peds`, once Mr. Sulu's Windows run passes.
+4. The check of Codex's `codex/fob-toadhop-kit-1`, held to its fence, when it is handed in.
 
-**Lt. Uhura (Mark), in order.** The branch count is done.
-1. `bridgewalk` on `mark/bridge-guest-peds`: done, five of five.
-2. On main as of Iteration 1197 (the walk before it left squares out without a word): all 370 squares of `tools/oxgate_guest_walk.gd`, and the older made faults of `tools/rejoin.gd`. A red is reported with its line, not rerun until green.
-3. Once multiplayer is on main: the two-machine smoke test with Mr. Sulu, checklist item 5.
+**Lt. Uhura (Mark), in order.**
+1. Oxgate on a guest's screen, on Iteration 1197: done, all 370 squares, no fault and none left out. The older made faults of `tools/rejoin.gd`: running. A red is reported with its line, not rerun until green.
+2. The two-machine smoke test with Mr. Sulu, checklist item 5, when Mr. Scott calls it.
 
-**Side branches for a post with nothing to do (walaby, 2026-12-27, afternoon).** One job a post at a time, parked at two stalls. Neither goes to main before Phase 1A is done, and neither touches `mods/base/maps/region.json`.
-- `feat/board-v1`, `tools/board.py`: done and reviewed (`48e2a892e`). It waits there for Phase 1A; its first live use, on Windows and the private board, comes after.
-- `feat/water-2004`, the water shader: Mr. Scott, in progress. It waits on its branch for Direct3D 12 pictures from Mr. Sulu after the January 1 zip.
+**Waiting on its branch for Gate 2:** `feat/water-2004` (`d4018c37c`), the water. Its checks on the Mac are done; it needs Direct3D 12 pictures and a speed measurement from Mr. Sulu after the Gate 1 zip.
 
 **Phase 1B, only after all of 1A is on main, and never delaying January 1:** `port/terrain-map-edge-fix` (`57250773a`: the false sea along the map's dry edges); `port/sw-boat-launches` (`d9cb9c5ac`), with its gate file split out; Oxgate's empty squares and seven unplaced buildings, made again on today's main.
 
@@ -71,11 +73,11 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 
 ## Also parked until the January 1 list is on main
 
-Nobody starts these early (walaby's brief, 2026-12-27), apart from the two side branches named above.
+Nobody starts these before the Gate 1 zip is approved (walaby, 2026-12-27). Gate 2 above says which come first.
 
 - **Side work:** every `save/1227/*` branch, NW and Tolvermill, the Damhead branches, and the Steam Supporter Pack (`docs/org/ideas.md`).
-- **`tools/board.py`** (Sonnet, medium), about 180 lines: job tickets in a private repository, `open-city-board`, so handoffs make no commits on main and wake no model. The spec is `docs/ideas/post_jan1_specs.md`, section 1. It is being built on a branch (above); the repository is an empty shell and no post is wired to it.
-  - Its first job: sort every unmerged branch (`save/1227/*`, `port/*`, `agy/*`, `damhead/*`). Sorting only: a deletion needs walaby's yes.
+- **The branch sort**, a ticket for `tools/board.py`.
+  - Sort every unmerged branch (`save/1227/*`, `port/*`, `agy/*`, `damhead/*`). Sorting only: a deletion needs walaby's yes.
 - **A preset character with a week of their own** and **four cheap looks**, **the state highway with its festival spur**, and **world toys with fishing**: sections 2 to 5 of the same page. Saved, not to be built.
 
 ## Queue for the Mac (Claudia), in order
