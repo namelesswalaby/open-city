@@ -67,23 +67,102 @@ function Fetch-Text($url, $accept = 'application/vnd.github.sha') {
     } catch { return $null }
 }
 
+# A long wait has to show that something is happening. In a console window one line rewrites
+# itself; where the output is being kept in a file, a plain line now and then reads better.
+$Rewrites = $false
+try { $Rewrites = -not [Console]::IsOutputRedirected } catch {}
+$OnScreen = @{ Length = 0; Told = [Diagnostics.Stopwatch]::StartNew() }
+
+function Show-Progress($text) {
+    if (-not $Rewrites) {
+        if ($OnScreen.Told.Elapsed.TotalSeconds -ge 5) { Say $text; $OnScreen.Told.Restart() }
+        return
+    }
+    # (A line wider than the window wraps, and then cannot be written over.)
+    $wide = 0
+    try { $wide = [Console]::WindowWidth } catch {}
+    if ($wide -gt 1 -and $text.Length -ge $wide) { $text = $text.Substring(0, $wide - 1) }
+    Write-Host ("`r" + $text.PadRight($OnScreen.Length)) -NoNewline      # (the padding wipes what a longer line left)
+    $OnScreen.Length = $text.Length
+}
+
+function End-Progress {
+    # What is said next starts on a line of its own.
+    if ($OnScreen.Length -gt 0) { Write-Host ''; $OnScreen.Length = 0 }
+}
+
+function Time-Words([TimeSpan]$t) {
+    if ($t.TotalMinutes -ge 1) { return ('{0} min {1:00} s' -f [Math]::Floor($t.TotalMinutes), $t.Seconds) }
+    return ('{0} s' -f [Math]::Floor($t.TotalSeconds))
+}
+
 function Fetch-File($url, $to, $what) {
+    # Read a piece at a time, so it can say how much has arrived: the game is over 1 GB.
     Say "  fetching $what ..."
     $part = "$to.part"
     if (Test-Path $part) { Remove-Item $part -Force }
+    $took = [Diagnostics.Stopwatch]::StartNew()
+    $quiet = [Diagnostics.Stopwatch]::StartNew()      # (since anything last came)
+    $told = [Diagnostics.Stopwatch]::StartNew()       # (since the line was last written)
     try {
-        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $part -Headers @{ 'User-Agent' = 'OpenCityLauncher' }
+        $request = $null; $reply = $null; $from = $null; $into = $null; $whole = $false
+        try {
+            $request = [Net.WebRequest]::Create([string]$url)
+            $request.UserAgent = 'OpenCityLauncher'
+            # (Asked and read without blocking, so the seconds keep counting while nothing comes.)
+            $answer = $request.GetResponseAsync()
+            while (-not $answer.IsCompleted) {
+                [void][Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]@($answer), 1000)
+                if (-not $answer.IsCompleted) { Show-Progress "  waiting for an answer, $(Time-Words $took.Elapsed)" }
+                if ($quiet.Elapsed.TotalMinutes -ge 5) { throw "the download of $what was not answered in five minutes" }
+            }
+            $reply = $answer.GetAwaiter().GetResult()
+            $length = $reply.ContentLength            # (-1 when the server does not say, as for the game's zip)
+            $from = $reply.GetResponseStream()
+            $into = [IO.File]::Create($part)
+            $buffer = New-Object byte[] (1MB)
+            [long]$got = 0
+            $quiet.Restart()
+            while ($true) {
+                $piece = $from.ReadAsync($buffer, 0, $buffer.Length)
+                while (-not $piece.IsCompleted) {
+                    [void][Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]@($piece), 1000)
+                    if ($piece.IsCompleted) { break }
+                    if ($quiet.Elapsed.TotalMinutes -ge 5) { throw "nothing more of $what arrived for five minutes" }
+                    Show-Progress ("  {0:N0} MB so far, {1}, waiting for more" -f ($got / 1MB), (Time-Words $took.Elapsed))
+                }
+                $count = $piece.GetAwaiter().GetResult()
+                if ($count -le 0) { break }
+                $into.Write($buffer, 0, $count)
+                $got += $count
+                $quiet.Restart()
+                if ($told.Elapsed.TotalSeconds -ge 1) {
+                    $of = $(if ($length -gt 0) { ' of {0:N0} MB' -f ($length / 1MB) } else { ' MB' })
+                    Show-Progress ("  {0:N0}{1}, {2}" -f ($got / 1MB), $of, (Time-Words $took.Elapsed))
+                    $told.Restart()
+                }
+            }
+            if ($length -gt 0 -and $got -lt $length) { throw "the download of $what stopped part way" }
+            $whole = $true
+        } finally {
+            if (-not $whole -and $request) { $request.Abort() }
+            if ($into) { $into.Dispose() }
+            if ($from) { $from.Dispose() }
+            if ($reply) { $reply.Close() }
+            End-Progress
+        }
         if (-not (Test-Path $part) -or (Get-Item $part).Length -lt 1000) { throw "the download of $what came back empty" }
     } catch {
         if (Test-Path $part) { Remove-Item $part -Force }      # (half a download is not left lying about)
-        throw
+        throw $_.Exception.GetBaseException().Message         # (the plain reason, without PowerShell's wrapping)
     }
     if (Test-Path $to) { Remove-Item $to -Force }
     Move-Item $part $to
-    Say ("  ... {0:N0} MB" -f ((Get-Item $to).Length / 1MB))
+    Say ("  ... {0:N0} MB in {1}" -f ((Get-Item $to).Length / 1MB), (Time-Words $took.Elapsed))
 }
 
 function Unpack($zip, $to) {
+    Say '  unpacking it (a large one can take a minute or two on a hard disk) ...'
     if (Test-Path $to) { Remove-Item $to -Recurse -Force }
     New-Item -ItemType Directory -Force $to | Out-Null
     if ($OnWindows) {
@@ -247,6 +326,7 @@ function Get-Changes($from, $to) {
             foreach ($e in $fetch) {
                 # (Kept under a number until it is checked: its own name is not trusted with anything yet.)
                 $n++
+                Show-Progress "  file $n of $($fetch.Count)"
                 $part = Join-Path $stage "$n"
                 if ([long]$e.size -eq 0) { [IO.File]::WriteAllBytes($part, (New-Object byte[] 0)) }
                 else {
@@ -282,6 +362,7 @@ function Get-Changes($from, $to) {
             [IO.File]::Move((Join-Path $stage "$n"), $at)
         }
     } finally {
+        End-Progress
         if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
     }
     if ($gone.Count -gt 0) { Say "  ... and took away $($gone.Count) that $(if ($gone.Count -eq 1) { 'is' } else { 'are' }) no longer part of the game" }
@@ -289,17 +370,73 @@ function Get-Changes($from, $to) {
     Set-Content -LiteralPath $Mark -Value $to -Encoding ASCII
 }
 
+function Read-LogEnd($log) {
+    # How long Godot's log is, and the last thing it says it is doing. Godot is still writing it,
+    # so it is opened for sharing, and only its end is read. Its own percentage starts again many
+    # times over, so it is not passed on.
+    $length = 0; $doing = ''
+    try {
+        $stream = New-Object IO.FileStream($log, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]'ReadWrite, Delete')
+        try {
+            $length = $stream.Length           # (asked of the open file: the folder's figure lags behind)
+            [void]$stream.Seek([Math]::Max(0, $length - 8KB), [IO.SeekOrigin]::Begin)
+            $text = (New-Object IO.StreamReader($stream)).ReadToEnd()
+        } finally { $stream.Dispose() }
+        $lines = ($text -replace "$([char]27)\[[0-9;]*[A-Za-z]", '') -split '[\r\n]+'
+        for ($i = $lines.Count - 1; $i -ge 0; $i--) {
+            if ($lines[$i] -match '^\s*\[\s*(?:\d+%|DONE)\s*\][^|]*\|\s*(\S.*?)\s*$') { $doing = $Matches[1]; break }
+        }
+    } catch {}                                  # (a log that cannot be read just now is no reason to stop)
+    return @{ Length = $length; Doing = $doing }
+}
+
+function Watch-Preparing($run, $ready, $log, $stallAfter = 60) {
+    # Waits for Godot, saying how it is getting on: the time taken, how many files are ready
+    # (Godot leaves one .md5 in $ready for each) and what its log says it is at.
+    $took = [Diagnostics.Stopwatch]::StartNew()
+    $still = [Diagnostics.Stopwatch]::StartNew()      # (since the log or the count last moved)
+    $counted = [Diagnostics.Stopwatch]::StartNew()
+    $count = 0; $was = ''; $toldStill = $false
+    try {
+        while (-not $run.HasExited) {
+            if ($was -eq '' -or $counted.Elapsed.TotalSeconds -ge 2) {
+                try { if ([IO.Directory]::Exists($ready)) { $count = [IO.Directory]::GetFiles($ready, '*.md5').Length } } catch {}
+                $counted.Restart()
+            }
+            $end = Read-LogEnd $log
+            $now = "$($end.Length) $count"
+            if ($now -ne $was) { $was = $now; $still.Restart(); $toldStill = $false }
+            $line = "  $(Time-Words $took.Elapsed), $count files ready"
+            if ($end.Doing) { $line += ": $($end.Doing)" }
+            Show-Progress $line
+            if (-not $toldStill -and $still.Elapsed.TotalSeconds -ge $stallAfter) {
+                End-Progress
+                Say "  Nothing has moved for a minute. Godot may still be working on one large file, so nothing is stopped. Its log: $log"
+                $toldStill = $true
+            }
+            Start-Sleep -Seconds 1
+        }
+    } finally { End-Progress }
+    Say "  ... Godot finished after $(Time-Words $took.Elapsed)"
+}
+
 function Prepare-Game($version) {
     # Godot reads every model, picture and sound once and keeps what it works out in game\.godot.
     $need = Join-Path $Files 'prepare.txt'
     if (-not (Test-Path $need) -and (Test-Path (Join-Path $Game '.godot'))) { return }
-    Say 'Getting the game ready (a minute or two the first time, seconds after an update) ...'
+    Say 'Getting the game ready. The first time takes several minutes, longer on a hard disk; after an update, seconds to a minute or two.'
     $exe = Godot-Path $version -Console
     if (-not (Test-Path $exe)) { $exe = Godot-Path $version }
     $log = Join-Path $Files 'prepare.log'
     # (Started as its own process with what it prints sent to a file: Godot's warnings must not stop this.)
     $where = $(if ($OnWindows) { "`"$Game`"" } else { $Game })
-    $run = Start-Process -FilePath $exe -ArgumentList @('--headless', '--path', $where, '--import') -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -Wait
+    $how = @{ FilePath = $exe; ArgumentList = @('--headless', '--path', $where, '--import'); RedirectStandardOutput = $log; RedirectStandardError = "$log.err"; PassThru = $true }
+    # On Windows it works inside this window, not in an empty one of its own. Not a hidden one:
+    # closing this window has to end it too, or the next start would take it for the game running.
+    if ($OnWindows) { $how.NoNewWindow = $true }
+    $run = Start-Process @how
+    $null = $run.Handle                # (Windows PowerShell forgets how a process ended unless this is asked early)
+    Watch-Preparing $run (Join-Path (Join-Path $Game '.godot') 'imported') $log
     if (-not (Test-Path (Join-Path $Game '.godot'))) { throw "Godot could not prepare the game: see $log" }
     if (Test-Path $need) { Remove-Item $need -Force }
 }
