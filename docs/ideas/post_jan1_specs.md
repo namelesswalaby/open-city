@@ -2,6 +2,16 @@
 
 **STATUS: SAVED ONLY (2026-12-27) — DO NOT BUILD UNTIL PHASE 1A CLEARS AND WALABY ORDERS IT**
 
+**Two exceptions, on walaby's order of the same afternoon:** a post with nothing else to do may build `tools/board.py` (section 1, branch `feat/board-v1`) and the water shader (section 3, branch `feat/water-2004`). On those branches only: neither goes to main until Phase 1A is done, and neither touches `mods/base/maps/region.json`.
+
+## The order after Phase 1A (walaby, 2026-12-27)
+
+1. `tools/board.py`.
+2. West Ox, layer 1 only: `docs/towns/west_ox_spec.md`.
+3. `core/water.gdshader`, the preset character, and the world toys. Stone skipping is the first toy, to prove `core/toss.gd`; then cornhole and horseshoes, basketball, bowling, fishing.
+
+**Greybox first (walaby, 2026-12-27).** Every new region of the map starts with layer 1 alone: ground, roads and bridges, no buildings. walaby drives it and says yes to the grades and curves before a building is placed or any art is made.
+
 Written by spock from walaby's ideas, saved here by scott on walaby's order. Line numbers are from main at `156f5a650`; scott read each one on the day. What did not hold is under "Still open" in each part.
 
 ## 1. Phase 2: `tools/board.py` v1, handoffs that wake no model
@@ -42,7 +52,8 @@ Written by spock from walaby's ideas, saved here by scott on walaby's order. Lin
 
 **Settled (walaby, 2026-12-27).**
 - `dispatch` is started by a person, each time. It runs one ticket, or stops at two stalls, and ends. It is never a scheduled job or a watcher.
-- `approve` is for a person only: a key kept outside the repository, or a question answered at the keyboard. Agents are banned from calling it.
+- `approve` is for a person only, answered at the keyboard and in no other way. No key is kept, and agents are banned from calling it.
+- **Shared landing files are outside every fence.** `DEVLOG.md`, `project.godot` and `NOW.md` may not be listed in a ticket's `owned_paths`. Only the one landing step on main writes them, and a feature branch that touches them is refused.
 
 **Who does what.**
 
@@ -56,10 +67,6 @@ Written by spock from walaby's ideas, saved here by scott on walaby's order. Lin
 1. `board.py` and `owned_paths` are built.
 2. One job goes through all three, start to end, on a branch that January 1 does not need.
 3. walaby plays it, and looks at what it cost each allowance. Then the upgrade is decided.
-
-**Still open.**
-- Every landing writes `DEVLOG.md` and `project.godot`, so two jobs would always overlap there. The fence needs a short list of shared files that only the landing lane writes.
-- A key on a machine where an agent runs can be read by that agent. The ban is a rule the crew keeps; a question at the keyboard is the stronger half.
 
 ## 2. Preset character v0.1: "Scheduled Life / Off the Grid" (an Oxgate regular)
 
@@ -118,7 +125,7 @@ walaby's design (2026-12-27). A map job across several sections: designed first 
 
 **The engine.** `lanes: 4` works today, two lanes each way (`core/ways.gd:834`); the four city avenues use it. An extra lane on one side only, and pavement that widens smoothly, need a small extension there.
 
-**Still open.** The highway keeps its lanes over two bridges on `row_-3_1`. Whether a passing stretch may run over either is not decided.
+**Bridges (walaby, 2026-12-27).** On the eastern stretch, `row_-3_1`, a passing lane always merges back to two lanes before a bridge.
 
 ## 5. World toys, and fishing (item 696)
 

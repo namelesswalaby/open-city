@@ -41,6 +41,10 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 2. On `land/mp-1227`: the rows for `tools/rejoin.gd` and `tools/oxgate_guest_walk.gd` in `docs/testing_catalog.md`, each with its made faults. A red is reported with its line, not rerun until green.
 3. Once multiplayer is on main: the two-machine smoke test with Mr. Sulu, checklist item 5.
 
+**Side branches for a post with nothing to do (walaby, 2026-12-27, afternoon).** One job a post at a time, parked at two stalls. Neither goes to main before Phase 1A is done, and neither touches `mods/base/maps/region.json`.
+- `feat/board-v1`, `tools/board.py`: Lt. Uhura, whenever no guest check is running. Mr. Scott reviews it.
+- `feat/water-2004`, the water shader: nobody yet. It waits on its branch for Direct3D 12 pictures from Mr. Sulu after the January 1 zip.
+
 **Phase 1B, only after all of 1A is on main, and never delaying January 1:** `port/terrain-map-edge-fix` (`57250773a`: the false sea along the map's dry edges); `port/sw-boat-launches` (`d9cb9c5ac`), with its gate file split out; Oxgate's empty squares and seven unplaced buildings, made again on today's main.
 
 **Finished or begun, but not in this order; they wait for walaby's word:** `fix/launcher-says` (`884e9ebf2`; `tools/build_launcher.ps1` has to be run too, since the `.exe` still holds the old script); `land/native-3d`; `codex/audit-02` (on Paul alone).
@@ -67,10 +71,10 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 
 ## Also parked until the January 1 list is on main
 
-Nobody starts these early (walaby's brief, 2026-12-27).
+Nobody starts these early (walaby's brief, 2026-12-27), apart from the two side branches named above.
 
 - **Side work:** every `save/1227/*` branch, NW and Tolvermill, the Damhead branches, and the Steam Supporter Pack (`docs/org/ideas.md`).
-- **`tools/board.py`** (Sonnet, medium), about 180 lines: job tickets in a private repository, `open-city-board`, so handoffs make no commits on main and wake no model. The spec is `docs/ideas/post_jan1_specs.md`, section 1. The repository is an empty shell and no post is wired to it.
+- **`tools/board.py`** (Sonnet, medium), about 180 lines: job tickets in a private repository, `open-city-board`, so handoffs make no commits on main and wake no model. The spec is `docs/ideas/post_jan1_specs.md`, section 1. It is being built on a branch (above); the repository is an empty shell and no post is wired to it.
   - Its first job: sort every unmerged branch (`save/1227/*`, `port/*`, `agy/*`, `damhead/*`). Sorting only: a deletion needs walaby's yes.
 - **A preset character with a week of their own** and **four cheap looks**, **the state highway with its festival spur**, and **world toys with fishing**: sections 2 to 5 of the same page. Saved, not to be built.
 

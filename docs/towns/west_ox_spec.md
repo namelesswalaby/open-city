@@ -74,6 +74,28 @@ West Ox was **already a weathered Midwest river-bottoms slum** before the 2030 P
   - Immediate military hostility / escalation triggers if the player **breaches FOB Toadhop**, enters the **cleared Perimeter patrol strip**, runs the bridgehead checkpoint hot, or crosses while already wanted.
 - **Sandbox & No Bull Loops:** Hot-breaching the single bridge checkpoint, flanking by boat/heli or on foot/e-bike via the Levee Trail, losing heavy patrol vans in West Ox's tight alleys or winding rural back roads, and raiding FOB Toadhop's motor pool / watchtowers.
 
+### 4.1 The garrison and its routines (walaby, 2026-12-27)
+
+**Who is there.** The post stands beside a town of civilians, so it has very few lower enlisted, if any. It is mostly human NCOs and officers (`base:soldier`) and androids (`base:android_officer`).
+- **Androids** take the watch that never ends and never changes: the Perimeter's towers, the patrol strip, scanning the lanes at the bridgehead.
+- **Human NCOs and officers** supervise, make the calls that concern civilians, and have a veteran's things to say.
+
+**Five routines, like clockwork.** All of it sleeps and costs nothing until a player is near, as `mods/base/scripts/perimeter.gd` does now.
+
+| Routine | What happens |
+|---|---|
+| Standing post | The four-lane bridgehead on `row_5_1`, and the Perimeter's watchtowers |
+| Strip patrol | A straight line along the Perimeter strip, x = -10050 |
+| Shift change | 06:00, 14:00 and 22:00: an army truck (`base:army_truck`) to the bridgehead and back |
+| The compound | A loop of barracks, motor pool and helipad |
+| Oxgate supply run | Mid-morning and mid-afternoon a military utility vehicle crosses the bridge and idles outside Omni Mart or Gully's. The android driver stays at the wheel; a human Staff Sergeant walks out carrying supplies |
+
+**What the game does not have yet** (read on main at `62ca90ca1`):
+- Every `base:soldier` is named "Private" (`mods/base/talk/talk.json:14`). NCOs and officers need ranks of their own.
+- The army truck is the only military vehicle. The supply run uses it, or a utility vehicle is built.
+- Oxgate has a Gully's (`mods/base/blocks/oxgate_strip_3e.tscn`) and no Omni Mart.
+- A routine that sleeps has to look right when a player arrives in the middle of it: where the truck and the patrol are follows from the clock, not from when somebody came near.
+
 ---
 
 ## 5. Pre-Build Implementation Checklist (Post–Jan 1)
