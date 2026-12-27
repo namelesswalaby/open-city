@@ -198,10 +198,10 @@ with the gatehouse in the middle of a grille barred like a portcullis. (mods/bas
 In 1969 **Ida Fenwick** kept the tea hut at the Quarry Road's turn, where the lorries from Stanehollow
 stopped before the long pull into town. When the ring was cut past it and the turn became an exit,
 the lorries stopped stopping, so she put two pumps in front of the hut and a sign up on a scaffold
-pole: OMNI MART, because it was going to sell everything a driver forgot. Petrol, tea, maps, fan
+pole: OMNI MART, because it was going to sell everything a driver forgot. Gas, tea, maps, fan
 belts and sandwiches, open all night, which nothing else on the ring was. Her son Ray built the
 canopy in 1981 and opened a second station at another exit in 1986; Megacorp put a Mega Mart across
-the road from that one within the year, and Ray has undercut it by a penny a litre ever since. The
+the road from that one within the year, and Ray has undercut it by a penny a gallon ever since. The
 stations are still the Fenwicks', and there are not many: Ray says a station goes where the people
 already are, not where the map has room. Megacorp's own filling stations, in and near the city, say
 plain **Mega Mart**. (mods/base/brands/omni_mart.json)
