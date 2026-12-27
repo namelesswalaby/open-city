@@ -304,7 +304,7 @@ def tests(board):
     said = yes("status")
     check(good[:9] in said and "0.1.8" in said and "landed" in said, "status says main's commit, its version and the tickets", said)
 
-    # --- dispatch: one job, once
+    # --- dispatch: one approval = one start; --retry still asks at the keyboard
     def dispatch(*more):
         board.ask = lambda question: "three"
         got = run("dispatch", "--post", "sulu", "--ticket", "three", *more)
@@ -313,17 +313,19 @@ def tests(board):
     head = git(BOARD, "rev-parse", "HEAD")
     ok, said = dispatch("--dry-run")
     check(ok and "git --version" in said and git(BOARD, "rev-parse", "HEAD") == head, "a dry run says what it would start and writes nothing", said)
-    no("dispatch with no person at a terminal", "keyboard", "dispatch", "--post", "sulu", "--ticket", "three")
-    dispatch()
-    check(ticket("three")["stalls"] == 1 and ticket("three")["status"] == "in_progress", "a run that left no branch is one stall, and is not run again by itself")
+    # First start of an approved ticket needs no second keyboard prompt
+    board.ask = real_ask
+    yes("dispatch", "--post", "sulu", "--ticket", "three")
+    check(ticket("three")["stalls"] == 1 and ticket("three")["status"] == "in_progress", "approved ticket starts without a second prompt, and leaving no branch is one stall")
     no("A SECOND DISPATCH of a job in progress, without --retry", "--retry", "dispatch", "--post", "sulu", "--ticket", "three")
+    no("dispatch --retry with no person at a terminal", "keyboard", "dispatch", "--post", "sulu", "--ticket", "three", "--retry")
     dispatch("--retry")
     check(ticket("three")["stalls"] == 2 and ticket("three")["status"] == "blocked", "blocked at two stalls")
     ok, said = dispatch("--retry")
     check(not ok and "blocked" in said, "refused: dispatch of a blocked job", said)
     approve("three")
     commit({"core/three.gd": "3"}, "work", "feat/three")
-    dispatch()
+    yes("dispatch", "--post", "sulu", "--ticket", "three")
     check(ticket("three")["status"] == "ready_for_verify", "a script that ends well with its branch pushed is ready to be verified")
 
     # --- what was approved is what is started
@@ -582,6 +584,31 @@ def tests(board):
           "changed ticket in batch stays parked with its newer text")
     check(ticket("batch-a")["approved_digest"] == board.digest(ticket("batch-a")),
           "unchanged sibling in the same batch goes through")
+
+    # --- Part C: one run per runner at a time, and verify --back "reason"
+    yes("report", "tells", "--as", "uhura", "--stall", "--result", "done testing")
+    yes("add", "cdx-one", "--title", "codex one", "--spec", "first", "--done", "done", "--post", "spock",
+        "--runner", "codex", "--branch", "feat/cdx-one", "--check-cmd", "true", "--owned-paths", "docs/cdx_one.md")
+    yes("add", "cdx-two", "--title", "codex two", "--spec", "second", "--done", "done", "--post", "uhura",
+        "--runner", "codex", "--branch", "feat/cdx-two", "--check-cmd", "true", "--owned-paths", "docs/cdx_two.md")
+    approve("cdx-one")
+    approve("cdx-two")
+    yes("claim", "cdx-one", "--as", "spock")
+    no("second active job for the same runner (codex) across different posts", "codex runner",
+       "claim", "cdx-two", "--as", "uhura")
+    no("dispatch refuses second active job for same runner", "codex runner",
+       "dispatch", "--post", "uhura", "--ticket", "cdx-two", "--dry-run")
+    commit({"docs/cdx_one.md": "v1\n"}, "v1", "feat/cdx-one")
+    yes("report", "cdx-one", "--as", "spock", "--done", "--result", "built v1")
+    no("verify --back by the builder itself", "built it", "verify", "cdx-one", "--as", "spock", "--back", "fix it")
+    no("verify --back with empty reason", "what needs fixing", "verify", "cdx-one", "--as", "scott", "--back", "   ")
+    yes("verify", "cdx-one", "--as", "scott", "--back", "fix the missing header")
+    t_back = ticket("cdx-one")
+    check(t_back["status"] == "approved" and t_back["approved_digest"] == board.digest(t_back)
+          and t_back["feedback"] == "fix the missing header",
+          "verify --back returns ticket to approved with feedback and intact approval digest", str(t_back))
+    said_back = yes("dispatch", "--post", "spock", "--ticket", "cdx-one", "--dry-run")
+    check("fix the missing header" in said_back, "next dispatch order includes review feedback", said_back)
 
 
 def _writable(func, path, _why):

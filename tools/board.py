@@ -8,9 +8,10 @@ of two at once the slower is refused and run again. A ticket goes parked, approv
 verified, landed; two stalls and it is blocked, until a person approves it again.
 The fence: owned_paths says what a job may change ("core/x.gd", "core/x_*.gd", "docs/x/**"; capitals count for nothing).
 No two active jobs may meet, and a branch that changes anything else is refused by verify and land. SHARED files
-belong to the landing step alone. approve (one id, several ids, or --all) and dispatch ask at the keyboard: no agent
-calls approve. approve keeps a digest of the job's own fields; a ticket changed since then is refused until it is
-approved again, and a ticket changed while it was being read is left alone.
+belong to the landing step alone. approve (one id, several ids, or --all) asks at the keyboard: no agent calls approve.
+approve keeps a digest of the job's own fields; a ticket changed since then is refused until it is approved again, and
+a ticket changed while it was being read is left alone. One approval is the yes for one start; --retry still asks a
+person. verify --back sends a handed-in job back to approved with review feedback for its builder.
 dispatch starts one job once: claude, codex, gemini or a script. It never loops, and nothing may call it on a clock.
 Its check: tools/board_test.py. What is trusted and not proved: who a post says it is with --as, and that the terminal
 approve asks at has a person at it (a program that made a false one could answer).
@@ -265,6 +266,8 @@ def may_start(t):
     for o in all_of.values():
         if o["id"] != t["id"] and o["status"] in ACTIVE:
             need(o["post"] != t["post"] or o["status"] != "in_progress", "%s already has an active job: %s" % (t["post"], o["id"]))
+            if t["runner"] in ("claude", "codex", "gemini") and o["runner"] == t["runner"] and o["status"] == "in_progress":
+                raise Refused("%s runner already has an active job: %s" % (t["runner"], o["id"]))
             both = [(p, q) for p in t["owned_paths"] for q in o["owned_paths"] if meet(p, q)]
             need(not both, "overlap with %s, which is active: %s" % (o["id"], ", ".join("%s and %s" % b for b in both[:4])))
 
@@ -446,6 +449,16 @@ def failure(text):
 
 def do_verify(a):
     t = find(a.id)
+    if a.back is not None:
+        need(t["status"] in ("ready_for_verify", "verified"), "%s is %s" % (a.id, t["status"]))
+        need(may_verify(t, a.who), "%s built it, so somebody else verifies it" % a.who)
+        as_approved(t)
+        reason = a.back.strip() or a.result.strip()
+        need(reason, "say what needs fixing when sending a job back")
+        t.update(verified_by="", verified_base="", verified_sha="", feedback=reason,
+                 result="sent back by %s: %s" % (a.who, reason), status="approved")
+        save(t, "sent back by %s" % a.who)
+        return
     again = t["status"] == "verified" and rev(ROOT, "refs/remotes/origin/" + t["branch"]) not in (None, t["verified_sha"])
     need(t["status"] == "ready_for_verify" or again, "%s is %s" % (a.id, t["status"]))
     need(may_verify(t, a.who), "%s built it, so somebody else verifies it" % a.who)
@@ -453,7 +466,8 @@ def do_verify(a):
     need(a.force or a.result.strip(), "the result is empty: say what was run and how it ended (--force to verify all the same)")
     need(a.force or not failure(a.result), "the result says %s (--force if that is a made fault's)" % failure(a.result))
     base, tip, files = branch_files(t)
-    t.update(verified_by=a.who, verified_base=base, verified_sha=tip, result=a.result + (" (forced)" if a.force else ""), status="verified")
+    t.update(verified_by=a.who, verified_base=base, verified_sha=tip, feedback="",
+             result=a.result + (" (forced)" if a.force else ""), status="verified")
     save(t, "verified by %s at %s, %d files" % (a.who, tip[:9], len(files)))
 
 
@@ -506,7 +520,9 @@ def runner_line(t):
     # (runners read their order from standard input: avoids shell quoting and Windows .cmd truncation)
     for f in ("model", "effort", "tools"):
         need(re.match(r"[\w .,:*()/\[\]-]*\Z", t[f]) and not t[f].startswith("-"), "%s: %s has signs a command line cannot carry" % (t["id"], f))
-    order = ("Ticket %(id)s: %(title)s\n\n%(spec)s\n\nDone means: %(done)s\nIts check: %(check_cmd)s\nBranch: %(branch)s, from origin/main. " % t
+    fb = ("\n\nREVIEW FEEDBACK TO FIX:\n%s" % t["feedback"]) if t.get("feedback") else ""
+    order = ("Ticket %(id)s: %(title)s\n\n%(spec)s" % t + fb
+             + "\n\nDone means: %(done)s\nIts check: %(check_cmd)s\nBranch: %(branch)s, from origin/main. " % t
              + "Change only: %s. Read CLAUDE.md first. Push the branch, never main.\n" % ", ".join(t["owned_paths"])
              + "At the end run: python3 tools/board.py report %(id)s --as %(post)s --done --result \"...\" (or --stall, with the reason)." % t)
     if t["runner"] == "codex":
@@ -548,7 +564,8 @@ def prepare_lane(t, where):
     """Ensure an isolated, clean checkout on the ticket's branch (never ROOT itself)."""
     where = os.path.abspath(where)
     need(os.path.realpath(where) != os.path.realpath(ROOT), "dispatch refuses the project's main folder: use --in <folder>")
-    if not os.path.exists(where):
+    created = not os.path.exists(where)
+    if created:
         os.makedirs(os.path.dirname(where), exist_ok=True)
         r = subprocess.run(["git", "clone", "--shared", "--no-checkout", ROOT, where], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         need(r.returncode == 0, "git clone failed: %s" % r.stderr.decode("utf-8", "replace").strip()[-300:])
@@ -557,10 +574,11 @@ def prepare_lane(t, where):
             git(where, "remote", "set-url", "origin", origin_url)
     top = git(where, "rev-parse", "--show-toplevel", ask=True)
     need(top and os.path.realpath(top) == os.path.realpath(where), "%s is not a clean git checkout" % where)
-    need(not git(where, "status", "--porcelain"), "%s has uncommitted changes; clean it first" % where)
-    if rev(where, "HEAD"):
-        ahead = git(where, "rev-list", "--count", "HEAD", "--not", "--remotes=origin", ask=True)
-        need(ahead in (None, "0"), "%s has %s unpushed commits; push or clean it first" % (where, ahead))
+    if not created:
+        need(not git(where, "status", "--porcelain"), "%s has uncommitted changes; clean it first" % where)
+        if rev(where, "HEAD"):
+            ahead = git(where, "rev-list", "--count", "HEAD", "--not", "--remotes=origin", ask=True)
+            need(ahead in (None, "0"), "%s has %s unpushed commits; push or clean it first" % (where, ahead))
     git(where, "fetch", "-q", "origin")
     remote_br = rev(where, "refs/remotes/origin/" + t["branch"])
     start = remote_br if remote_br else "origin/main"
@@ -614,7 +632,9 @@ def do_dispatch(a):
         return
     program = shutil.which(line[0])
     need(program, "%s is not found on this machine" % line[0])
-    need(ask("To start it once, type its id:") == t["id"], "%s is not started" % t["id"])
+    # One approval = one start: only --retry on an in_progress ticket asks at the keyboard again.
+    if t["status"] == "in_progress":
+        need(ask("To start it again, type its id:") == t["id"], "%s is not started" % t["id"])
     run_cwd = prepare_lane(t, lane_target) if need_lane else ROOT
     if t["status"] == "approved":
         t["status"] = "in_progress"
@@ -668,8 +688,8 @@ def main(argv):
         c[n].add_argument("--post", choices=POSTS, required=True)
     for n in ("claim", "report", "verify"):
         c[n].add_argument("--as", dest="who", choices=POSTS, required=True)
-    for n in ("report", "verify"):
-        c[n].add_argument("--result", required=True)
+    c["report"].add_argument("--result", required=True)
+    c["verify"].add_argument("--result", default="")
     how = c["report"].add_mutually_exclusive_group(required=True)
     how.add_argument("--done", action="store_true")
     how.add_argument("--stall", action="store_true")
@@ -679,6 +699,7 @@ def main(argv):
     c["dispatch"].add_argument("--retry", action="store_true", help="start again a job that is in progress")
     c["dispatch"].add_argument("--in", dest="in_dir", default="", help="isolated clean checkout folder for the run")
     c["verify"].add_argument("--force", action="store_true", help="verify on an empty result, or one that says FAIL")
+    c["verify"].add_argument("--back", default=None, metavar="REASON", help="send a handed-in job back to approved with review feedback")
     c["dispatch"].add_argument("--minutes", type=float, default=60.0)
     a = p.parse_args(argv)
     if not a.cmd:
