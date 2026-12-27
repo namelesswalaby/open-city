@@ -34,7 +34,7 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 **Mr. Scott (Sherry), in order.**
 1. Multiplayer with the knocked sign: on main (Iteration 1195, `land/mp-1227` and `save/1227/mp-knocked-sign`). The Gully's seat fix is not in it: no check with a guest covers it yet.
 2. `mark/bridge-guest-peds`, once Mr. Sulu's Windows run passes.
-3. Checklist item 4 below: the five missing Oxgate checks. (Item 2 needs nothing of its own: the ground under both drives is there, the check looked before the next square was built, and Mr. Sulu's job 2 mends it.)
+3. Checklist item 4 below: four of the five Oxgate checks are on main (Iteration 1196). The fifth, `oxgate_north_blocks`, goes in once Mr. Sulu's dumpster pens and silo are on. (Item 2 needs nothing of its own: the ground under both drives is there, the check looked before the next square was built, and Mr. Sulu's job 2 mends it.)
 
 **Lt. Uhura (Mark), in order.** The branch count is done.
 1. `bridgewalk` on `mark/bridge-guest-peds`: done, five of five.
