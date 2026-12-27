@@ -100,6 +100,9 @@ const ARRIVE := 15.0           # this close to the waypoint, it is reached
 const ROUTE_EVERY := 0.5       # the way to the waypoint is worked out again this often (seconds)
 const ROUTE_COLOUR := Color(1.0, 0.3, 0.78, 0.9)
 const ZOOM_MOST := 8.0
+const FEET_PER_M := 3.28084    # what a player reads is in feet and miles; everything worked with stays in metres
+# The scale bar's lengths, in feet. distance_text() writes each exactly: feet, then 1/4, 1/2, 1, 2, 5 and 10 miles.
+const BAR_FEET: Array[float] = [20.0, 50.0, 100.0, 200.0, 500.0, 1320.0, 2640.0, 5280.0, 10560.0, 26400.0, 52800.0]
 const PAD_PAN := 0.8           # a pad: the left stick held over moves the whole map this many sheets a second
 const PAD_ZOOM := 1.6          # ...and a trigger held down zooms by e to this power a second
 const STYLE := {"sea": "#3d6f8c", "road": "#e9e5da", "main_road": "#f0c66a", "motorway": "#e8823f", "track": "#b39a72", "road_edge": "#3c3a32",
@@ -615,6 +618,15 @@ static func length_of(points: PackedVector3Array) -> float:
 	return total
 
 
+## A distance as both maps write it, American (item 601): whole feet under 1000 ft, miles to two
+## places from there on. Takes metres.
+static func distance_text(metres: float) -> String:
+	var feet := metres * FEET_PER_M
+	if roundi(feet) < 1000:
+		return "%d ft" % roundi(feet)
+	return "%.2f mi" % (feet / 5280.0)
+
+
 # --- marks and the waypoint ---
 
 func set_mark(id: String, mark: Dictionary) -> void:
@@ -935,7 +947,7 @@ func _draw_mini() -> void:
 	if waypoint != null:
 		var far := route_length if route.size() >= 2 else Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length()
 		mini.draw_rect(Rect2(0, size.y - 17, size.x, 17), Color(0.05, 0.05, 0.07, 0.7))
-		mini.draw_string(_font, Vector2(0, size.y - 4), "%d m" % int(far), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1.0, 0.55, 0.85))
+		mini.draw_string(_font, Vector2(0, size.y - 4), distance_text(far), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1.0, 0.55, 0.85))
 	mini.draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Color(0.05, 0.05, 0.07), false, 2.0)
 
 
@@ -1093,17 +1105,23 @@ func _draw_sheet() -> void:
 		if waypoint != null:
 			var far := route_length if route.size() >= 2 else Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length()
 			var tag := to_sheet(waypoint.x, waypoint.z) + Vector2(10, 4)
-			sheet.draw_rect(Rect2(tag + Vector2(-3, -13), Vector2(_font.get_string_size("%d m" % int(far), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6, 17)), Color(0.05, 0.05, 0.07, 0.7))
-			sheet.draw_string(_font, tag, "%d m" % int(far), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
-	# A scale bar: a round number of metres about a sixth of the sheet wide.
-	var metres := 50.0
-	for step in [100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0]:
-		if step * s < sheet.size.x / 5.0:
-			metres = step
+			var far_text := distance_text(far)
+			sheet.draw_rect(Rect2(tag + Vector2(-3, -13), Vector2(_font.get_string_size(far_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6, 17)), Color(0.05, 0.05, 0.07, 0.7))
+			sheet.draw_string(_font, tag, far_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+	# A scale bar: the longest of the round distances that is no more than a fifth of the sheet wide
+	# (the shortest, if none is).
+	var bar_feet: float = BAR_FEET[0]
+	for step: float in BAR_FEET:
+		if step / FEET_PER_M * s <= sheet.size.x / 5.0:
+			bar_feet = step
+	var bar_metres := bar_feet / FEET_PER_M
+	var bar_wide := bar_metres * s
+	var bar_text := distance_text(bar_metres)
+	var text_wide := _font.get_string_size(bar_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	var bar := Vector2(14, sheet.size.y - 14)
-	sheet.draw_rect(Rect2(bar + Vector2(-6, -22), Vector2(metres * s + 12, 30)), Color(0.05, 0.05, 0.07, 0.6))
-	sheet.draw_line(bar, bar + Vector2(metres * s, 0), Color.WHITE, 2.0)
-	sheet.draw_string(_font, bar + Vector2(0, -7), "%d m" % int(metres), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	sheet.draw_rect(Rect2(bar + Vector2(-6, -22), Vector2(maxf(bar_wide, text_wide) + 12, 30)), Color(0.05, 0.05, 0.07, 0.6))
+	sheet.draw_line(bar, bar + Vector2(bar_wide, 0), Color.WHITE, 2.0)
+	sheet.draw_string(_font, bar + Vector2(0, -7), bar_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 	sheet.draw_string(_font, Vector2(sheet.size.x - 22, 22), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 	if Controls.pad:                      # the cross a pad's A and Y act on
 		var c := sheet.size * 0.5
