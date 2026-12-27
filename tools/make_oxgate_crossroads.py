@@ -338,6 +338,24 @@ NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)",
              (8350, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
 
 
+# The night light on the two dealers' and drive-in's fronts (core/blocks/lamp.gd), [(x, z, settings)] in the pad's metres.
+# Oxgate Motors floods its forecourt: two lot posts at the ends of bay lines. Gully's has its lit sign's spill on the
+# ground in front of it, no post, so nothing of it shows by day.
+FRONT_LAMPS = {(7750, "west"): [(10.3, -9.45, []), (10.3, 9.45, [])],
+               (7750, "east"): [(-26.6, -12.0, ["post = false", "energy = 3.5"])]}
+SPILL_HEIGHT = 3.6
+LAMP_RES = '[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]'
+
+
+def front_lamp_nodes(row, side):
+    out = ['[node name="Lamps" type="Node3D" parent="."]', ''] if (row, side) in FRONT_LAMPS else []
+    for i, (x, z, settings) in enumerate(FRONT_LAMPS.get((row, side), [])):
+        out += ['[node name="Lamp%d" type="Node3D" parent="Lamps"]' % (i + 1),
+                'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)' % (x, SPILL_HEIGHT if settings else 0, z),
+                'script = ExtResource("lamp")'] + settings + ['']
+    return out
+
+
 ART = os.path.join(HERE, "..", "art", "data")
 PAINTED = os.path.join(HERE, "..", "mods", "base", "painted.json")
 # The kinds with nobody in them at night: tools/make_painted_json.py's DARK, read from there.
@@ -395,6 +413,7 @@ def write_center(row, side):
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
     if (row, side) in NIGHT_LIT or any(lights(b[1][0]) for b in builds) or any(lights(d[0]) for d in dress.values()):
         out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
+    out += [LAMP_RES] if (row, side) in FRONT_LAMPS else []
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (mm, mm) for mm in models]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
             'title = "%s, the highway strip, Oxgate"' % spec["title"], 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
@@ -421,6 +440,7 @@ def write_center(row, side):
             out += glass_node(label + dress[label][1]) if lights(dress[label][0]) else []
     out += sign_nodes(row, side)
     out += night_nodes(row, side)
+    out += front_lamp_nodes(row, side)
     out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for i, (bx, bz) in enumerate(lines):
         out += ['[node name="Bay%d" type="Node3D" parent="Bays"]' % (i + 1), 'transform = ' + FACE_S % (round(bx, 2), round(bz, 2)),
@@ -516,6 +536,7 @@ def write(row, side):
            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (pylon_model(row, side), pylon_model(row, side))]
     if (row, side) in NIGHT_LIT or lights(model[0]) or any(lights(d[0]) for d in DRESS.get((row, side), {}).values()):
         out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
+    out += [LAMP_RES] if (row, side) in FRONT_LAMPS else []
     out += ['',
            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
            'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
@@ -540,6 +561,7 @@ def write(row, side):
         out += glass_node(label + suffix) if lights(asset) else []
     out += sign_nodes(row, side)
     out += night_nodes(row, side)
+    out += front_lamp_nodes(row, side)
     lines, cars = bays(row, side)
     if lines:
         out += ['[node name="Bays" type="Node3D" parent="."]', '']

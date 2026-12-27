@@ -8,10 +8,12 @@ extends Node
 ##   T4  back outside, the car is where it was left, and the use key gets back in;
 ##   T5  away by the other way: the north mouth, round at the Station Street junction (z 7650), and Motors again;
 ##   T6  round by Main a second time and in: the tray is on its table where it was, and the counter knows them.
-## A drive fails if the car stops getting along (STUCK_S), is hurt, or gets further than OFF_MOST from its line.
+## A drive fails if the car stops getting along (STUCK_S), is hurt, gets further than OFF_MOST from its line, or touches
+## a lamp post of Motors' square (a scrape too slow to hurt it counts).
 ##     godot --headless --path . tools/oxgate_trip.tscn -- --solo --map=base:region
 ## Ends OXGATE_TRIP: PASS or FAIL. To see it fail: --oxgate-trip-break=wall (Gully's south mouth walled: T2),
-## tow (the car taken away while they are inside: T4), tray (the meal's record lost on the drive: T6).
+## tow (the car taken away while they are inside: T4), tray (the meal's record lost on the drive: T6),
+## lamp (one more post in Motors' driveway, where the car's side clips it: T2).
 ## --oxgate-trip-main: only out of Motors, then the whole of Main Street to Water Street and back (2026-12-22).
 ## --oxgate-trip-market: the car is put on Market Road out in the country, and driven in by it to Water and Main, round, and
 ## out again (Windows 720). --oxgate-trip-break=wall stands across it by the point building.
@@ -226,6 +228,10 @@ func _drive(line: Array, back := false) -> String:
 		if me.vehicle != car:
 			why = "no longer at the wheel, at (%.1f, %.1f)" % [at.x, at.y]
 			break
+		var posts := _motors_posts()
+		if posts != null and car.get_colliding_bodies().has(posts):
+			why = "touched a lamp post of Motors' at (%.1f, %.1f)" % [at.x, at.y]
+			break
 	# stop
 	var held := 0.0
 	while held < 4.0 and me.vehicle == car and car.linear_velocity.length() > 0.15:
@@ -242,6 +248,12 @@ func _drive(line: Array, back := false) -> String:
 func _cafe() -> Node3D:
 	var root = main.city.cells.get(Q_GULLYS, {}).get("root")
 	return (root as Node).find_child("OutFastFoodGullys", true, false) as Node3D if root != null else null
+
+
+## The posts standing in Motors' square, all in one body (core/square.gd _street_lamps). null when the square is not there.
+func _motors_posts() -> StaticBody3D:
+	var root = main.city.cells.get(Q_MOTORS, {}).get("root")
+	return (root as Node).get_node_or_null("Lamps") as StaticBody3D if is_instance_valid(root) else null
 
 
 func _tray() -> Node3D:
@@ -334,6 +346,18 @@ func _trip() -> void:
 	await _wait(0.4)
 	if not await _get_in("T1 at Motors"):
 		return
+	if not _say(_motors_posts() != null, "T1 Motors' lamp posts are standing, for the drives to keep clear of"):
+		return
+
+	if fault == "lamp":
+		var post := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.22, 2.0, 0.22)      # (a lot post's own width)
+		post.shape = box
+		_motors_posts().add_child(post)
+		var p := car.global_position + Vector3(8.4, 0, car.body_size.x * 0.5 + 0.05)      # (6 cm into the side's way, ahead on the way out)
+		p.y = main.city.stand_on(p) + 1.0
+		post.global_position = p
 
 	if fault == "wall":
 		var wall := StaticBody3D.new()
