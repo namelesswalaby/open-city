@@ -1,7 +1,8 @@
 extends "res://tools/oxgate_east.gd"
 ## Check: Oxgate's streets of homes (tools/make_oxgate_streets.py) in the real game, square by square as the city builds them:
 ##   S1 a person's capsule goes in at every front door, DEEP m, over floor with no step above STEP;
-##   S2 every drive: a car's box goes from the drive out on to the road with nothing in its way, no step above KERB;
+##   S2 every drive: a car's box goes from the drive out on to the road with nothing in its way, no step above KERB
+##     (the square it drives out into is waited for first: its ground is part of the way);
 ##   S3 people's own paths along the sidewalks: a person's capsule is swept from each point to the next, both taken from the
 ##      ground itself, a few metres at a time so that it follows the land;
 ##   S4 every painted house has its night mask, near and far;
@@ -15,13 +16,26 @@ const DEEP := 72            # steps of 5 cm in at a door
 const KERB := 0.17
 
 
-func _wait_for(city: Node, k: Vector2i) -> Node:
+func _wait_for(city: Node, k: Vector2i, limit := 90.0) -> Node:
 	var t := 0.0
-	while t < 90.0 and not city.is_loaded(k):
+	while t < limit and not city.is_loaded(k):
 		await get_tree().create_timer(0.25).timeout
 		t += 0.25
 	await get_tree().create_timer(0.6).timeout
 	return city.cells.get(k, {}).get("root")
+
+
+## Is the ground a drive runs out on to built? A drive runs out into the road, which may be the next square's ground: that
+## square is waited for. False, with the fault put in `bad`, if it never came: the drive is not to be judged.
+func _drive_ready(city: Node, k: Vector2i, drive: String, from: Vector3, out: Vector3, bad: Array, limit := 90.0) -> bool:
+	var far := from + out * 4.8
+	var next := Vector2i(roundi(far.x / 100.0), roundi(far.z / 100.0))
+	if next != k:
+		await _wait_for(city, next, limit)
+		if not city.is_loaded(next):
+			bad.append("S2 %s: the square it drives into was not built" % drive)
+			return false
+	return true
 
 
 func _free(shape: Shape3D, at: Transform3D) -> String:
@@ -38,6 +52,9 @@ func run() -> void:
 	main = get_parent()
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
+	if "--self-test=drive" in OS.get_cmdline_user_args():
+		await _self_test_drive()
+		return
 	for r in ["base:police", "base:pedestrians", "base:traffic"]:
 		Rules.set_value(r, 0)
 	var only: Array = []
@@ -94,6 +111,8 @@ func run() -> void:
 			drives += 1
 			var from := mid + Vector3(w[1], 0, w[2])
 			var out := (mid + Vector3(w[3], 0, w[4]) - from).normalized()
+			if not await _drive_ready(city, k, str(w[0]), from, out, bad):
+				continue
 			if "wall" in broke and not made:
 				made = true
 				_block(Transform3D(Basis.looking_at(out), main.ground(from + out * 2.0) + Vector3.UP))
@@ -179,3 +198,41 @@ func _memory(me: Node3D, city: Node, at: PackedFloat64Array) -> void:
 		homes += 1 if str(of.get(k, "")).begins_with("base:oxgate_st_") else 0
 	print("OXGATE_STREETS_MEMORY: %.1f MB static, %.1f MB of it at most, %d nodes, %d squares up, %d of them streets of homes, after %d frames" % [OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0, get_tree().get_node_count(), city.cells.size(), homes, waited])
 	main.quit_quietly(0)
+
+
+## A made-up city for the self-test: it says a square is not built the first `absent` times it is asked (-1: every time).
+class LateCity extends Node:
+	var cells := {}
+	var absent := 0
+	var asked: Array[Vector2i] = []
+
+	func is_loaded(k: Vector2i) -> bool:
+		asked.append(k)
+		return absent >= 0 and asked.size() > absent
+
+
+## --self-test=drive: _drive_ready on a drive out of square (0, 0) that starts before square (1, 0) is built, then on one
+## whose next square never comes (a 0.5 s limit here, 90 s in the walk). Ends with OXGATE_STREETS_DRIVE_WAIT: PASS or FAIL.
+## Made fault, must FAIL: --break=nowait (no time given to the late square).
+func _self_test_drive() -> void:
+	var from := Vector3(47, 0, 0)
+	var out := Vector3(1, 0, 0)
+
+	var late := LateCity.new()
+	late.absent = 2
+	var bad: Array = []
+	var built: bool = await _drive_ready(late, Vector2i.ZERO, "late", from, out, bad, 0.0 if "nowait" in broke else 90.0)
+	_say(built and bad.is_empty() and late.asked.size() > late.absent and late.asked.count(Vector2i(1, 0)) == late.asked.size(),
+		"a square that comes late is waited for: built %s, asked %d times, faults %s" % [built, late.asked.size(), bad])
+	late.free()
+
+	var never := LateCity.new()
+	never.absent = -1
+	bad = []
+	built = await _drive_ready(never, Vector2i.ZERO, "never", from, out, bad, 0.5)
+	_say(not built and bad == ["S2 never: the square it drives into was not built"] and never.asked.size() > 1 and never.asked.count(Vector2i(1, 0)) == never.asked.size(),
+		"a square that never comes is a fault: built %s, asked %d times, faults %s" % [built, never.asked.size(), bad])
+	never.free()
+
+	print("OXGATE_STREETS_DRIVE_WAIT: %s" % ("PASS" if failed == 0 else "FAIL"))
+	get_tree().quit(0 if failed == 0 else 1)
