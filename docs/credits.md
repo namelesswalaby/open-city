@@ -307,6 +307,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/pistol.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/place_chapel.wav`: `tools/make_place_sounds.py`; synthesised
 - `mods/base/sounds/place_farm.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/place_festival.wav`: `tools/make_festival_music.py`; synthesised
 - `mods/base/sounds/place_metro.wav`: `tools/make_place_sounds.py`; synthesised
 - `mods/base/sounds/place_mill.wav`: `tools/make_place_sounds.py`; synthesised
 - `mods/base/sounds/place_pub.wav`: `tools/make_place_sounds.py`; synthesised
