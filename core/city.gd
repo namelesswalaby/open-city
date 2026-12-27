@@ -1356,13 +1356,14 @@ func bridge_walks() -> Array:
 			push_warning("bridge walk %s: no deck, or its look draws no pavement: not walked" % w["name"])
 			continue
 		# (across the pavement as core/ways.gd draws it: kerb, then the verge, then the flags; the footway down
-		# the flags' middle, kept far enough in that a walker's own line, 0.9 m either way, stays on them)
+		# the flags' inner side. A deck's side is open: a walker's own line is 0.9 m either way and a shove in
+		# passing 0.6 m more, and at 1.1 m from the edge they were walking off the bridge into the river)
 		var inner: float = float(w["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(kerb.get("width", 0.3))
 		var outer: float = inner + float(kerb["pavement"])
 		var verge := 0.0
 		if look.get("verge") is Dictionary:
 			verge = clampf(float(look["verge"].get("width", 0.0)), 0.0, maxf(0.0, outer - inner - 0.5))
-		var lie := clampf((inner + verge + outer) * 0.5, inner + 1.0, outer - 1.1)
+		var lie := clampf((inner + verge + outer) * 0.5, inner + 1.0, outer - 1.6)
 		var rise := float(kerb.get("height", 0.15))
 		for s: float in [-1.0, 1.0]:
 			var line: Array = []

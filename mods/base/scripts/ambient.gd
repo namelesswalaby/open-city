@@ -931,12 +931,14 @@ func _put_party(main: Node, city: Node, leader: Node, data: Dictionary, mates: A
 	ahead.y = 0.0
 	ahead = ahead.normalized() if ahead.length() > 0.05 else Vector3.FORWARD
 	var right := ahead.cross(Vector3.UP).normalized()
+	var level := at.y - 0.95      # (the leader's feet: the mates go on this level, a bridge's deck, not the river under it)
 	for i in mates.size():
 		var m := int(mates[i])
 		var place: Vector3 = at + right * (0.8 if i == 0 else -0.8)
-		if city.no_foot(place + Vector3.DOWN * 0.95) or (city.has_method("in_lanes") and city.in_lanes(place + Vector3.DOWN * 0.95)):
+		var drop: float = level - city.walk_ground(Vector3(place.x, 0, place.z), level).y      # (beside is past a deck's edge)
+		if drop > 1.0 or city.no_foot(place + Vector3.DOWN * 0.95) or (city.has_method("in_lanes") and city.in_lanes(place + Vector3.DOWN * 0.95)):
 			place = at - ahead * 0.9 * (i + 1)        # (no room beside: behind, in file)
-		place = city.ground(Vector3(place.x, 0, place.z)) + Vector3.UP * 0.95
+		place = city.walk_ground(Vector3(place.x, 0, place.z), level) + Vector3.UP * 0.95
 		var md := {"id": walker_kind(kinds, float(m % 1000) / 1000.0), "xform": Transform3D(Basis(), place), "path": route.duplicate(),
 			"path_i": data["path_i"], "transient": true, "party": data["party"], "body_later": true}
 		if data.has("fade_in"):
