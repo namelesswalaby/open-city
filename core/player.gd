@@ -1784,6 +1784,9 @@ func _run_held() -> bool:
 
 ## The left mouse button, or the pad's right trigger: fire, punch, or pick up and let go.
 func _primary(pressed: bool) -> void:
+	var toss := get_tree().get_first_node_in_group("toss")      # a toy in hand: the button holds and lets go (core/toss.gd)
+	if toss != null and toss.primary(self, pressed):
+		return
 	if board != null or on_board():
 		# Free hands stay on the board. The ordinary action still goes
 		# through the same server checks as it does on foot.
