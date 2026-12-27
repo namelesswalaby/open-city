@@ -1,0 +1,35 @@
+{
+  "model": "toy_stone_shale",
+  "file": "mods/base/models/toy_stone_shale.glb",
+  "bytes": 4404,
+  "blender": "5.3.0",
+  "built": "2026-12-27",
+  "build_seconds": 0.0,
+  "triangles": 50,
+  "size_m": [
+    0.148,
+    0.12,
+    0.024
+  ],
+  "roles": [
+    "shale"
+  ],
+  "notes": "a flat piece of shale, the good skipping stone",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 50,
+      "roles": [
+        "shale"
+      ]
+    }
+  ]
+}

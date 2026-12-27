@@ -1,0 +1,1 @@
+{ "name": "Stone", "hidden": true, "model": "models/toy_stone_rough.glb", "mass": 0.25, "spin_damping": 1.0, "toy": "rough" }

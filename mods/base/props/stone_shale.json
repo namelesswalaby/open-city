@@ -1,0 +1,1 @@
+{ "name": "Flat Shale", "hidden": true, "model": "models/toy_stone_shale.glb", "mass": 0.2, "spin_damping": 0.6, "toy": "shale" }

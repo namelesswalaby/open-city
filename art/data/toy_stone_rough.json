@@ -1,0 +1,35 @@
+{
+  "model": "toy_stone_rough",
+  "file": "mods/base/models/toy_stone_rough.glb",
+  "bytes": 4748,
+  "blender": "5.3.0",
+  "built": "2026-12-27",
+  "build_seconds": 0.12,
+  "triangles": 52,
+  "size_m": [
+    0.109,
+    0.086,
+    0.068
+  ],
+  "roles": [
+    "stone"
+  ],
+  "notes": "a rough stone for throwing",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stone",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 52,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
