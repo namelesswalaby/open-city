@@ -1,0 +1,33 @@
+{
+  "name": "Wagon",
+  "sink": {"first": 1.1, "lift": 0.8, "float": 4.0},
+  "hud": {"needle_top_kmh": 200},
+  "doors": {"least": 15, "keeps": 0.55, "sitter": [0.28, 0.8], "depth": 3.0},
+  "color": "#4a2a66",
+  "far_plain": true,
+  "mass": 1200,
+  "center_of_mass": [0, 0.15, 0],
+  "engine_force": 3200,
+  "brake": 40,
+  "handbrake": {"drift": {"from": 8, "assist": 0.36, "angle": 60, "catch": 8, "carry": 0.8, "scrub": 3}},
+  "max_steer": 0.5,
+  "grip": 2.6,
+  "body": [
+    1.8,
+    0.7,
+    4.2
+  ],
+  "cabin": [1.6, 0.6, 2.6],
+  "cabin_at": -0.6,
+  "wheel_radius": 0.34,
+  "wheel_base": 2.6,
+  "track": 1.6,
+  "sounds": "base:car",
+  "figure": "base:wagon",
+  "crash_from": 3.5,
+  "crash_damage": 16,
+  "land_from": 5.5,
+  "land_damage": 24,
+  "crash_roll": {"from": 6.5, "spin": 1.8, "hop": 0.9, "most": 8},
+  "driver": {"model": "models/driver.glb", "seat": [0.38, 0.95, 0.12], "looks": "base:pedestrian"}
+}
