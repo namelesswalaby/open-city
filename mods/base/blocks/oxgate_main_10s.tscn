@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_25_painted_glass.glb" id="kit_shopfront_wide_b_25_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_painted_glass.glb" id="kit_shopfront_wide_b_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_painted_glass.glb" id="kit_shopfront_wide_painted_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_church_brick.glb" id="oxgate_church_brick"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_church_brick_painted.glb" id="oxgate_church_brick_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_signs_10s.glb" id="oxgate_main_signs_10s"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_signs_10sb.glb" id="oxgate_main_signs_10sb"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_signs_10st.glb" id="oxgate_main_signs_10st"]
@@ -172,21 +172,12 @@ metadata/pad = false
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -39.0, 0, 21.0)
 metadata/pad = false
 
-[node name="Home1" parent="Buildings" instance=ExtResource("oxgate_church_brick")]
+[node name="Home1" parent="Buildings" instance=ExtResource("oxgate_church_brick_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 0, 24.6)
 metadata/pad = "flats"
 metadata/height = 45.0
 metadata/walk_in = true
 metadata/front = 13.0
-
-[node name="Lit" type="Node3D" parent="Buildings/Home1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Bays" type="Node3D" parent="."]
 
