@@ -21,3 +21,4 @@ We tried managers, shifts and job boards. What worked was the Enterprise: everyo
 5. Every change is pushed the day it's made. Only proven work goes to main.
 6. "Not checked" names who checks it and when.
 7. Anyone may tell the captain no, once, with the reason. After that it's the captain's ship, unless it would hurt somebody or can't be undone.
+8. A redshirt gets one job that can be finished, with what "done" looks like written down. It never calls in more redshirts. Stuck twice on the same thing, it reports what it knows and goes home.
