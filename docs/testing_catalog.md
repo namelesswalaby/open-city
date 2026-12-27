@@ -669,6 +669,15 @@ The other files in `tools/`:
 - `tools/race_check.gd` and `tools/race_check.tscn` drive a Kestrel from the horn through every gate. Use the passing switches above plus `--rule=base:pedestrians=0` for Plat Run. Add `--pit` for two laps at Old Pit. With a renderer and an existing `.test/race574` folder, `--race-photos` also checks all four car shots and saves frames there.
 
 
+## Checks that tickets on the board will bring
+
+Named here first, so that a ticket's branch need not touch this page (its files are fenced: `tools/board.py`). Whoever lands the ticket moves its names into a row of the table above.
+
+- `fob-toadhop-kit-1`: `check_fob_toadhop_kit.gd`, `check_fob_toadhop_kit.tscn`
+- `west-ox-slum-kit-1`: `check_west_ox_kit.gd`, `check_west_ox_kit.tscn`
+- `toss-skipping`: `toss.gd`, `toss.tscn`
+- `preset-life-v01`: `life.gd`, `life.tscn`
+
 ## Tools and checks not yet described (item 825)
 
 Listed so the check that every tool and sweep check is named can pass; each wants a real line of its own when someone next works on it.
