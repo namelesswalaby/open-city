@@ -1,11 +1,11 @@
 {
   "model": "branches_terraces_e",
   "file": "mods/base/models/branches_terraces_e.glb",
-  "bytes": 1161060,
-  "blender": "5.3.1",
-  "built": "2026-12-19",
-  "build_seconds": 0.07,
-  "triangles": 17600,
+  "bytes": 1342656,
+  "blender": "5.3.0",
+  "built": "2026-12-24",
+  "build_seconds": 0.1,
+  "triangles": 20888,
   "size_m": [
     128.209,
     17.587,
@@ -80,7 +80,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 752,
+      "triangles": 4040,
       "roles": [
         "rock"
       ]

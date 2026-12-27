@@ -39,7 +39,8 @@ def build(side):
         buried = min(grade(x,z) for x,z in outline)-.45
         s.b.slab(outline,buried,h-.09,m["rock"],solid=True)
         s.b.slab(outline,h-.09,h,m["turf"],solid=True)
-        # Irregular faceted stone courses on the outer face.
+        # Irregular faceted stone courses on the outer face. Solid: they stand
+        # out past the riser and their tops are 0.57, 1.14 and 1.71 m over the next shelf.
         for j in range(3):
             left = u-8+cut
             while left<u+8-cut-.02:
@@ -47,7 +48,7 @@ def build(side):
                 a,b = h-1.80+.57*j,h-1.80+.57*(j+1)
                 toe = v+4.5+.12*(3-j)
                 s.b.slab([(left,v+4.42),(end,v+4.42),(end-.02,toe),(left+.02,toe+.035)],
-                         a,b,m[rng.choice(("ledge","chalk","rock"))])
+                         a,b,m[rng.choice(("ledge","chalk","rock"))],solid=True)
                 left = end
 
     def bush(x,z,y,r,h,role):
