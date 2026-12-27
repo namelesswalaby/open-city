@@ -1,0 +1,25 @@
+{
+  "about": "A life already under way (core/life.gd): who the player starts as, and the week they said they would keep. 'home' is stood by core/home.gd (an id of its own, a home from homes/, [x, z] and the way its door faces); 'car' is on its drive. 'knows': real residents by the block they live in and their place there (core/people.gd), first in line. 'week': each thing's 'days' and 'hours' (being there for any of them is keeping it), its place and how near counts, 'line' for the card. 'misses' in a row take him off the grid. 'expect': how his people wait for him: from 'before' hours ahead, stood when he is within 'near' m, gone when he is past 'away' m and the hours are over. 'thoughts' are the three they keep, as moods.json has them; one per person, apart from the four they keep of anything else.",
+  "name": "Roy Calder",
+  "start": "Start as an Oxgate regular",
+  "map": "base:region",
+  "home": { "id": "life_oxgate_regular", "home": "base:cottage", "at": [-7120, 6716], "yaw": 270 },
+  "car": { "berth": "drive", "id": "base:sedan", "color": "#7a3b2e" },
+  "knows": [
+    { "home": [-68, 68], "slot": 0 },
+    { "home": [-69, 68], "slot": 4 },
+    { "home": [-69, 66], "slot": 4 }
+  ],
+  "week": [
+    { "id": "shift", "name": "Shift at the sale yard", "line": "Mon to Fri", "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "hours": [7, 11], "at": [-6800, 6888], "within": 45 },
+    { "id": "lanes", "name": "Tuesday crowd at the lanes", "line": "Tuesday", "days": ["Tuesday"], "hours": [19, 22], "at": [-6400, 7200], "within": 50 },
+    { "id": "sunday", "name": "Sunday lunch outside Steve's", "line": "Sunday", "days": ["Sunday"], "hours": [11.5, 14], "at": [-6918, 6690], "within": 35 }
+  ],
+  "misses": 3,
+  "expect": { "before": 0.25, "near": 110, "away": 70, "apart": 1.6 },
+  "thoughts": {
+    "kept_date": { "value": 6, "secs": 120, "stack": 1, "keep_hours": 72 },
+    "no_show": { "value": -5, "secs": 120, "stack": 1, "keep_hours": 120 },
+    "off_grid": { "value": -9, "secs": 180, "stack": 1, "keep_hours": 336 }
+  }
+}
