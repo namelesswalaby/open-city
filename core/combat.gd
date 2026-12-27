@@ -271,6 +271,9 @@ func setup(m: Node) -> void:
 		_caps_sent.erase(info.id)
 		hands_auto.erase(info.id)        # (item 494: churn K found these kept for a guest who had left)
 		hands_chosen.erase(info.id)
+		if not Net.hole("ids"):          # (tools/rejoin.gd found these kept; --rejoin-break=ids keeps them: K must FAIL)
+			for kept: Dictionary in [_hit_at, _drown_next, _combo, last_move, _open_until, _felt_due]:
+				kept.erase(info.id)
 		_share())
 	Net.shared_changed.connect(func(key, value):
 		if key == "health" and not multiplayer.is_server():
@@ -2294,6 +2297,8 @@ func _hands_step() -> void:
 		return
 	var heat: Dictionary = Net.shared.get("heat", {})
 	for peer in heat:
+		if not Net.hole("ids") and main != null and main.players.get_node_or_null(str(peer)) == null:
+			continue                 # (gone, and "heat" not shared again yet: their entry would be made anew for good; tools/rejoin.gd K)
 		if int(heat[peer]) > 0:
 			force_combat(int(peer), float(Movement.conf()["hands"].get("chase", 30.0)), "chase")
 	_share_hands()

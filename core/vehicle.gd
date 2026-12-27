@@ -2367,6 +2367,10 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		_guest_step(delta)
 		return
+	if driver_id > 1 and _heard:
+		_silent_for += delta
+		if _silent_for > SILENT_FOR and not Net.hole("silent"):
+			_let_go_controls()
 	if driver_id > 1:                 # a guest is driving: say which of its controls this position is the result of
 		net_seq = _used_seq
 		net_vel = linear_velocity
@@ -3631,6 +3635,8 @@ func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pi
 			_held_steps = 0
 			_waiting_of = driver_id
 		_waiting.append(c)
+		_heard = driver_id > 1
+		_silent_for = 0.0
 		if _waiting.size() > (1 if latest_only else WAIT_MOST * 4):      # (a flood)
 			_waiting.pop_front()
 
@@ -4061,8 +4067,22 @@ func _step_aside() -> void:
 
 func clear_driver() -> void:
 	driver_id = 0
-	horn = false
 	engine_on = false
+	_let_go_controls()
+
+
+## Host: a guest at the wheel sends its controls every step. When none has come for this many seconds of the
+## game (their program died, their network went), they are taken as let go: the link itself takes 5 to 30 s to
+## be given up, and a car with the last throttle still pressed drove on without them all that while. The wheel
+## stays theirs, and their next word is obeyed. (tools/rejoin.gd; --rejoin-break=silent: kept pressed, as before.)
+const SILENT_FOR := 1.5
+var _silent_for := 0.0
+var _heard := false                   # a word has come from the guest now at the wheel (a test's made-up driver sends none)
+
+func _let_go_controls() -> void:
+	_heard = false
+	_silent_for = 0.0
+	horn = false
 	in_throttle = 0.0
 	in_steer = 0.0
 	in_brake = 0.0

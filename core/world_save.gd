@@ -83,6 +83,7 @@ var renames: Dictionary = RENAMED.duplicate(true)
 var drops: Dictionary = DROPPED.duplicate(true)
 var migrated: Array = []                  # what migrate() did to the file last read, one line each (a test reads it)
 var _marks: Dictionary = {}               # peer -> its mark, while they are in (never written, never printed)
+var _doubted: Dictionary = {}             # host: peer -> [its mark, the peer already in with that mark]: who is asked if they are still there
 var _secret := PackedByteArray()
 var _dirty := false
 var _last_write := -1000.0
@@ -123,6 +124,7 @@ func begin(map: String) -> void:
 func restart(map: String) -> void:
 	keys.clear()
 	_marks.clear()
+	_doubted.clear()
 	_dirty = false
 	_begun = false
 	begin(map)
@@ -140,6 +142,12 @@ func greet(peer: int) -> void:
 func left(peer: int) -> void:
 	keys.erase(peer)
 	_marks.erase(peer)
+	_doubted.erase(peer)
+	for p in _doubted.keys():             # (it was the dead link of a player already back: the record is theirs)
+		if int(_doubted[p][1]) == peer:
+			var mark: PackedByteArray = _doubted[p][0]
+			_doubted.erase(p)
+			_take_back.call_deferred(p, mark)
 
 
 ## A player's record ({} for a visitor, or a peer whose mark has not come yet). Later steps write
@@ -183,8 +191,14 @@ func take(peer: int, mark: PackedByteArray) -> String:
 		return ""
 	var key := key_for(mark)
 	if keys.values().has(key):
-		keys[peer] = ""                   # a second copy with the same secret: a visitor
-		joined.emit(peer, "")
+		var holder := int(keys.find_key(key))
+		if _doubted.has(peer):
+			return ""
+		if multiplayer.get_peers().has(holder) and multiplayer.get_peers().has(peer) and not Net.hole("ghost"):
+			_doubted[peer] = [mark, holder]
+			_still_there.rpc_id(holder)
+			return ""
+		_visits(peer)
 		return ""
 	keys[peer] = key
 	_marks[peer] = mark
@@ -196,6 +210,37 @@ func take(peer: int, mark: PackedByteArray) -> String:
 	_dirty = true
 	joined.emit(peer, key)
 	return key
+
+
+## A second copy with the same secret, the first still in the game: a visitor.
+func _visits(peer: int) -> void:
+	keys[peer] = ""
+	joined.emit(peer, "")
+
+
+## A mark that another guest holds: a second copy on their machine, or the same player back after a crash or
+## a lost network while the host still waits for the old link (5 to 30 s). The old one is asked: if it answers,
+## the new one is a visitor; if it is gone the link times out, left() is called, and the record is theirs.
+## Until then they have none, as before a mark comes. (tools/rejoin.gd; --rejoin-break=ghost: a visitor at once, as before.)
+@rpc("authority", "call_remote", "reliable")
+func _still_there() -> void:
+	_here.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _here() -> void:
+	if not multiplayer.is_server():
+		return
+	var who := multiplayer.get_remote_sender_id()
+	for p in _doubted.keys():
+		if int(_doubted[p][1]) == who:
+			_doubted.erase(p)
+			_visits(p)
+
+
+func _take_back(peer: int, mark: PackedByteArray) -> void:
+	if multiplayer.get_peers().has(peer):
+		take(peer, mark)
 
 
 @rpc("authority", "call_remote", "reliable")
