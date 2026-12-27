@@ -444,7 +444,7 @@ func _lay_lines(recs) -> void:
 		var lie: Array = line["lie"]
 		for si in lie.size():
 			var span: Array = lie[si]
-			if span[0] == "under":
+			if span[0] == "under" or span[0] == "bare":
 				continue
 			var deck: bool = span[0] == "deck"
 			for n in range(int(span[1]), int(span[2])):

@@ -2213,6 +2213,11 @@ func _ready() -> void:
 			west1_tool.name = "West1Check"
 			add_child(west1_tool)
 			west1_tool.run(self)
+		elif arg == "--lakeline":        # check, host and guest: Option C, the Lake Line ridden from West 1 and back (tools/lake_line.gd)
+			var lake_tool: Node = load("res://tools/lake_line.gd").new()
+			lake_tool.name = "LakeLineCheck"
+			add_child(lake_tool)
+			lake_tool.run(self)
 		elif arg == "--tall-lift":       # check, both halves (host and guest): item 797, the tall outdoor lift that comes when called (tools/tall_lift.gd)
 			var tall_lift_tool: Node = load("res://tools/tall_lift.gd").new()
 			tall_lift_tool.name = "TallLiftCheck"     # (the same path on both machines: the lift's shared run and the guest's reports)

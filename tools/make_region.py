@@ -84,6 +84,7 @@ OUT = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 # no stub yet). The old ellipse is still built when asked, `python tools/make_map.py --ring=ellipse`,
 # and then written to ELLIPSE_OUT, outside the game, to compare the two.
 import sys
+from pathlib import Path
 sys.path.insert(0, HERE)
 import north_arrivals
 import damhead_lake
@@ -399,6 +400,7 @@ HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
               *[{"at": [x,z], "block": "base:branches_w1_flank"}
                 for x in (66,67,68) for z in (-53,-52,-51) if (x,z) not in ((67,-53),(67,-51),(68,-53))],
               {"at": [64, -52], "block": "base:branches_north"},
+              {"at": [64, -53], "block": "base:lake_arch"},      # the Lake Line's arch over the outflow (art/lake_arch.py)
               {"at": [65, -49], "block": "base:branches_south"},
               {"at": [62, -50], "block": "base:branches_w3"},
               {"at": [67, -50], "block": "base:branches_e3"},
@@ -1790,6 +1792,38 @@ MEGA = {
                       {"name": "megacorp_wendwater", "title": "Wendwater Labs", "at": (-750.0, -8180.0), "block": "base:wendwater_station"}]},
     ],
 }
+
+
+LAKE_STATIONS = {   # name: (title, block). West 1 is the branches_w1 block on the map and lake_west1 only marks its platforms; the others are stand-ins until built.
+    "circle": ("The Circle", "base:lake_circle_station"), "west1": ("The Branches, West 1", "base:lake_west1"),
+    "upper_street": ("Upper Street", "base:lake_upper_street_station"), "civic_campus": ("Civic Campus", "base:lake_campus_station"),
+}
+# Where the line draws nothing of its own ("bare": the rails run, the scene or the bridge's model is the structure),
+# in metres along from West 1's stop: its hall, and the twin arch over the outflow.
+LAKE_BARE = [(-86.85, 82.35), (184.75, 296.75)]
+
+
+def lake_line():
+    """The Lake Line's record (tools/lake_line_route.json, the reviewed route), its bare stretches cut into its lie."""
+    R = json.loads((Path(__file__).parent / "lake_line_route.json").read_text(encoding="utf-8"))
+    run = [list(p) for p in R["run"]]
+    along = [0.0]
+    for a, b in zip(run, run[1:]):
+        along.append(along[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    west1 = along[next(s["at"] for s in R["stations"] if s["name"] == "west1")]
+    marks = [(west1 + a, west1 + b) for a, b in LAKE_BARE]
+    lie = []
+    for n in range(len(run) - 1):
+        mid = (along[n] + along[n + 1]) * 0.5
+        how = next(h for h, a, b in R["lie"] if a <= n < b)
+        if how != "under" and any(a <= mid <= b for a, b in marks):
+            how = "bare"
+        if lie and lie[-1][0] == how:
+            lie[-1][2] = n + 1
+        else:
+            lie.append([how, n, n + 1])
+    stations = [{"name": s["name"], "title": LAKE_STATIONS[s["name"]][0], "at": s["at"], "block": LAKE_STATIONS[s["name"]][1]} for s in R["stations"]]
+    return {"name": "lake_line", "title": "The Lake Line", "kind": "metro", "run": run, "lie": lie, "stations": stations}
 
 
 def megacorp_lines(land):
@@ -3529,7 +3563,7 @@ def build():
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()] + make_oxgate_college.ways(),
-        "lines": [line, q_line] + mega_lines,
+        "lines": [line, q_line, lake_line()] + mega_lines,
         "cells": HAND_CELLS + make_oxgate_works_west.cells() + make_oxgate_cereal.cells() + make_oxgate_south.cells() + make_oxgate_lakeside.cells() + (make_oxgate_river.cells() + make_oxgate_park.cells() if river else []) + (make_oxgate_arm.cells() if arm else []) + (make_oxgate_arm_bridges.cells() if arm and make_oxgate_arm_bridges.IN_THE_MAP else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + make_oxgate_quad.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_highway.cells() + make_oxgate_north.cells() + make_oxgate_main.cells() + make_oxgate_college.cells() + make_oxgate_east.cells() + make_oxgate_streets.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),

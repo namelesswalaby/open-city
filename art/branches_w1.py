@@ -165,9 +165,6 @@ def platforms(b, mats, rect):
             board(b, mats, rect, u, v(6.25), 37.63, "u", 4.6, .91, name, .075)
             for end in (-1.7, 1.7):
                 rect(u-.035, u+.035, v(6.25)+end-.035, v(6.25)+end+.035, 38.08, 47.19, "green")
-        board(b, mats, rect, -20, v(6.25), 37.63, "u", 4.6, .7, "LAKE LINE OPENING SOON", .05)
-        for end in (-1.7, 1.7):
-            rect(-20.035, -19.965, v(6.25)+end-.035, v(6.25)+end+.035, 37.98, 47.19, "green")
         for u in (-32, -12, 8, 31):
             for d in (6.2, 9.6):
                 # The crossing passes through this run at u = 30.
@@ -310,11 +307,6 @@ def station(b, mats, slab):
             rect(u-.115, u+.115, track-1.23, track+1.23, 33.19, 33.253, "sleeper")
         for v in (track-.72, track+.72):
             rect(-84.6, 84.6, v-.082, v+.082, 33.19, 33.35, "steel", True)
-    # Until the Lake Line runs, a low gate closes each mouth of the bed, so
-    # nobody walks out of the hall into the air. Take these out with the line.
-    for u in (-84.6, 84.45):
-        rect(u, u+.15, lo, hi, 33.19, 35.2, "green", True)
-        rect(u-.005, u+.155, lo, hi, 34.95, 35.05, "edge")
     platforms(b, mats, rect)
     crossing(b, mats, rect, shape)
     cafe(b, mats, rect, line)

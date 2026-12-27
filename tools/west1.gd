@@ -71,7 +71,12 @@ func _inside(u: float, v: float, y: float, size: Vector3) -> Array:
 	q.shape = box
 	q.transform = Transform3D(Basis(X, Vector3.UP, Z), at(u, v, y))
 	q.collision_mask = 1
-	return get_viewport().world_3d.direct_space_state.intersect_shape(q, 8)
+	# (the station as built: a train in it, and the people riding in its cars, are not the station in a train's way)
+	return get_viewport().world_3d.direct_space_state.intersect_shape(q, 64).filter(func(h): return h["collider"] is StaticBody3D and not _is_car(h["collider"]))
+
+
+static func _is_car(body: Object) -> bool:
+	return body is Node and str((body as Node).name).begins_with("Train_")
 
 
 @rpc("any_peer", "reliable")
@@ -174,7 +179,13 @@ func _bed() -> void:
 	for track in [MID - 1.8, MID + 1.8]:
 		for u in [-80.0, -50.0, -20.0, 2.0, 30.0, 60.0, 80.0]:
 			var from := at(u, track - 0.72, RAIL + 2.0)
-			var r := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.0, 1))
+			var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.0, 1)
+			var r := space.intersect_ray(ray)
+			var past: Array[RID] = []
+			while not r.is_empty() and _is_car(r.collider):
+				past.append(r.rid)
+				ray.exclude = past
+				r = space.intersect_ray(ray)
 			if r.is_empty() or absf(r.position.y - RAIL) > 0.03:
 				bad.append("u %.0f: %s" % [u, "nothing" if r.is_empty() else "%.2f" % r.position.y])
 	_verdict("bed", bad.is_empty(), "14 rays, %d off the rail: %s" % [bad.size(), ", ".join(bad.slice(0, 4))])

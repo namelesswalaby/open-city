@@ -21,7 +21,7 @@ extends RefCounted
 ## a place with no height, an unknown kind, a lie that does not cover the run, a station
 ## that is not a place of it. A refused line is left out and named in `faults`.
 
-const LIES := ["open", "deck", "under"]
+const LIES := ["open", "deck", "under", "bare"]   # bare: the rails run; a station's scene or a bridge's model is what is drawn
 const Batch := preload("res://core/batch.gd")
 const Look := preload("res://core/look.gd")
 const Dry := preload("res://core/dry.gd")

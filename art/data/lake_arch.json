@@ -1,0 +1,67 @@
+{
+  "model": "lake_arch",
+  "file": "mods/base/models/lake_arch.glb",
+  "bytes": 1016876,
+  "blender": "5.3.1",
+  "built": "2026-12-26",
+  "build_seconds": 0.59,
+  "triangles": 17724,
+  "size_m": [
+    117.207,
+    28.795,
+    48.294
+  ],
+  "roles": [
+    "brass",
+    "green",
+    "jade",
+    "lamp",
+    "pier",
+    "slate",
+    "sleeper",
+    "steel",
+    "stone",
+    "turquoise"
+  ],
+  "notes": "Twin steel arches and lit deck over Damhead's outflow; the Lake Line's two tracks.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "lake_arch",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 15612,
+      "roles": [
+        "slate",
+        "steel",
+        "green",
+        "jade",
+        "stone",
+        "brass",
+        "turquoise",
+        "sleeper",
+        "lamp",
+        "pier"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2112,
+      "roles": [
+        "slate"
+      ]
+    }
+  ]
+}

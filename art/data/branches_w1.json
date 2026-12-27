@@ -1,11 +1,11 @@
 {
   "model": "branches_w1",
   "file": "mods/base/models/branches_w1.glb",
-  "bytes": 6382812,
+  "bytes": 5799956,
   "blender": "5.3.1",
   "built": "2026-12-26",
-  "build_seconds": 0.56,
-  "triangles": 109224,
+  "build_seconds": 0.5,
+  "triangles": 99552,
   "size_m": [
     172.0,
     231.27,
@@ -54,7 +54,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 102544,
+      "triangles": 92896,
       "roles": [
         "concrete",
         "cap",
@@ -65,8 +65,8 @@
         "green",
         "sleeper",
         "steel",
-        "edge",
         "paving",
+        "edge",
         "tile",
         "boards",
         "sign",
@@ -96,7 +96,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 6680,
+      "triangles": 6656,
       "roles": [
         "concrete"
       ]

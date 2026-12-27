@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/platform.gd" id="platform"]
+[ext_resource type="Script" path="res://core/blocks/board.gd" id="board"]
+
+[node name="LakeWest1" type="Node3D"]
+metadata/_about = "The Lake Line's marks at West 1, in the line's frame (zero on the rail's floor at its place, +z along the line). The station itself is the branches_w1 block, stood by the map; this only says where its two platforms' edges are, for the trains and riders (core/lines.gd)."
+
+[node name="PlatformRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.32, 1, 0)
+script = ExtResource("platform")
+size = Vector2(80, 3)
+
+[node name="PlatformLeft" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.32, 1, 0)
+script = ExtResource("platform")
+size = Vector2(80, 3)

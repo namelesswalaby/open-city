@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/glow.gd" id="glow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/lake_arch.glb" id="arch"]
+
+[node name="lake_arch" type="Node3D"]
+script = ExtResource("block")
+title = "The Lake Line's arch"
+more = {"pavement_ring":false,"roads":false,"roadside":false,"street_mix":false,"buildings":[]}
+
+[node name="Glow" type="Node3D" parent="."]
+script = ExtResource("glow")
+roles = {"lamp": Color(1, 0.88, 0.64, 1), "turquoise": Color(0.31, 0.85, 0.81, 1)}
+power = 1.4
+
+[node name="Arch" parent="Glow" instance=ExtResource("arch")]

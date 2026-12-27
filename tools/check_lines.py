@@ -60,7 +60,7 @@ ROOT = os.path.join(HERE, "..")
 BREAKS = ("height", "water", "bend", "cover", "road", "lore", "portal")
 PORTAL_CLEAR = 8.0 + 4.0        # metres past a road's outer edge: core/ways.gd's BLEND + 4 (item 461)
 SQUARE_STREET_HALF = 7.0        # core/square.gd's ROAD_HALF
-LIES = ("open", "deck", "under")
+LIES = ("open", "deck", "under", "bare")
 NEEDED = ("box", "cover", "above_water", "steepest", "tightest_bend", "station_straight", "road_clear", "deck_depth",
           "cars", "headway", "speed", "dwell", "tail", "track_apart")
 NEEDED_BOX = ("inside_width", "clear", "wall", "roof")

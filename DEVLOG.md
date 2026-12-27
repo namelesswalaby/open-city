@@ -91644,6 +91644,22 @@ make_branches.py says the same as the scene, but the four blocks it cannot yet w
 
 **Backlog.** Outflow bridge; Lake Line service; Damhead roads, downtown and Civic Campus; waterfront, marina, sled hill.
 
+## Windows 817 (2026-12-27 09:06): the Lake Line and its arch, unfinished, saved on a side branch
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1061
+
+Saved on branch damhead/west1-option-c so the work is not on one disk only. **Not finished, not for main.** Work waits until after January 1.
+
+**What changed.** The Lake Line (Circle, West 1, Upper Street, Civic Campus) is in the map from `tools/lake_line_route.json`; a "bare" lie for stretches a scene or a model draws; twin steel arches and a lit deck over the outflow (`art/lake_arch.py`); West 1's platform marks; lore; a ride check (`tools/lake_line.gd`, `--lakeline`). West 1's temporary gates and "opening soon" boards are removed.
+
+**Verified, before the gate removal (host only).** check_lines (4 lines), check_section country_north_east --quick, portal-clear, railbridge, --lakeline (board at West 1, ride to Civic Campus, step off, ride back), --west1 pass with its posts and floor faults failing; day pictures (Direct3D 12, 1080p).
+
+**Not verified.** The gate removal (model rebuilt, never imported or run); the load check on the final state (not run since the arch block was added); any guest ride; the ride check's own made fault; night pictures; frame cost. Upper Street, Civic Campus and the Circle are plain stand-in stations.
+
+**Backlog.** The items above, a sweep entry for --lakeline, real stations, then Damhead's roads, downtown, Civic Campus and waterfront.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
