@@ -54,6 +54,7 @@ Written by spock from walaby's ideas, saved here by scott on walaby's order. Lin
 - `dispatch` is started by a person, each time. It runs one ticket, or stops at two stalls, and ends. It is never a scheduled job or a watcher.
 - `approve` is for a person only, answered at the keyboard and in no other way. No key is kept, and agents are banned from calling it.
 - **Shared landing files are outside every fence.** `DEVLOG.md`, `project.godot` and `NOW.md` may not be listed in a ticket's `owned_paths`. Only the one landing step on main writes them, and a feature branch that touches them is refused.
+- **Codex may read before it may write.** Until `board.py` and its fences are live and walaby opens the content lane, Codex only reviews: scott may ask it to read a pushed branch's changes for bugs, edge cases and traps in hooks or security. It runs with writing switched off, makes no file, commit or push, and answers scott alone. scott checks each finding before anybody acts on it.
 
 **Who does what.**
 

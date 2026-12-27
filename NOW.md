@@ -20,7 +20,7 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 ## In hand
 
 - All machines · the automatic watchers and queues stay paused until: walaby opens them · since 2026-12-24 08:15
-- Codex · offline, evacuated on 2026-12-27 on walaby's word (11:29) · nothing waits on it, and it owns nothing · its branches are Mr. Scott's
+- Codex · offline, evacuated on 2026-12-27 on walaby's word (11:29) · nothing waits on it, and it owns nothing; from that afternoon Mr. Scott may ask it to review a pushed side branch, reading only (walaby) · its branches are Mr. Scott's
 
 **Phase 1A is open (walaby's order, 2026-12-27 13:07).** It lifts that day's freeze for the jobs below and for nothing else. Three posts work side by side, but **only one landing goes onto main at a time**: fetch right before the push, take the next free version number, and tell Mr. Scott main's commit and version. A branch that stalls twice is parked with the reason, and the post moves to its next job. Nothing is deleted. A change to a gate file is split out for walaby.
 
