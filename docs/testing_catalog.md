@@ -677,6 +677,9 @@ Named here first, so that a ticket's branch need not touch this page (its files 
 - `west-ox-slum-kit-1`: `check_west_ox_kit.gd`, `check_west_ox_kit.tscn`
 - `toss-skipping`: `toss.gd`, `toss.tscn`
 - `preset-life-v01`: `life.gd`, `life.tscn`
+- `npc-anim-clips`: `anim_preview.gd`, `anim_preview.tscn`, `check_npc_anim_clips.gd`, `check_npc_anim_clips.tscn`
+- `npc-anims-pack1`: `check_npc_anims.gd`, `check_npc_anims.tscn`
+- `river-boats-1`: `river_boats.gd`, `river_boats.tscn`
 
 ## Tools and checks not yet described (item 825)
 
