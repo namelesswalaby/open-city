@@ -1,5 +1,6 @@
 extends Control
 ## The title desktop owns its windows. Only the selected task is visible.
+const Life := preload("res://core/life.gd")
 const MT := preload("res://core/menu_theme.gd")
 const Ui := preload("res://core/ui.gd")
 const Options := preload("res://core/options.gd")
@@ -475,6 +476,9 @@ func _applications() -> void:
 	title.add_theme_color_override("font_color", Color("ffdd90"))
 	title.add_theme_stylebox_override("normal", MT.sunken(Color("142538"), Vector2i(4, 12)))
 	_button(game, "Single player", main._host_solo, "SoloButton")
+	var lives: Dictionary = Life.offered(main.map_id)
+	for id in lives:
+		_button(game, str(lives[id].get("start", lives[id].get("name", id))), main._host_life.bind(id), "LifeButton_" + str(id).validate_node_name())
 	_button(game, "Multiplayer", open_app.bind("servers"))
 	_button(game, "Mod Manager", open_app.bind("mods"))
 	_button(game, "Options", _open_options, "OptionsButton")
