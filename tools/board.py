@@ -1,0 +1,514 @@
+#!/usr/bin/env python3
+"""The crew's job board: tickets in a private repository, handed on without waking a model. No Godot.
+
+    python3 tools/board.py status | add | approve | next | claim | report | verify | land | dispatch    (-h after any)
+
+A ticket is tickets/<id>.json in the board's own clone, .test/board_git, and every change is one commit pushed there;
+of two at once the slower is refused and run again. A ticket goes parked, approved, in_progress, ready_for_verify,
+verified, landed; two stalls and it is blocked, until a person approves it again.
+The fence: owned_paths says what a job may change ("core/x.gd", "core/x_*.gd", "docs/x/**"; capitals count for nothing).
+No two active jobs may meet, and a branch that changes anything else is refused by verify and land. SHARED files
+belong to the landing step alone. approve and dispatch ask at the keyboard: no agent calls approve.
+approve keeps a digest of the job's own fields; a ticket changed since then is refused until it is approved again.
+dispatch starts one job once, claude or a script. It never loops, and nothing may call it on a clock.
+Its check: tools/board_test.py. What is trusted and not proved: who a post says it is with --as, and that the terminal
+approve asks at has a person at it (a program that made a false one could answer).
+"""
+import argparse
+import functools
+import hashlib
+import json
+import os
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BOARD = os.path.join(ROOT, ".test", "board_git")
+POSTS = ("scott", "sulu", "uhura", "spock")
+RUNNERS = ("claude", "gemini", "codex", "script")
+STATUSES = ("parked", "approved", "in_progress", "ready_for_verify", "verified", "landed", "blocked")
+ACTIVE = ("in_progress", "ready_for_verify", "verified")
+READERS = {"codex": "its lane is not open", "gemini": "it scouts and audits"}       # (walaby, 2026-12-27)
+JOB = ("id", "title", "spec", "done", "post", "runner", "model", "effort", "tools", "branch", "depends_on", "check_cmd", "owned_paths")
+SHARED = ("DEVLOG.md", "project.godot", "NOW.md")
+
+
+class Refused(Exception):
+    pass
+
+
+def need(ok, why):
+    if not ok:
+        raise Refused(why)
+
+
+def shown(text):
+    """Text as a terminal may have it: every control, invisible or turning character written out."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
+
+
+def say(text):
+    print("\n".join(shown(line) for line in text.split("\n")))
+
+
+def git(where, *a, **k):
+    r = subprocess.run(["git", "-C", where] + list(a), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    out = r.stdout.decode("utf-8", "backslashreplace").strip("\n")
+    if k.get("ask"):
+        return out if r.returncode == 0 else None
+    need(r.returncode == 0, "git %s failed: %s" % (a[0], r.stderr.decode("utf-8", "replace").strip()[-400:]))
+    return out
+
+
+# --- the fence
+
+def tokens(pattern):
+    p = pattern.lower().rstrip("/")
+    return tuple(re.findall(r"\*\*|.", p))
+
+
+UNDER = ("/", "**")
+
+
+def common(x, y):
+    """Is there one name that both rows of tokens can spell?"""
+    @functools.lru_cache(maxsize=None)
+    def go(i, j):
+        if i == len(x) and j == len(y):
+            return True
+        for p, q, m, n, step in ((x, y, i, j, lambda m, n: go(m, n)), (y, x, j, i, lambda m, n: go(n, m))):
+            if m < len(p) and p[m] in ("*", "**"):
+                if step(m + 1, n) or (n < len(q) and (p[m] == "**" or q[n] != "/") and step(m, n + 1)):
+                    return True
+        if i < len(x) and j < len(y) and x[i] not in ("*", "**") and y[j] not in ("*", "**"):
+            same = x[i] == y[j] or ("?" in (x[i], y[j]) and "/" not in (x[i], y[j]))
+            return same and go(i + 1, j + 1)
+        return False
+    return go(0, 0)
+
+
+def meet(a, b):
+    """Two patterns: can one file answer to both? A plain name also means everything under it."""
+    a, b = tokens(a), tokens(b)
+    return common(a, b) or common(a + UNDER, b) or common(a, b + UNDER)
+
+
+def covers(pattern, path):
+    """One changed file: does it answer to the pattern, or lie under it? Never the other way about."""
+    name = tuple("\\" + c if c in "*?" else c for c in path.lower())       # (a star in a file's name is only a star)
+    return common(tokens(pattern), name) or common(tokens(pattern) + UNDER, name)
+
+
+def outside(files, owned):
+    return [f for f in files if not any(covers(p, f) for p in owned)]
+
+
+def changed(base, tip):
+    return [f for f in git(ROOT, "diff", "--name-only", "--no-renames", "-z", base, tip).split("\0") if f]
+
+
+def branch_files(t):
+    """(where the ticket's branch left main, its tip, the files it changes), or refused by the fence."""
+    tip = git(ROOT, "rev-parse", "--verify", "-q", "refs/remotes/origin/" + t["branch"], ask=True)
+    need(tip, "%s is not on origin" % t["branch"])
+    base = git(ROOT, "merge-base", "origin/main", tip)
+    files = changed(base, tip)
+    need(files, "%s changes nothing" % t["branch"])
+    fence(files, t, t["branch"])
+    return base, tip, files
+
+
+def fence(files, t, what):
+    out = outside(files, t["owned_paths"])
+    need(not out, "%s changes files outside its own: %s" % (what, ", ".join(out[:8])))
+
+
+# --- the tickets
+
+def sound(t):
+    need(re.match(r"[a-z0-9][a-z0-9-]*\Z", t["id"]), "an id is small letters, numbers and dashes")
+    need(t["post"] in POSTS and t["runner"] in RUNNERS and t["status"] in STATUSES, "%s: no such post, runner or status" % t["id"])
+    need(re.match(r"[A-Za-z0-9][\w./-]*\Z", t["branch"]) and t["branch"].lower() not in ("main", "master", "head"), "a branch of its own, not %s" % t["branch"])
+    need(t["owned_paths"], "owned_paths says what the job may change; it may not be empty")
+    for p in t["owned_paths"]:
+        need(not re.search(r"^[/~]|\\|:|[\[\]{}]|//|(^|/)\.\.?(/|$)", p) and p.strip("/ ") == p.rstrip("/"), "not a path from the project's root: %s" % p)
+        for s in SHARED:
+            need(not meet(p, s), "%s takes in %s, which only the landing step writes" % (p, s))
+
+
+def sync():
+    """Both repositories fetched; the board's clone made to stand where its origin stands."""
+    top = git(BOARD, "rev-parse", "--show-toplevel", ask=True) if os.path.isdir(BOARD) else None
+    need(top and os.path.realpath(top) == os.path.realpath(BOARD) and os.path.realpath(BOARD) != os.path.realpath(ROOT)
+         and git(BOARD, "remote", "get-url", "origin") != git(ROOT, "remote", "get-url", "origin"),
+         "the board's own clone is not at .test/board_git: clone the private board repository there")
+    need(not git(BOARD, "status", "--porcelain"), "the board's clone has changes nobody committed; look at them first")
+    git(ROOT, "fetch", "-q", "origin")
+    git(BOARD, "fetch", "-q", "origin")
+    follow()
+
+
+def rev(where, name):
+    return git(where, "rev-parse", "--verify", "-q", name, ask=True)
+
+
+def follow():
+    """The board's clone moves forward to its origin, or is refused. Nothing in it is ever thrown away here."""
+    theirs, ours = rev(BOARD, "refs/remotes/origin/main"), rev(BOARD, "HEAD")
+    ahead = git(BOARD, "rev-list", "--count", *(["HEAD"] + (["^" + theirs] if theirs else []))) if ours else "0"
+    need(ahead == "0", "the board's clone holds %s commits that were not pushed; look at them first (git log origin/main..HEAD there)" % ahead)
+    if theirs:
+        git(BOARD, "merge", "-q", "--ff-only", theirs)
+
+
+def tickets():
+    folder = os.path.join(BOARD, "tickets")
+    out = {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith(".json"):
+            try:
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    t = json.load(f)
+                sound(t)
+                need(t["id"] + ".json" == name, "its id is not its name")
+            except (ValueError, KeyError, TypeError) as e:
+                raise Refused("tickets/%s cannot be read: %r" % (name, e))
+            out[t["id"]] = t
+    return out
+
+
+def find(tid):
+    all_of = tickets()
+    need(tid in all_of, "no ticket %s" % tid)
+    return all_of[tid]
+
+
+def push_board():
+    return git(BOARD, "push", "-q", "origin", "HEAD:refs/heads/main", ask=True) is not None
+
+
+def save(t, what):
+    path = os.path.join(BOARD, "tickets", t["id"] + ".json")
+    before = rev(BOARD, "HEAD")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(t, indent=2, sort_keys=True) + "\n")
+    git(BOARD, "add", "tickets")
+    who = ["-c", "user.name=" + git(ROOT, "config", "user.name"), "-c", "user.email=" + git(ROOT, "config", "user.email")]
+    git(BOARD, *(who + ["commit", "-q", "-m", "%s: %s" % (t["id"], what)]))
+    if not push_board():                     # (only the commit just made here is taken back)
+        if before:
+            git(BOARD, "reset", "-q", "--hard", before)
+        else:
+            git(BOARD, "update-ref", "-d", "HEAD")
+            git(BOARD, "rm", "-q", "-f", "--", "tickets/" + t["id"] + ".json")
+        raise Refused("the board did not take it (somebody wrote first, or no connection): run it again")
+    say("%s: %s" % (t["id"], what))
+
+
+def ask(question):
+    """What a person types. Nobody at a terminal, nobody asked."""
+    need(sys.stdin.isatty() and sys.stdout.isatty(), "this asks a person at the keyboard, and there is none here")
+    return input(question + " ").strip()
+
+
+def may_verify(t, who):
+    return who != t["post"]
+
+
+def digest(t):
+    return hashlib.sha256(json.dumps([t[f] for f in JOB], sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def as_approved(t):
+    need(t["approved_digest"] == digest(t), "%s was changed since it was approved: a person approves it again" % t["id"])
+
+
+def may_start(t):
+    as_approved(t)
+    all_of = tickets()
+    for d in t["depends_on"]:
+        sha = all_of.get(d, {}).get("landed_sha")
+        need(sha and on_main(sha), "%s waits for %s, which is not on origin/main" % (t["id"], d))
+    for o in all_of.values():
+        if o["id"] != t["id"] and o["status"] in ACTIVE:
+            need(o["post"] != t["post"] or o["status"] != "in_progress", "%s already has an active job: %s" % (t["post"], o["id"]))
+            both = [(p, q) for p in t["owned_paths"] for q in o["owned_paths"] if meet(p, q)]
+            need(not both, "overlap with %s, which is active: %s" % (o["id"], ", ".join("%s and %s" % b for b in both[:4])))
+
+
+def on_main(sha):
+    return git(ROOT, "merge-base", "--is-ancestor", sha, "origin/main", ask=True) is not None
+
+
+# --- the commands
+
+def do_status(_a):
+    version = re.search(r'config/version="([^"]*)"', git(ROOT, "show", "origin/main:project.godot"))
+    say("origin/main %s, version %s\n" % (git(ROOT, "rev-parse", "origin/main")[:9], version.group(1) if version else "unknown"))
+    for t in tickets().values():
+        print(shown("%-17s %-6s %s: %s%s" % (t["status"], t["post"], t["id"], t["title"], " (%d stalls)" % t["stalls"] if t["stalls"] else "")))
+
+
+def do_add(a):
+    need(a.id not in tickets(), "there is already a ticket %s" % a.id)
+    split = lambda s: [p.strip() for p in s.split(",") if p.strip()]
+    t = {"id": a.id, "title": a.title, "spec": a.spec, "done": a.done, "status": "parked", "post": a.post, "runner": a.runner,
+         "model": a.model, "effort": a.effort, "tools": a.tools, "branch": a.branch, "depends_on": split(a.depends_on),
+         "check_cmd": a.check_cmd, "owned_paths": split(a.owned_paths), "result": "", "verified_by": "", "verified_base": "",
+         "verified_sha": "", "landed_sha": "", "approved_digest": "", "dispatch_run": 0, "stalls": 0}
+    sound(t)
+    save(t, "parked")
+
+
+def do_approve(a):
+    t = find(a.id)
+    fresh = t["status"] in ("parked", "blocked")
+    need(fresh or (t["status"] != "landed" and t["approved_digest"] != digest(t)), "%s is %s" % (a.id, t["status"]))
+    say(json.dumps(t, indent=2, sort_keys=True))
+    need(ask("To approve this job, type its id:") == a.id, "%s is not approved" % a.id)
+    t["approved_digest"] = digest(t)
+    t.update(verified_by="", verified_base="", verified_sha="")
+    if fresh:
+        t.update(status="approved", stalls=0)
+    elif t["status"] == "verified":
+        t["status"] = "ready_for_verify"     # (what was verified was the job as it read before)
+    save(t, "approved")
+
+
+def next_of(post):
+    """What the post can work on; only then what of its waits for somebody else."""
+    mine = [t for t in tickets().values() if t["post"] == post]
+    for t in [t for s in ("in_progress", "approved", "ready_for_verify", "verified") for t in mine if t["status"] == s]:
+        try:
+            if t["status"] == "approved":
+                may_start(t)
+            return t
+        except Refused as e:
+            print(shown("(not yet: %s)" % e))
+    raise Refused("nothing for %s" % post)
+
+
+def do_next(a):
+    say(json.dumps(next_of(a.post), indent=2, sort_keys=True))
+
+
+def do_claim(a):
+    t = find(a.id)
+    need(t["post"] == a.who, "%s is %s's" % (a.id, t["post"]))
+    need(t["status"] == "approved", "%s is %s, not approved" % (a.id, t["status"]))
+    may_start(t)
+    t["status"] = "in_progress"
+    save(t, "claimed by " + a.who)
+
+
+def do_report(a):
+    t = find(a.id)
+    need(t["post"] == a.who, "%s is %s's" % (a.id, t["post"]))
+    need(t["status"] == "in_progress", "%s is %s" % (a.id, t["status"]))
+    t["result"] = a.result
+    if a.stall:
+        stalled(t)
+        return
+    need(git(ROOT, "rev-parse", "--verify", "-q", "refs/remotes/origin/" + t["branch"], ask=True), "%s is not on origin" % t["branch"])
+    t["status"] = "ready_for_verify"
+    save(t, "ready to be verified")
+
+
+def stalled(t):
+    t["stalls"] += 1
+    t["status"] = "blocked" if t["stalls"] >= 2 else "in_progress"
+    save(t, "stall %d%s" % (t["stalls"], ", blocked" if t["stalls"] >= 2 else ""))
+
+
+def failure(text):
+    """The first word of failure in a result, or "". "0 failed", "no failures" and "failures: 0" are not one."""
+    what = r"(checks?|squares?|tests?|cases?)"
+    text = re.sub(r"(?i)(?<![\w.,])(0|no|zero)\s+(%s\s+)?fail(ed|ures?|s)?\b" % what, "", text)
+    text = re.sub(r"(?i)\bfail(ed|ures?)\s*[:=]\s*0\b(?![.,]?\d)", "", text)
+    found = re.search(r"(?i)\bfail(s|ed|ing|ures?)?\b", text)
+    return found.group(0) if found else ""
+
+
+def do_verify(a):
+    t = find(a.id)
+    again = t["status"] == "verified" and rev(ROOT, "refs/remotes/origin/" + t["branch"]) not in (None, t["verified_sha"])
+    need(t["status"] == "ready_for_verify" or again, "%s is %s" % (a.id, t["status"]))
+    need(may_verify(t, a.who), "%s built it, so somebody else verifies it" % a.who)
+    as_approved(t)
+    need(a.force or a.result.strip(), "the result is empty: say what was run and how it ended (--force to verify all the same)")
+    need(a.force or not failure(a.result), "the result says %s (--force if that is a made fault's)" % failure(a.result))
+    base, tip, files = branch_files(t)
+    t.update(verified_by=a.who, verified_base=base, verified_sha=tip, result=a.result + (" (forced)" if a.force else ""), status="verified")
+    save(t, "verified by %s at %s, %d files" % (a.who, tip[:9], len(files)))
+
+
+def change(a, b, path):
+    """What b does to one file of a, without its line numbers; None for a file that is not text."""
+    text = git(ROOT, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames", "-U3", a, b, "--", ":(literal)" + path)
+    if re.search(r"^Binary files ", text, re.M):
+        return None
+    return [re.sub(r"^@@ .*", "@@", line) for line in text.split("\n") if not line.startswith("index ")]
+
+
+def same_work(t, sha, path):
+    """The file at sha is the verified one, or main had moved elsewhere in it and the change made to it is the same.
+    (git patch-id would not do: it takes no account of spaces, which are Python's and GDScript's meaning.)"""
+    if rev(ROOT, "%s:%s" % (sha, path)) == rev(ROOT, "%s:%s" % (t["verified_sha"], path)):
+        return True
+    ours = change(t["verified_base"], t["verified_sha"], path)
+    return ours is not None and ours == change(sha + "^", sha, path)
+
+
+def do_land(a):
+    t = find(a.id)
+    need(t["status"] == "verified", "%s is %s, not verified" % (a.id, t["status"]))
+    as_approved(t)
+    sha = git(ROOT, "rev-parse", "--verify", "-q", a.sha + "^{commit}", ask=True)
+    need(sha and on_main(sha), "%s is not on origin/main" % a.sha)
+    tip = git(ROOT, "rev-parse", "--verify", "-q", "refs/remotes/origin/" + t["branch"], ask=True)
+    need(tip in (None, t["verified_sha"]), "%s moved after it was verified: verify it again" % t["branch"])
+    work = changed(t["verified_base"], t["verified_sha"])
+    fence(work, t, t["branch"])
+    # (a fast-forward: the verified commit itself, whose own change is only the last step of the work)
+    landed = [f for f in changed(t["verified_base"] if sha == t["verified_sha"] else sha + "^", sha) if f not in SHARED]
+    need(set(landed) & set(work), "%s is not this ticket's work" % sha[:9])
+    fence(landed, t, sha[:9])
+    other = [f for f in work if not same_work(t, sha, f)]          # (a merge is asked too: it can alter what it brings)
+    need(not other, "%s is not the work that was verified, in %s" % (sha[:9], ", ".join(other[:8])))
+    odd = sorted(set(landed) ^ set(work))
+    need(not odd, "%s and the verified work do not change the same files (%s): one commit carries all of it and nothing more, so squash or merge the branch"
+         % (sha[:9], ", ".join(odd[:8])))
+    t.update(landed_sha=sha, status="landed")
+    save(t, "landed as " + sha[:9])
+
+
+def runner_line(t):
+    """(the program and its switches, what it reads on its standard input)"""
+    need(t["runner"] not in READERS, "%s only reads for now (%s): dispatch starts nothing that writes with it" % (t["runner"], READERS.get(t["runner"])))
+    if t["runner"] == "script":
+        need(t["tools"], "a script ticket's tools are its command line")
+        return shlex.split(t["tools"]), ""
+    # (claude reads its order from its input: on Windows a .cmd would cut it at the first line and read its signs as commands)
+    for f in ("model", "effort", "tools"):
+        need(re.match(r"[\w .,:*()/\[\]-]*\Z", t[f]) and not t[f].startswith("-"), "%s: %s has signs a command line cannot carry" % (t["id"], f))
+    order = ("Ticket %(id)s: %(title)s\n\n%(spec)s\n\nDone means: %(done)s\nIts check: %(check_cmd)s\nBranch: %(branch)s, from origin/main. " % t
+             + "Change only: %s. Read CLAUDE.md first. Push the branch, never main.\n" % ", ".join(t["owned_paths"])
+             + "At the end run: python3 tools/board.py report %(id)s --as %(post)s --done --result \"...\" (or --stall, with the reason)." % t)
+    return (["claude", "-p"] + (["--model", t["model"]] if t["model"] else []) + (["--effort", t["effort"]] if t["effort"] else [])
+            + (["--allowedTools", t["tools"]] if t["tools"] else [])), order
+
+
+def end_all(p):
+    """The run we started and what it started in its turn, and nothing else."""
+    if os.name == "nt":
+        if p.poll() is None:                 # (its number is its own only while it lives)
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    else:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)       # (its group: start_new_session made it, so its number is the run's)
+        except (ProcessLookupError, PermissionError):
+            pass
+    p.wait()
+
+
+def run_once(line, order, seconds):
+    """How it ended: its exit code, or None when the time ran out."""
+    p = subprocess.Popen(line, cwd=ROOT, stdin=subprocess.PIPE, start_new_session=os.name != "nt")
+    try:
+        p.communicate(order.encode("utf-8"), timeout=seconds)
+        return p.returncode
+    except subprocess.TimeoutExpired:
+        return None
+    finally:
+        end_all(p)
+
+
+def do_dispatch(a):
+    t = find(a.ticket) if a.ticket else next_of(a.post)
+    need(t["post"] == a.post, "%s is %s's" % (t["id"], t["post"]))
+    need(t["status"] in ("approved", "in_progress"), "%s is %s" % (t["id"], t["status"]))
+    need(t["status"] == "approved" or a.retry, "%s is in progress already: somebody may be running it. --retry starts it again" % t["id"])
+    may_start(t)
+    line, order = runner_line(t)
+    print(shown("%s would run: %s" % (t["id"], " ".join(shlex.quote(p) for p in line))))
+    for part in order.split("\n"):
+        print(shown("    | " + part))
+    if a.dry_run:
+        return
+    program = shutil.which(line[0])
+    need(program, "%s is not found on this machine" % line[0])
+    need(ask("To start it once, type its id:") == t["id"], "%s is not started" % t["id"])
+    if t["status"] == "approved":
+        t["status"] = "in_progress"
+        save(t, "claimed by %s, dispatched" % a.post)
+    else:                                    # (written before the run: of two at once the board takes one)
+        t["dispatch_run"] += 1
+        save(t, "dispatched again, retry %d" % t["dispatch_run"])
+    before = (t["status"], t["stalls"], t["result"])
+    try:
+        code = run_once([program] + line[1:], order, a.minutes * 60)
+        how = "out of time" if code is None else "exit %d" % code
+    except OSError as e:
+        code, how = 1, type(e).__name__
+    sync()
+    t = find(t["id"])
+    if (t["status"], t["stalls"], t["result"]) != before:
+        return                               # (it reported for itself)
+    t["result"] = "%s ended without a report: %s" % (t["runner"], how)
+    if t["runner"] == "script" and code == 0:
+        try:
+            branch_files(t)
+            t.update(result="the script ended well", status="ready_for_verify")
+            save(t, "ready to be verified")
+            return
+        except Refused as e:
+            t["result"] = str(e)
+    stalled(t)
+
+
+def main(argv):
+    p = argparse.ArgumentParser(prog="tools/board.py", description="The crew's job board.")
+    sub = p.add_subparsers(dest="cmd")
+    c = {n: sub.add_parser(n) for n in ("status", "add", "approve", "next", "claim", "report", "verify", "land", "dispatch")}
+    for n in ("add", "approve", "claim", "report", "verify", "land"):
+        c[n].add_argument("id")
+    for n in ("title", "spec", "done", "branch", "check-cmd", "owned-paths"):
+        c["add"].add_argument("--" + n, required=True)
+    for n in ("model", "effort", "tools", "depends-on"):
+        c["add"].add_argument("--" + n, default="")
+    c["add"].add_argument("--runner", choices=RUNNERS, required=True)
+    for n in ("add", "next", "dispatch"):
+        c[n].add_argument("--post", choices=POSTS, required=True)
+    for n in ("claim", "report", "verify"):
+        c[n].add_argument("--as", dest="who", choices=POSTS, required=True)
+    for n in ("report", "verify"):
+        c[n].add_argument("--result", required=True)
+    how = c["report"].add_mutually_exclusive_group(required=True)
+    how.add_argument("--done", action="store_true")
+    how.add_argument("--stall", action="store_true")
+    c["land"].add_argument("--sha", required=True)
+    c["dispatch"].add_argument("--ticket", default="")
+    c["dispatch"].add_argument("--dry-run", action="store_true")
+    c["dispatch"].add_argument("--retry", action="store_true", help="start again a job that is in progress")
+    c["verify"].add_argument("--force", action="store_true", help="verify on an empty result, or one that says FAIL")
+    c["dispatch"].add_argument("--minutes", type=float, default=60.0)
+    a = p.parse_args(argv)
+    if not a.cmd:
+        p.print_help()
+        return 2
+    try:
+        sync()
+        globals()["do_" + a.cmd](a)
+        return 0
+    except Refused as e:
+        print(shown("REFUSED: %s" % e))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
