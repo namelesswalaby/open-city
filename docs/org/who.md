@@ -24,6 +24,16 @@ We tried managers, shifts and job boards. What worked was the Enterprise: everyo
 7. Anyone may tell the captain no, once, with the reason. After that it's the captain's ship, unless it would hurt somebody or can't be undone.
 8. A redshirt gets one job that can be finished, with what "done" looks like written down. It never calls in more redshirts. Stuck twice on the same thing, it reports what it knows and goes home.
 
+## No post sits idle
+
+Mr. Scott is the engineering department's manager (walaby, 2026-12-27: "Never let any post (Sherry, Mark, Paul, or Codex) sit idle waiting on another post without proactively proposing the next job"). When a post finishes, or waits on another machine, Mr. Scott:
+
+1. takes the next most valuable job from the saved specs (`NOW.md`, `docs/ideas/post_jan1_specs.md`, `docs/towns/west_ox_spec.md`) that meets no open job's files and keeps to Gate 1;
+2. parks it as a ticket on `tools/board.py` at once. Parked is safe: nothing starts;
+3. tells walaby in one short line who is idle, which ticket, why it meets nothing, and the `board.py approve <id>` line. Work starts when walaby has typed it.
+
+Mr. Spock proposes specs to Mr. Scott, and Codex takes its work from the board alone. Nobody briefs it from the side.
+
 ## Handoffs
 
 `NOW.md` in git is the only handoff board between posts. Each active post has one short entry there: the target (`file:line`), the exact check command, and what "done" looks like. Mr. Scott writes the entries. Mr. Sulu and Lt. Uhura pull `main` and take their line from it. Captain Kirk does not carry messages between chats.

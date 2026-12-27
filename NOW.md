@@ -73,7 +73,7 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 
 ## Also parked until the January 1 list is on main
 
-Nobody starts these before the Gate 1 zip is approved (walaby, 2026-12-27). Gate 2 above says which come first.
+Nobody starts these before the Gate 1 zip is approved (walaby, 2026-12-27), apart from a ticket walaby has approved on `tools/board.py`. Such a ticket is built on its own branch while a post waits, and does not land before that zip. Gate 2 above says which come first.
 
 - **Side work:** every `save/1227/*` branch, NW and Tolvermill, the Damhead branches, and the Steam Supporter Pack (`docs/org/ideas.md`).
 - **The branch sort**, a ticket for `tools/board.py`.
