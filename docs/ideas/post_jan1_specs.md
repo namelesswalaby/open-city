@@ -1,4 +1,4 @@
-# After January 1: four saved specs
+# After January 1: five saved specs
 
 **STATUS: SAVED ONLY (2026-12-27) — DO NOT BUILD UNTIL PHASE 1A CLEARS AND WALABY ORDERS IT**
 
@@ -87,13 +87,21 @@ Written by spock from walaby's ideas, saved here by scott on walaby's order. Lin
 - The people's memories are kept by the player's network number (`by`), and a guest has a new one each time they join. Saved as they are, a guest's kept and broken dates would belong to nobody the next evening. They need the player's own record key (`core/world_save.gd` `key_for`) before "people" goes into the world file.
 - Whether the home is a house that stands in Oxgate already, or a new one.
 
-## 3. Three cheap looks for "2004 in 4K"
+## 3. Four cheap looks for "2004 in 4K"
 
 From spock's reading of Vermeij's notes on how the old cities were drawn (2026-12-27). None is measured. Each is one sample first, with its cost on the PC beside it.
 
 - **The sky's tint by district.** Haze and sky colours of a district's own, in `mods/base/districts/*.json`, read by `core/night_look.gd`.
 - **One glow for every light.** A single soft additive picture shared by street lamps, headlights and taillights, in `core/fog_glow.gd`.
-- **The street in a car's paint.** One reflection probe that moves with the player and is drawn seldom. It is the dearest of the three, because it draws the city again each time it is renewed.
+- **The street in a car's paint.** One reflection probe that moves with the player and is drawn seldom. It is the dearest of these, because it draws the city again each time it is renewed.
+- **Water that looks like water (walaby, 2026-12-27).** One shader of about 70 lines, `core/water.gdshader`, in place of the flat colour the water has now (`core/city.gd:3569`). Sampled and measured with Direct3D 12 on Windows before it lands, like the other three.
+  1. Two sets of ripples sliding over each other, and a glint of sky, sun or moon that grows toward the far water.
+  2. A tint from shallow to deep, read from the depth picture, and foam by itself wherever water meets a shore, a dock, a pier or a hull.
+  3. Rain roughens it, by how hard it rains. A small buffer of 8 rings answers boats, swimmers, skipping stones, bobbers and bullets.
+  4. Under water, a slight waver over the whole screen (`core/water_view.gd:47-53`, while `under` is true).
+  - **Left out on purpose:** a true mirror, because the city's water stands at several heights (0 m, +2.62 m, +30 m), and reflections taken from the screen, because they break at its edges.
+  - **To keep:** the water goes dark with the day (`water_night`, item 365), each lake has a colour of its own (`core/city.gd:3615`), and the surface is seen from below as well as above. All three are done by today's material and would be lost by simply swapping it.
+  - **For whoever builds it:** in Godot 4 the depth picture is asked for with `hint_depth_texture`, as `core/heat_shimmer.gd:21` does. There is no `DEPTH_TEXTURE`.
 
 ## 4. The state highway from Oxgate, the festival spur and its parking structure
 
@@ -111,3 +119,26 @@ walaby's design (2026-12-27). A map job across several sections: designed first 
 **The engine.** `lanes: 4` works today, two lanes each way (`core/ways.gd:834`); the four city avenues use it. An extra lane on one side only, and pavement that widens smoothly, need a small extension there.
 
 **Still open.** The highway keeps its lanes over two bridges on `row_-3_1`. Whether a passing stretch may run over either is not decided.
+
+## 5. World toys, and fishing (item 696)
+
+walaby's design (2026-12-27). Things to play with that are simply there in the city: no menus, for one player or several, made of the physics, water and props the game has.
+
+**One throw for all of them.** `core/toss.gd`, about 100 lines, decided by the host: hold to charge, let go to throw, with spin. Each toy, its set and its places are data and props in `mods/base/`.
+
+1. **Skipping stones.** Any rough stone from any shore skips 1 to 3 times, or goes at a sign or a window. Flat shale that skips 10 to 15 times or more lies only at a few gravel bars and quarries (Stanehollow Quarry, below Tolvermill Falls, the bend in the Oxgate gorge), so a good stone is worth pocketing and carrying to any pond. It uses `city.water_over(p)` (`core/city.gd:451`) and the splash (`core/player.gd:1672`), and each bounce leaves a ring in the water of section 3.
+2. **Cornhole and horseshoes.** Real boards and stakes outside Gully's, at Tolvermill's fairground, in Oxgate's back yards and on Damhead's docks, with a score beside the board that is flipped by hand.
+3. **Pickup basketball, and H-O-R-S-E.** Real balls and hoops in Oxgate, Port Accord and Site 1's community yard.
+4. **Bowling, one lane.** In Oxgate, where section 2's regular spends Tuesday evening: the people he knows have something to say about a strike or a gutter ball. A walk-in bowling alley already stands on the highway (`mods/base/blocks/oxgate_highway_64_72.tscn`), so the lane belongs in it.
+
+**Fishing.** These are walaby's answers to the three questions left open in `DEVLOG.md` on 2026-12-19.
+
+- **Where: anywhere.** A player can cast onto dry road, into a puddle, off a private dock or into a river. That does not mean there are fish, or that the people nearby or a warden will stand for it. Oxgate's courthouse already has a "Fishing Licenses" desk (`mods/base/blocks/oxgate_court_80_81.tscn:123`), and its park a fishing pier (`mods/base/blocks/oxgate_park_south.tscn`). Real water has fish, and the known piers and spots have more.
+- **With what: a rod**, carried like a weapon or a tool, cast and reeled with the fire button.
+- **The catch is a real thing**, a prop (`core/prop.gd`) that flops for a moment where it lands. Throw it back, stack it in a truck bed, drop it on Gully's counter, throw it at a friend. Sell it at a fish fry or a smokehouse once there is an economy (item 633).
+
+**Order.** One toy first, start to finish and with a guest, before the other three: the stones need only the shore, the water and the throw. The places in Tolvermill wait for the town, which is not on main.
+
+**Still open.**
+- A cast onto dry road needs an answer from the world (the sixth question in `CLAUDE.md`): what does the hook do, and who says something?
+- How long a catch, a stone or a ball stays where it was dropped, so that a busy evening does not fill the river bank with fish.
