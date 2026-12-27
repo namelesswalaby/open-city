@@ -1,6 +1,6 @@
 # Damhead: the town's plan
 
-**Status: draft. The layout of draft 3 (where each thing goes, and the lake's shape) is agreed** (walaby, 2026-12-14: "yeah thats more like it"); **the details (sizes, widths, junctions) are not yet drawn or signed off.** walaby, 2026-12-14: "I want to have everything spelled out before it gets built." Nothing below is built until he signs this page off. Written by Claude on the PC from what the repository already holds; every open question is marked **Q**.
+**Status: LOCKED (2026-12-26).** Layout, Midwest Hamilton County / Geist direction, waterfront, and gameplay role signed off by walaby (2026-12-14 and 2026-12-26). Ready for Wave 2 build.
 
 ## 1. Why it exists
 
@@ -11,14 +11,14 @@ From the lore (`mods/base/lore/city.json`, `streets.json`):
 
 - **Upper Street** (1795–1830): the old stone village of hill farmers and fullers, named for a small mill dam. The church (1822), a baker, a post office. The churchyard wall runs straight into the lake.
 - **Lower Street**: drowned in 1913 when the Works Board's great dam filled the valley. In a dry summer the fulling mill's chimney shows.
-- **The Camp** (1908–1913): board huts in ranks for the six hundred men who built the dam; a canteen, a pay office, a bait shop, ice from a hatch. The huts were sold where they stood.
-- **The Promenade** (1927–1940): the car line reached the lake and the camp became a resort: white-board hotels with verandas, boat sheds, a boardwalk; ices, postcards, boats by the hour.
+- **The Promenade (2020s–2030):** Pure new-money Midwest lakefront. Keep the current stone, glass, and cedar marina, restaurant (Spillway), spa (Headwater Thermal), boutique inn (Weir & Dormer), and real estate office (Vane & Kettle). The 1930s white-board resort lore is **dropped**.
+- **The Camp (1908–1913):** **Dropped** from the plan and lore. Keep a clean Hamilton County / Geist footprint; the 1913 dam and the drowned mill chimney in dry summers carry the town's history.
 
-What keeps it alive in 2030 (Gemini's sheets): weekenders and the well-off from the city, "forty minutes outside the Collar", buying calm and no street cameras; the old families priced out above the water.
+What keeps it alive in 2030: affluent commuters, lake-house owners, and weekenders "forty minutes outside the Collar" buying calm, manicured civic amenities, and lakefront docks, with the old families priced out above the water.
 
-**Q1 (answered: the Midwest direction above; what of the lore stays is still open).** The buildings standing now don't match the lore. The Promenade block holds a stone inn, a glass-and-cedar restaurant (2022), a spa (2025) and an estate agent; the lore promises white-board hotels with verandas. Which is Damhead: the 1930s resort the lore describes, the new money of the buildings, or the old resort being bought up and replaced (both, side by side)?
-
-**Q2.** The Camp is in the lore and not built. Is it in the plan?
+**Decisions locked (2026-12-26):**
+- **Waterfront (Q1 -> 1A):** Pure new-money Midwest lakefront (stone/glass/cedar marina, spa, restaurant); 1930s white-board resort dropped.
+- **The Camp (Q2 -> 2A):** Dropped completely.
 
 ## 2. Its boundary
 
@@ -80,7 +80,7 @@ Still open from that review: One Note Different in the drawing itself (the statu
 - The town's own streets: `lake_town_street_ew`, `lake_town_street_ns`, `lake_town_link`, `damhead_terrace`, `damhead_service` (the dam road).
 - **The train:** none today. The Lake Line is to loop through the station inside the Branches, at the dam; its route and stops are still open (`NOW.md`, item 544).
 
-**Q3.** Does Damhead get a station, as the car line of 1927 would have left one?
+**Q3 (locked):** Yes — the Lake Line runs in a covered/open cutting (zero level crossings) with two stations: **Upper Street** (underground, entrance on the courthouse green with stairs and elevators) and **Civic Campus** (centered in the campus median).
 
 ## 4. Streets and blocks
 
@@ -94,7 +94,7 @@ Each building has a sheet in `staging/gemini/` (who works there, who lives there
 | `damhead_boathouse` | the boathouse |
 | the dam | outlet, gauge house, turbine hall |
 
-**Q4.** Upper Street has only the bakery. The lore gives it a church, a post office and stone houses. Are they in the plan?
+**Q4 (locked):** Yes — Upper Street is the brick-and-limestone historic core around the courthouse green, keeping the bakery (Orme's Bakehouse), church, post office, independent shops, galleries, and ice cream shop.
 
 **The drawing: `art/map/plan_damhead.svg`, draft 3** (`python tools/make_town_plan.py damhead`; what stands today is read from the map, the proposal is written in that tool). Draft 1 laid Damhead out as an old county-seat town ("doesnt look much like carmel or geist or fishers to me"); draft 2 put suburbs round the old round reservoir ("am I missing something? this looks the same as before"). Draft 3 redraws the reservoir itself, walaby: "yeah go ahead":
 
@@ -120,7 +120,7 @@ From the sheets: 21 residents in the terrace homes and about 20 working jobs (ba
 
 From the sheets, three usable things in each building (crates, benches, armchairs, a service bell, loungers, the contour model, the skiff at the landing). The big draws: the dam crest and its 34 m face, the reservoir and the boathouse landing, the bell-mouth overflow.
 
-**Q5.** What is Damhead *for*, to a player? A quiet start before the city; a place to come back to; the rich part of the country to rob?
+**Gameplay role (Q5 -> 3C, locked 2026-12-26):** Both — a calm, pleasant scenic starting town and home base in normal/Sandbox play (the 8:30 Tuesday evening walk, marina/boating, rail-trail, low-friction onboarding before heading into the city), **and** a high-value wealth contrast in No Bull Mode (high-end cars, lakefront estates, and prickly municipal scrutiny / faster police and Social Credit pushback if the player stirs up trouble).
 
 ## 7. What's checked when it's built
 
@@ -128,3 +128,16 @@ From the sheets, three usable things in each building (crates, benches, armchair
 - `check_earth` for the dam and the rowing bank (the bank's staff ramp is 1 in 4.3 today: item 506).
 - The roundabout to the US guide, its largest vehicle traced (`CONTRIBUTING.md`).
 - Pictures of the town by day and by night, judged by walaby on the PC.
+
+## 8. Draft Terrain-Wrapped Road Proposal (2026-12-26 — Pending Review)
+
+*Note: Not yet signed off. Added for independent agent/owner review against live `mods/base/maps/region.json` heights and `tools/make_region.py`.*
+
+- **Live terrain facts (`region.json` `heights`):** Mountain peaks at **327 m** at `(7000, -7200)` with a 150–327 m massif (`x = 5200..7600, z = -7600..-6800`) dropping 250+ m into the 18 m north reservoir shore (`>14%` cliff zones where straight mile roads must stop).
+- **Existing built constraint — The Branches (`make_region.py` lines 389–410):** Occupies `i = 61..69, j = -53..-48` (`x = 6050..6950, z = -5350..-4750`, including `w1..w4`, `e1..e4`, `branches_north`, `branches_south`, and `branches_ramp_flank` at `[68, -53]`), plus `damhead_boathouse` at `[65, -55]`. Do not route `row_-3_1` (`z = -4750`) across the gorge through `w4`/`e4`.
+- **Proposed 5 terrain-wrapped corridors (all targeting ≤8–9% / 1-in-11 max grade):**
+  1. **North Mountain Beltway:** Follows the 85–95 m northern shelf (`z ≈ -8000..-7850`, `<2%` grade) from `col_3_1` `(4750, -7950)` around the NE shoulder `(8350, -7050)` onto Damhead's flat 85–95 m east plateau.
+  2. **West Flank Parkway:** Follows the 60–85 m west slope (`x ≈ 4750..5200, z = -4750..-7950`, `<3%` grade) from Foothills to the North Beltway to close a 360° mountain/lake loop.
+  3. **Summit Switchback Drive:** Climbs off the NW saddle `(5200, -7980)` via broad switchbacks (`95 m → 290 m`, `≤8%` grade) to High Estates cliffside lots and a summit private club/overlook.
+  4. **South Gorge Bypass (`z = -4450`):** Swings south of The Branches (`w4`/`e4` stop at `-4750`) with a dedicated north spur to `branches_south` (`[65, -49]`) and ties `branches_lake_ramp` (`[68, -53]`) east to Damhead's plateau (supplementing Lake Road's 1-in-11 east climb).
+  5. **Cove & Marina Cul-de-Sacs:** Short downhill spurs off the east plateau and west flank to lake docks, keeping through-traffic off the steep bluffs.

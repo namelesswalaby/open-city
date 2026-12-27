@@ -60,6 +60,8 @@ var _have_sample := false
 const WINDOW := 0.15
 var _last_at := Vector3.ZERO
 var _have_last := false
+var _was_predicting := false
+var _released_body: Node
 var _brake_hold := 0.0             # seconds the brake lights stay on after the slowing stops
 var _wet_roles: Dictionary = {}    # ShaderMaterial -> [its own roughness, the soaked roughness]
 var _wet_shown := -1.0
@@ -212,6 +214,24 @@ func _physics_process(delta: float) -> void:
 		return
 	var d := data()
 	var at := car.global_position
+	# A guest leaving the wheel glides back from prediction. Never measure that
+	# correction as travel. Keep a real brake hold and rebase on each handoff.
+	var predicted: bool = car.predicting
+	var was_released := _released_body != null
+	if _was_predicting and not predicted:
+		_released_body = car.get_node("NetBody")
+	if _released_body != null and (car.driver_id != 0 or car.autopilot):
+		_released_body = null
+	if was_released != (_released_body != null):
+		_have_sample = false
+		_have_last = false
+		_window_dist = 0.0
+		_window_time = 0.0
+	_was_predicting = predicted
+	if _released_body != null:
+		# Smooth packet spacing across the two windows used for slowing.
+		var target: Vector3 = _released_body.net_pos
+		at = _last_at.lerp(target, 1.0 - exp(-delta / (2.0 * WINDOW))) if _have_last else target
 	if _have_last:
 		# Measured over WINDOW, not step by step: a step's few millimetres, far from the world's
 		# middle, are mostly rounding, and slowing divides by a step's time.

@@ -498,6 +498,9 @@ func _keep_population(main: Node) -> void:
 	# what is left of the step's budget once the comebacks above are paid for (run 1 drained here and again there).
 	_owed = batch
 	_owed_ctx = {"city": city, "loops": loops, "anchors": anchors, "kinds": kinds, "people": people, "near": near_limit, "weights": weights, "doors": doors_now}
+	var sport := Hooks.get_node_or_null("base_ultimate")
+	if sport != null:
+		sport.invite(main, walkers, _owed_ctx, batch)
 	parts["walkers owed (%d)" % batch] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# --- cars ---
@@ -775,12 +778,18 @@ func _put_owed(main: Node) -> void:
 	var before := walkers.size()
 	while _owed > 0:
 		_owed -= 1
-		var at_door := false
-		for entry: Dictionary in c["doors"]:
-			if randf() < float(entry.get("share", 0.0)) and _put_at_door(main, city, c["loops"], anchors, c["kinds"], c["people"], entry):
-				at_door = true
-				break
-		if not at_door:
+		var placed := false
+		# A game in progress uses ordinary walker slots, spawn visibility
+		# checks and the same time budget. Their route out is the pavement.
+		if c.has("practice") and not c.practice.spots.is_empty():
+			var spot: Vector3 = c.practice.spots.pop_front()
+			placed = _put_walker(main, city, c.practice.loop, anchors, c.kinds, WALKER_NEAR, c.people, 0, spot)
+		if not placed:
+			for entry: Dictionary in c["doors"]:
+				if randf() < float(entry.get("share", 0.0)) and _put_at_door(main, city, c["loops"], anchors, c["kinds"], c["people"], entry):
+					placed = true
+					break
+		if not placed:
 			for attempt in 8:
 				if _put_walker(main, city, _drawn(c["loops"], c["weights"]), anchors, c["kinds"], c["near"], c["people"], 0):
 					break
@@ -839,7 +848,7 @@ func _drawn(loops: Array, weights: Array) -> Array:
 	return loops[clampi(weights.bsearch(roll, false), 0, loops.size() - 1)]
 
 
-func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Array, near_limit: float, people: Node, who: int) -> bool:
+func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Array, near_limit: float, people: Node, who: int, field_spot := Vector3.INF) -> bool:
 	var route: Array = loop.duplicate()
 	if randf() < 0.5:
 		route.reverse()
@@ -849,6 +858,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 	var k := randi() % route.size()
 	var next := (k + 1) % route.size()
 	var on: Vector3 = route[k].lerp(route[next], randf())
+	if field_spot.is_finite():
+		on = field_spot
 	var at: Vector3 = city.walk_ground(Vector3(on.x, 0, on.z), on.y) + Vector3.UP * 0.95     # (on a bridge's deck where its footway is: item 807)
 	var d_walker := _nearest(at, anchors)
 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
@@ -874,7 +885,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			# (The same person is the same kind of person each time they are seen.)
 			data["id"] = walker_kind(kinds, float(who % 1000) / 1000.0)
 			data.merge(people.spawn_data(who, at))
-			mates = _party_mates(city, people, who, at)
+			if not field_spot.is_finite():
+				mates = _party_mates(city, people, who, at)
 			if not mates.is_empty():
 				data["party"] = "p%d_%d" % [who, Time.get_ticks_msec()]
 		else:
@@ -1059,7 +1071,7 @@ func _errands(main: Node, city: Node, anchors: Array, loops: Array) -> void:
 				continue
 		else:
 			w["unseen"] = 0.0
-		if node.angry > 0.0 or node.scared > 0.0 or node.seat != "" or _following(w):
+		if node.angry > 0.0 or node.scared > 0.0 or node.seat != "" or _following(w) or node._err.has("activity"):
 			continue                 # (busy; or in a party behind a leader, whose errand it is)
 		if node.arrived:
 			var own_place := str(w.get("own", "")) != "" and not home_break

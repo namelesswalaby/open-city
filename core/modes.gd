@@ -45,6 +45,11 @@ func _ready() -> void:
 			def["dir"] = dir.path_join(folder)
 			available["%s:%s" % [mod["id"], folder]] = def
 	multiplayer.peer_connected.connect(_on_peer_connected)
+	Hooks.listeners_cleared.connect(_listen_for_joins)
+	_listen_for_joins()
+
+
+func _listen_for_joins() -> void:
 	Hooks.on("player_joined", func(i):
 		if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 			_number(int(i.get("id", 0))))

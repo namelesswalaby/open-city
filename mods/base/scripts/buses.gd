@@ -513,10 +513,16 @@ func _stop_after(r: Dictionary, leg: int, along: float) -> int:
 	return best
 
 
-func _take_away(ambient: Node, c: Dictionary) -> void:
+## Riders are separate entities. Remove them even when the bus itself is already gone.
+func _remove_riders(c: Dictionary) -> void:
 	for rd in c["riders"]:
 		if is_instance_valid(rd["node"]):
 			rd["node"].queue_free()
+	c["riders"].clear()
+
+
+func _take_away(ambient: Node, c: Dictionary) -> void:
+	_remove_riders(c)
 	for s in c["route"]["stops"]:
 		s["waiting"] = (s["waiting"] as Array).filter(func(n): return is_instance_valid(n))
 	_let_boarding_go(ambient, c)
@@ -542,6 +548,7 @@ func _step(main: Node, ambient: Node, delta: float) -> void:
 	for c in buses.duplicate():
 		var v = c["node"]
 		if not is_instance_valid(v):
+			_remove_riders(c)
 			_let_boarding_go(ambient, c)
 			buses.erase(c)
 			continue

@@ -151,6 +151,9 @@ extends Node
 ##   window_broken   {at}   (machine NOT KNOWN; core/windows.gd)
 ##   wound           {id, entity, part, kind, at, weapon}   (host; core/combat.gd)
 
+## Persistent listeners reconnect here before the new game starts.
+signal listeners_cleared
+
 var _listeners: Dictionary = {}
 var counts: Dictionary = {}      # how many times each event has fired, for tests
 
@@ -167,6 +170,7 @@ func restart() -> void:
 		child.queue_free()
 	_listeners.clear()
 	counts.clear()
+	listeners_cleared.emit()
 	_start_scripts()
 
 

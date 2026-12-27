@@ -3300,6 +3300,11 @@ func request_enter() -> void:
 		autopilot = false                         # a player's now: nothing else clears it for a unit whose crew are on foot
 		seat_left = false
 		driver_id = Net.sender()
+		# The new driver can replicate before the next physics tick.
+		# Start guest prediction with the vehicle's current motion.
+		if driver_id > 1:
+			net_vel = linear_velocity
+			net_spin = angular_velocity
 		# A police car put on in passing (a unit's, a patrol's) is a player's once taken: no police unit's,
 		# and kept where it is left when its square is put away (core/city.gd _stash).
 		if is_police_car() and bool(get_meta("data", {}).get("transient", false)):

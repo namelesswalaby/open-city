@@ -12,7 +12,7 @@
 | `BRIEF_14.md` | the fourteenth | answered, filed as `reply_14.md` |
 | `BRIEF_15.md` | the fifteenth | answered, filed as `reply_15.md` |
 | `BRIEF_17_brands.md` | the region's few brands, a brand book for the shelves | answered, filed as `reply_17_brands.md` |
-| `BRIEF_17b_brands_next.md` | the brand book, second round | **waiting** |
+| `BRIEF_17b_brands_next.md` | the brand book, second round | answered, filed as `reply_17b_brands_next.md` |
 | `BRIEF_18_oxgate_east_side.md` | Oxgate's east side | answered, filed as `reply_18_east_side.md` |
 | `BRIEF_18b_east_side_next.md` | Oxgate's east side, second round | **waiting** |
 | `BRIEF_19_oxgate_south_side.md` | Oxgate's south side | answered, filed as `reply_19_south_side.md` |
@@ -31,8 +31,9 @@
 | `BRIEF_25_lines_by_mood.md` | lines people say, by mood and situation | answered, filed as `reply_25_lines_by_mood.md` |
 | `BRIEF_25b_more_lines.md` | more lines, for the thinnest moments left | **waiting** |
 | `BRIEF_25c_lines_round3.md` | For the Gemini window that writes the game's lines (use 5): lines, round 3, in the game's own keys | **waiting** |
-| `BRIEF_25d_lines_round4.md` | For the Gemini window that writes the game's lines (use 5): lines, round 4 | **waiting** |
+| `BRIEF_25d_lines_round4.md` | For the Gemini window that writes the game's lines (use 5): lines, round 4 | answered, filed as `reply_25d_lines_round4.md` |
 | `BRIEF_26_strip_lettering.md` | the small lettering opposite Gully's | answered, filed as `reply_26_strip_lettering.md` |
+| `BRIEF_27_posters.md` | five billboard and shelter posters as images (Beepis, Gully's, MRMC, Oxgate Motors, Port Coffee) | **waiting** |
 | `BRIEF_3.md` | the third | answered, filed as `reply_3.md` |
 | `BRIEF_4.md` | the fourth | answered, filed as `reply_4.md` |
 | `BRIEF_5.md` | the fifth | answered, filed as `reply_5.md` |
@@ -49,7 +50,7 @@
 | `BRIEF_window4_economy.md` | a plan for money, a fourth window | answered, filed as `reply_window4_economy.md` |
 | `BRIEF_window4_next.md` | window 4, the second | **waiting** |
 | `BRIEF_window5_rural.md` | window 5, the country between the towns | answered, filed as `reply_window5_rural.md` |
-| `BRIEF_window7_motion_reference.md` | window 7: motion reference from generated video, round 1 (which generators hold a whole walking body still, the prompt, video to a Blender rig, gait numbers by build, age and footwear, ten clips to generate) | **waiting** |
+| `BRIEF_window7_motion_reference.md` | window 7: motion reference from generated video, round 1 (which generators hold a whole walking body still, the prompt, video to a Blender rig, gait numbers by build, age and footwear, ten clips to generate) | answered, filed as `reply_window7_motion_reference.md` (10 clips in `video/`, manifest `MOTION_REF_MANIFEST_2026-12-24.md`, inspector `inspect_motion_ref.py`) |
 | `USE_2_research_technique_watch.md` | a standing weekly job: methods other makers use to build games with AI models, read from transcripts, kept to what fits our rules; the first issue leads with footage to joint angles | **waiting** (weekly; each issue is filed in `technique_watch/`) |
 
 **Which chat**: the numbered briefs go to the main chat ("Oxgate Civic Infrastructure Development"), unless a brief names another; `BRIEF_windowN_*` goes to window N.

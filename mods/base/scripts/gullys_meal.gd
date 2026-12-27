@@ -20,6 +20,7 @@ extends Node
 ## booths. --gullys-meal-forget is its made fault: the record is cleared when the square goes;
 ## --gullys-meal-overbook another: a full room still promises booth 1.
 
+const Seats := preload("res://core/seats.gd")
 const SHARED := "gullys_meal"
 const EVERY := 0.25
 
@@ -227,7 +228,8 @@ func _host(step: float) -> void:
 				m["stage"] = "served"
 				_say(m, str(lines["served"]) % booth)
 		"served", "eating":
-			var seat := str(p.get("seat"))
+			# A guest keeps their seat name locally. The host grants every seat in the shared table.
+			var seat := Seats.seat_of(int(m["by"]))
 			if not seat.begins_with("fixed:gullys:%d," % int(m["booth"])):
 				_bite = float(conf["bite_every"])
 				return

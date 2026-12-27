@@ -47,6 +47,43 @@ def faults(c):
     return out
 
 
+def game_switch(x):
+    """One of the game's (or a script's) own switches: --name or --name=value, with no white space."""
+    return isinstance(x, str) and re.fullmatch(r"--[A-Za-z0-9]\S*", x) is not None
+
+
+def runs_test_ps1(c):
+    """Does check c run tools/test.ps1?"""
+    return c.get("cmd", [])[:4] == ["pwsh", "-NoProfile", "-File", "tools/test.ps1"]
+
+
+def fault_ok(c, a):
+    """Is this 'break' entry of check c well formed? A switch, or a list of switches made together. The one other
+    shape is ["-HostArgs", switch], tools/test.ps1's way to hand the host a fault, on a check that runs that
+    script and does not already pass -HostArgs (PowerShell refuses a parameter given twice)."""
+    if not isinstance(a, list):
+        return game_switch(a)
+    if a[:1] == ["--"]:
+        # Godot's -s scripts read the switches after the engine's separator.
+        cmd = c.get("cmd", [])
+        return (cmd[:1] == ["{godot}"] and "-s" in cmd and "--" not in cmd
+                and len(a) > 1 and all(game_switch(x) for x in a[1:]))
+    if len(a) == 2 and a[0] == "-HostArgs":
+        cmd = c.get("cmd", [])
+        return runs_test_ps1(c) and "-hostargs" not in [x.lower() for x in cmd] and game_switch(a[1])
+    return bool(a) and all(game_switch(x) for x in a)
+
+
+def breaks_ok(c):
+    """Is check c's whole 'break' list well formed? Each entry must pass fault_ok. On tools/test.ps1, a list that
+    is not empty must be exactly one ["-HostArgs", switch]: sweep.command flattens every entry into one command
+    line, where a second -HostArgs is a duplicate parameter and a bare switch is not handed to the host."""
+    brk = c.get("break", [])
+    if runs_test_ps1(c) and brk:
+        return len(brk) == 1 and isinstance(brk[0], list) and brk[0][:1] == ["-HostArgs"] and fault_ok(c, brk[0])
+    return all(fault_ok(c, a) for a in brk)
+
+
 def seen(c, res):
     """A run's verdict, with a FAIL that is not the check's own FAIL line (a script's traceback, a crash before
     the verdict) called CRASH: red, but not the check seeing the fault (Iteration 293: check_earth's nest and
@@ -226,9 +263,44 @@ def selftest(opts=None):
     fs = faults({"name": "t", "args": ["--host"], "break": ["--t-break=a", "--t-break=b"], "break_env": {"OC_T_BREAK": "1"}})
     check("each fault alone: two switches and the variable are three runs", [t for t, _ in fs] == ["t-break=a", "t-break=b", "env OC_T_BREAK=1"]
           and fs[0][1]["break"] == ["--t-break=a"] and fs[1][1]["break"] == ["--t-break=b"] and fs[2][1]["break"] == [] and not fs[0][1]["break_env"])
+    ps = {"name": "t", "cmd": ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Port", "{port}"]}
+    pair = ["-HostArgs", "--t-break=a"]
+    script = {"cmd": ["{godot}", "--headless", "--path", ".", "-s", "tools/bank.gd"]}
+    check("only Godot scripts take a separator before the fault",
+          fault_ok(script, ["--", "--bank-break=mint"])
+          and not fault_ok(ps, ["--", "--a"])
+          and not fault_ok(script, ["--"]) and not fault_ok(script, ["--", "--", "--a"]))
+    check("good faults pass: a switch, switches together, and test.ps1's -HostArgs pair, kept together",
+          fault_ok({}, "--t-break") and fault_ok({}, ["--t-break=a", "--on=b"]) and fault_ok(ps, pair)
+          and [x["break"] for _, x in faults(dict(ps, **{"break": [pair]}))] == [[pair]])
+    wrong = [({}, a) for a in ("", "--", "---a", "-a", "a", "--a b", "--a\tb", 1, [], ["--a", "-b"], ["--a", ["--b"]])]
+    wrong += [(ps, a) for a in ("-HostArgs", ["-HostArgs"], ["--a", "-HostArgs"], ["-HostArgs", "--a", "--b"],
+                                ["--a", "-HostArgs", "--b"], ["-HostArgs", "-HostArgs"], ["-HostArgs", ""],
+                                ["-HostArgs", "--"], ["-HostArgs", "-a"], ["-HostArgs", "--a b"],
+                                ["-hostargs", "--a"], ["-HostArg", "--a"], ["-GuestArgs", "--a"])]
+    wrong += [(dict(ps, cmd=cmd), pair) for cmd in (
+        [], ["python", "tools/test.ps1"], ["pwsh", "-NoProfile", "-File", "tools/other.ps1"],
+        ["pwsh", "-NoProfile", "-Command", "tools/test.ps1"], ps["cmd"] + ["-HostArgs", "--b"])]
+    wrong += [({}, pair)]
+    taken = ["%r on %r" % (a, c.get("cmd")) for c, a in wrong if fault_ok(c, a)]
+    check("malformed, standalone and misplaced switches are refused: " + ", ".join(taken), not taken)
+    good = dict(ps, **{"break": [pair]})
+    check("whole lists pass: none or one host fault on test.ps1, several groups elsewhere",
+          breaks_ok(ps) and breaks_ok(dict(ps, **{"break": []})) and breaks_ok(good)
+          and all(breaks_ok(dict(c, **{"break": ["--a", ["--b", "--c"]]})) for c in ({}, {"cmd": ["python", "t.py"]})))
+    wrong = [(ps, b) for b in ([pair, pair], [pair, ["-HostArgs", "--b"]], ["--a"], [["--a"]], [["--a", "--b"]],
+                               [pair, "--a"], ["--a", pair], pair, [["-HostArgs"]], [["-HostArgs", "-a"]], [1])]
+    wrong += [(dict(ps, cmd=ps["cmd"] + ["-HostArgs", "--b"]), [pair]), ({}, [pair]), ({}, ["--a", "-b"])]
+    taken = ["%r on %r" % (b, c.get("cmd")) for c, b in wrong if breaks_ok(dict(c, **{"break": b}))]
+    check("malformed whole lists are refused: " + ", ".join(taken), not taken)
+    plain = ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Port", "1"]
+    x = faults(good)[0][1]      # the check as breaks() runs it with its fault
+    check("the host fault is two final arguments of a broken run only",
+          sweep.command(x, CHECKOUT, 1, "godot", True)[0] == plain + ["-HostArgs", "--t-break=a"]
+          and sweep.command(x, CHECKOUT, 1, "godot", False)[0] == plain)
     checks = [c for c in sweep.load_checks(os.path.join(HERE, "sweep.json")) if not c.get("off")]
-    check("every fault in the sweep is a switch, or a list of switches made together",
-          all(x.startswith("--") and " " not in x for c in checks for a in c.get("break", []) for x in (a if isinstance(a, list) else [a])))
+    refused = [c["name"] for c in checks if not breaks_ok(c)]
+    check("every check's 'break' list in the sweep is well formed: " + ", ".join(refused), not refused)
     # (a game check may carry one too, as tools/sweep.py allows, if no guest joins it: remap's OC_REMAP_FAULT, Iteration 402)
     check("a variable fault is on a script, or on a game check with no guest", all("cmd" in c or not c.get("guest") for c in checks if c.get("break_env")))
     windowed = windowed_spawns(opts.get("tools", HERE))

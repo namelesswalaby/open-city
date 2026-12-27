@@ -44,6 +44,7 @@ var _maybe_for := 0.0
 var _last_shown: Dictionary = {} # district id -> time (s) its card last showed
 var _up_for := -1.0              # seconds the card has been up, -1 when down
 var _layer: CanvasLayer
+var priority_card: Control       # a local activity using the same space as the district
 var _panel: PanelContainer
 var _title: Label
 var _sub: Label
@@ -243,6 +244,9 @@ func _where() -> Variant:
 
 
 func _process(delta: float) -> void:
+	if _layer != null:
+		_layer.visible = not (is_instance_valid(priority_card) and priority_card.visible) \
+			and not (main.map_view != null and main.map_view.is_open())
 	if _up_for >= 0.0:
 		_up_for += delta
 		var left := float(timing["show"]) - _up_for

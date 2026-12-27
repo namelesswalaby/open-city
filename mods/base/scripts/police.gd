@@ -425,6 +425,11 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var doer: Node3D = main.players.get_node_or_null(str(by)) if main != null and main.get("players") != null else null
 	if doer == null:
 		return "no doer"
+	# When the theft is reported, the thief already holds the wheel. Check the other seats too.
+	if crime.get("event", "") == "vehicle_stolen" and thing != null and thing.get("riders") is PackedInt32Array:
+		for peer in thing.riders:
+			if peer > 0 and peer != by and main.players.has_node(str(peer)):
+				return ""
 	var within := float(response.get("seen_within", 25.0)) * _seen_share()
 	var at: Vector3 = doer.global_position
 	for u in units:

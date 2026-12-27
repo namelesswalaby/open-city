@@ -125,7 +125,8 @@ func driving() -> Node:
 
 func _process(delta: float) -> void:
 	var car := driving()
-	if car != shown_for or (car != null and panel == null):
+	# A freed car compares equal to null even when its panel is still visible.
+	if car != shown_for or (car == null) != (panel == null):
 		_free()
 		if car != null:
 			_make(car)

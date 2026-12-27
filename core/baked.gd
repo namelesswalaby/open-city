@@ -699,13 +699,28 @@ static func _block_part(block: Dictionary) -> Array:
 	return out
 
 
-## The model files a scene file names, in its order (safe on another thread: it reads the file and nothing else).
+## A block can instance scenes that in turn instance other scenes and models.
+## Visit each dependency once in file order. The hashing thread only reads files.
 static func _models_named(scene: String) -> Array:
 	var out: Array = []
 	var find := RegEx.new()
-	find.compile("path=\"(res://[^\"]+\\.(?:glb|gltf))\"")
-	for hit in find.search_all(FileAccess.get_file_as_string(scene)):
-		out.append(hit.get_string(1))
+	find.compile("path=\"(res://[^\"]+\\.(?:glb|gltf|tscn))\"")
+	var scenes: Array = [scene]
+	var seen := {scene: true}
+	var i := 0
+	while i < scenes.size():
+		var path: String = scenes[i]
+		i += 1
+		if not FileAccess.file_exists(path):
+			continue  # The missing dependency still contributes its missing-file stamp.
+		for hit in find.search_all(FileAccess.get_file_as_string(path)):
+			var named := hit.get_string(1)
+			if seen.has(named):
+				continue
+			seen[named] = true
+			out.append(named)
+			if named.get_extension() == "tscn":
+				scenes.append(named)
 	return out
 
 

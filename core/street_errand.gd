@@ -155,6 +155,31 @@ static func try(p: Node3D, name: String, forced := true) -> bool:
 	return true
 
 
+## A shared activity supplies changing destinations. It still occupies the one
+## errand slot and uses the normal walking, reaction and rejoin paths.
+static func join_activity(p: Node3D, name: String, goal: Vector3, seconds: float) -> bool:
+	if not free_for(p) or p.one_way or p.arrived or p.sitting or p.pose != "":
+		return false
+	p.errand = {"name": name, "steps": [{"go": "activity"}], "i": 0, "since": _now()}
+	p._err = {"goal": goal, "pose": "", "give_up": seconds, "activity": name}
+	taken += 1
+	Hooks.emit("person_errand", {"entity": p, "name": name, "step": 0})
+	return true
+
+
+static func direct_activity(p: Node3D, name: String, goal: Vector3, face: Vector3, pose: String) -> void:
+	if p._err.get("activity") == name:
+		p._err["goal"] = goal
+		p._err["face"] = face
+		if p._err["pose"] != pose:
+			_pose(p, pose)
+
+
+static func leave_activity(p: Node3D, name: String, interrupted: bool) -> void:
+	if p._err.get("activity") == name:
+		_end(p, "dropped" if interrupted else "done")
+
+
 ## Every `think_every` s (host): perhaps draw an errand; on one, see whether this step is done or given up.
 static func think(p: Node3D, secs: float) -> void:
 	if p.errand.is_empty():
@@ -317,8 +342,13 @@ static func step(p: Node3D, delta: float, flat: Vector3, pace: float) -> bool:
 	var to: Vector3 = (goal as Vector3) - p.global_position
 	to.y = 0.0
 	if to.length() < 0.5:
-		p._err["goal"] = null      # there: the next think moves them on
+		if p._err.has("activity"):
+			p._stuck = 0.0
+		else:
+			p._err["goal"] = null      # there: the next think moves them on
 		p.linear_velocity = Vector3(0, p.linear_velocity.y, 0)
+		if p._err.has("face"):
+			_face(p)
 		return true
 	p._stuck = p._stuck + delta if flat.length() < pace * 0.3 else 0.0
 	var dir := to.normalized()
@@ -327,6 +357,14 @@ static func step(p: Node3D, delta: float, flat: Vector3, pace: float) -> bool:
 	dir = p._keep_off(p._round_heavy(dir), pace, true)
 	var speed := minf(pace, to.length() * 3.0 + 0.3)
 	p.linear_velocity = Vector3(dir.x * speed, p.linear_velocity.y, dir.z * speed)
-	p.angular_velocity.y = wrapf(atan2(dir.x, dir.z) - p.rotation.y, -PI, PI) * 6.0
+	if p._err.has("face") and to.length() < 6.0:
+		_face(p)
+	else:
+		p.angular_velocity.y = wrapf(atan2(dir.x, dir.z) - p.rotation.y, -PI, PI) * 6.0
 	p.walked += flat.length() * delta
 	return true
+
+
+static func _face(p: Node3D) -> void:
+	var look: Vector3 = p._err["face"] - p.global_position
+	p.angular_velocity.y = wrapf(atan2(look.x, look.z) - p.rotation.y, -PI, PI) * 6.0

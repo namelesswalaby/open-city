@@ -66,11 +66,26 @@ class Pic:
         raw = b"".join(b"\x00" + bytes(v for p in row for v in p) for row in self.px)
         def chunk(kind, data):
             return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        head = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0))
+        tail = chunk(b"IEND", b"")
+        # zlib builds can pack the same scanlines into different bytes: a file that is already this picture stays.
+        limit = 2 * len(raw)                            # a file that fills this is not one of ours
+        try:
+            with open(path, "rb") as f:
+                old = f.read(limit)
+        except OSError:
+            old = b""
+        idat = old[len(head) + 8:-(len(tail) + 4)]      # between IDAT's length and type, and its CRC
+        if len(old) < limit and old == head + chunk(b"IDAT", idat) + tail:
+            z = zlib.decompressobj()
+            try:
+                same = z.decompress(idat, len(raw) + 1) == raw
+            except zlib.error:
+                same = False
+            if same and z.eof and not z.unused_data:    # one whole stream and nothing after it
+                return
         with open(path, "wb") as f:
-            f.write(b"\x89PNG\r\n\x1a\n")
-            f.write(chunk(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 2, 0, 0, 0)))
-            f.write(chunk(b"IDAT", zlib.compress(raw, 9)))
-            f.write(chunk(b"IEND", b""))
+            f.write(head + chunk(b"IDAT", zlib.compress(raw, 9)) + tail)
 
 
 def bus(p, x, y, scale=1):

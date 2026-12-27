@@ -21,9 +21,20 @@ extends Node
 ##   triple     "  # x" put after a line inside a three-quoted string (core/building_detail.gd's
 ##              shader: there it is the string's, not a comment): every square stale
 ## and code_part's cases one by one. --bakestamp-break leaves the code out of the stamp: the
-## code, string and triple verdicts must FAIL. Ends BAKESTAMP: PASS or BAKESTAMP: FAIL (...).
+## code, string and triple verdicts must FAIL.
+## A block scene that holds another scene (as the Branches blocks hold their lifts): a square is
+## given a block of two scenes written by this check in a folder of its own, and its stamp worked out:
+##   nested stable          nothing changed: the same stamp
+##   nested control         the outer scene changed: another stamp, and the first one when put back
+##   nested changed         the inner scene alone changed: another stamp
+##   nested changed stable  nothing changed since: that stamp again
+## Ends BAKESTAMP: PASS or BAKESTAMP: FAIL (...).
 
 const Baked := preload("res://core/baked.gd")
+const BlockScene := preload("res://core/block_scene.gd")
+## The inner mesh varies in depth. The outer scene references it and carries a revision number.
+const INNER := "[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"car\"]\nsize = Vector3(2, 2.5, %s)\n\n[node name=\"lifts\" type=\"Node3D\"]\n\n[node name=\"Car\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"car\")\n"
+const OUTER := "[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"PackedScene\" path=\"%s\" id=\"lifts\"]\n\n[node name=\"outer\" type=\"Node3D\"]\nmetadata/rev = %d\n\n[node name=\"Lifts\" parent=\".\" instance=ExtResource(\"lifts\")]\nmetadata/pad = false\n"
 const CITY := "res://core/city.gd"          # (shapes no square: item 392)
 const SHAPE := "res://core/city_shape.gd"   # (what in the city shapes one)
 const SQUARES := 4
@@ -65,6 +76,7 @@ func run(m: Node) -> void:
 		_verdict("squares to keep", false, "%d free squares with a way near the start, %d wanted" % [ks.size(), SQUARES])
 	else:
 		_run(ks)
+		_nested(ks[0])
 	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
 	for f in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(f))
@@ -142,6 +154,74 @@ func _later(name: String, e: Dictionary, ks: Array, keep: bool) -> void:
 	for k: Vector2i in ks:
 		city._unload(k, false)
 		_build(k)
+
+
+## Square k given a block whose scene holds another scene, and its stamp worked out as each
+## file changes. The scenes are this check's own, taken away after; the square gets its block back.
+func _nested(k: Vector2i) -> void:
+	var dir := "res://.test/bakestamp_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var inner := dir.path_join("lifts.tscn")
+	var outer := dir.path_join("outer.tscn")
+	if DirAccess.dir_exists_absolute(dir) or DirAccess.make_dir_recursive_absolute(dir) != OK:
+		_verdict("nested fixture", false, "could not create an isolated scene folder")
+		return
+	var block := {}
+	if _write(inner, INNER % "2") and _write(outer, OUTER % [inner, 1]):
+		block = BlockScene.read(outer)
+	if block.get("pieces", []).size() != 1 or not block.get("buildings", []).is_empty():
+		_verdict("nested fixture", false, "the two scenes in %s were not written and read as one piece and no building" % dir)
+	else:
+		# A neighboring block contributes to the square's stamp. Use it so that
+		# the square we actually build and reload keeps its original geometry.
+		var cell: Dictionary = city.cells[k + Vector2i.RIGHT]
+		var old_block: Dictionary = cell["block"]
+		cell["block"] = block
+
+		var first := _stamp(k)
+		var again := _stamp(k)
+		_verdict("nested stable", first == again, "nothing changed: the stamp %s" % ("held" if first == again else "moved"))
+
+		var wrote := _write(outer, OUTER % [inner, 2])
+		var moved := _stamp(k)
+		wrote = _write(outer, OUTER % [inner, 1]) and wrote
+		var back := _stamp(k)
+		_verdict("nested control", wrote and moved != again and back == again,
+			"the outer scene changed: the stamp %s; put back: %s" % ["moved" if moved != again else "did not move", "the first again" if back == again else "another"])
+
+		_build(k)
+		_later("nested disk unchanged", {}, [k], true)
+		var outer_was := FileAccess.get_md5(outer)
+		var inner_was := FileAccess.get_md5(inner)
+		wrote = _write(inner, INNER % "3")
+		var alone := wrote and FileAccess.get_md5(inner) != inner_was and FileAccess.get_md5(outer) == outer_was
+		var changed := _stamp(k)
+		_verdict("nested changed", alone and changed != back,
+			"the inner scene %s: the stamp %s" % ["alone changed" if alone else "was not changed alone", "moved" if changed != back else "did not move: a kept square would be read as current"])
+
+		var held := _stamp(k)
+		_verdict("nested changed stable", held == changed, "nothing changed since: the stamp %s" % ("held" if held == changed else "moved"))
+		_later("nested disk changed", {}, [k], false)
+		_later("nested disk rebuilt", {}, [k], true)
+
+		cell["block"] = old_block
+	Baked.forget()
+	for p: String in [inner, outer, dir]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+## Square k's stamp as a new run would work it out: nothing remembered from before.
+func _stamp(k: Vector2i) -> String:
+	Baked.forget()
+	return Baked.stamp_of(city, k)
+
+
+func _write(path: String, text: String) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f.close()
+	return true
 
 
 ## code_part's cases: what it leaves out, and what it must keep.
