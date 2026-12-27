@@ -1,0 +1,35 @@
+{
+  "bytes": 506972,
+  "triangles_drawn": 152,
+  "surfaces_drawn": 2,
+  "triangles_solid": 516,
+  "vertices_drawn": 304,
+  "images": [
+    {
+      "size": [
+        768,
+        1984
+      ],
+      "png_bytes": 462986,
+      "video_memory_rgba8_kb": 7936,
+      "video_memory_bc1_kb": 992
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_warehouse_bay_painted_empty",
+  "file": "mods/base/models/kit_warehouse_bay_painted_empty.glb",
+  "blender": "5.3.0",
+  "notes": "The Midwest kit's four-storey brick warehouse bay, painted; 20 m along x, made to stand side by side. _empty: long shut, panes broken or boarded and the roof patched. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_warehouse_bay."
+}

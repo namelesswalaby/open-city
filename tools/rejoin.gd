@@ -28,7 +28,8 @@ extends Node
 ## A run with nothing to do, or a name it does not know, is a FAIL; so is a guest that does not answer when
 ## asked for its errors.
 ## Breaks (each must FAIL): --rejoin-break=hurry (a body once the wait is over, whoever they are: M), =stale (any
-## no ends any carry: G), =mute (no guest answers for its errors: E), =police (police.gd keeps the leaver's number: K),
+## no ends any carry: G), =mute (no guest answers for its errors: E), =cry (whoever came back has an error, the last
+## of them too, who never leaves: E; with --rejoin-only=drive --rejoin-ways=quit there is only that last one), =police (police.gd keeps the leaver's number: K),
 ## and =left (main's cleanup of a leaver skipped: H), =keep (their body
 ## kept: H), =silent (a silent driver's controls kept: S), =ghost (a mark still held by a dead link makes
 ## the returning player a visitor for good: R), =ids (the ids of who has left are not forgotten: K), =radio
@@ -145,6 +146,7 @@ func run(m: Node) -> void:
 		_check(twin >= 0 and main.world_save.is_visitor(peers[twin]) and main.world_save.keys.get(peers[witness], "") != "",
 			"T a second copy with the same secret, the first still in: a visitor")
 		if twin >= 0:
+			await _ask_errors(twin)
 			do_step.rpc_id(peers[twin], "quit", {})
 			await _until(func(): return left_at.has(peers[twin]), 20.0)
 	if firsts.has("mark"):
@@ -168,7 +170,7 @@ func _late_mark(me: int) -> int:
 	Hooks.on("player_joined", func(info): came_as[info.id] = save.keys.get(info.id, "nobody yet"))
 	save.wait_for_identity = true
 	main.mark_patience = 1.0
-	errors["guest %d" % me] = (await _ask(me, "errors", {}, 5.0)).get("errors", [NO_WORD])
+	await _ask_errors(me)
 	var old: int = peers[me]
 	var before := multiplayer.get_peers().size()
 	var after := _start("player")
@@ -211,7 +213,15 @@ func _regrab(me: int) -> void:
 	c.queue_free()
 
 
+## A guest is asked just before it goes, and whoever is still in at the end is asked there.
+func _ask_errors(n: int) -> void:
+	errors["guest %d" % n] = (await _ask(n, "errors", {}, 5.0)).get("errors", [NO_WORD])
+
+
 func _end() -> void:
+	for n in peers.keys():
+		if is_inside_tree() and n != witness and multiplayer.get_peers().has(peers[n]):
+			await _ask_errors(n)
 	if is_inside_tree() and witness >= 0 and peers.has(witness):
 		var v: Dictionary = await _ask(witness, "errors", {}, 10.0)
 		errors["the witness"] = v.get("errors", ["not there to the end (a guest who only watched must not be lost)"])
@@ -220,7 +230,7 @@ func _end() -> void:
 	for who in errors:
 		for e in errors[who]:
 			bad.append("%s: %s" % [who, e])
-	_check(bad.is_empty(), "E no error in any log (%d)%s" % [bad.size(), "" if bad.is_empty() else ": " + "; ".join(bad.slice(0, 6))])
+	_check(bad.is_empty(), "E no error in any log (%d, %d copies asked)%s" % [bad.size(), errors.size(), "" if bad.is_empty() else ": " + "; ".join(bad.slice(0, 6))])
 	for n in pids:
 		if OS.is_process_running(pids[n]):
 			OS.kill(pids[n])
@@ -330,11 +340,10 @@ func _round(what: String, how: String, me: int) -> int:
 		await _until(func(): return multiplayer.get_peers().size() > before, 90.0)          # (linked, and not yet asked for its mark)
 	var t0 := Time.get_ticks_msec()
 	if how == "quit":
-		var v: Dictionary = await _ask(me, "errors", {}, 5.0)
-		errors["guest %d" % me] = v.get("errors", [NO_WORD])
+		await _ask_errors(me)
 		do_step.rpc_id(peer, "quit", {})
 	else:
-		errors["guest %d" % me] = (await _ask(me, "errors", {}, 5.0)).get("errors", [NO_WORD])
+		await _ask_errors(me)
 		OS.kill(pids[me])
 		pids.erase(me)
 	# How long the controls stay pressed with nobody there.
@@ -696,6 +705,8 @@ func _guest() -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	await _wait(1.0)
+	if Net.hole("cry") and my_n > 1:
+		push_error("made: the one who came back has an error")
 	says.rpc_id(1, my_n, "in", {})
 
 

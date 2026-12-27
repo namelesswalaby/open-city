@@ -1,0 +1,35 @@
+{
+  "bytes": 96856,
+  "triangles_drawn": 120,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 266,
+  "images": [
+    {
+      "size": [
+        256,
+        816
+      ],
+      "png_bytes": 83935,
+      "video_memory_rgba8_kb": 1088,
+      "video_memory_bc1_kb": 136
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_funeral_home_painted_far",
+  "file": "mods/base/models/oxgate_funeral_home_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}

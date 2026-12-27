@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_clear.glb" id="kit_garage_clear"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_clear_painted.glb" id="kit_garage_clear_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office_painted.glb" id="kit_used_car_office_painted"]
 
 [node name="oxgate_edge_s1" type="Node3D"]
@@ -28,7 +28,7 @@ metadata/pad = "office"
 metadata/height = 5.0
 metadata/walk_in = true
 
-[node name="Garage" parent="Buildings" instance=ExtResource("kit_garage_clear")]
+[node name="Garage" parent="Buildings" instance=ExtResource("kit_garage_clear_painted")]
 transform = Transform3D(-0.06976, 0, 0.99756, 0, 1, 0, -0.99756, 0, -0.06976, -10.0, 0, 16.0)
 metadata/pad = "garage"
 metadata/height = 5.0

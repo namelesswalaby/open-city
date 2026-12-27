@@ -1,0 +1,35 @@
+{
+  "bytes": 164836,
+  "triangles_drawn": 398,
+  "surfaces_drawn": 10,
+  "triangles_solid": 840,
+  "vertices_drawn": 796,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 75573,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_freight_engine_painted",
+  "file": "mods/base/models/oxgate_freight_engine_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Painted Oxgate six-axle road freight diesel. Same size, solid shape, corner steps, walkways, walk-in cab (`inside`), trucks (`bogie_a`, `bogie_b`), wheelsets (`axle_<a|b>_<1..3>`) and markers (`coupler_a`, `coupler_b`, `bell`, `seat`) as oxgate_freight_engine, on one 1024 x 512 image."
+}

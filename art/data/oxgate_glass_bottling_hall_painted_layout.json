@@ -1,0 +1,14 @@
+{"size": [1024, 2368], "pieces": [
+{"name": "window bay", "rect": [0, 8, 1024, 622], "wrap": true, "metres": [16.0, 9.72]},
+{"name": "plain brick", "rect": [0, 648, 1024, 292], "wrap": true, "metres": [16.0, 9.72]},
+{"name": "door west", "rect": [8, 1368, 664, 317], "wrap": false, "metres": [15.1, 7.2]},
+{"name": "door east", "rect": [8, 1704, 664, 317], "wrap": false, "metres": [15.1, 7.2]},
+{"name": "north light", "rect": [0, 1240, 1024, 109], "wrap": true, "metres": [16.0, 3.4]},
+{"name": "saw tooth roof", "rect": [0, 960, 1024, 261], "wrap": true, "metres": [16.0, 16.3]},
+{"name": "saw tooth end", "rect": [408, 2040, 512, 118], "wrap": false, "metres": [16.0, 3.7]},
+{"name": "deck", "rect": [8, 2040, 384, 281], "wrap": false, "metres": [127.0, 93.0]},
+{"name": "coping", "rect": [944, 1368, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "sign", "rect": [408, 2176, 520, 38], "wrap": false, "metres": [26.0, 1.9]},
+{"name": "collar steel", "rect": [408, 2232, 200, 22], "wrap": false, "metres": [4.5, 0.5]},
+{"name": "belt mouth", "rect": [688, 1368, 158, 172], "wrap": false, "metres": [3.96, 4.3]}
+]}

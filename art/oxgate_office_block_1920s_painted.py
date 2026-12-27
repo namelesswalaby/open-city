@@ -250,8 +250,8 @@ def office(sheet, high, kind):
         if floor == 7:
             if kind == 1:                                                        # to let
                 r.fill("#efe6d0", r.box(c - 0.98, y0 + 0.22, c - 0.12, y0 + 1.06))
-                for word, y in (("TO", 0.68), ("LET", 0.31)):
-                    r.letters(word, c - 0.55, y0 + y, 0.28, RED, thick=0.26, thin=0.2, serif=False, gap=0.16)
+                for word, y in (("FOR", 0.68), ("RENT", 0.31)):
+                    r.letters(word, c - 0.55, y0 + y, 0.23, RED, thick=0.26, thin=0.2, serif=False, gap=0.16)
         elif floor == 8:                                                         # the architect: a tilted board and a lamp in every light
             r.fill("#e9e2cf", r.poly([(c + 0.25, y0 + 0.20), (c + 0.95, y0 + 0.20), (c + 1.02, y0 + 0.72), (c + 0.32, y0 + 0.72)]))
             r.fill("#f8dfa0", r.oval(c + 0.5, y0 + 1.0, 0.13, 0.10, 0.4))

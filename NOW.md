@@ -4,6 +4,8 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 
 **Two gates (walaby, 2026-12-27, late afternoon; this order replaces the earlier ones).**
 - **Gate 1, now:** Phase 1A below, ending in a tested `0.1.x` zip, started cold, that walaby has approved. January 1st is then safe whatever comes after.
+- **First in Gate 2, one landing at a time (walaby's queue, 2026-12-27):** `feat/water-2004` (`d4018c37c`); `port/terrain-map-edge-fix` (`57250773a`, West Ox needs it); `land/native-3d` (`cda329ccc`, says itself it is untested); `port/b02-b03-breakables` (`014f830ed`); `codex/audit-02` (`a3e6f55c7`, on Paul alone until it is pushed). Each is read, checked on Windows and landed by itself. A conflict in `core/` is Mr. Scott's.
+- **Then Oxgate's five activities**, one at a time, the arcade first: the scripts for an arcade, a wall guitar, a diner, a bank branch and a cinema are on main and no block uses them. Written as tickets once Mr. Sulu's jobs 1 and 2 are on main, since they change the same makers.
 - **Gate 2, straight after it: `0.2.0`, "West Ox & The Living World".** Four fenced jobs side by side: West Ox version 4 as a greybox, then the town and FOB Toadhop's garrison; the water; Preset Life, a first version; stone skipping and world toys. Only walaby sets `project.godot` to `0.2.0` and moves the `approved` branch, once the final zip has been played.
 
 ## Standing orders (January 1st Release Sprint)
@@ -42,8 +44,11 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 4. The check of Codex's `codex/fob-toadhop-kit-1`, held to its fence, when it is handed in.
 
 **Lt. Uhura (Mark), in order.**
-1. Oxgate on a guest's screen, on Iteration 1197: done, all 370 squares, no fault and none left out. The older made faults of `tools/rejoin.gd`: running. A red is reported with its line, not rerun until green.
-2. The two-machine smoke test with Mr. Sulu, checklist item 5, when Mr. Scott calls it.
+1. Oxgate on a guest's screen and the older made faults of `tools/rejoin.gd`: done. What Lt. Uhura found in that check is mended (Iteration 1199).
+2. The two-machine smoke test with Mr. Sulu, checklist item 5, when Mr. Scott calls it. It comes before the ticket below.
+3. While waiting: `preset-life-v01`, approved by walaby on the board.
+
+**Tickets.** Side work is on the board (`python3 tools/board.py status`), each with its own fence, and none lands before the Gate 1 zip is approved unless its ticket says so. This page does not copy them.
 
 **Waiting on its branch for Gate 2:** `feat/water-2004` (`d4018c37c`), the water. Its checks on the Mac are done; it needs Direct3D 12 pictures and a speed measurement from Mr. Sulu after the Gate 1 zip.
 

@@ -1,0 +1,35 @@
+{
+  "bytes": 547224,
+  "triangles_drawn": 186,
+  "surfaces_drawn": 1,
+  "triangles_solid": 72,
+  "vertices_drawn": 376,
+  "images": [
+    {
+      "size": [
+        1024,
+        1984
+      ],
+      "png_bytes": 524903,
+      "video_memory_rgba8_kb": 10581,
+      "video_memory_bc1_kb": 1323
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_river_warehouse_painted",
+  "file": "mods/base/models/oxgate_river_warehouse_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's river warehouse, painted: four storeys of rough limestone and dark brick with small deep windows, stacked loading doors, the stone platform, a slate gable roof and a hoist beam under each peak with a crate hanging from the front one. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_river_warehouse."
+}
