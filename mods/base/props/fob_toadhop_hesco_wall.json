@@ -7,6 +7,5 @@
     1.2
   ],
   "mass": 15800,
-  "model": "models/fob_toadhop_hesco_wall.glb",
-  "model_far": "models/fob_toadhop_hesco_wall_far.glb"
+  "model": "models/fob_toadhop_hesco_wall.glb"
 }

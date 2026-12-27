@@ -4,12 +4,14 @@ import os
 import sys
 
 sys.dont_write_bytecode = True
+import bpy
 import numpy as np
 
 ART = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(ART)
 sys.path.insert(0, os.path.join(ART, "lib"))
 import oc_build as oc
+import oc_house as house
 import oc_painter as op
 import oc_painter_signs as signs
 
@@ -112,6 +114,15 @@ def beam(k, a, b, width, uv):
         k.quad([a + p, a + q, b + q, b + p], uv)
 
 
+def solid(boxes):
+    """One collision-only mesh made from (xmin, xmax, ymin, ymax, zmin, zmax)."""
+    obj = bpy.data.objects.new("solid-colonly", bpy.data.meshes.new("solid"))
+    bpy.context.scene.collection.objects.link(obj)
+    hits = [(((a + b) / 2, (c + d) / 2, (e + f) / 2), (b - a, d - c, f - e))
+            for a, b, c, d, e, f in boxes]
+    house.solid_boxes(obj, hits)
+
+
 def build(file, title, size, mass, seed, pixels, paint, model):
     name = os.path.basename(file)[:-3]
     sheet = op.Sheet(*pixels, ss=3, seed=seed)
@@ -133,8 +144,11 @@ def build(file, title, size, mass, seed, pixels, paint, model):
             signs.light_up(obj.data.materials[0], path + "_night.png")
         op.export_painted(stem, ROOT, title + ". One painted material, " +
                           ("distant silhouette." if far else "full detail."))
+    # A spawned prop gets a single enclosing box. Only the two barriers use it.
+    if name not in ("fob_toadhop_jersey_barrier", "fob_toadhop_hesco_wall"):
+        return
     prop = dict(name=title, shape="box", size=size, mass=mass,
-                model="models/" + name + ".glb", model_far="models/" + name + "_far.glb")
+                model="models/" + name + ".glb")
     with open(os.path.join(ROOT, "mods", "base", "props", name + ".json"), "w", encoding="utf-8") as f:
         json.dump(prop, f, indent=2)
         f.write("\n")

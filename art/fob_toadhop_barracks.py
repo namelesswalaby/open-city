@@ -67,9 +67,15 @@ def model(s, parts, far):
             k.box(x - 0.045, x + 0.045, 1.16, 1.24, 2.3, 2.85, rim)
         k.box(6.31, 6.38, 0.48, 1.61, 2.31, 2.38, steel)
         k.box(6.25, 6.38, 1.56, 1.63, 2.31, 2.38, steel)
+        boxes = [(-6.8, 6.8, 0, 3.52, -3.3, 2.3),
+                 (-7, 7, 3.52, 3.8, -3.5, 2.5),
+                 (5.09, 6.25, 1.24, 2.02, 2.3, 2.83)]
         for i in range(3):
             y, z = (i + 1) * 0.186, 3.5 - i * 0.32
-            k.box(-3.9, -2.3, y - 0.075, y, 2.3 if i == 2 else z - 0.32, z, steel, uvs={"U": tread})
+            back_edge = 2.3 if i == 2 else z - 0.32
+            k.box(-3.9, -2.3, y - 0.075, y, back_edge, z, steel, uvs={"U": tread})
+            boxes.append((-3.9, -2.3, 0, y, back_edge, z))
+        kit.solid(boxes)
         for x in (-3.87, -2.33):
             kit.beam(k, (x, 0.047, 3.47), (x, 0.475, 2.59), 0.09, rim)
             for y, z in ((1.08, 3.4), (1.46, 2.61)):

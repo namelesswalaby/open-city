@@ -71,6 +71,17 @@ def model(s, parts, far):
     island.box(12, 15, 3.14, 3.36, -1.84, 1.44, rim)
     island.box(12.26, 12.42, 1.1 if not far else 0.34, 5.06, 2.14, 2.3, boom, "NSEWU")
     if not far:
+        # The booth and both post shoes sit outside the 22 m through route.
+        boxes = [(-12, 12, 5.28, 6.5, -0.43, 0.43),
+                 (12, 15, 0, 0.34, -3, 3),
+                 (12.25, 14.75, 0.34, 3.14, -1.55, 1.15),
+                 (12, 15, 3.14, 3.36, -1.84, 1.44),
+                 (12.12, 12.58, 0.34, 1.42, 1.93, 2.49),
+                 (12.26, 12.42, 1.42, 5.06, 2.14, 2.3)]
+        for x in (-11.5, 11.5):
+            boxes.append((x - 0.4, x + 0.4, 0, 0.66, -0.86, 0.86))
+            boxes.append((x - 0.24, x + 0.24, 0.66, 5.28, -0.38, 0.38))
+        kit.solid(boxes)
         island.box(12.12, 12.58, 0.34, 1.42, 1.93, 2.49, steel, "NSEWU")
         island.box(12.04, 12.26, 1.28, 1.39, -1.49, 1.1, rim)
         for x in (13.15, 14.45):

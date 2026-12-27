@@ -35,13 +35,13 @@ def model(s, parts, far):
         if far:
             # At the switch distance keep each X as two outward-facing ribbons.
             for d in (-1.45, 1.45):
-                q = [(d, 0.36, x), (d, 0.57, x), (-d, 4.19, x), (-d, 3.98, x)]
+                q = [(d, 2.31, x), (d, 2.52, x), (-d, 4.19, x), (-d, 3.98, x)]
                 k.quad(q if x * d > 0 else q[::-1], steel)
                 k.quad([(z, y, a) for a, y, z in (q if x * d < 0 else q[::-1])], steel)
         else:
             for d in (-1.45, 1.45):
-                kit.beam(k, (x, 0.46, d), (x, 4.09, -d), 0.107, steel)
-                kit.beam(k, (d, 0.46, x), (-d, 4.09, x), 0.107, steel)
+                kit.beam(k, (x, 2.42, d), (x, 4.09, -d), 0.107, steel)
+                kit.beam(k, (d, 2.42, x), (-d, 4.09, x), 0.107, steel)
     k.box(-1.75, 1.75, 4.2, 4.45, -1.75, 1.75, rim)
     k.box(-1.5, 1.5, 4.45, 6.79, -1.5, 1.5, cab, "NSEW")
     k.box(-1.75, 1.75, 6.79, 6.97, -1.75, 1.75, rim, uvs={"U": roof})
@@ -49,13 +49,23 @@ def model(s, parts, far):
     k.box(-0.115, 0.115, 8.3, 8.5, -0.115, 0.115, red, "NSEW" if far else "NSEWU")
     k.box(-0.67, 0.67, 7.63, 7.79, -0.115, 0.115, rim, "NS" if far else "NSEWUD")
     if not far:
+        # The X bracing starts above head height. Keep both centerlines open.
+        boxes = [(-1.75, 1.75, 4.2, 4.45, -1.75, 1.75),
+                 (-1.5, 1.5, 4.45, 6.79, -1.5, 1.5),
+                 (-1.75, 1.75, 6.79, 6.97, -1.75, 1.75),
+                 (-1.27, -0.63, 0, 4.2, -1.15, -1.09)]
+        for x in (-1.45, 1.45):
+            for z in (-1.45, 1.45):
+                boxes.append((x - 0.24, x + 0.24, 0, 0.32, z - 0.24, z + 0.24))
+                boxes.append((x - 0.1, x + 0.1, 0.32, 4.2, z - 0.1, z + 0.1))
+        kit.solid(boxes)
         k.box(-0.32, 0.32, 6.97, 7.18, -0.32, 0.32, steel, "NSEWU")
-        for x in (-0.28, 0.28):
+        for x in (-1.23, -0.67):
             k.box(x - 0.033, x + 0.033, 0, 4.2, -1.15, -1.09, steel, "NSEW")
         for i in range(13):
             y = 0.31 + i * 0.3
-            k.box(-0.28, 0.28, y, y + 0.04, -1.14, -1.1, steel, "NSUD")
-        k.box(-0.43, 0.43, 4.15, 4.2, -1.32, -0.44, steel, "NSEWD")
+            k.box(-1.23, -0.67, y, y + 0.04, -1.14, -1.1, steel, "NSUD")
+        k.box(-1.38, -0.52, 4.15, 4.2, -1.32, -0.44, steel, "NSEWD")
         for x in (-1.08, 1.08):
             k.box(x - 0.04, x + 0.04, 6.97, 7.2, 1.49, 1.59, rim, "NSEW")
             k.box(x - 0.32, x + 0.32, 7.1, 7.46, 1.43, 1.61, rim)
