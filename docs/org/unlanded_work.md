@@ -2,7 +2,7 @@
 
 Written by Mr. Scott for walaby's order of 12:03. Everything here was compared with main at `a0ce5b057`, version 0.1.1058. The one commit since then, `58fad38b2`, adds only the West Ox maps. Nothing was merged, deleted or run for it. **Nobody lands or deletes anything on this page until walaby says go.**
 
-- **Sherry and Paul are counted. Mark is not:** its chat takes no messages from the others yet. The West Ox ground work is on Mark alone, by Codex's account; nobody here has seen it.
+- **All three machines are counted.** Mark's part came in later the same day and has its own section below. What is done first is in `NOW.md`; where a "Say" here differs from it, `NOW.md` wins.
 - "Clean" means git can join it to main without a clash. It does not mean the game runs with it.
 - "Untested" means no run on record. "Its notes say" means the branch claims a run and nobody here has seen the record.
 - Only the outer south-west branch touches a locked gate file.
@@ -63,6 +63,24 @@ The standalone `OpenCity.exe` export is already on main (Windows 801). `tools/bu
 | Papers and loose models: research notes, reviews, posters and Stanehollow's design on Paul; ten audit notes and two building models on Sherry | Nothing a player sees yet | New files | Nothing to test | **Park** |
 
 `tools/board.py` is not started.
+
+## Mark (counted by Lt. Uhura, 2026-12-27)
+
+"Clean" and "Untested" mean what they mean above. Only the first two are on GitHub; the rest are on Mark alone.
+
+| Where | What it changes | Joins main | Tested | Say |
+|---|---|---|---|---|
+| `mark/bridge-guest-peds` `f9c72db69` | People on the west bridge stay on its deck on a guest's screen | Clean | Passed 3 of 3 on Mark; the fault comes and goes. No Windows run | **Keep**: job 3 |
+| `west-ox/terrain` `b631632a8` | West Ox's first ground, levee and roads | Clean | Its own map checks pass; it does not match version 4 | **Park** |
+| `wallpush` `5a8f3e14f` | A field wall no longer crosses the pavement at Main Street's bridge | Clean | Untested | **Inspect** |
+| `land-6` `45dc81fe9` and `mark/falls-codex-2` `1266f10d4` | People who are knocked down get up on real ground, and not inside a car | Each clean; not tried together | Untested | **Park** |
+| `oxgate/sump` `6e153185b`, `mark/yardchk2` `319427597`, `oxgate/mends-land` `6a3e133e4`, `oxgate/ring-agrees` `aa84f1500`, `oxgate/water-land2` `5f56b33e0` | Stricter checks of Oxgate's water and yards | First clean, others clash | No run seen here | **Park** |
+| `mark/trains-ahead-2` `6fe6fbe75` | Trains check less often what is ahead | Clashes in one note | Unfinished | **Park** |
+| `mark/decks-one` `313f14e93`, `oxgate/arm-bridges-4` `9996391d2`, `oxgate/lakeside_withdraw` `9baf1ed90`, `b04-boat` `9a28e82a5` | More bridges, the lakeside launch, the police at the map's edge | All clash | No run seen here | **Park** |
+| Six unfinished runs, `keep/774`, `788`, `797`, `809`, `821`, `841` | Traffic, an elevator lobby, night windows, new people | All clash | Unfinished | **Park** |
+| Unsaved: a mouse-look speed slider, five small wording and test edits, the lake arch's other files | Small mends | Mostly clean | Untested | **Park** |
+
+50 branches there held commits not on GitHub; 31 were older copies, near matches of main or probes. 19 finished copies were removed that day on walaby's word.
 
 ## What was left out
 
