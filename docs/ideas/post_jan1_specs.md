@@ -1,4 +1,4 @@
-# After January 1: three saved specs
+# After January 1: four saved specs
 
 **STATUS: SAVED ONLY (2026-12-27) — DO NOT BUILD UNTIL PHASE 1A CLEARS AND WALABY ORDERS IT**
 
@@ -19,6 +19,7 @@ Written by spock from walaby's ideas, saved here by scott on walaby's order. Lin
 | `post` | `scott`, `sulu`, `uhura` or `spock` |
 | `runner`, `model`, `effort`, `tools` | `claude`, `gemini`, `codex` or `script`, and how it is run |
 | `branch`, `depends_on`, `check_cmd` | Where the work is, what must land first, how it is checked |
+| `owned_paths` | The fence: every file or pattern of files this job may change |
 | `result`, `verified_by`, `landed_sha`, `stalls` | What came of it |
 
 **Commands.**
@@ -37,9 +38,28 @@ Written by spock from walaby's ideas, saved here by scott on walaby's order. Lin
 
 **Its check**, written first and seen to fail: `tools/board_test.py`, against a bare repository of its own under `.test/`. `BOARD: PASS`, and `BOARD: FAIL` with `--board-break=selfverify`.
 
+**The fence (walaby, 2026-12-27).** `dispatch` refuses to start a ticket whose `owned_paths` overlap those of one already active. `verify` and `land` refuse a branch that changes any file outside its own.
+
+**Settled (walaby, 2026-12-27).**
+- `dispatch` is started by a person, each time. It runs one ticket, or stops at two stalls, and ends. It is never a scheduled job or a watcher.
+- `approve` is for a person only: a key kept outside the repository, or a question answered at the keyboard. Agents are banned from calling it.
+
+**Who does what.**
+
+| Lane | Allowance | Work |
+|---|---|---|
+| Gemini (`spock`) | Rolling, 5 hours | Design before a build, finding the file and line, drafting tickets, auditing branches, status |
+| Claude (`scott`, `sulu`, `uhura`) | Weekly. Sonnet by default, Opus only on walaby's explicit order | The engine (`core/*.gd`), multiplayer, Direct3D 12 checks on Windows, and the one lane that lands on main |
+| Codex | A weekly pool of its own | Fenced content only: town blocks in `mods/base/` that touch no other job's, Blender bakes, data files, checks of their own in `tools/*.gd`. Never `core/`, never managing agents, never pushing to main |
+
+**The three-day proof**, before any Codex upgrade is paid for:
+1. `board.py` and `owned_paths` are built.
+2. One job goes through all three, start to end, on a branch that January 1 does not need.
+3. walaby plays it, and looks at what it cost each allowance. Then the upgrade is decided.
+
 **Still open.**
-- `approve` cannot be held to walaby by the script alone: every post pushes to GitHub as the same account. Either walaby approves from an account the posts do not have, or it is a rule the crew keeps and the page says so.
-- `dispatch` starts work on its own machine. That is a watcher unless walaby starts it each time; the watchers stay off.
+- Every landing writes `DEVLOG.md` and `project.godot`, so two jobs would always overlap there. The fence needs a short list of shared files that only the landing lane writes.
+- A key on a machine where an agent runs can be read by that agent. The ban is a rule the crew keeps; a question at the keyboard is the stronger half.
 
 ## 2. Preset character v0.1: "Scheduled Life / Off the Grid" (an Oxgate regular)
 
@@ -74,3 +94,20 @@ From spock's reading of Vermeij's notes on how the old cities were drawn (2026-1
 - **The sky's tint by district.** Haze and sky colours of a district's own, in `mods/base/districts/*.json`, read by `core/night_look.gd`.
 - **One glow for every light.** A single soft additive picture shared by street lamps, headlights and taillights, in `core/fog_glow.gd`.
 - **The street in a car's paint.** One reflection probe that moves with the player and is drawn seldom. It is the dearest of the three, because it draws the city again each time it is renewed.
+
+## 4. The state highway from Oxgate, the festival spur and its parking structure
+
+walaby's design (2026-12-27). A map job across several sections: designed first and seen by walaby, then built a section at a time. scott read the roads named here in `mods/base/maps/region.json` at `d02d1bfbd`; the places in Tolvermill are the design's, since Tolvermill is not on main.
+
+**The state highway.** An American two-lane state road, undivided, one lane each way, widened in places for passing.
+- It is `col_-4_2`, north out of Oxgate along x = -6450: past the abandoned theme park (z from +1550 to +4750), past MRMC and the `east_west` diamond interchange (z from +150 to +705), to the T-junction with `row_-3_1` at (-6450, -4850).
+- There the highway turns right, east along `row_-3_1`: past Wend Bait & Marine, over the Wend River bridge and the `north_south` motorway, toward The Branches and Damhead.
+
+**The festival spur.** Straight on north from the same junction, a new road of about 1.5 km to (-6450, -6350), four lanes wide. Nothing stands on that line on main today.
+- It ends at an oversized festival parking structure of several levels, squares -65 to -64 by -64 to -63, just south of Tolvermill's Sub-Zone D, the festival fairground and wharf (squares -66 to -64 by -66 to -65).
+- The Mill Grounds (square -64, -67) stay for walking only.
+- **Who built it, and why:** the town, for the one festival a year that pays for the town. The other 51 weeks it stands nearly empty: concrete ramps, a roof, and room to drift.
+
+**The engine.** `lanes: 4` works today, two lanes each way (`core/ways.gd:834`); the four city avenues use it. An extra lane on one side only, and pavement that widens smoothly, need a small extension there.
+
+**Still open.** The highway keeps its lanes over two bridges on `row_-3_1`. Whether a passing stretch may run over either is not decided.

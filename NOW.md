@@ -72,7 +72,7 @@ Nobody starts these early (walaby's brief, 2026-12-27).
 - **Side work:** every `save/1227/*` branch, NW and Tolvermill, the Damhead branches, and the Steam Supporter Pack (`docs/org/ideas.md`).
 - **`tools/board.py`** (Sonnet, medium), about 180 lines: job tickets in a private repository, `open-city-board`, so handoffs make no commits on main and wake no model. The spec is `docs/ideas/post_jan1_specs.md`, section 1. The repository is an empty shell and no post is wired to it.
   - Its first job: sort every unmerged branch (`save/1227/*`, `port/*`, `agy/*`, `damhead/*`). Sorting only: a deletion needs walaby's yes.
-- **A preset character with a week of their own** and **three cheap looks**: sections 2 and 3 of the same page. Saved, not to be built.
+- **A preset character with a week of their own** and **three cheap looks**, and **the state highway with its festival spur**: sections 2 to 4 of the same page. Saved, not to be built.
 
 ## Queue for the Mac (Claudia), in order
 
