@@ -1,0 +1,44 @@
+{
+  "bytes": 15800,
+  "triangles_drawn": 100,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 200,
+  "images": [
+    {
+      "size": [
+        128,
+        128
+      ],
+      "png_bytes": 169,
+      "video_memory_rgba8_kb": 85,
+      "video_memory_bc1_kb": 11
+    },
+    {
+      "size": [
+        128,
+        128
+      ],
+      "png_bytes": 5349,
+      "video_memory_rgba8_kb": 85,
+      "video_memory_bc1_kb": 11
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_radar_mast_far",
+  "file": "mods/base/models/fob_radar_mast_far.glb",
+  "blender": "5.3.0",
+  "notes": "Radar mast. One painted material, distant silhouette."
+}

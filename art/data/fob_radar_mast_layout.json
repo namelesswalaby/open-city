@@ -1,0 +1,8 @@
+{"size": [512, 512], "pieces": [
+{"name": "galvanized edges", "rect": [208, 176, 56, 22], "wrap": false, "metres": [1, 0.4]},
+{"name": "powder coat", "rect": [376, 136, 64, 20], "wrap": false, "metres": [1, 0.32]},
+{"name": "LED array", "rect": [376, 80, 80, 38], "wrap": false, "metres": [0.5, 0.24]},
+{"name": "reflector", "rect": [208, 8, 150, 150], "wrap": false, "metres": [1, 1]},
+{"name": "beacon", "rect": [376, 8, 54, 54], "wrap": false, "metres": [0.3, 0.3]},
+{"name": "receiver", "rect": [8, 8, 179, 205], "wrap": false, "metres": [1.4, 1.6]}
+]}

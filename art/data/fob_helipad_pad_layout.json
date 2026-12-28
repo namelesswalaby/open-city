@@ -1,0 +1,4 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "landing deck", "rect": [8, 8, 896, 896], "wrap": false, "metres": [16, 16]},
+{"name": "slab edge", "rect": [8, 920, 640, 12], "wrap": false, "metres": [16, 0.3]}
+]}

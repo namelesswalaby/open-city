@@ -1,0 +1,44 @@
+{
+  "bytes": 52716,
+  "triangles_drawn": 164,
+  "surfaces_drawn": 1,
+  "triangles_solid": 120,
+  "vertices_drawn": 328,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 221,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 29577,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_light_mast",
+  "file": "mods/base/models/fob_light_mast.glb",
+  "blender": "5.3.0",
+  "notes": "Floodlight mast. One painted material, full detail."
+}

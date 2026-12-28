@@ -1,0 +1,6 @@
+{"size": [512, 512], "pieces": [
+{"name": "galvanized edges", "rect": [392, 8, 56, 22], "wrap": false, "metres": [1, 0.4]},
+{"name": "powder coat", "rect": [312, 8, 64, 20], "wrap": false, "metres": [1, 0.32]},
+{"name": "LED array", "rect": [216, 8, 80, 38], "wrap": false, "metres": [0.5, 0.24]},
+{"name": "formwork", "rect": [8, 8, 190, 380], "wrap": false, "metres": [2.5, 5]}
+]}
