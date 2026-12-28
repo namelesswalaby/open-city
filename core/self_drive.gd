@@ -341,13 +341,15 @@ func _sense(speed: float, nose: float) -> void:
 		if v == car or (is_instance_valid(_passing) and v == _passing) or car.global_position.distance_squared_to(v.global_position) > (reach+10.0)**2:
 			continue
 		var offset: Vector3 = v.global_position-car.global_position
+		var extra := float(v.rear_extension) if "rear_extension" in v else 0.0
+		offset -= v.global_basis.z * (extra * 0.5)
 		var ahead := offset.dot(forward)
 		if ahead <= 0.0 or absf(offset.dot(car.global_basis.y))>2.0:
 			continue
-		var radius := absf(side.dot(v.global_basis.x))*float(v.body_size.x)*0.5 + absf(side.dot(v.global_basis.z))*float(v.body_size.z)*0.5
+		var radius := absf(side.dot(v.global_basis.x))*float(v.body_size.x)*0.5 + absf(side.dot(v.global_basis.z))*(float(v.body_size.z)+extra)*0.5
 		if absf(offset.dot(side)) > width+radius:
 			continue
-		var depth := absf(forward.dot(v.global_basis.z))*float(v.body_size.z)*0.5 + absf(forward.dot(v.global_basis.x))*float(v.body_size.x)*0.5
+		var depth := absf(forward.dot(v.global_basis.z))*(float(v.body_size.z)+extra)*0.5 + absf(forward.dot(v.global_basis.x))*float(v.body_size.x)*0.5
 		var gap := maxf(0.0,ahead - nose - depth)
 		if gap < _room and gap < reach:
 			_room = gap

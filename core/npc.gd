@@ -1781,6 +1781,10 @@ func _seat_struck() -> bool:
 		var at: Vector3 = there * global_position
 		var way: Vector3 = there.basis * (v.linear_velocity as Vector3)
 		var half: Vector3 = v.body_size * 0.5 + Vector3(_round, _round + 0.1, _round + 0.1)          # (sideways: their body's own width and no more: a car going by with air between is not a hit)
+		if "rear_extension" in v:
+			var extra := float(v.rear_extension) * 0.5
+			at.z += extra
+			half.z += extra
 		# (where the car is over the next 0.05 s, till this looks again: it must not reach a body held still)
 		for ahead in [0.0, 0.025, 0.05]:
 			var p: Vector3 = at - way * ahead
@@ -2726,6 +2730,10 @@ func _run_down(by: int) -> float:
 			continue
 		var at: Vector3 = v.global_transform.affine_inverse() * global_position
 		var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * float(conf.get("reach", 1.0))
+		if "rear_extension" in v:
+			var extra := float(v.rear_extension) * 0.5
+			at.z += extra
+			half.z += extra
 		if (v == _struck_by and Time.get_ticks_msec() - _struck_at < 1000) or (absf(at.x) <= half.x and absf(at.z) <= half.z and at.y >= -1.5 and at.y <= half.y + 1.0):
 			hit_by = v
 			speed = s
@@ -3376,7 +3384,8 @@ func _stand_clear(who: Node3D, way: Vector3, pace: float) -> bool:
 	var go := Vector3(car.linear_velocity.x, 0.0, car.linear_velocity.z)
 	if absf(at.y) > half.y + 1.5 or Vector2(at.x, at.z).length() > half.length() + CLEAR_WAIT + go.length() * CLEAR_SECS or not _rolling(car):
 		return false
-	var near := Vector3(clampf(at.x, -half.x, half.x), 0.0, clampf(at.z, -half.z, half.z))
+	var rear := half.z + (float(car.get("rear_extension")) if "rear_extension" in car else 0.0)
+	var near := Vector3(clampf(at.x, -half.x, half.x), 0.0, clampf(at.z, -rear, half.z))
 	var out: Vector3 = car.global_basis * Vector3(at.x - near.x, 0.0, at.z - near.z)      # from its side to them
 	out.y = 0.0
 	var gap := out.length()

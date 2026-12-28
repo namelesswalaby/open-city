@@ -137,6 +137,7 @@ const Buoyancy := preload("res://core/buoyancy.gd")
 const Weather := preload("res://core/weather.gd")
 const CarLights := preload("res://core/car_lights.gd")
 const FarCar := preload("res://core/far_car.gd")
+const CarBody := preload("res://core/car_body.gd")
 const Brands := preload("res://core/brands.gd")
 
 var def_id := ""
@@ -235,6 +236,7 @@ var _wet := -INF                  # host: metres of water over the floor, as las
 var shot_through := 0.35          # share of a shot's damage that reaches the driver ("shot_through")
 var doors: Dictionary = {}         # a round through the bodywork goes on into whoever sits on its line ("doors"; see core/combat.gd, _through_door)
 var body_size := Vector3(1.8, 0.7, 4.2)
+var rear_extension := 0.0          # extra metres behind the axle, leaving the nose and wheel centres in place
 
 var engine_power := 3000.0
 var brake_power := 40.0
@@ -428,6 +430,7 @@ var _age := 0
 const SETTLE_STEPS := 60           # a car just put down is not hurt by landing: 30 was too few once a late touch was measured from LOOK_BACK steps (a saloon set down from 0.6 m took 2.2, pool P67)
 var _beam: SpotLight3D
 var far_car: RefCounted = null     # core/far_car.gd: a standing car past 60 m is one plain mesh (item 799); null for what it is not made for
+var car_body: CarBody = null         # an unhurt car drawn whole (core/car_body.gd)
 var lights_look: Node3D = null     # core/car_lights.gd: brake lights, headlight cones, wet paint (Windows 124)
 var _lamp_mats: Array = []
 var _lights_shown := false
@@ -636,6 +639,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		livery = str(data["livery"])
 		color = Color.from_string(str(liv.get("paint", "")), color)
 	body_size = _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
+	rear_extension = maxf(0.0, float(def.get("rear_extension", 0.0)))
 	var cabin_size := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
 	var roof_color := Color.from_string(str(def.get("roof_color", def.get("cabin_color", ""))), color)
 	# The body you see: a model in parts if the data file names a figure, else two boxes.
@@ -668,7 +672,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 		angular_damp = 0.0
 	_body_mid_y = body_at + body_size.y * 0.5
-	_add_box(body_size, Vector3(0, _body_mid_y, 0), color, true, figure == null, _chamfer(def), not def.get("boat") is Dictionary)
+	_add_box(body_size + Vector3(0, 0, rear_extension), Vector3(0, _body_mid_y, -rear_extension * 0.5), color, true, figure == null, _chamfer(def), not def.get("boat") is Dictionary)
 	# "cabin_at": how far forward of the middle the cabin sits (a pickup's is well forward).
 	_add_box(cabin_size, Vector3(0, body_at + body_size.y + cabin_size.y * 0.5, float(def.get("cabin_at", -0.2))), roof_color if def.has("roof_color") or def.has("cabin_color") else color.darkened(0.45), true, figure == null)
 	# "solid": more boxes to bump into, for shapes two boxes cannot make (the walls of a load bed):
@@ -762,7 +766,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		else:
 			for side in [-1.0, 1.0]:
 				_add_lamp(Vector3(side * x, y, body_size.z * 0.5), Color(1.0, 0.95, 0.8))
-				_add_lamp(Vector3(side * x, y, -body_size.z * 0.5), Color(0.9, 0.08, 0.05))
+				_add_lamp(Vector3(side * x, y, -body_size.z * 0.5 - rear_extension), Color(0.9, 0.08, 0.05))
 		_beam = SpotLight3D.new()
 		_beam.position = Vector3(0, y, body_size.z * 0.5 + 0.1)
 		_beam.rotation = Vector3(deg_to_rad(-9.0), PI, 0)       # a spot light shines along -Z; turn it to face forward, dipped onto the road
@@ -852,6 +856,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	if figure and figure.parts.has("fork"):
 		_fork = figure.parts["fork"]
 		_fork_rest = _fork.basis
+	# a car whose figure says "one_body" is drawn whole, not part by part, until something hurts it
+	if figure and bool(figure.def.get("one_body", false)) and fly.is_empty() and boat.is_empty() and tank.is_empty() and not _wheels.is_empty():
+		car_body = CarBody.new(figure, str(def["figure"]), _wheels.keys())
 	# a car whose file says "far_plain" (the sedan, item 799) is one plain mesh past 60 m while it stands
 	# (headless draws nothing, so only tools/far_car.gd, --farcar, makes them there)
 	if figure and bool(def.get("far_plain", false)) and fly.is_empty() and boat.is_empty() and tank.is_empty() and not _wheels.is_empty() and (DisplayServer.get_name() != "headless" or OS.get_cmdline_user_args().has("--farcar") or OS.get_cmdline_user_args().has("--farcar-make")) and not OS.get_cmdline_user_args().has("--farcar-off"):
@@ -1101,8 +1108,11 @@ func _process(_delta: float) -> void:
 			get_tree().current_scene.toast("The engine is flooded. Get out and swim (E)")
 	if fire != _fire_shown:
 		_show_fire()
+	var hurt_at_all: bool = health < full_health or marks != "" or lost != "" or wrecked or fire != 0 or smoke != 0
 	if far_car:
-		far_car.step(_delta, driver_id == 0 and not autopilot and not lights_on and riders.count(0) == riders.size(), health < full_health or marks != "" or lost != "" or wrecked or fire != 0 or smoke != 0)
+		far_car.step(_delta, driver_id == 0 and not autopilot and not lights_on and riders.count(0) == riders.size(), hurt_at_all)
+	if car_body:
+		car_body.step(hurt_at_all)
 	if wrecked and fire != 1 and not _wreck_shown:      # (while it burns it still has its paint)
 		_wreck_shown = true
 		for m in _body_mats:              # burnt out (a painted car's roof and bare trim too: Look.burn, item 833)
@@ -1298,7 +1308,7 @@ func put_out_driver(by: int = 0) -> Node:
 	# Then behind the car and before it. (Item 433: with all of these taken the driver used to be put at
 	# the driver's door all the same, inside whatever stood there, and the physics shot them out of it.)
 	var spots: Array = [Vector3(side * out_by, 0, seat.z), Vector3(-side * out_by, 0, seat.z), Vector3(side * out_by, 0, seat.z - 1.6), Vector3(-side * out_by, 0, seat.z - 1.6),
-		Vector3(0, 0, -body_size.z * 0.5 - 0.75), Vector3(0, 0, body_size.z * 0.5 + 0.75)]
+		Vector3(0, 0, -body_size.z * 0.5 - rear_extension - 0.75), Vector3(0, 0, body_size.z * 0.5 + 0.75)]
 	var query := PhysicsShapeQueryParameters3D.new()
 	var ball := SphereShape3D.new()
 	ball.radius = 0.4
@@ -1865,6 +1875,8 @@ func _crash(dv: Vector3, from: float = -1.0, per: float = -1.0, ground: bool = f
 	# the car is shoved backwards, so the damage is at the nose.
 	var local: Vector3 = global_basis.inverse() * (-dv.normalized())
 	var half := body_size * 0.5
+	if local.z < 0.0:
+		half.z += rear_extension
 	var reach: float = minf(half.x / maxf(0.001, absf(local.x)), half.z / maxf(0.001, absf(local.z)))
 	var at: Vector3 = global_transform * (Vector3(local.x, 0, local.z) * reach + Vector3(0, 0.45, 0))
 	var side := ("front" if local.z > 0.0 else "back") if absf(local.z) * half.x > absf(local.x) * half.z else ("left" if local.x > 0.0 else "right")
@@ -1944,7 +1956,7 @@ func _road_trails(delta: float) -> void:
 	var exhaust := running and speed < 12.0 and fire == 0
 	if exhaust and _tail_vapour == null:
 		_tail_vapour = _road_puffs(false)
-		_tail_vapour.position = Vector3(-body_size.x * 0.33, 0.38, -body_size.z * 0.5 - 0.04)
+		_tail_vapour.position = Vector3(-body_size.x * 0.33, 0.38, -body_size.z * 0.5 - rear_extension - 0.04)
 	if _tail_vapour != null:
 		_tail_vapour.emitting = exhaust
 	if not running or speed < 4.0 or speed > 100.0 or spray > 0.1:

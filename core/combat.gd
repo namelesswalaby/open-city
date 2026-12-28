@@ -867,7 +867,7 @@ func _run_over() -> void:
 			var at: Vector3 = v.global_transform.affine_inverse() * (p.global_position + Vector3.UP * 0.9)
 			if absf(at.x) > half.x + 0.45 or at.y < -0.6 or at.y > 2.2:       # beside it, under it, or standing on the roof
 				continue
-			if at.z < -half.z - 0.45 + minf(ahead, 0.0) or at.z > half.z + 0.45 + maxf(ahead, 0.0):
+			if at.z < -half.z - (float(v.rear_extension) if "rear_extension" in v else 0.0) - 0.45 + minf(ahead, 0.0) or at.z > half.z + 0.45 + maxf(ahead, 0.0):
 				continue
 			# Someone seated (docs/objects.md, section 5, "Run over"): the car meets the seat's thing
 			# first. Under its loose_at the thing stops the car and the sitter is unhurt; at or over
