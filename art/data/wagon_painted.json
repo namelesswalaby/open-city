@@ -1,9 +1,9 @@
 {
-  "bytes": 246072,
-  "triangles_drawn": 2424,
+  "bytes": 308016,
+  "triangles_drawn": 4110,
   "surfaces_drawn": 25,
   "triangles_solid": 0,
-  "vertices_drawn": 2902,
+  "vertices_drawn": 4187,
   "images": [
     {
       "size": [
@@ -63,8 +63,8 @@
   "notes": "The wagon on two painted sheets: its own 256 and the 512 every car shares. Same 19 parts as the saloon.",
   "size_m": [
     2.04,
-    4.386,
-    1.603
+    4.726,
+    1.548
   ],
   "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only)",
   "parts": [
@@ -76,7 +76,7 @@
         0,
         0.25
       ],
-      "triangles": 1114,
+      "triangles": 2610,
       "roles": [
         "paint",
         "fittings",
@@ -101,10 +101,10 @@
       "hangs_from": "chassis",
       "joint_m": [
         0,
-        2.05,
+        2.39,
         0.95
       ],
-      "triangles": 22,
+      "triangles": 58,
       "roles": [
         "paint"
       ]
@@ -117,7 +117,7 @@
         -0.9,
         0.95
       ],
-      "triangles": 16,
+      "triangles": 48,
       "roles": [
         "glass"
       ]
@@ -127,10 +127,10 @@
       "hangs_from": "chassis",
       "joint_m": [
         0,
-        2.0,
+        2.34,
         0.95
       ],
-      "triangles": 16,
+      "triangles": 48,
       "roles": [
         "glass"
       ]
@@ -143,7 +143,7 @@
         -0.88,
         0.62
       ],
-      "triangles": 56,
+      "triangles": 76,
       "roles": [
         "paint",
         "glass"
@@ -157,7 +157,7 @@
         0.17,
         0.62
       ],
-      "triangles": 96,
+      "triangles": 107,
       "roles": [
         "paint",
         "glass"
@@ -171,7 +171,7 @@
         -0.88,
         0.62
       ],
-      "triangles": 56,
+      "triangles": 76,
       "roles": [
         "paint",
         "glass"
@@ -185,7 +185,7 @@
         0.17,
         0.62
       ],
-      "triangles": 96,
+      "triangles": 107,
       "roles": [
         "paint",
         "glass"
@@ -209,7 +209,7 @@
       "hangs_from": "chassis",
       "joint_m": [
         0.62,
-        2.05,
+        2.39,
         0.74
       ],
       "triangles": 22,
@@ -235,7 +235,7 @@
       "hangs_from": "chassis",
       "joint_m": [
         -0.62,
-        2.05,
+        2.39,
         0.74
       ],
       "triangles": 22,
@@ -261,7 +261,7 @@
       "hangs_from": "chassis",
       "joint_m": [
         0,
-        2.12,
+        2.46,
         0.42
       ],
       "triangles": 100,

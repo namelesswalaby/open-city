@@ -17,8 +17,9 @@
     0.7,
     4.2
   ],
-  "cabin": [1.6, 0.6, 2.6],
-  "cabin_at": -0.6,
+  "rear_extension": 0.34,
+  "cabin": [1.6, 0.6, 2.94],
+  "cabin_at": -0.77,
   "wheel_radius": 0.34,
   "wheel_base": 2.6,
   "track": 1.6,

@@ -6,7 +6,7 @@ Writes mods/base/models/wagon_painted.glb, art/data/wagon_painted.json and its o
 art/data/wagon_painted_sheet.png. Wheels, lamps, seats and engine are the shared sheet the saloon's script writes
 (art/data/car_shared_sheet.png), painted and saved here the same way, stroke for stroke.
 
-The same 19 part names, size and wheels as the saloon, so what a saloon can lose a wagon can: "boot" is the tailgate's
+The same 19 part names and wheels as the saloon, with 340 mm added behind the axle, so what a saloon can lose a wagon can: "boot" is the tailgate's
 lower panel and "rear_window" its glass.
 """
 import json
@@ -606,10 +606,38 @@ for i in range(4):
 # --- tail
 ZT = levels(TAIL, SKIRT + .02)
 rows = [[(c * wide(TAIL, z) if abs(c) == 1 else c * .74, TAIL + .014 * (1 - c * c), z) for c in xs] for z in (ZT[0], .58, ZT[2], ZT[3], ZT[4])]
+# Leave the center clear for the removable boot. Keep the two lamp pockets, with
+# a 3 mm overlap behind its edges. Only the boot carries the plate and recess.
+JAMB = .397
+jamb_y = TAIL + .014 * (1 - (JAMB / .74) ** 2)
+jamb_top = TAIL + .032 * (1 - (JAMB / .685) ** 2)
+# Both the threshold and the lower valance share this break line.
+rows[1][1], rows[1][-2] = (-JAMB, jamb_y, .58), (JAMB, jamb_y, .58)
 body.grid(rows[:2], (0, 1, 0), black)
-body.grid(rows[1:], (0, 1, .1), back_uv, tint=BODY)
-q = [(-.155, TAIL + .020, .665), (.155, TAIL + .020, .665), (.155, TAIL + .020, .785), (-.155, TAIL + .020, .785)]
-body.face(q, (0, 1, 0), [spot(PLATE, u, v) for u, v in ((.30, 0), (0, 0), (0, .15), (.30, .15))])
+for s in (1, -1):
+    edge = [(s * JAMB, jamb_y, row[-1][2]) for row in rows[1:]]
+    wing = [row[-1 if s > 0 else 0] for row in rows[1:]]
+    body.grid([edge, wing], (0, 1, .1), back_uv, tint=BODY)
+    # Turn the jamb into the cargo liner and join the sloping window gasket.
+    edge.insert(1, (s * JAMB, jamb_y, .62))
+    edge.append((s * JAMB, jamb_top, .943))
+    inner = [(x, TAIL - .03, z) for x, y, z in edge[1:]]
+    body.grid([edge[1:], inner], (-s, 0, 0), facia, "fittings")
+    body.grid([inner, [(s * .80, y, z) for x, y, z in inner]], (0, -1, 0), facia, "fittings")
+    # Cover the top of each pocket from the liner to the existing rear-quarter trim.
+    rim = [(s * x, TAIL + .032 * (1 - (x / .685) ** 2), .943) for x in (JAMB, .50, .62, .685)]
+    body.grid([rim, [(x, TAIL - .03, z) for x, y, z in rim]], (0, 0, 1), facia, "fittings")
+
+# A shallow metal threshold beneath the removable panel. The carpet reaches
+# its inner lip, leaving the opening above .62 m free in both directions.
+lip = [(x, TAIL - .002, .62) for x, y, z in rows[1][1:4]]
+body.grid([[(x, TAIL - .03, z) for x, y, z in lip], lip], (0, 0, 1), carpet, "fittings")
+body.grid([lip, [(x, TAIL - .001, .598) for x, y, z in lip],
+           [(x, y, .594) for x, y, z in rows[1][1:4]], rows[1][1:4]],
+          (0, 1, .5), black)
+for x, y, z in (lip[0], lip[-1]):
+    q = [(x, y, z), (x, TAIL - .001, .598), (x, jamb_y, .594), (x, jamb_y, .62)]
+    body.face(q, (-x, 0, 0), [facia(p) for p in q], "fittings")
 
 for s in (1, -1):
     wing = [(NOSE, SKIRT), (-1.99, SKIRT), (-1.88, SKIRT)] + arch(AXLE_F, 0, 180, 8) + [(SCREEN + .012, SKIRT)]
@@ -635,32 +663,7 @@ for s in (1, -1):
     # the post between the doors, in black, foot to roof
     lo = [(s * x, y, .40) for x, y in ((.862, .115), (.862, .185), (.80, .185), (.80, .115))]
     hi = [(s * x, y, .955) for x, y in ((.838, .120), (.838, .180), (.78, .180), (.78, .120))]
-    up = [(s * x, y, 1.50) for x, y in ((.700, .125), (.700, .175), (.66, .175), (.66, .125))]
     body.slab(lo, hi, black, skip="nf")
-    body.slab(hi, up, black, skip="nf")
-    # screen pillars, and a broad back one
-    roof_uv = lambda p: spot(ROOF_, .30 + abs(p[0]) * .2, .6 + p[1] * .1)
-    lo = [(s * x, y, .945) for x, y in ((.850, -.905), (.850, -.835), (.775, -.845), (.785, -.915))]
-    hi = [(s * x, y, 1.50) for x, y in ((.705, -.345), (.705, -.270), (.640, -.285), (.645, -.355))]
-    body.slab(lo, hi, roof_uv, tint=ROOF, skip="nf")
-    lo = [(s * x, y, .945) for x, y in ((.852, .880), (.850, .990), (.780, .985), (.782, .885))]      # third post
-    hi = [(s * x, y, 1.50) for x, y in ((.705, .900), (.704, .990), (.645, .985), (.646, .905))]
-    body.slab(lo, hi, black, skip="nf")
-    lo = [(s * x, y, .945) for x, y in ((.850, 1.800), (.820, 2.035), (.740, 2.000), (.775, 1.780))]  # tail post, the body's colour
-    hi = [(s * x, y, 1.462) for x, y in ((.712, 1.625), (.698, 1.795), (.638, 1.770), (.652, 1.610))]
-    body.slab(lo, hi, roof_uv, tint=BODY, skip="nf")
-    q = [(s * .852, .985, .950), (s * .850, 1.805, .950), (s * .714, 1.640, 1.458), (s * .714, .985, 1.458)]
-    pane(body, [[q[0], q[1]], [q[3], q[2]]], (s, 0, .3))
-    q = [(s * .856, .985, .945), (s * .854, 1.81, .945), (s * .849, 1.80, .975), (s * .851, .985, .975)]   # its black foot
-    body.face(q, (s, 0, .2), [black(p) for p in q])
-    rail = [(s * .56, -.20, 1.575), (s * .60, -.20, 1.575), (s * .60, -.20, 1.605), (s * .56, -.20, 1.605)]
-    body.slab(rail, [(x, 1.55, z) for x, y, z in rail], black)
-    for y in (-.20, .66, 1.51):                                                  # the rail's feet
-        foot = [(s * .56, y, 1.52), (s * .60, y, 1.52), (s * .60, y + .05, 1.52), (s * .56, y + .05, 1.52)]
-        body.slab(foot, [(x, v, 1.578) for x, v, z in foot], black, skip="nf")
-for y in (.15, 1.10):                                                            # the rack's cross bars
-    bar = [(-.58, y, 1.585), (-.58, y + .05, 1.585), (-.58, y + .05, 1.610), (-.58, y, 1.610)]
-    body.slab(bar, [(.58, v, z) for x, v, z in bar], black)
 
 # --- engine bay and boot, seen with their lids off
 for y0, y1, low, uv in ((NOSE + .012, SCREEN + .01, .58, None),):
@@ -696,13 +699,29 @@ q = [(-.80, SCREEN + .02, .36), (.80, SCREEN + .02, .36), (.80, SCREEN + .02, .9
 body.face(q, (0, 1, 0), [carpet(p) for p in q], "fittings")
 q = [(-.85, .88, .36), (.85, .88, .36), (.85, .88, .945), (-.85, .88, .945)]
 body.face(q, (0, -1, 0), [fabric(p) for p in q], "fittings")
-q = [(-.80, .88, .62), (.80, .88, .62), (.80, TAIL - .03, .62), (-.80, TAIL - .03, .62)]     # the load floor
-body.face(q, (0, 0, 1), [carpet(p) for p in q], "fittings")
+
+# Carpet runs between two pressed rear wheel housings. The arch liner below
+# faces the tire. Give the cargo side its own inward wall and rolled shoulder.
+tub_inner, tub_roll = .565, .635
+profile = [(-.36, .620), (-.275, .745), (-.15, .835), (0., .868),
+           (.15, .835), (.275, .745), (.36, .620)]
+crown = [(AXLE_R + offset, z) for offset, z in profile]
+load_x = (-.80, -tub_inner, tub_inner, .80)
+load_y = (.88, crown[0][0], crown[-1][0], TAIL - .03)
+body.grid([[(x, y, .62) for x in load_x] for y in load_y], (0, 0, 1), carpet,
+          "fittings", skip=((1, 0), (1, 2)))
 for s in (1, -1):
-    q = [(s * .80, .88, .62), (s * .80, TAIL - .03, .62), (s * .80, TAIL - .03, .945), (s * .80, .88, .945)]
-    body.face(q, (-s, 0, 0), [facia(p) for p in q], "fittings")
-q = [(-.80, TAIL - .03, .62), (.80, TAIL - .03, .62), (.80, TAIL - .03, .945), (-.80, TAIL - .03, .945)]
-body.face(q, (0, -1, 0), [facia(p) for p in q], "fittings")
+    cheek = [(s * tub_inner, y, max(.62, z - .035)) for y, z in crown]
+    roll = [(s * (tub_roll if z > .62 else tub_inner), y, z) for y, z in crown]
+    top_edge = [(s * .80, y, z) for y, z in crown]
+    body.face(cheek, (-s, 0, 0), [facia(p) for p in cheek], "fittings")
+    body.grid([cheek, roll, top_edge], (-s, 0, 1), carpet, "fittings")
+    # Fit the quarter trim to the crown, leaving the tire cavity open below.
+    trim = [(s * .80, .88, .62)] + top_edge + [(s * .80, TAIL - .03, .62)]
+    body.grid([trim, [(x, y, .945) for x, y, z in trim]], (-s, 0, 0), facia, "fittings")
+# Back of the bench, visible from the open load bay. The original bulkhead faces forward.
+q = [(-.80, .88, .62), (.80, .88, .62), (.80, .97, .945), (-.80, .97, .945)]
+body.face(q, (0, 1, 0), [fabric(p) for p in q], "fittings")
 q = [(-.80, -.955, .940), (.80, -.955, .940), (.80, -.84, .950), (-.80, -.84, .950)]
 body.face(q, (0, 0, 1), [black(p) for p in q])
 
@@ -748,33 +767,6 @@ body.face(q, (0, 0, 1), [fabric(p) for p in q], "fittings")
 q = [(-.70, .95, .985), (.70, .95, .985), (.70, .97, .945), (-.70, .97, .945)]
 body.face(q, (0, 1, 0), [fabric(p) for p in q], "fittings")
 
-# --- roof: rounded to its rails
-across = [-.712, -.672, -.50, 0, .50, .672, .712]
-
-
-def roof_at(x, y):
-    e = abs(x) / .712
-    fall = .006 * e ** 2 + (.045 if e > .99 else .012 if e > .9 else 0)
-    return 1.543 - fall - (.10 * max(0, -.04 - y) ** 2 if y < .26 else .030 * max(0, y - 1.0) ** 2)
-
-
-ys = [-.37, -.30, 0.0, .55, 1.20, 1.74, 1.83]
-rows = []
-for y in ys:
-    r = []
-    for x in across:
-        e = abs(x) / .712
-        yy = y + (.045 * e ** 2 if y < -.3 else -.035 * e ** 2 if y > 1.7 else 0)
-        r.append((x * (1 - .012 * (y < -.2 or y > 1.7)), yy, roof_at(x, y) - (.030 if y in (ys[0], ys[-1]) else 0)))
-    rows.append(r)
-body.grid(rows, (0, 0, 1), lambda p: spot(ROOF_, abs(p[0]), (p[1] + .37) * .58), tint=ROOF)
-for r, w in ((rows[0], -1), (rows[-1], 1)):                                     # the roof's lip over each screen
-    a, b, m = r[0], r[-1], r[3]
-    q = [a, m, b, (b[0], b[1] - w * .04, 1.480), (a[0], a[1] - w * .04, 1.480)]
-    body.face(q, (0, w, -.3), [black(p) for p in q])
-q = [(-.70, -.32, 1.488), (.70, -.32, 1.488), (.70, 1.78, 1.488), (-.70, 1.78, 1.488)]
-body.face(q, (0, 0, -1), [lining(p) for p in q], "fittings")
-
 # --- bonnet and boot lid
 across = [-LID, -.72, -.42, 0, .42, .72, LID]
 for name, joint, ys, r_, crown in (("bonnet", (0, SCREEN - .02, WAIST), [NOSE - .008, -2.0, -1.75, -1.4, SCREEN - .05], HOOD, .036),
@@ -802,17 +794,19 @@ for name, joint, ys, r_, crown in (("bonnet", (0, SCREEN - .02, WAIST), [NOSE - 
 p_ = new("boot", (0, TAIL, WAIST))                                               # the tailgate under its glass
 rows = [[(x, TAIL + .030 + .010 * (1 - (x / .40) ** 2), z) for x in (-.40, -.22, 0, .22, .40)] for z in (.600, .760, .945)]
 p_.grid(rows, (0, 1, .1), back_uv, tint=BODY)
-for a, b in ((rows[0], (0, 0, -1)), (rows[-1], (0, 0, 1))):
-    q = [a[0], a[-1], (a[-1][0], TAIL, a[-1][2]), (a[0][0], TAIL, a[0][2])]
-    p_.face(q, b, [black(p) for p in q])
+# Give the loose hatch its own inside and wrap all four edges, following the
+# crown of the pressing. Use the existing dark trim on its single paint surface.
+inside = [[(x, TAIL, z) for x, y, z in row] for row in rows]
+p_.grid(inside, (0, -1, 0), black)
+for i, s in ((0, -1), (-1, 1)):
+    p_.grid([rows[i], inside[i]], (0, 0, s), black)
+    p_.grid([[a[i], b[i]] for a, b in zip(rows, inside)], (s, 0, 0), black)
 q = [(-.155, TAIL + .048, .665), (.155, TAIL + .048, .665), (.155, TAIL + .048, .785), (-.155, TAIL + .048, .785)]
 p_.face(q, (0, 1, 0), [spot(PLATE, u, v) for u, v in ((.30, 0), (0, 0), (0, .15), (.30, .15))])
 
 # --- screens, bowed
 for name, joint, y0, y1, w0, w1, bow in (("windscreen", (0, SCREEN, WAIST), -.885, -.335, .785, .650, -.055), ("rear_window", (0, 2.0, WAIST), 2.035, 1.815, .745, .638, .045)):
     p_ = new(name, joint)
-    rows = [[(c * w, y + bow * (1 - c * c) * k, z) for c in (-1, -.5, 0, .5, 1)] for w, y, z, k in ((w0, y0, .953, 1), (w1, y1, 1.462 if name == "rear_window" else 1.492, .6))]
-    pane(p_, rows, (0, -1 if bow < 0 else 1, .5))
 
 # --- doors
 for s, n in ((1, "l"), (-1, "r")):
@@ -824,20 +818,6 @@ for s, n in ((1, "l"), (-1, "r")):
         ends(d, s, feet, front, .845)
         if not front:
             flare(d, s, AXLE_R, 0, 71, 4, False)
-        y0, y1 = feet[0][0] + .004, feet[-1][0] - .004
-        if not front:
-            y1 -= .185                                                          # the back pillar is broad: the window stops at it
-        o = [(y0, .945), (y1, .945), (t1, 1.495), (t0, 1.495)]
-        c = (sum(p[0] for p in o) / 4, 1.22)
-        i_ = [(y0 + .050, .972), (y1 - .030, .972), (t1 - .024, 1.468), (t0 + .010, 1.468)] if front else \
-             [(y0 + .030, .972), (y1 - .045, .972), (t1 - .020, 1.468), (t0 + .024, 1.468)]
-        for off, way in ((.004, s), (-.022, -s)):
-            for k in range(4):
-                q = [o[k], o[(k + 1) % 4], i_[(k + 1) % 4], i_[k]]
-                q = [(s * (glass_x(z) + off), y, z) for y, z in q]
-                d.face(q, (way, 0, 0), [black(p) for p in q])
-        g = [(s * (glass_x(z) - .008), y, z) for y, z in i_]
-        pane(d, [[g[0], g[1]], [g[3], g[2]]], (s, 0, .3))
         if front:                                                               # mirror
             a = [(s * x, y, z) for x, y, z in ((.880, -.755, .985), (1.012, -.745, .990), (1.020, -.750, 1.085), (.895, -.760, 1.080))]
             b = [(s * x, y, z) for x, y, z in ((.890, -.810, 1.000), (.985, -.805, 1.005), (.990, -.805, 1.065), (.900, -.810, 1.065))]
@@ -918,6 +898,197 @@ for s, n in ((1, "l"), (-1, "r")):
 
 
 # ------------------------------------------------------------------------------------------ out
+# OC-092. In metres, nose at negative Y. The lower body is stock through the fuel flap.
+EXTRA_TAIL = 0.34
+TAIL_PARTS = ("taillight_l", "taillight_r", "boot", "rear_window", "bumper_r")
+
+
+def estate_lower(name, xyz):
+    x, y, z = xyz
+    if name == "chassis" or name == "bumper_r":
+        y += EXTRA_TAIL * max(0., min(1., (y - 1.8601) / .117))
+    elif name in TAIL_PARTS:
+        y += EXTRA_TAIL
+    return x, y, z
+
+
+def estate_panels(emit):
+    """Emit triangles for the upper body and the separate doors and breakable glass."""
+    e = EXTRA_TAIL
+    C = "chassis"
+
+    def mix(a, b, t):
+        return tuple(x + t * (y - x) for x, y in zip(a, b))
+
+    def panel(points, way, mat="trim", name=C):
+        for k in range(1, len(points) - 1):
+            emit(name, mat, (points[0], points[k], points[k+1]), way)
+
+    def strip(a, b, way, mat="trim", name=C):
+        assert len(a) == len(b)
+        for i in range(len(a)-1):
+            panel((a[i], a[i+1], b[i+1], b[i]), way, mat, name)
+
+    # A swept windshield header, a long near-level load area, then the hatch radius.
+    # The longitudinal sections are shared with the upper window rails.
+    stations = [(-.524, 1.396, .045), (-.449, 1.443, .035), (-.352, 1.482, .023),
+                (-.230, 1.505, .016), (-.070, 1.523, .0), (.203, 1.529, .0),
+                (.520, 1.531, .0), (.901, 1.530, .0), (1.260+e, 1.526, .0),
+                (1.505+e, 1.514, -.005), (1.665+e, 1.494, -.012),
+                (1.778+e, 1.459, -.024), (1.862+e, 1.405, -.039),
+                (1.916+e, 1.344, -.052)]
+    waist = .943
+    def side(z):
+        return .858 - .363 * (z-waist)
+
+    def section(y, z, bow, t):
+        return side(z-.103)*t, y + bow*t*t, z - .035*t*t - .068*t**10
+
+    tx = (0., .29, .55, .73, .83, .90, .955, .986, 1.)
+    ts = tuple(-x for x in tx[:0:-1]) + tx
+    rows = [[section(y,z,bow,t) for t in ts] for y,z,bow in stations]
+    ceiling = [[(x,y,z-.021) for x,y,z in row] for row in rows]
+    for a, b in zip(rows, rows[1:]):
+        strip(a, b, (0,0,1), "roof")
+    for a, b in zip(ceiling, ceiling[1:]):
+        strip(a, b, (0,0,-1), "lining")
+
+    # Windshield and liftglass have independent pivots. Trim stays attached when broken.
+    for i, k, tag, w, y0, bow in [(0, -1, "windscreen", .785, -.885, -.055),
+                                    (-1, 1, "rear_window", .685, 2.05+e, .032)]:
+        top = rows[i]
+        base = [(w*t, y0+bow*(1-t*t), waist) for t in ts]
+        way = (0,k,.45)
+        mid = [mix(a,b,.43) for a,b in zip(base,top)]
+        mid = [(x+.013*t, y+.020*k*(1-t*t), z) for (x,y,z),t in zip(mid,ts)]
+        low = [mix(a,b,.049) for a,b in zip(base,mid)]
+        high = [mix(a,b,.893 - .40*t**14) for a,b,t in zip(mid,top,ts)]
+        strip(base,low,way)
+        strip(high,top,way)
+        strip(top,ceiling[i],(0,k,0))
+        for a,b in ((low,mid),(mid,high)):
+            strip(a[2:-2],b[2:-2],way,"glass",tag)
+            for sl in (slice(0,3),slice(-3,None)):
+                strip(a[sl],b[sl],way,"roof")
+        for s, j in ((-1,0),(1,-1)):
+            corner = (s*.858,-.899,waist) if i==0 else (s*.768,1.98+e,waist)
+            strip([base[j],mid[j],top[j]],[corner,mix(corner,top[j],.43),top[j]],(s,k,.25),"roof")
+
+    for s, suffix in ((1,"l"), (-1,"r")):
+        way = (s,0,.28)
+        # Project all side glazing and its reveals into a single sloping plane.
+        def p(v):
+            y,z=v
+            relief = max(0.,min(1.,(1.210-z)/.267))
+            taper = .018*max(0,min(1,(y-(1.26+e))/.46)) + .072*max(0,min(1,(y-(1.72+e))/.26))
+            return (s*(side(z)-relief*taper), y, z)
+        def sidefill(loop, mat="trim", name=C):
+            panel([p(v) for v in loop], way, mat, name)
+
+        rim = [r[-1][1:] for r in rows]
+        under = [(y,z-.026) for y,z in rim]
+        strip(list(map(p,rim)),list(map(p,under)),way,"roof")
+        strip([r[-1] if s>0 else r[0] for r in ceiling],list(map(p,under)),(-s,0,0))
+        # Side boundaries meet at identical coordinates even when the quarter is longer.
+        af,bf,br,cr,cq,dq = -.828,.137,.163,.960,.990,1.906+e
+        i,j = 5,7
+        def line(k,d):
+            y,z=under[k]
+            return (y+d,z)
+        sidefill([(-.899,waist),(af,waist),line(0,.058),under[0],rim[0]],"roof")
+        sidefill([(bf,waist),(br,waist),line(i,.015),line(i,-.015)])
+        sidefill([(cr,waist),(cq,waist),line(j,.017),line(j,-.017)])
+        sidefill([(dq,waist),(1.98+e,waist),rim[-1],under[-1],line(-1,-.069)],"roof")
+
+        for ks, offsets in [([0,1,2,3],[.058,.054,.035,0]),([-4,-3,-2,-1],[0,-.025,-.052,-.069])]:
+            strip([p(under[k]) for k in ks],[p(line(k,u)) for k,u in zip(ks,offsets)],way,"roof")
+
+        # Bridge the fall of the rear quarter panel down to the existing hatch pressing.
+        shoulder = [(s*x,y,z) for x,y,z in [(.8516,1.3121,.9421),(.8445,1.5498,.9359),
+                     (.8301,1.715,.9304),(.8114,1.860,.9151),(.768,1.980+e,.9024),(.685,2.05+e,.895)]]
+        lip = [mix(p((cq,waist)),p((dq,waist)),(y-cq)/(dq-cq)) for x,y,z in shoulder[:4]]
+        lip.extend([p((1.98+e,waist)),(s*.685,2.05+e,waist)])
+        strip(lip, shoulder, (s,.30,0), "roof")
+        panel([lip[3],p((dq,waist)),lip[4]],(0,0,-1),"roof")
+        # Fit the upper lamp surround to the exact straight edge of the wing below.
+        corners = (JAMB, .50, .62, .685)
+        strip([(s*x,2.05+e+(.032*(1-(x/.685)**2)),waist) for x in corners],
+              [(s*x,2.05+e+(jamb_y-TAIL)*(.685-x)/(.685-JAMB),.895) for x in corners],(0,1,0),"roof")
+
+        def window(a,b,edge,tag,left,right,corner_a,corner_b):
+            # The seal runs around an inset perimeter. Round both top corners with
+            # true geometry, with extra radius at the back of the cargo window.
+            def inset(uv,dy,dz):
+                return (uv[0]+dy,uv[1]+dz)
+            bottom = [(a,waist),(b,waist)]
+            insetbase = [(a+left,.970),(b-right,.970)]
+            inside = [inset(q,0,-.021) for q in edge]
+            inside[0]=inset(edge[0],left,-.021)
+            inside[-1]=inset(edge[-1],-right,-.021)
+            def soften(prev,v,nxt,dist):
+                f = mix(v,prev,dist[0])
+                g = mix(v,nxt,dist[1])
+                return [mix(mix(f,v,t),mix(v,g,t),t) for t in (0,.25,.5,.75,1)]
+            lo = soften(insetbase[0],inside[0],inside[1],corner_a)
+            hi = soften(inside[-2],inside[-1],insetbase[1],corner_b)
+            glass = [insetbase[0]]+lo+inside[1:-1]+hi+[insetbase[1]]
+            outer = [bottom[0]]+[edge[0]]*len(lo)+edge[1:-1]+[edge[-1]]*len(hi)+[bottom[1]]
+            strip(list(map(p,outer+[outer[0]])),list(map(p,glass+[glass[0]])),way,"trim",tag)
+            center = ((a+b+edge[0][0]+edge[-1][0])*.25,1.125)
+            for u,v in zip(glass,glass[1:]+glass[:1]):
+                sidefill([center,u,v],"glass",tag)
+        window(af,bf,[line(0,.058),line(1,.054),line(2,.035)]+under[3:i]+[line(i,-.015)],"door_f"+suffix,.032,.021,(.34,.85),(.28,.17))
+        window(br,cr,[line(i,.015),under[i+1],line(j,-.017)],"door_r"+suffix,.019,.020,(.16,.19),(.25,.21))
+        window(cq,dq,[line(j,.017)]+under[j+1:-3]+[line(-3,-.025),line(-2,-.052),line(-1,-.069)],C,.019,.031,(.19,.21),(.86,.39))
+
+        # A drawn-down foot at each end of the rack, with a slim raised central rail.
+        profile = [(-.184,1.457,1.470,.012),(-.137,1.472,1.501,.021),(-.072,1.475,1.530,.025),
+                   (.008,1.501,1.543,.023),(.098,1.524,1.547,.018),(.650,1.527,1.549,.018),
+                   (1.295+e,1.521,1.544,.018),(1.438+e,1.498,1.537,.021),
+                   (1.527+e,1.467,1.517,.024),(1.592+e,1.455,1.491,.020),(1.631+e,1.446,1.462,.011)]
+        def rail(y,b,t,w):
+            return [(s*(.555+d),y,z) for d,z in [(-w,b),(w,b),(w,t-.006),(.70*w,t),(-.70*w,t),(-w,t-.006),(-w,b)]]
+        runs=[rail(*r) for r in profile]
+        for a,b in zip(runs,runs[1:]):
+            for n,normal in enumerate([(0,0,-1),(s,0,0),(s,0,1),(0,0,1),(-s,0,1),(-s,0,0)]):
+                strip(a[n:n+2],b[n:n+2],normal)
+        for r,w in [(runs[0],-1),(runs[-1],1)]:
+            panel(r[:-1],(0,w,0))
+    for y in (.210,1.125+e):
+        ring = [(y-.029,1.541),(y+.028,1.541),(y+.013,1.555),(y-.014,1.555),(y-.029,1.541)]
+        for (a,b),way in zip(zip(ring,ring[1:]),((0,0,-1),(0,1,1),(0,0,1),(0,-1,1))):
+            panel([(-.560,*a),(.560,*a),(.560,*b),(-.560,*b)],way)
+
+
+
+def estate_surface(mat, v):
+    x, y, z = v
+    if mat == "glass":
+        return (0., 1.)
+    if mat == "lining":
+        return (.621, .556)
+    if mat == "trim":
+        return (.9375, .234375)
+    return ((164.5 + 34*min(abs(x)/.72,1.))/256, (201.5-35*max(0.,min(1.,(y+.94)/(3.03+EXTRA_TAIL))))/256)
+
+
+for part in parts.values():
+    part.verts = [estate_lower(part.name, v) for v in part.verts]
+    part.index = {tuple(round(a, 4) for a in v): i for i, v in enumerate(part.verts)}
+    if part.name in TAIL_PARTS:
+        x, y, z = part.origin
+        part.origin = (x, y+EXTRA_TAIL, z)
+
+
+def estate_face(name, mat, points, normal):
+    uv = [(u, 1-v) for u,v in (estate_surface(mat,p) for p in points)]
+    role = {"lining":"fittings", "glass":"glass"}.get(mat, "paint")
+    parts[name].face(points, normal, uv, role, ROOF if mat == "roof" else PLAIN)
+
+
+estate_panels(estate_face)
+
+
 def materials():
     im = {own: bpy.data.images.load(OWN_PNG), shared: bpy.data.images.load(SHARED_PNG)}
     im[own].name, im[shared].name = "wagon_painted_sheet", "car_shared_sheet"
