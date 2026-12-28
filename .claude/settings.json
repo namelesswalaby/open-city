@@ -2,12 +2,10 @@
   "permissions": {
     "deny": [
       "Workflow",
-      "SendMessage",
       "EnterWorktree",
       "mcp__ccd_session__start_session",
       "mcp__ccd_session__hand_off_to_session",
       "mcp__ccd_session__move_to_cloud",
-      "mcp__ccd_session_mgmt__send_message",
       "Bash(git worktree add *)",
       "Bash(git -C * worktree add *)",
       "PowerShell(git worktree add *)",
@@ -23,6 +21,5 @@
       "Edit(/tools/sweep.json)"
     ]
   },
-  "disableWorkflows": true,
-  "crossSessionInbound": "refuse"
+  "disableWorkflows": true
 }
