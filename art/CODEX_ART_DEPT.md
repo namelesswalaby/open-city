@@ -16,7 +16,7 @@ Move the issue to `In Progress`, comment which of the three slots you are in, an
 ## 3. A fixed slot, used again
 
 - There are three, and never a fourth: `.test/codex_art/slot1`, `slot2` and `slot3` inside the project. Make no other copy. A slot that is missing is made once, one at a time, for the drive is a spinning disk. Never `/private/tmp`: it is lost on a restart and fills the main drive. Never work in the project's own folder.
-- Start each job with `python3 tools/wall_guard.py switch codex/<slug>`. It refuses while the slot holds anything that is not on GitHub: push that first.
+- Start each job with `python3 tools/wall_guard.py switch nam-<id>/<slug>`, the issue's own number and a short name in small letters, for example `nam-27/car-wagon-2`. It refuses while the slot holds anything that is not on GitHub, or a job not yet handed off (section 8). A branch already on GitHub keeps its name, `codex/` and all.
 - Once in a new slot: `git config core.hooksPath tools/hooks`, `git config opencity.post codex`, set the name and address below, and copy the project's `.git/info/private_words` to the slot's `.git/info/`. Without that list the push guard checks less than it should.
 
 ## 4. Track rules
@@ -55,7 +55,7 @@ One label, one set of rules. They are never mixed.
 
 - Change only files under the issue's `Owned paths`.
 - Never touch `core/`, `mods/base/maps/`, `mods/base/blocks/`, `mods/base/scripts/`, `art/lib/`, `DEVLOG.md`, `NOW.md`, `project.godot`, a gate file, or `main`.
-- Stage files by name. No `.gd.uid` and no `__pycache__`.
+- Stage files by name. A new script goes in with the `.gd.uid` Godot writes beside it: left out, it holds up the handoff. No `__pycache__`.
 - Commit as `namelesswalaby <namelesswalaby@users.noreply.github.com>`.
 
 ## 7. Checks and hand-in
@@ -65,7 +65,7 @@ All of these pass before the push:
 - `python3 tools/check_models_built.py --range=origin/main..HEAD`
 - `python3 tools/privacy.py check origin/main..HEAD`, ending `PRIVACY: clean`
 
-Then push `codex/<slug>`. Never `--no-verify`. If the sandbox blocks the push, save a bundle and say so in the issue:
+Then push `nam-<id>/<slug>`. The push guard refuses a new branch with any other form of name. Never `--no-verify`. If the sandbox blocks the push, save a bundle and say so in the issue:
 
 `git bundle create handin.bundle origin/main..HEAD`, kept as `.test/codex_art/<NAM-XX>/handin.bundle`
 
@@ -79,4 +79,4 @@ Comment on the issue:
 - the folder of preview pictures
 - what was not checked, Windows and play among them
 
-Move the issue to `Ready for Verify`, or to `Blocked` after it stalls twice, with the reason. Update `NAM-5`. Then stop: the next job is a new run. Whoever checks the work is not the one who built it, and nothing lands before the Gate 1 zip is approved.
+Move the issue to `Ready for Verify`, or to `Blocked` after it stalls twice, with the reason. Free the slot with `python3 tools/wall_guard.py --handoff NAM-<id>` and put the six lines it prints in `NAM-5`; if it refuses, mend what it names, or say in `NAM-5` that the slot is still held and why. Then stop: the next job is a new run. Whoever checks the work is not the one who built it, and nothing lands before the Gate 1 zip is approved.
