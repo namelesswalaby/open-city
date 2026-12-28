@@ -1730,6 +1730,45 @@ func _ground_material_of(look: Dictionary) -> ShaderMaterial:
 	return m
 
 
+## Only for an overflowing ground material. Keep the original slabs for the map,
+## footsteps and placement. The shader starts a stripe at the rectangle's edge,
+## so keep the first divider whole and extend the far edge by half a line.
+static func _pack_paint(paint: Array) -> Array:
+	var out := []
+	var i := 0
+	while i < paint.size():
+		var line: Dictionary = paint[i]
+		out.append(line)
+		i += 1
+		if line.has("stripes") or not line.has("size") or not line.has("pos") or i + 1 >= paint.size():
+			continue
+		var size: Array = line["size"]
+		var axis := 0 if size[0] < size[2] else 2
+		var width := float(size[axis])
+		var start: Array = line.pos
+		var step := float(paint[i].get("pos", start)[axis]) - float(start[axis])
+		if width <= 0.0 or step <= width:
+			continue
+		var j := i
+		while j < paint.size():
+			var next: Dictionary = paint[j]
+			if next.has("stripes") or next.get("size") != size or next.get("color") != line.get("color"):
+				break
+			var at: Array = next.get("pos", [])
+			if at.is_empty() or at[2 - axis] != start[2 - axis] or absf(at[axis] - start[axis] - step * (j - i + 1)) > 0.00001:
+				break
+			j += 1
+		var span := step * (j - i) + width * 0.5
+		if j - i >= 2 and span > float(size[2 - axis]):
+			var row := line.duplicate(true)
+			row["pos"][axis] += span * 0.5
+			row["size"][axis] = span
+			row["stripes"] = [step, width]
+			out.append(row)
+			i = j
+	return out
+
+
 ## The values square k's ground material is given: its colours, which sides have roads, the
 ## lines and stops painted on them, the junctions and the block's paint. Plain values only.
 func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
@@ -1786,7 +1825,10 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	var rects := PackedVector4Array()
 	var colours := PackedColorArray()
 	var lines := PackedVector4Array()      # each slab's stripes, if it has them: (period, line width, 1 if they repeat along x, 0)
-	for slab in block.get("paint", []):
+	var paint: Array = block.get("paint", [])
+	if paint.size() > MAX_PAINT:
+		paint = _pack_paint(paint)
+	for slab in paint:
 		if rects.size() >= MAX_PAINT:
 			push_warning("City: block '%s' has more than %d paint slabs; the rest are skipped." % [cell_at(k)["block_id"], MAX_PAINT])
 			break
