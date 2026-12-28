@@ -153,6 +153,25 @@ func start(pose: Dictionary = {}) -> void:
 			b.angular_velocity = pose[part_name][2]
 
 
+## A guest's core jumped to a fresh network position. The limbs are children
+## of a plain Node, so they do not inherit that change of transform.
+func follow_snap(before: Transform3D) -> void:
+	if not active or multiplayer.is_server():
+		return
+	var after := core.global_transform
+	var turn := after.basis.orthonormalized() * before.basis.orthonormalized().transposed()
+	var shift := Transform3D(turn, after.origin - turn * before.origin)
+	for part in bodies.values():
+		if not is_instance_valid(part) or part.is_queued_for_deletion():
+			continue
+		var limb: RigidBody3D = part
+		var velocity := limb.linear_velocity
+		var spin := limb.angular_velocity
+		limb.global_transform = shift * limb.global_transform
+		limb.linear_velocity = turn * velocity
+		limb.angular_velocity = turn * spin
+
+
 ## Stop being limp. The limbs go back to where the figure holds them over `blend` seconds.
 func stop(blend: float = 0.35) -> void:
 	if not active:
@@ -194,6 +213,10 @@ func _process(delta: float) -> void:
 			var body: RigidBody3D = bodies[part_name]
 			figure.parts[part_name].global_transform = Transform3D(body.global_basis * Basis.from_scale(_grown.get(part_name, Vector3.ONE)), body.global_position)
 	elif _blend > 0.0:
+		if multiplayer.is_server() and core.get("staggering") == true and core.get("freeze") == true:
+			_blend = 0.0          # a powered body has the pose now: drop the stale blend
+			_from.clear()
+			return
 		_blend -= delta
 		var t := clampf(1.0 - _blend / _blend_time, 0.0, 1.0)
 		t = t * t * (3.0 - 2.0 * t)

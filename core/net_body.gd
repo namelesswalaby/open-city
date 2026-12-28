@@ -188,8 +188,12 @@ func _physics_process(delta: float) -> void:
 		if body.get("aboard") is String and body.get("aboard") != "":     # someone in a train's car: drawn in its space (core/npc.gd, the metro's L8)
 			return
 		if interest and not no_snap and body.position.distance_to(seen_pos) > SNAP:      # come near again after a walk not sent: put there, not glided through walls
+			var before := body.global_transform
 			body.position = seen_pos
 			body.quaternion = seen_rot.normalized()
+			var limbs := body.get_node_or_null("Limp")
+			if limbs != null and limbs.has_method("follow_snap"):
+				limbs.call("follow_snap", before)
 			return
 		var k := 1.0 - exp(-25.0 * delta)
 		body.position = body.position.lerp(seen_pos, k)
