@@ -151,8 +151,8 @@ func run(m: Node) -> void:
 
 
 func _end() -> void:
-	await get_tree().create_timer(0.5).timeout
-	get_tree().quit()
+	# The last leg streams in the mill. Stop its loops before the half-second drain.
+	main.quit_quietly()
 
 
 ## Spawns a helicopter at `at` on the ground and puts the player at its controls.
