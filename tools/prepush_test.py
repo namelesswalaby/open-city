@@ -14,7 +14,8 @@ pool.py, version_check.py and wall_guard.py:
      says to fetch and no Python traceback;
   C. one clean commit: pushed;           D. five clean commits: pushed;
   E. one clean commit to a branch new to the remote (its old sha all zeros): pushed, one commit checked, not the
-     history before step 2d (Gemini, 2026-12-21 08:41).
+     history before step 2d (Gemini, 2026-12-21 08:41);
+  N. the same commit to a new branch with no issue in its name: refused, with the form to use (walaby, 2026-12-28, NAM-41).
 The checks the push runs only when it changes what they guard (Windows 770, Emmett's ruling):
   TA. a commit adding a tool under tools/ that no document names: refused by tools/check_contributing.py, in one line;
   TS. a commit adding a sound under mods/base/sounds/ with no credit: refused by tools/sound_files.py, in one line;
@@ -242,6 +243,9 @@ def main(argv):
         # E: a branch new to the remote: one commit checked, not the history under it
         commit_file(w, "prepush_note.txt", "E\n", "test E: a clean commit on a new branch")
         ok, _, err = push(w, "prepush-new-branch")
+        if ok or "not named for its Linear issue. Name it nam-<id>/<slug>" not in err:
+            bad.append("N: a new branch with no issue in its name was pushed, or refused for something else: %s" % err.strip()[-300:])
+        ok, _, err = push(w, "nam-1/prepush-new-branch")
         if not ok:
             bad.append("E: a clean commit to a new branch was refused: %s" % err.strip()[-300:])
         elif "PREPUSH_CHECKS: PASS (1 commit(s))" not in err and "prepush_checks.py" in open(os.path.join(w, "tools", "hooks", "pre-push"), encoding="utf-8").read():
