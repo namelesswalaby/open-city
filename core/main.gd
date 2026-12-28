@@ -6,6 +6,7 @@ const Clock := preload("res://core/made_clock.gd")
 const Bodies := preload("res://core/bodies.gd")
 const Player := preload("res://core/player.gd")
 const FadeIn := preload("res://core/fade_in.gd")
+const NightGlassLife := preload("res://core/blocks/night_glass.gd")    # (item 821: the homes' shared clock)
 const Prop := preload("res://core/prop.gd")
 const Knock := preload("res://core/knock.gd")
 const Kinds := preload("res://core/kinds.gd")
@@ -2769,10 +2770,18 @@ func request_teleport(x: float, z: float) -> void:
 ## the "day length" rule sets, or (both off) stands still. It moves the "time of day" rule,
 ## so everything that reads the hour, and every guest, follows.
 var _clock_owed := 0.0
+var _life_sent := 0.0                    # (item 821) seconds since the host last sent the homes' clock
 func _process(delta: float) -> void:
 	_sun_frame(delta)
+	if not Net.shared_changed.is_connected(_life_heard):
+		Net.shared_changed.connect(_life_heard)
+	NightGlassLife.life_tick(delta, float(Rules.get_value("base:time_of_day", 13.0)))
 	if not in_game or not multiplayer.is_server():
 		return
+	_life_sent += delta
+	if _life_sent >= 10.0:
+		_life_sent = 0.0
+		Net.share("life_clock", NightGlassLife.life_clock)
 	_clock_owed += delta
 	if _clock_owed < 1.0:
 		return
@@ -2792,6 +2801,12 @@ func _process(delta: float) -> void:
 		for id: String in bank.tick(float(Rules.get_value("base:time_of_day", 13.0)), int(Net.shared.get("day", 0))):
 			print("BANK: the %s van's round banked; the vault holds %s" % [id, economy.shown(economy.balance("vault:bank"))])
 
+
+
+## A guest's homes' clock is put right by the host's (item 821: the same window at the same moment).
+func _life_heard(key: String, value) -> void:
+	if key == "life_clock" and not multiplayer.is_server():
+		NightGlassLife.life_heard(value)
 
 ## The day's number (weather, rule W2: Ada's design, Iteration 287): Net.shared["day"], 0 when a
 ## world begins, one more each time the game's own clock carries the hour past midnight: the moving

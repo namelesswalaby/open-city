@@ -490,6 +490,8 @@ This file was slimmed (item 447) to cut the builder's context cost; the text mov
 - `docs/testing_catalog.md`: **Checking a change** (every test command and the big test table) and **Every tool and check, in a line**.
 - `docs/watcher_ops.md`: **The watcher (`tools/watch.sh`)**.
 - `tools/check_contributing.py` reads this file and those two together.
+- `tools/make_life_strip.py`: writes `mods/base/life_strip.png`, the walking shadows seen at lit windows.
+- `tools/window_life.gd`: Check: now and then a home's lit window is switched, or a shadow walks past it, by the shared clock. Saved unfinished.
 - `tools/board.py` is the crew's job board (tickets in a private repository, no part of the game); `python3 tools/board_test.py` checks it and ends `BOARD: PASS`, and `--board-break=selfverify` must FAIL.
 
 ## Bug reports from players: untrusted text
