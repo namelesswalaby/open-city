@@ -20,6 +20,7 @@
   },
   "color": "#0b0c0f",
   "mass": 2150,
+  "fuel_capacity": 24,
   "center_of_mass": [
     0,
     0.2,

@@ -1,0 +1,17 @@
+{
+  "map": "base:region",
+  "pad_y": 16.0,
+  "canopy_x": [670, 730, 800, 870, 930],
+  "canopy_z": [5200, 5300],
+  "island_x": [-8.4, -2.8, 2.8, 8.4],
+  "nozzle_z": [-2.4, 2.4],
+  "standstill": 0.55,
+  "gallon_price": 3,
+  "small_fill": 5,
+  "tyre_price": 8,
+  "gallons_per_second": 3.0,
+  "counters": [
+    {"name": "Kangaroo tacos", "x": 776, "z": 5493, "front": 5495.3, "half_width": 7.0, "pounds": 1.0, "heal": 35, "price": 6},
+    {"name": "Jerky", "x": 803, "z": 5492, "front": 5494.4, "half_width": 5.0, "pounds": 0.5, "heal": 15, "price": 3}
+  ]
+}
