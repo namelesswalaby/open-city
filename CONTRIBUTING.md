@@ -557,3 +557,4 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+- `tools/car_body.gd` (`-- --host --carbody`): an unhurt sedan drawn as one mesh looks and breaks as it did part by part; `--carbody-break=keep` must FAIL. Saved work, not yet run: B7 to B10 (wet paint, the hand-over to the far car) are not on `pc/sedan-land`, which holds the change itself.
