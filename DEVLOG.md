@@ -92110,6 +92110,52 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Two rows in the sweep for the new parts.
 
+## Iteration 1206 (2026-12-28 16:22): a car a guest gets back into no longer lunges off
+
+*Written by Claude, on the Mac. The mend is the Windows chat's; the Mac mini ran it first and mended its check.*
+
+**Version.** 0.1.1070.
+
+**What a player now sees.** A guest who gets back into a car they left rolling finds it standing where it stopped. It lunged off at the speed it had been left at, and was then pulled back. A car a guest takes while it is moving keeps its speed.
+
+**What was wrong.** A guest's own car starts from the speed the host shares. The host filled that in only on its next step, so the guest could be told it had the wheel first, and start from what the last drive had left.
+
+**What changed.** `core/vehicle.gd`: the host shares the car's speed and spin as it hands a guest the wheel.
+
+**Verified.**
+- Left at 10.8 m/s, stopped, and taken again, with 100 ms of delay: LAG: PASS (run bb1683b50c)
+- The made fault, the old speed left in place; the car starts at over 10 m/s: LAG: FAIL (1) (run 66b96a1bf8, made fault --lag-break=speed)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ed225336c4)
+
+**Checks changed.** `tools/lag.gd` has a last part, "taken again". It also waits for the host to have the guest at the barrel before asking for it: on the Mac mini that older part had failed, because the guest asked while the host still had it out of reach. Given `--lagtest` as well, the host now closes itself when its guest has gone. Stricter.
+
+**Not verified.** Taking a car while it is moving was read in the code, not run. Host and guest were on one Mac. Not run on Windows.
+
+**Backlog.** Nothing new.
+
+## Iteration 1207 (2026-12-28 16:27): the driving display goes when the car is taken from under you
+
+*Written by Claude, on the Mac. The mend and its check are the Windows chat's; the Mac mini ran it first.*
+
+**Version.** 0.1.1071.
+
+**What a player now sees.** If the car you are driving is removed, the driving display goes with it. It stayed on the screen while you stood in the street.
+
+**What was wrong.** To the script a removed car equals no car at all, so the display saw no change.
+
+**What changed.** `core/drive_hud.gd`: a panel with no car is taken down.
+
+**Verified.**
+- The display's whole check, with a new part, D11, the car removed from under its driver: DRIVEHUD: PASS (18 verdicts, 0 failed) (run e14ce1d474)
+- The made fault, the old way; the panel is still up: DRIVEHUD: FAIL (18 verdicts, 1 failed) (run b3b4b85b01, made fault --drivehud-break=freed)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7c6f7a4e41)
+
+**Checks changed.** `tools/drivehud.gd` has D11. Stricter.
+
+**Not verified.** The host's own player only: no guest's display was looked at. Not run on Windows.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

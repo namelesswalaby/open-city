@@ -1,7 +1,8 @@
 extends Node
 ## Development tool, the guest's half of tools/lag.ps1: how long after a guest touches the
 ## controls does its own car answer, and how well does the guest's car agree with the host's?
-##     host:   --headless -- --host --rule=base:traffic=0 --rule=base:pedestrians=0 [--lag-break=speed]
+##     host:   --headless -- --host --rule=base:traffic=0 --rule=base:pedestrians=0 [--lagtest] [--lag-break=speed]
+##             (with --lagtest the host closes itself when its guest has gone)
 ##     guest:  -- --join=127.0.0.1 --lagtest [--lag=MILLISECONDS] [--no-predict]
 ## The guest asks for a saloon on a straight road, gets in as a player does, and then five
 ## times over: stands still, puts its foot down (how long until the car has moved half a
@@ -29,10 +30,23 @@ var _carrier: Node3D          # with no window a player has no camera, so this t
 var _carrying: Node3D
 
 
+## The host given --lagtest too: it judges nothing, and closes itself once its guest has come and gone.
+func _host_half() -> void:
+	while multiplayer.get_peers().is_empty():
+		await _wait(0.5)
+	while not multiplayer.get_peers().is_empty():
+		await _wait(0.5)
+	print("LAG host: the guest has gone (the guest judges)")
+	get_tree().quit(0)
+
+
 func run(m: Node) -> void:
 	main = m
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
+	if multiplayer.is_server():
+		await _host_half()
+		return
 	await _wait(2.0)
 	var me: Node3D = main.local_player()
 	me.global_position = main.ground(START + Vector3(0, 1.0, 4.5))      # on the pavement beside it
@@ -198,7 +212,7 @@ func run(m: Node) -> void:
 ## car must be at rest too, not doing the speed the last drive ended with.
 ## (Host switch --lag-break=speed: the host leaves the shared speed as the last drive left it: must FAIL.)
 ## On the way, "bailed out": the brake lights of the car the guest has just left, moving, stay off while it
-## is pulled to the host's place. (Guest switch --lag-break=lights, with --lag=100: must FAIL.)
+## is pulled to the host's place. (Guest switch --lag-break=lights: must FAIL, with --lag=100 and without.)
 func _taken_again(me: Node3D, car: Node3D) -> void:
 	if not Net.predict:
 		return
@@ -211,7 +225,10 @@ func _taken_again(me: Node3D, car: Node3D) -> void:
 	await _wait(2.0)
 	var left_at: float = car.linear_velocity.length()
 	# The brake lights, as this machine shows them (core/car_lights.gd): off while the car gathers speed,
-	# and still off in the third of a second after the guest is out, while the car is pulled to the host's place.
+	# and still off in the half second after the handover, while the car is pulled to the host's place.
+	# (Counted from the handover, not from asking to get out: with the network late that comes after. Not longer:
+	# a car rolling with nobody in it slows by about 3 m/s each second, which is where the brake lights
+	# come on for anybody's car, the host's too, from about half a second on.)
 	var lamps = car.get("lights_look")
 	if lamps != null and "--lag-break=lights" in OS.get_cmdline_user_args():
 		lamps.break_handover = true
@@ -219,11 +236,15 @@ func _taken_again(me: Node3D, car: Node3D) -> void:
 	me._use()
 	me.auto_drive = Vector3.ZERO
 	var lit_after := false
-	for _i in 18:
+	var after := 0                           # steps since this machine stopped simulating the car
+	for _i in 180:
 		await get_tree().physics_frame
 		if lamps != null and lamps._brake_hold > 0.0:
 			lit_after = true
-	_say(lamps != null and not lit_before and not lit_after, "bailed out: the brake lights of the car just left did not come on from its being pulled to the host's place (lights there: %s; on before: %s; on in the 0.3 s after: %s)" % [lamps != null, lit_before, lit_after])
+		after += int(not car.predicting)
+		if after >= 30:
+			break
+	_say(lamps != null and not lit_before and after >= 30 and not lit_after, "bailed out: the brake lights of the car just left did not come on from its being pulled to the host's place (lights there: %s; on before: %s; on in the 0.5 s after: %s)" % [lamps != null, lit_before, lit_after])
 	var still := 0
 	var last: Vector3 = nb.net_pos
 	for _i in 900:                           # at most 15 s for the host to bring the car to rest with nobody in it
