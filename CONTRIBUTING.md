@@ -557,3 +557,9 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+
+## Saved from the Windows PC on 2026-12-28, not landed (paul-disc-game)
+
+- `tools/build_dev_map.py`: saved as found, not run since and not in the sweep.
+- `tools/disc_check.gd`: saved as found, not run since and not in the sweep.
+- `tools/race_feedback.gd`: saved as found, not run since and not in the sweep.

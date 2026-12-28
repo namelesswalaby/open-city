@@ -1,0 +1,19 @@
+{
+  "ground": "base:sports_ground",
+  "range": 120,
+  "spots": [[-7, 15], [7, 15]],
+  "cut": 2.5,
+  "speed": 11.5,
+  "arc": 0.58,
+  "radius": 0.155,
+  "color": "#ff712b",
+  "rim": "#fff5be",
+  "spin": 22,
+  "reach": 0.92,
+  "hold": 1.45,
+  "passes": 16,
+  "rest": 12,
+  "wait_for_lane": 6,
+  "retrieve": 16,
+  "assemble": 42
+}
