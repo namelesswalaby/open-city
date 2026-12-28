@@ -1,0 +1,11 @@
+{"size": [768, 640], "pieces": [
+{"name": "rail", "rect": [208, 312, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "steel", "rect": [304, 312, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "rubber", "rect": [400, 312, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "paint", "rect": [208, 360, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "lamp", "rect": [304, 360, 67, 21], "wrap": false, "metres": [0.42, 0.13]},
+{"name": "enclosure", "rect": [8, 8, 466, 285], "wrap": false, "metres": [2.91, 1.78]},
+{"name": "grille", "rect": [8, 312, 179, 167], "wrap": false, "metres": [1.9, 1.78]},
+{"name": "coil", "rect": [496, 8, 84, 267], "wrap": false, "metres": [0.72, 2.3]},
+{"name": "flange", "rect": [496, 296, 180, 180], "wrap": false, "metres": [1, 1]}
+]}

@@ -1,0 +1,44 @@
+{
+  "bytes": 189024,
+  "triangles_drawn": 182,
+  "surfaces_drawn": 1,
+  "triangles_solid": 216,
+  "vertices_drawn": 364,
+  "images": [
+    {
+      "size": [
+        512,
+        320
+      ],
+      "png_bytes": 615,
+      "video_memory_rgba8_kb": 853,
+      "video_memory_bc1_kb": 107
+    },
+    {
+      "size": [
+        1024,
+        640
+      ],
+      "png_bytes": 158790,
+      "video_memory_rgba8_kb": 3413,
+      "video_memory_bc1_kb": 427
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_command_washhouse",
+  "file": "mods/base/models/fob_command_washhouse.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop. Closed shower and toilet container. Shared nonslip step, rain caps and vent stacks."
+}

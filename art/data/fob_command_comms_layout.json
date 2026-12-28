@@ -1,0 +1,12 @@
+{"size": [768, 640], "pieces": [
+{"name": "rail", "rect": [240, 288, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "steel", "rect": [336, 288, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "rubber", "rect": [432, 288, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "paint", "rect": [528, 304, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "lamp", "rect": [688, 232, 67, 21], "wrap": false, "metres": [0.42, 0.13]},
+{"name": "radio van", "rect": [8, 8, 541, 259], "wrap": false, "metres": [5.1, 2.44]},
+{"name": "rear", "rect": [8, 288, 210, 217], "wrap": false, "metres": [2.36, 2.44]},
+{"name": "hub", "rect": [568, 8, 156, 156], "wrap": false, "metres": [1, 1]},
+{"name": "ceramic", "rect": [568, 184, 98, 98], "wrap": false, "metres": [1, 1]},
+{"name": "beacon", "rect": [688, 184, 32, 32], "wrap": false, "metres": [0.18, 0.18]}
+]}

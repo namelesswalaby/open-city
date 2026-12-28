@@ -1,0 +1,12 @@
+{"size": [1024, 640], "pieces": [
+{"name": "rail", "rect": [296, 376, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "steel", "rect": [392, 376, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "rubber", "rect": [488, 376, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "paint", "rect": [584, 376, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "lamp", "rect": [680, 392, 67, 21], "wrap": false, "metres": [0.42, 0.13]},
+{"name": "front", "rect": [8, 8, 676, 290], "wrap": false, "metres": [5.88, 2.52]},
+{"name": "panels", "rect": [704, 8, 182, 217], "wrap": false, "metres": [2.12, 2.52]},
+{"name": "rear", "rect": [704, 248, 294, 126], "wrap": false, "metres": [5.88, 2.52]},
+{"name": "step", "rect": [296, 320, 384, 39], "wrap": false, "metres": [4.74, 0.48]},
+{"name": "roof", "rect": [8, 320, 270, 99], "wrap": false, "metres": [6, 2.2]}
+]}

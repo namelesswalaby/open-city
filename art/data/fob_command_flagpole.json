@@ -1,0 +1,35 @@
+{
+  "bytes": 85916,
+  "triangles_drawn": 232,
+  "surfaces_drawn": 1,
+  "triangles_solid": 176,
+  "vertices_drawn": 524,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 51953,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_command_flagpole",
+  "file": "mods/base/models/fob_command_flagpole.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop. Plain slate and olive field flag. Folded cloth flies toward +Z from a bolted pedestal."
+}

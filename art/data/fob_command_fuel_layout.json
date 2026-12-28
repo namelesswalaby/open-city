@@ -1,0 +1,15 @@
+{"size": [768, 768], "pieces": [
+{"name": "rail", "rect": [664, 248, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "steel", "rect": [664, 296, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "rubber", "rect": [664, 344, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "paint", "rect": [576, 392, 76, 30], "wrap": false, "metres": [1, 0.4]},
+{"name": "lamp", "rect": [672, 392, 67, 21], "wrap": false, "metres": [0.42, 0.13]},
+{"name": "concrete", "rect": [8, 448, 390, 42], "wrap": false, "metres": [3, 0.32]},
+{"name": "curb", "rect": [8, 512, 504, 27], "wrap": false, "metres": [6, 0.32]},
+{"name": "tray", "rect": [360, 264, 198, 165], "wrap": false, "metres": [6, 5]},
+{"name": "tank", "rect": [8, 8, 186, 377], "wrap": false, "metres": [3.2, 6.5]},
+{"name": "end", "rect": [360, 8, 239, 239], "wrap": false, "metres": [1.64, 1.64]},
+{"name": "pump", "rect": [216, 8, 122, 262], "wrap": false, "metres": [0.7, 1.5]},
+{"name": "fire point", "rect": [616, 8, 105, 217], "wrap": false, "metres": [0.68, 1.4]},
+{"name": "red", "rect": [616, 248, 28, 98], "wrap": false, "metres": [0.4, 1.4]}
+]}

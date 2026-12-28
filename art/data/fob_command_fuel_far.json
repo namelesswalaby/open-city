@@ -1,0 +1,44 @@
+{
+  "bytes": 26412,
+  "triangles_drawn": 94,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 188,
+  "images": [
+    {
+      "size": [
+        192,
+        192
+      ],
+      "png_bytes": 658,
+      "video_memory_rgba8_kb": 192,
+      "video_memory_bc1_kb": 24
+    },
+    {
+      "size": [
+        192,
+        192
+      ],
+      "png_bytes": 15965,
+      "video_memory_rgba8_kb": 192,
+      "video_memory_bc1_kb": 24
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_command_fuel_far",
+  "file": "mods/base/models/fob_command_fuel_far.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop. Paired horizontal fuel tanks in a bunded tray with a metered pump and red fire point."
+}

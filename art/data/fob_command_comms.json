@@ -1,0 +1,44 @@
+{
+  "bytes": 139824,
+  "triangles_drawn": 280,
+  "surfaces_drawn": 1,
+  "triangles_solid": 284,
+  "vertices_drawn": 560,
+  "images": [
+    {
+      "size": [
+        384,
+        320
+      ],
+      "png_bytes": 614,
+      "video_memory_rgba8_kb": 640,
+      "video_memory_bc1_kb": 80
+    },
+    {
+      "size": [
+        768,
+        640
+      ],
+      "png_bytes": 97561,
+      "video_memory_rgba8_kb": 2560,
+      "video_memory_bc1_kb": 320
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_command_comms",
+  "file": "mods/base/models/fob_command_comms.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop. Radio trailer on four screw jacks, telescoping antenna and tilted receiver dish."
+}

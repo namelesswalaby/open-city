@@ -1,0 +1,44 @@
+{
+  "bytes": 316388,
+  "triangles_drawn": 546,
+  "surfaces_drawn": 2,
+  "triangles_solid": 348,
+  "vertices_drawn": 1132,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 1128,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 244699,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_command_post",
+  "file": "mods/base/models/fob_command_post.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop. Command post. Level aisle through the sandbag returns, map desk left, duty counter right."
+}
