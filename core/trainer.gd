@@ -340,7 +340,7 @@ func listing() -> Array:
 		return out
 	if cat == "":
 		if not favs.is_empty():
-			out.append({"key": "@fav", "kind": "category", "name": "Favourites", "help": "The rows you starred (Tab or Y on a row)."})
+			out.append({"key": "@fav", "kind": "category", "name": "Favorites", "help": "The rows you starred (Tab or Y on a row)."})
 		if not recent.is_empty():
 			out.append({"key": "@recent", "kind": "category", "name": "Recent", "help": "The rows you used last."})
 		for c in cats:
@@ -362,7 +362,7 @@ func title() -> String:
 	if cat == "":
 		return "MENU"
 	if cat == "@fav":
-		return "MENU · Favourites"
+		return "MENU · Favorites"
 	if cat == "@recent":
 		return "MENU · Recent"
 	for c in cats:
@@ -469,10 +469,10 @@ func star() -> void:
 	var k := str(r["key"])
 	if favs.has(k):
 		favs.erase(k)
-		main.toast("Taken out of Favourites")
+		main.toast("Taken out of Favorites")
 	else:
 		favs.append(k)
-		main.toast("Starred: in Favourites")
+		main.toast("Starred: in Favorites")
 	_save()
 	_refresh(sel)
 

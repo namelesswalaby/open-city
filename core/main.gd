@@ -331,6 +331,7 @@ func _ready() -> void:
 			return
 		_set_ui_open(false)
 	options_panel.leave = func(): leave_to_title()
+	options_panel.quit_game = quit_quietly
 	options_panel.show_help = func():        # the list of every control, for someone with no F1 under their thumb
 		options_panel.hide()
 		_set_ui_open(false)
@@ -4312,6 +4313,9 @@ func quit_quietly(code: int = 0) -> void:
 	# to the program's end and their WAV playbacks leak (run 2, Codex row 319: the first fault
 	# skipped everything before anything was counted, so it could not show a sound was there).
 	var broken := "--quit-hush-break" in OS.get_cmdline_user_args()
+	# A guest can still receive a hurt RPC during the paused audio drain.
+	if hurt_view != null and not broken:
+		hurt_view.hushed = true
 	var hushed_cars := car_sound != null
 	if car_sound:
 		car_sound.hush()

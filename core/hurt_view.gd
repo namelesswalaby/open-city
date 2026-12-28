@@ -65,6 +65,7 @@ var low_target := 0.0              # what this machine's player's health asks fo
 var _grey: ColorRect               # takes colour out of the picture when health is low
 var _beat: AudioStreamPlayer
 var _next_beat := 0.0
+var hushed := false              # set only for final shutdown
 var _voice: AudioStreamPlayer
 var _last_sound := -100000
 
@@ -178,7 +179,7 @@ func felt(amount: float, from: Vector3 = Vector3.ZERO, known: bool = false, quie
 		stats["quiet"] += 1
 	var now := Time.get_ticks_msec()
 	var heard := false
-	if not quiet and now - _last_sound >= int(float(conf["sound_gap"]) * 1000.0):
+	if not hushed and not quiet and now - _last_sound >= int(float(conf["sound_gap"]) * 1000.0):
 		var stream: AudioStream = Mods.sound(conf_dir.path_join(str(conf["sound"]))) if str(conf["sound"]) != "" else null
 		if stream != null:
 			heard = true

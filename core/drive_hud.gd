@@ -34,6 +34,7 @@ extends Node
 ##                           gear ("" none), health (0..1), warn ("", "smoke", "fire"), hand, station, song, artist, key}
 ##     drive_hud.units()     "km/h" or "mph" as chosen now
 
+const MapView := preload("res://core/map_view.gd")
 const Ui := preload("res://core/ui.gd")
 const CarSound := preload("res://core/car_sound.gd")
 const Controls := preload("res://core/controls.gd")
@@ -282,6 +283,13 @@ func dial_yaws(car: Node) -> bool:
 	return false
 
 
+func _guidance(drive) -> String:
+	var state: String = drive.state
+	if state.begins_with("LEFT ") or state.begins_with("RIGHT "):
+		return state.get_slice(" ", 0) + " " + MapView.distance_text(drive.turn_metres)
+	return state
+
+
 func _refresh(car: Node, delta: float) -> void:
 	if car == null or not is_instance_valid(car):
 		return                         # (the vehicle taken away under its driver: pool P92)
@@ -331,7 +339,7 @@ func _refresh(car: Node, delta: float) -> void:
 	# Put it on the screen.
 	_speed.text = "%d" % roundi(shown)
 	var me: Node = main.local_player()
-	_unit.text = u + (("  AUTO " + (me.self_drive.profile_name + " · " if me.self_drive.profile_name != "" else "· ") + me.self_drive.state) if me != null and me.get("self_drive") != null else "")
+	_unit.text = u + (("  AUTO " + (me.self_drive.profile_name + " · " if me.self_drive.profile_name != "" else "· ") + _guidance(me.self_drive)) if me != null and me.get("self_drive") != null else "")
 	_gear.text = gear
 	_needle.value = read["needle"]
 	_health.value = health

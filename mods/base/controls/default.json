@@ -130,7 +130,7 @@
     ] },
     "drive": { "order": 30, "title": "Driving and flying", "actions": [
       ["drive_fwd", "Accelerate"], ["drive_back", "Brake, reverse"], ["steer_left", "Steer left"], ["steer_right", "Steer right"],
-      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up (an aeroplane)"], ["pitch_down", "Nose down (an aeroplane)"], ["horn", "Horn"], ["siren", "Siren (a helicopter's searchlight)"], ["drive_profile", "Self-drive: careful, steady or in a hurry"],
+      ["handbrake", "Handbrake"], ["wheelie", "Wheelie (on a bike)"], ["pitch_up", "Nose up (an airplane)"], ["pitch_down", "Nose down (an airplane)"], ["horn", "Horn"], ["siren", "Siren (a helicopter's searchlight)"], ["drive_profile", "Self-drive: careful, steady or in a hurry"],
       ["radio_next", "Radio: next station"], ["radio_prev", "Radio: station before"], ["radio_louder", "Radio louder"], ["radio_quieter", "Radio quieter"]
     ] },
     "fly": { "order": 35, "title": "Flying a helicopter", "actions": [
@@ -247,7 +247,7 @@
       { "what": "aim the gun", "keys": "Mouse", "pad": "{rs}", "actions": ["look_left", "look_right", "look_up", "look_down"] },
       { "what": "fire the gun", "keys": "[Left mouse]", "pad": "{rb}", "actions": ["gun"] }
     ] },
-    "aircraft": { "order": 50, "title": "In an aeroplane", "rows": [
+    "aircraft": { "order": 50, "title": "In an airplane", "rows": [
       { "what": "throttle", "keys": "[W]", "pad": "{rt}", "actions": ["drive_fwd"] },
       { "what": "wheel brakes", "keys": "[S]", "pad": "{lt}", "actions": ["drive_back"] },
       { "what": "roll, steer", "keys": "[A] [D]", "pad": "{ls}", "actions": ["steer_left", "steer_right"] },

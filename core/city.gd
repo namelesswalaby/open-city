@@ -2298,6 +2298,13 @@ func _build_step(k: Vector2i, at_once: bool = false) -> bool:
 		"buildings":
 			var f = b.get("file")
 			if f != null and f.buildings_kept:
+				# Immediate loads skip _models_waiting. Restoring kept buildings also
+				# skips pieces_more, so take the requested scene here before using its meshes.
+				if at_once:
+					var path := str(cell["block"].get("scene", ""))
+					if BlockScene._asked.get(path, "") != "":
+						BlockScene.stats["waited"] += 1
+						BlockScene._take(path)
 				# The kept city (Iteration 213): put back from the file a share a frame, as built live
 				# (buildings_slice_ms), then its rooms lit as built live has them.
 				if not _buildings_from_file(k, root, f, b, began):
@@ -2841,6 +2848,11 @@ func _drop_build(k: Vector2i) -> void:
 	var cell: Dictionary = cell_at(k)
 	if cell["building"].has("ground_task"):          # (its ground's points still being made: let the task go)
 		WorkerThreadPool.wait_for_task_completion(int(cell["building"]["ground_task"]))
+	# An idle bake can leave before its far models are placed. Take only what is
+	# ready, without stalling the next square. The city owns the rest until exit.
+	for far: String in BlockScene._far_of.get(str(cell["block"].get("scene", "")), {}):
+		if BlockScene._far_asked.has(far) and ResourceLoader.load_threaded_get_status(far) == ResourceLoader.THREAD_LOAD_LOADED:
+			BlockScene._take_far(far)
 	_free_unplaced(cell["building"])
 	cell["building"]["root"].queue_free()
 	cell.erase("building")
@@ -3995,6 +4007,13 @@ func _exit_tree() -> void:
 	for k: Vector2i in _heights_jobs:
 		WorkerThreadPool.wait_for_task_completion(int(_heights_jobs[k]["task"]))
 	_heights_jobs.clear()
+	# A last streaming step can request a scene without reaching its pieces.
+	# Pair every accepted request with its get, including unfinished far models.
+	for far: String in BlockScene._far_asked.keys():
+		BlockScene._take_far(far)
+	for path: String in BlockScene._asked.keys():
+		if BlockScene._asked[path] != "":
+			BlockScene._take(path)
 	for k: Vector2i in _kept.keys():     # (item 381: squares kept out of the tree are freed with the city, or they would leak: nothing else holds them)
 		_unkeep(k).free()
 	for k: Vector2i in _up:              # (a square half built: its ground's points may still be being made)

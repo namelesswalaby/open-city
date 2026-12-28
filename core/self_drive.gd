@@ -15,6 +15,7 @@ var index := 0
 var line_passed := false
 var waited := 0.0
 var state := ""
+var turn_metres := 0.0          # Keep the full distance for the HUD. The driving log keeps its rounded metric state.
 var ended := ""
 var way_name := ""
 var releasing_throttle := false
@@ -581,6 +582,7 @@ func step(dt: float, mark, advanced := false) -> Vector3:
 			var blend := 1.0 - smoothstep(0.0, look + 4.0, left)
 			aim = aim.lerp(exit_point + next * maxf(5.0, look - left), blend)
 		if target != null and left < 75.0 and turn < 0.8:
+			turn_metres = left
 			state = ("LEFT" if fwd.cross(next).y > 0 else "RIGHT") + " %dm" % maxi(0, roundi(left))
 	else:
 		var remaining := (finish - pos).dot(fwd) if target != null else left - 5.0

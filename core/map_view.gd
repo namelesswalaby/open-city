@@ -94,12 +94,15 @@ const Baked := preload("res://core/baked.gd")
 const MINI := 150.0            # the corner map's size on screen
 const MINI_DEFAULTS := {"shows": 280.0, "zoom_from": 6.0, "zoom_full": 55.0, "widest": 900.0, "ease": 0.7}    # (see hud/minimap.json)
 const MINI_MARGIN := 12.0
+const PIN_INSET := 8.0         # waypoint radius 6 and its 1.6 outline
 const PICTURE_MOST := 2048     # the picture's longest side, in pixels, at most
 const SHORE_STEP := 4.0        # where land meets water the picture is worked out in squares this big (metres)
 const ARRIVE := 15.0           # this close to the waypoint, it is reached
 const ROUTE_EVERY := 0.5       # the way to the waypoint is worked out again this often (seconds)
 const ROUTE_COLOUR := Color(1.0, 0.3, 0.78, 0.9)
 const ZOOM_MOST := 8.0
+const METRES_PER_FOOT := 0.3048
+const FEET_PER_MILE := 5280.0
 const PAD_PAN := 0.8           # a pad: the left stick held over moves the whole map this many sheets a second
 const PAD_ZOOM := 1.6          # ...and a trigger held down zooms by e to this power a second
 const STYLE := {"sea": "#3d6f8c", "road": "#e9e5da", "main_road": "#f0c66a", "motorway": "#e8823f", "track": "#b39a72", "road_edge": "#3c3a32",
@@ -615,6 +618,36 @@ static func length_of(points: PackedVector3Array) -> float:
 	return total
 
 
+## US display only. Round before switching units so neither map prints 1000 ft.
+static func distance_text(metres: float) -> String:
+	var feet := maxf(0.0, metres / METRES_PER_FOOT)
+	if roundi(feet) < 1000:
+		return "%d ft" % roundi(feet)
+	return "%.2f mi" % (feet / FEET_PER_MILE)
+
+
+## A scale mark that fits the available span. Use quarter and half miles
+## between 500 ft and one mile so the printed length matches the line.
+static func scale_feet(span: float) -> float:
+	if span <= 0.0:
+		return 0.0
+	if span >= FEET_PER_MILE:
+		return FEET_PER_MILE * _round_step(span / FEET_PER_MILE)
+	if span >= FEET_PER_MILE / 2.0:
+		return FEET_PER_MILE / 2.0
+	if span >= FEET_PER_MILE / 4.0:
+		return FEET_PER_MILE / 4.0
+	return _round_step(minf(span, 500.0))
+
+
+static func _round_step(span: float) -> float:
+	var unit := pow(10.0, floorf(log(span) / log(10.0)))
+	for factor: float in [10.0, 5.0, 2.0, 1.0]:
+		if factor * unit <= span:
+			return factor * unit
+	return unit * 0.5
+
+
 # --- marks and the waypoint ---
 
 func set_mark(id: String, mark: Dictionary) -> void:
@@ -814,7 +847,7 @@ func _marks_now(own_id: int) -> Array:
 				continue
 			out.append({"pos": p.global_position, "color": Color.from_hsv(fmod(float(p.peer_id) * 0.61803, 1.0), 0.65, 0.9), "shape": "dot", "size": 4.0, "edge": false})
 	if waypoint != null:
-		out.append({"pos": waypoint, "color": Color(1.0, 0.25, 0.75), "shape": "diamond", "size": 6.0, "edge": true})
+		out.append({"pos": waypoint, "color": Color(1.0, 0.25, 0.75), "shape": "diamond", "size": 6.0, "edge": true, "waypoint": true})
 	return out
 
 
@@ -919,14 +952,25 @@ func _draw_mini() -> void:
 		for i in range(1, route.size()):
 			line.append(c + ((Vector2(route[i].x, route[i].z) - at) * s).rotated(turn))
 		mini.draw_polyline(line, ROUTE_COLOUR, 3.0, true)
+	# Keep the waypoint on its bearing, clear of both the frame and the distance strip.
+	var stretch := get_viewport().get_stretch_transform().get_scale().x
+	var font_size := clampi(ceili(11.0 / maxf(stretch, 0.1)), 12, 16)
+	var strip := 17 + ceili((font_size - 12) * 1.25)
 	# North, on the rim (under the marks: a mark kept on the rim due north must not be hidden by it).
-	var north := _to_rim(c, c + Vector2(0, -1).rotated(turn) * size.x, Rect2(Vector2(9, 9), size - Vector2(18, 18)))
+	var compass_rim := Rect2(Vector2(9, 9), size - Vector2(18, 18))
+	if waypoint != null:
+		compass_rim.size.y -= strip
+	var north := _to_rim(c, c + Vector2(0, -1).rotated(turn) * size.x, compass_rim)
 	mini.draw_circle(north, 7.0, Color(0.08, 0.08, 0.1, 0.85))
 	mini.draw_string(_font, north + Vector2(-4.0, 4.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+	var rim := Rect2(Vector2.ZERO, size).grow(-PIN_INSET - 2.0)
+	rim.size.y -= strip
 	var inside := Rect2(Vector2(5, 5), size - Vector2(10, 10))
 	for mark in _marks_now(int(me["id"])):
 		var p: Vector2 = c + ((Vector2(mark["pos"].x, mark["pos"].z) - at) * s).rotated(turn)
-		if not inside.has_point(p):
+		if mark.get("waypoint", false):
+			p = _to_rim(c, p, rim)
+		elif not inside.has_point(p):
 			if not mark["edge"]:
 				continue
 			p = _to_rim(c, p, inside)
@@ -934,8 +978,8 @@ func _draw_mini() -> void:
 	_draw_arrow(mini, c, me["way"].rotated(turn))
 	if waypoint != null:
 		var far := route_length if route.size() >= 2 else Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length()
-		mini.draw_rect(Rect2(0, size.y - 17, size.x, 17), Color(0.05, 0.05, 0.07, 0.7))
-		mini.draw_string(_font, Vector2(0, size.y - 4), "%d m" % int(far), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1.0, 0.55, 0.85))
+		mini.draw_rect(Rect2(0, size.y - strip, size.x, strip), Color(0.05, 0.05, 0.07, 0.7))
+		mini.draw_string(_font, Vector2(0, size.y - 4 - (font_size - 12) * 0.25), distance_text(far), HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, Color(1.0, 0.55, 0.85))
 	mini.draw_rect(Rect2(Vector2.ONE, size - Vector2(2, 2)), Color(0.05, 0.05, 0.07), false, 2.0)
 
 
@@ -1081,29 +1125,74 @@ func _draw_sheet() -> void:
 			line.append(to_sheet(p.x, p.z))
 		sheet.draw_polyline(line, ROUTE_COLOUR, 3.0, true)
 	var inside := Rect2(Vector2.ZERO, sheet.size)
-	_draw_overlay(inside)                  # the lines and their stations, the earthworks' rims, the places, the homes taken, and every label (below)
+	var labels := _draw_overlay(inside)                  # the lines and their stations, the earthworks' rims, the places, the homes taken, and every label (below)
+	var rim_mark := {}
 	for mark in _marks_now(int(me.get("id", 0))):
 		var p := to_sheet(mark["pos"].x, mark["pos"].z)
 		if inside.has_point(p):
+			if mark.get("waypoint", false):
+				p = _pin_center(p)
+				# The compass and scale must not paint over a selected pin.
+				if p.y < 44 + PIN_INSET or p.y > sheet.size.y - 36 - PIN_INSET:
+					rim_mark = mark
+					continue
 			_draw_mark(sheet, p, mark)
+	# Measure the legend first so the waypoint can avoid it, including at the rim.
+	var bar := Vector2(14, sheet.size.y - 14)
+	var legend := Rect2()
+	if s > 0.0 and sheet.size.y >= 36.0:
+		var feet := scale_feet(sheet.size.x / 5.0 / s / METRES_PER_FOOT)
+		if feet > 0.0:
+			var metres := feet * METRES_PER_FOOT
+			var label := distance_text(metres)
+			if feet < 1.0:
+				var digits := ceili(-log(feet) / log(10.0))
+				label = "%.*f ft" % [digits, feet]
+			var wide := metres * s
+			var text_width := _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			var box := Rect2(bar + Vector2(-6, -22), Vector2(maxf(wide, text_width) + 12, 30))
+			if inside.encloses(box):
+				legend = box
+				sheet.draw_rect(box, Color(0.05, 0.05, 0.07, 0.6))
+				sheet.draw_line(bar, bar + Vector2(wide, 0), Color.WHITE, 2.0)
+				sheet.draw_string(_font, bar + Vector2(0, -7), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 	if not me.is_empty():
 		var p := to_sheet(me["at"].x, me["at"].z)
 		if inside.has_point(p):
 			_draw_arrow(sheet, p, me["way"], true)
 		if waypoint != null:
 			var far := route_length if route.size() >= 2 else Vector2(me["at"].x - waypoint.x, me["at"].z - waypoint.z).length()
-			var tag := to_sheet(waypoint.x, waypoint.z) + Vector2(10, 4)
-			sheet.draw_rect(Rect2(tag + Vector2(-3, -13), Vector2(_font.get_string_size("%d m" % int(far), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6, 17)), Color(0.05, 0.05, 0.07, 0.7))
-			sheet.draw_string(_font, tag, "%d m" % int(far), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
-	# A scale bar: a round number of metres about a sixth of the sheet wide.
-	var metres := 50.0
-	for step in [100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0]:
-		if step * s < sheet.size.x / 5.0:
-			metres = step
-	var bar := Vector2(14, sheet.size.y - 14)
-	sheet.draw_rect(Rect2(bar + Vector2(-6, -22), Vector2(metres * s + 12, 30)), Color(0.05, 0.05, 0.07, 0.6))
-	sheet.draw_line(bar, bar + Vector2(metres * s, 0), Color.WHITE, 2.0)
-	sheet.draw_string(_font, bar + Vector2(0, -7), "%d m" % int(metres), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+			var text := distance_text(far)
+			var pin := to_sheet(waypoint.x, waypoint.z)
+			if inside.has_point(pin):
+				pin = _pin_center(pin)
+			var size := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13) + Vector2(6, 4)
+			var tag := Rect2(pin + Vector2(7, -size.y * 0.5), size)
+			var left := Rect2(Vector2(pin.x - size.x - 7, tag.position.y), size)
+			if tag.end.x > sheet.size.x:
+				tag = left
+			elif inside.encloses(left) and labels.any(func(b): return tag.intersects(b["rect"])):
+				if not labels.any(func(b): return left.intersects(b["rect"])):
+					tag = left
+			# When the pin is on a race flag, leave both sides free for its name.
+			for race in extra_places.values():
+				if race.get("kind") != "race":
+					continue
+				var flag := to_sheet(race.at[0], race.at[1])
+				if pin.distance_to(flag) < 12.0:
+					tag.position = Vector2(pin.x - size.x * 0.5, maxf(pin.y + 7, flag.y + 12))
+					var above := minf(pin.y - 7, flag.y - 12) - size.y
+					if tag.end.y > sheet.size.y or (above >= 0 and labels.any(func(b): return tag.intersects(b["rect"]))):
+						tag.position.y = above
+					break
+			tag.position = tag.position.clamp(Vector2.ZERO, (sheet.size - size).max(Vector2.ZERO))
+			if tag.intersects(legend):
+				tag.position.y = legend.position.y - size.y - 2
+			if tag.end.x > sheet.size.x - 26 and tag.position.y < 46:  # clear the N and its stem down to y=44
+				tag.position.x = minf(pin.x - 7, sheet.size.x - 26) - size.x
+			if inside.has_point(pin) and inside.encloses(tag) and not tag.intersects(legend):
+				sheet.draw_rect(tag, Color(0.05, 0.05, 0.07, 0.7))
+				sheet.draw_string(_font, tag.position + Vector2(3, 2 + _font.get_ascent(13)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
 	sheet.draw_string(_font, Vector2(sheet.size.x - 22, 22), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 	if Controls.pad:                      # the cross a pad's A and Y act on
 		var c := sheet.size * 0.5
@@ -1111,6 +1200,14 @@ func _draw_sheet() -> void:
 			sheet.draw_line(c - d * 12.0, c + d * 12.0, Color(0.05, 0.05, 0.07, 0.8), 4.0)
 			sheet.draw_line(c - d * 12.0, c + d * 12.0, Color.WHITE, 2.0)
 	sheet.draw_line(Vector2(sheet.size.x - 17, 44), Vector2(sheet.size.x - 17, 27), Color.WHITE, 2.0)
+	if not rim_mark.is_empty():
+		_draw_mark(sheet, _pin_center(to_sheet(waypoint.x, waypoint.z)), rim_mark)
+
+
+# Only the drawing moves. The true point still decides visibility, route and clicks.
+func _pin_center(point: Vector2) -> Vector2:
+	var inset := Vector2.ONE * PIN_INSET
+	return point.clamp(inset, sheet.size - inset)
 
 
 # --- what the big map draws over the picture: the lines, the earthworks' rims, the homes taken ---
@@ -1228,7 +1325,7 @@ func map_homes() -> Array:
 	return out
 
 
-func _draw_overlay(inside: Rect2) -> void:
+func _draw_overlay(inside: Rect2) -> Array:
 	var dark := Color(0.05, 0.05, 0.07, 0.8)
 	var buses := map_bus_routes()           # asked once a draw (item 462)
 	for rim: Dictionary in map_rims():
@@ -1289,11 +1386,13 @@ func _draw_overlay(inside: Rect2) -> void:
 				var house := PackedVector2Array([at + Vector2(-4, 5), at + Vector2(-4, -1), at + Vector2(0, -5), at + Vector2(4, -1), at + Vector2(4, 5), at + Vector2(-4, 5)])
 				sheet.draw_polyline(house, dark, 3.5, true)
 				sheet.draw_polyline(house, Color(0.92, 0.92, 0.88), 1.6, true)
-	for b: Dictionary in label_boxes(buses):
+	var names := label_boxes(buses)
+	for b: Dictionary in names:
 		var r: Rect2 = b["rect"]
 		var base := r.position + Vector2(0, _font.get_ascent(b["size"]))
 		sheet.draw_string_outline(_font, base, b["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, b["size"], 4 if b["size"] > 13 else 3, dark)
 		sheet.draw_string(_font, base, b["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, b["size"], b["color"])
+	return names
 
 
 const FREE_HOMES_FROM := 2.0   # the big map shows the homes nobody holds from this zoom in
@@ -1339,7 +1438,16 @@ func label_boxes(buses = null) -> Array:
 	for p: Dictionary in map_places():
 		var at := to_sheet(p["x"], p["z"])
 		marks_at.append(Rect2(at - Vector2.ONE * (PLACE_R + 2.0), Vector2.ONE * (PLACE_R + 2.0) * 2.0))
-		wanted.append([p["name"], at, PLACE_R + 4.0, 13, Color(1.0, 0.88, 0.7), false])
+		var gap := PLACE_R + 4.0
+		if p["kind"] in ["sport", "race"]:
+			# Keep the label clear of the player's 19 px ring, stroke and text outline.
+			var me := _me()
+			if not me.is_empty():
+				var offset := (to_sheet(me.at.x, me.at.z) - at).abs()
+				var delta_px := maxf(offset.x, offset.y)
+				if p["kind"] == "sport" or delta_px < 25.0:
+					gap = maxf(gap, 25.0 + delta_px)
+		wanted.append([p["name"], at, gap, 13, Color(1.0, 0.88, 0.7), false])
 	for line: Dictionary in map_lines():
 		var r: float = line["symbol"]
 		for st: Dictionary in line["stations"]:

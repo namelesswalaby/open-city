@@ -161,6 +161,7 @@ var show_help: Callable                  # called when "Every control" is presse
 var show_howto: Callable                 # called when "How to play" is pressed
 var show_rules: Callable                 # called when "Rules of the game" is pressed (a pad has no R: tools/padmap.py)
 var closed: Callable                     # called when Resume is pressed
+var quit_game: Callable                  # in-game Quit uses the normal audio drain
 var leave: Callable                      # called when "Leave to the title screen" is pressed
 var on_title := false                    # opened from the title screen: no game to go back to (set_title)
 var _resume: Button
@@ -873,7 +874,11 @@ func _ready() -> void:
 	var quit_btn := Button.new()
 	quit_btn.text = "Quit"
 	quit_btn.focus_mode = Control.FOCUS_ALL
-	quit_btn.pressed.connect(func(): get_tree().quit())
+	quit_btn.pressed.connect(func():
+		if not on_title and quit_game.is_valid():
+			quit_game.call()
+		else:
+			get_tree().quit())
 	quit_row.add_child(quit_btn)
 	_chain_keys_end.call_deferred(resume, reset, copy_btn)
 	visibility_changed.connect(refresh)

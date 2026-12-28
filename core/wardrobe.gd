@@ -402,6 +402,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		close_screen(false)
 
 
+# Only the label changes. Saved looks and shop prices use the original role.
+static func _part_label(part: String, key: String) -> String:
+	if part == "colours":
+		return "%s color" % ("pants" if key == "trousers" else key)
+	return key
+
+
 func _fill() -> void:
 	for c in _rows.get_children():
 		c.queue_free()
@@ -417,7 +424,7 @@ func _fill() -> void:
 		for key in allowed[part]:
 			var row := HBoxContainer.new()
 			var name_label := Label.new()
-			name_label.text = ("%s colour" % key) if part == "colours" else str(key)
+			name_label.text = _part_label(part, key)
 			name_label.custom_minimum_size.x = 140
 			row.add_child(name_label)
 			var back := Button.new()
@@ -720,7 +727,7 @@ func _fill_shop() -> void:
 		for key in sells[part]:
 			var row := HBoxContainer.new()
 			var name_label := Label.new()
-			name_label.text = ("%s colour" % key) if part == "colours" else str(key)
+			name_label.text = _part_label(part, key)
 			name_label.custom_minimum_size.x = 140
 			row.add_child(name_label)
 			var back := Button.new()
