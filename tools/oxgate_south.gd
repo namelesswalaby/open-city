@@ -17,7 +17,8 @@ extends "res://tools/oxgate_main.gd"
 ## --squares=74_98,68_97 for those only. Ends with OXGATE_SOUTH_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across
 ## the first house, W1), --break=hedge (a wall before the first door, W2), --break=post (a post in the first drive, W3),
 ## --break=kerb (a block 0.3 m high across the first drive, W3), --break=parked (a car's box in the first drive, W3),
-## --break=foot (a post on the first pavement, W4), --break=street (a wall across Saddler Street, W5), --break=lost (a square less, W0).
+## --break=foot (a post on the first pavement, W4), --break=street (a wall across Saddler Street, W5), --break=lost (a square less, W0),
+## --break=park (a wall across Viaduct Park's path to the sand, PARK).
 
 const SQUARES := 148             # as many as the map has (tools/make_oxgate_south.py, ON_THE_MAP): a new piece puts its own to it
 ## The town's streets as long as they are now: corner to corner, corner (i, j) at ((i - .5) * 100, (j - .5) * 100).
@@ -37,6 +38,14 @@ var cars: Array[RID] = []       # the parked cars, which are looked past, but fo
 var parked := RID()             # --break=parked: a made one
 var most := [0.0, 0.0]          # the biggest step a person's walk and a car's drive went over
 const LEG := 2.0                # m of a walk at a time, so that it follows the ground
+## Viaduct Park's path: [square, piece, from, to] down the middle of each, through its joins, bends and seams.
+## Sweep from Hatter pavement through TurnHere, so PathIn contains the end of the first leg.
+const PARK_PATH := [["71_89", "PathIn", Vector2(-7051.2, 8859.0), Vector2(-7051.2, 8873.2)],
+		["70_89", "Path", Vector2(-7051.2, 8873.2), Vector2(-6950.0, 8873.2)],
+		["69_89", "Path_70_89", Vector2(-6950.0, 8873.2), Vector2(-6944.2, 8873.2)],
+		["69_89", "PathDown", Vector2(-6944.2, 8873.2), Vector2(-6944.2, 8950.0)],
+		["69_90", "PathDown_69_89", Vector2(-6944.2, 8950.0), Vector2(-6944.2, 9040.0)],
+		["69_89", "PathSwings", Vector2(-6944.2, 8909.0), Vector2(-6931.0, 8909.0)]]
 
 
 func _say(ok: bool, what: String) -> void:
@@ -131,6 +140,9 @@ func run() -> void:
 			spoilt = ""
 		if spoilt == "street" and k in [Vector2i(-68, 90), Vector2i(-68, 91)]:
 			_block(Transform3D(Basis.IDENTITY, main.ground(Vector3(-6800, 0, 9050)) + Vector3.UP), Vector3(0.6, 2, 16))
+			spoilt = ""
+		if spoilt == "park" and nm == "oxgate_south_69_89":
+			_block(Transform3D(Basis.IDENTITY, main.ground(Vector3(-6937.5, 0, 8909)) + Vector3.UP), Vector3(0.6, 2, 6))
 			spoilt = ""
 		var loops: Array = city._foot_loops(k, city.cells[k], 41.0)
 		if spoilt == "foot" and not loops.is_empty():
@@ -238,6 +250,9 @@ func run() -> void:
 				if met != "":
 					on.append("(%.0f, %.0f) to (%.0f, %.0f): %s" % [a.x, a.z, b.x, b.z, met])
 		_say(on.is_empty() and (paved == not loops.is_empty()), "W4 %s: people walk %d of its pavements%s%s" % [nm, loops.size(), "" if paved == not loops.is_empty() else " though it %s" % ("has some" if paved else "has none"), "" if on.is_empty() else "; in the way from " + ", ".join(on)])
+	if only.is_empty() or "69_89" in only:
+		var walked: int = await _park(city, me, whole["cells"])
+		tally[1] += walked
 	if only.is_empty():
 		var left: Array = units.keys().filter(func(u): return not driven.has(u)).map(func(u): return "%s at %d, %d" % [units[u], u[1], u[2]])
 		_say(left.is_empty(), "W5 every 100 m of the %d streets was driven (%d)%s" % [STREETS.size(), units.size(), "" if left.is_empty() else "; not: " + ", ".join(left)])
@@ -251,6 +266,53 @@ func run() -> void:
 	print("OXGATE_SOUTH_WALK biggest step met: a person's %.2f m of %.2f, a car's %.2f m of %.2f" % [most[0], STEP, most[1], CAR_STEP])
 	print("OXGATE_SOUTH_WALK: %s (%d squares, %d buildings, %d walks, %d drives, %d stretches of pavement, %d m of street, %d failed)" % ["PASS" if failed == 0 else "FAIL", squares.size(), tally[0], tally[1], tally[2], tally[3], tally[4], failed])
 	main.quit_quietly(0 if failed == 0 else 1)
+
+
+## Viaduct Park on foot, from Hatter Street to Saddler Street's pavement and the sand: how many of PARK_PATH were walked.
+func _park(city: Node, me: Node3D, cells: Array) -> int:
+	var keys: Array = PARK_PATH.map(func(p): return Vector2i(-int(str(p[0]).get_slice("_", 0)), int(str(p[0]).get_slice("_", 1))))
+	me.global_position = main.ground(Vector3(-7000, 0, 8900)) + Vector3.UP * 0.5     # (70_89: all four squares are next to it)
+	var t := 0.0
+	while t < 90.0 and not keys.all(func(k): return city.is_loaded(k)):
+		await get_tree().create_timer(0.5).timeout
+		t += 0.5
+	await get_tree().create_timer(1.0).timeout
+	me.global_position += Vector3.UP * 60.0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	cars.clear()
+	for v: Node in main.get_node("Entities").find_children("*", "VehicleBody3D", true, false):
+		cars.append((v as VehicleBody3D).get_rid())
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.7
+	var bad: Array = []
+	var walked := 0
+	for i in PARK_PATH.size():
+		var p: Array = PARK_PATH[i]
+		var k: Vector2i = keys[i]
+		var nm := "oxgate_south_" + str(p[0])
+		var a: Vector2 = p[2]
+		var b: Vector2 = p[3]
+		var named: bool = cells.any(func(c): return str(c.get("block", "")) == "base:" + nm and Vector2i(int(c["at"][0]), int(c["at"][1])) == k)
+		var file := "res://mods/base/blocks/%s.tscn" % nm
+		var painted := false
+		if ResourceLoader.exists(file):
+			var scene: Node = (load(file) as PackedScene).instantiate()
+			var piece: Node3D = scene.get_node_or_null("Paint/" + str(p[1])) as Node3D
+			if piece != null:
+				var size: Vector2 = piece.get("size")
+				painted = Rect2(Vector2(k) * 100.0 + Vector2(piece.position.x, piece.position.z) - size * 0.5, size).has_point(b if p[1] == "PathIn" else (a + b) * 0.5)
+			scene.free()
+		if not named or not painted or not city.is_loaded(k):
+			bad.append("%s (%s: missing, misnamed or not loaded)" % [p[1], nm])
+			continue
+		var met := _walks(body, STEP, _on_land(Vector3(a.x, 0, a.y)), _on_land(Vector3(b.x, 0, b.y)))
+		walked += 1
+		if met != "":
+			bad.append("%s (%s)" % [p[1], met])
+	_say(walked == 6 and bad.is_empty(), "PARK Viaduct Park: %d of %d path pieces walked%s" % [walked, PARK_PATH.size(), "" if bad.is_empty() else "; in the way: " + ", ".join(bad)])
+	return walked
 
 
 ## A point put on the land. (main.ground() adds the land's height to the point's own, so its own is taken off first.)
