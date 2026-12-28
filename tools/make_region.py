@@ -555,6 +555,9 @@ OLD_HOLE = {
         {"width": 10.0, "run": [(7484.0, 5350.0, 58.0), (7495.0, 5480.0, 46.0)]},
         {"width": 10.0, "run": [(7500.0, 5510.0, 46.0), (7545.0, 5450.0, 38.5)]},
         {"width": 10.0, "run": [(7600.0, 5470.0, 38.5), (7600.0, 5525.0, 33.0)]},
+        # a second way out of the Sump, for a swimmer: the west bank was a 1.3 m lip at 45 degrees onto the bench, the slip the only beach, 100 m
+        # off (Emmett's play fault, Windows 31fec2dde). From the bed up the west face to the 38.5 m bench, 54 m at 1 in 9.8, in the free row z 5600.
+        {"width": 10.0, "run": [(7588.0, 5600.0, 33.0), (7534.0, 5600.0, 38.5)]},
     ],
     "station": {"y": 58.0, "run": [[7555.0, 5290.0], [7785.0, 5305.0]], "mouth": [7480.0, 5300.0]},
     "keep": 5.0, "out": 20.0, "grid": 5.0,
