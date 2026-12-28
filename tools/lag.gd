@@ -263,6 +263,7 @@ func _hands(me: Node3D) -> void:
 	if me.pivot:
 		me.pivot.rotation.x = 0.1
 	var barrel_at: Vector3 = main.ground(START + west * 6.0 + Vector3.UP * 0.6)
+	await _wait(1.0 + Net.lag)       # (the host must have this player here first: it refuses a thing asked for out of reach of where it has them)
 	main.rpc_id(1, "request_spawn", "base:barrel", Transform3D(Basis(), barrel_at))
 	await _wait(1.5 + Net.lag)
 	var barrel: Node3D = main.find_entity("base:barrel", barrel_at, 2.0)
