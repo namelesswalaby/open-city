@@ -2277,6 +2277,8 @@ func _build_step(k: Vector2i, at_once: bool = false) -> bool:
 				if ways != null and not (bake and not ways.keep_drawn and _street_from_file(k, root, b)):   # (a check that reads what build() drew builds it)
 					b["ways_had"] = root.get_child_count()
 					b["ways_job"] = ways.build_begin(k, root)
+					if k.x == -75 and k.y in [79, 80]:
+						print("OC153_SOURCE ", k.y, " ", root.get_instance_id(), " built")
 					if (b["ways_job"] as Dictionary).is_empty() and bake and not ways.keep_drawn:
 						_keep_street(k, root, [])     # (a listed square with no way: its heights and its ground's look kept all the same)
 			var job: Dictionary = b["ways_job"]
@@ -2535,6 +2537,8 @@ func _street_from_file(k: Vector2i, root: Node3D, b: Dictionary) -> bool:
 	if data == null:
 		return false
 	seen_to_kept(Baked.put_street(self, k, data, root))
+	if k.x == -75 and k.y in [79, 80]:
+		print("OC153_SOURCE ", k.y, " ", root.get_instance_id(), " restored")
 	var ms := (Time.get_ticks_usec() - a) / 1000.0
 	bake_stats["read"] += 1
 	bake_stats["read_ms"] += ms

@@ -28,6 +28,9 @@ var seat_time := 0.35
 var seat_anchor := Vector3.ZERO
 var seat_yaw := 0.0
 var floor_body: CollisionObject3D
+var _shoe_ways: RefCounted
+var _swing_base := Vector3.INF
+var oc153_trace: Array = []
 var wardrobe := false
 var lifting := false
 var pose_only := false
@@ -456,6 +459,7 @@ func rising(delta: float) -> void:
 	legs(root, hip)
 
 func draw(f, delta: float) -> void:
+	oc153_trace.clear()
 	if lifting:
 		position = Vector3.ZERO
 		rotation = Vector3.ZERO
@@ -544,7 +548,16 @@ func draw(f, delta: float) -> void:
 		if seated or sitting > 0.0:
 			seat_motion(seated, delta, f.carrier())
 		else:
+			# Only the live near pedestrian walk can use this support. Keep action, phone and seat poses intact.
+			if (gap < 900.0 and rise_from.is_empty() and not legacy and f.pose == ""
+					and is_instance_valid(floor_body) and floor_body is RigidBody3D and floor_body.is_in_group("npcs")
+					and (f.motion == null or f.motion.checking <= 0.001)):
+				var scene := get_tree().current_scene
+				var town := scene.get_node_or_null("City") if scene != null else null
+				if town != null and town.has_method("cell_of"):
+					_shoe_ways = town.get("ways")
 			walk(distance / (2.0 * step_length), moving, gap < 900.0)
+			_shoe_ways = null
 		if f.motion != null and f.motion.applied:
 			# Keep the established attention, conversation and phone motions.
 			if f.parts.has("head"):
@@ -576,7 +589,7 @@ func bend(a: Vector3, b: Vector3, first: float, second: float, pole: Vector3) ->
 	var axis := (b - a) / length
 	return a + axis * along + pole.slide(axis).normalized() * height
 
-func ground(at: Vector3, sitting_now: bool) -> float:
+func ground(at: Vector3, sitting_now: bool, stance_delta := 0.0) -> float:
 	var p := to_global(Vector3(at.x, 0.0, at.z))
 	var up := seat_drop + 0.12 if sitting_now else (0.29 if lifting else 0.53)
 	var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * up, p - Vector3.UP * 0.48)
@@ -589,6 +602,21 @@ func ground(at: Vector3, sitting_now: bool) -> float:
 	if not hit.is_empty() and not hit.collider is RigidBody3D and not hit.collider is CharacterBody3D:
 		var h := to_local(hit.position).y
 		if absf(h) < (0.68 if sitting_now else 0.35):
+			if not oc153_trace.is_empty():
+				var observed: Vector3 = hit.position + global_basis.x * stance_delta
+				oc153_trace[-1].merge({"raw": hit.position.y, "kind": str(hit.collider.name),
+					"sx": observed.x, "sz": observed.z, "rx": hit.position.x, "rz": hit.position.z})
+			if _shoe_ways != null and hit.collider is StaticBody3D and hit.collider.name == &"Ground":
+				var rise: float = _shoe_ways.shoe_rise(hit.position + global_basis.x * stance_delta)
+				if not oc153_trace.is_empty():
+					oc153_trace[-1]["called"] = true
+					oc153_trace[-1]["rise"] = rise
+				if rise > 0.0:
+					h = to_local(hit.position + Vector3.UP * rise).y
+			if _shoe_ways != null and hit.collider is StaticBody3D and hit.collider.name in [&"Ground", &"WayThings"]:
+				_swing_base = to_global(Vector3(at.x + stance_delta, h, at.z))
+			if not oc153_trace.is_empty():
+				oc153_trace[-1]["returned"] = to_global(Vector3(at.x, h, at.z)).y
 			return h
 	return (seat_drop - 0.45) / scale.y if sitting_now else 0.0
 
@@ -639,6 +667,7 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 	var shift := sin(t * 1.22 + style * 1.73)
 	var lateral := lerpf(shift * 0.043, -0.0247 * gait, moving)
 	var hip := turn(0.15 * twist + 0.034 * shift * (1.0 - moving), 0.014, 0.8 * lateral + 0.052 * gait)
+	var clearance_y := 0.0
 	var level := 0.0
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
@@ -651,8 +680,23 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		var height := lift * lift * (0.0983 - 0.0243 * u) * moving
 		height += maxf(0, maxf(0.1934 * sin(pitch), -0.0824 * sin(pitch)) + 0.08 * cos(pitch) - 0.08)
 		var ankle := Vector3(s * lerpf(0.145, 0.0983, moving) * design.hips, 0.08 + height, lerpf(0.034 * s, gap, moving))
-		var h := ground(ankle + shoe * Vector3(0, -0.08, 0.05), false) if terrain else 0.0
+		var stance_delta := 0.0
+		if _shoe_ways != null and design.has("stance"):
+			var width: Vector2 = design.stance
+			stance_delta = s * lerpf(width.x, width.y, moving) - ankle.x
+		if terrain:
+			oc153_trace.append({"frame": Engine.get_process_frames(), "phase": phase, "u": u, "swing": swing,
+				"moving": moving, "enabled": _shoe_ways != null, "called": false, "rise": 0.0, "foot": i})
+		_swing_base = Vector3.INF
+		var h := ground(ankle + shoe * Vector3(0, -0.08, 0.05), false, stance_delta) if terrain else 0.0
 		ankle.y += h
+		# Swing clearance affects the ankle and knee only. Keep raw support and pelvis averaging intact.
+		if swing and moving > 0.0 and _shoe_ways != null and _swing_base.is_finite():
+			var envelope := smoothstep(0.0, 0.16, minf(u, 1.0 - u)) * smoothstep(0.0, 0.55, moving)
+			var extra: float = _shoe_ways.swing_over_kerb(_swing_base, global_basis * shoe, design.bounds["shoe" + SIDES[i]]) * envelope
+			if extra > 0.0:
+				clearance_y = to_local(_swing_base + Vector3.UP * extra).y - h
+			oc153_trace[-1]["oc175_swing_mm"] = extra * 1000.0
 		level += 0.5 * h
 		put("shoe" + SIDES[i], ankle, shoe)
 	var y := 0.8978 + 0.83 * (leg - 1.0) + 0.0022 * breathe * (1.0 - moving) - moving * 0.0543 + 0.0465 * gait * gait + level
@@ -660,6 +704,12 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		var s := 1.0 if i == 0 else -1.0
 		var v := Vector3(lateral, 0, 0) + hip * Vector3(0.09 * s * design.hips, 0, 0) - pos("shoe" + SIDES[i])
 		y = minf(y, -v.y + sqrt(maxf(0, 0.8285 * 0.8285 * leg * leg - v.x * v.x - v.z * v.z)))
+	if clearance_y > 0.0:
+		# Keep both original feet in the pelvis reach constraint above.
+		var bone := Geometry.BONES.find("shoe" + SIDES[k % 2])
+		var raised := frames[bone]
+		raised.origin.y += clearance_y
+		frames[bone] = raised
 	var root := Vector3(lateral, y, 0)
 	var waist := turn(0.018 * shift * (1.0 - moving), 0.035 + 0.5 * lean + 0.032 * moving, -0.5 * lateral)
 	var chest := turn(-0.123 * twist + 0.053 * shift * (1.0 - moving), 0.056 + lean + 0.013 * breathe + 0.038 * moving, -0.8 * lateral - 0.049 * gait)

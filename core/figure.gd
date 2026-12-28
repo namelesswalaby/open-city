@@ -181,7 +181,7 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 
 ## The script its body is drawn by: its to_come says whether the shape has still to be worked out, its install puts it on.
 func _rig() -> GDScript:
-	return HumanRig
+	return preload("res://core/painted_rig.gd") if def.human_rig.get("rig", "") == "res://core/painted_rig.gd" else HumanRig
 
 
 func _put_on(how: Dictionary) -> void:

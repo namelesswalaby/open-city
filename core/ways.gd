@@ -1534,7 +1534,18 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var rag := float(look.get("ragged", 0.0))
 	pmesh["dir"] = Vector2(across[0].x, across[0].z)
 	# The paving, the ground between the carriageways, the kerbs and the pavements.
-	_ribbon(_patterned(mesh, pmesh, surface.get("pattern")), st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
+	var paving := _patterned(mesh, pmesh, surface.get("pattern"))
+	var start_vertex: int = paving["v"].size()
+	_ribbon(paving, st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
+	# Only the carriageway triangles just drawn. Rails, decks, paint and kerbs have separate paths.
+	if not deck and paving["v"].size() > start_vertex:
+		var strip: PackedVector3Array = paving["v"].slice(start_vertex)
+		var bounds := Rect2(Vector2(strip[0].x, strip[0].z), Vector2.ZERO)
+		for pt in strip:
+			bounds = bounds.expand(Vector2(pt.x, pt.z))
+		if not paving.has("shoe_strips"):
+			paving["shoe_strips"] = []
+		paving["shoe_strips"].append([bounds.grow(0.0001), strip])
 	if keep_drawn:                   # (the paving as drawn, for the finder's "paving on paving")
 		var own_p: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
 		var ds: Array = [d0]
@@ -1589,6 +1600,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 					_band_slope(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
 				else:
 					_band(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
+					if not deck and kerb_solid and kerb_h > 0.0 and kerb_w > 0.0:
+						_keep_shoe_kerb(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_h)
 					_band_wall(kerb_mesh, sub, s * paved, true, 0.0, kerb_col, -s)
 				if verge_w > 0.0:           # Part 4 (d): the verge, the first metres of the pavement past the kerb
 					_band(mesh, sub, s * (paved + kerb_w), s * (paved + kerb_w + verge_w), verge_col)
@@ -1735,6 +1748,157 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	job["walls"] = walls
 
 
+const SHOE_MESH_PATHS := [^"Ways", ^"WaysPatterned"]
+
+
+# A shoe's visual correction over a real terrain hit. A strip may belong to the next square.
+func shoe_rise(hit: Vector3, edge_check := true) -> float:
+	var center: Vector2i = city.cell_of(hit)
+	var best := 0.0
+	for x in range(center.x - 1, center.x + 2):
+		for z in range(center.y - 1, center.y + 2):
+			var k := Vector2i(x, z)
+			if not city.is_loaded(k):
+				continue
+			var root: Node3D = city.cell_at(k)["root"]
+			for path in SHOE_MESH_PATHS:
+				var node := root.get_node_or_null(path) as MeshInstance3D
+				if node == null or not node.has_meta("shoe_strips") or not node.is_visible_in_tree():
+					continue
+				var local := node.to_local(hit)
+				var q := Vector2(local.x, local.z)
+				for piece in node.get_meta("shoe_strips"):
+					if piece[0].has_point(q):
+						best = maxf(best, _shoe_strip(piece[1], local, hit, edge_check))
+	return best
+
+
+func _shoe_strip(v: PackedVector3Array, p: Vector3, hit: Vector3, edge_check: bool) -> float:
+	var q := Vector2(p.x, p.z)
+	for i in range(0, v.size(), 3):
+		var a := v[i]
+		var b := v[i + 1] - a
+		var c := v[i + 2] - a
+		var det := b.x * c.z - b.z * c.x
+		if det < 0.000001:
+			continue
+		var u := ((p.x - a.x) * c.z - (p.z - a.z) * c.x) / det
+		var t := ((p.z - a.z) * b.x - (p.x - a.x) * b.z) / det
+		if minf(u, minf(t, 1.0 - u - t)) < -0.000001:
+			continue
+		var rise := a.y + u * b.y + t * c.y - p.y
+		if rise <= 0.0 or rise >= 2.0 * LIFT:
+			return 0.0
+		rise = minf(rise, LIFT) * (1.0 - smoothstep(1.5 * LIFT, 2.0 * LIFT, rise))
+		if not edge_check:
+			return rise
+		# _quad emits two triples with a shared diagonal. Feather only outer edges.
+		var j := i - i % 6
+		var flip := v[j + 1] == v[j + 5]
+		var corners := [v[j], v[j + (2 if flip else 1)], v[j + (1 if flip else 2)], v[j + (4 if flip else 5)]]
+		for e in 4:
+			if (e == 0 and j > 0) or (e == 2 and j + 6 < v.size()):
+				continue
+			var edge_a: Vector3 = corners[e]
+			var edge_b: Vector3 = corners[(e + 1) % 4]
+			var xz := Vector2(edge_a.x, edge_a.z)
+			var end := Vector2(edge_b.x, edge_b.z)
+			var across := Geometry2D.get_closest_point_to_segment(q, xz, end) - q
+			if across.length_squared() >= 0.01:
+				continue
+			# The facing of each quad determines which side of its edge lies outside.
+			var normal := Vector2(end.y - xz.y, xz.x - end.x).normalized() * (-1.0 if flip else 1.0)
+			var beyond := across + normal * 0.005
+			var other := shoe_rise(hit + Vector3(beyond.x, 0, beyond.y), false)
+			rise = lerpf(minf(rise, other), rise, smoothstep(0.0, 0.1, across.length()))
+		return rise
+	return 0.0
+
+
+# A square curb is drawn flat across its top. The walkable solid climbs a ramp beneath it.
+# Keep the two actual top edges in the same local frame as the mesh, without collision shapes.
+func _keep_shoe_kerb(mesh: Dictionary, sub: Array, inner: float, outer: float, full: float) -> void:
+	var edges := PackedVector3Array()
+	var bounds := Rect2()
+	for row: Array in sub:
+		var a: Vector3 = row[0] + row[1] * inner + Vector3.UP * row[3]
+		var b: Vector3 = row[0] + row[1] * outer + Vector3.UP * row[3]
+		if edges.is_empty():
+			bounds = Rect2(Vector2(a.x, a.z), Vector2.ZERO)
+		bounds = bounds.expand(Vector2(a.x, a.z)).expand(Vector2(b.x, b.z))
+		edges.append(a)
+		edges.append(b)
+		# Preserve the drop stations, including ones beside a crossing.
+		edges.append(Vector3(float(row[3]) / full, 0, 0))
+	if not mesh.has("shoe_kerbs"):
+		mesh["shoe_kerbs"] = []
+	mesh["shoe_kerbs"].append([bounds.grow(0.5), edges, full])
+
+
+# Called only for an airborne NPC shoe. The support point already includes the ordinary road correction.
+func swing_over_kerb(base: Vector3, axes: Basis, shoe_box: AABB) -> float:
+	var center: Vector2i = city.cell_of(base)
+	var best := 0.0
+	for x in range(center.x - 1, center.x + 2):
+		for z in range(center.y - 1, center.y + 2):
+			var k := Vector2i(x, z)
+			if not city.is_loaded(k):
+				continue
+			var root: Node3D = city.cell_at(k)["root"]
+			for path in SHOE_MESH_PATHS:
+				var node := root.get_node_or_null(path) as MeshInstance3D
+				if node == null or not node.has_meta("shoe_kerbs") or not node.is_visible_in_tree():
+					continue
+				var local := node.to_local(base)
+				var q := Vector2(local.x, local.z)
+				for piece in node.get_meta("shoe_kerbs"):
+					if piece[0].has_point(q):
+						best = maxf(best, _kerb_clearance(piece[1], piece[2], local, axes, shoe_box))
+	return best
+
+
+func _kerb_clearance(edges: PackedVector3Array, full: float, base: Vector3, axes: Basis, box: AABB) -> float:
+	var best := 0.0
+	var q := Vector2(base.x, base.z)
+	for i in range(0, edges.size() - 3, 3):
+		var a := edges[i]
+		var b := edges[i + 3]
+		var from_a := q - Vector2(a.x, a.z)
+		var span := Vector2(b.x - a.x, b.z - a.z)
+		var length := span.length()
+		if length < 0.001:
+			continue
+		var along := from_a.dot(span) / length
+		var past := maxf(0.0, maxf(-along, along - length))
+		if past >= 0.10:
+			continue
+		var t := clampf(along / length, 0.0, 1.0)
+		var lip := a.lerp(b, t)
+		var width := edges[i + 1].lerp(edges[i + 4], t) - lip
+		var out := Vector2(-span.y, span.x) / length
+		var depth := out.dot(Vector2(width.x, width.z))
+		if depth < 0.0:
+			out = -out
+			depth = -depth
+		var d := from_a.dot(out)
+		if depth < 0.001 or d >= depth or d < -0.5:
+			continue
+		var gap := lip.y - base.y
+		if gap <= 0.001 or gap >= full + LIFT + 0.04:
+			continue
+		# Furthest shoe point toward the walk, relative to the existing sole ray.
+		var axis := axes.transposed() * Vector3(out.x, 0, out.y)
+		var reach := axis.dot(box.get_center() - Vector3(0, -0.08, 0.05)) + 0.5 * axis.abs().dot(box.size)
+		var cover := smoothstep(-0.12, 0.0, d + reach)
+		cover *= 1.0 - smoothstep(0.0, 0.10, past)
+		cover *= 1.0 - smoothstep(full + LIFT + 0.01, full + LIFT + 0.04, gap)
+		cover *= smoothstep(0.001, 0.005, gap)
+		cover *= smoothstep(0.0, 0.05, depth - d)
+		cover *= smoothstep(0.0, 1.0, lerpf(edges[i + 2].x, edges[i + 5].x, t))
+		best = maxf(best, gap * cover)
+	return best
+
+
 func _finish_mesh(job: Dictionary) -> void:
 	var mesh: Dictionary = job["mesh"]
 	var root: Node3D = job["root"]
@@ -1750,6 +1914,10 @@ func _finish_mesh(job: Dictionary) -> void:
 		mi.name = "Ways"
 		mi.mesh = am
 		mi.material_override = _material
+		if mesh.has("shoe_strips"):
+			mi.set_meta("shoe_strips", mesh["shoe_strips"])
+		if mesh.has("shoe_kerbs"):
+			mi.set_meta("shoe_kerbs", mesh["shoe_kerbs"])
 		root.add_child(mi)
 	var pmesh: Dictionary = job["pmesh"]
 	if not pmesh["v"].is_empty():
@@ -1769,6 +1937,10 @@ func _finish_mesh(job: Dictionary) -> void:
 		pmi.name = "WaysPatterned"
 		pmi.mesh = pam
 		pmi.material_override = _pattern_material
+		if pmesh.has("shoe_strips"):
+			pmi.set_meta("shoe_strips", pmesh["shoe_strips"])
+		if pmesh.has("shoe_kerbs"):
+			pmi.set_meta("shoe_kerbs", pmesh["shoe_kerbs"])
 		root.add_child(pmi)
 
 
