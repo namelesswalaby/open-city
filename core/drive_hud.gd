@@ -116,7 +116,7 @@ func _on(part: String) -> bool:
 ## The vehicle this machine's player is driving, or null.
 func driving() -> Node:
 	var me: Node = main.local_player() if main and main.get("in_game") == true else null
-	if me == null or not is_instance_valid(me.vehicle):
+	if me == null or not is_instance_valid(me.vehicle) or not me.vehicle.is_inside_tree():
 		return null
 	var car: Node = me.vehicle
 	if not car.is_in_group("vehicles") or int(car.get("driver_id")) != multiplayer.get_unique_id():
@@ -126,7 +126,7 @@ func driving() -> Node:
 
 func _process(delta: float) -> void:
 	var car := driving()
-	if car != shown_for or (car != null and panel == null):
+	if car != shown_for or (car != null and panel == null) or (car == null and panel != null):
 		_free()
 		if car != null:
 			_make(car)

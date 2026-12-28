@@ -237,7 +237,7 @@ func _where() -> Variant:
 	if p == null or not is_instance_valid(p):
 		return null
 	var v = p.get("vehicle")
-	if v != null and is_instance_valid(v):
+	if v != null and is_instance_valid(v) and v.is_inside_tree():
 		return (v as Node3D).global_position
 	return p.global_position
 
