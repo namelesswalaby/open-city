@@ -1,0 +1,12 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "trim", "rect": [976, 216, 22, 112], "wrap": false, "metres": [0.32, 1.6]},
+{"name": "timber", "rect": [624, 216, 24, 175], "wrap": false, "metres": [0.34, 2.5]},
+{"name": "pier", "rect": [936, 8, 55, 192], "wrap": false, "metres": [0.46, 1.6]},
+{"name": "boards", "rect": [8, 512, 200, 84], "wrap": false, "metres": [3.7, 1.55]},
+{"name": "roof", "rect": [624, 8, 294, 185], "wrap": false, "metres": [7, 4.4]},
+{"name": "porch roof", "rect": [472, 408, 372, 88], "wrap": false, "metres": [7.6, 1.8]},
+{"name": "gable", "rect": [8, 400, 441, 90], "wrap": false, "metres": [7.6, 1.56]},
+{"name": "front", "rect": [8, 8, 600, 221], "wrap": false, "metres": [7.6, 2.8]},
+{"name": "back", "rect": [664, 216, 296, 109], "wrap": false, "metres": [7.6, 2.8]},
+{"name": "side", "rect": [8, 248, 370, 129], "wrap": false, "metres": [8.05, 2.8]}
+]}

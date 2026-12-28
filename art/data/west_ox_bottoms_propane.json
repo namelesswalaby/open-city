@@ -1,0 +1,35 @@
+{
+  "bytes": 181596,
+  "triangles_drawn": 300,
+  "surfaces_drawn": 1,
+  "triangles_solid": 312,
+  "vertices_drawn": 600,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 136760,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_bottoms_propane",
+  "file": "mods/base/models/west_ox_bottoms_propane.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. White horizontal propane tank. Rust bleeding down the head welds, hood over the fill valve."
+}

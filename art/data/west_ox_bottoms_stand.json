@@ -1,0 +1,35 @@
+{
+  "bytes": 112980,
+  "triangles_drawn": 248,
+  "surfaces_drawn": 1,
+  "triangles_solid": 164,
+  "vertices_drawn": 496,
+  "images": [
+    {
+      "size": [
+        768,
+        512
+      ],
+      "png_bytes": 80667,
+      "video_memory_rgba8_kb": 2048,
+      "video_memory_bc1_kb": 256
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_bottoms_stand",
+  "file": "mods/base/models/west_ox_bottoms_stand.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Tomatoes and bait under patched tin. The payment can still smells like coffee."
+}

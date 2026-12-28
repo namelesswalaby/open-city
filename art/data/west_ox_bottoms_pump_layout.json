@@ -1,0 +1,7 @@
+{"size": [512, 512], "pieces": [
+{"name": "iron", "rect": [8, 8, 137, 247], "wrap": false, "metres": [0.72, 1.3]},
+{"name": "rim", "rect": [416, 72, 81, 19], "wrap": false, "metres": [0.52, 0.12]},
+{"name": "water", "rect": [416, 8, 45, 45], "wrap": false, "metres": [0.28, 0.28]},
+{"name": "pail", "rect": [168, 184, 225, 74], "wrap": false, "metres": [0.98, 0.32]},
+{"name": "pad", "rect": [168, 8, 160, 160], "wrap": false, "metres": [0.8, 0.8]}
+]}

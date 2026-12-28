@@ -1,0 +1,6 @@
+{"size": [512, 512], "pieces": [
+{"name": "stone", "rect": [8, 8, 456, 137], "wrap": false, "metres": [4, 1.2]},
+{"name": "gravel", "rect": [8, 168, 288, 115], "wrap": false, "metres": [4, 1.6]},
+{"name": "pipe", "rect": [8, 304, 314, 94], "wrap": false, "metres": [2, 0.6]},
+{"name": "lip", "rect": [344, 168, 81, 23], "wrap": false, "metres": [0.43, 0.12]}
+]}

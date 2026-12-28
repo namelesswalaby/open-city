@@ -1,0 +1,44 @@
+{
+  "bytes": 229996,
+  "triangles_drawn": 580,
+  "surfaces_drawn": 2,
+  "triangles_solid": 620,
+  "vertices_drawn": 1168,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 5968,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 137119,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_bottoms_house",
+  "file": "mods/base/models/west_ox_bottoms_house.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Toad Hop. Nine rises to a clapboard house on block piers, with a johnboat tied under the porch."
+}

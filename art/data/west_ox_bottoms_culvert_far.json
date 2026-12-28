@@ -1,0 +1,35 @@
+{
+  "bytes": 18024,
+  "triangles_drawn": 88,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 176,
+  "images": [
+    {
+      "size": [
+        128,
+        128
+      ],
+      "png_bytes": 8944,
+      "video_memory_rgba8_kb": 85,
+      "video_memory_bc1_kb": 11
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_bottoms_culvert_far",
+  "file": "mods/base/models/west_ox_bottoms_culvert_far.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Ditch crossing. Open galvanized pipe, wet stone headwalls and compacted gravel above."
+}

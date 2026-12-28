@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
+ <rect width="960" height="640" fill="#faf5e7"/>
+ <g font-family="sans-serif" fill="#203f3b">
+ <text x="40" y="42" font-size="24" font-weight="bold">Toad Hop  /  Raised house    ·    1 square = 1 m</text>
+ <defs>
+  <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="#c7b890" fill="none" stroke-width="2"/></pattern>
+  <pattern id="steps" width="74" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H74" stroke="#825237" stroke-width="2"/></pattern>
+ </defs>
+ <g transform="translate(40 80)">
+  <rect width="400" height="500" fill="url(#grid)" stroke="#997a54"/>
+  <path d="M95 295H12V10H388V295H155" stroke="#305c54" fill="none" stroke-width="7"/>
+  <path d="M12 295V372H388V295" stroke="#825237" stroke-width="3" fill="#cfa968" fill-opacity=".36"/>
+  <path d="M204 312H351L368 337L351 361H204Z" stroke="#477575" fill="none" stroke-width="3" stroke-dasharray="6 5"/>
+  <rect x="88" y="372" width="74" height="128" fill="url(#steps)" stroke="#825237"/>
+  <path d="M125 523V184m-9 16 9-16 9 16" stroke="#b23c24" stroke-width="5" fill="none"/>
+  <text x="158" y="135">Room · floor +1.76 m</text><text x="175" y="277">1.20 × 2.15 m opening</text>
+  <text x="220" y="342">Johnboat below</text><text x="183" y="419">8 treads · 9 rises</text>
+  <text x="183" y="444">2.56 m run</text><text x="147" y="525">Street (+Z) · enter and exit</text>
+ </g>
+ <g transform="translate(510 80)">
+  <text y="16" font-size="20" font-weight="bold">Full envelopes in meters</text>
+  <text y="48">Both houses 8 × 10 × 6.2</text>
+  <text y="78">Assume level ground, 1.60 m block piers.</text>
+  <text y="103">Shut variant extends to the front on piers.</text>
+  <text y="128">No stairs or entry. No site placement.</text>
+  <g transform="translate(0 185)" stroke="#315e57" fill="#b7cabb" stroke-width="2">
+   <rect width="40" height="40"/><rect x="150" width="140" height="55"/>
+   <rect y="120" width="200" height="100"/><rect x="225" y="120" width="150" height="90"/>
+  </g>
+  <text y="260">Pump · 1.4 high</text><text x="150" y="260">Tank · 1.4 high</text>
+  <text y="431">Culvert · 1.2 high</text><text x="225" y="431">Stand · 2.4 high</text>
+  <text y="472">Drive across the pipe. Serve from +Z.</text>
+  <text y="498">Check steps and doorway against both meshes.</text>
+ </g></g>
+</svg>

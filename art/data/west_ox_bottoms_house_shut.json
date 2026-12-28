@@ -1,0 +1,35 @@
+{
+  "bytes": 232264,
+  "triangles_drawn": 286,
+  "surfaces_drawn": 1,
+  "triangles_solid": 328,
+  "vertices_drawn": 572,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 187883,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_bottoms_house_shut",
+  "file": "mods/base/models/west_ox_bottoms_house_shut.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. High-water mark on a racked, boarded Toad Hop house. The steps are gone."
+}

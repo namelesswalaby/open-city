@@ -1,0 +1,6 @@
+{"size": [512, 512], "pieces": [
+{"name": "enamel", "rect": [8, 8, 415, 336], "wrap": false, "metres": [3.46, 2.8]},
+{"name": "hood", "rect": [8, 360, 70, 45], "wrap": false, "metres": [0.5, 0.32]},
+{"name": "cap", "rect": [440, 8, 33, 33], "wrap": false, "metres": [0.24, 0.24]},
+{"name": "block", "rect": [96, 360, 119, 36], "wrap": false, "metres": [0.82, 0.25]}
+]}
