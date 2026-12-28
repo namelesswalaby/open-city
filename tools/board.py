@@ -519,12 +519,12 @@ def do_land(a):
 
 
 def runner_line(t):
-    """(the program and its switches, what it reads on its standard input)"""
+    """(the program and its switches, what it reads on its standard input, order text for display)"""
     need(t["runner"] not in READERS, "%s only reads for now (%s): dispatch starts nothing that writes with it" % (t["runner"], READERS.get(t["runner"])))
     if t["runner"] == "script":
         need(t["tools"], "a script ticket's tools are its command line")
-        return shlex.split(t["tools"]), ""
-    # (runners read their order from standard input: avoids shell quoting and Windows .cmd truncation)
+        return shlex.split(t["tools"]), "", ""
+    # (runners take structured prompts cleanly: stdin for claude/codex, --print arg for agy)
     for f in ("model", "effort", "tools"):
         need(re.match(r"[\w .,:*()/\[\]-]*\Z", t[f]) and not t[f].startswith("-"), "%s: %s has signs a command line cannot carry" % (t["id"], f))
     fb = ("\n\nREVIEW FEEDBACK TO FIX:\n%s" % t["feedback"]) if t.get("feedback") else ""
@@ -534,12 +534,20 @@ def runner_line(t):
              + "At the end run: python3 tools/board.py report %(id)s --as %(post)s --done --result \"...\" (or --stall, with the reason)." % t)
     if t["runner"] == "codex":
         return (["codex", "exec", "--sandbox", "workspace-write"]
-                + (["-m", t["model"]] if t["model"] else []) + ["-"]), order
+                + (["-m", t["model"]] if t["model"] else []) + ["-"]), order, order
     if t["runner"] == "gemini":
-        return (["gemini", "-p", "", "--approval-mode", "auto_edit"]
-                + (["-m", t["model"]] if t["model"] else [])), order
+        # (standalone gemini CLI is retired for personal accounts; agy --print runs one fresh sandboxed turn)
+        return (["agy", "--mode", "accept-edits", "--sandbox", "--disable-slash-commands"]
+                + (["--model", t["model"]] if t["model"] else [])
+                + (["--effort", t["effort"]] if t["effort"] else [])
+                + ["--print", order]), "", order
     return (["claude", "-p"] + (["--model", t["model"]] if t["model"] else []) + (["--effort", t["effort"]] if t["effort"] else [])
-            + (["--allowedTools", t["tools"]] if t["tools"] else [])), order
+            + (["--allowedTools", t["tools"]] if t["tools"] else [])), order, order
+
+
+def find_program(name):
+    extra = os.pathsep.join(p for p in (os.environ.get("PATH", ""), os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin") if p)
+    return shutil.which(name, path=extra)
 
 
 def end_all(p):
@@ -593,8 +601,8 @@ def prepare_lane(t, where):
     return where
 
 
-def lane_strays(t, where):
-    """Files touched in the worker checkout (uncommitted or committed since origin/main) outside owned_paths."""
+def lane_touched(where):
+    """All files touched in the worker checkout (uncommitted or committed since origin/main)."""
     touched = set()
     r = subprocess.run(["git", "-C", where, "status", "--porcelain", "-uall", "-z"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if r.returncode == 0:
@@ -617,7 +625,12 @@ def lane_strays(t, where):
             for f in r2.stdout.decode("utf-8", "backslashreplace").split("\0"):
                 if f:
                     touched.add(f)
-    return outside(sorted(touched), t["owned_paths"])
+    return sorted(touched)
+
+
+def lane_strays(t, where):
+    """Files touched in the worker checkout outside owned_paths."""
+    return outside(lane_touched(where), t["owned_paths"])
 
 
 def do_dispatch(a):
@@ -631,13 +644,14 @@ def do_dispatch(a):
     lane_target = os.path.abspath(a.in_dir) if a.in_dir else (os.path.join(ROOT, ".test", "lane_" + t["runner"]) if need_lane else ROOT)
     if need_lane:
         need(os.path.realpath(lane_target) != os.path.realpath(ROOT), "dispatch refuses the project's main folder: use --in <folder>")
-    line, order = runner_line(t)
-    print(shown("%s would run%s: %s" % (t["id"], (" in %s" % lane_target) if need_lane else "", " ".join(shlex.quote(p) for p in line))))
+    line, stdin_text, order = runner_line(t)
+    preview = line[:-1] + ["<order>"] if t["runner"] == "gemini" else line
+    print(shown("%s would run%s: %s" % (t["id"], (" in %s" % lane_target) if need_lane else "", " ".join(shlex.quote(p) for p in preview))))
     for part in order.split("\n"):
         print(shown("    | " + part))
     if a.dry_run:
         return
-    program = shutil.which(line[0])
+    program = find_program(line[0])
     need(program, "%s is not found on this machine" % line[0])
     # One approval = one start: only --retry on an in_progress ticket asks at the keyboard again.
     if t["status"] == "in_progress":
@@ -651,20 +665,26 @@ def do_dispatch(a):
         save(t, "dispatched again, retry %d" % t["dispatch_run"])
     before = (t["status"], t["stalls"], t["result"])
     try:
-        code = run_once([program] + line[1:], order, a.minutes * 60, cwd=run_cwd)
+        code = run_once([program] + line[1:], stdin_text, a.minutes * 60, cwd=run_cwd)
         how = "out of time" if code is None else "exit %d" % code
     except OSError as e:
         code, how = 1, type(e).__name__
     sync()
     t = find(t["id"])
     if need_lane:
-        strays = lane_strays(t, run_cwd)
+        touched = lane_touched(run_cwd)
+        strays = outside(touched, t["owned_paths"])
         if strays:
             t["result"] = "%s changed files outside its own: %s" % (t["runner"], ", ".join(strays[:8]))
             stalled(t)
             return
     if (t["status"], t["stalls"], t["result"]) != before:
         return                               # (it reported for itself)
+    if t["runner"] in ("codex", "gemini") and code == 0 and need_lane and touched:
+        t["result"] = "%s finished cleanly (%d file(s) inside fence in %s; post pushes and reports)" % (
+            t["runner"], len(touched), os.path.basename(run_cwd))
+        save(t, "finished cleanly in lane, awaiting post push/report")
+        return
     t["result"] = "%s ended without a report: %s" % (t["runner"], how)
     if t["runner"] == "script" and code == 0:
         try:

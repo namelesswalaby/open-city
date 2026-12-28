@@ -386,23 +386,27 @@ def tests(board):
     board.ask = real_ask
     git(BOARD, "reset", "-q", "--hard", before_bad)
     git(BOARD, "push", "-q", "-f", "origin", "HEAD:main")
-    # Exact command lines, stdin order, model only when set, and never yolo/danger/agy
-    cdx_line, cdx_ord = board.runner_line(ticket("cdx-ok"))
-    check(cdx_line == ["codex", "exec", "--sandbox", "workspace-write", "-m", "o3-test", "-"] and "Ticket cdx-ok" in cdx_ord,
+    # Exact command lines, model only when set, and never yolo/danger/bypass flags
+    cdx_line, cdx_stdin, cdx_ord = board.runner_line(ticket("cdx-ok"))
+    check(cdx_line == ["codex", "exec", "--sandbox", "workspace-write", "-m", "o3-test", "-"]
+          and "Ticket cdx-ok" in cdx_stdin and "Ticket cdx-ok" in cdx_ord,
           "codex command line uses workspace-write, model when set, and stdin", str(cdx_line))
-    gem_line, gem_ord = board.runner_line(ticket("gem-chk"))
-    check(gem_line == ["gemini", "-p", "", "--approval-mode", "auto_edit"] and "Ticket gem-chk" in gem_ord,
-          "gemini command line uses auto_edit, no -m when unset, never agy", str(gem_line))
-    for ln in (cdx_line, gem_line):
+    gem_line, gem_stdin, gem_ord = board.runner_line(ticket("gem-chk"))
+    check(gem_line[:5] == ["agy", "--mode", "accept-edits", "--sandbox", "--disable-slash-commands"]
+          and gem_line[5] == "--print" and "Ticket gem-chk" in gem_line[6] and gem_stdin == ""
+          and "--model" not in gem_line[:6],
+          "gemini command line uses sandboxed agy --print with accept-edits and no --model when unset", str(gem_line[:6]))
+    for ln in (cdx_line, gem_line[:6]):
         joined = " ".join(ln).lower()
-        check(not any(w in joined for w in ("yolo", "danger", "bypass", "full-access", "agy")), "no unsafe bypass flags", joined)
+        check(not any(w in joined for w in ("yolo", "danger", "bypass", "full-access", "skip-permissions")),
+              "no unsafe bypass flags", joined)
     # Missing program refuses and changes nothing
-    real_which = board.shutil.which
-    board.shutil.which = lambda name: None
+    real_find = board.find_program
+    board.find_program = lambda name: None
     head_before = git(BOARD, "rev-parse", "HEAD")
     board.ask = lambda question: "cdx-ok"
     no("dispatch codex when binary missing", "not found", "dispatch", "--post", "spock", "--ticket", "cdx-ok")
-    board.shutil.which = real_which
+    board.find_program = real_find
     board.ask = real_ask
     check(ticket("cdx-ok")["status"] == "approved" and ticket("cdx-ok")["stalls"] == 0 and git(BOARD, "rev-parse", "HEAD") == head_before,
           "missing codex leaves ticket and board untouched")
@@ -411,11 +415,11 @@ def tests(board):
     no("dispatch --in pointing to project main folder", "main folder",
        "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--in", GAME, "--dry-run")
     board.ask = real_ask
-    # Stand-in codex & gemini programs in an isolated --in checkout (never real binaries)
+    # Stand-in codex & agy programs in an isolated --in checkout (never real binaries)
     fake_bin = os.path.join(WORK, "fake_bin")
     os.makedirs(fake_bin, exist_ok=True)
     record_file = os.path.join(WORK, "fake_record.json")
-    for prog, touch_rel in (("codex", "docs/cdx_demo.md"), ("gemini", "core/stray_by_gemini.gd")):
+    for prog, touch_rel in (("codex", "docs/cdx_demo.md"), ("agy", "core/stray_by_gemini.gd")):
         script_path = os.path.join(fake_bin, prog)
         with open(script_path, "w") as f:
             f.write("#!%s\nimport json, os, sys\n" % sys.executable
@@ -428,23 +432,25 @@ def tests(board):
         os.chmod(script_path, 0o755)
     cdx_lane = os.path.join(WORK, "lane_cdx")
     gem_lane = os.path.join(WORK, "lane_gem")
-    board.shutil.which = lambda name: os.path.join(fake_bin, name) if name in ("codex", "gemini") else real_which(name)
-    board.ask = lambda question: "cdx-ok"
+    board.find_program = lambda name: os.path.join(fake_bin, name) if name in ("codex", "agy") else real_find(name)
     yes("dispatch", "--post", "spock", "--ticket", "cdx-ok", "--in", cdx_lane)
     rec = json.load(open(record_file))
     check(os.path.realpath(rec["cwd"]) == os.path.realpath(cdx_lane)
           and git(cdx_lane, "rev-parse", "--abbrev-ref", "HEAD") == "feat/cdx-ok"
           and "Ticket cdx-ok" in rec["stdin"] and "--sandbox" in rec["argv"] and "workspace-write" in rec["argv"],
           "stand-in codex ran in isolated --in checkout on ticket branch with order on stdin", str(rec))
+    check(ticket("cdx-ok")["stalls"] == 0 and "inside fence" in ticket("cdx-ok")["result"],
+          "clean in-fence sandboxed run does not count as a stall", ticket("cdx-ok")["result"])
     # Dirty --in checkout is refused
+    board.ask = lambda question: "cdx-ok"
     no("dispatch into dirty --in checkout", "uncommitted changes",
        "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--retry", "--in", cdx_lane)
-    # Mark cdx-ok blocked so spock can dispatch gem-chk and test stray-file stall naming
-    yes("report", "cdx-ok", "--as", "spock", "--stall", "--result", "done testing")
-    board.ask = lambda question: "gem-chk"
-    yes("dispatch", "--post", "spock", "--ticket", "gem-chk", "--in", gem_lane)
-    board.shutil.which = real_which
     board.ask = real_ask
+    # Mark cdx-ok blocked so spock can dispatch gem-chk and test stray-file stall naming
+    yes("report", "cdx-ok", "--as", "spock", "--stall", "--result", "done testing 1")
+    yes("report", "cdx-ok", "--as", "spock", "--stall", "--result", "done testing 2")
+    yes("dispatch", "--post", "spock", "--ticket", "gem-chk", "--in", gem_lane)
+    board.find_program = real_find
     t_gem = ticket("gem-chk")
     check(t_gem["stalls"] == 1 and "core/stray_by_gemini.gd" in t_gem["result"],
           "post-run stray file outside owned_paths triggers stall and names file", t_gem["result"])
