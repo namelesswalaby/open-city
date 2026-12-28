@@ -1,0 +1,9 @@
+{"size": [512, 640], "pieces": [
+{"name": "iron", "rect": [344, 152, 42, 42], "wrap": false, "metres": [0.3, 0.3]},
+{"name": "rubber", "rect": [408, 152, 56, 28], "wrap": false, "metres": [0.4, 0.2]},
+{"name": "tread", "rect": [8, 584, 271, 21], "wrap": false, "metres": [2.3, 0.18]},
+{"name": "oil", "rect": [8, 464, 229, 100], "wrap": false, "metres": [2.2, 0.96]},
+{"name": "enamel", "rect": [344, 8, 102, 123], "wrap": false, "metres": [0.8, 0.96]},
+{"name": "washer", "rect": [8, 8, 195, 234], "wrap": false, "metres": [0.8, 0.96]},
+{"name": "cover", "rect": [8, 264, 317, 181], "wrap": false, "metres": [2.6, 1.48]}
+]}

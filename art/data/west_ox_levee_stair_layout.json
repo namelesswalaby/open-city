@@ -1,0 +1,9 @@
+{"size": [512, 512], "pieces": [
+{"name": "iron", "rect": [448, 120, 32, 32], "wrap": false, "metres": [0.2, 0.2]},
+{"name": "pile", "rect": [144, 8, 27, 285], "wrap": false, "metres": [0.24, 2.5]},
+{"name": "rail", "rect": [192, 8, 300, 33], "wrap": false, "metres": [2, 0.22]},
+{"name": "beam", "rect": [8, 464, 300, 33], "wrap": false, "metres": [2, 0.22]},
+{"name": "worn", "rect": [192, 64, 300, 33], "wrap": false, "metres": [2, 0.22]},
+{"name": "step", "rect": [8, 368, 420, 79], "wrap": false, "metres": [2, 0.375]},
+{"name": "flight", "rect": [8, 8, 114, 342], "wrap": false, "metres": [2, 6]}
+]}

@@ -1,0 +1,44 @@
+{
+  "bytes": 127268,
+  "triangles_drawn": 392,
+  "surfaces_drawn": 1,
+  "triangles_solid": 36,
+  "vertices_drawn": 790,
+  "images": [
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 13380,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    },
+    {
+      "size": [
+        512,
+        384
+      ],
+      "png_bytes": 75637,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_burn_barrel",
+  "file": "mods/base/models/west_ox_burn_barrel.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Open burn drum. Embers show through staggered punched vents in the rusted steel."
+}

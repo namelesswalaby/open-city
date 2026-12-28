@@ -1,0 +1,35 @@
+{
+  "bytes": 30984,
+  "triangles_drawn": 68,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 136,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 23651,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_levee_stair_far",
+  "file": "mods/base/models/west_ox_levee_stair_far.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Sixteen timber treads. From yard at +Z to the full 3 m rise at -Z."
+}

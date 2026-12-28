@@ -1,0 +1,35 @@
+{
+  "bytes": 35908,
+  "triangles_drawn": 94,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 208,
+  "images": [
+    {
+      "size": [
+        256,
+        320
+      ],
+      "png_bytes": 25526,
+      "video_memory_rgba8_kb": 427,
+      "video_memory_bc1_kb": 53
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_yard_junk_far",
+  "file": "mods/base/models/west_ox_yard_junk_far.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Flood salvage. A stripped washer, mismatched tires and a faded drum ahead of a tarped pile."
+}

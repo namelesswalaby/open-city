@@ -1,0 +1,10 @@
+{"size": [512, 512], "pieces": [
+{"name": "feet", "rect": [472, 8, 29, 21], "wrap": false, "metres": [0.14, 0.1]},
+{"name": "lid", "rect": [144, 360, 97, 85], "wrap": false, "metres": [0.42, 0.37]},
+{"name": "trim", "rect": [264, 424, 44, 22], "wrap": false, "metres": [0.2, 0.1]},
+{"name": "cooler", "rect": [8, 360, 113, 86], "wrap": false, "metres": [0.42, 0.32]},
+{"name": "seat", "rect": [240, 8, 150, 160], "wrap": false, "metres": [0.61, 0.65]},
+{"name": "back", "rect": [8, 208, 381, 133], "wrap": false, "metres": [1.55, 0.54]},
+{"name": "welt", "rect": [264, 360, 187, 47], "wrap": false, "metres": [0.76, 0.19]},
+{"name": "side", "rect": [8, 8, 209, 180], "wrap": false, "metres": [0.85, 0.73]}
+]}

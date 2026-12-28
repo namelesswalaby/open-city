@@ -1,0 +1,35 @@
+{
+  "bytes": 145052,
+  "triangles_drawn": 320,
+  "surfaces_drawn": 1,
+  "triangles_solid": 84,
+  "vertices_drawn": 648,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 110555,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_porch_couch",
+  "file": "mods/base/models/west_ox_porch_couch.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Faded plaid porch loveseat, low in the middle, with a red picnic cooler."
+}

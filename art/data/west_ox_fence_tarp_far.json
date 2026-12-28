@@ -1,0 +1,35 @@
+{
+  "bytes": 36488,
+  "triangles_drawn": 100,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 220,
+  "images": [
+    {
+      "size": [
+        256,
+        320
+      ],
+      "png_bytes": 25550,
+      "video_memory_rgba8_kb": 427,
+      "video_memory_bc1_kb": 53
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_fence_tarp_far",
+  "file": "mods/base/models/west_ox_fence_tarp_far.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Three-meter run. Half posts meet at each repeat, with wire visible through the tears."
+}

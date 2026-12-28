@@ -1,0 +1,7 @@
+{"size": [512, 384], "pieces": [
+{"name": "iron", "rect": [72, 8, 80, 80], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "shoe", "rect": [168, 8, 56, 56], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "brass", "rect": [240, 8, 45, 45], "wrap": false, "metres": [0.14, 0.14]},
+{"name": "steel", "rect": [8, 8, 43, 259], "wrap": false, "metres": [0.2, 1.2]},
+{"name": "stripe", "rect": [8, 288, 462, 34], "wrap": false, "metres": [3.08, 0.23]}
+]}

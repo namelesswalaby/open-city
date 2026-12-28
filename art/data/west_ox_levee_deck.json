@@ -1,0 +1,35 @@
+{
+  "bytes": 151176,
+  "triangles_drawn": 304,
+  "surfaces_drawn": 1,
+  "triangles_solid": 248,
+  "vertices_drawn": 608,
+  "images": [
+    {
+      "size": [
+        512,
+        640
+      ],
+      "png_bytes": 109575,
+      "video_memory_rgba8_kb": 1707,
+      "video_memory_bc1_kb": 213
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_levee_deck",
+  "file": "mods/base/models/west_ox_levee_deck.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Marsh overlook. Trail at +Z, floor at 1.5 m, 2 m between entrance posts."
+}

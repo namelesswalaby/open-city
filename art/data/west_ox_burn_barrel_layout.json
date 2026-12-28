@@ -1,0 +1,7 @@
+{"size": [512, 384], "pieces": [
+{"name": "iron", "rect": [240, 240, 76, 30], "wrap": false, "metres": [0.3, 0.12]},
+{"name": "rim", "rect": [336, 240, 88, 22], "wrap": false, "metres": [0.35, 0.09]},
+{"name": "soot", "rect": [120, 240, 104, 73], "wrap": false, "metres": [0.4, 0.28]},
+{"name": "vents", "rect": [8, 8, 470, 211], "wrap": false, "metres": [2.1, 0.94]},
+{"name": "coals", "rect": [8, 240, 96, 104], "wrap": false, "metres": [0.22, 0.24]}
+]}

@@ -1,0 +1,35 @@
+{
+  "bytes": 51376,
+  "triangles_drawn": 164,
+  "surfaces_drawn": 1,
+  "triangles_solid": 88,
+  "vertices_drawn": 328,
+  "images": [
+    {
+      "size": [
+        512,
+        384
+      ],
+      "png_bytes": 30321,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_levee_ramp_gate",
+  "file": "mods/base/models/west_ox_levee_ramp_gate.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Locked steel swing gate. Center on a 5.6 m path for 1.1 m bypasses."
+}
