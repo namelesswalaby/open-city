@@ -92156,6 +92156,29 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Nothing new.
 
+## Iteration 1208 (2026-12-28 16:33): a bus's passengers go when the bus does
+
+*Written by Claude, on the Mac. The mend and its check are the Windows chat's.*
+
+**Version.** 0.1.1072.
+
+**What a player now sees.** When a bus is removed by something other than its own service, its passengers go with it. They were left behind.
+
+**What was wrong.** Only the service's own way of taking a bus off the road took its riders too.
+
+**What changed.** `mods/base/scripts/buses.gd`: the riders of a bus found gone are taken off as well.
+
+**Verified.**
+- The buses' check, with a new part, B5, a bus freed on its route: BUSCLEAR: PASS (run 665c84ac00)
+- The made fault, the old way: BUSCLEAR: FAIL (1) (run 066bb74961, made fault --bus-break=riders)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2c55b85dbb)
+
+**Checks changed.** `tools/busclear.gd` has B5. Stricter.
+
+**Not verified.** One player only, no guest. Not run on Windows.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
