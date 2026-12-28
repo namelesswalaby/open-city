@@ -1,0 +1,270 @@
+diff --git a/mods/base/scripts/police.gd b/mods/base/scripts/police.gd
+index 0839956ae..38c4871f3 100644
+--- a/mods/base/scripts/police.gd
++++ b/mods/base/scripts/police.gd
+@@ -367,6 +367,13 @@ func _seen_share() -> float:
+ 	return _seen
+ 
+ 
++func _crew_sees(car: Node3D, at: Vector3, within: float, space, skip: Array) -> bool:
++	if not is_instance_valid(car) or car.wrecked or car.global_position.distance_to(at) > within:
++		return false
++	var q := PhysicsRayQueryParameters3D.create(car.global_position + Vector3.UP, at + Vector3.UP * 0.9, 0xFFFFFFFF, skip + [car.get_rid()])
++	return space.intersect_ray(q).is_empty()
++
++
+ ## Why this event is no crime ("" if it is one): the crime file's "owned" and "seen" (above).
+ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
+ 	# "unless": the name of a flag in the event that makes it some other crime (item 604: a blow
+@@ -401,18 +408,18 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
+ 		return "no doer"
+ 	var within := float(response.get("seen_within", 25.0)) * _seen_share()
+ 	var at: Vector3 = doer.global_position
+-	for u in units:
+-		if is_instance_valid(u["node"]) and u["node"].global_position.distance_to(at) <= within:
+-			return ""
+-	for car in get_tree().get_nodes_in_group("patrols"):     # a patrol among the traffic (ambient.gd, T7)
+-		if is_instance_valid(car) and not car.wrecked and car.global_position.distance_to(at) <= within:
+-			stats["patrol_saw"] = int(stats.get("patrol_saw", 0)) + 1
+-			return ""
+ 	var skip: Array = []
+ 	for n in [doer, doer.get("vehicle"), thing]:
+ 		if n is CollisionObject3D and is_instance_valid(n):
+ 			skip.append(n.get_rid())
+ 	var space := doer.get_world_3d().direct_space_state
++	for u in units:
++		if is_instance_valid(u.node) and u.crew_in > 0 and _crew_sees(u.node, at, within, space, skip):
++			return ""
++	for car in get_tree().get_nodes_in_group("patrols"):
++		if is_instance_valid(car) and car.autopilot and _crew_sees(car, at, within, space, skip):
++			stats["patrol_saw"] = int(stats.get("patrol_saw", 0)) + 1
++			return ""
+ 	for body in get_tree().get_nodes_in_group("npcs"):
+ 		if not is_instance_valid(body) or body.dead or body.knocked > 0.0 or body.freeze:
+ 			continue
+@@ -698,9 +705,10 @@ func _air_step(main: Node, peer: int, whom: Node3D, level: int) -> void:
+ 	if a != null and not is_instance_valid(a["node"]):
+ 		air.erase(peer)
+ 		a = null
+-	if a != null and (a["node"].wrecked or a["node"].flooded):
++	if a != null and (a["node"].wrecked or a["node"].flooded or a["node"].has_lost("rotor") or a["node"].has_lost("tail_rotor")):
+ 		a["node"].freeze = false             # shot down: it falls as any wreck does, and burns
+ 		a["node"].autopilot = false
++		a["node"].searchlight_follow = null
+ 		air.erase(peer)
+ 		_air_next[peer] = _now() + float(conf.get("again_after", 60.0))
+ 		stats["air_downed"] = int(stats.get("air_downed", 0)) + 1
+@@ -741,14 +749,14 @@ func _fly_air(main: Node, delta: float) -> void:
+ 		var goal: Vector3
+ 		if leaving:
+ 			v.searchlight_follow = null
+-			goal = here + (-v.global_basis.z) * 60.0 + Vector3.UP * 12.0
++			goal = here + v.global_basis.z * 60.0 + Vector3.UP * 12.0
+ 			a["gone_at"] = float(a["gone_at"]) + delta if not watched(main, v) else 0.0
+ 			if float(a["gone_at"]) > float(conf.get("gone_after", 8.0)) or here.distance_to(p.global_position if p != null else here) > float(conf.get("arrive_from", 300.0)) * 2.0:
+ 				v.queue_free()
+ 				air.erase(peer)
+ 				continue
+ 		else:
+-			var move: Vector3 = p.global_position - (_was_at.get(peer, p.global_position) as Vector3)
++			var move: Vector3 = moving.get(peer, Vector3.ZERO)
+ 			move.y = 0.0
+ 			var back: Vector3 = -move.normalized() if move.length() > 0.01 else (here - p.global_position).normalized()
+ 			back.y = 0.0
+@@ -763,7 +771,7 @@ func _fly_air(main: Node, delta: float) -> void:
+ 		face.y = 0.0
+ 		var basis: Basis = v.global_basis
+ 		if face.length() > 1.0:
+-			var want := Basis.looking_at(face.normalized(), Vector3.UP)
++			var want := Basis.looking_at(face.normalized(), Vector3.UP, true)
+ 			basis = Basis(basis.get_rotation_quaternion().slerp(want.get_rotation_quaternion(), clampf(delta * 1.5, 0.0, 1.0)))
+ 		v.global_transform = Transform3D(basis, here + step)
+ 
+diff --git a/tools/parkedtheft.gd b/tools/parkedtheft.gd
+index 0d25f8084..17e60a831 100644
+--- a/tools/parkedtheft.gd
++++ b/tools/parkedtheft.gd
+@@ -27,10 +27,49 @@ func run(m: Node) -> void:
+ 	_say(res["seen"] >= 1.0, "a pedestrian watching a parked car taken: heat (%s)" % str(res["seen"]))
+ 	_say(res["cop"] >= 2.0, "a police car taken in view: heat at least 2 (%s)" % str(res["cop"]))
+ 	_say(res["own"] == 0.0, "a car the player spawned: no heat (%s)" % str(res["own"]))
++	for kind in ["patrol", "unit", "empty", "foot"]:
++		for blocked in [false, true]:
++			await _view(cops, me, kind, blocked)
+ 	print("PARKEDTHEFT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+ 	get_tree().quit()
+ 
+ 
++func _view(cops: Node, me: Node3D, kind: String, blocked: bool) -> void:
++	var at := Vector3(0, 300, 0)
++	var wall := StaticBody3D.new()
++	var shape := CollisionShape3D.new()
++	var box := BoxShape3D.new()
++	box.size = Vector3(1, 10, 10)
++	shape.shape = box
++	wall.add_child(shape)
++	add_child(wall)
++	wall.global_position = at + Vector3.RIGHT * (6 if blocked else 30)
++	var car: Node = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), at), "transient": true})
++	var observer: Node = main.spawn_entity({"id": "base:pedestrian" if kind == "foot" else "base:police_car", "xform": Transform3D(Basis(), at + Vector3.RIGHT * 12), "transient": true})
++	await get_tree().physics_frame
++	await get_tree().physics_frame
++	me.global_position = at + Vector3.BACK * 2
++	me.velocity = Vector3.ZERO
++	cops.heat.erase(1)
++	cops._crime_at.clear()
++	if kind == "patrol":
++		observer.autopilot = true
++		observer.add_to_group("patrols")
++	elif kind != "foot":
++		cops.units.append({"node": observer, "crew_in": 2 if kind == "unit" else 0})
++	car.request_enter()
++	var heat := float(cops.heat.get(1, 0))
++	_say(car.driver_id == 1 and (heat > 0) == (not blocked and kind != "empty"), "%s wall %s heat %.1f" % [kind, blocked, heat])
++	if kind in ["unit", "empty"]:
++		cops.units.pop_back()
++	cops.heat.erase(1)
++	car.driver_id = 0
++	car.queue_free()
++	wall.queue_free()
++	observer.queue_free()
++	await get_tree().physics_frame
++
++
+ func _take(cops: Node, me: Node3D, id: String, witness: bool, own: bool) -> float:
+ 	for n in get_tree().get_nodes_in_group("npcs"):
+ 		n.queue_free()
+diff --git a/tools/pursuit.gd b/tools/pursuit.gd
+index 045dd7379..397a3f0e1 100644
+--- a/tools/pursuit.gd
++++ b/tools/pursuit.gd
+@@ -33,6 +33,9 @@ var _line: Array = []
+ 
+ func run(m: Node) -> void:
+ 	main = m
++	if "--air-view" in OS.get_cmdline_user_args():
++		await _view_air()
++		return
+ 	cops = Hooks.get_node("base_police")
+ 	for rule in ["base:pedestrians", "base:traffic"]:
+ 		Rules.set_value(rule, 0)
+@@ -292,6 +295,49 @@ func _keep_up() -> void:
+ ## least 20 m above), its searchlight following them; with every ground unit taken away it alone
+ ## keeps them seen; at two it leaves and is gone; back at four another comes; shot down, it is
+ ## wrecked, falls, and no other is sent at once.
++func _view_air() -> void:
++	while not main.in_game or main.local_player() == null:
++		await get_tree().physics_frame
++	cops = Hooks.get_node("base_police")
++	me = main.local_player()
++	if multiplayer.is_server():
++		while main.players.get_child_count() < 2:
++			await get_tree().physics_frame
++		await _wait(2)
++		for frame in 1100:
++			cops.heat[1] = float(cops.response.level_at[3]) + 0.5
++			cops._last_crime[1] = cops._now()
++			main.combat.heal(1)
++			_clear()
++			await get_tree().physics_frame
++		print("AIRVIEW host done")
++		get_tree().quit()
++		return
++	var samples := 0
++	for frame in 1400:
++		await get_tree().physics_frame
++		var host: Node3D = main.players.get_node_or_null("1")
++		if host == null:
++			continue
++		for craft in get_tree().get_nodes_in_group("vehicles"):
++			if craft.def_id != cops.response.air.vehicle or not craft.autopilot:
++				continue
++			var offset: Vector3 = host.global_position - craft.global_position
++			offset.y = 0
++			var nose: float = craft.global_basis.z.dot(offset.normalized())
++			var error: float = craft.searchlight_at.distance_to(host.global_position)
++			if frame % 120 == 0:
++				print("AIRVIEW range %.2f nose %.2f beam error %.2f" % [offset.length(), nose, error])
++			if absf(offset.length() - 25.0) < 2 and nose > 0.95 and error < 1.0:
++				samples += 1
++			if samples == 20:
++				print("AIRVIEW guest: PASS range %.2f nose %.2f beam error %.2f" % [offset.length(), nose, error])
++				get_tree().quit()
++				return
++	print("AIRVIEW guest: FAIL")
++	get_tree().quit(1)
++
++
+ func _air() -> void:
+ 	_clear()
+ 	cops.heat.clear()
+@@ -329,6 +375,27 @@ func _air() -> void:
+ 		seen_all = seen_all and cops.sees(me, 1)
+ 		await get_tree().physics_frame
+ 	_say(seen_all, "with no unit on the ground, the helicopter alone keeps the player seen for 3 s")
++	# Same host motion as the road test, with a right-angle turn and a stop.
++	var origin := me.global_position + Vector3.UP * 80
++	for direction: Vector3 in [Vector3.RIGHT, Vector3.BACK, Vector3.ZERO]:
++		for frame in 300:
++			origin += direction * 0.2
++			me.global_position = origin
++			me.velocity = Vector3.ZERO
++			cops.heat[1] = four
++			cops._last_crime[1] = cops._now()
++			_clear()
++			await get_tree().physics_frame
++		var offset := heli.global_position - me.global_position
++		offset.y = 0
++		var nose := heli.global_basis.z.dot(-offset.normalized())
++		var behind := float(cops.response.air.behind)
++		var axis := direction if direction != Vector3.ZERO else Vector3.BACK
++		_say((offset + axis * behind).length() < 2 and nose > 0.95 and heli.searchlight_aim_point().distance_to(me.global_position) < 0.1,
++			"direction %s offset %s nose dot %.3f beam %s" % [direction, offset, nose, heli.searchlight_aim_point()])
++	me.teleport(main.ground(origin) + Vector3.UP)
++	var departing := heli.global_position
++	var forward := heli.global_basis.z
+ 	# Down to two: it leaves, and is taken away.
+ 	var level_two := float(level_at[1]) + 0.2
+ 	t0 = _now()
+@@ -337,6 +404,9 @@ func _air() -> void:
+ 		cops._last_crime[1] = cops._now()
+ 		_clear()
+ 		await get_tree().physics_frame
++		if forward != Vector3.ZERO and is_instance_valid(heli) and _now() - t0 > 1:
++			_say((heli.global_position - departing).dot(forward) > 0, "leaves nose first")
++			forward = Vector3.ZERO
+ 	_say(not cops.air.has(1) and not is_instance_valid(heli), "at two it flew off and was taken away (after %.1f s)" % (_now() - t0))
+ 	# Back to four: another comes; shot down, it falls, and none is sent at once.
+ 	t0 = _now()
+@@ -362,6 +432,31 @@ func _air() -> void:
+ 	var fell: float = high - heli.global_position.y if is_instance_valid(heli) else 0.0
+ 	_say(is_instance_valid(heli) and heli.wrecked and fell > 3.0 and not cops.air.has(1) and int(cops.stats.get("air_downed", 0)) >= 1,
+ 		"shot down, it was wrecked and fell %.1f m in 4 s, and no other was sent at once (downed %d)" % [fell, int(cops.stats.get("air_downed", 0))])
++	for part in ["rotor", "tail_rotor", "flood"]:
++		cops._air_next.erase(1)
++		cops._air_step(main, 1, me, 4)
++		var craft: Node = cops.air[1].node
++		craft.rotor_spin = 1.0
++		if part == "flood":
++			craft.flooded = true
++		else:
++			craft.hurt(180, 1, {"part": part})
++			_say(craft.has_lost(part) and craft.health > 0, "%s severed, hull %.1f" % [part, craft.health])
++		cops._air_step(main, 1, me, 4)
++		var delay := float(cops._air_next.get(1, 0)) - float(cops._now())
++		_say(not craft.freeze and not craft.autopilot and craft.searchlight_follow == null and not cops.air.has(1) and absf(delay - float(cops.response.air.again_after)) < 0.2,
++			"%s release frozen %s pilot %s replacement %.1f s" % [part, craft.freeze, craft.autopilot, delay])
++		if part != "flood":
++			var ordinary: Node = main.spawn_entity({"id": craft.def_id, "xform": Transform3D(Basis(), craft.global_position + Vector3.RIGHT * 30), "transient": true})
++			ordinary.rotor_spin = 1.0
++			ordinary.hurt(180, 1, {"part": part})
++			for frame in 20:
++				await get_tree().physics_frame
++			_say(ordinary.has_lost(part) and (craft.linear_velocity.y < 0 and ordinary.linear_velocity.y < 0 if part == "rotor" else absf(craft.angular_velocity.y) > 0.1 and absf(ordinary.angular_velocity.y) > 0.1),
++				"%s pursuit/ordinary vertical %.2f/%.2f yaw %.2f/%.2f" % [part, craft.linear_velocity.y, ordinary.linear_velocity.y, craft.angular_velocity.y, ordinary.angular_velocity.y])
++			ordinary.queue_free()
++		craft.queue_free()
++		cops.air.erase(1)
+ 	cops.heat.clear()
+ 	_clear()
+ 
