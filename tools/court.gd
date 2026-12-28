@@ -17,6 +17,8 @@ extends Node
 ##   C7 left alone, it closes by itself after shows_for;
 ##   C8 at rung seven there is no trial.                             (=seven)
 ##   C9 a police car theft has its own line on the sentencing table, and costs more months than an ordinary car.
+## With a guest, before the guest is charged:
+##   K2 (host) a car taken with another player riding in it is a theft that was seen.   (=riders)
 ## (K1 FAILs with =others.) Ends with COURT: PASS or FAIL (host), COURT guest: PASS or FAIL (guest).
 
 var main: Node
@@ -68,6 +70,7 @@ func _host() -> void:
 	if guest != null:
 		var gid := int(guest.peer_id)
 		await _wait(4.0)
+		await _rider_saw(gid)
 		_charge(gid, ["Murder", "Murder", "Vehicle theft"])
 		await _hold(gid, float(steps[2]) + 0.5, 3.0)
 		print("COURT guest %d sheet %s, rung %d" % [gid, cops.ledger.get(gid, {}), cops.level_of(gid)])
@@ -139,6 +142,41 @@ func _host() -> void:
 
 
 ## The crime file for one event.
+## K2: the police's own witness test (not_a_crime) is asked about a car the host's player has taken, twice
+## in the same instant: with the guest's number in one of the car's passenger seats, and with the seats
+## empty. Nobody else may have seen for the asking: the distance the police and people see a crime from is
+## 0 while it is asked, and the traffic and the people are off for this check. With the rider it must be
+## seen (""), without it unseen. The car is a parked one made for this, and nobody is put into it: the
+## test reads the car's seats and who is at the wheel, and both are put back as they were before a step passes.
+func _rider_saw(gid: int) -> void:
+	var theft := _crime_of("vehicle_stolen")
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), me.global_position + Vector3(0, 0.3, -6)), "transient": true})
+	await _wait(1.0)
+	if theft.is_empty() or not is_instance_valid(car) or car.riders.is_empty():
+		_say(false, "K2 the theft's crime file (%s) and a parked car with a passenger seat (%s)" % [not theft.is_empty(), is_instance_valid(car)])
+		return
+	var info := {"vehicle": car, "by": 1}
+	var kept_riders: PackedInt32Array = car.riders
+	var kept_driver: int = car.driver_id
+	var kept_within = cops.response.get("seen_within")
+	cops.response["seen_within"] = 0.0
+	car.driver_id = 1
+	var seats := PackedInt32Array(kept_riders)
+	seats[0] = gid
+	car.riders = seats
+	var with_rider: String = cops.not_a_crime(info, theft)
+	car.riders = kept_riders
+	var alone: String = cops.not_a_crime(info, theft)
+	car.driver_id = kept_driver
+	if kept_within == null:
+		cops.response.erase("seen_within")
+	else:
+		cops.response["seen_within"] = kept_within
+	_say(with_rider == "" and alone.begins_with("unseen"), "K2 a car taken with player %d riding in it was seen ('%s'), and with nobody in it and nobody near it was not ('%s')" % [gid, with_rider, alone])
+	car.queue_free()
+	await _wait(0.5)
+
+
 func _crime_of(event: String) -> Dictionary:
 	for n in crimes:
 		if str(crimes[n].get("event", "")) == event:

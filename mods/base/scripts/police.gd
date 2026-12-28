@@ -244,7 +244,8 @@ var _court_lines: Array = []         # [Label, the time it shows]
 var _court_shut_at := 0
 var _court_keys_at := 0
 # Made faults (tools/court.gd): --court-break=count (nothing counted), =forget (the sheet read after _forget:
-# empty), =seven (a trial at every rung), =key (a key or button leaves it open), =others (everybody's trial shown).
+# empty), =seven (a trial at every rung), =key (a key or button leaves it open), =others (everybody's trial shown),
+# =riders (a player riding in a car that is taken is not asked what they saw).
 var break_court := ""
 # Made faults (tools/rungseven.gd, item 484): --rungseven-break=arrest (a hold still builds at the top rung),
 # =cool (the heat still falls out of sight there).
@@ -432,6 +433,12 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var doer: Node3D = main.players.get_node_or_null(str(by)) if main != null and main.get("players") != null else null
 	if doer == null:
 		return "no doer"
+	# A car taken with another player riding in it: that player saw. (The test above for another player at
+	# the wheel never says so of a theft: when the theft is told, the thief is the one at the wheel.)
+	if crime.get("event", "") == "vehicle_stolen" and thing != null and thing.get("riders") is PackedInt32Array and break_court != "riders":
+		for peer in thing.riders:
+			if peer > 0 and peer != by and main.players.has_node(str(peer)):
+				return ""
 	var within := float(response.get("seen_within", 25.0)) * _seen_share()
 	var at: Vector3 = doer.global_position
 	for u in units:
