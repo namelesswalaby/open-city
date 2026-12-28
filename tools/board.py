@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The crew's job board: tickets in a private repository, handed on without waking a model. No Godot.
 
-    python3 tools/board.py status | add | approve | next | claim | report | verify | land | dispatch    (-h after any)
+    python3 tools/board.py status | checkin | add | approve | next | claim | report | verify | land | dispatch    (-h after any)
 
 A ticket is tickets/<id>.json in the board's own clone, .test/board_git, and every change is one commit pushed there;
 of two at once the slower is refused and run again. A ticket goes parked, approved, in_progress, ready_for_verify,
@@ -20,6 +20,7 @@ Its check: tools/board_test.py. What is trusted and not proved: who a post says 
 approve asks at has a person at it (a program that made a false one could answer), and that --word is what walaby said.
 """
 import argparse
+import datetime
 import functools
 import hashlib
 import json
@@ -34,7 +35,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOARD = os.path.join(ROOT, ".test", "board_git")
 POSTS = ("scott", "sulu", "uhura", "spock")
-RUNNERS = ("claude", "gemini", "codex", "script")
+FLEET = ("scott", "sulu", "uhura", "spock", "codex", "gemini", "agy")
+MACHINES = ("sherry", "paul", "mark")
+POST_STATES = ("working", "idle", "waiting", "blocked")
+DEFAULT_MACHINE = {"scott": "sherry", "sulu": "paul", "uhura": "mark", "spock": "sherry", "codex": "sherry", "gemini": "sherry", "agy": "sherry"}
+RUNNERS = ("claude", "gemini", "codex", "agy", "script")
 STATUSES = ("parked", "approved", "in_progress", "ready_for_verify", "verified", "landed", "blocked")
 ACTIVE = ("in_progress", "ready_for_verify", "verified")
 READERS = {}
@@ -49,7 +54,7 @@ FORBIDDEN_CONTENT = (
     "tools/hooks", ".claude", "tools/board.py", "tools/board_test.py",
 )
 GATES = ("CLAUDE.md", "tools/hooks", "tools/prepush_checks.py", "tools/verdicts.py", "tools/check_makers_clean.py", "tools/check_models_built.py")
-LANES = ("codex", "gemini")                  # (one account each, so one run each; claude has a chat on every machine)
+LANES = ("codex", "gemini", "agy")           # (separate quota pools; never silently mix gemini CLI and agy)
 CODEX = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"      # (where the ChatGPT program keeps it on a Mac)
 
 
@@ -153,13 +158,13 @@ def reaches_gd(pattern):
 
 
 def runner_fence(t):
-    if t["runner"] not in ("codex", "gemini"):
+    if t["runner"] not in LANES:
         return
     for p in t["owned_paths"]:
         for f in FORBIDDEN_CONTENT:
             need(not meet(p, f), "%s cannot own %s (touches %s)" % (t["runner"], p, f))
-        if t["runner"] == "gemini" and reaches_gd(p):
-            need(re.match(r"tools/check_[^/]+\.gd\Z", p.lower()), "gemini cannot own GDScript %s (only tools/check_*.gd)" % p)
+        if t["runner"] in ("gemini", "agy") and reaches_gd(p):
+            need(re.match(r"tools/check_[^/]+\.gd\Z", p.lower()), "%s cannot own GDScript %s (only tools/check_*.gd)" % (t["runner"], p))
 
 
 def sound(t):
@@ -225,7 +230,57 @@ def push_board():
     return git(BOARD, "push", "-q", "origin", "HEAD:refs/heads/main", ask=True) is not None
 
 
-def save_many(items, what):
+def now_utc():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def age_text(iso):
+    try:
+        dt = datetime.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+        secs = max(0, int((datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds()))
+    except (ValueError, TypeError):
+        return "?"
+    if secs < 60:
+        return "now"
+    if secs < 3600:
+        return "%dm ago" % (secs // 60)
+    if secs < 86400:
+        return "%dh ago" % (secs // 3600)
+    return "%dd ago" % (secs // 86400)
+
+
+def posts():
+    folder = os.path.join(BOARD, "posts")
+    out = {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if name.endswith(".json"):
+            try:
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    p = json.load(f)
+                need(p["who"] in FLEET and p["who"] + ".json" == name, "posts/%s: bad post name" % name)
+            except (ValueError, KeyError, TypeError) as e:
+                raise Refused("posts/%s cannot be read: %r" % (name, e))
+            out[p["who"]] = p
+    return out
+
+
+def write_post_file(who, state, doing, machine="", branch="", ticket=""):
+    need(who in FLEET, "no such post: %s" % who)
+    need(state in POST_STATES, "no such state: %s" % state)
+    doing = " ".join(doing.split())
+    need(doing, "say what the post is doing")
+    mach = machine or DEFAULT_MACHINE[who]
+    need(mach in MACHINES, "no such machine: %s" % mach)
+    rec = {"who": who, "machine": mach, "state": state, "doing": doing,
+           "branch": branch, "ticket": ticket, "updated_utc": now_utc()}
+    path = os.path.join(BOARD, "posts", who + ".json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+    return "posts/" + who + ".json", rec
+
+
+def save_many(items, what, post_note=None):
     before = rev(BOARD, "HEAD")
     paths = []
     for t in items:
@@ -234,9 +289,15 @@ def save_many(items, what):
         with open(path, "w", encoding="utf-8") as f:
             f.write(json.dumps(t, indent=2, sort_keys=True) + "\n")
         paths.append("tickets/" + t["id"] + ".json")
-    git(BOARD, "add", "tickets")
+    if post_note:
+        rel, _rec = write_post_file(*post_note)
+        paths.append(rel)
+    git(BOARD, "add", "--", *paths)
     who = ["-c", "user.name=" + git(ROOT, "config", "user.name"), "-c", "user.email=" + git(ROOT, "config", "user.email")]
-    label = items[0]["id"] if len(items) == 1 else "%d tickets (%s)" % (len(items), ", ".join(t["id"] for t in items[:4]))
+    if items:
+        label = items[0]["id"] if len(items) == 1 else "%d tickets (%s)" % (len(items), ", ".join(t["id"] for t in items[:4]))
+    else:
+        label = post_note[0]
     git(BOARD, *(who + ["commit", "-q", "-m", "%s: %s" % (label, what)]))
     if not push_board():                     # (only the commit just made here is taken back)
         if before:
@@ -247,10 +308,12 @@ def save_many(items, what):
         raise Refused("the board did not take it (somebody wrote first, or no connection): run it again")
     for t in items:
         say("%s: %s" % (t["id"], what))
+    if not items and post_note:
+        say("%s (%s): %s - %s" % (post_note[0], post_note[3] or DEFAULT_MACHINE[post_note[0]], post_note[1], post_note[2]))
 
 
-def save(t, what):
-    save_many([t], what)
+def save(t, what, post_note=None):
+    save_many([t], what, post_note=post_note)
 
 
 def ask(question):
@@ -297,8 +360,24 @@ def on_main(sha):
 def do_status(_a):
     version = re.search(r'config/version="([^"]*)"', git(ROOT, "show", "origin/main:project.godot"))
     say("origin/main %s, version %s\n" % (git(ROOT, "rev-parse", "origin/main")[:9], version.group(1) if version else "unknown"))
+    crew = posts()
+    if crew:
+        say("CREW")
+        for who in FLEET:
+            if who in crew:
+                p = crew[who]
+                ref = (" [%s]" % (p["branch"] or p["ticket"])) if (p["branch"] or p["ticket"]) else ""
+                print(shown("%-6s (%-6s) %-7s %-7s %s%s" % (p["who"], p["machine"], p["state"], age_text(p["updated_utc"]), p["doing"], ref)))
+        print("")
     for t in tickets().values():
         print(shown("%-17s %-6s %s: %s%s" % (t["status"], t["post"], t["id"], t["title"], " (%d stalls)" % t["stalls"] if t["stalls"] else "")))
+
+
+def do_checkin(a):
+    doing = " ".join(a.doing.split())
+    need(doing, "say what %s is doing" % a.who)
+    save_many([], "checkin (%s): %s" % (a.state, doing[:60]),
+              post_note=(a.who, a.state, doing, a.machine, a.branch, a.ticket))
 
 
 def do_add(a):
@@ -441,7 +520,7 @@ def do_claim(a):
     need(t["status"] == "approved", "%s is %s, not approved" % (a.id, t["status"]))
     may_start(t)
     t["status"] = "in_progress"
-    save(t, "claimed by " + a.who)
+    save(t, "claimed by " + a.who, post_note=(a.who, "working", "working on %s: %s" % (t["id"], t["title"]), "", t["branch"], t["id"]))
 
 
 def do_report(a):
@@ -450,17 +529,20 @@ def do_report(a):
     need(t["status"] == "in_progress", "%s is %s" % (a.id, t["status"]))
     t["result"] = a.result
     if a.stall:
-        stalled(t)
+        stalled(t, actor=a.who)
         return
     need(git(ROOT, "rev-parse", "--verify", "-q", "refs/remotes/origin/" + t["branch"], ask=True), "%s is not on origin" % t["branch"])
     t["status"] = "ready_for_verify"
-    save(t, "ready to be verified")
+    save(t, "ready to be verified", post_note=(a.who, "idle", "handed in %s" % t["id"], "", t["branch"], t["id"]))
 
 
-def stalled(t):
+def stalled(t, actor=""):
     t["stalls"] += 1
     t["status"] = "blocked" if t["stalls"] >= 2 else "in_progress"
-    save(t, "stall %d%s" % (t["stalls"], ", blocked" if t["stalls"] >= 2 else ""))
+    who = actor or (t["runner"] if t["runner"] in LANES else t["post"])
+    state = "blocked" if t["stalls"] >= 2 else "waiting"
+    save(t, "stall %d%s" % (t["stalls"], ", blocked" if t["stalls"] >= 2 else ""),
+         post_note=(who, state, "stall %d on %s: %s" % (t["stalls"], t["id"], (t["result"] or "stalled")[:80]), "", t["branch"], t["id"]))
 
 
 def failure(text):
@@ -560,7 +642,9 @@ def runner_line(t):
         return (["codex", "exec", "--ignore-user-config", "--no-subagents", "--sandbox", "workspace-write"]
                 + (["-m", t["model"]] if t["model"] else []) + (["--effort", t["effort"]] if t["effort"] else []) + ["-"]), lane, lane
     if t["runner"] == "gemini":
-        # (standalone gemini CLI is retired for personal accounts; agy --print runs one fresh sandboxed turn)
+        return (["gemini", "-p", "", "--approval-mode", "auto_edit"]
+                + (["-m", t["model"]] if t["model"] else [])), lane, lane
+    if t["runner"] == "agy":
         return (["agy", "--mode", "accept-edits", "--sandbox", "--disable-slash-commands"]
                 + (["--model", t["model"]] if t["model"] else [])
                 + (["--effort", t["effort"]] if t["effort"] else [])
@@ -669,12 +753,12 @@ def do_dispatch(a):
     need(t["status"] == "approved" or a.retry, "%s is in progress already: somebody may be running it. --retry starts it again" % t["id"])
     may_start(t)
     runner_fence(t)
-    need_lane = t["runner"] in ("codex", "gemini") or bool(a.in_dir)
+    need_lane = t["runner"] in LANES or bool(a.in_dir)
     lane_target = os.path.abspath(a.in_dir) if a.in_dir else (os.path.join(ROOT, ".test", "lane_" + t["runner"]) if need_lane else ROOT)
     if need_lane:
         need(os.path.realpath(lane_target) != os.path.realpath(ROOT), "dispatch refuses the project's main folder: use --in <folder>")
     line, stdin_text, order = runner_line(t)
-    preview = line[:-1] + ["<order>"] if t["runner"] == "gemini" else line
+    preview = line[:-1] + ["<order>"] if t["runner"] == "agy" else line
     print(shown("%s would run%s: %s" % (t["id"], (" in %s" % lane_target) if need_lane else "", " ".join(shlex.quote(p) for p in preview))))
     for part in order.split("\n"):
         print(shown("    | " + part))
@@ -686,12 +770,15 @@ def do_dispatch(a):
     if t["status"] == "in_progress":
         need(ask("To start it again, type its id:") == t["id"], "%s is not started" % t["id"])
     run_cwd = prepare_lane(t, lane_target) if need_lane else ROOT
+    lane_who = t["runner"] if t["runner"] in LANES else a.post
     if t["status"] == "approved":
         t["status"] = "in_progress"
-        save(t, "claimed by %s, dispatched" % a.post)
+        save(t, "claimed by %s, dispatched" % a.post,
+             post_note=(lane_who, "working", "running %s: %s" % (t["id"], t["title"]), "", t["branch"], t["id"]))
     else:                                    # (written before the run: of two at once the board takes one)
         t["dispatch_run"] += 1
-        save(t, "dispatched again, retry %d" % t["dispatch_run"])
+        save(t, "dispatched again, retry %d" % t["dispatch_run"],
+             post_note=(lane_who, "working", "retry %d on %s: %s" % (t["dispatch_run"], t["id"], t["title"]), "", t["branch"], t["id"]))
     before = (t["status"], t["stalls"], t["result"])
     try:
         code = run_once([program] + line[1:], stdin_text, a.minutes * 60, cwd=run_cwd)
@@ -710,10 +797,11 @@ def do_dispatch(a):
             return
     if (t["status"], t["stalls"], t["result"]) != before:
         return                               # (it reported for itself)
-    if t["runner"] in ("codex", "gemini") and code == 0 and need_lane and touched:
+    if t["runner"] in LANES and code == 0 and need_lane and touched:
         t["result"] = "%s finished cleanly (%d file(s) inside fence in %s; post pushes and reports)" % (
             t["runner"], len(touched), os.path.basename(run_cwd))
-        save(t, "finished cleanly in lane, awaiting post push/report")
+        save(t, "finished cleanly in lane, awaiting post push/report",
+             post_note=(lane_who, "idle", "finished %s (%d file(s) inside fence)" % (t["id"], len(touched)), "", t["branch"], t["id"]))
         return
     t["result"] = "%s ended without a report: %s" % (t["runner"], how)
     if t["runner"] == "script" and code == 0:
@@ -730,7 +818,13 @@ def do_dispatch(a):
 def main(argv):
     p = argparse.ArgumentParser(prog="tools/board.py", description="The crew's job board.")
     sub = p.add_subparsers(dest="cmd")
-    c = {n: sub.add_parser(n) for n in ("status", "add", "approve", "next", "claim", "report", "verify", "land", "dispatch")}
+    c = {n: sub.add_parser(n) for n in ("status", "checkin", "add", "approve", "next", "claim", "report", "verify", "land", "dispatch")}
+    c["checkin"].add_argument("--as", dest="who", choices=FLEET, required=True)
+    c["checkin"].add_argument("--doing", required=True, help="one short line of what this post is doing now")
+    c["checkin"].add_argument("--machine", choices=MACHINES, default="", help="sherry, paul, or mark (default by post)")
+    c["checkin"].add_argument("--state", choices=POST_STATES, default="working")
+    c["checkin"].add_argument("--branch", default="")
+    c["checkin"].add_argument("--ticket", default="")
     for n in ("add", "claim", "report", "verify", "land"):
         c[n].add_argument("id")
     c["approve"].add_argument("ids", nargs="*")

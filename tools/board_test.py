@@ -411,12 +411,20 @@ def tests(board):
           and "Ticket cdx-ok" in cdx_stdin and "Ticket cdx-ok" in cdx_ord,
           "codex command line uses workspace-write, model when set, and stdin", str(cdx_line))
     gem_line, gem_stdin, gem_ord = board.runner_line(ticket("gem-chk"))
-    check(gem_line[:5] == ["agy", "--mode", "accept-edits", "--sandbox", "--disable-slash-commands"]
-          and gem_line[5] == "--print" and "Ticket gem-chk" in gem_line[6] and gem_stdin == ""
-          and "--model" not in gem_line[:6],
-          "gemini command line uses sandboxed agy --print with accept-edits and no --model when unset", str(gem_line[:6]))
-    check(all("push nothing" in o and "board.py report" not in o for o in (cdx_ord, gem_ord)), "a lane is not told to push or report, which its sandbox stops")
-    for ln in (cdx_line, gem_line[:6]):
+    check(gem_line == ["gemini", "-p", "", "--approval-mode", "auto_edit"]
+          and "Ticket gem-chk" in gem_stdin and "Ticket gem-chk" in gem_ord
+          and "agy" not in " ".join(gem_line).lower(),
+          "gemini command line stays strictly gemini CLI (never silently agy)", str(gem_line))
+    yes("add", "agy-ok", "--title", "agy explicit", "--spec", "s", "--done", "d", "--post", "spock",
+        "--runner", "agy", "--branch", "feat/agy-ok", "--check-cmd", "c", "--owned-paths", "docs/agy_demo.md")
+    approve("agy-ok")
+    agy_line, agy_stdin, agy_ord = board.runner_line(ticket("agy-ok"))
+    check(agy_line[:5] == ["agy", "--mode", "accept-edits", "--sandbox", "--disable-slash-commands"]
+          and agy_line[5] == "--print" and "Ticket agy-ok" in agy_line[6] and agy_stdin == ""
+          and "--model" not in agy_line[:6],
+          "agy runner is separate from gemini and uses sandboxed agy --print", str(agy_line[:6]))
+    check(all("push nothing" in o and "board.py report" not in o for o in (cdx_ord, gem_ord, agy_ord)), "a lane is not told to push or report, which its sandbox stops")
+    for ln in (cdx_line, gem_line, agy_line[:6]):
         joined = " ".join(ln).lower()
         check(not any(w in joined for w in ("yolo", "danger", "bypass", "full-access", "skip-permissions")),
               "no unsafe bypass flags", joined)
@@ -435,11 +443,11 @@ def tests(board):
     no("dispatch --in pointing to project main folder", "main folder",
        "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--in", GAME, "--dry-run")
     board.ask = real_ask
-    # Stand-in codex & agy programs in an isolated --in checkout (never real binaries)
+    # Stand-in codex & gemini programs in an isolated --in checkout (never real binaries)
     fake_bin = os.path.join(WORK, "fake_bin")
     os.makedirs(fake_bin, exist_ok=True)
     record_file = os.path.join(WORK, "fake_record.json")
-    for prog, touch_rel in (("codex", "docs/cdx_demo.md"), ("agy", "core/stray_by_gemini.gd")):
+    for prog, touch_rel in (("codex", "docs/cdx_demo.md"), ("gemini", "core/stray_by_gemini.gd")):
         script_path = os.path.join(fake_bin, prog)
         with open(script_path, "w") as f:
             f.write("#!%s\nimport json, os, sys\n" % sys.executable
@@ -453,7 +461,7 @@ def tests(board):
         os.chmod(script_path, 0o755)
     cdx_lane = os.path.join(WORK, "lane_cdx")
     gem_lane = os.path.join(WORK, "lane_gem")
-    board.find_program = lambda name: os.path.join(fake_bin, name) if name in ("codex", "agy") else real_find(name)
+    board.find_program = lambda name: os.path.join(fake_bin, name) if name in ("codex", "gemini") else real_find(name)
     yes("dispatch", "--post", "spock", "--ticket", "cdx-ok", "--in", cdx_lane)
     rec = json.load(open(record_file))
     check(os.path.realpath(rec["cwd"]) == os.path.realpath(cdx_lane)
@@ -655,6 +663,26 @@ def tests(board):
           "verify --back returns ticket to approved with feedback and intact approval digest", str(t_back))
     said_back = yes("dispatch", "--post", "spock", "--ticket", "cdx-one", "--dry-run")
     check("fix the missing header" in said_back, "next dispatch order includes review feedback", said_back)
+
+    # --- Fleet checkin & unified cross-machine status (Sherry, Paul, Mark, Codex, Gemini)
+    no("checkin with empty --doing", "doing", "checkin", "--as", "sulu", "--doing", "   ")
+    yes("checkin", "--as", "sulu", "--doing", "D3D12 check on oxgate sightlines", "--branch", "port/oxgate-sightlines-and-drives")
+    yes("checkin", "--as", "uhura", "--doing", "Fixing 5 bridge faults", "--branch", "mark/bridge-guest-peds")
+    yes("checkin", "--as", "scott", "--doing", "Verifying river boats", "--state", "working")
+    yes("checkin", "--as", "codex", "--doing", "Building army utility vehicle", "--ticket", "fob-utility-vehicle-1")
+    yes("checkin", "--as", "gemini", "--doing", "Building FOB perimeter kit", "--ticket", "fob-perimeter-kit-1")
+    board.push_board = lambda: False
+    no("checkin rollback on push conflict", "again", "checkin", "--as", "sulu", "--doing", "should not stick")
+    board.push_board = real_push
+    said_fleet = yes("status")
+    check("CREW" in said_fleet
+          and "sulu   (paul  )" in said_fleet and "D3D12 check on oxgate sightlines" in said_fleet
+          and "uhura  (mark  )" in said_fleet and "Fixing 5 bridge faults" in said_fleet
+          and "scott  (sherry)" in said_fleet and "Verifying river boats" in said_fleet
+          and "codex  (sherry)" in said_fleet and "fob-utility-vehicle-1" in said_fleet
+          and "gemini (sherry)" in said_fleet and "fob-perimeter-kit-1" in said_fleet
+          and "should not stick" not in said_fleet,
+          "status shows live fleet across all three machines and lanes, with rollback intact", said_fleet)
 
 
 def _writable(func, path, _why):
