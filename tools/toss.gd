@@ -73,7 +73,8 @@ func _arg(key: String) -> String:
 
 
 ## The guest joins late: it holds until the host says its stones lie (a file under .test/), so that it joins a game
-## with stones already on the ground. The host takes the old file away before the guest is started.
+## with stones already on the ground. A file left from an earlier run is not believed (a host slow to start may not
+## have taken it away yet): it must have been written since this guest started, and the host removes it once used.
 func _flag() -> String:
 	return ProjectSettings.globalize_path("res://.test/toss_laid_%s" % _arg("--port"))
 
@@ -84,7 +85,8 @@ func _wait_for_stones() -> void:
 		DirAccess.remove_absolute(_flag())
 		return
 	var t := 0
-	while not FileAccess.file_exists(_flag()) and t < 6000:
+	var began := int(Time.get_unix_time_from_system()) - 10
+	while (not FileAccess.file_exists(_flag()) or FileAccess.get_modified_time(_flag()) < began) and t < 6000:
 		OS.delay_msec(100)
 		t += 1
 
@@ -314,6 +316,7 @@ func _late_guest() -> void:
 		_say(false, "G0 no guest joined")
 		return
 	guest = int(multiplayer.get_peers()[0])
+	DirAccess.remove_absolute(_flag())
 	await _wait(3.0)
 	var theirs = await _ask("lying", [], 60.0)
 	var same := 0
