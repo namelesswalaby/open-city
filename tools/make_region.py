@@ -1096,7 +1096,10 @@ COUNTRY_RULES = {
         {"kind": "hedge", "seed": 9, "thing": "base:dry_wall", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],
          "gate": {"thing": "base:dry_wall_gateposts", "chance": 0.4}, "holes": 0.04,
          "where": {"ways": [2, 2], "water": [0.5, 0.5], "height": [22, 26, 1000, 1000]},
-         "within": [{"squares": OXGATE_COUNTRY, "share": 0.0}]},      # (no dry-stone walls on the prairie: the entry above fences it)
+         "within": [{"squares": OXGATE_COUNTRY, "share": 0.0},      # (no dry-stone walls on the prairie: the entry above fences it)
+                    # the west end of Main Street's bridge: Main is a country road there that wears a main street's pavements, and a wall 2 m off its
+                    # lanes stood across the north footway. 10 m off them in this square alone (tools/oxgate_gorge.gd G27).
+                    {"squares": [[-84, 79, -84, 79]], "where": {"ways": [10, 10], "water": [0.5, 0.5], "height": [22, 26, 1000, 1000]}}]},
 
         {"kind": "tree", "seed": 11, "count": 60, "area": [-50, -50, 50, 50], "gap": 4.5, "height": [7, 13], "models": TREES,
          "where": {"patch": "wood", "height": [3, 5, 45, 55], "ways": [6, 15], "water": [0.5, 1.5]}},
