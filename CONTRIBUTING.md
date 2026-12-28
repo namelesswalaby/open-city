@@ -558,3 +558,4 @@ backlog. Things a newcomer will meet early:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
 - `tools/make_oxgate_market.py`: Oxgate's library, Market Road and the shops round them, six squares; `OXGATE_MARKET: PASS`. Saved, not landed, not run on today's main.
+- `tools/oxgate_works_west_routes.json`: the walks checked over the works west of Mill Street. Saved, not landed.
