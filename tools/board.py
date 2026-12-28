@@ -49,7 +49,8 @@ FORBIDDEN_CONTENT = (
     "tools/hooks", ".claude", "tools/board.py", "tools/board_test.py",
 )
 GATES = ("CLAUDE.md", "tools/hooks", "tools/prepush_checks.py", "tools/verdicts.py", "tools/check_makers_clean.py", "tools/check_models_built.py")
-LANES = ("codex", "gemini")                  # (one account each, so one run each; claude has a chat on every machine)
+LANES = {"codex": 3, "gemini": 1}            # how many may build at once, each in a folder of its own (walaby, 2026-12-27: "work codex
+                                             # like its going to get reset again tomorrow"). claude has a chat on every machine
 CODEX = "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"      # (where the ChatGPT program keeps it on a Mac)
 
 
@@ -277,13 +278,13 @@ def may_start(t):
     for d in t["depends_on"]:
         sha = all_of.get(d, {}).get("landed_sha")
         need(sha and on_main(sha), "%s waits for %s, which is not on origin/main" % (t["id"], d))
+    busy = [o["id"] for o in all_of.values() if o["id"] != t["id"] and o["runner"] == t["runner"] and o["status"] == "in_progress"]
+    need(len(busy) < LANES.get(t["runner"], len(busy) + 1), "%s runner already has %d active job(s): %s" % (t["runner"], len(busy), ", ".join(busy)))
     for o in all_of.values():
         if o["id"] != t["id"] and o["status"] in ACTIVE:
             # (codex and gemini work in lanes of their own, so one post may have both under way)
-            apart = o["runner"] != t["runner"] and (o["runner"] in LANES or t["runner"] in LANES)
+            apart = o["runner"] in LANES or t["runner"] in LANES
             need(o["post"] != t["post"] or o["status"] != "in_progress" or apart, "%s already has an active job: %s" % (t["post"], o["id"]))
-            if t["runner"] in LANES and o["runner"] == t["runner"] and o["status"] == "in_progress":
-                raise Refused("%s runner already has an active job: %s" % (t["runner"], o["id"]))
             both = [(p, q) for p in t["owned_paths"] for q in o["owned_paths"] if meet(p, q)]
             need(not both, "overlap with %s, which is active: %s" % (o["id"], ", ".join("%s and %s" % b for b in both[:4])))
 
@@ -685,6 +686,11 @@ def do_dispatch(a):
     # One approval = one start: only --retry on an in_progress ticket asks at the keyboard again.
     if t["status"] == "in_progress":
         need(ask("To start it again, type its id:") == t["id"], "%s is not started" % t["id"])
+    if need_lane:
+        lane = os.path.relpath(os.path.realpath(lane_target), os.path.realpath(ROOT)).replace(os.sep, "/")
+        there = [o["id"] for o in tickets().values() if o["id"] != t["id"] and o["status"] == "in_progress" and o.get("lane") == lane]
+        need(not there, "%s works in that folder: give this one its own with --in" % ", ".join(there))
+        t["lane"] = lane
     run_cwd = prepare_lane(t, lane_target) if need_lane else ROOT
     if t["status"] == "approved":
         t["status"] = "in_progress"

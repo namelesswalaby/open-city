@@ -683,6 +683,10 @@ Named here first, so that a ticket's branch need not touch this page (its files 
 - `fob-utility-vehicle-1`: `army_utility.gd`, `army_utility.tscn`
 - `fob-perimeter-kit-1`: `check_fob_perimeter.gd`, `check_fob_perimeter.tscn`
 - `west-ox-levee-kit-1`: `check_west_ox_levee.gd`, `check_west_ox_levee.tscn`
+- `fob-bridgehead-kit-1`: `check_fob_bridgehead.gd`, `check_fob_bridgehead.tscn`
+- `fob-command-kit-1`: `check_fob_command.gd`, `check_fob_command.tscn`
+- `west-ox-slough-kit-1`: `check_west_ox_slough.gd`, `check_west_ox_slough.tscn`
+- `west-ox-bottoms-kit-1`: `check_west_ox_bottoms.gd`, `check_west_ox_bottoms.tscn`
 
 ## Tools and checks not yet described (item 825)
 

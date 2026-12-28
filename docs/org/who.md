@@ -11,7 +11,7 @@ We tried managers, shifts and job boards. What worked was the Enterprise: everyo
 | **Mr. Spock** | Gemini | Reads and compares: the code, the rules, and what the captain actually said. Reports what the evidence shows, and how sure it is. `agy` is Mr. Spock's own program: the board starts no Gemini job with it (walaby, 2026-12-27) | Changes a file, or gives a guess as a fact |
 | **Dr. McCoy** | the core checks | Says whether she's healthy. A red is a red | Gets talked out of a red |
 | **Redshirts** | short-term workers | Beam down, do one job, report, gone | Wander off and find more work |
-| **Codex** | short-term, inside a fence | Started from the board (`tools/board.py dispatch`): one content ticket at a time in an isolated copy, only the files the ticket names, on a branch of its own; and read-only reviews when Mr. Scott asks (walaby, 2026-12-27) | Touches `core/`, `mods/base/maps/`, `mods/base/scripts/`, `art/lib/`, `region.json`, the logs, a gate file or `main`; runs a watcher; leads anybody |
+| **Codex** | short-term, inside a fence | Started from the board (`tools/board.py dispatch`): one content ticket a run, up to three runs at once in an isolated copy, only the files the ticket names, on a branch of its own; and read-only reviews when Mr. Scott asks (walaby, 2026-12-27) | Touches `core/`, `mods/base/maps/`, `mods/base/scripts/`, `art/lib/`, `region.json`, the logs, a gate file or `main`; runs a watcher; leads anybody |
 
 ## Ship's rules
 
@@ -38,6 +38,6 @@ Mr. Spock proposes specs to Mr. Scott, and Codex takes its work from the board a
 
 `NOW.md` in git is the only handoff board between posts. Each active post has one short entry there: the target (`file:line`), the exact check command, and what "done" looks like. Mr. Scott writes the entries. Mr. Sulu and Lt. Uhura pull `main` and take their line from it. Captain Kirk does not carry messages between chats.
 
-Codex came back on 2026-12-27 on walaby's word, as a short-term worker under ship's rule 8: one ticket with "done" written down, one instance, then report back and stop. walaby approves the ticket once, in Mr. Scott's chat or on the board, Mr. Scott dispatches it directly from the board in an isolated copy (one approval = one start; `--retry` still asks walaby), and checks or sends back (`verify --back "reason"`) what it hands in.
+Codex came back on 2026-12-27 on walaby's word, as a short-term worker under ship's rule 8: one ticket with "done" written down for each run, then report back and stop. Up to three builds run at once, each in a folder of its own, with read-only reviews beside them (walaby, 2026-12-27: "work codex like its going to get reset again tomorrow"). walaby approves the ticket once, in Mr. Scott's chat or on the board, Mr. Scott dispatches it directly from the board in an isolated copy (one approval = one start; `--retry` still asks walaby), and checks or sends back (`verify --back "reason"`) what it hands in.
 
 The machines are **Paul** (the Windows PC), **Sherry** (the Mac Studio) and **Mark** (the M2 Mac mini). What stood on this page before is in git history.

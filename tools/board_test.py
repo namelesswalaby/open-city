@@ -632,10 +632,22 @@ def tests(board):
     approve("cdx-one")
     approve("cdx-two")
     yes("claim", "cdx-one", "--as", "spock")
-    no("second active job for the same runner (codex) across different posts", "codex runner",
-       "claim", "cdx-two", "--as", "uhura")
-    no("dispatch refuses second active job for same runner", "codex runner",
-       "dispatch", "--post", "uhura", "--ticket", "cdx-two", "--dry-run")
+    for tid in ("cdx-3", "cdx-4"):
+        yes("add", tid, "--title", tid, "--spec", "s", "--done", "d", "--post", "spock", "--runner", "codex", "--branch", "feat/" + tid,
+            "--check-cmd", "true", "--owned-paths", "docs/%s.md" % tid)
+        approve(tid)
+    yes("claim", "cdx-two", "--as", "uhura")
+    yes("claim", "cdx-3", "--as", "spock")       # (three codex builds at once, two of them one post's)
+    no("A FOURTH CODEX BUILD", "codex runner", "claim", "cdx-4", "--as", "spock")
+    no("dispatch of a fourth", "codex runner", "dispatch", "--post", "spock", "--ticket", "cdx-4", "--dry-run")
+    rewrite("cdx-3", status="landed", landed_sha="")
+    rewrite("cdx-two", lane=".test/lane_codex")
+    real_find, board.find_program = board.find_program, lambda name: sys.executable
+    no("TWO CODEX BUILDS IN ONE FOLDER", "works in that folder", "dispatch", "--post", "spock", "--ticket", "cdx-4")
+    board.find_program = real_find
+    check(ticket("cdx-4")["status"] == "approved", "and it is not started")
+    rewrite("cdx-two", status="blocked")
+    rewrite("cdx-4", status="blocked")
     for tid, post in (("cla-one", "scott"), ("cla-two", "sulu")):
         yes("add", tid, "--title", tid, "--spec", "s", "--done", "d", "--post", post, "--runner", "claude", "--branch", "feat/" + tid,
             "--check-cmd", "true", "--owned-paths", "docs/%s.md" % tid)
