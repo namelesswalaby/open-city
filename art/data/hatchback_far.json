@@ -1,0 +1,56 @@
+{
+  "bytes": 76200,
+  "triangles_drawn": 124,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 161,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 67482,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "hatchback_far",
+  "file": "mods/base/models/hatchback_far.glb",
+  "blender": "5.3.0",
+  "notes": "Single surface distant hatch with matching tint, repair, silhouette and lamps.",
+  "size_m": [
+    1.698,
+    3.786,
+    1.44
+  ],
+  "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only)",
+  "parts": [
+    {
+      "name": "hatchback_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 124,
+      "roles": [
+        "paint"
+      ]
+    }
+  ]
+}

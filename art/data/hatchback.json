@@ -1,0 +1,309 @@
+{
+  "bytes": 208436,
+  "triangles_drawn": 2278,
+  "surfaces_drawn": 23,
+  "triangles_solid": 0,
+  "vertices_drawn": 2628,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 67482,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      0.242,
+      0.381,
+      0.456
+    ],
+    "headlight": [
+      1,
+      1,
+      1
+    ],
+    "taillight": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "hatchback",
+  "file": "mods/base/models/hatchback.glb",
+  "blender": "5.3.0",
+  "notes": "Compact five-door. Salt-eaten primer wing, faded finish, stamped steel caps. 2.34 m wheelbase.",
+  "size_m": [
+    1.836,
+    3.794,
+    1.439
+  ],
+  "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only)",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.25
+      ],
+      "triangles": 944,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.816,
+        -0.759,
+        0.62
+      ],
+      "triangles": 56,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.816,
+        0.166,
+        0.62
+      ],
+      "triangles": 100,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.816,
+        -0.759,
+        0.62
+      ],
+      "triangles": 56,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.816,
+        0.166,
+        0.62
+      ],
+      "triangles": 100,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.77,
+        0.9
+      ],
+      "triangles": 124,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.77,
+        0.9
+      ],
+      "triangles": 16,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "boot",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.356,
+        1.385
+      ],
+      "triangles": 90,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "boot",
+      "joint_m": [
+        0,
+        1.733,
+        0.955
+      ],
+      "triangles": 16,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.58,
+        -1.79,
+        0.659
+      ],
+      "triangles": 22,
+      "roles": [
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.702,
+        1.8,
+        0.742
+      ],
+      "triangles": 22,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.58,
+        -1.79,
+        0.659
+      ],
+      "triangles": 22,
+      "roles": [
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.702,
+        1.8,
+        0.742
+      ],
+      "triangles": 22,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -1.81,
+        0.43
+      ],
+      "triangles": 100,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        1.81,
+        0.43
+      ],
+      "triangles": 100,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.73,
+        -1.17,
+        0.3
+      ],
+      "triangles": 136,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.73,
+        1.17,
+        0.3
+      ],
+      "triangles": 136,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.73,
+        -1.17,
+        0.3
+      ],
+      "triangles": 136,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.73,
+        1.17,
+        0.3
+      ],
+      "triangles": 136,
+      "roles": [
+        "paint"
+      ]
+    }
+  ]
+}

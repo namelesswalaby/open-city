@@ -1,0 +1,20 @@
+{"size": [512, 512], "pieces": [
+{"name": "doors and wings", "rect": [84, 156, 400, 80], "wrap": false, "metres": [3.8, 0.73]},
+{"name": "left replacement wing", "rect": [4, 244, 120, 80], "wrap": false, "metres": [1.13, 0.73]},
+{"name": "hood", "rect": [236, 4, 80, 112], "wrap": false, "metres": [0.71, 1.04]},
+{"name": "roof", "rect": [4, 4, 72, 184], "wrap": false, "metres": [0.69, 1.72]},
+{"name": "nose and bumper", "rect": [244, 244, 104, 72], "wrap": false, "metres": [0.87, 0.68]},
+{"name": "liftgate and bumper", "rect": [132, 244, 104, 80], "wrap": false, "metres": [0.87, 0.68]},
+{"name": "plate", "rect": [396, 364, 48, 24], "wrap": false, "metres": [0.32, 0.15]},
+{"name": "steel", "rect": [84, 4, 144, 144], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "tread", "rect": [276, 364, 112, 24], "wrap": false, "metres": [0.6, 0.22]},
+{"name": "headlamp", "rect": [156, 332, 112, 32], "wrap": false, "metres": [0.42, 0.12]},
+{"name": "taillamp", "rect": [356, 244, 80, 56], "wrap": false, "metres": [0.42, 0.17]},
+{"name": "door inside", "rect": [356, 308, 56, 48], "wrap": false, "metres": [1.1, 0.7]},
+{"name": "engine", "rect": [324, 4, 88, 88], "wrap": false, "metres": [1.16, 1.16]},
+{"name": "cloth", "rect": [444, 244, 48, 56], "wrap": false, "metres": [0.48, 0.6]},
+{"name": "dash", "rect": [4, 332, 144, 40], "wrap": false, "metres": [1.5, 0.34]},
+{"name": "dials", "rect": [276, 324, 64, 32], "wrap": false, "metres": [0.35, 0.13]},
+{"name": "plastic", "rect": [476, 308, 24, 24], "wrap": false, "metres": [0.3, 0.3]},
+{"name": "distant glass", "rect": [420, 308, 48, 48], "wrap": false, "metres": [1, 1]}
+]}
