@@ -172,6 +172,7 @@ var _timer := 0.0
 var _warmup := 1.0
 var draw_ignored := false       # tests only (tools/hours.gd --hours=where --hours-nodraw): pavements picked at random, the break
 const PUT_STEP_USEC := 8000       # item 653: what one physics step may spend putting walkers out
+var _slot_usec := 2500            # item 841: what one slot (a walker and their party) has cost lately, usec: _put_owed starts none that would pass PUT_STEP_USEC
 var put_old := OS.get_cmdline_user_args().has("--walkers-put-old")     # (item 653's break: the whole batch in one step)
 var _owed := 0
 var _owed_ctx := {}
@@ -774,6 +775,15 @@ func _put_owed(main: Node) -> void:
 		anchors.append(p.global_position)
 	var before := walkers.size()
 	while _owed > 0:
+		# Item 841: a slot is not started that would take the step past its budget, by what slots have cost lately.
+		# The first of a step with nothing spent yet always goes, or nobody would ever be put; a step that puts
+		# nobody for it lowers the guess (a guess raised by one slow slot never shuts the street for good).
+		var so_far := spent_before + Time.get_ticks_usec() - began
+		if not put_old and so_far > 0 and so_far + _slot_usec > PUT_STEP_USEC:
+			if walkers.size() == before:
+				_slot_usec = int(_slot_usec * 0.8)
+			break
+		var slot_began := Time.get_ticks_usec()
 		_owed -= 1
 		var at_door := false
 		for entry: Dictionary in c["doors"]:
@@ -784,6 +794,9 @@ func _put_owed(main: Node) -> void:
 			for attempt in 8:
 				if _put_walker(main, city, _drawn(c["loops"], c["weights"]), anchors, c["kinds"], c["near"], c["people"], 0):
 					break
+		var slot := Time.get_ticks_usec() - slot_began
+		_slot_usec = mini(PUT_STEP_USEC, int(lerpf(float(_slot_usec), float(slot), 0.25)) if slot < _slot_usec * 4 else _slot_usec * 2)      # (a rare long one raises it, not to itself)
+		stats["put_slot_worst_ms"] = maxf(float(stats.get("put_slot_worst_ms", 0.0)), slot / 1000.0)
 		if walkers.size() >= _want_walkers:
 			_owed = 0
 		if not put_old and spent_before + Time.get_ticks_usec() - began > PUT_STEP_USEC:
