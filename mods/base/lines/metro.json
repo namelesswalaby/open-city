@@ -101,6 +101,7 @@
     ],
     "platform": {
       "edge": 4.2,
+      "boarding_lip_by_block": {"base:lake_campus_station": 0.6},
       "width": 3.0,
       "height": 1.0,
       "end_ramp": 4.0,

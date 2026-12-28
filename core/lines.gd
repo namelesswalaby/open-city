@@ -1197,6 +1197,11 @@ func _build_stand_in(s: Dictionary, holder: Node3D, o: Vector3) -> int:
 	var bi := float(box["inside_width"]) * 0.5
 	var edge: float = d["edge"]
 	var pw: float = d["width"]
+	# A flush boarding lip extends just the flat slab (mesh and solid together).
+	# Waiting marks, the ramps, and the stair stay on the original platform.
+	var platform: Dictionary = form.get("stand_in", {}).get("platform", {})
+	var lips: Dictionary = platform.get("boarding_lip_by_block", {})
+	var lip := float(lips.get(s["block"], 0.0))
 	var ph: float = d["ph"]
 	var ramp: float = d["ramp"]
 	var gap: float = d["gap"]
@@ -1218,7 +1223,7 @@ func _build_stand_in(s: Dictionary, holder: Node3D, o: Vector3) -> int:
 			n += _span(st, body, f, Vector3(sg * bi, 0.0, e * l), Vector3(sg * (w + t), c + r, e * (l + t)), col)
 		# the platforms, flat, and the ramp down to the floor at each end
 		var flat := l - ramp - gap        # (and the floor clear past each ramp's foot, to the hall's end: a way off the track onto it)
-		n += _span(st, body, f, Vector3(sg * edge, 0.0, -flat), Vector3(sg * (edge + pw), ph, flat), col)
+		n += _span(st, body, f, Vector3(sg * (edge - lip), 0.0, -flat), Vector3(sg * (edge + pw), ph, flat), col)
 		for e: float in [1.0, -1.0]:
 			var len := sqrt(ramp * ramp + ph * ph)
 			var b := Basis(Vector3.RIGHT, atan2(ph, ramp) * e)          # (its top falls from the platform's end to the floor at the hall's end)
