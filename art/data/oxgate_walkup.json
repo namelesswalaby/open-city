@@ -1,0 +1,50 @@
+{
+  "bytes": 1263668,
+  "triangles_drawn": 9367,
+  "surfaces_drawn": 3,
+  "triangles_solid": 3216,
+  "vertices_drawn": 18797,
+  "images": [
+    {
+      "size": [
+        2048,
+        2048
+      ],
+      "png_bytes": 283039,
+      "video_memory_rgba8_kb": 21845,
+      "video_memory_bc1_kb": 2731
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.254,
+      0.098,
+      0.061
+    ]
+  },
+  "model": "oxgate_walkup",
+  "file": "mods/base/models/oxgate_walkup.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate walk-up: three storeys of brown brick on a stone foot, 34.0 x 13.0 m, two bow fronts 1.2 m out, a moulded cornice, a parapet lifting in a curve over the middle, an arched hood and a half-round stoop. Twelve flats round one stair; the front flat on either side of every floor is open and furnished, the back ones are shut. Road to +z; zero on the ground in the middle of the walls.",
+  "triangles_outside": 4205,
+  "triangles_inside": 5162,
+  "surfaces_outside": 2,
+  "tinted": "brick",
+  "size_m": [
+    34.88,
+    17.545,
+    12.25
+  ],
+  "built": "2026-12-24"
+}
