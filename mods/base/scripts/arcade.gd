@@ -45,6 +45,7 @@ var broke := {}
 var checking := false             # a check runs: the best scores are neither read nor written
 var mine := {}                    # this machine's own game: {"k", "t" (s into the tick), "tick", "moves", "seed", "sent"}
 var _look := 0.0
+var _redraw := false
 var _host_t: Dictionary = {}      # host: place key -> {"since": s since the game started, "heard": s since the last step}
 var _saved: Dictionary = {}       # the best scores read from SAVE: place key -> [[name, score]]
 
@@ -66,6 +67,12 @@ func _ready() -> void:
 		if got is Dictionary:
 			_saved = got
 	add_to_group("offer_providers")
+	Net.shared_changed.connect(_on_shared)
+
+
+func _on_shared(key: String, _value) -> void:
+	if key == SHARED:
+		_redraw = true
 
 
 static func record() -> Dictionary:
@@ -386,13 +393,16 @@ func _process(delta: float) -> void:
 		return
 	_play(delta)
 	_look -= delta
-	if _look > 0.0:
+	# Refresh a received score after _play reconciles local input, without advancing the host clock.
+	if _look <= 0.0:
+		var step_s := EVERY - _look
+		_look = EVERY
+		_find()
+		if multiplayer.is_server():
+			_host(step_s)
+	elif not _redraw:
 		return
-	var step_s := EVERY - _look
-	_look = EVERY
-	_find()
-	if multiplayer.is_server():
-		_host(step_s)
+	_redraw = false
 	for k in places:
 		_draw(k)
 
@@ -550,7 +560,7 @@ func _draw(k: String) -> void:
 	(pl["best"] as Label3D).text = "HIGH SCORES\n" + "\n".join(rows) if not rows.is_empty() else "HIGH SCORES\n-"
 	if broke.has("guest") and not multiplayer.is_server() and not first:
 		return                         # (made fault: the guest's screen keeps its first picture)
-	# A new texture each change (a 24 by 54 picture, at most four a second): update() on the one texture is not
+	# A new texture each change (a 24 by 54 picture): update() on the one texture is not
 	# seen by every renderer (the headless one keeps the first picture), and a check reads what is really drawn.
 	var img := picture(conf["game"], int(s["seed"]), s["moves"], int(s["tick"]), bool(s["over"]))
 	var m := (pl["screen"] as MeshInstance3D).material_override as StandardMaterial3D

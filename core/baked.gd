@@ -791,9 +791,19 @@ static func index_path(city: Node) -> String:
 	return dir_of(city).path_join("index.res")
 
 
+## A placement edit can keep the file size and time. Check the loaded map once for the index,
+## leaving each square's own stamp to decide whether its file can still be used.
+static func _index_inputs(city: Node) -> Dictionary:
+	var places := {}
+	for key in MAP_PLACES:
+		if city.map.has(key):
+			places[key] = city.map[key]
+	return {"switches": switches(city), "places": _sha(places)}
+
+
 static func _open_index(city: Node) -> void:
 	_index = load_file(index_path(city))
-	_trusted = _index != null and _index.stamp == world_part(city) and _index.fed == fed_part() and _index.street_rows.get("switches") == switches(city)
+	_trusted = _index != null and _index.stamp == world_part(city) and _index.fed == fed_part() and _index.street_rows == _index_inputs(city)
 	if _index == null:
 		_index = load("res://core/baked.gd").new()
 
@@ -812,7 +822,7 @@ static func write_index(city: Node) -> int:
 	out.form = FORM
 	out.stamp = world_part(city)
 	out.fed = fed_part()
-	out.street_rows = {"switches": switches(city)}
+	out.street_rows = _index_inputs(city)
 	if _trusted and _index != null:
 		out.stamps = _index.stamps.duplicate()
 	for k: Vector2i in _seen:

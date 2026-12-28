@@ -82,6 +82,22 @@ static func ready(block: Dictionary) -> bool:
 	return true
 
 
+## A city can close before the next building step collects its threaded loads.
+## Pair each successful request with a get, keeping the results for a return to title.
+static func finish_requests() -> void:
+	for path: String in _far_asked.keys():
+		_take_far(path)
+	for path: String in _asked.keys():
+		var name: String = _asked[path]
+		_asked.erase(path)
+		if name == "" or ResourceLoader.load_threaded_get_status(name) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			continue
+		var got := ResourceLoader.load_threaded_get(name) as PackedScene
+		if got != null:
+			_packed[path] = got
+			stats["thread"] += 1
+
+
 ## Takes a far model back from the loading threads (waiting if it is not done); one that failed there
 ## is left for far_copy to read.
 static func _take_far(far_path: String) -> void:

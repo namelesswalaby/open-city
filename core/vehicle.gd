@@ -490,6 +490,8 @@ var _except_in := 0
 ## on the road see-through and comes in over "fade_in" seconds (its spawn data, so every
 ## machine fades it alike), and one taken away while a player can see it goes out over the
 ## seconds fade_away() is given before the host frees it. 0 is drawn whole, 1 is not drawn.
+var _fade_bumpers := false
+var _bumpers_merged := false
 var fade := 0.0
 var _fade_rate := 0.0             # change in `fade` each second while fading (minus: coming in)
 
@@ -643,6 +645,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	figure = Figure.new()
 	if def.has("figure") and figure.build(str(def["figure"]), {"paint": color, "roof": roof_color, "glass": Color.from_string(str(def.get("glass_color", "#8fb4c858")), Color(0.56, 0.7, 0.78, 0.5))}):
 		add_child(figure)
+		_fade_bumpers = def["figure"] in ["base:sedan", "base:pickup"]
 		for role in ["paint", "roof"]:
 			if figure.roles.has(role):
 				_body_mats.append(figure.roles[role])
@@ -1023,6 +1026,26 @@ func _add_lamp(at: Vector3, color: Color) -> void:
 	add_child(mi)
 
 
+## Ease in over the last ten metres inside the figure's own hard range. A range
+## margin would extend it. Keep the whole-car fade and the standing car's swap.
+func _bumper_fade() -> void:
+	var merged: bool = far_car != null and far_car.on
+	if merged and _bumpers_merged:
+		return
+	_bumpers_merged = merged
+	var cam := get_viewport().get_camera_3d()
+	for key in ["bumper_f", "bumper_r"]:
+		var part := figure.parts.get(key) as GeometryInstance3D
+		if part == null or part.visibility_range_end <= 0.0:
+			continue
+		var amount := fade
+		if not merged and cam != null:
+			var d := cam.global_position.distance_to(part.global_transform * part.get_aabb().get_center())
+			amount = maxf(fade, smoothstep(part.visibility_range_end - 10.0, part.visibility_range_end, d))
+		if not is_equal_approx(part.transparency, amount):
+			part.transparency = amount
+
+
 func _process(_delta: float) -> void:
 	if _fade_rate != 0.0:
 		_fade_step(_delta)
@@ -1103,6 +1126,8 @@ func _process(_delta: float) -> void:
 		_show_fire()
 	if far_car:
 		far_car.step(_delta, driver_id == 0 and not autopilot and not lights_on and riders.count(0) == riders.size(), health < full_health or marks != "" or lost != "" or wrecked or fire != 0 or smoke != 0)
+	if _fade_bumpers:
+		_bumper_fade()
 	if wrecked and fire != 1 and not _wreck_shown:      # (while it burns it still has its paint)
 		_wreck_shown = true
 		for m in _body_mats:              # burnt out (a painted car's roof and bare trim too: Look.burn, item 833)
@@ -3300,6 +3325,11 @@ func request_enter() -> void:
 		autopilot = false                         # a player's now: nothing else clears it for a unit whose crew are on foot
 		seat_left = false
 		driver_id = Net.sender()
+		# A driver delta can leave this poll before the next physics tick.
+		# Seed prediction from the coasting body, not the last guest's step.
+		if driver_id > 1:
+			net_vel = linear_velocity
+			net_spin = angular_velocity
 		# A police car put on in passing (a unit's, a patrol's) is a player's once taken: no police unit's,
 		# and kept where it is left when its square is put away (core/city.gd _stash).
 		if is_police_car() and bool(get_meta("data", {}).get("transient", false)):

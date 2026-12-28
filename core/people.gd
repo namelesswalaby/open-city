@@ -354,6 +354,8 @@ static func first_of(who: int, own: Array = []) -> String:
 		for n in own:
 			if not other.has(n):
 				pool.append(n)
+		if pool.is_empty():
+			return first_of(who)
 	if pool.is_empty():
 		pool = first_names
 	return str(pool[Figure.number_for(who, "first name") % pool.size()])

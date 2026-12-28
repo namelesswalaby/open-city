@@ -35,6 +35,7 @@ var broke := {}
 var held := ""                    # this machine's player holds the guitar of this place key
 var heard_count: Dictionary = {}  # place key -> notes this machine has heard (for checks)
 const KEEP_PLAYED := 32           # how many of a guitar's last notes `played` keeps: it grew for as long as anybody played (Codex, 2026-12-23)
+var _keep_history := OS.get_cmdline_user_args().has("--arcade-check")
 var played: Dictionary = {}       # place key -> [[note, the stream's instance id]] for the last notes really playing here (checks)
 var _look := 0.0
 
@@ -230,7 +231,7 @@ func _note(k: String, i: int) -> void:
 	s.stream = Mods.sound(Mods.dir_of("base").path_join(file))
 	if s.stream != null:
 		s.play()
-		if s.playing:
+		if _keep_history and s.playing:
 			if not played.has(k):
 				played[k] = []
 			played[k].append([i, s.stream.get_instance_id()])

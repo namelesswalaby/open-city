@@ -10,6 +10,8 @@ func _ready() -> void:
 
 
 func _place() -> void:
+	if not is_inside_tree():
+		return
 	var main := get_tree().current_scene
 	if main == null or main.get("map_id") != "base:region" or main.get("world") == null:
 		return

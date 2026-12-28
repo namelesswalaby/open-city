@@ -806,17 +806,19 @@ func _physics_process(delta: float) -> void:
 			pivot.rotation.x = pitch
 		_update_camera()
 
-	# The host's own record of us (item 724): a seat it holds for us while we are on foot with nothing
-	# asked is let go after a second (a grant that came after a teleport, a request that was withdrawn).
-	if vehicle == null and pending_vehicle == null and pending_ride == null:
+	# The host's own record of us (item 724): while we are on foot, a seat it holds for us that we are
+	# not now asking for is let go, looked for every half second (a grant that came after a teleport, a
+	# request that was withdrawn, or one car's grant that came after we had asked for another). The
+	# wheel of pending_vehicle and a seat in pending_ride are left for the grant to be taken up above.
+	if vehicle == null:
 		_stale_seat += delta
 		if _stale_seat >= 0.5:
 			_stale_seat = 0.0
 			for v in get_tree().get_nodes_in_group("vehicles"):
-				if v.driver_id == peer_id and v.driver_id != 0:
+				if v.driver_id == peer_id and v.driver_id != 0 and v != pending_vehicle:
 					_stale_hold += 1
 					v.rpc_id(1, "request_exit")
-				elif v.seat_of(peer_id) >= 0:
+				elif v.seat_of(peer_id) >= 0 and v != pending_ride:
 					_stale_hold += 1
 					v.rpc_id(1, "request_leave_seat")
 	else:
@@ -2836,6 +2838,7 @@ func _get_in(v: Vehicle, as_passenger: bool) -> void:
 	_release(false)
 	auto_move = false
 	_run_on = false
+	_stale_seat = 0.0              # the half second before a seat not asked for is let go starts again
 	if as_passenger:
 		pending_ride = v
 		v.rpc_id(1, "request_ride", -1)
@@ -3477,11 +3480,29 @@ func ask_back() -> void:
 var _good_at := Transform3D()
 var shared_refused := 0          # shares put right (tests)
 
+var _return_at: Vector3
+var _return_until := 0
+
+
+func place_for_respawn(at: Vector3) -> void:
+	_return_at = at
+	_return_until = Time.get_ticks_msec() + 1000
+	global_position = at
+	force_update_transform()
+
+
 func _check_shared() -> void:
 	if Net.hole("body"):
 		return
 	var bad := false
 	if Net.finite(position, 1.0e5) and Net.finite(rotation, 1.0e3):
+		# Ignore positions still in flight from before the guest received teleport.
+		# Stop on arrival, with a bound in case another teleport supersedes it.
+		if Time.get_ticks_msec() < _return_until:
+			if global_position.distance_to(_return_at) < 0.5:
+				_return_until = 0
+			else:
+				global_position = _return_at
 		_good_at = Transform3D(Basis.from_euler(rotation), position)
 	else:
 		position = _good_at.origin

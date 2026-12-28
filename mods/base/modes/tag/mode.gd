@@ -18,6 +18,7 @@ func _mode_start() -> void:
 
 
 func _mode_end() -> void:
+	set_physics_process(false)  # The queued mode must not pick IT again after the switch.
 	for p in _players():
 		_glow(p, false)
 

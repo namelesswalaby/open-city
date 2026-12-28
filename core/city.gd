@@ -3990,6 +3990,7 @@ func _heights_reap(k: Vector2i, wait: bool) -> void:
 func _exit_tree() -> void:
 	Baked.hash_finish()              # (first: told to stop, so that nothing below waits behind it for a thread)
 	Baked.disk_finish()
+	BlockScene.finish_requests()
 	if not middle.is_empty():
 		Middle.finish(middle)
 	for k: Vector2i in _heights_jobs:

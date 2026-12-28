@@ -163,6 +163,7 @@ const RUN_OVER_FROM := 4.0         # a car faster than this (m/s) hurts a player
 const RUN_OVER_DAMAGE := 6.0       # health lost per m/s above that
 
 var lost: Dictionary = {}          # peer id -> [part names cut off]. Shared with everyone as "lost".
+var _returning: Dictionary = {}     # guest bodies placed for the next physics step
 var _dead: Dictionary = {}         # peer id -> the soonest time they may come back
 var _asked: Dictionary = {}        # peer id -> true: dead, and has clicked to come back (base:respawn_on_click)
 var _wear: Dictionary = {}         # peer id -> {part: damage taken}
@@ -262,6 +263,7 @@ func setup(m: Node) -> void:
 	Hooks.on("player_left", func(info):
 		_whole_again(info.id)
 		health.erase(info.id)
+		_returning.erase(info.id)
 		_dead.erase(info.id)
 		_asked.erase(info.id)
 		_next_shot.erase(info.id)
@@ -820,15 +822,21 @@ func _physics_process(delta: float) -> void:
 	for peer in _dead.keys():
 		if _now() < float(_dead[peer]) or (waits_for_click() and not _asked.has(peer)):
 			continue
+		var p: Node = main.players.get_node_or_null(str(peer))
+		# Let physics register the guest body at the destination before restoring health.
+		if p != null and peer != 1 and not _returning.has(peer):
+			p.place_for_respawn(main.come_back_at(peer, "died"))
+			_returning[peer] = true
+			continue
+		_returning.erase(peer)
 		_dead.erase(peer)
 		_asked.erase(peer)
-		var p: Node = main.players.get_node_or_null(str(peer))
 		if p == null:
 			health.erase(peer)
 		else:
 			health[peer] = max_health()
 			_whole_again(peer)
-			var back_at: Vector3 = main.come_back_at(peer, "died")     # (a hook, a home, or the map's spawn)
+			var back_at: Vector3 = main.come_back_at(peer, "died") if peer == 1 else p.global_position
 			print("COMEBACK player %d after dying, at %s (%s)" % [peer, str(back_at.snapped(Vector3.ONE * 0.1)), main.last_come_back.get("by", "?")])
 			p.teleport.rpc_id(peer, back_at)
 			Hooks.emit("player_respawned", {"id": peer})
