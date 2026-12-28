@@ -317,6 +317,9 @@ never `off`.
 | A DEVLOG entry's verdicts are its runs' own: a check is run through the tool, the entry names the run (`{{PASS run}}`, `{{RED run \| why}}`, `{{FAIL run \| what}}`, `{{RAN run}}`), and the landing script puts in that run's last line or stops. A point under Verified with no run begins "Read:", "Counted:" or "Looked at:". The top of the file says how | `python3 tools/verdicts.py run <name> -- <command>`; `python3 tools/verdicts.py --selftest`: made entries, made pieces of a map and made pushes, right ones and wrong ones, `VERDICTS: PASS` (`--break=<guard>` must FAIL); `--guards` takes every guard out in turn, about 15 minutes, after any change to the tool |
 | Nothing private in a push | `python3 tools/privacy.py check origin/main..HEAD` (the push guard, `tools/hooks/pre-push`, runs it on every push once `git config core.hooksPath tools/hooks` is set; `selftest` ends `PRIVACY: PASS`, `OC_PRIVACY_BREAK=1` shows it fails) | `PRIVACY: clean` |
 | The push guard's own checks: the queue and the version on every commit a push adds, and `tools/check_contributing.py` and `tools/sound_files.py` on the pushed tip when the push changes what they guard (a path under `tools/`, `CONTRIBUTING.md`, `docs/testing_catalog.md` or `docs/watcher_ops.md`; a path under `mods/base/sounds/`, `docs/credits.md` or `tools/sound_files.py`; both on a merge or whenever the paths cannot be worked out), on a copy of the tip under `$TMPDIR`, never the working folder (`tools/prepush_checks.py`, run by `tools/hooks/pre-push`) | `python3 tools/prepush_test.py` (end to end in a clone of its own; `--checks OLD_PY` or `--hook OLD_HOOK` runs an older copy, which must FAIL) | `PREPUSH_RANGE: PASS` |
+| The walls: one work slot per post, nothing unpushed when the job changes, only Mr. Scott's folder pushes `main`, and a slot freed only by its handoff: each refusal seen, and an ordinary job let through | `python3 tools/wall_guard.py --selftest` | `WALL_GUARD: PASS` |
+| Done with a job: free this slot and print the six lines for the post's card in Linear; refused over a tracked file not committed, a commit not pushed or a new file nobody added | `python3 tools/wall_guard.py --handoff NAM-30` | the six lines, then `WALL_GUARD: PASS` |
+| Branch names: a branch new to GitHub is `nam-<id>/<slug>`; `save/` passes, `main`, `walls/` and `approved` are for the hands that own them | `python3 tools/prepush_checks.py --selftest` | `BRANCH_NAMES: PASS` |
 | The roadmap keeps its three parts and names only what the DEVLOG and the queues have | `python3 tools/roadmap.py` (`--file=PATH` checks another copy; the file's top says each rule) | `ROADMAP: PASS` |
 | The PC watcher tells every session the privacy rule, and flags a verifier on her verdict alone | `powershell -File tools/check_watch_privacy.ps1` (`OC_WATCH_PRIVACY_BREAK=1` shows it fails) | `WATCH_PRIVACY: PASS` |
 | Does a fresh copy run? | `powershell -File tools/fresh.ps1` | `RESULT: PASS` (copies the project without Godot's cache into `.test/fresh/`, as a clone would arrive, has Godot import it, and runs the game, the two-copy test and the previews from there) |
@@ -687,6 +690,11 @@ Named here first, so that a ticket's branch need not touch this page (its files 
 - `fob-command-kit-1`: `check_fob_command.gd`, `check_fob_command.tscn`
 - `west-ox-slough-kit-1`: `check_west_ox_slough.gd`, `check_west_ox_slough.tscn`
 - `west-ox-bottoms-kit-1`: `check_west_ox_bottoms.gd`, `check_west_ox_bottoms.tscn`
+- `car-wagon-1`: `check_station_wagon.gd`, `check_station_wagon.tscn`
+- `car-hatchback-1`: `check_hatchback.gd`, `check_hatchback.tscn`
+- `borg-220-painted-1`: `check_borg_220_painted.gd`, `check_borg_220_painted.tscn`
+- `pickup-painted-1`: `check_pickup_painted.gd`, `check_pickup_painted.tscn`
+- `van-painted-1`: `check_van_painted.gd`, `check_van_painted.tscn`
 
 ## Tools and checks not yet described (item 825)
 

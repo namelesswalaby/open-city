@@ -1,0 +1,3 @@
+# Godot skips this folder: the game never loads from art/ (it holds the Blender scripts and their
+# working pictures), so they are not imported as textures (no new .import files, no copies in
+# .godot/). The models the game uses are built from here into mods/.

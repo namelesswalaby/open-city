@@ -26,7 +26,10 @@ $TMPDIR that is removed afterwards, pass or fail; a file whose contents they nev
 there as an empty file of the same name, so a path that exists still exists. With TMPDIR unset that is said in one line,
 and on Windows (where the system's folder is on C:) the folder is made under this repository's .test/tmp instead.
 
+A branch new to GitHub is named for its Linear issue, nam-<id>/<slug> (walaby, 2026-12-28, NAM-41; name_violations below).
+
   python tools/prepush_checks.py hook < pre-push lines     what the hook runs; exit 1 refuses the push
+  python tools/prepush_checks.py --selftest                which branch names are refused and which pass; ends BRANCH_NAMES: PASS or FAIL
   python tools/prepush_checks.py SHA ...                   the same checks on the commits named (default HEAD)
 Ends PREPUSH_CHECKS: PASS (n commits) or FAIL, on stderr. tools/prepush_test.py runs the hook end to end."""
 import os, re, shutil, subprocess, sys, tarfile, tempfile, time
@@ -37,17 +40,27 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import queue_lint      # noqa: E402
 import version_check   # noqa: E402
+import wall_guard      # noqa: E402
 
 NEEDED = ("NOW.md", "DEVLOG.md", "project.godot")
 PLAYTEST = queue_lint.PLAYTEST
 GATE_FILES = (
     "CLAUDE.md",
+    "AGENTS.md",
     "tools/hooks/pre-push",
     "tools/prepush_checks.py",
     "tools/verdicts.py",
     "tools/check_makers_clean.py",
     "tools/check_models_built.py",
+    "tools/wall_guard.py",
+    "docs/org/who.md",
+    "art/CODEX_ART_DEPT.md",
+    ".claude/",                          # a "/" at the end is a whole folder
 )
+
+GATE_FOLDERS = tuple(p for p in GATE_FILES if p.endswith("/"))
+
+TICKET_BRANCH = re.compile(r"nam-[0-9]+/[a-z0-9][a-z0-9._-]*")   # nam-30/guest-meal (walaby, 2026-12-28, NAM-41)
 
 
 def git(*a):
@@ -86,8 +99,31 @@ def gate_violations(pushes):
         return []
     r = subprocess.run(["git", "-C", ROOT, "diff-tree", "--stdin", "-r", "--root", "--name-only", "--no-commit-id",
                         "--no-renames", "-z"], input="\n".join(main_commits) + "\n", capture_output=True, text=True, encoding="utf-8")
-    touched = sorted({p for p in r.stdout.split("\0") if p in GATE_FILES})
+    touched = sorted({p for p in r.stdout.split("\0") if p.startswith(GATE_FOLDERS) or p in GATE_FILES})
     return ["PREPUSH_CHECKS: FAIL, the push is refused: %s is a locked gate file (walaby-only; agents must never set OC_WALABY_GATE)" % p for p in touched]
+
+
+def name_violations(pushes):
+    """Refuse a branch new to GitHub that is not named for its Linear issue. A branch GitHub already has keeps its name (the
+    ones from before this rule), save/ is for rescued work, main is wall_guard.main_push's to refuse, and walaby's own key opens
+    the rest: a new walls/ branch, and approved, new or old."""
+    if os.environ.get("OC_WALABY_GATE") == "1":
+        return []
+    out = []
+    for _, _, new_branch, ref in pushes:
+        if not ref.startswith("refs/heads/"):
+            continue
+        name = ref[len("refs/heads/"):]
+        if name == "approved":
+            out.append("PREPUSH_CHECKS: FAIL, the push is refused: only walaby moves the approved branch")
+        elif not new_branch or name == "main" or re.match(r"save/.", name):
+            continue
+        elif name.startswith("walls/"):
+            out.append("PREPUSH_CHECKS: FAIL, the push is refused: only walaby starts a walls/ branch (%s)" % name)
+        elif not TICKET_BRANCH.fullmatch(name):
+            out.append("PREPUSH_CHECKS: FAIL, the push is refused: the new branch %s is not named for its Linear issue. Name it nam-<id>/<slug>, "
+                       "in small letters, for example nam-30/guest-meal: git branch -m nam-<id>/<slug>" % name)
+    return out
 
 
 def commits_of(stdin):
@@ -407,8 +443,54 @@ def run_guards(pushes):
     return refused
 
 
+def selftest():
+    """Each name asked as the hook asks it, main with the wall that guards it. Returns the names answered wrongly."""
+    bad = []
+    had = os.environ.pop("OC_WALABY_GATE", None)
+    try:
+        with tempfile.TemporaryDirectory(prefix="names_", dir=scratch()[0]) as d:
+            subprocess.run(["git", "init", "-q", d], check=True)
+
+            def want(name, refused, new=True, post="uhura", key=False, word="refused"):
+                subprocess.run(["git", "-C", d, "config", "opencity.post", post], check=True)
+                if key:
+                    os.environ["OC_WALABY_GATE"] = "1"
+                ref = "refs/heads/" + name
+                got = wall_guard.main_push([ref], d) + name_violations([("0" * 40, [], new, ref)])
+                os.environ.pop("OC_WALABY_GATE", None)
+                ok = bool(got) == refused and (not refused or word in got[0])
+                print("  %s %s, %s, from %s%s: %s" % ("ok " if ok else "BAD", name, "new" if new else "already on GitHub", post,
+                                                     " with walaby's key" if key else "", "refused" if got else "passes"))
+                if not ok:
+                    bad.append(name)
+            form = "nam-<id>/<slug>"
+            for n in ("fix/untracked-idea", "guest-meal", "NAM-30/guest-meal", "nam-/x", "nam-30", "nam-30/", "nam-30/Guest", "nam-30/-x", "nam-30/a/b",
+                      "codex/car-pickup-1", "x/nam-30/guest-meal", "save", "saved/x"):
+                want(n, True, word=form)
+            for n in ("nam-30/guest-meal", "nam-7/2.0_water-b", "save/1228/test"):
+                want(n, False)
+            want("main", True, new=False, word="only Mr. Scott's folder pushes main")
+            want("main", False, new=False, post="scott")
+            want("main", False, new=False, key=True)
+            want("fix/guest-meal", False, new=False)
+            want("walls/two", True, post="scott", word="only walaby")
+            want("walls/two", False, post="scott", key=True)
+            want("walls/one-slot", False, new=False, post="scott")
+            for new in (True, False):
+                want("approved", True, new=new, post="scott", word="only walaby")
+            want("approved", False, new=False, key=True)
+    finally:
+        if had is not None:
+            os.environ["OC_WALABY_GATE"] = had
+    return bad
+
+
 def main(argv):
     refused = []
+    if argv[:1] == ["--selftest"]:
+        wrong = selftest()
+        print("BRANCH_NAMES: " + ("FAIL (%s)" % ", ".join(wrong) if wrong else "PASS"))
+        return 1 if wrong else 0
     if argv[:1] == ["hook"]:
         try:
             pushes = pushes_of(sys.stdin.read())
@@ -422,7 +504,7 @@ def main(argv):
     for short, what in bad:
         print("PREPUSH_CHECKS: commit %s: %s" % (short, what), file=sys.stderr)
     if argv[:1] == ["hook"]:
-        refused = gate_violations(pushes) + run_guards(pushes)
+        refused = wall_guard.main_push([ref for _, _, _, ref in pushes]) + name_violations(pushes) + gate_violations(pushes) + run_guards(pushes)
         for ln in refused:
             print(ln, file=sys.stderr)
     if bad or refused:

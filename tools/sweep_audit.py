@@ -227,8 +227,17 @@ def selftest(opts=None):
     check("each fault alone: two switches and the variable are three runs", [t for t, _ in fs] == ["t-break=a", "t-break=b", "env OC_T_BREAK=1"]
           and fs[0][1]["break"] == ["--t-break=a"] and fs[1][1]["break"] == ["--t-break=b"] and fs[2][1]["break"] == [] and not fs[0][1]["break_env"])
     checks = [c for c in sweep.load_checks(os.path.join(HERE, "sweep.json")) if not c.get("off")]
+    # (a PowerShell script's own switch has one dash: twocopy's -HostArgs, with the game's switch after it. Iteration 1200)
+    def switches(c, fault):
+        first = fault[0]
+        ps = any(str(p).lower().endswith(".ps1") for p in c.get("cmd", [])) and re.match(r"-[A-Za-z]\w*\Z", first) and len(fault) > 1
+        return all(x.startswith("--") and " " not in x for x in (fault[1:] if ps else fault))
+    two = {"cmd": ["pwsh", "-File", "tools/test.ps1"]}
+    check("a PowerShell script's fault is its own switch and the game's; one dash is no switch for anything else",
+          switches(two, ["-HostArgs", "--t-break=a"]) and not switches(two, ["-HostArgs"]) and not switches(two, ["-HostArgs", "t-break"])
+          and not switches({"cmd": ["python3", "t.py"]}, ["-HostArgs", "--t-break=a"]) and not switches({"args": ["--host"]}, ["-x"]))
     check("every fault in the sweep is a switch, or a list of switches made together",
-          all(x.startswith("--") and " " not in x for c in checks for a in c.get("break", []) for x in (a if isinstance(a, list) else [a])))
+          all(switches(c, a if isinstance(a, list) else [a]) for c in checks for a in c.get("break", [])))
     # (a game check may carry one too, as tools/sweep.py allows, if no guest joins it: remap's OC_REMAP_FAULT, Iteration 402)
     check("a variable fault is on a script, or on a game check with no guest", all("cmd" in c or not c.get("guest") for c in checks if c.get("break_env")))
     windowed = windowed_spawns(opts.get("tools", HERE))

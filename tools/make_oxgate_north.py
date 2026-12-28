@@ -145,8 +145,8 @@ YARDS += [("Baseline1", (-7320.0, 6200.0, -7293.0, 6207.0), DIRT), ("Baseline2",
           ("ParkPath4", (-7191.0, 6212.6, -7189.0, 6238.0), WALK), ("ParkPath5", (-7217.0, 6229.0, -7215.0, 6238.0), WALK), ("ParkPath6", (-7148.0, 6202.0, -7146.0, 6238.0), WALK),
           ("StandPath1", (-7337.0, 6186.0, -7296.0, 6188.0), WALK), ("StandPath2", (-7337.0, 6188.0, -7335.0, 6284.0), WALK), ("StandPath3", (-7335.0, 6282.0, -7326.0, 6284.0), WALK),
           ("SchoolYard", (-7148.0, 6178.0, -7104.0, 6202.0), ASPHALT), ("SchoolFront", (-7146.0, 6241.0, -7083.0, 6250.0), WALK), ("BusLink", (-7146.0, 6258.0, -7140.0, 6280.0), ASPHALT)]
-# where people walk in a square no street passes: along the park's paths, and back
-WALKS = {(-73, 62): [(-7336.0, 6248.0), (-7336.0, 6187.0), (-7298.0, 6187.0)], (-72, 62): [(-7233.0, 6248.0), (-7233.0, 6239.0), (-7152.0, 6239.0)], (-73, 63): [(-7278.0, 6291.0), (-7252.0, 6291.0)], (-72, 63): [(-7248.0, 6291.0), (-7233.0, 6291.0), (-7233.0, 6252.0)]}
+# where people walk in a square no street passes: along the park's paths, and back (the ballfield's goes on through its car park, clear of the bays, to the park's)
+WALKS = {(-73, 62): [(-7336.0, 6248.0), (-7336.0, 6187.0), (-7298.0, 6187.0)], (-72, 62): [(-7233.0, 6248.0), (-7233.0, 6239.0), (-7152.0, 6239.0)], (-73, 63): [(-7336.0, 6252.0), (-7336.0, 6283.0), (-7324.0, 6283.0), (-7324.0, 6291.0), (-7252.0, 6291.0)], (-72, 63): [(-7248.0, 6291.0), (-7233.0, 6291.0), (-7233.0, 6252.0)]}
 OPEN = [(-7322.0, 6198.0, -7246.0, 6274.0)]                 # the ballfield: no trees
 BAYS = "kit_bay_row_single_12"
 # the allotments behind Corner Street, in from the mile road: the people in the flats grow what they eat. (name, the beds, what stands there)
@@ -470,7 +470,7 @@ def scene(k, all_homes):
                 lamps.append([round(x, 1), round(z, 1), {"w": -90, "e": 90, "n": 180, "s": 0}[s]])
     lamps += [[round(p[4][0] - ox, 1), round(p[4][1] - oz, 1), 90 if p[4][0] < (p[1][0] + p[1][2]) / 2 else -90] for p in PARKS if mine(*p[4])]
     # where people walk: along its pavements and back
-    order, at = [s for s in "wsen" if s in (sides or trod)], {}
+    order, at = [s for s in "wsen" if s in sides or s in trod], {}      # (a footpath by the mile road is walked beside a street's pavement too: walknet_region)
     m = (PAVE_IN + PAVE_OUT) / 2
     at = {"w": [(-m, -m), (-m, m)], "s": [(-m, m), (m, m)], "e": [(m, m), (m, -m)], "n": [(m, -m), (-m, -m)]}
     for s, (lo, hi) in cut.items():                         # (not on to the road that crosses)

@@ -91957,7 +91957,84 @@ A test alone, so the version stays where it was.
 
 **Backlog.** As Windows 816.
 
-## Iteration 1201 (2026-12-27 21:18): People on the west bridge stay on its deck, and the bridge check sees one who falls
+## Iteration 1200 (2026-12-27 21:13): Oxgate's dumpster pens and the sale yard's silo wear their paint
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1065.
+
+**What changed.** Six of Oxgate's block scenes place a painted model that was made already in place of the plain one: the grocer's, the tavern's and Warp's dumpster pens, two more pens in the quad, and the silo in the sale yard. No model, solid or place changed.
+
+`tools/sweep.json` now has the north side's maker as a check, `oxgate_north_blocks`, with its eight made faults. `tools/sweep_audit.py` refused `twocopy`'s made fault, because a PowerShell script's own switch, `-HostArgs`, has one dash. That refusal was on main before this. The audit now knows such a switch when the command is a `.ps1` and the game's switch follows it, and nowhere else. It got looser for that one form, and has a check of its own for it.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d1c7d5c83b)
+- Every one of the north side's block scenes is what its maker writes: OXGATE_NORTH: PASS (95 squares) (run 75b6ff6b08)
+- A shed left plain where a painted one exists: OXGATE_NORTH: FAIL (95 squares) (run 0f3e04c342, made fault --break=plain)
+- The audit of the sweep's list: SWEEPAUDIT: PASS (run 198fd3ef88)
+- The audit made to fail: SWEEPAUDIT: FAIL : OC_SWEEPAUDIT_BREAK: made to fail (run 233d94bd4d, made fault --break)
+- Looked at: Direct3D 12 pictures from the PC, by day and at 23:00, of both kinds of pen and the silo. The paint is right on all of them, and none is dark or missing at night.
+- Counted: the six block scenes are those of commit 39e232f59, which the PC ran, byte for byte.
+
+**Run on another machine.**
+- The PC, commit 39e232f59 on main 1b24dc61b, Direct3D 12, measured back to back with main (run 0a3912f655, run 0211196e5e, run 3e651cd672, run 290095c0c1, run 00a76888aa, run 393282c094): frame time went from 0.27 ms less to 0.36 ms more, and each run ended well.
+
+**Not verified.**
+- A guest's view of them, and rain.
+- The other seven made faults of `oxgate_north_blocks` were not run today.
+
+**Backlog.** Nothing new.
+
+## Iteration 1201 (2026-12-28 14:46): a first start no longer imports the art folder
+
+*Written by Claude, on the Mac.*
+
+**What changed.** `art/` holds the Blender scripts and their working pictures. The game loads nothing from it, but Godot imported every picture in it on a first start. `art/.gdignore` hides the folder from Godot, as `docs/.gdignore` does for `docs/`. The retired Smoove Off station's folder goes: five `.import` files with no sound beside them. The README says what is in the city now. The version stays 0.1.1065: nothing in play changes.
+
+**Verified.**
+- The load check, after an import from an empty cache: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3a697b01b5)
+- What a stranger on GitHub meets first: RELEASE: PASS (run 35a7117c19)
+- The same check's made faults: RELEASE SELFTEST: PASS (run 07aca058e1, with selftest)
+- Counted: a cache built before this holds pieces of 6,307 files; one built from nothing with it holds 3,092. That import took 201 s on the Mac Studio's hard disk and left none of the game's own models without its `.import` file.
+- Read: no script, scene or data file names `res://art`.
+- Counted: `python3 art/build.py kit_showroom` still built the model, 2,100 triangles, with the folder hidden.
+
+**Not verified.**
+- Not run on Windows, and not through the launcher.
+- How long the import took before this was not timed.
+
+**Backlog.** NAM-45: the launcher starts the game although Godot's import ended early. This makes that import shorter and does not mend it.
+
+## Iteration 1202 (2026-12-28 15:03): people walk on from Oxgate's ballfield, and down the footpath by the mile road
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1066.
+
+**What a player now sees.** In the north of Oxgate, people at the ballfield walk on past the stand, through its car park and along the park's paths. Before, they went up and down beside the stand and nowhere else. People also walk the footpath by the mile road in nine squares where it was drawn and nobody used it.
+
+**What was wrong.** `walknet_region` was red on two small groups, squares (-73, 62) and (-80, 64).
+- The ballfield's path is drawn on into the next square and up to the car park. The walking line stopped at the square's edge, 72 m from the park's.
+- The maker left a footpath by the mile road out of the walking line wherever the square also has a street of its own.
+
+**What changed.** `tools/make_oxgate_north.py`, and the ten block scenes it rewrote. In each scene the walking line is all that differs. No model, paint or solid moved.
+
+**Verified.**
+- The whole region's pavements: WALKNET: PASS (run 985d325600). 18 groups, none of them small.
+- The same with no crossings at all: WALKNET: FAIL (run 31eeb444cf, made fault --walknet-break)
+- Every home, drive and pavement of the north side in the game; a body walks each of the ten changed lines and meets nothing solid: OXGATE_NORTH_WALK: PASS (95 squares, 0 failed) (run cf014905ef)
+- The scenes are what their maker writes: OXGATE_NORTH: PASS (95 squares) (run 956ada8cbc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7bfe335cb0)
+
+**Checks changed.** None.
+
+**Not verified.**
+- Nobody watched a walker go the whole of the new ways, on screen or as a guest. Not run on Windows.
+- The ballfield and the park are one group of four squares now. No crossing joins them to the streets round them yet; the check does not ask for it.
+
+**Backlog.** Nothing new.
+
+## Iteration 1204 (2026-12-27 21:18): People on the west bridge stay on its deck, and the bridge check sees one who falls
 
 *Written by Claudia, on the Mac.*
 
