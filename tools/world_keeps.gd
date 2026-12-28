@@ -36,14 +36,60 @@ var checks := 0
 var guest_said := []
 
 
+const FLOAT_HOME := "wend_houseboat"
+
+
+func _floating(save: bool) -> void:
+	var homes: Node = main.homes
+	var berths: Node = main.home_berth
+	var me: Node3D = main.local_player()
+	if save:
+		ws.restart(main.map_id)
+	await _wait(2)
+	if not homes.places.has(FLOAT_HOME):
+		_check(false, "houseboat attached")
+	else:
+		var mark: Node3D = berths.mark_named(FLOAT_HOME, "mooring")
+		if save:
+			me.global_position = homes.mark_of(FLOAT_HOME, DoorMark).global_position
+			var why: String = homes.try_take(1, FLOAT_HOME)
+			_check(why == "", "claim houseboat " + why)
+			me.global_position = mark.global_position
+			var boat: Node = main.spawn_entity({"id": "base:motorboat", "xform": mark.global_transform, "transient": true})
+			why = berths.try_keep(1, FLOAT_HOME, "mooring", boat.name)
+			_check(why == "", "keep motorboat " + why)
+		else:
+			var wake: Vector3 = homes.wake_of(1)
+			_check(me.global_position.distance_to(wake) < 4, "owner %s wake %s distance %.2f" % [me.global_position, wake, me.global_position.distance_to(wake)])
+			var first: Node = berths.stood.get(FLOAT_HOME + "/mooring")
+			for attempt in 2:
+				var v: Node = berths.stood.get(FLOAT_HOME + "/mooring")
+				var count := 0
+				for candidate in get_tree().get_nodes_in_group("vehicles"):
+					if candidate.def_id == "base:motorboat" and candidate.global_position.distance_to(mark.global_position) < 5:
+						count += 1
+				_check(count == 1 and is_instance_valid(v) and first == v and v.def_id == "base:motorboat" and berths.stood_count == 1 and berths.kept_here.get(FLOAT_HOME, {}).get("mooring") == "base:motorboat", "attach %d boat %s count %d stands %d kept %s" % [attempt + 1, v, count, berths.stood_count, berths.kept_here])
+				if attempt == 0:
+					homes.attach(FLOAT_HOME, homes.places[FLOAT_HOME].hull)
+	print("WORLDKEEPS floating %s: %s" % [phase, "PASS" if failed == 0 else "FAIL"])
+	get_tree().quit(failed)
+
+
 func run(m: Node, which: String) -> void:
 	main = m
 	phase = which
+	print("WORLDKEEPS start ", phase, " port ", main._port(), " at ", Time.get_ticks_msec(), " ms")
+	if phase == "":
+		multiplayer.connection_failed.connect(func(): print("WORLDKEEPS guest connection failed at ", Time.get_ticks_msec()))
+		multiplayer.connected_to_server.connect(func(): print("WORLDKEEPS guest connected at ", Time.get_ticks_msec()))
+		multiplayer.server_disconnected.connect(func(): print("WORLDKEEPS guest disconnected at ", Time.get_ticks_msec()))
 	name = "WorldKeeps"                   # (the same path on both machines, for the guest's answer)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	ws = main.world_save
-	if not multiplayer.is_server():
+	if phase in ["float_save", "float_load"]:
+		await _floating(phase == "float_save")
+	elif not multiplayer.is_server():
 		await _guest()
 	elif phase == "save":
 		await _save()

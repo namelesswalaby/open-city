@@ -209,7 +209,7 @@ func try_call(peer: int, pid: String, berth: String) -> String:
 ## Host: clear the berth of empty vehicles and wrecks, and stand one of the kept kind in it.
 func _stand(pid: String, mark: Node3D, entry: Dictionary, owner_peer: int) -> String:
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		if v.is_queued_for_deletion() or not _in_berth(pid, mark, v.global_position):
+		if v == main.homes.places[pid].get("hull") or v.is_queued_for_deletion() or not _in_berth(pid, mark, v.global_position):
 			continue
 		if _aboard_but(v, 0) or (bool(v.autopilot) and not bool(v.wrecked)):
 			return "Something is in the way."
@@ -251,13 +251,36 @@ func _on_exited(info: Dictionary) -> void:
 
 
 ## Host: a player's mark is taken: one of each kind they keep is stood in its berth.
+var _waiting := {}
+
+
+func attached(pid: String) -> void:
+	for peer in _waiting.keys():
+		var missing: Array = _waiting[peer]
+		if not missing.has(pid):
+			continue
+		missing.erase(pid)
+		var key := str(main.world_save.keys.get(peer, ""))
+		if key != "" and main.homes.owner_key(pid) == key:
+			_restore(peer, key, pid)
+
+
 func _on_joined(peer: int, key: String) -> void:
+	_waiting[peer] = []
+	_restore(peer, key)
+
+
+func _restore(peer: int, key: String, only: String = "") -> void:
 	if key == "":
 		return
 	var rec: Dictionary = main.world_save.data["players"].get(key, {})
 	var list := berths_of(rec)
 	for pid in main.homes.owned(rec):
+		if only != "" and only != pid:
+			continue
 		if not main.homes.places.has(pid):
+			if main.homes.moving.has(pid):
+				_waiting[peer].append(pid)
 			continue
 		var mine := {}
 		for mark in marks_of(pid):

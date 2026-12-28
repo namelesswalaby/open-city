@@ -73,6 +73,10 @@ func run(m: Node) -> void:
 	var d2: float = _flat(guest.global_position, died_at)
 	_check(dead and asked.has([gid, "died"]) and d2 < 1.0 and is_equal_approx(main.combat.health_of(gid), main.combat.max_health()), "C2 died (%s) and came back where the hook said (%.2f m from it), whole" % [dead, d2])
 
+	# Exercise map fallback on a map without eligible wake buildings.
+	var wake := Hooks.get_node("base_wake_places")
+	var normal: Dictionary = wake.places
+	wake.places = {"died": {"blocks": []}, "busted": {"blocks": []}}
 	# C3: the hook says nothing: the map's spawn, as before homes.
 	answer_mode = "none"
 	var spawn := _place(Vector3.ZERO)
@@ -110,6 +114,7 @@ func run(m: Node) -> void:
 		all_map = all_map and main.last_come_back.get("by", "") == "map" and on_ground and d < (3.0 if why == "join" else 0.01)
 	_check(all_map, "C6 no answer: the map's spawn on the ground for dying, an arrest and joining (worst %.2f m from it, joining may be 2.8)" % worst)
 
+	wake.places = normal
 	Net.share("comeback", {"step": "done"})
 	await _wait(0.5)
 	_end()

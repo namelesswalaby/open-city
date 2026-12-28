@@ -118,6 +118,10 @@ func run(m: Node) -> void:
 	dead_ok = await _die(1)
 	_check(dead_ok and homes.is_inside("_test_c", me.global_position) and main.last_come_back.get("by", "") == "home", "K7 the host died and came back inside C (%s, answered by %s)" % [_where(me.global_position, "_test_c"), main.last_come_back.get("by", "?")])
 
+	# Exercise map fallback on a map without eligible wake buildings.
+	var wake := Hooks.get_node("base_wake_places")
+	var normal: Dictionary = wake.places
+	wake.places = {"died": {"blocks": []}, "busted": {"blocks": []}}
 	# K8: the guest gives A up at its door; it comes back at the spawn.
 	told = await _step("give_up")
 	g_rec = main.world_save.record(gid)
@@ -139,6 +143,7 @@ func run(m: Node) -> void:
 	var by_on: String = main.last_come_back.get("by", "?")
 	_check(off_b == homes.FREE and off_wake == null and by_off == "map" and by_on == "home", "K9 homes_each 0: B not taken (%d), no wake point (%s); home_respawn 0: back by the %s, and 1 again: by the %s" % [off_b, off_wake, by_off, by_on])
 
+	wake.places = normal
 	# K10: afloat at its height; a place naming nothing refused.
 	var f_y: float = (homes.places["_test_f"]["node"] as Node3D).global_position.y
 	var bad: String = homes.place({"id": "_test_x", "home": "base:no_such_home", "at": [0, 0]})
