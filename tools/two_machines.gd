@@ -210,6 +210,7 @@ func _eat() -> Dictionary:
 	_say(str(me.seat).begins_with("fixed:gullys:%d," % booth), "gullys: sat at booth %d ('%s')" % [booth + 1, me.seat])
 	var most := float(conf["bites"]) * float(conf["bite_every"]) + 10.0
 	var eaten := await _until(func(): return str(_meal().get("stage", "")) == "eaten", most)
+	await _wait(0.5)             # (drawn on the keeper's next look, up to a quarter of a second on)
 	_say(eaten and keeper.holder.get_node_or_null("Tray/Paper") != null, "gullys: %s within %.0f s: %s" % ["eaten" if eaten else "NOT eaten", most, _meal()])
 	var stage := str(_meal().get("stage", ""))
 	me.unseat()
