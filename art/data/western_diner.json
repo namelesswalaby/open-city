@@ -1,0 +1,73 @@
+{
+  "model": "western_diner",
+  "file": "mods/base/models/western_diner.glb",
+  "bytes": 70904,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.07,
+  "triangles": 1136,
+  "size_m": [
+    12.32,
+    8.935,
+    4.665
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "steel",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Western road roadside diner: 12.0 x 7.5 m streamlined brushed-stainless and turquoise enamel highway diner with stepped roof crown, continuous front ribbon windows, 0.85 m chrome-trimmed entrance canopy, 1.50 x 2.32 m front door, 1.36 x 2.26 m rear kitchen door, 7.80 m lunch counter with pie case, back-bar griddle and coffee urn, and unbaked booth/stool zones. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "western_diner",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 764,
+      "roles": [
+        "footing",
+        "floor",
+        "siding",
+        "trim",
+        "brick",
+        "glass",
+        "steel",
+        "roof",
+        "counter",
+        "concrete",
+        "tin_yellow",
+        "iron",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 372,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

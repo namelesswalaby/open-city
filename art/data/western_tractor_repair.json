@@ -1,0 +1,73 @@
+{
+  "model": "western_tractor_repair",
+  "file": "mods/base/models/western_tractor_repair.glb",
+  "bytes": 84256,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.08,
+  "triangles": 1380,
+  "size_m": [
+    11.44,
+    10.93,
+    6.17
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "steel",
+    "tin_blue",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Western road tractor repair shop: 11.0 x 10.0 m stepped corrugated-steel high-bay workshop with east parts-counter lean-to annex, 3.80 x 3.60 m front service bay with safety bollards, 3.20 x 3.40 m rear yard bay, overhead yellow gantry hoist beam, west workbench/tool chest/oil drums, and separate 1.40 x 2.28 m parts shop entrance. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "western_tractor_repair",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 840,
+      "roles": [
+        "footing",
+        "concrete",
+        "siding",
+        "glass",
+        "galv",
+        "tin_yellow",
+        "trim",
+        "roof",
+        "iron",
+        "steel",
+        "brick",
+        "tin_blue",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 540,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

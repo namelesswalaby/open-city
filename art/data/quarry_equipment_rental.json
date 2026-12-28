@@ -1,0 +1,71 @@
+{
+  "model": "quarry_equipment_rental",
+  "file": "mods/base/models/quarry_equipment_rental.glb",
+  "bytes": 63164,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.07,
+  "triangles": 1008,
+  "size_m": [
+    11.5,
+    10.67,
+    4.74
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "steel",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Quarry equipment rental depot: 11.0 x 9.0 m charcoal-steel contractor hire depot with safety-orange fascia, 1.40 m cantilevered front canopy (3.35 m clear), 3.40 x 3.20 m plant pickup bay, 3.00 x 3.00 m rear return bay, 1.50 x 2.32 m showroom door, hire counter, rear tool cage, and staged yellow hire equipment. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_equipment_rental",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 648,
+      "roles": [
+        "footing",
+        "concrete",
+        "siding",
+        "roof",
+        "trim",
+        "iron",
+        "glass",
+        "galv",
+        "tin_yellow",
+        "counter",
+        "steel",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 360,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_weigh_office",
+  "file": "mods/base/models/oxgate_weigh_office.glb",
+  "bytes": 97656,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.08,
+  "triangles": 1584,
+  "size_m": [
+    6.44,
+    9.14,
+    4.078
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "dark",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Oxgate livestock market weighbridge office: 6.0 x 8.0 m brick-base and light corrugated siding building under a corrugated monopitch roof with 0.90 m front pedestrian shelter, west driver-facing half-open sliding ticket window (0.20 m tray) and front-west corner observation window giving >180 deg sightline across scale approach, 1.36 x 2.28 m front entrance, 1.32 x 2.26 m rear door, clerk weigh desk with dial cabinet, and rear-west records nook. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_weigh_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1140,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "brick",
+        "siding",
+        "seam",
+        "steel",
+        "glass",
+        "iron",
+        "galv",
+        "trim",
+        "roof",
+        "timber",
+        "dark",
+        "tin_yellow",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 444,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

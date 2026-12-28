@@ -1,0 +1,85 @@
+{
+  "model": "damhead_outfitter",
+  "file": "mods/base/models/damhead_outfitter.glb",
+  "bytes": 161828,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.17,
+  "triangles": 2760,
+  "size_m": [
+    8.4,
+    10.14,
+    6.315
+  ],
+  "roles": [
+    "barrel",
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "tin_blue",
+    "tin_green",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Damhead walking-gear outfitter: 8.0 x 9.0 m stone shop on a 1.50 m foundation skirt, glazed front-west timber bay (0.56 m), 1.44 x 2.30 m front customer door, boot fitting area with reserved seat at (-1.85, 0.00, 3.65), low 0.86 m rental counter, straight clean aisle to 1.36 x 2.28 m rear door, and separate 1.34 x 2.26 m muddy return opening beside a stainless boot-wash sink. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "damhead_outfitter",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2280,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "timber",
+        "siding",
+        "seam",
+        "trim",
+        "glass",
+        "roof",
+        "tin_green",
+        "tin_yellow",
+        "tin_blue",
+        "steel",
+        "galv",
+        "barrel",
+        "iron",
+        "counter",
+        "dark",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 480,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

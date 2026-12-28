@@ -1,0 +1,71 @@
+{
+  "model": "quarry_stone_cutters_shop",
+  "file": "mods/base/models/quarry_stone_cutters_shop.glb",
+  "bytes": 70308,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.07,
+  "triangles": 1128,
+  "size_m": [
+    10.44,
+    12.09,
+    6.17
+  ],
+  "roles": [
+    "concrete",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "trim"
+  ],
+  "notes": "Quarry stone cutters shop: 10.0 x 11.0 m heavy quarry-stone and steel masons workshop with extended 2.20 m covered front banker apron, projecting overhead steel monorail hoist beam, 3.20 x 3.20 m front stone bay, 2.80 x 3.00 m rear block bay, 1.40 x 2.28 m sample office door, mason banker blocks, A-frame slab rack, and stone sample desk. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_stone_cutters_shop",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 696,
+      "roles": [
+        "footing",
+        "floor",
+        "siding",
+        "iron",
+        "concrete",
+        "trim",
+        "glass",
+        "roof",
+        "steel",
+        "timber",
+        "seam",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 432,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

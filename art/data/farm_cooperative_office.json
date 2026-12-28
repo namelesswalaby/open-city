@@ -1,0 +1,71 @@
+{
+  "model": "farm_cooperative_office",
+  "file": "mods/base/models/farm_cooperative_office.glb",
+  "bytes": 78496,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.07,
+  "triangles": 1284,
+  "size_m": [
+    10.16,
+    9.405,
+    5.13
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "glass",
+    "lamp",
+    "roof",
+    "timber",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Farm cooperative office: 10.0 x 8.0 m warm-brick and dressed-limestone rural civic exchange with stepped central front parapet pediment, 0.85 m stone-pilastered portico, 1.54 x 2.34 m main entrance, 1.36 x 2.26 m rear yard door, oak member teller counter with brass rail, east commodity price chalkboard, and west cooperative meeting table. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "farm_cooperative_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 828,
+      "roles": [
+        "footing",
+        "floor",
+        "brick",
+        "concrete",
+        "roof",
+        "glass",
+        "trim",
+        "counter",
+        "timber",
+        "tin_yellow",
+        "dark",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 456,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

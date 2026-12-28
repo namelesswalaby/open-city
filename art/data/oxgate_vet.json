@@ -1,0 +1,78 @@
+{
+  "model": "oxgate_vet",
+  "file": "mods/base/models/oxgate_vet.glb",
+  "bytes": 117692,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.08,
+  "triangles": 1956,
+  "size_m": [
+    9.4,
+    11.3,
+    5.405
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "dark",
+    "floor",
+    "floor_clean",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "tin_blue",
+    "trim"
+  ],
+  "notes": "Oxgate market-day livestock veterinary examination bay: 9.0 x 10.0 m brick-dado and light corrugated siding clinic with separate 2.60 x 2.80 m stock entrance and exit gates, non-slip drained level floor, west wash point, protected east staff walkway behind tubular steel rails (1.38 x 2.28 m front and 1.34 x 2.26 m rear staff doors), and clean supplies room. No animals or scripted equipment. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_vet",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1368,
+      "roles": [
+        "footing",
+        "floor",
+        "floor_clean",
+        "dark",
+        "galv",
+        "brick",
+        "siding",
+        "concrete",
+        "iron",
+        "trim",
+        "glass",
+        "roof",
+        "steel",
+        "tin_blue",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 588,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "model": "western_farmhouse",
+  "file": "mods/base/models/western_farmhouse.glb",
+  "bytes": 95472,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.07,
+  "triangles": 1584,
+  "size_m": [
+    11.44,
+    10.56,
+    8.63
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "timber",
+    "trim"
+  ],
+  "notes": "Western road farmhouse: 11.0 x 9.0 m two-storey cream clapboard farmhouse with green shutters, brick chimney, 0.95 m full-width covered front timber veranda, 1.44 x 2.30 m front door, 1.38 x 2.28 m rear mudroom exit, brick parlour hearth, cast-iron farm range stove, and painted kitchen dresser. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "western_farmhouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1032,
+      "roles": [
+        "footing",
+        "floor",
+        "timber",
+        "siding",
+        "glass",
+        "trim",
+        "roof",
+        "concrete",
+        "brick",
+        "iron",
+        "counter",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 552,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

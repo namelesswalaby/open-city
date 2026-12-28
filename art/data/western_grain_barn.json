@@ -1,0 +1,67 @@
+{
+  "model": "western_grain_barn",
+  "file": "mods/base/models/western_grain_barn.glb",
+  "bytes": 98384,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.11,
+  "triangles": 1668,
+  "size_m": [
+    10.44,
+    15.17,
+    8.98
+  ],
+  "roles": [
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "timber",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Western road grain barn: 10.0 x 14.0 m classic oxide-red timber barn with double-slope corrugated gambrel roof, ridge ventilator cupola, white X-trimmed sliding barn doors, 3.60 x 3.60 m front and rear drive-through wagon bays, overhanging hay-hoist beam, 4.40 m clear threshing floor, and flanking timber grain-bin cribs. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "western_grain_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1104,
+      "roles": [
+        "footing",
+        "floor",
+        "siding",
+        "trim",
+        "iron",
+        "glass",
+        "roof",
+        "timber",
+        "tin_yellow",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 564,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

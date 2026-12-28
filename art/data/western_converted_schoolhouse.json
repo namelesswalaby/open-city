@@ -1,0 +1,71 @@
+{
+  "model": "western_converted_schoolhouse",
+  "file": "mods/base/models/western_converted_schoolhouse.glb",
+  "bytes": 101396,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.07,
+  "triangles": 1700,
+  "size_m": [
+    8.44,
+    12.44,
+    7.76
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "timber",
+    "trim"
+  ],
+  "notes": "Western road converted schoolhouse: 8.0 x 11.0 m historic red-brick one-room schoolhouse with white timber roof bellcote cupola, tall classroom side windows, 1.50 x 2.35 m front entry under cloakroom hood, 1.40 x 2.28 m rear garden door, preserved slate blackboard, central studio work island, adapted kitchen run, and iron stove. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "western_converted_schoolhouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1172,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "brick",
+        "trim",
+        "glass",
+        "roof",
+        "counter",
+        "iron",
+        "dark",
+        "timber",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

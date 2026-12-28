@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_feed_store",
+  "file": "mods/base/models/oxgate_feed_store.glb",
+  "bytes": 147136,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.08,
+  "triangles": 2520,
+  "size_m": [
+    10.44,
+    14.48,
+    6.075
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "tin_green",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Oxgate livestock market feed store: 10.0 x 12.0 m brick-base and light corrugated warehouse with a 2.20 m covered front loading apron (3.55 m clear height), 3.20 x 3.30 m drive-up loading bay, 2.40 x 2.80 m rear stock door, separated 1.44 x 2.30 m customer entrance and low 0.88 m order counter, plus 4 grouped feed-sack pallets with >3.20 m central handling space. No forklift. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_feed_store",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1920,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "brick",
+        "siding",
+        "seam",
+        "galv",
+        "trim",
+        "glass",
+        "roof",
+        "iron",
+        "timber",
+        "steel",
+        "tin_yellow",
+        "tin_green",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 600,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

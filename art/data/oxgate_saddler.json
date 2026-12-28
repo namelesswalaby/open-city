@@ -1,0 +1,78 @@
+{
+  "model": "oxgate_saddler",
+  "file": "mods/base/models/oxgate_saddler.glb",
+  "bytes": 106528,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.08,
+  "triangles": 1800,
+  "size_m": [
+    7.4,
+    10.2,
+    5.155
+  ],
+  "roles": [
+    "barrel",
+    "brick",
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "timber",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Oxgate saddler & harness workshop: 7.0 x 9.0 m brick-base and light corrugated siding shop with deep 0.52 m projecting timber display window, 1.40 x 2.28 m front door, 1.36 x 2.26 m rear yard entrance, compact open pickup counter with clear sightline into the workshop, side-lit stitching station under wide west window, and north-west leather cutting bench. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_saddler",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1272,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "brick",
+        "siding",
+        "timber",
+        "trim",
+        "glass",
+        "roof",
+        "barrel",
+        "iron",
+        "galv",
+        "counter",
+        "tin_yellow",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 528,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

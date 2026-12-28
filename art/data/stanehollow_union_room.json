@@ -1,0 +1,79 @@
+{
+  "model": "stanehollow_union_room",
+  "file": "mods/base/models/stanehollow_union_room.glb",
+  "bytes": 153948,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.12,
+  "triangles": 2640,
+  "size_m": [
+    9.4,
+    12.4,
+    5.505
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "tin_green",
+    "trim"
+  ],
+  "notes": "Stanehollow union meeting room: 9.0 x 11.0 m dark quarry stone hall with pale stone repairs, iron tie-rod plates, tall side windows, 1.60 x 2.35 m front double entrance under 0.85 m steel hood, 1.40 x 2.30 m rear shift exit, 2.30 m central aisle, low speaker dais with rota boards, folding chair storage trolley, ballot desk, and two unbaked movable seating zones. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_union_room",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2136,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "siding",
+        "seam",
+        "iron",
+        "glass",
+        "trim",
+        "steel",
+        "galv",
+        "roof",
+        "timber",
+        "counter",
+        "dark",
+        "tin_green",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 504,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "model": "farm_irrigation_supplier",
+  "file": "mods/base/models/farm_irrigation_supplier.glb",
+  "bytes": 73372,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.1,
+  "triangles": 1176,
+  "size_m": [
+    10.44,
+    10.94,
+    5.29
+  ],
+  "roles": [
+    "concrete",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "steel",
+    "tin_blue",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Farm irrigation supplier: 10.0 x 10.0 m galvanized-steel and water-blue trade warehouse with open covered west pipe-rack bay holding stacked PVC and aluminum irrigation pipes, 1.44 x 2.30 m front showroom door, 2.60 x 2.80 m rear loading bay, 1.60 x 2.40 m side pipe-bay pass, trade counter, brass fitting bins, and pump display plinth. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "farm_irrigation_supplier",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 768,
+      "roles": [
+        "footing",
+        "concrete",
+        "siding",
+        "iron",
+        "trim",
+        "glass",
+        "galv",
+        "roof",
+        "tin_blue",
+        "steel",
+        "tin_yellow",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 408,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "model": "stanehollow_shift_kitchen",
+  "file": "mods/base/models/stanehollow_shift_kitchen.glb",
+  "bytes": 147188,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.13,
+  "triangles": 2492,
+  "size_m": [
+    9.4,
+    8.5,
+    5.19
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "seam",
+    "siding",
+    "steel",
+    "timber",
+    "tin_green",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Stanehollow early-shift takeaway kitchen: 9.0 x 7.0 m dark quarry stone corner store with pale stone repairs, 0.95 m steel rain hood over 1.80 x 1.16 m pavement hatch, 1.44 x 2.30 m front customer door, low steel queue rail bending to the hot serving counter, and separate 1.36 x 2.28 m rear bread-delivery door feeding a 2.45 m kitchen aisle. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "stanehollow_shift_kitchen",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2024,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "siding",
+        "seam",
+        "steel",
+        "iron",
+        "glass",
+        "trim",
+        "galv",
+        "roof",
+        "counter",
+        "timber",
+        "tin_green",
+        "tin_yellow",
+        "dark",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 468,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

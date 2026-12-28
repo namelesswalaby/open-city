@@ -1,0 +1,72 @@
+{
+  "model": "quarry_aggregate_scale_house",
+  "file": "mods/base/models/quarry_aggregate_scale_house.glb",
+  "bytes": 52148,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.07,
+  "triangles": 804,
+  "size_m": [
+    6.0,
+    8.065,
+    5.79
+  ],
+  "roles": [
+    "concrete",
+    "counter",
+    "dark",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "steel",
+    "tin_yellow"
+  ],
+  "notes": "Quarry aggregate scale house: 5.5 x 7.0 m dark quarry-block weighbridge dispatch booth with safety-yellow crash bumper rails, wrap-around anti-glare observation glazing (+Z/-X, >210 deg haul-lane sightline), cantilevered 0.80 m front roof brow, roof amber beacon and radio mast, 1.36 x 2.26 m front driver door, 1.32 x 2.26 m rear yard door, dispatch console, and aggregate sieve rack. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "quarry_aggregate_scale_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 516,
+      "roles": [
+        "footing",
+        "floor",
+        "siding",
+        "tin_yellow",
+        "iron",
+        "glass",
+        "galv",
+        "roof",
+        "counter",
+        "steel",
+        "dark",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 288,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

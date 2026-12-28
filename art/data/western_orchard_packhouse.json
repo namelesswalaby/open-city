@@ -1,0 +1,75 @@
+{
+  "model": "western_orchard_packhouse",
+  "file": "mods/base/models/western_orchard_packhouse.glb",
+  "bytes": 79524,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.08,
+  "triangles": 1272,
+  "size_m": [
+    11.44,
+    11.04,
+    5.008
+  ],
+  "roles": [
+    "brick",
+    "concrete",
+    "counter",
+    "floor",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "timber",
+    "tin_yellow",
+    "trim"
+  ],
+  "notes": "Western road orchard packhouse: 11.0 x 9.0 m weathered timber fruit sorting shed with high north clerestory daylight strip, 1.80 m covered front dispatch canopy (3.20 m clear), 2.80 x 2.90 m front dispatch and rear harvest bays, 1.40 x 2.28 m staff door, central fruit grading table, stacked apple/pear crates, and rear-east cold-store chamber. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "western_orchard_packhouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 828,
+      "roles": [
+        "footing",
+        "floor",
+        "concrete",
+        "siding",
+        "glass",
+        "trim",
+        "roof",
+        "iron",
+        "counter",
+        "timber",
+        "brick",
+        "tin_yellow",
+        "galv",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 444,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

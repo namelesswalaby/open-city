@@ -1,0 +1,69 @@
+{
+  "model": "farm_milk_depot",
+  "file": "mods/base/models/farm_milk_depot.glb",
+  "bytes": 80420,
+  "blender": "5.3.0",
+  "built": "2026-12-12",
+  "build_seconds": 0.29,
+  "triangles": 1324,
+  "size_m": [
+    11.3,
+    12.07,
+    6.73
+  ],
+  "roles": [
+    "concrete",
+    "footing",
+    "galv",
+    "glass",
+    "iron",
+    "lamp",
+    "roof",
+    "siding",
+    "steel",
+    "tin_blue",
+    "trim"
+  ],
+  "notes": "Farm milk depot: 11.0 x 10.0 m white-tiled creamery and bulk milk collection depot with twin 6.45 m vertical stainless raw-milk silos and transfer pipes, 1.80 m front tanker canopy (3.65 m clear), 3.20 x 3.40 m tanker bay, 1.44 x 2.30 m lab/dispatch door, 2.40 x 2.80 m rear crate bay, interior stainless pasteurizer vats, and quality-test bench. Zero at floor centre; front +z. Solid: 'solid-colonly'.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "farm_milk_depot",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 928,
+      "roles": [
+        "footing",
+        "concrete",
+        "siding",
+        "roof",
+        "trim",
+        "iron",
+        "glass",
+        "galv",
+        "steel",
+        "tin_blue",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 396,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}
