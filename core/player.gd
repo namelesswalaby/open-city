@@ -80,6 +80,13 @@ const FIGURE := "base:person"      # which figure (a file in a mod's figures/ fo
 const REACH := 8.0
 const LOOK := 0.0025
 
+
+## Radians one unit of mouse movement turns the view: LOOK times the options mouse look speed.
+static func look_per_unit() -> float:
+	return LOOK * Options.mouse_look
+
+
+
 var peer_id := 1
 var in_car := false            # shared with everyone
 ## How this body moves over the ground, on every machine (item 214): its own speed for the body a
@@ -469,11 +476,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		# screen_relative is in real screen pixels, so look speed does not change with window size.
 		if vehicle != null or board != null:           # in a car (or on a board) the mouse looks around; the view drifts back behind
-			car_look = wrapf(car_look - event.screen_relative.x * LOOK, -PI, PI)
+			car_look = wrapf(car_look - event.screen_relative.x * look_per_unit(), -PI, PI)
 			_look_idle = 0.0
 		else:
-			rotate_y(-event.screen_relative.x * LOOK)
-		pitch = clampf(pitch - event.screen_relative.y * LOOK, -1.4, 1.2)
+			rotate_y(-event.screen_relative.x * look_per_unit())
+		pitch = clampf(pitch - event.screen_relative.y * look_per_unit(), -1.4, 1.2)
 		pivot.rotation.x = pitch
 	elif event is InputEventMouseButton:
 		match event.button_index:

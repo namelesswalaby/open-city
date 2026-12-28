@@ -213,6 +213,26 @@ func run(m: Node) -> void:
 		_say(main.rules_panel.visible and not panel.visible, "pressing it closes the menu and shows the rules")
 		main.rules_panel.hide()
 		main._set_ui_open(false)
+	# --- the mouse look speed (item 720): proportional, kept over a restart, default unchanged ---
+	var Player := load("res://core/player.gd")
+	var old_path: String = Options.path
+	var old_keep: bool = Options.keep
+	var old_mouse: float = Options.mouse_look
+	Options.path = "user://options_mouse_check.cfg"
+	Options.keep = true
+	Options.set_pad("mouse", 1.0, false)
+	var base: float = Player.look_per_unit()
+	_say(is_equal_approx(base, 0.0025), "the default mouse turn is today's 0.0025 a unit (%.5f)" % base)
+	Options.set_pad("mouse", 2.0)
+	_say(is_equal_approx(Player.look_per_unit(), base * 2.0), "mouse look speed x2 turns twice as far a unit (%.5f)" % Player.look_per_unit())
+	_say(main.options_panel._pad_sliders.has("mouse"), "the options have a mouse look speed slider")
+	Options.mouse_look = 1.0
+	Options.start(true)
+	_say(is_equal_approx(Options.mouse_look, 2.0) and is_equal_approx(Player.look_per_unit(), base * 2.0), "the speed is kept after a restart (%.2f)" % Options.mouse_look)
+	DirAccess.remove_absolute(Options.path)
+	Options.path = old_path
+	Options.keep = old_keep
+	Options.mouse_look = old_mouse
 	print("OPTIONS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
 

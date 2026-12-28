@@ -118,6 +118,7 @@ static var path := PATH
 static var hints_on := true              # show the control hints (core/hints.gd)
 static var hints_seen: Dictionary = {}   # hint id -> times shown on this machine
 static var howto_seen := false           # the how-to-play card has come up on this machine (core/howto.gd)
+static var mouse_look := 1.0             # mouse turn speed, times LOOK in core/player.gd (0.0025 a unit)
 static var pad_look := 1.0               # right stick turn speed, times the controls file's
 static var pad_dead := 1.0               # right stick dead zone, times the controls file's
 static var pad_invert := false           # push up to look down
@@ -177,6 +178,7 @@ static func start(use_file: bool) -> void:
 	hints_on = true
 	hints_seen = {}
 	howto_seen = false
+	mouse_look = 1.0
 	pad_look = 1.0
 	pad_dead = 1.0
 	pad_invert = false
@@ -226,6 +228,7 @@ static func start(use_file: bool) -> void:
 			elif file.has_section_key("hints", "seen"):
 				_wrong.append("hints/seen")
 			howto_seen = _flag(file, "howto", "seen", false)
+			mouse_look = clampf(_num(file, "mouse", "look", 1.0), 0.25, 2.5)
 			pad_look = clampf(_num(file, "pad", "look", 1.0), 0.25, 2.5)
 			pad_dead = clampf(_num(file, "pad", "dead", 1.0), 0.5, 3.0)
 			pad_invert = _flag(file, "pad", "invert", false)
@@ -363,6 +366,7 @@ static func save() -> void:
 	file.set_value("hints", "on", hints_on)
 	file.set_value("hints", "seen", hints_seen)
 	file.set_value("howto", "seen", howto_seen)
+	file.set_value("mouse", "look", mouse_look)
 	file.set_value("pad", "look", pad_look)
 	file.set_value("pad", "dead", pad_dead)
 	file.set_value("pad", "invert", pad_invert)
@@ -419,6 +423,7 @@ static func _apply() -> void:
 ## "light" as 0 or 1) and keep it.
 static func set_pad(key: String, v: float, write: bool = true) -> void:
 	match key:
+		"mouse": mouse_look = clampf(v, 0.25, 2.5)
 		"look": pad_look = clampf(v, 0.25, 2.5)
 		"dead": pad_dead = clampf(v, 0.5, 3.0)
 		"invert": pad_invert = v >= 0.5
@@ -435,7 +440,7 @@ static func set_pad(key: String, v: float, write: bool = true) -> void:
 ## Hand the pad's numbers to the code that reads the sticks and drives the motors.
 ## One of the pad's numbers by its key.
 static func pad_value(key: String) -> float:
-	return {"look": pad_look, "dead": pad_dead, "curve": pad_curve, "rate": pad_rate, "rumble": pad_rumble}.get(key, 1.0)
+	return {"mouse": mouse_look, "look": pad_look, "dead": pad_dead, "curve": pad_curve, "rate": pad_rate, "rumble": pad_rumble}.get(key, 1.0)
 
 
 static func _pad_apply() -> void:
@@ -747,7 +752,7 @@ func _ready() -> void:
 	auto.custom_minimum_size.x = WRAP_WIDE
 	list.add_child(auto)
 	_section(list, "PAD")
-	for pad_def in [["look", "Look speed", 0.25, 2.5], ["dead", "Dead zone", 0.5, 3.0], ["curve", "Steering curve", 0.5, 2.0], ["rate", "Steering speed", 0.5, 2.0], ["rumble", "Rumble (0 off)", 0.0, 1.5]]:
+	for pad_def in [["mouse", "Mouse look speed", 0.25, 2.5], ["look", "Pad look speed", 0.25, 2.5], ["dead", "Dead zone", 0.5, 3.0], ["curve", "Steering curve", 0.5, 2.0], ["rate", "Steering speed", 0.5, 2.0], ["rumble", "Rumble (0 off)", 0.0, 1.5]]:
 		var key: String = pad_def[0]
 		var row := HBoxContainer.new()
 		list.add_child(row)
@@ -922,7 +927,7 @@ func set_title(on: bool) -> void:
 static func as_shipped() -> void:
 	for group in SHIPPED:
 		set_value(group, SHIPPED[group], false)
-	for key in ["look", "dead", "curve", "rate", "rumble"]:
+	for key in ["mouse", "look", "dead", "curve", "rate", "rumble"]:
 		set_pad(key, 1.0, false)
 	set_pad("invert", 0.0, false)
 	set_pad("light", 1.0, false)
