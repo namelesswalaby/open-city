@@ -227,8 +227,12 @@ def selftest(opts=None):
     check("each fault alone: two switches and the variable are three runs", [t for t, _ in fs] == ["t-break=a", "t-break=b", "env OC_T_BREAK=1"]
           and fs[0][1]["break"] == ["--t-break=a"] and fs[1][1]["break"] == ["--t-break=b"] and fs[2][1]["break"] == [] and not fs[0][1]["break_env"])
     checks = [c for c in sweep.load_checks(os.path.join(HERE, "sweep.json")) if not c.get("off")]
-    check("every fault in the sweep is a switch, or a list of switches made together",
-          all(x.startswith("--") and " " not in x for c in checks for a in c.get("break", []) for x in (a if isinstance(a, list) else [a])))
+    def switches_only(cs):
+        return all(x.startswith("--") and " " not in x for c in cs for a in c.get("break", []) for x in (a if isinstance(a, list) else [a]))
+    check("every fault in the sweep is a switch, or a list of switches made together", switches_only(checks))
+    check("the grammar refuses a script's own parameter in a fault (twocopy's old -HostArgs), and a switch with a space, and takes a list of switches",
+          not switches_only([{"break": [["-HostArgs", "--t-break=a"]]}]) and not switches_only([{"break": ["--t-break a"]}])
+          and switches_only([{"break": ["--t-break=a", ["--t-break=b", "--on=x"]]}]))
     # (a game check may carry one too, as tools/sweep.py allows, if no guest joins it: remap's OC_REMAP_FAULT, Iteration 402)
     check("a variable fault is on a script, or on a game check with no guest", all("cmd" in c or not c.get("guest") for c in checks if c.get("break_env")))
     windowed = windowed_spawns(opts.get("tools", HERE))

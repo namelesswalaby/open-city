@@ -13,6 +13,12 @@ param(
     [string]$HostArgs = "",      # more switches for the host's first run, and...
     [string]$GuestArgs = ""      # ...the guest's (the kept city's K6: -GuestArgs --bake-dir=empty gives the guest a cache of its own, empty)
 )
+# A game switch written bare (--name or --name=value) after the parameters goes to the host's first run too, as -HostArgs
+# does: the sweep puts a check's fault after its command like that (tools/sweep.json "break": ["--car-sound-break=default"]).
+# Anything else left over is a mistake (a misspelt parameter), and the run says so and stops, not ignores it.
+$extra = @($args | ForEach-Object { "$_" })
+$stray = @($extra | Where-Object { $_ -notmatch '^--[a-z][a-z0-9_-]*(=\S*)?$' })
+if ($stray) { "test.ps1: not a parameter, nor a game switch: $($stray -join ' ')"; "RESULT: FAIL"; exit 1 }
 . (Join-Path $PSScriptRoot '_platform.ps1')
 $proj = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $proj ".test"
@@ -28,7 +34,7 @@ $start = @('--headless','--path',$proj,'--')
 if ($Game) { $Godot = (Resolve-Path $Game).Path; $start = @('--headless','--') }
 if ($Port -gt 0) { $start += @("--port=$Port") }
 
-$h = Start-Process $Godot -ArgumentList ($start + @('--host','--autotest',"--dump=$HostSeconds") + @($HostArgs -split ' ' | Where-Object { $_ })) `
+$h = Start-Process $Godot -ArgumentList ($start + @('--host','--autotest',"--dump=$HostSeconds") + @($HostArgs -split ' ' | Where-Object { $_ }) + $extra) `
     -RedirectStandardOutput "$out\host.log" -RedirectStandardError "$out\host.err" -PassThru @hide
 Start-Sleep -Seconds 2
 $c = Start-Process $Godot -ArgumentList ($start + @('--join=127.0.0.1','--bot',"--dump=$ClientSeconds") + @($GuestArgs -split ' ' | Where-Object { $_ })) `
