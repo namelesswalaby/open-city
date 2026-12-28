@@ -36,7 +36,7 @@
       {"text": "Right, that's it.", "do": "fight"},
       {"text": "Get off me!", "do": "shove"},
       {"text": "Sorry, sorry.", "do": "flee"},
-      {"text": "Oi!"}
+      {"text": "Hey!"}
     ],
     "body_found": [
       {"text": "Oh no. Oh no, no.", "do": "help"},
@@ -96,12 +96,12 @@
     ],
     "honked_at": [
       {"text": "Yeah, I heard you."},
-      {"text": "I'm on the pavement!", "temper_from": 0.45},
+      {"text": "I'm on the sidewalk!", "temper_from": 0.45},
       {"text": "What? What did I do?", "nerve_below": 0.45}
     ],
     "driven_at": [
       {"text": "Whoa! Slow down!"},
-      {"text": "This is a footpath, mate!", "temper_from": 0.45},
+      {"text": "This is a sidewalk, buddy!", "temper_from": 0.45},
       {"text": "Nearly had my toes.", "nerve_below": 0.5}
     ],
     "walked_up": [

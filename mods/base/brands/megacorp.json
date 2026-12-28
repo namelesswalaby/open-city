@@ -9,7 +9,7 @@
   },
   "founded": 1904,
   "founder": "Halden Merrock",
-  "story": "Halden Merrock and his brother Wyn inherited Stanehollow Quarry from their father in 1903. Halden sold his half to Wyn, kept the family's mark, an M cut in a ring on every block, and opened a stone yard in the city in 1904. Stone became builders' supplies in the Works years, and supplies became hardware shops at the car stops; his son Oswin made it Merrock Corporation in 1955, 'M Corp.' on the trucks, and Megacorp in 1968. The first Mega Mart opened in 1977 and the tower in 1979. Oswin's daughter Coral took the chair in 1986 and moved the money on: into internet search in 1994 (a company from the college, on the tower's top floors), and into medicines, a maker bought for its patents in 1998 and Wendwater Laboratories' works north of the city opened in 2004. Stone, then shops, then search, then pharmaceuticals. Wyn's family still works the quarry. The whole story is in mods/base/lore/city.md, 'The Merrocks'.",
+  "story": "Halden Merrock and his brother Wyn inherited Stanehollow Quarry from their father in 1903. Halden sold his half to Wyn, kept the family's mark, an M cut in a ring on every block, and opened a stone yard in the city in 1904. Stone became builders' supplies in the Works years, and supplies became hardware stores at the car stops; his son Oswin made it Merrock Corporation in 1955, 'M Corp.' on the trucks, and Megacorp in 1968. The first Mega Mart opened in 1977 and the tower in 1979. Oswin's daughter Coral took the chair in 1986 and moved the money on: into internet search in 1994 (a company from the college, on the tower's top floors), and into medicines, a maker bought for its patents in 1998 and Wendwater Laboratories' works north of the city opened in 2004. Stone, then stores, then search, then pharmaceuticals. Wyn's family still works the quarry. The whole story is in mods/base/lore/city.md, 'The Merrocks'.",
   "companies": [
     {
       "id": "mega_mart",
@@ -68,7 +68,7 @@
       },
       "_colors": "Under the M: the brand's navy disc, gold ring and white M on every sign, with the works' own safety amber stripe and white letters, its sheds in grey profiled cladding. Read by art/mrmc.py (python art/build.py mrmc).",
       "blocks": [],
-      "story": "Megacorp bought a failing maker of warehouse robots in 2016 and, in 2019, built the MRMC on farmland between the east-west interstate and the old country road west of the ring, with a junction of its own off the interstate. Its sheds make the robots, its test track runs them round day and night, and its office block carries the mark where every driver on the interstate sees it.",
+      "story": "Megacorp bought a failing maker of warehouse robots in 2016 and, in 2019, built the MRMC on farmland between the east-west interstate and the old country road west of the ring, with a junction of its own off the interstate. Its sheds make the robots, its test track runs them around day and night, and its office block carries the mark where every driver on the interstate sees it.",
       "_blocks": "Empty until the works has jobs (the Mac's item 321). The works is the mrmc_* squares tools/make_mrmc.py writes, on the region map: the main gate is mrmc_j2 (on col_-4_2), the office block mrmc_i2, the showroom mrmc_i3, the truck gate mrmc_c1 (on row_0_1), the factory floor mrmc_e2, mrmc_f2, mrmc_e3 and mrmc_f3."
     }
   ],

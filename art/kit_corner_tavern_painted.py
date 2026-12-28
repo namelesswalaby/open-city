@@ -341,7 +341,7 @@ def indoors(s, st, p):
     x = w.x(3.6)
     r.fill("#26332e", r.box(x - 0.75, y(1.35), x + 0.75, y(2.55)))
     r.raised(x - 0.75, y(1.35), x + 0.75, y(2.55), 0.05, lit="#8a6a44")
-    for i, t in enumerate(("DRAUGHT 2", "BOTTLE 3", "FISH FRY 6", "PEANUTS 1")):
+    for i, t in enumerate(("DRAFT 2", "BOTTLE 3", "FISH FRY 6", "PEANUTS 1")):
         r.letters(t, x, y(2.28 - i * 0.26), 0.13, "#f0e6c8", thick=0.2, thin=0.14, serif=False)
     x = w.x(-3.2)                                                        # the delivery door, from inside
     r.fill("#4a4e52", r.box(x - 0.55, 0, x + 0.55, y(2.31)))

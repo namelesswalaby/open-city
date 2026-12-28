@@ -299,7 +299,7 @@ def main():
                              crusher=(0, 9, 0), belt=(8, 16, 0)),
                     qm.lever((CRUSHER[0] - 6.5, 0, CRUSHER[2] - 6.5), "P55: the quarry's power lever (core/blocks/sluice.gd, id quarry), by the crusher's north-west leg: the use key stops or starts the crusher, the belts and the crane (core/sluice.gd). A stand-in is drawn until a child named Model is put in.")]
                    + crusher_parts())
-    write("quarry_yard", "The Lorry Yard",
+    write("quarry_yard", "The Truck Yard",
           "Stanehollow's pit, [74, 55]: the lorry yard, the lorry shed, the fitting shop, two tipper lorries (DEVLOG Windows 84, Part 3).",
           [("shed", "quarry_shed"), ("shop", "quarry_workshop"), ("lorry", "quarry_lorry"), ("fence", "quarry_fence")],
           [("Shed", "shed", BACK, SHED, 8.6), ("Workshop", "shop", BACK, WORKSHOP, 5.7)],

@@ -489,7 +489,7 @@ builders' camp beside it became the resort.
 
 - *Built:* slab blocks of eight to fourteen floors, one panel colour to a block, in grass. *Tore down:* Coldacre's school, smithy and all but four of its cottages.
 - *Survives* (left green): Coldacre's green, with the blocks standing round it. Common land by a deed older than the city.
-- *Civic:* Wendbank School (1965); the Precinct Library (1967); Wendbank Health Centre (1970).
+- *Civic:* Wendbank School (1965); the Precinct Library (1967); Wendbank Health Center (1970).
 - *Shops:* The Precinct: twelve shops round a concrete square, half of them shuttered.
 - *Odd:* The blocks are named for the ferrymen whose cottages they stand on. The housing office's idea of a memorial.
 

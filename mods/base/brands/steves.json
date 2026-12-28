@@ -11,12 +11,12 @@
   },
   "founded": 1978,
   "founder": "Steve Ambler",
-  "story": "Steve Ambler grew up over his father's feed counter on Oxgate's Street, and in 1978 he bought the empty draper's two doors down and filled it with groceries: the farms' own eggs and milk on one side, tins and soap from the city's wholesalers on the other, and a hand-painted board that said STEVE'S FOOD N STUFF because his sister said FOOD AND GENERAL STORES would never fit. It paid. He opened a second shop in 1987 and a third in 1994, each in a country town that had lost its own grocer, and then stopped: three was as many as he could drive round in a day, and he wanted to be home for tea. He never opened one in the city, and he turned Megacorp down twice. His daughter Jen runs the three now, from the office over the Oxgate shop. The whole story is in mods/base/lore/city.md, 'Steve's'.",
+  "story": "Steve Ambler grew up over his father's feed counter on Oxgate's Street, and in 1978 he bought the empty dry-goods store two doors down and filled it with groceries: the farms' own eggs and milk on one side, cans and soap from the city's wholesalers on the other, and a hand-painted board that said STEVE'S FOOD N STUFF because his sister said FOOD AND GENERAL STORES would never fit. It paid. He opened a second store in 1987 and a third in 1994, each in a country town that had lost its own grocer, and then stopped: three was as many as he could drive around in a day, and he wanted to be home for supper. He never opened one in the city, and he turned Megacorp down twice. His daughter Jen runs the three now, from the office over the Oxgate store. The whole story is in mods/base/lore/city.md, 'Steve's'.",
   "companies": [
     {
       "id": "steves",
       "name": "Steve's Food n Stuff",
-      "what": "the grocer: a shop in each of three country towns, a till, a few aisles, the farms' own produce out front",
+      "what": "the grocer: a store in each of three country towns, a register, a few aisles, the farms' own produce out front",
       "since": 1978,
       "blocks": [
         "base:oxgate_steves"

@@ -65,7 +65,7 @@
         "rain",
         "storm"
       ],
-      "text": "Precipitation within chassis seal limits. Proceed with caution on wet kerbstone."
+      "text": "Precipitation within chassis seal limits. Proceed with caution on wet curbs."
     },
     {
       "id": "exp_android_6",
@@ -382,7 +382,7 @@
       "job": [
         "Groundskeeper"
       ],
-      "text": "Takes three weeks to get the turf level on the green and one idiot in a saloon car to rut it."
+      "text": "Takes three weeks to get the turf level on the green and one idiot in a sedan to rut it."
     },
     {
       "id": "exp_forester_1",

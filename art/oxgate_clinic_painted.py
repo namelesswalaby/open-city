@@ -236,13 +236,16 @@ def side_wall(s, p, name, way, east):
     w = p[name] = Wall(s, way, IN, IS, FLOOR, F2, 576, "east wall indoors" if east else "west wall indoors")
     lobby_wall(w, IN, IS)
     r = w.r
-    for z, label in ((-6.0, "LIFT"), (-3.0, "LIFT")):
+    for z, label in ((-6.0, "ELEVATOR"), (-3.0, "ELEVATOR")):
         x = w.x(z)
         r.fill("#4c5660", r.box(x - 0.85, 0, x + 0.85, 2.42 - FLOOR))
         r.fill("#98a1a8", r.box(x - 0.75, 0, x + 0.75, 2.30 - FLOOR))
         r.fill("#4c5660", r.box(x - 0.015, 0, x + 0.015, 2.30 - FLOOR))
         r.light(r.line(x - 0.6, 0.3, x - 0.2, 2.0, 0.1), "#ffffff", 0.3)
-        r.letters(label, x, 2.55 - FLOOR, 0.22, STYLE["cobalt"], thick=0.22, thin=0.15, serif=False)
+        # East wall: the registration panel (local y 1.2-2.9, z -3.6 to 5.6) covers the z -3.0 door's usual label height,
+        # so that one sits above it: base 3.0 local, glyphs 0.20 high -> top 3.20, clear of the panel (2.9) and the cobalt band (3.31).
+        base = 3.0 if east and z == -3.0 else 2.55 - FLOOR
+        r.letters(label, x, base, 0.20, STYLE["cobalt"], thick=0.22, thin=0.15, serif=False)
     x = w.x(7.5)
     r.fill("#4c5660", r.box(x - 1.0, 0, x + 1.0, 2.42 - FLOOR))
     r.fill("#b68c60", r.box(x - 0.9, 0, x + 0.9, 2.30 - FLOOR))

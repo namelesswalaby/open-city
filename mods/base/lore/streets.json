@@ -342,7 +342,7 @@
       "homes": "slab blocks of eight to fourteen floors, one panel color to a block, in grass",
       "tore_down": "Coldacre's school, smithy and all but four of its cottages",
       "survives": [ { "what": "Coldacre's green, with the blocks standing round it", "from": "towns", "as": "left_green", "why": "Common land by a deed older than the city." } ],
-      "civic": [ { "kind": "school", "name": "Wendbank School", "built": 1965 }, { "kind": "library", "name": "the Precinct Library", "built": 1967 }, { "kind": "clinic", "name": "Wendbank Health Centre", "built": 1970 } ],
+      "civic": [ { "kind": "school", "name": "Wendbank School", "built": 1965 }, { "kind": "library", "name": "the Precinct Library", "built": 1967 }, { "kind": "clinic", "name": "Wendbank Health Center", "built": 1970 } ],
       "shops": "The Precinct: twelve shops round a concrete square, half of them shuttered.",
       "oddities": [ { "what": "The blocks are named for the ferrymen whose cottages they stand on.", "why": "The housing office's idea of a memorial." } ],
       "story": "When the estates were not enough the housing office built upwards, round a village green it was not allowed to touch. From the top floors you can see the ferry." },

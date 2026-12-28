@@ -93,7 +93,7 @@
       "mood": [
         "short"
       ],
-      "text": "Keep moving. Civic grid flags loitering round the Tower forecourt."
+      "text": "Keep moving. Civic grid flags loitering around the Tower forecourt."
     },
     {
       "id": "reg_megamart_1",
@@ -102,7 +102,7 @@
         "Mega Mart late tills",
         "Mega Mart shelf stacker"
       ],
-      "text": "Smile for the till cameras, stack the aisles, catch the last metro. That's the whole week."
+      "text": "Smile for the register cameras, stock the shelves, catch the last metro. That's the whole week."
     },
     {
       "id": "reg_dock_ferry",
