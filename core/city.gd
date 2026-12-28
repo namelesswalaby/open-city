@@ -429,6 +429,19 @@ func walk_ground(v: Vector3, near: float) -> Vector3:
 	return Vector3(v.x, v.y + y, v.z)
 
 
+## Is this place (its feet) on a bridge's deck, and not on the land under or beside one?
+func on_deck(p: Vector3) -> bool:
+	var deck: float = ways.deck_under(p.x, p.z) if ways != null else NAN
+	return not is_nan(deck) and absf(deck - p.y) < 0.6
+
+
+## A walker's own line beside a pavement's middle, `aside` of it at every place: as given on the land, and
+## DECK_LINE of it on a deck, where 0.9 m either way is into the lamp posts or the parapet.
+const DECK_LINE := 0.6
+func walk_line(route: Array, aside: Vector3) -> Array:
+	return route.map(func(p: Vector3) -> Vector3: return p + aside * (DECK_LINE if on_deck(p) else 1.0))
+
+
 ## M1 (the metro): is this point inside a line's box? {} if not, else {line, floor, roof}.
 ## city.height() and surface() go on meaning the land's top; only what puts a thing where a
 ## body is asks this, or stand_on.
@@ -1356,14 +1369,16 @@ func bridge_walks() -> Array:
 			push_warning("bridge walk %s: no deck, or its look draws no pavement: not walked" % w["name"])
 			continue
 		# (across the pavement as core/ways.gd draws it: kerb, then the verge, then the flags; the footway down
-		# the flags' inner side. A deck's side is open: a walker's own line is 0.9 m either way and a shove in
-		# passing 0.6 m more, and at 1.1 m from the edge they were walking off the bridge into the river)
+		# the flags' middle, kept far enough in that a walker's own line, 0.9 m either way, stays on them. On a deck
+		# there is less room: its lamp posts stand 0.4 m in from the kerb and its parapet's inner face 0.53 m in from
+		# the edge, so there it lies midway between the two, and a walker's own line is narrower: walk_line())
 		var inner: float = float(w["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(kerb.get("width", 0.3))
 		var outer: float = inner + float(kerb["pavement"])
 		var verge := 0.0
 		if look.get("verge") is Dictionary:
 			verge = clampf(float(look["verge"].get("width", 0.0)), 0.0, maxf(0.0, outer - inner - 0.5))
-		var lie := clampf((inner + verge + outer) * 0.5, inner + 1.0, outer - 1.6)
+		var lie := clampf((inner + verge + outer) * 0.5, inner + 1.0, outer - 1.1)
+		var lie_deck := (inner + 0.4 + outer - 0.53) * 0.5
 		var rise := float(kerb.get("height", 0.15))
 		for s: float in [-1.0, 1.0]:
 			var line: Array = []
@@ -1374,11 +1389,13 @@ func bridge_walks() -> Array:
 				var fb := corner_flat(b)
 				if fa.distance_to(fb) < 0.5:
 					continue
-				var side := (fb - fa).normalized().orthogonal() * s * lie
 				var deck: bool = ways.is_deck(a, b)
+				var across := (fb - fa).normalized().orthogonal() * s
+				var side := across * (lie_deck if deck else lie)
 				var cuts := 1 if deck else maxi(1, ceili(fa.distance_to(fb) / BRIDGE_WALK_STEP))
 				for i in range(0 if line.is_empty() else 1, cuts + 1):
-					var q := fa.lerp(fb, float(i) / cuts) + side
+					var at_deck: bool = deck or (i == cuts and n + 2 < keys.size() and ways.is_deck(b, keys[n + 2]))
+					var q := fa.lerp(fb, float(i) / cuts) + (across * lie_deck if at_deck else side)
 					var y: float = ways.height_on(a, b, q.x, q.y) + ways.deck_lift + rise if deck else height(q.x, q.y)
 					line.append(Vector3(q.x, y, q.y))
 			line = _trim_walk(line, _walk_end_pull(keys[0], keys[1]), false)

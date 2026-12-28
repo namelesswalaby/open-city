@@ -7,6 +7,8 @@ extends Node
 ##     -- --host --bridgewalk --map=base:region            (host; the guest: --bridgewalk=guest)
 ##     ... --bridgewalk-break=joint                        the footway's ends drawn back 60 m off the
 ##                                                         pavements (city.bridge_joint false): must FAIL
+##     ... --bridgewalk-break=fall                         a person put on the footway goes over the deck's
+##                                                         side every 15 s: must FAIL, and the guest's log too
 ## The host stands on the deck's verge, mid-river; the squares at both ends are kept alive (city.extra_anchors,
 ## as a player there would). It asks:
 ##   footway  each side of the bridge has a footway handed out with the pavements (city.pavement_loops), and every
@@ -18,9 +20,11 @@ extends Node
 ##            with its crossings, as ambient.gd sends one): from its first end to its far one down the west side, and another back, far end to first, down the east side; the squares round them are kept alive. They must get to the far
 ##            pavement within WALK_SECS, no more than ROAD_MOST of their time in a road's lanes off a crossing
 ##            (city.in_lanes), and never more than FALL_MOST under the deck over the river;
+##   fell     nobody at all, sent or of the town's own, who was on the deck over the river is under its height
+##            within FELL_WITHIN seconds of it, over its side as well as through it (a car's victim too: said so);
 ##   guest    (the guest's log) a guest standing at the same place sees a person on a footway over the river at
-##            the deck's height for 5 s or more, and one falling from it or in the water under it for no more
-##            than half a second.
+##            the deck's height for 5 s or more, one falling from it or in the water under it for no more than
+##            half a second, and nobody who fell, as the host asks it.
 ## Ends BRIDGEWALK: PASS or FAIL; the guest BRIDGEWALK guest: PASS or FAIL.
 
 const WalkNet := preload("res://core/walk_net.gd")
@@ -28,12 +32,15 @@ const BRIDGE := "west_bridge"
 const NORTH := Vector3(-750.0, 0.0, -450.0)     # its first end (the east one; "north" from the first bridge tried)
 const SOUTH := Vector3(-1350.0, 0.0, -450.0)    # its far end
 const STAND := Vector3(-1050.0, 0.0, -445.0)    # a verge, mid-river
-const LIE := 6.2                                # the footway off the way's middle (avenue_suburb's pavement)
+const PAVED := Vector2(4.3, 7.3)                # the deck's pavement, from the way's middle: kerb to edge (avenue_suburb's)
+const SIDE := 12.0                              # somebody over the side lands within this of the middle
+const FELL_WITHIN := 3.0                        # s from the deck to under it: a fall, not a walk round to the bank
 const JOINT_MOST := 40.0
 const WALK_SECS := 540.0         # (620 m from pavement to pavement: 392 s at a walker's pace)
 const ROAD_MOST := 0.03
 const FALL_MOST := 1.0
 const GUEST_SECS := 420.0
+const GUEST_LEAST := 120.0       # it watches this long at least, however soon it has seen a person walk
 const SPAN_MIN := 40.0
 
 var main: Node
@@ -43,6 +50,11 @@ var _stand := Vector3.INF
 var _guest := false
 var _walkers: Array = []         # each {node, goal, from, road, secs, low, done}
 var _t := 0.0
+var _on_deck := {}               # a person's id -> when they were last on the deck over the river
+var _fell := {}                  # a person's id -> what is said of their fall
+var _fall_break := OS.get_cmdline_user_args().has("--bridgewalk-break=fall")
+var _faller: Node3D = null
+var _faller_t := 0.0
 
 
 func run(m: Node) -> void:
@@ -170,6 +182,9 @@ func run(m: Node) -> void:
 			walk_ok = walk_ok and ok
 	if not walk_ok:
 		fails.append("walked")
+	print("BRIDGEWALK fell: %s: %d people were on the deck over the river, %d of them fell from it %s" % ["ok" if _fell.is_empty() else "FAIL", _on_deck.size(), _fell.size(), _fell.values()])
+	if not _fell.is_empty():
+		fails.append("fell")
 	print("BRIDGEWALK: %s" % ("PASS" if fails.is_empty() else "FAIL: " + ", ".join(fails)))
 	await get_tree().create_timer(2.0).timeout      # (the guest's last look)
 	get_tree().quit(0 if fails.is_empty() else 1)
@@ -236,6 +251,10 @@ func _metres(net, way: PackedInt32Array) -> float:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_hold_me()
+	if city != null and city.ways != null and main.map_id == "base:region":
+		_watch_falls()
+		if _fall_break and not _guest and not _walkers.is_empty():
+			_make_fall()
 	for w: Dictionary in _walkers:
 		var n: Node = w["node"]
 		if w["done"] or not is_instance_valid(n):
@@ -253,6 +272,45 @@ func _physics_process(delta: float) -> void:
 			w["done"] = true
 
 
+## The deck's top over the river level with p along the bridge, whether p is on it, past its side or under it;
+## NAN off the river and further than SIDE from the middle.
+func _deck_beside(p: Vector3) -> float:
+	if absf(_across(p)) > SIDE or _along(p) < 0.0 or _along(p) > _long():
+		return NAN
+	var mid := NORTH + _dir() * _along(p)
+	var top: float = city.ways.deck_under(mid.x, mid.z)
+	return top if not is_nan(top) and top - city.height(p.x, p.z) > 2.0 else NAN
+
+
+## Everybody there is, each physics frame, on the host and on the guest alike.
+func _watch_falls() -> void:
+	for n: Node3D in get_tree().get_nodes_in_group("npcs"):
+		var feet: Vector3 = n.global_position + Vector3.DOWN * 0.95
+		var top := _deck_beside(feet)
+		var id := n.get_instance_id()
+		if is_nan(top) or _fell.has(id):
+			continue
+		if absf(feet.y - top) <= 0.6 and absf(_across(feet)) <= PAVED.y:
+			_on_deck[id] = _t
+		elif feet.y < top - FALL_MOST and _t - float(_on_deck.get(id, -INF)) <= FELL_WITHIN:
+			_fell[id] = "%s at %s, %.1f m from the middle%s" % [n.name, _round(feet), absf(_across(feet)), ", dead" if n.get("dead") else ", knocked" if float(n.get("knocked")) > 0.0 else ""]
+			print("BRIDGEWALK fell: %s (deck %.2f)" % [_fell[id], top])
+
+
+## The made fault: a person on the footway beside the host, 3 s later over the parapet, every 15 s.
+func _make_fall() -> void:
+	_faller_t += get_physics_process_delta_time()
+	if _faller == null and _faller_t > 15.0:
+		var on := NORTH + _dir() * (_along(STAND) + 12.0) + _dir().cross(Vector3.UP) * 5.8
+		var top: float = city.ways.deck_under(on.x, on.z)
+		_faller = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), Vector3(on.x, top + 1.1, on.z)), "path": [on, on + _dir() * 30.0], "path_i": 1, "transient": true})
+		_faller_t = 0.0
+	elif is_instance_valid(_faller) and _faller_t > 3.0:
+		_faller.global_position += _dir().cross(Vector3.UP) * 2.4 + Vector3.UP * 0.3
+		_faller = null
+		_faller_t = 0.0
+
+
 ## The guest: stands where the host does and watches the people on the deck.
 func _run_guest() -> void:
 	_put_me()
@@ -265,10 +323,10 @@ func _run_guest() -> void:
 		await get_tree().physics_frame
 		for n: Node3D in get_tree().get_nodes_in_group("npcs"):
 			var feet: Vector3 = n.global_position + Vector3.DOWN * 0.95
-			var top: float = city.ways.deck_under(feet.x, feet.z)
+			var top := _deck_beside(feet)
 			var land: float = city.height(feet.x, feet.z)
-			if is_nan(top) or top - land <= 2.0 or absf(absf(_across(feet)) - LIE) > 1.5:
-				continue                      # (only the footways' people over the river: not a walker on the bank under it)
+			if is_nan(top) or absf(_across(feet)) < PAVED.x - 0.5:
+				continue                      # (only over the river, on a pavement, under it or past its side)
 			if absf(feet.y - top) <= 0.6:
 				seen += 1.0 / 60.0
 				var al := _along(feet)
@@ -284,7 +342,7 @@ func _run_guest() -> void:
 				under += 1.0 / 60.0       # (falling, or in the water)
 				if int(under * 60.0) % 60 == 1:
 					print("BRIDGEWALK guest under: %s at %s deck %.2f land %.2f" % [n.name, _round(feet), top, land])
-		if best >= SPAN_MIN and seen >= 5.0 and _t > until - GUEST_SECS + 20.0 and under <= 0.5:
+		if best >= SPAN_MIN and seen >= 5.0 and _t > until - GUEST_SECS + GUEST_LEAST and under <= 0.5:
 			break
 	# one tracked person must have gone along the deck between two places SPAN_MIN apart, in time that a walk
 	# explains (not a frozen copy: a person standing still has no span; not 10 people for 31 frames)
@@ -296,7 +354,8 @@ func _run_guest() -> void:
 			walker = k
 	for k: String in tracks:
 		print("BRIDGEWALK guest track %s: along %.0f to %.0f, %d frames, %.0f to %.0f s" % [k, tracks[k][0], tracks[k][1], tracks[k][2], tracks[k][3], tracks[k][4]])
-	var ok := seen >= 5.0 and under <= 0.5 and walker != ""
+	print("BRIDGEWALK guest fell: %s: %d people seen on the deck, %d fell from it %s" % ["ok" if _fell.is_empty() else "FAIL", _on_deck.size(), _fell.size(), _fell.values()])
+	var ok := seen >= 5.0 and under <= 0.5 and walker != "" and _fell.is_empty()
 	print("BRIDGEWALK guest walked: %s: a person on the deck at its height for %.1f s (5 at least), under it for %.1f s (0.5 at most), one walker moving along it %.0f m (%.0f at least; %s)" % ["ok" if ok else "FAIL", seen, under, best, SPAN_MIN, "walker " + walker if walker != "" else "none moved"])
 	print("BRIDGEWALK guest: %s" % ("PASS" if ok else "FAIL"))
 
