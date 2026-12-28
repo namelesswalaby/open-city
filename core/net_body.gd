@@ -161,7 +161,7 @@ func _physics_process(delta: float) -> void:
 			if _look_t <= 0.0:
 				_look_t += LOOK_EVERY
 				_hide_far()
-		if body.get("predicting") == true:       # a guest's own car: simulated here, corrected in core/vehicle.gd
+		if body.get("predicting") == true and Net.hole("stale_pose"):       # (testing only, tools/lag.gd --lag-break=stale: the old order, which left the last pose seen before the drive to be shown after it)
 			return
 		var ridden = body.get("rider")
 		if ridden is int and ridden != 0 and not Net.board_glides:       # a board under someone's feet: put there by core/prop.gd on every machine
@@ -183,6 +183,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			seen_pos = net_pos
 			seen_rot = net_rot
+		# A guest's own car is simulated here and corrected in core/vehicle.gd, so it is not moved from
+		# here. The pose seen is kept up all the same: left as it was, the car was put back where it stood
+		# before the guest drove off, for as long as the network is late, when the guest left the wheel.
+		if body.get("predicting") == true:
+			return
 		if body.get("carried_here") == true:     # a thing this guest's player is carrying: moved here, see core/prop.gd
 			return
 		if body.get("aboard") is String and body.get("aboard") != "":     # someone in a train's car: drawn in its space (core/npc.gd, the metro's L8)
