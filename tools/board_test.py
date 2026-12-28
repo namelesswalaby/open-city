@@ -168,6 +168,25 @@ def tests(board):
     approve("one")
     check(ticket("one")["status"] == "approved", "approved by the answer")
 
+    # --- or walaby's word, written down by Mr. Scott and by nobody else
+    for tid in ("wa", "wb"):
+        yes(*add(tid, "sulu", "core/%s.gd" % tid))
+    no("A WORD WRITTEN DOWN BY ANOTHER POST", "--as scott", "approve", "wa", "--as", "spock", "--word", "yes")
+    no("a word with no post", "--as scott", "approve", "wa", "--word", "yes")
+    no("an empty word", "--as scott", "approve", "wa", "--as", "scott", "--word", " ")
+    no("a word for --all, which names nothing", "name the ids", "approve", "--all", "--as", "scott", "--word", "yes")
+    no("--as scott with no word, and no person at a terminal", "keyboard", "approve", "wa", "--as", "scott")
+    check(ticket("wa")["status"] == "parked", "and it is still parked")
+    yes("approve", "wa", "wb", "--as", "scott", "--word", "Yes, make it so")
+    check([ticket(x)["status"] for x in ("wa", "wb")] == ["approved"] * 2, "two approved on one word")
+    check("Yes, make it so" in git(BOARD, "log", "-1", "--format=%s"), "and the board's log keeps the words")
+    rewrite("wa", spec="another job")
+    no("claim, changed after walaby's word", "since it was approved", "claim", "wa", "--as", "sulu")
+    yes(*add("wg", "sulu", "tools/verd*.py"))
+    no("A WORD FOR A GATE FILE", "does not cover", "approve", "wg", "--as", "scott", "--word", "yes")
+    for tid in ("wa", "wb", "wg"):
+        rewrite(tid, status="landed")
+
     # --- the fence between two jobs
     yes(*add("two", "sulu", "core/o*.gd"))
     approve("two")
@@ -388,7 +407,7 @@ def tests(board):
     git(BOARD, "push", "-q", "-f", "origin", "HEAD:main")
     # Exact command lines, model only when set, and never yolo/danger/bypass flags
     cdx_line, cdx_stdin, cdx_ord = board.runner_line(ticket("cdx-ok"))
-    check(cdx_line == ["codex", "exec", "--sandbox", "workspace-write", "-m", "o3-test", "-"]
+    check(cdx_line == ["codex", "exec", "--ignore-user-config", "--no-subagents", "--sandbox", "workspace-write", "-m", "o3-test", "-"]
           and "Ticket cdx-ok" in cdx_stdin and "Ticket cdx-ok" in cdx_ord,
           "codex command line uses workspace-write, model when set, and stdin", str(cdx_line))
     gem_line, gem_stdin, gem_ord = board.runner_line(ticket("gem-chk"))
@@ -396,6 +415,7 @@ def tests(board):
           and gem_line[5] == "--print" and "Ticket gem-chk" in gem_line[6] and gem_stdin == ""
           and "--model" not in gem_line[:6],
           "gemini command line uses sandboxed agy --print with accept-edits and no --model when unset", str(gem_line[:6]))
+    check(all("push nothing" in o and "board.py report" not in o for o in (cdx_ord, gem_ord)), "a lane is not told to push or report, which its sandbox stops")
     for ln in (cdx_line, gem_line[:6]):
         joined = " ".join(ln).lower()
         check(not any(w in joined for w in ("yolo", "danger", "bypass", "full-access", "skip-permissions")),
@@ -428,6 +448,7 @@ def tests(board):
                     + "p = os.path.join(os.getcwd(), %r)\n" % touch_rel
                     + "os.makedirs(os.path.dirname(p), exist_ok=True)\n"
                     + "open(p, 'w').write('touched\\n')\n"
+                    + "open(os.path.join(os.getcwd(), 'beside.png.import'), 'w').write('by Godot')\n"
                     + "sys.exit(0)\n")
         os.chmod(script_path, 0o755)
     cdx_lane = os.path.join(WORK, "lane_cdx")
@@ -439,6 +460,8 @@ def tests(board):
           and git(cdx_lane, "rev-parse", "--abbrev-ref", "HEAD") == "feat/cdx-ok"
           and "Ticket cdx-ok" in rec["stdin"] and "--sandbox" in rec["argv"] and "workspace-write" in rec["argv"],
           "stand-in codex ran in isolated --in checkout on ticket branch with order on stdin", str(rec))
+    check(not os.path.exists(os.path.join(cdx_lane, ".git", "objects", "info", "alternates")), "THE COPY HOLDS ITS OWN COMMITS, which a sandbox may read")
+    check("1 file(s)" in ticket("cdx-ok")["result"], "what Godot writes beside a picture is no stray and is not counted", ticket("cdx-ok")["result"])
     check(ticket("cdx-ok")["stalls"] == 0 and "inside fence" in ticket("cdx-ok")["result"],
           "clean in-fence sandboxed run does not count as a stall", ticket("cdx-ok")["result"])
     # Dirty --in checkout is refused
@@ -446,6 +469,8 @@ def tests(board):
     no("dispatch into dirty --in checkout", "uncommitted changes",
        "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--retry", "--in", cdx_lane)
     board.ask = real_ask
+    # (cdx-ok is still under way, and the same post starts gemini beside it)
+    yes("dispatch", "--post", "spock", "--ticket", "gem-chk", "--in", gem_lane, "--dry-run")
     # Mark cdx-ok blocked so spock can dispatch gem-chk and test stray-file stall naming
     yes("report", "cdx-ok", "--as", "spock", "--stall", "--result", "done testing 1")
     yes("report", "cdx-ok", "--as", "spock", "--stall", "--result", "done testing 2")
@@ -608,6 +633,17 @@ def tests(board):
        "claim", "cdx-two", "--as", "uhura")
     no("dispatch refuses second active job for same runner", "codex runner",
        "dispatch", "--post", "uhura", "--ticket", "cdx-two", "--dry-run")
+    for tid, post in (("cla-one", "scott"), ("cla-two", "sulu")):
+        yes("add", tid, "--title", tid, "--spec", "s", "--done", "d", "--post", post, "--runner", "claude", "--branch", "feat/" + tid,
+            "--check-cmd", "true", "--owned-paths", "docs/%s.md" % tid)
+        rewrite(tid, approved_digest=board.digest(ticket(tid)), status="approved")
+    mine = [t["id"] for t in board.tickets().values() if t["post"] in ("scott", "sulu") and t["status"] == "in_progress"]
+    for tid in mine:
+        rewrite(tid, status="blocked")
+    yes("claim", "cla-one", "--as", "scott")
+    yes("claim", "cla-two", "--as", "sulu")     # (TWO CLAUDE JOBS at two posts: three machines, three chats)
+    for tid in ("cla-one", "cla-two"):
+        rewrite(tid, status="landed")
     commit({"docs/cdx_one.md": "v1\n"}, "v1", "feat/cdx-one")
     yes("report", "cdx-one", "--as", "spock", "--done", "--result", "built v1")
     no("verify --back by the builder itself", "built it", "verify", "cdx-one", "--as", "spock", "--back", "fix it")
