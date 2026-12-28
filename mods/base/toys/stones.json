@@ -5,7 +5,7 @@
   "shore_drop": 2.5,
   "default": "rough",
   "hand": [0.4, 0.95, -0.05],
-  "hand_eye": [0.2, -0.17, -0.45],
+  "hand_eye": [0.28, -0.17, -0.45],
   "fist_under": [0.0, -0.065, 0.02],
   "elbow": [0.38, -0.55, 0.75],
   "places": [ { "name": "the bend in the Oxgate gorge", "at": [-8398, 8900], "radius": 45, "stone": "shale" } ],

@@ -354,18 +354,26 @@ func _limit_each() -> void:
 	at.y = city.height(at.x, at.z) + 0.3
 	gp.teleport.rpc_id(guest, at)
 	await _wait(2.0)
-	var hosts := []
+	# (held as the stones themselves, not by name: a name that is let go is taken by the next stone made)
 	for i in 12:
 		me.rotation.y = EAST + (i - 6) * 0.25
-		hosts.append(await _put_down(me.peer_id))
-	var theirs := []
+		await _put_down(me.peer_id)
+	var hosts: Array = (toys.loose.get(me.peer_id, []) as Array).duplicate()
+	var first: Node = null
+	var put := 0
 	for i in 13:
-		theirs.append(await _put_down(guest))
+		put += 0 if await _put_down(guest) == "" else 1
+		if i == 0 and not (toys.loose.get(guest, []) as Array).is_empty():
+			first = toys.loose[guest][0]
 	await _wait(0.5)
-	var h := hosts.filter(func(n): return _stone(n) != null).size()
-	var g := theirs.filter(func(n): return _stone(n) != null).size()
-	_say(h == 12 and g == 12 and not theirs.has("") and _stone(theirs[0]) == null,
-		"G4 the limit is each player's: of the host's 12 %d lie, of the guest's 13 %d lie, the guest's first %s" % [h, g, "gone" if _stone(theirs[0]) == null else "still there"])
+	var h := hosts.filter(_lying).size()
+	var g := (toys.loose.get(guest, []) as Array).filter(_lying).size()
+	_say(hosts.size() == 12 and h == 12 and g == 12 and put == 13 and not _lying(first),
+		"G4 the limit is each player's: of the host's 12 %d lie, of the guest's %d %d lie, the guest's first %s" % [h, put, g, "still there" if _lying(first) else "gone"])
+
+
+func _lying(s: Variant) -> bool:
+	return is_instance_valid(s) and not (s as Node).is_queued_for_deletion()
 
 
 # ---- what takes a stone out of the hand --------------------------------------------------------------------------------
@@ -446,6 +454,14 @@ func _pictures(folder: String) -> void:
 	me._update_camera()
 	await _wait(1.0)
 	await _shot(folder, "2_in_hand")
+	me.first_person = false       # (and as others see it, in the body's hand, from a little to the side)
+	me._update_camera()
+	me.rotation.y = WEST + 0.9
+	await _wait(1.0)
+	await _shot(folder, "2b_in_hand_from_behind")
+	me.rotation.y = WEST
+	me.first_person = true
+	me._update_camera()
 	me.pitch = -0.1
 	me._primary(true)
 	await _wait(0.6)
@@ -504,8 +520,8 @@ func _guest_part() -> void:
 		_say(right, "%s: in hand '%s', the host counts %d" % [label, theirs["got"], n])
 		_say(int(theirs["skips"]) == n and str(theirs["stone"]) == str(mine.get("stone", "?")),
 			"G2 host and guest count the same skips: %d and %d" % [n, int(theirs["skips"])])
-		_say(int(theirs["seen"]) >= (1 if steep else 5) and str(theirs["told"]) == ("No skips" if n == 0 else ("1 skip" if n == 1 else "%d skips" % n)),
-			"G3 the guest sees the flight (its stone over %d m) and is told '%s'" % [int(theirs["seen"]), theirs["told"]])
+		_say(int(theirs["came"]) == 1 and (steep or int(theirs["seen"]) > 5) and str(theirs["told"]) == ("No skips" if n == 0 else ("1 skip" if n == 1 else "%d skips" % n)),
+			"G3 the guest gets the stone (%d, seen over %d m) and is told '%s'" % [int(theirs["came"]), int(theirs["seen"]), theirs["told"]])
 
 
 func _ask(what: String, args: Array, secs := 30.0):
@@ -559,6 +575,11 @@ func _guest_throw(pitch: float, yaw: float, secs: float) -> Dictionary:
 	var old := {}                    # (stones already lying are not this throw's flight)
 	for e in main.entities.get_children():
 		old[e.name] = true
+	var came := [0]                  # (a stone that sinks at the feet can come and go between two looks)
+	var count := func(e: Node):
+		if str(e.get("def_id")).begins_with("base:stone_"):
+			came[0] += 1
+	main.entities.child_entered_tree.connect(count)
 	me._primary(true)
 	await _wait(secs)
 	me._primary(false)
@@ -569,5 +590,6 @@ func _guest_throw(pitch: float, yaw: float, secs: float) -> Dictionary:
 				far = maxf(far, (e as Node3D).global_position.distance_to(from))
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
+	main.entities.child_entered_tree.disconnect(count)
 	var r: Dictionary = toss.results[before] if toss.results.size() > before else {}
-	return {"got": got, "skips": int(r.get("skips", -1)), "stone": str(r.get("stone", "")), "seen": int(far), "told": toss.shown}
+	return {"came": came[0], "got": got, "skips": int(r.get("skips", -1)), "stone": str(r.get("stone", "")), "seen": int(far), "told": toss.shown}
