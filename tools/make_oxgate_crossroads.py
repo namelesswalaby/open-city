@@ -338,6 +338,20 @@ NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)",
              (8350, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
 
 
+# Street things a pad keeps instead of the map's scatter round it (core/square.gd street_things: a block's own
+# "street_mix": false and its "street_things"). Motors' pavement on the highway had a bench at z 7824.5 across the way
+# a driver leaves the lot (Windows 631's filmed trip, docs/towns/oxgate_design.md): the bench was the bus shelter's, at z 24.1
+# from the pad's middle. The shelter moves 5.4 m south (z 29.5, its 3.2 m clear of the bin at 34): the ways a car crosses
+# that pavement, in at z -18, out at -8.6 and +16, are clear. The other fourteen stand where the scatter stood them
+# (read from core/square.gd street_things for the square (-65, 78)): [id, x, z, turn in degrees].
+STREET_KEEP = {(7750, "west"): [
+    ["base:sign", -42.35, 13.04, 0], ["base:hydrant", -42.35, -9.65, -90], ["base:bin", -42.35, -23.9, -90], ["base:sign", -42.35, -33.04, 0],
+    ["base:hydrant", 42.35, -31.38, 90], ["base:sign", 42.35, -24.21, 180], ["base:post_box", 42.35, -11.39, -90],
+    ["base:post_box", 42.35, 13.09, -90], ["base:bus_shelter", 42.35, 29.5, 90], ["base:bin", 42.35, 33.96, 90],
+    ["base:hydrant", 22.4, -42.35, 180], ["base:bench", 31.78, -39.55, 180],
+    ["base:bin", 33.17, 42.35, 0], ["base:hydrant", 20.43, 42.35, 0], ["base:sign", -11.89, 42.35, 90]]}
+
+
 # The night light on the two dealers' and drive-in's fronts (core/blocks/lamp.gd), [(x, z, settings)] in the pad's metres.
 # Oxgate Motors floods its forecourt: two lot posts at the ends of bay lines. Gully's has its lit sign's spill on the
 # ground in front of it, no post, so nothing of it shows by day.
@@ -540,6 +554,7 @@ def write(row, side):
     out += ['',
            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
            'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
+           *(['more = ' + json.dumps({"street_mix": False, "street_things": STREET_KEEP[(row, side)]})] if (row, side) in STREET_KEEP else []),
            'metadata/_about = "A pad of Oxgate\'s highway strip (docs/towns/oxgate.md, detail drawing 6): the %s on its own lot, its forecourt '
            'to the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."' % name, '',
            '[node name="Pad" type="Node3D" parent="."]', 'transform = ' + FACE_S % (round((pad[0] + pad[1]) / 2, 2), 0.0),
