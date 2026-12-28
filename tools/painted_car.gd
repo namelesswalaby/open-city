@@ -1,9 +1,9 @@
 extends Node
 ## Check (item 833): the game can draw a painted car. The sample, models/sedan_painted.glb (art/sedan_painted.py
 ## on oxgate/car-sedan), holds body, roof and bare trim in one surface, role "paint": a corner's alpha 1 takes the
-## car's body colour, 0.5 its roof colour, 0 none (core/look.gd, PAINT_MASK_ALBEDO). No car in the game wears it
-## yet (walaby looks at the sample first), so this check makes its own two definitions from the saloon's and the
-## police car's, with the painted model as their figure, and spawns them:
+## car's body colour, 0.5 its roof colour, 0 none (core/look.gd, PAINT_MASK_ALBEDO). The saloon's figure wears it
+## now; this check still makes its own definitions from the saloon's and the police car's, and one with the old
+## models/sedan.glb to hold them against, and spawns them:
 ##     -- --host --paintedcar [--paintmask-break]
 ##   P1 three cars, red, blue and two-tone (the police car's navy body, white roof): the paint material draws by
 ##      the mask, its body colour, roof colour and bare white the right ones; each corner of the shell tallied by
@@ -19,6 +19,7 @@ extends Node
 const PAINTED_FIG := "base:sedan_painted_test"
 const SEDAN := "base:sedan_painted_test"
 const POLICE := "base:police_painted_test"
+const OLD := "base:sedan_old_test"
 const RED := Color("#c0392b")
 const BLUE := Color("#2050c0")
 
@@ -37,6 +38,13 @@ func run(m: Node) -> void:
 	var fig_def: Dictionary = (figs.get("base:sedan", {}) as Dictionary).duplicate(true)
 	fig_def["model"] = "models/sedan_painted.glb"
 	figs[PAINTED_FIG] = fig_def
+	var old_fig: Dictionary = fig_def.duplicate(true)
+	old_fig["model"] = "models/sedan.glb"
+	old_fig.erase("one_body")
+	figs[OLD] = old_fig
+	var old_def: Dictionary = (Mods.defs.get("base:sedan", {}) as Dictionary).duplicate(true)
+	old_def["figure"] = OLD
+	Mods.defs[OLD] = old_def
 	for pair in [[SEDAN, "base:sedan"], [POLICE, "base:police_car"]]:
 		var d: Dictionary = (Mods.defs.get(pair[1], {}) as Dictionary).duplicate(true)
 		d["figure"] = PAINTED_FIG
@@ -51,7 +59,7 @@ func run(m: Node) -> void:
 	var red: Node = _spawn(SEDAN, home + Vector3(7, 0, 0), "#c0392b")
 	var blue: Node = _spawn(SEDAN, home + Vector3(7, 0, 7), "#2050c0")
 	var two: Node = _spawn(POLICE, home + Vector3(-7, 0, 0), "")
-	var old: Node = _spawn("base:sedan", home + Vector3(-7, 0, 7), "#c0392b")
+	var old: Node = _spawn(OLD, home + Vector3(-7, 0, 7), "#c0392b")
 	await _wait(1.5)
 	var pol: Dictionary = Mods.defs[POLICE]
 	var navy := Color(str(pol.get("color", "#1f2a44")))
@@ -138,7 +146,7 @@ func _others() -> void:
 	var masked: Array = []
 	for id in Mods.defs:
 		var d = Mods.defs[id]
-		if not (d is Dictionary) or not d.has("figure") or str(id).ends_with("_painted_test") or seen.has(str(d["figure"])):
+		if not (d is Dictionary) or not d.has("figure") or str(id).ends_with("_painted_test") or str(id) == OLD or str(d.get("figure", "")) == "base:sedan" or seen.has(str(d["figure"])):
 			continue
 		seen[str(d["figure"])] = true
 		var f = Figure.new()
