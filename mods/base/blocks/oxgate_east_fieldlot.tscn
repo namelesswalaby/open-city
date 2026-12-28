@@ -9,6 +9,7 @@
 script = ExtResource("block")
 title = "The south ballfield's car park, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
+level = true
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 4, "area": [12, 12, 36, 44], "gap": 10.0, "seed": 8, "height": [6, 11], "clear": []}, {"kind": "tree", "models": ["models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 4, "area": [-14, -44, 36, -12], "gap": 11.0, "seed": 15, "height": [6, 11], "clear": []}]}
 metadata/_about = "A place on Oxgate's east side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_east.py: do not edit by hand."
 metadata/ways = [[5.0, 1.2, 46.0, 7.6]]
