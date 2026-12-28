@@ -1,7 +1,7 @@
 extends Node
 ## Development tool, the guest's half of tools/lag.ps1: how long after a guest touches the
 ## controls does its own car answer, and how well does the guest's car agree with the host's?
-##     host:   --headless -- --host --rule=base:traffic=0 --rule=base:pedestrians=0
+##     host:   --headless -- --host --rule=base:traffic=0 --rule=base:pedestrians=0 [--lag-break=speed]
 ##     guest:  -- --join=127.0.0.1 --lagtest [--lag=MILLISECONDS] [--no-predict]
 ## The guest asks for a saloon on a straight road, gets in as a player does, and then five
 ## times over: stands still, puts its foot down (how long until the car has moved half a
@@ -187,8 +187,70 @@ func run(m: Node) -> void:
 	await _wait(1.0)
 	_say(not car.predicting and car.freeze, "out of the car, it is the host's to move again")
 	await _hands(me)
+	await _taken_again(me, car)
 	print("LAG: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## The wheel handed to a guest: its own car starts on this machine from the speed the host shares
+## (core/vehicle.gd request_enter and _set_predicting). The guest backs the car away, gets out with it
+## still moving, and gets in again once the host has it at rest. On the first step simulated here the
+## car must be at rest too, not doing the speed the last drive ended with.
+## (Host switch --lag-break=speed: the host leaves the shared speed as the last drive left it: must FAIL.)
+func _taken_again(me: Node3D, car: Node3D) -> void:
+	if not Net.predict:
+		return
+	var nb: Node = car.get_node("NetBody")
+	await _beside(me, car)
+	if not await _get_in(me, car):
+		_say(false, "taken again: the guest could get back into its car")
+		return
+	me.auto_drive = Vector3(-1, 0, 0)       # (backwards: the crate and the parked car are ahead)
+	await _wait(2.0)
+	var left_at: float = car.linear_velocity.length()
+	me._use()
+	me.auto_drive = Vector3.ZERO
+	var still := 0
+	var last: Vector3 = nb.net_pos
+	for _i in 900:                           # at most 15 s for the host to bring the car to rest with nobody in it
+		await get_tree().physics_frame
+		still = still + 1 if nb.net_pos.distance_to(last) < 0.0005 else 0
+		last = nb.net_pos
+		if still >= 60:
+			break
+	await _wait(0.5 + Net.lag)
+	await _beside(me, car)
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	var first := -1.0
+	for _i in 240:
+		await get_tree().physics_frame
+		if car.predicting:
+			first = car.linear_velocity.length()
+			break
+	print("LAG taken again: left moving at %.1f m/s; the host had it at rest %s; on its first step simulated here it was doing %.2f m/s" % [left_at, still >= 60, first])
+	_say(left_at >= 2.0 and still >= 60, "taken again: the car was left moving (%.1f m/s) and the host brought it to rest" % left_at)
+	_say(first >= 0.0 and first <= 1.0, "taken again: the car starts here from the host's speed, at rest, not from the speed it was left at (%.2f m/s on its first step)" % first)
+	await _wait(0.5)
+	me._use()
+	await _wait(0.5)
+
+
+## Stands the player beside the car, and waits for the host to have them there.
+func _beside(me: Node3D, car: Node3D) -> void:
+	var at: Vector3 = car.global_position + car.global_basis.x * 2.5
+	me.global_position = main.ground(Vector3(at.x, 1.0, at.z))
+	await _wait(1.0 + Net.lag)
+
+
+func _get_in(me: Node3D, car: Node3D) -> bool:
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	for attempt in 60:
+		await _wait(0.05)
+		if me.vehicle == car and car.predicting:
+			return true
+	return false
 
 
 ## On foot: the guest's own shots, and the thing it carries.
