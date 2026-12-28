@@ -13,7 +13,7 @@ const Kinds := preload("res://core/kinds.gd")
 const LOOSE := "_knocked"            # the loose twin's id: "base:sign_knocked"
 const NEAR := 0.06                   # m: a box is a thing's when it stands this close to where the list puts it
 
-static var broke := ""               # --knock-break=rule|back|guest|box|made (tools/knock.gd: must FAIL)
+static var broke := ""               # --knock-break=rule|back|guest|box|made (tools/knock.gd: must FAIL), |twin (the autotest's furniture check)
 var city: Node
 var main: Node
 var told := {"asked": 0, "stopped": 0, "loose": 0, "list_ms_most": 0.0, "swap_ms_most": 0.0}      # for the check
@@ -137,7 +137,10 @@ static func add_props() -> void:
 			continue
 		var def := {"id": id + LOOSE, "kind": "prop", "hidden": true, "mod": mod, "mod_dir": dir,
 			"name": from.get("name", id), "model": model, "mass": rec.get("mass", 10.0), "made_of": rec.get("made_of", ""),
-			"seen_to": from.get("seen_to", 0.0), "grabbable": float(rec.get("mass", 10.0)) <= 30.0}
+			"seen_to": from.get("seen_to", 0.0), "grabbable": float(rec.get("mass", 10.0)) <= 30.0,
+			"knocked_from": id}                      # (no file of its own: the furniture check holds it to this thing)
+		if broke == "twin":                          # (made fault: no longer the thing it was made from; the check must FAIL)
+			def["mass"] = float(def["mass"]) * 2.0
 		Mods.defs[id + LOOSE] = def
 
 

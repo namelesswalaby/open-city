@@ -45,6 +45,7 @@ func _ready() -> void:
 			def["dir"] = dir.path_join(folder)
 			available["%s:%s" % [mod["id"], folder]] = def
 	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_left, CONNECT_DEFERRED)     # (after the network poll, as main's)
 	Hooks.on("player_joined", func(i):
 		if multiplayer.has_multiplayer_peer() and multiplayer.is_server():
 			_number(int(i.get("id", 0))))
@@ -74,6 +75,12 @@ func _number(peer: int) -> int:
 		_next_number += 1
 		Net.share("player_numbers", _numbers.duplicate())
 	return int(_numbers[peer])
+
+
+## A player has gone: their number is not used again, and not kept under an id nobody has.
+func _on_left(peer: int) -> void:
+	if Net.link_up() and multiplayer.is_server() and not Net.hole("ids") and _numbers.erase(peer):
+		Net.share("player_numbers", _numbers.duplicate())
 
 
 ## Host only. Ends the running mode and starts another for everyone.

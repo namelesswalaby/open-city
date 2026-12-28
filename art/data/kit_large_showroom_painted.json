@@ -1,0 +1,35 @@
+{
+  "bytes": 839732,
+  "triangles_drawn": 1212,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1548,
+  "vertices_drawn": 2424,
+  "images": [
+    {
+      "size": [
+        1024,
+        2048
+      ],
+      "png_bytes": 648834,
+      "video_memory_rgba8_kb": 10923,
+      "video_memory_bc1_kb": 1365
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_large_showroom_painted",
+  "file": "mods/base/models/kit_large_showroom_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted flagship dealership. The sign bands are blank. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_large_showroom."
+}

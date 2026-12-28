@@ -1,0 +1,35 @@
+{
+  "bytes": 22092,
+  "triangles_drawn": 90,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 184,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 12604,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_hopper_painted_far",
+  "file": "mods/base/models/oxgate_hopper_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "Painted Oxgate covered hopper from far off: quarter-size image, one surface, no solid shape."
+}

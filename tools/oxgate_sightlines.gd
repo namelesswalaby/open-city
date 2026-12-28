@@ -17,6 +17,7 @@ extends Node
 ## The limits are written here before the first run and are not tuned to it.
 ## Ends OXGATE_SIGHTLINES: PASS or FAIL, and a list of what fails. --oxgate-sight-turn turns Gully's sign a quarter turn
 ## (edge-on to the road): its last clear stretch on leg B falls from 139 m to 76 m and a new line joins the list.
+## --oxgate-sight-unlit puts out the two fronts' lamps and Gully's sign's light: the three night lines return.
 
 const LIMITS := {
 	"gully_clear_stretch_min": 100.0,       # m, Gully's sign must be in view from at least this far on the way in (leg B)
@@ -43,6 +44,7 @@ var main: Node
 var fails: Array = []
 var signs: Array = []                      # {name, cell, node, top, mid, normal}
 var turn_on := false
+var unlit_on := false
 var c_sampled: Array = []
 
 
@@ -51,6 +53,8 @@ func run(m: Node) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--oxgate-sight-turn":
 			turn_on = true
+		if a == "--oxgate-sight-unlit":
+			unlit_on = true
 	_go.call_deferred()
 
 
@@ -100,6 +104,8 @@ func _go() -> void:
 	if not c_sampled.has(MOTORS) or not c_sampled.has(GULLYS):
 		_fail("leg C did not sample both the Motors and Gully's signs (sampled %s)" % [str(c_sampled)])
 	_selftest()
+	if unlit_on:
+		_unlight(city)
 	await _light(city, p)
 	var verdict := "PASS" if fails.is_empty() else "FAIL"
 	if not fails.is_empty():
@@ -150,12 +156,54 @@ func _find_signs(city: Node) -> void:
 				"gully": Vector2i(c, r) == GULLYS, "lit": _lit_panes(s)})
 
 
+## Lit glass panes (core/blocks/night_glass.gd), and painted surfaces whose night light picture (core/look.gd,
+## item 819) has something bright in it: a painted sign has no panes, it is lit by that picture.
 func _lit_panes(s: Node) -> int:
 	var n := 0
+	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+		for i in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			var pic := m.get_shader_parameter("night_light") as Texture2D if m != null else null
+			if pic == null:
+				continue
+			var power = m.get_shader_parameter("night_light_power")
+			if (power == null or float(power) > 0.0) and _bright(pic):
+				n += 1
 	for g in s.find_children("*", "Node3D", true, false):
 		if g.get("lit") != null and g.get("panes") != null:
 			n += int(g.get("lit"))
 	return n
+
+
+func _bright(pic: Texture2D) -> bool:
+	var img := pic.get_image()
+	if img == null:
+		return false
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.resize(32, 32, Image.INTERPOLATE_BILINEAR)
+	for y in 32:
+		for x in 32:
+			if _luma(img.get_pixel(x, y)) > 0.1:
+				return true
+	return false
+
+
+## --oxgate-sight-unlit: the two fronts' own lamps off and Gully's sign's light picture at no power.
+func _unlight(city: Node) -> void:
+	for k in [MOTORS, GULLYS]:
+		var lamps: Node = _root(city, k).get_node_or_null("Lamps")
+		for l in (lamps.get_children() if lamps != null else []):
+			if l is OmniLight3D:
+				(l as OmniLight3D).light_energy = 0.0
+	var s := _root(city, GULLYS).find_child("Sign", true, false)
+	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m != null and m.get_shader_parameter("night_light") != null:
+				m.set_shader_parameter("night_light_power", 0.0)
+	print("OXGATE_SIGHTLINES: the made fault: the two fronts' lamps and Gully's sign's light off")
 
 
 func _turn_gullys(city: Node) -> void:
