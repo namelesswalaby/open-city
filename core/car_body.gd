@@ -16,11 +16,13 @@ extends RefCounted
 ##     body.step(hurt)          # every frame from the vehicle's _process
 ##
 ## --carbody-off: never merged (to compare). --carbody-break=keep: not put back when hurt
-## (tools/car_body.gd must FAIL).
+## (tools/car_body.gd must FAIL). --carbody-break=thin: the whole body of a "thin" figure casts its shadow
+## from one side only (the same).
 
 const Look := preload("res://core/look.gd")
 
 static var break_keep := "--carbody-break=keep" in OS.get_cmdline_user_args()
+static var break_thin := "--carbody-break=thin" in OS.get_cmdline_user_args()
 ## figure id -> [[mesh, clear, [[part name, mesh number, surface] for each of its surfaces]], ...]
 ## Every car of a figure shares the shapes; each puts its own materials on them. Made once, because
 ## asking a mesh for its corners reads them back from the graphics card (what_we_missed.md row 26).
@@ -50,6 +52,8 @@ func _init(figure: Node3D, figure_id: String, turning: Array) -> void:
 			mi.set_surface_override_material(s, source.get_active_material(from[s][2]))
 		if entry[1]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif bool(figure.def.get("thin", false)) and not break_thin:       # (core/figure.gd)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		figure.add_child(mi)
 		made.append(mi)
 	for part_name: String in meshes:

@@ -191,6 +191,8 @@ func _build() -> void:
 	far.visibility_range_begin = FROM
 	far.visibility_range_begin_margin = MARGIN
 	far.visible = false
+	if bool(figure.get("def").get("thin", false)):       # (core/figure.gd)
+		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	car.add_child(far)
 
 

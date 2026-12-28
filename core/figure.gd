@@ -174,6 +174,12 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 		if g != null:
 			g.visibility_range_end = float(near[part_name])
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# "thin": its surfaces are single sheets with nothing behind them (a painted car), and the sun came through
+	# the open edges into its shadow. Such a figure casts its shadow from both sides of every sheet.
+	if bool(def.get("thin", false)):
+		for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	# Nothing to animate (a car): no need to run every frame.
 	set_process(not (def.get("swing", {}).is_empty() and def.get("knees", {}).is_empty() and def.get("poses", {}).is_empty() and def.get("flinch", {}).is_empty()))
 	return true

@@ -7,6 +7,8 @@ extends Node
 ##   B3 each car's whole body wears that car's own materials (red stays red, blue blue)
 ##   B4 the two share one shape (made once)
 ##   B6 its far-off mesh is dark low down and red on the roof, not the materials' white
+##   B7 its solid shadow: a saloon's sheets have open edges, so its whole body, its parts and its far-off mesh all
+##      cast from both sides ("thin" in its figure file); --carbody-break=thin must FAIL here
 ##   B5 the red one hurt: the whole body goes, every part is drawn again, and the blue one is untouched
 ## --carbody-break=keep keeps the whole body on a hurt car: B5 must FAIL.
 ## Ends CARBODY: PASS or FAIL.
@@ -69,6 +71,12 @@ func run(m: Node) -> void:
 	# B6: seen from far off (core/far_car.gd) the wheels and sills are dark and the body its colour
 	var far := FarCar.new(red)
 	far._build()
+	var both := GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	var whole_casts: bool = not red.car_body.made.is_empty() and red.car_body.made[0].cast_shadow == both
+	var part_casts: bool = (red.figure.parts["chassis"] as MeshInstance3D).cast_shadow == both
+	var far_casts: bool = far.far != null and far.far.cast_shadow == both
+	_check("B7 casts from both sides: whole body %s, chassis %s, far off %s" % [whole_casts, part_casts, far_casts],
+		whole_casts and part_casts and far_casts)
 	var low := Vector3.ZERO
 	var high := Vector3.ZERO
 	var n_low := 0
