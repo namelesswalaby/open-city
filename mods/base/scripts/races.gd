@@ -36,6 +36,8 @@ var main
 var course_best := {}   # host: course title -> [seconds, player number], the session's best by anyone (item 620; shared as Net "race_best")
 var break_record := OS.get_cmdline_user_args().has("--race-break=local")   # made fault: a finish is kept on its own machine only, as before
 var break_seat := OS.get_cmdline_user_args().has("--race-break=seat")   # made fault: a car removed under its driver is not looked for, as before
+var break_mark := OS.get_cmdline_user_args().has("--race-break=mark")   # made fault: the pit's start is put on the map only as the courses are built, as before
+var pit_mark := {}      # the Old Pit's start on M, kept to be put on whichever map view there is
 
 func _build() -> void:
 	var loop := PackedVector2Array()
@@ -54,6 +56,9 @@ func _build() -> void:
 				var xy = way.run[posmod(1-i,way.run.size())]
 				pit.append(Vector2(xy[0],xy[1]))
 			_course("OLD PIT",pit,2,15.0)
+			# The quarry mark is at the centre. Send a driver behind the start line instead.
+			var grid := pit[0] - pit[-1].direction_to(pit[0]) * 14.0
+			pit_mark = {"name": "Old Pit race", "at": [grid.x, grid.y], "kind": "race"}
 			break
 
 func _course(title: String, points: PackedVector2Array, laps: int, pace: float) -> void:
@@ -119,6 +124,7 @@ func _make_art() -> void:
 	add_child(layer)
 	panel = PanelContainer.new()
 	layer.add_child(panel)
+	main.lore.priority_card = panel
 	panel.custom_minimum_size.x = 380
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.025,0.092,0.115,0.94)
@@ -211,12 +217,16 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(main) or not main.get("in_game") or main.get("map_id")!="base:region":
 		return
 	var me = main.local_player()
+	var fresh: bool = courses.is_empty()
+	if fresh and main.map_view != null:
+		_build()   # Both starting lines belong on M even before the player gets a car.
+	# The courses are built once, but the map view belongs to the scene: a new one is given the mark again.
+	if main.map_view != null and not pit_mark.is_empty() and (fresh or not break_mark):
+		main.map_view.extra_places["base:old_pit_start"] = pit_mark
 	if me == null or not me.in_car or me.dead or not (break_seat or is_instance_valid(me.vehicle)) or not Drive.eligible(me.vehicle,me.peer_id) or me.self_drive != null:
 		if state!="":
 			_clear()
 		return
-	if courses.is_empty():
-		_build()
 	var pos: Vector3 = me.vehicle.global_position
 	var here := Vector2(pos.x,pos.z)
 	if car != me.vehicle and state!="":
@@ -241,7 +251,10 @@ func _physics_process(dt: float) -> void:
 		marker.visible = not me.cine_on()
 	if state=="result":
 		result_time -= dt
-		_card(course.title+"     /     "+_clock(elapsed),result,"Session best   "+_clock(best[course.title]) if best.has(course.title) else "Return to the flags to retry")
+		var note := "Return to the flags to retry"
+		if best.has(course.title):
+			note = "Your best  " + _clock(best[course.title]) + "   •   " + note
+		_card(course.title+"     /     "+_clock(elapsed),result,note)
 		if result_time<=0:
 			_clear()
 		return
@@ -260,7 +273,10 @@ func _physics_process(dt: float) -> void:
 			hint = Controls.say_keys("Hold horn <horn> to enter")
 		var record := record_line(course.title)
 		gate_name.text = course.title + ("\n" + record if record != "" else "")
-		_card(course.title+"    /    "+("2 LAPS" if course.laps==2 else "1 LAP"),hint,"Beat the ghost     "+_clock(course.total)+("     •     "+record if record != "" else ""),hold/0.45)
+		var target := "Course pace  " + _clock(course.total)
+		if best.has(course.title):
+			target += "   •   Your best  " + _clock(best[course.title])
+		_card(course.title+"    /    "+("2 LAPS" if course.laps==2 else "1 LAP"),hint,target+("   •   "+record if record != "" else ""),hold/0.45)
 		hold = hold+dt if lined and velocity<1.2 and Input.is_action_pressed("horn") else 0.0
 		if hold>=0.45:
 			state = "grid"
@@ -304,7 +320,7 @@ func _physics_process(dt: float) -> void:
 	var inside := next>0 and corner and here.distance_to(q)<8.0 and motion.dot(tangent)>0.0
 	if inside or (along>=0 and (last-q).dot(tangent)<0):
 		if absf((here-q).cross(tangent))>10.5:
-			_stop("Missed gate")
+			_stop("Missed start" if next == 0 else "Missed gate %02d of %02d" % [next, n * course.laps])
 			return
 		next += 1
 		state = "run"
@@ -315,7 +331,7 @@ func _physics_process(dt: float) -> void:
 				best[course.title]=elapsed
 			if not break_record:
 				_tell_best.rpc_id(1, str(course.title), elapsed)      # (the host keeps the course's best of everyone's)
-			_stop(("WIN" if wins else "FINISH")+("    •    Best time" if pb else ""))
+			_stop(("WIN" if wins else "FINISH")+("    •    New personal best" if pb else ""))
 			return
 		_gate()
 	if state=="run":
@@ -336,7 +352,8 @@ func _physics_process(dt: float) -> void:
 				call = "Follow the oval"
 				break
 			left += path[i%n].distance_to(path[(i+1)%n])
-		_card("%s     /     LAP %d OF %d"%[course.title,lap+1,course.laps],"%s    %s   %d m"%[_clock(elapsed),call,roundi(left)],"Ghost  %+.2f s     •     Gate %02d / %02d"%[split,next,n*course.laps],float(next)/(n*course.laps))
+		var pace := "%.2f s %s course pace" % [absf(split), "ahead of" if split < 0 else "behind"]
+		_card("%s     /     LAP %d OF %d"%[course.title,lap+1,course.laps],"%s    %s   %d m"%[_clock(elapsed),call,roundi(left)],pace+"     •     Gate %02d / %02d"%[next,n*course.laps],float(next)/(n*course.laps))
 		_ghost(here)
 
 func _ghost(here: Vector2) -> void:

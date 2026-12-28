@@ -557,3 +557,4 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+- `tools/race_feedback.gd` (`-s res://tools/race_feedback.gd -- --host --map=base:region`): the Old Pit race has its flag on the big map, a missed gate is named, and your best time stands beside the course pace; `--race-feedback-break=marker` must FAIL. Saved work, not yet run on this main.

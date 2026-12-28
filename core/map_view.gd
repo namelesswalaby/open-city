@@ -67,7 +67,7 @@ extends Node
 ## other street) and "track" (a dirt track); each colour is the map file's "map_view", as above, and
 ## "road_edge" the dark edge. A district's squares are tinted towards its file's "map_color"
 ## (mods/<mod>/districts/) by "district_tint" (0 = not at all). The map file's "map_view" may name
-## places: "places": [{"name": "The mill", "at": [x, z], "kind": "mill" | "pit" | anything (a dot)}],
+## places: "places": [{"name": "The mill", "at": [x, z], "kind": "mill" | "pit" | "race" | anything (a dot)}],
 ## and "picture_most": the picture's longest side in dots (2048 if not said; 256 to 8192): a big map
 ## wants more, or its streets are a dot wide on the corner map.
 ## The big map's labels (districts' names, places', stations') never cover each other: each is put
@@ -110,6 +110,7 @@ const STYLE := {"sea": "#3d6f8c", "road": "#e9e5da", "main_road": "#f0c66a", "mo
 var main: Node
 var city: Node
 var style: Dictionary = {}
+var extra_places: Dictionary = {}    # local activities, by key, in the same format as style.places
 var image: Image
 var texture: ImageTexture
 var per_metre := 1.0           # pixels of the picture per metre
@@ -1318,9 +1319,21 @@ func map_free_homes() -> Array:
 ## The places the map file names ("map_view": {"places"}): [{name, x, z, kind}].
 func map_places() -> Array:
 	var out: Array = []
-	for p in style.get("places", []):
+	for p in style.get("places", []) + extra_places.values():
 		if p is Dictionary and p.get("at") is Array and (p["at"] as Array).size() >= 2:
 			out.append({"name": str(p.get("name", "")), "x": float(p["at"][0]), "z": float(p["at"][1]), "kind": str(p.get("kind", ""))})
+	# At low zoom the track and quarry share a square. Keep the actionable
+	# start at its exact location. Restore the pit once both symbols fit.
+	for race in extra_places.values():
+		if race.get("kind") != "race":
+			continue
+		var flag := to_sheet(race.at[0], race.at[1])
+		for i in range(out.size() - 1, -1, -1):
+			var p: Dictionary = out[i]
+			if p.kind == "pit":
+				var gap := (flag - to_sheet(p.x, p.z)).abs()
+				if maxf(gap.x, gap.y) < 2 * (PLACE_R + 2):
+					out.remove_at(i)
 	return out
 
 
@@ -1398,9 +1411,20 @@ func _district_tries(sz: Vector2) -> Array:
 
 
 ## A place's symbol on the big map: the mill a wheel, a pit a ring round a hollow, anything else a dot.
+## A chequered flag fits the same reserved square as a mill or a pit.
 func _draw_place(at: Vector2, kind: String, dark: Color) -> void:
 	var r := PLACE_R
 	match kind:
+		"race":
+			var pole := at.round() - Vector2(7, 7)
+			sheet.draw_rect(Rect2(pole - Vector2.ONE, Vector2(4, 16)), dark)
+			sheet.draw_rect(Rect2(pole, Vector2(2, 14)), Color("ffcf51"))
+			var flag := pole + Vector2(2, 0)
+			sheet.draw_rect(Rect2(flag - Vector2.ONE, Vector2(14, 11)), dark)
+			for y in 3:
+				for x in 4:
+					if (x + y) % 2 == 0:
+						sheet.draw_rect(Rect2(flag + Vector2(x, y) * 3, Vector2(3, 3)), Color.WHITE)
 		"mill":
 			sheet.draw_circle(at, r + 2.0, dark)
 			sheet.draw_circle(at, r + 1.0, Color.WHITE)
