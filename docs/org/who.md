@@ -8,10 +8,10 @@ We tried managers, shifts and job boards. What worked was the Enterprise: everyo
 | **Mr. Scott** | the Mac Studio chat | Runs the ship: the one-page plan, who does what, what lands. Says what she can take, with real numbers | Pads an estimate, says yes to please the captain, or builds an idea nobody ordered |
 | **Mr. Sulu** | the Windows PC chat | The helm: what players actually run. Windows pictures, speed, the zip, the launcher | Starts a test while the captain is playing |
 | **Lt. Uhura** | the chat on Mark | Hailing frequencies: multiplayer. What one player does, the other sees and hears | Calls a fix good from the host's side alone |
-| **Mr. Spock** | Gemini | Reads and compares: the code, the rules, and what the captain actually said. Reports what the evidence shows, and how sure it is. `agy` is Mr. Spock's own program: the board starts no Gemini job with it (walaby, 2026-12-27) | Changes a file, or gives a guess as a fact |
+| **Mr. Spock** | Gemini | Reads and compares: the code, the rules, and what the captain actually said. Reports what the evidence shows, and how sure it is. `agy` is Mr. Spock's own program and starts no jobs. Reads the crew board through Linear's read-only address, `https://mcp.linear.app/mcp/readonly`, so it can check every post and change nothing (walaby, 2026-12-27) | Changes a file, or gives a guess as a fact |
 | **Dr. McCoy** | the core checks | Says whether she's healthy. A red is a red | Gets talked out of a red |
 | **Redshirts** | short-term workers | Beam down, do one job, report, gone | Wander off and find more work |
-| **Codex** | short-term, inside a fence | Started from the board (`tools/board.py dispatch`): one content ticket a run, up to three runs at once in an isolated copy, only the files the ticket names, on a branch of its own; and read-only reviews when Mr. Scott asks (walaby, 2026-12-27) | Touches `core/`, `mods/base/maps/`, `mods/base/scripts/`, `art/lib/`, `region.json`, the logs, a gate file or `main`; runs a watcher; leads anybody |
+| **Codex** | short-term, inside a fence | Run by walaby, from its issues in Linear: one content ticket a run in an isolated copy, only the files the ticket names, on a branch of its own; and read-only reviews (walaby, 2026-12-27: "ill take codex over") | Touches `core/`, `mods/base/maps/`, `mods/base/scripts/`, `art/lib/`, `region.json`, the logs, a gate file or `main`; runs a watcher; leads anybody |
 
 ## Ship's rules
 
@@ -29,15 +29,23 @@ We tried managers, shifts and job boards. What worked was the Enterprise: everyo
 Mr. Scott is the engineering department's manager (walaby, 2026-12-27: "Never let any post (Sherry, Mark, Paul, or Codex) sit idle waiting on another post without proactively proposing the next job"). When a post finishes, or waits on another machine, Mr. Scott:
 
 1. takes the next most valuable job from the saved specs (`NOW.md`, `docs/ideas/post_jan1_specs.md`, `docs/towns/west_ox_spec.md`) that meets no open job's files and keeps to Gate 1;
-2. parks it as a ticket on `tools/board.py` at once. Parked is safe: nothing starts;
-3. tells walaby in one short line who is idle, which ticket, and why it meets nothing. Work starts on walaby's yes in Mr. Scott's own chat, which Mr. Scott writes on the board in walaby's words (`approve <id> --as scott --word "..."`), or typed at the keyboard. That yes covers a fenced branch, never `main` or a gate file (walaby, 2026-12-27). No other post may write one down.
+2. writes it as an issue in Linear at once, in the state `Parked`. Parked is safe: nothing starts;
+3. tells walaby in one short line who is idle, which issue, and why it meets nothing. Work starts on walaby's yes.
 
-Mr. Spock proposes specs to Mr. Scott, and Codex takes its work from the board alone. Nobody briefs it from the side.
+Mr. Spock proposes specs to Mr. Scott. Nobody briefs Codex from the side.
 
-## Handoffs
+## The crew board: Linear
 
-`NOW.md` in git is the only handoff board between posts. Each active post has one short entry there: the target (`file:line`), the exact check command, and what "done" looks like. Mr. Scott writes the entries. Mr. Sulu and Lt. Uhura pull `main` and take their line from it. Captain Kirk does not carry messages between chats.
+Linear, reached through its MCP connector, is the one live board for every job, approval and handoff, and for what each post and machine is doing (walaby, 2026-12-27). Captain Kirk does not carry messages between chats.
 
-Codex came back on 2026-12-27 on walaby's word, as a short-term worker under ship's rule 8: one ticket with "done" written down for each run, then report back and stop. Up to three builds run at once, each in a folder of its own, with read-only reviews beside them (walaby, 2026-12-27: "work codex like its going to get reset again tomorrow"). walaby approves the ticket once, in Mr. Scott's chat or on the board, Mr. Scott dispatches it directly from the board in an isolated copy (one approval = one start; `--retry` still asks walaby), and checks or sends back (`verify --back "reason"`) what it hands in.
+- **A job** is one issue. Its text always names the branch, the files it may touch (its fence), the check command and what "done" means. It has one label for its gate (`gate-1`, `gate-2`) and one for its post (`post:scott`, `post:sulu`, `post:uhura`, `post:codex`).
+- **Approval.** Only walaby moves an issue to `Approved`, or says a plain yes in Mr. Scott's chat, which Mr. Scott quotes in a comment on the issue with its date. A yes covers a fenced branch, never `main` or a gate file. No other post may write one down.
+- **Check-in.** Each post has one `POST:` issue that is never closed. Mr. Scott, Mr. Sulu and Lt. Uhura rewrite theirs at every start, finish or block: state, machine, branch, issue, whether Godot and Blender are free or busy, the time in UTC, and one line of notes.
+- **Nothing private goes into it:** no real name, mail address, folder of a machine, key or token. The board's own address stays out of this repository.
+- **Codex** takes one approved issue a run, each run in a folder of its own, then reports and stops. Whoever checks its work is not the one who built it.
+
+`tools/board.py` is retired for messages and for starting jobs: do not run its `dispatch`. The file and its test stay, so that the checks that name them stay green.
+
+`NOW.md` holds what changes slowly: main's version, the standing orders, and the order of the two gates.
 
 The machines are **Paul** (the Windows PC), **Sherry** (the Mac Studio) and **Mark** (the M2 Mac mini). What stood on this page before is in git history.
