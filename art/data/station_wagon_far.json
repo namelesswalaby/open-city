@@ -1,0 +1,56 @@
+{
+  "bytes": 90836,
+  "triangles_drawn": 196,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 304,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 75933,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "station_wagon_far",
+  "file": "mods/base/models/station_wagon_far.glb",
+  "blender": "5.3.0",
+  "notes": "One-surface wagon silhouette on the same atlas with painted glass and wheels.",
+  "size_m": [
+    1.918,
+    4.9,
+    1.607
+  ],
+  "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only)",
+  "parts": [
+    {
+      "name": "station_wagon_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 196,
+      "roles": [
+        "paint"
+      ]
+    }
+  ]
+}

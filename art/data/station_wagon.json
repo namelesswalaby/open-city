@@ -1,0 +1,318 @@
+{
+  "bytes": 244980,
+  "triangles_drawn": 2382,
+  "surfaces_drawn": 27,
+  "triangles_solid": 0,
+  "vertices_drawn": 3233,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 75933,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      0.275,
+      0.456,
+      0.578
+    ],
+    "headlight": [
+      1,
+      1,
+      1
+    ],
+    "taillight": [
+      1,
+      1,
+      1
+    ],
+    "fittings": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "station_wagon",
+  "file": "mods/base/models/station_wagon.glb",
+  "blender": "5.3.0",
+  "notes": "Family wagon with an ash-framed wood transfer, chromed rack, split tailgate and quad lamps.",
+  "size_m": [
+    2.166,
+    4.926,
+    1.638
+  ],
+  "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only)",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.25
+      ],
+      "triangles": 1292,
+      "roles": [
+        "paint",
+        "fittings",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.91,
+        -0.94,
+        0.62
+      ],
+      "triangles": 92,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.91,
+        0.14,
+        0.62
+      ],
+      "triangles": 56,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.91,
+        -0.94,
+        0.62
+      ],
+      "triangles": 92,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.91,
+        0.14,
+        0.62
+      ],
+      "triangles": 56,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.94,
+        0.95
+      ],
+      "triangles": 96,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -0.905,
+        0.95
+      ],
+      "triangles": 16,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.28,
+        0.95
+      ],
+      "triangles": 16,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "boot",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.32,
+        0.48
+      ],
+      "triangles": 18,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.656,
+        -2.32,
+        0.716
+      ],
+      "triangles": 8,
+      "roles": [
+        "paint",
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.812,
+        2.32,
+        0.732
+      ],
+      "triangles": 4,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.656,
+        -2.32,
+        0.716
+      ],
+      "triangles": 8,
+      "roles": [
+        "paint",
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.812,
+        2.32,
+        0.732
+      ],
+      "triangles": 4,
+      "roles": [
+        "taillight"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.35,
+        0.473
+      ],
+      "triangles": 78,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.35,
+        0.473
+      ],
+      "triangles": 78,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.82,
+        -1.5,
+        0.34
+      ],
+      "triangles": 136,
+      "roles": [
+        "fittings"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.82,
+        1.5,
+        0.34
+      ],
+      "triangles": 136,
+      "roles": [
+        "fittings"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.82,
+        -1.5,
+        0.34
+      ],
+      "triangles": 136,
+      "roles": [
+        "fittings"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.82,
+        1.5,
+        0.34
+      ],
+      "triangles": 136,
+      "roles": [
+        "fittings"
+      ]
+    }
+  ]
+}
