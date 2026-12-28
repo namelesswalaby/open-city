@@ -91957,6 +91957,34 @@ A test alone, so the version stays where it was.
 
 **Backlog.** As Windows 816.
 
+## Iteration 1200 (2026-12-27 21:13): Oxgate's dumpster pens and the sale yard's silo wear their paint
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1065.
+
+**What changed.** Six of Oxgate's block scenes place a painted model that was made already in place of the plain one: the grocer's, the tavern's and Warp's dumpster pens, two more pens in the quad, and the silo in the sale yard. No model, solid or place changed.
+
+`tools/sweep.json` now has the north side's maker as a check, `oxgate_north_blocks`, with its eight made faults. `tools/sweep_audit.py` refused `twocopy`'s made fault, because a PowerShell script's own switch, `-HostArgs`, has one dash. That refusal was on main before this. The audit now knows such a switch when the command is a `.ps1` and the game's switch follows it, and nowhere else. It got looser for that one form, and has a check of its own for it.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d1c7d5c83b)
+- Every one of the north side's block scenes is what its maker writes: OXGATE_NORTH: PASS (95 squares) (run 75b6ff6b08)
+- A shed left plain where a painted one exists: OXGATE_NORTH: FAIL (95 squares) (run 0f3e04c342, made fault --break=plain)
+- The audit of the sweep's list: SWEEPAUDIT: PASS (run 198fd3ef88)
+- The audit made to fail: SWEEPAUDIT: FAIL : OC_SWEEPAUDIT_BREAK: made to fail (run 233d94bd4d, made fault --break)
+- Looked at: Direct3D 12 pictures from the PC, by day and at 23:00, of both kinds of pen and the silo. The paint is right on all of them, and none is dark or missing at night.
+- Counted: the six block scenes are those of commit 39e232f59, which the PC ran, byte for byte.
+
+**Run on another machine.**
+- The PC, commit 39e232f59 on main 1b24dc61b, Direct3D 12, measured back to back with main (run 0a3912f655, run 0211196e5e, run 3e651cd672, run 290095c0c1, run 00a76888aa, run 393282c094): frame time went from 0.27 ms less to 0.36 ms more, and each run ended well.
+
+**Not verified.**
+- A guest's view of them, and rain.
+- The other seven made faults of `oxgate_north_blocks` were not run today.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

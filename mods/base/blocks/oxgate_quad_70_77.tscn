@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen.glb" id="kit_dumpster_pen"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_library_painted.glb" id="oxgate_campus_library_painted"]
 
@@ -101,7 +101,7 @@ metadata/height = 19.4
 metadata/walk_in = true
 metadata/about = "The university library"
 
-[node name="Pen" parent="Buildings" instance=ExtResource("kit_dumpster_pen")]
+[node name="Pen" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 41.6, 0, -27.0)
 metadata/pad = false
 metadata/height = 2.2
