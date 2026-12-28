@@ -92084,6 +92084,32 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Nothing new.
 
+## Iteration 1205 (2026-12-28 15:39): a car you asked for and gave up on is let go
+
+*Written by Claude, on the Mac. The mend and its test are Codex's.*
+
+**Version.** 0.1.1069.
+
+**What a player now sees.** A guest who asks for one car and at once for another no longer leaves the first one taken in their name while they stand beside it. It is free again within a second or so, for the wheel and for a passenger's seat. In that case neither car is given: they are on foot, and the next press gets them in.
+
+**What was wrong.** The guest's game let go of a seat it did not want only when it was asking for nothing at all. The host's late yes to the first car came while the second was still being asked for, so it stayed.
+
+**What changed.** `core/player.gd`: on foot, any seat the host holds for you that you are not asking for now is let go.
+
+**Verified.**
+- The old code, a guest at the wheel's door: BOARDING: FAIL (1) (run 11d11d9800, with --seat-race-driver, the first car stays theirs)
+- The old code, a passenger's: BOARDING: FAIL (1) (run 3e0adbfbb6, with --seat-race-passenger, the first car's seat stays theirs)
+- The mend, the wheel, then asking again and getting in: BOARDING: PASS (run a1134b1eab, with --seat-race-driver)
+- The mend, a passenger's seat, the same: BOARDING: PASS (run d5caae4098, with --seat-race-passenger)
+- Getting in and out of everything, as before: BOARDING: PASS (run 2e10e37b99)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d2cb176f56)
+
+**Checks changed.** `tools/boarding.gd` has two more parts, `--seat-race-driver` and `--seat-race-passenger`, run by hand. The sweep's row is the same. Stricter.
+
+**Not verified.** Host and guest were two copies on one Mac. Not run on Windows, nor with a slow line between them.
+
+**Backlog.** Two rows in the sweep for the new parts.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
