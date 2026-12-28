@@ -556,3 +556,17 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+
+## Saved from the Windows PC on 2026-12-28, not landed (paul-codex-job-checks)
+
+- `tools/curb193.gd`: saved as found, not run since and not in the sweep.
+- `tools/curb193.tscn`: saved as found, not run since and not in the sweep.
+- `tools/curb193_before_painted.gd`: saved as found, not run since and not in the sweep.
+- `tools/vault_wagon209.gd`: saved as found, not run since and not in the sweep.
+- `tools/vault_wagon209.tscn`: saved as found, not run since and not in the sweep.
+- `tools/motors231.gd`: saved as found, not run since and not in the sweep.
+- `tools/motors231.tscn`: saved as found, not run since and not in the sweep.
+- `tools/flight255.gd`: saved as found, not run since and not in the sweep.
+- `tools/flight255.tscn`: saved as found, not run since and not in the sweep.
+- `tools/oc276.gd`: saved as found, not run since and not in the sweep.
+- `tools/oc276.tscn`: saved as found, not run since and not in the sweep.
