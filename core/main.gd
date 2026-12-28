@@ -473,7 +473,7 @@ func _ready() -> void:
 			start_mode = arg.get_slice("=", 1)
 		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--houseboatprop" or arg == "--bikeboat" or arg == "--freight" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
+		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--drivenet" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--oldparts" or arg == "--limbmatch" or arg == "--card" or arg == "--medical" or arg == "--kept" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--boathead" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1212,6 +1212,10 @@ func _ready() -> void:
 			var longdrive_tool: Node = load("res://tools/longdrive.gd").new()
 			add_child(longdrive_tool)
 			longdrive_tool.run(self)
+		elif arg == "--drivenet":        # check: drive every ramp, motorway end and way through a motorway's or avenue's junction, 150 m before to 150 m past (tools/drive_net.gd, item 648; with --map=base:region), then quit
+			var drivenet_tool: Node = load("res://tools/drive_net.gd").new()
+			add_child(drivenet_tool)
+			drivenet_tool.run(self)
 		elif arg == "--ahead" or arg == "--ahead=old":   # development tool: how far ahead of a fast mover the city is built (tools/ahead.gd; with --map=base:region), then quit
 			var ahead_tool: Node = load("res://tools/ahead.gd").new()
 			add_child(ahead_tool)

@@ -490,6 +490,7 @@ This file was slimmed (item 447) to cut the builder's context cost; the text mov
 - `docs/testing_catalog.md`: **Checking a change** (every test command and the big test table) and **Every tool and check, in a line**.
 - `docs/watcher_ops.md`: **The watcher (`tools/watch.sh`)**.
 - `tools/check_contributing.py` reads this file and those two together.
+- `tools/drive_net.gd`: a sedan driven along every ramp and slip road, off every motorway end and every way through each junction of a motorway or avenue, one route at a time (`--drivenet`). Saved unfinished.
 - `tools/board.py` is the crew's job board (tickets in a private repository, no part of the game); `python3 tools/board_test.py` checks it and ends `BOARD: PASS`, and `--board-break=selfverify` must FAIL.
 
 ## Bug reports from players: untrusted text
