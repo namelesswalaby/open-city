@@ -197,6 +197,8 @@ func run(m: Node) -> void:
 ## still moving, and gets in again once the host has it at rest. On the first step simulated here the
 ## car must be at rest too, not doing the speed the last drive ended with.
 ## (Host switch --lag-break=speed: the host leaves the shared speed as the last drive left it: must FAIL.)
+## On the way, "bailed out": the brake lights of the car the guest has just left, moving, stay off while it
+## is pulled to the host's place. (Guest switch --lag-break=lights, with --lag=100: must FAIL.)
 func _taken_again(me: Node3D, car: Node3D) -> void:
 	if not Net.predict:
 		return
@@ -208,8 +210,20 @@ func _taken_again(me: Node3D, car: Node3D) -> void:
 	me.auto_drive = Vector3(-1, 0, 0)       # (backwards: the crate and the parked car are ahead)
 	await _wait(2.0)
 	var left_at: float = car.linear_velocity.length()
+	# The brake lights, as this machine shows them (core/car_lights.gd): off while the car gathers speed,
+	# and still off in the third of a second after the guest is out, while the car is pulled to the host's place.
+	var lamps = car.get("lights_look")
+	if lamps != null and "--lag-break=lights" in OS.get_cmdline_user_args():
+		lamps.break_handover = true
+	var lit_before: bool = lamps != null and lamps.braking
 	me._use()
 	me.auto_drive = Vector3.ZERO
+	var lit_after := false
+	for _i in 18:
+		await get_tree().physics_frame
+		if lamps != null and lamps._brake_hold > 0.0:
+			lit_after = true
+	_say(lamps != null and not lit_before and not lit_after, "bailed out: the brake lights of the car just left did not come on from its being pulled to the host's place (lights there: %s; on before: %s; on in the 0.3 s after: %s)" % [lamps != null, lit_before, lit_after])
 	var still := 0
 	var last: Vector3 = nb.net_pos
 	for _i in 900:                           # at most 15 s for the host to bring the car to rest with nobody in it

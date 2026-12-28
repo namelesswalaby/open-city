@@ -60,6 +60,10 @@ var _have_sample := false
 const WINDOW := 0.15
 var _last_at := Vector3.ZERO
 var _have_last := false
+const SETTLE := 0.3                # seconds given to that pull (it closes 25 times a second: core/net_body.gd)
+var _settle := 0.0
+var _was_own := false              # this machine was simulating the car on the last step (a guest at its wheel)
+var break_handover := false        # tools/lag.gd's break (--lag-break=lights): the pull is measured as travel, as before
 var _brake_hold := 0.0             # seconds the brake lights stay on after the slowing stops
 var _wet_roles: Dictionary = {}    # ShaderMaterial -> [its own roughness, the soaked roughness]
 var _wet_shown := -1.0
@@ -212,6 +216,21 @@ func _physics_process(delta: float) -> void:
 		return
 	var d := data()
 	var at := car.global_position
+	# A guest that leaves the wheel of a moving car: over the next few steps the car is pulled from where
+	# this machine had driven it to where the host has it (core/net_body.gd). That pull is not travel. It
+	# read as hard braking, and the brake lights of the car just left came on with nobody braking.
+	# Nothing is measured while it lasts, and the measuring starts afresh after it.
+	var own: bool = car.predicting
+	if _was_own and not own and not break_handover:
+		_settle = SETTLE
+	_was_own = own
+	if _settle > 0.0:
+		_settle -= delta
+		_have_last = false
+		_have_sample = false
+		_window_dist = 0.0
+		_window_time = 0.0
+		return
 	if _have_last:
 		# Measured over WINDOW, not step by step: a step's few millimetres, far from the world's
 		# middle, are mostly rounding, and slowing divides by a step's time.
