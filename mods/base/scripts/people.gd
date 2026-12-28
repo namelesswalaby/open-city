@@ -252,6 +252,12 @@ func clothes_for(who: int, at: Vector3) -> Dictionary:
 			job = {"name": d["job"], "hours": d["hours"]}
 	var worn := Clothes.dress(who, district, place, _hour(), float(Weather.now().get("rain", 0.0)), job)
 	var out := {}
+	# Who they are by birth (item 571): a settled district's own looks, but for its incomers. Skin
+	# is theirs whatever they wear; hair only where the outfit left it (a hat colours that role).
+	var born := People.looks_for(who, district)
+	for role in born:
+		if role == "skin" or not (worn["colors"] as Dictionary).has(role):
+			worn["colors"][role] = born[role]
 	if not (worn["colors"] as Dictionary).is_empty():
 		out["colors"] = worn["colors"]
 	if not (worn["pieces"] as Dictionary).is_empty():

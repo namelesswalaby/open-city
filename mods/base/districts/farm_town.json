@@ -61,7 +61,7 @@
       "street": "one street 30 m from front to front (the charter: a herd must be able to turn in it), houses standing apart, a wide yard gate between each two",
       "yard": "a cart shed at the back with hay in it, a post-and-rail fence onto the paddocks; the paddocks and the sale yard's pens beyond"
     },
-    "_people": "Who lives in the town now, read by the game (core/people.gd and core/clothes.gd; item 279), the same way for any district: 'homes' (block -> how many live in one, added to people/homes.json's), 'first' and 'last' (the names its residents are given in place of people/names.json's), 'nerve' and 'temper' (0 to 1, or a [least, most] range drawn by each person's own number; a job may set its own), 'jobs' (as people/jobs.json's, plus 'outfit': what is worn on the way to and from work and at it; a job whose blocks are not on the map is given to nobody), 'outfits' (as people/clothes.json's: role -> colours, 'pieces' -> [piece, share]) and 'mix' (outfit -> share: what they wear the rest of the time, the young in their jeans among them); 'own_coats' (true unless it says false): in the rain they keep their own coats, not the city's rain outfit. The person figure has one hat and no coat, gaiter or stick of its own yet, so a coat is the shirt's colour and the hat's share is the caps and broad hats. Sale days (every second Thursday) wait for the game to count days.",
+    "_people": "Who lives in the town now, read by the game (core/people.gd and core/clothes.gd; item 279), the same way for any district: 'homes' (block -> how many live in one, added to people/homes.json's), 'first' and 'last' (the names its residents are given in place of people/names.json's), 'nerve' and 'temper' (0 to 1, or a [least, most] range drawn by each person's own number; a job may set its own), 'jobs' (as people/jobs.json's, plus 'outfit': what is worn on the way to and from work and at it; a job whose blocks are not on the map is given to nobody), 'outfits' (as people/clothes.json's: role -> colours, 'pieces' -> [piece, share]) and 'mix' (outfit -> share: what they wear the rest of the time, the young in their jeans among them); 'own_coats' (true unless it says false): in the rain they keep their own coats, not the city's rain outfit. The person figure has one hat and no coat, gaiter or stick of its own yet, so a coat is the shirt's colour and the hat's share is the caps and broad hats. 'looks' (role -> colour -> weight, item 571): the long-settled families' skin and hair, in place of the kind's; 'incomers' (0 to 1, item 571; walaby, 2026-12-16: 'About 1 in 10'): the share of households who came from the region's wider mix, names and looks, the city's. Sale days (every second Thursday) wait for the game to count days.",
     "people": {
       "homes": {
         "base:oxgate_row_a": 8,
@@ -70,6 +70,8 @@
       },
       "first": ["Amos", "Silas", "Joss", "Ruth", "Nell", "Martha", "Wilf", "Abel", "Eli", "Hattie", "Ned", "Tess", "Walt", "Agnes", "Seth", "Mabel", "Reuben", "Ada", "Jem", "Dora"],
       "last": ["Fallow", "Crake", "Brannock", "Tull", "Hesketh", "Marrow", "Pennick"],
+      "looks": {"skin": {"#f0c8a0": 5, "#e0b08a": 4, "#c68e62": 1}, "hair": {"#6b4a2b": 4, "#a8843c": 3, "#2a1d14": 2, "#7a2f1c": 1, "#8c8c8c": 1}},
+      "incomers": 0.1,
       "nerve": [0.65, 0.85],
       "temper": [0.2, 0.4],
       "jobs": [

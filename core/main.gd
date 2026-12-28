@@ -571,6 +571,10 @@ func _ready() -> void:
 			var name_fit: Node = load("res://tools/name_fit.gd").new()
 			add_child(name_fit)
 			name_fit.run(self)
+		elif arg == "--folkmix":         # development tool: who people are follows the place, the capital mixed and Oxgate long-settled, tallied in the player's bubble (tools/folk_mix.gd; item 571), then quit
+			var folk_mix: Node = load("res://tools/folk_mix.gd").new()
+			add_child(folk_mix)
+			folk_mix.run(self)
 		elif arg == "--oxgatefolk":      # development tool: Oxgate's census, its people dressed, named and minded by its district's settlers (tools/oxgate_folk.gd; item 279), then quit
 			var oxgate_folk: Node = load("res://tools/oxgate_folk.gd").new()
 			add_child(oxgate_folk)

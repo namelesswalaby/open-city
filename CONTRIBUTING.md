@@ -557,3 +557,4 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+- `tools/folk_mix.gd` (`-- --host --folkmix --map=base:region`): who people are follows the place, the city and Oxgate each by its own data; `--folkmix-break=same` must FAIL. Saved work, not yet run on this main.

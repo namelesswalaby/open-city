@@ -404,7 +404,14 @@ static func describe(who: int, job: String = "") -> Dictionary:
 	var lasts := last_names
 	var job_list: Array = _placed_jobs
 	var own: Dictionary = settled.get(_district_of.get(cell, ""), {})
-	if not own.is_empty():
+	if not own.is_empty() and is_incomer(own, cell_number(cell) * 977 + int(out["household"])):
+		# One household in its "incomers" share (item 571: about one in ten in a town) came from the
+		# region's wider mix: the global names and the kind's looks, though they live and work here.
+		out["incomer"] = true
+		out["district"] = str(_district_of[cell])
+		if not (_settled_jobs.get(out["district"], []) as Array).is_empty():
+			job_list = _settled_jobs[out["district"]]
+	elif not own.is_empty():
 		# A settled district's people (item 279): its names, its jobs, its nerve and temper.
 		out["district"] = str(_district_of[cell])
 		var firsts: Variant = own.get("first", [])
@@ -488,6 +495,61 @@ static func _drawn(span: Variant, who: int, quality: String) -> float:
 	if span is Array and (span as Array).size() >= 2:
 		return snappedf(lerpf(float(span[0]), float(span[1]), float(Figure.number_for(who, "settler " + quality) % 1000) / 999.0), 0.001)
 	return clampf(float(span), 0.0, 1.0)
+
+
+## Item 571 (walaby, 2026-12-16: "we're more likely to see racial diversity in the city than the
+## countryside"). A settled district's people may give their own "looks" (role -> a list of colours,
+## or colour -> weight) in place of the kind's, and an "incomers" share (0 to 1, by household for a
+## resident): who is in it comes from the region's wider mix, names and looks. A district without
+## "looks" keeps the kind's; without "incomers", nobody is.
+static func is_incomer(own: Dictionary, n: int) -> bool:
+	return Figure.number_for(absi(n), "incomer") % 1000 < int(clampf(float(own.get("incomers", 0.0)), 0.0, 1.0) * 1000.0)
+
+
+## One of `list` (an Array, evenly; or a Dictionary of item -> weight) by the number `n`, or "".
+static func weighted(list: Variant, n: int, what: String) -> String:
+	if list is Array and not (list as Array).is_empty():
+		return str(list[Figure.number_for(absi(n), what) % list.size()])
+	if list is Dictionary and not (list as Dictionary).is_empty():
+		var keys: Array = list.keys()
+		keys.sort()
+		var total := 0
+		for k in keys:
+			total += maxi(0, int(list[k]))
+		var roll := Figure.number_for(absi(n), what) % maxi(1, total)
+		for k in keys:
+			roll -= maxi(0, int(list[k]))
+			if roll < 0:
+				return str(k)
+	return ""
+
+
+## role -> "#rrggbb" from a settled district's own "looks" for the number `n` ({} if it has none).
+static func local_looks(own: Dictionary, n: int) -> Dictionary:
+	var out := {}
+	var looks: Variant = own.get("looks", {})
+	if looks is Dictionary:
+		for role in looks:
+			var c := weighted(looks[role], n, "settled " + str(role))
+			if c != "":
+				out[str(role)] = c
+	return out
+
+
+## What `who` looks like by birth, for their spawn data's "colors" (item 571): a resident by the
+## district they live in, anybody else by `here`, the district they are put on the street in (a
+## stranger there is mostly its own). {} keeps the kind's own looks: the region's wider mix.
+static func looks_for(who: int, here: String = "") -> Dictionary:
+	if who > 0:
+		var d := describe(who)
+		if bool(d.get("resident", false)):
+			if bool(d.get("incomer", false)):
+				return {}
+			return local_looks(settled.get(str(d.get("district", "")), {}), who)
+	var own: Dictionary = settled.get(here, {})
+	if own.is_empty() or is_incomer(own, who):
+		return {}
+	return local_looks(own, who)
 
 
 ## The "settlers" "people" of the district `who` lives in, or {} (a stranger, or a district with none).

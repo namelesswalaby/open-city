@@ -96,8 +96,12 @@ func run(m: Node) -> void:
 		if not (own["last"] as Array).has(People.describe(who)["last"]):
 			city_other += 1
 	var one: String = People.describe(town[0])["name"] if not town.is_empty() else "nobody"
-	_verdict("X2 names", not town.is_empty() and bad_names == 0 and families.size() >= 5 and city_other > city.size() / 2,
-		"%d of %d townsfolk named outside the file's lists, %d families (%s, for one); %d of %d of the city's people have a name the town's list lacks" % [bad_names, town.size(), families.size(), one, city_other, city.size()])
+	# (Item 571: the file's "incomers" share of households came from the region's wider mix, so
+	# their names are the city's; looser than before, when every one was from the lists: up to that
+	# share and a tenth more. tools/folk_mix.gd holds the share itself.)
+	var outside_most := ceili(town.size() * (float(own.get("incomers", 0.0)) + 0.1))
+	_verdict("X2 names", not town.is_empty() and bad_names <= outside_most and families.size() >= 5 and city_other > city.size() / 2,
+		"%d of %d townsfolk named outside the file's lists (at most %d: its incomers), %d families (%s, for one); %d of %d of the city's people have a name the town's list lacks" % [bad_names, town.size(), outside_most, families.size(), one, city_other, city.size()])
 
 	# X3 trades.
 	var jobs := {}

@@ -182,6 +182,7 @@ static var eye_line := 0.6 if OS.get_cmdline_user_args().has("--crowd-break=hip"
 static var break_aboard_feet := OS.get_cmdline_user_args().has("--metroriders-break=feet")      # made fault: a person aboard posed 0.95 m (FEET) over the floor whatever their height, as before item 210 (tools/metro_riders.gd must FAIL)
 const CROWD_SHOVE_MAX := 6.0      # m/s: a push from the people crowding them up to this is a shove; more is a blow or a car
 static var break_crowd := OS.get_cmdline_user_args().has("--bus-break=crowd")      # made fault: a crowd's shove is a fall again (tools/bus.gd --bus-crowd must FAIL, some runs)
+var skin_color := Color.BLACK      # the skin this body was drawn with (item 571; set in setup from the kind's looks or the spawn data's "colors")
 
 ## Item 565: someone on foot within 1.2 m, up and walking, so the speed came from bodies pressing each
 ## other at a door. Judged only on the rare step a speed looks like a blow.
@@ -555,6 +556,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	var fixed: Dictionary = {} if bool(def.get("own_clothes", false)) else data.get("colors", {})
 	for role in fixed:
 		colors[role] = Color.from_string(str(fixed[role]), Color.GRAY)
+	if OS.get_cmdline_user_args().has("--folkmix"):
+		set_meta("folk_colors", data.get("colors", {}))
+	skin_color = colors["skin"]      # (item 571: what they were born with, for the checks: tools/folk_mix.gd)
 	# "build": {"height": [0.93, 1.07], "width": [0.9, 1.16]} makes each one a little taller
 	# or shorter, broader or slighter. The same person is the same on every machine.
 	var build: Dictionary = def.get("build", {})

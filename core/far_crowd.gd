@@ -109,6 +109,7 @@ var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
 # And by the weather (Iteration 287, Part 8, WS5): the record's on_foot and cars, worked out on every
 # machine from the same seed, day and hour, so a guest's far crowd thins as the host's does.
 const Weather := preload("res://core/weather.gd")
+const People := preload("res://core/people.gd")
 
 const SHADER := """
 shader_type spatial;
@@ -118,6 +119,7 @@ uniform float near_from = 0.0;   // nearer the camera than this, not drawn at al
 uniform float near_band = 0.0;   // ...and drawn whole only this much further out: in between, faded in by dither (item 64)
 uniform float sky_from = 0.0;    // item 266: a camera this far above a car draws it inside near_from too...
 uniform float sky_band = 0.0;    // ...wholly from this much higher (0: never)
+uniform vec4 skins[16];          // item 571: the skins a far person may have (linear), by the place in their green
 varying vec3 paint;
 varying float lamp;
 varying float near_a;
@@ -131,8 +133,14 @@ void vertex() {
 	// (red + 2 * fifteenths: a colour's own red is never 2 or more).
 	float gone = floor(INSTANCE_CUSTOM.r * 0.5);
 	near_a *= 1.0 - gone / 15.0;
-	// A corner's own colour (alpha 1), or the one this person or car was given (alpha 0).
-	paint = mix(vec3(INSTANCE_CUSTOM.r - 2.0 * gone, INSTANCE_CUSTOM.g, INSTANCE_CUSTOM.b), COLOR.rgb, COLOR.a);
+	// Item 571: a person's skin, as a place in `skins`, rides in their green the same way.
+	float tone = floor(INSTANCE_CUSTOM.g * 0.5);
+	// A corner's own colour (alpha 1), or the one this person or car was given (alpha 0); a head
+	// (alpha one half) is their skin.
+	paint = mix(vec3(INSTANCE_CUSTOM.r - 2.0 * gone, INSTANCE_CUSTOM.g - 2.0 * tone, INSTANCE_CUSTOM.b), COLOR.rgb, COLOR.a);
+	if (COLOR.a > 0.25 && COLOR.a < 0.75) {
+		paint = skins[clamp(int(tone), 0, 15)].rgb;
+	}
 	lamp = UV.x;
 	// Each is put in place a few times a second; in between it is carried forward here, at
 	// its own speed (the fourth number it was given), the way it faces.
@@ -198,6 +206,7 @@ func setup(m: Node) -> void:
 	if not sky_old and view_old:
 		_mats[1].set_shader_parameter("sky_from", SKY_FROM)
 		_mats[1].set_shader_parameter("sky_band", SKY_BAND)
+	_mats[0].set_shader_parameter("skins", _skin_palette())
 	_people = _batch("People", _person_mesh(), _mats[0])
 	_cars = _batch("Cars", _car_mesh(), _mats[1])
 
@@ -334,7 +343,8 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 						continue
 					var way := 1.0 if _h(key, slot, 2) < 0.5 else -1.0
 					_walkers.append([key, slot, pts, slot * WALK_SLOT + _h(key, slot, 3) * WALK_SLOT, way * (1.25 + 0.6 * _h(key, slot, 4)),
-							(_h(key, slot, 5) - 0.5) * 1.6, 0.92 + 0.16 * _h(key, slot, 6), _shirt(_h(key, slot, 7), _h(key, slot, 8), _h(key, slot, 9))])
+							(_h(key, slot, 5) - 0.5) * 1.6, 0.92 + 0.16 * _h(key, slot, 6), _shirt(_h(key, slot, 7), _h(key, slot, 8), _h(key, slot, 9)),
+							_tone_of(k, key * 131 + slot, _h(key, slot, 10))])
 	if _car_fill > 0.0 or _way_fill > 0.0:
 		var far := minf(CAR_TO, float(city.shell_within))
 		var way_near: Dictionary = {}    # way -> its stretches in range, by their place in its run
@@ -463,10 +473,11 @@ func _place_people(eye: Vector3, t: float, anchors: Array, draw: bool, into: Arr
 			var dir := (p1 - p0).normalized() * signf(speed)
 			var shirt: Color = w[7]
 			shirt.a = absf(speed)
+			shirt.g += 2.0 * float(w[8])
 			_people.set_instance_transform(people, Transform3D(Basis.looking_at(-dir, Vector3.UP).scaled(Vector3(1, w[6], 1)), p + dir.cross(Vector3.UP) * w[5]))
 			_people.set_instance_custom_data(people, shirt)
 		elif into.size() < 4000:
-			into.append("p %d %d %.1f %.1f" % [w[0], w[1], p.x, p.z])
+			into.append("p %d %d %d %.1f %.1f" % [w[0], w[1], w[8], p.x, p.z])
 		people += 1
 	return people
 
@@ -858,6 +869,47 @@ func _too_near(p: Vector3, anchors: Array, within2: float) -> bool:
 
 ## A number from 0 to 1 that is always the same for the same three whole numbers, on
 ## every machine (so nothing here uses the engine's random numbers).
+## Item 571: the skins a far person may have: the pedestrian's own (the region's wider mix) first,
+## then any a settled district's "looks" add; at most 16. The same files on every machine, the same list.
+var _skins: Array = []           # "#rrggbb", in the shader's order
+var _wider := 0                  # how many of them are the wider mix's
+var _settled_of: Dictionary = {} # district id -> its "settlers" "people" (read here: a guest takes no census)
+func _skin_palette() -> PackedColorArray:
+	_skins = []
+	for c in Mods.data("npcs").get("base:pedestrian", {}).get("looks", {}).get("skin", ["#c99a78"]):
+		if not _skins.has(str(c)):
+			_skins.append(str(c))
+	_wider = _skins.size()
+	_settled_of = {}
+	var files: Dictionary = Mods.data_by_id("districts")
+	var ids: Array = files.keys()
+	ids.sort()
+	for id in ids:
+		var own: Variant = files[id].get("settlers", {}).get("people") if files[id].get("settlers") is Dictionary else null
+		if own is Dictionary:
+			_settled_of[str(id)] = own
+			var list: Variant = own.get("looks", {}).get("skin", []) if own.get("looks") is Dictionary else []
+			for c in (list.keys() if list is Dictionary else list):
+				if not _skins.has(str(c)) and _skins.size() < 16:
+					_skins.append(str(c))
+	var out := PackedColorArray()
+	for i in 16:
+		out.append(Color.from_string(_skins[mini(i, _skins.size() - 1)], Color.BEIGE).srgb_to_linear())
+	return out
+
+
+## Which of the skins a far person on block `k` has: their district's own (core/people.gd local_looks),
+## but for its incomers and where it has none: the wider mix's, evenly, by `roll`.
+func _tone_of(k: Vector2i, n: int, roll: float) -> int:
+	var here := str(city.districts.of_square(k)) if city != null and city.get("districts") != null else ""
+	var own: Dictionary = _settled_of.get(here, {})
+	if not own.is_empty() and not People.is_incomer(own, n):
+		var i := _skins.find(str(People.local_looks(own, n).get("skin", "")))
+		if i >= 0:
+			return i
+	return mini(int(roll * _wider), maxi(0, _wider - 1))
+
+
 static func _h(a: int, b: int, c: int) -> float:
 	var x := ((a & 0xFFFFF) * 73856093) ^ ((b & 0xFFFFF) * 19349663) ^ ((c & 0xFFFFF) * 83492791)
 	x = ((x ^ (x >> 13)) & 0x7FFFFFFF) * 1274126177
@@ -881,7 +933,7 @@ func _paint(hue: float, strength: float, light: float) -> Color:
 static func _person_mesh() -> ArrayMesh:
 	var m := _begin()
 	var dark := Color("26282f")
-	var skin := Color("c99a78")
+	var skin := Color(1, 1, 1, 0.5)                 # (item 571: each their own, from the shader's skins)
 	_box(m, Vector3(0, 0.43, 0), Vector3(0.34, 0.86, 0.24), dark, 0.0, 1.0)                    # legs
 	_box(m, Vector3(0, 1.16, 0), Vector3(0.46, 0.6, 0.26), Color(1, 1, 1, 0), 0.0, 1.0)         # shirt: the colour each is given
 	_box(m, Vector3(0, 1.6, 0), Vector3(0.22, 0.26, 0.22), skin, 0.0, 1.0)                      # head
