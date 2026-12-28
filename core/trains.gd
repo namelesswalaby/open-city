@@ -81,6 +81,7 @@ var break_beat := false           # item 500 made fault (--trainbeat-break): eve
 var near_look := 150.0            # item 500: metres from a player within which a train looks for obstacles every step
 var far_beat := 0.15              # item 500: seconds between a far train's looks
 var _looked: Dictionary = {}
+var break_foul := false            # made fault (--trainapart-break=foul): no junction signal, a train held only by the gap round the end and the track ahead (tools/train_apart.gd must FAIL)
 var break_walk := false            # item 464: _clear_between walks every metre, as before (tools/step_cost.gd's same-answer look compares the two)
 var break_skip := false            # made fault (--stepcost-break=skip): _skip_apart starts the walk two metres late (the same-answer look must FAIL)
 var break_round := false           # made fault (--trainapart-break=round): trains kept apart by the round gap alone, as before item 206 (tools/train_apart.gd must FAIL)
@@ -146,6 +147,8 @@ func _ready() -> void:
 			break_police = true
 		elif arg == "--trainapart-break=round":
 			break_round = true
+		elif arg == "--trainapart-break=foul":
+			break_foul = true
 		elif arg == "--trainbeat-break":
 			break_beat = true
 		elif arg == "--stepcost-break=walk":
@@ -856,6 +859,41 @@ func clear_ahead(line: String, n: int, look: float, t: float = NAN) -> float:
 		if fposmod(_round_at(c, at) - mine, 2.0 * span) >= span:
 			continue                     # (behind this one on the circuit)
 		best = minf(best, _clear_between(c, me, at, look))
+		if not break_foul and absf(float(me["x"]) - float(at["x"])) <= 2.0 * float(c["h"]) + 2.0 * look:
+			best = minf(best, _foul_ahead(c, me, at, look))
+	return best
+
+
+## A junction's signal (train_apart's "apart", 9.2 m on ditch_line): the least, over every metre x of train
+## a's own cars and of its track `look` ahead of its front, and every car of train b standing on one track
+## with it there (their middles nearer side to side than a car's width and 0.3 m), of the way a's front has
+## to go to x and on from x to b's car; 2 m at a time. On one track it is the gap to b's tail. A train
+## coming in on the back leg was held by the gap round the end alone (80 m by the tail) with its front
+## already in the crossover, 9 m from the tail of the train ahead standing on the out track; now it waits
+## before the crossover until that train is far enough beyond it.
+func _foul_ahead(c: Dictionary, a: Dictionary, b: Dictionary, look: float) -> float:
+	var h := float(c["h"])
+	var wide := float(c["car"]["width"]) + 0.3
+	var dir := 1.0 if a["leg"] == "out" else -1.0
+	var front := float(a["x"]) + dir * h
+	var bx: Array = []
+	var bo: Array = []
+	var xb := float(b["x"]) - h
+	while xb <= float(b["x"]) + h + 0.01:
+		bx.append(xb)
+		bo.append(offset_at(c, b["leg"], xb))
+		xb += 2.0
+	var best := INF
+	var x := float(a["x"]) - dir * h
+	var end := clampf(front + dir * look, float(c["a0"]), float(c["a1"]))
+	while (end - x) * dir >= -0.01:
+		var oa := offset_at(c, a["leg"], x)
+		var d := (x - front) * dir
+		for k in bx.size():
+			var along := absf(x - float(bx[k]))
+			if along < look and absf(oa - float(bo[k])) < wide:
+				best = minf(best, maxf(d + along, 0.0))
+		x += dir * 2.0
 	return best
 
 
