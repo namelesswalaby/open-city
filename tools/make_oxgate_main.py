@@ -169,7 +169,7 @@ def shops(mid=-6600):
     model = models(rows, S, mid)
     out = {}
     for f in sorted((f for f in rows if f["block"] == mid and f["kind"] in "WNC"), key=lambda f: f["x0"]):
-        out.setdefault(f["side"], []).append({"no": S.number(f), "name": f["name"], "model": KIT + model[S.number(f)], "x0": f["x0"] - mid, "x1": f["x1"] - mid, "trade": f["trade"],
+        out.setdefault(f["side"], []).append({"no": S.number(f), "name": f["name"], "model": KIT + model[S.number(f)], "do": f["do"], "x0": f["x0"] - mid, "x1": f["x1"] - mid, "trade": f["trade"],
                                               "front": f["kind"], "deep": DEPTH.get(S.number(f), DEEP) if BREAK != "mirror" else DEEP})
     return out
 
@@ -458,6 +458,12 @@ def write(nm, q):
             o += ['[node name="Boards%d" parent="Buildings" instance=ExtResource("oxgate_main_boards")]' % s["no"], put(*((lambda f, x, z: (f, x + {"n": .75, "s": -.75}.get(f, 0.0), z + s["deep"] / 2 * {"s": 1, "n": -1}.get(f, 0)))(s["at"][2], s["at"][0], s["at"][1]))), 'metadata/pad = false', '']
         if shut:                                                                            # to let: nobody in, so dark
             continue
+        if s.get("do") == "arcade":     # The Vault. The shop's +Z faces the street. Its floor is 8 cm above the pad.
+            o += ['[node name="Arcade" type="Node3D" parent="Buildings/%s" groups=["arcade_places"]]' % n,
+                  'position = Vector3(2.7, 0.08, 9.5)', 'metadata/arcade = "test_arcade"', '']
+        if s.get("do") == "play":       # Strickland Guitars. Hook against the painted side wall at x = -5.66.
+            o += ['[node name="Guitar" type="Node3D" parent="Buildings/%s" groups=["guitar_places"]]' % n,
+                  put("e", -5.56, 8.0, 0.08), 'metadata/guitar = "test_guitar"', '']
         if "_painted" in model_of(s):                                                # its windows are in its image: mods/base/painted.json lights them
             continue
         o += lit(n, "glass", 0.5, "Color(0.14, 0.2, 0.24, 1)", 1.0)

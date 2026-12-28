@@ -77,6 +77,10 @@ metadata/walk_in = true
 metadata/front = 15.0
 metadata/about = "Strickland Guitars"
 
+[node name="Guitar" type="Node3D" parent="Buildings/Shop810" groups=["guitar_places"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.56, 0.08, 8.0)
+metadata/guitar = "test_guitar"
+
 [node name="Shop822" parent="Buildings" instance=ExtResource("kit_shopfront_wide_20_painted_glass")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -21.0, 0, -29.0)
 metadata/pad = "shops"

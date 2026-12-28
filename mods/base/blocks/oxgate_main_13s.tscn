@@ -84,6 +84,10 @@ metadata/walk_in = true
 metadata/front = 15.0
 metadata/about = "The Vault"
 
+[node name="Arcade" type="Node3D" parent="Buildings/Shop310" groups=["arcade_places"]]
+position = Vector3(2.7, 0.08, 9.5)
+metadata/arcade = "test_arcade"
+
 [node name="Shop326" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_d_painted_glass")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.25, 0, -24.0)
 metadata/pad = "shops"
