@@ -92005,6 +92005,35 @@ A test alone, so the version stays where it was.
 
 **Backlog.** NAM-45: the launcher starts the game although Godot's import ended early. This makes that import shorter and does not mend it.
 
+## Iteration 1202 (2026-12-28 15:03): people walk on from Oxgate's ballfield, and down the footpath by the mile road
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1066.
+
+**What a player now sees.** In the north of Oxgate, people at the ballfield walk on past the stand, through its car park and along the park's paths. Before, they went up and down beside the stand and nowhere else. People also walk the footpath by the mile road in nine squares where it was drawn and nobody used it.
+
+**What was wrong.** `walknet_region` was red on two small groups, squares (-73, 62) and (-80, 64).
+- The ballfield's path is drawn on into the next square and up to the car park. The walking line stopped at the square's edge, 72 m from the park's.
+- The maker left a footpath by the mile road out of the walking line wherever the square also has a street of its own.
+
+**What changed.** `tools/make_oxgate_north.py`, and the ten block scenes it rewrote. In each scene the walking line is all that differs. No model, paint or solid moved.
+
+**Verified.**
+- The whole region's pavements: WALKNET: PASS (run 985d325600). 18 groups, none of them small.
+- The same with no crossings at all: WALKNET: FAIL (run 31eeb444cf, made fault --walknet-break)
+- Every home, drive and pavement of the north side in the game; a body walks each of the ten changed lines and meets nothing solid: OXGATE_NORTH_WALK: PASS (95 squares, 0 failed) (run cf014905ef)
+- The scenes are what their maker writes: OXGATE_NORTH: PASS (95 squares) (run 956ada8cbc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7bfe335cb0)
+
+**Checks changed.** None.
+
+**Not verified.**
+- Nobody watched a walker go the whole of the new ways, on screen or as a guest. Not run on Windows.
+- The ballfield and the park are one group of four squares now. No crossing joins them to the streets round them yet; the check does not ask for it.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
