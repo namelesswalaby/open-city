@@ -89,7 +89,7 @@ func _run() -> void:
 	await _guest()
 	await _damage()
 	# A script error in a coroutine must not let an incomplete run pass.
-	_check(checks == 20, "completed %d of 20 checks" % checks)
+	_check(checks == 21, "completed %d of 21 checks" % checks)
 	_finish()
 
 
@@ -288,6 +288,20 @@ func _guest() -> void:
 		copy.rpc_id(1, "request_exit")
 		await _steps(15)
 	_check(connected and rode and drove and body.driver_id == 0, "guest rides and drives (connected %s ride %s drive %s)" % [connected, rode, drove])
+	# Only damage the authoritative car. Check the passenger-side glass and the
+	# actual meshes on the other peer as well as the synchronized properties.
+	body.hurt(45, peer, {"part":"bonnet"})
+	body.hurt(26, peer, {"part":"door_fr"})
+	body.hurt(150, peer, {"part":"door_fl"})
+	body.hurt(160, peer, {"part":"wheel_rl"})
+	await _steps(30)
+	var damaged: bool = copy.health == body.health and copy.health < copy.full_health \
+		and copy.figure.dented.has("bonnet") and copy.figure.paneless.has("door_fr") \
+		and copy.has_lost("door_fl") and not copy.figure.parts.has("door_fl") \
+		and copy.has_lost("wheel_rl") and not copy.figure.parts.has("wheel_rl")
+	body.hurt(body.full_health*2, peer, {"part":"chassis"})
+	await _steps(30)
+	_check(damaged and copy.wrecked and copy.fire == 1, "guest sees dent, broken pane, lost door and wheel, then fire")
 	guest.free()
 	copy.free()
 	body.free()
