@@ -6,7 +6,7 @@ In a temporary clone of this repository, pushing to a temporary bare copy of it 
 tools/hooks/pre-push as this folder has it (or the copy --hook names) and this folder's prepush_checks.py, queue_lint.py,
 pool.py, version_check.py and wall_guard.py:
   W. a clean commit pushed to main from a folder of nobody's and from uhura's: refused; from scott's: pushed;
-  G. scott's folder pushing main with a change to .claude/settings.json and docs/org/who.md: refused, both named;
+  G. scott's folder pushing main with a change to .claude/settings.json, docs/org/who.md, CLAUDE.md and AGENTS.md: refused, each named;
   A. two commits, the first giving item 714 to a second job in NOW.md, the second taking it out again: refused;
   B. a commit with no NOW.md: refused;
   P. a commit with no staging/PLAYTEST.md, which its NOW.md names: refused;
@@ -155,14 +155,14 @@ def main(argv):
         r = to_main("scott")
         if r.returncode:
             bad.append("W: scott's folder cannot push main: %s" % r.stderr.strip()[-300:])
-        for f in (".claude/settings.json", "docs/org/who.md"):
-            os.makedirs(os.path.dirname(os.path.join(w, f)), exist_ok=True)
+        for f in (".claude/settings.json", "docs/org/who.md", "CLAUDE.md", "AGENTS.md"):
+            os.makedirs(os.path.dirname(os.path.join(w, f)) or w, exist_ok=True)
             with open(os.path.join(w, f), "w", encoding="utf-8") as fh:
                 fh.write("{}\n")
             git(w, "add", "--sparse", "--", f)
         git(w, "commit", "-q", "-m", "test G: locked files")
         r = to_main("scott")
-        if r.returncode == 0 or not all("%s is a locked gate file" % f in r.stderr for f in (".claude/settings.json", "docs/org/who.md")):
+        if r.returncode == 0 or not all("%s is a locked gate file" % f in r.stderr for f in (".claude/settings.json", "docs/org/who.md", "CLAUDE.md", "AGENTS.md")):
             bad.append("G: a change to locked files reached main, or was not named: %s" % r.stderr.strip()[-300:])
         git(remote, "update-ref", "refs/heads/main", base)
         git(w, "fetch", "-q", "origin")

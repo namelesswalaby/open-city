@@ -43,6 +43,7 @@ NEEDED = ("NOW.md", "DEVLOG.md", "project.godot")
 PLAYTEST = queue_lint.PLAYTEST
 GATE_FILES = (
     "CLAUDE.md",
+    "AGENTS.md",
     "tools/hooks/pre-push",
     "tools/prepush_checks.py",
     "tools/verdicts.py",

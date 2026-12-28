@@ -48,7 +48,7 @@ def unsaved(d):
         out.append("%d file(s) not committed, the first %s" % (len(dirty), dirty[0]))
     if git(d, "stash", "list").stdout.strip():
         out.append("%d stash(es)" % len(git(d, "stash", "list").stdout.splitlines()))
-    ahead = git(d, "log", "--format=%h %s", "HEAD", "--branches", "--not", "--remotes").stdout.splitlines()
+    ahead = git(d, "log", "--format=%h %s", "HEAD", "--branches", "--not", "--remotes=origin").stdout.splitlines()
     if ahead:
         out.append("%d commit(s) not on GitHub, the newest %s" % (len(ahead), ahead[0][:80]))
     return out
@@ -57,6 +57,8 @@ def unsaved(d):
 def switch(d, branch):
     if not post(d):
         return ["this folder has no post: git config opencity.post NAME"]
+    if branch == "main" and post(d) != MAIN_POST:
+        return ["only Mr. Scott's folder works on main: name a branch of your own"]
     f = git(d, "fetch", "--prune", "origin")         # what GitHub has now, not what it had: a deleted branch must not count as saved
     if f.returncode:
         return ["GitHub cannot be reached, so nothing can be shown to be saved: " + f.stderr.strip()[-160:]]
@@ -109,10 +111,14 @@ def selftest():
             git(w, "config", "opencity.post", "uhura")
             want("push of a branch from uhura", main_push(["refs/heads/fix/x"], w), False)
             want("change of job, all pushed", switch(w, "job/one"), False)
+            want("change of job to main from uhura", switch(w, "main"), True, "only Mr. Scott")
             write("new.txt")
             want("change of job over a new file", switch(w, "job/two"), True, "not committed")
             git(w, "add", "new.txt"); git(w, "commit", "-qm", "two")
             want("change of job over an unpushed commit", switch(w, "job/two"), True, "not on GitHub")
+            git(w, "update-ref", "refs/remotes/oldcopy/job/one", "HEAD")
+            want("change of job over a commit only another folder has", switch(w, "job/two"), True, "not on GitHub")
+            git(w, "update-ref", "-d", "refs/remotes/oldcopy/job/one")
             git(w, "push", "-q", "origin", "job/one")
             write("model.glb.import"); write("s.gd.uid")
             want("change of job over Godot's own files", switch(w, "job/two"), False)
