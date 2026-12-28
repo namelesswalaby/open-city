@@ -20,6 +20,7 @@ extends Node
 ##                                             (the line above) after "LIMBMATCH late: waiting" prints
 ## An android wears its own model, so its piece is that model's part; so does a person whose figure asks for no skin. Then six limbs off two people of one
 ## design at once: what that takes, the first time and the second.
+## With --limbhit beside --limbmatch, on both, none of this runs: tools/limb_hit.gd does.
 ## --limbmatch-dump=FOLDER writes every triangle, raw ends too, of the body and the piece after each cut there (host only).
 ## The last line is LIMBMATCH: PASS or LIMBMATCH: FAIL (n).
 
@@ -42,6 +43,12 @@ var _meshes := {}                # mesh -> its arrays
 
 
 func run(m: Node) -> void:
+	if OS.get_cmdline_user_args().has("--limbhit"):      # another check, started from here: the limb that comes off is the limb that was hit
+		var hit: Node = load("res://tools/limb_hit.gd").new()
+		hit.name = "LimbHit"                       # (the same path on both, for the guest's report)
+		add_child(hit)
+		hit.run(m)
+		return
 	main = m
 	combat = m.combat
 	var rig: GDScript = load("res://core/human_rig.gd")

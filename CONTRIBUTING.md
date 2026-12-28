@@ -557,3 +557,4 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+- `tools/limb_hit.gd` (`-- --host --limbmatch --limbhit --limbhit-solo --draw-bodies`, or a host and a guest): the limb a shot takes off is the limb it was seen to hit; `--limbhit-break=old` must FAIL. Saved work, not yet run: the change it checks is on `save/1227/sherry-limb-hit`.
