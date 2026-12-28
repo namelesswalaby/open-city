@@ -1,0 +1,87 @@
+diff --git a/core/main.gd b/core/main.gd
+index a18ccd22..7cb7b36f 100644
+--- a/core/main.gd
++++ b/core/main.gd
+@@ -344,6 +344,10 @@ func _ready() -> void:
+ 	offers.name = "Offers"
+ 	add_child(offers)
+ 	offers.setup(self)
++	road_stop = load("res://core/road_stop.gd").new()
++	road_stop.name = "RoadStop"
++	add_child(road_stop)
++	road_stop.setup(self)
+ 	home_chest = HomeChest.new()             # player homes (H8): the chest, a list in the owner's record (core/home_chest.gd)
+ 	home_chest.name = "HomeChest"            # (the same path on every machine, for its RPCs)
+ 	add_child(home_chest)
+@@ -1833,6 +1837,11 @@ func _ready() -> void:
+ 			var offers_tool: Node = load("res://tools/offers.gd").new()
+ 			add_child(offers_tool)
+ 			offers_tool.run(self)
++		elif arg == "--roadstop":
++			var stop_tool: Node = load("res://tools/road_stop.gd").new()
++			stop_tool.name = "RoadStopCheck"
++			add_child(stop_tool)
++			stop_tool.run(self)
+ 		elif arg == "--sitpeople":       # check, both halves (host and guest): people sit, objects job 4 (tools/sit_people.gd; core/npc.gd, core/seats.gd)
+ 			var sitp_tool: Node = load("res://tools/sit_people.gd").new()
+ 			sitp_tool.name = "SitPeopleCheck"        # (the same path on both machines: the guest reports to it)
+@@ -5621,6 +5630,7 @@ var world_save: Node                    # core/world_save.gd: the world file and
+ var home_bed: Node                      # core/home_bed.gd: the bed (player homes H6)
+ var seats: Node                         # core/seats.gd: who sits where (objects job 2)
+ var offers: Node                        # core/offers.gd: what the use key offers, one at a time (objects job 5)
++var road_stop: Node                     # Exit 204, one host transaction per visit to a pump or food counter
+ var home_chest: Node                    # core/home_chest.gd: the chest (player homes H8)
+ var sluice: Node                        # core/sluice.gd: sluices, the mill's wheel stopped and started (item 107)
+ var home_berth: Node                    # core/home_berth.gd: the berth (player homes H7)
+diff --git a/core/player.gd b/core/player.gd
+index 796ba4e7..a4d6ce8e 100644
+--- a/core/player.gd
++++ b/core/player.gd
+@@ -145,6 +145,7 @@ var cam: Camera3D
+ var mask_test := false        # a check's own covered face (tools/alive.gd): the look's pieces otherwise (item 298)
+ var idle_cam: Node = null      # core/idle_cam.gd: the view wanders when left alone (item 298)
+ var body_mesh: Node3D             # everything you see of the player hangs from this, at chest height
++var weight_gain_lb := 0.0         # host supplied, local to the current world
+ var _limp: Node                   # the ragdoll for when this player is dead (core/limp.gd)
+ var _trunk: AnimatableBody3D      # rides on the visible body; a limp body's limbs hang from it
+ var _fall := 1.0                  # 0 to 1: how far a dying body has tipped over
+@@ -440,6 +441,8 @@ func _unhandled_input(event: InputEvent) -> void:
+ 	elif (event.is_action_pressed("weapon_next") or event.is_action_pressed("weapon_prev")) and vehicle == null:
+ 		_cycle(1 if event.is_action_pressed("weapon_next") else -1)      # (in a car the same buttons turn the radio dial)
+ 	elif event.is_action_pressed("use"):
++		if vehicle != null and _main.get("road_stop") != null and _main.road_stop.press(self):
++			return
+ 		if vehicle != null and vehicle.leave_hold() > 0.0:
+ 			_leave_held = maxf(_leave_held, 0.001)      # in the air: held, not tapped, gets out (_leave_step); a press again while held does not start it over
+ 		elif vehicle != null and _too_fast_to_step_out():
+diff --git a/core/vehicle.gd b/core/vehicle.gd
+index b6bbf483..d5646cb3 100644
+--- a/core/vehicle.gd
++++ b/core/vehicle.gd
+@@ -134,6 +134,8 @@ const CarLights := preload("res://core/car_lights.gd")
+ const Brands := preload("res://core/brands.gd")
+ 
+ var def_id := ""
++var fuel_capacity := 0             # gallons, zero on vehicles without a filler
++var fuel_gallons := 0              # belongs to this vehicle across changes of driver
+ var driver_id := 0                 # peer id of the driver, 0 = empty. Shared with everyone.
+ var riders := PackedInt32Array()   # one per passenger seat: the player sitting in it, 0 = empty. Shared with everyone.
+ var entrances: Array = []          # where a player gets in and out, in the vehicle's own space (see "Entrances" above)
+@@ -494,6 +496,8 @@ func fade_away(secs: float) -> void:
+ 
+ func setup(def: Dictionary, data: Dictionary) -> void:
+ 	def_id = def["id"]
++	fuel_capacity = maxi(0, int(def.get("fuel_capacity", 0)))
++	fuel_gallons = clampi(int(data.get("fuel_gallons", fuel_capacity / 2)), 0, fuel_capacity)
+ 	name = def_id.get_slice(":", 1)
+ 	home_place = str(data.get("home_place", "")) if def.has("home") else ""
+ 	if home_place != "":                 # (the same name on every machine, so core/aboard.gd finds it by name)
+@@ -855,6 +859,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
+ 	transform = data.get("xform", Transform3D.IDENTITY)
+ 	var nb := NetBody.new()
+ 	var shared: Array = [".:driver_id", ".:riders", ".:autopilot", ".:lights_on", ".:wrecked", ".:flooded", ".:siren", ".:siren_tone", ".:searchlight_on", ".:searchlight_at", ".:beacons", ".:marks", ".:smoke", ".:health", ".:fire", ".:lost", ".:tyres", ".:radio", ".:steer_seen", ".:horn", ".:net_seq", ".:net_tick", ".:net_vel", ".:net_spin"]
++	if fuel_capacity > 0:
++		shared.append(".:fuel_gallons")
+ 	if not fly.is_empty() or not boat.is_empty():
+ 		shared.append(".:air_seen")
+ 	if fly.has("rotor"):
