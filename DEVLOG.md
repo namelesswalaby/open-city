@@ -91957,6 +91957,49 @@ A test alone, so the version stays where it was.
 
 **Backlog.** As Windows 816.
 
+## Iteration 1201 (2026-12-27 21:18): People on the west bridge stay on its deck, and the bridge check sees one who falls
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A guest saw pedestrians on the river bed under the west bridge, and the host had them there too. On a bridge's deck only:
+- The footway lies midway between the lamp posts (4.7 m from the middle) and the inside of the parapet (6.77 m). It was nearer the edge than that, and walkers who stepped aside went over.
+- A walker's own line is narrower, so two who meet still pass.
+- Friends walking together go in file on the deck's own level. They were put on the land under it.
+- Nobody is put on a deck whose square is not loaded yet.
+
+The land approaches and every other pavement are as they were.
+
+**The check (`tools/bridge_walk.gd`).** It got stricter in one way and looser in another.
+- Stricter: it watched a band of the pavement only, so somebody over the side was seen by nobody. It now watches everybody who was on the deck, on the host and on the guest. A new made fault, `--bridgewalk-break=fall`, puts a person over the side.
+- Looser: the check's own player stood on the pavement, where being put back on that spot over and over threw whoever walked past. It now stands at the kerb, so walkers no longer have to get round a player who blocks the footway.
+
+**Verified.**
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9694df1655)
+- The bridge, host and guest, first run: BRIDGEWALK: PASS (run 182e6b4992, with --fixed-fps 60)
+- Second run: BRIDGEWALK: PASS (run 00ec5cb6a8, with --fixed-fps 60)
+- Third run: BRIDGEWALK: PASS (run 3f02574835, with --fixed-fps 60)
+- A person put over the side: BRIDGEWALK guest: FAIL (run 155e27244a, with --fixed-fps 60, made fault --bridgewalk-break=fall --bridgewalk-break=fall)
+- The deck's joint broken: BRIDGEWALK: FAIL : joint, walked (run edbe7eb8ce, with --fixed-fps 60, made fault --bridgewalk-break=joint --bridgewalk-break=joint)
+- Friends together, the host: TOGETHER: PASS (run cc493d4887)
+- Friends together, host and guest: TOGETHER_GUEST: PASS (run fa8d1a0570)
+- Walking to a place: WALKTO: PASS (run 2136389bf2)
+- Walking about: WALKABOUT: PASS (run 2cf4327070)
+- Errands: ERRANDS: PASS (run c90418ce36)
+- Footways on the region: FOOTWAYS: PASS (run 79dcfa12ab)
+- The walking net, the first town: WALKNET: PASS (run cb2645fe1c)
+- The walking net, the region: WALKNET: FAIL (run 1818d61c58). Red, and landed all the same: the same two cut-off squares in Oxgate, (-73, 62) and (-80, 64), 20 groups, are cut off on main too (run 734582ec4c there); this change does not touch them
+
+**Counted, and not cited as runs.** Five walks over the bridge on each version, with no guest, while the line was being chosen. The folder of this change also held an uncommitted edit to `gullys_meal.gd`, so those runs were not on the files that land. On main somebody fell in 3 of 5; here in none of 5. People seen stepping aside: 967 to 1507 a run on main, 71 to 181 here. People seen knocked: 0 to 16 on main, 8 to 40 here. People seen frightened: none in four runs and 125 in the fifth on main; none in two runs here and 45, 135 and 272 in the others. The knocks traced were beside the check's own player, which is why it was moved. An earlier run of the whole check on those files was red: one sent walker kept turning back in the middle of the bridge and ran out of time. Nobody fell in it.
+
+**Not verified.**
+- On Windows: the bridge check is Paul's to run on this commit.
+- `together_guest` is unsteady: before this, three runs on main and three here had one red each. On main a follower was left behind the leader; here too many of the looks found friends far apart.
+- Nobody has looked at pictures of the bridge from this build.
+
+**Backlog.**
+- Somebody already walking the deck when its square unloads drops through to the river bed (read in the code, not run). It can only be seen with View distance under about 200 m and a fast player, about 130 m behind them.
+- The two cut-off squares of the walking net in Oxgate: Paul's list.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
