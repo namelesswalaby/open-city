@@ -1,0 +1,374 @@
+diff --git a/core/figure.gd b/core/figure.gd
+index b87ed248b..78e9580ab 100644
+--- a/core/figure.gd
++++ b/core/figure.gd
+@@ -63,6 +63,12 @@ var step_metres := 0.0
+ var motion: PersonMotion
+ var parts: Dictionary = {}       # part name -> Node3D
+ var roles: Dictionary = {}       # role name -> ShaderMaterial (one per role, shared by its parts)
++## Item 841: --bodies-headless gives people their drawn bodies in a headless run too, so a check can time them.
++static var bodies_headless := OS.get_cmdline_user_args().has("--bodies-headless")
++## Item 841: --bodies-at-once builds a street body's shape there and then, on the main thread (the old way: the check's break).
++static var bodies_at_once := OS.get_cmdline_user_args().has("--bodies-at-once")
++var _body_owed: Array = []       # [config, street, fixed, since (usec)] while the body's shape is built on a worker (item 841)
++var _owed_layers: Dictionary = {}   # the parts' own layers, kept while they are unseen waiting for it
+ static var shared_poses: Dictionary = {}   # poses any person may take (mods/base/people/poses.json, set by core/people.gd): a figure's own "poses" win
+ var pose := ""                   # a name from "poses", or "" for none. The body moves into it over a moment ("pose_speed").
+ var under := ""                  # a second pose, taken under the first: a part the first does not name takes this one's angle (crouched legs under aiming arms)
+@@ -146,13 +152,15 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
+ 		_rest_at[str(n.name)] = n.position
+ 	if def.has("motion"):
+ 		motion = PersonMotion.new(parts, def["motion"], number_for(pick, "motion"))
+-	if def.has("human_rig") and not o.get("mechanical", false) and DisplayServer.get_name() != "headless":
+-		human = HumanRig.new()
+-		if human.install(self, def.human_rig, bool(o.get("street_looks", false)), o.get("fixed", {})):
+-			add_child(human)
++	if def.has("human_rig") and not o.get("mechanical", false) and (bodies_headless or DisplayServer.get_name() != "headless"):
++		var street := bool(o.get("street_looks", false))
++		if bool(o.get("ahead", false)) and not bodies_at_once and not HumanRig.shape_ready(self, def.human_rig, street):
++			_body_owed = [def.human_rig, street, o.get("fixed", {}), Time.get_ticks_usec()]      # (built on a worker: unseen until it is on, item 841)
++			for node in model.find_children("*", "MeshInstance3D", true, false):
++				_owed_layers[node] = node.layers
++				node.layers = 0
+ 		else:
+-			human.free()
+-			human = null
++			_put_body(def.human_rig, street, o.get("fixed", {}))
+ 	var near: Dictionary = def.get("near", {})
+ 	for part_name in near:
+ 		var g := parts.get(part_name) as GeometryInstance3D
+@@ -160,7 +168,7 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
+ 			g.visibility_range_end = float(near[part_name])
+ 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 	# Nothing to animate (a car): no need to run every frame.
+-	set_process(not (def.get("swing", {}).is_empty() and def.get("knees", {}).is_empty() and def.get("poses", {}).is_empty() and def.get("flinch", {}).is_empty()))
++	set_process(not _body_owed.is_empty() or not (def.get("swing", {}).is_empty() and def.get("knees", {}).is_empty() and def.get("poses", {}).is_empty() and def.get("flinch", {}).is_empty()))
+ 	return true
+ 
+ 
+@@ -211,6 +219,8 @@ func carrier() -> Node3D:
+ 
+ 
+ func _process(delta: float) -> void:
++	if not _body_owed.is_empty():
++		_body_due()
+ 	if parts.is_empty() or DisplayServer.get_name() == "headless" or not is_visible_in_tree():
+ 		return
+ 	if human != null:
+@@ -223,6 +233,33 @@ func _process(delta: float) -> void:
+ 		animate(delta)
+ 
+ 
++func _put_body(config: Dictionary, street: bool, fixed: Dictionary) -> void:
++	human = HumanRig.new()
++	if human.install(self, config, street, fixed):
++		add_child(human)
++	else:
++		human.free()
++		human = null
++
++
++## Item 841: the body owed (its shape building on a worker) put on once the shape is in, the figure's own parts unseen
++## till then. Down before it came (limp: a person shot in their first frames), the parts are shown instead.
++func _body_due() -> void:
++	var owed := _body_owed
++	if not limp and not HumanRig.shape_ready(self, owed[0], owed[1]):
++		return
++	_body_owed = []
++	var waited := (Time.get_ticks_usec() - int(owed[3])) / 1000.0
++	HumanRig.Geometry.build_stats["waited"] += 1
++	HumanRig.Geometry.build_stats["waited_worst_ms"] = maxf(float(HumanRig.Geometry.build_stats["waited_worst_ms"]), waited)
++	for node in _owed_layers:
++		if is_instance_valid(node):
++			node.layers = _owed_layers[node]
++	_owed_layers.clear()
++	if not limp:
++		_put_body(owed[0], owed[1], owed[2])
++
++
+ ## perf/overnight: a person walking, standing or sat down plainly, well out of the camera's view, is not posed this frame:
+ ## nobody sees it. The time not posed is kept (_unseen) and given to the next pose, so the stride carries on where
+ ## it would have been. Anyone down, hurt, acting, sitting down, holding something or getting up is posed as ever, and so is
+diff --git a/core/human_geometry.gd b/core/human_geometry.gd
+index 0e12d504a..ca8282643 100644
+--- a/core/human_geometry.gd
++++ b/core/human_geometry.gd
+@@ -54,6 +54,19 @@ static var shader: Shader
+ static var cache := {}
+ static var wardrobe := {}
+ static var plain: ShaderMaterial
++## Item 841: what building bodies' meshes cost (cache misses): builds, their usec in all, the worst one; and hits.
++## "ahead": shapes built on a worker instead (ready), and their usec in all, off the main thread; "waited": people
++## who waited unseen for one (core/figure.gd), the longest wait in ms.
++static var build_stats := {"builds": 0, "usec": 0, "worst_usec": 0, "hits": 0, "ahead": 0, "ahead_usec": 0, "names": [], "waited": 0, "waited_worst_ms": 0.0}
++static var _jobs := {}          # shape's name -> {"id": the worker's task, "out": {"item", "usec"}}
++## --bodies-slow-first=MS: every first build of a shape takes MS longer (item 841's break: the check must FAIL).
++static var slow_first_ms := _slow_arg()
++
++static func _slow_arg() -> int:
++	for a in OS.get_cmdline_user_args():
++		if a.begins_with("--bodies-slow-first="):
++			return int(a.get_slice("=", 1))
++	return 0
+ 
+ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMaterial:
+ 	if shader == null:
+@@ -72,7 +85,8 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
+ 		plain = mat
+ 	return mat
+ 
+-static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE, power := 1.0) -> Dictionary:
++## The cache's name for one shape (load_design's arguments): [name, file, wardrobe pieces, form].
++static func _key(folder: String, id: int, choices: Dictionary, cabin: bool, fit: Array, build: Vector2, form: float, curves: Vector3, power: float) -> Array:
+ 	var stem := folder.path_join("%02d.json" % id)
+ 	var pieces := []
+ 	if id == 0:
+@@ -89,15 +103,95 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
+ 		key_name += "|power%.2f" % power
+ 	if form > 0.0:
+ 		key_name += "|form%.2f|%.2f,%.2f,%.2f" % [form, curves.x, curves.y, curves.z]
++	return [key_name, stem, pieces, form]
++
++static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE, power := 1.0) -> Dictionary:
++	var k := _key(folder, id, choices, cabin, fit, build, form, curves, power)
++	var key_name: String = k[0]
+ 	if cache.has(key_name):
++		build_stats["hits"] += 1
+ 		return cache[key_name]
++	if _jobs.has(key_name):      # (being built ahead on a worker: wait for it rather than build it twice)
++		_collect(key_name, true)
++		if cache.has(key_name):
++			build_stats["hits"] += 1
++			return cache[key_name]
++	var began := Time.get_ticks_usec()
++	if slow_first_ms > 0:      # (item 841's break: a first build made slow, as the bodies were)
++		OS.delay_usec(slow_first_ms * 1000)
++	var pieces: Array = k[2]
++	if not pieces.is_empty() and not wardrobe.has(folder):
++		wardrobe[folder] = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("pieces.json")))
++	var item := _build_design(k[1], wardrobe.get(folder, {}), pieces, cabin, fit, build, k[3], curves, power)
++	if not item.is_empty():
++		cache[key_name] = item
++	var spent := Time.get_ticks_usec() - began
++	build_stats["builds"] += 1
++	build_stats["usec"] += spent
++	build_stats["worst_usec"] = maxi(build_stats["worst_usec"], spent)
++	if (build_stats["names"] as Array).size() < 12:
++		build_stats["names"].append(key_name.get_file())      # (which shapes were built on the main thread: the flight prints them)
++	return item
++
++## Item 841: a body's shape built ahead of need, on a worker thread (a street person's 27,084 vertices near and
++## 3,942 far took 20 ms of the physics step, up to 55, the first time that shape was worn: the street's people come
++## in about 1,116 shapes, about 2 MB each, so they are not all kept). True when the shape is in the cache now: else
++## its build is started (once) and a later call says when it is done.
++static func ready(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE, power := 1.0) -> bool:
++	var k := _key(folder, id, choices, cabin, fit, build, form, curves, power)
++	var key_name: String = k[0]
++	if cache.has(key_name):
++		return true
++	if _jobs.has(key_name):
++		return _collect(key_name, false)
++	var pieces: Array = k[2]
++	if not pieces.is_empty() and not wardrobe.has(folder):      # (the wardrobe read here, on the main thread: the worker only reads it)
++		wardrobe[folder] = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("pieces.json")))
++	var robe: Dictionary = wardrobe.get(folder, {}) if pieces.size() > 0 else {}      # (handed to the worker: it reads no static)
++	var out := {}
++	var stem: String = k[1]
++	var f: float = k[3]
++	var slow := slow_first_ms
++	var task := func() -> void:
++		var began := Time.get_ticks_usec()
++		if slow > 0:
++			OS.delay_usec(slow * 1000)
++		out["item"] = _build_design(stem, robe, pieces, cabin, fit, build, f, curves, power)
++		out["usec"] = Time.get_ticks_usec() - began
++	_jobs[key_name] = {"id": WorkerThreadPool.add_task(task, false, "body shape"), "out": out}
++	build_stats["ahead"] += 1
++	return false
++
++## Item 841: about how much the kept shapes hold, in MB: 80 bytes a vertex (position, normal, colour, tag, bones,
++## weights, as finish() gives them), near and far.
++static func kept_mb() -> float:
++	var verts := 0
++	for k in cache:
++		for level in ["near", "far"]:
++			var m = cache[k].get(level)
++			if m is ArrayMesh and m.get_surface_count() > 0:
++				verts += m.surface_get_array_len(0)
++	return verts * 80.0 / 1048576.0
++
++## A worker's shape into the cache once it is done (or waited for, `wait`). True when it is in.
++static func _collect(key_name: String, wait: bool) -> bool:
++	var job: Dictionary = _jobs[key_name]
++	if not wait and not WorkerThreadPool.is_task_completed(job["id"]):
++		return false
++	WorkerThreadPool.wait_for_task_completion(job["id"])
++	_jobs.erase(key_name)
++	var item: Dictionary = job["out"].get("item", {})
++	build_stats["ahead_usec"] += int(job["out"].get("usec", 0))
++	if not item.is_empty():
++		cache[key_name] = item
++	return true
++
++static func _build_design(stem: String, robe: Dictionary, pieces: Array, cabin: bool, fit: Array, build: Vector2, form: float, curves: Vector3, power: float) -> Dictionary:
+ 	if not FileAccess.file_exists(stem):
+ 		return {}
+ 	var item = JSON.parse_string(FileAccess.get_file_as_string(stem))
+ 	if not item is Dictionary:
+ 		return {}
+-	if not pieces.is_empty() and not wardrobe.has(folder):
+-		wardrobe[folder] = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("pieces.json")))
+ 	# Fit once per design, before computing face normals. Keep the same
+ 	# pivots and upper body taper across both levels of detail.
+ 	var span_ratio := 1.0
+@@ -154,12 +248,11 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
+ 					names.erase(part + side)
+ 		if not builder.add_parts(item[level], names):
+ 			return {}
+-		if not pieces.is_empty() and not builder.add_parts(wardrobe[folder], pieces, BONES.find("head")):
++		if not pieces.is_empty() and not builder.add_parts(robe, pieces, BONES.find("head")):
+ 			return {}
+ 		if level == "near" and not cabin:
+ 			item.bounds = builder.bounds
+ 		item[level] = builder.finish()
+-	cache[key_name] = item
+ 	return item
+ 
+ const SHOULDERS_IN := 0.9
+diff --git a/core/human_rig.gd b/core/human_rig.gd
+index 4c7f5b2a5..835194709 100644
+--- a/core/human_rig.gd
++++ b/core/human_rig.gd
+@@ -45,9 +45,10 @@ const LIMP_BONES := {
+ 	"shin_l": ["shin_l", "shoe_l"], "shin_r": ["shin_r", "shoe_r"]
+ }
+ 
+-func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
+-	wardrobe = not street
+-	style = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
++## Item 841: the shape a figure's body is drawn in, as Geometry.load_design's arguments, worked out from its pick
++## alone (the same on every machine): [folder, design, look, fit, build, form, curves, power].
++static func shape_of(f, config: Dictionary, street: bool) -> Array:
++	var style: int = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
+ 	var path: String = f.mod_dir.path_join(config.folder)
+ 	var fit: Array = config.get("shoulder_fit", {}).get("%02d" % style, [])
+ 	var builds: Array = config.get("builds", {}).get("%02d" % style, [])
+@@ -79,7 +80,18 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
+ 	var jock: Dictionary = config.get("jock", {})
+ 	if Geometry.athlete(build) > 0.0 and f.number_for(f.pick, "strong jock") % 1000 < int(float(jock.get("strong_share", 0.0)) * 1000.0):
+ 		power = float(jock.get("strong", 1.0))
+-	design = Geometry.load_design(path, style, f.look, false, fit, build, form, curves, power)
++	return [path, style, f.look, fit, build, form, curves, power]
++
++## Item 841: true when this figure's body shape is built; else it is being built on a worker (Geometry.ready).
++static func shape_ready(f, config: Dictionary, street: bool) -> bool:
++	var a := shape_of(f, config, street)
++	return Geometry.ready(a[0], a[1], a[2], false, a[3], a[4], a[5], a[6], a[7])
++
++func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
++	wardrobe = not street
++	var a := shape_of(f, config, street)
++	style = a[1]
++	design = Geometry.load_design(a[0], a[1], a[2], false, a[3], a[4], a[5], a[6], a[7])
+ 	if design.is_empty():
+ 		surface.free()
+ 		return false
+diff --git a/core/npc.gd b/core/npc.gd
+index 8f1cc9318..28ce4b53e 100644
+--- a/core/npc.gd
++++ b/core/npc.gd
+@@ -560,7 +560,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
+ 	var pieces_from: Variant = def.get("pieces", {}) if bool(def.get("own_clothes", false)) else data.get("pieces", {})
+ 	var pieces: Dictionary = pieces_from if pieces_from is Dictionary else {}
+ 	if def.has("figure") and figure.build(str(def["figure"]), colors, {"pick": pick, "size": Vector3(tall * wide, tall, tall), "look": pieces,
+-			"fixed": fixed, "mechanical": not robot.is_empty(), "street_looks": bool(def.get("street_looks", false)) and pieces.is_empty()}):
++			"fixed": fixed, "mechanical": not robot.is_empty(), "street_looks": bool(def.get("street_looks", false)) and pieces.is_empty(), "ahead": true}):      # (ahead: its body's shape built on a worker, item 841)
+ 		for child in get_children():
+ 			if child is MeshInstance3D:
+ 				child.queue_free()        # the stand-in capsule
+diff --git a/mods/base/scripts/ambient.gd b/mods/base/scripts/ambient.gd
+index b95a70c49..7a30f4a9e 100644
+--- a/mods/base/scripts/ambient.gd
++++ b/mods/base/scripts/ambient.gd
+@@ -171,6 +171,7 @@ var _timer := 0.0
+ var _warmup := 1.0
+ var draw_ignored := false       # tests only (tools/hours.gd --hours=where --hours-nodraw): pavements picked at random, the break
+ const PUT_STEP_USEC := 8000       # item 653: what one physics step may spend putting walkers out
++var _slot_usec := 2500            # item 841: what one slot (a walker and their party) has cost lately, usec: _put_owed starts none that would pass PUT_STEP_USEC
+ var put_old := OS.get_cmdline_user_args().has("--walkers-put-old")     # (item 653's break: the whole batch in one step)
+ var _owed := 0
+ var _owed_ctx := {}
+@@ -772,6 +773,15 @@ func _put_owed(main: Node) -> void:
+ 		anchors.append(p.global_position)
+ 	var before := walkers.size()
+ 	while _owed > 0:
++		# Item 841: a slot is not started that would take the step past its budget, by what slots have cost lately.
++		# The first of a step with nothing spent yet always goes, or nobody would ever be put; a step that puts
++		# nobody for it lowers the guess (a guess raised by one slow slot never shuts the street for good).
++		var so_far := spent_before + Time.get_ticks_usec() - began
++		if not put_old and so_far > 0 and so_far + _slot_usec > PUT_STEP_USEC:
++			if walkers.size() == before:
++				_slot_usec = int(_slot_usec * 0.8)
++			break
++		var slot_began := Time.get_ticks_usec()
+ 		_owed -= 1
+ 		var at_door := false
+ 		for entry: Dictionary in c["doors"]:
+@@ -782,6 +792,9 @@ func _put_owed(main: Node) -> void:
+ 			for attempt in 8:
+ 				if _put_walker(main, city, _drawn(c["loops"], c["weights"]), anchors, c["kinds"], c["near"], c["people"], 0):
+ 					break
++		var slot := Time.get_ticks_usec() - slot_began
++		_slot_usec = mini(PUT_STEP_USEC, int(lerpf(float(_slot_usec), float(slot), 0.25)) if slot < _slot_usec * 4 else _slot_usec * 2)      # (a rare long one raises it, not to itself)
++		stats["put_slot_worst_ms"] = maxf(float(stats.get("put_slot_worst_ms", 0.0)), slot / 1000.0)
+ 		if walkers.size() >= _want_walkers:
+ 			_owed = 0
+ 		if not put_old and spent_before + Time.get_ticks_usec() - began > PUT_STEP_USEC:
+diff --git a/tools/heli_frames.gd b/tools/heli_frames.gd
+index 742f6e459..e8dba5a72 100644
+--- a/tools/heli_frames.gd
++++ b/tools/heli_frames.gd
+@@ -31,6 +31,7 @@ extends Node
+ ## --heliframes-cine adds the cinematic view. Compare like camera modes.
+ 
+ const FrameMarks := preload("res://tools/frame_marks.gd")
++const Geometry := preload("res://core/human_geometry.gd")
+ const KIND := "base:helicopter"
+ const LIMIT_MS := 33.0
+ const SPIKE_MS := 25.0
+@@ -543,6 +544,10 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) ->
+ 		amb.stats["put_worst_ms"] = 0.0
+ 		amb.stats["keep_worst_ms"] = 0.0
+ 	var st0: Dictionary = amb.stats.duplicate() if amb != null else {}
++	var g0: Dictionary = Geometry.build_stats.duplicate()
++	Geometry.build_stats["worst_usec"] = 0
++	Geometry.build_stats["waited_worst_ms"] = 0.0
++	Geometry.build_stats["names"].clear()
+ 	var cars_seen := 0
+ 	var steps := 0
+ 	var moving := 0
+@@ -586,7 +591,11 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) ->
+ 		_put_flight[0] += int(d.call("put_steps"))
+ 		_put_flight[1] += int(d.call("put_added"))
+ 		_put_flight[2] = maxf(_put_flight[2], float(st.get("put_worst_ms", 0.0)))
+-		print("HELI walkers %s %s: %d put in %d steps, the worst step %.1f ms putting them out" % [place, name, int(d.call("put_added")), int(d.call("put_steps")), float(st.get("put_worst_ms", 0.0))])
++		print("HELI walkers %s %s: %d put in %d steps, the worst step %.1f ms putting them out, the worst one slot %.1f ms" % [place, name, int(d.call("put_added")), int(d.call("put_steps")), float(st.get("put_worst_ms", 0.0)), float(st.get("put_slot_worst_ms", 0.0))])
++		st["put_slot_worst_ms"] = 0.0
++		var g: Dictionary = Geometry.build_stats
++		print("HELI bodies %s %s: %d shapes built, %.1f ms in all, the worst %.1f ms; %d worn from the cache; %d built ahead on a worker (%.1f ms there); %d shapes kept, about %.0f MB; %d people waited unseen for theirs, the longest %.0f ms%s" % [place, name, int(g["builds"]) - int(g0["builds"]), (int(g["usec"]) - int(g0["usec"])) / 1000.0, int(g["worst_usec"]) / 1000.0, int(g["hits"]) - int(g0["hits"]), int(g["ahead"]) - int(g0["ahead"]), (int(g["ahead_usec"]) - int(g0["ahead_usec"])) / 1000.0, Geometry.cache.size(), Geometry.kept_mb(), int(g["waited"]) - int(g0["waited"]), float(g["waited_worst_ms"]), (" (built here: %s)" % ", ".join(g["names"])) if not g["names"].is_empty() else ""])
++		g["names"].clear()
+ 		print("HELI keeping %s %s: the worst half-second keeping %.1f ms: %s; the walking network built %d times, in %d steps at most" % [place, name, float(st.get("keep_worst_ms", 0.0)), str(st.get("keep_worst", "")), int(d.call("walk_net_builds")), int(st.get("walk_net_slices", 0))])
+ 		_put_off[1] += float(cars_seen)
+ 		print("HELI traffic %s %s: driving %.3f ms a step, keeping %.1f ms in all, %.1f cars, %d decisions put off (%.0f%% of the cars' steps)" % [place, name, drive_ms, d.call("keep_ms"), float(cars_seen) / steps, int(d.call("think_skipped")), 100.0 * d.call("think_skipped") / maxf(1.0, cars_seen)])
+diff --git a/tools/sweep.json b/tools/sweep.json
+index be43841eb..962035d35 100644
+--- a/tools/sweep.json
++++ b/tools/sweep.json
+@@ -476,6 +476,7 @@
+     {"name": "tighten", "args": ["--host", "--tighten", "--map=base:region"], "pass": "^TIGHTEN: PASS", "weight": 2, "lane": "PC", "break": ["--tighten-overcut", "--tighten-stacked"]},
+     {"name": "popin", "args": ["--host", "--popin", "--map=base:region", "--seed=13"], "pass": "^POPIN: PASS", "weight": 2, "break": ["--reach-old", "--hand-once", "--low-old"]},
+     {"name": "heli_walkers", "args": ["--host", "--heliframes", "--heliframes-only=downtown", "--map=base:region", "--heliframes-putmax=10", "--heliframes-crowd=2", "--heliframes-worst=70", "--heliframes-out=walkers653"], "pass": "^HELIPUT: PASS", "fail": "HELIPUT: FAIL|SCRIPT ERROR|Parse Error", "secs": 450, "break": ["--walkers-put-old", "--walknet-at-once"]},
++    {"name": "heli_bodies", "args": ["--host", "--heliframes", "--heliframes-only=downtown", "--map=base:region", "--heliframes-putmax=8", "--heliframes-crowd=2", "--heliframes-worst=70", "--heliframes-out=bodies841", "--bodies-headless"], "pass": "^HELIPUT: PASS", "fail": "HELIPUT: FAIL|SCRIPT ERROR|Parse Error", "secs": 450, "break": ["--bodies-at-once", "--bodies-slow-first=10"], "_about": "Item 841: the street's people with their drawn bodies (headless, --bodies-headless) on heli_walkers' flight: no step puts walkers out for more than 8 ms; the break builds each first shape on the main thread, made 10 ms slower"},
+     {"name": "helipopin", "args": ["--host", "--helipopin", "--map=base:region"], "pass": "^HELIPOPIN: PASS", "fail": "SCRIPT ERROR|Parse Error", "weight": 2, "secs": 480, "break": ["--square-fade-old"]},
+     {"name": "helipopin_quick", "args": ["--host", "--helipopin", "--map=base:region", "--helipopin-only=middle,edge", "--helipopin-heights=40,150", "--helipopin-secs=10"], "pass": "^HELIPOPIN: PASS", "fail": "SCRIPT ERROR|Parse Error", "weight": 1, "secs": 240, "off": "a quicker helipopin for a session's own runs; the sweep runs the whole helipopin", "break": ["--square-fade-old"]},
+     {"name": "notraffic", "args": ["--host", "--notraffic"], "pass": "^NOTRAFFIC: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 600, "break": ["--notraffic-old"]},

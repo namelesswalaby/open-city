@@ -1,0 +1,14 @@
+--- a/core/combat.gd
++++ b/core/combat.gd
+@@ -830,6 +830,11 @@
+ 			_whole_again(peer)
+ 			var back_at: Vector3 = main.come_back_at(peer, "died")     # (a hook, a home, or the map's spawn)
+ 			print("COMEBACK player %d after dying, at %s (%s)" % [peer, str(back_at.snapped(Vector3.ONE * 0.1)), main.last_come_back.get("by", "?")])
++			# A guest teleports on its own machine. Move the host's collision body
++			# too, before a listener can hit the revived player at the old spot.
++			if peer != 1:
++				p.global_position = back_at
++				p.force_update_transform()
+ 			p.teleport.rpc_id(peer, back_at)
+ 			Hooks.emit("player_respawned", {"id": peer})
+ 		_share()

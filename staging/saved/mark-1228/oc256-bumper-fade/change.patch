@@ -1,0 +1,73 @@
+--- a/core/far_car.gd
++++ b/core/far_car.gd
+@@ -44,7 +44,7 @@
+ 
+ var car: Node3D
+ var far: MeshInstance3D = null      # the one mesh, made the first time the car stands
+-var parts: Array = []               # [GeometryInstance3D, its own range end, its own end margin] for each part handed over
++var parts: Array = []               # [GeometryInstance3D, its own range end, its own end margin, fade mode] for each part handed over
+ var on := false                     # the far mesh is in use (the parts end at FROM)
+ var spoilt := false                 # hurt: never again
+ var _still := 0.0
+@@ -93,6 +93,7 @@
+ 		if is_instance_valid(g):
+ 			g.visibility_range_end = FROM if float(e[1]) <= 0.0 else minf(float(e[1]), FROM)
+ 			g.visibility_range_end_margin = MARGIN
++			g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+ 	far.visible = true
+ 	on = true
+ 	swaps += 1
+@@ -104,6 +105,7 @@
+ 		if is_instance_valid(g):
+ 			g.visibility_range_end = float(e[1])
+ 			g.visibility_range_end_margin = float(e[2])
++			g.visibility_range_fade_mode = e[3]
+ 	if far:
+ 		far.visible = false
+ 	on = false
+@@ -128,7 +130,7 @@
+ 		if mi == null or mi.mesh == null or not mi.is_inside_tree():
+ 			continue
+ 		var end := mi.visibility_range_end
+-		parts.append([mi, end, mi.visibility_range_end_margin])
++		parts.append([mi, end, mi.visibility_range_end_margin, mi.visibility_range_fade_mode])
+ 		if not mi.is_visible_in_tree() or (end > 0.0 and end < FROM):
+ 			continue
+ 		var xf: Transform3D = to_car * mi.global_transform
+--- a/core/figure.gd
++++ b/core/figure.gd
+@@ -169,10 +169,14 @@
+ 		else:
+ 			_put_on(how)
+ 	var near: Dictionary = def.get("near", {})
++	var margins: Dictionary = def.get("near_fade", {})
+ 	for part_name in near:
+ 		var g := parts.get(part_name) as GeometryInstance3D
+ 		if g != null:
+ 			g.visibility_range_end = float(near[part_name])
++			if margins.has(part_name):
++				g.visibility_range_end_margin = float(margins[part_name])
++				g.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+ 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 	# Nothing to animate (a car): no need to run every frame.
+ 	set_process(not (def.get("swing", {}).is_empty() and def.get("knees", {}).is_empty() and def.get("poses", {}).is_empty() and def.get("flinch", {}).is_empty()))
+--- a/mods/base/figures/pickup.json
++++ b/mods/base/figures/pickup.json
+@@ -11,6 +11,7 @@
+     "left":  ["door_fl", "wheel_fl", "wheel_rl"],
+     "right": ["door_fr", "wheel_fr", "wheel_rr"]
+   },
++  "near_fade": { "bumper_f": 10, "bumper_r": 10 },
+   "near": { "cab": 30, "steering_wheel": 30, "headlight_l": 400, "headlight_r": 400, "taillight_l": 400, "taillight_r": 400, "windscreen": 400, "rear_window": 400, "bumper_f": 110, "bumper_r": 110 },
+   "wheels": { "wheel_fl": [1, 1], "wheel_fr": [-1, 1], "wheel_rl": [1, -1], "wheel_rr": [-1, -1] },
+   "parts": {
+--- a/mods/base/figures/sedan.json
++++ b/mods/base/figures/sedan.json
+@@ -11,6 +11,7 @@
+     "left":  ["door_fl", "door_rl", "wheel_fl", "wheel_rl"],
+     "right": ["door_fr", "door_rr", "wheel_fr", "wheel_rr"]
+   },
++  "near_fade": { "bumper_f": 10, "bumper_r": 10 },
+   "near": { "headlight_l": 400, "headlight_r": 400, "taillight_l": 400, "taillight_r": 400, "windscreen": 400, "rear_window": 400, "bumper_f": 110, "bumper_r": 110 },
+   "wheels": { "wheel_fl": [1, 1], "wheel_fr": [-1, 1], "wheel_rl": [1, -1], "wheel_rr": [-1, -1] },
+   "parts": {

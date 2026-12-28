@@ -1,0 +1,264 @@
+diff --git a/core/city.gd b/core/city.gd
+index 20cb9cfb5..7a8d25cda 100644
+--- a/core/city.gd
++++ b/core/city.gd
+@@ -387,6 +387,16 @@ func ground(v: Vector3) -> Vector3:
+ 	return Vector3(v.x, v.y + height(v.x, v.z), v.z)
+ 
+ 
++## The same, onto what a walker stands on (item 807): a bridge's deck over the place, where the walker's footway
++## lies nearer the deck's height (`near`) than the land's, else the land. (A street under an overpass keeps its
++## walkers down on the street.)
++func walk_ground(v: Vector3, near: float) -> Vector3:
++	var deck: float = ways.deck_under(v.x, v.z) if ways != null else NAN
++	var land := height(v.x, v.z)
++	var y := deck if not is_nan(deck) and absf(deck - near) < absf(land - near) else land
++	return Vector3(v.x, v.y + y, v.z)
++
++
+ ## M1 (the metro): is this point inside a line's box? {} if not, else {line, floor, roof}.
+ ## city.height() and surface() go on meaning the land's top; only what puts a thing where a
+ ## body is asks this, or stand_on.
+@@ -1072,6 +1082,12 @@ func pavement_loops() -> Array:
+ 		if not cell.has("foot_loops"):
+ 			cell["foot_loops"] = _foot_loops(k, cell, r)
+ 		out.append_array(cell["foot_loops"])
++	for bw: Array in bridge_walks():         # (item 807: a bridge's footway, while a square at either end of it is alive)
++		for end: Vector2i in [bw[0], bw[2]]:
++			var c = _have(end)
++			if c != null and c["root"] != null and c["live"]:
++				out.append(bw[1])
++				break
+ 	return out
+ 
+ 
+@@ -1258,13 +1274,127 @@ func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
+ 			if kept.is_empty():
+ 				kept = _footways(k, o)
+ 		out = kept
+-	if ways == null or _foot_bands(k).is_empty():
+-		return out
+-	return out.filter(func(loop: Array) -> bool:
+-		for i in loop.size():
+-			if no_foot_between(loop[i], loop[(i + 1) % loop.size()]):
+-				return false
+-		return true)
++	if ways != null and not _foot_bands(k).is_empty():
++		out = out.filter(func(loop: Array) -> bool:
++			for i in loop.size():
++				if no_foot_between(loop[i], loop[(i + 1) % loop.size()]):
++					return false
++			return true)
++	return out
++
++
++## Item 807: a bridge is walked ("Nobody in the game walks over a bridge": _footways leaves every deck out). A
++## way named in mods/*/people/footways.json "bridges", with a deck and a look that draws a kerb and a pavement,
++## gets a footway down each pavement from one end of the way to the other (its approaches on the land as well as
++## its deck), at the height of what is walked there: the deck's top and its kerb on a deck, the land elsewhere.
++## Each side is one loop walked there and back (its places, then the same places home), handed out while the square
++## at either end of the way on that side (a block's, where the pavements are) is alive. Each end is drawn back off any street
++## it meets, to that street's pavement line, so the walkers' network (core/walk_net.gd) joins it to the pavements
++## at both ends. --bridgewalk-break=joint draws the ends back BRIDGE_JOINT_BREAK m more: the joint is broken, and
++## tools/bridge_walk.gd must FAIL. Each entry: [the square at its first end, loop, the square at its last end].
++var bridge_joint := not OS.get_cmdline_user_args().has("--bridgewalk-break=joint")
++const BRIDGE_JOINT_BREAK := 60.0
++const BRIDGE_WALK_STEP := 5.0     # a place of the footway this often along the land, which is not flat
++var _bridge_walks = null
++
++func bridge_walks() -> Array:
++	if _bridge_walks != null:
++		return _bridge_walks
++	_bridge_walks = []
++	if ways == null:
++		return _bridge_walks
++	var names: Array = []
++	for file in Mods.data("people").values():
++		if file is Dictionary and file.get("bridges") is Array:
++			names.append_array(file["bridges"])
++	for w: Dictionary in ways.list:
++		var keys: Array = w["keys"]
++		if not names.has(str(w["name"])) or keys.size() < 2:
++			continue
++		var decked := false
++		for n in keys.size() - 1:
++			decked = decked or ways.is_deck(keys[n], keys[n + 1])
++		var look: Dictionary = ways.look_of(ways.look_name_at(keys[0], keys[1]))
++		if look.is_empty():
++			look = ways.look_of(str(w["kind"]))
++		var kerb = look.get("kerb")
++		if not decked or not (kerb is Dictionary and float(kerb.get("pavement", 0.0)) > 0.0):
++			push_warning("bridge walk %s: no deck, or its look draws no pavement: not walked" % w["name"])
++			continue
++		# (across the pavement as core/ways.gd draws it: kerb, then the verge, then the flags; the footway down
++		# the flags' middle, kept far enough in that a walker's own line, 0.9 m either way, stays on them)
++		var inner: float = float(w["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(kerb.get("width", 0.3))
++		var outer: float = inner + float(kerb["pavement"])
++		var verge := 0.0
++		if look.get("verge") is Dictionary:
++			verge = clampf(float(look["verge"].get("width", 0.0)), 0.0, maxf(0.0, outer - inner - 0.5))
++		var lie := clampf((inner + verge + outer) * 0.5, inner + 1.0, outer - 1.1)
++		var rise := float(kerb.get("height", 0.15))
++		for s: float in [-1.0, 1.0]:
++			var line: Array = []
++			for n in keys.size() - 1:
++				var a: Vector2i = keys[n]
++				var b: Vector2i = keys[n + 1]
++				var fa := corner_flat(a)
++				var fb := corner_flat(b)
++				if fa.distance_to(fb) < 0.5:
++					continue
++				var side := (fb - fa).normalized().orthogonal() * s * lie
++				var deck: bool = ways.is_deck(a, b)
++				var cuts := 1 if deck else maxi(1, ceili(fa.distance_to(fb) / BRIDGE_WALK_STEP))
++				for i in range(0 if line.is_empty() else 1, cuts + 1):
++					var q := fa.lerp(fb, float(i) / cuts) + side
++					var y: float = ways.height_on(a, b, q.x, q.y) + ways.deck_lift + rise if deck else height(q.x, q.y)
++					line.append(Vector3(q.x, y, q.y))
++			line = _trim_walk(line, _walk_end_pull(keys[0], keys[1]), false)
++			line = _trim_walk(line, _walk_end_pull(keys[keys.size() - 1], keys[keys.size() - 2]), true)
++			if line.size() < 2:
++				continue
++			var loop: Array = line.duplicate()
++			for i in range(line.size() - 2, 0, -1):
++				loop.append(line[i])          # (home the same way: a loop's last side runs back to its first place)
++			var ends: Array = []
++			for e: Array in [[keys[0], keys[1]], [keys[keys.size() - 1], keys[keys.size() - 2]]]:
++				var f0 := corner_flat(e[0])
++				var f1 := corner_flat(e[1])
++				var at := f0 + (f1 - f0).normalized().orthogonal() * s * lie * (1.0 if e[0] == keys[0] else -1.0) - (f1 - f0).normalized()
++				ends.append(cell_of(Vector3(at.x, 0, at.y)))
++			_bridge_walks.append([ends[0], loop, ends[1]])
++	return _bridge_walks
++
++
++## How far a bridge's footway stops short of its way's end at junction j (n: the way's next place): to the
++## pavement line of the widest other road there, ROAD_HALF + 2 m from its middle as a block's ring lies; 0 at a
++## bare end.
++func _walk_end_pull(j: Vector2i, n: Vector2i) -> float:
++	var most := 0.0
++	for m: Vector2i in arms(j):
++		if m == n:
++			continue
++		var w = way_of(j, m)
++		most = maxf(most, (float(w["width"]) * 0.5 if w != null else ROAD_HALF) + 2.0)
++	if not bridge_joint:
++		most += BRIDGE_JOINT_BREAK
++	return most
++
++
++## The polyline less `d` metres off its start (or its end).
++static func _trim_walk(line: Array, d: float, from_end: bool) -> Array:
++	var pts: Array = line.duplicate()
++	if from_end:
++		pts.reverse()
++	while d > 0.0 and pts.size() >= 2:
++		var seg_len: float = Vector2(pts[1].x - pts[0].x, pts[1].z - pts[0].z).length()
++		if seg_len > d:
++			pts[0] = (pts[0] as Vector3).lerp(pts[1], d / seg_len)
++			break
++		d -= seg_len
++		pts.remove_at(0)
++	if pts.size() < 2:
++		return []
++	if from_end:
++		pts.reverse()
++	return pts
+ 
+ 
+ # --- loading and unloading ---
+diff --git a/core/main.gd b/core/main.gd
+index c7fedc68e..400f2a5b4 100644
+--- a/core/main.gd
++++ b/core/main.gd
+@@ -1252,6 +1252,11 @@ func _ready() -> void:
+ 			var road_walk_tool: Node = load("res://tools/road_walk.gd").new()
+ 			add_child(road_walk_tool)
+ 			road_walk_tool.run(self)
++		elif arg == "--bridgewalk" or arg == "--bridgewalk=guest":   # check, both halves (host and a guest): people walk over the south bridge, joined to the pavements at both ends (tools/bridge_walk.gd; item 807), then quit
++			var bridge_walk_tool: Node = load("res://tools/bridge_walk.gd").new()
++			bridge_walk_tool.name = "BridgeWalkTool"
++			add_child(bridge_walk_tool)
++			bridge_walk_tool.run(self)
+ 		elif arg == "--pavewalk":        # check: Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (tools/pave_walk.gd; item 249), then quit
+ 			var pave_walk_tool: Node = load("res://tools/pave_walk.gd").new()
+ 			add_child(pave_walk_tool)
+diff --git a/core/ways.gd b/core/ways.gd
+index fac34de7d..048d51279 100644
+--- a/core/ways.gd
++++ b/core/ways.gd
+@@ -860,6 +860,35 @@ func deck_top(id: int, x: float, z: float) -> float:
+ 	return lerpf(s[4], s[5], t) + deck_lift
+ 
+ 
++## Item 807: the top of the highest deck whose paving (its pavements too) is over a place, or NAN where none is.
++## A walker put on a bridge's footway stands here, not on the land under it (mods/base/scripts/ambient.gd).
++func deck_under(x: float, z: float) -> float:
++	var k := Vector2i(roundi(x / city.cell_size), roundi(z / city.cell_size))
++	if _grid.get(k) == null:
++		_make_grid(k)
++	var g: Array = _grid.get(k, [])
++	if g.is_empty():
++		return NAN
++	var cs: float = city.cell_size
++	var n := int(cs / BUCKET)
++	var here: PackedInt32Array = g[clampi(int((z - (k.y - 0.5) * cs) / BUCKET), 0, n - 1) * n + clampi(int((x - (k.x - 0.5) * cs) / BUCKET), 0, n - 1)]
++	var best := NAN
++	var p := Vector2(x, z)
++	for id in here:
++		if id >= seg.size() or seg[id][7] < 0.5:
++			continue
++		var s := _ready_seg(id)
++		var a := Vector2(s[0], s[1])
++		var d := Vector2(s[2], s[3]) - a
++		var w: Dictionary = list[seg_way[id]]
++		if p.distance_to(a + d * clampf((p - a).dot(d) / maxf(d.length_squared(), 0.0001), 0.0, 1.0)) > float(w["width"]) * 0.5 + outside(str(w["kind"])):
++			continue
++		var top := deck_top(id, x, z)
++		if is_nan(best) or top > best:
++			best = top
++	return best
++
++
+ ## Is the stretch between two junctions a deck?
+ func is_deck(a: Vector2i, b: Vector2i) -> bool:
+ 	var id: int = edges.get(city._road_key(a, b), -1)
+diff --git a/mods/base/people/footways.json b/mods/base/people/footways.json
+index e41be630b..6ecb2ba88 100644
+--- a/mods/base/people/footways.json
++++ b/mods/base/people/footways.json
+@@ -1,5 +1,7 @@
+ {
+   "about": "Blocks walked along the roads that pass them (core/city.gd, footways; P35, Iteration 319). A block of one of these kinds that has no pavement ring and no pavement path of its own gets a footway beside each road past it, a little past the road's lanes on the block's side, walked out and back, so that people can be put on a town's streets that have no pavement drawn (Stanehollow's stone flags). A kind not listed is left as it is: the airfield, the moor and the fields have nobody walking their roads. A later mod's 'footways' are added to these.",
+   "footways": ["base:stone_row", "base:stone_farm", "base:stanehollow_pub", "base:stanehollow_chapel", "base:stanehollow_shops",
+-               "base:stanehollow_works", "base:quarry_gate", "base:quarry_yard", "base:quarry_crusher"]
++               "base:stanehollow_works", "base:quarry_gate", "base:quarry_yard", "base:quarry_crusher"],
++  "bridges_about": "Bridges walked (item 807, core/city.gd bridge_walks): a way named here, with a deck and a look that draws a kerb and a pavement, gets a footway down each pavement from end to end, at the deck's height on its deck, joined to the pavements at both ends. One bridge first: the south bridge, over the river south of the school.",
++  "bridges": ["south_bridge"]
+ }
+diff --git a/mods/base/scripts/ambient.gd b/mods/base/scripts/ambient.gd
+index 80a7b28b4..5edb05455 100644
+--- a/mods/base/scripts/ambient.gd
++++ b/mods/base/scripts/ambient.gd
+@@ -776,7 +776,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
+ 	route = route.map(func(p): return p + lane)
+ 	var k := randi() % route.size()
+ 	var next := (k + 1) % route.size()
+-	var at: Vector3 = city.ground(Vector3(1, 0, 1) * route[k].lerp(route[next], randf())) + Vector3.UP * 0.95
++	var on: Vector3 = route[k].lerp(route[next], randf())
++	var at: Vector3 = city.walk_ground(Vector3(on.x, 0, on.z), on.y) + Vector3.UP * 0.95     # (on a bridge's deck where its footway is: item 807)
+ 	var d_walker := _nearest(at, anchors)
+ 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
+ 		return false
+diff --git a/tools/sweep.json b/tools/sweep.json
+index ff86bd0ff..a0714cf86 100644
+--- a/tools/sweep.json
++++ b/tools/sweep.json
+@@ -377,6 +377,7 @@
+     {"name": "cineidle", "args": ["--host", "--cineidle"], "pass": "^CINEIDLE: PASS", "secs": 300, "break": ["--cinecam-break=keys"]},
+     {"name": "cinecam", "args": ["--host", "--cinecam", "--map=base:region"], "pass": "^CINECAM: PASS", "secs": 240, "break": ["--cinecam-break=wall"]},
+     {"name": "metro_voice", "args": ["--host", "--metro-voice", "--map=base:region"], "guest": ["--metro-voice", "--map=base:region"], "guest_pass": "^CHECK ok: metro_voice spoken inside: ", "pass": "^METRO_VOICE: PASS", "secs": 300, "break": ["--metro-voice-break=idle", "--metro-voice-break=missing", "--metro-voice-break=spoken"]},
++    {"name": "bridgewalk", "godot": ["--fixed-fps", "60"], "args": ["--host", "--bridgewalk", "--map=base:region"], "guest": ["--bridgewalk=guest", "--map=base:region"], "guest_pass": "^BRIDGEWALK guest: PASS", "pass": "^BRIDGEWALK: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 600, "weight": 2, "break": ["--bridgewalk-break=joint"]},
+     {"name": "walkto", "args": ["--host", "--walkto"], "guest": ["--walkto"], "pass": "^WALKTO: PASS", "secs": 240, "weight": 2, "break": ["--walkto-break"]},
+     {"name": "regen","args": ["--host", "--regen"], "guest": ["--regen"], "pass": "^REGEN: PASS", "weight": 2, "break": ["--regen-break"]},
+     {"name": "boarding", "core": true, "args": ["--host", "--boarding"], "guest": ["--boarding"], "pass": "^BOARDING: PASS", "weight": 2, "break": ["--boarding-no-doors"]},

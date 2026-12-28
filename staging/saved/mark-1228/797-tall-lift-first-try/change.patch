@@ -1,0 +1,318 @@
+diff --git a/core/blocks/lift.gd b/core/blocks/lift.gd
+index 57053d616..e7c8cdf9a 100644
+--- a/core/blocks/lift.gd
++++ b/core/blocks/lift.gd
+@@ -20,6 +20,15 @@ extends Node3D
+ ## run it starts is shared (Net.shared "lift:<the node's path>": {from, to, at}, `at` on the trains' clock), so
+ ## every machine has the car at the same height with nothing else sent. A press while the car moves is kept and
+ ## answered when it stops.
++##
++## Item 797, the tall outdoor lift (a bridge's pavement down to a park, 26 m): `kind` names a file in a mod's lifts/
++## folder (mods/base/lifts/README.md) whose numbers replace this node's; `shaft` makes the shaft's walls of its own
++## (solid, plain until the art has its model), so a car out in the open air never leaves anyone at its open side.
++## On call, a car that leaves a landing first shuts that landing's door (the run's `c`, the moment it is shut) and
++## sets off a moment later; while a door is shutting or about to, the host looks in the doorway (the landing's sill
++## and the car's), and if anyone or anything is in it (a player, a person on foot, a body, any loose thing) the door
++## opens again and the car stays (`holds` counts it), the press kept until the doorway is clear: it never shuts on
++## anyone and never sets off with anyone half in. Inside, the use key always offers the other landing.
+ 
+ ## How far the top landing is above the bottom one, metres.
+ @export var travel := 6.4
+@@ -39,6 +48,10 @@ extends Node3D
+ @export var on_call := false
+ ## Where a landing's call button is from the middle of that landing's door at its foot (x across, y up, z along), metres.
+ @export var button := Vector3(-0.3, 1.1, 0.95)
++## Item 797: the name of a file in a mod's lifts/ folder ("base:bridge_park") whose numbers this node takes.
++@export var kind := ""
++## Item 797: make the shaft's walls (collision and a plain look) around the car, from the bottom landing to the top.
++@export var shaft := false
+ @export var car_model: PackedScene
+ @export var door_model: PackedScene
+ 
+@@ -54,10 +67,19 @@ var presses := 0
+ var answered := 0
+ ## tools/lobby.gd --lobby-break=deaf: the host takes no press (the lift shut with the floors; the check must FAIL).
+ var deaf := false
++## Item 797: times a door opened again because the doorway was not clear (host), and --tall-lift-break=blind (the
++## doorway never looked in: the door shuts and the car leaves whoever is in it; tools/tall_lift.gd must FAIL).
++var holds := 0
++var held_by := ""
++var _in_door: Node3D = null      # what doorway_clear found in the doorway
++var _held_last: Node3D = null
++var _held_n := 0                 # times in a row the same thing held the door""                 # what was in the doorway the last time a door opened again (its name)
++var blind := false
+ ## tools/lobby.gd --lobby-break=frozen: the clock still runs the timetable, but the car, its door leaves and their
+ ## colliders are never moved (the check reads the real bodies, not the clock's sums, so it must FAIL).
+ var frozen := false
+ var _queued := -1
++var _requeued := false         # the kept press is a run held for the doorway, answered already (item 797)
+ var _lit := [0.0, 0.0]         # each landing's button: lit until this (this machine's seconds)
+ var _buttons: Array = []       # each landing's button mesh
+ var _button_on: StandardMaterial3D
+@@ -66,6 +88,8 @@ const LEAD := 0.3              # a run starts this long after the press, so a gu
+ 
+ 
+ func _ready() -> void:
++	if kind != "" and not Engine.is_editor_hint():
++		_read_kind()
+ 	car = AnimatableBody3D.new()
+ 	car.name = "Car"
+ 	add_child(car)
+@@ -79,6 +103,10 @@ func _ready() -> void:
+ 	_box(car, Vector3(0, h * 0.5, -l * 0.5 + 0.03), Vector3(w, h, 0.06))        # the sides
+ 	_box(car, Vector3(0, h * 0.5, l * 0.5 - 0.03), Vector3(w, h, 0.06))
+ 	_box(car, Vector3(0, h - 0.04, 0), Vector3(w, 0.08, l))                     # the roof
++	if on_call:
++		# Item 797: the car's sill, out to the landing doors' line, so no foot, body or thing drops down the gap.
++		var x0 := door_x + 0.08
++		_box(car, Vector3((x0 - w * 0.5) * 0.5, -0.06, 0), Vector3(absf(-w * 0.5 - x0), 0.12, door_width))
+ 	for level in 2:
+ 		var body := StaticBody3D.new()
+ 		body.name = "Door%d" % level
+@@ -88,6 +116,8 @@ func _ready() -> void:
+ 		var leaf: Node3D = door_model.instantiate() if door_model != null else Node3D.new()
+ 		body.add_child(leaf)
+ 		doors.append({"body": body, "shape": shape, "leaf": leaf, "level": level})
++	if shaft:
++		_make_shaft()
+ 	if on_call:
+ 		_make_buttons()
+ 		if not Engine.is_editor_hint():
+@@ -149,6 +179,8 @@ func height_at(t: float) -> float:
+ ## How open the door at a landing (0 bottom, 1 top) is at clock time t: 0 shut to 1 open.
+ func open_at(t: float, level: int) -> float:
+ 	if on_call:
++		if t < float(run.get("c", -1000.0)) and int(run["from"]) == level:
++			return clampf(minf(float(run.get("o", 1.0)), (float(run["c"]) - t) / maxf(door_seconds, 0.01)), 0.0, 1.0)
+ 		if int(run["to"]) != level:
+ 			return 0.0
+ 		var q := t - float(run["at"]) - _run_seconds()
+@@ -177,10 +209,13 @@ func _physics_process(_delta: float) -> void:
+ 		var got = Net.shared.get(_key())
+ 		if got is Dictionary:
+ 			run = got
+-		if _queued >= 0 and multiplayer.is_server() and not moving(now()):
++		if multiplayer.is_server() and not blind:
++			_mind_doorway(now())
++		if _queued >= 0 and multiplayer.is_server() and not moving(now()) and now() >= _settled():
+ 			var level := _queued
+ 			_queued = -1
+-			_take(level)
++			_take(level, _requeued)
++			_requeued = false
+ 		_light_buttons()
+ 	_place(now())
+ 
+@@ -196,9 +231,15 @@ func _run_seconds() -> float:
+ 	return 0.0 if int(run["from"]) == int(run["to"]) else move_seconds()
+ 
+ 
+-## Is the car on its way at clock time t?
++## Is the car on its way at clock time t (from the press that sent it, its door shutting first, to its arrival)?
+ func moving(t: float) -> bool:
+-	return t >= float(run["at"]) - LEAD and t < float(run["at"]) + _run_seconds()
++	return t >= float(run.get("p", float(run["at"]) - LEAD)) and t < float(run["at"]) + _run_seconds()
++
++
++## When a kept press may be taken: once the door at the car's landing has stood fully open a moment (item 797:
++## so a door opened again for someone in the doorway is not shut on them at once).
++func _settled() -> float:
++	return float(run["at"]) + _run_seconds() + door_seconds + 1.5
+ 
+ 
+ ## The landing the car stands at, or is bound for.
+@@ -224,19 +265,150 @@ func _ask(level: int) -> void:
+ 
+ 
+ ## Host: a press taken. At its landing already: the door opens again; else the car goes there. While it moves: kept.
+-func _take(level: int) -> void:
++func _take(level: int, kept := false) -> void:
+ 	if deaf:
+ 		return
+ 	level = clampi(level, 0, 1)
+ 	var t := now()
+ 	if moving(t):
+ 		_queued = level
++		_requeued = false
+ 		return
+-	answered += 1
+-	run = {"from": int(run["to"]), "to": level, "at": t + LEAD}
++	if not kept:
++		answered += 1                            # (a kept press is counted once, when it was first taken)
++	var here := int(run["to"])
++	var o := open_at(t, here)
++	if level == here and o > 0.0:
++		run = {"from": here, "to": here, "at": t - o * door_seconds, "p": t - o * door_seconds}     # held open again
++	elif level != here and o > 0.0:
++		# Item 797: the door here shuts first (from as open as it is), and the car sets off half a second after.
++		var c := t + LEAD + o * door_seconds
++		run = {"from": here, "to": level, "at": c + 0.5, "p": t, "c": c, "o": o}
++	else:
++		run = {"from": here, "to": level, "at": t + LEAD, "p": t}
+ 	Net.share(_key(), run)
+ 
+ 
++## The longest a press can take, from the press to the door at the other landing fully open, seconds.
++func trip_seconds() -> float:
++	return LEAD + door_seconds + 0.5 + move_seconds() + door_seconds
++
++
++## Host, item 797: the landing the car stands at; if its door is shutting (or about to) with anyone or anything in
++## the doorway, it opens again and the car stays, a run it was about to make kept for when the doorway is clear.
++func _mind_doorway(t: float) -> void:
++	if t >= float(run["at"]) and t < float(run["at"]) + _run_seconds():
++		return                                   # on its way: both doors shut
++	var level := int(run["from"]) if t < float(run["at"]) else int(run["to"])
++	var o := open_at(t, level)
++	if o <= 0.0 or open_at(t + 0.25, level) >= o:
++		return                                   # shut, or opening, or standing open a while yet
++	if doorway_clear(level):
++		_held_n = 0
++		return
++	holds += 1
++	# A loose thing (a body, a box: not a living person, not a player) still in the doorway on the third try is
++	# pushed into the car, as the door's edge would, so a body never strands the lift; a person is waited for.
++	var c: Node3D = _in_door
++	var loose: bool = c is RigidBody3D and c.get("dead") != false
++	_held_n = _held_n + 1 if c == _held_last else 1
++	_held_last = c
++	if loose and _held_n >= 3:
++		var l := to_local(c.global_position)
++		l.x = -car_size.x * 0.5 + 0.7
++		c.global_position = to_global(l)
++		(c as RigidBody3D).linear_velocity = Vector3.ZERO
++		_held_n = 0
++	if int(run["to"]) != level:
++		_queued = int(run["to"])
++		_requeued = true                         # (answered already: not counted again when it goes)
++	run = {"from": level, "to": level, "at": t - o * door_seconds, "p": t - o * door_seconds}
++	Net.share(_key(), run)
++
++
++## Is the doorway at a landing empty of every body that moves (a player, a person on foot, a body, a loose thing)?
++## The box runs from the landing's sill over the gap to the car's own edge, the door's width and height (someone
++## standing in the car, or a body lying in it, does not hold it).
++func doorway_clear(level: int) -> bool:
++	if not is_inside_tree():
++		return true
++	var x0 := door_x - 0.2
++	var x1 := -car_size.x * 0.5 + 0.08
++	var bx := BoxShape3D.new()
++	bx.size = Vector3(absf(x1 - x0), door_height - 0.15, door_width + 0.1)
++	var q := PhysicsShapeQueryParameters3D.new()
++	q.shape = bx
++	q.transform = global_transform * Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, travel * level + 0.1 + bx.size.y * 0.5, 0))
++	q.collide_with_areas = false
++	var skip: Array[RID] = [car.get_rid()]
++	for d: Dictionary in doors:
++		skip.append((d["body"] as CollisionObject3D).get_rid())
++	q.exclude = skip
++	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 16):
++		var c = hit.get("collider")
++		if c is CharacterBody3D or c is RigidBody3D or c is PhysicalBone3D:
++			held_by = str((c as Node).name)
++			_in_door = c as Node3D
++			return false
++	return true
++
++
++## Item 797: the numbers from the lifts/ file `kind` names (mods/base/lifts/README.md says each).
++func _read_kind() -> void:
++	var d: Dictionary = Mods.data("lifts").get(kind, {})
++	if d.is_empty():
++		push_warning("lift: no lifts/ file %s" % kind)
++		return
++	for key: String in ["travel", "speed", "dwell", "door_seconds", "door_x", "door_width", "door_height"]:
++		if d.has(key):
++			set(key, float(d[key]))
++	for key: String in ["car_size", "button"]:
++		if d.get(key) is Array and (d[key] as Array).size() == 3:
++			set(key, Vector3(float(d[key][0]), float(d[key][1]), float(d[key][2])))
++	for key: String in ["on_call", "shaft"]:
++		if d.has(key):
++			set(key, bool(d[key]))
++
++
++## Item 797: the shaft's walls round the car, solid and plain: its back (+x), its two sides, and its front on the
++## doors' line with a hole at each landing (the landing's door fills it), up to a roof over the top landing's car.
++func _make_shaft() -> void:
++	var body := StaticBody3D.new()
++	body.name = "Shaft"
++	add_child(body)
++	var mat := StandardMaterial3D.new()
++	mat.albedo_color = Color(0.62, 0.64, 0.6)
++	var t := 0.12
++	var top := travel + car_size.y + 0.35
++	var zl := car_size.z * 0.5 + 0.08
++	var xb := car_size.x * 0.5 + 0.08
++	var walls: Array = [
++		[Vector3(xb + t * 0.5, top * 0.5, 0), Vector3(t, top, zl * 2.0 + t * 2.0)],
++		[Vector3((door_x + xb) * 0.5, top * 0.5, -zl - t * 0.5), Vector3(xb - door_x + t, top, t)],
++		[Vector3((door_x + xb) * 0.5, top * 0.5, zl + t * 0.5), Vector3(xb - door_x + t, top, t)],
++		[Vector3((door_x + xb) * 0.5, top + t * 0.5, 0), Vector3(xb - door_x + t, t, zl * 2.0 + t * 2.0)]]
++	var strip := zl - door_width * 0.5          # the front's strips beside the door holes
++	for z: float in [-1.0, 1.0]:
++		walls.append([Vector3(door_x, top * 0.5, z * (door_width * 0.5 + strip * 0.5)), Vector3(t, top, strip)])
++	var y := 0.0
++	for level in 2:                              # the front over the middle, between the holes
++		var hole := travel * level
++		if hole > y + 0.01:
++			walls.append([Vector3(door_x, (y + hole) * 0.5, 0), Vector3(t, hole - y, door_width)])
++		y = hole + door_height
++	if top > y + 0.01:
++		walls.append([Vector3(door_x, (y + top) * 0.5, 0), Vector3(t, top - y, door_width)])
++	for w: Array in walls:
++		_box(body, w[0], w[1])
++		var m := MeshInstance3D.new()
++		var mesh := BoxMesh.new()
++		mesh.size = w[1]
++		m.mesh = mesh
++		m.position = w[0]
++		m.material_override = mat
++		body.add_child(m)
++
++
+ ## Every machine: what the use key offers here: a landing's call button within reach, or the other landing from inside.
+ func offers_for(me: Node3D) -> Array:
+ 	var out: Array = []
+diff --git a/core/main.gd b/core/main.gd
+index 63e5194f4..dc9ef3a08 100644
+--- a/core/main.gd
++++ b/core/main.gd
+@@ -1997,6 +1997,11 @@ func _ready() -> void:
+ 			shop_tool.name = "ShopHoursCheck"    # (the same path on both machines: the guest reports to it)
+ 			add_child(shop_tool)
+ 			shop_tool.run(self)
++		elif arg == "--tall-lift":       # check, both halves (host and guest): item 797, the tall outdoor lift that comes when called (tools/tall_lift.gd)
++			var tall_lift_tool: Node = load("res://tools/tall_lift.gd").new()
++			tall_lift_tool.name = "TallLiftCheck"     # (the same path on both machines: the lift's shared run and the guest's reports)
++			add_child(tall_lift_tool)
++			tall_lift_tool.run(self)
+ 		elif arg == "--lobby":           # check, both halves (host and guest): item 793, a Main Street's trades' hours and an office lobby's board and lift (tools/lobby.gd)
+ 			var lobby_tool: Node = load("res://tools/lobby.gd").new()
+ 			lobby_tool.name = "LobbyCheck"       # (the same path on both machines: the guest reports to it, and the lift's press goes to the host's)
+diff --git a/tools/lobby.gd b/tools/lobby.gd
+index 50763562e..0bd84f844 100644
+--- a/tools/lobby.gd
++++ b/tools/lobby.gd
+@@ -247,7 +247,7 @@ func _host() -> void:
+ 	var s0 := _see()
+ 	var lobby_ok: bool = str(o.get("verb", "")) == "lift" and float(s0["open0"]) >= 1.0 and int(lift.get("answered")) == 1 and _stands_at(s0, 0)
+ 	var g_up := await _step("press_up", 3.0)
+-	await _pause(LiftScript.LEAD + float(lift.call("move_seconds")) + 1.5)
++	await _pause(float(lift.call("trip_seconds")) + 0.5)       # (item 797: a car leaving shuts its door first)
+ 	var s1 := _see()
+ 	var g1 := await _step("see_up", 3.0)
+ 	var up_ok: bool = absf(float(s1["height"]) - travel) < 0.05 and float(s1["open1"]) >= 1.0 and int(lift.get("answered")) == 2 and _stands_at(s1, 1)
+diff --git a/tools/sweep.json b/tools/sweep.json
+index db96c53da..e68fae039 100644
+--- a/tools/sweep.json
++++ b/tools/sweep.json
+@@ -152,6 +152,7 @@
+     {"name": "hours_police", "args": ["--host", "--hours=police"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "break": ["--hours-no-cruisers"]},
+     {"name": "hours_keeper", "args": ["--host", "--hours=keeper"], "guest": ["--hours=keeper"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 2, "break": ["--hours-keeper-always"]},
+     {"name": "policeahead","args": ["--host", "--policeahead"], "pass": "^POLICE_AHEAD: PASS", "break": ["--policeahead-old"]},
++    {"name": "tall_lift", "args": ["--host", "--tall-lift"], "guest": ["--tall-lift"], "pass": "^TALL_LIFT: PASS", "fail": "ERROR|Parse Error|TALL_LIFT: FAIL", "exit0": true, "secs": 600, "weight": 2, "break": ["--tall-lift-break=blind"]},
+     {"name": "lobby", "args": ["--host", "--lobby"], "guest": ["--lobby"], "pass": "^LOBBY: PASS", "fail": "ERROR|Parse Error|LOBBY: FAIL", "exit0": true, "secs": 240, "weight": 2, "break": ["--lobby-break=hours", "--lobby-break=fixed", "--lobby-break=deaf", "--lobby-break=frozen"]},
+     {"name": "hours_drunk", "args": ["--host", "--hours=drunk"], "guest": ["--hours=drunk"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "break": ["--hours-nomanner"]},
+     {"name": "shove", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shove"], "pass": "^SHOVE: PASS", "fail": "SHOVE FAIL|SHOVE: FAIL|SCRIPT ERROR|Parse Error", "break": ["--shove-break=blind"]},

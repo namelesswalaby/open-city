@@ -1,0 +1,84 @@
+diff --git a/core/city.gd b/core/city.gd
+index 8c5ba5536..05a96de0a 100644
+--- a/core/city.gd
++++ b/core/city.gd
+@@ -2105,6 +2105,20 @@ func _piece_took(piece: String, k: Vector2i, began: int) -> float:
+ 	_note_est(piece, ms)
+ 	_note_est(_est_key(piece, k), ms)
+ 	_named_ms += ms
++	if ms >= 1.0 and OS.get_environment("PIECE_LOG") != "":   # MEASUREMENT ONLY, never committed
++		var blk: Dictionary = cell_at(k)["block"]
++		var nkids := -1
++		if cell_at(k).has("building"):
++			nkids = (cell_at(k)["building"]["root"] as Node).get_child_count()
++		elif cell_at(k)["root"] != null:
++			nkids = (cell_at(k)["root"] as Node).get_child_count()
++		var extra := ""
++		if cell_at(k).has("building") and cell_at(k)["building"].has("bld_job"):
++			var jb: Dictionary = cell_at(k)["building"]["bld_job"]
++			extra = "|job next%d/%d done%s part=%s %.1fms" % [int(jb["next"]), (jb["list"] as Array).size(), str(jb["done"]), str(jb["part"]), float(jb["part_ms"])]
++			if cell_at(k)["building"].has("pc_job"):
++				extra += " pc next%d top%s done%s" % [int(cell_at(k)["building"]["pc_job"]["next"]), str(cell_at(k)["building"]["pc_job"]["top"] != null), str(cell_at(k)["building"]["pc_job"]["done"])]
++		print("PIECE|%s|%s|%d,%d|%.1f|f%d|bld%d|scn%d|kids%d|file%s|up%.1f%s" % [piece, cell_at(k)["block_id"], k.x, k.y, ms, Engine.get_process_frames(), (blk.get("buildings", []) as Array).size(), (blk.get("pieces", []) as Array).size(), nkids, "1" if (cell_at(k).has("building") and cell_at(k)["building"].get("file") != null) else "0", Time.get_ticks_msec() / 1000.0, extra])
+ 	var parts := ""
+ 	if piece == "heights" and ms >= NAMED_MS and not fault_unnamed and cell_at(k).has("building"):
+ 		parts = " [%s]" % cell_at(k)["building"].get("heights_parts", "its stamp's files asked for")
+diff --git a/tools/slow_spot_bisect.gd b/tools/slow_spot_bisect.gd
+index 72a6483e2..5c4ab25b7 100644
+--- a/tools/slow_spot_bisect.gd
++++ b/tools/slow_spot_bisect.gd
+@@ -17,6 +17,8 @@ func _go() -> void:
+ 	for a in OS.get_cmdline_user_args():
+ 		if a.begins_with("--bisect-out="):
+ 			out = a.substr(13)
++	if out == "" and OS.get_environment("BISECT_OUT") != "":
++		out = OS.get_environment("BISECT_OUT")      # (a run without --bisect-out/--time/--weather: those switches are in every stamp)
+ 	var main: Node = null
+ 	while main == null or not main.get("in_game") or main.local_player() == null:
+ 		await physics_frame
+@@ -28,12 +30,22 @@ func _go() -> void:
+ 	main.lag_recorder.break_top = true                # its own 4 s look would share the marks with ours
+ 	var me: Node3D = main.local_player()
+ 	var city: Node = main.city
+-	for stand in [["S0", SPOT, ""], ["S1", OPEN, ""], ["S6", MAIN6, ""], ["S2", SPOT, "vehicle.gd"], ["S3", SPOT, "trains.gd"], ["S4", SPOT, "ambient.gd"], ["S5", SPOT, "npc.gd"]]:
++	var all_stands := {"S0": ["S0", SPOT, ""], "S1": ["S1", OPEN, ""], "S6": ["S6", MAIN6, ""], "S2": ["S2", SPOT, "vehicle.gd"], "S3": ["S3", SPOT, "trains.gd"], "S4": ["S4", SPOT, "ambient.gd"], "S5": ["S5", SPOT, "npc.gd"]}
++	var order: PackedStringArray = (OS.get_environment("BISECT_ORDER") if OS.get_environment("BISECT_ORDER") != "" else "S0,S1,S6,S2,S3,S4,S5").split(",")
++	for nm in order:
++		var stand: Array = all_stands[nm]
+ 		var name: String = stand[0]
+ 		var p: Vector2 = stand[1]
+ 		var off: String = stand[2]
+ 		me.teleport.rpc_id(1, Vector3(p.x, maxf(city.height(p.x, p.y), 0.0) + 1.0, p.y))
+-		await _wait(45.0)
++		await _wait(20.0)
++		var zero := 0                                # measured only after squares waiting has been 0 for 10 s (cap 300 s)
++		var w0 := Time.get_ticks_msec()
++		while zero < 10 and Time.get_ticks_msec() - w0 < 300000:
++			await _wait(1.0)
++			var wn: int = city._to_build.size() + city._to_wake.size() + city._heights_jobs.size()
++			zero = zero + 1 if wn == 0 else 0
++		print("BISECT %s squares waiting 0 after %.0f s | %s" % [name, (Time.get_ticks_msec() - w0) / 1000.0, _uptime()])
+ 		var stopped: Array = []
+ 		if off != "":
+ 			stopped = _stop(off)
+@@ -73,6 +85,7 @@ func _go() -> void:
+ 			total += v
+ 		print("BISECT %s %s off=%s (%d nodes): %.2f ms of scripts a step (median %.2f, %d steps), %.1f fps" % [name, p, off if off != "" else "nothing", stopped.size(), total / maxi(1, ms.size()), ms[ms.size() / 2] if not ms.is_empty() else 0.0, ms.size(), frames / took])
+ 		var steps_a_frame := float(Engine.get_physics_frames() - steps0) / maxi(1, frames)
++		print("BISECT %s uptime at end | %s" % [name, _uptime()])
+ 		print("BISECT %s frame %.2f ms mean, %.2f physics steps a frame, process-time scripts %.2f ms a frame, cars near %.1f, people near %.1f" % [name, took * 1000.0 / maxi(1, frames), steps_a_frame, process_us / 1000.0 / maxi(1, frames), cars / maxi(1, looks), people / maxi(1, looks)])
+ 		for row in sys.table().slice(0, 12):
+ 			print("BISECT %s   %s (%d) %.2f ms" % [name, row[0], int(row[1]), float(row[2]) / 1000.0])
+@@ -88,6 +101,12 @@ func _go() -> void:
+ 	main.quit_quietly()
+ 
+ 
++func _uptime() -> String:
++	var o := []
++	OS.execute("/usr/bin/uptime", [], o)
++	return str(o[0]).strip_edges() if not o.is_empty() else "?"
++
++
+ func _wait(secs: float) -> void:
+ 	var t0 := Time.get_ticks_msec()
+ 	while Time.get_ticks_msec() - t0 < secs * 1000.0:

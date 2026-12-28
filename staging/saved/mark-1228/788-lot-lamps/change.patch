@@ -1,0 +1,185 @@
+diff --git a/mods/base/blocks/oxgate_strip_3e.tscn b/mods/base/blocks/oxgate_strip_3e.tscn
+index 1be548729..4a15c0701 100644
+--- a/mods/base/blocks/oxgate_strip_3e.tscn
++++ b/mods/base/blocks/oxgate_strip_3e.tscn
+@@ -4,6 +4,7 @@
+ [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+ [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+ [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
++[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+ [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
+ [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6.glb" id="kit_bay_rows_6"]
+ [ext_resource type="PackedScene" path="res://mods/base/models/kit_drive_in_cafe.glb" id="kit_drive_in_cafe"]
+@@ -18,7 +19,7 @@ script = ExtResource("block")
+ title = "Elm Street Center, the highway strip, Oxgate"
+ ground_color = Color(0.36, 0.4, 0.26, 1)
+ street_fill = 0.3
+-more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0], "kind": "tree", "count": 3, "area": [-36.0, -29.0, -29.5, 29.0], "gap": 9.0, "seed": 137, "clear": [[-26.8, -3.0, 7.0]], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0], "kind": "tree", "count": 1, "area": [3.6, -30.4, 8.6, -29.6], "gap": 1.0, "seed": 1, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0], "kind": "tree", "count": 1, "area": [3.6, 7.7, 8.6, 8.5], "gap": 1.0, "seed": 2, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0], "kind": "tree", "count": 1, "area": [3.6, 29.6, 8.6, 30.4], "gap": 1.0, "seed": 3, "clear": [], "anywhere": true}]}
++more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0], "kind": "tree", "count": 3, "area": [-36.0, -29.0, -29.5, 29.0], "gap": 9.0, "seed": 137, "clear": [[-26.8, -3.0, 7.0], [-28.5, -16.5, 3.0]], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0], "kind": "tree", "count": 1, "area": [3.6, -30.4, 8.6, -29.6], "gap": 1.0, "seed": 1, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0], "kind": "tree", "count": 1, "area": [3.6, 7.7, 8.6, 8.5], "gap": 1.0, "seed": 2, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 8.0], "kind": "tree", "count": 1, "area": [3.6, 29.6, 8.6, 30.4], "gap": 1.0, "seed": 3, "clear": [], "anywhere": true}]}
+ metadata/_about = "A shopping center on Oxgate's highway strip (docs/towns/oxgate.md, detail drawing 6): an anchor and rented bays across the back, shared parking, outparcels by the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."
+ 
+ [node name="Pad" type="Node3D" parent="."]
+@@ -143,6 +144,12 @@ glass = Color(1, 0.965, 0.875, 1)
+ lamp = Color(1, 0.93, 0.8, 1)
+ power = 2.2
+ 
++[node name="Lamps" type="Node3D" parent="."]
++
++[node name="LotLamp1" type="Node3D" parent="Lamps"]
++transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0, -16.5)
++script = ExtResource("lamp")
++
+ [node name="Bays" type="Node3D" parent="."]
+ 
+ [node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows")]
+diff --git a/mods/base/blocks/oxgate_strip_3w.tscn b/mods/base/blocks/oxgate_strip_3w.tscn
+index b2a013c76..344645a7b 100644
+--- a/mods/base/blocks/oxgate_strip_3w.tscn
++++ b/mods/base/blocks/oxgate_strip_3w.tscn
+@@ -7,12 +7,14 @@
+ [ext_resource type="PackedScene" path="res://mods/base/models/kit_showroom.glb" id="kit_showroom"]
+ [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_3w.glb" id="oxgate_pylon_3w"]
+ [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
++[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+ 
+ [node name="oxgate_strip_3w" type="Node3D"]
+ script = ExtResource("block")
+ title = "The car dealer, the highway strip, Oxgate"
+ ground_color = Color(0.36, 0.4, 0.26, 1)
+ street_fill = 0.3
++more = {"street_mix": false, "street_things": [["base:sign", -42.35, 13.04, 0], ["base:hydrant", -42.35, -9.65, -90], ["base:bin", -42.35, -23.9, -90], ["base:sign", -42.35, -33.04, 0], ["base:hydrant", 42.35, -31.38, 90], ["base:sign", 42.35, -24.21, 180], ["base:post_box", 42.35, -11.39, -90], ["base:post_box", 42.35, 13.09, -90], ["base:bus_shelter", 42.35, 29.5, 90], ["base:bin", 42.35, 33.96, 90], ["base:hydrant", 22.4, -42.35, 180], ["base:bench", 31.78, -39.55, 180], ["base:bin", 33.17, 42.35, 0], ["base:hydrant", 20.43, 42.35, 0], ["base:sign", -11.89, 42.35, 90]]}
+ metadata/_about = "A pad of Oxgate's highway strip (docs/towns/oxgate.md, detail drawing 6): the car dealer on its own lot, its forecourt to the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."
+ 
+ [node name="Pad" type="Node3D" parent="."]
+@@ -48,6 +50,12 @@ glass = Color(1, 0.957, 0.863, 1)
+ lamp = Color(1, 0.93, 0.8, 1)
+ power = 1.6
+ 
++[node name="Lamps" type="Node3D" parent="."]
++
++[node name="LotLamp1" type="Node3D" parent="Lamps"]
++transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, 0.0)
++script = ExtResource("lamp")
++
+ [node name="Bays" type="Node3D" parent="."]
+ 
+ [node name="Bay1" type="Node3D" parent="Bays"]
+diff --git a/tools/make_oxgate_crossroads.py b/tools/make_oxgate_crossroads.py
+index d387190fa..22bc737ea 100644
+--- a/tools/make_oxgate_crossroads.py
++++ b/tools/make_oxgate_crossroads.py
+@@ -253,7 +253,7 @@ def green(row, side):
+     px, pz = pylon_at(row, side)
+     vx = sorted((m * (x0 + 2.5), m * (x1 - 3.0)))
+     trees = [dict(TREES, kind="tree", count=3, area=[round(vx[0], 2), -(LOT - DRIVEWAY - 2.0), round(vx[1], 2), LOT - DRIVEWAY - 2.0], gap=9.0,
+-                  seed=row % 97 + (0 if side == "west" else 50), clear=[[round(px, 2), round(pz, 2), 7.0]], anywhere=True)]
++                  seed=row % 97 + (0 if side == "west" else 50), clear=[[round(px, 2), round(pz, 2), 7.0]] + [[lx, lz, 3.0] for lx, lz in LOT_LAMPS.get((row, side), [])], anywhere=True)]
+     trees += [dict(TREES, kind="tree", count=1, area=[round(dx - 2.5, 2), round(z - 0.4, 2), round(dx + 2.5, 2), round(z + 0.4, 2)], gap=1.0,
+                    seed=k + 1, clear=[], anywhere=True) for k, (_, _, z, _, _) in enumerate(out[1:])]
+     return out, trees
+@@ -274,7 +274,7 @@ def bays(row, side):
+             stalls = [(dx + sgn_ * STALL / 2, zc + (i + 0.5 - c / 2) * STALL_W) for sgn_ in (-1, 1) for c, zc in row_models(row, side)[0] for i in range(c)]
+         cars = [(x, z, rnd.choice(CARS), rnd.choice(COLOURS)) for x, z in stalls if rnd.random() < 0.35]
+         rnd.shuffle(cars)
+-        return lines, cars[:CARS_MOST]
++        return lines, [cr for cr in cars[:CARS_MOST] if lamp_free(row, side, cr[0], cr[1])]
+     name, w, d, fore = C.STRIP[row][0 if side == "west" else 1]
+     if name in NO_BAYS:
+         return [], []
+@@ -293,7 +293,7 @@ def bays(row, side):
+     if (row, side) == (7750, "west") and cars:
+         # Demonstrator faces the highway. Reuse one stock bay and its simulation slot.
+         cars[0] = (*cars[0][:2], "base:switchback", "Color(0.957, 0.945, 0.91, 1)")
+-    return lines, cars[:STOCK_MOST if name in STOCK else CARS_MOST]
++    return lines, [cr for cr in cars[:STOCK_MOST if name in STOCK else CARS_MOST] if lamp_free(row, side, cr[0], cr[1])]
+ 
+ 
+ # A building's dress: what makes one instance of a shared model a named place, stood at that instance's own place and
+@@ -334,6 +334,46 @@ NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)",
+              (8350, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
+ 
+ 
++# Lot lamps on a pad's forecourt (core/blocks/lamp.gd), lit at night by the game with the street lamps (NOW.md item 788:
++# at 23:00 Motors' front read 0.21 and Gully's 0.13, under the 0.30 tools/oxgate_sightlines.gd asks). {(row, side):
++# [(x, z), ...]} in the block's own metres. Motors' stock stands 0.5 m from its glass, so its lamp takes the head of the
++# middle stall of the front row (that stall is left empty); Gully's stands on the verge in front of its windows. Both are
++# well inside Option B's keep-off line (15.5 m from the highway's axis: x 34.5 from the pad's middle).
++LOT_LAMPS = {(7750, "west"): [(9.2, 0.0)],
++             (7750, "east"): [(-28.5, -16.5)]}       # (south of the front door's walk, at z -12: Windows 631's trip walks it)
++
++
++
++def lamp_nodes(row, side):
++    """The pad's lot lamps, as lines of its scene."""
++    out = []
++    for i, (lx, lz) in enumerate(LOT_LAMPS.get((row, side), [])):
++        if i == 0:
++            out += ['[node name="Lamps" type="Node3D" parent="."]', '']
++        out += ['[node name="LotLamp%d" type="Node3D" parent="Lamps"]' % (i + 1), 'transform = ' + FACE_S % (lx, lz),
++                'script = ExtResource("lamp")', '']
++    return out
++
++
++def lamp_free(row, side, x, z):
++    """No parked car on a lot lamp: (x, z) is a stall's middle, clear of every lamp by more than half a stall."""
++    return all(abs(x - lx) > STALL / 2 or abs(z - lz) > STALL_W / 2 for lx, lz in LOT_LAMPS.get((row, side), []))
++
++
++# Street things a pad keeps instead of the map's scatter round it (core/square.gd street_things: a block's own
++# "street_mix": false and its "street_things"). Motors' pavement on the highway had a bench at z 7824.5 across the way
++# a driver leaves the lot (Windows 631's filmed trip, docs/towns/oxgate_design.md): the bench was the bus shelter's, at z 24.1
++# from the pad's middle. The shelter moves 5.4 m south (z 29.5, its 3.2 m clear of the bin at 34): the ways a car crosses
++# that pavement, in at z -18, out at -8.6 and +16, are clear. The other fourteen stand where the scatter stood them
++# (read from core/square.gd street_things for the square (-65, 78)): [id, x, z, turn in degrees].
++STREET_KEEP = {(7750, "west"): [
++    ["base:sign", -42.35, 13.04, 0], ["base:hydrant", -42.35, -9.65, -90], ["base:bin", -42.35, -23.9, -90], ["base:sign", -42.35, -33.04, 0],
++    ["base:hydrant", 42.35, -31.38, 90], ["base:sign", 42.35, -24.21, 180], ["base:post_box", 42.35, -11.39, -90],
++    ["base:post_box", 42.35, 13.09, -90], ["base:bus_shelter", 42.35, 29.5, 90], ["base:bin", 42.35, 33.96, 90],
++    ["base:hydrant", 22.4, -42.35, 180], ["base:bench", 31.78, -39.55, 180],
++    ["base:bin", 33.17, 42.35, 0], ["base:hydrant", 20.43, 42.35, 0], ["base:sign", -11.89, 42.35, 90]]}
++
++
+ def night_nodes(row, side):
+     """The night_glass nodes that light a center's sign and canopy (NIGHT_LIT), as lines of its scene."""
+     out = []
+@@ -358,6 +398,8 @@ def write_center(row, side):
+            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
+     if (row, side) in NIGHT_LIT:
+         out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
++    if (row, side) in LOT_LAMPS:
++        out += ['[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]']
+     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (mm, mm) for mm in models]
+     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
+             'title = "%s, the highway strip, Oxgate"' % spec["title"], 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
+@@ -382,6 +424,7 @@ def write_center(row, side):
+                     'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % dress[label][2], '']
+     out += sign_nodes(row, side)
+     out += night_nodes(row, side)
++    out += lamp_nodes(row, side)
+     out += ['[node name="Bays" type="Node3D" parent="."]', '']
+     for i, (bx, bz) in enumerate(lines):
+         out += ['[node name="Bay%d" type="Node3D" parent="Bays"]' % (i + 1), 'transform = ' + FACE_S % (round(bx, 2), round(bz, 2)),
+@@ -477,9 +520,14 @@ def write(row, side):
+            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (pylon_model(row, side), pylon_model(row, side))]
+     if (row, side) in NIGHT_LIT:
+         out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
++    if (row, side) in LOT_LAMPS:
++        out += ['[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]']
+     out += ['',
+            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
+-           'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
++           'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3']
++    if (row, side) in STREET_KEEP:
++        out += ['more = ' + json.dumps({"street_mix": False, "street_things": STREET_KEEP[(row, side)]})]
++    out += [
+            'metadata/_about = "A pad of Oxgate\'s highway strip (docs/towns/oxgate.md, detail drawing 6): the %s on its own lot, its forecourt '
+            'to the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."' % name, '',
+            '[node name="Pad" type="Node3D" parent="."]', 'transform = ' + FACE_S % (round((pad[0] + pad[1]) / 2, 2), 0.0),
+@@ -499,6 +547,7 @@ def write(row, side):
+                 'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % height, '']
+     out += sign_nodes(row, side)
+     out += night_nodes(row, side)
++    out += lamp_nodes(row, side)
+     lines, cars = bays(row, side)
+     if lines:
+         out += ['[node name="Bays" type="Node3D" parent="."]', '']

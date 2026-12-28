@@ -1,0 +1,22 @@
+diff --git a/tools/flybys.gd b/tools/flybys.gd
+index 8e6c51401..913186c78 100644
+--- a/tools/flybys.gd
++++ b/tools/flybys.gd
+@@ -257,7 +257,17 @@ func _timer() -> void:
+ 	fb.hold_test = ""
+ 	await get_tree().physics_frame
+ 	await get_tree().physics_frame
++	var me: Node3D = main.local_player()
++	var home: Vector3 = me.global_position
++	# the region's spawn lies inside a no-fly zone: stand in open country for the door's delay
++	var spot := Vector3(3105.0, 0.0, 2105.0)
++	spot.y = Pilot.top_at(city, spot.x, spot.z) + 1.0
++	me.global_position = spot
++	await get_tree().physics_frame
++	_check("the open spot is outside every no-fly zone and open sky (zone_top %s, open %.2f)" % [str(Pilot.zone_top(city, spot.x, spot.z)), Weather.open_at(spot + Vector3.UP)], Pilot.zone_top(city, spot.x, spot.z) == -INF and Weather.open_at(spot + Vector3.UP) >= 0.5)
++	await get_tree().physics_frame
+ 	var out: float = fb.due
++	me.global_position = home
+ 	_check("the timer is held indoors (5.0 s before 3 s inside, %.2f s after)" % held, absf(held - 5.0) < 0.05)
+ 	_check("on leaving the door the next is at least 8 s off (%.2f s)" % out, out > 7.5)
+ 	fb.due = 123.0

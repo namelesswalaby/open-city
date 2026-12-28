@@ -1,0 +1,25 @@
+diff --git a/tools/flybys.gd b/tools/flybys.gd
+index 8e6c51401..d48e4a015 100644
+--- a/tools/flybys.gd
++++ b/tools/flybys.gd
+@@ -250,6 +250,12 @@ func _boxes_at(q: Vector3) -> Array:
+ 
+ func _timer() -> void:
+ 	fb.break_mode = brk
++	# the region spawn is inside base:towers' no-fly zone; stand in open country for F2, then put the player back
++	var me: Node3D = main.local_player()
++	var home: Vector3 = me.global_position
++	me.global_position = Vector3(3105.0, Pilot.top_at(city, 3105.0, 2105.0) + 1.0, 2105.0)
++	await get_tree().physics_frame
++	_check("the F2 spot is outside every no-fly zone and open to the sky (zone_top %s, open_at %.2f)" % [str(Pilot.zone_top(city, 3105.0, 2105.0)), Weather.open_at(me.global_position + Vector3.UP)], Pilot.zone_top(city, 3105.0, 2105.0) == -INF and Weather.open_at(me.global_position + Vector3.UP) >= 0.5)
+ 	fb.due = 5.0
+ 	fb.hold_test = "indoors"
+ 	await _wait(3.0)
+@@ -269,6 +275,7 @@ func _timer() -> void:
+ 	main._keep_world(d)
+ 	_check("the world's file carries it (\"flybys\" %s)" % str(d.get("flybys")), d.get("flybys") is Dictionary)
+ 	fb.due = 1.0e9
++	me.global_position = home
+ 
+ 
+ # --- F4: the weather is asked for at most three times a second ---
