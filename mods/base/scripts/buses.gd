@@ -69,6 +69,7 @@ var _break_slowmap := OS.get_cmdline_user_args().has("--busdoor-break=slowmap") 
 var _break_order := OS.get_cmdline_user_args().has("--bus-break=order")   # made fault: a map's stops served nearest first, not in its order (item 798: tools/bus_street.gd must FAIL)
 var _break_hours := OS.get_cmdline_user_args().has("--bus-break=hours")   # made fault: a route's hours not kept (item 798: tools/bus_street.gd must FAIL)
 var _break_twice :=OS.get_cmdline_user_args().has("--bus-break=twice")   # made fault: those called to a door left among the traffic's walkers too, as before item 260 (tools/weathers_people.gd's P2b must FAIL)
+var _break_riders := OS.get_cmdline_user_args().has("--bus-break=riders")   # made fault: a bus that has gone leaves the people aboard it behind, as before (tools/busclear.gd B5 must FAIL)
 var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
 var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
 var stats := {"routes": 0, "stops": 0, "buses_sent": 0, "buses_gone": 0, "doors_opened": 0, "boarded": 0, "left": 0,
@@ -513,10 +514,17 @@ func _stop_after(r: Dictionary, leg: int, along: float) -> int:
 	return best
 
 
-func _take_away(ambient: Node, c: Dictionary) -> void:
+## The people aboard are bodies of their own, not parts of the bus: they are taken off with it, and
+## also when the bus has already gone by some other hand (they were left standing in the air).
+func _remove_riders(c: Dictionary) -> void:
 	for rd in c["riders"]:
 		if is_instance_valid(rd["node"]):
 			rd["node"].queue_free()
+	c["riders"].clear()
+
+
+func _take_away(ambient: Node, c: Dictionary) -> void:
+	_remove_riders(c)
 	for s in c["route"]["stops"]:
 		s["waiting"] = (s["waiting"] as Array).filter(func(n): return is_instance_valid(n))
 	_let_boarding_go(ambient, c)
@@ -542,6 +550,8 @@ func _step(main: Node, ambient: Node, delta: float) -> void:
 	for c in buses.duplicate():
 		var v = c["node"]
 		if not is_instance_valid(v):
+			if not _break_riders:
+				_remove_riders(c)
 			_let_boarding_go(ambient, c)
 			buses.erase(c)
 			continue

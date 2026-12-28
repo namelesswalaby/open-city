@@ -10,6 +10,7 @@ extends Node
 ##   B2 no churn: at most 3 buses sent while the clear-out stands;
 ##   B3 no growth: people alive grew by at most 40 over the 60 s (squad 6, heavies 2, margin);
 ##   B4 after the heat ends: no squad member and no orphan left 40 s later.
+##   B5 a bus that goes by some other hand than the service's takes its riders with it.   (--bus-break=riders must FAIL)
 ## Fails on 2d2a3f71 (B1, B2, B3). Ends with BUSCLEAR: PASS or FAIL.
 
 var main: Node
@@ -60,8 +61,52 @@ func run(m: Node) -> void:
 	for sq in cops._squad.values():
 		left += (sq.get("members", []) as Array).size()
 	_say(left == 0 and _orphans() == 0, "B4 40 s after the heat: %d squad members, %d orphaned riders" % [left, _orphans()])
+	await _bus_gone()
 	print("BUSCLEAR: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+## B5: a bus on its route is freed from under the service, as anything that removes a vehicle does (not by
+## the service's own _take_away). Its riders are bodies of their own: a second later none may be left. If
+## no bus has anyone aboard, one person is made and seated in it the service's own way (_seat) first.
+func _bus_gone() -> void:
+	var waited := 0.0
+	while waited < 60.0 and _a_bus().is_empty():
+		await _wait(1.0)
+		waited += 1.0
+	var c: Dictionary = _a_bus()
+	if c.is_empty():
+		_say(false, "B5 a bus was on its route to be removed (waited %.0f s)" % waited)
+		return
+	var v: Node3D = c["node"]
+	if (c["riders"] as Array).is_empty():
+		var made: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), v.global_position + Vector3.UP), "path": [v.global_position], "armed": false})
+		await _wait(0.5)
+		if is_instance_valid(made) and is_instance_valid(v) and bus.buses.has(c):
+			bus._seat(c, made, 99)
+	var aboard: Array = []
+	for rd in c["riders"]:
+		if is_instance_valid(rd["node"]):
+			aboard.append(rd["node"])
+	if aboard.is_empty() or not is_instance_valid(v):
+		_say(false, "B5 the bus had somebody aboard before it was removed (%d)" % aboard.size())
+		return
+	v.queue_free()
+	await _wait(1.0)
+	var left := 0
+	for n in aboard:
+		if is_instance_valid(n) and not n.is_queued_for_deletion():
+			left += 1
+	_say(left == 0 and not bus.buses.has(c), "B5 a bus removed from under the service: of the %d aboard, %d are left behind; the service still lists it: %s" % [aboard.size(), left, bus.buses.has(c)])
+
+
+## A bus the service has on a route, the one with most aboard ({} if none).
+func _a_bus() -> Dictionary:
+	var best := {}
+	for c in bus.buses:
+		if is_instance_valid(c["node"]) and (best.is_empty() or (c["riders"] as Array).size() > (best["riders"] as Array).size()):
+			best = c
+	return best
 
 
 func _near_buses() -> int:
