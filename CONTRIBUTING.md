@@ -557,3 +557,4 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+- `tools/make_oxgate_market.py`: Oxgate's library, Market Road and the shops round them, six squares; `OXGATE_MARKET: PASS`. Saved, not landed, not run on today's main.
