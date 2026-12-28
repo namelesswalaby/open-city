@@ -557,3 +557,10 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+
+## Saved from the Windows PC on 2026-12-28, not landed (paul-recovery-walk-tools)
+
+- `tools/oxgate_drive_quad.gd`: saved as found, not run since and not in the sweep.
+- `tools/oxgate_drive_quad.tscn`: saved as found, not run since and not in the sweep.
+- `tools/oxgate_painted_walk.gd`: saved as found, not run since and not in the sweep.
+- `tools/oxgate_painted_walk.tscn`: saved as found, not run since and not in the sweep.
