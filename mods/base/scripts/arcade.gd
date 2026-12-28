@@ -225,6 +225,22 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	var best := _label(holder, "Best", at + Vector3(0, -float(sc["size"][1]) * 0.5 - 0.15, 0.01), 18, Color(1.0, 0.9, 0.6))
 	var voice := _label(holder, "Voice", _v(conf["voice"]), 28, Color(1.0, 0.93, 0.75))
 	voice.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# Optional fixed signs in cabinet space. Wrap the drawing only, retaining the
+	# original strings for guests. Width and em are in metres, like the screen.
+	for lettering: Label3D in [title, score, best, voice]:
+		var spec: Dictionary = conf.get("labels", {}).get(str(lettering.name), {})
+		if spec.is_empty():
+			continue
+		if spec.has("at"):
+			lettering.position = _v(spec["at"])
+		lettering.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		lettering.font_size = 40
+		lettering.outline_size = 4
+		lettering.pixel_size = float(spec["em"]) / float(lettering.font_size)
+		lettering.width = float(spec["width"]) / lettering.pixel_size
+		if spec.has("spacing"):
+			lettering.line_spacing = float(spec["spacing"])
+		lettering.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var sound := AudioStreamPlayer3D.new()
 	sound.name = "Sound"
 	sound.bus = "Ambience"      # (a machine's own sound: the menu's "Ambience")
@@ -555,6 +571,24 @@ func _draw(k: String) -> void:
 	var img := picture(conf["game"], int(s["seed"]), s["moves"], int(s["tick"]), bool(s["over"]))
 	var m := (pl["screen"] as MeshInstance3D).material_override as StandardMaterial3D
 	m.albedo_texture = ImageTexture.create_from_image(img)
+	# On a shared display the host's player field controls the signs for everyone.
+	# Leave the live picture clear. When idle, keep the crosshair between the
+	# result and the five rows and subdue the road behind the lettering.
+	var labels: Dictionary = conf.get("labels", {})
+	if labels.has("Playing"):
+		var board: Label3D = pl["best"]
+		var message: Label3D = pl["voice"]
+		var spec: Dictionary = labels["Playing"] if playing else labels["Voice"]
+		message.position = _v(spec.get("at", conf["voice"]))
+		message.width = float(spec["width"]) / message.pixel_size
+		board.visible = not playing
+		m.albedo_color = Color.WHITE if playing else Color.WHITE.darkened(0.58)
+		if not playing:
+			# Preserve each rank, name and result on one line, even for a long ID.
+			board.autowrap_mode = TextServer.AUTOWRAP_OFF
+			var font: Font = board.font if board.font != null else ThemeDB.fallback_font
+			var span := font.get_multiline_string_size(board.text, HORIZONTAL_ALIGNMENT_CENTER, -1, board.font_size).x
+			board.scale.x = minf(1.0, board.width / maxf(span, 1.0))
 
 
 ## For checks: a fingerprint of the picture the screen's texture really holds now, and of the one a state would make.
