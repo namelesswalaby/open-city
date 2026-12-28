@@ -557,3 +557,4 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+- `tools/updater_lock.gd` and `tools/updater_lock.py`: two starts from one folder take turns at the updater, and a lock left by a stopped copy is let go. Saved work; how players get the game is the Windows PC's.

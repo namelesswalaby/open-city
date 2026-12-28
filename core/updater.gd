@@ -26,6 +26,7 @@ signal settled(how: String)
 const REPO := "namelesswalaby/open-city"
 const PAGE := 300            # GitHub's comparison names this many files at the most
 const PENDING := "pending.json"   # in update/: what the last update could not write, for the next start
+const LOCK := "update.lock"       # core/updater_lock.gd's folder beside project.godot: never a path a fetched file may land on
 
 var state := "off"           # off, asking, newest, offline, fetching, preparing, restarting, failed
 var said := ""               # the last line for the player
@@ -47,6 +48,10 @@ var _curl := false           # ask through Windows' curl, since Godot could not 
 var _newest_version := ""
 var _leave_out: Array = []
 var _held: Array = []        # files the last update could not write, and still cannot
+var _busy := ""              # why this start left the last update's files alone: another copy has the lock
+# One copy of the game at a time writes update/ and the game's files. Loaded, not preloaded: a copy
+# that lacks the file still runs as it did before, and fetches the version that has it.
+var _lock = load("res://core/updater_lock.gd") if ResourceLoader.exists("res://core/updater_lock.gd") else null
 
 
 ## The game's folder, if this copy was put there for a player; else "".
@@ -62,7 +67,14 @@ func _ready() -> void:
 	var here := installed_at()
 	if here != "" and FileAccess.file_exists(here.path_join("update").path_join(PENDING)):
 		_dir = here
-		_finish_pending()
+		# Two copies started together both came here once, and each finished the other's files under it.
+		_busy = _take(15000)
+		if _busy == "":
+			if FileAccess.file_exists(_stage(PENDING)):      # (the copy that had the lock may have finished them while this one waited)
+				_finish_pending()
+			_give()
+		else:
+			_log("another copy of the game has the update lock (%s): what the last update left is not touched at this start" % _busy)
 	if DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
 		return
 	_dir = installed_at()
@@ -85,6 +97,9 @@ func _ready() -> void:
 	if conf is Dictionary and conf.get("leave_out") is Array:
 		_leave_out = conf["leave_out"]
 	_log("started: process %d, version %s, commit %s" % [OS.get_process_id(), _version(), have.left(7)])
+	if _busy != "":
+		_end("failed", "another copy of the game is finishing an update in this folder: close it, or wait for it, and start the game again")
+		return
 	if not _held.is_empty():      # (asking for a newer one would throw away what is waiting in update/)
 		_end("failed", "%s from the last update could not be written: another program has it open. Close it and start the game again" % _held[0])
 		return
@@ -113,6 +128,17 @@ func _run() -> void:
 	var project: Array = await _ask("%s/%s/%s/project.godot" % [_raw, repo, newest], "", [], 15.0)
 	var found: RegExMatch = RegEx.create_from_string("(?m)^config/version=\"([^\"]*)\"").search((project[1] as PackedByteArray).get_string_from_utf8()) if project[0] == 200 else null
 	_newest_version = found.get_string(1) if found != null else ""
+	# From here on update/ and the game's own files are written: one copy at a time (core/updater_lock.gd).
+	var busy := _take(3000)
+	if busy != "":
+		_log("another copy of the game has the update lock (%s)" % busy)
+		_end("failed", "another copy of the game is updating this folder: this one is left as it is. Close the other and start the game again")
+		return
+	var now = JSON.parse_string(_read(_mark_file)) if _mark_file.ends_with(".json") else {"commit": _read(_mark_file).strip_edges()}
+	if (now is Dictionary and str(now.get("commit", "")) != have) or FileAccess.file_exists(_stage(PENDING)):      # (it finished while this one waited)
+		_give()
+		_end("failed", "another copy of the game has just updated this folder: start the game again for the newer version")
+		return
 	_log("fetching version %s (commit %s) over %s (commit %s)" % [_newest_version if _newest_version != "" else "?", newest.left(7), _version(), have.left(7)])
 	_show_panel()
 	_tell("fetching", "Looking at what changed ...")
@@ -144,6 +170,7 @@ func _run() -> void:
 			_mark_as(newest)
 			_log("nothing to fetch: the newer commit %s changes no file of this copy" % newest.left(7))
 			have = newest
+			_give()
 			_hide_panel()
 			_end("newest", "this is the newest version")
 			return
@@ -164,6 +191,7 @@ func _run() -> void:
 	if not ok or _cancelled:
 		_remove_tree(_stage(""))
 		DirAccess.remove_absolute(_dir.path_join("update.zip"))
+		_give()
 		_hide_panel()
 		if _cancelled:
 			_end("failed", "the newer version was not fetched (cancelled): this is still the one you had")
@@ -207,9 +235,26 @@ func _run() -> void:
 	_tell("restarting", "Starting the newer version ...")
 	_doing = ""
 	_log("restarting")
+	_give()
 	OS.set_restart_on_exit(true, PackedStringArray(["--path", _dir]))
 	settled.emit("restarting")
 	get_tree().quit()
+
+
+## The update lock for this folder: "" when this copy holds it, else why not. (No lock script: as before it.)
+func _take(wait_ms: int) -> String:
+	return str(_lock.take(_dir, wait_ms)) if _lock is GDScript and _lock.can_instantiate() else ""
+
+
+## Lets it go. Nothing happens if this copy does not hold it.
+func _give() -> void:
+	if _lock is GDScript and _lock.can_instantiate():
+		_lock.give(_dir)
+
+
+## The window was closed half way: the lock goes with it.
+func _exit_tree() -> void:
+	_give()
 
 
 ## Puts one fetched file in place. "" when it is written, else why not (said in update.log, with the path).
@@ -441,7 +486,7 @@ func _zip_read(f: FileAccess, entry: Array) -> PackedByteArray:
 
 ## Is this a path of the game's that a player's copy carries, and one safe to write?
 func _ours(path: String) -> bool:
-	if path == "" or path.begins_with("/") or path.contains("..") or path.contains(":") or path.contains("\\") or path.begins_with("update/") or path == "install.json":
+	if path == "" or path.begins_with("/") or path.contains("..") or path.contains(":") or path.contains("\\") or path.begins_with("update/") or path == "install.json" or path == LOCK or path.begins_with(LOCK + "/"):
 		return false
 	for skip in _leave_out:
 		var s := str(skip)
@@ -465,7 +510,7 @@ func _ask(url: String, to_file: String, headers: Array, time_limit: float) -> Ar
 			return got
 		_curl = true
 		_log("Godot could not make a secure connection (something on this computer, often an antivirus, answers in GitHub's place under its own certificate); asking through Windows' own curl from here on")
-	var out := to_file if to_file != "" else _dir.path_join("update_answer.tmp")
+	var out := to_file if to_file != "" else _dir.path_join("update_answer_%d.tmp" % OS.get_process_id())      # (its own: two copies asking at once read each other's answer)
 	var args := PackedStringArray(["-sS", "-L", "-A", "OpenCity", "-o", out, "-w", "%{http_code}"])
 	if time_limit > 0.0:
 		args.append_array(["--max-time", str(int(time_limit))])
