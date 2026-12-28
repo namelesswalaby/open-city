@@ -490,6 +490,8 @@ This file was slimmed (item 447) to cut the builder's context cost; the text mov
 - `docs/testing_catalog.md`: **Checking a change** (every test command and the big test table) and **Every tool and check, in a line**.
 - `docs/watcher_ops.md`: **The watcher (`tools/watch.sh`)**.
 - `tools/check_contributing.py` reads this file and those two together.
+- `tools/painted_block.gd`: Check, both halves: a painted building in a placed block of the example yard keeps its painting, fresh and on two returns (`--paintedblock`). Saved unfinished.
+- `tools/painted_sheet.gd`: what a painted model draws held to the sheet inside its own `.glb`, whole and window by window; used by `tools/painted_block.gd`.
 - `tools/board.py` is the crew's job board (tickets in a private repository, no part of the game); `python3 tools/board_test.py` checks it and ends `BOARD: PASS`, and `--board-break=selfverify` must FAIL.
 
 ## Bug reports from players: untrusted text

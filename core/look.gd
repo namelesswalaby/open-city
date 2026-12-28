@@ -144,6 +144,7 @@ static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()    
 static var _nolight_break := "--signnight-break" in OS.get_cmdline_user_args()     # (tools/sign_night.gd's fault: the night picture dropped, as before item 819)
 static var _mask_break := "--paintmask-break" in OS.get_cmdline_user_args()     # (tools/painted_car.gd's fault: the mask ignored, body colour everywhere, as before item 833)
 static var _clear_break := "--clearglass-break" in OS.get_cmdline_user_args()     # (tools/clear_glass.gd's fault: a see-through model material drawn solid, as before item 816)
+static var _window_break := "--painted-break=window" in OS.get_cmdline_user_args()     # (tools/painted.gd and painted_block.gd's fault: one painted window blacked out, the rest the model's own; Codex row 743)
 
 
 ## A material in the given colour (a Color or a "#rrggbb" string).
@@ -358,6 +359,17 @@ static func painted_image(tex: Texture2D) -> Texture2D:
 		if OS.has_feature("editor") and RenderingServer.has_os_feature("s3tc"):
 			wrong.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_SRGB)
 		out = ImageTexture.create_from_image(wrong)
+	if _window_break and out.get_image() != null:    # (the first window of mods/base/painted.json, [26, 44, 150, 140] of 512, painted black)
+		var dark := out.get_image().duplicate() as Image
+		if dark.is_compressed():
+			dark.decompress()
+		dark.clear_mipmaps()
+		var k := dark.get_width() / 512.0
+		dark.fill_rect(Rect2i(Vector2i(Vector2(26, 44) * k), Vector2i(Vector2(124, 96) * k)), Color.BLACK)
+		dark.generate_mipmaps()
+		if RenderingServer.has_os_feature("s3tc"):
+			dark.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_SRGB)
+		out = ImageTexture.create_from_image(dark)
 	_images[id] = out
 	return out
 

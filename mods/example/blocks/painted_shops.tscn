@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_painted.glb" id="painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b.glb" id="flat"]
+
+[node name="painted_shops" type="Node3D"]
+script = ExtResource("block")
+title = "Painted shops"
+ground_color = Color(0.55, 0.53, 0.5, 1)
+metadata/_about = "Item 809: a block scene with a painted model (art/MODELLING.md, rule 5: one plain shape wearing a painted image). Two copies of the same painted shopfront, each in its own wall colour (metadata/wall_tint), and the same shopfront modelled in flat colours beside them. tools/painted_block.gd holds the game to it, as host and as guest."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="ShopRed" parent="Buildings" instance=ExtResource("painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -20)
+metadata/wall_tint = "#9e2e1f"
+
+[node name="ShopBlue" parent="Buildings" instance=ExtResource("painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -20)
+metadata/wall_tint = "#33528c"
+
+[node name="ShopFlat" parent="Buildings" instance=ExtResource("flat")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 22)
