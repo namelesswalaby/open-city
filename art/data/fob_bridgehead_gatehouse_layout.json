@@ -1,0 +1,15 @@
+{"size": [768, 768], "pieces": [
+{"name": "rim", "rect": [672, 328, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "steel", "rect": [672, 376, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "slate", "rect": [672, 424, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "gold", "rect": [432, 432, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "light", "rect": [520, 432, 67, 26], "wrap": false, "metres": [0.52, 0.2]},
+{"name": "base", "rect": [8, 216, 376, 90], "wrap": false, "metres": [4.7, 1.12]},
+{"name": "header", "rect": [8, 328, 647, 84], "wrap": false, "metres": [6.6, 0.86]},
+{"name": "ribbed", "rect": [520, 8, 193, 166], "wrap": false, "metres": [4.2, 3.6]},
+{"name": "roof", "rect": [8, 8, 266, 190], "wrap": false, "metres": [7, 5]},
+{"name": "far windows", "rect": [296, 8, 206, 176], "wrap": false, "metres": [4.2, 3.6]},
+{"name": "floor", "rect": [520, 192, 174, 116], "wrap": false, "metres": [6, 4]},
+{"name": "desk", "rect": [8, 432, 290, 66], "wrap": false, "metres": [3.45, 0.78]},
+{"name": "screen", "rect": [320, 432, 94, 58], "wrap": false, "metres": [0.58, 0.36]}
+]}

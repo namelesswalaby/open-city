@@ -1,0 +1,44 @@
+{
+  "bytes": 23160,
+  "triangles_drawn": 60,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 120,
+  "images": [
+    {
+      "size": [
+        192,
+        192
+      ],
+      "png_bytes": 318,
+      "video_memory_rgba8_kb": 192,
+      "video_memory_bc1_kb": 24
+    },
+    {
+      "size": [
+        192,
+        192
+      ],
+      "png_bytes": 15961,
+      "video_memory_rgba8_kb": 192,
+      "video_memory_bc1_kb": 24
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_bridgehead_gatehouse_far",
+  "file": "mods/base/models/fob_bridgehead_gatehouse_far.glb",
+  "blender": "5.3.0",
+  "notes": "Inspection desk W-04. Level entrance at x=2.1. Three open sight lines across the lanes."
+}

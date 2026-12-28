@@ -1,0 +1,11 @@
+{"size": [512, 512], "pieces": [
+{"name": "rim", "rect": [432, 56, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "steel", "rect": [432, 8, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "slate", "rect": [344, 8, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "gold", "rect": [344, 56, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "header", "rect": [8, 408, 478, 50], "wrap": false, "metres": [4.6, 0.48]},
+{"name": "reader", "rect": [64, 8, 33, 375], "wrap": false, "metres": [0.4, 4.52]},
+{"name": "pillar", "rect": [8, 8, 34, 384], "wrap": false, "metres": [0.4, 4.52]},
+{"name": "stop", "rect": [120, 8, 93, 93], "wrap": false, "metres": [0.38, 0.38]},
+{"name": "go", "rect": [232, 8, 93, 93], "wrap": false, "metres": [0.38, 0.38]}
+]}

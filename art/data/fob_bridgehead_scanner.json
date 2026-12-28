@@ -1,0 +1,44 @@
+{
+  "bytes": 81892,
+  "triangles_drawn": 182,
+  "surfaces_drawn": 1,
+  "triangles_solid": 168,
+  "vertices_drawn": 364,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 669,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 54131,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_bridgehead_scanner",
+  "file": "mods/base/models/fob_bridgehead_scanner.glb",
+  "blender": "5.3.0",
+  "notes": "One-lane reader. Shielded red and green lenses above two inward-facing sensor banks."
+}

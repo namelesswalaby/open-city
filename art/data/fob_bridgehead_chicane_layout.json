@@ -1,0 +1,9 @@
+{"size": [512, 512], "pieces": [
+{"name": "rim", "rect": [376, 176, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "steel", "rect": [376, 224, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "slate", "rect": [376, 272, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "gold", "rect": [376, 320, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "face", "rect": [8, 8, 456, 152], "wrap": false, "metres": [3, 1]},
+{"name": "top", "rect": [8, 336, 348, 97], "wrap": false, "metres": [3, 0.84]},
+{"name": "end", "rect": [8, 176, 137, 137], "wrap": false, "metres": [1, 1]}
+]}

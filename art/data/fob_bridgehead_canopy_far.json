@@ -1,0 +1,44 @@
+{
+  "bytes": 16352,
+  "triangles_drawn": 52,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 104,
+  "images": [
+    {
+      "size": [
+        192,
+        128
+      ],
+      "png_bytes": 199,
+      "video_memory_rgba8_kb": 128,
+      "video_memory_bc1_kb": 16
+    },
+    {
+      "size": [
+        192,
+        128
+      ],
+      "png_bytes": 9966,
+      "video_memory_rgba8_kb": 128,
+      "video_memory_bc1_kb": 16
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_bridgehead_canopy_far",
+  "file": "mods/base/models/fob_bridgehead_canopy_far.glb",
+  "blender": "5.3.0",
+  "notes": "Twin inspection bays. Four outboard shoes leave 7.1 m between them."
+}

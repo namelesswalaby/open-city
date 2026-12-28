@@ -1,0 +1,11 @@
+{"size": [768, 512], "pieces": [
+{"name": "rim", "rect": [8, 400, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "steel", "rect": [96, 400, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "slate", "rect": [184, 400, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "gold", "rect": [272, 400, 70, 26], "wrap": false, "metres": [0.8, 0.3]},
+{"name": "light", "rect": [360, 400, 67, 26], "wrap": false, "metres": [0.52, 0.2]},
+{"name": "apron", "rect": [56, 336, 624, 47], "wrap": false, "metres": [8, 0.6]},
+{"name": "deck", "rect": [56, 8, 248, 310], "wrap": false, "metres": [8, 10]},
+{"name": "column", "rect": [8, 8, 27, 366], "wrap": false, "metres": [0.32, 4.36]},
+{"name": "shoe", "rect": [320, 8, 102, 84], "wrap": false, "metres": [0.78, 0.64]}
+]}

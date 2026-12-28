@@ -1,0 +1,44 @@
+{
+  "bytes": 11588,
+  "triangles_drawn": 60,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 120,
+  "images": [
+    {
+      "size": [
+        128,
+        96
+      ],
+      "png_bytes": 156,
+      "video_memory_rgba8_kb": 64,
+      "video_memory_bc1_kb": 8
+    },
+    {
+      "size": [
+        128,
+        96
+      ],
+      "png_bytes": 4534,
+      "video_memory_rgba8_kb": 64,
+      "video_memory_bc1_kb": 8
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_bridgehead_arm_far",
+  "file": "mods/base/models/fob_bridgehead_arm_far.glb",
+  "blender": "5.3.0",
+  "notes": "Closed boom. Post center X=-1.95, hinge X=-1.75 at Y=0.95. Both states use a 4.05 m arm."
+}

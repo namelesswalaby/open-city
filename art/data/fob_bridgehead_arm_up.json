@@ -1,0 +1,44 @@
+{
+  "bytes": 49596,
+  "triangles_drawn": 80,
+  "surfaces_drawn": 1,
+  "triangles_solid": 96,
+  "vertices_drawn": 160,
+  "images": [
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 264,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    },
+    {
+      "size": [
+        512,
+        384
+      ],
+      "png_bytes": 34965,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "fob_bridgehead_arm_up",
+  "file": "mods/base/models/fob_bridgehead_arm_up.glb",
+  "blender": "5.3.0",
+  "notes": "Raised boom. Place 1.95 m left along local X from the closed model origin to hold the post still."
+}
