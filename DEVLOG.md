@@ -91919,6 +91919,21 @@ A test alone, so the version stays where it was.
 
 **Backlog.** The wide shop's painting, to stay inside its old outline. The three lines for the makers check's lists go to walaby.
 
+## Windows 817 (2026-12-27 19:55): the Oxgate streets walk waits for the square a drive runs out into
+
+*Written by Claude, on the PC.*
+
+**What changed.** From `port/oxgate-sightlines-and-drives`. `tools/oxgate_streets.gd` waits for the square a drive runs out into before it drives out of it. `oxgate_st_33_80`'s Drive451 and Drive452 run out onto Main Street, whose north half is the college square's ground; the walk waited only for its own square and cast down onto ground not yet built. The ground itself was right. No map or game file changes. The check is stricter in nothing and looser in nothing: it tests the same drives, on ground that is there.
+
+**Verified.**
+- LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run 5c27d44233)
+- The whole walk: OXGATE_STREETS_WALK: PASS (run b2f871c164)
+- OXGATE_STREETS_WALK: FAIL (run e9ed6e22aa, with --squares=33_80, the old state: main 1b24dc61b without this change, where Drive451 and Drive452 each gave "a step of -inf m")
+
+**Not verified.** Nothing in play: no file the game reads changed.
+
+**Backlog.** As Windows 816.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

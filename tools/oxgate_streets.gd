@@ -1,7 +1,8 @@
 extends "res://tools/oxgate_east.gd"
 ## Check: Oxgate's streets of homes (tools/make_oxgate_streets.py) in the real game, square by square as the city builds them:
 ##   S1 a person's capsule goes in at every front door, DEEP m, over floor with no step above STEP;
-##   S2 every drive: a car's box goes from the drive out on to the road with nothing in its way, no step above KERB;
+##   S2 every drive: a car's box goes from the drive out on to the road with nothing in its way, no step above KERB
+##     (the square it drives out into is waited for first: its ground is part of the way);
 ##   S3 people's own paths along the sidewalks: a person's capsule is swept from each point to the next, both taken from the
 ##      ground itself, a few metres at a time so that it follows the land;
 ##   S4 every painted house has its night mask, near and far;
@@ -94,6 +95,12 @@ func run() -> void:
 			drives += 1
 			var from := mid + Vector3(w[1], 0, w[2])
 			var out := (mid + Vector3(w[3], 0, w[4]) - from).normalized()
+			var far := from + out * 4.8                # (a drive runs out into the road, which may be the next square's ground)
+			var next := Vector2i(roundi(far.x / 100.0), roundi(far.z / 100.0))
+			if next != k:
+				await _wait_for(city, next)
+				if not city.is_loaded(next):
+					bad.append("S2 %s: the square it drives into was not built" % w[0])
 			if "wall" in broke and not made:
 				made = true
 				_block(Transform3D(Basis.looking_at(out), main.ground(from + out * 2.0) + Vector3.UP))
