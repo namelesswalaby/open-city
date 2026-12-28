@@ -1,0 +1,13 @@
+{"size": [1024, 384], "pieces": [
+{"name": "navy paint", "rect": [1000, 56, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Encyclopedias sign", "rect": [112, 8, 764, 112], "wrap": false, "metres": [7.35, 1.08]},
+{"name": "iron paint", "rect": [1000, 104, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [1000, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "plum paint", "rect": [1000, 80, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Typewriters sign", "rect": [8, 264, 667, 89], "wrap": false, "metres": [6.415, 0.86]},
+{"name": "red paint", "rect": [1000, 32, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Book Repair sign", "rect": [112, 136, 667, 112], "wrap": false, "metres": [6.415, 1.08]},
+{"name": "side window", "rect": [896, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window, blind down", "rect": [800, 160, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window, blind half down", "rect": [8, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]}
+]}

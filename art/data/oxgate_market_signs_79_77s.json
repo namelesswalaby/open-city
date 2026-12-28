@@ -1,0 +1,44 @@
+{
+  "bytes": 190404,
+  "triangles_drawn": 450,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 900,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 34759,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 115131,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_market_signs_79_77s",
+  "file": "mods/base/models/oxgate_market_signs_79_77s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Elm Street, First to Second, 77s: the names over its shops, west to east: First & Elm Cleaners, Ham Radio Exchange, Quilts & Batting, Globes & Maps, Spectacle Frames, Popcorn, Elm Street Drums. Painted: art/lib/oc_painter_signs.py."
+}
