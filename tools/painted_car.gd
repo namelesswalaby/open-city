@@ -9,7 +9,7 @@ extends Node
 ##      the mask, its body colour, roof colour and bare white the right ones; each corner of the shell tallied by
 ##      the colour it takes (body, roof, bare; set, not drawn: headless draws no pixels)
 ##   P2 surfaces: the painted car 24, the old saloon 49
-##   P3 every other car's figure: no material of theirs draws by the mask (counted)
+##   P3 outside the saloon: only the wagon paint draws by the mask
 ##   P4 on the painted car: the doors open, glass breaks, a panel dents, a door comes off, the lamps
 ##      have their cones, the paint goes glossy in the wet (CarLights holds its material)
 ##   P5 a wreck: the two-tone car's body, roof and bare trim all go to soot (the white roof too)
@@ -66,7 +66,7 @@ func run(m: Node) -> void:
 	var n_old := _surfaces(old)
 	_check("P2 surfaces drawn: painted %d (24 wanted), old saloon %d (49 wanted)" % [n_painted, n_old], n_painted == 24 and n_old == 49)
 
-	# P3: every other car's figure keeps its materials
+	# P3: the wagon uses the mask and every other figure keeps its materials
 	_others()
 
 	# P4: what a car does, on the red one
@@ -129,7 +129,7 @@ func _surfaces(car: Node) -> int:
 	return n
 
 
-## P3: every car figure in the game, built as a car builds it: none draws by the mask.
+## P3: outside the saloon, require the wagon paint mask and reject every other masked role.
 func _others() -> void:
 	const Figure := preload("res://core/figure.gd")
 	var seen := {}
@@ -152,7 +152,7 @@ func _others() -> void:
 			if m is ShaderMaterial and m.shader.code.contains("COLOR.a > 0.75"):
 				masked.append("%s:%s" % [d["figure"], role])
 		f.free()
-	_check("P3 every other car figure: %d figures, %d materials, %d by the mask %s" % [figures, mats, masked.size(), masked], figures > 5 and masked.is_empty())
+	_check("P3 outside the saloon, expected only base:wagon:paint: %d figures, %d materials, %d by the mask %s" % [figures, mats, masked.size(), masked], figures > 5 and Mods.defs.get("base:wagon", {}).get("figure") == "base:wagon" and masked == ["base:wagon:paint"])
 
 
 ## P4: doors, glass, dents, a door off, lamps and wet paint on the painted car.

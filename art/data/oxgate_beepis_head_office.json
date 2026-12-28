@@ -1,10 +1,10 @@
 {
   "model": "oxgate_beepis_head_office",
   "file": "mods/base/models/oxgate_beepis_head_office.glb",
-  "bytes": 266764,
-  "blender": "5.3.0",
-  "built": "2026-12-23",
-  "build_seconds": 0.1,
+  "bytes": 266800,
+  "blender": "5.3.1",
+  "built": "2026-12-27",
+  "build_seconds": 0.19,
   "triangles": 4664,
   "size_m": [
     41.95,

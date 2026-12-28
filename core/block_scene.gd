@@ -119,6 +119,8 @@ static func merge(blocks: Dictionary) -> Dictionary:
 			continue
 		var files: Array = Array(DirAccess.get_files_at(dir))
 		files.sort()
+		# Keep just the previous scene through the next load so shared models can be reused.
+		var previous: Array = []
 		for f: String in files:
 			if f.get_extension() != "tscn":
 				continue
@@ -126,9 +128,10 @@ static func merge(blocks: Dictionary) -> Dictionary:
 			if not missing.is_empty() and not told:
 				told = true
 				print("IMPORT NEEDED: %s is assembled from models Godot has not imported yet (%s). Open the project in the editor once, or run  godot --headless --path . --import  and start again. Until then that block is missing its buildings and Godot's own errors follow." % [dir.path_join(f), ", ".join(missing)])
-			var block := read(dir.path_join(f))
+			var block := _read(dir.path_join(f), previous)
 			if not block.is_empty():
 				out["%s:%s" % [m["id"], f.get_basename()]] = block
+		previous.clear()
 	return out
 
 
@@ -152,7 +155,12 @@ static func _not_imported(path: String) -> Array:
 
 ## One block scene as a description. Empty if it cannot be read.
 static func read(path: String) -> Dictionary:
+	return _read(path, [])
+
+
+static func _read(path: String, previous: Array) -> Dictionary:
 	var packed := load(path) as PackedScene
+	previous.clear()
 	if packed == null:
 		push_warning("BlockScene: could not read %s" % path)
 		return {}
@@ -170,6 +178,7 @@ static func read(path: String) -> Dictionary:
 	if top.has_meta("lamps_out"): block["lamps_out"] = top.get_meta("lamps_out")      # item 839
 	_gather(top, top, Transform3D.IDENTITY, block)
 	top.free()
+	previous.append(packed)
 	return block
 
 

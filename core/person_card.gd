@@ -210,14 +210,36 @@ func _physics_process(delta: float) -> void:
 		_range_at = now
 	_state.text = "LOCKED" if pinned != null else "FOLLOWING"
 	_panel.show()
-	_place(_panel)
+	# The offer and home prompts finish choosing their labels later in this physics step.
+	_place.call_deferred(_panel)
 
 
 func _place(panel: PanelContainer) -> void:
 	panel.reset_size()
 	var room := size - panel.size - Vector2.ONE * Ui.MARGIN
-	var at := size * 0.5 + OFFSET
-	panel.position = at.min(room).max(Vector2.ZERO)
+	var at := (size * 0.5 + OFFSET).min(room).max(Vector2.ZERO)
+	if panel == _panel and panel.visible:
+		# Keep the full label, its outline and a HUD margin. All these layers share the HUD canvas.
+		var prompts := Rect2()
+		for source in [main.offers, main.homes, main.home_bed, main.home_chest, main.home_berth, main.home_hull, main.sluice, main.wardrobe]:
+			var label: Label = source._prompt if source != null else null
+			if label != null and label.is_visible_in_tree() and not label.text.is_empty():
+				var box := label.get_global_rect().grow(label.get_theme_constant("outline_size") + Ui.MARGIN)
+				prompts = prompts.merge(box) if prompts.has_area() else box
+		if prompts.intersects(Rect2(at, panel.size)):
+			var mini: Control = main.map_view.mini
+			var map_box := mini.get_global_rect().grow(Ui.MARGIN) if mini.is_visible_in_tree() else Rect2()
+			var limit := room.y
+			if main.bottom.is_visible_in_tree() and main.bottom.size.y > 0:
+				limit = minf(limit, main.bottom.global_position.y - Ui.MARGIN - panel.size.y)
+			# Move up within the existing column. On short canvases try beside the prompt instead.
+			var above := Vector2(at.x, minf(limit, prompts.position.y - panel.size.y))
+			var beside := Vector2(prompts.end.x, minf(at.y, limit))
+			for pos: Vector2 in [above, beside]:
+				if pos.x >= at.x and pos.x >= size.x * 0.5 + OFFSET.x and pos.x <= room.x and pos.y >= Ui.MARGIN and not map_box.intersects(Rect2(pos, panel.size)):
+					at = pos
+					break
+	panel.position = at
 
 
 func _put_away() -> void:

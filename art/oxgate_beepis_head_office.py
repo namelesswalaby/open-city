@@ -67,6 +67,9 @@ def build():
     oc.reset()
     shiny = ("glass", "glass_case", "bronze", "gold_statue", "terracotta")
     m = {role: oc.mat(role, c, rough=0.30 if role in shiny else 0.90) for role, c in COLOURS.items()}
+    case = m["glass_case"]
+    case.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value = 0.22
+    case.diffuse_color = (*case.diffuse_color[:3], 0.22)
     b = Build("oxgate_beepis_head_office")
     b.first = m["brick"]
 
