@@ -38,7 +38,7 @@ DEVLOG_ONLY_SHARE = 0.5
 
 
 def git(d, *a, check=True):
-    r = subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(["git", *(["--git-dir=" + d] if d.endswith(".git") else ["-C", d]), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if check and r.returncode:
         raise RuntimeError("git %s: %s" % (" ".join(a), r.stderr.strip()))
     return r

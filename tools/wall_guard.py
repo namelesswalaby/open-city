@@ -24,7 +24,7 @@ SLOTS = {"scott": 1, "sulu": 1, "uhura": 1, "codex": 3}    # Codex's three are w
 
 
 def git(d, *a):
-    return subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return subprocess.run(["git", *(["--git-dir=" + d] if d.endswith(".git") else ["-C", d]), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def post(d):
