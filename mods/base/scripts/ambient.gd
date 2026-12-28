@@ -191,6 +191,7 @@ var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "
 ## `--bus-break=gap` (item 818): a bus ignores the traffic car in front, both the room to it and its look at it (tools/bus.gd --bus-lead, the sweep's `busside`, must FAIL)
 var bus_gap_break := OS.get_cmdline_user_args().has("--bus-break=gap")
 var turnin_break := OS.get_cmdline_user_args().has("--traffic-break=turnin")      # tests only (tools/bus.gd --bus-turn, item 830): a car at a give-way line turning into the road traffic is coming along takes no more room than one crossing it
+var jf_why := ""                # what the last _junction_free that said no was waiting for (a diagnostic, item 774, run 11)
 var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car; "faceoff" lets a ring's leaver stand for the car held at its arm's entering line; "limit" lets the line's patience send a car on with a leaver in its mouth; "abreast" lets two cars level on a ring both lead (no tie, the old overlap floor, the follower only held to the leader's pace)
 
 
@@ -1375,7 +1376,10 @@ func _drive(main: Node, delta: float) -> void:
 			ring_at = me_rel.angle()
 			ring_spin = 1.0 if me_rel.cross(Vector2(dir.x, dir.z)) >= 0.0 else -1.0
 		for o in cars:
-			if ring_mid != Vector2.INF and not is_same(o, c) and is_instance_valid(o["node"]) and o["back"] <= 0.0:
+			# A car backing up is still the car ahead: before run 11 both searches skipped it, and at the south ring a
+			# follower had no leader for 1.6 s while the car 23 to 4.5 m ahead backed towards it at up to 6.6 m/s
+			# (item 774, run 11, pictures/item774/run9_south4_t74-134.csv, car 46 behind 35). --rbt-break=backlead skips it again.
+			if ring_mid != Vector2.INF and not is_same(o, c) and is_instance_valid(o["node"]) and (o["back"] <= 0.0 or not rbt_break.has("backlead")):
 				var o_rel := Vector2(o["node"].global_position.x, o["node"].global_position.z) - ring_mid
 				if absf(o_rel.length() - float(ring["r"])) < 4.0:
 					var arc: float = wrapf((o_rel.angle() - ring_at) * ring_spin, -PI, PI) * float(ring["r"])
@@ -1414,7 +1418,7 @@ func _drive(main: Node, delta: float) -> void:
 						leader = o
 						lead_ring = true
 					continue
-			if is_same(o, c) or o["a"] != c["a"] or o["b"] != c["b"] or o["lane"] != c["lane"] or not is_instance_valid(o["node"]) or o["back"] > 0.0:
+			if is_same(o, c) or o["a"] != c["a"] or o["b"] != c["b"] or o["lane"] != c["lane"] or not is_instance_valid(o["node"]) or (o["back"] > 0.0 and rbt_break.has("backlead")):
 				continue
 			var gap_to: float = ((o["node"].global_position - from) * Vector3(1, 0, 1)).dot(dir) - done - c["half"] - float(o["half"])
 			# The car it yielded to on the ring, still level with it out on the arm, stays its leader until it is clear
@@ -1539,7 +1543,15 @@ func _drive(main: Node, delta: float) -> void:
 		if absf(angle) >= 0.3:
 			want = minf(want, corner)
 		if room < INF:                    # no faster than leaves room to stop 2.5 m behind the car ahead
-			want = minf(want, leader["node"].linear_velocity.length() + sqrt(2.0 * SLOWING * maxf(0.0, room - 2.5)))
+			var lead_v: float = leader["node"].linear_velocity.length()
+			var room_left: float = room
+			if float(leader["back"]) > 0.0 and not rbt_break.has("backlead"):
+				# Backing towards this one (item 774, run 11): it is no pace to keep up with, and the room is what is left
+				# once it has backed the rest of its time at the speed it backs at now.
+				var lead_back: float = maxf(0.0, -leader["node"].linear_velocity.dot(leader["node"].global_basis.z))     # (a car faces +Z: _ghost_step)
+				room_left = room - lead_back * float(leader["back"])
+				lead_v = 0.0
+			want = minf(want, lead_v + sqrt(2.0 * SLOWING * maxf(0.0, room_left - 2.5)))
 			if room < 0.0 and lead_ring and not rbt_break.has("abreast"):
 				# Overlapping the car ahead on a ring (drawn level with it): drop back, not just keep its pace, or the
 				# overlap lasts the whole way round (item 774, run 8).
@@ -1706,12 +1718,15 @@ func _drive(main: Node, delta: float) -> void:
 				if first:
 					c["first_for"] = float(c.get("first_for", 0.0)) + dt
 				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes, c["a"], c.get("next"))
+				if first and not turn:
+					c["jf_why"] = jf_why      # (why it is held: tools/roundabout_traffic.gd prints it when a car at a ring's place goes anyway, item 774, run 11)
 				# The line's patience never lets a car on from a ring's arm while one leaving by that arm is still in
 				# the mouth: at north's place 8 it let the waiting car go into the leaver, nose to nose (item 774, run 5).
 				var mouth: bool = not turn and not rbt_break.has("limit") and _mouth_busy(j, v, city, sizes, c["a"])
 				if (turn and c["held"] >= c["pause"]) or (not mouth and float(c.get("first_for", 0.0)) > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT)):
 					if not turn:
 						stats["went_anyway"] += 1
+						stats["went_anyway_last"] = [v, j, float(c["held"]), float(c.get("first_for", 0.0)), mouth, str(c.get("jf_why", "")), Engine.get_physics_frames()]
 					if kind == "give_way":
 						stats["gave_way"] += 1
 						if c["stood"]:
@@ -1786,6 +1801,20 @@ func _drive(main: Node, delta: float) -> void:
 			v.in_steer = steer
 			v.in_throttle = -1.0
 			v.in_brake = 0.0
+			# A driver backing up looks in the mirror: a traffic car close behind it, and it stops backing (item 774,
+			# run 11: a car backed at full throttle for its whole time, up to 12 m/s, into the car that had stopped for it).
+			if not rbt_break.has("backlead"):
+				var fwd_b := Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized()
+				var back_v: float = maxf(0.0, -v.linear_velocity.dot(v.global_basis.z))
+				for o in cars:
+					if is_same(o, c) or not is_instance_valid(o["node"]):
+						continue
+					var rel_b := Vector2(o["node"].global_position.x - v.global_position.x, o["node"].global_position.z - v.global_position.z)
+					var along_b: float = rel_b.dot(fwd_b)
+					if along_b < 0.0 and absf(rel_b.cross(fwd_b)) < 2.5 and -along_b - c["half"] - float(o["half"]) < 1.5 + back_v * back_v / (2.0 * SLOWING):
+						v.in_throttle = 0.0
+						v.in_brake = 1.0
+						break
 			continue
 		# (Item 786: a reverse just ended, cut or run out, the car still rolling back is braked to a stand
 		# before the dodge drives on: rolling on at 2.7 m/s with no throttle took it 1.75 m off the asphalt.)
@@ -2394,18 +2423,22 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 	# At a ring's place, a car coming on from a two-way arm gives way to one leaving by that arm until the
 	# leaver is past its line (RING_LEAVE_CLEAR beyond it): a long vehicle turning off swings across the
 	# mouth, and the car let on met it head on there and both stood (item 774's third pass, RT4 and RT2).
+	jf_why = ""
 	if _mouth_busy(j, me, city, sizes, from_arm):
+		jf_why = "mouth"
 		return false
 	if _crossing.has(j):
 		var other: Dictionary = _crossing[j]
 		var node = other["node"]
 		if is_instance_valid(node) and node != me and other["in"] == j and not node.wrecked and node.driver_id == 0 \
 				and _off(node, mid) < sizes.x + 6.0:
+			jf_why = "crossing %s" % str(node.get_meta("kind", node.name))
 			return false
 		_crossing.erase(j)
 	for other in all_cars:
 		if other != me and is_instance_valid(other) and other.linear_velocity.length() > 0.5 \
 				and _off(other, mid) < bx:
+			jf_why = "moving in the box %s %.1f m/s" % [str(other.get_meta("kind", other.name)), other.linear_velocity.length()]
 			return false
 	for o in cars:                        # traffic coming in along a road with no line: it will not stop
 		var node = o["node"]
@@ -2421,6 +2454,7 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 		if into != null and not turnin_break and o.get("next") == into and o["a"] != into:
 			near += maxf(0.0, pace - CORNER) * GAP
 		if off < near:
+			jf_why = "coming %s %.1f m/s %.1f m off, its q_by %s" % [str(node.get_meta("kind", node.name)), pace, off, "me" if is_same(o.get("q_by"), me) else ("none" if o.get("q_by") == null else "other")]
 			return false
 	# At a ring's place, ring traffic coming round to it, measured along the arc (item 774, run 10): a ring's stretch
 	# is 7 m, so the rule above saw only the car on the last stretch before the place, and at south a Kestrel two
@@ -2444,6 +2478,7 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 				var spin: float = signf(wrapf((city.corner_flat(o["b"]) - rmid).angle() - (city.corner_flat(o["a"]) - rmid).angle(), -PI, PI))
 				var behind: float = wrapf((at_j - rel.angle()) * spin, -PI, PI) * float(rg["r"])     # (arc metres it has to go to reach this place)
 				if behind > 0.0 and behind < bx + node.linear_velocity.length() * GAP:
+					jf_why = "arc %s %.1f m/s %.1f m back, its q_by %s" % [str(node.get_meta("kind", node.name)), node.linear_velocity.length(), behind, "me" if is_same(o.get("q_by"), me) else ("none" if o.get("q_by") == null else "other")]
 					return false
 	for other in all_cars:                # a car somebody is driving, heading this way
 		if other == me or not is_instance_valid(other) or other.get("autopilot") == true:
@@ -2451,6 +2486,7 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 		var going: Vector3 = other.linear_velocity * Vector3(1, 0, 1)
 		var to: Vector3 = (mid - other.global_position) * Vector3(1, 0, 1)
 		if going.length() > 3.0 and to.length() < bx + going.length() * GAP and going.dot(to) > 0.9 * going.length() * to.length():
+			jf_why = "a driven car"
 			return false
 	return true
 

@@ -101,6 +101,7 @@ var trace: FileAccess = null    # --rbt-trace=<file.csv>: every traffic car at 1
 var trace_ids: Dictionary = {}  # node instance id -> the trace's own id (1, 2, ... in the order first seen: stable for the run)
 var trace_tick := 0
 var trace_rows := 0
+var _wa_seen := -1              # the physics frame of the last "went anyway" printed
 const TRACE_HEADER := "t_s,tick,id,x_m,z_m,speed_mps,yaw_rad,place,lead_id,q_by_id,held,hp,order"
 const TRACE_EVERY := 0.1
 
@@ -162,6 +163,15 @@ func _run() -> void:
 	Rules.set_value("base:traffic", 16)
 	if OS.get_cmdline_user_args().has("--rbt-abreast"):
 		await _abreast()
+		return
+	if OS.get_cmdline_user_args().has("--rbt-rt5self"):
+		# RT5's labels on made-up cars alone (item 774, run 11), without the 180 s run they are checked in every time.
+		var rt5_got := _rt5_selftest()
+		print("RBTRAFFIC RT5 labels: %s" % ("PASS" if rt5_got == "" else "FAIL, " + rt5_got))
+		get_tree().quit(0 if rt5_got == "" else 2)
+		return
+	if OS.get_cmdline_user_args().has("--rbt-reverse"):
+		await _reverse()
 		return
 	var moves: Array = MOVES.get(name, _moves_allowed())
 	print("RBTRAFFIC through movements to see: %s" % [moves])
@@ -280,7 +290,9 @@ func _rt5_label(mk: String, recs: Dictionary, now: float) -> Array:
 		var s: Dictionary = recs[id]
 		if s["entered"] < 0.0 or "%d>%d" % [s["in"], s["exit"]] != mk:
 			continue
-		if s["gone"] and s["left"] < 0.0 and float(s.get("gone_at", now)) - s["entered"] > EXIT_IN:
+		if s["left"] >= 0.0 and not brk.has("leftlost"):
+			failed += 1     # (it left by another exit: a wrong exit stays blocked when the car is taken out later, item 774, run 11; --rbt-break=leftlost puts run 10's order back)
+		elif s["gone"] and s["left"] < 0.0 and float(s.get("gone_at", now)) - s["entered"] > EXIT_IN:
 			failed += 1     # (its whole EXIT_IN on the ring without leaving by it, then taken out of the traffic: ambient's stuck rule)
 		elif s["gone"]:
 			lost += 1
@@ -301,7 +313,8 @@ func _rt5_selftest() -> String:
 	var rec := func(entered: float, left: float, gone: bool, ex: int) -> Dictionary:
 		return {"entered": entered, "left": left, "gone": gone, "in": 0, "exit": ex}
 	var cases := [["pending", {1: rec.call(179.0, -1.0, false, 3)}], ["blocked", {1: rec.call(100.0, -1.0, false, 3)}],
-		["blocked", {1: rec.call(100.0, 130.0, false, 3), 2: rec.call(179.0, -1.0, false, 3)}], ["lost", {1: rec.call(50.0, -1.0, true, 3).merged({"gone_at": 80.0})}],["blocked", {1: rec.call(50.0, -1.0, true, 3).merged({"gone_at": 120.0})}]]
+		["blocked", {1: rec.call(100.0, 130.0, false, 3), 2: rec.call(179.0, -1.0, false, 3)}], ["lost", {1: rec.call(50.0, -1.0, true, 3).merged({"gone_at": 80.0})}],["blocked", {1: rec.call(50.0, -1.0, true, 3).merged({"gone_at": 120.0})}],
+		["blocked", {1: rec.call(100.0, 130.0, true, 3).merged({"gone_at": 150.0})}]]     # (a wrong exit at 130 s, taken out at 150 s: still blocked, item 774, run 11)
 	for k: Array in cases:
 		var got: String = _rt5_label("0>3", k[1], 180.0)[0]
 		if got != k[0]:
@@ -394,6 +407,13 @@ func _on_ring(c: Dictionary) -> bool:
 
 
 func _watch(dt: float) -> void:
+	# A car at one of this ring's places that went without its turn (its line's patience ran out): what held it
+	# (item 774, run 11: south's entrants held 25 to 26 s after run 10's merge gate). A diagnostic line.
+	var wa = ambient.stats.get("went_anyway_last")
+	if wa is Array and int(wa[6]) != _wa_seen:
+		_wa_seen = int(wa[6])
+		if is_instance_valid(wa[0]) and index_of.has(wa[1]):
+			print("RBTRAFFIC went anyway %.1f s: a %s at place %d, held %.1f s (%.1f s first), mouth %s, held for: %s" % [clock, wa[0].def_id, index_of[wa[1]], wa[2], wa[3], wa[4], wa[5]])
 	for h: Dictionary in holds:
 		var hv = h["car"]
 		if is_instance_valid(hv) and clock < float(h["until"]):
@@ -1033,3 +1053,129 @@ func _clear_others(keep: Array) -> void:
 		if is_instance_valid(u) and not keep.has(u) and (Vector2(u.global_position.x, u.global_position.z) - ring["c"]).length() < ABREAST_CLEAR:
 			ambient.cars.erase(o)
 			u.queue_free()
+
+
+## A car backing up with another closing on it from behind, in the one lane of the ring (item 774, run 11): in run
+## 9's south trace (pictures/item774/run9_south4_t74-134.csv) car 46 had no leader for 1.6 s while car 35, 23 to
+## 4.5 m of arc ahead, backed towards it at up to 6.6 m/s: both of ambient's leader searches skipped a car with
+## "back" left. Staged: the leader standing REVERSE_GAP m of bumper room ahead with REVERSE_BACK s of backing up
+## to do, the follower coming at ABREAST_SPEED; in both orders in ambient's cars. Each case: the follower has the
+## backing car as its leader on every step it backs while it is within REVERSE_SEE m, slows under REVERSE_SLOW m/s,
+## the bumpers never close under REVERSE_TOUCH m, neither loses health, and both leave by the exits they chose.
+## Ends "RBTRAFFIC reverse: PASS", "FAIL" or "UNKNOWN" (no two cars, or one lost), exit 0, 2 or 3.
+## --rbt-break=backlead (ambient skipping a backing car, as before run 11) must FAIL.
+const REVERSE_CASES := [["as it was", false], ["order reversed", true]]
+const REVERSE_GAP := 12.0
+const REVERSE_BACK := 2.4
+const REVERSE_SEE := 25.0
+const REVERSE_SLOW := 2.0
+const REVERSE_TOUCH := 0.3
+const REVERSE_FOR := 40.0
+
+func _reverse() -> void:
+	var bad: Array = []
+	var unknown: Array = []
+	var mid: Vector2 = ring["c"]
+	var r0: float = ring["r"]
+	var j: Vector2i = way["keys"][0]
+	var n: Vector2i = ambient._ring_on(city, ring, j)
+	var aj: float = (city.corner_flat(j) - mid).angle()
+	var sgn: float = signf(wrapf((city.corner_flat(n) - mid).angle() - aj, -PI, PI))
+	for cs: Array in REVERSE_CASES:
+		var two: Array = []
+		var t_wait := clock
+		while clock - t_wait < 120.0:
+			two = ambient.cars.filter(func(o): return is_instance_valid(o["node"]) and not o.has("bus") and not o["node"].wrecked and o["node"].driver_id == 0)
+			two.sort_custom(func(x, y): return x["node"].get_instance_id() < y["node"].get_instance_id())
+			if two.size() >= 2:
+				break
+			await get_tree().physics_frame
+			clock += get_physics_process_delta_time()
+			_hold_me()
+		if two.size() < 2:
+			unknown.append("%s: no two cars to stage" % cs[0])
+			continue
+		two = two.slice(0, 2)
+		var keep: Array = [two[0]["node"], two[1]["node"]]     # 0 the backing leader, 1 the follower
+		_clear_others(keep)
+		var halves: float = float(two[0].get("half", 2.0)) + float(two[1].get("half", 2.0))
+		for i in 2:
+			var cd: Dictionary = two[i]
+			var u: Node3D = cd["node"]
+			var arc: float = 3.0 + (REVERSE_GAP + halves if i == 0 else 0.0)
+			var ang: float = aj + sgn * arc / r0
+			var flat: Vector2 = mid + Vector2(cos(ang), sin(ang)) * r0
+			var tang: Vector2 = Vector2(-sin(ang), cos(ang)) * sgn
+			var ride: float = u.global_position.y - city.height(u.global_position.x, u.global_position.z)
+			u.global_transform = Transform3D(Basis.looking_at(-Vector3(tang.x, 0.0, tang.y), Vector3.UP), Vector3(flat.x, city.height(flat.x, flat.y) + clampf(ride, 0.0, 1.5), flat.y))
+			u.linear_velocity = Vector3.ZERO if i == 0 else Vector3(tang.x, 0.0, tang.y) * ABREAST_SPEED
+			u.angular_velocity = Vector3.ZERO
+			var setf := {"a": j, "b": n, "rb_ring": -1, "came": Vector2i(-99999, -99999), "back": REVERSE_BACK if i == 0 else 0.0, "dodge": 0.0, "still": 0.0, "wait": 0.0, "idle": 0.0,
+					"line": "", "round": null, "over": false, "held": 0.0, "lane": 0, "from": city.corner_pos(j), "lead": null, "lead_ring": false, "q_by": null, "seen_at": -1}
+			for f in setf:
+				cd[f] = setf[f]
+			cd["next"] = ambient._next_for(city, cd)
+		var ia: int = ambient.cars.find(two[0])
+		var ib: int = ambient.cars.find(two[1])
+		if bool(cs[1]) != (ia > ib):
+			ambient.cars[ia] = two[1]
+			ambient.cars[ib] = two[0]
+		var exits: Array = [two[0].get("rb_exit", []), two[1].get("rb_exit", [])]
+		var hp: Array = [float(keep[0].health), float(keep[1].health)]
+		print("RBTRAFFIC reverse %s: a %s backing %.1f s from %.1f m of bumper room ahead of a %s at %.0f m/s, at place %d; exits chosen %s and %s" % [cs[0], keep[0].def_id, REVERSE_BACK, REVERSE_GAP, keep[1].def_id, ABREAST_SPEED, index_of[j], exits[0], exits[1]])
+		var t0 := clock
+		var backing_steps := 0
+		var led_steps := 0
+		var slowest := INF
+		var closest := INF
+		var fastest_back := 0.0
+		var left: Array = [false, false]
+		var left_ok: Array = [false, false]
+		var lost := ""
+		while clock - t0 < REVERSE_FOR:
+			await get_tree().physics_frame
+			clock += get_physics_process_delta_time()
+			_hold_me()
+			_clear_others(keep)
+			if not is_instance_valid(keep[0]) or not is_instance_valid(keep[1]) or not ambient.cars.has(two[0]) or not ambient.cars.has(two[1]):
+				lost = "a car of the pair left ambient's cars at %.1f s" % (clock - t0)
+				break
+			var gap := _bumpers(two[0], two[1])
+			if not left[0] and not left[1]:
+				closest = minf(closest, gap)
+			if float(two[0]["back"]) > 0.0 and gap < REVERSE_SEE:
+				backing_steps += 1
+				fastest_back = maxf(fastest_back, -keep[0].linear_velocity.dot(keep[0].global_basis.z))
+				if two[1].get("lead") == keep[0]:
+					led_steps += 1
+			if clock - t0 < REVERSE_BACK + 1.0:
+				slowest = minf(slowest, keep[1].linear_velocity.length())
+			for i in 2:
+				if float(keep[i].health) < hp[i] - 0.01:
+					bad.append("%s: the %s lost %.0f health at %.1f s" % [cs[0], keep[i].def_id, hp[i] - float(keep[i].health), clock - t0])
+					hp[i] = float(keep[i].health)
+				if not left[i] and not _on_ring(two[i]):
+					left[i] = true
+					left_ok[i] = not exits[i].is_empty() and two[i]["a"] == exits[i][0] and two[i]["b"] == exits[i][1]
+			if left[0] and left[1]:
+				break
+		print("RBTRAFFIC reverse %s: the leader backed at up to %.1f m/s; the follower had it as its leader %d of %d steps; slowest %.1f m/s; bumpers closest %.2f m; left by the chosen exit %s; %s" % [cs[0], fastest_back, led_steps, backing_steps, slowest, closest, left_ok, lost if lost != "" else "the pair kept"])
+		if lost != "":
+			unknown.append("%s: %s" % [cs[0], lost])
+			continue
+		if backing_steps == 0 or fastest_back < 0.5:
+			unknown.append("%s: the leader never backed" % cs[0])
+			continue
+		if led_steps < backing_steps:
+			bad.append("%s: no leader on %d of %d steps the car ahead backed" % [cs[0], backing_steps - led_steps, backing_steps])
+		if slowest > REVERSE_SLOW:
+			bad.append("%s: the follower never slowed under %.1f m/s (slowest %.1f)" % [cs[0], REVERSE_SLOW, slowest])
+		if closest < REVERSE_TOUCH:
+			bad.append("%s: the bumpers closed to %.2f m" % [cs[0], closest])
+		for i in 2:
+			if not left_ok[i]:
+				bad.append("%s: the %s did not leave by its chosen exit %s (left %s, at %s>%s)" % [cs[0], keep[i].def_id, exits[i], left[i], two[i]["a"], two[i]["b"]])
+	print("RBTRAFFIC reverse: %d faults %s; %d unknown %s" % [bad.size(), bad.slice(0, 6), unknown.size(), unknown])
+	var verdict := "FAIL" if not bad.is_empty() else ("UNKNOWN" if not unknown.is_empty() else "PASS")
+	print("RBTRAFFIC reverse: %s" % verdict)
+	get_tree().quit(2 if verdict == "FAIL" else (3 if verdict == "UNKNOWN" else 0))
