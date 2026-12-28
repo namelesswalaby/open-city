@@ -557,3 +557,5 @@ backlog. Things a newcomer will meet early:
 - Some test scripts are PowerShell and default to one machine's Godot path (on the Mac:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
+- `tools/fire_turns.gd` (scene `tools/fire_turns.tscn`, alone and with a guest): only so many officers fire at one player at once; `--turns-break=off` and `--turns-break=keep` must FAIL. Saved work, not yet run.
+- `tools/shot_reach.gd` (scene `tools/shot_reach.tscn`): how long one shooter alone takes to bring a player down. Saved work, not yet run.
