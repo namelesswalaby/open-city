@@ -1,0 +1,17 @@
+{"size": [512, 512], "pieces": [
+{"name": "side from nose to tail", "rect": [4, 156, 488, 88], "wrap": false, "metres": [4.5, 0.8]},
+{"name": "bonnet and roof", "rect": [4, 4, 200, 144], "wrap": false, "metres": [2, 1.3]},
+{"name": "all terrain tread", "rect": [100, 252, 72, 56], "wrap": false, "metres": [1, 1]},
+{"name": "pressed wheel", "rect": [212, 4, 120, 120], "wrap": false, "metres": [1, 1]},
+{"name": "broken stencil 27", "rect": [4, 252, 88, 64], "wrap": false, "metres": [1, 1]},
+{"name": "trim", "rect": [372, 252, 56, 48], "wrap": false, "metres": [1, 1]},
+{"name": "steel", "rect": [436, 252, 56, 48], "wrap": false, "metres": [1, 1]},
+{"name": "amber", "rect": [180, 308, 56, 48], "wrap": false, "metres": [1, 1]},
+{"name": "seat", "rect": [244, 308, 56, 48], "wrap": false, "metres": [1, 1]},
+{"name": "enamel", "rect": [308, 308, 56, 48], "wrap": false, "metres": [1, 1]},
+{"name": "roof", "rect": [372, 308, 56, 48], "wrap": false, "metres": [1, 1]},
+{"name": "stencil", "rect": [436, 308, 56, 48], "wrap": false, "metres": [1, 1]},
+{"name": "glass", "rect": [100, 316, 56, 48], "wrap": false, "metres": [1, 1]},
+{"name": "lens", "rect": [180, 252, 88, 48], "wrap": false, "metres": [1, 1]},
+{"name": "stop", "rect": [276, 252, 88, 48], "wrap": false, "metres": [1, 1]}
+]}
