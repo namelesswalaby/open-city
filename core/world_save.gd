@@ -88,6 +88,7 @@ var _secret := PackedByteArray()
 var _dirty := false
 var _last_write := -1000.0
 var _begun := false
+var _leaving := false
 var wait_for_identity := false      # maps can choose a first-visit start at world_opened
 
 
@@ -264,7 +265,7 @@ func _send_mark(mark: PackedByteArray) -> void:
 
 
 func _process(_delta: float) -> void:
-	if keep and _begun and multiplayer.is_server():
+	if keep and _begun and not _leaving and multiplayer.is_server():
 		var now := Time.get_ticks_msec() / 1000.0
 		if (_dirty and now - _last_write >= EVERY) or now - _last_write >= TICK:
 			save()
@@ -285,8 +286,18 @@ func finish_for_title() -> bool:
 
 
 func _exit_tree() -> void:
-	if keep and _begun:                   # (always: the hour and the trains have moved on since the last write)
+	if keep and _begun and not _leaving:  # (ordinary quit: the hour and the trains have moved since the last write)
 		save()
+
+
+## Flush the live host's state before resetting Rules and Net. A failed write leaves the
+## previous file in place. The departing scene must never retry with the reset state.
+func save_before_leave() -> void:
+	if _leaving or not keep or not _begun or not multiplayer.is_server():
+		return
+	_leaving = true
+	if not save():
+		push_warning("Could not save world.json before leaving for the title screen.")
 
 
 ## Write the file now: to a second name, then renamed over the first.

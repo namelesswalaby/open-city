@@ -1,0 +1,437 @@
+diff --git a/core/main.gd b/core/main.gd
+index 01b775ff7..5f2b8809f 100644
+--- a/core/main.gd
++++ b/core/main.gd
+@@ -2376,8 +2376,17 @@ func in_use_by_other(e: Node, who: int) -> bool:
+ 		if (v is int) and v != 0 and v != who:
+ 			return true
+ 	var r = e.get("riders")
+-	if r is Array and r.any(func(x): return int(x) != 0 and int(x) != who):
+-		return true
++	if r is Array or r is PackedInt32Array:
++		for rider in r:
++			if int(rider) != 0 and int(rider) != who:
++				return true
++	if seats != null and e is Prop:
++		var prefix := "p:%s:" % e.name
++		for seat: String in seats.taken:
++			if seat.begins_with(prefix):
++				var sitter := Seats.peer_in(seats.taken[seat])
++				if sitter > 0 and sitter != who:
++					return true
+ 	var by := int(e.get_meta("spawned_by", 0))
+ 	return by != 0 and by != who and players.get_node_or_null(str(by)) != null
+ 
+@@ -3835,6 +3844,7 @@ func _host_gone() -> void:
+ func leave_to_title(note: String = "") -> void:
+ 	if car_sound:
+ 		car_sound.hush()
++	world_save.save_before_leave()
+ 	Net.reset()
+ 	Rules.reset()
+ 	Modes.reset()
+@@ -5682,13 +5692,20 @@ func request_unweld(entity_name: String) -> void:
+ func request_undo() -> void:
+ 	if not multiplayer.is_server():
+ 		return
+-	var mine: Array = spawned_by.get(Net.sender(), [])
++	var who := Net.sender()
++	var mine: Array = spawned_by.get(who, [])
+ 	while not mine.is_empty():
+-		var node = mine.pop_back()
+-		if is_instance_valid(node) and not node.is_queued_for_deletion():
+-			Hooks.emit("entity_removed", {"entity": node, "by": Net.sender(), "undo": true})
+-			node.queue_free()
++		var node = mine.back()
++		if not is_instance_valid(node) or node.is_queued_for_deletion():
++			mine.pop_back()
++			continue
++		if in_use_by_other(node, who):
++			tell.rpc_id(who, "Someone else is using the last object you spawned.")
+ 			return
++		mine.pop_back()
++		Hooks.emit("entity_removed", {"entity": node, "by": who, "undo": true})
++		node.queue_free()
++		return
+ 
+ 
+ ## The host tells one player something, in one short line at the top of their screen. `line` may name keys
+diff --git a/core/world_save.gd b/core/world_save.gd
+index 2ee13eb9b..042762e51 100644
+--- a/core/world_save.gd
++++ b/core/world_save.gd
+@@ -85,6 +85,7 @@ var _secret := PackedByteArray()
+ var _dirty := false
+ var _last_write := -1000.0
+ var _begun := false
++var _leaving := false
+ var wait_for_identity := false      # maps can choose a first-visit start at world_opened
+ 
+ 
+@@ -212,17 +213,27 @@ func _send_mark(mark: PackedByteArray) -> void:
+ 
+ 
+ func _process(_delta: float) -> void:
+-	if keep and _begun and multiplayer.is_server():
++	if keep and _begun and not _leaving and multiplayer.is_server():
+ 		var now := Time.get_ticks_msec() / 1000.0
+ 		if (_dirty and now - _last_write >= EVERY) or now - _last_write >= TICK:
+ 			save()
+ 
+ 
+ func _exit_tree() -> void:
+-	if keep and _begun:                   # (always: the hour and the trains have moved on since the last write)
++	if keep and _begun and not _leaving:  # (ordinary quit: the hour and the trains have moved since the last write)
+ 		save()
+ 
+ 
++## Flush the live host's state before resetting Rules and Net. A failed write leaves the
++## previous file in place. The departing scene must never retry with the reset state.
++func save_before_leave() -> void:
++	if _leaving or not keep or not _begun or not multiplayer.is_server():
++		return
++	_leaving = true
++	if not save():
++		push_warning("Could not save world.json before leaving for the title screen.")
++
++
+ ## Write the file now: to a second name, then renamed over the first.
+ func save() -> bool:
+ 	_dirty = false
+diff --git a/tools/title.gd b/tools/title.gd
+index 975ffcf8e..00ef51eab 100644
+--- a/tools/title.gd
++++ b/tools/title.gd
+@@ -9,12 +9,17 @@ extends Node
+ ##     -- --title=solo --port=N   single player: the title's first button, with the port already
+ ##                             taken (Host fails, Single player starts), then back and Host
+ ##                             (runs headless too)
++##     -- --host --title=kept --map=base:region --world-folder=SCRATCH
++##                             leave twice and check the hour, train delays and broken shop locks
++##                             use --solo in place of --host to start the first session offline
+ ## Needs a window (but solo). Ends with TITLE: PASS or FAIL.
+ 
+ var mode := ""
+ var failed := 0
+ var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
+-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
++const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11,
++	"kept": 5, "kept-write-fail": 6, "kept-guest": 2}
++const HoursKeeper := preload("res://core/hours_keeper.gd")
+ 
+ 
+ func run(m: String) -> void:
+@@ -33,6 +38,10 @@ func run(m: String) -> void:
+ 		await _host_then_leave()
+ 	elif mode == "solo":
+ 		await _solo()
++	elif mode == "kept-guest":
++		await _kept_guest()
++	elif mode in ["kept", "kept-write-fail"]:
++		await _kept_exit(mode == "kept-write-fail")
+ 	elif mode == "hosted":
+ 		var main: Node = get_tree().current_scene
+ 		await _wait(3.0)
+@@ -306,6 +315,100 @@ func _solo() -> void:
+ 		"back at the title single player is over (%s), and Host a game hosts on the network again (%s)" % [not back_solo, multiplayer.multiplayer_peer.get_class()])
+ 
+ 
++func _kept_exit(fail_write: bool) -> void:
++	var main: Node = get_tree().current_scene
++	while not main.in_game or main.local_player() == null:
++		await get_tree().physics_frame
++	var path: String = main.world_save.folder + "world.json"
++	main.clock_on(30.0)
++	var hk: Node = main.hours_keeper
++	var lock_key := ""
++	for key: Vector2i in main.city.cells:
++		var cell: Dictionary = main.city.cells[key]
++		var block_id := str(cell.get("block_id", ""))
++		if not hk.places.has(block_id):
++			continue
++		for b: Dictionary in cell["block"].get("buildings", []):
++			if hk.trade_of(block_id, b) == "shop":
++				var p: Array = b.get("pos", [0, 0, 0])
++				var cs: float = main.city.cell_size
++				hk._stand([Vector3(key.x * cs + float(p[0]), 0.0, key.y * cs + float(p[2]))])
++				break
++		for door: String in hk.doors:
++			if hk.doors[door]["trade"] == "shop":
++				lock_key = door
++				break
++		if lock_key != "":
++			break
++	var lines: Array = main.trains.circuits.keys()
++	lines.sort()
++	if lock_key == "" or lines.is_empty():
++		_say(false, "the fixture needs a shop and a train line")
++		return
++	hk.break_lock(lock_key, 1)
++	main.trains.set_late(lines[0], 0, 12.5)
++	var expected := _kept_state()
++	_say(expected[0] == 19.0 and not expected[1].is_empty() and expected[2].has(lock_key),
++		"live before leaving: %s" % JSON.stringify(expected))
++	main.options_panel.find_child("Leave", true, false).pressed.emit()
++	await _wait(2.0)
++	var file := _kept_file(path)
++	_say(file == expected, "first exit file: %s" % JSON.stringify(file))
++	var fresh: Node = get_tree().current_scene
++	fresh._host()
++	while not fresh.in_game or fresh.local_player() == null:
++		await get_tree().physics_frame
++	await _wait(0.6)
++	var reloaded := _kept_state()
++	_say(reloaded == expected, "reloaded: %s" % JSON.stringify(reloaded))
++	Rules.set_value("base:time_of_day", 20.0)
++	var tmp := path + ".new"
++	var attempts := []
++	var previous := FileAccess.get_file_as_string(path)
++	if fail_write:
++		_say(DirAccess.make_dir_absolute(tmp) == OK, "blocked the temporary save path")
++		fresh.world_save.saving.connect(func(d): attempts.append(d.get("clock", {}).get("hour")))
++	else:
++		expected = _kept_state()
++	fresh.options_panel.find_child("Leave", true, false).pressed.emit()
++	await _wait(2.0)
++	file = _kept_file(path)
++	if fail_write:
++		_say(attempts == [20.0] and FileAccess.get_file_as_string(path) == previous,
++			"failed write attempted once with live state %s, prior file preserved: %s" % [str(attempts), JSON.stringify(file)])
++		DirAccess.remove_absolute(tmp)
++	else:
++		_say(file == expected, "second exit file: %s" % JSON.stringify(file))
++	_say(not get_tree().current_scene.in_game, "left to the title twice")
++
++
++func _kept_guest() -> void:
++	var main: Node = get_tree().current_scene
++	while not main.in_game or main.local_player() == null:
++		await get_tree().physics_frame
++	_say(not multiplayer.is_server(), "joined as a guest")
++	var folder := "user://worlds/audit-exit-guest/"
++	main.world_save.folder = folder
++	main.options_panel.find_child("Leave", true, false).pressed.emit()
++	await _wait(2.0)
++	_say(not get_tree().current_scene.in_game and not FileAccess.file_exists(folder + "world.json"),
++		"the guest returned to title without writing a world")
++
++
++func _kept_state() -> Array:
++	return [snappedf(float(Rules.get_value("base:time_of_day", 0)), 0.001),
++		Net.shared.get("trains", {}).duplicate(true), Net.shared.get(HoursKeeper.BROKEN, {}).duplicate()]
++
++
++func _kept_file(path: String) -> Array:
++	if not FileAccess.file_exists(path):
++		return []
++	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
++	if not d is Dictionary:
++		return []
++	return [d.get("clock", {}).get("hour"), d.get("trains", {}).get("late"), d.get("hours_broken")]
++
++
+ func _host_then_leave() -> void:
+ 	var main: Node = get_tree().current_scene
+ 	main._host()
+diff --git a/tools/troll.gd b/tools/troll.gd
+index c062dd131..44131cc4a 100644
+--- a/tools/troll.gd
++++ b/tools/troll.gd
+@@ -45,6 +45,7 @@ const STALL_MS := 500.0
+ const ATTACKS := ["spawn", "teleport", "remove", "weld", "grab", "board", "drive", "fire", "homes", "misc", "look", "mark", "report", "types", "body"]
+ const CRATE := "base:crate"
+ const CAR := "base:sedan"
++const Seats := preload("res://core/seats.gd")
+ 
+ var main: Node
+ var failed := 0
+@@ -59,6 +60,7 @@ var _last_us := 0
+ var _stall_in := ""
+ var _teleported := 0
+ var _body_bad := 0
++var _undo_mode := ""
+ 
+ 
+ func _process(_delta: float) -> void:
+@@ -80,6 +82,16 @@ func _physics_process(_delta: float) -> void:
+ 
+ func run(m: Node) -> void:
+ 	main = m
++	for arg in OS.get_cmdline_user_args():
++		if arg.begins_with("--troll-undo="):
++			_undo_mode = arg.get_slice("=", 1)
++	if _undo_mode != "":
++		if multiplayer.is_server():
++			await _undo_host()
++		else:
++			_ended = true
++			await _guest()
++		return
+ 	if not multiplayer.is_server():
+ 		await _guest()
+ 		return
+@@ -417,6 +429,11 @@ func _guest() -> void:
+ @rpc("authority", "call_remote", "reliable")
+ func guest_step(step: String) -> void:
+ 	_names = Net.shared.get("troll_things", {})
++	if _undo_mode != "":
++		var observation := await _undo_guest_step(step)
++		print("UNDO guest %s: %s" % [step, observation])
++		guest_says.rpc_id(1, step, observation)
++		return
+ 	var r: Dictionary = {}
+ 	match step:
+ 		"ready":
+@@ -431,6 +448,152 @@ func guest_step(step: String) -> void:
+ 	guest_says.rpc_id(1, step, r)
+ 
+ 
++## The same two copies, using ordinary boarding, holding and Undo. Start each with
++## --troll --troll-undo=all (or driver, passenger, held, bench or disconnect).
++func _undo_host() -> void:
++	get_tree().create_timer(270.0).timeout.connect(get_tree().quit.bind(2))
++	while not main.in_game or main.local_player() == null:
++		await get_tree().physics_frame
++	for rule in ["base:police", "base:traffic", "base:pedestrians"]:
++		Rules.set_value(rule, 0)
++	for i in 480:
++		for p in main.players.get_children():
++			if p.peer_id != 1:
++				guest = p.peer_id
++		if guest != 0:
++			break
++		await _wait(0.25)
++	_check(guest != 0, "Undo owner is host 1, guest is %d" % guest)
++	if guest != 0:
++		var cases: Array = ["driver", "passenger", "held", "bench", "disconnect"] if _undo_mode == "all" else [_undo_mode]
++		for which: String in cases:
++			if not await _undo_case(which):
++				break
++	_ended = true
++	print("UNDO: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
++	get_tree().quit(1 if failed else 0)
++
++
++func _undo_case(which: String) -> bool:
++	var property: String = {"held": "holder", "bench": "sitter", "driver": "driver"}.get(which, "passenger")
++	var release: String = {"holder": "drop", "sitter": "stand", "driver": "exit", "passenger": "unseat"}[property]
++	var id: String = {"held": CRATE, "bench": "base:bench"}.get(which, CAR)
++	var at: Vector3 = main.local_player().global_position
++	var older := _undo_spawn(CRATE, at + Vector3(5, 0, 0))
++	var target := _undo_spawn(id, at + Vector3(0, 0, 7))
++	var stale := _undo_spawn(CRATE, at + Vector3(-5, 0, 0))
++	if older == null or target == null or stale == null:
++		_check(false, "%s fixture created all three objects" % which)
++		return false
++	stale.queue_free()
++	var mine: Array = main.spawned_by[1]
++	var other: Node3D = main.players.get_node(str(guest))
++	var name_at := {"undo_target": str(target.name), "undo_older": str(older.name)}
++	Net.share("troll_things", name_at)
++	await _wait(0.6)
++	var beside: Vector3 = target.global_position + Vector3(1.6, 0.35, 0.0)
++	if which == "bench":
++		var place = main.seats.place("p:%s:0" % target.name)
++		if place is Transform3D:
++			beside = _on_ground(place.origin - place.basis.z * 0.7) + Vector3.UP * 0.2
++	other.teleport.rpc_id(guest, beside)
++	await _wait(0.6)
++	var boarded := await _ask("undo-" + property, 12.0)
++	var has_other: bool = boarded.get(property, 0) == guest and _undo_occupant(target, property) == guest
++	_check(has_other and int(target.get_meta("spawned_by")) == 1,
++		"%s fixture: host owns %s, guest uses it, both report %s" % [which, name_at["undo_target"], boarded])
++	if not has_other:
++		return false
++	main.request_undo()
++	await _wait(0.4)
++	var view := await _ask("undo-observe", 12.0)
++	var blocked: bool = is_instance_valid(target) and not target.is_queued_for_deletion() and mine == [older, target] \
++		and view.get(property, 0) == guest and view.get("older", false)
++	_check(blocked, "%s Undo blocked with occupied target and older entry still in order: %s, guest sees %s" % [which, mine, view])
++	if not blocked:
++		return false
++	if which == "disconnect":
++		await _ask("undo-disconnect", 12.0)
++		for i in 80:
++			if not main.players.has_node(str(guest)):
++				break
++			await _wait(0.1)
++	else:
++		await _ask("undo-" + release, 12.0)
++	var free := _undo_occupant(target, property) == 0
++	main.request_undo()
++	await _wait(0.3)
++	var removed := not is_instance_valid(target) and mine == [older]
++	if which != "disconnect":
++		view = await _ask("undo-observe", 12.0)
++		removed = removed and not view.is_empty() and not view.get("exists", true) and view.get("older", false)
++	_check(free and removed, "%s release: object is free and only its entry was undone" % which)
++	main.request_undo()
++	await _wait(0.2)
++	_check(mine.is_empty() and not is_instance_valid(older), "%s ordinary Undo removes the remaining empty object" % which)
++	return free and removed
++
++
++func _undo_spawn(id: String, at: Vector3) -> Node3D:
++	var before: int = main.spawned_by.get(1, []).size()
++	main.request_spawn(id, Transform3D(Basis(), _on_ground(at) + Vector3.UP * 0.8))
++	var after: Array = main.spawned_by.get(1, [])
++	return after.back() if after.size() > before else null
++
++
++func _undo_occupant(node: Node, property: String) -> int:
++	if property == "sitter":
++		return Seats.sitter("p:%s:0" % node.name)
++	if property == "passenger":
++		for id: int in node.get("riders"):
++			if id != 0:
++				return id
++		return 0
++	return int(node.get("driver_id" if property == "driver" else property))
++
++
++func _undo_guest_step(step: String) -> Dictionary:
++	var target := _thing("undo_target")
++	if step == "undo-disconnect":
++		get_tree().create_timer(0.5).timeout.connect(get_tree().quit.bind(0))
++		return {"leaving": true}
++	if target != null:
++		match step:
++			"undo-driver":
++				main.local_player().pending_vehicle = target
++				target.request_enter.rpc_id(1)
++			"undo-passenger":
++				target.request_ride.rpc_id(1, 0)
++			"undo-holder":
++				target.grab_begin.rpc_id(1)
++			"undo-sitter":
++				var local: Node = main.local_player()
++				for i in 8:
++					if local.can_sit():
++						break
++					await _wait(0.15)
++				local.sit("p:%s:0" % target.name)
++			"undo-exit":
++				target.request_exit.rpc_id(1)
++			"undo-unseat":
++				target.request_leave_seat.rpc_id(1)
++			"undo-drop":
++				target.grab_end.rpc_id(1, false)
++			"undo-stand":
++				main.local_player().unseat()
++	await _wait(0.6)
++	target = _thing("undo_target")
++	var seen := {"exists": target != null, "older": _thing("undo_older") != null}
++	if target != null:
++		if target.get("riders") is PackedInt32Array:
++			seen["driver"] = _undo_occupant(target, "driver")
++			seen["passenger"] = _undo_occupant(target, "passenger")
++		else:
++			seen["holder"] = _undo_occupant(target, "holder")
++			seen["sitter"] = _undo_occupant(target, "sitter")
++	return seen
++
++
+ func _missing() -> String:
+ 	for k in _names:
+ 		if _thing(k) == null:
