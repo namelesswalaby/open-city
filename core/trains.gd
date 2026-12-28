@@ -105,6 +105,7 @@ var meet_stats := {"struck": 0, "killed": 0, "knocked": 0, "thrown": 0, "ploughs
 	"door_holds": 0, "door_moved": 0, "apart_holds": 0, "longest_hold": 0.0,
 	"looks_near": 0, "looks_far": 0, "looks_far_skipped": 0}
 var _struck: Dictionary = {}        # body instance id -> the clock when a train last struck it (one blow a pass)
+var lake_trace := OS.get_cmdline_user_args().has("--lakeline-trace")     # opt-in telemetry (tools/lake_line.gd; off unless asked): one LAKETRACE strike line the moment a train strikes a player (_trace_strike), before the harm is dealt
 
 # --- the clock ---
 var clock_off := 0.0                # a guest: the host's clock less this machine's
@@ -779,7 +780,7 @@ func _meet(line: String, n: int, at: Dictionary) -> bool:
 		if _is_heavy(body, form):
 			heavy = heavy or float(f[1]) <= float(form.get("stop_short", 6.0))
 		elif float(f[1]) <= v * float(form.get("strike_lead", 0.1)) + 0.8:
-			_strike(body, f[2], f[3], f[4], v, form, line, t)
+			_strike(body, f[2], f[3], f[4], v, form, line, t, n, at, float(f[1]))
 	if heavy:
 		meet_stats["ploughs"] += 1
 		return _stop(line, n, "plough", t, dir)
@@ -1030,7 +1031,9 @@ func _is_person(body: Node) -> bool:
 	return body.get("peer_id") != null and body is CharacterBody3D or body.is_in_group("npcs")
 
 
-func _strike(body: Node3D, front: Vector3, fwd: Vector3, right: Vector3, v: float, form: Dictionary, line: String, t: float) -> void:
+## `n`, `at` and `ahead_m` (the train's number, its state this step and how far ahead of its front the body was
+## found) are for --lakeline-trace only; core/freight.gd leaves them out.
+func _strike(body: Node3D, front: Vector3, fwd: Vector3, right: Vector3, v: float, form: Dictionary, line: String, t: float, n: int = -1, at: Dictionary = {}, ahead_m: float = -1.0) -> void:
 	var id := body.get_instance_id()
 	if t - float(_struck.get(id, -INF)) < 2.0:
 		return
@@ -1045,6 +1048,8 @@ func _strike(body: Node3D, front: Vector3, fwd: Vector3, right: Vector3, v: floa
 		if body.has_method("off_train"):
 			body.off_train()           # (item 209: a rider stranded on the rails, its car gone, is loose again)
 		var killing := v >= float(form.get("kills_at", 8.0))
+		if lake_trace and body.get("peer_id") != null and body is CharacterBody3D:
+			_trace_strike(body, front, fwd, right, v, form, line, t, n, at, ahead_m, killing)
 		var throw := away * minf(v * (1.0 if killing else 0.6), float(form.get("throw_cap", 30.0)))
 		var info := {"at": body.global_position + Vector3.UP * 1.0, "dir": fwd, "from": front, "floors": true, "train": line}
 		if killing:
@@ -1067,6 +1072,65 @@ func _strike(body: Node3D, front: Vector3, fwd: Vector3, right: Vector3, v: floa
 		if combat != null and rb.has_method("hurt"):
 			combat.damage(rb, v * float(form.get("crash_harm", 6.0)), 0, {"at": front, "crash": true, "train": line})
 		meet_stats["thrown"] += 1
+
+
+## Opt-in (--lakeline-trace; tools/lake_line.gd), host: one LAKETRACE line for a train's strike on a player, printed
+## just before the harm. It says which train (line, number, leg), how fast it and the player went, where the player
+## stood, where the train's front was on the track, the shape the sweep found them with, and how far across the
+## track they stood, so a strike can be told apart as inside the car's sweep or outside it:
+##   lat_front  the player's feet across from the front's point, in the run's right (what _strike's `right` reads)
+##   lat_piece  the same across the track's own centre line where the player stands (they differ on a bend)
+##   sweep_half half the sweep box's width (the car's width and 0.4 m), r the player's capsule radius
+##   overlap    sweep_half + r - |lat_piece|: above 0 the capsule lies in the box across the track, below 0 it
+##              stands clear of it (so a strike with a negative overlap came from somewhere else)
+##   side_gap   |lat_piece| - car_width/2 - r: the clear metres between the capsule and the car's side
+##   other_lat  across from the other leg's track at the same place (the other way's trains)
+## Nothing is changed here: it only reads.
+func _trace_strike(body: Node3D, front: Vector3, fwd: Vector3, right: Vector3, v: float, form: Dictionary, line: String, t: float, n: int, at: Dictionary, ahead_m: float, killing: bool) -> void:
+	var c: Dictionary = circuits.get(line, {})
+	var pos := body.global_position
+	var who := "peer %s aboard '%s'" % [str(body.get("peer_id")), str(body.get("aboard"))]
+	if c.is_empty() or at.is_empty() or not c.has("car"):
+		print("LAKETRACE strike %s train %d at clock %.2f: %s at %s (no circuit or no train state to measure by)" % [line, n, t, who, str(pos.snapped(Vector3.ONE * 0.01))])
+		return
+	var car: Dictionary = c["car"]
+	var leg := str(at.get("leg", ""))
+	var other := "back" if leg == "out" else "out"
+	var signed_v := float(at.get("v", 0.0))
+	var dir := signf(signed_v)
+	var front_x := float(at.get("x", 0.0)) + dir * float(c["h"])
+	var along := (pos - front).dot(fwd)
+	var lat_front := (pos - front).dot(right)
+	var radius := 0.35
+	var capsule_h := 1.8
+	var col = body.get("col")
+	if col is CollisionShape3D and (col as CollisionShape3D).shape is CapsuleShape3D:
+		radius = float(((col as CollisionShape3D).shape as CapsuleShape3D).radius)
+		capsule_h = float(((col as CollisionShape3D).shape as CapsuleShape3D).height)
+	# (the track's own centre line where the player stands, along the same run the sweep took)
+	var piece := 5.0
+	var x_at := front_x + dir * maxf(along, 0.0)
+	var mid_pt := track_point(line, leg, x_at)
+	var way := track_point(line, leg, x_at + dir * 0.5) - track_point(line, leg, x_at - dir * 0.5)
+	var right_here := right
+	if way.length() >= 0.01:
+		right_here = way.normalized().cross(Vector3.UP).normalized()
+	var lat_piece := (pos - mid_pt).dot(right_here)
+	var other_pt := track_point(line, other, x_at)
+	var other_lat := (pos - other_pt).dot(right_here)
+	var sweep_half := (float(car["width"]) + 0.4) / 2.0
+	var vel := (body as CharacterBody3D).velocity
+	var rail_y := mid_pt.y
+	print("LAKETRACE strike %s train %d leg %s at clock %.2f: %s; train v %.2f (signed %.2f, kills_at %.1f, %s), player v %.2f (along the run %.2f, across %.2f); player feet %s, capsule r %.2f h %.2f, on floor %s; front x %.2f (train x %.2f, station '%s', u %s, door %s), front point %s, run %s, right %s, track point under the player %s; hit shape box %.2f x %.2f x %.2f m (the car's width and 0.4 m, its height less 0.15, one 5 m piece of the sweep) at %.2f m up from the rail, found %.2f m ahead of the front (piece %d of the sweep's %.0f m; struck within %.2f m); player %.2f m along from the front; lateral: lat_front %.2f, lat_piece %.2f, sweep_half %.2f, r %.2f, overlap %.2f, side_gap %.2f, other_lat %.2f; vertical: feet %.2f m over the rail, capsule %.2f to %.2f against the box's %.2f to %.2f" % [
+		line, n, leg, t, who,
+		absf(signed_v), signed_v, float(form.get("kills_at", 8.0)), "killing" if killing else "knocking",
+		Vector2(vel.x, vel.z).length(), vel.dot(fwd), vel.dot(right), str(pos.snapped(Vector3.ONE * 0.01)), radius, capsule_h, str((body as CharacterBody3D).is_on_floor()),
+		front_x, float(at.get("x", 0.0)), str(at.get("station", "")), str(at.get("u", "none")), str(at.get("door", "none")),
+		str(front.snapped(Vector3.ONE * 0.01)), str(fwd.snapped(Vector3.ONE * 0.001)), str(right.snapped(Vector3.ONE * 0.001)), str(mid_pt.snapped(Vector3.ONE * 0.01)),
+		float(car["width"]) + 0.4, float(car["height"]) - 0.15, piece, 0.15 + (float(car["height"]) - 0.15) / 2.0, ahead_m,
+		int(maxf(ahead_m, 0.0) / piece), float(form.get("sweep", 10.0)), v * float(form.get("strike_lead", 0.1)) + 0.8,
+		along, lat_front, lat_piece, sweep_half, radius, sweep_half + radius - absf(lat_piece), absf(lat_piece) - float(car["width"]) / 2.0 - radius, other_lat,
+		pos.y - rail_y, pos.y - rail_y, pos.y - rail_y + capsule_h, 0.15, float(car["height"])])
 
 
 ## Held by something heavy: wait, shove, clear, go.

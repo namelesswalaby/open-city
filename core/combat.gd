@@ -421,18 +421,26 @@ func heal(peer: int, amount: float = INF) -> void:
 
 
 var _harm_off := OS.get_cmdline_user_args().has("--harm-break=off")     # made fault: god mode records nothing (tools/harm_ladder.gd must FAIL)
+var lake_trace := OS.get_cmdline_user_args().has("--lakeline-trace")     # opt-in telemetry for tools/lake_line.gd (off unless asked): a LAKETRACE line for every harm a player is asked to take (_lake_trace)
 func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
+	var asked := amount          # (what the caller asked for: the guard, the body and a fatal wound change `amount` below)
 	if _dead.has(peer) or not health.has(peer):
+		if lake_trace:
+			_lake_trace("ignored, dead or not in the game", peer, asked, 0.0, by, info)
 		return
 	if main.debug_menu != null and main.debug_menu.god.has(peer):     # god mode, a testers' helper behind the cheat (core/debug_menu.gd; item 294)
 		# ...and the harm recorder still counts the hit, off a shadow health (core/harm_recorder.gd,
 		# item 621), so a god-mode run says how fast the player would have died.
 		if main.get("harm_recorder") != null and not _harm_off:
 			main.harm_recorder.record(peer, amount, by, info)
+		if lake_trace:
+			_lake_trace("ignored, god mode", peer, asked, 0.0, by, info)
 		return
 	# The truce at home (player homes H4, core/home.gd): no harm from one player to another while
 	# either of them is inside a home that keeps it.
 	if by > 0 and by != peer and main.homes != null and main.homes.truce(by, peer):
+		if lake_trace:
+			_lake_trace("ignored, truce at home", peer, asked, 0.0, by, info)
 		return
 	# A hit that lands somewhere lands on a body part, as it does for pedestrians.
 	var p: Node = main.players.get_node_or_null(str(peer))
@@ -498,6 +506,8 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 			due["from"] += source[1] * took
 			due["weight"] += took
 	health[peer] = maxf(0.0, float(health[peer]) - amount)
+	if lake_trace:
+		_lake_trace("hurt", peer, asked, took, by, info)
 	if amount > 0.0 and not (info.has("bleeding") and bool(_regen_def().get("while_bleeding", false))) and not (info.has("drowning") and bool(_regen_def().get("while_drowning", false))):
 		_last_hurt[peer] = _now()      # harm puts off health coming back by the rule's "delay"
 	if amount > 0.0 and info.has("weapon") and not info.has("bleeding"):
@@ -528,6 +538,35 @@ func _hurt_player(peer: int, amount: float, by: int, info: Dictionary) -> void:
 		else:
 			Modes.announce("Player %d died" % peer)
 	_share()
+
+
+## Opt-in (--lakeline-trace; tools/lake_line.gd), host: say in one LAKETRACE line what a harm to a player really
+## was and where it came from. `asked` is what the caller passed, `took` the health that really went (0 for a
+## hit that was ignored: the stage says why), `info` the caller's details (its plain values are printed, the
+## rest by key only: "train=lake_line floors=true", "vehicle"), and the script stack, nearest call first,
+## names the callsite (a debug build keeps it; without one it says so). Changes nothing it reports on.
+func _lake_trace(stage: String, peer: int, asked: float, took: float, by: int, info: Dictionary) -> void:
+	var body: Node = main.players.get_node_or_null(str(peer)) if main != null and main.get("players") != null else null
+	var where := "?"
+	var aboard := ""
+	if body is Node3D:
+		where = str((body as Node3D).global_position.snapped(Vector3.ONE * 0.1))
+		aboard = str(body.get("aboard"))
+	var facts: Array = []
+	for key in info:
+		var v = info[key]
+		if v is bool or v is int or v is float or v is String:
+			facts.append("%s=%s" % [key, v])
+		else:
+			facts.append(str(key))
+	var frames: Array = []
+	for f: Dictionary in get_stack():
+		if str(f.get("function", "")) == "_lake_trace":
+			continue
+		frames.append("%s(%s:%d)" % [str(f.get("function", "?")), str(f.get("source", "?")).get_file(), int(f.get("line", 0))])
+	print("LAKETRACE damage %s: peer %d by %d asked %.1f took %.1f health %.1f at %s aboard '%s' info {%s} from %s" % [
+			stage, peer, by, asked, took, float(health.get(peer, -1.0)), where, aboard, ", ".join(facts),
+			" < ".join(frames.slice(0, 8)) if not frames.is_empty() else "(no stack: not a debug build)"])
 
 
 ## Host: what a hit does to a person's body (a player's or a pedestrian's figure), by what the
