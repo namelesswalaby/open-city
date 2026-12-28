@@ -687,6 +687,11 @@ Named here first, so that a ticket's branch need not touch this page (its files 
 - `fob-command-kit-1`: `check_fob_command.gd`, `check_fob_command.tscn`
 - `west-ox-slough-kit-1`: `check_west_ox_slough.gd`, `check_west_ox_slough.tscn`
 - `west-ox-bottoms-kit-1`: `check_west_ox_bottoms.gd`, `check_west_ox_bottoms.tscn`
+- `car-wagon-1`: `check_station_wagon.gd`, `check_station_wagon.tscn`
+- `car-hatchback-1`: `check_hatchback.gd`, `check_hatchback.tscn`
+- `borg-220-painted-1`: `check_borg_220_painted.gd`, `check_borg_220_painted.tscn`
+- `pickup-painted-1`: `check_pickup_painted.gd`, `check_pickup_painted.tscn`
+- `van-painted-1`: `check_van_painted.gd`, `check_van_painted.tscn`
 
 ## Tools and checks not yet described (item 825)
 
