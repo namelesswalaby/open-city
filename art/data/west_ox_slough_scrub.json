@@ -1,0 +1,35 @@
+{
+  "bytes": 78704,
+  "triangles_drawn": 113,
+  "surfaces_drawn": 1,
+  "triangles_solid": 38,
+  "vertices_drawn": 307,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 61430,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_slough_scrub",
+  "file": "mods/base/models/west_ox_slough_scrub.glb",
+  "blender": "5.3.0",
+  "notes": "Buttonbush clump. Pale round blooms above a thicket of flooded stems."
+}

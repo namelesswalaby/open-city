@@ -1,0 +1,35 @@
+{
+  "bytes": 52548,
+  "triangles_drawn": 116,
+  "surfaces_drawn": 1,
+  "triangles_solid": 80,
+  "vertices_drawn": 270,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 34114,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_slough_snag_b",
+  "file": "mods/base/models/west_ox_slough_snag_b.glb",
+  "blender": "5.3.0",
+  "notes": "Short storm-broken fork, heartwood exposed on the low side."
+}

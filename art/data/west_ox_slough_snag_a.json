@@ -1,0 +1,35 @@
+{
+  "bytes": 54788,
+  "triangles_drawn": 129,
+  "surfaces_drawn": 1,
+  "triangles_solid": 70,
+  "vertices_drawn": 309,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 35225,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_slough_snag_a",
+  "file": "mods/base/models/west_ox_slough_snag_a.glb",
+  "blender": "5.3.0",
+  "notes": "Tall bleached snag with a split lightning crown and splayed roots."
+}

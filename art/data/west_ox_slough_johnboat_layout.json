@@ -1,0 +1,6 @@
+{"size": [512, 512], "pieces": [
+{"name": "hull", "rect": [8, 176, 448, 88], "wrap": false, "metres": [4.2, 0.8]},
+{"name": "rim", "rect": [216, 280, 192, 32], "wrap": false, "metres": [1, 1]},
+{"name": "litter", "rect": [8, 8, 424, 152], "wrap": false, "metres": [4.2, 1.5]},
+{"name": "bench", "rect": [8, 280, 192, 48], "wrap": false, "metres": [1.2, 0.3]}
+]}

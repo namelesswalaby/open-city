@@ -1,0 +1,4 @@
+{"size": [128, 512], "pieces": [
+{"name": "cypress", "rect": [8, 8, 48, 480], "wrap": false, "metres": [0.4, 4]},
+{"name": "years", "rect": [72, 8, 48, 480], "wrap": false, "metres": [0.4, 4]}
+]}

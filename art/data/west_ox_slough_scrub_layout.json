@@ -1,0 +1,5 @@
+{"size": [512, 256], "pieces": [
+{"name": "bark", "rect": [8, 8, 144, 224], "wrap": false, "metres": [0.9, 1.4]},
+{"name": "cut", "rect": [400, 8, 64, 64], "wrap": false, "metres": [1, 1]},
+{"name": "buttons", "rect": [168, 8, 216, 216], "wrap": false, "metres": [1.5, 1.5]}
+]}

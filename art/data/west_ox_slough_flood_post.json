@@ -1,0 +1,35 @@
+{
+  "bytes": 45616,
+  "triangles_drawn": 12,
+  "surfaces_drawn": 1,
+  "triangles_solid": 12,
+  "vertices_drawn": 24,
+  "images": [
+    {
+      "size": [
+        128,
+        512
+      ],
+      "png_bytes": 41979,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_slough_flood_post",
+  "file": "mods/base/models/west_ox_slough_flood_post.glb",
+  "blender": "5.3.0",
+  "notes": "Cypress gauge with four hand-painted high water years and a red cap."
+}

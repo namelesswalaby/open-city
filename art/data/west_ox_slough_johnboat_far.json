@@ -1,0 +1,35 @@
+{
+  "bytes": 34336,
+  "triangles_drawn": 96,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 192,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 24502,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_slough_johnboat_far",
+  "file": "mods/base/models/west_ox_slough_johnboat_far.glb",
+  "blender": "5.3.0",
+  "notes": "Half-sunk, listing aluminum johnboat. Riveted strakes, split thwarts and wet leaf litter."
+}

@@ -1,0 +1,35 @@
+{
+  "bytes": 106076,
+  "triangles_drawn": 276,
+  "surfaces_drawn": 1,
+  "triangles_solid": 58,
+  "vertices_drawn": 606,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 74732,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_slough_lodge",
+  "file": "mods/base/models/west_ox_slough_lodge.glb",
+  "blender": "5.3.0",
+  "notes": "Mud-packed beaver lodge with crossed poles and a level walking surface."
+}

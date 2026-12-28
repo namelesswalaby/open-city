@@ -1,0 +1,35 @@
+{
+  "bytes": 81104,
+  "triangles_drawn": 283,
+  "surfaces_drawn": 1,
+  "triangles_solid": 114,
+  "vertices_drawn": 625,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 45675,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_slough_rope",
+  "file": "mods/base/models/west_ox_slough_rope.glb",
+  "blender": "5.3.0",
+  "notes": "Leaning bank tree with a nailed climbing step and a knotted swing rope."
+}
