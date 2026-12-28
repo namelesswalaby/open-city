@@ -91895,6 +91895,68 @@ A test alone, so the version stays where it was.
 
 **Backlog.** As Windows 812.
 
+## Windows 816 (2026-12-27 19:55): Oxgate's Motors and Gully's fronts are lit at 23:00, and the sightline check counts a painted sign's light
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1063.
+
+**What changed.** From `port/oxgate-sightlines-and-drives`. Oxgate Motors (strip pad 3w) has two lot lamps on posts at the ends of its bay lines. Gully's (strip pad 3e) has the spill of its lit sign on the ground: a light with no post (`core/blocks/lamp.gd`, `post = false`), so nothing of it shows by day; `core/square.gd` hangs it when the square is built. `tools/make_oxgate_crossroads.py` writes both. The sightline check counted only glass panes on a sign; a painted sign is lit by its night light picture, and the check counts that now. `--oxgate-sight-unlit` is its made fault. Where this met Windows 812 in `oxgate_strip_3w`, 812's painted showroom is kept and the lamps are added.
+
+**Verified.**
+- LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run 5c27d44233)
+- OXGATE_SIGHTLINES: PASS (run 325add3c0f)
+- OXGATE_SIGHTLINES: FAIL (run e3c104cb50, the old state: main 1b24dc61b, without this change)
+- OXGATE_SIGHTLINES: FAIL (run 55452f2fc7, with --oxgate-sight-unlit, the made fault: the two fronts' lamps and Gully's sign's light put out)
+- Read: in those runs the light at the Motors frontage at 23:00 went from 0.21 to 0.39 and at Gully's from 0.13 to 0.34, where 0.30 is asked, and Gully's sign from 0 lit panes to 1. At 13:00 both frontages stay at 0.56.
+- Looked at: matched pictures on Direct3D 12 at 1920x1080 of both fronts, before and after, at 13:00 and at 23:00, in runs f2817c639b and 85738260e3 on main 1b24dc61b, a07d39d995 and 10a23d46e4 with this change. At 23:00 the Motors lot has a pool of light under each post and Gully's front is lit on the ground before the door; by day Motors has its two posts and Gully's shows nothing new.
+- Read: `tools/make_oxgate_crossroads.py`, run in a scratch copy of this change, ended with 0 files changed, so both blocks are what their maker writes.
+- Counted: at the 16 cameras on the two fronts, measured back to back with main, frame time (the lower of two turns) ranged from 0.54 ms less to 0.14 ms more, and draw calls from 4 fewer to 32 more. A first measurement, taken straight after the files were switched (run ba6c0b7db1), read about 1 ms more at every camera, also where nothing differs; the second did not repeat it.
+
+**Not verified.**
+- Not played by hand, and not seen by a guest.
+- Whether the lamps read the same on a Mac.
+
+**Backlog.** The wide shop's painting, to stay inside its old outline. The three lines for the makers check's lists go to walaby.
+
+## Windows 817 (2026-12-27 19:55): the Oxgate streets walk waits for the square a drive runs out into
+
+*Written by Claude, on the PC.*
+
+**What changed.** From `port/oxgate-sightlines-and-drives`. `tools/oxgate_streets.gd` waits for the square a drive runs out into before it drives out of it. `oxgate_st_33_80`'s Drive451 and Drive452 run out onto Main Street, whose north half is the college square's ground; the walk waited only for its own square and cast down onto ground not yet built. The ground itself was right. No map or game file changes. The check is stricter in nothing and looser in nothing: it tests the same drives, on ground that is there.
+
+**Verified.**
+- LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run 5c27d44233)
+- The whole walk: OXGATE_STREETS_WALK: PASS (run b2f871c164)
+- OXGATE_STREETS_WALK: FAIL (run e9ed6e22aa, with --squares=33_80, the old state: main 1b24dc61b without this change, where Drive451 and Drive452 each gave "a step of -inf m")
+
+**Not verified.** Nothing in play: no file the game reads changed.
+
+**Backlog.** As Windows 816.
+
+## Windows 818 (2026-12-27 19:55): Oxgate's south side: a drive on an askew street is one straight ribbon, not square steps
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1064.
+
+**What changed.** From `port/oxgate-sightlines-and-drives`. On Oxgate's south side a gravel drive on a street that runs askew was painted as 3.2 m squares, because paint lies square to its block, and showed stepped edges. `tools/make_oxgate_south.py` now lays each such drive as one straight ribbon of flat ground on the land (`mods/base/ways/laid_ground.gd`); the squares stay in the maker's own checks as the drive's ground. 23 of the south side's squares are written again. `--break=steps` paints them as before and fails.
+
+**Verified.**
+- LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run 5c27d44233)
+- OXGATE_SOUTH: PASS (0 faults) (run f7faedda31, on main 1b24dc61b)
+- OXGATE_SOUTH: FAIL (24 faults) (run dded283e26, made fault --break=steps)
+- In the game, every door, drive and sidewalk of the south side: OXGATE_SOUTH_WALK: PASS (148 squares, 394 buildings, 458 walks, 369 drives, 258 stretches of pavement, 15250 m of street, 0 failed) (run 1f49196615)
+- Looked at: matched pictures on Direct3D 12 at 1920x1080 of four south squares (69,97; 73,94; 75,94; 70,98), before and after, from two sides and from above, in runs e4773d8e24 and c1ac936539 on main 1b24dc61b, 96affbb125 and e8e61a0336 with this change. Every stepped drive is a straight ribbon from the road to the house; none is missing, and none floats or sinks where the land slopes.
+- Read: `tools/make_oxgate_south.py`, run in a scratch copy of this change, ended with 0 files changed.
+- Counted: at the 13 south cameras, measured back to back with main, frame time ranged from 0.36 ms less to 0.12 ms more. Draw calls rose by 2 to 24 and triangles by up to 2,984: each ribbon is a mesh of its own.
+
+**Not verified.**
+- Not driven by hand, and not seen by a guest.
+- The other 19 changed squares were not pictured one by one; the walk covers their drives.
+
+**Backlog.** As Windows 816.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Check of tools/board.py: tickets, the fence, and who may say what. No Godot, no network, under a minute.
 
-    python3 tools/board_test.py [--board-break=selfverify]
+    python3 tools/board_test.py [--board-break=selfverify|fence|stale]
 
 It makes two throwaway bare repositories under .test/ (one stands for the game's, one for the board's), works
 in clones of them and takes them away again. The real board is never opened. Ends BOARD: PASS or BOARD: FAIL (n).
 --board-break=selfverify lets a builder verify their own work, and must FAIL.
+--board-break=fence lets a codex or gemini ticket own core/, and must FAIL.
+--board-break=stale approves a ticket that changed while it was being shown, and must FAIL.
 """
 import contextlib
 import io
@@ -59,7 +61,7 @@ def setup():
     for n in ("game", "board"):
         bare = os.path.join(WORK, n + ".git")
         subprocess.check_call(["git", "init", "-q", "--bare", bare])
-        git(bare, "symbolic-ref", "HEAD", "refs/heads/main")
+        subprocess.check_call(["git", "--git-dir", bare, "symbolic-ref", "HEAD", "refs/heads/main"])
         subprocess.check_call(["git", "clone", "-q", bare, os.path.join(WORK, n)], stderr=subprocess.DEVNULL)
     subprocess.check_call(["git", "clone", "-q", os.path.join(WORK, "board.git"), OTHER], stderr=subprocess.DEVNULL)
     git(GAME, "config", "user.name", "t")
@@ -81,6 +83,10 @@ def tests(board):
     real_ask = board.ask
     if "--board-break=selfverify" in sys.argv:
         board.may_verify = lambda ticket, who: True
+    if "--board-break=fence" in sys.argv:
+        board.runner_fence = lambda ticket: None
+    if "--board-break=stale" in sys.argv:
+        board.still_same = lambda ticket, shown_digest: ticket is not None
 
     def run(*argv):
         """(did it go through, what it said)"""
@@ -161,6 +167,25 @@ def tests(board):
     no("approve, answered with something else", "not approved", "approve", "one")
     approve("one")
     check(ticket("one")["status"] == "approved", "approved by the answer")
+
+    # --- or walaby's word, written down by Mr. Scott and by nobody else
+    for tid in ("wa", "wb"):
+        yes(*add(tid, "sulu", "core/%s.gd" % tid))
+    no("A WORD WRITTEN DOWN BY ANOTHER POST", "--as scott", "approve", "wa", "--as", "spock", "--word", "yes")
+    no("a word with no post", "--as scott", "approve", "wa", "--word", "yes")
+    no("an empty word", "--as scott", "approve", "wa", "--as", "scott", "--word", " ")
+    no("a word for --all, which names nothing", "name the ids", "approve", "--all", "--as", "scott", "--word", "yes")
+    no("--as scott with no word, and no person at a terminal", "keyboard", "approve", "wa", "--as", "scott")
+    check(ticket("wa")["status"] == "parked", "and it is still parked")
+    yes("approve", "wa", "wb", "--as", "scott", "--word", "Yes, make it so")
+    check([ticket(x)["status"] for x in ("wa", "wb")] == ["approved"] * 2, "two approved on one word")
+    check("Yes, make it so" in git(BOARD, "log", "-1", "--format=%s"), "and the board's log keeps the words")
+    rewrite("wa", spec="another job")
+    no("claim, changed after walaby's word", "since it was approved", "claim", "wa", "--as", "sulu")
+    yes(*add("wg", "sulu", "tools/verd*.py"))
+    no("A WORD FOR A GATE FILE", "does not cover", "approve", "wg", "--as", "scott", "--word", "yes")
+    for tid in ("wa", "wb", "wg"):
+        rewrite(tid, status="landed")
 
     # --- the fence between two jobs
     yes(*add("two", "sulu", "core/o*.gd"))
@@ -298,7 +323,7 @@ def tests(board):
     said = yes("status")
     check(good[:9] in said and "0.1.8" in said and "landed" in said, "status says main's commit, its version and the tickets", said)
 
-    # --- dispatch: one job, once
+    # --- dispatch: one approval = one start; --retry still asks at the keyboard
     def dispatch(*more):
         board.ask = lambda question: "three"
         got = run("dispatch", "--post", "sulu", "--ticket", "three", *more)
@@ -307,17 +332,19 @@ def tests(board):
     head = git(BOARD, "rev-parse", "HEAD")
     ok, said = dispatch("--dry-run")
     check(ok and "git --version" in said and git(BOARD, "rev-parse", "HEAD") == head, "a dry run says what it would start and writes nothing", said)
-    no("dispatch with no person at a terminal", "keyboard", "dispatch", "--post", "sulu", "--ticket", "three")
-    dispatch()
-    check(ticket("three")["stalls"] == 1 and ticket("three")["status"] == "in_progress", "a run that left no branch is one stall, and is not run again by itself")
+    # First start of an approved ticket needs no second keyboard prompt
+    board.ask = real_ask
+    yes("dispatch", "--post", "sulu", "--ticket", "three")
+    check(ticket("three")["stalls"] == 1 and ticket("three")["status"] == "in_progress", "approved ticket starts without a second prompt, and leaving no branch is one stall")
     no("A SECOND DISPATCH of a job in progress, without --retry", "--retry", "dispatch", "--post", "sulu", "--ticket", "three")
+    no("dispatch --retry with no person at a terminal", "keyboard", "dispatch", "--post", "sulu", "--ticket", "three", "--retry")
     dispatch("--retry")
     check(ticket("three")["stalls"] == 2 and ticket("three")["status"] == "blocked", "blocked at two stalls")
     ok, said = dispatch("--retry")
     check(not ok and "blocked" in said, "refused: dispatch of a blocked job", said)
     approve("three")
     commit({"core/three.gd": "3"}, "work", "feat/three")
-    dispatch()
+    yes("dispatch", "--post", "sulu", "--ticket", "three")
     check(ticket("three")["status"] == "ready_for_verify", "a script that ends well with its branch pushed is ready to be verified")
 
     # --- what was approved is what is started
@@ -349,16 +376,113 @@ def tests(board):
     board.ask = real_ask
     check("Done means" in seen[1] and all(c == "\n" or c.isprintable() for s in seen for c in s), "no control character of a ticket reaches the terminal", ascii(seen[1]))
 
-    # --- runners that only read
-    for n, kind in enumerate(("codex", "gemini")):
-        tid = "read%d" % n
-        yes("add", tid, "--title", "t", "--spec", "s", "--done", "d", "--post", "spock", "--runner", kind, "--branch", "feat/" + tid, "--check-cmd", "c",
-            "--owned-paths", "core/%s.gd" % tid)
-        approve(tid)
-        board.ask = lambda question: tid
-        no("dispatch of %s, which only reads for now" % kind, "only reads", "dispatch", "--post", "spock", "--ticket", tid)
-        board.ask = real_ask
-        check(ticket(tid)["status"] == "approved", "and its ticket is untouched")
+    # --- Part B: codex & gemini fence, command lines, isolated --in checkout, missing program, and post-run stray check
+    for kind in ("codex", "gemini"):
+        for bad_path in ("core/x.gd", "mods/base/maps/city.json", "mods/base/scripts/x.gd", "art/lib/util.py",
+                         "CLAUDE.md", "tools/verdicts.py", "tools/hooks/pre-push", "tools/check_makers_clean.py"):
+            no("add %s owning forbidden %s" % (kind, bad_path), "cannot own",
+               "add", "bad-" + kind, "--title", "t", "--spec", "s", "--done", "d", "--post", "spock",
+               "--runner", kind, "--branch", "feat/bad-" + kind, "--check-cmd", "c", "--owned-paths", bad_path)
+    no("add gemini owning non-check .gd", "cannot own GDScript",
+       "add", "bad-gem-gd", "--title", "t", "--spec", "s", "--done", "d", "--post", "spock",
+       "--runner", "gemini", "--branch", "feat/bad-gem-gd", "--check-cmd", "c", "--owned-paths", "tools/other.gd")
+    no("add gemini owning bare directory that could hold .gd", "cannot own GDScript",
+       "add", "bad-gem-dir", "--title", "t", "--spec", "s", "--done", "d", "--post", "spock",
+       "--runner", "gemini", "--branch", "feat/bad-gem-dir", "--check-cmd", "c", "--owned-paths", "docs/sub")
+    yes("add", "gem-chk", "--title", "gem check", "--spec", "s", "--done", "d", "--post", "spock",
+        "--runner", "gemini", "--branch", "feat/gem-chk", "--check-cmd", "c",
+        "--owned-paths", "tools/check_demo.gd,docs/gem_note.md,art/gem_prop.py,mods/base/talk/gem.json")
+    approve("gem-chk")
+    yes("add", "cdx-ok", "--title", "codex content", "--spec", "s", "--done", "d", "--post", "spock",
+        "--runner", "codex", "--model", "o3-test", "--branch", "feat/cdx-ok", "--check-cmd", "c", "--owned-paths", "docs/cdx_demo.md")
+    approve("cdx-ok")
+    # Hand-edited forbidden ticket is also refused by approve and dispatch
+    before_bad = git(BOARD, "rev-parse", "HEAD")
+    rewrite("cdx-ok", owned_paths=["core/sneaky.gd"])
+    board.ask = lambda question: "cdx-ok"
+    no("approve refuses hand-edited codex ticket owning core/", "cannot own", "approve", "cdx-ok")
+    no("dispatch refuses hand-edited codex ticket owning core/", "cannot own", "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--dry-run")
+    board.ask = real_ask
+    git(BOARD, "reset", "-q", "--hard", before_bad)
+    git(BOARD, "push", "-q", "-f", "origin", "HEAD:main")
+    # Exact command lines, model only when set, and never yolo/danger/bypass flags
+    cdx_line, cdx_stdin, cdx_ord = board.runner_line(ticket("cdx-ok"))
+    check(cdx_line == ["codex", "exec", "--ignore-user-config", "--no-subagents", "--sandbox", "workspace-write", "-m", "o3-test", "-"]
+          and "Ticket cdx-ok" in cdx_stdin and "Ticket cdx-ok" in cdx_ord,
+          "codex command line uses workspace-write, model when set, and stdin", str(cdx_line))
+    no("DISPATCH OF GEMINI, whose only program is Mr. Spock's", "only reads", "dispatch", "--post", "spock", "--ticket", "gem-chk", "--dry-run")
+    readers, board.READERS = board.READERS, {}       # (what it would do if walaby opened that lane)
+    gem_line, gem_stdin, gem_ord = board.runner_line(ticket("gem-chk"))
+    check(gem_line[:5] == ["agy", "--mode", "accept-edits", "--sandbox", "--disable-slash-commands"]
+          and gem_line[5] == "--print" and "Ticket gem-chk" in gem_line[6] and gem_stdin == ""
+          and "--model" not in gem_line[:6],
+          "gemini command line uses sandboxed agy --print with accept-edits and no --model when unset", str(gem_line[:6]))
+    check(all("push nothing" in o and "board.py report" not in o for o in (cdx_ord, gem_ord)), "a lane is not told to push or report, which its sandbox stops")
+    for ln in (cdx_line, gem_line[:6]):
+        joined = " ".join(ln).lower()
+        check(not any(w in joined for w in ("yolo", "danger", "bypass", "full-access", "skip-permissions")),
+              "no unsafe bypass flags", joined)
+    # Missing program refuses and changes nothing
+    real_find = board.find_program
+    board.find_program = lambda name: None
+    head_before = git(BOARD, "rev-parse", "HEAD")
+    board.ask = lambda question: "cdx-ok"
+    no("dispatch codex when binary missing", "not found", "dispatch", "--post", "spock", "--ticket", "cdx-ok")
+    board.find_program = real_find
+    board.ask = real_ask
+    check(ticket("cdx-ok")["status"] == "approved" and ticket("cdx-ok")["stalls"] == 0 and git(BOARD, "rev-parse", "HEAD") == head_before,
+          "missing codex leaves ticket and board untouched")
+    # --in pointing to main repo ROOT is refused
+    board.ask = lambda question: "cdx-ok"
+    no("dispatch --in pointing to project main folder", "main folder",
+       "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--in", GAME, "--dry-run")
+    board.ask = real_ask
+    # Stand-in codex & agy programs in an isolated --in checkout (never real binaries)
+    fake_bin = os.path.join(WORK, "fake_bin")
+    os.makedirs(fake_bin, exist_ok=True)
+    record_file = os.path.join(WORK, "fake_record.json")
+    for prog, touch_rel in (("codex", "docs/cdx_demo.md"), ("agy", "core/stray_by_gemini.gd")):
+        script_path = os.path.join(fake_bin, prog)
+        with open(script_path, "w") as f:
+            f.write("#!%s\nimport json, os, sys\n" % sys.executable
+                    + "inp = sys.stdin.read()\n"
+                    + "open(%r, 'w').write(json.dumps({'argv': sys.argv, 'cwd': os.getcwd(), 'stdin': inp}))\n" % record_file
+                    + "p = os.path.join(os.getcwd(), %r)\n" % touch_rel
+                    + "os.makedirs(os.path.dirname(p), exist_ok=True)\n"
+                    + "open(p, 'w').write('touched\\n')\n"
+                    + "open(os.path.join(os.getcwd(), 'beside.png.import'), 'w').write('by Godot')\n"
+                    + "sys.exit(0)\n")
+        os.chmod(script_path, 0o755)
+    cdx_lane = os.path.join(WORK, "lane_cdx")
+    gem_lane = os.path.join(WORK, "lane_gem")
+    board.find_program = lambda name: os.path.join(fake_bin, name) if name in ("codex", "agy") else real_find(name)
+    yes("dispatch", "--post", "spock", "--ticket", "cdx-ok", "--in", cdx_lane)
+    rec = json.load(open(record_file))
+    check(os.path.realpath(rec["cwd"]) == os.path.realpath(cdx_lane)
+          and git(cdx_lane, "rev-parse", "--abbrev-ref", "HEAD") == "feat/cdx-ok"
+          and "Ticket cdx-ok" in rec["stdin"] and "--sandbox" in rec["argv"] and "workspace-write" in rec["argv"],
+          "stand-in codex ran in isolated --in checkout on ticket branch with order on stdin", str(rec))
+    check(not os.path.exists(os.path.join(cdx_lane, ".git", "objects", "info", "alternates")), "THE COPY HOLDS ITS OWN COMMITS, which a sandbox may read")
+    check("1 file(s)" in ticket("cdx-ok")["result"], "what Godot writes beside a picture is no stray and is not counted", ticket("cdx-ok")["result"])
+    check(ticket("cdx-ok")["stalls"] == 0 and "inside fence" in ticket("cdx-ok")["result"],
+          "clean in-fence sandboxed run does not count as a stall", ticket("cdx-ok")["result"])
+    # Dirty --in checkout is refused
+    board.ask = lambda question: "cdx-ok"
+    no("dispatch into dirty --in checkout", "uncommitted changes",
+       "dispatch", "--post", "spock", "--ticket", "cdx-ok", "--retry", "--in", cdx_lane)
+    board.ask = real_ask
+    # (cdx-ok is still under way, and the same post starts gemini beside it)
+    yes("dispatch", "--post", "spock", "--ticket", "gem-chk", "--in", gem_lane, "--dry-run")
+    # Mark cdx-ok blocked so spock can dispatch gem-chk and test stray-file stall naming
+    yes("report", "cdx-ok", "--as", "spock", "--stall", "--result", "done testing 1")
+    yes("report", "cdx-ok", "--as", "spock", "--stall", "--result", "done testing 2")
+    yes("dispatch", "--post", "spock", "--ticket", "gem-chk", "--in", gem_lane)
+    board.find_program = real_find
+    t_gem = ticket("gem-chk")
+    check(t_gem["stalls"] == 1 and "core/stray_by_gemini.gd" in t_gem["result"],
+          "post-run stray file outside owned_paths triggers stall and names file", t_gem["result"])
+    yes("report", "gem-chk", "--as", "spock", "--stall", "--result", "done testing")
+    board.READERS = readers
 
     # --- a run that will not end takes its children with it; a runner that is not there is no stall
     py = sys.executable.replace("\\", "/")
@@ -439,6 +563,113 @@ def tests(board):
     no("a board folder inside the game's own repository", "clone", "status")
     board.BOARD = GAME
     no("the game's repository as the board", "clone", "status")
+
+    # --- Part A: approve in one go (batch, short summary, Gate 1 zip, changed-since-approved, mid-read race)
+    board.BOARD = BOARD
+    yes("add", "batch-a", "--title", "Gate 1 tool fix", "--spec", "GATE 1: lands before the zip.", "--done", "done",
+        "--post", "scott", "--runner", "script", "--tools", "git --version", "--branch", "feat/batch-a",
+        "--check-cmd", "true", "--owned-paths", "tools/a_demo.py")
+    yes("add", "batch-b", "--title", "Gate 2 boat", "--spec", "GATE 2 SIDE WORK: after the zip.", "--done", "done",
+        "--post", "sulu", "--runner", "script", "--tools", "git --version", "--branch", "feat/batch-b",
+        "--check-cmd", "true", "--owned-paths", "mods/base/vehicles/b_demo.json")
+    # Batch approve with no tty is refused
+    r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import board; board.ROOT, board.BOARD = "
+                        "sys.argv[2:4]; sys.exit(board.main(['approve', '--all']))", HERE, GAME, BOARD], input=b"APPROVE 2\n",
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    check(r.returncode != 0 and b"keyboard" in r.stdout, "refused: batch approve with no person at a terminal", str(r.stdout))
+    # Wrong confirmation approves none
+    board.ask = lambda question: "APPROVE 1"
+    no("batch approve with wrong count", "not approved", "approve", "batch-a", "batch-b")
+    check(ticket("batch-a")["status"] == "parked" and ticket("batch-b")["status"] == "parked", "wrong batch answer approves none")
+    # Multi-id approve shows short fields + Gate 1 zip status and approves all on APPROVE 2
+    board.ask = lambda question: "APPROVE 2"
+    said = yes("approve", "batch-a", "batch-b")
+    board.ask = real_ask
+    check("batch-a" in said and "before Gate 1 zip" in said and "tools/a_demo.py" in said
+          and "batch-b" in said and "after Gate 1 zip" in said and "feat/batch-b" in said,
+          "batch approve shows id, branch, owned_paths and Gate 1 zip status", said)
+    check(ticket("batch-a")["status"] == "approved" and ticket("batch-b")["status"] == "approved", "APPROVE 2 approves both")
+    # Ticket changed after approval shows which field changed; --all --full prints full text
+    rewrite("batch-a", spec="GATE 1: updated spec text.")
+    yes("add", "batch-c", "--title", "Batch C", "--spec", "unique-full-spec-marker", "--done", "done",
+        "--post", "uhura", "--runner", "script", "--tools", "git --version", "--branch", "feat/batch-c",
+        "--check-cmd", "true", "--owned-paths", "docs/batch_c.md")
+    board.ask = lambda question: "no"
+    ok, said_short = run("approve", "--all")
+    check(not ok and "changed since approved: spec" in said_short and "unique-full-spec-marker" not in said_short,
+          "approve --all shows changed field and keeps short summary", said_short)
+    ok, said_full = run("approve", "--all", "--full")
+    check(not ok and "unique-full-spec-marker" in said_full and "changed since approved: spec" in said_full,
+          "approve --all --full shows full text", said_full)
+    # Mid-read change on single approve <id>: refused by name and newer text left alone
+    def tamper_single(_q):
+        rewrite("batch-c", spec="newer text written mid-read")
+        return "batch-c"
+    board.ask = tamper_single
+    no("single approve when ticket changed mid-read", "batch-c", "approve", "batch-c")
+    board.ask = real_ask
+    check(ticket("batch-c")["status"] == "parked" and ticket("batch-c")["spec"] == "newer text written mid-read",
+          "single mid-read edit is refused and newer text stays intact")
+    # Mid-read change in batch approve --all: changed one refused & untouched, unchanged sibling approved
+    approvable_now = [t["id"] for t in board.tickets().values() if board.approvable(t)]
+    def tamper_batch_n(_q):
+        rewrite("batch-c", spec="even newer text mid-batch")
+        return "APPROVE %d" % len(approvable_now)
+    board.ask = tamper_batch_n
+    no("batch approve when one ticket changed mid-read", "batch-c", "approve", "--all")
+    board.ask = real_ask
+    check(ticket("batch-c")["status"] == "parked" and ticket("batch-c")["spec"] == "even newer text mid-batch",
+          "changed ticket in batch stays parked with its newer text")
+    check(ticket("batch-a")["approved_digest"] == board.digest(ticket("batch-a")),
+          "unchanged sibling in the same batch goes through")
+
+    # --- Part C: one run per runner at a time, and verify --back "reason"
+    yes("report", "tells", "--as", "uhura", "--stall", "--result", "done testing")
+    yes("add", "cdx-one", "--title", "codex one", "--spec", "first", "--done", "done", "--post", "spock",
+        "--runner", "codex", "--branch", "feat/cdx-one", "--check-cmd", "true", "--owned-paths", "docs/cdx_one.md")
+    yes("add", "cdx-two", "--title", "codex two", "--spec", "second", "--done", "done", "--post", "uhura",
+        "--runner", "codex", "--branch", "feat/cdx-two", "--check-cmd", "true", "--owned-paths", "docs/cdx_two.md")
+    approve("cdx-one")
+    approve("cdx-two")
+    yes("claim", "cdx-one", "--as", "spock")
+    for tid in ("cdx-3", "cdx-4"):
+        yes("add", tid, "--title", tid, "--spec", "s", "--done", "d", "--post", "spock", "--runner", "codex", "--branch", "feat/" + tid,
+            "--check-cmd", "true", "--owned-paths", "docs/%s.md" % tid)
+        approve(tid)
+    yes("claim", "cdx-two", "--as", "uhura")
+    yes("claim", "cdx-3", "--as", "spock")       # (three codex builds at once, two of them one post's)
+    no("A FOURTH CODEX BUILD", "codex runner", "claim", "cdx-4", "--as", "spock")
+    no("dispatch of a fourth", "codex runner", "dispatch", "--post", "spock", "--ticket", "cdx-4", "--dry-run")
+    rewrite("cdx-3", status="landed", landed_sha="")
+    rewrite("cdx-two", lane=".test/lane_codex")
+    real_find, board.find_program = board.find_program, lambda name: sys.executable
+    no("TWO CODEX BUILDS IN ONE FOLDER", "works in that folder", "dispatch", "--post", "spock", "--ticket", "cdx-4")
+    board.find_program = real_find
+    check(ticket("cdx-4")["status"] == "approved", "and it is not started")
+    rewrite("cdx-two", status="blocked")
+    rewrite("cdx-4", status="blocked")
+    for tid, post in (("cla-one", "scott"), ("cla-two", "sulu")):
+        yes("add", tid, "--title", tid, "--spec", "s", "--done", "d", "--post", post, "--runner", "claude", "--branch", "feat/" + tid,
+            "--check-cmd", "true", "--owned-paths", "docs/%s.md" % tid)
+        rewrite(tid, approved_digest=board.digest(ticket(tid)), status="approved")
+    mine = [t["id"] for t in board.tickets().values() if t["post"] in ("scott", "sulu") and t["status"] == "in_progress"]
+    for tid in mine:
+        rewrite(tid, status="blocked")
+    yes("claim", "cla-one", "--as", "scott")
+    yes("claim", "cla-two", "--as", "sulu")     # (TWO CLAUDE JOBS at two posts: three machines, three chats)
+    for tid in ("cla-one", "cla-two"):
+        rewrite(tid, status="landed")
+    commit({"docs/cdx_one.md": "v1\n"}, "v1", "feat/cdx-one")
+    yes("report", "cdx-one", "--as", "spock", "--done", "--result", "built v1")
+    no("verify --back by the builder itself", "built it", "verify", "cdx-one", "--as", "spock", "--back", "fix it")
+    no("verify --back with empty reason", "what needs fixing", "verify", "cdx-one", "--as", "scott", "--back", "   ")
+    yes("verify", "cdx-one", "--as", "scott", "--back", "fix the missing header")
+    t_back = ticket("cdx-one")
+    check(t_back["status"] == "approved" and t_back["approved_digest"] == board.digest(t_back)
+          and t_back["feedback"] == "fix the missing header",
+          "verify --back returns ticket to approved with feedback and intact approval digest", str(t_back))
+    said_back = yes("dispatch", "--post", "spock", "--ticket", "cdx-one", "--dry-run")
+    check("fix the missing header" in said_back, "next dispatch order includes review feedback", said_back)
 
 
 def _writable(func, path, _why):

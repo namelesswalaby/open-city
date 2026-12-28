@@ -1946,7 +1946,8 @@ func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	var spots := lamp_spots(k)
 	var street: Array = spots[0]
 	var lot: Array = spots[1]
-	if street.is_empty() and lot.is_empty():
+	var bare: Array = (cell_at(k)["block"].get("lamps", []) as Array).filter(func(p): return p.size() > 4)
+	if street.is_empty() and lot.is_empty() and bare.is_empty():
 		return
 	lamp_material()
 	var body := StaticBody3D.new()
@@ -1955,6 +1956,10 @@ func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	var dir := str(map.get("mod_dir", Mods.dir_of("base")))
 	_stand_lamps(body, street, model_path(str(map.get("lamp_model", "base:models/lamp_post.glb")), dir), "Street")
 	_stand_lamps(body, lot, model_path(str(map.get("lot_lamp_model", "base:models/lamp_lot.glb")), dir), "Lot")
+	var o := origin(k)
+	for p in bare:                   # (no post: [x, z, turn, height, energy], core/blocks/lamp.gd)
+		_hang_light(body, Vector3(p[0], height(o.x + p[0], o.z + p[1]) - o.y + p[3], p[1]))
+		(body.get_child(body.get_child_count() - 1) as OmniLight3D).light_energy = float(p[4])
 
 
 const LAMP_POSTS := {"n": Vector2(0, -1), "e": Vector2(1, 0), "s": Vector2(0, 1), "w": Vector2(-1, 0), "ne": Vector2(1, -1), "se": Vector2(1, 1), "sw": Vector2(-1, 1), "nw": Vector2(-1, -1)}
@@ -2005,7 +2010,7 @@ func lamp_spots(k: Vector2i) -> Array:
 				continue                         # (Iteration 165: within a metre of a carriageway at its height, a deck's too, which J6's flat test does not weigh)
 			street.append(Transform3D(Basis(Vector3.UP, atan2(p.x, p.y)), Vector3(p.x * r, height(o.x + p.x * r, o.z + p.y * r) - o.y, p.y * r)))
 	for p in block.get("lamps", []):
-		if not kept_off_way(k, float(p[0]), float(p[1])):
+		if p.size() <= 4 and not kept_off_way(k, float(p[0]), float(p[1])):
 			lot.append(Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[2])) if p.size() > 2 else 0.0), Vector3(p[0], height(o.x + p[0], o.z + p[1]) - o.y, p[1])))
 	return [street, lot]
 

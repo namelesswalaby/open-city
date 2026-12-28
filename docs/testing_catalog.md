@@ -680,6 +680,13 @@ Named here first, so that a ticket's branch need not touch this page (its files 
 - `npc-anim-clips`: `anim_preview.gd`, `anim_preview.tscn`, `check_npc_anim_clips.gd`, `check_npc_anim_clips.tscn`
 - `npc-anims-pack1`: `check_npc_anims.gd`, `check_npc_anims.tscn`
 - `river-boats-1`: `river_boats.gd`, `river_boats.tscn`
+- `fob-utility-vehicle-1`: `army_utility.gd`, `army_utility.tscn`
+- `fob-perimeter-kit-1`: `check_fob_perimeter.gd`, `check_fob_perimeter.tscn`
+- `west-ox-levee-kit-1`: `check_west_ox_levee.gd`, `check_west_ox_levee.tscn`
+- `fob-bridgehead-kit-1`: `check_fob_bridgehead.gd`, `check_fob_bridgehead.tscn`
+- `fob-command-kit-1`: `check_fob_command.gd`, `check_fob_command.tscn`
+- `west-ox-slough-kit-1`: `check_west_ox_slough.gd`, `check_west_ox_slough.tscn`
+- `west-ox-bottoms-kit-1`: `check_west_ox_bottoms.gd`, `check_west_ox_bottoms.tscn`
 
 ## Tools and checks not yet described (item 825)
 
