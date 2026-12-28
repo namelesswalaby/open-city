@@ -11,14 +11,13 @@ walaby's order, 2026-12-27. The jobs are issues in Linear, team `NAM`, project `
 
 ## 2. Claim
 
-Move the issue to `In Progress`, comment which slot and which clone (as a path from the project's root), and update `NAM-5`.
+Move the issue to `In Progress`, comment which of the three slots you are in, and update `NAM-5`.
 
-## 3. A clone of its own
+## 3. A fixed slot, used again
 
-- Always `.test/codex_art/<NAM-XX>` inside the project. Never `/private/tmp`: it is lost on a restart and fills the main drive. Never work in the project's own folder.
-- Cut the branch `codex/<slug>` from `origin/main`.
-- Make one clone at a time. The drive is a spinning disk.
-- Before the first commit, in the clone: `git config core.hooksPath tools/hooks`, set the name and address below, and copy the project's `.git/info/private_words` to the clone's `.git/info/`. Without that list the push guard checks less than it should.
+- There are three, and never a fourth: `.test/codex_art/slot1`, `slot2` and `slot3` inside the project. Make no other copy. A slot that is missing is made once, one at a time, for the drive is a spinning disk. Never `/private/tmp`: it is lost on a restart and fills the main drive. Never work in the project's own folder.
+- Start each job with `python3 tools/wall_guard.py switch codex/<slug>`. It refuses while the slot holds anything that is not on GitHub: push that first.
+- Once in a new slot: `git config core.hooksPath tools/hooks`, `git config opencity.post codex`, set the name and address below, and copy the project's `.git/info/private_words` to the slot's `.git/info/`. Without that list the push guard checks less than it should.
 
 ## 4. Track rules
 

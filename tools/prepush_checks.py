@@ -37,6 +37,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import queue_lint      # noqa: E402
 import version_check   # noqa: E402
+import wall_guard      # noqa: E402
 
 NEEDED = ("NOW.md", "DEVLOG.md", "project.godot")
 PLAYTEST = queue_lint.PLAYTEST
@@ -47,7 +48,13 @@ GATE_FILES = (
     "tools/verdicts.py",
     "tools/check_makers_clean.py",
     "tools/check_models_built.py",
+    "tools/wall_guard.py",
+    "docs/org/who.md",
+    "art/CODEX_ART_DEPT.md",
+    ".claude/",                          # a "/" at the end is a whole folder
 )
+
+GATE_FOLDERS = tuple(p for p in GATE_FILES if p.endswith("/"))
 
 
 def git(*a):
@@ -86,7 +93,7 @@ def gate_violations(pushes):
         return []
     r = subprocess.run(["git", "-C", ROOT, "diff-tree", "--stdin", "-r", "--root", "--name-only", "--no-commit-id",
                         "--no-renames", "-z"], input="\n".join(main_commits) + "\n", capture_output=True, text=True, encoding="utf-8")
-    touched = sorted({p for p in r.stdout.split("\0") if p in GATE_FILES})
+    touched = sorted({p for p in r.stdout.split("\0") if p.startswith(GATE_FOLDERS) or p in GATE_FILES})
     return ["PREPUSH_CHECKS: FAIL, the push is refused: %s is a locked gate file (walaby-only; agents must never set OC_WALABY_GATE)" % p for p in touched]
 
 
@@ -422,7 +429,7 @@ def main(argv):
     for short, what in bad:
         print("PREPUSH_CHECKS: commit %s: %s" % (short, what), file=sys.stderr)
     if argv[:1] == ["hook"]:
-        refused = gate_violations(pushes) + run_guards(pushes)
+        refused = wall_guard.main_push([ref for _, _, _, ref in pushes]) + gate_violations(pushes) + run_guards(pushes)
         for ln in refused:
             print(ln, file=sys.stderr)
     if bad or refused:

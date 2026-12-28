@@ -42,7 +42,11 @@ Linear, reached through its MCP connector, is the one live board for every job, 
 - **Approval.** Only walaby moves an issue to `Approved`, or says a plain yes in Mr. Scott's chat, which Mr. Scott quotes in a comment on the issue with its date. A yes covers a fenced branch, never `main` or a gate file. No other post may write one down.
 - **Check-in.** Each post has one `POST:` issue that is never closed. Mr. Scott, Mr. Sulu and Lt. Uhura rewrite theirs at every start, finish or block: state, machine, branch, issue, whether Godot and Blender are free or busy, the time in UTC, and one line of notes.
 - **Nothing private goes into it:** no real name, mail address, folder of a machine, key or token. The board's own address stays out of this repository.
-- **Codex** takes one approved issue a run from the project `Art Department (Codex)`, never more than three runs at once, each in a clone of its own under `.test/codex_art/`, then reports in the issue and stops. Its rules are in `art/CODEX_ART_DEPT.md`. Whoever checks its work is not the one who built it.
+- **Codex** takes one approved issue a run from the project `Art Department (Codex)`, never more than three runs at once, each in one of its three fixed slots under `.test/codex_art/`, then reports in the issue and stops. Its rules are in `art/CODEX_ART_DEPT.md`. Whoever checks its work is not the one who built it.
+
+## One slot, nothing left behind
+
+Each post works in one fixed folder and uses it again for every job (walaby, 2026-12-27, after more than 230 copies of the project had piled up on three machines). `python3 tools/wall_guard.py switch BRANCH` changes the job, and refuses while anything in the folder is not on GitHub. Nobody clones or copies the project. Only Mr. Scott's folder pushes `main`; the others push a branch and hand it over.
 
 `tools/board.py` is retired for messages and for starting jobs: do not run its `dispatch`. The file and its test stay, so that the checks that name them stay green.
 
