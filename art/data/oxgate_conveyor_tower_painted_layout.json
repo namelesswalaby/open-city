@@ -1,0 +1,13 @@
+{"size": [1024, 832], "pieces": [
+{"name": "tower south", "rect": [8, 8, 272, 379], "wrap": false, "metres": [8.0, 11.15]},
+{"name": "tower north", "rect": [296, 8, 272, 379], "wrap": false, "metres": [8.0, 11.15]},
+{"name": "tower east", "rect": [584, 8, 272, 379], "wrap": false, "metres": [8.0, 11.15]},
+{"name": "tower west", "rect": [8, 408, 272, 379], "wrap": false, "metres": [8.0, 11.15]},
+{"name": "bridge hood side", "rect": [872, 160, 113, 121], "wrap": false, "metres": [2.7, 2.9]},
+{"name": "conveyor opening", "rect": [872, 8, 114, 135], "wrap": false, "metres": [3.0, 3.55]},
+{"name": "tower roof", "rect": [296, 408, 218, 117], "wrap": false, "metres": [8.4, 4.5]},
+{"name": "hood underside", "rect": [872, 304, 72, 67], "wrap": false, "metres": [3.0, 2.8]},
+{"name": "collar flange", "rect": [960, 360, 26, 26], "wrap": false, "metres": [3.16, 2.98]},
+{"name": "gable rib", "rect": [872, 392, 30, 30], "wrap": false, "metres": [3.0, 0.7]},
+{"name": "rotary vent", "rect": [960, 304, 40, 40], "wrap": false, "metres": [0.9, 0.55]}
+]}

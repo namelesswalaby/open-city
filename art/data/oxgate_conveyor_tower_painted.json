@@ -1,0 +1,35 @@
+{
+  "bytes": 288132,
+  "triangles_drawn": 130,
+  "surfaces_drawn": 1,
+  "triangles_solid": 36,
+  "vertices_drawn": 284,
+  "images": [
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 271877,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_conveyor_tower_painted",
+  "file": "mods/base/models/oxgate_conveyor_tower_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The Beepis cereal works' covered-conveyor corner transfer tower, painted: 8 by 8 m closed galvanized-steel and riveted dark-steel truss tower 12 m high on a concrete plinth, with a 40-degree incoming conveyor-bridge hood on +X and a matching mill-wall conveyor flange on -X (3.00 m wide, 5.00 m floor, 7.90 to 8.55 m top). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as its own tower."
+}
