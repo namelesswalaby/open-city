@@ -787,9 +787,11 @@ func hand_overs(anchors: Array, t: float, going: Array = []) -> Array:
 	hand_wanted = true
 	var shown := _shown
 	var ready := _shown_ready
+	var shown_eye := _shown_eye
 	_place_cars(anchors[0], t, anchors, false, [])
 	_shown = shown                      # (what this machine draws is not changed by the host's look)
 	_shown_ready = ready
+	_shown_eye = shown_eye
 	return handovers.duplicate()
 
 
