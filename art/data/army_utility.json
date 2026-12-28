@@ -1,0 +1,340 @@
+{
+  "bytes": 352360,
+  "triangles_drawn": 3214,
+  "surfaces_drawn": 30,
+  "triangles_solid": 0,
+  "vertices_drawn": 6134,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 58975,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      0.216,
+      0.347,
+      0.392
+    ],
+    "headlight": [
+      1,
+      1,
+      1
+    ],
+    "taillight": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "army_utility",
+  "file": "mods/base/models/army_utility.glb",
+  "blender": "5.3.0",
+  "notes": "Supply tender 27. Four doors and removable roof cargo.",
+  "size_m": [
+    2.152,
+    4.759,
+    2.089
+  ],
+  "tint_mask": "paint alpha 1 body, 0.5 roof, 0 untinted",
+  "parts": [
+    {
+      "name": "chassis",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0.37
+      ],
+      "triangles": 1340,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "bonnet",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -1,
+        1.11
+      ],
+      "triangles": 88,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "windscreen",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -1,
+        1.11
+      ],
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "rear_window",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.13,
+        1.64
+      ],
+      "triangles": 12,
+      "roles": [
+        "glass"
+      ]
+    },
+    {
+      "name": "tailgate",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.2,
+        0.61
+      ],
+      "triangles": 68,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.902,
+        -1.54,
+        0.42
+      ],
+      "triangles": 120,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.902,
+        1.54,
+        0.42
+      ],
+      "triangles": 120,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "door_fl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.95,
+        -0.997,
+        0.68
+      ],
+      "triangles": 136,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_rl",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.95,
+        0.016,
+        0.68
+      ],
+      "triangles": 156,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.698,
+        -2.22,
+        0.837
+      ],
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_l",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.872,
+        2.22,
+        0.858
+      ],
+      "triangles": 36,
+      "roles": [
+        "paint",
+        "taillight"
+      ]
+    },
+    {
+      "name": "wheel_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.902,
+        -1.54,
+        0.42
+      ],
+      "triangles": 120,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "wheel_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.902,
+        1.54,
+        0.42
+      ],
+      "triangles": 120,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "door_fr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.95,
+        -0.997,
+        0.68
+      ],
+      "triangles": 136,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "door_rr",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.95,
+        0.016,
+        0.68
+      ],
+      "triangles": 156,
+      "roles": [
+        "paint",
+        "glass"
+      ]
+    },
+    {
+      "name": "headlight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.698,
+        -2.22,
+        0.837
+      ],
+      "triangles": 48,
+      "roles": [
+        "paint",
+        "headlight"
+      ]
+    },
+    {
+      "name": "taillight_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.872,
+        2.22,
+        0.858
+      ],
+      "triangles": 36,
+      "roles": [
+        "paint",
+        "taillight"
+      ]
+    },
+    {
+      "name": "bumper_f",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        -2.22,
+        0.495
+      ],
+      "triangles": 48,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "bumper_r",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0,
+        2.22,
+        0.495
+      ],
+      "triangles": 76,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "spare",
+      "hangs_from": "chassis",
+      "joint_m": [
+        -0.253,
+        1.214,
+        1.817
+      ],
+      "triangles": 234,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "jerrycan",
+      "hangs_from": "chassis",
+      "joint_m": [
+        0.431,
+        1.29,
+        1.81
+      ],
+      "triangles": 104,
+      "roles": [
+        "paint"
+      ]
+    }
+  ]
+}
