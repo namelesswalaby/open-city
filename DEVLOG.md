@@ -92063,6 +92063,27 @@ A test alone, so the version stays where it was.
 
 **Backlog.** The guest's row in the sweep.
 
+## Iteration 1204 (2026-12-28 15:32): level seven is the Planetary Police
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1068.
+
+**What a player now sees.** At wanted level seven the game says the Planetary Police, and its officers, androids and heavy androids carry that name. It said the Stewardship. walaby settled the name on 2026-12-18 (item 627), and the change had been left in a stash since 2026-12-21.
+
+**What changed.** The names in five data files: the police ladder, three people and one figure. File names and the words inside scripts still say steward; no player reads them.
+
+**Verified.**
+- The check asks for the new name; on main's data it fails: RUNGSEVEN: FAIL (1) (run 3b826d08e1, R0, the old name)
+- With the names changed, for a host and a guest, no arrest and no cooling at seven as before: RUNGSEVEN: PASS (run ff4806aebe)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 624d8302e2)
+
+**Checks changed.** `tools/rungseven.gd` asks for the new name instead of the old. Neither stricter nor looser.
+
+**Not verified.** Not looked at on screen, and not run on Windows.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

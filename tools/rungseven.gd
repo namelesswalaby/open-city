@@ -47,7 +47,7 @@ func _host() -> void:
 	_say(int(r.get("no_arrest_from", 0)) == steps.size() and int(r.get("never_cools_from", 0)) == steps.size(),
 		"the police's settings say from which rung: no_arrest_from %s, never_cools_from %s (rungs %d)" % [r.get("no_arrest_from"), r.get("never_cools_from"), steps.size()])
 	var seven_name := str((r.get("ladder", []) as Array)[steps.size() - 1].get("name", "")) if r.has("ladder") and (r["ladder"] as Array).size() >= steps.size() else ""
-	_say(seven_name == "the Stewardship", "R0 rung seven is named \"%s\" (item 508: the Stewardship)" % seven_name)
+	_say(seven_name == "the Planetary Police", "R0 rung seven is named \"%s\" (item 627: the Planetary Police)" % seven_name)
 	r["reinforce_every"] = 100000.0
 	r["shoot_level"] = 99            # (the officer beside them holds fire: a death would end it early)
 	r["shoot_armed_level"] = 99
