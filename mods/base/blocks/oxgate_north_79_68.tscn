@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_cape_cod_painted.glb" id="kit_cape_cod_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_corner_tavern_painted.glb" id="kit_corner_tavern_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen.glb" id="kit_dumpster_pen"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shotgun_house_painted.glb" id="kit_shotgun_house_painted"]
 
 [node name="oxgate_north_79_68" type="Node3D"]
@@ -104,7 +104,7 @@ metadata/pad = "warpbar"
 metadata/height = 10.0
 metadata/walk_in = true
 
-[node name="BinsWarp" parent="Buildings" instance=ExtResource("kit_dumpster_pen")]
+[node name="BinsWarp" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, 0.0, 0, -1.0, 20.0, 0, -20.0)
 metadata/pad = false
 

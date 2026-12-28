@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="Script" path="res://mods/base/ways/laid_ground.gd" id="laid"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_dormitory_painted_b.glb" id="kit_dormitory_painted_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen.glb" id="kit_dumpster_pen"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
 
@@ -154,7 +154,7 @@ metadata/height = 16.7
 metadata/walk_in = true
 metadata/about = "about 200 beds, quiet hours ignored"
 
-[node name="Pen" parent="Buildings" instance=ExtResource("kit_dumpster_pen")]
+[node name="Pen" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 23.5, 0, 5.9)
 metadata/pad = false
 metadata/height = 2.2

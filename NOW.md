@@ -1,6 +1,6 @@
 # Who is doing what, now
 
-Toward the **January 1st playable release**. The game on main is version `0.1.1064` (Windows 818); later commits change only notes and tools. The posts and the ship's rules are in `docs/org/who.md`. This page is the only handoff board between them.
+Toward the **January 1st playable release**. The game on main is version `0.1.1065` (Iteration 1200); later commits change only notes and tools. The posts and the ship's rules are in `docs/org/who.md`. What each post is doing now, and every job with its fence and its check, is in Linear (`docs/org/who.md` says how).
 
 **Two gates (walaby, 2026-12-27, late afternoon; this order replaces the earlier ones).**
 - **Gate 1, now:** Phase 1A below, ending in a tested `0.1.x` zip, started cold, that walaby has approved. January 1st is then safe whatever comes after.
@@ -10,7 +10,7 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 
 ## Standing orders (January 1st Release Sprint)
 
-1. **Orders go from walaby to Mr. Scott to the post** (`docs/org/who.md`). A post does its one entry under "In hand", reports, and stops. walaby can order any post directly, and that comes first.
+1. **Orders go from walaby to Mr. Scott to the post** (`docs/org/who.md`). A post works on one `Approved` issue of its own in Linear, reports there, and stops. walaby can order any post directly, and that comes first.
 2. **Quota discipline.** No parallel subagent swarms ("helpers side by side") and no multi-machine idle loops. Use Gemini's rolling 5-hour quota for repo scouting, specs (`file:line`), and audits; use Sonnet for focused implementation; never run Opus without `walaby`'s explicit instruction.
 3. **Release scope only (through January 1st):** Bug fixes, Oxgate playability/assembly polish, NPC/vehicle polish that players feel in multiplayer, and the Windows release package (`tools/pack.ps1 -Zip`). Nothing outside release scope starts without `walaby`'s yes.
 4. **Done means shown before `main`.** Load check (`--host --dump=8`) + piece check + required telemetry (Windows Direct3D 12 screenshots for visual/map work, guest check where multiplayer applies) must be collected before pushing to `main`. No dumping required data into `Not verified` and no expanding `KNOWN_*` allowlists.
@@ -26,32 +26,22 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 ## In hand
 
 - All machines · the automatic watchers and queues stay paused until: walaby opens them · since 2026-12-24 08:15
-- Codex · walaby runs it since 2026-12-27, 19:56 ("ill take codex over"); its tickets and their fences are on the board, up to three at once, and it never touches `core/`, `region.json`, `mods/base/scripts/`, `DEVLOG.md`, `NOW.md`, `project.godot`, a gate file or `main` · Mr. Scott checks what it hands in
+- Codex · walaby runs it since 2026-12-27, 19:56 ("ill take codex over"); its issues and their fences are in Linear, and it never touches `core/`, `region.json`, `mods/base/scripts/`, `DEVLOG.md`, `NOW.md`, `project.godot`, a gate file or `main` · Mr. Scott checks what it hands in
 
 **Phase 1A is open (walaby's order, 2026-12-27 13:07).** It lifts that day's freeze for the jobs below and for nothing else. Three posts work side by side, but **only one landing goes onto main at a time**: fetch right before the push, take the next free version number, and tell Mr. Scott main's commit and version. A branch that stalls twice is parked with the reason, and the post moves to its next job. Nothing is deleted. A change to a gate file is split out for walaby.
 
-**Mr. Sulu (Paul), in order.** No test runs while walaby is playing on that machine.
-1. Done: Oxgate's paint (812 to 814) and its sightlines and drives (816 to 818). Checklist item 2 is closed.
-2. Direct3D 12 pictures of `land/pens-and-silo` (`39e232f59`), day and 23:00.
-3. The two-machine smoke test with Lt. Uhura, checklist item 5.
-4. `mark/bridge-guest-peds`: `bridgewalk` with a guest on Windows, on the commit Lt. Uhura names. Mr. Scott lands it if that run passes.
-5. `pc/sedan-painted` (`d876686c3`), its last two commits: its checks run again, since no record of them exists.
-6. The launcher, on `fix/launcher-says`: an update cut off half way must not lose a player's mods, a failed one must not start a broken game, and no folder's full name is printed. The rest of Codex's nine findings after those.
-7. `tools/build.ps1`, checklist item 3 below, then the Gate 1 zip: `tools/pack.ps1 -Zip`, started cold.
+**The order to the Gate 1 zip.** Each line is an issue in Linear, labelled `gate-1`; its state there is the live one.
+1. Done: `land/pens-and-silo` (Iteration 1200). Closes checklist item 4.
+2. Lt. Uhura and Mr. Sulu: the two-machine smoke test, checklist item 5.
+3. Mr. Sulu: `bridgewalk` with a guest on Windows for `mark/bridge-guest-peds`; Mr. Scott lands it if it passes.
+4. Mr. Sulu: `pc/sedan-painted`, its last two commits.
+5. Mr. Sulu: the launcher's faults that can lose mods or start a broken game, on `fix/launcher-says`. It lands only on walaby's word.
+6. Mr. Scott: `gate1-front-door`, a stranger's first start.
+7. Mr. Sulu: `tools/build.ps1`, checklist item 3, then `tools/pack.ps1 -Zip`, started cold.
 
-**Mr. Scott (Sherry), in order.**
-1. `land/pens-and-silo` with the check `oxgate_north_blocks`, once Mr. Sulu's pictures are looked at. Closes checklist item 4.
-2. `gate1-front-door`, on the board; it lands before the zip.
-3. `mark/bridge-guest-peds`, once Mr. Sulu's Windows run passes.
-4. What Codex and the side tickets hand in, each held to its fence.
+Known red on main: `walknet_region`, 20 groups cut off, among them squares (-73, 62) and (-80, 64). It is Mr. Scott's, in Linear.
 
-**Lt. Uhura (Mark), in order.**
-1. `mark/bridge-guest-peds`: Codex's five findings mended; three counted runs each on main and on the branch before it is pushed.
-2. The two-machine smoke test with Mr. Sulu, checklist item 5, as soon as those counts are done.
-3. `preset-life-v01`, on the board.
-4. Known red on main, for Mr. Sulu after the above: `walknet_region`, 20 groups cut off, among them squares (-73, 62) and (-80, 64).
-
-**Tickets.** Side work is on the board (`python3 tools/board.py status`), each with its own fence, and none lands before the Gate 1 zip is approved unless its ticket says so. This page does not copy them.
+**Side work** is in Linear under `gate-2`. None of it lands before the Gate 1 zip is approved unless its issue says so.
 
 **Waiting on its branch for Gate 2:** `feat/water-2004` (`d4018c37c`), the water. Its checks on the Mac are done; it needs Direct3D 12 pictures and a speed measurement from Mr. Sulu after the Gate 1 zip.
 
@@ -73,18 +63,18 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 ## January 1st Release Checklist (in order)
 
 1. **Phase 1A** above.
-2. **Ground under two drives:** `mods/base/blocks/oxgate_st_33_80.tscn:17`, Drive451 and Drive452, written by `tools/make_oxgate_streets.py`. Check: `godot --headless --path . tools/oxgate_streets.tscn -- --solo --map=base:region --squares=33_80` ends `OXGATE_STREETS_WALK: PASS`.
+2. **Ground under two drives:** done, with Oxgate's drives (Windows 816 to 818).
 3. **`tools/build.ps1`:** line 197 expects 3 mods where there are now 7 and the one dropped in; line 176 gives the mixed step's guest too little time; and two guest checks were shaky on the build, the carried thing and the car radio (the multiplayer branch changes both). Check: `powershell -File tools/build.ps1` ends `RESULT: PASS`.
-4. **Five Oxgate checks missing from `tools/sweep.json`:** `oxgate_north_blocks`, `oxgate_north_walk`, `oxgate_bend`, `oxgate_flats_ends` and `oxgate_flats_walk`. (Build 815 adds the flats drawing and chase checks.) Done: each is listed, passes, and fails with its made fault.
+4. **Five Oxgate checks missing from `tools/sweep.json`:** done. Four were in already, and Iteration 1200 added the last, `oxgate_north_blocks`.
 5. **Two-machine multiplayer smoke test:** a host and a guest on two machines through North Arrivals, Gully's, Oxgate, Tag, the Plat Run and a four-star chase. Done: no crash and no silent failure on either screen.
 6. **The final player zip and playtest:** `powershell -File tools/pack.ps1 -Zip`, started cold outside the repository, and an older copy shown updating to it. Done: walaby has played it and said yes. Only then is the `approved` branch moved to it.
 
 ## Also parked until the January 1 list is on main
 
-Nobody starts these before the Gate 1 zip is approved (walaby, 2026-12-27), apart from a ticket walaby has approved on `tools/board.py`. Such a ticket is built on its own branch while a post waits, and does not land before that zip. Gate 2 above says which come first.
+Nobody starts these before the Gate 1 zip is approved (walaby, 2026-12-27), apart from an issue walaby has approved in Linear. Such an issue is built on its own branch while a post waits, and does not land before that zip. Gate 2 above says which come first.
 
 - **Side work:** every `save/1227/*` branch, NW and Tolvermill, the Damhead branches, and the Steam Supporter Pack (`docs/org/ideas.md`).
-- **The branch sort**, a ticket for `tools/board.py`.
+- **The branch sort**, to be written as an issue in Linear.
   - Sort every unmerged branch (`save/1227/*`, `port/*`, `agy/*`, `damhead/*`). Sorting only: a deletion needs walaby's yes.
 - **A preset character with a week of their own** and **four cheap looks**, **the state highway with its festival spur**, and **world toys with fishing**: sections 2 to 5 of the same page. Saved, not to be built.
 

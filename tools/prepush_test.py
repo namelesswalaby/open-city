@@ -4,7 +4,9 @@
 
 In a temporary clone of this repository, pushing to a temporary bare copy of it (nothing leaves the machine), with
 tools/hooks/pre-push as this folder has it (or the copy --hook names) and this folder's prepush_checks.py, queue_lint.py,
-pool.py and version_check.py:
+pool.py, version_check.py and wall_guard.py:
+  W. a clean commit pushed to main from a folder of nobody's and from uhura's: refused; from scott's: pushed;
+  G. scott's folder pushing main with a change to .claude/settings.json, docs/org/who.md, CLAUDE.md and AGENTS.md: refused, each named;
   A. two commits, the first giving item 714 to a second job in NOW.md, the second taking it out again: refused;
   B. a commit with no NOW.md: refused;
   P. a commit with no staging/PLAYTEST.md, which its NOW.md names: refused;
@@ -12,7 +14,8 @@ pool.py and version_check.py:
      says to fetch and no Python traceback;
   C. one clean commit: pushed;           D. five clean commits: pushed;
   E. one clean commit to a branch new to the remote (its old sha all zeros): pushed, one commit checked, not the
-     history before step 2d (Gemini, 2026-12-21 08:41).
+     history before step 2d (Gemini, 2026-12-21 08:41);
+  N. the same commit to a new branch with no issue in its name: refused, with the form to use (walaby, 2026-12-28, NAM-41).
 The checks the push runs only when it changes what they guard (Windows 770, Emmett's ruling):
   TA. a commit adding a tool under tools/ that no document names: refused by tools/check_contributing.py, in one line;
   TS. a commit adding a sound under mods/base/sounds/ with no credit: refused by tools/sound_files.py, in one line;
@@ -36,7 +39,7 @@ DEVLOG_ONLY_SHARE = 0.5
 
 
 def git(d, *a, check=True):
-    r = subprocess.run(["git", "-C", d, *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(["git", *(["--git-dir=" + d] if d.endswith(".git") else ["-C", d]), *a], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if check and r.returncode:
         raise RuntimeError("git %s: %s" % (" ".join(a), r.stderr.strip()))
     return r
@@ -82,7 +85,7 @@ def main(argv):
         git(w, "config", "core.hooksPath", "tools/hooks")
         # the hook and the tools under test, as this folder has them (left uncommitted in the clone)
         shutil.copyfile(hook, os.path.join(w, "tools", "hooks", "pre-push"))
-        for f in ("prepush_checks.py", "queue_lint.py", "pool.py", "version_check.py"):
+        for f in ("prepush_checks.py", "queue_lint.py", "pool.py", "version_check.py", "wall_guard.py"):
             shutil.copyfile(os.path.join(ROOT, "tools", f), os.path.join(w, "tools", f))
         shutil.copyfile(checks, os.path.join(w, "tools", "prepush_checks.py"))
         now = git(w, "show", "origin/main:NOW.md").stdout
@@ -139,6 +142,31 @@ def main(argv):
         r = subprocess.run([sys.executable, os.path.join(w, "tools", "prepush_checks.py"), "hook"], input=line, capture_output=True, text=True)
         if r.returncode != 1 or "Traceback" in r.stderr or not (r.stderr.startswith("PREPUSH_CHECKS: FAIL") and "git fetch" in r.stderr):
             bad.append("U: tools/prepush_checks.py does not refuse in a plain line what it could not compare: %s" % r.stderr.strip()[-200:])
+        git(w, "checkout", "-q", "-B", "work", base)
+
+        # W: only Mr. Scott's folder pushes main (tools/wall_guard.py). G: the folder .claude/ and the crew page are locked files
+        def to_main(who):
+            git(w, "config", "opencity.post", who)
+            return git(w, "push", "origin", "HEAD:refs/heads/main", check=False)
+        commit_file(w, "prepush_note.txt", "W\n", "test W: a clean commit")
+        for who in ("", "uhura"):
+            r = to_main(who)
+            if r.returncode == 0 or "only Mr. Scott's folder pushes main" not in r.stderr:
+                bad.append("W: main pushed, or refused for something else, from %s: %s" % (who or "no post", r.stderr.strip()[-300:]))
+        r = to_main("scott")
+        if r.returncode:
+            bad.append("W: scott's folder cannot push main: %s" % r.stderr.strip()[-300:])
+        for f in (".claude/settings.json", "docs/org/who.md", "CLAUDE.md", "AGENTS.md"):
+            os.makedirs(os.path.dirname(os.path.join(w, f)) or w, exist_ok=True)
+            with open(os.path.join(w, f), "w", encoding="utf-8") as fh:
+                fh.write("{}\n")
+            git(w, "add", "--sparse", "--", f)
+        git(w, "commit", "-q", "-m", "test G: locked files")
+        r = to_main("scott")
+        if r.returncode == 0 or not all("%s is a locked gate file" % f in r.stderr for f in (".claude/settings.json", "docs/org/who.md", "CLAUDE.md", "AGENTS.md")):
+            bad.append("G: a change to locked files reached main, or was not named: %s" % r.stderr.strip()[-300:])
+        git(remote, "update-ref", "refs/heads/main", base)
+        git(w, "fetch", "-q", "origin")
         git(w, "checkout", "-q", "-B", "work", base)
 
         times = {}
@@ -215,6 +243,9 @@ def main(argv):
         # E: a branch new to the remote: one commit checked, not the history under it
         commit_file(w, "prepush_note.txt", "E\n", "test E: a clean commit on a new branch")
         ok, _, err = push(w, "prepush-new-branch")
+        if ok or "not named for its Linear issue. Name it nam-<id>/<slug>" not in err:
+            bad.append("N: a new branch with no issue in its name was pushed, or refused for something else: %s" % err.strip()[-300:])
+        ok, _, err = push(w, "nam-1/prepush-new-branch")
         if not ok:
             bad.append("E: a clean commit to a new branch was refused: %s" % err.strip()[-300:])
         elif "PREPUSH_CHECKS: PASS (1 commit(s))" not in err and "prepush_checks.py" in open(os.path.join(w, "tools", "hooks", "pre-push"), encoding="utf-8").read():

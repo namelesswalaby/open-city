@@ -91957,6 +91957,159 @@ A test alone, so the version stays where it was.
 
 **Backlog.** As Windows 816.
 
+## Iteration 1200 (2026-12-27 21:13): Oxgate's dumpster pens and the sale yard's silo wear their paint
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1065.
+
+**What changed.** Six of Oxgate's block scenes place a painted model that was made already in place of the plain one: the grocer's, the tavern's and Warp's dumpster pens, two more pens in the quad, and the silo in the sale yard. No model, solid or place changed.
+
+`tools/sweep.json` now has the north side's maker as a check, `oxgate_north_blocks`, with its eight made faults. `tools/sweep_audit.py` refused `twocopy`'s made fault, because a PowerShell script's own switch, `-HostArgs`, has one dash. That refusal was on main before this. The audit now knows such a switch when the command is a `.ps1` and the game's switch follows it, and nowhere else. It got looser for that one form, and has a check of its own for it.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d1c7d5c83b)
+- Every one of the north side's block scenes is what its maker writes: OXGATE_NORTH: PASS (95 squares) (run 75b6ff6b08)
+- A shed left plain where a painted one exists: OXGATE_NORTH: FAIL (95 squares) (run 0f3e04c342, made fault --break=plain)
+- The audit of the sweep's list: SWEEPAUDIT: PASS (run 198fd3ef88)
+- The audit made to fail: SWEEPAUDIT: FAIL : OC_SWEEPAUDIT_BREAK: made to fail (run 233d94bd4d, made fault --break)
+- Looked at: Direct3D 12 pictures from the PC, by day and at 23:00, of both kinds of pen and the silo. The paint is right on all of them, and none is dark or missing at night.
+- Counted: the six block scenes are those of commit 39e232f59, which the PC ran, byte for byte.
+
+**Run on another machine.**
+- The PC, commit 39e232f59 on main 1b24dc61b, Direct3D 12, measured back to back with main (run 0a3912f655, run 0211196e5e, run 3e651cd672, run 290095c0c1, run 00a76888aa, run 393282c094): frame time went from 0.27 ms less to 0.36 ms more, and each run ended well.
+
+**Not verified.**
+- A guest's view of them, and rain.
+- The other seven made faults of `oxgate_north_blocks` were not run today.
+
+**Backlog.** Nothing new.
+
+## Iteration 1201 (2026-12-28 14:46): a first start no longer imports the art folder
+
+*Written by Claude, on the Mac.*
+
+**What changed.** `art/` holds the Blender scripts and their working pictures. The game loads nothing from it, but Godot imported every picture in it on a first start. `art/.gdignore` hides the folder from Godot, as `docs/.gdignore` does for `docs/`. The retired Smoove Off station's folder goes: five `.import` files with no sound beside them. The README says what is in the city now. The version stays 0.1.1065: nothing in play changes.
+
+**Verified.**
+- The load check, after an import from an empty cache: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3a697b01b5)
+- What a stranger on GitHub meets first: RELEASE: PASS (run 35a7117c19)
+- The same check's made faults: RELEASE SELFTEST: PASS (run 07aca058e1, with selftest)
+- Counted: a cache built before this holds pieces of 6,307 files; one built from nothing with it holds 3,092. That import took 201 s on the Mac Studio's hard disk and left none of the game's own models without its `.import` file.
+- Read: no script, scene or data file names `res://art`.
+- Counted: `python3 art/build.py kit_showroom` still built the model, 2,100 triangles, with the folder hidden.
+
+**Not verified.**
+- Not run on Windows, and not through the launcher.
+- How long the import took before this was not timed.
+
+**Backlog.** NAM-45: the launcher starts the game although Godot's import ended early. This makes that import shorter and does not mend it.
+
+## Iteration 1202 (2026-12-28 15:03): people walk on from Oxgate's ballfield, and down the footpath by the mile road
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1066.
+
+**What a player now sees.** In the north of Oxgate, people at the ballfield walk on past the stand, through its car park and along the park's paths. Before, they went up and down beside the stand and nowhere else. People also walk the footpath by the mile road in nine squares where it was drawn and nobody used it.
+
+**What was wrong.** `walknet_region` was red on two small groups, squares (-73, 62) and (-80, 64).
+- The ballfield's path is drawn on into the next square and up to the car park. The walking line stopped at the square's edge, 72 m from the park's.
+- The maker left a footpath by the mile road out of the walking line wherever the square also has a street of its own.
+
+**What changed.** `tools/make_oxgate_north.py`, and the ten block scenes it rewrote. In each scene the walking line is all that differs. No model, paint or solid moved.
+
+**Verified.**
+- The whole region's pavements: WALKNET: PASS (run 985d325600). 18 groups, none of them small.
+- The same with no crossings at all: WALKNET: FAIL (run 31eeb444cf, made fault --walknet-break)
+- Every home, drive and pavement of the north side in the game; a body walks each of the ten changed lines and meets nothing solid: OXGATE_NORTH_WALK: PASS (95 squares, 0 failed) (run cf014905ef)
+- The scenes are what their maker writes: OXGATE_NORTH: PASS (95 squares) (run 956ada8cbc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7bfe335cb0)
+
+**Checks changed.** None.
+
+**Not verified.**
+- Nobody watched a walker go the whole of the new ways, on screen or as a guest. Not run on Windows.
+- The ballfield and the park are one group of four squares now. No crossing joins them to the streets round them yet; the check does not ask for it.
+
+**Backlog.** Nothing new.
+
+## Iteration 1203 (2026-12-28 15:18): a guest's meal at Gully's is eaten, and the host can order after it
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1067.
+
+**What a player now sees.** A guest who orders at Gully's and sits at their booth eats the meal, bite by bite, and both screens show it. Before, the basket sat there for good. The host could not order either while it did: the counter kept saying "Hold on, booth 1's basket is still coming."
+
+**What was wrong.** The host decides when a meal is eaten, and asked the eater's body which seat it had. A guest's body does not carry that on the host's machine.
+
+**What changed.** `mods/base/scripts/gullys_meal.gd` asks the host's own seat table instead.
+
+**Verified.**
+- A host and a guest, each eating while the other watches: ordered, served, eating, eaten on both screens, five bites to none, the same things left on the table on both: GULLYS_MEAL: PASS (run 287aa1cba7)
+- The old way of asking, put back on purpose: GULLYS_MEAL guest FAIL: FAIL (run 3370e9a88c, the guest's meal stays served on both)
+- The host's own meal, with leaving and coming back and a full room: GULLYS_MEAL: PASS (run e513f83c42)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9f0e5d02bf)
+
+**Run on another machine.** On Mark, commit 6d97a56fb: main's script as it was fails with a host and a guest, stuck at served (run e53406cbb3), and the mend passes (run 7bd72bdab8).
+
+**Checks changed.** `tools/gullys_meal.gd` has a guest's side and a third made fault. Its solo part is the same. Stricter.
+
+**Not verified.**
+- Two machines: host and guest were two copies on one Mac. Not run on Windows.
+- How it looks: every run was without a window.
+- The sweep runs the solo part only. Its row for the guest is written in the Linear issue, and `tools/sweep.json` is for walaby to open.
+
+**Backlog.** The guest's row in the sweep.
+
+## Iteration 1204 (2026-12-28 15:32): level seven is the Planetary Police
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1068.
+
+**What a player now sees.** At wanted level seven the game says the Planetary Police, and its officers, androids and heavy androids carry that name. It said the Stewardship. walaby settled the name on 2026-12-18 (item 627), and the change had been left in a stash since 2026-12-21.
+
+**What changed.** The names in five data files: the police ladder, three people and one figure. File names and the words inside scripts still say steward; no player reads them.
+
+**Verified.**
+- The check asks for the new name; on main's data it fails: RUNGSEVEN: FAIL (1) (run 3b826d08e1, R0, the old name)
+- With the names changed, for a host and a guest, no arrest and no cooling at seven as before: RUNGSEVEN: PASS (run ff4806aebe)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 624d8302e2)
+
+**Checks changed.** `tools/rungseven.gd` asks for the new name instead of the old. Neither stricter nor looser.
+
+**Not verified.** Not looked at on screen, and not run on Windows.
+
+**Backlog.** Nothing new.
+
+## Iteration 1205 (2026-12-28 15:39): a car you asked for and gave up on is let go
+
+*Written by Claude, on the Mac. The mend and its test are Codex's.*
+
+**Version.** 0.1.1069.
+
+**What a player now sees.** A guest who asks for one car and at once for another no longer leaves the first one taken in their name while they stand beside it. It is free again within a second or so, for the wheel and for a passenger's seat. In that case neither car is given: they are on foot, and the next press gets them in.
+
+**What was wrong.** The guest's game let go of a seat it did not want only when it was asking for nothing at all. The host's late yes to the first car came while the second was still being asked for, so it stayed.
+
+**What changed.** `core/player.gd`: on foot, any seat the host holds for you that you are not asking for now is let go.
+
+**Verified.**
+- The old code, a guest at the wheel's door: BOARDING: FAIL (1) (run 11d11d9800, with --seat-race-driver, the first car stays theirs)
+- The old code, a passenger's: BOARDING: FAIL (1) (run 3e0adbfbb6, with --seat-race-passenger, the first car's seat stays theirs)
+- The mend, the wheel, then asking again and getting in: BOARDING: PASS (run a1134b1eab, with --seat-race-driver)
+- The mend, a passenger's seat, the same: BOARDING: PASS (run d5caae4098, with --seat-race-passenger)
+- Getting in and out of everything, as before: BOARDING: PASS (run 2e10e37b99)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d2cb176f56)
+
+**Checks changed.** `tools/boarding.gd` has two more parts, `--seat-race-driver` and `--seat-race-passenger`, run by hand. The sweep's row is the same. Stricter.
+
+**Not verified.** Host and guest were two copies on one Mac. Not run on Windows, nor with a slow line between them.
+
+**Backlog.** Two rows in the sweep for the new parts.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

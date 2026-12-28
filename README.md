@@ -14,24 +14,24 @@ the open, in this repository: see [how it's made](#how-its-made).
 
 ![Tolvermill's covered bridge, weir and red mill](docs/pictures/windows90/bridge_and_falls_from_downstream.png)
 
-## What's being worked on
+## What's in the city now
 
-*Updated 23 December 2026. The full list is [NOW.md](NOW.md); every change is in the [build log](DEVLOG.md).*
+*Updated 28 December 2026, version 0.1.1065. Every change is in the [build log](DEVLOG.md).*
 
-- **Oxgate's gorge**: west of Water Street a river now runs between high banks, with a riverside
-  park and a stair and a one-way road down to it. Main Street and Bottom Road cross it on bridges,
-  and the lamps on Main Street's bridge are lit at night.
-- **The strip after dark**: the showroom at Oxgate Motors, the emergency department's windows and
-  the sign boards over the mall's entrances light up.
-- **Guns and wounds**: an arm or a leg that comes off keeps that person's skin, sleeve and shoe,
-  and the pistol's crosshair turns into an X when a wall or a post is in the way of the shot.
-- **Going up in town**: a second college at the east end of Main Street, a glass works by the
-  gorge, thirteen places along the highway from a truck stop to a bowling alley, and more streets
-  of homes on the east side.
-- **Going up on the water**: a lake to the south, the first stretch of a big river north of the
-  park, and a smaller arm between concrete walls, with stairs for climbing out.
-- **Going up on the roofs**: more roofs are being made solid where they are drawn, so that you can
-  stand on them and set a helicopter down.
+- **Oxgate**: a Midwest river town in the map's south-west, with streets of homes, schools,
+  churches, shops, a university quad and a second college, a cereal works, a glass works, a
+  fairground and thirteen places along the highway, from a truck stop to a bowling alley.
+- **The water**: a lake, a big river and a smaller arm between concrete walls with stairs for
+  climbing out. In the gorge, a riverside park has a dock with two hire boats, a boat ramp and
+  a pier, and Main Street and Bottom Road cross on bridges.
+- **After dark**: windows light up around Oxgate, and so do the strip's shopfronts, the mall's
+  signs and the lamps on Main Street's bridge.
+- **Things that break and fall**: people fall down walls and stairs, a severed limb keeps that
+  person's skin and clothes, and a car can knock a sign post down and leave it lying in the road.
+- **Playing with friends**: a guest who drops out comes back as themselves, and a guest's car
+  stays in step when the host stutters.
+- **Menus and options**: the title's Start button opens a Start menu, and Options has a
+  3D resolution setting of 720p, 1080p or Native.
 
 ![The river in Oxgate's gorge, seen from Main Street's bridge](docs/pictures/windows748/gorge_bridge_down_river.png)
 
@@ -41,8 +41,7 @@ the open, in this repository: see [how it's made](#how-its-made).
 
 *The emergency department at night.*
 
-Oxgate, the Midwest river town in the map's south-west, is still going up district by district:
-read [the town's plan](docs/towns/oxgate.md).
+For more about the town, read [Oxgate's plan](docs/towns/oxgate.md).
 
 ## How it's made
 
@@ -66,8 +65,8 @@ creator's own, with its terms in the [music mod's notes](mods/namelesswalaby/REA
 2. Double-click `OpenCity.bat`. The first run downloads the game and Godot into
    `OpenCityFiles` beside the launcher. It is a large download, so give it a few minutes.
    Later runs only check for updates, and with no network it starts what you already have.
-3. When the **in-game desktop** appears over the city, double-click **Open City.exe** and
-   choose **Single player**. You can also select a shortcut and press Enter.
+3. When the **in-game desktop** appears over the city, double-click **Open City.exe** or click
+   **Start**, and choose **Single player**. You can also select a shortcut and press Enter.
 
 **If Windows warns you.** The launcher is a plain script and is not signed by a company, so
 Windows is careful with it:
