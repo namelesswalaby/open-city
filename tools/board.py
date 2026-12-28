@@ -15,7 +15,7 @@ the words. No other post may; what another agent says, or silence, is never that
 approve keeps a digest of the job's own fields; a ticket changed since then is refused until it is approved again, and
 a ticket changed while it was being read is left alone. One approval is the yes for one start; --retry still asks a
 person. verify --back sends a handed-in job back to approved with review feedback for its builder.
-dispatch starts one job once: claude, codex, gemini or a script. It never loops, and nothing may call it on a clock.
+dispatch starts one job once: claude, codex or a script; gemini reads, and is refused (READERS). It never loops, and nothing may call it on a clock.
 Its check: tools/board_test.py. What is trusted and not proved: who a post says it is with --as, and that the terminal
 approve asks at has a person at it (a program that made a false one could answer), and that --word is what walaby said.
 """
@@ -37,7 +37,7 @@ POSTS = ("scott", "sulu", "uhura", "spock")
 RUNNERS = ("claude", "gemini", "codex", "script")
 STATUSES = ("parked", "approved", "in_progress", "ready_for_verify", "verified", "landed", "blocked")
 ACTIVE = ("in_progress", "ready_for_verify", "verified")
-READERS = {}
+READERS = {"gemini": "its own program no longer serves this account, and agy is Mr. Spock's"}       # (walaby, 2026-12-27: not agy)
 JOB = ("id", "title", "spec", "done", "post", "runner", "model", "effort", "tools", "branch", "depends_on", "check_cmd", "owned_paths")
 SHARED = ("DEVLOG.md", "project.godot", "NOW.md")
 GAME_PATHS = ("core", "mods", "art", "project.godot", "launcher", "launcher.json", "export_presets.cfg")
@@ -560,7 +560,7 @@ def runner_line(t):
         return (["codex", "exec", "--ignore-user-config", "--no-subagents", "--sandbox", "workspace-write"]
                 + (["-m", t["model"]] if t["model"] else []) + (["--effort", t["effort"]] if t["effort"] else []) + ["-"]), lane, lane
     if t["runner"] == "gemini":
-        # (standalone gemini CLI is retired for personal accounts; agy --print runs one fresh sandboxed turn)
+        # (kept, and out of use: READERS refuses it above. The gemini program is retired for personal accounts, and agy is Mr. Spock's)
         return (["agy", "--mode", "accept-edits", "--sandbox", "--disable-slash-commands"]
                 + (["--model", t["model"]] if t["model"] else [])
                 + (["--effort", t["effort"]] if t["effort"] else [])

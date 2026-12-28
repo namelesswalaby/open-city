@@ -410,6 +410,8 @@ def tests(board):
     check(cdx_line == ["codex", "exec", "--ignore-user-config", "--no-subagents", "--sandbox", "workspace-write", "-m", "o3-test", "-"]
           and "Ticket cdx-ok" in cdx_stdin and "Ticket cdx-ok" in cdx_ord,
           "codex command line uses workspace-write, model when set, and stdin", str(cdx_line))
+    no("DISPATCH OF GEMINI, whose only program is Mr. Spock's", "only reads", "dispatch", "--post", "spock", "--ticket", "gem-chk", "--dry-run")
+    readers, board.READERS = board.READERS, {}       # (what it would do if walaby opened that lane)
     gem_line, gem_stdin, gem_ord = board.runner_line(ticket("gem-chk"))
     check(gem_line[:5] == ["agy", "--mode", "accept-edits", "--sandbox", "--disable-slash-commands"]
           and gem_line[5] == "--print" and "Ticket gem-chk" in gem_line[6] and gem_stdin == ""
@@ -480,6 +482,7 @@ def tests(board):
     check(t_gem["stalls"] == 1 and "core/stray_by_gemini.gd" in t_gem["result"],
           "post-run stray file outside owned_paths triggers stall and names file", t_gem["result"])
     yes("report", "gem-chk", "--as", "spock", "--stall", "--result", "done testing")
+    board.READERS = readers
 
     # --- a run that will not end takes its children with it; a runner that is not there is no stall
     py = sys.executable.replace("\\", "/")
