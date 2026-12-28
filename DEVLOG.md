@@ -92034,6 +92034,35 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Nothing new.
 
+## Iteration 1203 (2026-12-28 15:18): a guest's meal at Gully's is eaten, and the host can order after it
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1067.
+
+**What a player now sees.** A guest who orders at Gully's and sits at their booth eats the meal, bite by bite, and both screens show it. Before, the basket sat there for good. The host could not order either while it did: the counter kept saying "Hold on, booth 1's basket is still coming."
+
+**What was wrong.** The host decides when a meal is eaten, and asked the eater's body which seat it had. A guest's body does not carry that on the host's machine.
+
+**What changed.** `mods/base/scripts/gullys_meal.gd` asks the host's own seat table instead.
+
+**Verified.**
+- A host and a guest, each eating while the other watches: ordered, served, eating, eaten on both screens, five bites to none, the same things left on the table on both: GULLYS_MEAL: PASS (run 287aa1cba7)
+- The old way of asking, put back on purpose: GULLYS_MEAL guest FAIL: FAIL (run 3370e9a88c, the guest's meal stays served on both)
+- The host's own meal, with leaving and coming back and a full room: GULLYS_MEAL: PASS (run e513f83c42)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9f0e5d02bf)
+
+**Run on another machine.** On Mark, commit 6d97a56fb: main's script as it was fails with a host and a guest, stuck at served (run e53406cbb3), and the mend passes (run 7bd72bdab8).
+
+**Checks changed.** `tools/gullys_meal.gd` has a guest's side and a third made fault. Its solo part is the same. Stricter.
+
+**Not verified.**
+- Two machines: host and guest were two copies on one Mac. Not run on Windows.
+- How it looks: every run was without a window.
+- The sweep runs the solo part only. Its row for the guest is written in the Linear issue, and `tools/sweep.json` is for walaby to open.
+
+**Backlog.** The guest's row in the sweep.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
