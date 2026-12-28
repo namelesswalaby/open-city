@@ -1262,7 +1262,7 @@ func _manage_units(main: Node, strength: float) -> void:
 			# (A roadblock waits for its quarry: until they have come by, or it has waited "lasts" seconds.)
 			if u.get("roadblock", false) and not u.get("met", false) and _now() - float(u.get("born", 0.0)) < float(response["roadblock"].get("lasts", 45.0)):
 				far = false
-			if far and not u["crew"].is_empty() and float(car.health) / _full_health(car) >= float(response["bail_at"]):
+			if far and car.autopilot and not u["crew"].is_empty() and float(car.health) / _full_health(car) >= float(response["bail_at"]):     # (never back into one a player has had)
 				for o in u["crew"]:
 					if o.global_position.distance_to(car.global_position) < 12.0 and _able(o):
 						o.queue_free()
@@ -1272,7 +1272,6 @@ func _manage_units(main: Node, strength: float) -> void:
 				u["crew"] = []
 				if u["crew_in"] > 0:
 					stats["remounts"] += 1
-					car.autopilot = true    # (a player may have had it since they got out)
 					car.seat_left = false
 			if u["crew_in"] > 0:
 				u["path"] = main.find_path(car.global_position, quarry.global_position)
