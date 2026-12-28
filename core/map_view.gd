@@ -1325,9 +1325,10 @@ func map_places() -> Array:
 
 
 ## Where each label of the big map goes in the view just now: [{text, rect (on the sheet), size, color}].
-## The districts' names first, centred on their middles; then each place's and station's name beside
-## its mark (right, left, above, below: the first with room). A label never covers another, nor a mark
-## not its own; one with no room is left off (a district's name never: it takes its middle regardless).
+## The districts' names first, on their middles or as near as there is room; then each place's and
+## station's name beside its mark (right, left, above, below: the first with room). A label covers no
+## other, nor a mark not its own; one with no room is left off. A district's name never is: it covers
+## a mark before another name, and takes its middle only when there is room nowhere.
 func label_boxes(buses = null) -> Array:
 	var inside := Rect2(Vector2.ZERO, sheet.size)
 	var marks_at: Array = []          # the marks' squares: a name keeps off them
@@ -1357,7 +1358,7 @@ func label_boxes(buses = null) -> Array:
 			continue
 		var sz := _font.get_string_size(w[0], HORIZONTAL_ALIGNMENT_LEFT, -1, w[3])
 		var g: float = w[2]
-		var tries: Array = [Vector2(-sz.x * 0.5, -sz.y * 0.5), Vector2(-sz.x * 0.5, -sz.y * 1.5), Vector2(-sz.x * 0.5, sz.y * 0.5)] if w[5] \
+		var tries: Array = _district_tries(sz) if w[5] \
 			else [Vector2(g, -sz.y * 0.5), Vector2(-g - sz.x, -sz.y * 0.5), Vector2(-sz.x * 0.5, -g - sz.y), Vector2(-sz.x * 0.5, g)]
 		var placed = null
 		for t: Vector2 in tries:
@@ -1371,11 +1372,29 @@ func label_boxes(buses = null) -> Array:
 				continue
 			placed = box
 			break
-		if placed == null and w[5]:
-			placed = Rect2(at + tries[0], sz)      # a district's name is never left off
+		if placed == null and w[5]:                # a district's name is never left off: over a mark before over a name
+			for t: Vector2 in tries:
+				var box := Rect2(at + t, sz)
+				if inside.encloses(box) and not out.any(func(o): return (o["rect"] as Rect2).intersects(box)):
+					placed = box
+					break
+			if placed == null:
+				placed = Rect2(at + tries[0], sz)
 		if placed != null:
 			out.append({"text": w[0], "rect": placed, "size": w[3], "color": w[4]})
 	return out
+
+
+## Where a district's name may go, from its middle: there first, then ever further off, so that
+## crowded names spread apart.
+func _district_tries(sz: Vector2) -> Array:
+	var step := Vector2(sz.x * 0.25, sz.y)
+	var offs: Array = []
+	for ix in range(-4, 5):
+		for iy in range(-4, 5):
+			offs.append(Vector2(ix, iy) * step)
+	offs.sort_custom(func(a: Vector2, b: Vector2): return a.length_squared() < b.length_squared())
+	return offs.map(func(o: Vector2): return o - sz * 0.5)
 
 
 ## A place's symbol on the big map: the mill a wheel, a pit a ring round a hollow, anything else a dot.

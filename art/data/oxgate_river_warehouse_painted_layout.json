@@ -1,0 +1,13 @@
+{"size": [1024, 1984], "pieces": [
+{"name": "depot street front", "rect": [8, 1016, 922, 389], "wrap": false, "metres": [38.4, 16.2]},
+{"name": "river back", "rect": [8, 640, 845, 356], "wrap": false, "metres": [38.4, 16.2]},
+{"name": "side wall", "rect": [8, 1424, 566, 389], "wrap": false, "metres": [23.6, 16.2]},
+{"name": "gable", "rect": [8, 1832, 922, 86], "wrap": false, "metres": [38.4, 3.6]},
+{"name": "slate", "rect": [0, 8, 1024, 490], "wrap": true, "metres": [12.0, 20.4]},
+{"name": "platform stone", "rect": [0, 520, 1024, 46], "wrap": true, "metres": [5.0, 0.76]},
+{"name": "platform top", "rect": [592, 1424, 400, 64], "wrap": false, "metres": [10.0, 1.6]},
+{"name": "beam", "rect": [0, 584, 1024, 36], "wrap": true, "metres": [2.0, 0.36]},
+{"name": "iron", "rect": [952, 1504, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "rope", "rect": [952, 1552, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "hoisted crate", "rect": [592, 1504, 66, 54], "wrap": false, "metres": [1.1, 0.9]}
+]}

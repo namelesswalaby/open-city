@@ -91618,6 +91618,283 @@ The same rule reaches 37 other corners of `base:region` where a grid street ends
 
 **Backlog.** As Windows 810, and: officers standing close by can get back into a car a player took and left (older code in `police.gd`); it then counts as theirs again and the stand-down clears it.
 
+## Windows 813 (2026-12-26 07:20): district names on the big map no longer sit on each other
+
+*Written by Claude, on the PC. Checked again on today's main and landed by Claude, on the Mac, 2026-12-27.*
+
+**Version.** 0.1.1058.
+
+**What changed.** `core/map_view.gd`: a district's name tries its middle first, then places ever further off, and takes the nearest that covers no name and no mark, or failing that no name. It is still never left off, and takes its middle when there is room nowhere. It lands ahead of Windows 812, which it does not need, and so takes 812's version number.
+
+**Verified.**
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ae15b5c232)
+- No name covers another on the big map: MAPSHOTS: PASS (run c6f4e01338)
+- With names allowed to overlap: MAPSHOTS: FAIL (3) (run 5c0b99dd3e, made fault --mapshots-break=overlap)
+
+**Run on another machine.**
+- The PC, commit 421e3ed4d, run 2131aea2c3: the map's picture check on the labels as they were before found 7 overlapping pairs at the whole map and 2 at city zoom.
+- The PC, commit 421e3ed4d, run 73389b486a: the same check on the new labels found none. The whole map and the city view were looked at there on Direct3D 12 at 1920x1080.
+
+**Not verified.**
+- Where the city's districts crowd together at the whole map, a name can stand well off its own district: the Circle and Statehouse Quarter are pushed south of the ring. No leader line is drawn.
+- Not played by hand. The Direct3D 12 pictures are those of 2026-12-26 and were not taken again.
+
+**Backlog.** As Windows 811, and: Windows 812, once its four buildings nobody pictured are pictured; the core check `land` is red on main (table; fields).
+
+## Windows 815 (2026-12-26 10:25): the flats drawing check and the chase aftermath check are in the sweep
+
+*Written by Claude, on the PC. Run again on today's main and landed by Claude, on the Mac, 2026-12-27.*
+
+**What changed.** `tools/sweep.json`: new entries `plan_flats` and `chases_after`, and `--break=apartments` added to `plan_districts`. The sweep is stricter. Nothing a player sees changes, so the version stays.
+
+**Verified.**
+- The flats drawing: PLAN_FLATS: PASS (run 85f1a6e175, on main fe908aaa7)
+- Its four made faults: PLAN_FLATS: FAIL (run 8054f6f938, made fault --break=foreign), PLAN_FLATS: FAIL (run c72cfcadd7, made fault --break=moved), PLAN_FLATS: FAIL (run 529dee3d11, made fault --break=duplicate), PLAN_FLATS: FAIL (run e257cc1251, made fault --break=missing)
+- The districts drawing: PLAN_DISTRICTS: PASS (run 46d812bd57, on main fe908aaa7)
+- With the apartments taken out: PLAN_DISTRICTS: FAIL (duplexes, fourplexes and apartments in every part) (run 47a3ced3c8, made fault --break=apartments)
+- What a chase leaves behind it: CHASES AFTER: PASS (run 5df9c65b7f, on main fe908aaa7)
+- With a taken car handed back: CHASES AFTER: FAIL (1) (run 14e16840fc, made fault --chases-break=take)
+- The sweep's own test: SWEEP: PASS (run 3e34afa92d)
+
+**Not verified.**
+- `tools/sweep_audit.py selftest` fails on main: `twocopy`'s break holds `-HostArgs`, one dash. Not mended here.
+- The new entries have not been run by the sweep itself.
+
+**Backlog.** As Windows 813, and: `twocopy`'s break against the audit's rule; Windows 812 and 814 are still on their branch.
+
+## Iteration 1194 (2026-12-27 11:52): the title's Start button opens a Start menu
+
+*Written by Claude, on the Mac.*
+
+**What changed.** walaby has asked for a working Start menu more than once. Until now Start wanted a double-click, like an icon, and then opened a plain window of buttons with a task of its own on the bar.
+- One click on Start raises a menu that stands on the taskbar: Single player, Multiplayer, Mod Folder, Radio Guide, AI Court Records, Options, How to play and Shut Down, each with its picture, and the name of the system up the side. A second click, a click anywhere else, Escape or B puts it away. The mouse, the arrow keys and the controller all light one line at a time.
+- What it lists is data: "start_menu" in `mods/base/ui/desktop_icons.json`, explained in `mods/base/ui/README.md`. A line that names nothing the desktop can open is left out with a warning.
+- `--title=desktop` has five more verdicts and got stricter: 15, from 10. The Start window it used to open is gone, so "other shortcuts" counts four and not five, and the menu has its own five. `--title=pad` still walks Start, now as a menu, and asks as well that it is gone after B.
+
+**Version.** 0.1.1059
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3aa48626ae)
+- The desktop by the mouse, with no window: TITLE: PASS (run b6ba73cba7)
+- The same with Start wanting a double-click again, as it was: TITLE: FAIL (2) (run 81801a7d95, made fault --title-break=start)
+- The title by a controller alone: TITLE: PASS (run 5c5a2d0dfb)
+- Single player from the title: TITLE: PASS (run 8532644c97)
+- The desktop by the mouse, in a window with the city behind it: TITLE: PASS (run 06a223c0b4, with --map=base:region --resolution 1600x900)
+- Looked at: the menu in a 1600 by 900 window on the Mac. The first picture showed the name on the side cut off at the strip's edge; it now fits itself to the strip.
+
+**Run on another machine.**
+- The Windows PC, on ce16cd857: the desktop by the mouse in a window at 1920 by 1080 with the city behind it, drawn by Direct3D 12; all 15 verdicts held and it ended with exit code 0 (run 9ed060132d, `--title=desktop --map=base:region`). Its picture is `docs/pictures/iteration1194/start_menu_windows.png`.
+
+**Not verified.**
+- The menu by a player's own hand; every press here was the check's.
+
+**Backlog.** The icons on the desktop now say again what the menu says; whether they stay is walaby's choice (item 635). The people and the buildings behind the menu are the old ones: next.
+
+## Iteration 1195 (2026-12-27 15:11): multiplayer for January 1: a host that stutters no longer pulls a guest's car, cargo or radio out of step, and a guest who drops out comes back as themselves
+
+*Written by Claude, on the Mac.*
+
+**What changed, for a player.**
+- A host that stands still for a moment no longer costs a guest anything. It uses a guest's driving controls one to a step and in order, so the guest's car is not dragged back half a metre; what a guest was carrying lands where they let go of it; their radio stays in time with everybody's. A guest whose own computer stutters again and again while driving drifts about half as far as before, which is better and not solved (below).
+- A guest whose game or network dies lets go of the wheel after 1.5 s. Their car used to drive on with the last throttle pressed until the link was given up, 5 to 30 s later.
+- They come back as themselves. A player who was back before the host had given up the old link was a visitor, with no record, for the rest of the evening. The host now asks the old link whether anybody is there.
+- Nothing of a player who has left is kept under their number (health, hits, asks, a thrown thing, a bumped car, the controls of a car they drove).
+- A guest's body is moved to where they come back before the game says so, so a blast at the place they died no longer hurts them (OC-058).
+
+**What changed in the checks.**
+- The two-copy test (`tools/test.ps1`) waits for what each copy says, not for a time counted from its start. On main it stopped the host before the host had judged anything, on this Mac, so its own checks had not been heard there.
+- **The furniture check changed.** A knocked street sign's loose copy (`core/knock.gd`) was judged as furniture and failed for standing 0.20 m into the ground, as a sign post does. Looser: it need not stand on its own zero. Stricter: it must have the model and the weight of the sign it came from, and no room may name one. `--knock-break=twin` makes it twice as heavy and must FAIL.
+- **The bot's crime comes after its drive.** The police it called were on their way while it drove, and took it out of the car before the handbrake was judged, in one run of three (and on main). The police rule is off from the guest's coming until it picks up the crate. As strict as before: they must still catch it.
+- **A car's burst is counted for that car.** The check counted every car that burst in the city. Any other is now named in the printed line, with its place and time; there was none in these runs, and what the second one was in the morning's run is not known.
+- New: `tools/rejoin.gd`, a guest leaving in the middle of 13 things and coming back, and `tools/oxgate_guest_walk.gd`, Oxgate on a guest's screen (`docs/testing_catalog.md`).
+
+- Every run below was on the Mac, with two or more copies on the one machine. "Made to stand still" is `--stall-when` and `--stall-every` (`docs/testing_catalog.md`, "What a busy machine did"), each with its old fault put back beside it.
+
+**Version.** 0.1.1060
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f15741e9ca)
+- The two-copy test, whole: RESULT: PASS (run 71880710ce, on main 156f5a650)
+- The same with a loose sign made twice as heavy as its original: RESULT: FAIL (run 33e7ae4236, made fault --knock-break=twin)
+- Dropping out while driving, riding, in a boat, in a helicopter, carrying a crate and carrying a body, and coming back: REJOIN: PASS (107 verdicts) (run f81532eef2, on main 156f5a650) Its first run found seven faults of one kind, a vehicle that kept the number of a guest who had left it (`_waiting_of`); mended, and run again whole.
+- The other seven ways of dropping out: REJOIN: PASS (97 verdicts) (run 78828ffe7d, on main 156f5a650)
+- Taking a car the game drives: TAKECAR: PASS (run fe1537951b, on main 156f5a650)
+- A car alight: CARFIRE: PASS (run 2ac5c36340, on main 156f5a650)
+- The world kept and opened again, with a guest: WORLDKEEPS: PASS (exits: save 0, host 0, guest 0) (run 81f5e3e3fc, on main 156f5a650)
+- A guest's radio: HOST: the last guest left; quitting (--host-until-alone): PASS (run 4e42d65804, on main f42aeb3f8)
+- Skateboards, host and guest: SKATENET: PASS (run 613d71952c, on main f42aeb3f8)
+- Street things knocked down: KNOCK: PASS (run 835c18178a, on main 156f5a650) Not a steady check: step K2 failed 3 of the 12 runs on record before this one, two of them before this work (d8e9f513e2, f7f6549cb6). A car at 2 m/s is stopped by a sign and the sign stands, as they should, and the game is not always told of the touch. Counted on main with a throwaway probe: unheard 4 times of 12 at 2.0 m/s, and never in 32 at 3.6 to 8.0 m/s, where every sign fell.
+- Made to stand still: the host stops as a guest picks a thing up, 1.7 s: RESULT: PASS (run 9ae35d8fa1, on main f42aeb3f8) The host leaving the thing where it was picked up: RESULT: FAIL (run 07de175597, the carry lines) The guest giving up on a silent host: RESULT: FAIL (run d20d4e3e47, the carry lines)
+- Made to stand still: the host stops as a guest drives: RESULT: PASS (run d848c41653, on main f42aeb3f8) Only the newest controls used, as before: RESULT: FAIL (run 7dc0d3bb29, the guest's own car, 1.44 m apart, and no other line)
+- Made to stand still: the host stops 9 s as the guest joins: RESULT: PASS (run 7e7fe60452, on main f42aeb3f8) The bot not waiting for it: RESULT: FAIL (run e02de76eab, five lines, the carry among them)
+- Made to stand still: the host stops 4 s as a guest picks a thing up: RESULT: FAIL (run cdf53a6030, on main f42aeb3f8). Red, and landed all the same: the carry lines are ok; the climb, guard, swim and crouch lines fail because the host was standing still while they were shown to it. The unmoved copy taken for the truth: RESULT: FAIL (run e225fb9fa8, the thing ends 3.18 m off)
+- Made to stand still: the guest stops 0.4 s of every 0.7 s: RESULT: FAIL (run 5fba654ae6, on main f42aeb3f8). Red, and landed all the same: the radio line is ok, at most 1.7 ms out; the car, launcher, crouch and respawn lines fail because the guest stands still more than half the time. The late word believed: RESULT: FAIL (run 458870f4dc, the radio line, 418 ms out)
+- Made to stand still: the guest stops 110 ms of every 710: RESULT: FAIL (run c92a46cffe, on main f42aeb3f8). Red, and landed all the same: the car line is ok, 0.47 m apart; the launcher's burst is seen late. **The old fault is not caught by the car line at this length on this Mac**: RESULT: FAIL (run 1e5c0ca5da, the launcher line alone; the car line says ok, 0.37 m)
+- Made to stand still: the guest stops 125 ms of every 725: RESULT: FAIL (run df5836035a, on main f42aeb3f8). Red, and landed all the same: the car is 0.68 m apart at worst, and the check allows 0.5 m. The old fault: RESULT: FAIL (run 2e4e03beef, 1.20 m apart, and 54 of 102 answers matched where the mend matches 88 of 96)
+
+**Not verified.**
+- That a guest whose own machine stutters again and again stays within the car check's half metre. At 110 ms it does, and so does the old way; at 125 ms neither does, and the mend is off by about half as much.
+- On Windows, and between two machines: the smoke test in the January 1 checklist, next.
+- `tools/oxgate_guest_walk.gd` and the made faults of `tools/rejoin.gd` on this commit. The second Mac runs both.
+- By two people playing.
+
+**Backlog.** A guest's car on a machine that stutters: find a stop at which the check tells the mend from the old way, then close the rest of the distance. K2: hear a slow touch, or ask the check only what a player could notice. `police.gd` still keeps a leaver's number in four tables ("REJOIN known"). The Gully's seat fix waits for a check with a guest in it.
+
+## Iteration 1196 (2026-12-27 15:28): Oxgate's north side, its river flats and the farm road's bend are in the nightly sweep
+
+*Written by Claude, on the Mac.*
+
+**What changed.** Nothing in the game. Four checks that existed, and that nobody would have run again, are now in `tools/sweep.json` with their made faults: `oxgate_north_walk`, `oxgate_bend`, `oxgate_flats_ends` and `oxgate_flats_walk` (item 4 of the January 1 checklist, but for its fifth).
+
+Tests alone, so the version stays where it was.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 8f6bd02819)
+- Every home and shop on the north side walked into, every drive driven out of: OXGATE_NORTH_WALK: PASS (95 squares, 0 failed) (run 77ac934864, on main 62ca90ca1) Its faults: OXGATE_NORTH_WALK: FAIL (95 squares, 1 failed) (run 3d655e7b57, made fault --break=shut), OXGATE_NORTH_WALK: FAIL (95 squares, 1 failed) (run 416a89bdc9, made fault --break=post), OXGATE_NORTH_WALK: FAIL (95 squares, 38 failed) (run 4766043567, made fault --break=arm), OXGATE_NORTH_WALK: FAIL (95 squares, 1 failed) (run 5abe51f4e8, made fault --break=foot), OXGATE_NORTH_WALK: FAIL (95 squares, 90 failed) (run a54807261c, made fault --break=dark)
+- A car round the farm road's bend, both ways: OXGATE_BEND: PASS (run 2b534c5b0e, on main 62ca90ca1) Its faults: OXGATE_BEND: FAIL (run f5824f386e, made fault --break=wall), OXGATE_BEND: FAIL (run 127b9c2d67, made fault --break=off) The wall takes 331 s to be judged, so the row allows 480.
+- The two ends of the river flats, walked and driven: OXGATE_FLATS_WALK: PASS (13 squares, 116 houses, 0 failed) (run 8789cb1d42, on main 62ca90ca1) Its faults: OXGATE_FLATS_WALK: FAIL (13 squares, 116 houses, 1 failed) (run 1c6fe184ea, made fault --break=shut), OXGATE_FLATS_WALK: FAIL (13 squares, 116 houses, 2 failed) (run 01de1e31fb, made fault --break=post), OXGATE_FLATS_WALK: FAIL (13 squares, 116 houses, 2 failed) (run 09d6c8432e, made fault --break=alley), OXGATE_FLATS_WALK: FAIL (13 squares, 116 houses, 13 failed) (run 010ff1cbfa, made fault --break=arm), OXGATE_FLATS_WALK: FAIL (13 squares, 116 houses, 1 failed) (run bdc9b2befc, made fault --break=foot), OXGATE_FLATS_WALK: FAIL (13 squares, 116 houses, 10 failed) (run 1cc8d98158, made fault --break=open)
+- The river flats' map writer: OXGATE_FLATS_ENDS: PASS (13 squares) (run ad68ff8d1e) Its faults: OXGATE_FLATS_ENDS: FAIL (13 squares) (run ae93fb589c, made fault --break=overlap), OXGATE_FLATS_ENDS: FAIL (13 squares) (run 99934191e8, made fault --break=door), OXGATE_FLATS_ENDS: FAIL (13 squares) (run c77b07b02c, made fault --break=rail), OXGATE_FLATS_ENDS: FAIL (13 squares) (run e0237a6b8d, made fault --break=pad), OXGATE_FLATS_ENDS: FAIL (12 squares) (run ac8349e11d, made fault --break=half), OXGATE_FLATS_ENDS: FAIL (13 squares) (run e9be7d84fa, made fault --break=air), OXGATE_FLATS_ENDS: FAIL (13 squares) (run 366ed2bd53, made fault --break=plain), OXGATE_FLATS_ENDS: FAIL (13 squares) (run 1eeebdaf34, made fault --break=dark), OXGATE_FLATS_ENDS: FAIL (13 squares) (run cf2d298ddc, made fault --break=bare), OXGATE_FLATS_ENDS: FAIL (13 squares) (run f592a89fe6, made fault --break=drive), OXGATE_FLATS_ENDS: FAIL (13 squares) (run 224b61acfc, made fault --break=lamp)
+
+**Not verified.**
+- The four as the sweep itself starts them, and on Windows.
+
+**Backlog.** The fifth, `oxgate_north_blocks` (`tools/make_oxgate_north.py`), waits for the dumpster pens and the silo, next in the PC's list. The writer still rewrites three squares as it runs (`oxgate_north_71_64`, `71_65` and `79_68`: the pens' paint), so a run of it says nothing about what is on main. Once the pens are on, its row goes in with its eight made faults.
+
+## Iteration 1197 (2026-12-27 16:14): a player back after a crash is never a stranger, a crate picked up twice stays in the hand, and two multiplayer checks no longer take a run that looked at nothing
+
+*Written by Claude, on the Mac.*
+
+**What changed, for a player.**
+- On a map that waits to know who you are before it gives you a body (Oxgate's arrivals), a player back after a crash could come in as a stranger, with no record: the wait is 15 s, and the old dead link can be held for up to 30. They now wait until the host knows who they are.
+- A thing the host refused you once, and which you picked up again at once, no longer drops out of your hand. The late "no" to the first try ended the second one, while the host still counted you as holding it. Each pick-up now has a number and the "no" says which one it answers.
+- The police no longer keep the number of a player who has left. It stood in several tables and on the units sent after them; those units now go back in, as they do for anyone no longer wanted.
+
+**What changed in the checks.** All stricter.
+- `tools/rejoin.gd` has two new steps before its rounds, `mark` and `regrab`, for the first two faults above. A run with nothing to do, or with a name it does not know, is a FAIL; so is a guest that does not answer when asked for its errors, which used to count as none. What `police.gd` kept was printed as known and let through; now it fails.
+- `tools/oxgate_guest_walk.gd` left a square out of its walk without a word when the host had no ground at the walk's start. That is a FAIL now, at the start and at the end. **So the walks counted before this say nothing about squares left out.**
+
+The first four were found by a read-only review of 62ca90ca1 by another model; the police tables were in the last entry's backlog.
+
+**Version.** 0.1.1061
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0248df9965)
+- The two-copy test, whole: RESULT: PASS (run 990cf8004f)
+- Dropping out and coming back, all 13 ways and the three steps before them, in four parts: REJOIN: PASS (60 verdicts) (run 5475854293), REJOIN: PASS (64 verdicts) (run 27c33edbc6), REJOIN: PASS (53 verdicts) (run 34d30dff3a), REJOIN: PASS (34 verdicts) (run 58592f2df8)
+- A body once the wait is over, whoever they are: REJOIN: FAIL (1 of 3) (3 verdicts) (run 0d759e901d, made fault --rejoin-break=hurry)
+- Any "no" ends any carry: REJOIN: FAIL (1 of 3) (3 verdicts) (run b4090998ac, made fault --rejoin-break=stale)
+- The police keep the number: REJOIN: FAIL (1 of 7) (7 verdicts) (run 1ee4c5211d, made fault --rejoin-break=police)
+- No guest answers for its errors: REJOIN: FAIL (1 of 7) (7 verdicts) (run ca2859b90e, made fault --rejoin-break=mute)
+- A part that has no round in it: REJOIN: FAIL (1 of 2) (2 verdicts) (run 4aa1e2d48b, --rejoin-only=boat --rejoin-ways=ghost)
+- Oxgate on a guest's screen, every 20th square: OXGATE_GUEST_WALK: PASS (21 of 21 squares, 0 faults) (run 333c7cdbb8)
+- The host's ground taken away where the walk starts: OXGATE_GUEST_WALK: FAIL (1 of 1 squares, 1 faults) (run 99550820ea, made fault --guestwalk-break=bare)
+
+**Not verified.**
+- All 370 squares with the walk that no longer leaves any out, and the older made faults of `tools/rejoin.gd` on this commit: the second Mac runs both next.
+- On Windows, and between two machines: the smoke test in the January 1 checklist.
+- The 110 ms stutter still tells the mend from the old way no better than before (`docs/testing_catalog.md`, "What a busy machine did").
+
+**Backlog.** A guest's car on a machine that stutters, as in Iteration 1195. K2: hear a slow touch.
+
+## Iteration 1198 (2026-12-27 16:49): the crew's job board is on main: tickets with a fence, approved at the keyboard
+
+*Written by Claude, on the Mac.*
+
+**What changed.** Nothing in the game. `tools/board.py` keeps the crew's jobs as tickets in a private repository, so that handing one on makes no commit here and wakes no model. A ticket names the files its job may change. A branch that changes any other file is refused, and so is a landing whose content is not what was verified. walaby approves a ticket by typing its name at the keyboard; no agent can. Whoever built a thing cannot verify it.
+
+It was built on a side branch (Lt. Uhura) and came through two read-only reviews by another model and three by Mr. Scott. It lands before Phase 1A is through on walaby's order of this afternoon.
+
+Tools alone, so the version stays where it was.
+
+**Verified.**
+- The board's own check, on made repositories: BOARD: PASS (207 checks) (run a98b4bbb91)
+- A builder allowed to verify their own work: BOARD: FAIL (1 of 69) (run 7b94d1a326, made fault --board-break=selfverify)
+- `CONTRIBUTING.md` with its new line: CONTRIBUTING: PASS (run 152216cf1b)
+
+**Not verified.**
+- On Windows, and with a job really started by it. Its first use on the private board follows this entry.
+
+**Backlog.** The board has no post for Codex, and `dispatch` starts neither Codex nor Gemini: walaby starts Codex by hand, and a ticket for it stands under another post's name.
+
+## Iteration 1199 (2026-12-27 17:45): the check of a player who drops out now asks the last one back for errors too
+
+*Written by Claude, on the Mac.*
+
+**What changed.** Nothing in the game. `tools/rejoin.gd` asked a guest for its errors just before it left, and at the end asked the witness and the host. The guest who came back in the last round never leaves, so nobody asked it, and an error there went by (Lt. Uhura found it). Now everybody still in at the end is asked, and so is the second copy in `twin`. The E line says how many copies were asked. The check got stricter.
+
+A new made fault, `--rejoin-break=cry`: whoever comes back has an error. `=radio` depends on a car being taken away at the right moment, and let a run through today with no error in it at all; the catalog says so now.
+
+A test alone, so the version stays where it was.
+
+**Verified.**
+- Read: the four full runs of Iteration 1197 have no error line in their logs, so nothing had gone by in them.
+- Looked at: with the old ending and the new fault, the log had the made error and the check let it by.
+- The new fault on the new ending: REJOIN: FAIL (1 of 9) (9 verdicts) (run 0bbbe63598, made fault --rejoin-break=cry)
+- No guest answers: REJOIN: FAIL (1 of 9) (9 verdicts) (run 057e0bd358, made fault --rejoin-break=mute)
+- Driving, riding, a boat: REJOIN: PASS (60 verdicts) (run 242925ab61)
+- A helicopter, carrying, a body, throwing: REJOIN: PASS (64 verdicts) (run d71c366d9b)
+- Dead, down, wanted, on a bench: REJOIN: PASS (53 verdicts) (run 096547f350)
+- A twin, a late mark, a second grab, a board, a fist fight: REJOIN: PASS (34 verdicts) (run 8141481f40)
+- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run 0619b54850)
+- The catalog: CONTRIBUTING: PASS (run 5b1e775040)
+
+**Not verified.**
+- On Windows.
+
+**Backlog.** None from this.
+
+## Windows 812 (2026-12-27 17:27): Oxgate's older blocks wear the new paintings
+
+*Written by Claude, on the PC. Checked again on today's main and landed by Claude, on the Mac.*
+
+**Version.** 0.1.1062.
+
+**What changed.** From `port/oxgate-painted-models`. Sixteen of Oxgate's older block scenes place painted models in place of plain ones: the old village's rows, paddock, sale yard and Steve's, the car dealers, a hospital block, a county square and the edge squares. The painted models, their records and painters, `mods/base/painted.json` and `tools/oxgate_town_doors.json` come with them. It was written on 2026-12-26 on an older main and kept on a branch; it lands with Windows 814, and every run here is of 2026-12-27 on the two together. The PC's own push was stopped by the push guard's limit of 120 seconds before it had read all 735 files, with no fault found; the same guard read them whole on the Mac.
+
+**Verified.**
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 423ee96d99)
+- Every painted model's windows and lights are in the list made from the models: PAINTED WINDOWS: PASS , 582 models' lists are the ones made today (run 6c6dab5a60)
+- Every door the town's guest check walks through is where the blocks and models have it: OXGATE_TOWN_DOORS: PASS (the file is the blocks and models) (run ae22d721b5)
+- The town: OXGATE: PASS (run 67294707d5)
+- A car up every drive, a person through every door, a truck all the way round: OXGATE_HIGHWAY_GAME: PASS (run 02dc182445)
+- A part of the guest check run here, the 39 squares alone: OXTOWNGUEST: FAIL (0 failed, 14 verdicts) (run 38a9e3b46f). Red, and landed all the same: the check asks for 20 verdicts or more, and this part has 14 of them, none failed, so a part always ends so. The whole check was run on the PC, below
+- Counted: the game's files here are those of commit 1e41f56f1, the PC's, file for file. Only this log, `NOW.md`, `docs/testing_catalog.md` and `tools/rejoin.gd` differ, which main has changed since.
+
+**Run on another machine.**
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, run afe39f2eb2: the whole guest check, host and guest, ended with every verdict met.
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, run 39298e982a: the strip's sightlines check is red with these files, on three lines: the Motors frontage and Gully's frontage dark at 23:00, and no lit pane on Gully's sign.
+- The PC, plain main 8cb7b2fdb, run 2a1cd45302: the same check without this change is red on the same three lines. `port/oxgate-sightlines-and-drives` is the mend and comes next.
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, run 5431673555: the makers check is red with 9 faults.
+- The PC, plain main 8e009516b, run a069c2d6bd: the makers check without this change is red with the same 9 faults, the same files and counts.
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, Direct3D 12 at 1920x1080, run 5ac83b7d71 (with a72fc147a5 and 39ad0b69a1; plain main in 9dac3402c4, b4d4b22131 and c0810b0780): at 25 cameras beside the changed blocks, 18 to 114 fewer draw calls at every one and fewer triangles at every one. Frame time from 0.45 ms less to 0.37 ms more.
+- The PC, the files of commit 1e41f56f1 on main 8cb7b2fdb, Direct3D 12 at 1920x1080, run e721341c88 (plain main in dbe58d2895): at 20 cameras from the town centre, the same draw calls or up to 28 fewer. Frame time from 0.25 ms less to 0.19 ms more.
+- The PC, the files of commit 1e41f56f1 on main 156f5a650, run d4066e089c (with c64a2257f4, c9775dbbf2, 199c2a31f6, b4a09f6820, 5476f7d235, c6fd08e360, 5cf0268c88 and cdb2b2fd0b, and on main 8e009516b 97530ecbba and 05b3f0ec6b): every model script in this change's range, 79 of them, run again in Blender. All 204 models came out as committed.
+- The PC, the files of commit 1e41f56f1 on main 156f5a650, Direct3D 12 at 1920x1080, run d84979ad65 (with 9b9eb43c69, dd37b3797e, 3d9f3d04d9, 9ccaf148d7, 32dfa5dc39, 20193eb96e, b18140ff6c, 447907013d and 3205b9dd46): 70 pictures looked at there, each changed place from four sides by day and once at 23:00. No building is missing, floating or black, and the windows light. One view of the hospital block has a pale band across the sky, which main's own files had on 2026-12-26 too.
+
+**Not verified.**
+- Not played by hand. The county square, the edge squares and the large dealer were not walked in the game.
+- The makers check's 9 faults are not mended here. Two makers would take the paint off nine shops, because `kit_shopfront_wide_25_painted` no longer fits its old outline. Three would put finished paintings on five dumpster pens and the sale yard's silo. One writes a film still whose picture is the same and whose file bytes differ on the PC. Three are for the check's own lists: `make_oxgate_north.py` and `make_oxgate_cereal.py` are in neither list, and `make_oxgate_main.py` no longer lags.
+- Whether the frame cost differs on a Mac.
+
+**Backlog.** The dumpster pens and the silo get their paintings, as a landing of their own. `port/oxgate-sightlines-and-drives` for the two dark frontages and Gully's sign. The wide shop's painting is mended to stay inside the old outline. The three lines for the makers check's lists go to walaby. The push guard's limit is too short for a landing this size from the PC: a gate file, so walaby's to change.
+
+## Windows 814 (2026-12-27 17:27): three flats paintings import the library that has their paint
+
+*Written by Claude, on the PC. Checked again on today's main and landed by Claude, on the Mac.*
+
+**What changed.** `art/oxgate_school_flats_painted.py`, `art/oxgate_old_hospital_flats_painted.py` and `art/oxgate_county_home_flats_painted.py` import `oc_home_paint` (added by Windows 812) in place of `oc_home`, which has none of the eight names they use. No model and nothing in the game changes. It was written on 2026-12-26 and lands with Windows 812.
+
+**Verified.**
+- The game with this and Windows 812 on: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 423ee96d99)
+- The three scripts run again in Blender and their models compared with the committed files (a part of the check, by `--only`): MODELS_BUILT: PASS (6 models compared, 3 scripts run) (run 8213503e91)
+
+**Run on another machine.**
+- The PC, commit 1e41f56f1, run b4bebea12a: the cheap part of the models check read 884 modules and found nothing wrong in what they import. Without this change it ended with 17 faults on 2026-12-26, every one a name these three scripts asked `oc_home` for.
+
+**Not verified.** Nothing in play: no file the game reads changed.
+
+**Backlog.** As Windows 812.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

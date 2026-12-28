@@ -16,7 +16,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 10, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 15, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
 
 
 func run(m: String) -> void:
@@ -306,6 +306,56 @@ func _check_tour() -> void:
 	_say(mid_fade and main.in_game and desk.camera == null and desk._cast.is_empty() and main.city.extra_anchors.is_empty(), "solo during fade clears title streaming")
 
 
+## The Start menu by the mouse, as a player finds it: one click, everything in it, and away again.
+## `--title-break=start` leaves its button wanting a double-click, as it did until 2026-12-27: must FAIL.
+func _start_menu(desk) -> void:
+	var main: Node = get_tree().current_scene
+	var start: Button = desk.shortcuts.start
+	if "--title-break=start" in OS.get_cmdline_user_args():
+		for link in start.toggled.get_connections():
+			start.toggled.disconnect(link.callable)
+		desk._bind_shortcut(start, "start")
+	await _click(start)
+	var box: Rect2 = desk.menu.get_global_rect()
+	_say(desk.menu.visible and start.button_pressed and desk.tasks.is_empty() and absf(box.end.y - desk.bar.get_global_rect().position.y) < 2.0 \
+			and desk.get_global_rect().encloses(box), "one click on Start raises its menu from the taskbar, with no task (menu %s, up %s, button down %s, tasks %s, bar at %.0f, desktop %s)" % [box, desk.menu.visible, start.button_pressed, desk.tasks.keys(), desk.bar.get_global_rect().position.y, desk.get_global_rect()])
+	if not desk.menu.visible:
+		return
+	await _picture("start_menu")
+	var items: Array = desk.menu.find_children("Start*", "Button", true, false)
+	var wanted: Array = desk.config.start_menu.filter(func(e): return e is Dictionary).map(func(e): return e.label)
+	_say(items.map(func(b): return b.text) == wanted and wanted.size() >= 8 and items.all(func(b): return b.icon != null), "it holds %s, each with its picture" % ", ".join(wanted))
+	await _click(start)
+	var shut: bool = not desk.menu.visible and not start.button_pressed
+	await _click(start)
+	var again: bool = desk.menu.visible
+	# (the top icon: in a low window the menu stands over the lower ones)
+	var clear: bool = not desk.menu.get_global_rect().intersects(desk.shortcuts.game.get_global_rect())
+	await _click(desk.shortcuts.game)
+	_say(shut and again and clear and not desk.menu.visible and desk.shortcuts.game.has_focus(), "Start again puts it away; so does a click elsewhere, which still does what it was for")
+	var opens: Array = []
+	for id in ["servers", "mods", "radio", "court"]:
+		await _click(start)
+		await _click(desk.menu.find_child("Start" + id.capitalize(), true, false))
+		if desk.active == id and desk.windows[id].visible and not desk.menu.visible:
+			opens.append(id)
+			desk.close_app(id)
+	await _click(start)
+	await _click(desk.menu.find_child("StartOptions", true, false))
+	if main.options_panel.visible:
+		opens.append("options")
+		main.options_panel.hide()
+	await _click(start)
+	await _click(desk.menu.find_child("StartHelp", true, false))
+	if main.howto.visible_now():
+		opens.append("help")
+		main.howto.hide_card()
+	_say(opens.size() == 6, "one click opens each of its six windows (%s)" % ", ".join(opens))
+	var solo: Button = desk.menu.find_child("StartSolo", true, false)
+	var quit: Button = desk.menu.find_child("StartQuit", true, false)
+	_say(solo.pressed.get_connections().size() == 1 and quit.pressed.get_connections().size() == 1, "Single player and Shut Down are wired; neither is pressed here")
+
+
 func _desktop() -> void:
 	if DisplayServer.get_name() != "headless":
 		await _wait(7.0)
@@ -357,12 +407,13 @@ func _desktop() -> void:
 	await _click(desk.windows.game.find_child("Close", true, false))
 	_say(desk.active == "" and desk.tabs.get_child_count() == 0, "close removes the task")
 	var opened := 0
-	for id in ["mods", "servers", "court", "radio", "start"]:
+	for id in ["mods", "servers", "court", "radio"]:
 		await _click(desk.shortcuts[id], true)
 		if desk.active == id and desk.windows[id].visible and desk.tasks.size() == 1:
 			opened += 1
 			desk.close_app(id)
-	_say(opened == 5, "%d other shortcuts opened their windows" % opened)
+	_say(opened == 4, "%d other shortcuts opened their windows" % opened)
+	await _start_menu(desk)
 	desk.open_app("game")
 	desk.open_app("servers")
 	_say(desk.tasks.size() == 2 and not desk.windows.game.visible and desk.windows.servers.visible, "two applications keep two tasks")
@@ -454,7 +505,7 @@ func _pad() -> void:
 	if "--title-break=focus" in OS.get_cmdline_user_args():
 		desk.set("gives_back", false)
 	for quit in desk.find_children("*", "Button", true, false) + main.options_panel.find_children("*", "Button", true, false):
-		if quit.text in ["Quit", "Shut down Open City"]:      # (a press that lands on one is a finding, not the end of this run)
+		if quit.text in ["Quit", "Shut Down"]:      # (a press that lands on one is a finding, not the end of this run)
 			for link in quit.pressed.get_connections():
 				quit.pressed.disconnect(link.callable)
 	# P1: the desktop, with one task on the bar.
@@ -475,7 +526,7 @@ func _pad() -> void:
 		var win: Control = desk.windows[id]
 		await _hold(desk.shortcuts[id])
 		await _tap("a")
-		if desk.active != id or _held() == null or not win.is_ancestor_of(_held()):
+		if not (win.visible if id == "start" else desk.active == id) or _held() == null or not win.is_ancestor_of(_held()):
 			outside.append("%s: on %s" % [id, _name_of(_held())])
 		var stops := _stops(win)
 		if not stops.is_empty() and _held() != null and win.is_ancestor_of(_held()):
@@ -486,7 +537,7 @@ func _pad() -> void:
 				missed.append("%s: %s not left" % [id, what])
 		print("TITLE pad %s: %d stops" % [id, stops.size()])
 		await _tap("b")
-		if desk.active != "" or desk.tasks.has(id) or _held() != desk.shortcuts[id]:
+		if desk.active != "" or win.visible or desk.tasks.has(id) or _held() != desk.shortcuts[id]:
 			lost.append("%s: '%s' open, on %s" % [id, desk.active, _name_of(_held())])
 			if desk.active != "":
 				desk.close_app(desk.active)

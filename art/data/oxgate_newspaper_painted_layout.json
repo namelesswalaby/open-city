@@ -1,0 +1,20 @@
+{"size": [1024, 3264], "pieces": [
+{"name": "office front", "rect": [8, 2520, 983, 329], "wrap": false, "metres": [36.4, 12.2]},
+{"name": "masthead", "rect": [8, 3120, 880, 46], "wrap": false, "metres": [22.0, 1.15]},
+{"name": "press hall wall", "rect": [0, 8, 1024, 384], "wrap": true, "metres": [14.0, 12.8]},
+{"name": "loading end", "rect": [176, 2872, 655, 230], "wrap": false, "metres": [36.4, 12.8]},
+{"name": "van door", "rect": [8, 2872, 152, 144], "wrap": false, "metres": [3.8, 3.6]},
+{"name": "roof", "rect": [504, 1528, 216, 372], "wrap": false, "metres": [36.0, 62.0]},
+{"name": "monitor", "rect": [0, 1440, 1024, 68], "wrap": true, "metres": [7.0, 1.7]},
+{"name": "steel", "rect": [904, 3000, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dressed", "rect": [952, 2872, 64, 64], "wrap": false, "metres": [2.0, 2.0]},
+{"name": "press floor", "rect": [8, 1528, 473, 969], "wrap": false, "metres": [36.4, 74.6]},
+{"name": "inside wall", "rect": [0, 408, 1024, 282], "wrap": true, "metres": [14.0, 12.8]},
+{"name": "lobby wall", "rect": [0, 1088, 1024, 207], "wrap": true, "metres": [6.0, 4.6]},
+{"name": "hall ceiling", "rect": [0, 712, 1024, 360], "wrap": true, "metres": [12.0, 12.0]},
+{"name": "press side", "rect": [736, 1528, 272, 248], "wrap": false, "metres": [3.4, 3.1]},
+{"name": "newsprint", "rect": [0, 1312, 1024, 105], "wrap": true, "metres": [5.4, 1.75]},
+{"name": "roll end", "rect": [848, 2872, 85, 85], "wrap": false, "metres": [1.7, 1.7]},
+{"name": "counter", "rect": [8, 3184, 369, 47], "wrap": false, "metres": [8.2, 1.04]},
+{"name": "bundles", "rect": [952, 2952, 60, 30], "wrap": false, "metres": [1.0, 0.5]}
+]}

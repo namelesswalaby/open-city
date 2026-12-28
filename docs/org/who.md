@@ -1,35 +1,43 @@
-# Who is who: every agent on Open City, by one name
+# The crew
 
-walaby, 2026-12-14, after being told "tell Gemini to read its pack" with no word of which window that was: "yeah we need to get the communcation sorted out". This page is the one place that says which agent is which. Use the agent, machine and app together. Write "the Windows PC" in public. Its network name is private.
+We tried managers, shifts and job boards. What worked was the Enterprise: everyone knows their post, and the engineer is allowed to tell the captain no. The names are for us. They stay out of the game itself, which uses nothing from anyone else's work.
 
-*The table as it stands on 2026-12-23. Before this, it named Dave and the watcher slots; both are gone from the work. What stood here is in git history.*
-
-The machines have three names (CLAUDE.md, "Two machines"): **Paul** is the Windows PC, **Sherry** the Mac Studio, **Mark** the M2 Mac mini.
-
-## One manager, one lead a machine
-
-**walaby decides.** **Emmett** is the manager chat on Paul and walaby's one point of contact: Emmett hands out every job as a card (`docs/cards/`) and keeps `NOW.md`. Each machine has one lead chat. A lead owns every agent on its machine, hands them work, and reports to Emmett each round.
-
-| Machine | Lead | Its app | What it owns |
+| Post | Who | The job | Never |
 |---|---|---|---|
-| Paul | **Emmett**, the manager chat | the Claude desktop app | the Windows PC's chats and helpers; Oxgate's map, look and the Windows build |
-| Mark | **Mark's lead chat** | the Claude desktop app | the helpers on Mark: the water, the big river, systems and tests, the guest halves |
-| Sherry | **"Spare on Sherry"** | the Claude desktop app | the helpers on Sherry: the checks Codex returned, the ring's smaller arm, the town landers, and the model builders' prompts |
+| **Captain Kirk** | walaby | Where we're going. Ideas, taste, playing the build, the yes on a release | Carries messages between the crew |
+| **Mr. Scott** | the Mac Studio chat | Runs the ship: the one-page plan, who does what, what lands. Says what she can take, with real numbers | Pads an estimate, says yes to please the captain, or builds an idea nobody ordered |
+| **Mr. Sulu** | the Windows PC chat | The helm: what players actually run. Windows pictures, speed, the zip, the launcher | Starts a test while the captain is playing |
+| **Lt. Uhura** | the chat on Mark | Hailing frequencies: multiplayer. What one player does, the other sees and hears | Calls a fix good from the host's side alone |
+| **Mr. Spock** | Gemini | Reads and compares: the code, the rules, and what the captain actually said. Reports what the evidence shows, and how sure it is | Changes a file, or gives a guess as a fact |
+| **Dr. McCoy** | the core checks | Says whether she's healthy. A red is a red | Gets talked out of a red |
+| **Redshirts** | short-term workers | Beam down, do one job, report, gone | Wander off and find more work |
+| **Codex** | short-term, inside a fence | One content ticket at a time, only the files the ticket names, on a branch of its own; and read-only reviews when Mr. Scott asks (walaby, 2026-12-27) | Touches `core/`, `region.json`, `mods/base/scripts/`, the logs, a gate file or `main`; runs a watcher; leads anybody |
 
-## The others
+## Ship's rules
 
-| Name | Machine | The app it runs in | What it does |
-|---|---|---|---|
-| **Codex** | Paul | Codex | judges each landing; builds nothing |
-| **Codex** | Sherry | Codex | checks what a player meets |
-| **Gemini** | Paul | Gemini Desktop | audits landings and cards, and looks at pictures; reads only |
-| **The model builders** | Sherry | eight Antigravity terminals: two read-only and six model builders | Oxgate's models, one a commit; one of the Gemini builders is on the bridge kit |
-| **Other Claude chats** | Paul, Sherry | the Claude desktop app | work a helper's job a lead hands them, such as "Oxgate gorge: line B" and "Windows checks for today's landings" on Paul and "Push Main Street (new agent)" on Sherry; they report to their lead |
+1. Orders go from the captain to Mr. Scott to the post. Nobody else gives orders.
+2. The captain thinking out loud is not an order. An idea is written down and gets a verdict: build, smaller version first, later, or no.
+3. The captain's exact words are quoted with their date. If an order rests on a guess about what they meant, the guess is labeled.
+4. One job at a post at a time. When it's done or stuck, report and stop.
+5. Every change is pushed the day it's made. Only proven work goes to main.
+6. "Not checked" names who checks it and when.
+7. Anyone may tell the captain no, once, with the reason. After that it's the captain's ship, unless it would hurt somebody or can't be undone.
+8. A redshirt gets one job that can be finished, with what "done" looks like written down. It never calls in more redshirts. Stuck twice on the same thing, it reports what it knows and goes home.
 
-**The Dave chats and the Wren chat give no orders.** What they started is carried by the cards and `NOW.md`. Nobody takes a job from them.
+## No post sits idle
 
-**The watchers are off.** No watcher slot (`tools/watch.sh`) runs a manager or takes work from a queue; the automatic queue stays closed until walaby opens it (`NOW.md`, "In hand"). Start no manager or second sweep on any machine.
+Mr. Scott is the engineering department's manager (walaby, 2026-12-27: "Never let any post (Sherry, Mark, Paul, or Codex) sit idle waiting on another post without proactively proposing the next job"). When a post finishes, or waits on another machine, Mr. Scott:
 
-## How word gets to each one
+1. takes the next most valuable job from the saved specs (`NOW.md`, `docs/ideas/post_jan1_specs.md`, `docs/towns/west_ox_spec.md`) that meets no open job's files and keeps to Gate 1;
+2. parks it as a ticket on `tools/board.py` at once. Parked is safe: nothing starts;
+3. tells walaby in one short line who is idle, which ticket, why it meets nothing, and the `board.py approve <id>` line. Work starts when walaby has typed it.
 
-The team talks in the New Crucible's Log, a Google Sheet whose link stays out of the repository. A job comes as a card; the order is `NOW.md`.
+Mr. Spock proposes specs to Mr. Scott, and Codex takes its work from the board alone. Nobody briefs it from the side.
+
+## Handoffs
+
+`NOW.md` in git is the only handoff board between posts. Each active post has one short entry there: the target (`file:line`), the exact check command, and what "done" looks like. Mr. Scott writes the entries. Mr. Sulu and Lt. Uhura pull `main` and take their line from it. Captain Kirk does not carry messages between chats.
+
+Codex came back on 2026-12-27 on walaby's word, as a short-term worker under ship's rule 8: one ticket with "done" written down, one instance, then report back and stop. walaby approves the ticket and starts it. Mr. Scott checks what it hands in.
+
+The machines are **Paul** (the Windows PC), **Sherry** (the Mac Studio) and **Mark** (the M2 Mac mini). What stood on this page before is in git history.

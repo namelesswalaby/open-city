@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_c.glb" id="kit_gable_cottage_painted_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted.glb" id="kit_ranch_house_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_town_limit_sign.glb" id="kit_town_limit_sign"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_town_limit_sign_painted.glb" id="kit_town_limit_sign_painted"]
 
 [node name="oxgate_edge_w5" type="Node3D"]
 script = ExtResource("block")
@@ -67,6 +67,6 @@ metadata/pad = "shed"
 metadata/height = 3.7
 metadata/walk_in = true
 
-[node name="TownLimit" parent="Buildings" instance=ExtResource("kit_town_limit_sign")]
+[node name="TownLimit" parent="Buildings" instance=ExtResource("kit_town_limit_sign_painted")]
 transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -34.0, 0, -38.0)
 metadata/pad = false

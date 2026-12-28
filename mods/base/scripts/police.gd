@@ -267,7 +267,14 @@ func _ready() -> void:
 		_forget(info.id)
 		_life_start_us.erase(info.id)
 		moving.erase(info.id)
-		_was_at.erase(info.id))
+		_was_at.erase(info.id)
+		if Net.hole("police"):                # (tools/rejoin.gd --rejoin-break=police: their number kept, as before)
+			return
+		for kept: Dictionary in [seen, _last_crime, _last_unit, _last_block, _backup_at]:
+			kept.erase(info.id)
+		for u in units:                       # (their units go back in as after anyone no longer wanted: _manage_units)
+			if u["target"] == info.id:
+				u["target"] = 0)
 	Hooks.on("player_killed", func(info): _forget(info.id))      # dying wipes the slate (the hold too: item 313)
 	Hooks.on("player_respawned", func(info):
 		_life_start_us[info.id] = Time.get_ticks_usec()

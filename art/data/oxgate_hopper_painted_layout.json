@@ -1,0 +1,20 @@
+{"size": [1024, 512], "pieces": [
+{"name": "left side", "rect": [472, 8, 448, 84], "wrap": false, "metres": [14.0, 2.6]},
+{"name": "right side", "rect": [472, 112, 448, 84], "wrap": false, "metres": [14.0, 2.6]},
+{"name": "brake end", "rect": [8, 128, 104, 48], "wrap": false, "metres": [3.2, 1.5]},
+{"name": "plain end", "rect": [128, 128, 104, 48], "wrap": false, "metres": [3.2, 1.5]},
+{"name": "roof crown", "rect": [8, 8, 448, 104], "wrap": false, "metres": [14.0, 3.24]},
+{"name": "trough hatch", "rect": [8, 192, 396, 22], "wrap": false, "metres": [13.2, 0.7]},
+{"name": "roof walk grating", "rect": [424, 216, 224, 18], "wrap": false, "metres": [7.0, 0.55]},
+{"name": "hopper bay slope", "rect": [248, 128, 96, 38], "wrap": false, "metres": [3.0, 1.2]},
+{"name": "truck sideframe", "rect": [664, 216, 88, 18], "wrap": false, "metres": [2.5, 0.42]},
+{"name": "wheel face", "rect": [936, 8, 44, 44], "wrap": false, "metres": [0.92, 0.92]},
+{"name": "wheel tread", "rect": [936, 72, 72, 12], "wrap": false, "metres": [2.89, 0.14]},
+{"name": "plain under", "rect": [936, 104, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain metal", "rect": [968, 104, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain rail", "rect": [1000, 104, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain body", "rect": [936, 136, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain streak", "rect": [968, 136, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain dark", "rect": [1000, 136, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain roof s", "rect": [936, 168, 16, 16], "wrap": false, "metres": [0.5, 0.5]}
+]}
