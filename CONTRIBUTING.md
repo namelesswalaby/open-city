@@ -558,3 +558,4 @@ backlog. Things a newcomer will meet early:
   `pwsh -File tools/test.ps1 -Godot godot`); the newer ones are Python or run inside Godot.
 - `core/main.gd` is very long and does too many jobs.
 - `tools/respawn_window.gd` (scene `tools/respawn_window.tscn`, a host and a guest): a blast where a guest died does not hurt the life that has moved away, and the guest can be hit again as soon as the return is confirmed. Saved work, not yet run.
+- `tools/branches_detach.gd` (scene `tools/branches_detach.tscn`): the direction signs do nothing when they are called after leaving the world. Saved work, not yet run.
