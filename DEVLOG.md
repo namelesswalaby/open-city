@@ -92532,6 +92532,36 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Tern Street and Rye Street are lanes too, and their homes have no lawns yet: `"plots": true` in `rye.json` would give them. The clinic's sign does not light. Next of the seven: the Pond School.
 
+## Iteration 1218 (2026-12-31 08:06): the homes on Rye Street have lawns (version 0.1.1082)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** Every home on Rye Street has a green lawn round it, from the road to behind the house. Until now they stood in whatever the field there grows, bare wheat on the bend. The drives on Rye Street and Station Street East are long clean strips where the lot is nearly square to the map, in place of a row of small tiles.
+
+**What changed.**
+- `tools/oxgate_streets/rye.json`: Rye Street takes its lawns, all of them kept grass.
+- `tools/make_oxgate_streets.py`: `plots` may name one kind of lawn for a whole street. A lot turned under 3 degrees gets its lawn in one piece, under 6 in two, else three. A drive that steps aside by less than 0.18 of its length is laid in long strips. Both leave room on a full square, where lawns are the first thing dropped.
+- The maker's check is stricter: a home on a street with `plots` and no lawn at all is a fault, with a made fault `--break=lawn`. It also prints how many pieces were left out for want of room: five, in two squares, and every home still has some.
+- 26 squares are written again: 14 of Rye Street's and 12 of Station Street East's. Only what is painted on the ground changed: no house, car, tree or lamp in them moved, compared line by line.
+- `tools/oxgate_rye_street_views.json`: five views for pictures.
+
+**Version.** 0.1.1082.
+
+**Verified.**
+- Read: Iteration 1217 was wrong to say Tern Street has no lawns. It is straight, so its homes had theirs already. It is not changed.
+- Read: five pictures of Rye Street before and five after, taken on Mark by day and at 23:00, and Station Street East's nine again.
+
+**Run on another machine.**
+- On Mark, commit 0ae41933c: the streets maker came out ok, 19 streets (run 7286cd2851).
+- On Mark, commit 0ae41933c: the same maker red as it should be with the lawns left out (run e6c49296e3).
+- On Mark, commit 0ae41933c: the street check on the 26 squares came out ok: in at the front doors, out of the drives, windows lit (run 0c05b32490).
+- On Mark, commit 0ae41933c: the land check, whole, came out ok (run aa19b78bce).
+- On Mark, commit 0ae41933c: the load check, clean at 311 fixed and 77 roaming (run 1bfaa118ef).
+
+**Not verified.** No Windows pictures. Not run with a guest. Frame time not measured.
+
+**Backlog.** Next: the Pond School and Pond Lane.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
