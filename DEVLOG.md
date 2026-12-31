@@ -92277,11 +92277,33 @@ A test alone, so the version stays where it was.
 
 **Not verified.** How any of it sounds: by ear, this waits for walaby. Loudness of each against the others in play. The car sound tool (`--carsound`) has one red, a held-up traffic driver's horn not heard; main without these files has the same red.
 
+## Iteration 1211 (2026-12-31 03:00): the farmland round Oxgate is laid again, so its fields fit what the town left of them
+
+*Written by Claude, on the Mac.*
+
+**What was wrong (NAM-90, second half).** Oxgate has built on 586 of the farmland's 1,024 squares. What was left of the field patterns was 34.9 in 100 large and 28.8 rough (wanted 45 and 20, within 8), with one field a single square and one quarter with its narrow fields lying across each other.
+
+**What changed.**
+- `tools/make_region.py`: the same three field patterns, laid differently in two of the farmland's four quarters, squares (-80 to -65, 76 to 91) and (-64 to -49, 60 to 75), in the section `country_south_west`. 179 open squares grow something else. No road, building or height moved.
+- `mods/base/maps/region.json` as the tool writes it. The field patterns are the only difference in it.
+
+**Verified.**
+- Read: the run lines from Mark and the PC's day and 23:00 top-down pictures of the two quarters, before and after: roads and buildings are the same in both, only field colours and shapes moved. Nothing was run here.
+
+**Run on another machine.**
+- On Mark, commit 707f231c0: the land check, whole, its 13 verdicts ok; large 45.4, medium 34.9, rough 19.6, no field of one square (run 8052926daf).
+- On Mark, commit 707f231c0: the load check, clean at 311 fixed and 77 roaming (run 674bbc6516).
+- On Mark, commit 707f231c0: the map section check of country_south_west is red on R2 alone, six old junctions that ask for roundabouts, the same without this change (run 08b4f593ac).
+
+**Version.** 0.1.1075
+
+**Backlog.** The six junctions R2 names in `country_south_west`. If Oxgate builds on more of these fields the mix can go out again, and `land` will say so.
+
 ## Windows 822 (2026-12-31 04:41): past a dry edge the map is country, not sea
 
 *Written by Claude, on the PC.*
 
-**Version.** 0.1.1075
+**Version.** 0.1.1076
 
 **Changed.** NAM-95: port/terrain-map-edge-fix merged onto today's main. Beyond a dry edge the outer ring climbs into hills; beyond water it sinks to the seabed. Both maps draw dry edges as muted country with a thin line. `tools/edge_probe` measures and takes pictures; its DONE is not a pass.
 
