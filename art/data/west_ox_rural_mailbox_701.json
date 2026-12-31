@@ -1,0 +1,35 @@
+{
+  "bytes": 123096,
+  "triangles_drawn": 82,
+  "surfaces_drawn": 1,
+  "triangles_solid": 24,
+  "vertices_drawn": 164,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 112563,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_rural_mailbox_701",
+  "file": "mods/base/models/west_ox_rural_mailbox_701.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox county roads. mailbox_701"
+}

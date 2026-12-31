@@ -1,0 +1,21 @@
+{"size": [512, 512], "pieces": [
+{"name": "cedar", "rect": [8, 8, 56, 256], "wrap": false, "metres": [0.56, 2.56]},
+{"name": "zinc", "rect": [80, 8, 24, 160], "wrap": false, "metres": [0.24, 1.6]},
+{"name": "iron", "rect": [376, 440, 32, 32], "wrap": false, "metres": [0.32, 0.32]},
+{"name": "line", "rect": [488, 264, 16, 16], "wrap": false, "metres": [0.16, 0.16]},
+{"name": "glass", "rect": [424, 440, 32, 32], "wrap": false, "metres": [0.32, 0.32]},
+{"name": "flag", "rect": [328, 440, 32, 32], "wrap": false, "metres": [0.32, 0.32]},
+{"name": "rails", "rect": [8, 472, 224, 32], "wrap": false, "metres": [2.24, 0.32]},
+{"name": "pipe", "rect": [232, 8, 160, 72], "wrap": false, "metres": [1.6, 0.72]},
+{"name": "concrete", "rect": [120, 136, 80, 64], "wrap": false, "metres": [0.8, 0.64]},
+{"name": "RUSHBOW RD", "rect": [8, 344, 304, 48], "wrap": false, "metres": [3.04, 0.48]},
+{"name": "SILT FINCH LN", "rect": [8, 280, 304, 48], "wrap": false, "metres": [3.04, 0.48]},
+{"name": "HOPFORK RD", "rect": [8, 408, 304, 48], "wrap": false, "metres": [3.04, 0.48]},
+{"name": "OX REED LN", "rect": [80, 216, 304, 48], "wrap": false, "metres": [3.04, 0.48]},
+{"name": "mailbox 314", "rect": [120, 8, 96, 112], "wrap": false, "metres": [0.96, 1.12]},
+{"name": "mailbox 314 tin", "rect": [328, 280, 144, 64], "wrap": false, "metres": [1.44, 0.64]},
+{"name": "mailbox 528", "rect": [400, 136, 96, 112], "wrap": false, "metres": [0.96, 1.12]},
+{"name": "mailbox 528 tin", "rect": [328, 360, 144, 64], "wrap": false, "metres": [1.44, 0.64]},
+{"name": "mailbox 701", "rect": [408, 8, 96, 112], "wrap": false, "metres": [0.96, 1.12]},
+{"name": "mailbox 701 tin", "rect": [232, 96, 144, 64], "wrap": false, "metres": [1.44, 0.64]}
+]}
