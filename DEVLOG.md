@@ -92458,6 +92458,9 @@ A test alone, so the version stays where it was.
 **Verified.**
 - Read: eight pictures taken on Mark by day and at 23:00 (`tools/oxgate_freight_row_views.json`): the four buildings stand on their lots and their windows light at night. The first game check of the old row came out red as told above.
 - Read: the maker's 13 made faults, each red when tried; those tries were not recorded runs.
+- Read: the PC's eight pictures of the row on Windows, on the Studio.
+
+**Seen on the PC, not kept as runs.** Frame time from the worst view, looking in from the west, 1600x900: about 5 ms a frame before and 12 ms after on settled runs; at night from the row's view 4.4 before, 7.9 after; the other six views within about 3 ms. In the pictures the freight house's sign board is blank white, its yard is one bare pale slab, and at 23:00 the yard is nearly black away from one lamp.
 
 **Run on another machine.**
 - On Mark, commit ec93e675b: the row's check in the game came out ok: 12 ways walked, both stairs climbed by the keys, an army truck driven three ways with no wheel more than 0.07 m off the paving (run a8646b92bb).
@@ -92473,9 +92476,9 @@ A test alone, so the version stays where it was.
 - On Mark, commit ec93e675b: check_earth is red on its three old lines, branches_e1, branches_lake_ramp and north_arrivals (run 4b60e7ae00).
 - On Mark, commit ec93e675b: the load check, clean at 311 fixed and 77 roaming (run d8f46f9d21).
 
-**Not verified.** The made faults, the cereal maker, the land and the map checks were run before the PC's Tag fix came in under this; it touches none of their files. No Windows pictures. Not run with a guest. Frame time not measured.
+**Not verified.** The made faults, the cereal maker, the land and the map checks were run before the PC's Tag fix came in under this; it touches none of their files. Not run with a guest.
 
-**Backlog.** Where Market Road crosses Depot Street its asphalt lies over the junction's darker asphalt and the edges show. The flats are the same model as OldMill on the north side, about 745 m off: the check names that one twin and allows no other. `tools/oxgate_downtown.gd`, `oxgate_cereal.gd` and `oxgate_quad.gd` ask a building's file name the way this check did, and may come and go the same way. The boxcar at the north dock waits for the railroad. Sweep lines for the row, which are walaby's to add.
+**Backlog.** The freight house's blank sign, its bare yard and the dark there at night; why the view from the west costs 7 ms more. Where Market Road crosses Depot Street its asphalt lies over the junction's darker asphalt and the edges show. The flats are the same model as OldMill on the north side, about 745 m off: the check names that one twin and allows no other. `tools/oxgate_downtown.gd`, `oxgate_cereal.gd` and `oxgate_quad.gd` ask a building's file name the way this check did, and may come and go the same way. The boxcar at the north dock waits for the railroad. Sweep lines for the row, which are walaby's to add.
 
 ## Iteration 1216 (2026-12-31 07:49): the models of Oxgate's seven finished buildings are on main, not yet placed
 
