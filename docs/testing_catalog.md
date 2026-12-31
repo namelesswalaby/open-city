@@ -375,6 +375,8 @@ its own file (or, for a switch, from its line in `core/main.gd`): read the file 
 `tools/check_contributing.py` fails while a tool in `tools/` or a check in `tools/sweep.json` is named
 nowhere in this document, so a new one gets its line here, or a better place above (item 405).
 
+- `tools/check_oxgate_signboards.gd`, `tools/check_oxgate_signboards.tscn`: checks the oxgate signboards models (art, not in the game yet).
+
 The game's checks, each started by a switch (`godot --headless --path . -- --host <switch>`; the sweep's name for it after it):
 
 - `--aboardleave` (`aboardleave`; `tools/aboard_leave.gd`): A teleport or a respawn leaves nobody aboard a train (item 463; both copies run it).
