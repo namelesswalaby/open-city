@@ -1,0 +1,35 @@
+{
+  "bytes": 165572,
+  "triangles_drawn": 272,
+  "surfaces_drawn": 2,
+  "triangles_solid": 284,
+  "vertices_drawn": 544,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 123693,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_toad_hop_mill",
+  "file": "mods/base/models/west_ox_toad_hop_mill.glb",
+  "blender": "5.3.0",
+  "notes": "Toad Hop. Front +Z. Open door at x=1.85, z=3.3. Floor 0.45 m."
+}

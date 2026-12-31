@@ -1,0 +1,35 @@
+{
+  "bytes": 148688,
+  "triangles_drawn": 252,
+  "surfaces_drawn": 2,
+  "triangles_solid": 224,
+  "vertices_drawn": 504,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 111739,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_toad_hop_trailer_double",
+  "file": "mods/base/models/west_ox_toad_hop_trailer_double.glb",
+  "blender": "5.3.0",
+  "notes": "Toad Hop. Front +Z. Open door at x=-2.1, z=3.05. Floor 0.45 m."
+}

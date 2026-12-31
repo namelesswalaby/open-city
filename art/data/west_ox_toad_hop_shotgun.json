@@ -1,0 +1,35 @@
+{
+  "bytes": 160816,
+  "triangles_drawn": 290,
+  "surfaces_drawn": 2,
+  "triangles_solid": 308,
+  "vertices_drawn": 580,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 116084,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_toad_hop_shotgun",
+  "file": "mods/base/models/west_ox_toad_hop_shotgun.glb",
+  "blender": "5.3.0",
+  "notes": "Toad Hop. Front +Z. Open door at x=1.05, z=5.25. Floor 0.45 m."
+}

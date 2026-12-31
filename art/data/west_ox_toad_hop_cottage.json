@@ -1,0 +1,35 @@
+{
+  "bytes": 138784,
+  "triangles_drawn": 234,
+  "surfaces_drawn": 2,
+  "triangles_solid": 224,
+  "vertices_drawn": 468,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 103398,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_toad_hop_cottage",
+  "file": "mods/base/models/west_ox_toad_hop_cottage.glb",
+  "blender": "5.3.0",
+  "notes": "Toad Hop. Front +Z. Open door at x=-1.65, z=3.6. Floor 0.45 m."
+}
