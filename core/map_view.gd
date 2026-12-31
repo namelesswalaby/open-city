@@ -535,7 +535,7 @@ func road_kind(way: Dictionary) -> String:
 	var kind := str(way.get("kind", ""))
 	if kind == "motorway" or kind == "ramp":
 		return "motorway"
-	if kind == "dirt_track":
+	if kind == "dirt_track" or kind == "levee_trail":
 		return "track"
 	if int(way.get("rank", 1)) > 1 or kind == "avenue":
 		return "main_road"

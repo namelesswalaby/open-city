@@ -151,6 +151,8 @@ NORTH_HELD = {"the west bank, dry": 32.3, "the park's side at the waterline": 30
 BED_FACE, BED_IN = 36.0, 5.0                    # the bed's own cut, all under water: this far inside the water's edges, to its depth over this. Off a gentle bank the river's cut is not deep enough by itself
 BOTTOM = "row_6_1"                              # Bottom Road crosses the gorge on the line z 9550 (a corner row of the squares), on a plain deck of the road's own
 BOTTOM_Z = 9550.0
+WEST_OX = True                                  # since West Ox (NAM-92) it does not: it ends at Water Street, and the faults below that spoiled its deck put the deck back
+BOTTOM_FAULTS = ("noy6", "sag6", "pier6", "deck6", "offbank", "mouthrail", "midpier", "nopiers")
 # Its deck's two ends, on the banks' tops: the west one a corner of the squares; the east one short of Water Street's crossing, for a deck's parapet runs on
 # RAIL_ON metres past its end (core/ways.gd, approach), and at the crossing itself it stood across the mouth of the street south (tools/lanes.gd, Iteration 1002)
 BOTTOM_ENDS = (-8450.0, -8056.0 if BREAK == "mouthrail" else -8076.0 if BREAK == "offbank" else -8070.0)     # (20 m from the crossing, the least between a road's places: tools/check_ways.py)
@@ -881,6 +883,12 @@ def bottom_bridge(ways, land):
     the land's own height there (core/ways.gd); its places between lie on the straight line from one to
     the other. The deck, its piers and its rail are the road's own. Run twice, it does the same."""
     w = next(v for v in ways if v["name"] == BOTTOM)
+    if WEST_OX:                                     # (NAM-92: the west has one bridge, Main Street's: Bottom Road ends at Water Street)
+        w["run"] = [p[:2] for p in w["run"] if p[0] > BOTTOM_ON]
+        w["look"] = [v for v in w.get("look", []) if isinstance(v, dict) and v.get("within") != BOTTOM_LOOK["within"]]
+        if not w["look"]:
+            del w["look"]
+        return w
     x0, x1 = BOTTOM_ENDS
     y0, y1 = land((x0, BOTTOM_Z)), land((x1, BOTTOM_Z))
     w["run"] = [p for p in w["run"] if p[0] < x0 - 0.1] + [[x, BOTTOM_Z, round(y0 + (y1 - y0) * (x - x0) / (x1 - x0), 2)] for x in [x0] + BOTTOM_DECK + [x1]] \
@@ -979,6 +987,8 @@ def check():
             st["run"] = [p for p in st["run"] if abs(p[1] - ROAD_OUT[1]) > 0.5]
         elif BREAK == "twolane":
             next(v for v in got["ways"] if v["name"] == ROAD)["lanes"] = 2
+        elif WEST_OX and BREAK in BOTTOM_FAULTS:
+            next(v for v in got["ways"] if v["name"] == BOTTOM)["run"][:0] = [[-8450.0, BOTTOM_Z, 26.4], [-8240.0, BOTTOM_Z, 27.1]]
         elif BREAK == "noy6":              # Bottom Road's deck: one place with no height of its own...
             del next(p for p in next(v for v in got["ways"] if v["name"] == BOTTOM)["run"] if abs(p[0] + 8240.0) < 0.1)[2:]
         elif BREAK == "sag6":              # ...one 22 m low, too low for a boat...
@@ -1455,7 +1465,12 @@ def check():
                 break
     street_end = next(v for v in got["ways"] if v["name"] == "col_-5_1")["run"][-1]
     span = [p for p in (bw["run"] if bw else []) if BOTTOM_ENDS[0] - 0.1 <= p[0] <= BOTTOM_ENDS[1] + 0.1]
-    if len(span) < 3 or any(len(p) != 3 for p in span):
+    if WEST_OX:
+        west = [p for p in (bw["run"] if bw else []) if p[0] < BOTTOM_ON]
+        joined = bool(bw) and math.dist(bw["run"][0][:2], street_end[:2]) < 1.0
+        ok("Bottom Road ends at Water Street", bool(bw) and not west and joined and not over,
+           "its first place is (%.0f, %.0f), %s Water Street's end; %d of its places lie west of there; other roads over the gorge: %s" % (bw["run"][0][0], bw["run"][0][1], "at" if joined else "NOT at", len(west), ", ".join(over) or "none"))
+    elif len(span) < 3 or any(len(p) != 3 for p in span):
         ok("Bottom Road's bridge", False, "%d of its %d places over the gorge have a height of their own" % (sum(len(p) == 3 for p in span), len(span)))
     else:
         a, b = span[0], span[-1]

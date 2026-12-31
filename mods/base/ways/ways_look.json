@@ -453,6 +453,19 @@
     "lamps": []
   },
 
+  "levee_trail": {
+    "_about": "West Ox's Levee Trail: packed limestone fines along the levee's top, for feet and e-bikes (tools/make_west_ox.py). No cars.",
+    "surface": {"color": "#a39a83", "rough": 1.0, "texture": null, "pattern": {"kind": "chips", "size": 0.03, "strength": 0.35}},
+    "shoulder": 0.3,
+    "ragged": 0.2,
+    "kerb": null,
+    "paint": [],
+    "crossings": null,
+    "corner_radius": 0,
+    "pieces": [],
+    "lamps": []
+  },
+
   "street_chips": {
     "_about": "Stanehollow (quarry_town): the quarry's own grey chips rolled into the road, faded chalky centre dashes, rough low block kerbs.",
     "far_paint_floor": 0.3,
