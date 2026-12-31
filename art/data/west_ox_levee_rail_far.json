@@ -1,0 +1,35 @@
+{
+  "bytes": 15608,
+  "triangles_drawn": 40,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 80,
+  "images": [
+    {
+      "size": [
+        128,
+        128
+      ],
+      "png_bytes": 10615,
+      "video_memory_rgba8_kb": 85,
+      "video_memory_bc1_kb": 11
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_levee_rail_far",
+  "file": "mods/base/models/west_ox_levee_rail_far.glb",
+  "blender": "5.3.0",
+  "notes": "NAM-114. python3 art/build.py west_ox_levee\n\nGodot metres. Set deck origin at trail lip, marsh toward -Z. Rail repeats\nevery 2.4 m along X. Bench and sign face +Z. Stairs start at the toe\nand climb toward -Z, meeting the crest at (0, 1.44, -2.88).\n"
+}
