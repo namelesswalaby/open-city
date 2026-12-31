@@ -1,0 +1,9 @@
+{"size": [512, 512], "pieces": [
+{"name": "spruce", "rect": [72, 8, 312, 400], "wrap": false, "metres": [0.4, 0.5]},
+{"name": "rosewood", "rect": [8, 8, 48, 464], "wrap": false, "metres": [0.06, 0.635]},
+{"name": "peghead", "rect": [400, 8, 56, 88], "wrap": false, "metres": [0.085, 0.133]},
+{"name": "trim", "rect": [472, 8, 16, 16], "wrap": false, "metres": [1, 1]},
+{"name": "trim 2", "rect": [472, 40, 16, 16], "wrap": false, "metres": [1, 1]},
+{"name": "trim 3", "rect": [472, 72, 16, 16], "wrap": false, "metres": [1, 1]},
+{"name": "trim 4", "rect": [472, 104, 16, 16], "wrap": false, "metres": [1, 1]}
+]}

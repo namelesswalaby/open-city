@@ -15,6 +15,9 @@ extends Node
 ## The guest draws from the host's record alone and compares, at each change, its cabinet's screen (the very
 ## texture) with the picture the record makes, the high scores, the notes it heard and where the guitar hangs.
 ##     godot --headless --path . tools/arcade.tscn -- --host --arcade-check  (and: tools/arcade.tscn -- --join=127.0.0.1 --arcade-check)
+## With --arcade-at=gullys on both (and --map=base:region) it plays the cabinet and the guitar that stand in Gully's in
+## Oxgate (tools/make_oxgate_crossroads.py PLAY) instead of the test place; with a window, --arcade-shot takes three pictures
+## of them into .test/arcade_pics/ and plays nothing.
 ## Ends with ARCADE: PASS or FAIL (ARCADE guest: for the guest). Made faults: --arcade-break=free (A2 fails),
 ## --arcade-break=stuck (A4 fails), --guitar-break=stuck (G3 fails), --guitar-break=nobody (G2 fails),
 ## --arcade-break=guest, --arcade-break=still, --guitar-break=deaf and --guitar-break=mute on the guest (the guest
@@ -50,7 +53,7 @@ func _wait(s: float) -> void:
 
 func run() -> void:
 	main = get_parent()
-	get_tree().create_timer(200.0).timeout.connect(func():
+	get_tree().create_timer(200.0 if not real else 320.0).timeout.connect(func():
 		print("ARCADE%s: FAIL (timed out)" % (" guest" if not multiplayer.is_server() else ""))
 		get_tree().quit(1))
 	while not main.in_game or main.local_player() == null or main.city == null:
@@ -69,6 +72,25 @@ func run() -> void:
 		await guest()
 
 
+## Gully's own cabinet and guitar: the node they both hang on. Its square is built once somebody is near it.
+const GULLYS := Vector3(-6430.0, 0.0, 7788.0)
+var real := "--arcade-at=gullys" in OS.get_cmdline_user_args()
+
+func _find_place() -> void:
+	var at := GULLYS
+	at.y = main.city.height(at.x, at.z) + 1.0
+	if multiplayer.is_server():
+		me.teleport(at)                # (a guest is sent there by the host)
+	var t := 0.0
+	while place == null and t < 60.0:
+		await _wait(0.5)
+		t += 0.5
+		for n in get_tree().get_nodes_in_group("arcade_places"):
+			if n.get_parent().name == "OutFastFoodGullys" and n.get_parent().has_node("Guitar"):
+				place = n.get_parent()
+	await _wait(2.0)
+
+
 func _stand_place(at: Vector3) -> void:
 	place = PLACE.instantiate()
 	main.add_child(place)
@@ -77,7 +99,7 @@ func _stand_place(at: Vector3) -> void:
 
 func _stand(p: Node3D, local: Vector3, look: Vector3) -> void:
 	var at := p.global_transform * Vector3(local.x, 0.0, local.z)
-	at.y = main.city.stand_on(at) + 0.2
+	at.y = main.city.stand_on(at) + 0.2 if not real else p.global_position.y + 0.1
 	me.teleport(at)
 	var to := p.global_transform * look - at
 	to.y = 0.0
@@ -177,9 +199,22 @@ func _grec(k: String) -> Dictionary:
 
 func host() -> void:
 	main.economy.force = 1
-	var at := _clear_spot()
+	var at := Vector3.ZERO
+	if real:
+		await _find_place()
+		if place == null:
+			print("ARCADE: FAIL nothing to play in Gully's")
+			get_tree().quit(1)
+			return
+		at = place.global_position
+		if "--arcade-shot" in OS.get_cmdline_user_args():
+			await _pictures()
+			get_tree().quit(0)
+			return
+	else:
+		at = _clear_spot()
+		_stand_place(at)
 	Net.share(SHARED_AT, [at.x, at.y, at.z])
-	_stand_place(at)
 	for e in main.entities.get_children():
 		if e is RigidBody3D and Vector2(e.global_position.x - at.x, e.global_position.z - at.z).length() < 14.0:
 			e.queue_free()
@@ -189,6 +224,13 @@ func host() -> void:
 		await _wait(0.5)
 		t += 0.5
 	_say(not multiplayer.get_peers().is_empty(), "a guest joined after %.1f s" % t)
+	if real:                           # (Oxgate takes a guest a while to load: nothing is played until it stands in the room)
+		for p in main.players.get_children():      # (only the host may move a player: core/player.gd teleport)
+			if p != me:
+				p.rpc_id(int(p.get("peer_id")), "teleport", place.global_transform * Vector3(0.0, 0.3, 4.6))
+		var there := func() -> bool: return main.players.get_children().any(func(p): return p != me and p.global_position.distance_to(place.global_transform * Vector3(0, 0, 4.6)) < 4.0)
+		var waited := await _until(there, 120.0)
+		_say(there.call(), "the guest stood in the room with it after %.1f s more" % waited)
 	await _wait(3.0)
 	var cab := place.get_node("Arcade") as Node3D
 	var k: String = arc.key_of("test_arcade", cab.global_position)
@@ -277,7 +319,7 @@ func host() -> void:
 	var people: Array = []             # people passing: they walk on toward the pavements unless they stop
 	for off in [Vector3(-2.5, 0, 2.5), Vector3(-1, 0, 3.5), Vector3(2.5, 0, 2.5), Vector3(-2, 0, 4.5), Vector3(1.5, 0, 4)]:
 		var pat: Vector3 = gp.global_transform * off
-		pat.y = main.city.stand_on(pat) + 0.1
+		pat.y = main.city.stand_on(pat) + 0.1 if not real else gp.global_position.y + 1.0
 		var p: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), pat), "path": [pat], "transient": true})
 		if p != null:
 			people.append(p)
@@ -313,7 +355,7 @@ func host() -> void:
 	main.offers.press(me, "use")
 	await _until(func(): return gtr.held != "", 3.0)
 	var to: Vector3 = gp.global_transform * Vector3(0, 0, 7)
-	to.y = main.city.stand_on(to) + 0.2
+	to.y = main.city.stand_on(to) + 0.2 if not real else gp.global_position.y + 0.1
 	me.teleport(to)
 	await _until(func(): return int(_grec(gk).get("holder", -1)) == 0, 3.0)
 	await _wait(0.3)
@@ -324,6 +366,26 @@ func host() -> void:
 	await _wait(3.0)
 	print("ARCADE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+## The two in Gully's, from inside, by day.
+func _pictures() -> void:
+	var dir := ProjectSettings.globalize_path("res://.test/arcade_pics")
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	me.teleport(place.global_transform * Vector3(0.0, 0.3, 4.6))
+	me.visible = false
+	var cam := Camera3D.new()
+	cam.fov = 62.0
+	main.add_child(cam)
+	for v: Array in [["cabinet", Vector3(0.3, 1.75, 3.9), Vector3(2.4, 1.2, 8.3)], ["guitar", Vector3(-0.6, 1.7, 4.4), Vector3(-5.7, 1.3, 5.35)], ["from_the_door", Vector3(0.0, 1.7, 8.2), Vector3(-0.5, 1.4, 0.0)]]:
+		cam.look_at_from_position(place.global_transform * v[1], place.global_transform * v[2], Vector3.UP)
+		cam.current = true
+		await _wait(3.0)
+		await RenderingServer.frame_post_draw
+		print("ARCADE picture %s: %s" % [v[0], error_string(get_viewport().get_texture().get_image().save_png(dir.path_join(str(v[0]) + ".png")))])
 
 
 ## The guest: stands the place where the host says, and checks that what it draws is what the record says.
@@ -337,10 +399,18 @@ func guest() -> void:
 		get_tree().quit(1)
 		return
 	var a: Array = Net.shared[SHARED_AT]
-	_stand_place(Vector3(float(a[0]), float(a[1]), float(a[2])))
+	if real:
+		await _find_place()
+		if place == null:
+			print("ARCADE guest: FAIL nothing to play in Gully's")
+			get_tree().quit(1)
+			return
+	else:
+		_stand_place(Vector3(float(a[0]), float(a[1]), float(a[2])))
 	var aside := place.global_position + Vector3(2.5, 0, 9)
 	aside.y = main.city.stand_on(aside) + 0.2
-	me.teleport(aside)
+	if not real:                       # (in Gully's the host has put this player in the middle of the room)
+		me.teleport(aside)
 	var bad := 0
 	var same := 0                   # distinct gameplay ticks seen drawn as the record says, each later than the last
 	var ticks := {}                 # seed -> the last gameplay tick seen drawn right

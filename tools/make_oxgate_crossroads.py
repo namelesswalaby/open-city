@@ -308,6 +308,15 @@ DRESS = {(7750, "west"): {"CarDealer": ("oxgate_motors", "Trim", 8.2)},
          (7750, "east"): {"OutFastFood": ("oxgate_gullys", "Gullys", 9.3)}}
 
 
+# What there is to play in a dressed building: {(row, side): [(the dress's node, the node's name, the group its keeper looks
+# in, its file's id, its place and turn in the building's own metres)]}. Gully's (its floor at y 0.08): a cabinet by the
+# front window at the right, its back to the glass and its screen to the room, clear of the door's way in and the last
+# booth; the owner's guitar on the left wall, on the tiles between two windows and two booths, for whoever wants it (mods/base/scripts/arcade.gd,
+# guitar.gd; played by tools/arcade.gd --arcade-at=gullys).
+PLAY = {(7750, "east"): [("OutFastFoodGullys", "Arcade", "arcade", "test_arcade", "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.6, 0.08, 8.34)"),
+                         ("OutFastFoodGullys", "Guitar", "guitar", "test_guitar", "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.74, 0.08, 5.35)")]}
+
+
 # What a center lights at night (NOW.md item 650, piece 6: at night Gully's strip had its own fascia lit and its tall
 # sign black and the gas canopy dark). {(row, side): {a node under Buildings: (the lit role in its model, its colour by
 # day, how bright at full night)}}, each lit by core/blocks/night_glass.gd with every piece of the role lit. One center
@@ -438,6 +447,9 @@ def write_center(row, side):
             out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, dress[label][1], dress[label][0]),
                     'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % dress[label][2], '']
             out += glass_node(label + dress[label][1]) if lights(dress[label][0]) else []
+    for where, name, what, ident, at in PLAY.get((row, side), []):
+        out += ['[node name="%s" type="Node3D" parent="Buildings/%s" groups=["%s_places"]]' % (name, where, what), 'transform = ' + at,
+                'metadata/%s = "%s"' % (what, ident), '']
     out += sign_nodes(row, side)
     out += night_nodes(row, side)
     out += front_lamp_nodes(row, side)
@@ -620,6 +632,7 @@ def check():
               % (block_name(row, side), name, w, d, "in its lot" if inside else "OUTSIDE ITS LOT", "facing" if facing else "NOT FACING",
                  forecourt, fore, LOT - front if side == "west" else front + LOT, "from behind it to the highway" if paved else "WRONG"))
     ok = dressed() and ok
+    ok = playable() and ok
     ok = lit_at_night() and ok
     ok = glass_lit() and ok
     ok = no_dead_glass() and ok
@@ -679,6 +692,22 @@ def dressed():
             at = {n: t for n, t in re.findall(r'\[node name="(%s(?:%s)?)" parent="Buildings"[^\n]*\ntransform = ([^\n]*)' % (label, suffix), text)}
             one = where == [block_name(row, side)] and len(at) == 2 and len(set(at.values())) == 1
             print("  the dress %s: in %s; on %s's %s at its own place and turn: %s" % (model, where or "NO SCENE", block_name(row, side), label, "yes" if one else "NO"))
+            good = good and one
+    return good
+
+
+def playable():
+    """Each thing to play once in all the game's block scenes, in its own building. --break=unplayed takes them out of the
+    text as it reads: must FAIL."""
+    import glob
+    good = True
+    for key, table in PLAY.items():
+        for where, name, what, ident, _ in table:
+            line = '[node name="%s" type="Node3D" parent="Buildings/%s" groups=["%s_places"]]' % (name, where, what)
+            found = [n for n in (os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn")))) if '"%s_places"' % what in scene(n)]
+            text = scene(block_name(*key)) if "--break=unplayed" not in sys.argv else ""
+            one = found == [block_name(*key)] and text.count(line) == 1 and 'metadata/%s = "%s"' % (what, ident) in text
+            print("  the %s to play in %s's %s: %s" % (name.lower(), block_name(*key), where, "yes" if one else "NO (in %s)" % found))
             good = good and one
     return good
 

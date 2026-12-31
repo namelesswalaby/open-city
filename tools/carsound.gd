@@ -11,6 +11,8 @@ extends Node
 ##   5. the horn, with the H key
 ##   6. the three crash sounds, lightest first, then driving into a parked van
 ##   7. a pickup and a van: the same engine recording, lower
+##  7b. the police van, the tank and the houseboat: each its own engine, not the car's (--carsound-break=plain, the
+##      made fault, gives them the car's: must FAIL). --carsound-only=own runs this part alone
 ##   8. from the roadside: a car driven past, sounding its horn
 ##   9. traffic held up by two vans parked across the road: a driver's horn
 ## Ends with CARSOUND: PASS or FAIL.
@@ -36,6 +38,11 @@ func run(m: Node) -> void:
 	windowed = DisplayServer.get_name() != "headless"
 	var me: Node3D = main.local_player()
 	print("CARSOUND sets: ", sounds.sync_line(), "; the Cars bus is at ", AudioServer.get_bus_volume_db(bus), " dB", "" if windowed else "; no window, so how loud it is cannot be measured")
+
+	if "--carsound-only=own" in OS.get_cmdline_user_args():
+		await _own(me)
+		_end()
+		return
 
 	# --- the sedan ---
 	var car: Node3D = await _fresh(me, "base:sedan")
@@ -111,6 +118,9 @@ func run(m: Node) -> void:
 		car = other
 	_say(pitches.size() == 3 and pitches["base:van"] < pitches["base:pickup"] and pitches["base:pickup"] < pitches["base:sedan"], "the pickup's engine is lower than the sedan's and the van's lower still (%s)" % [pitches])
 
+	await _own(me)
+	car = await _fresh(me, "base:van")
+
 	# --- the car is taken away from under its driver ---
 	me.auto_drive = Vector3(0, 0, 1)
 	var seat: Vector3 = car.global_position
@@ -160,6 +170,39 @@ func run(m: Node) -> void:
 	Rules.set_value("base:traffic", 0)
 	print("CARSOUND engines started %d times, tyres %d, horns %d, crashes %d" % [sounds.stats["starts"], sounds.stats["skids"], sounds.stats["horns"], sounds.stats["crashes"]])
 	_end()
+
+
+## 7b: vehicles whose engine is a recording of its own.
+func _own(me: Node3D) -> void:
+	var wants := {"base:police_van": "armored_diesel", "base:tank": "armored_diesel", "base:houseboat": "inboard_v8"}
+	var car_engine: AudioStream = sounds.sets["base:car"]["engine"]
+	for id: String in wants:
+		var v: Node3D = null
+		if id == "base:houseboat":        # (nobody may ask for one on the land: put there, its engine run by the game)
+			await _fresh(me, "")
+			v = main.spawn_entity({"id": id, "xform": Transform3D(Basis(), main.ground(Vector3(-20.0, 0.6, ROAD_Z)) + Vector3.UP), "transient": true})
+			if v != null:
+				_made.append(v)
+				v.autopilot = true
+				await _wait(1.0)
+		else:
+			v = await _fresh(me, id)
+		if v == null:
+			_say(false, "a %s to listen to" % id)
+			continue
+		if "--carsound-break=plain" in OS.get_cmdline_user_args():
+			v.sound_set = "base:car"
+		var o: Dictionary = await _listen(v, 3.0, func(): me.auto_drive = Vector3(0.5, 0, 0))
+		var s: Dictionary = sounds.set_of(v)
+		var file := str(Mods.data("car_sounds").get(s.get("id", ""), {}).get("engine", ""))
+		var playing: AudioStream = null
+		for voice in sounds._voices:
+			if is_instance_valid(voice["car"]) and voice["car"] == v:
+				playing = voice["engine"].stream
+		print("CARSOUND 7b. %s: %s (%s), pitch %.2f to %.2f, bus peak %.1f dB" % [id, s.get("name", "none"), file, o["pitch_low"], o["pitch_high"], o["peak"]])
+		_say(o["engine"] and file.get_file().get_basename() == wants[id] and playing == s["engine"] and playing != car_engine and s["skid"] != null == (id != "base:houseboat"),
+			"the %s's engine is its own recording, and it is playing" % id.get_slice(":", 1))
+	me.auto_drive = Vector3(0, 0, 1)
 
 
 func _end() -> void:
