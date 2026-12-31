@@ -335,6 +335,10 @@ lanterns, the street lamps on the banks lit with the city's, the falls' spray di
 The village's `lamps` ([x, z, yaw], stood on the banks) and `lanterns` ([x, y, z], hung) are lit while the city's lamps are (`core/daylight.gd`).
 A village building may be a model (`"model"`, `"yaw"`, `"lights"`), walked into if it has a solid of its own (the store).
 
+A block on open country takes a square of it, and the `land` check fails on one lost by mistake. When your change to
+the map builds on open squares or gives some back, run `python3 tools/built_squares.py --approve "NAM-90: why"` (your
+issue, your reason) and commit `tools/built_squares.json` with the map.
+
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.
 

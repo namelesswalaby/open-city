@@ -92179,6 +92179,36 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Nothing new.
 
+## Iteration 1210 (2026-12-31 02:32): the land check counts lost countryside against an approved list, not a flat 40,000 squares
+
+*Written by Claude, on the Mac.*
+
+**What was wrong (NAM-90, first half).** `land` was red because it wanted more than 40,000 open squares, and Oxgate has grown until there are 39,896. The number said nothing about which squares had gone or why.
+
+**What changed.**
+- `tools/built_squares.json` (new) lists every built square of the region, 1,704 as main stood at 5f3bccc48, and a line for each approved change after it. `tools/built_squares.py` compares the map with it, and with `--approve "why"` takes a change in.
+- `tools/land_compare.py` fails on any square the game does not find open that the list does not have, and on a listed square that is open again.
+- `tools/land.gd`: with that in place, the floor is the project's own 90 in 100 of the map (37,440 squares), as `tools/check_scatter.py` has it.
+- `CONTRIBUTING.md` and `docs/testing_catalog.md` say when to run it.
+
+**Verified.**
+- Read: the check's code and its change to `tools/land.gd`, on this Mac. It touches no file the game loads.
+
+**Run on another machine.**
+- On Mark, commit 46b4e5cfe: the map against the list of built squares, clean (run a25480d638).
+- On Mark, commit 46b4e5cfe: the land check, its `table` part right and its farmland part still red, as on main; the second half of NAM-90 mends that and waits for Windows pictures (run c2f9452d1a).
+- On Mark, commit 46b4e5cfe: 150 wood squares built on without approval, caught by `table` (run 28098a2fdd, switch --land-break=lots).
+- On Mark, commit 46b4e5cfe: the game loaded clean, 311 fixed and 77 roaming (run 5560ad82dc).
+
+**Checks changed.** The floor is looser, 40,001 to 37,440. The check as a whole is stricter: one open square lost without approval fails it, where the old floor only counted how many were left.
+
+**Not verified.** Not run on Windows. No check run on this Mac, whose disk is too slow tonight. Mark's runs were on a tree that also held the takecar change of NAM-87, which lands separately and touches none of these files.
+
+**Backlog.**
+- The farmland field mix, the second half of NAM-90.
+- `--land-break=lots` belongs in the `land` line's breaks in `tools/sweep.json`; this post may not edit that file.
+- `tools/check_scatter.py` run alone is also red on three shares (the lands together, the fields, the hedged lines) for the same growth. It is not in the `land` check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
