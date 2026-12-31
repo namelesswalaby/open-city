@@ -92201,6 +92201,33 @@ A test alone, so the version stays where it was.
 
 **Backlog.** A real driving fault, not mended here, and `takecar` can still go red on it: traffic does not see somebody lying in the road. `_build_walkers` in `mods/base/scripts/ambient.gd` leaves out anyone knocked down. Of eight traffic cars with a person laid 24 m ahead, five drove over them without braking, at 8 to 10 m/s, and the person was unhurt; with the person standing, no car came nearer than 2.7 m. On the Studio a car hit a driver who had just got up. The first half of the check, which can meet this, is as it was.
 
+## Iteration 1210 (2026-12-31 02:32): the land check counts lost countryside against an approved list, not a flat 40,000 squares
+
+*Written by Claude, on the Mac.*
+
+**What was wrong (NAM-90, first half).** `land` was red because it wanted more than 40,000 open squares, and Oxgate has grown until there are 39,896. The number said nothing about which squares had gone or why.
+
+**What changed.**
+- `tools/built_squares.json` (new) lists every built square of the region, 1,704 as main stood at 5f3bccc48, and a line for each approved change after it. `tools/built_squares.py` compares the map with it, and with `--approve "why"` takes a change in.
+- `tools/land_compare.py` fails on any square the game does not find open that the list does not have, and on a listed square that is open again.
+- `tools/land.gd`: with that in place, the floor is the project's own 90 in 100 of the map (37,440 squares), as `tools/check_scatter.py` has it.
+- `CONTRIBUTING.md` and `docs/testing_catalog.md` say when to run it.
+
+**Verified.**
+- The map against the list: BUILT_SQUARES: PASS (run a25480d638)
+- The land check, whole. Its `table` part is ok; the farmland part is still red: LAND: FAIL : fields (run c2f9452d1a). Red, and landed all the same: the farmland round Oxgate is a map fault, the second half of NAM-90, waiting for Mr. Scott's word
+- 150 wood squares built on without approval: LAND: FAIL : table; fields (run 28098a2fdd, made fault --land-break=lots) The game and the Python copy agree on every square, 39,746 are above the floor, and only the list sees the loss.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5560ad82dc)
+
+**Checks changed.** The floor is looser, 40,001 to 37,440. The check as a whole is stricter: one open square lost without approval fails it, where the old floor only counted how many were left.
+
+**Not verified.** Not run on Windows or on the Studio.
+
+**Backlog.**
+- The farmland field mix, the second half of NAM-90.
+- `--land-break=lots` belongs in the `land` line's breaks in `tools/sweep.json`; this post may not edit that file.
+- `tools/check_scatter.py` run alone is also red on three shares (the lands together, the fields, the hedged lines) for the same growth. It is not in the `land` check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

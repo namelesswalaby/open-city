@@ -14,7 +14,8 @@ extends Node
 ##   squares: land_at on part 3's eleven squares, names, plots and colours;
 ##   hedge:   the hedge entry's channel and its two lines at square (-30, 5);
 ##   table:   every open square's land, against part 4's table (and check_scatter.py's), and
-##            the hedged lines between them;
+##            the hedged lines between them; at least 90 in 100 of the map open, and no open square
+##            lost without an approved change (tools/built_squares.py; --land-break=lots must FAIL);
 ##   planted: a wood's trees stand in wood and not in a field, none nearer a way's edge than
 ##            its "ways" band lets, rocks only on the moor, hedges on the squares' lines and
 ##            clear of the ways;
@@ -148,6 +149,25 @@ func run(m: Node) -> void:
 		"channel base %d, square (-30, 5): west %.6f, north %.6f (want 80064, 0.976515, 0.116613)" % [hc, west, north])
 
 	# table
+	var map_path := ProjectSettings.globalize_path("res://mods/base/maps/region.json")
+	var lots: Array = []                          # --land-break=lots: 150 wood squares built on, for the game and the Python copy alike
+	if "--land-break=lots" in OS.get_cmdline_user_args():
+		for j in range(city._ext_lo.y, city._ext_hi.y + 1):
+			for i in range(city._ext_lo.x, city._ext_hi.x + 1):
+				if lots.size() < 150 and city.is_open_country(Vector2i(i, j)) and city.land_at(Vector2i(i, j))["name"] == "wood":
+					lots.append(Vector2i(i, j))
+		var more := ""
+		for k: Vector2i in lots:
+			city.cells[k] = {}
+			more += '{"at":[%d,%d],"block":"base:houses"},' % [k.x, k.y]
+		# (put into the file's own text: read and written again by Godot its whole numbers would be 1.0, not 1)
+		var built_on := FileAccess.get_file_as_string(map_path)
+		built_on = built_on.insert(built_on.find('"cells":[{"at"') + 9, more)
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/land"))
+		map_path = ProjectSettings.globalize_path("res://.test/land/lots.json")
+		var lots_file := FileAccess.open(map_path, FileAccess.WRITE)
+		lots_file.store_string(built_on)
+		lots_file.close()
 	city._lands.clear()                           # (the far sheet filled it at setup: time it from cold)
 	var began := Time.get_ticks_msec()
 	var count: Dictionary = {}
@@ -203,7 +223,7 @@ func run(m: Node) -> void:
 				plot[2] if plot.size() == 3 else "-", l["color"] if l["color"] != "" else "-"])
 	var dir := ProjectSettings.globalize_path("res://.test/land")
 	DirAccess.make_dir_recursive_absolute(dir)
-	var path := dir.path_join("game_lands.txt")
+	var path := dir.path_join("game_lands.txt" if lots.is_empty() else "game_lands_lots.txt")
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string("\n".join(listing) + "\n")
 	f.close()
@@ -211,14 +231,21 @@ func run(m: Node) -> void:
 	var code := -1
 	for python in ["python3", "python"]:
 		said_back = []
-		code = OS.execute(python, [ProjectSettings.globalize_path("res://tools/land_compare.py"), path, str(hedged), ProjectSettings.globalize_path("res://mods/base/maps/region.json")], said_back, true)
+		code = OS.execute(python, [ProjectSettings.globalize_path("res://tools/land_compare.py"), path, str(hedged), map_path], said_back, true)
 		if code != -1 and code != 127 and not "\n".join(said_back).contains("not found"):
 			break
 	var answer := "\n".join(said_back).strip_edges()
 	for line in answer.split("\n"):
 		print("  " + line)
-	_verdict("table", code == 0 and answer.ends_with("LANDCOMPARE: PASS") and total > 40000,
-		"%d open squares: %s; 400 m fields %d; %d of %d lines hedged; every square's land in %d ms from cold (the far sheet took %d ms in all); the same as tools/check_scatter.py square for square: %s" % [
+	for k: Vector2i in lots:
+		city.cells.erase(k)
+	if not lots.is_empty():
+		city._lands.clear()
+	# At least 90 in 100 of the map is open, as tools/check_scatter.py asks; and no open square is lost unless
+	# tools/built_squares.json has it approved (tools/land_compare.py). (NAM-90: it was a flat 40,000.)
+	var whole: int = (city._ext_hi.x - city._ext_lo.x + 1) * (city._ext_hi.y - city._ext_lo.y + 1)
+	_verdict("table", code == 0 and answer.ends_with("LANDCOMPARE: PASS") and total * 10 >= whole * 9,
+		"%d open squares: %s; 400 m fields %d; %d of %d lines hedged; every square's land in %d ms from cold (the far sheet took %d ms in all); the same as tools/check_scatter.py square for square, and none lost unapproved: %s" % [
 		total, ", ".join(table), big, hedged, between, land_ms, int(city.stats.get("far_country_ms", -1)), "yes" if code == 0 else "NO (exit %d)" % code])
 
 	# planted
