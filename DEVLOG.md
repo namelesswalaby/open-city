@@ -92179,6 +92179,28 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Nothing new.
 
+## Iteration 1209 (2026-12-31 02:23): the check of taking a car no longer trips over the cars it took itself
+
+*Written by Claude, on the Mac.*
+
+**What was wrong (NAM-87).** `takecar` was red now and then with nothing wrong in the game. Its first half takes five moving cars and leaves them where they stop. Its second half stands a car with crates at its doors and asks where the driver lands. A car left over from the first half could be standing in that place; the game rightly put the driver in the next one, and the check called it a fault. Seen in play: a Kestrel from the first half, parked beside the test car.
+
+**What changed.** `tools/takecar.gd`: every other vehicle is taken away before each of the five blocked-door cases. When a driver still lands in the wrong place, the line above says what stood in the right one.
+
+**Verified.**
+- Taking a car, whole: TAKECAR: PASS (run 557caa90de)
+- Again: TAKECAR: PASS (run ccc231edfd)
+- And again: TAKECAR: PASS (run 859035f7d8)
+- A car left behind the driver's door on purpose, not taken away: TAKECAR: FAIL (1) (run 382f3b9874, made fault --takecar-break=leftover) It names the car.
+- Nobody put out of the car: TAKECAR: FAIL (10) (run cff6ceae5c, made fault --rule=base:drivers_put_out=0)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run cd4aa5cc97)
+
+**Checks changed.** `tools/takecar.gd`: neither stricter nor looser. The same places, speeds and health are asked for. `--takecar-break=leftover` is new and must FAIL.
+
+**Not verified.** Not run on Windows or on the Studio. Not run with a guest.
+
+**Backlog.** A real driving fault, not mended here, and `takecar` can still go red on it: traffic does not see somebody lying in the road. `_build_walkers` in `mods/base/scripts/ambient.gd` leaves out anyone knocked down. Of eight traffic cars with a person laid 24 m ahead, five drove over them without braking, at 8 to 10 m/s, and the person was unhurt; with the person standing, no car came nearer than 2.7 m. On the Studio a car hit a driver who had just got up. The first half of the check, which can meet this, is as it was.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
