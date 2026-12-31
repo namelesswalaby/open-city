@@ -92321,6 +92321,37 @@ A test alone, so the version stays where it was.
 
 **Backlog.** A real driving fault, not mended here, and `takecar` can still go red on it: traffic does not see somebody lying in the road. `_build_walkers` in `mods/base/scripts/ambient.gd` leaves out anyone knocked down. Of eight traffic cars with a person laid 24 m ahead, five drove over them without braking, at 8 to 10 m/s, and the person was unhurt; with the person standing, no car came nearer than 2.7 m. On the Studio a car hit a driver who had just got up. The first half of the check, which can meet this, is as it was.
 
+## Iteration 1212 (2026-12-31 04:54): traffic stops for somebody lying in the road, and driving over them hurts (version 0.1.1076)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-91).** Knock somebody down in the road, or throw a driver out of their car, and the traffic stops short of them, waits, and goes on when they are up or goes round them. Before, it drove over them at 8 to 10 m/s without braking, and they were unhurt. Now a car that does go over somebody lying down hurts them as a car hurts anyone: at 10 m/s about 42 of their 100 health. A player's own car does it too.
+
+**What was wrong.** `_build_walkers` in `mods/base/scripts/ambient.gd`, the list of people a car may stop for, left out anybody knocked down. And `core/npc.gd` looked for a car's hit only on people on their feet.
+
+**What changed.**
+- `mods/base/scripts/ambient.gd`: people lying down are in the list. The dead still are not: traffic drives over a body.
+- `core/npc.gd`: `_driven_over`, for people on the ground only, once a second at most, by the numbers in `mods/base/rules/run_down.json` (its new `lying_after`: the first second on the ground is the fall's own). `core/vehicle.gd`: the car somebody was put out of does not count while it rolls on.
+- `tools/lying_road.gd` (new, `--lyingroad`, in `docs/testing_catalog.md`): eight traffic cars at speed with somebody lying 24 m ahead, what a hit does, and what a guest sees.
+- `tools/takecar.gd`: when somebody is struck, the report says where they were to the car and whether it had slowed for them.
+
+**Version.** 0.1.1076.
+
+**Verified.**
+- The new check, host and guest together: LYINGROAD both halves: PASS (run c51580ac31) The guest saw eight people lying in the road and no moving car over one of them.
+- The host alone: LYINGROAD: PASS (run b979bca5e3) Again: LYINGROAD: PASS (run 7004cc3feb)
+- Traffic made blind to people lying down, as it was: LYINGROAD: FAIL (1) (run 66dbd26eb6, made fault --lyingroad-break=unseen)
+- The rule "Cars hurt people" off: LYINGROAD: FAIL (1) (run 416e621abd, made fault --lyingroad-break=unhurt)
+- Taking a car from its driver: TAKECAR: PASS (run 2fb50eb1b0) With a car left behind the door: TAKECAR: FAIL (1) (run 4af900abd1, made fault --takecar-break=leftover) With nobody put out: TAKECAR: FAIL (10) (run 2676b68dd5, made fault --rule=base:drivers_put_out=0)
+- People and traffic in the region's streets, as before: ROADWALK: PASS (run 1fed40cce2) Of 74 meetings none was driven through.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run bbee01ebca)
+
+**The check's own faults, mended before it was trusted.** Its first runs went red now and then on two mistakes of its own: it laid people on top of an awning or a deck over the street, from where they fell in front of the car, and it laid some down right in front of a second car.
+
+**Not verified.** `takecar` was red once in the 18 runs made while this was built: a put-out driver, up again and walking in the lane by their own car, was struck by a passing Kestrel at 5.6 m/s. It did not come again, so its cause is not known; the report now says enough to find it. Not run on Windows. No picture: nothing new is drawn.
+
+**Backlog.** That one red. The sweep's line for `lyingroad`, which is walaby's to add. Traffic and the dead.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

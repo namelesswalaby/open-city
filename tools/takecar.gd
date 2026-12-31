@@ -41,6 +41,12 @@ func run(m: Node) -> void:
 			if d < 6.0 and v.linear_velocity.length() > best:
 				best = v.linear_velocity.length()
 				who = "a %s %.1f m away at %.1f m/s (%s)" % [v.def_id, d, best, "traffic" if v.autopilot else ("the player's" if v.driver_id != 0 else "nobody driving")]
+				var amb: Node = Hooks.get_node("base_ambient")
+				for c in amb.cars:
+					if c["node"] == v:
+						var l: Vector3 = v.global_transform.affine_inverse() * info.entity.global_position
+						who += ", %.1f m to its left and %.1f m before its middle, dodging %.1f s, slowed for them: %s, its body %.1f by %.1f m" % [l.x, l.z, float(c.get("dodge", 0.0)),
+							int(c.get("slowed_for", 0)) == info.entity.get_instance_id(), v.body_size.x, v.body_size.z]
 		_knocked_by[info.entity] = who)
 	for rule in ["base:pedestrians", "base:police"]:
 		Rules.set_value(rule, 0)

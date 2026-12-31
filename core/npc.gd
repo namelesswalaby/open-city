@@ -1095,6 +1095,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var flat := Vector3(linear_velocity.x, 0, linear_velocity.z)
 
+	if (downed or knocked > 0.0) and _driven_over():
+		return
 	if downed:
 		_downed_step(delta)
 		return
@@ -1173,6 +1175,7 @@ func _physics_process(delta: float) -> void:
 	elif fast:
 		_upright(false)
 		knocked = 4.0
+		_floored_at = Time.get_ticks_msec()
 		_stagger("hit")
 		var by := culprit()
 		if by == 0:
@@ -2748,6 +2751,34 @@ func _run_down(by: int) -> float:
 	return speed
 
 
+## Driven over where they lie (NAM-91): until then a car went over somebody already on the ground and
+## nothing came of it. Now it hurts them as a car hurts anyone (_run_down, rules/run_down.json), once a
+## second at most. Not in the first "lying_after" seconds on the ground, when what floored them is still
+## going by, and never by the car they were put out of while it rolls on. Host only. True: they died of it.
+var _floored_at := -100000
+var spared_by: Node3D             # the car they were put out of (core/vehicle.gd)
+var driven_over := 0              # times, for the checks
+func _driven_over() -> bool:
+	var conf: Dictionary = Mods.rules.get("base:run_down", {})
+	var now := Time.get_ticks_msec()
+	if conf.is_empty() or now - _floored_at < int(float(conf.get("lying_after", 1.0)) * 1000.0) or aboard != "" or not bool(Rules.get_value("base:run_down", true)):
+		return false
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v.linear_velocity.length() < float(conf.get("from", 4.0)) or v.get("body_size") == null or (v == spared_by and knocked > 0.0):
+			continue
+		var at: Vector3 = v.global_transform.affine_inverse() * global_position
+		var half: Vector3 = v.body_size * 0.5
+		if absf(at.x) > half.x or absf(at.z) > half.z or at.y < -1.5 or at.y > 0.5:
+			continue
+		_floored_at = now
+		_struck_by = v
+		_struck_at = now
+		driven_over += 1
+		_run_down(int(v.driver_id))
+		return dead
+	return false
+
+
 ## A player hurt this person and they lived. With a fist: fight or run. Host only.
 func _provoked(by: int, info: Dictionary) -> void:
 	var scene := get_tree().current_scene
@@ -3595,6 +3626,7 @@ func thrown(from: Vector3, push: Vector3, down: float = 1.8, run: float = 7.0) -
 		stand_up("thrown")
 	_upright(false)
 	knocked = down
+	_floored_at = Time.get_ticks_msec()
 	sleeping = false
 	linear_velocity = push
 	angular_velocity = push.cross(Vector3.DOWN) * 1.6        # tips over the way it is going
