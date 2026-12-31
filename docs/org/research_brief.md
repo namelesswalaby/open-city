@@ -1,5 +1,7 @@
 # How games are made, and what it means for us: the research brief
 
+**Retired. History only; no rule here applies.** See `CLAUDE.md` and `NOW.md`.
+
 *Written by Claudia, on the Mac, 2026-12-09 15:33. For walaby to read before any research runs.*
 
 ## Why

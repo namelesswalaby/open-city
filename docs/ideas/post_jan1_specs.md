@@ -1,8 +1,6 @@
 # After January 1: five saved specs
 
-**STATUS: SAVED ONLY (2026-12-27) — DO NOT BUILD UNTIL PHASE 1A CLEARS AND WALABY ORDERS IT**
-
-**Two exceptions, on walaby's order of the same afternoon:** a post with nothing else to do may build `tools/board.py` (section 1, branch `feat/board-v1`) and the water shader (section 3, branch `feat/water-2004`). On those branches only: neither goes to main until Phase 1A is done, and neither touches `mods/base/maps/region.json`.
+**Saved ideas only. Nothing here is an order. West Ox is ordered by `NOW.md`; `tools/board.py` is retired.**
 
 ## The order after Phase 1A (walaby, 2026-12-27)
 

@@ -1,5 +1,7 @@
 # The organizational development plan
 
+**Retired. History only; no rule here applies.** See `CLAUDE.md` and `NOW.md`.
+
 **Frozen as of 2026-12-10** (walaby, 11:44: one builder, one list). Kept as written; the rule that holds now is `CLAUDE.md`, "One builder, one list", and a part of this plan comes back only on his word.
 
 *Written by Ada, on the Mac, 2026-12-09 15:46 (the clock's time when writing began). For walaby to agree,

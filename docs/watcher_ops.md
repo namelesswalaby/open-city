@@ -1,5 +1,7 @@
 # The watcher: operations
 
+**The watchers are off (`CLAUDE.md`). This is how they worked.**
+
 Moved whole from `CONTRIBUTING.md` (item 447).
 
 ## The watcher (`tools/watch.sh`)
