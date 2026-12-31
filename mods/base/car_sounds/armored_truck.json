@@ -13,6 +13,11 @@
   ],
   "engine_gain_db": -2,
   "engine_reach": 18.0,
+  "skid": "sounds/skid.wav",
+  "skid_from": 2.5,
+  "skid_turn": 10.0,
+  "skid_brake": 10.0,
+  "skid_gain_db": -5,
   "horn": "sounds/horn.wav",
   "horn_gain_db": 0,
   "crash": [

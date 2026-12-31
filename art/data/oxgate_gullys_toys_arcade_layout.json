@@ -1,0 +1,10 @@
+{"size": [512, 512], "pieces": [
+{"name": "roadworks", "rect": [8, 8, 184, 480], "wrap": false, "metres": [0.84, 2.13]},
+{"name": "glass and scoreboards", "rect": [208, 8, 144, 304], "wrap": false, "metres": [0.7, 1.54]},
+{"name": "coin returns", "rect": [368, 8, 120, 96], "wrap": false, "metres": [0.7, 0.55]},
+{"name": "hand wear", "rect": [208, 328, 144, 56], "wrap": false, "metres": [0.7, 0.28]},
+{"name": "trim", "rect": [368, 120, 16, 16], "wrap": false, "metres": [1, 1]},
+{"name": "trim 2", "rect": [400, 120, 16, 16], "wrap": false, "metres": [1, 1]},
+{"name": "trim 3", "rect": [432, 120, 16, 16], "wrap": false, "metres": [1, 1]},
+{"name": "trim 4", "rect": [464, 120, 16, 16], "wrap": false, "metres": [1, 1]}
+]}

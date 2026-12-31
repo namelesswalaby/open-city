@@ -17,12 +17,17 @@ The data is in tools/oxgate_streets/: one file for each group of streets, so tha
       "folk"             {who: how often}, of FOLK below
       "trees"            [how many a square, "oak" | "poplar" | "mixed", smallest gap in metres]
       "lawn", "drive"    "kept" | "worn" | "long", "asphalt" | "gravel"
+      "aprons"           [[name, "drive" | "walk" | "lawn", x0, z0, x1, z1]]: ground across the strip between this street and a place
+                         another maker built beside it, in metres of the map (only in squares of ours; the place paves its own)
+      "plots"            true: on a lane, each home has its lawn round it, laid in one to three steps along its lot
+                         by how far the lot is turned; a lawn's name ("kept") instead of true: all of them that one. (A straight street's
+                         homes have theirs already. Without it a home on a lane stands in whatever the field there grows.)
       "setback"          metres added to how far back the plan has each house (-3 to 6)
 To add streets: write a file (or a line in yours), run this, then tools/make_region.py. Two groups may share a square: its
 scene is made from all the files, so after a merge run both again and take what they write.
 
     python tools/make_oxgate_streets.py            writes the squares and checks them: OXGATE_STREETS: PASS or FAIL
-    --break=air | overlap | twin | drive | road | dark | wet | post | carry | mouth | corner | walk     made faults, each must FAIL (nothing is written)
+    --break=air | overlap | twin | drive | road | dark | wet | post | carry | mouth | corner | walk | lawn     made faults, each must FAIL (nothing is written)
     godot --headless --path . tools/oxgate_streets.tscn -- --solo --map=base:region      the same streets in the game
 """
 import glob
@@ -263,6 +268,7 @@ def meetings(all_):
 
 
 TWICE = []
+NO_LAWN = {}                                                # square -> the lawns there was no room for
 STREETS = streets() if os.path.exists(os.path.join(DATA, "lots.json")) else []
 if BREAK == "corner":                       # a street written ten metres short
     s = next(s for s in STREETS if s["kind"] == "street")
@@ -335,6 +341,9 @@ def build():
     for k, b in others.items():
         if -66 < k[0] < -31 and 58 < k[1] < 99:
             ground.add(box(k[0] * CELL - 50, k[1] * CELL - 50, k[0] * CELL + 50, k[1] * CELL + 50), b)
+    for s in STREETS:
+        for _, _, *r in s.get("aprons", []):
+            ground.add(box(r[0] - 1, r[1], r[2] + 1, r[3]), "an apron of " + s["name"])
     for x, z in posts():
         ground.add(box(x - 0.2, z - 0.2, x + 0.2, z + 0.2), "a marker post")
     waits = lambda why: left.__setitem__(why, left.get(why, 0) + 1)
@@ -470,6 +479,17 @@ def build():
         h["steps"] = [at(d_mid, kerb), at(d_mid, end)]
         h["doors"] = [(at(a + hand * d, b), at(a + hand * d, kerb if s["kind"] == "street" else kerb + 0.4)) for d in DOORS[m]] + [(at(a + hand * d, b + e), at(a + hand * d, kerb if s["kind"] == "street" else kerb + 0.4)) for d, e in ASIDE.get(m, [])]
         h["lawn"] = (lawn or s["lawn"], [at(0.4, kerb + (4.0 if s["kind"] == "street" else 3.0)), at(wide - 0.4, min(deep, rear + 9))])
+        h["plot"] = []
+        if s.get("plots") and not square:                   # (the ground is painted square to the map, so a lot that is not is laid in steps)
+            to = min(deep, rear + 9)
+            turned = abs(math.degrees(math.asin(math.sin(math.radians(2 * along))))) / 2
+            steps = 1 if turned < 3 else 2 if turned < 6 else 3       # (a square has room for PAINT_MOST pieces, and the lawns are the first to go)
+            if s["plots"] in LAWN:
+                h["lawn"] = (s["plots"], h["lawn"][1])
+            for t in range(steps):
+                b0, b1 = kerb + (to - kerb) * t / steps, kerb + (to - kerb) * (t + 1) / steps
+                p, q, e, f = at(0.4, (b0 + b1) / 2), at(wide - 0.4, (b0 + b1) / 2), at(wide / 2, b0), at(wide / 2, b1)
+                h["plot"].append([(p[0], e[1]), (q[0], f[1])] if abs(u[0]) > abs(u[1]) else [(e[0], p[1]), (f[0], q[1])])
         for n, t in enumerate(cars):
             cb = max(kerb + 3.4 + (3.9 if s["kind"] == "street" else 0), b + 3.0) if n == 0 else b - 3.4
             if n == 0 or cb > kerb + 7:
@@ -511,6 +531,7 @@ def squares(homes, others):
             for n in range(int(math.dist((ax, az), (bx, bz)) / CELL)):
                 x, z = (ax, min(az, bz) + 50 + n * CELL) if ax == bx else (min(ax, bx) + 50 + n * CELL, az)
                 out |= {square_of(x - 40, z), square_of(x + 40, z)} if ax == bx else {square_of(x, z - 40), square_of(x, z + 40)}
+        out |= {square_of((r[0] + r[2]) / 2, z) for _, _, *r in s.get("aprons", []) for z in (r[1] + 1, r[3] - 1)}
     return sorted(k for k in out if k not in others)
 
 
@@ -558,19 +579,36 @@ def scene(k, homes, dead, coarse=False):
         r = lay("TurnRound", box(x - 9, z - 9, x + 9, z + 9), ASPHALT)
         if r:
             clear.append([round(v + d, 1) for v, d in zip(r, (-2, -2, 2, 2))])
+    for s in STREETS:
+        for name, kind, *a in s.get("aprons", []):
+            r = lay("Apron" + name, box(*a), {"drive": ASPHALT, "walk": WALK, "lawn": LAWN["kept"]}[kind], extra if kind == "lawn" else None)
+            if r and kind != "lawn":
+                clear.append([round(v + d, 1) for v, d in zip(r, (-1, -1, 1, 1))])
     half = 2.3 if coarse else 1.5                           # a drive that is not square to the map is laid in tiles; larger ones where a square has too many
 
     def tiles(h):
         (x0, z0), (x1, z1) = h["steps"]
         far, step = math.dist(h["steps"][0], h["steps"][1]), half * 1.94
         return [(x0 + (x1 - x0) * t / far, z0 + (z1 - z0) * t / far) for t in [half * 0.8 + step * i for i in range(max(1, int((far - half * 1.2) / step) + 1))]]
+    def strips(h):                                          # the same drive in long pieces, where it is so nearly square to the map that none steps aside by more than 0.7 m
+        (x0, z0), (x1, z1) = h["steps"]
+        aside, down = sorted((abs(x1 - x0), abs(z1 - z0)))
+        m = math.ceil(aside / 0.7)
+        if not h.get("plot") or aside > 0.18 * down:
+            return [box(x - half, z - half, x + half, z + half) for x, z in tiles(h)]
+        out, w = [], (1.5, 0.0) if abs(z1 - z0) > abs(x1 - x0) else (0.0, 1.5)
+        for t in range(max(1, m)):
+            a, b = [(x0 + (x1 - x0) * v / max(1, m), z0 + (z1 - z0) * v / max(1, m)) for v in (t, t + 1)]
+            c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            out.append(box(c[0] - w[0], min(a[1], b[1]), c[0] + w[0], max(a[1], b[1])) if w[0] else box(min(a[0], b[0]), c[1] - w[1], max(a[0], b[0]), c[1] + w[1]))
+        return out
     ways = []
     for n, h in enumerate(homes):
         if max(abs(h["at"][0] - ox), abs(h["at"][1] - oz)) > 130:
             continue
         s = next(s for s in STREETS if s["name"] == h["street"])
         colour = GRAVEL if s["drive"] == "gravel" and h["model"] != "kit_ranch_house" else ASPHALT
-        for r in [h["drive"]] if h["square"] else [box(x - half, z - half, x + half, z + half) for x, z in tiles(h)]:
+        for r in [h["drive"]] if h["square"] else strips(h):
             r = lay("Drive%d" % n, r, colour)
             if r:
                 clear.append([round(v + d, 1) for v, d in zip(r, (-1, -1, 1, 1))])
@@ -584,6 +622,8 @@ def scene(k, homes, dead, coarse=False):
                 lay("Walk%d%s" % (n, "abcde"[d]), box(min(p[0], q[0]) - 0.6 * (abs(p[0] - q[0]) < 1), min(p[1], q[1]) - 0.6 * (abs(p[1] - q[1]) < 1), max(p[0], q[0]) + 0.6 * (abs(p[0] - q[0]) < 1), max(p[1], q[1]) + 0.6 * (abs(p[1] - q[1]) < 1)), WALK)
         if h["square"]:
             lay("Lawn%d" % n, h["lawn"][1], LAWN[h["lawn"][0]], extra)
+        for t, q in enumerate(h["plot"]):
+            lay("Lawn%d%s" % (n, "abc"[t]), q, LAWN[h["lawn"][0]], extra)
         if mine(h["at"]):
             models.append(("Home%d" % n, h["glb"], h["at"], h["deg"], h))
             ways.append(["Drive%d" % n] + [round(v - o, 1) for p in h["nose"] for v, o in zip(p, (ox, oz))])
@@ -592,9 +632,12 @@ def scene(k, homes, dead, coarse=False):
                 yards += g.startswith("kit_backyard")
                 models.append(("Home%dYard%d" % (n, m + 1), g, at, deg, None))
         cars += [c for c in h["cars"] if mine(c[1]) and len(cars) < CARS_MOST][:max(0, CARS_MOST - len(cars))]
+    if len(paint) <= PAINT_MOST or coarse:                  # the lawns a full square cannot take
+        for name, _, _ in extra[max(0, PAINT_MOST - len(paint)):]:
+            NO_LAWN.setdefault(name_of(k), set()).add(name)
     if len(paint) > PAINT_MOST and not coarse:
         return scene(k, homes, dead, True)
-    paint = extra[:max(0, PAINT_MOST - len(paint))] + paint         # (the lawns first, so that the rest lies over them, and as many as there is room for)
+    paint = extra[:0 if BREAK == "lawn" else max(0, PAINT_MOST - len(paint))] + paint         # (the lawns first, so that the rest lies over them, and as many as there is room for)
     for _, g, at, deg, _ in models:
         b = stand(P.kit_of(g), at, deg, 2.0)
         clear.append([round(min(p[0] for p in b) - ox, 1), round(min(p[1] for p in b) - oz, 1), round(max(p[0] for p in b) - ox, 1), round(max(p[1] for p in b) - oz, 1)])
@@ -790,6 +833,10 @@ def check():
     for k, (t, c) in made.items():
         if len(c["paint"]) > PAINT_MOST or len(c["cars"]) > CARS_MOST:
             bad.append("%s: %d painted, %d cars" % (name_of(k), len(c["paint"]), len(c["cars"])))
+    laid = {n.rstrip("abc") for _, c in made.values() for n, _, _ in c["paint"] if n.startswith("Lawn")}
+    grass = {s["name"] for s in STREETS if s.get("plots")}
+    bad += ["the %s at (%d, %d) on %s has no lawn: its square has no room for one" % (h["model"], *h["at"], h["street"]) for n, h in enumerate(everyone) if h in homes and h["street"] in grass and "Lawn%d" % n not in laid]
+    print("lawns: %d pieces left out for want of room, in %d squares" % (sum(len(v) for v in NO_LAWN.values()), len(NO_LAWN)))
     bad += ["a square is built twice: %s" % (k,) for k in keys if k in others]
     if BREAK == "wet":
         keys = keys[:-1]                                    # a square left out

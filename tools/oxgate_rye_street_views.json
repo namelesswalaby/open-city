@@ -1,0 +1,77 @@
+[
+ {
+  "name": "rye_street_from_above",
+  "from": [
+   -5160,
+   120,
+   8420
+  ],
+  "at": [
+   -5160,
+   0,
+   8270
+  ],
+  "hour": 13.0,
+  "settle": 10.0
+ },
+ {
+  "name": "rye_street_bend_from_above",
+  "from": [
+   -5290,
+   90,
+   8420
+  ],
+  "at": [
+   -5355,
+   0,
+   8320
+  ],
+  "hour": 13.0,
+  "settle": 10.0
+ },
+ {
+  "name": "rye_street_on_foot",
+  "from": [
+   -5060,
+   3,
+   8259
+  ],
+  "at": [
+   -5160,
+   1.5,
+   8262
+  ],
+  "hour": 13.0,
+  "settle": 10.0
+ },
+ {
+  "name": "tern_street_from_above",
+  "from": [
+   -5060,
+   70,
+   8110
+  ],
+  "at": [
+   -5150,
+   0,
+   8110
+  ],
+  "hour": 13.0,
+  "settle": 10.0
+ },
+ {
+  "name": "rye_street_night",
+  "from": [
+   -5060,
+   3,
+   8259
+  ],
+  "at": [
+   -5160,
+   1.5,
+   8262
+  ],
+  "hour": 23.0,
+  "settle": 10.0
+ }
+]
