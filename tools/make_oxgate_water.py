@@ -61,11 +61,12 @@ sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import check_earth as E  # noqa: E402  (the land between corners, as the game makes it, and a line's inside)
 
-IN_THE_MAP = True       # The open water of piece 1, put in the map by tools/make_region.py.
+IN_THE_MAP = os.environ.get("OXGATE_WATER_OFF") is None       # (set OXGATE_WATER_OFF: the map made without the lake, for prelake() below)
+# The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep", "benchtown")
+TOOL_FAULTS = ("benchplace", "dry", "ruled", "mirror", "step", "steep", "benchtown")
 CHECK_FAULTS = ("face", "face2")      # made in check 7b only: the named face gets steeper, and a second face appears
-MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ridge", "nobench")
+MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "seam4reef", "edgereef", "ringland", "townlow", "benchsunk", "ridge", "nobench")
 
 NAME = "oxgate_water"
 CELL = 100.0
@@ -357,6 +358,50 @@ def ramped(h, ramp, p):
     return h
 
 
+RING_HI = (100, 104)           # the map's last corners (extent + 1): past them core/city.gd draws the far ring, quads two squares wide from even corners (the ring's 30 less the extent's lowest corner, both even)
+RING_LO = (-100, -104)
+
+
+def ring_height(h, x, z):
+    """The height core/city.gd's far ring DRAWS at (x, z) (past the extent's last corner row): a quad two squares wide whose corners are the
+    nearest corners inside the extent (clamped), two flat triangles, [0 1 2] and [0 2 3]; the ring's rise is nothing within 200 m."""
+    def c(i, j):
+        return h[(min(max(i, RING_LO[0]), RING_HI[0]), min(max(j, RING_LO[1]), RING_HI[1]))]
+    i = int(math.floor((x / CELL + 0.5) / 2.0)) * 2
+    j = int(math.floor((z / CELL + 0.5) / 2.0)) * 2
+    t = [c(i, j), c(i + 2, j), c(i + 2, j + 2), c(i, j + 2)]
+    u, v = (x - (i - 0.5) * CELL) / (2 * CELL), (z - (j - 0.5) * CELL) / (2 * CELL)
+    if u >= v:
+        return t[0] + (t[1] - t[0]) * u + (t[2] - t[1]) * v
+    return t[0] + (t[2] - t[3]) * u + (t[3] - t[0]) * v
+
+
+PRELAKE = os.path.join(HERE, "..", ".test", "oxgate_prelake_heights.json")
+
+
+def prelake():
+    """The corner heights of the map made WITHOUT the lake (tools/make_region.py with OXGATE_WATER_OFF set, into another file): what the
+    town's corners were before the cut, independent of this tool's own lower(), which would leave a corner it skips as it finds it.
+    Kept in .test/ with the newest time of the generators it was made from; made again when any of them is newer."""
+    import glob
+    import subprocess
+    srcs = glob.glob(os.path.join(HERE, "make_*.py")) + [os.path.join(HERE, "..", "art", "map", "layout.json")]
+    newest = max(os.path.getmtime(f) for f in srcs)
+    if os.path.exists(PRELAKE) and os.path.getmtime(PRELAKE) > newest:
+        raw = json.load(open(PRELAKE))
+    else:
+        out = PRELAKE + ".region"
+        env = dict(os.environ, OXGATE_WATER_OFF="1", REGION_OUT=out)
+        subprocess.run([sys.executable, os.path.join(HERE, "make_region.py")], env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        m = json.load(open(out))
+        os.remove(out)
+        i0, j0 = m["heights"]["origin"]
+        raw = {"%d,%d" % (i0 + a, j0 + b): y for b, row in enumerate(m["heights"]["rows"]) for a, y in enumerate(row)}
+        os.makedirs(os.path.dirname(PRELAKE), exist_ok=True)
+        json.dump(raw, open(PRELAKE, "w"))
+    return {tuple(int(v) for v in k.split(",")): y for k, y in raw.items()}
+
+
 def corners(run):
     """The corners lower() sets: those whose four squares, every 25 m of them, the cut has already brought to the bed
     (inside the line by the face or more), or that lie in the main river's own bed beside it (within RIVER_REACH of its
@@ -395,6 +440,32 @@ def town_corners():
     return _TOWN[0]
 
 
+_PLACES = []
+
+
+def place_corners():
+    """The corners of the fairgrounds and Shore Park (plan_oxgate_town PLACES): inside their outline or within 40 m of its edge, as the
+    check's guard has them. The bench leaves them as they are: nobody meant it to lower the fairgrounds' ground (Emmett's ruling; Sherry
+    measured nine corners down, (-6250, 9950) from 24.8 to 19.58 m)."""
+    if not _PLACES:
+        out = set()
+        try:
+            import plan_oxgate_town as T
+            for n, _, q in T.PLACES:
+                if n in ("Fairgrounds", "Shore Park"):
+                    xs = [p[0] for p in q]
+                    zs = [p[1] for p in q]
+                    for i in range(int(min(xs) // CELL), int(max(xs) // CELL) + 3):
+                        for j in range(int(min(zs) // CELL), int(max(zs) // CELL) + 3):
+                            pt = ((i - 0.5) * CELL, (j - 0.5) * CELL)
+                            if E.inside(pt, q) or min(E.seg_dist(pt, a, b) for a, b in E.edges(q)) <= 40.0:
+                                out.add((i, j))
+        except Exception:
+            pass
+        _PLACES.append(out)
+    return _PLACES[0]
+
+
 def bench(run, H):
     """Piece 3's bench: the corners west of x -4900 that are inside the water's line or within the land's rise of it, and the height each is
     brought down to (the land as it was, if lower): BENCH_Y up to BENCH_FROM metres outside the line, then rising BENCH_RISE a metre. Piece 2's
@@ -403,7 +474,7 @@ def bench(run, H):
     out = {}
     for (i, j), h in H.items():
         x, z = (i - 0.5) * CELL, (j - 0.5) * CELL
-        if x >= SEAM2 - 50.0 or z > EDGE_Z or h < BENCH_Y - 0.005 or ((i, j) in town_corners() and BREAK != "benchtown"):
+        if x >= SEAM2 - 50.0 or z > EDGE_Z or h < BENCH_Y - 0.005 or ((i, j) in town_corners() and BREAK != "benchtown") or ((i, j) in place_corners() and BREAK != "benchplace"):
             continue
         d = -line.depth((x, z))                   # (outside: metres off the line; inside: negative)
         if d >= 399.0:
@@ -544,9 +615,14 @@ def check():
         return {(i0 + a, j0 + b): y for b, row in enumerate(rows) for a, y in enumerate(row)}
     stored = table(h["rows"])
     keys = corners(run)
-    benched = bench(run, stored)
+    if BREAK == "benchsunk":     # the STORED map has one corner of piece 3's bench inland at -4 m (Codex: it excluded itself from the expected bench and the check passed)
+        _sk = sorted(k for k in bench(run, stored) if k[0] > -80 and stored[k] > 10.0)[0]
+        stored[_sk] = -4.0
+    before = prelake()                      # (the ground before the lake's cut: the expected bench and corners come from it, never from the stored heights the bench may have moved: Codex, piece 3)
+    benched = bench(run, before)
     # What this tool writes, on this map.
     told_h = lower(dict(stored), m["rivers"])
+    expect_h = lower(dict(before), m["rivers"])
     told_all = earthworks(told_h, m["rivers"])
     told_e, told_flat, told_roll = told_all[0], told_all[1], told_all[2]
     # What is checked: the map as stored, unless the fault is one made in the tool.
@@ -580,6 +656,13 @@ def check():
             for k in keys:
                 if abs((k[0] - 0.5) * CELL - SEAM4) <= 100.0 and 10200.0 <= (k[1] - 0.5) * CELL <= 10400.0:
                     got_h[k] = 2.0
+        elif BREAK == "townlow":       # one corner of the Flats' furnace, already lowered in the stored map by 9.7 m (Codex: this tool's own lower() leaves it as it finds it)
+            tk = sorted(k for k in town_corners() if k in got_h and got_h[k] > 20.0)[0]
+            got_h[tk] -= 9.7
+        elif BREAK == "ringland":      # the last row of corners at one place of the lake left as high land (the far ring's quad then stands over the water)
+            for k in keys:
+                if k[1] == RING_HI[1] and abs((k[0] - 0.5) * CELL + 7800.0) < 60.0:
+                    got_h[k] = 17.0
         elif BREAK == "edgereef":      # the corners along the map's west edge left up: a wall of land across the lake at the edge
             for k in keys:
                 if k[0] <= I_MIN + 1 and 10300.0 <= (k[1] - 0.5) * CELL <= 10400.0:
@@ -616,7 +699,7 @@ def check():
             bad.append(name)
     # 0. the map holds what this tool writes: the corners at the bed, the earthwork to 5 cm
     if BREAK not in TOOL_FAULTS:
-        off = [k for k in keys + list(benched) if abs(got_h[k] - told_h[k]) > 0.05]
+        off = [k for k in keys + list(benched) if abs(got_h[k] - expect_h[k]) > 0.05]
         ok("the map holds what this tool writes", not off and got_e is not None and same(told_e, got_e) and got_flat is not None and same(told_flat, got_flat) and got_roll is not None and same(told_roll, got_roll),
            "%d corners at the bed and %d on piece 3's bench, the earthwork's %d places and its ramp's %d, the launch's flat %d, the roll's %d" % (len(keys), len(benched), len(told_e["levels"][0]["line"]), len(told_e["ramps"][0]["run"]), len(told_flat["levels"][0]["line"]), len(told_roll["levels"][0]["line"])) if not off and got_e is not None and same(told_e, got_e) and got_flat is not None and same(told_flat, got_flat) and got_roll is not None and same(told_roll, got_roll)
            else "%d corners off; the earthwork %s; the launch's flat %s; the roll's %s" % (len(off), "not in the map" if got_e is None else ("as written" if same(told_e, got_e) else "not what the tool writes"), "not in the map" if got_flat is None else ("as written" if same(told_flat, got_flat) else "not what the tool writes"), "not in the map" if got_roll is None else ("as written" if same(told_roll, got_roll) else "not what the tool writes")))
@@ -666,8 +749,10 @@ def check():
             if abs(p[0] - poly[0][0]) < 3000 and abs(p[1] - poly[0][1]) < 4000 and (E.inside(p, poly) or min(E.seg_dist(p, a, b) for a, b in E.edges(poly)) <= 40.0):
                 guard.setdefault(k, name)
     wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
-    moved_town = sorted(k for k in town_corners() if k in stored and abs(told_h[k] - stored[k]) > 0.005)     # (what this tool would write moves no corner of an Oxgate square)
-    wet = sorted(set(wet) | set(moved_town))
+    moved_town = sorted(k for k in town_corners() if k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (no corner of an Oxgate square is other than the map made without the lake made it)
+    named = set(places) | {"the river homes"}
+    moved_places = sorted(k for k in guard if guard[k] in named and k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (the fairgrounds', Shore Park's and the river homes' corners are the ground before the lake, to 5 mm)
+    wet = sorted(set(wet) | set(moved_town) | set(moved_places))
     nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
     ok("the town, the parks and the river homes stay dry", not wet and len(town) > 0,
        "%d Oxgate squares; %d corners of theirs, the fairgrounds', Shore Park's and the river homes', the lowest %.1f m, none nearer the water's line than %s m" % (
@@ -724,6 +809,23 @@ def check():
     ok("the water runs off the map's south edge", not dry and len(south) >= 24,
        "%d corners of the last two rows, z %.0f and %.0f, the highest %.1f m" % (len(south), EDGE_Z - CELL, EDGE_Z, max(got_h[k] for k in south)) if not dry
        else "%d of %d corners dry, the first [%d, %d] at %.1f m" % (len(dry), len(south), dry[0][0], dry[0][1], got_h[dry[0]]))
+    # 5a. the ground the far ring DRAWS past the squares' end (z 10350 on) agrees with the cut: where the water's line holds the place by
+    #     its face or more, the drawn ground is under the water (Codex's MEND on piece 4: at (-8614, 10400) the picture stood 13.2 m over the
+    #     water, a boat could sail through land it could see; the corners there were land and bed, 200 m apart)
+    ring_bad = []
+    ring_n = 0
+    ring_top = -99.0
+    for zz in range(int(RING_HI[1] * CELL - CELL / 2 + 10), int(EDGE_Z + PAST_EDGE) - 10, 20):
+        for xx in range(int(WEST) + 20, int(max(p[0] for p in line.line[:n_shore])) + 1, 20):
+            if line.depth((float(xx), float(zz))) >= face:
+                ring_n += 1
+                d = ring_height(got_h, float(xx), float(zz))
+                ring_top = max(ring_top, d)
+                if d > -0.5:
+                    ring_bad.append((xx, zz, d))
+    ok("the ground drawn past the squares' end is under the water where the cut holds it", ring_n > 500 and not ring_bad,
+       "%d places, z %d to %d, the highest drawn %.2f m" % (ring_n, int(RING_HI[1] * CELL - CELL / 2 + 10), int(EDGE_Z + PAST_EDGE), ring_top)
+       if not ring_bad else "%d of %d places drawn over the water, the first at (%d, %d) %.2f m" % (len(ring_bad), ring_n, ring_bad[0][0], ring_bad[0][1], ring_bad[0][2]))
     # 5b. the seams at x -3400 (piece 1 to 2) and x -4900 (piece 2 to 3) are open water, not a reef: from past the shore's face to
     #     the map's south edge, across 120 m either side of each, every corner and every 10 m of ground is under the water; and
     #     piece 3's west end, x -6700, is closed by a bank (the land at its edge, the bed one face in), south from the shore's
@@ -747,8 +849,9 @@ def check():
     s4_z0, s4_ks, s4_up, s4_low, s4_high, s4_n = open_at(SEAM4)
     wz = min(p[1] for p in shore_pts if abs(p[0] - EDGE_X) < 30.0) + face + 110.0
     west_edge = [made((EDGE_X, z)) for z in range(int(wz), int(EDGE_Z) + 1, 10)]        # (the map's west edge: open water to it, as to the south edge)
+    west_ks = [(i, j) for i in (I_MIN, I_MIN + 1) for j in range(103, 105) if (i, j) in got_h]      # (the stored corners at the map's edge themselves, after the cut: a ground check by the cut alone cannot see them raised)
     west_in = [made((EDGE_X + dx, z)) for z in range(int(wz), int(EDGE_Z) + 1, 10) for dx in range(10, 121, 10)]
-    good5b = not seam_up and len(seam_ks) >= 6 and seam_high <= bed + 0.05 and seam_high < 0.0 and not s2_up and len(s2_ks) >= 3 and s2_high <= bed + 0.05 and s2_high < 0.0 and not s3_up and len(s3_ks) >= 3 and s3_high <= bed + 0.05 and s3_high < 0.0 and not s4_up and len(s4_ks) >= 3 and s4_high <= bed + 0.05 and s4_high < 0.0 and max(west_in) <= bed + 0.05 and max(west_edge) <= bed + 0.05
+    good5b = not seam_up and len(seam_ks) >= 6 and seam_high <= bed + 0.05 and seam_high < 0.0 and not s2_up and len(s2_ks) >= 3 and s2_high <= bed + 0.05 and s2_high < 0.0 and not s3_up and len(s3_ks) >= 3 and s3_high <= bed + 0.05 and s3_high < 0.0 and not s4_up and len(s4_ks) >= 3 and s4_high <= bed + 0.05 and s4_high < 0.0 and max(west_in) <= bed + 0.05 and max(west_edge) <= bed + 0.05 and len(west_ks) >= 4 and max(got_h[k] for k in west_ks) <= bed + 0.05
     ok("the seams are open water; the west end is a bank", good5b,
        "x -3400 +- 120 m, ground z %.0f to %.0f: %d corners 208 m or more off the shore, none up (the highest %.1f m); %d places of ground, every 10 m, between %.2f and %.2f m; x -4900 +- 120 m, ground z %.0f to %.0f: %d corners, none up (the highest %.1f m); %d places, between %.2f and %.2f m; x -6700 +- 120 m, ground z %.0f to %.0f: %d corners, none up (the highest %.1f m); %d places, between %.2f and %.2f m; x -8700 +- 120 m, ground z %.0f to %.0f: %d corners, none up (the highest %.1f m); %d places, between %.2f and %.2f m; the map's west edge x %.0f, z %.0f to %.0f: the ground %.2f to %.2f m, and 10 to 120 m in at most %.2f m" % (
            seam_z0, EDGE_Z, len(seam_ks), max(got_h[k] for k in seam_ks), seam_n, seam_low, seam_high, s2_z0, EDGE_Z, len(s2_ks), max(got_h[k] for k in s2_ks), s2_n, s2_low, s2_high, s3_z0, EDGE_Z, len(s3_ks), max(got_h[k] for k in s3_ks), s3_n, s3_low, s3_high, s4_z0, EDGE_Z, len(s4_ks), max(got_h[k] for k in s4_ks), s4_n, s4_low, s4_high, EDGE_X, wz, EDGE_Z, min(west_edge), max(west_edge), max(west_in))
