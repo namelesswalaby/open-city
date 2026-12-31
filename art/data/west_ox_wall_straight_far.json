@@ -1,0 +1,35 @@
+{
+  "bytes": 13048,
+  "triangles_drawn": 12,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 24,
+  "images": [
+    {
+      "size": [
+        128,
+        128
+      ],
+      "png_bytes": 10520,
+      "video_memory_rgba8_kb": 85,
+      "video_memory_bc1_kb": 11
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_wall_straight_far",
+  "file": "mods/base/models/west_ox_wall_straight_far.glb",
+  "blender": "5.3.0",
+  "notes": "NAM-112. python3 art/build.py west_ox_wall\n\nGodot metres. Straight centres every 10 along Z, end centre 5.5 past last\nstraight. East (+X) faces patrols. Tower centre 2.5 east of wall, ladder\non east, deck at 7.2. Seat the separate beacon at roof level (9.6).\n"
+}

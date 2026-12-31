@@ -1,0 +1,12 @@
+{"size": [512, 512], "pieces": [
+{"name": "precast", "rect": [8, 8, 480, 280], "wrap": false, "metres": [10, 5.8]},
+{"name": "column", "rect": [8, 304, 40, 168], "wrap": false, "metres": [0.4, 2]},
+{"name": "steel", "rect": [304, 304, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "rail", "rect": [368, 304, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "olive", "rect": [432, 304, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "foot", "rect": [304, 368, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "grit", "rect": [368, 368, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "basket", "rect": [64, 304, 112, 112], "wrap": false, "metres": [1, 1]},
+{"name": "LED", "rect": [192, 304, 96, 64], "wrap": false, "metres": [1.5, 1]},
+{"name": "lens", "rect": [432, 368, 48, 48], "wrap": false, "metres": [1, 1]}
+]}
