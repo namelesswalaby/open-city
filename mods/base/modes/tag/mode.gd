@@ -18,6 +18,11 @@ func _mode_start() -> void:
 
 
 func _mode_end() -> void:
+	# An ended mode is taken off at the end of the step, and a pick on the menu comes before the step: without this
+	# Tag had one more, found nobody IT in the new mode, and picked somebody.
+	# (--tag-break=awake: tools/tag_switch.gd's made fault, that step left in.)
+	if not OS.get_cmdline_user_args().has("--tag-break=awake"):
+		set_physics_process(false)
 	for p in _players():
 		_glow(p, false)
 
