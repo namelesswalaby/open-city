@@ -1,0 +1,5 @@
+{"size": [512, 128], "pieces": [
+{"name": "chipped curb", "rect": [8, 8, 412, 40], "wrap": false, "metres": [1.84, 0.18]},
+{"name": "pins", "rect": [8, 64, 353, 23], "wrap": false, "metres": [1.84, 0.12]},
+{"name": "aggregate", "rect": [440, 8, 42, 26], "wrap": false, "metres": [0.26, 0.16]}
+]}

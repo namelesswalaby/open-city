@@ -1,0 +1,35 @@
+{
+  "bytes": 27652,
+  "triangles_drawn": 18,
+  "surfaces_drawn": 1,
+  "triangles_solid": 12,
+  "vertices_drawn": 36,
+  "images": [
+    {
+      "size": [
+        512,
+        128
+      ],
+      "png_bytes": 23254,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_freight_yard_wheel_stop",
+  "file": "mods/base/models/oxgate_freight_yard_wheel_stop.glb",
+  "blender": "5.3.0",
+  "notes": "Oxbend Freight, Depot Street. wheel stop"
+}

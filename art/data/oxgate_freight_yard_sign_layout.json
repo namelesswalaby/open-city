@@ -1,0 +1,4 @@
+{"size": [512, 256], "pieces": [
+{"name": "enamel", "rect": [56, 8, 439, 146], "wrap": false, "metres": [3.6, 1.2]},
+{"name": "iron", "rect": [8, 8, 26, 192], "wrap": false, "metres": [0.2, 1.5]}
+]}

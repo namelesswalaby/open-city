@@ -1,0 +1,5 @@
+{"size": [256, 256], "pieces": [
+{"name": "galvanized", "rect": [8, 8, 31, 154], "wrap": false, "metres": [0.24, 1.2]},
+{"name": "guard", "rect": [56, 8, 46, 97], "wrap": false, "metres": [0.36, 0.76]},
+{"name": "lens", "rect": [56, 128, 170, 85], "wrap": false, "metres": [0.76, 0.38]}
+]}
