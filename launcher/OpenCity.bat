@@ -47,6 +47,7 @@ $GodotAt = $(if ($env:OC_GODOT_SITE) { $env:OC_GODOT_SITE } else { 'https://gith
 $FallbackGodot = '4.7.2-stable'                 # used only if the game does not say (launcher.json)
 $MostFiles = 400                                # an update that changes more files than this, or more
 $MostBytes = 60MB                               # bytes, is fetched as the whole zip: that is quicker
+$MostTries = 5                                  # how many times Godot is asked to get the game ready before the launcher gives up
 
 $OnWindows = ($env:OS -eq 'Windows_NT')
 $OnMac = ((-not $OnWindows) -and (Test-Path '/Applications'))
@@ -144,6 +145,62 @@ function Get-Godot($version) {
     if (-not $OnWindows) { & chmod +x $exe }
 }
 
+function Same-File($a, $b) {
+    if ((Get-Item -LiteralPath $a).Length -ne (Get-Item -LiteralPath $b).Length) { return $false }
+    return ((Get-FileHash -LiteralPath $a -Algorithm SHA1).Hash -eq (Get-FileHash -LiteralPath $b -Algorithm SHA1).Hash)
+}
+
+function Keep-Made($old, $new) {
+    # The whole zip has only what is in the repository. Godot makes more beside the game's
+    # files the first time it reads them: a ".import" file for each model, picture and sound,
+    # and the pictures it unpacks from inside a model ("<model>_<name>.png"). Where the file
+    # they belong to has not changed, they are carried over to the new game, so Godot does
+    # not have to make them all again (in December 2026 that was 797 models after every such
+    # update). A file that changed, or is gone, gets nothing carried: Godot reads it afresh.
+    $kept = 0
+    $todo = New-Object System.Collections.Stack
+    $todo.Push('')
+    while ($todo.Count -gt 0) {
+        $rel = $todo.Pop()
+        $from = $(if ($rel) { Join-Path $old $rel } else { $old })
+        $to = $(if ($rel) { Join-Path $new $rel } else { $new })
+        # (Only folders the new game has too, and not the ones Godot does not read.)
+        if (-not (Test-Path -LiteralPath $to -PathType Container) -or (Test-Path -LiteralPath (Join-Path $to '.gdignore'))) { continue }
+        foreach ($d in [IO.Directory]::GetDirectories($from)) {
+            $name = [IO.Path]::GetFileName($d)
+            if (-not $name.StartsWith('.')) { $todo.Push($(if ($rel) { Join-Path $rel $name } else { $name })) }
+        }
+        $names = @([IO.Directory]::GetFiles($from) | ForEach-Object { [IO.Path]::GetFileName($_) })
+        $made = @($names | Where-Object { -not (Test-Path -LiteralPath (Join-Path $to $_)) })
+        if ($made.Count -eq 0) { continue }
+        # The models here, longest name first, and whether each is the same file in the new game.
+        $models = @($names | Where-Object { $_.EndsWith('.glb', [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { $_.Substring(0, $_.Length - 4) } | Sort-Object { $_.Length } -Descending)
+        $same = @{}
+        foreach ($name in $made) {
+            # A picture Godot unpacked belongs to the model with the longest name it begins with.
+            if (-not $name.EndsWith('.png', [StringComparison]::OrdinalIgnoreCase)) { continue }
+            $owner = $null
+            foreach ($m in $models) { if ($name.StartsWith($m + '_', [StringComparison]::OrdinalIgnoreCase)) { $owner = $m; break } }
+            if (-not $owner) { continue }
+            if (-not $same.ContainsKey($owner)) {
+                $theirs = Join-Path $to ($owner + '.glb')
+                $same[$owner] = ((Test-Path -LiteralPath $theirs -PathType Leaf) -and (Same-File (Join-Path $from ($owner + '.glb')) $theirs))
+            }
+            if ($same[$owner]) { Copy-Item -LiteralPath (Join-Path $from $name) -Destination (Join-Path $to $name); $kept++ }
+        }
+        foreach ($name in $made) {
+            # A ".import" file goes with the file it is named after, if the new game has that file unchanged.
+            if (-not $name.EndsWith('.import', [StringComparison]::OrdinalIgnoreCase)) { continue }
+            $of = $name.Substring(0, $name.Length - 7)
+            $theirs = Join-Path $to $of
+            if ((Test-Path -LiteralPath $theirs -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $from $of) -PathType Leaf) -and (Same-File (Join-Path $from $of) $theirs)) {
+                Copy-Item -LiteralPath (Join-Path $from $name) -Destination (Join-Path $to $name); $kept++
+            }
+        }
+    }
+    if ($kept -gt 0) { Say "  kept $kept of the files Godot had made for what did not change" }
+}
+
 function Get-Game($sha) {
     $zip = Join-Path $Files 'game.zip'
     Fetch-File "$Site/$Repo/archive/$sha.zip" $zip 'the game'
@@ -159,6 +216,7 @@ function Get-Game($sha) {
         # files (so only what changed is prepared again), and any mod of the player's own.
         $cache = Join-Path $Game '.godot'
         if (Test-Path $cache) { Move-Item $cache (Join-Path $new '.godot') }
+        Keep-Made $Game $new
         $oldMods = Join-Path $Game 'mods'
         if (Test-Path $oldMods) {
             foreach ($mod in Get-ChildItem -LiteralPath $oldMods -Directory) {
@@ -289,19 +347,70 @@ function Get-Changes($from, $to) {
     Set-Content -LiteralPath $Mark -Value $to -Encoding ASCII
 }
 
+function Models-Waiting {
+    # The models (.glb) Godot has not got ready: it writes a ".import" file beside each one it
+    # has read. Folders Godot does not read are not counted: a name that starts with a dot, or
+    # a folder with a .gdignore in it.
+    $waiting = New-Object System.Collections.ArrayList
+    $todo = New-Object System.Collections.Stack
+    if (Test-Path -LiteralPath $Game -PathType Container) { $todo.Push($Game) }
+    while ($todo.Count -gt 0) {
+        $dir = $todo.Pop()
+        if (Test-Path -LiteralPath (Join-Path $dir '.gdignore')) { continue }
+        foreach ($d in [IO.Directory]::GetDirectories($dir)) { if (-not [IO.Path]::GetFileName($d).StartsWith('.')) { $todo.Push($d) } }
+        foreach ($f in [IO.Directory]::GetFiles($dir, '*.glb')) {
+            if ($f.EndsWith('.glb', [StringComparison]::OrdinalIgnoreCase) -and -not (Test-Path -LiteralPath ($f + '.import'))) { [void]$waiting.Add($f) }
+        }
+    }
+    return ,$waiting
+}
+
+function Made-Count {
+    # How much Godot has worked out so far: the files in its cache of what it has read.
+    $at = Join-Path (Join-Path $Game '.godot') 'imported'
+    if (-not (Test-Path -LiteralPath $at -PathType Container)) { return 0 }
+    return [IO.Directory]::GetFiles($at).Length
+}
+
 function Prepare-Game($version) {
     # Godot reads every model, picture and sound once and keeps what it works out in game\.godot.
+    # It can stop before it has read them all and say nothing: on 2026-12-28 it stopped after 542
+    # of 797 models and the game started with buildings missing. So the models are counted, and
+    # Godot is asked again until none is waiting, at most $MostTries times, and no more once a
+    # go gets nothing further ready (a model Godot cannot read must not keep this going for ever).
     $need = Join-Path $Files 'prepare.txt'
-    if (-not (Test-Path $need) -and (Test-Path (Join-Path $Game '.godot'))) { return }
+    $waiting = (Models-Waiting).Count
+    if (-not (Test-Path $need) -and (Test-Path (Join-Path $Game '.godot')) -and $waiting -eq 0) { return }
     Say 'Getting the game ready (a minute or two the first time, seconds after an update) ...'
     $exe = Godot-Path $version -Console
     if (-not (Test-Path $exe)) { $exe = Godot-Path $version }
     $log = Join-Path $Files 'prepare.log'
+    Get-ChildItem -LiteralPath $Files -Filter 'prepare.*.log*' -File -ErrorAction SilentlyContinue | Remove-Item -Force     # (an earlier start's second and later goes)
     # (Started as its own process with what it prints sent to a file: Godot's warnings must not stop this.)
     $where = $(if ($OnWindows) { "`"$Game`"" } else { $Game })
-    $run = Start-Process -FilePath $exe -ArgumentList @('--headless', '--path', $where, '--import') -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -Wait
-    if (-not (Test-Path (Join-Path $Game '.godot'))) { throw "Godot could not prepare the game: see $log" }
-    if (Test-Path $need) { Remove-Item $need -Force }
+    $made = Made-Count
+    for ($try = 1; $try -le $MostTries; $try++) {
+        $out = $(if ($try -eq 1) { $log } else { Join-Path $Files "prepare.$try.log" })
+        $run = Start-Process -FilePath $exe -ArgumentList @('--headless', '--path', $where, '--import') -RedirectStandardOutput $out -RedirectStandardError "$out.err" -PassThru -Wait
+        if (-not (Test-Path (Join-Path $Game '.godot'))) { throw "Godot could not prepare the game: see $log" }
+        $before = $waiting
+        $hadMade = $made
+        $waiting = (Models-Waiting).Count
+        $made = Made-Count
+        if ($waiting -eq 0) { break }
+        if ($waiting -ge $before -and $made -le $hadMade) { break }       # (that go got nothing more ready, model or otherwise)
+        if ($try -lt $MostTries) { Say "  ... $waiting $(if ($waiting -eq 1) { 'model is' } else { 'models are' }) not ready yet: asking Godot again (go $($try + 1) of $MostTries)" }
+    }
+    if ($waiting -eq 0) {
+        if (Test-Path $need) { Remove-Item $need -Force }
+        return
+    }
+    # Not whole. The mark stays, so the next start tries again, and the player is told plainly.
+    Set-Content -LiteralPath $need -Value "the game is not ready: $waiting models are waiting for Godot" -Encoding ASCII
+    Write-Host ''
+    Write-Host "Open City is NOT whole: Godot did not get $waiting $(if ($waiting -eq 1) { 'model' } else { 'models' }) ready, so some buildings or things will be missing." -ForegroundColor Yellow
+    Write-Host "It starts anyway. The launcher tries again the next time it is started. What Godot said is in $log" -ForegroundColor Yellow
+    Write-Host ''
 }
 
 # ---------------------------------------------------------------------------------------

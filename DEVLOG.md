@@ -92209,6 +92209,29 @@ A test alone, so the version stays where it was.
 - `--land-break=lots` belongs in the `land` line's breaks in `tools/sweep.json`; this post may not edit that file.
 - `tools/check_scatter.py` run alone is also red on three shares (the lands together, the fields, the hedged lines) for the same growth. It is not in the `land` check.
 
+## Windows 819 (2026-12-31 02:27): the launcher asks Godot again until no model is left without its import
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1072 (unchanged): the launcher changes, the game does not.
+
+**What a player now sees.** A first start or an update that stops part way is finished before the game opens, instead of starting with buildings missing. If a model can never be prepared, the window says how many are missing and the game still starts.
+
+**What changed.** `launcher/OpenCity.bat` and its zip: it counts models with no `.import`, asks Godot again up to five times, and carries the made files over on a whole-zip update. `tools/launcher_whole.ps1` and its stand-in check it (NAM-45; the check's own version-name fault mended).
+
+**Verified.**
+- Read: the two run lines from the PC, on this Mac. Nothing was run here.
+
+**Run on another machine.**
+- On the PC, commit 79e58503e: the load check, clean at 311 fixed and 77 roaming, no errors (run b1dc90eb09).
+- On the PC, commit 79e58503e: the launcher check, a cut-short first start and a whole-zip update both end with 0 models waiting (run ba89954087).
+
+**Also seen on the PC, not kept as runs.** The old launcher left 4 models waiting on the same check, and a first start from an empty folder left 0 of 1640 models without an import.
+
+**Not verified.** A real player's whole-zip update from GitHub. A player who already has the old launcher has to get the new one.
+
+**Backlog.** NAM-86: the in-game updater has the same unchecked import.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
