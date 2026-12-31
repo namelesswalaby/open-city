@@ -1,0 +1,4 @@
+[
+  {"name": "w12_the_posts", "from": [-8268, 1.6, 8094], "at": [-8259, 0, 8102], "hour": 14.0, "abs_from": true, "abs_at": true, "settle": 5.0},
+  {"name": "w13_rain_close", "from": [-8266, 1.7, 8080], "at": [-8270, 0, 8086], "hour": 14.0, "abs_from": true, "abs_at": true, "settle": 5.0}
+]

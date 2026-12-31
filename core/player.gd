@@ -1659,10 +1659,14 @@ func _thud() -> void:
 ## its own, from the stance it is told.)
 func _splash() -> void:
 	var city = _main.get("city") if _main else null
-	if city == null or not is_inside_tree() or DisplayServer.get_name() == "headless" or water_depth() < 0.0:
+	if city == null or not is_inside_tree() or water_depth() < 0.0:
+		return
+	var at := Vector3(global_position.x, float(city.water_at(global_position.x, global_position.z)), global_position.z)
+	if _main.get("water_view") != null:
+		_main.water_view.ring(at)
+	if DisplayServer.get_name() == "headless":
 		return
 	var conf: Dictionary = Movement.conf()
-	var at := Vector3(global_position.x, float(city.water_at(global_position.x, global_position.z)), global_position.z)
 	var file := str(conf["swim"].get("splash", ""))
 	var stream: AudioStream = Mods.sound(str(conf.get("_dir", "")).path_join(file)) if file != "" else null
 	if stream != null:

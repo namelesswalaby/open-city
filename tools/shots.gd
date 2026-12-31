@@ -461,6 +461,10 @@ func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 			if not main.city.ground_ready(spot):
 				print("SHOT UNREACHED %s: the squares round the camera at (%d, %d) were not built after %.0f s (off the map, or not streamed in)" % [view["name"], spot.x, spot.z, float(view.get("settle", 2.5)) + waited])
 				continue
+		for r in view.get("rings", []):      # splashes on the water, [x, z, strength], a second before the picture (core/water_view.gd)
+			main.water_view.ring(Vector3(r[0], 0.0, r[1]), float(r[2]))
+		if view.has("rings"):
+			await _wait(1.0)
 		await RenderingServer.frame_post_draw
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(dir.path_join(view["name"] + ".png"))

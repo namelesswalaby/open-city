@@ -486,6 +486,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--traits` (`traits`, `traits_guest`; `tools/traits.gd`): A person's traits (docs/people.md section 13, part A; =guest).
 - `--walknet` (`walknet`, `walknet_region`; `tools/walk_net.gd`): Item 292, do the walkers' pavements join up? the whole map's network counted into groups.
 - `--walkto` (`walkto`; `tools/walkto.gd`): A pick on the map is a waypoint to walk to, never a teleport (item 232; tools/walkto.gd).
+- `--waterlook` (`waterlook`; `tools/water_look.gd`): The water's own shader on every sheet, a ring for a splash and behind a boat under way, the waver under water. `--water-plain`, `--waterlook-break=ring`, `=nine` and `=wake` must each FAIL; `--water-plain` alone is the flat colour as it was, to set a picture beside (`tools/water_look_views.json`, `tools/water_look_rain_views.json`).
 - `--waternight` (`waternight`; `tools/water_night.gd`): Water is dark at night, its colour going with the day (item 365).
 - `--wheelie` (`wheelie`; `tools/wheelie.gd`): A bike's wheelie key and its eased lean, and a guest's wheelie (see tools/wheelie.gd).
 - `--zones` (`zones`; `tools/zones.gd`): An underground station draws only itself and what its portals look onto (item 369).
