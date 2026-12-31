@@ -92263,7 +92263,7 @@ A test alone, so the version stays where it was.
 
 **What changed.** The files under `mods/base/sounds/`, made by Astra (OpenAI Sound) at walaby's request, credited in `recordings.json` and `docs/credits.md`. Eight makers (foley, weather, place, train, branches, skateboard, shop bell, boat) now leave a recording alone.
 
-**Not verified.** How any of it sounds: by ear, this waits for walaby. Loudness of each against the others in play.
+**Not verified.** How any of it sounds: by ear, this waits for walaby. Loudness of each against the others in play. The car sound tool (`--carsound`) has one red, a held-up traffic driver's horn not heard; main without these files has the same red.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
