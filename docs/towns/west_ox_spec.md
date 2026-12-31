@@ -1,8 +1,8 @@
 # West Ox & FOB Toadhop (`country_south_west`, West of Oxgate River) — Master Spec
 
-> Walaby confirmed [West Ox v4](west_ox/west_ox_v4.webp) as the approved layout on December 27, 2026. The [original map gallery](west_ox/README.md) includes the earlier references. The construction hold below remains in effect.
+> Walaby confirmed [West Ox v4](west_ox/west_ox_v4.webp) as the approved layout on December 27, 2026. The [original map gallery](west_ox/README.md) includes the earlier references. Its construction hold ended on 2026-12-31.
 
-**Status:** LOCKED DESIGN SPEC — Approved by walaby (2026-12-26). **HELD POST–JAN 1** (do not modify `region.json` or begin construction until Jan 1 RC is shipped, NW/SW stacks are reconciled, and a live `region.json` elevation/road audit is run).  
+**Status:** LOCKED DESIGN SPEC, approved by walaby (2026-12-26). **The construction hold ended on 2026-12-31** (walaby approved finishing West Ox; `NOW.md`). `port/terrain-map-edge-fix` and the audit in section 5 still come first. No `region.json` change outside one map section at a time.
 **Prerequisite Engine Fix:** `port/terrain-map-edge-fix` (`core/city.gd` + `core/map_view.gd`, queued on Mark #4) — keeps the west edge dry forested hills beyond the Perimeter Wall (muted borderland on the map, zero fake blue ocean) and keeps the south lake open water to the horizon.  
 **Local Name:** **West Ox**  
 **Military Designation:** **FOB Toadhop** *(callback to real-world Toad Hop, West Terre Haute, Indiana)*  

@@ -1,23 +1,31 @@
 # Who is doing what, now
 
-Toward the **January 1st playable release**. The game on main is version `0.1.1065` (Iteration 1200); later commits change only notes and tools. The posts and the ship's rules are in `docs/org/who.md`. What each post is doing now, and every job with its fence and its check, is in Linear (`docs/org/who.md` says how).
+**January 1st is no longer a target** (walaby, 2026-12-31: "jan 1st is no longer a target.  get the ship back underway"). The work is **finishing Oxgate and West Ox** (the same night: "youre going to tell me about how you finished oxgate and west ox"). The game on main is version `0.1.1072`. The posts and the ship's rules are in `docs/org/who.md`; each job, with its fence and its check, is in Linear.
 
-**Two gates (walaby, 2026-12-27, late afternoon; this order replaces the earlier ones).**
-- **Gate 1, now:** Phase 1A below, ending in a tested `0.1.x` zip, started cold, that walaby has approved. January 1st is then safe whatever comes after.
-- **First in Gate 2, one landing at a time (walaby's queue, 2026-12-27):** `feat/water-2004` (`d4018c37c`); `port/terrain-map-edge-fix` (`57250773a`, West Ox needs it); `land/native-3d` (`cda329ccc`, says itself it is untested); `port/b02-b03-breakables` (`014f830ed`); `codex/audit-02` (`a3e6f55c7`, on Paul alone until it is pushed). Each is read, checked on Windows and landed by itself. A conflict in `core/` is Mr. Scott's.
-- **Then Oxgate's five activities**, one at a time, the arcade first: the scripts for an arcade, a wall guitar, a diner, a bank branch and a cinema are on main and no block uses them. Written as tickets once Mr. Sulu's jobs 1 and 2 are on main, since they change the same makers.
-- **Gate 2, straight after it: `0.2.0`, "West Ox & The Living World".** Four fenced jobs side by side: West Ox version 4 as a greybox, then the town and FOB Toadhop's garrison; the water; Preset Life, a first version; stone skipping and world toys. Only walaby sets `project.godot` to `0.2.0` and moves the `approved` branch, once the final zip has been played.
+**walaby approved this on 2026-12-31**, and it replaces the two gates, the Gate 1 zip order and the January checklist (they are in git history): proven work lands as it passes; no zip until he asks; the `approved` branch moves only on his word; the West Ox construction hold is ended.
 
-## Standing orders (January 1st Release Sprint)
+**Oxgate is finished when:**
+1. The empty squares are filled: the east side streets, the freight row, the boiler house, the market (`docs/org/unlanded_work.md`, part A).
+2. The seven finished buildings are on the map.
+3. The older blocks have their new paint, Gully's and the Motors are lit, the gravel drives lie straight.
+4. The arcade can be played, then the guitar, the diner, the bank and the cinema.
+5. People can walk everywhere (`walknet_region`, 20 groups cut off) and the farm fields are mended (NAM-90).
 
-1. **Orders go from walaby to Mr. Scott to the post** (`docs/org/who.md`). A post works on one `Approved` issue of its own in Linear, reports there, and stops. walaby can order any post directly, and that comes first.
-2. **Quota discipline.** No parallel subagent swarms ("helpers side by side") and no multi-machine idle loops. Use Gemini's rolling 5-hour quota for repo scouting, specs (`file:line`), and audits; use Sonnet for focused implementation; never run Opus without `walaby`'s explicit instruction.
-3. **Release scope only (through January 1st):** Bug fixes, Oxgate playability/assembly polish, NPC/vehicle polish that players feel in multiplayer, and the Windows release package (`tools/pack.ps1 -Zip`). Nothing outside release scope starts without `walaby`'s yes.
-4. **Done means shown before `main`.** Load check (`--host --dump=8`) + piece check + required telemetry (Windows Direct3D 12 screenshots for visual/map work, guest check where multiplayer applies) must be collected before pushing to `main`. No dumping required data into `Not verified` and no expanding `KNOWN_*` allowlists.
-5. **Gate files are locked.** `CLAUDE.md`, `tools/hooks/pre-push`, `tools/prepush_checks.py`, `tools/verdicts.py`, `tools/check_makers_clean.py`, and `tools/check_models_built.py` are locked on `main` (`OC_WALABY_GATE`, human-only).
-6. **One game or Blender copy at a time on the Windows PC**, with temporary files and test user data kept under `.test/` in the repository root (never on the system drive).
+**West Ox is finished when**, in this order, on [version 4](docs/towns/west_ox/west_ox_v4.webp) and [its specification](docs/towns/west_ox_spec.md):
+1. `port/terrain-map-edge-fix` is on main and the strip has been audited.
+2. Ground, levee, swamp, the one four-lane bridge and the roads are built (`tools/make_west_ox.py`, one map section at a time).
+3. The town, the homesteads, Toad Hop, FOB Toadhop, the wall and the checkpoint stand. Their kits are built already, on the `codex/west-ox-*` and `codex/fob-*` branches.
+4. The garrison keeps its routines (the specification's default, a tense garrison).
 
-7. **Oxgate first** (walaby, 2026-12-27 10:56: "make sure they finish the oxgate quadrant first before we go mkaing sweeping changes"). No build is called ready to play unless that exact commit is on `origin/main`. Every report gives main's commit and version apart from what is still on branches.
+## Standing orders
+
+1. **Orders go from walaby to Mr. Scott to the post** (`docs/org/who.md`). walaby can order any post directly, and that comes first.
+2. **Each post has a queue and takes the next job without waiting.** Report each to Mr. Scott. Blocked: say why in one line and go on.
+3. **Only Mr. Scott's folder pushes `main`.** A post pushes a branch that fast-forwards from main and hands over the commit. Runs made on its own machine go in the DEVLOG under "Run on another machine".
+4. **Done means shown before `main`.** The load check, the piece's own check, and where they apply Windows Direct3D 12 pictures (day and 23:00) and a guest check. No dumping required data into `Not verified` and no growing a `KNOWN_*` list.
+5. **Gate files are locked.** `CLAUDE.md`, `tools/hooks/pre-push`, `tools/prepush_checks.py`, `tools/verdicts.py`, `tools/check_makers_clean.py` and `tools/check_models_built.py` (`OC_WALABY_GATE`, walaby alone).
+6. **One game or Blender copy at a time on each computer**, with temporary files under `.test/`.
+7. **Use what the allowance is for.** No idle loops, no timers, nothing built only to use it up.
 
 ## For walaby to try
 
@@ -26,57 +34,14 @@ Toward the **January 1st playable release**. The game on main is version `0.1.10
 ## In hand
 
 - All machines · the automatic watchers and queues stay paused until: walaby opens them · since 2026-12-24 08:15
-- Codex · walaby runs it since 2026-12-27, 19:56 ("ill take codex over"); its issues and their fences are in Linear, and it never touches `core/`, `region.json`, `mods/base/scripts/`, `DEVLOG.md`, `NOW.md`, `project.godot`, a gate file or `main` · Mr. Scott checks what it hands in
+- Mr. Sulu (PC) · NAM-45 and NAM-86, then the map-edge fix, the water, Oxgate's new paint, the arcade, and Windows pictures for every landing · since 2026-12-31 02:40
+- Lt. Uhura (Mark) · NAM-90, then West Ox's ground and roads (NAM-92), traffic and people in the road (NAM-91), `walknet_region`, then the West Ox town · since 2026-12-31 02:40
+- Mr. Scott (Studio) · Oxgate's unplaced work (NAM-93) and every landing · since 2026-12-31 02:40
+- Codex and Gemini · reading and review cards in Linear, taken by the card readers · since 2026-12-31 02:58
 
-**Phase 1A is open (walaby's order, 2026-12-27 13:07).** It lifts that day's freeze for the jobs below and for nothing else. Three posts work side by side, but **only one landing goes onto main at a time**: fetch right before the push, take the next free version number, and tell Mr. Scott main's commit and version. A branch that stalls twice is parked with the reason, and the post moves to its next job. Nothing is deleted. A change to a gate file is split out for walaby.
+## West Ox
 
-**The order to the Gate 1 zip.** Each line is an issue in Linear, labelled `gate-1`; its state there is the live one.
-1. Done: `land/pens-and-silo` (Iteration 1200). Closes checklist item 4.
-2. Lt. Uhura and Mr. Sulu: the two-machine smoke test, checklist item 5.
-3. Mr. Sulu: `bridgewalk` with a guest on Windows for `mark/bridge-guest-peds`; Mr. Scott lands it if it passes.
-4. Mr. Sulu: `pc/sedan-painted`, its last two commits.
-5. Mr. Sulu: the launcher's faults that can lose mods or start a broken game, on `fix/launcher-says`. It lands only on walaby's word.
-6. Mr. Scott: `gate1-front-door`, a stranger's first start.
-7. Mr. Sulu: `tools/build.ps1`, checklist item 3, then `tools/pack.ps1 -Zip`, started cold.
-
-Known red on main: `walknet_region`, 20 groups cut off, among them squares (-73, 62) and (-80, 64). It is Mr. Scott's, in Linear.
-
-**Side work** is in Linear under `gate-2`. None of it lands before the Gate 1 zip is approved unless its issue says so.
-
-**Waiting on its branch for Gate 2:** `feat/water-2004` (`d4018c37c`), the water. Its checks on the Mac are done; it needs Direct3D 12 pictures and a speed measurement from Mr. Sulu after the Gate 1 zip.
-
-**Phase 1B, only after all of 1A is on main, and never delaying January 1:** `port/terrain-map-edge-fix` (`57250773a`: the false sea along the map's dry edges); `port/sw-boat-launches` (`d9cb9c5ac`), with its gate file split out; Oxgate's empty squares and seven unplaced buildings, made again on today's main.
-
-**Finished or begun, but not in this order; they wait for walaby's word:** `fix/launcher-says` (`884e9ebf2`; `tools/build_launcher.ps1` has to be run too, since the `.exe` still holds the old script); `land/native-3d`; `codex/audit-02` (on Paul alone).
-
-**Everything else is shelved until after January 1.** Shelved is not deleted. `docs/org/unlanded_work.md` has all three machines' counts.
-
-## West Ox (after January 1)
-
-**West Ox is its own town on the west bank of the Oxgate River, with FOB Toadhop behind it.** Walaby confirmed [West Ox v4](docs/towns/west_ox/west_ox_v4.webp) as the approved layout on December 27, 2026. The [written specification](docs/towns/west_ox_spec.md) covers the existing construction hold. Nothing of West Ox is built on main.
-
-- Shelved until after January 1. The ground work Codex began is saved on `west-ox/terrain` (`b631632a8`). It does not match version 4: the town is a quarter of the size, the wetlands are two pits about 26 m deep, and the extra bridges stay. Nobody builds on it.
-- The [original map gallery](docs/towns/west_ox/README.md) separates v4 from the five earlier references. Do not build from the W1 and W2 redraws, `west.py` or `west-ox.json`.
-- Buildings: not started.
-- It needs `port/terrain-map-edge-fix` first. The map has more than one road over the river there and the written design has one.
-
-## January 1st Release Checklist (in order)
-
-1. **Phase 1A** above.
-2. **Ground under two drives:** done, with Oxgate's drives (Windows 816 to 818).
-3. **`tools/build.ps1`:** line 197 expects 3 mods where there are now 7 and the one dropped in; line 176 gives the mixed step's guest too little time; and two guest checks were shaky on the build, the carried thing and the car radio (the multiplayer branch changes both). Check: `powershell -File tools/build.ps1` ends `RESULT: PASS`.
-4. **Five Oxgate checks missing from `tools/sweep.json`:** done. Four were in already, and Iteration 1200 added the last, `oxgate_north_blocks`.
-5. **Two-machine multiplayer smoke test:** a host and a guest on two machines through North Arrivals, Gully's, Oxgate, Tag, the Plat Run and a four-star chase. Done: no crash and no silent failure on either screen.
-6. **The final player zip and playtest:** `powershell -File tools/pack.ps1 -Zip`, started cold outside the repository, and an older copy shown updating to it. Done: walaby has played it and said yes. Only then is the `approved` branch moved to it.
-
-## Also parked until the January 1 list is on main
-
-Nobody starts these before the Gate 1 zip is approved (walaby, 2026-12-27), apart from an issue walaby has approved in Linear. Such an issue is built on its own branch while a post waits, and does not land before that zip. Gate 2 above says which come first.
-
-- **Side work:** every `save/1227/*` branch, NW and Tolvermill, the Damhead branches, and the Steam Supporter Pack (`docs/org/ideas.md`).
-- **The branch sort**, to be written as an issue in Linear.
-  - Sort every unmerged branch (`save/1227/*`, `port/*`, `agy/*`, `damhead/*`). Sorting only: a deletion needs walaby's yes.
-- **A preset character with a week of their own** and **four cheap looks**, **the state highway with its festival spur**, and **world toys with fishing**: sections 2 to 5 of the same page. Saved, not to be built.
+West Ox is its own town on the west bank of the Oxgate River, with FOB Toadhop behind it. Nothing of it is on main yet. Do not build from the older redraws, `west.py` or `west-ox.json`. The ground on `west-ox/terrain` (`b631632a8`) does not match version 4; nobody builds on it.
 
 ## Queue for the Mac (Claudia), in order
 
