@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted_b.glb" id="kit_ranch_house_painted_b"]
+
+[node name="oxgate_st_42_75" type="Node3D"]
+script = ExtResource("block")
+title = "Pond Lane, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb","models/tree_oak.glb","models/tree_poplar.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":8,"area":[-48,-48,48,48],"gap":11.0,"seed":4275,"height":[6,11],"clear":[[15.7,20.7,22.6,25.7],[20.6,20.1,27.5,25.1],[25.5,19.6,32.4,24.6],[30.4,19.0,37.3,24.0],[35.3,18.4,42.2,23.4],[28.6,-2.6,47.8,21.7],[8.4,29.3,24.0,50],[4.8,-0.2,20.4,30.7],[1.8,-28.7,16.8,1.1],[-0.3,-50,13.8,-27.6]]}]}
+metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
+metadata/ways_out = [["Drive715",17.7,23.4,13.4,23.9]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lawn698a_0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.22, 0, -46.92)
+script = ExtResource("paint")
+size = Vector2(23.13, 6.15)
+color = Color(0.45, 0.45, 0.29, 1)
+
+[node name="Lawn698b_1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.35, 0, -46.04)
+script = ExtResource("paint")
+size = Vector2(23.13, 7.93)
+color = Color(0.45, 0.45, 0.29, 1)
+
+[node name="Lawn715a_2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.54, 0, 25.81)
+script = ExtResource("paint")
+size = Vector2(12.69, 48.38)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Lawn715b_3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.23, 0, 24.97)
+script = ExtResource("paint")
+size = Vector2(12.69, 49.74)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Lawn715c_4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.29, 0, 23.44)
+script = ExtResource("paint")
+size = Vector2(7.43, 49.74)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Drive715_5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.19, 0, 23.23)
+script = ExtResource("paint")
+size = Vector2(4.9, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Drive715_6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.09, 0, 22.64)
+script = ExtResource("paint")
+size = Vector2(4.9, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Drive715_7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.99, 0, 22.05)
+script = ExtResource("paint")
+size = Vector2(4.9, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Drive715_8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.88, 0, 21.46)
+script = ExtResource("paint")
+size = Vector2(4.9, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Drive715_9" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.78, 0, 20.87)
+script = ExtResource("paint")
+size = Vector2(4.9, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Home715" parent="Buildings" instance=ExtResource("kit_ranch_house_painted_b")]
+transform = Transform3D(0.11944, 0, -0.99284, 0, 1, 0, 0.99284, 0, 0.11944, 37.77, 0, 9.56)
+metadata/pad = "home715"
+metadata/height = 5.94
+metadata/walk_in = true
+metadata/doors = [[1.1, 6.68]]
+metadata/_who = "hospital shift"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.11944, 0, -0.99284, 0, 1, 0, 0.99284, 0, 0.11944, 36.27, 0.3, 21.18)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)

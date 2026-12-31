@@ -18,6 +18,8 @@ path: the ground the path will take (tools/plan_oxgate_town.py, PATHS) is kept c
   clinic    (-55, 77)  the East Side Clinic, on the south side of Station Street East: patients at the front, ambulances under the
                        canopy on its east side, the staff behind. The strip between the street and the square is paved by
                        tools/make_oxgate_streets.py (oxgate_streets/station_east.json, "aprons")
+  pondlot   (-43, 76)  Pond School's way in off Pond Lane (the strip between is oxgate_streets/the_pond.json's), and its car park
+  pondschool(-43, 75)  Pond School: the buses go round by its canopy and out again; the yard is behind it
   green     (-49, 89)  the grass between, with a shelter, and the walk from the field to the crossing
 
 Where Main meets the mile road there are lights, kerbs and crossings: four people's worth of errands on three corners.
@@ -43,7 +45,7 @@ CELL = 100.0
 CORNER = (-4850.0, 7950.0)  # where Main meets the mile road
 ARM = 40.0                  # m of town street each way from it: a drive comes in farther out, where the road has no kerb
 ROAD = 46.0                 # a square's drives run to here: the road's own paving covers the last of it
-BUILT = ("grocery", "bank", "station", "shops", "wash", "church", "garden", "school", "schoolyard", "fieldlot", "field", "green", "clinic")      # the places written so far: a piece adds its own, in the order they were asked for
+BUILT = ("grocery", "bank", "station", "shops", "wash", "church", "garden", "school", "schoolyard", "fieldlot", "field", "green", "clinic", "pondlot", "pondschool")      # the places written so far: a piece adds its own, in the order they were asked for
 CARS_MOST = 4               # parked in a square (oxgate_traps.md, Main Street 1: six at the most)
 GRASS, ASPHALT, GRAVEL, WALK = "Color(0.36, 0.42, 0.27, 1)", "Color(0.24, 0.24, 0.25, 1)", "Color(0.62, 0.59, 0.53, 1)", "Color(0.55, 0.55, 0.53, 1)"
 LAWN = "Color(0.35, 0.46, 0.25, 1)"      # mown grass round a building ("lawn"), where the field the square was cut from is not green
@@ -166,6 +168,23 @@ PLACES = {
         "bays": [(D, 15.0, -8.0), (S, 15.0, 8.2)],
         "cars": [("base:ambulance", 0.15, 8.2, 180, "0.93, 0.93, 0.9"), (SEDAN, 8.25, -10.7, 0, "0.32, 0.4, 0.46"), (PICKUP, 19.05, -5.3, 180, "0.44, 0.2, 0.14"), (SEDAN, 24.45, 8.2, 180, "0.7, 0.68, 0.6")],
         "trees": [(OAK, 5, (37, -44, 47, 44), 10.0), (POPLAR, 5, (-46, 14, 32, 46), 10.0)]},
+    "pondlot": {"at": (-43, 76), "title": "Pond School's car park, Oxgate", "need": 40, "roads": "e",
+        "models": [], "doors": {},
+        "lawn": [("Lawn", -50.0, -50.0, 50.0, 22.0)],
+        "drive": [("Way", -46.0, -25.5, 50.0, -19.0), ("UpWest", -46.0, -50.0, -39.5, -25.5), ("UpEast", 19.5, -50.0, 26.0, -25.5), ("Lot", -23.0, -19.0, 23.0, 15.6)],
+        "walk": [("Up", -16.0, -50.0, -13.0, -25.5), ("ToLane", -13.0, -30.0, 50.0, -27.4)],
+        "bays": [(D, 0.0, -13.6), (D, 0.0, 3.7)],
+        "cars": [(SEDAN, -14.85, -16.3, 0, "0.24, 0.36, 0.42"), (SEDAN, -4.05, -10.9, 180, "0.68, 0.62, 0.5"), (PICKUP, 9.45, 1.0, 0, "0.46, 0.16, 0.12")],
+        "trees": [(OAK, 5, (-46, 26, 46, 46), 11.0), (POPLAR, 3, (30, -12, 46, 20), 9.0)]},
+    "pondschool": {"at": (-43, 75), "title": "Pond School, Oxgate", "need": 0, "roads": "", "joins": {"s": "pondlot"},
+        "models": [("School", "oxgate_pond_school", -14.0, -4.0, 0)], "doors": {"School": [(-0.5, 10.6), (3.3, -9.7), (-25.6, -2.2, "x")]}, "props": [("Swings", SWINGS, 26.0, -34.0, -6)],
+        "lawn": [("Lawn", -50.0, -50.0, 50.0, 50.0)],
+        "drive": [("Buses", -46.0, 12.0, 26.0, 18.5), ("DownWest", -46.0, 18.5, -39.5, 50.0), ("DownEast", 19.5, 18.5, 26.0, 50.0)],
+        "walk": [("Front", -42.6, 9.0, 15.6, 12.0), ("Up", -16.0, 18.5, -13.0, 50.0), ("Side", -42.6, -22.6, -39.6, 9.0), ("Back", -42.6, -22.6, 15.6, -20.0), ("BackDoor", -12.2, -20.0, -9.2, -13.4), ("East", 13.0, -20.0, 15.6, 9.0), ("ToSwings", 13.0, -36.0, 15.6, -22.6)],
+        "marks": [("Court", COURT, -34.0, -45.0, -8.0, -27.0), ("CourtHalf", CHALK, -21.1, -45.0, -20.9, -27.0), ("CourtNorth", CHALK, -33.6, -44.8, -8.4, -44.6), ("CourtSouth", CHALK, -33.6, -27.4, -8.4, -27.2),
+                  ("CourtWest", CHALK, -33.8, -44.8, -33.6, -27.2), ("CourtEast", CHALK, -8.4, -44.8, -8.2, -27.2)],
+        "cars": [("base:bus", -4.0, 13.6, 90, "0.86, 0.62, 0.12")],
+        "trees": [(OAK, 6, (31, -20, 47, 47), 10.0), (POPLAR, 3, (-10, 24, 16, 47), 9.0)]},
 }
 if BREAK == "door":                         # a car park's bays pushed up against the bank's own doors
     PLACES["bank"]["models"][0] = ("Bank", "oxgate_east_bank", 24.0, 11.0, 0)
@@ -191,6 +210,7 @@ if BREAK == "bays":
 # other (Codex's review of Iteration 964: 0.16 m under and 0.07 m over at the garden centre). (place, row's index in "bays").
 # One row first; the others are counted as owed.
 TO_LINE = {("garden", 0), ("clinic", 0), ("clinic", 1)}
+TO_LINE |= {("pondlot", 0), ("pondlot", 1)}
 LINED = set() if BREAK == "sunk" else TO_LINE           # (--break=sunk: the row written as the model again, and it must FAIL)
 BAY_FALL = 0.03             # m the ground under a row of bays may differ from its lines
 LINE_COLOUR = "Color(0.894, 0.882, 0.831, 1)"           # (#e4e1d4, the painted rows' own line paint: art/kit_bay_row_single_12_painted.py)

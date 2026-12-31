@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_playground_painted.glb" id="oxgate_playground_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pond_school.glb" id="oxgate_pond_school"]
+
+[node name="oxgate_east_pondschool" type="Node3D"]
+script = ExtResource("block")
+title = "Pond School, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 6, "area": [31, -20, 47, 47], "gap": 10.0, "seed": 10, "height": [6, 11], "clear": []}, {"kind": "tree", "models": ["models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 3, "area": [-10, 24, 16, 47], "gap": 9.0, "seed": 17, "height": [6, 11], "clear": []}]}
+metadata/_about = "A place on Oxgate's east side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_east.py: do not edit by hand."
+metadata/ways = [[-46.0, 12.0, 26.0, 18.5], [-46.0, 18.5, -39.5, 50.0], [19.5, 18.5, 26.0, 50.0]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lawn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(100.0, 100.0)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Buses" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 15.25)
+script = ExtResource("paint")
+size = Vector2(72.0, 6.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="DownWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.75, 0, 34.25)
+script = ExtResource("paint")
+size = Vector2(6.5, 31.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="DownEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.75, 0, 34.25)
+script = ExtResource("paint")
+size = Vector2(6.5, 31.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Front" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, 10.5)
+script = ExtResource("paint")
+size = Vector2(58.2, 3.0)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Up" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0, 34.25)
+script = ExtResource("paint")
+size = Vector2(3.0, 31.5)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Side" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.1, 0, -6.8)
+script = ExtResource("paint")
+size = Vector2(3.0, 31.6)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Back" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, -21.3)
+script = ExtResource("paint")
+size = Vector2(58.2, 2.6)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="BackDoor" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7, 0, -16.7)
+script = ExtResource("paint")
+size = Vector2(3.0, 6.6)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="East" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3, 0, -5.5)
+script = ExtResource("paint")
+size = Vector2(2.6, 29.0)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="ToSwings" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3, 0, -29.3)
+script = ExtResource("paint")
+size = Vector2(2.6, 13.4)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Court" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 0, -36.0)
+script = ExtResource("paint")
+size = Vector2(26.0, 18.0)
+color = Color(0.31, 0.32, 0.33, 1)
+
+[node name="CourtHalf" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 0, -36.0)
+script = ExtResource("paint")
+size = Vector2(0.2, 18.0)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="CourtNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 0, -44.7)
+script = ExtResource("paint")
+size = Vector2(25.2, 0.2)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="CourtSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0, 0, -27.3)
+script = ExtResource("paint")
+size = Vector2(25.2, 0.2)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="CourtWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.7, 0, -36.0)
+script = ExtResource("paint")
+size = Vector2(0.2, 17.6)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="CourtEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, 0, -36.0)
+script = ExtResource("paint")
+size = Vector2(0.2, 17.6)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="School" parent="Buildings" instance=ExtResource("oxgate_pond_school")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -14.0, 0, -4.0)
+metadata/pad = "school"
+metadata/doors = [[-0.5, 10.6], [3.3, -9.7], [-25.6, -2.2, "x"]]
+metadata/height = 10.2
+metadata/walk_in = true
+
+[node name="Swings" parent="Buildings" instance=ExtResource("oxgate_playground_painted")]
+transform = Transform3D(0.99452, 0, -0.10453, 0, 1, 0, 0.10453, 0, 0.99452, 26.0, 0, -34.0)
+metadata/pad = false
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -4.0, 0.3, 13.6)
+script = ExtResource("spawn")
+thing = "base:bus"
+use_color = true
+color = Color(0.86, 0.62, 0.12, 1)
