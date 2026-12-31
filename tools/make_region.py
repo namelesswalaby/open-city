@@ -1056,13 +1056,33 @@ OXGATE_CROPS = [{"squares": OXGATE_COUNTRY, "colors": [c for c, n in OXGATE_CROP
 # "layouts" by hash, turned or mirrored by hash (core/square.gd, land_at). A layout is its fields, [x, y, w, h] in
 # squares across the section; a square in none is rough ground. Each is by area 112 to 128 in 256 in fields of 4 by 8
 # and larger, 80 to 96 in 4 by 4 and 2 by 4, 48 rough; in each 8 by 8 quarter the 2 by 4 fields lie the same way.
-OXGATE_FIELDS = [{"squares": OXGATE_COUNTRY, "every": 16, "layouts": [
+OXGATE_LAYOUTS = [
     [[0, 0, 12, 4], [12, 0, 4, 8], [4, 4, 8, 4], [0, 4, 4, 4], [12, 8, 4, 2], [12, 10, 4, 2], [12, 12, 4, 2], [12, 14, 4, 2],
      [8, 8, 4, 4], [8, 12, 4, 4], [0, 8, 4, 4]],
     [[0, 0, 8, 8], [0, 8, 8, 4], [8, 0, 4, 4], [12, 0, 4, 4], [8, 4, 2, 4], [10, 4, 2, 4], [12, 4, 2, 4], [14, 4, 2, 4],
      [12, 8, 4, 8], [8, 8, 4, 4]],
     [[0, 0, 4, 12], [4, 0, 8, 8], [12, 0, 4, 2], [12, 2, 4, 2], [12, 4, 4, 2], [12, 6, 4, 2], [4, 8, 4, 4], [8, 8, 4, 4],
-     [12, 8, 4, 4], [0, 12, 4, 4]]]}]
+     [12, 8, 4, 4], [0, 12, 4, 4]]]
+
+
+def field_turned(layout, turn, every=16):
+    """A field layout turned as core/square.gd turns one by hash: 4 swaps x and y, then 1 mirrors x and 2 mirrors y."""
+    out = []
+    for x, y, w, h in layout:
+        if turn & 4:
+            x, y, w, h = y, x, h, w
+        out.append([every - x - w if turn & 1 else x, every - y - h if turn & 2 else y, w, h])
+    return out
+
+
+# NAM-90: Oxgate has built on 586 of the box's 1,024 squares, and what was left of the layouts the hash had picked was
+# 35 in 100 large and 29 rough, with a field of one square and 2 by 4 fields lying across each other. The same three
+# layouts, in seven places so that each of the box's four sections meets one of its own (the hash lands on 5, 1, 3 and
+# 6): the north-west and south-east sections as they were, the south-west and north-east chosen by trying every layout
+# and turn against what is still open. Building on more of the box can put it out again: tools/check_scatter.py says.
+OXGATE_FIELDS = [{"squares": OXGATE_COUNTRY, "every": 16, "layouts": [
+    OXGATE_LAYOUTS[0], field_turned(OXGATE_LAYOUTS[1], 3), OXGATE_LAYOUTS[2], field_turned(OXGATE_LAYOUTS[2], 7), OXGATE_LAYOUTS[1],
+    OXGATE_LAYOUTS[2], OXGATE_LAYOUTS[2]]}]
 # The field lines there (walaby, 2026-12-15: "Yes, fencerows"): the country's rule stands hedges below 24 m and
 # dry-stone walls above, and this ground is above, so the prairie had dry-stone walls. Here a line is a farm's wire
 # fence in 20 m runs (mods/base/street/fencerow.json), whatever the height. Fewer of them: most fences came out when
