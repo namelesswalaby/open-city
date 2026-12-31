@@ -1,0 +1,6 @@
+{"size": [256, 256], "pieces": [
+{"name": "brick", "rect": [8, 104, 192, 40], "wrap": false, "metres": [1, 1]},
+{"name": "cap", "rect": [8, 160, 48, 32], "wrap": false, "metres": [1, 1]},
+{"name": "gold", "rect": [8, 8, 96, 80], "wrap": false, "metres": [1, 1]},
+{"name": "scarlet", "rect": [120, 8, 96, 80], "wrap": false, "metres": [1, 1]}
+]}

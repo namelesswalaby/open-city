@@ -1,0 +1,35 @@
+{
+  "bytes": 38088,
+  "triangles_drawn": 156,
+  "surfaces_drawn": 1,
+  "triangles_solid": 144,
+  "vertices_drawn": 312,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 14724,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_park_dressing_bench",
+  "file": "mods/base/models/oxgate_park_dressing_bench.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Wend walk. bench, shaped solid."
+}

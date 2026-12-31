@@ -1,0 +1,7 @@
+{"size": [256, 256], "pieces": [
+{"name": "iron", "rect": [184, 8, 64, 64], "wrap": false, "metres": [1, 1]},
+{"name": "brass", "rect": [184, 88, 48, 32], "wrap": false, "metres": [1, 1]},
+{"name": "edge", "rect": [168, 136, 80, 24], "wrap": false, "metres": [1, 1]},
+{"name": "boards", "rect": [8, 8, 160, 72], "wrap": false, "metres": [1, 1]},
+{"name": "plaque", "rect": [8, 96, 144, 32], "wrap": false, "metres": [1, 1]}
+]}
