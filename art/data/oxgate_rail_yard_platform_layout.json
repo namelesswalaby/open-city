@@ -1,0 +1,9 @@
+{"size": [512, 512], "pieces": [
+{"name": "slabs", "rect": [8, 8, 216, 96], "wrap": false, "metres": [9, 4]},
+{"name": "brick", "rect": [8, 304, 360, 48], "wrap": false, "metres": [9, 1.2]},
+{"name": "cast iron", "rect": [384, 8, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "enamel", "rect": [432, 8, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "standing seams", "rect": [8, 216, 184, 72], "wrap": false, "metres": [9, 3.6]},
+{"name": "warning tiles", "rect": [8, 368, 432, 24], "wrap": false, "metres": [9, 0.42]},
+{"name": "station board", "rect": [8, 120, 360, 80], "wrap": false, "metres": [3, 0.66]}
+]}

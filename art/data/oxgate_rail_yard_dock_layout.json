@@ -1,0 +1,7 @@
+{"size": [512, 512], "pieces": [
+{"name": "slabs", "rect": [8, 8, 216, 96], "wrap": false, "metres": [9, 4]},
+{"name": "loading face", "rect": [8, 120, 432, 64], "wrap": false, "metres": [9, 1.36]},
+{"name": "hazard", "rect": [8, 200, 432, 16], "wrap": false, "metres": [9, 0.2]},
+{"name": "rubber", "rect": [456, 8, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "bollard", "rect": [456, 56, 32, 32], "wrap": false, "metres": [1, 1]}
+]}
