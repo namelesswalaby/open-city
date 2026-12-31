@@ -54,7 +54,7 @@ $plain = @(Get-ChildItem -LiteralPath $models -Filter '*.glb' | Where-Object { $
 $painted = @(Get-ChildItem -LiteralPath $models -Filter '*_painted_far.glb' | Where-Object { -not (Test-Path -LiteralPath ($_.FullName + '.import')) } | Sort-Object Length | Select-Object -First 3)
 if ($plain.Count -lt 9 -or $painted.Count -lt 3) { 'LAUNCHERWHOLE: NOT RUN, this checkout has too few models without a committed .import to build the stand-in game from'; exit 2 }
 $A = 'a' * 40; $B = 'b' * 40
-function Make-Game($sha, $version, $names) {
+function Make-Game($sha, $gameVersion, $names) {
     $root = Join-Path $T "src\game-$sha"
     $m = Join-Path $root 'mods\base\models'
     New-Item -ItemType Directory -Force $m | Out-Null
@@ -63,7 +63,7 @@ config_version=5
 
 [application]
 config/name="Open City launcher test"
-config/version="$version"
+config/version="$gameVersion"
 "@
     Set-Content -LiteralPath (Join-Path $root 'launcher.json') -Encoding ASCII -Value "{ `"godot`": `"$Version`" }"
     foreach ($n in $names.Keys) { Copy-Item -LiteralPath $names[$n] -Destination (Join-Path $m $n) }
