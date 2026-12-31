@@ -44,6 +44,7 @@ var places: Dictionary = {}       # place key -> {"node", "conf", "xf", "holder"
 var broke := {}
 var checking := false             # a check runs: the best scores are neither read nor written
 var mine := {}                    # this machine's own game: {"k", "t" (s into the tick), "tick", "moves", "seed", "sent"}
+var _pending_release := ""     # place key until the host clears our ownership
 var _look := 0.0
 var _host_t: Dictionary = {}      # host: place key -> {"since": s since the game started, "heard": s since the last step}
 var _saved: Dictionary = {}       # the best scores read from SAVE: place key -> [[name, score]]
@@ -193,16 +194,15 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	add_child(holder)
 	holder.global_transform = xf
 	var model := str(conf.get("model", ""))
-	if model.is_empty():
+	var cabinet := Mods.model(Mods.dir_of("base").path_join(model)) if not model.is_empty() else null
+	if cabinet == null:
+		if not model.is_empty():
+			push_warning("Cannot load arcade model " + model)
 		var body: Color = Color.html(str(conf.get("colour", "#2a3a8a")))
 		_box(holder, "Cabinet", Vector3(0.75, 1.8, 0.7), Vector3(0, 0.9, 0), body)
 		_box(holder, "Panel", Vector3(0.75, 0.08, 0.3), Vector3(0, 1.0, 0.45), body.darkened(0.3))
 	else:
-		var cabinet := Mods.model(Mods.dir_of("base").path_join(model))
-		if cabinet != null:
-			holder.add_child(cabinet)
-		else:
-			push_error("Cannot load arcade model " + model)
+		holder.add_child(cabinet)
 	var st := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
@@ -283,18 +283,28 @@ func _blank(k: String) -> Dictionary:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_play(k: String) -> void:
-	if not multiplayer.is_server() or not places.has(k):
+	if not multiplayer.is_server():
 		return
 	var id := Net.sender()
 	var main := get_tree().current_scene
-	var p := main.players.get_node_or_null(str(id)) as Node3D if main != null else null
+	if main == null:
+		return
+	if not places.has(k):
+		main.rpc_id(id, "tell", "That cabinet is no longer here.")
+		return
+	var p := main.players.get_node_or_null(str(id)) as Node3D
 	var rec: Dictionary = (record().get(k, _blank(k)) as Dictionary).duplicate(true)
-	if p == null or bool(p.get("dead")) or p.get("vehicle") != null or not _near(k, p) or int(rec["player"]) != 0:
+	if int(rec["player"]) != 0:
+		main.rpc_id(id, "tell", "Someone else is using that cabinet.")
+		return
+	if p == null or bool(p.get("dead")) or p.get("vehicle") != null or not _near(k, p):
+		main.rpc_id(id, "tell", "You need to be on foot beside the cabinet.")
 		return
 	var conf: Dictionary = places[k]["conf"]
 	var e = main.get("economy")
 	if not broke.has("free") and e != null and not e.charge("peer %d" % id, int(conf["price"]), str(conf.get("till", "town")), "an arcade game"):
 		rec["line"] = str(conf["lines"]["short"]) % _price(conf)
+		main.rpc_id(id, "tell", rec["line"])
 		_put(k, rec)
 		return
 	rec["player"] = id
@@ -439,6 +449,10 @@ func _play(delta: float) -> void:
 	if me == null:
 		return
 	var peer := int(me.get("peer_id"))
+	if _pending_release != "":
+		if int(record().get(_pending_release, {}).get("player", 0)) == peer:
+			return
+		_pending_release = ""
 	if mine.is_empty():
 		for k in places:
 			var rec: Dictionary = record().get(k, {})
@@ -464,6 +478,7 @@ func _play(delta: float) -> void:
 	if leave:
 		walk_away.rpc_id(1, k)
 		if not broke.has("stuck"):
+			_pending_release = k
 			_stop(main)
 		return
 	if result(g, int(mine["seed"]), mine["moves"], int(mine["tick"]))["over"] >= 0:

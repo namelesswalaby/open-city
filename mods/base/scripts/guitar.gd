@@ -36,6 +36,7 @@ var held := ""                    # this machine's player holds the guitar of th
 var heard_count: Dictionary = {}  # place key -> notes this machine has heard (for checks)
 const KEEP_PLAYED := 32           # how many of a guitar's last notes `played` keeps: it grew for as long as anybody played (Codex, 2026-12-23)
 var played: Dictionary = {}       # place key -> [[note, the stream's instance id]] for the last notes really playing here (checks)
+var _pending_release := ""     # place key until the host clears our ownership
 var _look := 0.0
 
 
@@ -105,23 +106,22 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	var body := Node3D.new()                  # the guitar: its neck up, its face to +Z
 	body.name = "Body"
 	var model := str(conf.get("model", ""))
-	if model.is_empty():
+	var instrument := Mods.model(Mods.dir_of("base").path_join(model)) if not model.is_empty() else null
+	if instrument == null:
+		if not model.is_empty():
+			push_warning("Cannot load guitar model " + model)
 		_box(holder, Vector3(0.2, 0.06, 0.1), _v(conf["hook"]) + Vector3(0, 0.02, -0.05), Color(0.3, 0.3, 0.32))      # the hook
 		var wood := Color.html(str(conf.get("colour", "#a0522d")))
 		_box(body, Vector3(0.36, 0.44, 0.09), Vector3(0, -0.45, 0), wood)
 		_box(body, Vector3(0.06, 0.5, 0.04), Vector3(0, 0.0, 0.01), Color(0.25, 0.15, 0.08))
 		_box(body, Vector3(0.09, 0.1, 0.04), Vector3(0, 0.29, 0.01), Color(0.15, 0.1, 0.05))
 	else:
-		var instrument := Mods.model(Mods.dir_of("base").path_join(model))
-		if instrument != null:
-			body.add_child(instrument)
-			# The optional Hook mesh shares the guitar's origin but stays on the wall.
-			var hook := instrument.get_node_or_null("Hook") as Node3D
-			if hook != null:
-				hook.reparent(holder, false)
-				hook.position += _v(conf["hook"])
-		else:
-			push_error("Cannot load guitar model " + model)
+		body.add_child(instrument)
+		# The optional Hook mesh shares the guitar's origin but stays on the wall.
+		var hook := instrument.get_node_or_null("Hook") as Node3D
+		if hook != null:
+			hook.reparent(holder, false)
+			hook.position += _v(conf["hook"])
 	holder.add_child(body)
 	var voice := Label3D.new()
 	voice.name = "Voice"
@@ -181,13 +181,23 @@ func _player(id: int) -> Node3D:
 
 @rpc("any_peer", "call_local", "reliable")
 func request_take(k: String) -> void:
-	if not multiplayer.is_server() or not places.has(k):
+	if not multiplayer.is_server():
 		return
 	var id := Net.sender()
+	var main := get_tree().current_scene
+	if main == null:
+		return
+	if not places.has(k):
+		main.rpc_id(id, "tell", "That guitar is no longer here.")
+		return
 	var p := _player(id)
 	var rec := _rec(k)
 	var conf: Dictionary = places[k]["conf"]
-	if p == null or bool(p.get("dead")) or p.get("vehicle") != null or int(rec["holder"]) != 0 or not _near(k, p, float(conf.get("reach", 1.3))):
+	if int(rec["holder"]) != 0:
+		main.rpc_id(id, "tell", "Someone else is using that guitar.")
+		return
+	if p == null or bool(p.get("dead")) or p.get("vehicle") != null or not _near(k, p, float(conf.get("reach", 1.3))):
+		main.rpc_id(id, "tell", "You need to be on foot beside the guitar.")
 		return
 	rec["holder"] = id
 	rec["line"] = str(conf["lines"]["take"])
@@ -343,6 +353,10 @@ func _play() -> void:
 	if me == null:
 		return
 	var peer := int(me.get("peer_id"))
+	if _pending_release != "":
+		if int(record().get(_pending_release, {}).get("holder", 0)) == peer:
+			return
+		_pending_release = ""
 	if held == "":
 		for k in places:
 			if int(record().get(k, {}).get("holder", 0)) == peer:
@@ -361,6 +375,7 @@ func _play() -> void:
 	if leave:
 		request_back.rpc_id(1, held)
 		if not broke.has("stuck"):
+			_pending_release = held
 			_stop(main)
 		return
 	var notes: Array = places[held]["conf"]["notes"]

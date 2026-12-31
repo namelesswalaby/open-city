@@ -1114,6 +1114,7 @@ func _physics_process(delta: float) -> void:
 					knocked = 0.5      # no room to stand up here (under a car, a stair): they lie there and try again
 					return
 				_no_room = 0
+				spared_by = null
 				_upright(true)
 				global_position = spot
 				rotation = Vector3(0, _rising_yaw(), 0)
@@ -1175,7 +1176,6 @@ func _physics_process(delta: float) -> void:
 	elif fast:
 		_upright(false)
 		knocked = 4.0
-		_floored_at = Time.get_ticks_msec()
 		_stagger("hit")
 		var by := culprit()
 		if by == 0:
@@ -2716,22 +2716,26 @@ func block_pose() -> String:
 ## The numbers are the rule file rules/run_down.json; its value off: knocked down, unhurt.
 ## Host only. Returns the speed of the hit, or 0 if no vehicle did it (for tools).
 var last_run_down := 0.0
-func _run_down(by: int) -> float:
+func _run_down(by: int, confirmed: Node3D = null) -> float:
 	var conf: Dictionary = Mods.rules.get("base:run_down", {})
 	if conf.is_empty() or not bool(Rules.get_value("base:run_down", true)):
 		return 0.0
 	var from := float(conf.get("from", 4.0))
-	var hit_by: Node3D = null
+	var hit_by := confirmed
 	var speed := 0.0
-	for v in get_tree().get_nodes_in_group("vehicles"):
-		var s: float = v.linear_velocity.length()
-		if s < from or s <= speed or v.get("body_size") == null:
-			continue
-		var at: Vector3 = v.global_transform.affine_inverse() * global_position
-		var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * float(conf.get("reach", 1.0))
-		if (v == _struck_by and Time.get_ticks_msec() - _struck_at < 1000) or (absf(at.x) <= half.x and absf(at.z) <= half.z and at.y >= -1.5 and at.y <= half.y + 1.0):
-			hit_by = v
-			speed = s
+	if confirmed != null:
+		speed = confirmed.linear_velocity.length()
+		by = int(confirmed.driver_id)
+	else:
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			var s: float = v.linear_velocity.length()
+			if s < from or s <= speed or v.get("body_size") == null:
+				continue
+			var at: Vector3 = v.global_transform.affine_inverse() * global_position
+			var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * float(conf.get("reach", 1.0))
+			if (v == _struck_by and Time.get_ticks_msec() - _struck_at < 1000) or (absf(at.x) <= half.x and absf(at.z) <= half.z and at.y >= -1.5 and at.y <= half.y + 1.0):
+				hit_by = v
+				speed = s
 	_struck_by = null
 	if hit_by == null:
 		return 0.0
@@ -2771,10 +2775,8 @@ func _driven_over() -> bool:
 		if absf(at.x) > half.x or absf(at.z) > half.z or at.y < -1.5 or at.y > 0.5:
 			continue
 		_floored_at = now
-		_struck_by = v
-		_struck_at = now
 		driven_over += 1
-		_run_down(int(v.driver_id))
+		_run_down(0, v)
 		return dead
 	return false
 
@@ -3626,7 +3628,6 @@ func thrown(from: Vector3, push: Vector3, down: float = 1.8, run: float = 7.0) -
 		stand_up("thrown")
 	_upright(false)
 	knocked = down
-	_floored_at = Time.get_ticks_msec()
 	sleeping = false
 	linear_velocity = push
 	angular_velocity = push.cross(Vector3.DOWN) * 1.6        # tips over the way it is going
@@ -3950,6 +3951,8 @@ func _found_end() -> void:
 
 
 func _upright(on: bool) -> void:
+	if not on and axis_lock_angular_x:  # First fall only. Further hits while down keep the same grace period.
+		_floored_at = Time.get_ticks_msec()
 	axis_lock_angular_x = on
 	axis_lock_angular_z = on
 	# On its feet a body has no grip: it is moved by setting its speed, and must not catch
