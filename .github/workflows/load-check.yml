@@ -51,6 +51,17 @@ jobs:
           grep -E 'ERROR|Parse Error' "$RUNNER_TEMP/load.log" | head -n 20 || true
           if [ "$code" = 0 ] && [ "$good" = 1 ] && [ "$bad" = 0 ]; then echo "LOAD_CHECK: PASS"; else echo "LOAD_CHECK: FAIL"; exit 1; fi
 
+      - name: The same check with a made fault (no walkers), which must fail
+        run: |
+          set +e
+          timeout 900 "$RUNNER_TEMP/godot" --headless --path . -- --host --dump=8 --rule=base:pedestrians=0 > "$RUNNER_TEMP/load_broken.log" 2>&1
+          code=$?
+          set -e
+          grep -E '^LOAD ' "$RUNNER_TEMP/load_broken.log" || echo "no LOAD line"
+          good=$(grep -c -E '^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ' "$RUNNER_TEMP/load_broken.log" || true)
+          bad=$(grep -c -E 'ERROR|Parse Error' "$RUNNER_TEMP/load_broken.log" || true)
+          if [ "$code" = 0 ] && [ "$good" = 1 ] && [ "$bad" = 0 ]; then echo "CAN_FAIL: FAIL (the broken game was judged a pass)"; exit 1; else echo "CAN_FAIL: PASS (the broken game was judged a fail)"; fi
+
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
@@ -59,4 +70,5 @@ jobs:
           path: |
             ${{ runner.temp }}/import.log
             ${{ runner.temp }}/load.log
+            ${{ runner.temp }}/load_broken.log
           retention-days: 7
