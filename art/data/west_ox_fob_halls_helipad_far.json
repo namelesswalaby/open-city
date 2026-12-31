@@ -1,0 +1,35 @@
+{
+  "bytes": 35940,
+  "triangles_drawn": 12,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 24,
+  "images": [
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 33363,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_fob_halls_helipad_far",
+  "file": "mods/base/models/west_ox_fob_halls_helipad_far.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop helipad, 25 x 25 West Ox v4 pixels at 2.93 m. Front +Z."
+}

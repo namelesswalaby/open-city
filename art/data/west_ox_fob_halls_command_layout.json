@@ -1,0 +1,18 @@
+{"size": [1024, 1152], "pieces": [
+{"name": "steel", "rect": [888, 976, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "stripe", "rect": [952, 976, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "trim", "rect": [8, 1024, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "cloth", "rect": [72, 1024, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "pillow", "rect": [136, 1024, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "wood", "rect": [888, 1024, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "ridge vents", "rect": [0, 800, 1024, 58], "wrap": true, "metres": [12, 1.2]},
+{"name": "sector display", "rect": [888, 880, 121, 79], "wrap": false, "metres": [1.1, 0.72]},
+{"name": "wall", "rect": [0, 448, 1024, 160], "wrap": true, "metres": [16, 5]},
+{"name": "glass", "rect": [0, 624, 1024, 160], "wrap": true, "metres": [16, 5]},
+{"name": "standing seams", "rect": [0, 240, 1024, 192], "wrap": true, "metres": [24, 12]},
+{"name": "aisle", "rect": [0, 8, 1024, 216], "wrap": true, "metres": [18, 12]},
+{"name": "entry", "rect": [232, 1008, 640, 102], "wrap": false, "metres": [10, 1.6]},
+{"name": "guards", "rect": [152, 880, 64, 128], "wrap": false, "metres": [1, 2]},
+{"name": "locker", "rect": [8, 880, 128, 128], "wrap": false, "metres": [2, 2]},
+{"name": "cargo", "rect": [232, 880, 168, 112], "wrap": false, "metres": [3, 2]}
+]}
