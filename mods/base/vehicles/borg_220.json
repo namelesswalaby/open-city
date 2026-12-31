@@ -1,4 +1,5 @@
 {
+  "far_plain": true,
   "_about": "The Borg 220, Borg's full-size pickup (mods/base/brands/borg.json; the PC's item 378, Windows 215): extended cab, short bed, 5.9 m long, 3.7 m between the axles. The model is art/borg220.py's; its cab inside is the Pickup's. Painted walaby's deep gloss black. Not in traffic yet (no traffic_share): it is in the spawn menu. The Pickup (pickup.json) stays as it is.",
   "name": "Borg 220",
   "sink": {
