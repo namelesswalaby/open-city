@@ -1,0 +1,7 @@
+{"size": [1024, 256], "pieces": [
+{"name": "wall", "rect": [8, 8, 992, 112], "wrap": false, "metres": [14, 1.6]},
+{"name": "post", "rect": [8, 136, 448, 112], "wrap": false, "metres": [6, 1.5]},
+{"name": "return", "rect": [616, 136, 128, 40], "wrap": false, "metres": [0.8, 0.25]},
+{"name": "upright", "rect": [472, 136, 16, 112], "wrap": false, "metres": [0.24, 3.5]},
+{"name": "foot", "rect": [504, 136, 96, 48], "wrap": false, "metres": [0.76, 0.38]}
+]}
