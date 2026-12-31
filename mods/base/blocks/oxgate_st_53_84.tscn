@@ -10,16 +10,34 @@
 script = ExtResource("block")
 title = "Rye Street, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb","models/tree_oak.glb","models/tree_poplar.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":6,"area":[-48,-48,48,48],"gap":11.0,"seed":5384,"height":[6,11],"clear":[[-51,2.2,-47.0,7.2],[-50.6,0.2,-39.0,9.4],[-42.9,2.7,-33.4,11.2],[-48.6,-8.1,-39.7,-0.3]]}]}
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb","models/tree_oak.glb","models/tree_poplar.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":6,"area":[-48,-48,48,48],"gap":11.0,"seed":5384,"height":[6,11],"clear":[[-51,2.0,-47.2,7.0],[-50.6,0.2,-39.0,9.4],[-42.9,2.7,-33.4,11.2],[-48.6,-8.1,-39.7,-0.3]]}]}
 metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
 metadata/ways_out = []
 
 [node name="Paint" type="Node3D" parent="."]
 
-[node name="Drive640_0" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0, 4.67)
+[node name="Lawn639c_0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.23, 0, -33.06)
 script = ExtResource("paint")
-size = Vector2(2.01, 3)
+size = Vector2(7.54, 16.4)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Lawn640a_1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.25, 0, 5.11)
+script = ExtResource("paint")
+size = Vector2(7.5, 15.1)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Lawn641a_2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.67, 0, -11.48)
+script = ExtResource("paint")
+size = Vector2(4.67, 15.6)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Drive640_3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.09, 0, 4.51)
+script = ExtResource("paint")
+size = Vector2(1.82, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
 [node name="Buildings" type="Node3D" parent="."]

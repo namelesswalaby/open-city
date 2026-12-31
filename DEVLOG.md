@@ -92480,6 +92480,97 @@ A test alone, so the version stays where it was.
 
 **Backlog.** The freight house's blank sign, its bare yard and the dark there at night; why the view from the west costs 7 ms more. Where Market Road crosses Depot Street its asphalt lies over the junction's darker asphalt and the edges show. The flats are the same model as OldMill on the north side, about 745 m off: the check names that one twin and allows no other. `tools/oxgate_downtown.gd`, `oxgate_cereal.gd` and `oxgate_quad.gd` ask a building's file name the way this check did, and may come and go the same way. The boxcar at the north dock waits for the railroad. Sweep lines for the row, which are walaby's to add.
 
+## Iteration 1216 (2026-12-31 07:49): the models of Oxgate's seven finished buildings are on main, not yet placed
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** Nothing yet. These are the Pond School, the East Clinic, the cemetery's chapel and shed, the park boathouse, the station walk and the rail yard office. Each is placed by a change of its own.
+
+**What changed.**
+- 75 files from `oxgate/town` (626b862cf), taken as they were: the seven scripts in `art/`, their records and pictures in `art/data/`, and twelve models in `mods/base/models/`. None replaces a file.
+- The twelve models' `.glb.import` files.
+- `mods/base/painted.json`: which windows light at night for the five painted buildings, near and far, as today's `tools/make_painted_json.py` lists them.
+
+**Verified.**
+- Read: `tools/make_painted_json.py --check` came out ok over 592 models, and `tools/check_model_parts.py` names none of the seven; it is red on six records that were red before (`branches_cafe`, `_care`, `_classroom`, `_inside_a`, `_inside_b`, `_market`).
+
+**Not verified.** The models were not built again by today's scripts: there is no Blender on Mark. None has been seen in the game. The five painted ones have no far-off colour in `painted.json` yet; the tool works that out when a building is placed, and it needs numpy, which Mark has not.
+
+**Backlog.** Placing them, the East Clinic first.
+
+## Iteration 1217 (2026-12-31 07:49): Station Street East runs to the mile road, with the East Side Clinic on it (version 0.1.1081)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** The hospital's street goes on east past Bell Street to the mile road, about 1.1 km, with 38 new houses along it. Halfway, on the south side, is the East Side Clinic of 1994: a waiting room, a desk and three rooms with couches, open to walk into by the front, the ambulance door and the staff door. Its car park has 36 spaces and an ambulance in one of them.
+
+**What changed.**
+- `tools/make_oxgate_east.py`: the clinic, the first of the seven finished buildings, on square (-55, 77). Its front faces the street and its ambulance bay the car park.
+- `tools/oxgate_streets/station_east.json` (new): the street, on the line the plan drew, with the lots the plan gave it. Ten squares are new and six beside it are written again.
+- `tools/make_oxgate_streets.py`: two new words a street may use. `aprons` paves or grasses the strip between a street and a place another maker built. `plots` gives each home on a lane its lawn; without it they stood in bare wheat, because a square takes the colour of the field it was cut from. No other street uses either, so no other square changed.
+- `tools/make_region.py` was run again: one road, ten cells. `tools/built_squares.json` records the ten squares. `mods/base/painted.json` has the clinic's far-off colour. `tools/plan_oxgate_districts.py` knows the clinic's square as its own.
+- `tools/oxgate_station_east_views.json`: nine views for pictures.
+
+**Version.** 0.1.1081.
+
+**Verified.**
+- Read: nine pictures taken on Mark by day and at 23:00. The clinic's windows and the houses' light at night; the lawns are there.
+- Read: the clinic's far-off colour (#79715f) was worked out by hand-written script, as Mark has not the tool's numpy. The script gave the recorded colour exactly for eight other buildings first.
+- Read: the east maker's made faults `door`, `bays`, `dark` and `sunk`, each red when tried, not recorded runs.
+
+- Read: the PC's Windows pictures, nine outside and one inside, on the Studio.
+
+**Seen on the PC, not kept as runs.** Holding forward, the player got in at all three doors. Frame time from the worst view, the clinic from the street, 1600x900: about 6 ms before and 13 ms after on settled runs; the street at night 5.6 before, 8.4 after. In the pictures the clinic stands alone on a big lawn in bare field, and Station Street East has no street lamps.
+
+**Run on another machine.**
+- On Mark, commit 194d6f593: the street check on the 15 squares of the street came out ok: in at every front door, out of every drive, windows lit (run 783c74bf9b).
+- On Mark, commit 194d6f593: the same check red as it should be with a wall across a drive (run 016ef65d56).
+- On Mark, commit 194d6f593: the east side's check, whole, came out ok with the clinic in it (run 5f8b1c5750).
+- On Mark, commit 194d6f593: its doors part red as it should be with a pane across a door, the lots read too high and one building more expected to light (run bfb7be9291).
+- On Mark, commit 194d6f593: the east maker came out ok, 13 places (run 367a48afe9).
+- On Mark, commit 194d6f593: the streets maker came out ok, 19 streets (run ef0b78757d).
+- On Mark, commit 194d6f593: the land check, whole, its 13 verdicts ok (run b38898bf80).
+- On Mark, commit 194d6f593: the map section check of country_south_west is red on R2 alone, the six old junctions that ask for roundabouts (run fc431bdee5).
+- On Mark, commit 194d6f593: check_ways is red on its one old line, the motorway's corner at [4,-6] (run a2e5328d62).
+- On Mark, commit 194d6f593: check_earth is red on its three old lines, branches_e1, branches_lake_ramp and north_arrivals (run ac40ffed4c).
+- On Mark, commit 194d6f593: the load check, clean at 311 fixed and 77 roaming (run 0214101c0a).
+
+**Not verified.** Not run with a guest. Nobody drove an ambulance into its bay; the east check drives a car off the road by each drive.
+
+**Backlog.** Street lamps on Station Street East; why the view from the street costs 7 ms more. Tern Street and Rye Street are lanes too, and their homes have no lawns yet: `"plots": true` in `rye.json` would give them. The clinic's sign does not light. Next of the seven: the Pond School.
+
+## Iteration 1218 (2026-12-31 08:06): the homes on Rye Street have lawns (version 0.1.1082)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** Every home on Rye Street has a green lawn round it, from the road to behind the house. Until now they stood in whatever the field there grows, bare wheat on the bend. The drives on Rye Street and Station Street East are long clean strips where the lot is nearly square to the map, in place of a row of small tiles.
+
+**What changed.**
+- `tools/oxgate_streets/rye.json`: Rye Street takes its lawns, all of them kept grass.
+- `tools/make_oxgate_streets.py`: `plots` may name one kind of lawn for a whole street. A lot turned under 3 degrees gets its lawn in one piece, under 6 in two, else three. A drive that steps aside by less than 0.18 of its length is laid in long strips. Both leave room on a full square, where lawns are the first thing dropped.
+- The maker's check is stricter: a home on a street with `plots` and no lawn at all is a fault, with a made fault `--break=lawn`. It also prints how many pieces were left out for want of room: five, in two squares, and every home still has some.
+- 26 squares are written again: 14 of Rye Street's and 12 of Station Street East's. Only what is painted on the ground changed: no house, car, tree or lamp in them moved, compared line by line.
+- `tools/oxgate_rye_street_views.json`: five views for pictures.
+
+**Version.** 0.1.1082.
+
+**Verified.**
+- Read: Iteration 1217 was wrong to say Tern Street has no lawns. It is straight, so its homes had theirs already. It is not changed.
+- Read: five pictures of Rye Street before and five after, taken on Mark by day and at 23:00, and Station Street East's nine again.
+
+- Read: the PC's Windows pictures, five before and five after, on the Studio. The lawns show; where they meet the bare field on the bend their edges are stair-stepped.
+
+**Run on another machine.**
+- On Mark, commit 0ae41933c: the streets maker came out ok, 19 streets (run 7286cd2851).
+- On Mark, commit 0ae41933c: the same maker red as it should be with the lawns left out (run e6c49296e3).
+- On Mark, commit 0ae41933c: the street check on the 26 squares came out ok: in at the front doors, out of the drives, windows lit (run 0c05b32490).
+- On Mark, commit 0ae41933c: the land check, whole, came out ok (run aa19b78bce).
+- On Mark, commit 0ae41933c: the load check, clean at 311 fixed and 77 roaming (run 1bfaa118ef).
+
+**Not verified.** Not run with a guest. Frame time not measured.
+
+**Backlog.** Next: the Pond School and Pond Lane.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

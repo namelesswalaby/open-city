@@ -1,0 +1,47 @@
+{
+  "bytes": 408476,
+  "triangles_drawn": 1313,
+  "surfaces_drawn": 3,
+  "triangles_solid": 828,
+  "vertices_drawn": 2637,
+  "images": [
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 245970,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.61,
+      0.552,
+      0.434
+    ]
+  },
+  "model": "oxgate_cemetery_chapel",
+  "file": "mods/base/models/oxgate_cemetery_chapel.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's cemetery chapel, 1894: 15.2 x 19 m, a ridge of 7.7 m, a bell turret to 10.1 m. A step-free double door 1.8 x 2.55 m under a timber porch, a nave of seven pews, a wing of niches with a door to the graves. One image, 1024 across, painted by the script; the limestone is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    15.2,
+    19.04,
+    10.15
+  ],
+  "triangles_outside": 670,
+  "triangles_inside": 643
+}
