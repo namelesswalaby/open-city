@@ -13,8 +13,7 @@ the town's streets then fall on the map's 100 m squares, so its blocks can be sq
 
   Crossings   One bridge, Main Street's. Bottom Road and the north mile road end on Oxgate's side where they meet the river
               road (x -8050), and the west road's own bridge to the north (x -9650, z 5600) goes too: it ends at z 4750.
-  Main Street west of the bridge: west_ox_main, four lanes from x -8550 to the west road. The bridge itself is
-              still two lanes: its steel is a Blender model (art/oxgate_gorge_bridge.py), widened on its own.
+  Main Street four lanes from Water Street to the west road. Split at Water Street so Oxgate keeps two lanes.
   Town        ten streets east and west and eight north and south, on the squares' corners (the map's "roads"). The land keeps
               its own gentle fall (24 to 28 m); `west_ox_town` only takes the open country's roll and fields off it.
   Levee       `west_ox_levee`: a bank round the north, east and south, 14 m across its top at 29.2 m, the height of the bridge,
@@ -36,7 +35,7 @@ sys.dont_write_bytecode = True
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 FAULTS = ("bridge", "gap", "dry", "loose", "stale")
 
-RIM, MAIN, WIDE, RIVER_ROAD = -9650.0, 7950.0, -8550.0, -8050.0       # (WIDE: the four lanes begin here until the bridge is widened)
+RIM, MAIN, WIDE, RIVER_ROAD = -9650.0, 7950.0, -8550.0, -8050.0
 CREST, CREST_HALF, LEVEE_FACE = 29.2, 7.0, 13.0
 FALL = 75.0                 # the levee comes down to the west road over this
 MARSH = 0.25                # a slough's floor stands this far over its water
@@ -194,7 +193,7 @@ def ways():
     road = {"kind": "country", "lanes": 2, "speed": 14, "rank": 1}
     drawn = NORTH_ROAD[:-1] + RIM_ROAD[:1] + sorted(RIM_ROAD[1:-1] + [LEVEE[0], LEVEE[-1]], key=lambda p: p[1]) + SOUTH_ROAD
     lane = {"kind": "dirt_track", "lanes": 2, "speed": 8, "rank": 1}
-    out = [{"name": OUR + "main", "kind": "main_street", "run": [[x, MAIN] for x in (WIDE, -8650.0, -8720.0, -8790.0, -8850.0)] + [[-8950.0 - 100 * k, MAIN] for k in range(8)],
+    out = [{"name": OUR + "main", "kind": "main_street", "look": "main_street_bridge", "run": [[x, MAIN] for x in (WIDE, -8650.0, -8720.0, -8790.0, -8850.0)] + [[-8950.0 - 100 * k, MAIN] for k in range(8)],
             "lanes": 4, "speed": 13, "rank": 2},
            dict(road, name=OUR + "west_road", run=drawn)]
     out[1]["run"] = eased(out[1]["run"], RIM_ROAD + [LEVEE[0], LEVEE[-1]])
@@ -214,7 +213,7 @@ def pools(s):
 
 def earthworks(land):
     """`land(p)`: the map's own height at p."""
-    own = [w["name"] for w in ways()] + ["row_5_1"]
+    own = [w["name"] for w in ways()] + ["row_5_1", "west_ox_bridge"]
     n = along(LEVEE)[-1]
     bank = between(LEVEE, FALL, n - FALL)
     lines = [band(bank, CREST_HALF + LEVEE_FACE)]
@@ -263,6 +262,14 @@ def apply(m):
         w["look"] = [v for v in w.get("look", []) if any(math.dist(p[:2], v["within"][:2]) <= v["within"][2] for p in w["run"][1:-1])]
         if not w["look"]:
             del w["look"]
+    # Share Water Street's junction. Only the bridge side owns a height on the deck.
+    east = byname["row_5_1"]
+    split = next(i for i, p in enumerate(east["run"]) if p[0] == RIVER_ROAD)
+    bridge = dict(east, name="west_ox_bridge", kind="main_street", lanes=4, speed=13, rank=2,
+                  run=east["run"][:split+1], look=[v for v in east["look"] if v["name"] == "main_street_bridge"])
+    east["run"] = [east["run"][split][:2]] + east["run"][split+1:]
+    east["look"] = [v for v in east["look"] if v not in bridge["look"]]
+    m["ways"].append(bridge)
     m["earthworks"] += earthworks(land)
     for s in SLOUGHS:
         for i in range(-98, -83):
@@ -308,7 +315,13 @@ def check(m):
                 p = (a[0] + (b[0] - a[0]) * k / 10, a[1] + (b[1] - a[1]) * k / 10)
                 if any(deep_in(p, l) > 60 for l in wet):
                     over.add(v["name"])
-    say("one bridge crosses into the west", over <= {"row_5_1", "oxgate_park_road"} and "row_5_1" in over, "over the water: %s (the park's road goes down to it)" % sorted(over))
+    say("one bridge crosses into the west", over <= {"west_ox_bridge", "oxgate_park_road"} and "west_ox_bridge" in over, "over the water: %s (the park's road goes down to it)" % sorted(over))
+    bridge, east = w["west_ox_bridge"], w["row_5_1"]
+    deck = bridge["run"]
+    say("four lanes up to Water Street", bridge["lanes"] == 4 and east["lanes"] == 2
+        and deck[0] == w[OUR + "main"]["run"][0] and deck[-1][:2] == east["run"][0] == [RIVER_ROAD, MAIN]
+        and deck[1][0] == -8450 and all(len(p) == 3 and p[1] == MAIN for p in deck[1:]),
+        "bridge %d, Oxgate %d" % (bridge["lanes"], east["lanes"]))
     # every road is on the network
     seen, places = set(), {}
     for v in m["ways"]:

@@ -1,6 +1,6 @@
 """Main Street's bridge over Oxgate's gorge: everything the road does not draw, and its far version.
 
-The game's road system draws the deck of `row_5_1` itself (core/ways.gd, the main_street look): the road
+The game's road system draws the deck of `west_ox_bridge` itself (core/ways.gd, the main_street look): the road
 14 m wide at 29.28, the walks at 29.43 out to 11.0 m each side, the kerbs, the paint and a slab 0.6 m thick,
 all solid. This model is the rest: girders, piers, abutments, stone edge, railings, lamps, the overlook,
 and the landing at the head of the stair. Nothing here lies in the road or on the walks but the railings,
@@ -15,9 +15,9 @@ middle: it stands at x -8253.5, y 0, z 7950, and its heights are the town's.
       - the stair's, at the bridge's own east end. A stone landing at 29.43 runs from the walk's edge
         round to the open end of oxgate_gorge_stair at x -8062 and on to x -8061, where Water Street's
         walk starts.
-  * North railing: an overlook with a bench over the main channel's east pier.
+  * North railing: an overlook with a bench over the main channel.
   * Eleven piers: four in the water with cutwaters, one the river walk steps round, one with the park's
-    notice board. The girders are deeper over the 40 m main channel.
+    notice board. The girders are deeper over the 90 m main channel.
 
 What is flat is painted into one 512 x 512 image made below from numbers and a seed (art/MODELLING.md,
 rule 5): one surface, and a second, "lamp", for the lights. oxgate_gorge_bridge_far is one surface.
@@ -364,7 +364,7 @@ def lamp_post(s, x, side):
 
 PIERS = [   # x, foot, kind, the top of its cap
     (-171.00, 3.50, "bank", GIRD_BOT), (-151.50, -1.50, "bank", GIRD_BOT), (-131.00, -5.50, "river", GIRD_BOT),
-    (-94.00, -5.50, "river", CHANNEL_BOT), (-54.00, -5.50, "river", CHANNEL_BOT), (-16.00, -5.50, "river", GIRD_BOT),
+    (-113.00, -5.50, "river", GIRD_BOT), (-94.00, -5.50, "river", CHANNEL_BOT), (-4.00, -5.50, "river", CHANNEL_BOT),
     (19.50, -5.50, "walk", GIRD_BOT), (58.00, -1.50, "board", GIRD_BOT), (96.50, -1.50, "park", GIRD_BOT),
     (128.50, 2.50, "bank", GIRD_BOT), (160.00, 10.50, "bank", GIRD_BOT)]
 
@@ -403,8 +403,8 @@ def pier(s, x, foot, kind, top):
 
 
 def haunches(s, girders, solid=False):
-    """The girders' deeper bellies over the main channel, x -94 to -54."""
-    line = [(-100.0, GIRD_BOT), (-94.0, CHANNEL_BOT), (-86.0, 26.08), (-78.0, 26.62), (-70.0, 26.62), (-62.0, 26.08), (-54.0, CHANNEL_BOT), (-48.0, GIRD_BOT)]
+    """The girders' deeper bellies over the main channel, x -94 to -4."""
+    line = [(-100.0, GIRD_BOT), (-94.0, CHANNEL_BOT), (-76.0, 26.08), (-58.0, 26.62), (-40.0, 26.62), (-22.0, 26.08), (-4.0, CHANNEL_BOT), (2.0, GIRD_BOT)]
     for z in girders:
         a, b = z - 0.20, z + 0.20
         for (x0, y0), (x1, y1) in zip(line, line[1:]):
@@ -415,8 +415,8 @@ def haunches(s, girders, solid=False):
                 s.face([p[k] for k in keep], [uv[k] for k in keep])
             s.quad([(x0, y0, a), (x1, y1, a), (x1, y1, b), (x0, y0, b)], "steel", (x0, x1), (0.1, 0.5))
         if solid:
-            s.hit((-97.0, -83.0), (25.9, GIRD_BOT), (a, b))
-            s.hit((-65.0, -51.0), (25.9, GIRD_BOT), (a, b))
+            s.hit((-97.0, -76.0), (25.9, GIRD_BOT), (a, b))
+            s.hit((-22.0, -1.0), (25.9, GIRD_BOT), (a, b))
 
 
 def near(s):
@@ -459,7 +459,7 @@ def near(s):
     pylon(s, LIFT_X - LIFT_HALF - 0.5, LIFT_X - LIFT_HALF, 1, True)
     pylon(s, LIFT_X + LIFT_HALF, LIFT_X + LIFT_HALF + 0.5, 1, True)
 
-    # The overlook over the main channel's east pier
+    # The overlook over the main channel
     x0, x1 = BAY
     zo = -12.55
     s.box((x0, x1), (WALK - 0.40, WALK), (zo, -EDGE), "fascia", "NEWUD", top="paving", under="concrete", solid=True)
@@ -501,7 +501,7 @@ def near(s):
     for p in PIERS:
         pier(s, *p)
     # The flood gauge on the main channel's east pier
-    g = -54.0 + 1.06
+    g = -4.0 + 1.06
     s.sign([(g, 4.0, 6.10), (g, 7.6, 6.10), (g, 7.6, 6.60), (g, 4.0, 6.60)][::-1], "gauge")
 
 
@@ -513,7 +513,7 @@ def far(s):
         s.box((W_END, E_END), (WALK, WALK + 1.0), z, "parapet", "NSU", top="cope")
         g = sg * 8.60
         s.box((W_END + 6.0, E_END - 6.0), (GIRD_BOT, GIRD_TOP), (g - 0.20, g + 0.20), "web", out)
-        line = [(-100.0, GIRD_BOT), (-94.0, CHANNEL_BOT), (-78.0, 26.62), (-70.0, 26.62), (-54.0, CHANNEL_BOT), (-48.0, GIRD_BOT)]
+        line = [(-100.0, GIRD_BOT), (-94.0, CHANNEL_BOT), (-58.0, 26.62), (-40.0, 26.62), (-4.0, CHANNEL_BOT), (2.0, GIRD_BOT)]
         for (x0, y0), (x1, y1) in zip(line, line[1:]):
             p = [(x0, y0, g), (x1, y1, g), (x1, GIRD_BOT, g), (x0, GIRD_BOT, g)]
             if y0 == GIRD_BOT:

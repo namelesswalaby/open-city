@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 import make_west_ox as ground
+import check_earth as earth
 
 try:
     from PIL import Image, ImageDraw, ImageFont
@@ -34,17 +35,36 @@ COLORS = {
 }
 
 
+REGION = json.loads(Path(ground.MAP).read_text())
+LOOKS = json.loads((Path(ground.MAP).parents[1] / "ways/ways_look.json").read_text())
+
+
+def road_half(way):
+    # core/ways.gd: width at load, then outside() on each side.
+    style = way.get("look", way["kind"])
+    if isinstance(style, list):
+        # One bridge look covers the entire run, including the land approach.
+        patch, = style
+        x, z, radius = patch["within"]
+        if any((a-x)**2 + (b-z)**2 > radius**2 for a, b, *_ in way["run"]):
+            raise ValueError("Partial road look needs separate reservations")
+        style = patch["name"]
+    look = LOOKS[style]
+    kerb = look.get("kerb") or {}
+    width = way["lanes"]*3.5 + way.get("median", 0) + 2*way.get("parking", 0)
+    return width/2 + look.get("shoulder", 1) + (kerb.get("width", .3) + kerb.get("pavement", 0) if kerb else 0)
+
+
 def ground_plan():
-    # Reserve both sidewalks and the full future four-lane bridge approach.
-    roads = {"row_5_1": (12, [(ground.WIDE, ground.MAIN), (ground.RIVER_ROAD, ground.MAIN)])}
+    roads = {}
     for a, b in ground.STREETS:
         run = [(100*i-50, 100*j-50) for i, j in (a, b)]
         axis = 0 if a[0] == b[0] else 1
-        roads["xz"[axis] + str(run[0][axis])] = (8, run)
-    for way in ground.ways():
-        if way["kind"] != "levee_trail":
-            half = {"main_street": 12, "country": 7, "dirt_track": 5}[way["kind"]]
-            roads[way["name"]] = half, way["run"]
+        # square.gd draws to LOT (39 m from a 100 m block's centre).
+        roads["xz"[axis] + str(run[0][axis])] = (REGION["cell_size"]/2 - 39, run)
+    for way in REGION["ways"]:
+        if way["name"].startswith("west_ox_") and way["kind"] != "levee_trail":
+            roads[way["name"]] = road_half(way), [p[:2] for p in way["run"]]
     wet = [line for s in ground.SLOUGHS for line in [s["line"], *ground.pools(s)]]
     return roads, wet
 
@@ -266,32 +286,81 @@ def military():
         ("Floodlight", "fob_light_mast", -9790, 7925, "W"),
     ]:
         parts.append(item(name, model, x, z, face))
-    for x in (-9990, -9680):
-        for z in (7660, 8240):
+    for x in (-9990.75, -9679.25):
+        for z in (7660.25, 8239.75):
             parts.append(item("Corner tower", "fob_toadhop_watchtower", x, z, "E"))
-    for x, z, face, length in [(-9835, 7660, "N", 304), (-9835, 8240, "S", 304),
+    for x, z, face, length in [(-9835, 7660.25, "N", 308), (-9835, 8239.75, "S", 308),
                                (-9990, 7950, "W", 576), (-9680, 7804, "E", 284), (-9680, 8096, "E", 284)]:
         parts.append(item("Hesco run", "fob_toadhop_hesco_wall", x, z, face, count=length//4))
     yield base
 
-    # One roadside inspection bay. Keep the through lanes clear, including the arm.
-    yield lot("Checkpoint", "row_5_1",
-              item("Bridge gatehouse", "fob_bridgehead_gatehouse", -8500, 7925, "S"),
-              item("Inspection canopy", "fob_bridgehead_canopy", -8500, 7900, "E"),
-              item("Scanner", "fob_bridgehead_scanner", -8480, 7900, "E"),
-              item("Raised arm", "fob_bridgehead_arm_up", -8470, 7900, "E"),
-              item("Chicane", "fob_bridgehead_chicane", -8530, 7900, "W"),
+    # The approach itself is the inspection pavement. Stagger portals along X
+    # so adjacent uprights never share space. Keep gatehouse frontage open.
+    yield lot("Checkpoint", "west_ox_bridge",
+              item("Bridge gatehouse", "fob_bridgehead_gatehouse", -8500, 7933, "S"),
               item("Checkpoint sign", "fob_bridgehead_sign", -8462, 7930, "E"),
-              item("Floodlight", "fob_light_mast", -8520, 7925, "S"))
+              item("Floodlight", "fob_light_mast", -8520, 7925, "S"),
+              *inspection())
+
+
+def inspection():
+    for side, face in ((-1, "E"), (1, "W")):
+        divider = ground.MAIN + side*3.5
+        yield item("Inspection canopy", "fob_bridgehead_canopy", -8500 + side*12, divider, face)
+        for n in range(2):
+            x = -8500 + side*(22 + 6*n)
+            yield item("Scanner", "fob_bridgehead_scanner", x, ground.MAIN + side*(1.75+3.5*n), face)
+            yield item("Raised arm", "fob_bridgehead_arm_up", x+side*2, divider, face)
+        yield item("Chicane", "fob_bridgehead_chicane", -8500 + side*36, divider, "N")
+
+
+def closed_corners(parts):
+    towers = [box(p) for p in parts if p["kind"] == "Corner tower"]
+    walls = [box(p) for p in parts if p["kind"] == "Hesco run"]
+    def joins(t, w):
+        dx, dz = (min(t[k+2], w[k+2]) - max(t[k], w[k]) for k in (0, 1))
+        return min(dx, dz) >= 0 and max(dx, dz) >= 1.19
+    return len(towers) == 4 and all(any(joins(t, w) for w in walls if (w[2]-w[0] > w[3]-w[1]) == horizontal)
+                                    for t in towers for horizontal in (True, False))
+
+
+LAND = earth.Land(REGION)
+# Keep the entire bank face clear, even where the cut is still above water.
+BANKS = [level["line"] for work in REGION["earthworks"]
+         if work["name"] in ("oxgate_water", "oxgate_bigriver", "oxgate_gorge", "oxgate_gorge_south")
+         for level in work["levels"]]
+HELD = {tuple(c) for water in REGION["waters"] for c in water["cells"]}
+
+
+def dry(rect):
+    x0, z0, x1, z1 = rect
+    if any(ground.inside(rect[:2], poly) or crosses(rect, poly+[poly[0]]) for poly in BANKS):
+        return False
+    # Corner interpolation is monotone within a cell. Include any cell boundaries.
+    def samples(a, b):
+        return [a, b] + [i*100-50 for i in range(round(a/100), round(b/100)+2) if a < i*100-50 < b]
+    return all(LAND.at((x, z)) > 0 and (round(x/100), round(z/100)) not in HELD
+               for x in samples(x0, x1) for z in samples(z0, z1))
+
+
+@lru_cache(None)
+def dry_panels():
+    return tuple(z for z in range(5455, 10350, 10) if dry((-10049, z-5, -10042, z+5)))
 
 
 def perimeter():
-    # Continuous panel runs along the inside of the extent. No patrol road.
-    yield item("Wall run", "fob_perimeter_wall", -10048, 7900, "E", count=490)
+    # Individual panel heights on the unrolled outer 9 m of the map (square.gd).
+    panels = dry_panels()
+    for z in panels:
+        yield dict(item("Wall panel", "fob_perimeter_wall", -10048, z, "E"),
+                   y=round(LAND.at((-10048, z)), 3))
     for z in range(5650, 10350, 300):
         for pos in ([z, z+150] if 7750 <= z <= 8050 else [z]):
-            yield item("Watchtower", "fob_toadhop_watchtower", -10035, pos, "E")
-            yield item("Floodlight", "fob_light_mast", -10036, pos+20, "E")
+            if not all(k in panels for k in range(pos-5, pos+26, 10)):
+                continue
+            for name, model, at in [("Watchtower", "fob_toadhop_watchtower", pos),
+                                    ("Floodlight", "fob_light_mast", pos+20)]:
+                yield dict(item(name, model, -10044, at, "E"), y=round(LAND.at((-10044, at)), 3))
 
 
 def box(p):
@@ -368,6 +437,15 @@ def frontage(site, offset=0):
 
 def check(lots, wall):
     errors = []
+    if wall != list(perimeter()) or not wall or any(not dry(box(p)) for p in wall):
+        errors.append("Perimeter must follow surveyed dry panels and heights, clear of river and lake banks")
+    fobs = [s for s in lots if s["zone"] == "FOB Toadhop"]
+    if len(fobs) != 1 or not closed_corners(fobs[0]["parts"]):
+        errors.append("Each FOB corner must meet two perpendicular walls across their full thickness")
+    checkpoints = [s for s in lots if s["zone"] == "Checkpoint"]
+    controls = list(inspection())
+    if len(checkpoints) != 1 or checkpoints[0]["parts"][3:] != controls:
+        errors.append("All four through lanes must pass under the checkpoint portals")
     measured = {}
     built = any(GLB.glob("*.glb"))
     parts = [(p, box(p)) for p in wall+[p for site in lots for p in site["parts"]]]
@@ -400,6 +478,8 @@ def check(lots, wall):
         if obstacle:
             errors.append(f"{label} on {obstacle}")
         for name, (half, line) in ROADS.items():
+            if name == "west_ox_bridge" and p in controls:
+                continue  # Only the exact, lane-aligned inspection hardware occupies this way.
             if crosses(rect, line, half):
                 errors.append(f"{label} on road {name}")
         for q, other in parts[:i]:
@@ -425,6 +505,9 @@ def main():
         plan = json.loads((OUT / "lots.json").read_text())
         MODELS.update(plan["models"])
     if args.check:
+        if plan["road_half_widths"] != {name: half for name, (half, _) in ROADS.items()}:
+            print("Stale road reservations")
+            return 1
         lots, wall = plan["lots"], plan["perimeter"]
     else:
         lots = [*town(), *country(), *military()]
