@@ -41,6 +41,7 @@ The game was directed by walaby and built with Claude (Anthropic's AI model) on 
   are used under the Pixabay Content License, which does not allow passing them on as files on their own.
   `mods/base/sounds/recordings.json` says where in its source each cut starts and the gain given to it:
 <!-- recordings: written by python3 tools/sound_files.py --write; do not edit by hand -->
+  - Astra (OpenAI Sound), at walaby's request, "Open City foley set of 2026-12-26", the project's own: `mods/base/sounds/aero_engine.wav`, `mods/base/sounds/armored_diesel.wav`, `mods/base/sounds/bat.wav`, `mods/base/sounds/bodyfall/bodyfall_hard_1.wav`, `mods/base/sounds/bodyfall/bodyfall_hard_2.wav`, `mods/base/sounds/bodyfall/bodyfall_hard_3.wav`, `mods/base/sounds/bodyfall/bodyfall_metal_1.wav`, `mods/base/sounds/bodyfall/bodyfall_metal_2.wav`, `mods/base/sounds/bodyfall/bodyfall_metal_3.wav`, `mods/base/sounds/bodyfall/bodyfall_soft_1.wav`, `mods/base/sounds/bodyfall/bodyfall_soft_2.wav`, `mods/base/sounds/bodyfall/bodyfall_soft_3.wav`, `mods/base/sounds/borg_v8.wav`, `mods/base/sounds/branches/branches_stone_1.wav`, `mods/base/sounds/branches/branches_stone_2.wav`, `mods/base/sounds/branches/branches_stone_3.wav`, `mods/base/sounds/branches/branches_wood_1.wav`, `mods/base/sounds/branches/branches_wood_2.wav`, `mods/base/sounds/branches/branches_wood_3.wav`, `mods/base/sounds/car_door_close.wav`, `mods/base/sounds/car_door_open.wav`, `mods/base/sounds/door_close.wav`, `mods/base/sounds/door_locked.wav`, `mods/base/sounds/door_open.wav`, `mods/base/sounds/engine.wav`, `mods/base/sounds/engine_start.wav`, `mods/base/sounds/fire.wav`, `mods/base/sounds/horn.wav`, `mods/base/sounds/impacts/impact_asphalt_1.wav`, `mods/base/sounds/impacts/impact_asphalt_2.wav`, `mods/base/sounds/impacts/impact_asphalt_3.wav`, `mods/base/sounds/impacts/impact_body_1.wav`, `mods/base/sounds/impacts/impact_body_2.wav`, `mods/base/sounds/impacts/impact_body_3.wav`, `mods/base/sounds/impacts/impact_car_1.wav`, `mods/base/sounds/impacts/impact_car_2.wav`, `mods/base/sounds/impacts/impact_car_3.wav`, `mods/base/sounds/impacts/impact_glass_1.wav`, `mods/base/sounds/impacts/impact_glass_2.wav`, `mods/base/sounds/impacts/impact_glass_3.wav`, `mods/base/sounds/impacts/impact_grass_1.wav`, `mods/base/sounds/impacts/impact_grass_2.wav`, `mods/base/sounds/impacts/impact_grass_3.wav`, `mods/base/sounds/impacts/impact_gravel_1.wav`, `mods/base/sounds/impacts/impact_gravel_2.wav`, `mods/base/sounds/impacts/impact_gravel_3.wav`, `mods/base/sounds/impacts/impact_metal_1.wav`, `mods/base/sounds/impacts/impact_metal_2.wav`, `mods/base/sounds/impacts/impact_metal_3.wav`, `mods/base/sounds/impacts/impact_pavement_1.wav`, `mods/base/sounds/impacts/impact_pavement_2.wav`, `mods/base/sounds/impacts/impact_pavement_3.wav`, `mods/base/sounds/impacts/impact_stone_1.wav`, `mods/base/sounds/impacts/impact_stone_2.wav`, `mods/base/sounds/impacts/impact_stone_3.wav`, `mods/base/sounds/impacts/impact_tiles_1.wav`, `mods/base/sounds/impacts/impact_tiles_2.wav`, `mods/base/sounds/impacts/impact_tiles_3.wav`, `mods/base/sounds/impacts/impact_water_1.wav`, `mods/base/sounds/impacts/impact_water_2.wav`, `mods/base/sounds/impacts/impact_water_3.wav`, `mods/base/sounds/impacts/impact_wood_1.wav`, `mods/base/sounds/impacts/impact_wood_2.wav`, `mods/base/sounds/impacts/impact_wood_3.wav`, `mods/base/sounds/impacts/ricochet_1.wav`, `mods/base/sounds/impacts/ricochet_2.wav`, `mods/base/sounds/impacts/ricochet_3.wav`, `mods/base/sounds/inboard_v8.wav`, `mods/base/sounds/jet_engine.wav`, `mods/base/sounds/knife.wav`, `mods/base/sounds/land.wav`, `mods/base/sounds/outboard.ogg`, `mods/base/sounds/place_chapel.wav`, `mods/base/sounds/place_farm.wav`, `mods/base/sounds/place_metro.wav`, `mods/base/sounds/place_mill.wav`, `mods/base/sounds/place_pub.wav`, `mods/base/sounds/place_quarry.wav`, `mods/base/sounds/place_river_wharf.wav`, `mods/base/sounds/police_v8.wav`, `mods/base/sounds/power_fist.wav`, `mods/base/sounds/rain_heavy.wav`, `mods/base/sounds/rain_light.wav`, `mods/base/sounds/rain_roof.wav`, `mods/base/sounds/rain_tin.wav`, `mods/base/sounds/shop_bell.wav`, `mods/base/sounds/skateboard_grind.ogg`, `mods/base/sounds/skateboard_land.ogg`, `mods/base/sounds/skateboard_roll.ogg`, `mods/base/sounds/skid.wav`, `mods/base/sounds/steps/step_asphalt_1.wav`, `mods/base/sounds/steps/step_asphalt_2.wav`, `mods/base/sounds/steps/step_asphalt_3.wav`, `mods/base/sounds/steps/step_grass_1.wav`, `mods/base/sounds/steps/step_grass_2.wav`, `mods/base/sounds/steps/step_grass_3.wav`, `mods/base/sounds/steps/step_gravel_1.wav`, `mods/base/sounds/steps/step_gravel_2.wav`, `mods/base/sounds/steps/step_gravel_3.wav`, `mods/base/sounds/steps/step_metal_1.wav`, `mods/base/sounds/steps/step_metal_2.wav`, `mods/base/sounds/steps/step_metal_3.wav`, `mods/base/sounds/steps/step_water_1.wav`, `mods/base/sounds/steps/step_water_2.wav`, `mods/base/sounds/steps/step_water_3.wav`, `mods/base/sounds/steps/step_wood_1.wav`, `mods/base/sounds/steps/step_wood_2.wav`, `mods/base/sounds/steps/step_wood_3.wav`, `mods/base/sounds/thunder_far.wav`, `mods/base/sounds/thunder_mid.wav`, `mods/base/sounds/thunder_near.wav`, `mods/base/sounds/tiller_skiff.wav`, `mods/base/sounds/train_brake.wav`, `mods/base/sounds/train_chime.wav`, `mods/base/sounds/train_roar.wav`, `mods/base/sounds/train_squeal.wav`, `mods/base/sounds/truck_diesel.wav`, `mods/base/sounds/tyres_wet.wav`, `mods/base/sounds/vtol_ducted.wav`, `mods/base/sounds/weapons/casing_1.wav`, `mods/base/sounds/weapons/casing_2.wav`, `mods/base/sounds/weapons/casing_3.wav`, `mods/base/sounds/weapons/draw.wav`, `mods/base/sounds/weapons/holster.wav`, `mods/base/sounds/weapons/swing.wav`, `mods/base/sounds/wind.wav`
   - freesound_community, "bang crash" (Pixabay 103775), Pixabay Content License: `mods/base/sounds/crash_1.wav`
   - dragon-studio, "car crash sound" (Pixabay 376882), Pixabay Content License: `mods/base/sounds/crash_2.wav`
   - dragon-studio, "car crash sound effect" (Pixabay 376874), Pixabay Content License: `mods/base/sounds/crash_3.wav`
@@ -154,7 +155,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/radio/claude_radio/three_endings.ogg`: `tools/make_claude_radio_set.py`; music synthesised from the notes written in it
 - `mods/base/radio/claude_radio/token_ring.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
 - `mods/base/radio/claude_radio/wet_asphalt.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
-- `mods/base/sounds/aero_engine.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/aero_engine.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/announce/ditch_line/arriving_college_hill_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
 - `mods/base/sounds/announce/ditch_line/arriving_college_hill_out.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
 - `mods/base/sounds/announce/ditch_line/arriving_south_ditch_back.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
@@ -191,19 +192,19 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/arcade/crash.wav`: `tools/make_play_sounds.py`; synthesised
 - `mods/base/sounds/arcade/move.wav`: `tools/make_play_sounds.py`; synthesised
 - `mods/base/sounds/arcade/pass.wav`: `tools/make_play_sounds.py`; synthesised
-- `mods/base/sounds/armored_diesel.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
-- `mods/base/sounds/bat.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/armored_diesel.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bat.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/beam_hum.wav`: `tools/make_beam_sound.py`; synthesised
-- `mods/base/sounds/bodyfall/bodyfall_hard_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/bodyfall/bodyfall_hard_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/bodyfall/bodyfall_hard_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/bodyfall/bodyfall_metal_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/bodyfall/bodyfall_metal_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/bodyfall/bodyfall_metal_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/bodyfall/bodyfall_soft_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/bodyfall/bodyfall_soft_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/bodyfall/bodyfall_soft_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/borg_v8.wav`: `tools/make_borg_v8.py`; synthesised
+- `mods/base/sounds/bodyfall/bodyfall_hard_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bodyfall/bodyfall_hard_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bodyfall/bodyfall_hard_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bodyfall/bodyfall_metal_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bodyfall/bodyfall_metal_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bodyfall/bodyfall_metal_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bodyfall/bodyfall_soft_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bodyfall/bodyfall_soft_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/bodyfall/bodyfall_soft_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/borg_v8.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/branches/branches_air.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_birds.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_canopy.wav`: `tools/make_branches_sounds.py`; synthesised
@@ -213,25 +214,25 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/branches/branches_neighbours.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_service.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/branches/branches_slide.wav`: `tools/make_branches_sounds.py`; synthesised
-- `mods/base/sounds/branches/branches_stone_1.wav`: `tools/make_branches_sounds.py`; synthesised
-- `mods/base/sounds/branches/branches_stone_2.wav`: `tools/make_branches_sounds.py`; synthesised
-- `mods/base/sounds/branches/branches_stone_3.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_stone_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/branches/branches_stone_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/branches/branches_stone_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/branches/branches_water.wav`: `tools/make_branches_sounds.py`; synthesised
-- `mods/base/sounds/branches/branches_wood_1.wav`: `tools/make_branches_sounds.py`; synthesised
-- `mods/base/sounds/branches/branches_wood_2.wav`: `tools/make_branches_sounds.py`; synthesised
-- `mods/base/sounds/branches/branches_wood_3.wav`: `tools/make_branches_sounds.py`; synthesised
-- `mods/base/sounds/car_door_close.wav`: `tools/make_foley_sounds.py`; synthesised
-- `mods/base/sounds/car_door_open.wav`: `tools/make_foley_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_wood_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/branches/branches_wood_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/branches/branches_wood_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/car_door_close.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/car_door_open.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/crash_1.wav`: a recording, not made by a script: cut from "bang crash" by freesound_community (Pixabay 103775), Pixabay Content License
 - `mods/base/sounds/crash_2.wav`: a recording, not made by a script: cut from "car crash sound" by dragon-studio (Pixabay 376882), Pixabay Content License
 - `mods/base/sounds/crash_3.wav`: a recording, not made by a script: cut from "car crash sound effect" by dragon-studio (Pixabay 376874), Pixabay Content License
-- `mods/base/sounds/door_close.wav`: `tools/make_foley_sounds.py`; synthesised
-- `mods/base/sounds/door_locked.wav`: `tools/make_foley_sounds.py`; synthesised
-- `mods/base/sounds/door_open.wav`: `tools/make_foley_sounds.py`; synthesised
-- `mods/base/sounds/engine.wav`: `tools/make_car_sounds.py`; synthesised
-- `mods/base/sounds/engine_start.wav`: `tools/make_foley_sounds.py`; synthesised
+- `mods/base/sounds/door_close.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/door_locked.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/door_open.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/engine.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/engine_start.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/explosion.wav`: `tools/make_sounds.py`; synthesised
-- `mods/base/sounds/fire.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/fire.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/glass.wav`: a recording, not made by a script: cut from "glass breaking" by dragon-studio (Pixabay 504033), Pixabay Content License
 - `mods/base/sounds/guitar/n1.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/guitar/n2.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
@@ -243,51 +244,51 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/guitar/n8.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/heartbeat.wav`: a recording, not made by a script: cut from "heartbeat sound" by dragon-studio (Pixabay 372448), Pixabay Content License
 - `mods/base/sounds/home_hull_return.wav`: `tools/make_home_hull_sound.py`; synthesised
-- `mods/base/sounds/horn.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/horn.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/hurt.wav`: a recording, not made by a script: cut from "dumbfounded pain" by freesound_community (Pixabay 102130), Pixabay Content License; a recording of a person's voice, published on Pixabay under that account's name
-- `mods/base/sounds/impacts/impact_asphalt_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_asphalt_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_asphalt_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_body_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_body_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_body_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_car_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_car_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_car_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_glass_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_glass_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_glass_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_grass_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_grass_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_grass_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_gravel_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_gravel_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_gravel_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_metal_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_metal_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_metal_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_pavement_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_pavement_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_pavement_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_stone_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_stone_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_stone_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_tiles_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_tiles_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_tiles_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_water_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_water_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_water_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_wood_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_wood_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/impact_wood_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/ricochet_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/ricochet_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/impacts/ricochet_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/inboard_v8.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
-- `mods/base/sounds/jet_engine.wav`: `tools/make_car_sounds.py`; synthesised
-- `mods/base/sounds/knife.wav`: `tools/make_sounds.py`; synthesised
-- `mods/base/sounds/land.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/impacts/impact_asphalt_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_asphalt_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_asphalt_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_body_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_body_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_body_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_car_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_car_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_car_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_glass_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_glass_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_glass_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_grass_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_grass_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_grass_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_gravel_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_gravel_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_gravel_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_metal_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_metal_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_metal_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_pavement_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_pavement_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_pavement_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_stone_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_stone_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_stone_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_tiles_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_tiles_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_tiles_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_water_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_water_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_water_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_wood_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_wood_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/impact_wood_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/ricochet_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/ricochet_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/impacts/ricochet_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/inboard_v8.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/jet_engine.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/knife.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/land.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/launcher.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/lockon.wav`: `tools/make_lockon_sound.py`; synthesised
 - `mods/base/sounds/m4.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
@@ -303,50 +304,50 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/mill_grind.wav`: `tools/make_mill_drive_sounds.py`; synthesised
 - `mods/base/sounds/mill_stones.wav`: `tools/make_mill_sounds.py`; synthesised
 - `mods/base/sounds/mill_wheel.wav`: `tools/make_mill_sounds.py`; synthesised
-- `mods/base/sounds/outboard.ogg`: `tools/make_boat_sound.py`; synthesised
+- `mods/base/sounds/outboard.ogg`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/pistol.wav`: `tools/make_sounds.py`; synthesised
-- `mods/base/sounds/place_chapel.wav`: `tools/make_place_sounds.py`; synthesised
-- `mods/base/sounds/place_farm.wav`: `tools/make_place_sounds.py`; synthesised
-- `mods/base/sounds/place_metro.wav`: `tools/make_place_sounds.py`; synthesised
-- `mods/base/sounds/place_mill.wav`: `tools/make_place_sounds.py`; synthesised
-- `mods/base/sounds/place_pub.wav`: `tools/make_place_sounds.py`; synthesised
-- `mods/base/sounds/place_quarry.wav`: `tools/make_place_sounds.py`; synthesised
-- `mods/base/sounds/place_river_wharf.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
-- `mods/base/sounds/police_v8.wav`: `tools/make_police_v8.py`; synthesised
-- `mods/base/sounds/power_fist.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/place_chapel.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/place_farm.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/place_metro.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/place_mill.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/place_pub.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/place_quarry.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/place_river_wharf.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/police_v8.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/power_fist.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/punch.wav`: a recording, not made by a script: cut from "punch boxing 02wav" by freesound_community (Pixabay 14897), Pixabay Content License
 - `mods/base/sounds/quarry_belt.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
 - `mods/base/sounds/quarry_crusher.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
 - `mods/base/sounds/quarry_winch.wav`: `tools/make_quarry_drive_sounds.py`; synthesised
-- `mods/base/sounds/rain_heavy.wav`: `tools/make_weather_sounds.py`; synthesised
-- `mods/base/sounds/rain_light.wav`: `tools/make_weather_sounds.py`; synthesised
-- `mods/base/sounds/rain_roof.wav`: `tools/make_weather_sounds.py`; synthesised
-- `mods/base/sounds/rain_tin.wav`: `tools/make_weather_sounds.py`; synthesised
-- `mods/base/sounds/shop_bell.wav`: `tools/make_shop_bell_sound.py`; synthesised
+- `mods/base/sounds/rain_heavy.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/rain_light.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/rain_roof.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/rain_tin.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/shop_bell.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/shotgun.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/siren_containment.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/siren_hi_lo.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/siren_wail.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/siren_yelp.wav`: `tools/make_sounds.py`; synthesised
-- `mods/base/sounds/skateboard_grind.ogg`: `tools/make_skateboard_sounds.py`; synthesised
-- `mods/base/sounds/skateboard_land.ogg`: `tools/make_skateboard_sounds.py`; synthesised
-- `mods/base/sounds/skateboard_roll.ogg`: `tools/make_skateboard_sounds.py`; synthesised
-- `mods/base/sounds/skid.wav`: `tools/make_car_sounds.py`; synthesised
+- `mods/base/sounds/skateboard_grind.ogg`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/skateboard_land.ogg`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/skateboard_roll.ogg`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/skid.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/smg.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/splash.wav`: a recording, not made by a script: cut from "water splash 02" by universfield (Pixabay 352021), Pixabay Content License
-- `mods/base/sounds/steps/step_asphalt_1.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_asphalt_2.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_asphalt_3.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_grass_1.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_grass_2.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_grass_3.wav`: `tools/make_step_sounds.py`; synthesised
+- `mods/base/sounds/steps/step_asphalt_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_asphalt_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_asphalt_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_grass_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_grass_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_grass_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/steps/step_grass_4.wav`: a recording, not made by a script: cut from "walk on grass 1" by joentnt (Pixabay 291984), Pixabay Content License
-- `mods/base/sounds/steps/step_gravel_1.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_gravel_2.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_gravel_3.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_metal_1.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_metal_2.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_metal_3.wav`: `tools/make_step_sounds.py`; synthesised
+- `mods/base/sounds/steps/step_gravel_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_gravel_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_gravel_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_metal_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_metal_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_metal_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/steps/step_pavement_1.wav`: a recording, not made by a script: cut from "concrete footsteps" by freesound_community (Pixabay 6752), Pixabay Content License
 - `mods/base/sounds/steps/step_pavement_2.wav`: a recording, not made by a script: cut from "concrete footsteps" by freesound_community (Pixabay 6752), Pixabay Content License
 - `mods/base/sounds/steps/step_pavement_3.wav`: a recording, not made by a script: cut from "concrete footsteps" by freesound_community (Pixabay 6752), Pixabay Content License
@@ -365,28 +366,28 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/steps/step_tiles_4.wav`: a recording, not made by a script: cut from "footsteps on hard floor" by oxidvideos (Pixabay 356919), Pixabay Content License
 - `mods/base/sounds/steps/step_tiles_5.wav`: a recording, not made by a script: cut from "footsteps on hard floor" by oxidvideos (Pixabay 356919), Pixabay Content License
 - `mods/base/sounds/steps/step_tiles_6.wav`: a recording, not made by a script: cut from "footsteps on hard floor" by oxidvideos (Pixabay 356919), Pixabay Content License
-- `mods/base/sounds/steps/step_water_1.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_water_2.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_water_3.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_wood_1.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_wood_2.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/steps/step_wood_3.wav`: `tools/make_step_sounds.py`; synthesised
-- `mods/base/sounds/thunder_far.wav`: `tools/make_weather_sounds.py`; synthesised
-- `mods/base/sounds/thunder_mid.wav`: `tools/make_weather_sounds.py`; synthesised
-- `mods/base/sounds/thunder_near.wav`: `tools/make_weather_sounds.py`; synthesised
-- `mods/base/sounds/tiller_skiff.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
-- `mods/base/sounds/train_brake.wav`: `tools/make_train_sounds.py`; synthesised
-- `mods/base/sounds/train_chime.wav`: `tools/make_train_sounds.py`; synthesised
-- `mods/base/sounds/train_roar.wav`: `tools/make_train_sounds.py`; synthesised
-- `mods/base/sounds/train_squeal.wav`: `tools/make_train_sounds.py`; synthesised
-- `mods/base/sounds/truck_diesel.wav`: `tools/make_truck_diesel.py`; synthesised
-- `mods/base/sounds/tyres_wet.wav`: `tools/make_weather_sounds.py`; synthesised
-- `mods/base/sounds/vtol_ducted.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
-- `mods/base/sounds/weapons/casing_1.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/weapons/casing_2.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/weapons/casing_3.wav`: `tools/make_foley_sounds.py`; synthesised stand-ins (card S01)
-- `mods/base/sounds/weapons/draw.wav`: `tools/make_foley_sounds.py`; synthesised
-- `mods/base/sounds/weapons/holster.wav`: `tools/make_foley_sounds.py`; synthesised
-- `mods/base/sounds/weapons/swing.wav`: `tools/make_foley_sounds.py`; synthesised
-- `mods/base/sounds/wind.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/steps/step_water_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_water_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_water_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_wood_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_wood_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/steps/step_wood_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/thunder_far.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/thunder_mid.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/thunder_near.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/tiller_skiff.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/train_brake.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/train_chime.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/train_roar.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/train_squeal.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/truck_diesel.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/tyres_wet.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/vtol_ducted.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/weapons/casing_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/weapons/casing_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/weapons/casing_3.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/weapons/draw.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/weapons/holster.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/weapons/swing.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/wind.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 <!-- end of sound files -->

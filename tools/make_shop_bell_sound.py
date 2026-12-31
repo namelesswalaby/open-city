@@ -24,6 +24,13 @@ F0 = 1180.0
 
 
 def main():
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sounds as S      # (a recording is left alone: mods/base/sounds/recordings.json)
+    rel = "mods/base/sounds/shop_bell.wav"
+    if rel in S.recordings():
+        print("kept %s: a recording (mods/base/sounds/recordings.json)" % rel)
+        return
     rng = random.Random(274)
     n = int(RATE * SECONDS)
     out = [0.0] * n

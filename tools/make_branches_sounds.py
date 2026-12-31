@@ -166,6 +166,13 @@ def shoe(rng, timber):
 
 
 def save(name, samples, bed):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import sounds as S      # (a recording is left alone: mods/base/sounds/recordings.json)
+    rel = (OUT/name).resolve().relative_to(Path(__file__).resolve().parents[1]).as_posix()
+    if rel in S.recordings():
+        print("kept %s: a recording (mods/base/sounds/recordings.json)" % rel)
+        return
     foot = name.startswith(("branches_stone_","branches_wood_"))
     if not bed and not foot:
         # A handful of filtered early reflections in the stone gallery.

@@ -66,6 +66,13 @@ def outboard():
 
 
 def main():
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sounds as S      # (a recording is left alone: mods/base/sounds/recordings.json)
+    rel = "mods/base/sounds/outboard.ogg"
+    if rel in S.recordings():
+        print("kept %s: a recording (mods/base/sounds/recordings.json)" % rel)
+        return
     x = outboard()
     x = x * (10.0 ** (-6.0 / 20.0) / (np.abs(x).max() + 1e-12))
     os.makedirs(OUT, exist_ok=True)

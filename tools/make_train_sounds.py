@@ -62,6 +62,13 @@ def loop(samples, n):
 
 
 def write(name, samples, looped, peak_db):
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sounds as S      # (a recording is left alone: mods/base/sounds/recordings.json)
+    rel = "mods/base/sounds/" + name
+    if rel in S.recordings():
+        print("kept %s: a recording (mods/base/sounds/recordings.json)" % rel)
+        return
     peak = 10 ** (peak_db / 20)
     top = max(abs(s) for s in samples) or 1.0
     path = os.path.join(OUT, name)

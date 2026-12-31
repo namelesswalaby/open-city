@@ -134,6 +134,13 @@ def burst(buf, at, length, amp, rng, filt=None, wrap=True):
 
 
 def write(name, samples):
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sounds as S      # (a recording is left alone: mods/base/sounds/recordings.json)
+    rel = "mods/base/sounds/" + name
+    if rel in S.recordings():
+        print("kept %s: a recording (mods/base/sounds/recordings.json)" % rel)
+        return
     path = os.path.join(OUT, name)
     top = max(abs(s) for s in samples) or 1.0
     k = 32767 * PEAK / top

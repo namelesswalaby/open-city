@@ -162,6 +162,13 @@ def level(x, peak_db):
 
 def save(name, x):
     """Mono Ogg Vorbis, 44.1 kHz. The 16-bit-equivalent dither is left to the codec."""
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sounds as S      # (a recording is left alone: mods/base/sounds/recordings.json)
+    rel = "mods/base/sounds/" + name
+    if rel in S.recordings():
+        print("kept %s: a recording (mods/base/sounds/recordings.json)" % rel)
+        return
     path = os.path.join(OUT, name)
     os.makedirs(OUT, exist_ok=True)
     snd = aud.Sound.buffer(x.astype(np.float32).reshape(-1, 1), RATE)
