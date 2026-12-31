@@ -1,0 +1,7 @@
+{"size": [128, 512], "pieces": [
+{"name": "steel", "rect": [80, 8, 32, 40], "wrap": false, "metres": [0.4, 0.6]},
+{"name": "strap", "rect": [80, 112, 24, 24], "wrap": false, "metres": [0.25, 0.25]},
+{"name": "cedar", "rect": [8, 8, 56, 464], "wrap": false, "metres": [1.1, 9]},
+{"name": "line", "rect": [80, 152, 16, 16], "wrap": false, "metres": [0.2, 0.2]},
+{"name": "porcelain", "rect": [80, 64, 24, 32], "wrap": false, "metres": [0.14, 0.2]}
+]}
