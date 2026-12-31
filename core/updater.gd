@@ -113,7 +113,10 @@ func _run() -> void:
 	if newest == _owed:      # (it is all here already: fetching it again would not make Godot read it)
 		_end("failed", "%s: close the game and start it again to finish" % _not_ready())
 		return
-	if newest == have:
+	# What is on disk is what a newer one is measured from: a commit put in place and not yet got ready
+	# (_owed) is on disk though install.json still names the one before it.
+	var base := _owed if _sha(_owed) else have
+	if newest == base:
 		_end("newest", "this is the newest version")
 		return
 	# The newer one's number first, so the box says "0.397 to 0.405" from its first frame (item 219).
@@ -127,8 +130,9 @@ func _run() -> void:
 	var changed: Array = []      # paths to put in place
 	var gone: Array = []         # paths to take away
 	var whole := true
-	if _sha(have):
-		var cmp: Array = await _ask("%s/repos/%s/compare/%s...%s" % [_api, repo, have, newest], "", ["Accept: application/vnd.github+json"], 30.0)
+	if _sha(base):
+		_log("comparing from commit %s" % base.left(7))
+		var cmp: Array = await _ask("%s/repos/%s/compare/%s...%s" % [_api, repo, base, newest], "", ["Accept: application/vnd.github+json"], 30.0)
 		var told = JSON.parse_string((cmp[1] as PackedByteArray).get_string_from_utf8()) if cmp[0] == 200 else null
 		if told is Dictionary and str(told.get("status", "")) == "ahead" and told.get("files") is Array and told["files"].size() < PAGE:
 			whole = false
@@ -148,6 +152,11 @@ func _run() -> void:
 		gone = gone.filter(_ours)
 		to_fetch = changed.size()
 		if changed.is_empty() and gone.is_empty():      # (the newer commit changed nothing a player's copy carries: the log, say)
+			if _owed != "":      # (what is on disk is still not got ready: owe the newer number, mark nothing)
+				_write(_dir.path_join(PREPARE), JSON.stringify({"commit": newest}) + "\n")
+				_hide_panel()
+				_end("failed", "%s: close the game and start it again to finish" % _not_ready())
+				return
 			_mark_as(newest)
 			_log("nothing to fetch: the newer commit %s changes no file of this copy" % newest.left(7))
 			have = newest
@@ -177,8 +186,9 @@ func _run() -> void:
 		else:
 			_end("failed", "the newer version could not be fetched: this is still the one you had")
 		return
-	# All of it is here: put it in place. Owed from here until Godot has got it ready.
-	_write(_dir.path_join(PREPARE), JSON.stringify({"commit": newest}) + "\n")
+	# All of it is here: put it in place. The whole list is saved first and no fetched file is thrown away
+	# until the last is written, so a start after a power cut finishes the same placing (_finish_pending).
+	_write(_stage(PENDING), JSON.stringify({"commit": newest, "files": changed, "gone": gone, "aside": []}, "  ") + "\n")
 	for path: String in gone:
 		if FileAccess.file_exists(_dir.path_join(path)):
 			DirAccess.remove_absolute(_dir.path_join(path))
@@ -190,14 +200,20 @@ func _run() -> void:
 		var why := _place(path, aside)
 		if why == "":
 			placed += 1
-			DirAccess.remove_absolute(_stage(path))
+			if placed == int(OS.get_environment("OC_UPDATE_DIE_AFTER")):      # (a test: the power goes while placing)
+				OS.kill(OS.get_process_id())
 		else:
 			held.append(path)
 			_log("could not write %s now: %s; it is kept in update/ and put in place at the next start, before anything loads" % [path, why])
+	# Placed: owed from here until Godot has got it ready. Only now may the list and the files go.
+	_write(_dir.path_join(PREPARE), JSON.stringify({"commit": newest}) + "\n")
 	if held.is_empty() and aside.is_empty():
 		_remove_tree(_stage(""))
 	else:
 		_write(_stage(PENDING), JSON.stringify({"commit": newest, "files": held, "aside": aside}, "  ") + "\n")
+		for path: String in changed:
+			if not held.has(path):
+				DirAccess.remove_absolute(_stage(path))
 	if not held.is_empty():
 		_log("held for the next start: %d of the %d new files (%s)" % [held.size(), changed.size(), ", ".join(held)])
 	_log("put in place: %d files, %d taken away, %s, commit %s" % [placed, gone.size(), "from the whole zip" if whole else "one by one", newest.left(7)])
@@ -284,8 +300,10 @@ func _finish_pending() -> void:
 	if not told is Dictionary:
 		_remove_tree(_stage(""))
 		return
-	var put: Array = []
 	var aside: Array = []
+	for g in told.get("gone", []):
+		if _ours(str(g)) and FileAccess.file_exists(_dir.path_join(str(g))):
+			DirAccess.remove_absolute(_dir.path_join(str(g)))
 	for a in told.get("aside", []):
 		var old := _dir.path_join(str(a))
 		if FileAccess.file_exists(old) and DirAccess.remove_absolute(old) != OK:
@@ -296,20 +314,20 @@ func _finish_pending() -> void:
 			continue
 		var why := _place(path, aside)
 		if why == "":
-			put.append(path)
-			DirAccess.remove_absolute(_stage(path))
 			_log("put in place at this start: %s (held by the last update)" % path)
 		else:
 			_held.append(path)
 			_log("still could not write %s: %s" % [path, why])
+	# Owed before the list goes: Godot looks at what was written, and only then is it marked.
+	if _sha(str(told.get("commit", ""))):
+		_write(_dir.path_join(PREPARE), JSON.stringify({"commit": told.get("commit", "")}) + "\n")
 	if _held.is_empty() and aside.is_empty():
 		_remove_tree(_stage(""))
 	else:
 		_write(_stage(PENDING), JSON.stringify({"commit": told.get("commit", ""), "files": _held, "aside": aside}, "  ") + "\n")
-	# A model, a picture or a sound needs Godot to look at it before the game can load it.
-	var plain := ["gd", "json", "tscn", "tres", "cfg", "godot", "md", "txt", "uid", "py", "ps1", "sh"]
-	if put.any(func(q: String) -> bool: return not plain.has(q.get_extension())):
-		_write(_dir.path_join(PREPARE), JSON.stringify({"commit": told.get("commit", "")}) + "\n")
+		for p in told.get("files", []):
+			if not _held.has(str(p)) and _ours(str(p)):
+				DirAccess.remove_absolute(_stage(str(p)))
 
 
 ## At a start: what is in place and Godot has not been shown to have got ready. Marked only if it now is.
@@ -320,7 +338,17 @@ func _finish_preparing() -> void:
 	var code := -1
 	for attempt in TRIES:
 		var began := Time.get_ticks_msec()
-		code = OS.execute(OS.get_executable_path(), PackedStringArray(["--headless", "--path", _dir, "--import"]))
+		# (waited for here and not awaited: nothing else may load until this is done; and stopped by its own
+		# process id if it sticks, or the game would never reach its menu)
+		var limit := float(OS.get_environment("OC_PREPARE_LIMIT")) if OS.get_environment("OC_PREPARE_LIMIT") != "" else float(PREPARE_LIMIT)
+		var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", _dir, "--import"])
+		while pid > 0 and OS.is_process_running(pid) and Time.get_ticks_msec() - began < limit * 1000.0:
+			OS.delay_msec(100)
+		code = -1
+		if pid > 0 and OS.is_process_running(pid):
+			OS.kill(pid)
+		elif pid > 0:
+			code = OS.get_process_exit_code(pid)
 		_missing = _waiting(_dir)
 		_log("preparing at this start, try %d: ended with %d after %.1f s, %d models without an import" % [attempt + 1, code, (Time.get_ticks_msec() - began) / 1000.0, _missing])
 		if code == 0 and _missing == 0:

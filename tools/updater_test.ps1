@@ -178,10 +178,39 @@ if ($Only -eq "" -or $Only -eq "cut") {
     $left = Waiting
     $marked = (Get-Content -Raw $markFile) -match $new
     Say ($taken.Count -eq 40 -and $script:killed -gt 0 -and $left -gt 0 -and -not $marked -and $r.text -match 'not ready') ("with the import cut off {0} times, {1} models are left without an import: marked as the newest commit: {2} (wanted: not), and it says they are not ready: {3}" -f $script:killed, $left, $marked, ($r.text -match 'not ready'))
+    # A start whose own import sticks (here: allowed a tenth of a second) goes on, and marks nothing.
+    $env:OC_PREPARE_LIMIT = "0.1"
+    $r = Play "http://127.0.0.1:9/api" 120
+    Remove-Item Env:OC_PREPARE_LIMIT
+    $marked = (Get-Content -Raw $markFile) -match $new
+    Say ($r.text -match 'preparing at this start, try 1: ended with -1' -and -not $marked -and $r.text -match 'offline \(have') ("an import that outlasts its limit at a start is stopped, the game goes on, and nothing is marked: marked {0} (wanted: not), in {1:n0} s" -f $marked, $r.took)
     $r = Play $here 600
     $left = Waiting
     $w = Whole
     Say ($left -eq 0 -and $w.ok -and $r.text -match 'newest \(have') ("at the next start, left alone, they are prepared ({0} without an import) and only then is it marked: {1}; in {2:n0} s" -f $left, $w.says, $r.took)
+
+    # A newer commit while one is in place and not got ready: measured from the one on disk.
+    $mid = (& git -C $proj rev-parse "HEAD~1").Trim()
+    Spoil $oldSha
+    (@{ commit = $mid } | ConvertTo-Json -Compress) | Set-Content (Join-Path $game "preparing.json") -Encoding ascii
+    Get-ChildItem (Join-Path $game "mods\base\models") -Filter *.glb.import | Select-Object -First 5 | Remove-Item -Force
+    $r = Play $here 300 $cutIt
+    Say ($r.text -match ('comparing from commit ' + $mid.Substring(0, 7))) ("with {0} in place and not got ready, the next update is measured from it, not from the marked {1}: {2}" -f $mid.Substring(0, 7), $oldSha.Substring(0, 7), ($r.text -match ('comparing from commit ' + $mid.Substring(0, 7))))
+    Remove-Item (Join-Path $game "preparing.json") -Force -ErrorAction SilentlyContinue
+    $r = Play $here 600
+
+    # The power goes while the files are being put in place: the next start finishes, with no network.
+    Spoil $oldSha
+    $env:OC_UPDATE_DIE_AFTER = "3"
+    $r = Play $here 90
+    Remove-Item Env:OC_UPDATE_DIE_AFTER
+    $marked = (Get-Content -Raw $markFile) -match $new
+    $owes = Test-Path (Join-Path $game "preparing.json")
+    $list = Test-Path (Join-Path $game "update\pending.json")
+    Say (-not $marked -and -not $owes -and $list -and $r.text -notmatch 'put in place:') ("cut off after 3 files were placed: marked: {0} (wanted: not), owed to Godot: {1} (wanted: not yet), the list of what to place is saved: {2}" -f $marked, $owes, $list)
+    $r = Play "http://127.0.0.1:9/api" 600
+    $w = Whole
+    Say ($w.ok -and $r.text -match 'put in place at this start') ("at the next start, with no network, the placing is finished, got ready and only then marked: {0}; in {1:n0} s" -f $w.says, $r.took)
 }
 
 # --- a file held open by another program ---
@@ -214,7 +243,7 @@ else {
 }
 
 if (-not $server.HasExited) { $server.Kill() }      # (the stand-in server, started here)
-$want = 12; if ($Only -ne "") { $want = 3 }
+$want = 16; if ($Only -ne "") { $want = 7 }
 if ($Only -eq "held") { $want = 2 }
 if ($said -ne $want) { "UPDATER FAIL: $said verdicts, $want expected"; $failed++ }
 if ($failed -eq 0) { "UPDATER: PASS"; exit 0 }
