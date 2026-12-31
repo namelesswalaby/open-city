@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""NAM-92. Offline site plan only. Run with --break=road etc. to test without writing."""
+"""NAM-92. Regenerate from .test/glb, falling back to the saved model table.
+Use --check to audit lots.json or --break=road etc. to test without writing.
+"""
 import argparse
 import json
+import struct
 import sys
 from collections import Counter
 from pathlib import Path
@@ -49,11 +52,54 @@ ROADS, WET = ground_plan()
 BANK = ground.CREST_HALF + ground.LEVEE_FACE
 
 
-def item(kind, model, x, z, facing, width, depth):
-    if model and not model.startswith("fob_"):
+GLB = Path(__file__).resolve().parents[1] / ".test/glb"
+MODELS = {}
+# Reserve a full-width landing beyond steps and overhangs, including off-centre doors.
+ENTRANCES = {
+    "Corner market", "Boarded storefront", "Dive bar", "Laundromat", "Low Bank Market",
+    "Bait and pawn", "Slough Tackle", "Auto repair garage", "Diner", "Hardware store",
+    "Bend Church Hall", "Duplex", "Shotgun house", "Lean-to", "Double-wide", "Single-wide",
+    "Shuttered house", "Bottoms house", "Roadside stand", "Ranch", "Farmhouse", "Pole barn",
+    "Corn crib", "Seed shed", "East gate", "Barracks", "Command post", "Washhouse",
+    "Motor pool", "Bridge gatehouse", "Comms",
+}
+
+
+def measure(data):
+    """These exports bake transforms. Include every primitive, even collision and wires."""
+    magic, version, length, size, chunk = struct.unpack_from("<4sIII4s", data)
+    if (magic, version, length, chunk) != (b"glTF", 2, len(data), b"JSON"):
+        raise ValueError("Expected a GLB 2.0 file")
+    doc = json.loads(data[20:20+size])
+    if any(set(node) & {"matrix", "translation", "rotation", "scale"} for node in doc["nodes"]):
+        raise ValueError("Expected baked mesh transforms")
+    positions = [doc["accessors"][p["attributes"]["POSITION"]]
+                 for mesh in doc["meshes"] for p in mesh["primitives"]]
+    low = [min(a["min"][i] for a in positions) for i in (0, 2)]
+    high = [max(a["max"][i] for a in positions) for i in (0, 2)]
+    return dict(size=[round(b-a, 6) for a, b in zip(low, high)],
+                center=[round((b+a)/2, 6) for a, b in zip(low, high)])
+
+
+def footprint(kind, size, facing, count=1):
+    width, depth = size
+    width *= count
+    if kind in ENTRANCES:
+        depth += 2
+    if kind == "Guardhouse":
+        width += 2  # Booth entrance faces local +X beside the arch.
+    spans = [round(width, 6), round(depth, 6)]
+    return spans if facing in "NS" else spans[::-1]
+
+
+def item(kind, model, x, z, facing, count=1):
+    if not model.startswith("fob_"):
         model = "west_ox_" + model
+    if model not in MODELS:
+        MODELS[model] = measure((GLB / (model + ".glb")).read_bytes())
     return dict(kind=kind, model=model, x=x, z=z, facing=facing,
-                footprint=[width, depth] if facing in "NS" else [depth, width])
+                footprint=footprint(kind, MODELS[model]["size"], facing, count),
+                **({"count": count} if count > 1 else {}))
 
 
 def lot(zone, road, primary, *extras):
@@ -65,11 +111,9 @@ def town():
         ("Corner market", "corner_market"), ("Boarded storefront", "strip_boarded"),
         ("Dive bar", "dive_bar"), ("Laundromat", "homes_laundromat"),
         ("Low Bank Market", "strip_market"), ("Bait and pawn", "bait_pawn"),
-        ("Slough Tackle", "strip_tackle"), ("Auto repair garage", None),
-        ("Diner", None), ("Hardware store", None),
+        ("Slough Tackle", "strip_tackle"), ("Auto repair garage", "shops_garage"),
+        ("Diner", "shops_diner"), ("Hardware store", "shops_hardware"),
     ]
-    sizes = [(22, 20), (14, 16), (24, 20), (14, 14), (16, 20),
-             (20, 20), (14, 16), (26, 25), (22, 18), (28, 24)]
     for side, order in [(-1, [(7,), (1, 3), (9,), (1, 4), (8, 1), (5,), (1, 7), (6,)]),
                         (1, [(1,), (0, 1), (7,), (2, 1), (9,), (3, 1), (8,), (1,)])]:
         face = "S" if side < 0 else "N"
@@ -78,12 +122,12 @@ def town():
             for j, shop in enumerate(block):
                 offset = (-17, 17)[j] if len(block) == 2 else (i%3-1)*8
                 yield lot("Main Street", "west_ox_main",
-                          item(*shops[shop], x+offset, 7950+side*(31+(i+3*j)%7), face, *sizes[shop]),
+                          item(*shops[shop], x+offset, 7950+side*(31+(i+3*j)%7), face),
                           item("Street light" if j else "Utility pole",
                                "street_sodium" if j else "street_pole_a",
-                               x+offset+10, 7950+side*15, face, 2, 2))
-    yield lot("Church hall", "z8050", item("Bend Church Hall", "strip_hall", -9300, 8088, "N", 24, 32),
-              item("Water tower", "strip_tower", -9275, 8126, "N", 18, 18))
+                               x+offset+10, 7950+side*15, face))
+    yield lot("Church hall", "z8050", item("Bend Church Hall", "strip_hall", -9300, 8088, "N"),
+              item("Water tower", "strip_tower", -9275, 8126, "N"))
 
     def house(x, z, facing, road):
         n = (x*13 + z*7) % 17
@@ -91,13 +135,13 @@ def town():
         dx, dz = DIR[facing]
         primary = item("Duplex" if duplex else "Shotgun house",
                        "homes_duplex" if duplex else "shotgun_house",
-                       x, z, facing, 14 if duplex else 10, 16)
+                       x, z, facing)
         props = [("Pickup on blocks", "pickup_on_blocks"), ("Tarp fence", "fence_tarp"),
                  ("Lean-to", "corrugated_leanto"), ("Yard junk", "yard_junk"),
                  ("Burn barrel", "burn_barrel"), ("Porch couch", "porch_couch")]
         extras = []
         if n < len(props):
-            extras.append(item(*props[n], x-14*dx, z-14*dz, facing, 8, 6))
+            extras.append(item(*props[n], x-14*dx, z-14*dz, facing))
         return lot("Homes", road, primary, *extras)
 
     for i in range(8):
@@ -130,18 +174,18 @@ def town():
     for z in (7710, 7740, 7770, 7800, 7830, 7875, 8020, 8130, 8180, 8210, 8260, 8290):
         yield house(-8828, z, "W", "x-8850")
 
-    court = lot("Trailer court", "z7650", item("Court entrance", "street_sign", -9410, 7635, "S", 2, 2))
+    court = lot("Trailer court", "z7650", item("Court entrance", "street_sign", -9410, 7635, "S"))
     for row in range(3):
         for col in range(9):
             double = (row+col)%5 == 0
             x, z = -9500+col*27, 7520+row*47
             court["parts"].append(item("Double-wide" if double else "Single-wide",
                                        "doublewide" if double else "homes_trailer",
-                                       x, z, "E" if row != 1 else "W", 22, 12 if double else 8))
+                                       x, z, "E" if row != 1 else "W"))
             if col%3 == row:
-                court["parts"].append(item("Yard junk", "yard_junk", x, z+16, "S", 6, 5))
+                court["parts"].append(item("Yard junk", "yard_junk", x, z+16, "S"))
     for z in range(7530, 7631, 25):
-        court["parts"].append(item("Single-wide", "homes_trailer", -9540, z, "S", 20, 8))
+        court["parts"].append(item("Single-wide", "homes_trailer", -9540, z, "S"))
     yield court
 
 
@@ -151,10 +195,10 @@ def country():
                                       (-8850, 9466, "N"), (-8730, 9470, "N"), (-8680, 9465, "N")]):
         yield lot("Toad Hop", "west_ox_lane_toad_hop_row",
                   item("Shuttered house" if i == 2 else "Bottoms house",
-                       "bottoms_house_shut" if i == 2 else "bottoms_house", x, z, face, 16, 18),
+                       "bottoms_house_shut" if i == 2 else "bottoms_house", x, z, face),
                   item("Well pump" if i%2 else "Propane tank", "bottoms_pump" if i%2 else "bottoms_propane",
-                       x+13, z, face, 5, 4))
-    yield lot("Toad Hop", "west_ox_lane_toad_hop", item("Roadside stand", "bottoms_stand", -8796, 9504, "E", 9, 7))
+                       x+13, z, face))
+    yield lot("Toad Hop", "west_ox_lane_toad_hop", item("Roadside stand", "bottoms_stand", -8796, 9504, "E"))
 
     # Selected sites near road points, with the barn and crib beside the farmhouse.
     for i, (road, x, z, face) in enumerate([
@@ -172,62 +216,62 @@ def country():
         road = "west_ox_" + ("" if road == "west_road" else "lane_") + road
         yield lot("Homesteads", road,
                   item("Ranch" if i%3 == 1 else "Farmhouse", "farm_ranch" if i%3 == 1 else "farm_house",
-                       x, z, face, 17, 16),
-                  item("Pole barn", "farm_pole_barn", x+27*dz, z-27*dx, face, 18, 26),
+                       x, z, face),
+                  item("Pole barn", "farm_pole_barn", x+27*dz, z-27*dx, face),
                   item("Corn crib" if i%2 else "Seed shed", "farm_corn_crib" if i%2 else "farm_seed_shed",
-                       x-19*dz, z+19*dx, face, 10, 12))
+                       x-19*dz, z+19*dx, face))
 
 
 def military():
-    base = lot("FOB Toadhop", "west_ox_west_road", item("East gate", "fob_perimeter_gate", -9680, 7950, "E", 32, 6))
+    base = lot("FOB Toadhop", "west_ox_west_road", item("East gate", "fob_perimeter_gate", -9680, 7950, "E"))
     parts = base["parts"]
     for x in (-9925, -9835):
         for z in range(7710, 7891, 45):
-            parts.append(item("Barracks", "fob_toadhop_barracks", x, z, "S", 68, 25))
-    for name, model, x, z, face, w, d in [
-        ("Guardhouse", "toadhop_gatehouse", -9705, 7918, "E", 18, 16),
-        ("Blast barriers", "toadhop_jersey_barrier", -9700, 7980, "E", 18, 3),
-        ("Command post", "command_post", -9740, 7840, "E", 65, 40),
-        ("Comms", "command_comms", -9730, 7760, "S", 28, 24),
-        ("Radar mast", "radar_mast", -9704, 7700, "E", 14, 14),
-        ("Flagpole", "command_flagpole", -9730, 7920, "S", 4, 4),
-        ("Washhouse", "command_washhouse", -9750, 7705, "W", 36, 24),
-        ("Motor pool", "motor_pool_roof", -9930, 8060, "E", 130, 49),
-        ("Motor pool", "motor_pool_roof", -9880, 8185, "N", 130, 42),
-        ("Truck parking", None, -9850, 8050, "W", 90, 60),
-        ("Fuel", "command_fuel", -9780, 8000, "W", 24, 20),
-        ("Generator", "command_generator", -9730, 8010, "S", 22, 18),
-        ("Helipad", "helipad_pad", -9750, 8150, "N", 82, 82),
-        ("Floodlight", "light_mast", -9810, 8110, "E", 6, 6),
-        ("Floodlight", "light_mast", -9790, 7925, "W", 6, 6),
+            parts.append(item("Barracks", "fob_toadhop_barracks", x, z, "S"))
+    for name, model, x, z, face in [
+        ("Guardhouse", "toadhop_gatehouse", -9705, 7947.5, "E"),
+        ("Blast barriers", "toadhop_jersey_barrier", -9700, 7980, "E"),
+        ("Command post", "command_post", -9740, 7840, "E"),
+        ("Comms", "command_comms", -9730, 7760, "S"),
+        ("Radar mast", "radar_mast", -9704, 7700, "E"),
+        ("Flagpole", "command_flagpole", -9730, 7920, "S"),
+        ("Washhouse", "command_washhouse", -9750, 7705, "W"),
+        ("Motor pool", "motor_pool_roof", -9930, 8060, "E"),
+        ("Motor pool", "motor_pool_roof", -9880, 8185, "N"),
+        ("Truck parking", "shops_parking", -9850, 8050, "W"),
+        ("Fuel", "command_fuel", -9780, 8000, "W"),
+        ("Generator", "command_generator", -9730, 8010, "S"),
+        ("Helipad", "helipad_pad", -9750, 8150, "N"),
+        ("Floodlight", "light_mast", -9810, 8110, "E"),
+        ("Floodlight", "light_mast", -9790, 7925, "W"),
     ]:
-        parts.append(item(name, "fob_"+model if model else None, x, z, face, w, d))
+        parts.append(item(name, model if model.startswith("shops_") else "fob_"+model, x, z, face))
     for x in (-9990, -9680):
         for z in (7660, 8240):
-            parts.append(item("Corner tower", "fob_toadhop_watchtower", x, z, "E", 16, 16))
-    for x, z, face, length in [(-9835, 7660, "N", 294), (-9835, 8240, "S", 294),
-                               (-9990, 7950, "W", 564), (-9680, 7801, "E", 266), (-9680, 8099, "E", 266)]:
-        parts.append(item("Hesco run", "fob_toadhop_hesco_wall", x, z, face, length, 4))
+            parts.append(item("Corner tower", "fob_toadhop_watchtower", x, z, "E"))
+    for x, z, face, length in [(-9835, 7660, "N", 304), (-9835, 8240, "S", 304),
+                               (-9990, 7950, "W", 576), (-9680, 7804, "E", 284), (-9680, 8096, "E", 284)]:
+        parts.append(item("Hesco run", "fob_toadhop_hesco_wall", x, z, face, count=length//4))
     yield base
 
     # One roadside inspection bay. Keep the through lanes clear, including the arm.
     yield lot("Checkpoint", "row_5_1",
-              item("Bridge gatehouse", "fob_bridgehead_gatehouse", -8500, 7925, "S", 14, 12),
-              item("Inspection canopy", "fob_bridgehead_canopy", -8500, 7900, "E", 18, 26),
-              item("Scanner", "fob_bridgehead_scanner", -8480, 7900, "E", 8, 6),
-              item("Raised arm", "fob_bridgehead_arm_up", -8470, 7900, "E", 4, 4),
-              item("Chicane", "fob_bridgehead_chicane", -8530, 7900, "W", 18, 16),
-              item("Checkpoint sign", "fob_bridgehead_sign", -8462, 7930, "E", 6, 3),
-              item("Floodlight", "fob_light_mast", -8520, 7925, "S", 5, 5))
+              item("Bridge gatehouse", "fob_bridgehead_gatehouse", -8500, 7925, "S"),
+              item("Inspection canopy", "fob_bridgehead_canopy", -8500, 7900, "E"),
+              item("Scanner", "fob_bridgehead_scanner", -8480, 7900, "E"),
+              item("Raised arm", "fob_bridgehead_arm_up", -8470, 7900, "E"),
+              item("Chicane", "fob_bridgehead_chicane", -8530, 7900, "W"),
+              item("Checkpoint sign", "fob_bridgehead_sign", -8462, 7930, "E"),
+              item("Floodlight", "fob_light_mast", -8520, 7925, "S"))
 
 
 def perimeter():
     # Continuous panel runs along the inside of the extent. No patrol road.
-    yield item("Wall run", "fob_perimeter_wall", -10048, 7900, "E", 4900, 4)
+    yield item("Wall run", "fob_perimeter_wall", -10048, 7900, "E", count=490)
     for z in range(5650, 10350, 300):
         for pos in ([z, z+150] if 7750 <= z <= 8050 else [z]):
-            yield item("Watchtower", "fob_toadhop_watchtower", -10035, pos, "E", 18, 18)
-            yield item("Floodlight", "fob_light_mast", -10036, pos+20, "E", 6, 6)
+            yield item("Watchtower", "fob_toadhop_watchtower", -10035, pos, "E")
+            yield item("Floodlight", "fob_light_mast", -10036, pos+20, "E")
 
 
 def box(p):
@@ -269,12 +313,20 @@ def terrain(r):
             return "slough"
 
 
-def frontage(site):
+# Local X at the steps or door, from the makers. Also retain the centre approach.
+OFFSETS = {
+    "Shotgun house": [-1.04], "Duplex": [-1.5, 1.5], "Bottoms house": [-1.5],
+    "Corner market": [1.34], "Dive bar": [-1.45], "Bait and pawn": [.55],
+    "Laundromat": [2.5], "Bend Church Hall": [1.3], "Bridge gatehouse": [2.1],
+}
+
+
+def frontage(site, offset=0):
     """Ray from the front door to the named centerline, limited to a short driveway."""
     p = site["parts"][0]
     dx, dz = DIR[p["facing"]]
     axis = 0 if dx else 1
-    origin = [p["x"], p["z"]]
+    origin = [p["x"] + dz*offset, p["z"] - dx*offset]
     origin[axis] += (dx+dz)*p["footprint"][axis]/2
     road = ROADS[site["road"]][1]
     distances = []
@@ -299,6 +351,12 @@ def check(lots, wall):
     parts = [(p, box(p)) for p in wall+[p for site in lots for p in site["parts"]]]
     for i, (p, rect) in enumerate(parts):
         label = f"{p['kind']} ({p['x']}, {p['z']})"
+        model = MODELS.get(p["model"])
+        count = p.get("count", 1)
+        if not model or not isinstance(count, int) or count < 1:
+            errors.append(f"{label} missing model dimensions or invalid count")
+        elif p["footprint"] != footprint(p["kind"], model["size"], p["facing"], count):
+            errors.append(f"{label} footprint does not match model and clearance")
         obstacle = terrain(rect)
         if obstacle:
             errors.append(f"{label} on {obstacle}")
@@ -310,21 +368,33 @@ def check(lots, wall):
                 errors.append(f"{label} overlaps {q['kind']} ({q['x']}, {q['z']})")
     for site in lots:
         p = site["parts"][0]
-        drive = frontage(site)
-        if not drive or terrain(drive) or any(q is not p and overlaps(drive, r) for q, r in parts):
-            errors.append(f"No clear frontage to {site['road']} for {p['kind']} at {p['x']}, {p['z']}")
+        for offset in [0, *OFFSETS.get(p["kind"], [])]:
+            drive = frontage(site, offset)
+            if not drive or terrain(drive) or any(q is not p and overlaps(drive, r) for q, r in parts):
+                errors.append(f"No clear frontage to {site['road']} for {p['kind']} at {p['x']}, {p['z']}")
+                break
     return errors
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--break", dest="fault", choices=["road", "levee", "slough", "overlap", "frontage"])
-    fault = parser.parse_args().fault
-    lots = [*town(), *country(), *military()]
-    wall = list(perimeter())
+    parser.add_argument("--break", dest="fault", choices=["road", "levee", "slough", "overlap", "frontage", "fit"])
+    parser.add_argument("--check", action="store_true", help="Validate saved lots without GLBs")
+    args = parser.parse_args()
+    fault = args.fault
+    if args.check or not any(GLB.glob("*.glb")):
+        plan = json.loads((OUT / "lots.json").read_text())
+        MODELS.update(plan["models"])
+    if args.check:
+        lots, wall = plan["lots"], plan["perimeter"]
+    else:
+        lots = [*town(), *country(), *military()]
+        wall = list(perimeter())
     first = lots[0]["parts"][0]
     if fault == "overlap":
         lots[0]["parts"].append(first.copy())
+    elif fault == "fit":
+        first["footprint"][0] = 1
     elif fault == "frontage":
         first["facing"] = "N"
     elif fault:
@@ -337,7 +407,8 @@ def main():
         return 1
     if fault:
         raise RuntimeError("Undetected fault")
-    write(lots, wall)
+    if not args.check:
+        write(lots, wall)
     print("WEST_OX_LOTS: PASS")
     return 0
 
@@ -372,10 +443,11 @@ def panel(lots, wall, bounds, scale):
         a, b = xy(x, z)
         c, d = xy(u, v)
         pen.rectangle((a, b, max(a+1, c), max(b+1, d)), COLORS[zone])
-        if min(c-a, d-b) >= 9:
+        if min(c-a, d-b) >= 5 and p["kind"] in ENTRANCES:
             dx, dz = DIR[p["facing"]]
             ex, ey = (a+c+dx*(c-a-4))/2, (b+d+dz*(d-b-4))/2
-            pen.line((ex-3*dz, ey-3*dx, ex+3*dz, ey+3*dx), "#fff5d9", 2)
+            tick = min(3, (abs(dz)*(c-a)+abs(dx)*(d-b)-2)/2)
+            pen.line((ex-tick*dz, ey-tick*dx, ex+tick*dz, ey+tick*dx), "#fff5d9", 2)
 
     for p in wall:
         draw(p, "Perimeter")
@@ -412,7 +484,9 @@ def write(lots, wall):
     print("No model:", ", ".join(missing) or "none")
     plan = dict(
         units="World metres. Centers at x east, z south. Footprint is [x span, z span] after facing.",
-        scope="Planning envelopes, not measured meshes. Wall and barrier runs are groups of panels.",
+        scope="GLB size and center in local [x,z], +Z faces the stated direction. Repeat count along local X.",
+        clearance="Center bounds in footprint after reserving 2 m at +Z for entrances, +X for Guardhouse. Other parts have no added margin.",
+        entrance_kinds=sorted(ENTRANCES), approach_offsets_local_x=OFFSETS, models=dict(sorted(MODELS.items())),
         frontage="First part faces the named road. Other parts share its lot. Perimeter is linear infrastructure.",
         roads="Grid IDs give axis and world coordinate. Named ways follow the ground audit.",
         road_half_widths={name: half for name, (half, _) in ROADS.items()},
@@ -437,8 +511,8 @@ def write(lots, wall):
         pen.rectangle((2000, y, 2036, y+23), color, outline=INK)
         pen.text((2056, y-3), name, fill=INK, font=font(24))
     pen.text((924, 2088), f"{len(lots)} lots   /   {len(all_parts)} footprints including perimeter", fill=INK, font=font(27))
-    pen.text((924, 2134), "Light ticks mark facing on larger footprints.", fill=INK, font=font(23))
-    pen.text((924, 2170), "Dimensions reserve space for placement. Verify against meshes before building.", fill=INK, font=font(21))
+    pen.text((924, 2134), "Light ticks mark the approach side of buildings.", fill=INK, font=font(23))
+    pen.text((924, 2170), "Footprints include 2 m beyond the model at entrances.", fill=INK, font=font(21))
     sheet.save(OUT / "lots.png")
     (OUT / "lots.json").write_text(json.dumps(plan, indent=2)+"\n", encoding="utf-8")
 

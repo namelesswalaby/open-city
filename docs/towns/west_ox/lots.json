@@ -1,6 +1,662 @@
 {
   "units": "World metres. Centers at x east, z south. Footprint is [x span, z span] after facing.",
-  "scope": "Planning envelopes, not measured meshes. Wall and barrier runs are groups of panels.",
+  "scope": "GLB size and center in local [x,z], +Z faces the stated direction. Repeat count along local X.",
+  "clearance": "Center bounds in footprint after reserving 2 m at +Z for entrances, +X for Guardhouse. Other parts have no added margin.",
+  "entrance_kinds": [
+    "Auto repair garage",
+    "Bait and pawn",
+    "Barracks",
+    "Bend Church Hall",
+    "Boarded storefront",
+    "Bottoms house",
+    "Bridge gatehouse",
+    "Command post",
+    "Comms",
+    "Corn crib",
+    "Corner market",
+    "Diner",
+    "Dive bar",
+    "Double-wide",
+    "Duplex",
+    "East gate",
+    "Farmhouse",
+    "Hardware store",
+    "Laundromat",
+    "Lean-to",
+    "Low Bank Market",
+    "Motor pool",
+    "Pole barn",
+    "Ranch",
+    "Roadside stand",
+    "Seed shed",
+    "Shotgun house",
+    "Shuttered house",
+    "Single-wide",
+    "Slough Tackle",
+    "Washhouse"
+  ],
+  "approach_offsets_local_x": {
+    "Shotgun house": [
+      -1.04
+    ],
+    "Duplex": [
+      -1.5,
+      1.5
+    ],
+    "Bottoms house": [
+      -1.5
+    ],
+    "Corner market": [
+      1.34
+    ],
+    "Dive bar": [
+      -1.45
+    ],
+    "Bait and pawn": [
+      0.55
+    ],
+    "Laundromat": [
+      2.5
+    ],
+    "Bend Church Hall": [
+      1.3
+    ],
+    "Bridge gatehouse": [
+      2.1
+    ]
+  },
+  "models": {
+    "fob_bridgehead_arm_up": {
+      "size": [
+        0.7,
+        0.5
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_bridgehead_canopy": {
+      "size": [
+        8,
+        10
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_bridgehead_chicane": {
+      "size": [
+        3.0,
+        1.0
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_bridgehead_gatehouse": {
+      "size": [
+        7.0,
+        5.0
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_bridgehead_scanner": {
+      "size": [
+        4.6,
+        1.2
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_bridgehead_sign": {
+      "size": [
+        3.0,
+        0.3
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_command_comms": {
+      "size": [
+        6,
+        2.5
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_command_flagpole": {
+      "size": [
+        1.2,
+        2
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_command_fuel": {
+      "size": [
+        6,
+        5.0
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_command_generator": {
+      "size": [
+        4,
+        2
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_command_post": {
+      "size": [
+        12,
+        8
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_command_washhouse": {
+      "size": [
+        6,
+        2.6
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_helipad_pad": {
+      "size": [
+        16,
+        16
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_light_mast": {
+      "size": [
+        1.6,
+        1.6
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_motor_pool_roof": {
+      "size": [
+        12,
+        8
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_perimeter_gate": {
+      "size": [
+        8,
+        0.8
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_perimeter_wall": {
+      "size": [
+        10,
+        0.6
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_radar_mast": {
+      "size": [
+        3.0,
+        3.0
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_toadhop_barracks": {
+      "size": [
+        14,
+        7.0
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_toadhop_gatehouse": {
+      "size": [
+        27,
+        6
+      ],
+      "center": [
+        1.5,
+        0.0
+      ]
+    },
+    "fob_toadhop_hesco_wall": {
+      "size": [
+        4,
+        1.2
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_toadhop_jersey_barrier": {
+      "size": [
+        3.0,
+        0.6
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "fob_toadhop_watchtower": {
+      "size": [
+        3.5,
+        3.5
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_bait_pawn": {
+      "size": [
+        11.0,
+        8.5
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_bottoms_house": {
+      "size": [
+        8,
+        10
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_bottoms_house_shut": {
+      "size": [
+        8,
+        10
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_bottoms_propane": {
+      "size": [
+        2.8,
+        1.1
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_bottoms_pump": {
+      "size": [
+        0.8,
+        0.8
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_bottoms_stand": {
+      "size": [
+        3.0,
+        1.8
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_burn_barrel": {
+      "size": [
+        0.7,
+        0.7
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_corner_market": {
+      "size": [
+        10,
+        8
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_corrugated_leanto": {
+      "size": [
+        4.2,
+        5.5
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_dive_bar": {
+      "size": [
+        12,
+        8.5
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_doublewide": {
+      "size": [
+        8.4,
+        15.5
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_farm_corn_crib": {
+      "size": [
+        4.64,
+        8.6
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_farm_house": {
+      "size": [
+        8.64,
+        12.15
+      ],
+      "center": [
+        0.0,
+        0.775
+      ]
+    },
+    "west_ox_farm_pole_barn": {
+      "size": [
+        14.64,
+        22.6
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_farm_ranch": {
+      "size": [
+        12.64,
+        10.15
+      ],
+      "center": [
+        0.0,
+        0.775
+      ]
+    },
+    "west_ox_farm_seed_shed": {
+      "size": [
+        6.64,
+        7.4
+      ],
+      "center": [
+        0.0,
+        0.4
+      ]
+    },
+    "west_ox_fence_tarp": {
+      "size": [
+        3.0,
+        0.3
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_homes_duplex": {
+      "size": [
+        11.18,
+        10.75
+      ],
+      "center": [
+        0.0,
+        0.685
+      ]
+    },
+    "west_ox_homes_laundromat": {
+      "size": [
+        10.38,
+        9.31
+      ],
+      "center": [
+        0.0,
+        0.465
+      ]
+    },
+    "west_ox_homes_trailer": {
+      "size": [
+        14.38,
+        6.33
+      ],
+      "center": [
+        0.0,
+        0.975
+      ]
+    },
+    "west_ox_pickup_on_blocks": {
+      "size": [
+        5.0,
+        2
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_porch_couch": {
+      "size": [
+        2,
+        0.9
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_shops_diner": {
+      "size": [
+        10.26,
+        9.49
+      ],
+      "center": [
+        0.0,
+        0.745
+      ]
+    },
+    "west_ox_shops_garage": {
+      "size": [
+        12.2,
+        12.42
+      ],
+      "center": [
+        0.0,
+        0.21
+      ]
+    },
+    "west_ox_shops_hardware": {
+      "size": [
+        12.2,
+        11.04
+      ],
+      "center": [
+        0.0,
+        0.52
+      ]
+    },
+    "west_ox_shops_parking": {
+      "size": [
+        16,
+        22
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_shotgun_house": {
+      "size": [
+        5.2,
+        11.5
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_street_pole_a": {
+      "size": [
+        12.26,
+        2.46
+      ],
+      "center": [
+        5.87,
+        0.0
+      ]
+    },
+    "west_ox_street_sign": {
+      "size": [
+        3.28,
+        0.36
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_street_sodium": {
+      "size": [
+        3.03,
+        0.5
+      ],
+      "center": [
+        1.335,
+        0.0
+      ]
+    },
+    "west_ox_strip_boarded": {
+      "size": [
+        10.14,
+        12.34
+      ],
+      "center": [
+        0.0,
+        0.09
+      ]
+    },
+    "west_ox_strip_hall": {
+      "size": [
+        17.089443,
+        24.36
+      ],
+      "center": [
+        0.0,
+        0.68
+      ]
+    },
+    "west_ox_strip_market": {
+      "size": [
+        11.14,
+        13.305
+      ],
+      "center": [
+        0.0,
+        0.5725
+      ]
+    },
+    "west_ox_strip_tackle": {
+      "size": [
+        9.14,
+        13.72
+      ],
+      "center": [
+        0.0,
+        0.78
+      ]
+    },
+    "west_ox_strip_tower": {
+      "size": [
+        7.0,
+        7.0
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_yard_junk": {
+      "size": [
+        3.0,
+        2
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    }
+  },
   "frontage": "First part faces the named road. Other parts share its lot. Perimeter is linear infrastructure.",
   "roads": "Grid IDs give axis and world coordinate. Named ways follow the ground audit.",
   "road_half_widths": {
@@ -36,12 +692,7 @@
     "west_ox_lane_toad_hop": 5,
     "west_ox_lane_toad_hop_row": 5
   },
-  "missing_models": [
-    "Auto repair garage",
-    "Diner",
-    "Hardware store",
-    "Truck parking"
-  ],
+  "missing_models": [],
   "lots": [
     {
       "zone": "Main Street",
@@ -49,13 +700,13 @@
       "parts": [
         {
           "kind": "Auto repair garage",
-          "model": null,
+          "model": "west_ox_shops_garage",
           "x": -9608,
           "z": 7919,
           "facing": "S",
           "footprint": [
-            26,
-            25
+            12.2,
+            14.42
           ]
         },
         {
@@ -65,8 +716,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -82,8 +733,8 @@
           "z": 7918,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -93,8 +744,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -110,8 +761,8 @@
           "z": 7915,
           "facing": "S",
           "footprint": [
-            14,
-            14
+            10.38,
+            11.31
           ]
         },
         {
@@ -121,8 +772,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            3.03,
+            0.5
           ]
         }
       ]
@@ -133,13 +784,13 @@
       "parts": [
         {
           "kind": "Hardware store",
-          "model": null,
+          "model": "west_ox_shops_hardware",
           "x": -9392,
           "z": 7917,
           "facing": "S",
           "footprint": [
-            28,
-            24
+            12.2,
+            13.04
           ]
         },
         {
@@ -149,8 +800,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -166,8 +817,8 @@
           "z": 7916,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -177,8 +828,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -194,8 +845,8 @@
           "z": 7913,
           "facing": "S",
           "footprint": [
-            16,
-            20
+            11.14,
+            15.305
           ]
         },
         {
@@ -205,8 +856,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            3.03,
+            0.5
           ]
         }
       ]
@@ -217,13 +868,13 @@
       "parts": [
         {
           "kind": "Diner",
-          "model": null,
+          "model": "west_ox_shops_diner",
           "x": -9217,
           "z": 7915,
           "facing": "S",
           "footprint": [
-            22,
-            18
+            10.26,
+            11.49
           ]
         },
         {
@@ -233,8 +884,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -250,8 +901,8 @@
           "z": 7919,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -261,8 +912,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            3.03,
+            0.5
           ]
         }
       ]
@@ -278,8 +929,8 @@
           "z": 7914,
           "facing": "S",
           "footprint": [
-            20,
-            20
+            11.0,
+            10.5
           ]
         },
         {
@@ -289,8 +940,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -306,8 +957,8 @@
           "z": 7913,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -317,8 +968,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -329,13 +980,13 @@
       "parts": [
         {
           "kind": "Auto repair garage",
-          "model": null,
+          "model": "west_ox_shops_garage",
           "x": -8983,
           "z": 7917,
           "facing": "S",
           "footprint": [
-            26,
-            25
+            12.2,
+            14.42
           ]
         },
         {
@@ -345,8 +996,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            3.03,
+            0.5
           ]
         }
       ]
@@ -362,8 +1013,8 @@
           "z": 7919,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            9.14,
+            15.72
           ]
         },
         {
@@ -373,8 +1024,8 @@
           "z": 7935,
           "facing": "S",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -390,8 +1041,8 @@
           "z": 7981,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -401,8 +1052,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -418,8 +1069,8 @@
           "z": 7982,
           "facing": "N",
           "footprint": [
-            22,
-            20
+            10,
+            10
           ]
         },
         {
@@ -429,8 +1080,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -446,8 +1097,8 @@
           "z": 7985,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -457,8 +1108,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            3.03,
+            0.5
           ]
         }
       ]
@@ -469,13 +1120,13 @@
       "parts": [
         {
           "kind": "Auto repair garage",
-          "model": null,
+          "model": "west_ox_shops_garage",
           "x": -9392,
           "z": 7983,
           "facing": "N",
           "footprint": [
-            26,
-            25
+            12.2,
+            14.42
           ]
         },
         {
@@ -485,8 +1136,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -502,8 +1153,8 @@
           "z": 7984,
           "facing": "N",
           "footprint": [
-            24,
-            20
+            12,
+            10.5
           ]
         },
         {
@@ -513,8 +1164,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -530,8 +1181,8 @@
           "z": 7987,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -541,8 +1192,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            3.03,
+            0.5
           ]
         }
       ]
@@ -553,13 +1204,13 @@
       "parts": [
         {
           "kind": "Hardware store",
-          "model": null,
+          "model": "west_ox_shops_hardware",
           "x": -9200,
           "z": 7985,
           "facing": "N",
           "footprint": [
-            28,
-            24
+            12.2,
+            13.04
           ]
         },
         {
@@ -569,8 +1220,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -586,8 +1237,8 @@
           "z": 7986,
           "facing": "N",
           "footprint": [
-            14,
-            14
+            10.38,
+            11.31
           ]
         },
         {
@@ -597,8 +1248,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -614,8 +1265,8 @@
           "z": 7982,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -625,8 +1276,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            3.03,
+            0.5
           ]
         }
       ]
@@ -637,13 +1288,13 @@
       "parts": [
         {
           "kind": "Diner",
-          "model": null,
+          "model": "west_ox_shops_diner",
           "x": -9008,
           "z": 7987,
           "facing": "N",
           "footprint": [
-            22,
-            18
+            10.26,
+            11.49
           ]
         },
         {
@@ -653,8 +1304,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -670,8 +1321,8 @@
           "z": 7981,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            10.14,
+            14.34
           ]
         },
         {
@@ -681,8 +1332,8 @@
           "z": 7965,
           "facing": "N",
           "footprint": [
-            2,
-            2
+            12.26,
+            2.46
           ]
         }
       ]
@@ -698,8 +1349,8 @@
           "z": 8088,
           "facing": "N",
           "footprint": [
-            24,
-            32
+            17.089443,
+            26.36
           ]
         },
         {
@@ -709,8 +1360,8 @@
           "z": 8126,
           "facing": "N",
           "footprint": [
-            18,
-            18
+            7.0,
+            7.0
           ]
         }
       ]
@@ -726,8 +1377,8 @@
           "z": 7675,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -737,8 +1388,8 @@
           "z": 7675,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            5.0
           ]
         }
       ]
@@ -754,8 +1405,8 @@
           "z": 7700,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -771,8 +1422,8 @@
           "z": 7725,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -782,8 +1433,8 @@
           "z": 7725,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.3,
+            3.0
           ]
         }
       ]
@@ -799,8 +1450,8 @@
           "z": 7675,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -810,8 +1461,8 @@
           "z": 7675,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -827,8 +1478,8 @@
           "z": 7700,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -838,8 +1489,8 @@
           "z": 7700,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -855,8 +1506,8 @@
           "z": 7725,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -872,8 +1523,8 @@
           "z": 7775,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -889,8 +1540,8 @@
           "z": 7800,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -906,8 +1557,8 @@
           "z": 7825,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -923,8 +1574,8 @@
           "z": 7775,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -934,8 +1585,8 @@
           "z": 7775,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -951,8 +1602,8 @@
           "z": 7800,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -962,8 +1613,8 @@
           "z": 7800,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -979,8 +1630,8 @@
           "z": 7825,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -990,8 +1641,8 @@
           "z": 7825,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -1007,8 +1658,8 @@
           "z": 7870,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -1018,8 +1669,8 @@
           "z": 7870,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -1035,8 +1686,8 @@
           "z": 7870,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -1052,8 +1703,8 @@
           "z": 8030,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -1063,8 +1714,8 @@
           "z": 8030,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -1080,8 +1731,8 @@
           "z": 8030,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1097,8 +1748,8 @@
           "z": 8075,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1114,8 +1765,8 @@
           "z": 8100,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -1125,8 +1776,8 @@
           "z": 8100,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -1142,8 +1793,8 @@
           "z": 8125,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1159,8 +1810,8 @@
           "z": 8075,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -1176,8 +1827,8 @@
           "z": 8100,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -1187,8 +1838,8 @@
           "z": 8100,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            2,
+            5.0
           ]
         }
       ]
@@ -1204,8 +1855,8 @@
           "z": 8125,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -1215,8 +1866,8 @@
           "z": 8125,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.3,
+            3.0
           ]
         }
       ]
@@ -1232,8 +1883,8 @@
           "z": 8175,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -1243,8 +1894,8 @@
           "z": 8175,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -1260,8 +1911,8 @@
           "z": 8200,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -1277,8 +1928,8 @@
           "z": 8225,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -1288,8 +1939,8 @@
           "z": 8225,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -1305,8 +1956,8 @@
           "z": 8175,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1322,8 +1973,8 @@
           "z": 8200,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -1339,8 +1990,8 @@
           "z": 8225,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -1350,8 +2001,8 @@
           "z": 8225,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            2,
+            5.0
           ]
         }
       ]
@@ -1367,8 +2018,8 @@
           "z": 8275,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -1384,8 +2035,8 @@
           "z": 8300,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -1395,8 +2046,8 @@
           "z": 8300,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.3,
+            3.0
           ]
         }
       ]
@@ -1412,8 +2063,8 @@
           "z": 8325,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -1429,8 +2080,8 @@
           "z": 8275,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1446,8 +2097,8 @@
           "z": 8300,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1463,8 +2114,8 @@
           "z": 8325,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1480,8 +2131,8 @@
           "z": 7674,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -1491,8 +2142,8 @@
           "z": 7688,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -1508,8 +2159,8 @@
           "z": 7673,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -1525,8 +2176,8 @@
           "z": 7672,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -1542,8 +2193,8 @@
           "z": 7726,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -1559,8 +2210,8 @@
           "z": 7728,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -1576,8 +2227,8 @@
           "z": 7775,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -1587,8 +2238,8 @@
           "z": 7775,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -1604,8 +2255,8 @@
           "z": 7825,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -1615,8 +2266,8 @@
           "z": 7825,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -1632,8 +2283,8 @@
           "z": 7775,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1649,8 +2300,8 @@
           "z": 7800,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1666,8 +2317,8 @@
           "z": 7825,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1683,8 +2334,8 @@
           "z": 7872,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -1700,8 +2351,8 @@
           "z": 7875,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -1717,8 +2368,8 @@
           "z": 7874,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -1734,8 +2385,8 @@
           "z": 8025,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -1751,8 +2402,8 @@
           "z": 8026,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -1762,8 +2413,8 @@
           "z": 8012,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -1779,8 +2430,8 @@
           "z": 8027,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -1796,8 +2447,8 @@
           "z": 8074,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -1813,8 +2464,8 @@
           "z": 8073,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -1830,8 +2481,8 @@
           "z": 8072,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -1841,8 +2492,8 @@
           "z": 8086,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            2
           ]
         }
       ]
@@ -1858,8 +2509,8 @@
           "z": 8126,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -1869,8 +2520,8 @@
           "z": 8112,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            3.0,
+            2
           ]
         }
       ]
@@ -1886,8 +2537,8 @@
           "z": 8128,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -1897,8 +2548,8 @@
           "z": 8114,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -1914,8 +2565,8 @@
           "z": 8175,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -1931,8 +2582,8 @@
           "z": 8225,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -1948,8 +2599,8 @@
           "z": 8175,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -1959,8 +2610,8 @@
           "z": 8175,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -1976,8 +2627,8 @@
           "z": 8200,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -1987,8 +2638,8 @@
           "z": 8200,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -2004,8 +2655,8 @@
           "z": 8225,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -2015,8 +2666,8 @@
           "z": 8225,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -2032,8 +2683,8 @@
           "z": 8272,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -2043,8 +2694,8 @@
           "z": 8286,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            2,
+            0.9
           ]
         }
       ]
@@ -2060,8 +2711,8 @@
           "z": 8275,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2077,8 +2728,8 @@
           "z": 8274,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2094,8 +2745,8 @@
           "z": 8328,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2111,8 +2762,8 @@
           "z": 8326,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2128,8 +2779,8 @@
           "z": 7675,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -2145,8 +2796,8 @@
           "z": 7700,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -2162,8 +2813,8 @@
           "z": 7725,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -2179,8 +2830,8 @@
           "z": 7675,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -2196,8 +2847,8 @@
           "z": 7700,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -2213,8 +2864,8 @@
           "z": 7725,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -2230,8 +2881,8 @@
           "z": 7772,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2247,8 +2898,8 @@
           "z": 7775,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -2258,8 +2909,8 @@
           "z": 7789,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -2275,8 +2926,8 @@
           "z": 7774,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2292,8 +2943,8 @@
           "z": 7828,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2309,8 +2960,8 @@
           "z": 7825,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2326,8 +2977,8 @@
           "z": 7826,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2343,8 +2994,8 @@
           "z": 7875,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -2354,8 +3005,8 @@
           "z": 7889,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            2,
+            0.9
           ]
         }
       ]
@@ -2371,8 +3022,8 @@
           "z": 7874,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -2382,8 +3033,8 @@
           "z": 7888,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            5.0,
+            2
           ]
         }
       ]
@@ -2399,8 +3050,8 @@
           "z": 7873,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2416,8 +3067,8 @@
           "z": 8026,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2433,8 +3084,8 @@
           "z": 8027,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -2444,8 +3095,8 @@
           "z": 8013,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            5.0,
+            2
           ]
         }
       ]
@@ -2461,8 +3112,8 @@
           "z": 8028,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2478,8 +3129,8 @@
           "z": 8075,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -2489,8 +3140,8 @@
           "z": 8075,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -2506,8 +3157,8 @@
           "z": 8100,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -2523,8 +3174,8 @@
           "z": 8125,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -2534,8 +3185,8 @@
           "z": 8125,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -2551,8 +3202,8 @@
           "z": 8075,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -2568,8 +3219,8 @@
           "z": 8100,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -2585,8 +3236,8 @@
           "z": 8125,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -2602,8 +3253,8 @@
           "z": 8172,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -2619,8 +3270,8 @@
           "z": 8175,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2636,8 +3287,8 @@
           "z": 8174,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2653,8 +3304,8 @@
           "z": 8228,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2670,8 +3321,8 @@
           "z": 8225,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2687,8 +3338,8 @@
           "z": 8226,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -2698,8 +3349,8 @@
           "z": 8212,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -2715,8 +3366,8 @@
           "z": 8275,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -2726,8 +3377,8 @@
           "z": 8275,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            5.0
           ]
         }
       ]
@@ -2743,8 +3394,8 @@
           "z": 8300,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -2760,8 +3411,8 @@
           "z": 8325,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -2771,8 +3422,8 @@
           "z": 8325,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.3,
+            3.0
           ]
         }
       ]
@@ -2788,8 +3439,8 @@
           "z": 8275,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -2799,8 +3450,8 @@
           "z": 8275,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -2816,8 +3467,8 @@
           "z": 8300,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -2827,8 +3478,8 @@
           "z": 8300,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -2844,8 +3495,8 @@
           "z": 8325,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -2861,8 +3512,8 @@
           "z": 7672,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -2872,8 +3523,8 @@
           "z": 7686,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            2
           ]
         }
       ]
@@ -2889,8 +3540,8 @@
           "z": 7674,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -2900,8 +3551,8 @@
           "z": 7688,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -2917,8 +3568,8 @@
           "z": 7728,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -2928,8 +3579,8 @@
           "z": 7714,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -2945,8 +3596,8 @@
           "z": 7725,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -2956,8 +3607,8 @@
           "z": 7711,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -2973,8 +3624,8 @@
           "z": 7726,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -2990,8 +3641,8 @@
           "z": 7775,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -3007,8 +3658,8 @@
           "z": 7800,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -3018,8 +3669,8 @@
           "z": 7800,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -3035,8 +3686,8 @@
           "z": 7825,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -3052,8 +3703,8 @@
           "z": 7775,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -3069,8 +3720,8 @@
           "z": 7825,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -3086,8 +3737,8 @@
           "z": 7874,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3103,8 +3754,8 @@
           "z": 7872,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3120,8 +3771,8 @@
           "z": 8027,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3137,8 +3788,8 @@
           "z": 8025,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3154,8 +3805,8 @@
           "z": 8175,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -3165,8 +3816,8 @@
           "z": 8175,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -3182,8 +3833,8 @@
           "z": 8200,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -3199,8 +3850,8 @@
           "z": 8225,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -3216,8 +3867,8 @@
           "z": 8175,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -3233,8 +3884,8 @@
           "z": 8225,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -3250,8 +3901,8 @@
           "z": 8274,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -3261,8 +3912,8 @@
           "z": 8288,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -3278,8 +3929,8 @@
           "z": 8272,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3295,8 +3946,8 @@
           "z": 8326,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3312,8 +3963,8 @@
           "z": 8327,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -3323,8 +3974,8 @@
           "z": 8313,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            5.0,
+            2
           ]
         }
       ]
@@ -3340,8 +3991,8 @@
           "z": 8328,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -3357,8 +4008,8 @@
           "z": 8373,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3374,8 +4025,8 @@
           "z": 8372,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -3391,8 +4042,8 @@
           "z": 8375,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3408,8 +4059,8 @@
           "z": 8427,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -3419,8 +4070,8 @@
           "z": 8413,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -3436,8 +4087,8 @@
           "z": 8425,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3453,8 +4104,8 @@
           "z": 7572,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3470,8 +4121,8 @@
           "z": 7575,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3487,8 +4138,8 @@
           "z": 7574,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -3504,8 +4155,8 @@
           "z": 7628,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -3521,8 +4172,8 @@
           "z": 7625,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3538,8 +4189,8 @@
           "z": 7626,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -3555,8 +4206,8 @@
           "z": 7675,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -3572,8 +4223,8 @@
           "z": 7700,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -3589,8 +4240,8 @@
           "z": 7725,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -3606,8 +4257,8 @@
           "z": 7675,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -3617,8 +4268,8 @@
           "z": 7675,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -3634,8 +4285,8 @@
           "z": 7700,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -3645,8 +4296,8 @@
           "z": 7700,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -3662,8 +4313,8 @@
           "z": 7725,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -3673,8 +4324,8 @@
           "z": 7725,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -3690,8 +4341,8 @@
           "z": 7774,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -3707,8 +4358,8 @@
           "z": 7773,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3724,8 +4375,8 @@
           "z": 7772,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -3735,8 +4386,8 @@
           "z": 7786,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -3752,8 +4403,8 @@
           "z": 7826,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -3763,8 +4414,8 @@
           "z": 7812,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -3780,8 +4431,8 @@
           "z": 7827,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3797,8 +4448,8 @@
           "z": 7828,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -3808,8 +4459,8 @@
           "z": 7814,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -3825,8 +4476,8 @@
           "z": 7873,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3842,8 +4493,8 @@
           "z": 7872,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -3853,8 +4504,8 @@
           "z": 7886,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -3870,8 +4521,8 @@
           "z": 7875,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -3887,8 +4538,8 @@
           "z": 8028,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -3898,8 +4549,8 @@
           "z": 8014,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -3915,8 +4566,8 @@
           "z": 8025,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -3926,8 +4577,8 @@
           "z": 8011,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -3943,8 +4594,8 @@
           "z": 8026,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -3960,8 +4611,8 @@
           "z": 8075,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -3977,8 +4628,8 @@
           "z": 8100,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -3988,8 +4639,8 @@
           "z": 8100,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -4005,8 +4656,8 @@
           "z": 8125,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -4022,8 +4673,8 @@
           "z": 8075,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4039,8 +4690,8 @@
           "z": 8100,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4056,8 +4707,8 @@
           "z": 8125,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -4073,8 +4724,8 @@
           "z": 8174,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4090,8 +4741,8 @@
           "z": 8173,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -4101,8 +4752,8 @@
           "z": 8187,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -4118,8 +4769,8 @@
           "z": 8172,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4135,8 +4786,8 @@
           "z": 8226,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4152,8 +4803,8 @@
           "z": 8227,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -4163,8 +4814,8 @@
           "z": 8213,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            2,
+            0.9
           ]
         }
       ]
@@ -4180,8 +4831,8 @@
           "z": 8228,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4197,8 +4848,8 @@
           "z": 8275,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4214,8 +4865,8 @@
           "z": 8300,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -4231,8 +4882,8 @@
           "z": 8325,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -4248,8 +4899,8 @@
           "z": 8275,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4265,8 +4916,8 @@
           "z": 8300,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4282,8 +4933,8 @@
           "z": 8325,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4299,8 +4950,8 @@
           "z": 8372,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4316,8 +4967,8 @@
           "z": 8375,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -4327,8 +4978,8 @@
           "z": 8389,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -4344,8 +4995,8 @@
           "z": 8374,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -4361,8 +5012,8 @@
           "z": 8428,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -4378,8 +5029,8 @@
           "z": 8425,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4395,8 +5046,8 @@
           "z": 8426,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4412,8 +5063,8 @@
           "z": 7575,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -4423,8 +5074,8 @@
           "z": 7575,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -4440,8 +5091,8 @@
           "z": 7625,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -4451,8 +5102,8 @@
           "z": 7625,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -4468,8 +5119,8 @@
           "z": 7575,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4485,8 +5136,8 @@
           "z": 7600,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4502,8 +5153,8 @@
           "z": 7625,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -4519,8 +5170,8 @@
           "z": 7674,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -4536,8 +5187,8 @@
           "z": 7673,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -4553,8 +5204,8 @@
           "z": 7672,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4570,8 +5221,8 @@
           "z": 7726,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4587,8 +5238,8 @@
           "z": 7728,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4604,8 +5255,8 @@
           "z": 7775,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -4615,8 +5266,8 @@
           "z": 7775,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            5.0
           ]
         }
       ]
@@ -4632,8 +5283,8 @@
           "z": 7825,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -4643,8 +5294,8 @@
           "z": 7825,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -4660,8 +5311,8 @@
           "z": 7775,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -4671,8 +5322,8 @@
           "z": 7775,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -4688,8 +5339,8 @@
           "z": 7800,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4705,8 +5356,8 @@
           "z": 7825,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4722,8 +5373,8 @@
           "z": 7872,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4739,8 +5390,8 @@
           "z": 7875,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4756,8 +5407,8 @@
           "z": 7874,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -4773,8 +5424,8 @@
           "z": 8025,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4790,8 +5441,8 @@
           "z": 8026,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -4801,8 +5452,8 @@
           "z": 8012,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            5.0,
+            2
           ]
         }
       ]
@@ -4818,8 +5469,8 @@
           "z": 8027,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -4835,8 +5486,8 @@
           "z": 8074,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -4852,8 +5503,8 @@
           "z": 8073,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -4869,8 +5520,8 @@
           "z": 8072,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -4880,8 +5531,8 @@
           "z": 8086,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -4897,8 +5548,8 @@
           "z": 8126,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -4908,8 +5559,8 @@
           "z": 8112,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -4925,8 +5576,8 @@
           "z": 8128,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -4936,8 +5587,8 @@
           "z": 8114,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -4953,8 +5604,8 @@
           "z": 8175,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4970,8 +5621,8 @@
           "z": 8225,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -4987,8 +5638,8 @@
           "z": 8175,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -4998,8 +5649,8 @@
           "z": 8175,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            2,
+            5.0
           ]
         }
       ]
@@ -5015,8 +5666,8 @@
           "z": 8200,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -5026,8 +5677,8 @@
           "z": 8200,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.3,
+            3.0
           ]
         }
       ]
@@ -5043,8 +5694,8 @@
           "z": 8225,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -5054,8 +5705,8 @@
           "z": 8225,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.3,
+            3.0
           ]
         }
       ]
@@ -5071,8 +5722,8 @@
           "z": 8272,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -5082,8 +5733,8 @@
           "z": 8286,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            2
           ]
         }
       ]
@@ -5099,8 +5750,8 @@
           "z": 8275,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -5116,8 +5767,8 @@
           "z": 8274,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -5127,8 +5778,8 @@
           "z": 8288,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -5144,8 +5795,8 @@
           "z": 8328,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -5155,8 +5806,8 @@
           "z": 8314,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -5172,8 +5823,8 @@
           "z": 8326,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -5189,8 +5840,8 @@
           "z": 8375,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -5206,8 +5857,8 @@
           "z": 8425,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -5223,8 +5874,8 @@
           "z": 8375,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -5240,8 +5891,8 @@
           "z": 8400,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -5257,8 +5908,8 @@
           "z": 8425,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -5274,8 +5925,8 @@
           "z": 7574,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -5285,8 +5936,8 @@
           "z": 7588,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -5302,8 +5953,8 @@
           "z": 7573,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -5319,8 +5970,8 @@
           "z": 7572,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -5336,8 +5987,8 @@
           "z": 7626,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -5353,8 +6004,8 @@
           "z": 7627,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -5364,8 +6015,8 @@
           "z": 7613,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            3.0,
+            2
           ]
         }
       ]
@@ -5381,8 +6032,8 @@
           "z": 7628,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5398,8 +6049,8 @@
           "z": 7675,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -5409,8 +6060,8 @@
           "z": 7675,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -5426,8 +6077,8 @@
           "z": 7700,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -5443,8 +6094,8 @@
           "z": 7725,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -5460,8 +6111,8 @@
           "z": 7675,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -5477,8 +6128,8 @@
           "z": 7700,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -5494,8 +6145,8 @@
           "z": 7725,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -5511,8 +6162,8 @@
           "z": 7772,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5528,8 +6179,8 @@
           "z": 7775,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -5539,8 +6190,8 @@
           "z": 7789,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -5556,8 +6207,8 @@
           "z": 7774,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5573,8 +6224,8 @@
           "z": 7828,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5590,8 +6241,8 @@
           "z": 7825,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5607,8 +6258,8 @@
           "z": 7826,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -5618,8 +6269,8 @@
           "z": 7812,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -5635,8 +6286,8 @@
           "z": 7875,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -5646,8 +6297,8 @@
           "z": 7889,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            2
           ]
         }
       ]
@@ -5663,8 +6314,8 @@
           "z": 7874,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5680,8 +6331,8 @@
           "z": 7873,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5697,8 +6348,8 @@
           "z": 8026,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5714,8 +6365,8 @@
           "z": 8027,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5731,8 +6382,8 @@
           "z": 8028,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5748,8 +6399,8 @@
           "z": 8075,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -5759,8 +6410,8 @@
           "z": 8075,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            5.0
           ]
         }
       ]
@@ -5776,8 +6427,8 @@
           "z": 8100,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -5793,8 +6444,8 @@
           "z": 8125,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -5804,8 +6455,8 @@
           "z": 8125,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -5821,8 +6472,8 @@
           "z": 8075,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -5832,8 +6483,8 @@
           "z": 8075,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -5849,8 +6500,8 @@
           "z": 8100,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -5866,8 +6517,8 @@
           "z": 8125,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -5883,8 +6534,8 @@
           "z": 8172,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5900,8 +6551,8 @@
           "z": 8175,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5917,8 +6568,8 @@
           "z": 8174,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -5934,8 +6585,8 @@
           "z": 8228,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -5951,8 +6602,8 @@
           "z": 8225,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -5968,8 +6619,8 @@
           "z": 8226,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -5985,8 +6636,8 @@
           "z": 8275,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6002,8 +6653,8 @@
           "z": 8300,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6019,8 +6670,8 @@
           "z": 8325,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -6036,8 +6687,8 @@
           "z": 8275,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -6047,8 +6698,8 @@
           "z": 8275,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -6064,8 +6715,8 @@
           "z": 8300,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -6075,8 +6726,8 @@
           "z": 8300,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -6092,8 +6743,8 @@
           "z": 8325,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -6103,8 +6754,8 @@
           "z": 8325,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -6120,8 +6771,8 @@
           "z": 7575,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6137,8 +6788,8 @@
           "z": 7600,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -6148,8 +6799,8 @@
           "z": 7600,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            7.5,
+            4.2
           ]
         }
       ]
@@ -6165,8 +6816,8 @@
           "z": 7625,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6182,8 +6833,8 @@
           "z": 7575,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6199,8 +6850,8 @@
           "z": 7625,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -6216,8 +6867,8 @@
           "z": 7672,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -6227,8 +6878,8 @@
           "z": 7686,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            3.0,
+            0.3
           ]
         }
       ]
@@ -6244,8 +6895,8 @@
           "z": 7674,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -6255,8 +6906,8 @@
           "z": 7688,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -6272,8 +6923,8 @@
           "z": 7728,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -6283,8 +6934,8 @@
           "z": 7714,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            4.2,
+            7.5
           ]
         }
       ]
@@ -6300,8 +6951,8 @@
           "z": 7725,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         },
         {
@@ -6311,8 +6962,8 @@
           "z": 7711,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            5.0,
+            2
           ]
         }
       ]
@@ -6328,8 +6979,8 @@
           "z": 7726,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -6345,8 +6996,8 @@
           "z": 7775,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6362,8 +7013,8 @@
           "z": 7800,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -6373,8 +7024,8 @@
           "z": 7800,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            5.0
           ]
         }
       ]
@@ -6390,8 +7041,8 @@
           "z": 7825,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -6407,8 +7058,8 @@
           "z": 7775,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6424,8 +7075,8 @@
           "z": 7825,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6441,8 +7092,8 @@
           "z": 7874,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -6452,8 +7103,8 @@
           "z": 7888,
           "facing": "N",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -6469,8 +7120,8 @@
           "z": 7872,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -6486,8 +7137,8 @@
           "z": 8027,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -6497,8 +7148,8 @@
           "z": 8013,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -6514,8 +7165,8 @@
           "z": 8025,
           "facing": "S",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -6531,8 +7182,8 @@
           "z": 8072,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -6548,8 +7199,8 @@
           "z": 8074,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -6565,8 +7216,8 @@
           "z": 8128,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -6582,8 +7233,8 @@
           "z": 8125,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -6599,8 +7250,8 @@
           "z": 8126,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         },
         {
@@ -6610,8 +7261,8 @@
           "z": 8112,
           "facing": "S",
           "footprint": [
-            8,
-            6
+            0.7,
+            0.7
           ]
         }
       ]
@@ -6627,8 +7278,8 @@
           "z": 8175,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -6638,8 +7289,8 @@
           "z": 8175,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            2,
+            3.0
           ]
         }
       ]
@@ -6655,8 +7306,8 @@
           "z": 8200,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6672,8 +7323,8 @@
           "z": 8225,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -6683,8 +7334,8 @@
           "z": 8225,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -6700,8 +7351,8 @@
           "z": 8175,
           "facing": "E",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6717,8 +7368,8 @@
           "z": 8225,
           "facing": "E",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -6734,8 +7385,8 @@
           "z": 8274,
           "facing": "N",
           "footprint": [
-            14,
-            16
+            11.18,
+            12.75
           ]
         }
       ]
@@ -6751,8 +7402,8 @@
           "z": 8272,
           "facing": "N",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -6768,8 +7419,8 @@
           "z": 8326,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -6785,8 +7436,8 @@
           "z": 8327,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -6802,8 +7453,8 @@
           "z": 8328,
           "facing": "S",
           "footprint": [
-            10,
-            16
+            5.2,
+            13.5
           ]
         }
       ]
@@ -6819,8 +7470,8 @@
           "z": 7710,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6836,8 +7487,8 @@
           "z": 7740,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         },
         {
@@ -6847,8 +7498,8 @@
           "z": 7740,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.7,
+            0.7
           ]
         }
       ]
@@ -6864,8 +7515,8 @@
           "z": 7770,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6881,8 +7532,8 @@
           "z": 7800,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -6898,8 +7549,8 @@
           "z": 7830,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         },
         {
@@ -6909,8 +7560,8 @@
           "z": 7830,
           "facing": "W",
           "footprint": [
-            6,
-            8
+            0.9,
+            2
           ]
         }
       ]
@@ -6926,8 +7577,8 @@
           "z": 7875,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6943,8 +7594,8 @@
           "z": 8020,
           "facing": "W",
           "footprint": [
-            16,
-            14
+            12.75,
+            11.18
           ]
         }
       ]
@@ -6960,8 +7611,8 @@
           "z": 8130,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6977,8 +7628,8 @@
           "z": 8180,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -6994,8 +7645,8 @@
           "z": 8210,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -7011,8 +7662,8 @@
           "z": 8260,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -7028,8 +7679,8 @@
           "z": 8290,
           "facing": "W",
           "footprint": [
-            16,
-            10
+            13.5,
+            5.2
           ]
         }
       ]
@@ -7045,327 +7696,327 @@
           "z": 7635,
           "facing": "S",
           "footprint": [
-            2,
+            3.28,
+            0.36
+          ]
+        },
+        {
+          "kind": "Double-wide",
+          "model": "west_ox_doublewide",
+          "x": -9500,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            17.5,
+            8.4
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9500,
+          "z": 7536,
+          "facing": "S",
+          "footprint": [
+            3.0,
+            2
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9473,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9446,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9419,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9419,
+          "z": 7536,
+          "facing": "S",
+          "footprint": [
+            3.0,
+            2
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9392,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Double-wide",
+          "model": "west_ox_doublewide",
+          "x": -9365,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            17.5,
+            8.4
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9338,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9338,
+          "z": 7536,
+          "facing": "S",
+          "footprint": [
+            3.0,
+            2
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9311,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9284,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9500,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9473,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9473,
+          "z": 7583,
+          "facing": "S",
+          "footprint": [
+            3.0,
+            2
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9446,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9419,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Double-wide",
+          "model": "west_ox_doublewide",
+          "x": -9392,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            17.5,
+            8.4
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9392,
+          "z": 7583,
+          "facing": "S",
+          "footprint": [
+            3.0,
+            2
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9365,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9338,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9311,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9311,
+          "z": 7583,
+          "facing": "S",
+          "footprint": [
+            3.0,
+            2
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9284,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9500,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9473,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9446,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8.33,
+            14.38
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9446,
+          "z": 7630,
+          "facing": "S",
+          "footprint": [
+            3.0,
             2
           ]
         },
         {
           "kind": "Double-wide",
           "model": "west_ox_doublewide",
-          "x": -9500,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            12,
-            22
-          ]
-        },
-        {
-          "kind": "Yard junk",
-          "model": "west_ox_yard_junk",
-          "x": -9500,
-          "z": 7536,
-          "facing": "S",
-          "footprint": [
-            6,
-            5
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9473,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9446,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9419,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Yard junk",
-          "model": "west_ox_yard_junk",
-          "x": -9419,
-          "z": 7536,
-          "facing": "S",
-          "footprint": [
-            6,
-            5
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9392,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Double-wide",
-          "model": "west_ox_doublewide",
-          "x": -9365,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            12,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9338,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Yard junk",
-          "model": "west_ox_yard_junk",
-          "x": -9338,
-          "z": 7536,
-          "facing": "S",
-          "footprint": [
-            6,
-            5
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9311,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9284,
-          "z": 7520,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9500,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9473,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Yard junk",
-          "model": "west_ox_yard_junk",
-          "x": -9473,
-          "z": 7583,
-          "facing": "S",
-          "footprint": [
-            6,
-            5
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9446,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9419,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Double-wide",
-          "model": "west_ox_doublewide",
-          "x": -9392,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            12,
-            22
-          ]
-        },
-        {
-          "kind": "Yard junk",
-          "model": "west_ox_yard_junk",
-          "x": -9392,
-          "z": 7583,
-          "facing": "S",
-          "footprint": [
-            6,
-            5
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9365,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9338,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9311,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Yard junk",
-          "model": "west_ox_yard_junk",
-          "x": -9311,
-          "z": 7583,
-          "facing": "S",
-          "footprint": [
-            6,
-            5
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9284,
-          "z": 7567,
-          "facing": "W",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9500,
-          "z": 7614,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9473,
-          "z": 7614,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Single-wide",
-          "model": "west_ox_homes_trailer",
-          "x": -9446,
-          "z": 7614,
-          "facing": "E",
-          "footprint": [
-            8,
-            22
-          ]
-        },
-        {
-          "kind": "Yard junk",
-          "model": "west_ox_yard_junk",
-          "x": -9446,
-          "z": 7630,
-          "facing": "S",
-          "footprint": [
-            6,
-            5
-          ]
-        },
-        {
-          "kind": "Double-wide",
-          "model": "west_ox_doublewide",
           "x": -9419,
           "z": 7614,
           "facing": "E",
           "footprint": [
-            12,
-            22
+            17.5,
+            8.4
           ]
         },
         {
@@ -7375,8 +8026,8 @@
           "z": 7614,
           "facing": "E",
           "footprint": [
-            8,
-            22
+            8.33,
+            14.38
           ]
         },
         {
@@ -7386,8 +8037,8 @@
           "z": 7614,
           "facing": "E",
           "footprint": [
-            8,
-            22
+            8.33,
+            14.38
           ]
         },
         {
@@ -7397,8 +8048,8 @@
           "z": 7630,
           "facing": "S",
           "footprint": [
-            6,
-            5
+            3.0,
+            2
           ]
         },
         {
@@ -7408,8 +8059,8 @@
           "z": 7614,
           "facing": "E",
           "footprint": [
-            8,
-            22
+            8.33,
+            14.38
           ]
         },
         {
@@ -7419,8 +8070,8 @@
           "z": 7614,
           "facing": "E",
           "footprint": [
-            8,
-            22
+            8.33,
+            14.38
           ]
         },
         {
@@ -7430,8 +8081,8 @@
           "z": 7614,
           "facing": "E",
           "footprint": [
-            12,
-            22
+            17.5,
+            8.4
           ]
         },
         {
@@ -7441,8 +8092,8 @@
           "z": 7630,
           "facing": "S",
           "footprint": [
-            6,
-            5
+            3.0,
+            2
           ]
         },
         {
@@ -7452,8 +8103,8 @@
           "z": 7530,
           "facing": "S",
           "footprint": [
-            20,
-            8
+            14.38,
+            8.33
           ]
         },
         {
@@ -7463,8 +8114,8 @@
           "z": 7555,
           "facing": "S",
           "footprint": [
-            20,
-            8
+            14.38,
+            8.33
           ]
         },
         {
@@ -7474,8 +8125,8 @@
           "z": 7580,
           "facing": "S",
           "footprint": [
-            20,
-            8
+            14.38,
+            8.33
           ]
         },
         {
@@ -7485,8 +8136,8 @@
           "z": 7605,
           "facing": "S",
           "footprint": [
-            20,
-            8
+            14.38,
+            8.33
           ]
         },
         {
@@ -7496,8 +8147,8 @@
           "z": 7630,
           "facing": "S",
           "footprint": [
-            20,
-            8
+            14.38,
+            8.33
           ]
         }
       ]
@@ -7513,8 +8164,8 @@
           "z": 9415,
           "facing": "S",
           "footprint": [
-            16,
-            18
+            8,
+            12
           ]
         },
         {
@@ -7524,8 +8175,8 @@
           "z": 9415,
           "facing": "S",
           "footprint": [
-            5,
-            4
+            2.8,
+            1.1
           ]
         }
       ]
@@ -7541,8 +8192,8 @@
           "z": 9418,
           "facing": "S",
           "footprint": [
-            16,
-            18
+            8,
+            12
           ]
         },
         {
@@ -7552,8 +8203,8 @@
           "z": 9418,
           "facing": "S",
           "footprint": [
-            5,
-            4
+            0.8,
+            0.8
           ]
         }
       ]
@@ -7569,8 +8220,8 @@
           "z": 9410,
           "facing": "S",
           "footprint": [
-            16,
-            18
+            8,
+            12
           ]
         },
         {
@@ -7580,8 +8231,8 @@
           "z": 9410,
           "facing": "S",
           "footprint": [
-            5,
-            4
+            2.8,
+            1.1
           ]
         }
       ]
@@ -7597,8 +8248,8 @@
           "z": 9417,
           "facing": "S",
           "footprint": [
-            16,
-            18
+            8,
+            12
           ]
         },
         {
@@ -7608,8 +8259,8 @@
           "z": 9417,
           "facing": "S",
           "footprint": [
-            5,
-            4
+            0.8,
+            0.8
           ]
         }
       ]
@@ -7625,8 +8276,8 @@
           "z": 9466,
           "facing": "N",
           "footprint": [
-            16,
-            18
+            8,
+            12
           ]
         },
         {
@@ -7636,8 +8287,8 @@
           "z": 9466,
           "facing": "N",
           "footprint": [
-            5,
-            4
+            2.8,
+            1.1
           ]
         }
       ]
@@ -7653,8 +8304,8 @@
           "z": 9470,
           "facing": "N",
           "footprint": [
-            16,
-            18
+            8,
+            12
           ]
         },
         {
@@ -7664,8 +8315,8 @@
           "z": 9470,
           "facing": "N",
           "footprint": [
-            5,
-            4
+            0.8,
+            0.8
           ]
         }
       ]
@@ -7681,8 +8332,8 @@
           "z": 9465,
           "facing": "N",
           "footprint": [
-            16,
-            18
+            8,
+            12
           ]
         },
         {
@@ -7692,8 +8343,8 @@
           "z": 9465,
           "facing": "N",
           "footprint": [
-            5,
-            4
+            2.8,
+            1.1
           ]
         }
       ]
@@ -7709,8 +8360,8 @@
           "z": 9504,
           "facing": "E",
           "footprint": [
-            7,
-            9
+            3.8,
+            3.0
           ]
         }
       ]
@@ -7726,8 +8377,8 @@
           "z": 6315,
           "facing": "S",
           "footprint": [
-            17,
-            16
+            8.64,
+            14.15
           ]
         },
         {
@@ -7737,8 +8388,8 @@
           "z": 6315,
           "facing": "S",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -7748,8 +8399,8 @@
           "z": 6315,
           "facing": "S",
           "footprint": [
-            10,
-            12
+            6.64,
+            9.4
           ]
         }
       ]
@@ -7765,8 +8416,8 @@
           "z": 6322,
           "facing": "S",
           "footprint": [
-            17,
-            16
+            12.64,
+            12.15
           ]
         },
         {
@@ -7776,8 +8427,8 @@
           "z": 6322,
           "facing": "S",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -7787,8 +8438,8 @@
           "z": 6322,
           "facing": "S",
           "footprint": [
-            10,
-            12
+            4.64,
+            10.6
           ]
         }
       ]
@@ -7804,8 +8455,8 @@
           "z": 6400,
           "facing": "N",
           "footprint": [
-            17,
-            16
+            8.64,
+            14.15
           ]
         },
         {
@@ -7815,8 +8466,8 @@
           "z": 6400,
           "facing": "N",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -7826,8 +8477,8 @@
           "z": 6400,
           "facing": "N",
           "footprint": [
-            10,
-            12
+            6.64,
+            9.4
           ]
         }
       ]
@@ -7843,8 +8494,8 @@
           "z": 6530,
           "facing": "W",
           "footprint": [
-            16,
-            17
+            14.15,
+            8.64
           ]
         },
         {
@@ -7854,8 +8505,8 @@
           "z": 6557,
           "facing": "W",
           "footprint": [
-            26,
-            18
+            24.6,
+            14.64
           ]
         },
         {
@@ -7865,8 +8516,8 @@
           "z": 6511,
           "facing": "W",
           "footprint": [
-            12,
-            10
+            10.6,
+            4.64
           ]
         }
       ]
@@ -7882,8 +8533,8 @@
           "z": 6710,
           "facing": "S",
           "footprint": [
-            17,
-            16
+            12.64,
+            12.15
           ]
         },
         {
@@ -7893,8 +8544,8 @@
           "z": 6710,
           "facing": "S",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -7904,8 +8555,8 @@
           "z": 6710,
           "facing": "S",
           "footprint": [
-            10,
-            12
+            6.64,
+            9.4
           ]
         }
       ]
@@ -7921,8 +8572,8 @@
           "z": 6800,
           "facing": "N",
           "footprint": [
-            17,
-            16
+            8.64,
+            14.15
           ]
         },
         {
@@ -7932,8 +8583,8 @@
           "z": 6800,
           "facing": "N",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -7943,8 +8594,8 @@
           "z": 6800,
           "facing": "N",
           "footprint": [
-            10,
-            12
+            4.64,
+            10.6
           ]
         }
       ]
@@ -7960,8 +8611,8 @@
           "z": 6714,
           "facing": "S",
           "footprint": [
-            17,
-            16
+            8.64,
+            14.15
           ]
         },
         {
@@ -7971,8 +8622,8 @@
           "z": 6714,
           "facing": "S",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -7982,8 +8633,8 @@
           "z": 6714,
           "facing": "S",
           "footprint": [
-            10,
-            12
+            6.64,
+            9.4
           ]
         }
       ]
@@ -7999,8 +8650,8 @@
           "z": 6802,
           "facing": "N",
           "footprint": [
-            17,
-            16
+            12.64,
+            12.15
           ]
         },
         {
@@ -8010,8 +8661,8 @@
           "z": 6802,
           "facing": "N",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -8021,8 +8672,8 @@
           "z": 6802,
           "facing": "N",
           "footprint": [
-            10,
-            12
+            4.64,
+            10.6
           ]
         }
       ]
@@ -8038,8 +8689,8 @@
           "z": 6920,
           "facing": "W",
           "footprint": [
-            16,
-            17
+            14.15,
+            8.64
           ]
         },
         {
@@ -8049,8 +8700,8 @@
           "z": 6947,
           "facing": "W",
           "footprint": [
-            26,
-            18
+            24.6,
+            14.64
           ]
         },
         {
@@ -8060,8 +8711,8 @@
           "z": 6901,
           "facing": "W",
           "footprint": [
-            12,
-            10
+            9.4,
+            6.64
           ]
         }
       ]
@@ -8077,8 +8728,8 @@
           "z": 7010,
           "facing": "W",
           "footprint": [
-            16,
-            17
+            14.15,
+            8.64
           ]
         },
         {
@@ -8088,8 +8739,8 @@
           "z": 7037,
           "facing": "W",
           "footprint": [
-            26,
-            18
+            24.6,
+            14.64
           ]
         },
         {
@@ -8099,8 +8750,8 @@
           "z": 6991,
           "facing": "W",
           "footprint": [
-            12,
-            10
+            10.6,
+            4.64
           ]
         }
       ]
@@ -8116,8 +8767,8 @@
           "z": 8760,
           "facing": "W",
           "footprint": [
-            16,
-            17
+            12.15,
+            12.64
           ]
         },
         {
@@ -8127,8 +8778,8 @@
           "z": 8787,
           "facing": "W",
           "footprint": [
-            26,
-            18
+            24.6,
+            14.64
           ]
         },
         {
@@ -8138,8 +8789,8 @@
           "z": 8741,
           "facing": "W",
           "footprint": [
-            12,
-            10
+            9.4,
+            6.64
           ]
         }
       ]
@@ -8155,8 +8806,8 @@
           "z": 9020,
           "facing": "N",
           "footprint": [
-            17,
-            16
+            8.64,
+            14.15
           ]
         },
         {
@@ -8166,8 +8817,8 @@
           "z": 9020,
           "facing": "N",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -8177,8 +8828,8 @@
           "z": 9020,
           "facing": "N",
           "footprint": [
-            10,
-            12
+            4.64,
+            10.6
           ]
         }
       ]
@@ -8194,8 +8845,8 @@
           "z": 9090,
           "facing": "S",
           "footprint": [
-            17,
-            16
+            8.64,
+            14.15
           ]
         },
         {
@@ -8205,8 +8856,8 @@
           "z": 9090,
           "facing": "S",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -8216,8 +8867,8 @@
           "z": 9090,
           "facing": "S",
           "footprint": [
-            10,
-            12
+            6.64,
+            9.4
           ]
         }
       ]
@@ -8233,8 +8884,8 @@
           "z": 9200,
           "facing": "N",
           "footprint": [
-            17,
-            16
+            12.64,
+            12.15
           ]
         },
         {
@@ -8244,8 +8895,8 @@
           "z": 9200,
           "facing": "N",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -8255,8 +8906,8 @@
           "z": 9200,
           "facing": "N",
           "footprint": [
-            10,
-            12
+            4.64,
+            10.6
           ]
         }
       ]
@@ -8272,8 +8923,8 @@
           "z": 9440,
           "facing": "W",
           "footprint": [
-            16,
-            17
+            14.15,
+            8.64
           ]
         },
         {
@@ -8283,8 +8934,8 @@
           "z": 9467,
           "facing": "W",
           "footprint": [
-            26,
-            18
+            24.6,
+            14.64
           ]
         },
         {
@@ -8294,8 +8945,8 @@
           "z": 9421,
           "facing": "W",
           "footprint": [
-            12,
-            10
+            9.4,
+            6.64
           ]
         }
       ]
@@ -8311,8 +8962,8 @@
           "z": 9490,
           "facing": "S",
           "footprint": [
-            17,
-            16
+            8.64,
+            14.15
           ]
         },
         {
@@ -8322,8 +8973,8 @@
           "z": 9490,
           "facing": "S",
           "footprint": [
-            18,
-            26
+            14.64,
+            24.6
           ]
         },
         {
@@ -8333,8 +8984,8 @@
           "z": 9490,
           "facing": "S",
           "footprint": [
-            10,
-            12
+            4.64,
+            10.6
           ]
         }
       ]
@@ -8350,8 +9001,8 @@
           "z": 9330,
           "facing": "W",
           "footprint": [
-            16,
-            17
+            12.15,
+            12.64
           ]
         },
         {
@@ -8361,8 +9012,8 @@
           "z": 9357,
           "facing": "W",
           "footprint": [
-            26,
-            18
+            24.6,
+            14.64
           ]
         },
         {
@@ -8372,8 +9023,8 @@
           "z": 9311,
           "facing": "W",
           "footprint": [
-            12,
-            10
+            9.4,
+            6.64
           ]
         }
       ]
@@ -8389,8 +9040,8 @@
           "z": 9630,
           "facing": "W",
           "footprint": [
-            16,
-            17
+            14.15,
+            8.64
           ]
         },
         {
@@ -8400,8 +9051,8 @@
           "z": 9657,
           "facing": "W",
           "footprint": [
-            26,
-            18
+            24.6,
+            14.64
           ]
         },
         {
@@ -8411,8 +9062,8 @@
           "z": 9611,
           "facing": "W",
           "footprint": [
-            12,
-            10
+            10.6,
+            4.64
           ]
         }
       ]
@@ -8428,8 +9079,8 @@
           "z": 7950,
           "facing": "E",
           "footprint": [
-            6,
-            32
+            2.8,
+            8
           ]
         },
         {
@@ -8439,8 +9090,8 @@
           "z": 7710,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8450,8 +9101,8 @@
           "z": 7755,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8461,8 +9112,8 @@
           "z": 7800,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8472,8 +9123,8 @@
           "z": 7845,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8483,8 +9134,8 @@
           "z": 7890,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8494,8 +9145,8 @@
           "z": 7710,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8505,8 +9156,8 @@
           "z": 7755,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8516,8 +9167,8 @@
           "z": 7800,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8527,8 +9178,8 @@
           "z": 7845,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
@@ -8538,19 +9189,19 @@
           "z": 7890,
           "facing": "S",
           "footprint": [
-            68,
-            25
+            14,
+            9.0
           ]
         },
         {
           "kind": "Guardhouse",
           "model": "fob_toadhop_gatehouse",
           "x": -9705,
-          "z": 7918,
+          "z": 7947.5,
           "facing": "E",
           "footprint": [
-            16,
-            18
+            6,
+            29
           ]
         },
         {
@@ -8560,8 +9211,8 @@
           "z": 7980,
           "facing": "E",
           "footprint": [
-            3,
-            18
+            0.6,
+            3.0
           ]
         },
         {
@@ -8571,8 +9222,8 @@
           "z": 7840,
           "facing": "E",
           "footprint": [
-            40,
-            65
+            10,
+            12
           ]
         },
         {
@@ -8582,8 +9233,8 @@
           "z": 7760,
           "facing": "S",
           "footprint": [
-            28,
-            24
+            6,
+            4.5
           ]
         },
         {
@@ -8593,8 +9244,8 @@
           "z": 7700,
           "facing": "E",
           "footprint": [
-            14,
-            14
+            3.0,
+            3.0
           ]
         },
         {
@@ -8604,8 +9255,8 @@
           "z": 7920,
           "facing": "S",
           "footprint": [
-            4,
-            4
+            1.2,
+            2
           ]
         },
         {
@@ -8615,8 +9266,8 @@
           "z": 7705,
           "facing": "W",
           "footprint": [
-            24,
-            36
+            4.6,
+            6
           ]
         },
         {
@@ -8626,8 +9277,8 @@
           "z": 8060,
           "facing": "E",
           "footprint": [
-            49,
-            130
+            10,
+            12
           ]
         },
         {
@@ -8637,19 +9288,19 @@
           "z": 8185,
           "facing": "N",
           "footprint": [
-            130,
-            42
+            12,
+            10
           ]
         },
         {
           "kind": "Truck parking",
-          "model": null,
+          "model": "west_ox_shops_parking",
           "x": -9850,
           "z": 8050,
           "facing": "W",
           "footprint": [
-            60,
-            90
+            22,
+            16
           ]
         },
         {
@@ -8659,8 +9310,8 @@
           "z": 8000,
           "facing": "W",
           "footprint": [
-            20,
-            24
+            5.0,
+            6
           ]
         },
         {
@@ -8670,8 +9321,8 @@
           "z": 8010,
           "facing": "S",
           "footprint": [
-            22,
-            18
+            4,
+            2
           ]
         },
         {
@@ -8681,8 +9332,8 @@
           "z": 8150,
           "facing": "N",
           "footprint": [
-            82,
-            82
+            16,
+            16
           ]
         },
         {
@@ -8692,8 +9343,8 @@
           "z": 8110,
           "facing": "E",
           "footprint": [
-            6,
-            6
+            1.6,
+            1.6
           ]
         },
         {
@@ -8703,8 +9354,8 @@
           "z": 7925,
           "facing": "W",
           "footprint": [
-            6,
-            6
+            1.6,
+            1.6
           ]
         },
         {
@@ -8714,8 +9365,8 @@
           "z": 7660,
           "facing": "E",
           "footprint": [
-            16,
-            16
+            3.5,
+            3.5
           ]
         },
         {
@@ -8725,8 +9376,8 @@
           "z": 8240,
           "facing": "E",
           "footprint": [
-            16,
-            16
+            3.5,
+            3.5
           ]
         },
         {
@@ -8736,8 +9387,8 @@
           "z": 7660,
           "facing": "E",
           "footprint": [
-            16,
-            16
+            3.5,
+            3.5
           ]
         },
         {
@@ -8747,8 +9398,8 @@
           "z": 8240,
           "facing": "E",
           "footprint": [
-            16,
-            16
+            3.5,
+            3.5
           ]
         },
         {
@@ -8758,9 +9409,10 @@
           "z": 7660,
           "facing": "N",
           "footprint": [
-            294,
-            4
-          ]
+            304,
+            1.2
+          ],
+          "count": 76
         },
         {
           "kind": "Hesco run",
@@ -8769,9 +9421,10 @@
           "z": 8240,
           "facing": "S",
           "footprint": [
-            294,
-            4
-          ]
+            304,
+            1.2
+          ],
+          "count": 76
         },
         {
           "kind": "Hesco run",
@@ -8780,31 +9433,34 @@
           "z": 7950,
           "facing": "W",
           "footprint": [
-            4,
-            564
-          ]
+            1.2,
+            576
+          ],
+          "count": 144
         },
         {
           "kind": "Hesco run",
           "model": "fob_toadhop_hesco_wall",
           "x": -9680,
-          "z": 7801,
+          "z": 7804,
           "facing": "E",
           "footprint": [
-            4,
-            266
-          ]
+            1.2,
+            284
+          ],
+          "count": 71
         },
         {
           "kind": "Hesco run",
           "model": "fob_toadhop_hesco_wall",
           "x": -9680,
-          "z": 8099,
+          "z": 8096,
           "facing": "E",
           "footprint": [
-            4,
-            266
-          ]
+            1.2,
+            284
+          ],
+          "count": 71
         }
       ]
     },
@@ -8819,8 +9475,8 @@
           "z": 7925,
           "facing": "S",
           "footprint": [
-            14,
-            12
+            7.0,
+            7.0
           ]
         },
         {
@@ -8830,8 +9486,8 @@
           "z": 7900,
           "facing": "E",
           "footprint": [
-            26,
-            18
+            10,
+            8
           ]
         },
         {
@@ -8841,8 +9497,8 @@
           "z": 7900,
           "facing": "E",
           "footprint": [
-            6,
-            8
+            1.2,
+            4.6
           ]
         },
         {
@@ -8852,8 +9508,8 @@
           "z": 7900,
           "facing": "E",
           "footprint": [
-            4,
-            4
+            0.5,
+            0.7
           ]
         },
         {
@@ -8863,8 +9519,8 @@
           "z": 7900,
           "facing": "W",
           "footprint": [
-            16,
-            18
+            1.0,
+            3.0
           ]
         },
         {
@@ -8874,8 +9530,8 @@
           "z": 7930,
           "facing": "E",
           "footprint": [
-            3,
-            6
+            0.3,
+            3.0
           ]
         },
         {
@@ -8885,8 +9541,8 @@
           "z": 7925,
           "facing": "S",
           "footprint": [
-            5,
-            5
+            1.6,
+            1.6
           ]
         }
       ]
@@ -8900,9 +9556,10 @@
       "z": 7900,
       "facing": "E",
       "footprint": [
-        4,
+        0.6,
         4900
-      ]
+      ],
+      "count": 490
     },
     {
       "kind": "Watchtower",
@@ -8911,8 +9568,8 @@
       "z": 5650,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -8922,8 +9579,8 @@
       "z": 5670,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -8933,8 +9590,8 @@
       "z": 5950,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -8944,8 +9601,8 @@
       "z": 5970,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -8955,8 +9612,8 @@
       "z": 6250,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -8966,8 +9623,8 @@
       "z": 6270,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -8977,8 +9634,8 @@
       "z": 6550,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -8988,8 +9645,8 @@
       "z": 6570,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -8999,8 +9656,8 @@
       "z": 6850,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9010,8 +9667,8 @@
       "z": 6870,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9021,8 +9678,8 @@
       "z": 7150,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9032,8 +9689,8 @@
       "z": 7170,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9043,8 +9700,8 @@
       "z": 7450,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9054,8 +9711,8 @@
       "z": 7470,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9065,8 +9722,8 @@
       "z": 7750,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9076,8 +9733,8 @@
       "z": 7770,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9087,8 +9744,8 @@
       "z": 7900,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9098,8 +9755,8 @@
       "z": 7920,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9109,8 +9766,8 @@
       "z": 8050,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9120,8 +9777,8 @@
       "z": 8070,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9131,8 +9788,8 @@
       "z": 8200,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9142,8 +9799,8 @@
       "z": 8220,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9153,8 +9810,8 @@
       "z": 8350,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9164,8 +9821,8 @@
       "z": 8370,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9175,8 +9832,8 @@
       "z": 8650,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9186,8 +9843,8 @@
       "z": 8670,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9197,8 +9854,8 @@
       "z": 8950,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9208,8 +9865,8 @@
       "z": 8970,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9219,8 +9876,8 @@
       "z": 9250,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9230,8 +9887,8 @@
       "z": 9270,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9241,8 +9898,8 @@
       "z": 9550,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9252,8 +9909,8 @@
       "z": 9570,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9263,8 +9920,8 @@
       "z": 9850,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9274,8 +9931,8 @@
       "z": 9870,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     },
     {
@@ -9285,8 +9942,8 @@
       "z": 10150,
       "facing": "E",
       "footprint": [
-        18,
-        18
+        3.5,
+        3.5
       ]
     },
     {
@@ -9296,8 +9953,8 @@
       "z": 10170,
       "facing": "E",
       "footprint": [
-        6,
-        6
+        1.6,
+        1.6
       ]
     }
   ]
