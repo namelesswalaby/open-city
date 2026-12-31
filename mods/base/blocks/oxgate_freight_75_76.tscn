@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/crate.glb" id="crate"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_trailer.glb" id="pharma_trailer"]
+
+[node name="oxgate_freight_75_76" type="Node3D"]
+script = ExtResource("block")
+title = "The freight row, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [-33.1, 36.2, -32.9, 36.4], "gap": 0.5, "seed": 3300, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [-19.1, 36.5, -18.9, 36.7], "gap": 0.5, "seed": 3301, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6, 6.4], "kind": "tree", "count": 1, "area": [2.9, 36.1, 3.1, 36.3], "gap": 0.5, "seed": 3302, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [24.9, 36.4, 25.1, 36.6], "gap": 0.5, "seed": 3303, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [49, 0, 41]]}}
+metadata/_about = "A square of Oxgate's freight row (docs/towns/oxgate.md). Written by tools/make_oxgate_freight_row.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-52, -46], [32, -46]], [[-84, 0], [30, 0]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementS" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(93, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="LaneEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -46.0)
+script = ExtResource("paint")
+size = Vector2(85, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Yard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 0, 8.0)
+script = ExtResource("paint")
+size = Vector2(82, 58)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="YardBack" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.0, 0, -31.95)
+script = ExtResource("paint")
+size = Vector2(2, 21.9)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="YardVerge" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 36.25)
+script = ExtResource("paint")
+size = Vector2(73, 5.5)
+color = Color(0.36, 0.42, 0.27, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("pharma_trailer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, -11.1)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("pharma_trailer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0, -11.4)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("pharma_trailer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, -10.8)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("pharma_trailer")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19.0, 0, 23.5)
+metadata/pad = false
+
+[node name="Prop5" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 0, -16.8)
+metadata/pad = false
+
+[node name="Prop6" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.8, 0, -17.0)
+metadata/pad = false
+
+[node name="Prop7" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0, -15.6)
+metadata/pad = false
+
+[node name="Prop8" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, -17.4)
+metadata/pad = false
+
+[node name="Prop9" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8, 0, 6.5)
+metadata/pad = false
+
+[node name="Prop10" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.9, 0, 6.3)
+metadata/pad = false
+
+[node name="Prop11" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, 0, 7.8)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.0, 0, -23.5)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -22.5)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2, 0, 12.0)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.83, 0, 42.6)
+script = ExtResource("lamp")
+
+[node name="Lamp5" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, 42.6)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.0, 0.3, -16.0)
+script = ExtResource("spawn")
+thing = "base:van"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
