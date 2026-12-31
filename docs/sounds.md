@@ -25,20 +25,20 @@ the data and the scripts, so a gain mended there moves it. A recording swapped i
 | gun | a Pistol fired by you | sounds/pistol.wav | -20.1 | +0.0 | Gunfire | +0.0 | reach 14.0 at 3.5 m | -17.2 |
 | gun | a Shotgun fired by you | sounds/shotgun.wav | -22.7 | +0.0 | Gunfire | +0.0 | reach 22.0 at 3.5 m | -19.9 |
 | gun | a M4 fired by you | sounds/m4.wav | -19.4 | +0.0 | Gunfire | +0.0 | reach 20.0 at 3.5 m | -16.5 |
-| foley | you land hard | sounds/land.wav | -19.2 | -5.0 | Foley | +0.0 | reach 4.0 at 3.5 m | -23.6 |
+| foley | you land hard | sounds/land.wav | -19.6 | -5.0 | Foley | +0.0 | reach 4.0 at 3.5 m | -24.1 |
 | foley | you splash into water | sounds/splash.wav | -21.1 | -6.0 | Foley | +0.0 | reach 5.0 at 3.5 m | -24.5 |
-| foley | your round meets metal 10 m off | sounds/impacts/impact_metal_1.wav | -18.8 | -8.0 | Foley | +0.0 | reach 4.0 at 10.0 m | -36.4 |
-| foley | your round meets asphalt 10 m off | sounds/impacts/impact_asphalt_1.wav | -18.6 | -6.0 | Foley | +0.0 | reach 4.0 at 10.0 m | -34.2 |
+| foley | your round meets metal 10 m off | sounds/impacts/impact_metal_1.wav | -20.4 | -8.0 | Foley | +0.0 | reach 4.0 at 10.0 m | -37.9 |
+| foley | your round meets asphalt 10 m off | sounds/impacts/impact_asphalt_1.wav | -20.4 | -6.0 | Foley | +0.0 | reach 4.0 at 10.0 m | -35.9 |
 | foley | you are hurt (flat) | sounds/hurt.wav | -18.7 | -6.0 | Foley | +0.0 | flat | -24.7 |
-| engine | your car's engine, foot down, half way up the revs | sounds/engine.wav | -15.2 | -4.5 | Engines | -3.0 | reach 9.0 at 7.0 m | -21.2 |
-| engine | the helicopter's engine at a hover, lever centred | sounds/aero_engine.wav | -17.0 | -3.1 | Engines | -3.0 | reach 22.0 at 13.0 m | -19.9 |
+| engine | your car's engine, foot down, half way up the revs | sounds/engine.wav | -18.6 | -4.5 | Engines | -3.0 | reach 9.0 at 7.0 m | -24.6 |
+| engine | the helicopter's engine at a hover, lever centred | sounds/aero_engine.wav | -20.9 | -3.1 | Engines | -3.0 | reach 22.0 at 13.0 m | -23.8 |
 | song | your car radio, its loudest song | esswalaby/radio/low_light/fries_in_the_bag.mp3 | -11.6 | -0.6 | RadioMusic | -5.0 | flat | -17.2 |
 | radio | your car radio, its loudest talk | le/radio/open_frequency/notice.ogg | -21.1 | +0.0 | RadioHosts | -5.0 | flat | -26.1 |
 
 | rule | the loudest under | heard | the quietest over | heard | gap (dB) | at least | |
 |---|---|---:|---|---:|---:|---:|---|
-| footsteps under the guns | you land hard | -23.6 | a Shotgun fired by you | -19.9 | 3.8 | 3.0 | ok |
-| the radio under the engine | your car radio, its loudest talk | -26.1 | your car's engine, foot down, half way up the revs | -21.2 | 4.9 | 0.0 | ok |
+| footsteps under the guns | you land hard | -24.1 | a Shotgun fired by you | -19.9 | 4.3 | 3.0 | ok |
+| the radio under the engine | your car radio, its loudest talk | -26.1 | your car's engine, foot down, half way up the revs | -24.6 | 1.5 | 0.0 | ok |
 
 Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines -3.0, Explosions +0.0, Foley +0.0, Gunfire +0.0, Horns -3.0, Master +0.0, RadioHosts -5.0, RadioMusic -5.0, RadioOutsideMusic -9.0, Sirens -3.0, Voices +0.0.
 
@@ -47,55 +47,55 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | kind | median loud (dBFS) | files |
 |---|---:|---:|
 | loop: place | -19.6 | 9 |
-| loop: vehicle | -15.5 | 22 |
+| loop: vehicle | -17.3 | 22 |
 | mod | -14.6 | 5 |
 | one-shot: arcade | -14.4 | 4 |
 | one-shot: guitar | -26.2 | 8 |
 | one-shot: gun | -20.2 | 6 |
-| one-shot: hit | -19.8 | 73 |
+| one-shot: hit | -20.5 | 73 |
 | one-shot: place | -23.7 | 5 |
-| one-shot: signal | -17.6 | 6 |
+| one-shot: signal | -18.3 | 6 |
 | one-shot: step | -26.1 | 43 |
 | one-shot: voice | -14.6 | 6 |
 | place: bed | -24.0 | 12 |
 | radio: song | -16.0 | 90 |
 | radio: talk | -20.7 | 39 |
 | voice: announcement | -19.6 | 32 |
-| weather: bed | -19.2 | 6 |
-| weather: thunder | -22.7 | 3 |
+| weather: bed | -21.5 | 6 |
+| weather: thunder | -25.1 | 3 |
 
 ## The stand-ins (`mods/base/sounds/`)
 
 | file | kind | made by | peak | rms | loud | off | clip | length (s) | ch | Hz |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| aero_engine.wav | loop: vehicle | `tools/make_car_sounds.py` | -6.0 | -15.1 | -15.1 | +0.4 | 0 | 1.00 | 1 | 44100 |
-| armored_diesel.wav | loop: vehicle |  | -6.0 | -13.4 | -13.4 | +2.1 | 0 | 2.00 | 1 | 44100 |
-| bat.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -17.6 | -17.6 | +2.2 | 0 | 0.20 | 1 | 44100 |
+| aero_engine.wav | loop: vehicle | a recording: credits.md | -6.0 | -17.5 | -17.5 | -0.2 | 0 | 1.00 | 1 | 44100 |
+| armored_diesel.wav | loop: vehicle | a recording: credits.md | -6.0 | -14.7 | -14.7 | +2.6 | 0 | 2.00 | 1 | 44100 |
+| bat.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.3 | -19.3 | +1.2 | 0 | 0.30 | 1 | 44100 |
 | beam_hum.wav | loop: place | `tools/make_beam_sound.py` | -6.0 | -13.1 | -13.7 | +5.9 | 0 | 2.00 | 1 | 44100 |
-| borg_v8.wav | loop: vehicle | `tools/make_borg_v8.py` | -6.0 | -14.1 | -14.1 | +1.4 | 0 | 3.00 | 1 | 44100 |
-| car_door_close.wav | one-shot: hit | `tools/make_foley_sounds.py` | -1.0 | -19.4 | -22.0 | -2.3 | 0 | 0.41 | 1 | 44100 |
-| car_door_open.wav | one-shot: hit | `tools/make_foley_sounds.py` | -3.2 | -18.0 | -17.2 | +2.5 | 0 | 0.48 | 1 | 44100 |
-| crash_1.wav | one-shot: hit | a recording: credits.md | -2.6 | -19.2 | -18.4 | +1.3 | 0 | 0.60 | 1 | 44100 |
-| crash_2.wav | one-shot: hit | a recording: credits.md | -4.9 | -20.4 | -22.1 | -2.3 | 0 | 0.61 | 1 | 44100 |
-| crash_3.wav | one-shot: hit | a recording: credits.md | -8.2 | -22.9 | -22.4 | -2.7 | 0 | 1.52 | 1 | 44100 |
-| door_close.wav | one-shot: hit | `tools/make_foley_sounds.py` | -1.0 | -18.4 | -21.0 | -1.2 | 0 | 0.41 | 1 | 44100 |
-| door_locked.wav | one-shot: hit | `tools/make_foley_sounds.py` | -1.0 | -19.5 | -20.5 | -0.7 | 0 | 0.67 | 1 | 44100 |
-| door_open.wav | one-shot: hit | `tools/make_foley_sounds.py` | -6.3 | -18.0 | -17.1 | +2.6 | 0 | 0.57 | 1 | 44100 |
-| engine.wav | loop: vehicle | `tools/make_car_sounds.py` | -6.0 | -13.7 | -13.7 | +1.8 | 0 | 1.00 | 1 | 44100 |
-| engine_start.wav | one-shot: hit | `tools/make_foley_sounds.py` | -4.7 | -18.0 | -17.8 | +2.0 | 0 | 1.89 | 1 | 44100 |
+| borg_v8.wav | loop: vehicle | a recording: credits.md | -6.0 | -16.5 | -16.6 | +0.7 | 0 | 3.00 | 1 | 44100 |
+| car_door_close.wav | one-shot: hit | a recording: credits.md | -4.8 | -22.6 | -21.8 | -1.3 | 0 | 0.74 | 1 | 44100 |
+| car_door_open.wav | one-shot: hit | a recording: credits.md | -1.3 | -18.5 | -17.8 | +2.7 | 0 | 0.50 | 1 | 44100 |
+| crash_1.wav | one-shot: hit | a recording: credits.md | -2.6 | -19.2 | -18.4 | +2.1 | 0 | 0.60 | 1 | 44100 |
+| crash_2.wav | one-shot: hit | a recording: credits.md | -4.9 | -20.4 | -22.1 | -1.6 | 0 | 0.61 | 1 | 44100 |
+| crash_3.wav | one-shot: hit | a recording: credits.md | -8.2 | -22.9 | -22.4 | -1.9 | 0 | 1.52 | 1 | 44100 |
+| door_close.wav | one-shot: hit | a recording: credits.md | -1.0 | -23.1 | -21.8 | -1.3 | 0 | 0.74 | 1 | 44100 |
+| door_locked.wav | one-shot: hit | a recording: credits.md | -1.0 | -21.6 | -21.2 | -0.7 | 0 | 0.78 | 1 | 44100 |
+| door_open.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.5 | -18.5 | +2.0 | 0 | 0.38 | 1 | 44100 |
+| engine.wav | loop: vehicle | a recording: credits.md | -6.0 | -15.4 | -15.4 | +1.9 | 0 | 1.00 | 1 | 44100 |
+| engine_start.wav | one-shot: hit | a recording: credits.md | -3.0 | -18.4 | -17.8 | +2.7 | 0 | 2.18 | 1 | 44100 |
 | explosion.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -20.8 | -19.2 | +1.0 | 0 | 1.90 | 1 | 44100 |
-| fire.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -21.3 | -21.4 | -5.8 | 0 | 4.00 | 1 | 44100 |
-| glass.wav | one-shot: hit | a recording: credits.md | -7.9 | -23.8 | -23.9 | -4.2 | 0 | 1.24 | 1 | 44100 |
-| heartbeat.wav | one-shot: signal | a recording: credits.md | -1.0 | -16.4 | -18.3 | -0.7 | 0 | 0.52 | 1 | 44100 |
-| home_hull_return.wav | one-shot: signal | `tools/make_home_hull_sound.py` | -6.0 | -17.9 | -18.3 | -0.7 | 0 | 1.60 | 1 | 44100 |
-| horn.wav | loop: vehicle | `tools/make_car_sounds.py` | -6.0 | -16.5 | -16.5 | -1.0 | 0 | 0.50 | 1 | 44100 |
-| hurt.wav | one-shot: hit | a recording: credits.md | -4.3 | -17.8 | -19.0 | +0.7 | 0 | 0.55 | 1 | 44100 |
-| inboard_v8.wav | loop: vehicle |  | -6.0 | -15.9 | -15.9 | -0.4 | 0 | 2.00 | 1 | 44100 |
-| jet_engine.wav | loop: vehicle | `tools/make_car_sounds.py` | -6.0 | -19.6 | -19.6 | -4.1 | 0 | 2.00 | 1 | 44100 |
-| knife.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -17.7 | -17.7 | +2.1 | 0 | 0.13 | 1 | 44100 |
-| land.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -16.3 | -16.3 | +3.4 | 0 | 0.24 | 1 | 44100 |
+| fire.wav | loop: vehicle | a recording: credits.md | -6.0 | -19.3 | -19.4 | -2.0 | 0 | 4.00 | 1 | 44100 |
+| glass.wav | one-shot: hit | a recording: credits.md | -7.9 | -23.8 | -23.9 | -3.4 | 0 | 1.24 | 1 | 44100 |
+| heartbeat.wav | one-shot: signal | a recording: credits.md | -1.0 | -16.4 | -18.3 | +0.0 | 0 | 0.52 | 1 | 44100 |
+| home_hull_return.wav | one-shot: signal | `tools/make_home_hull_sound.py` | -6.0 | -17.9 | -18.3 | -0.0 | 0 | 1.60 | 1 | 44100 |
+| horn.wav | loop: vehicle | a recording: credits.md | -6.0 | -17.1 | -17.2 | +0.1 | 0 | 0.50 | 1 | 44100 |
+| hurt.wav | one-shot: hit | a recording: credits.md | -4.3 | -17.8 | -19.0 | +1.5 | 0 | 0.55 | 1 | 44100 |
+| inboard_v8.wav | loop: vehicle | a recording: credits.md | -6.0 | -18.2 | -18.1 | -0.8 | 0 | 2.00 | 1 | 44100 |
+| jet_engine.wav | loop: vehicle | a recording: credits.md | -6.0 | -17.9 | -17.9 | -0.6 | 0 | 2.00 | 1 | 44100 |
+| knife.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.5 | -18.5 | +2.0 | 0 | 0.29 | 1 | 44100 |
+| land.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.7 | -18.7 | +1.8 | 0 | 0.38 | 1 | 44100 |
 | launcher.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -16.8 | -16.8 | +3.4 | 0 | 0.40 | 1 | 44100 |
-| lockon.wav | one-shot: signal | `tools/make_lockon_sound.py` | -6.0 | -12.1 | -12.8 | +4.8 | 0 | 0.62 | 1 | 44100 |
+| lockon.wav | one-shot: signal | `tools/make_lockon_sound.py` | -6.0 | -12.1 | -12.8 | +5.5 | 0 | 0.62 | 1 | 44100 |
 | m4.wav | one-shot: gun |  | -1.6 | -18.9 | -18.9 | +1.3 | 0 | 0.36 | 1 | 44100 |
 | metro_arrive_open.wav | one-shot: voice |  | -3.0 | -16.1 | -15.3 | -0.7 | 0 | 1.60 | 1 | 22050 |
 | metro_arrive_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -15.4 | -13.9 | +0.7 | 0 | 2.40 | 1 | 22050 |
@@ -108,49 +108,49 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | mill_grind.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -20.3 | -20.3 | -0.7 | 0 | 4.00 | 1 | 22050 |
 | mill_stones.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -19.5 | -19.6 | +0.1 | 0 | 4.00 | 1 | 22050 |
 | mill_wheel.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -23.3 | -22.6 | -2.9 | 0 | 5.00 | 1 | 22050 |
-| outboard.ogg | loop: vehicle | `tools/make_boat_sound.py` | -6.0 | -17.9 | -17.8 | -2.3 | 0 | 2.00 | 2 | 44100 |
+| outboard.ogg | loop: vehicle | a recording: credits.md | -6.6 | -19.9 | -20.1 | -2.8 | 0 | 2.00 | 2 | 44100 |
 | pistol.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.3 | -21.3 | -1.1 | 0 | 0.35 | 1 | 44100 |
-| place_chapel.wav | place: bed | `tools/make_place_sounds.py` | -6.6 | -24.0 | -23.5 | +0.5 | 0 | 8.00 | 1 | 22050 |
-| place_farm.wav | place: bed | `tools/make_place_sounds.py` | -8.9 | -24.0 | -23.9 | +0.1 | 0 | 8.00 | 1 | 22050 |
-| place_metro.wav | place: bed | `tools/make_place_sounds.py` | -13.9 | -24.0 | -24.0 | +0.0 | 0 | 8.00 | 1 | 22050 |
-| place_mill.wav | place: bed | `tools/make_place_sounds.py` | -9.9 | -24.0 | -24.0 | +0.0 | 0 | 8.00 | 1 | 22050 |
-| place_pub.wav | place: bed | `tools/make_place_sounds.py` | -6.6 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 22050 |
-| place_quarry.wav | place: bed | `tools/make_place_sounds.py` | -9.1 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 22050 |
-| place_river_wharf.wav | place: bed |  | -6.0 | -20.0 | -19.9 | +4.1 | 0 | 4.00 | 1 | 44100 |
-| police_v8.wav | loop: vehicle | `tools/make_police_v8.py` | -6.0 | -12.8 | -12.8 | +2.7 | 0 | 3.00 | 1 | 44100 |
-| power_fist.wav | one-shot: hit | `tools/make_sounds.py` | -1.0 | -17.0 | -18.6 | +1.1 | 0 | 0.50 | 1 | 44100 |
-| punch.wav | one-shot: hit | a recording: credits.md | -2.3 | -15.3 | -15.3 | +4.5 | 0 | 0.25 | 1 | 44100 |
+| place_chapel.wav | place: bed | a recording: credits.md | -8.9 | -23.5 | -23.5 | +0.5 | 0 | 8.00 | 1 | 22050 |
+| place_farm.wav | place: bed | a recording: credits.md | -6.0 | -25.6 | -25.5 | -1.5 | 0 | 8.00 | 1 | 22050 |
+| place_metro.wav | place: bed | a recording: credits.md | -11.8 | -24.0 | -24.0 | +0.0 | 0 | 8.00 | 1 | 22050 |
+| place_mill.wav | place: bed | a recording: credits.md | -8.8 | -24.1 | -24.0 | -0.0 | 0 | 8.00 | 1 | 22050 |
+| place_pub.wav | place: bed | a recording: credits.md | -10.5 | -24.1 | -24.0 | -0.0 | 0 | 8.00 | 1 | 22050 |
+| place_quarry.wav | place: bed | a recording: credits.md | -6.9 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 22050 |
+| place_river_wharf.wav | place: bed | a recording: credits.md | -6.0 | -22.6 | -22.6 | +1.4 | 0 | 4.00 | 1 | 44100 |
+| police_v8.wav | loop: vehicle | a recording: credits.md | -6.0 | -15.8 | -15.9 | +1.5 | 0 | 3.00 | 1 | 44100 |
+| power_fist.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.1 | -19.7 | +0.8 | 0 | 0.50 | 1 | 44100 |
+| punch.wav | one-shot: hit | a recording: credits.md | -2.3 | -15.3 | -15.3 | +5.2 | 0 | 0.25 | 1 | 44100 |
 | quarry_belt.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -25.5 | -25.6 | -5.9 | 0 | 4.00 | 1 | 22050 |
 | quarry_crusher.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.1 | 0 | 4.00 | 1 | 22050 |
 | quarry_winch.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.0 | 0 | 4.00 | 1 | 22050 |
-| rain_heavy.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.4 | -19.4 | -0.2 | 0 | 8.00 | 1 | 44100 |
-| rain_light.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -19.1 | -19.1 | +0.2 | 0 | 8.00 | 1 | 44100 |
-| rain_roof.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -18.9 | -18.9 | +0.3 | 0 | 8.00 | 1 | 44100 |
-| rain_tin.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -24.2 | -24.2 | -5.0 | 0 | 6.00 | 1 | 44100 |
-| shop_bell.wav | one-shot: signal | `tools/make_shop_bell_sound.py` | -6.0 | -16.9 | -16.9 | +0.7 | 0 | 1.00 | 1 | 44100 |
+| rain_heavy.wav | weather: bed | a recording: credits.md | -6.0 | -20.6 | -20.6 | +0.9 | 0 | 8.00 | 1 | 44100 |
+| rain_light.wav | weather: bed | a recording: credits.md | -6.0 | -21.6 | -21.6 | -0.2 | 0 | 8.00 | 1 | 44100 |
+| rain_roof.wav | weather: bed | a recording: credits.md | -6.0 | -21.3 | -21.3 | +0.2 | 0 | 8.00 | 1 | 44100 |
+| rain_tin.wav | weather: bed | a recording: credits.md | -6.0 | -22.9 | -22.8 | -1.4 | 0 | 6.00 | 1 | 44100 |
+| shop_bell.wav | one-shot: signal | a recording: credits.md | -6.0 | -18.8 | -19.1 | -0.8 | 0 | 1.00 | 1 | 44100 |
 | shotgun.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.9 | -22.3 | -2.0 | 0 | 0.70 | 1 | 44100 |
-| siren_containment.wav | loop: vehicle |  | -6.0 | -12.7 | -12.7 | +2.8 | 0 | 1.60 | 1 | 44100 |
-| siren_hi_lo.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.7 | -9.7 | +5.8 | 0 | 1.20 | 1 | 44100 |
-| siren_wail.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.8 | -9.8 | +5.7 | 0 | 3.00 | 1 | 44100 |
-| siren_yelp.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.8 | -9.8 | +5.7 | 0 | 0.32 | 1 | 44100 |
-| skateboard_grind.ogg | loop: vehicle | `tools/make_skateboard_sounds.py` | -6.3 | -21.2 | -21.2 | -5.7 | 0 | 2.00 | 2 | 44100 |
-| skateboard_land.ogg | one-shot: hit | `tools/make_skateboard_sounds.py` | -0.9 | -23.0 | -21.2 | -1.5 | 0 | 0.60 | 2 | 44100 |
-| skateboard_roll.ogg | loop: vehicle | `tools/make_skateboard_sounds.py` | -6.0 | -17.4 | -17.3 | -1.8 | 0 | 2.00 | 2 | 44100 |
-| skid.wav | loop: vehicle | `tools/make_car_sounds.py` | -6.0 | -19.6 | -19.6 | -4.1 | 0 | 1.20 | 1 | 44100 |
+| siren_containment.wav | loop: vehicle |  | -6.0 | -12.7 | -12.7 | +4.6 | 0 | 1.60 | 1 | 44100 |
+| siren_hi_lo.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.7 | -9.7 | +7.6 | 0 | 1.20 | 1 | 44100 |
+| siren_wail.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.8 | -9.8 | +7.5 | 0 | 3.00 | 1 | 44100 |
+| siren_yelp.wav | loop: vehicle | `tools/make_sounds.py` | -6.0 | -9.8 | -9.8 | +7.5 | 0 | 0.32 | 1 | 44100 |
+| skateboard_grind.ogg | loop: vehicle | a recording: credits.md | -6.7 | -19.7 | -19.7 | -2.4 | 0 | 2.00 | 2 | 44100 |
+| skateboard_land.ogg | one-shot: hit | a recording: credits.md | -1.7 | -24.1 | -23.5 | -3.0 | 0 | 0.60 | 2 | 44100 |
+| skateboard_roll.ogg | loop: vehicle | a recording: credits.md | -6.7 | -17.4 | -17.4 | -0.1 | 0 | 2.00 | 2 | 44100 |
+| skid.wav | loop: vehicle | a recording: credits.md | -6.0 | -17.2 | -18.2 | -0.9 | 0 | 1.20 | 1 | 44100 |
 | smg.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.3 | -21.3 | -1.0 | 0 | 0.22 | 1 | 44100 |
-| splash.wav | one-shot: hit | a recording: credits.md | -1.1 | -23.8 | -23.0 | -3.2 | 0 | 3.74 | 1 | 44100 |
-| thunder_far.wav | weather: thunder | `tools/make_weather_sounds.py` | -6.0 | -24.7 | -22.4 | +0.3 | 0 | 8.00 | 1 | 44100 |
-| thunder_mid.wav | weather: thunder | `tools/make_weather_sounds.py` | -6.0 | -24.7 | -22.7 | +0.0 | 0 | 6.00 | 1 | 44100 |
-| thunder_near.wav | weather: thunder | `tools/make_weather_sounds.py` | -6.0 | -26.0 | -24.2 | -1.6 | 0 | 4.00 | 1 | 44100 |
-| tiller_skiff.wav | loop: vehicle |  | -6.0 | -16.2 | -16.2 | -0.7 | 0 | 2.00 | 1 | 44100 |
-| train_brake.wav | one-shot: signal | `tools/make_train_sounds.py` | -3.0 | -19.6 | -19.0 | -1.4 | 0 | 1.60 | 1 | 22050 |
-| train_chime.wav | one-shot: signal | `tools/make_train_sounds.py` | -3.0 | -15.5 | -14.9 | +2.6 | 0 | 1.40 | 1 | 22050 |
-| train_roar.wav | loop: vehicle | `tools/make_train_sounds.py` | -6.0 | -18.7 | -18.7 | -3.2 | 0 | 4.00 | 1 | 22050 |
-| train_squeal.wav | loop: vehicle | `tools/make_train_sounds.py` | -6.0 | -15.0 | -14.9 | +0.6 | 0 | 3.00 | 1 | 22050 |
-| truck_diesel.wav | loop: vehicle | `tools/make_truck_diesel.py` | -6.0 | -12.2 | -12.2 | +3.3 | 0 | 3.00 | 1 | 44100 |
-| tyres_wet.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -17.5 | -17.6 | +1.7 | 0 | 4.00 | 1 | 44100 |
-| vtol_ducted.wav | loop: vehicle |  | -6.0 | -17.1 | -17.2 | -1.7 | 0 | 2.00 | 1 | 44100 |
-| wind.wav | weather: bed | `tools/make_weather_sounds.py` | -6.0 | -22.0 | -22.0 | -2.8 | 0 | 12.00 | 1 | 44100 |
+| splash.wav | one-shot: hit | a recording: credits.md | -1.1 | -23.8 | -23.0 | -2.5 | 0 | 3.74 | 1 | 44100 |
+| thunder_far.wav | weather: thunder | a recording: credits.md | -6.0 | -26.3 | -25.1 | +0.0 | 0 | 8.00 | 1 | 44100 |
+| thunder_mid.wav | weather: thunder | a recording: credits.md | -6.0 | -26.8 | -23.5 | +1.6 | 0 | 6.00 | 1 | 44100 |
+| thunder_near.wav | weather: thunder | a recording: credits.md | -6.0 | -28.3 | -25.4 | -0.3 | 0 | 4.00 | 1 | 44100 |
+| tiller_skiff.wav | loop: vehicle | a recording: credits.md | -6.0 | -18.8 | -18.7 | -1.4 | 0 | 2.00 | 1 | 44100 |
+| train_brake.wav | one-shot: signal | a recording: credits.md | -7.3 | -19.4 | -19.0 | -0.7 | 0 | 1.60 | 1 | 22050 |
+| train_chime.wav | one-shot: signal | a recording: credits.md | -7.5 | -15.9 | -15.6 | +2.7 | 0 | 1.40 | 1 | 22050 |
+| train_roar.wav | loop: vehicle | a recording: credits.md | -6.0 | -18.6 | -18.6 | -1.3 | 0 | 4.00 | 1 | 22050 |
+| train_squeal.wav | loop: vehicle | a recording: credits.md | -6.0 | -16.4 | -16.3 | +1.0 | 0 | 3.00 | 1 | 22050 |
+| truck_diesel.wav | loop: vehicle | a recording: credits.md | -6.0 | -16.3 | -16.3 | +1.1 | 0 | 3.00 | 1 | 44100 |
+| tyres_wet.wav | weather: bed | a recording: credits.md | -6.0 | -19.5 | -19.5 | +2.0 | 0 | 4.00 | 1 | 44100 |
+| vtol_ducted.wav | loop: vehicle | a recording: credits.md | -6.0 | -18.8 | -18.8 | -1.5 | 0 | 2.00 | 1 | 44100 |
+| wind.wav | weather: bed | a recording: credits.md | -6.0 | -23.4 | -23.3 | -1.9 | 0 | 12.00 | 1 | 44100 |
 | announce/ditch_line/arriving_college_hill_back.wav | voice: announcement |  | -3.0 | -19.6 | -19.3 | +0.3 | 0 | 2.27 | 1 | 22050 |
 | announce/ditch_line/arriving_college_hill_out.wav | voice: announcement |  | -3.0 | -17.1 | -16.8 | +2.7 | 0 | 2.60 | 1 | 22050 |
 | announce/ditch_line/arriving_south_ditch_back.wav | voice: announcement |  | -3.0 | -18.0 | -17.7 | +1.9 | 0 | 2.24 | 1 | 22050 |
@@ -187,31 +187,31 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | arcade/crash.wav | one-shot: arcade | `tools/make_play_sounds.py` | -6.0 | -12.6 | -13.6 | +0.8 | 0 | 0.70 | 1 | 44100 |
 | arcade/move.wav | one-shot: arcade | `tools/make_play_sounds.py` | -10.5 | -15.2 | -15.2 | -0.8 | 0 | 0.06 | 1 | 44100 |
 | arcade/pass.wav | one-shot: arcade | `tools/make_play_sounds.py` | -10.5 | -15.2 | -15.2 | -0.8 | 0 | 0.08 | 1 | 44100 |
-| bodyfall/bodyfall_hard_1.wav | one-shot: hit |  | -1.1 | -18.0 | -18.0 | +1.8 | 0 | 0.26 | 1 | 44100 |
-| bodyfall/bodyfall_hard_2.wav | one-shot: hit |  | -2.6 | -18.0 | -18.0 | +1.8 | 0 | 0.26 | 1 | 44100 |
-| bodyfall/bodyfall_hard_3.wav | one-shot: hit |  | -1.0 | -20.4 | -20.4 | -0.7 | 0 | 0.27 | 1 | 44100 |
-| bodyfall/bodyfall_metal_1.wav | one-shot: hit |  | -2.0 | -18.0 | -20.4 | -0.7 | 0 | 0.61 | 1 | 44100 |
-| bodyfall/bodyfall_metal_2.wav | one-shot: hit |  | -2.2 | -18.0 | -20.5 | -0.7 | 0 | 0.61 | 1 | 44100 |
-| bodyfall/bodyfall_metal_3.wav | one-shot: hit |  | -2.7 | -18.0 | -20.5 | -0.8 | 0 | 0.61 | 1 | 44100 |
-| bodyfall/bodyfall_soft_1.wav | one-shot: hit |  | -1.0 | -18.1 | -18.1 | +1.7 | 0 | 0.28 | 1 | 44100 |
-| bodyfall/bodyfall_soft_2.wav | one-shot: hit |  | -1.0 | -18.2 | -18.2 | +1.6 | 0 | 0.26 | 1 | 44100 |
-| bodyfall/bodyfall_soft_3.wav | one-shot: hit |  | -1.0 | -18.8 | -18.8 | +1.0 | 0 | 0.27 | 1 | 44100 |
+| bodyfall/bodyfall_hard_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.1 | -18.0 | +2.5 | 0 | 0.48 | 1 | 44100 |
+| bodyfall/bodyfall_hard_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.6 | -19.4 | +1.1 | 0 | 0.48 | 1 | 44100 |
+| bodyfall/bodyfall_hard_3.wav | one-shot: hit | a recording: credits.md | -2.5 | -19.6 | -20.4 | +0.1 | 0 | 0.48 | 1 | 44100 |
+| bodyfall/bodyfall_metal_1.wav | one-shot: hit | a recording: credits.md | -1.3 | -19.3 | -20.4 | +0.1 | 0 | 0.64 | 1 | 44100 |
+| bodyfall/bodyfall_metal_2.wav | one-shot: hit | a recording: credits.md | -2.6 | -20.3 | -20.5 | -0.0 | 0 | 0.64 | 1 | 44100 |
+| bodyfall/bodyfall_metal_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.2 | -20.9 | -0.4 | 0 | 0.64 | 1 | 44100 |
+| bodyfall/bodyfall_soft_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.5 | -19.0 | +1.5 | 0 | 0.42 | 1 | 44100 |
+| bodyfall/bodyfall_soft_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -16.9 | -18.6 | +1.9 | 0 | 0.42 | 1 | 44100 |
+| bodyfall/bodyfall_soft_3.wav | one-shot: hit | a recording: credits.md | -3.2 | -18.4 | -18.8 | +1.7 | 0 | 0.42 | 1 | 44100 |
 | branches/branches_air.wav | place: bed | `tools/make_branches_sounds.py` | -10.5 | -24.0 | -24.0 | +0.0 | 0 | 8.00 | 1 | 44100 |
 | branches/branches_birds.wav | one-shot: place | `tools/make_branches_sounds.py` | -12.2 | -24.0 | -22.9 | +0.8 | 0 | 1.60 | 1 | 44100 |
-| branches/branches_canopy.wav | place: bed | `tools/make_branches_sounds.py` | -9.7 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 44100 |
+| branches/branches_canopy.wav | place: bed | `tools/make_branches_sounds.py` | -9.7 | -24.0 | -24.0 | +0.0 | 0 | 8.00 | 1 | 44100 |
 | branches/branches_cup.wav | one-shot: place | `tools/make_branches_sounds.py` | -3.5 | -27.1 | -26.6 | -2.9 | 0 | 4.30 | 1 | 44100 |
-| branches/branches_lift.wav | place: bed | `tools/make_branches_sounds.py` | -13.0 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 44100 |
+| branches/branches_lift.wav | place: bed | `tools/make_branches_sounds.py` | -13.0 | -24.0 | -24.0 | +0.0 | 0 | 8.00 | 1 | 44100 |
 | branches/branches_motor.wav | place: bed | `tools/make_branches_sounds.py` | -13.2 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 44100 |
 | branches/branches_neighbours.wav | one-shot: place | `tools/make_branches_sounds.py` | -9.2 | -24.0 | -23.7 | +0.0 | 0 | 7.60 | 1 | 44100 |
 | branches/branches_service.wav | one-shot: place | `tools/make_branches_sounds.py` | -3.5 | -27.5 | -25.1 | -1.4 | 0 | 1.45 | 1 | 44100 |
 | branches/branches_slide.wav | one-shot: place | `tools/make_branches_sounds.py` | -8.6 | -24.0 | -23.0 | +0.7 | 0 | 1.34 | 1 | 44100 |
-| branches/branches_stone_1.wav | one-shot: step |  | -5.9 | -27.1 | -27.1 | -1.0 | 0 | 0.34 | 1 | 44100 |
-| branches/branches_stone_2.wav | one-shot: step |  | -4.8 | -27.1 | -27.1 | -1.0 | 0 | 0.34 | 1 | 44100 |
-| branches/branches_stone_3.wav | one-shot: step |  | -7.0 | -27.1 | -27.1 | -1.0 | 0 | 0.34 | 1 | 44100 |
+| branches/branches_stone_1.wav | one-shot: step | a recording: credits.md | -1.0 | -29.1 | -28.1 | -2.0 | 0 | 0.50 | 1 | 44100 |
+| branches/branches_stone_2.wav | one-shot: step | a recording: credits.md | -1.0 | -28.7 | -27.7 | -1.6 | 0 | 0.50 | 1 | 44100 |
+| branches/branches_stone_3.wav | one-shot: step | a recording: credits.md | -3.5 | -28.1 | -27.1 | -1.0 | 0 | 0.50 | 1 | 44100 |
 | branches/branches_water.wav | place: bed | `tools/make_branches_sounds.py` | -10.3 | -24.0 | -24.0 | -0.0 | 0 | 8.00 | 1 | 44100 |
-| branches/branches_wood_1.wav | one-shot: step |  | -8.4 | -27.1 | -27.1 | -1.0 | 0 | 0.34 | 1 | 44100 |
-| branches/branches_wood_2.wav | one-shot: step |  | -7.3 | -27.1 | -27.1 | -1.0 | 0 | 0.34 | 1 | 44100 |
-| branches/branches_wood_3.wav | one-shot: step |  | -7.6 | -27.1 | -27.1 | -1.0 | 0 | 0.34 | 1 | 44100 |
+| branches/branches_wood_1.wav | one-shot: step | a recording: credits.md | -2.2 | -25.5 | -27.1 | -1.0 | 0 | 0.50 | 1 | 44100 |
+| branches/branches_wood_2.wav | one-shot: step | a recording: credits.md | -1.0 | -25.9 | -27.6 | -1.5 | 0 | 0.50 | 1 | 44100 |
+| branches/branches_wood_3.wav | one-shot: step | a recording: credits.md | -1.0 | -25.6 | -27.2 | -1.1 | 0 | 0.50 | 1 | 44100 |
 | guitar/n1.wav | one-shot: guitar |  | -6.0 | -22.3 | -23.4 | +2.9 | 0 | 1.60 | 1 | 44100 |
 | guitar/n2.wav | one-shot: guitar |  | -6.0 | -21.3 | -21.9 | +4.3 | 0 | 1.60 | 1 | 44100 |
 | guitar/n3.wav | one-shot: guitar |  | -6.0 | -23.6 | -24.5 | +1.7 | 0 | 1.60 | 1 | 44100 |
@@ -220,59 +220,59 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | guitar/n6.wav | one-shot: guitar |  | -6.0 | -25.9 | -26.9 | -0.7 | 0 | 1.60 | 1 | 44100 |
 | guitar/n7.wav | one-shot: guitar |  | -6.0 | -26.3 | -27.3 | -1.1 | 0 | 1.60 | 1 | 44100 |
 | guitar/n8.wav | one-shot: guitar | `tools/make_play_sounds.py` | -6.0 | -24.6 | -25.5 | +0.7 | 0 | 1.60 | 1 | 44100 |
-| impacts/impact_asphalt_1.wav | one-shot: hit |  | -1.0 | -20.2 | -20.2 | -0.5 | 0 | 0.22 | 1 | 44100 |
-| impacts/impact_asphalt_2.wav | one-shot: hit |  | -1.0 | -19.2 | -19.2 | +0.5 | 0 | 0.22 | 1 | 44100 |
-| impacts/impact_asphalt_3.wav | one-shot: hit |  | -1.0 | -18.0 | -18.0 | +1.8 | 0 | 0.22 | 1 | 44100 |
-| impacts/impact_body_1.wav | one-shot: hit |  | -1.4 | -18.0 | -18.0 | +1.8 | 0 | 0.16 | 1 | 44100 |
-| impacts/impact_body_2.wav | one-shot: hit |  | -1.0 | -19.7 | -19.7 | +0.0 | 0 | 0.16 | 1 | 44100 |
-| impacts/impact_body_3.wav | one-shot: hit |  | -1.0 | -18.8 | -18.8 | +1.0 | 0 | 0.16 | 1 | 44100 |
-| impacts/impact_car_1.wav | one-shot: hit |  | -1.0 | -19.0 | -20.5 | -0.8 | 0 | 0.51 | 1 | 44100 |
-| impacts/impact_car_2.wav | one-shot: hit |  | -1.0 | -18.8 | -20.3 | -0.5 | 0 | 0.51 | 1 | 44100 |
-| impacts/impact_car_3.wav | one-shot: hit |  | -1.3 | -18.0 | -19.5 | +0.2 | 0 | 0.51 | 1 | 44100 |
-| impacts/impact_glass_1.wav | one-shot: hit |  | -1.0 | -19.5 | -20.8 | -1.0 | 0 | 0.51 | 1 | 44100 |
-| impacts/impact_glass_2.wav | one-shot: hit |  | -1.0 | -22.5 | -23.8 | -4.0 | 0 | 0.51 | 1 | 44100 |
-| impacts/impact_glass_3.wav | one-shot: hit |  | -1.0 | -20.6 | -21.9 | -2.2 | 0 | 0.51 | 1 | 44100 |
-| impacts/impact_grass_1.wav | one-shot: hit |  | -1.0 | -18.2 | -18.2 | +1.6 | 0 | 0.21 | 1 | 44100 |
-| impacts/impact_grass_2.wav | one-shot: hit |  | -1.0 | -18.5 | -18.5 | +1.2 | 0 | 0.21 | 1 | 44100 |
-| impacts/impact_grass_3.wav | one-shot: hit |  | -1.0 | -19.5 | -19.5 | +0.3 | 0 | 0.21 | 1 | 44100 |
-| impacts/impact_gravel_1.wav | one-shot: hit |  | -1.0 | -23.8 | -23.8 | -4.1 | 0 | 0.25 | 1 | 44100 |
-| impacts/impact_gravel_2.wav | one-shot: hit |  | -1.0 | -20.1 | -20.1 | -0.3 | 0 | 0.24 | 1 | 44100 |
-| impacts/impact_gravel_3.wav | one-shot: hit |  | -2.0 | -18.0 | -18.0 | +1.8 | 0 | 0.23 | 1 | 44100 |
-| impacts/impact_metal_1.wav | one-shot: hit |  | -1.0 | -18.8 | -20.0 | -0.3 | 0 | 0.60 | 1 | 44100 |
-| impacts/impact_metal_2.wav | one-shot: hit |  | -1.0 | -19.8 | -21.1 | -1.3 | 0 | 0.60 | 1 | 44100 |
-| impacts/impact_metal_3.wav | one-shot: hit |  | -1.0 | -18.2 | -19.4 | +0.3 | 0 | 0.60 | 1 | 44100 |
-| impacts/impact_pavement_1.wav | one-shot: hit |  | -1.0 | -21.2 | -21.2 | -1.5 | 0 | 0.19 | 1 | 44100 |
-| impacts/impact_pavement_2.wav | one-shot: hit |  | -1.0 | -24.4 | -24.4 | -4.6 | 0 | 0.19 | 1 | 44100 |
-| impacts/impact_pavement_3.wav | one-shot: hit |  | -1.0 | -21.7 | -21.7 | -1.9 | 0 | 0.19 | 1 | 44100 |
-| impacts/impact_stone_1.wav | one-shot: hit |  | -1.0 | -24.1 | -24.1 | -4.4 | 0 | 0.23 | 1 | 44100 |
-| impacts/impact_stone_2.wav | one-shot: hit |  | -1.0 | -25.3 | -25.3 | -5.5 | 0 | 0.22 | 1 | 44100 |
-| impacts/impact_stone_3.wav | one-shot: hit |  | -1.0 | -22.3 | -22.3 | -2.6 | 0 | 0.23 | 1 | 44100 |
-| impacts/impact_tiles_1.wav | one-shot: hit |  | -1.0 | -20.5 | -20.5 | -0.8 | 0 | 0.31 | 1 | 44100 |
-| impacts/impact_tiles_2.wav | one-shot: hit |  | -1.0 | -20.1 | -20.1 | -0.4 | 0 | 0.31 | 1 | 44100 |
-| impacts/impact_tiles_3.wav | one-shot: hit |  | -1.0 | -21.9 | -21.9 | -2.1 | 0 | 0.31 | 1 | 44100 |
-| impacts/impact_water_1.wav | one-shot: hit |  | -1.9 | -18.0 | -19.7 | +0.0 | 0 | 0.47 | 1 | 44100 |
-| impacts/impact_water_2.wav | one-shot: hit |  | -1.9 | -18.0 | -19.7 | +0.0 | 0 | 0.47 | 1 | 44100 |
-| impacts/impact_water_3.wav | one-shot: hit |  | -1.2 | -18.0 | -19.8 | +0.0 | 0 | 0.47 | 1 | 44100 |
-| impacts/impact_wood_1.wav | one-shot: hit |  | -1.0 | -18.7 | -18.7 | +1.0 | 0 | 0.36 | 1 | 44100 |
-| impacts/impact_wood_2.wav | one-shot: hit |  | -1.0 | -18.9 | -18.9 | +0.9 | 0 | 0.36 | 1 | 44100 |
-| impacts/impact_wood_3.wav | one-shot: hit |  | -1.0 | -20.0 | -20.0 | -0.2 | 0 | 0.36 | 1 | 44100 |
-| impacts/ricochet_1.wav | one-shot: hit |  | -6.8 | -18.0 | -18.4 | +1.4 | 0 | 0.48 | 1 | 44100 |
-| impacts/ricochet_2.wav | one-shot: hit |  | -6.2 | -18.0 | -19.1 | +0.6 | 0 | 0.52 | 1 | 44100 |
-| impacts/ricochet_3.wav | one-shot: hit |  | -6.3 | -18.0 | -18.9 | +0.8 | 0 | 0.55 | 1 | 44100 |
-| materials/metal_break.wav | one-shot: hit | `tools/make_knock_sounds.py` | -6.0 | -25.3 | -26.0 | -6.3 | 0 | 0.90 | 1 | 44100 |
-| steps/step_asphalt_1.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -28.3 | -28.3 | -2.2 | 0 | 0.38 | 1 | 22050 |
-| steps/step_asphalt_2.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -25.5 | -25.5 | +0.6 | 0 | 0.38 | 1 | 22050 |
-| steps/step_asphalt_3.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -26.4 | -26.4 | -0.3 | 0 | 0.38 | 1 | 22050 |
-| steps/step_grass_1.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -21.6 | -21.6 | +4.5 | 0 | 0.38 | 1 | 22050 |
-| steps/step_grass_2.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -21.4 | -21.4 | +4.7 | 0 | 0.38 | 1 | 22050 |
-| steps/step_grass_3.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -22.1 | -22.1 | +4.0 | 0 | 0.38 | 1 | 22050 |
+| impacts/impact_asphalt_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -21.5 | -21.5 | -1.0 | 0 | 0.25 | 1 | 44100 |
+| impacts/impact_asphalt_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.2 | -19.2 | +1.3 | 0 | 0.25 | 1 | 44100 |
+| impacts/impact_asphalt_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.4 | -19.4 | +1.1 | 0 | 0.25 | 1 | 44100 |
+| impacts/impact_body_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.1 | -19.1 | +1.4 | 0 | 0.20 | 1 | 44100 |
+| impacts/impact_body_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -21.0 | -21.0 | -0.5 | 0 | 0.20 | 1 | 44100 |
+| impacts/impact_body_3.wav | one-shot: hit | a recording: credits.md | -2.4 | -18.8 | -18.8 | +1.7 | 0 | 0.20 | 1 | 44100 |
+| impacts/impact_car_1.wav | one-shot: hit | a recording: credits.md | -4.9 | -20.5 | -20.5 | +0.0 | 0 | 0.31 | 1 | 44100 |
+| impacts/impact_car_2.wav | one-shot: hit | a recording: credits.md | -4.7 | -20.3 | -20.3 | +0.2 | 0 | 0.31 | 1 | 44100 |
+| impacts/impact_car_3.wav | one-shot: hit | a recording: credits.md | -2.3 | -19.5 | -19.5 | +1.0 | 0 | 0.31 | 1 | 44100 |
+| impacts/impact_glass_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.8 | -22.3 | -1.8 | 0 | 0.44 | 1 | 44100 |
+| impacts/impact_glass_2.wav | one-shot: hit | a recording: credits.md | -1.1 | -21.3 | -21.8 | -1.3 | 0 | 0.44 | 1 | 44100 |
+| impacts/impact_glass_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.6 | -22.8 | -2.3 | 0 | 0.44 | 1 | 44100 |
+| impacts/impact_grass_1.wav | one-shot: hit | a recording: credits.md | -3.4 | -18.2 | -18.2 | +2.3 | 0 | 0.25 | 1 | 44100 |
+| impacts/impact_grass_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.8 | -19.8 | +0.7 | 0 | 0.25 | 1 | 44100 |
+| impacts/impact_grass_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.7 | -20.7 | -0.2 | 0 | 0.25 | 1 | 44100 |
+| impacts/impact_gravel_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.4 | -22.4 | -1.9 | 0 | 0.31 | 1 | 44100 |
+| impacts/impact_gravel_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -21.4 | -21.4 | -0.9 | 0 | 0.31 | 1 | 44100 |
+| impacts/impact_gravel_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.3 | -19.3 | +1.2 | 0 | 0.31 | 1 | 44100 |
+| impacts/impact_metal_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.9 | -21.5 | -1.0 | 0 | 0.41 | 1 | 44100 |
+| impacts/impact_metal_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.7 | -22.2 | -1.7 | 0 | 0.41 | 1 | 44100 |
+| impacts/impact_metal_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.1 | -20.7 | -0.2 | 0 | 0.41 | 1 | 44100 |
+| impacts/impact_pavement_1.wav | one-shot: hit | a recording: credits.md | -1.3 | -21.2 | -21.2 | -0.7 | 0 | 0.22 | 1 | 44100 |
+| impacts/impact_pavement_2.wav | one-shot: hit | a recording: credits.md | -1.2 | -21.8 | -21.8 | -1.3 | 0 | 0.22 | 1 | 44100 |
+| impacts/impact_pavement_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.6 | -22.6 | -2.1 | 0 | 0.22 | 1 | 44100 |
+| impacts/impact_stone_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -23.3 | -23.3 | -2.8 | 0 | 0.28 | 1 | 44100 |
+| impacts/impact_stone_2.wav | one-shot: hit | a recording: credits.md | -1.1 | -21.8 | -21.8 | -1.3 | 0 | 0.28 | 1 | 44100 |
+| impacts/impact_stone_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.7 | -22.7 | -2.2 | 0 | 0.28 | 1 | 44100 |
+| impacts/impact_tiles_1.wav | one-shot: hit | a recording: credits.md | -2.0 | -20.5 | -20.5 | -0.0 | 0 | 0.29 | 1 | 44100 |
+| impacts/impact_tiles_2.wav | one-shot: hit | a recording: credits.md | -1.4 | -20.1 | -20.1 | +0.4 | 0 | 0.29 | 1 | 44100 |
+| impacts/impact_tiles_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.7 | -22.7 | -2.2 | 0 | 0.29 | 1 | 44100 |
+| impacts/impact_water_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.5 | -20.5 | -0.0 | 0 | 0.34 | 1 | 44100 |
+| impacts/impact_water_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -21.1 | -21.1 | -0.6 | 0 | 0.34 | 1 | 44100 |
+| impacts/impact_water_3.wav | one-shot: hit | a recording: credits.md | -1.6 | -19.8 | -19.8 | +0.7 | 0 | 0.34 | 1 | 44100 |
+| impacts/impact_wood_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.8 | -19.8 | +0.7 | 0 | 0.27 | 1 | 44100 |
+| impacts/impact_wood_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.8 | -19.8 | +0.7 | 0 | 0.27 | 1 | 44100 |
+| impacts/impact_wood_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -21.0 | -21.0 | -0.5 | 0 | 0.27 | 1 | 44100 |
+| impacts/ricochet_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.9 | -19.6 | +0.9 | 0 | 0.61 | 1 | 44100 |
+| impacts/ricochet_2.wav | one-shot: hit | a recording: credits.md | -1.3 | -18.8 | -19.1 | +1.4 | 0 | 0.61 | 1 | 44100 |
+| impacts/ricochet_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.9 | -19.7 | +0.8 | 0 | 0.61 | 1 | 44100 |
+| materials/metal_break.wav | one-shot: hit | `tools/make_knock_sounds.py` | -6.0 | -25.3 | -26.0 | -5.5 | 0 | 0.90 | 1 | 44100 |
+| steps/step_asphalt_1.wav | one-shot: step | a recording: credits.md | -17.3 | -28.0 | -28.1 | -2.0 | 0 | 0.50 | 1 | 44100 |
+| steps/step_asphalt_2.wav | one-shot: step | a recording: credits.md | -16.3 | -25.5 | -25.5 | +0.6 | 0 | 0.50 | 1 | 44100 |
+| steps/step_asphalt_3.wav | one-shot: step | a recording: credits.md | -17.1 | -26.5 | -26.4 | -0.3 | 0 | 0.50 | 1 | 44100 |
+| steps/step_grass_1.wav | one-shot: step | a recording: credits.md | -8.3 | -24.7 | -24.1 | +2.0 | 0 | 0.50 | 1 | 44100 |
+| steps/step_grass_2.wav | one-shot: step | a recording: credits.md | -1.2 | -24.2 | -24.1 | +2.0 | 0 | 0.50 | 1 | 44100 |
+| steps/step_grass_3.wav | one-shot: step | a recording: credits.md | -3.6 | -24.7 | -24.1 | +2.0 | 0 | 0.50 | 1 | 44100 |
 | steps/step_grass_4.wav | one-shot: step | a recording: credits.md | -2.7 | -21.6 | -21.6 | +4.5 | 0 | 0.38 | 1 | 44100 |
-| steps/step_gravel_1.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -27.4 | -27.9 | -1.8 | 0 | 0.50 | 1 | 22050 |
-| steps/step_gravel_2.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -27.9 | -28.1 | -2.0 | 0 | 0.50 | 1 | 22050 |
-| steps/step_gravel_3.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -27.2 | -28.0 | -1.9 | 0 | 0.50 | 1 | 22050 |
-| steps/step_metal_1.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -23.2 | -24.7 | +1.4 | 0 | 0.50 | 1 | 22050 |
-| steps/step_metal_2.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -19.6 | -19.8 | +6.3 | 0 | 0.50 | 1 | 22050 |
-| steps/step_metal_3.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -20.6 | -21.4 | +4.7 | 0 | 0.50 | 1 | 22050 |
+| steps/step_gravel_1.wav | one-shot: step | a recording: credits.md | -5.2 | -28.4 | -27.9 | -1.8 | 0 | 0.50 | 1 | 44100 |
+| steps/step_gravel_2.wav | one-shot: step | a recording: credits.md | -1.6 | -28.3 | -28.1 | -2.0 | 0 | 0.50 | 1 | 44100 |
+| steps/step_gravel_3.wav | one-shot: step | a recording: credits.md | -2.8 | -28.3 | -28.0 | -1.9 | 0 | 0.50 | 1 | 44100 |
+| steps/step_metal_1.wav | one-shot: step | a recording: credits.md | -6.6 | -23.5 | -24.7 | +1.4 | 0 | 0.50 | 1 | 44100 |
+| steps/step_metal_2.wav | one-shot: step | a recording: credits.md | -4.8 | -23.0 | -24.1 | +2.0 | 0 | 0.50 | 1 | 44100 |
+| steps/step_metal_3.wav | one-shot: step | a recording: credits.md | -3.5 | -22.4 | -24.1 | +2.0 | 0 | 0.50 | 1 | 44100 |
 | steps/step_pavement_1.wav | one-shot: step | a recording: credits.md | -6.6 | -27.5 | -27.5 | -1.4 | 0 | 0.23 | 1 | 44100 |
 | steps/step_pavement_2.wav | one-shot: step | a recording: credits.md | -8.3 | -27.5 | -27.5 | -1.4 | 0 | 0.39 | 1 | 44100 |
 | steps/step_pavement_3.wav | one-shot: step | a recording: credits.md | -6.4 | -27.5 | -27.5 | -1.4 | 0 | 0.29 | 1 | 44100 |
@@ -291,18 +291,18 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | steps/step_tiles_4.wav | one-shot: step | a recording: credits.md | -5.6 | -24.8 | -24.8 | +1.3 | 0 | 0.23 | 1 | 44100 |
 | steps/step_tiles_5.wav | one-shot: step | a recording: credits.md | -6.7 | -24.8 | -24.8 | +1.3 | 0 | 0.28 | 1 | 44100 |
 | steps/step_tiles_6.wav | one-shot: step | a recording: credits.md | -6.4 | -24.8 | -24.8 | +1.3 | 0 | 0.16 | 1 | 44100 |
-| steps/step_water_1.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -22.2 | -22.5 | +3.6 | 0 | 0.50 | 1 | 22050 |
-| steps/step_water_2.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -22.7 | -22.6 | +3.5 | 0 | 0.50 | 1 | 22050 |
-| steps/step_water_3.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -22.7 | -22.8 | +3.3 | 0 | 0.50 | 1 | 22050 |
-| steps/step_wood_1.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -23.2 | -23.2 | +2.9 | 0 | 0.38 | 1 | 22050 |
-| steps/step_wood_2.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -23.2 | -23.2 | +2.9 | 0 | 0.38 | 1 | 22050 |
-| steps/step_wood_3.wav | one-shot: step | `tools/make_step_sounds.py` | -6.0 | -22.9 | -22.9 | +3.2 | 0 | 0.38 | 1 | 22050 |
-| weapons/casing_1.wav | one-shot: hit |  | -1.0 | -21.6 | -21.6 | -1.8 | 0 | 0.35 | 1 | 44100 |
-| weapons/casing_2.wav | one-shot: hit |  | -1.0 | -21.3 | -21.3 | -1.6 | 0 | 0.27 | 1 | 44100 |
-| weapons/casing_3.wav | one-shot: hit |  | -1.0 | -21.7 | -21.7 | -1.9 | 0 | 0.37 | 1 | 44100 |
-| weapons/draw.wav | one-shot: hit | `tools/make_foley_sounds.py` | -1.0 | -19.3 | -19.3 | +0.5 | 0 | 0.24 | 1 | 44100 |
-| weapons/holster.wav | one-shot: hit | `tools/make_foley_sounds.py` | -3.8 | -18.0 | -18.0 | +1.8 | 0 | 0.26 | 1 | 44100 |
-| weapons/swing.wav | one-shot: hit | `tools/make_foley_sounds.py` | -2.9 | -18.0 | -18.0 | +1.8 | 0 | 0.32 | 1 | 44100 |
+| steps/step_water_1.wav | one-shot: step | a recording: credits.md | -6.9 | -24.2 | -24.1 | +2.0 | 0 | 0.54 | 1 | 44100 |
+| steps/step_water_2.wav | one-shot: step | a recording: credits.md | -6.9 | -23.9 | -24.1 | +2.0 | 0 | 0.54 | 1 | 44100 |
+| steps/step_water_3.wav | one-shot: step | a recording: credits.md | -7.6 | -23.5 | -24.1 | +2.0 | 0 | 0.54 | 1 | 44100 |
+| steps/step_wood_1.wav | one-shot: step | a recording: credits.md | -1.7 | -22.9 | -24.1 | +2.0 | 0 | 0.50 | 1 | 44100 |
+| steps/step_wood_2.wav | one-shot: step | a recording: credits.md | -1.0 | -23.4 | -24.4 | +1.7 | 0 | 0.50 | 1 | 44100 |
+| steps/step_wood_3.wav | one-shot: step | a recording: credits.md | -1.0 | -24.2 | -25.3 | +0.8 | 0 | 0.50 | 1 | 44100 |
+| weapons/casing_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.3 | -23.1 | -2.6 | 0 | 0.55 | 1 | 44100 |
+| weapons/casing_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.3 | -21.6 | -1.1 | 0 | 0.55 | 1 | 44100 |
+| weapons/casing_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.6 | -22.7 | -2.2 | 0 | 0.55 | 1 | 44100 |
+| weapons/draw.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.9 | -20.1 | +0.4 | 0 | 0.44 | 1 | 44100 |
+| weapons/holster.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.3 | -19.3 | +1.2 | 0 | 0.40 | 1 | 44100 |
+| weapons/swing.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.4 | -19.4 | +1.1 | 0 | 0.40 | 1 | 44100 |
 
 ## The radio, and mods
 
@@ -485,16 +485,59 @@ None.
 - over on its own (reported): mods/namelesswalaby/radio/riff_machine/family_name.mp3 peaks at +0.39 dBFS in the file, -3.11 as played, through its gain_db of -3.5
 - over on its own (reported): mods/namelesswalaby/radio/steel_and_dust/low_b_shuffle.mp3 peaks at +0.21 dBFS in the file, -1.79 as played, through its gain_db of -2.0
 - over on its own (reported): mods/namelesswalaby/radio/steel_and_dust/pedal_steel_shuffle.mp3 peaks at +0.15 dBFS in the file, -3.85 as played, through its gain_db of -4.0
-- over the engine (reported): mods/namelesswalaby/radio/low_light/fries_in_the_bag.mp3 is heard 5.7 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/spy_film_tension.mp3 is heard 5.2 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/breakline/pistachios_jungle.mp3 is heard 3.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/uneasy_brew.mp3 is heard 0.6 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/small_hours/one_note_different.mp3 is heard 0.5 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/last_ferry.mp3 is heard 0.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/sodium_lights.mp3 is heard 0.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/sea_wall.mp3 is heard 0.3 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/rounded_sub_bass.mp3 is heard 0.2 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/coffee_shop_country.mp3 is heard 0.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/spy_film_noir.mp3 is heard 0.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/low_light/fries_in_the_bag.mp3 is heard 9.1 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/low_light/spy_film_tension.mp3 is heard 8.6 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/breakline/pistachios_jungle.mp3 is heard 6.4 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/uneasy_brew.mp3 is heard 4.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/small_hours/one_note_different.mp3 is heard 3.9 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/last_ferry.mp3 is heard 3.7 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/low_light/sodium_lights.mp3 is heard 3.7 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/sea_wall.mp3 is heard 3.7 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/low_light/rounded_sub_bass.mp3 is heard 3.6 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/coffee_shop_country.mp3 is heard 3.5 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/low_light/spy_film_noir.mp3 is heard 3.4 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/low_light/idle_process.mp3 is heard 3.1 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/family_name.mp3 is heard 3.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/low_light/longing_for_pistachios.mp3 is heard 3.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/breakline/last_call.mp3 is heard 2.8 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/pedal_steel_shuffle.mp3 is heard 2.8 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/yard_echo/rate_limit.mp3 is heard 2.7 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/breakline/half_time.mp3 is heard 2.4 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/yard_echo/mend_the_crack.mp3 is heard 2.4 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/breakline/evasive_action.mp3 is heard 2.4 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/i_almost_lost.mp3 is heard 2.4 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/parking_structure_bossa.mp3 is heard 2.4 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/low_b_shuffle.mp3 is heard 2.3 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/first_light.mp3 is heard 2.2 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/small_hours/temperature_zero.mp3 is heard 2.2 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/yard_echo/western_lead_guitar.mp3 is heard 2.2 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/a_little_wild_friend.mp3 is heard 2.2 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/round_again_not_really.mp3 is heard 2.1 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/source_riff.mp3 is heard 2.1 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/five_is_plenty.mp3 is heard 2.1 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/small_hours.mp3 is heard 2.1 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/seven.mp3 is heard 2.1 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/hallucinated_horns.mp3 is heard 2.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/paid_in_full.mp3 is heard 2.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/rio_afternoon.mp3 is heard 2.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/came_up_wrong.mp3 is heard 2.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/paper_boats.mp3 is heard 2.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/that_first_fall.mp3 is heard 2.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/come_through_the_dry_ground.mp3 is heard 2.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/after_five/already_started.mp3 is heard 1.9 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/harbor_lights.mp3 is heard 1.9 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/blue_current/no_tricks.mp3 is heard 1.9 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/kangaroo_slow_down.mp3 is heard 1.8 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/yard_echo/late_again.mp3 is heard 1.8 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/neon_shadows.mp3 is heard 1.7 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/laid_back_lounge.mp3 is heard 1.7 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/namelesswalaby_radio/emergent_properties.mp3 is heard 1.6 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/dus_counterline.mp3 is heard 1.5 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/overpass.mp3 is heard 1.2 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/riff_machine/measured_rise.mp3 is heard 1.1 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/sideways.mp3 is heard 1.0 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/namelesswalaby_radio/verisimilitude.ogg is heard 0.6 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/blue_current/green_wave.mp3 is heard 0.6 dB louder than the quietest engine
+- over the engine (reported): mods/namelesswalaby/radio/small_hours/almost.mp3 is heard 0.1 dB louder than the quietest engine
 
 369 files on disk, 388 names in the data and the core's defaults.

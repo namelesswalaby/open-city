@@ -284,6 +284,13 @@ def farm(rng):
 
 
 def write(name, samples):
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sounds as S      # (a recording is left alone: mods/base/sounds/recordings.json)
+    rel = "mods/base/sounds/" + name
+    if rel in S.recordings():
+        print("kept %s: a recording (mods/base/sounds/recordings.json)" % rel)
+        return
     path = os.path.join(OUT, name)
     rms = math.sqrt(sum(s * s for s in samples) / len(samples)) or 1.0
     k = 10 ** (RMS_DB / 20) / rms

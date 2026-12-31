@@ -367,6 +367,13 @@ def level(s):
 
 
 def write(path, s):
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sounds as S      # (a recording is left alone: mods/base/sounds/recordings.json)
+    rel = os.path.relpath(path, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")).replace("\\", "/")
+    if rel in S.recordings():
+        print("kept %s: a recording (mods/base/sounds/recordings.json)" % rel)
+        return
     os.makedirs(os.path.dirname(path), exist_ok=True)
     data = array.array("h", (max(-32767, min(32767, int(round(v * 32767)))) for v in s))
     with wave.open(path, "wb") as w:
