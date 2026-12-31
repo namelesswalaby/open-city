@@ -7,6 +7,7 @@ import json
 import struct
 import sys
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -61,7 +62,7 @@ ENTRANCES = {
     "Bend Church Hall", "Duplex", "Shotgun house", "Lean-to", "Double-wide", "Single-wide",
     "Shuttered house", "Bottoms house", "Roadside stand", "Ranch", "Farmhouse", "Pole barn",
     "Corn crib", "Seed shed", "East gate", "Barracks", "Command post", "Washhouse",
-    "Motor pool", "Bridge gatehouse", "Comms",
+    "Motor pool", "Warehouse", "Duty hut", "Bridge gatehouse", "Comms",
 }
 
 
@@ -81,6 +82,11 @@ def measure(data):
                 center=[round((b+a)/2, 6) for a, b in zip(low, high)])
 
 
+@lru_cache(None)
+def built_model(name):
+    return measure((GLB / (name + ".glb")).read_bytes())
+
+
 def footprint(kind, size, facing, count=1):
     width, depth = size
     width *= count
@@ -93,10 +99,10 @@ def footprint(kind, size, facing, count=1):
 
 
 def item(kind, model, x, z, facing, count=1):
-    if not model.startswith("fob_"):
+    if not model.startswith(("fob_", "west_ox_")):
         model = "west_ox_" + model
     if model not in MODELS:
-        MODELS[model] = measure((GLB / (model + ".glb")).read_bytes())
+        MODELS[model] = built_model(model)
     return dict(kind=kind, model=model, x=x, z=z, facing=facing,
                 footprint=footprint(kind, MODELS[model]["size"], facing, count),
                 **({"count": count} if count > 1 else {}))
@@ -225,27 +231,41 @@ def country():
 def military():
     base = lot("FOB Toadhop", "west_ox_west_road", item("East gate", "fob_perimeter_gate", -9680, 7950, "E"))
     parts = base["parts"]
-    for x in (-9925, -9835):
-        for z in range(7710, 7891, 45):
-            parts.append(item("Barracks", "fob_toadhop_barracks", x, z, "S"))
+    # Leave the east gate axis clear between the barracks and the vehicle yard.
+    for x in (-9935, -9845):
+        for z in range(7696, 7873, 44):
+            parts.append(item("Barracks", "west_ox_fob_halls_barracks", x, z, "S"))
+    for x in (-9880, -9855, -9830, -9805):
+        for z, face in [(7995, "S"), (8140, "N")]:
+            parts.append(item("Truck parking", "shops_parking", x, z, face))
+    for z in (8040, 8065, 8090):
+        parts.append(item("Truck parking", "shops_parking", -9805, z, "W"))
     for name, model, x, z, face in [
-        ("Guardhouse", "toadhop_gatehouse", -9705, 7947.5, "E"),
-        ("Blast barriers", "toadhop_jersey_barrier", -9700, 7980, "E"),
-        ("Command post", "command_post", -9740, 7840, "E"),
-        ("Comms", "command_comms", -9730, 7760, "S"),
-        ("Radar mast", "radar_mast", -9704, 7700, "E"),
-        ("Flagpole", "command_flagpole", -9730, 7920, "S"),
-        ("Washhouse", "command_washhouse", -9750, 7705, "W"),
-        ("Motor pool", "motor_pool_roof", -9930, 8060, "E"),
-        ("Motor pool", "motor_pool_roof", -9880, 8185, "N"),
-        ("Truck parking", "shops_parking", -9850, 8050, "W"),
-        ("Fuel", "command_fuel", -9780, 8000, "W"),
-        ("Generator", "command_generator", -9730, 8010, "S"),
-        ("Helipad", "helipad_pad", -9750, 8150, "N"),
-        ("Floodlight", "light_mast", -9810, 8110, "E"),
-        ("Floodlight", "light_mast", -9790, 7925, "W"),
+        ("Command post", "west_ox_fob_halls_command", -9720, 7698, "S"),
+        ("Warehouse", "west_ox_fob_halls_warehouse", -9720, 7830, "W"),
+        ("Motor pool", "west_ox_fob_halls_motor_pool", -9947, 8060, "E"),
+        ("Warehouse", "west_ox_fob_halls_warehouse", -9900, 8198, "N"),
+        ("Warehouse", "west_ox_fob_halls_warehouse", -9720, 8050, "W"),
+        ("Helipad", "west_ox_fob_halls_helipad", -9740, 8180, "N"),
+        ("Guardhouse", "fob_toadhop_gatehouse", -9705, 7947.5, "E"),
+        ("Blast barriers", "fob_toadhop_jersey_barrier", -9700, 7980, "E"),
+        ("Command post", "fob_command_post", -9775, 7730, "E"),
+        ("Comms", "fob_command_comms", -9730, 7740, "S"),
+        ("Radar mast", "fob_radar_mast", -9775, 7690, "E"),
+        ("Flagpole", "fob_command_flagpole", -9730, 7920, "S"),
+        ("Washhouse", "fob_command_washhouse", -9785, 7770, "W"),
+        ("Washhouse", "fob_command_washhouse", -9785, 7850, "W"),
+        ("Duty hut", "fob_toadhop_barracks", -9950, 7915, "S"),
+        ("Duty hut", "fob_toadhop_barracks", -9925, 7915, "S"),
+        ("Motor pool", "fob_motor_pool_roof", -9880, 8075, "W"),
+        ("Motor pool", "fob_motor_pool_roof", -9880, 8050, "W"),
+        ("Fuel", "fob_command_fuel", -9770, 8030, "W"),
+        ("Generator", "fob_command_generator", -9770, 8050, "S"),
+        ("Landing pad", "fob_helipad_pad", -9805, 8198, "N"),
+        ("Floodlight", "fob_light_mast", -9810, 8110, "E"),
+        ("Floodlight", "fob_light_mast", -9790, 7925, "W"),
     ]:
-        parts.append(item(name, model if model.startswith("shops_") else "fob_"+model, x, z, face))
+        parts.append(item(name, model, x, z, face))
     for x in (-9990, -9680):
         for z in (7660, 8240):
             parts.append(item("Corner tower", "fob_toadhop_watchtower", x, z, "E"))
@@ -348,6 +368,8 @@ def frontage(site, offset=0):
 
 def check(lots, wall):
     errors = []
+    measured = {}
+    built = any(GLB.glob("*.glb"))
     parts = [(p, box(p)) for p in wall+[p for site in lots for p in site["parts"]]]
     for i, (p, rect) in enumerate(parts):
         label = f"{p['kind']} ({p['x']}, {p['z']})"
@@ -355,8 +377,25 @@ def check(lots, wall):
         count = p.get("count", 1)
         if not model or not isinstance(count, int) or count < 1:
             errors.append(f"{label} missing model dimensions or invalid count")
-        elif p["footprint"] != footprint(p["kind"], model["size"], p["facing"], count):
-            errors.append(f"{label} footprint does not match model and clearance")
+        else:
+            if p["footprint"] != footprint(p["kind"], model["size"], p["facing"], count):
+                errors.append(f"{label} footprint does not match model and clearance")
+            name = p["model"]
+            if name not in measured:
+                try:
+                    measured[name] = built_model(name) if built else model
+                except FileNotFoundError:
+                    errors.append(f"{label} missing {name}.glb")
+                    measured[name] = model
+                if measured[name] != model:
+                    errors.append(f"{name} saved bounds differ from built GLB")
+            # Check containment independently of the footprint generator, in local axes.
+            width, depth = measured[name]["size"]
+            across, along = p["footprint"]
+            if p["facing"] in "EW":
+                across, along = along, across
+            if across + 1e-6 < width*count or along + 1e-6 < depth:
+                errors.append(f"{label} footprint too small for {count} x {name}")
         obstacle = terrain(rect)
         if obstacle:
             errors.append(f"{label} on {obstacle}")
@@ -379,7 +418,7 @@ def check(lots, wall):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--break", dest="fault", choices=["road", "levee", "slough", "overlap", "frontage", "fit"])
-    parser.add_argument("--check", action="store_true", help="Validate saved lots without GLBs")
+    parser.add_argument("--check", action="store_true", help="Validate saved lots against GLBs when available")
     args = parser.parse_args()
     fault = args.fault
     if args.check or not any(GLB.glob("*.glb")):
@@ -443,6 +482,11 @@ def panel(lots, wall, bounds, scale):
         a, b = xy(x, z)
         c, d = xy(u, v)
         pen.rectangle((a, b, max(a+1, c), max(b+1, d)), COLORS[zone])
+        if scale > 1 and zone == "FOB Toadhop" and p["model"].startswith("west_ox_fob_halls_"):
+            label = {"Helipad": "H", "Command post": "HQ", "Motor pool": "MOTOR\nPOOL",
+                     "Warehouse": "STORE", "Barracks": "BARRACKS"}[p["kind"]]
+            pen.text(xy(p["x"], p["z"]), label, font=font(26 if label == "H" else 12),
+                     fill="white", anchor="mm", align="center")
         if min(c-a, d-b) >= 5 and p["kind"] in ENTRANCES:
             dx, dz = DIR[p["facing"]]
             ex, ey = (a+c+dx*(c-a-4))/2, (b+d+dz*(d-b-4))/2
@@ -461,8 +505,8 @@ def panel(lots, wall, bounds, scale):
     if scale > 1:
         for x, z, title in [(-9840, 7950, "FOB TOADHOP"), (-9225, 7950, "MAIN STREET"),
                             (-9420, 7478, "TRAILER COURT"), (-9310, 8118, "HALL"),
-                            (-9750, 8150, "H"), (-9180, 8510, "LEVEE TRAIL")]:
-            pen.text(xy(x, z), title, font=font(18), fill="white" if title == "H" else INK, anchor="mm")
+                            (-9180, 8510, "LEVEE TRAIL")]:
+            pen.text(xy(x, z), title, font=font(18), fill=INK, anchor="mm")
     else:
         for x, z, label in [(-9800, 6090, "NORTH FARMS"), (-9800, 8500, "WEST OX"),
                             (-8700, 7798, "CHECKPOINT"), (-8990, 9320, "TOAD HOP"),

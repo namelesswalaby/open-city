@@ -18,6 +18,7 @@
     "Dive bar",
     "Double-wide",
     "Duplex",
+    "Duty hut",
     "East gate",
     "Farmhouse",
     "Hardware store",
@@ -33,6 +34,7 @@
     "Shuttered house",
     "Single-wide",
     "Slough Tackle",
+    "Warehouse",
     "Washhouse"
   ],
   "approach_offsets_local_x": {
@@ -464,6 +466,56 @@
       "center": [
         0.0,
         0.0
+      ]
+    },
+    "west_ox_fob_halls_barracks": {
+      "size": [
+        70.32,
+        26.445001
+      ],
+      "center": [
+        0.0,
+        0.0375
+      ]
+    },
+    "west_ox_fob_halls_command": {
+      "size": [
+        35.16,
+        32.305
+      ],
+      "center": [
+        0.0,
+        0.0375
+      ]
+    },
+    "west_ox_fob_halls_helipad": {
+      "size": [
+        73.25,
+        73.25
+      ],
+      "center": [
+        0.0,
+        0.0
+      ]
+    },
+    "west_ox_fob_halls_motor_pool": {
+      "size": [
+        134.779999,
+        46.955
+      ],
+      "center": [
+        0.0,
+        0.037499
+      ]
+    },
+    "west_ox_fob_halls_warehouse": {
+      "size": [
+        125.989998,
+        44.025
+      ],
+      "center": [
+        0.0,
+        0.037499
       ]
     },
     "west_ox_homes_duplex": {
@@ -9085,112 +9137,299 @@
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9925,
-          "z": 7710,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9935,
+          "z": 7696,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9925,
-          "z": 7755,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9935,
+          "z": 7740,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9925,
-          "z": 7800,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9935,
+          "z": 7784,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9925,
-          "z": 7845,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9935,
+          "z": 7828,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9925,
-          "z": 7890,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9935,
+          "z": 7872,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9835,
-          "z": 7710,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9845,
+          "z": 7696,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9835,
-          "z": 7755,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9845,
+          "z": 7740,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9835,
-          "z": 7800,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9845,
+          "z": 7784,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9835,
-          "z": 7845,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9845,
+          "z": 7828,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
           ]
         },
         {
           "kind": "Barracks",
-          "model": "fob_toadhop_barracks",
-          "x": -9835,
-          "z": 7890,
+          "model": "west_ox_fob_halls_barracks",
+          "x": -9845,
+          "z": 7872,
           "facing": "S",
           "footprint": [
-            14,
-            9.0
+            70.32,
+            28.445001
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9880,
+          "z": 7995,
+          "facing": "S",
+          "footprint": [
+            16,
+            22
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9880,
+          "z": 8140,
+          "facing": "N",
+          "footprint": [
+            16,
+            22
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9855,
+          "z": 7995,
+          "facing": "S",
+          "footprint": [
+            16,
+            22
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9855,
+          "z": 8140,
+          "facing": "N",
+          "footprint": [
+            16,
+            22
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9830,
+          "z": 7995,
+          "facing": "S",
+          "footprint": [
+            16,
+            22
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9830,
+          "z": 8140,
+          "facing": "N",
+          "footprint": [
+            16,
+            22
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9805,
+          "z": 7995,
+          "facing": "S",
+          "footprint": [
+            16,
+            22
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9805,
+          "z": 8140,
+          "facing": "N",
+          "footprint": [
+            16,
+            22
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9805,
+          "z": 8040,
+          "facing": "W",
+          "footprint": [
+            22,
+            16
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9805,
+          "z": 8065,
+          "facing": "W",
+          "footprint": [
+            22,
+            16
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": "west_ox_shops_parking",
+          "x": -9805,
+          "z": 8090,
+          "facing": "W",
+          "footprint": [
+            22,
+            16
+          ]
+        },
+        {
+          "kind": "Command post",
+          "model": "west_ox_fob_halls_command",
+          "x": -9720,
+          "z": 7698,
+          "facing": "S",
+          "footprint": [
+            35.16,
+            34.305
+          ]
+        },
+        {
+          "kind": "Warehouse",
+          "model": "west_ox_fob_halls_warehouse",
+          "x": -9720,
+          "z": 7830,
+          "facing": "W",
+          "footprint": [
+            46.025,
+            125.989998
+          ]
+        },
+        {
+          "kind": "Motor pool",
+          "model": "west_ox_fob_halls_motor_pool",
+          "x": -9947,
+          "z": 8060,
+          "facing": "E",
+          "footprint": [
+            48.955,
+            134.779999
+          ]
+        },
+        {
+          "kind": "Warehouse",
+          "model": "west_ox_fob_halls_warehouse",
+          "x": -9900,
+          "z": 8198,
+          "facing": "N",
+          "footprint": [
+            125.989998,
+            46.025
+          ]
+        },
+        {
+          "kind": "Warehouse",
+          "model": "west_ox_fob_halls_warehouse",
+          "x": -9720,
+          "z": 8050,
+          "facing": "W",
+          "footprint": [
+            46.025,
+            125.989998
+          ]
+        },
+        {
+          "kind": "Helipad",
+          "model": "west_ox_fob_halls_helipad",
+          "x": -9740,
+          "z": 8180,
+          "facing": "N",
+          "footprint": [
+            73.25,
+            73.25
           ]
         },
         {
@@ -9218,8 +9457,8 @@
         {
           "kind": "Command post",
           "model": "fob_command_post",
-          "x": -9740,
-          "z": 7840,
+          "x": -9775,
+          "z": 7730,
           "facing": "E",
           "footprint": [
             10,
@@ -9230,7 +9469,7 @@
           "kind": "Comms",
           "model": "fob_command_comms",
           "x": -9730,
-          "z": 7760,
+          "z": 7740,
           "facing": "S",
           "footprint": [
             6,
@@ -9240,8 +9479,8 @@
         {
           "kind": "Radar mast",
           "model": "fob_radar_mast",
-          "x": -9704,
-          "z": 7700,
+          "x": -9775,
+          "z": 7690,
           "facing": "E",
           "footprint": [
             3.0,
@@ -9262,8 +9501,8 @@
         {
           "kind": "Washhouse",
           "model": "fob_command_washhouse",
-          "x": -9750,
-          "z": 7705,
+          "x": -9785,
+          "z": 7770,
           "facing": "W",
           "footprint": [
             4.6,
@@ -9271,11 +9510,44 @@
           ]
         },
         {
+          "kind": "Washhouse",
+          "model": "fob_command_washhouse",
+          "x": -9785,
+          "z": 7850,
+          "facing": "W",
+          "footprint": [
+            4.6,
+            6
+          ]
+        },
+        {
+          "kind": "Duty hut",
+          "model": "fob_toadhop_barracks",
+          "x": -9950,
+          "z": 7915,
+          "facing": "S",
+          "footprint": [
+            14,
+            9.0
+          ]
+        },
+        {
+          "kind": "Duty hut",
+          "model": "fob_toadhop_barracks",
+          "x": -9925,
+          "z": 7915,
+          "facing": "S",
+          "footprint": [
+            14,
+            9.0
+          ]
+        },
+        {
           "kind": "Motor pool",
           "model": "fob_motor_pool_roof",
-          "x": -9930,
-          "z": 8060,
-          "facing": "E",
+          "x": -9880,
+          "z": 8075,
+          "facing": "W",
           "footprint": [
             10,
             12
@@ -9285,29 +9557,18 @@
           "kind": "Motor pool",
           "model": "fob_motor_pool_roof",
           "x": -9880,
-          "z": 8185,
-          "facing": "N",
-          "footprint": [
-            12,
-            10
-          ]
-        },
-        {
-          "kind": "Truck parking",
-          "model": "west_ox_shops_parking",
-          "x": -9850,
           "z": 8050,
           "facing": "W",
           "footprint": [
-            22,
-            16
+            10,
+            12
           ]
         },
         {
           "kind": "Fuel",
           "model": "fob_command_fuel",
-          "x": -9780,
-          "z": 8000,
+          "x": -9770,
+          "z": 8030,
           "facing": "W",
           "footprint": [
             5.0,
@@ -9317,8 +9578,8 @@
         {
           "kind": "Generator",
           "model": "fob_command_generator",
-          "x": -9730,
-          "z": 8010,
+          "x": -9770,
+          "z": 8050,
           "facing": "S",
           "footprint": [
             4,
@@ -9326,10 +9587,10 @@
           ]
         },
         {
-          "kind": "Helipad",
+          "kind": "Landing pad",
           "model": "fob_helipad_pad",
-          "x": -9750,
-          "z": 8150,
+          "x": -9805,
+          "z": 8198,
           "facing": "N",
           "footprint": [
             16,
