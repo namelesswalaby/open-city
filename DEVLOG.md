@@ -92518,6 +92518,10 @@ A test alone, so the version stays where it was.
 - Read: the clinic's far-off colour (#79715f) was worked out by hand-written script, as Mark has not the tool's numpy. The script gave the recorded colour exactly for eight other buildings first.
 - Read: the east maker's made faults `door`, `bays`, `dark` and `sunk`, each red when tried, not recorded runs.
 
+- Read: the PC's Windows pictures, nine outside and one inside, on the Studio.
+
+**Seen on the PC, not kept as runs.** Holding forward, the player got in at all three doors. Frame time from the worst view, the clinic from the street, 1600x900: about 6 ms before and 13 ms after on settled runs; the street at night 5.6 before, 8.4 after. In the pictures the clinic stands alone on a big lawn in bare field, and Station Street East has no street lamps.
+
 **Run on another machine.**
 - On Mark, commit 194d6f593: the street check on the 15 squares of the street came out ok: in at every front door, out of every drive, windows lit (run 783c74bf9b).
 - On Mark, commit 194d6f593: the same check red as it should be with a wall across a drive (run 016ef65d56).
@@ -92531,9 +92535,9 @@ A test alone, so the version stays where it was.
 - On Mark, commit 194d6f593: check_earth is red on its three old lines, branches_e1, branches_lake_ramp and north_arrivals (run ac40ffed4c).
 - On Mark, commit 194d6f593: the load check, clean at 311 fixed and 77 roaming (run 0214101c0a).
 
-**Not verified.** No Windows pictures. Not run with a guest. Frame time not measured. Nobody drove an ambulance into its bay; the east check drives a car off the road by each drive.
+**Not verified.** Not run with a guest. Nobody drove an ambulance into its bay; the east check drives a car off the road by each drive.
 
-**Backlog.** Tern Street and Rye Street are lanes too, and their homes have no lawns yet: `"plots": true` in `rye.json` would give them. The clinic's sign does not light. Next of the seven: the Pond School.
+**Backlog.** Street lamps on Station Street East; why the view from the street costs 7 ms more. Tern Street and Rye Street are lanes too, and their homes have no lawns yet: `"plots": true` in `rye.json` would give them. The clinic's sign does not light. Next of the seven: the Pond School.
 
 ## Iteration 1218 (2026-12-31 08:06): the homes on Rye Street have lawns (version 0.1.1082)
 
@@ -92554,6 +92558,8 @@ A test alone, so the version stays where it was.
 - Read: Iteration 1217 was wrong to say Tern Street has no lawns. It is straight, so its homes had theirs already. It is not changed.
 - Read: five pictures of Rye Street before and five after, taken on Mark by day and at 23:00, and Station Street East's nine again.
 
+- Read: the PC's Windows pictures, five before and five after, on the Studio. The lawns show; where they meet the bare field on the bend their edges are stair-stepped.
+
 **Run on another machine.**
 - On Mark, commit 0ae41933c: the streets maker came out ok, 19 streets (run 7286cd2851).
 - On Mark, commit 0ae41933c: the same maker red as it should be with the lawns left out (run e6c49296e3).
@@ -92561,7 +92567,7 @@ A test alone, so the version stays where it was.
 - On Mark, commit 0ae41933c: the land check, whole, came out ok (run aa19b78bce).
 - On Mark, commit 0ae41933c: the load check, clean at 311 fixed and 77 roaming (run 1bfaa118ef).
 
-**Not verified.** No Windows pictures. Not run with a guest. Frame time not measured.
+**Not verified.** Not run with a guest. Frame time not measured.
 
 **Backlog.** Next: the Pond School and Pond Lane.
 
