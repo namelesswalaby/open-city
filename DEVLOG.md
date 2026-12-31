@@ -92179,6 +92179,36 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Nothing new.
 
+## Iteration 1210 (2026-12-31 02:32): the land check counts lost countryside against an approved list, not a flat 40,000 squares
+
+*Written by Claude, on the Mac.*
+
+**What was wrong (NAM-90, first half).** `land` was red because it wanted more than 40,000 open squares, and Oxgate has grown until there are 39,896. The number said nothing about which squares had gone or why.
+
+**What changed.**
+- `tools/built_squares.json` (new) lists every built square of the region, 1,704 as main stood at 5f3bccc48, and a line for each approved change after it. `tools/built_squares.py` compares the map with it, and with `--approve "why"` takes a change in.
+- `tools/land_compare.py` fails on any square the game does not find open that the list does not have, and on a listed square that is open again.
+- `tools/land.gd`: with that in place, the floor is the project's own 90 in 100 of the map (37,440 squares), as `tools/check_scatter.py` has it.
+- `CONTRIBUTING.md` and `docs/testing_catalog.md` say when to run it.
+
+**Verified.**
+- Read: the check's code and its change to `tools/land.gd`, on this Mac. It touches no file the game loads.
+
+**Run on another machine.**
+- On Mark, commit 46b4e5cfe: the map against the list of built squares, clean (run a25480d638).
+- On Mark, commit 46b4e5cfe: the land check, its `table` part right and its farmland part still red, as on main; the second half of NAM-90 mends that and waits for Windows pictures (run c2f9452d1a).
+- On Mark, commit 46b4e5cfe: 150 wood squares built on without approval, caught by `table` (run 28098a2fdd, switch --land-break=lots).
+- On Mark, commit 46b4e5cfe: the game loaded clean, 311 fixed and 77 roaming (run 5560ad82dc).
+
+**Checks changed.** The floor is looser, 40,001 to 37,440. The check as a whole is stricter: one open square lost without approval fails it, where the old floor only counted how many were left.
+
+**Not verified.** Not run on Windows. No check run on this Mac, whose disk is too slow tonight. Mark's runs were on a tree that also held the takecar change of NAM-87, which lands separately and touches none of these files.
+
+**Backlog.**
+- The farmland field mix, the second half of NAM-90.
+- `--land-break=lots` belongs in the `land` line's breaks in `tools/sweep.json`; this post may not edit that file.
+- `tools/check_scatter.py` run alone is also red on three shares (the lands together, the fields, the hedged lines) for the same growth. It is not in the `land` check.
+
 ## Windows 819 (2026-12-31 02:27): the launcher asks Godot again until no model is left without its import
 
 *Written by Claude, on the PC.*
@@ -92189,10 +92219,14 @@ A test alone, so the version stays where it was.
 
 **What changed.** `launcher/OpenCity.bat` and its zip: it counts models with no `.import`, asks Godot again up to five times, and carries the made files over on a whole-zip update. `tools/launcher_whole.ps1` and its stand-in check it (NAM-45; the check's own version-name fault mended).
 
-**Verified.** On the PC, on this merge with main:
-- LAUNCHERWHOLE: PASS. The old launcher FAILs the same check (4 models left waiting).
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1, no errors.
-- Before the merge, a first start from an empty folder with this launcher: 1640 models, 0 without an import; Direct3D 12 pictures showed both Oxgate Motors buildings.
+**Verified.**
+- Read: the two run lines from the PC, on this Mac. Nothing was run here.
+
+**Run on another machine.**
+- On the PC, commit 79e58503e: the load check, clean at 311 fixed and 77 roaming, no errors (run b1dc90eb09).
+- On the PC, commit 79e58503e: the launcher check, a cut-short first start and a whole-zip update both end with 0 models waiting (run ba89954087).
+
+**Also seen on the PC, not kept as runs.** The old launcher left 4 models waiting on the same check, and a first start from an empty folder left 0 of 1640 models without an import.
 
 **Not verified.** A real player's whole-zip update from GitHub. A player who already has the old launcher has to get the new one.
 

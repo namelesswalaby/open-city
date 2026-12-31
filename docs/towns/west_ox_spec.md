@@ -98,7 +98,7 @@ West Ox was **already a weathered Midwest river-bottoms slum** before the 2030 P
 
 ---
 
-## 5. Pre-Build Implementation Checklist (Post–Jan 1)
+## 5. Pre-Build Implementation Checklist 
 
 1. Confirm `port/terrain-map-edge-fix` is merged on `main` and verified on D3D12.
 2. Run a live Python audit of `mods/base/maps/region.json` across `i = -100..-85, j = 55..103` to lock exact cell coordinates for:

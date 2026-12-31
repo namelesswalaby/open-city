@@ -4,7 +4,7 @@
 
 ![West Ox version 4 showing the single bridge, Levee Trail, wetlands and FOB Toadhop](west_ox_v4.webp)
 
-The [written specification](../west_ox_spec.md) describes the town and the existing construction hold.
+The [written specification](../west_ox_spec.md) describes the town.
 
 ## Earlier references
 

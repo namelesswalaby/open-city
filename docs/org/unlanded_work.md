@@ -1,6 +1,6 @@
 # What is built and not on main (2026-12-27)
 
-Written by Mr. Scott for walaby's order of 12:03. Everything here was compared with main at `a0ce5b057`, version 0.1.1058. The one commit since then, `58fad38b2`, adds only the West Ox maps. Nothing was merged, deleted or run for it. **Nobody lands or deletes anything on this page until walaby says go.**
+Written by Mr. Scott for walaby's order of 12:03. Everything here was compared with main at `a0ce5b057`, version 0.1.1058. The one commit since then, `58fad38b2`, adds only the West Ox maps. Nothing was merged, deleted or run for it. **Proven work lands as it passes (walaby, 2026-12-31). Deleting still needs walaby's yes. `NOW.md` says what comes first.**
 
 - **All three machines are counted.** Mark's part came in later the same day and has its own section below. What is done first is in `NOW.md`; where a "Say" here differs from it, `NOW.md` wins.
 - "Clean" means git can join it to main without a clash. It does not mean the game runs with it.
@@ -23,7 +23,7 @@ Written by Mr. Scott for walaby's order of 12:03. Everything here was compared w
 
 **West Ox.** Its design is whole on main: the map, [version 4](../towns/west_ox/west_ox_v4.webp), and the written page, `docs/towns/west_ox_spec.md`. Both came from the Gemini chat of 2026-12-26. The map landed at 12:05 today (`58fad38b2`), and that commit says walaby confirmed version 4. None of the town is built. It needs `port/terrain-map-edge-fix` in group C first.
 
-## B. Needed for January 1
+## B. Start, launcher and multiplayer
 
 | Where | What it changes | Joins main | Tested | Say |
 |---|---|---|---|---|
@@ -51,7 +51,7 @@ The standalone `OpenCity.exe` export is already on main (Windows 801). `tools/bu
 | GitHub: `pc/save-uncommitted-20261227` `de507696a`, its last commit | 39 files left open on Paul: haze, races, buses, driving display, police | Clashes in one game file | Untested | **Inspect**: sort it first |
 | Sherry only: `sherry/h-guncap` `56ad04367`, `h-boat-bike` `187bcbe36`, `occluders_1` `0023d2cf6`, `long-steps` `05caffac8` | Fewer officers fire at once; a bike on a boat; hidden buildings not drawn; shorter hitches | First and third clean, others clash | Unfinished | **Park** |
 
-## D. Parked until after January 1
+## D. Parked
 
 | Where | What it is | Joins main | Tested | Say |
 |---|---|---|---|---|

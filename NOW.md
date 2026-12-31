@@ -13,14 +13,14 @@
 
 **West Ox is finished when**, in this order, on [version 4](docs/towns/west_ox/west_ox_v4.webp) and [its specification](docs/towns/west_ox_spec.md):
 1. `port/terrain-map-edge-fix` is on main and the strip has been audited.
-2. Ground, levee, swamp, the one four-lane bridge and the roads are built (`tools/make_west_ox.py`, one map section at a time).
+2. Ground, levee, swamp, the one four-lane bridge and the roads are built (`tools/make_west_ox.py`, not written yet; one map section at a time).
 3. The town, the homesteads, Toad Hop, FOB Toadhop, the wall and the checkpoint stand. Their kits are built already, on the `codex/west-ox-*` and `codex/fob-*` branches.
 4. The garrison keeps its routines (the specification's default, a tense garrison).
 
 ## Standing orders
 
 1. **Orders go from walaby to Mr. Scott to the post** (`docs/org/who.md`). walaby can order any post directly, and that comes first.
-2. **Each post has a queue and takes the next job without waiting.** Report each to Mr. Scott. Blocked: say why in one line and go on.
+2. **Each post's queue is its line under "In hand"; it takes the next job there without waiting.** Report each to Mr. Scott. Blocked: say why in one line and go on.
 3. **Only Mr. Scott's folder pushes `main`.** A post pushes a branch that fast-forwards from main and hands over the commit. Runs made on its own machine go in the DEVLOG under "Run on another machine".
 4. **Done means shown before `main`.** The load check, the piece's own check, and where they apply Windows Direct3D 12 pictures (day and 23:00) and a guest check. No dumping required data into `Not verified` and no growing a `KNOWN_*` list.
 5. **Gate files are locked.** `CLAUDE.md`, `tools/hooks/pre-push`, `tools/prepush_checks.py`, `tools/verdicts.py`, `tools/check_makers_clean.py` and `tools/check_models_built.py` (`OC_WALABY_GATE`, walaby alone).
@@ -33,7 +33,7 @@
 
 ## In hand
 
-- All machines · the automatic watchers and queues stay paused until: walaby opens them · since 2026-12-24 08:15
+- All machines · the game watchers, sweep loops and timers stay off (the read-only card readers are the one exception, walaby, 2026-12-31) until: walaby opens them · since 2026-12-24 08:15
 - Mr. Sulu (PC) · NAM-45 and NAM-86, then the map-edge fix, the water, Oxgate's new paint, the arcade, and Windows pictures for every landing · since 2026-12-31 02:40
 - Lt. Uhura (Mark) · NAM-90, then West Ox's ground and roads (NAM-92), traffic and people in the road (NAM-91), `walknet_region`, then the West Ox town · since 2026-12-31 02:40
 - Mr. Scott (Studio) · Oxgate's unplaced work (NAM-93) and every landing · since 2026-12-31 02:40

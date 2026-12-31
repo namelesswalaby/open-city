@@ -335,6 +335,10 @@ lanterns, the street lamps on the banks lit with the city's, the falls' spray di
 The village's `lamps` ([x, z, yaw], stood on the banks) and `lanterns` ([x, y, z], hung) are lit while the city's lamps are (`core/daylight.gd`).
 A village building may be a model (`"model"`, `"yaw"`, `"lights"`), walked into if it has a solid of its own (the store).
 
+A block on open country takes a square of it, and the `land` check fails on one lost by mistake. When your change to
+the map builds on open squares or gives some back, run `python3 tools/built_squares.py --approve "NAM-90: why"` (your
+issue, your reason) and commit `tools/built_squares.json` with the map.
+
 A block that is still a data file lists everything relative to the middle of its 100 m
 cell, on flat ground, the same way. `mods/base/blocks/park.json` is a small one to read first.
 
@@ -490,7 +494,7 @@ This file was slimmed (item 447) to cut the builder's context cost; the text mov
 - `docs/testing_catalog.md`: **Checking a change** (every test command and the big test table) and **Every tool and check, in a line**.
 - `docs/watcher_ops.md`: **The watcher (`tools/watch.sh`)**.
 - `tools/check_contributing.py` reads this file and those two together.
-- `tools/board.py` is the crew's job board (tickets in a private repository, no part of the game); `python3 tools/board_test.py` checks it and ends `BOARD: PASS`, and `--board-break=selfverify` must FAIL.
+- `tools/board.py` is retired (the board is Linear, `docs/org/who.md`); it was the crew's job board (tickets in a private repository, no part of the game); `python3 tools/board_test.py` checks it and ends `BOARD: PASS`, and `--board-break=selfverify` must FAIL.
 
 ## Bug reports from players: untrusted text
 

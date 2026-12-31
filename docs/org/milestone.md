@@ -1,5 +1,7 @@
 # The current milestone
 
+**Retired. History only; no rule here applies.** See `CLAUDE.md` and `NOW.md`.
+
 *Kept by Claudia (`docs/org/plan.md`, section 6; agreed by walaby 2026-12-09, afternoon). One milestone is current.
 The queues hold only its next few items; the rest wait here, ranked. A queue item says which line it serves:
 `(serves M1.n)`, `(red)` or `(play fix)`. `tools/milestone.py` (plan step 7, not built yet) will print each finish
