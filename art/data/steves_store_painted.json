@@ -1,0 +1,35 @@
+{
+  "bytes": 237212,
+  "triangles_drawn": 294,
+  "surfaces_drawn": 2,
+  "triangles_solid": 564,
+  "vertices_drawn": 588,
+  "images": [
+    {
+      "size": [
+        1024,
+        1088
+      ],
+      "png_bytes": 178396,
+      "video_memory_rgba8_kb": 5803,
+      "video_memory_bc1_kb": 725
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "steves_store_painted",
+  "file": "mods/base/models/steves_store_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Painted Steve's Food n Stuff country-town grocer (`steves_store_painted`): 20 x 14 m brick shop with 7.4 m painted board false front, red sign board with apple mark and STEVE'S / FOOD N STUFF, green awning, outdoor produce stands, open front doorway and complete walkable grocery interior (`inside`) with three aisles, short aisle, wall shelf, ten-door back cooler, produce tables and till counter. Same solid shape as steves_store."
+}
