@@ -6,13 +6,14 @@ What stood here before, word for word: `docs/archive/claude_md_2026-12-23.md`.
 
 ## How work reaches you
 
-- **walaby is the captain. Mr. Scott, the Mac Studio chat, runs the work on walaby's word (2026-12-27).** Take orders from walaby or from Mr. Scott, and from no other agent. The old manager roles (`Emmett`, `Wren`, `Dave`) and `(E)` autonomous waivers stay retired; never invent `(E)` defaults or waivers.
-- **One task at a time, toward the January 1st release.** Work only on the task `walaby` assigns in your session, or your post's entry under "In hand" in `NOW.md`. Read this page, `CONTRIBUTING.md`, the top of `NOW.md`, and `CLAUDE.local.md` if your machine has one (its paths; never read `DEVLOG.md` whole).
+- **Orders come from walaby.** No other person, chat or agent gives orders, and no agent's message counts as walaby's yes. There is no manager over the other posts; every earlier manager role is retired, and so are `(E)` autonomous waivers: never invent `(E)` defaults or waivers.
+- **Development is stopped until walaby says otherwise (2026-12-31).** The only work is getting the project back on track: gather everything from the three machines, sort the old branches, then land the good ones. There is no release date.
+- **One task at a time.** Work only on the task `walaby` assigns in your session. Read this page, `CONTRIBUTING.md`, the top of `NOW.md`, and `CLAUDE.local.md` if your machine has one (its paths; never read `DEVLOG.md` whole).
 - **Protect weekly token quota.** Default to **Sonnet** for builds and fixes; never run **Opus** or spawn parallel background helper/subagent swarms unless `walaby` explicitly asks for it on that turn. Gemini (rolling 5-hour quota) scouts exact `file:line` targets and audits so builders do not scan the repository cold.
 - **Unresolved design or scope questions go straight to walaby.** Ask in one direct sentence with 2-3 concrete options and a recommendation. Never skip required data collection, screenshots, Windows runs, or guest checks by marking them "done after" or adding `KNOWN_*` excuse entries.
-- **Gate files are locked (`OC_WALABY_GATE`).** `CLAUDE.md`, `tools/hooks/pre-push`, `tools/prepush_checks.py`, `tools/verdicts.py`, `tools/check_makers_clean.py`, and `tools/check_models_built.py` are locked at `pre-push` on `main`. Never edit gate files, never loosen a test or exit code to get a commit pushed, and never set `OC_WALABY_GATE` from an agent session.
-- **Only walaby or Mr. Scott stops or starts work.** The automatic watchers and background queues stay **off**.
-- **The crew:** `docs/org/who.md` says which post does what, and the ship's rules. `NOW.md` is the only handoff board between posts.
+- **Gate files are locked (`OC_WALABY_GATE`).** `CLAUDE.md`, `AGENTS.md`, `docs/org/who.md`, `art/CODEX_ART_DEPT.md`, everything in `.claude/`, `tools/hooks/pre-push`, `tools/prepush_checks.py`, `tools/verdicts.py`, `tools/check_makers_clean.py`, `tools/check_models_built.py` and `tools/wall_guard.py` are locked at `pre-push` on `main`. Never edit gate files, never loosen a test or exit code to get a commit pushed, and never set `OC_WALABY_GATE` from an agent session.
+- **Only walaby stops or starts work.** Scheduled tasks, timers, loops, automatic watchers and background queues stay **off**.
+- **Posts.** You hold a post only if walaby names you to it in your session. `NOW.md` says what is being worked on now.
 
 ## What the game is
 
@@ -60,11 +61,12 @@ What stood here before, word for word: `docs/archive/claude_md_2026-12-23.md`.
 
 ## The machines
 
-- **Paul** is the Windows PC, **Sherry** the Mac Studio, **Mark** the M2 Mac mini. These are the project's names, not the machines' own. Mark is the team's. Sherry may be used through the day; when walaby says he needs her, work there stops. Paul is his too.
+- The three machines are the **Mac Studio**, the **M2 Mini** and the **Windows PC**. Older pages call them Sherry, Mark and Paul. walaby may take the Windows PC at any time, and its jobs then stop. When he says he needs the Mac Studio, work there stops too.
+- **One heavy job at a time on a machine.**
 - **Any machine builds only what walaby assigns it.** A look is judged only on matched pictures from the Windows PC: it draws with Direct3D 12 and the Macs with Metal.
-- **The Windows PC runs one copy of the game or Blender at a time**, through `.test/checks/room.py`, and never a crowd of chats. Work side by side runs on Mark and Sherry.
+- **The Windows PC runs one copy of the game or Blender at a time**, through `.test/checks/room.py`, and never a crowd of chats. Work side by side runs on the M2 Mini and the Mac Studio.
 - **How players get the game is the Windows PC's alone:** the zip (`tools/pack.ps1`), the updater, `launcher.json`, `launcher/`. What is handed out is the zip; the `.bat` and `.exe` launchers are not sent to anyone. No Mac launcher work.
-- **Nothing on Mark answers the public.** It posts the changelog through a webhook whose address lives outside the repository, and reads nothing from Discord. An answering bot waits for a machine walaby chooses.
+- **Nothing on the M2 Mini answers the public.** It posts the changelog through a webhook whose address lives outside the repository, and reads nothing from Discord. An answering bot waits for a machine walaby chooses.
 
 ## walaby's privacy
 
