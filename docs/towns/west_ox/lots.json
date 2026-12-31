@@ -1,0 +1,9304 @@
+{
+  "units": "World metres. Centers at x east, z south. Footprint is [x span, z span] after facing.",
+  "scope": "Planning envelopes, not measured meshes. Wall and barrier runs are groups of panels.",
+  "frontage": "First part faces the named road. Other parts share its lot. Perimeter is linear infrastructure.",
+  "roads": "Grid IDs give axis and world coordinate. Named ways follow the ground audit.",
+  "road_half_widths": {
+    "row_5_1": 12,
+    "z7550": 8,
+    "z7650": 8,
+    "z7750": 8,
+    "z7850": 8,
+    "z8050": 8,
+    "z8150": 8,
+    "z8250": 8,
+    "z8350": 8,
+    "z8450": 8,
+    "x-9550": 8,
+    "x-9450": 8,
+    "x-9350": 8,
+    "x-9250": 8,
+    "x-9150": 8,
+    "x-9050": 8,
+    "x-8950": 8,
+    "x-8850": 8,
+    "west_ox_main": 12,
+    "west_ox_west_road": 7,
+    "west_ox_lane_north_loop": 5,
+    "west_ox_lane_north_top": 5,
+    "west_ox_lane_north_west": 5,
+    "west_ox_lane_north_strip": 5,
+    "west_ox_lane_south_farm": 5,
+    "west_ox_lane_south_fork": 5,
+    "west_ox_lane_south_bow": 5,
+    "west_ox_lane_south_wall": 5,
+    "west_ox_lane_south_low": 5,
+    "west_ox_lane_toad_hop": 5,
+    "west_ox_lane_toad_hop_row": 5
+  },
+  "missing_models": [
+    "Auto repair garage",
+    "Diner",
+    "Hardware store",
+    "Truck parking"
+  ],
+  "lots": [
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Auto repair garage",
+          "model": null,
+          "x": -9608,
+          "z": 7919,
+          "facing": "S",
+          "footprint": [
+            26,
+            25
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9598,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -9517,
+          "z": 7918,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9507,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Laundromat",
+          "model": "west_ox_homes_laundromat",
+          "x": -9483,
+          "z": 7915,
+          "facing": "S",
+          "footprint": [
+            14,
+            14
+          ]
+        },
+        {
+          "kind": "Street light",
+          "model": "west_ox_street_sodium",
+          "x": -9473,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Hardware store",
+          "model": null,
+          "x": -9392,
+          "z": 7917,
+          "facing": "S",
+          "footprint": [
+            28,
+            24
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9382,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -9317,
+          "z": 7916,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9307,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Low Bank Market",
+          "model": "west_ox_strip_market",
+          "x": -9283,
+          "z": 7913,
+          "facing": "S",
+          "footprint": [
+            16,
+            20
+          ]
+        },
+        {
+          "kind": "Street light",
+          "model": "west_ox_street_sodium",
+          "x": -9273,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Diner",
+          "model": null,
+          "x": -9217,
+          "z": 7915,
+          "facing": "S",
+          "footprint": [
+            22,
+            18
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9207,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -9183,
+          "z": 7919,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Street light",
+          "model": "west_ox_street_sodium",
+          "x": -9173,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Bait and pawn",
+          "model": "west_ox_bait_pawn",
+          "x": -9092,
+          "z": 7914,
+          "facing": "S",
+          "footprint": [
+            20,
+            20
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9082,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -9017,
+          "z": 7913,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9007,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Auto repair garage",
+          "model": null,
+          "x": -8983,
+          "z": 7917,
+          "facing": "S",
+          "footprint": [
+            26,
+            25
+          ]
+        },
+        {
+          "kind": "Street light",
+          "model": "west_ox_street_sodium",
+          "x": -8973,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Slough Tackle",
+          "model": "west_ox_strip_tackle",
+          "x": -8900,
+          "z": 7919,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -8890,
+          "z": 7935,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -9608,
+          "z": 7981,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9598,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Corner market",
+          "model": "west_ox_corner_market",
+          "x": -9517,
+          "z": 7982,
+          "facing": "N",
+          "footprint": [
+            22,
+            20
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9507,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -9483,
+          "z": 7985,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Street light",
+          "model": "west_ox_street_sodium",
+          "x": -9473,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Auto repair garage",
+          "model": null,
+          "x": -9392,
+          "z": 7983,
+          "facing": "N",
+          "footprint": [
+            26,
+            25
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9382,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Dive bar",
+          "model": "west_ox_dive_bar",
+          "x": -9317,
+          "z": 7984,
+          "facing": "N",
+          "footprint": [
+            24,
+            20
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9307,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -9283,
+          "z": 7987,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Street light",
+          "model": "west_ox_street_sodium",
+          "x": -9273,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Hardware store",
+          "model": null,
+          "x": -9200,
+          "z": 7985,
+          "facing": "N",
+          "footprint": [
+            28,
+            24
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9190,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Laundromat",
+          "model": "west_ox_homes_laundromat",
+          "x": -9117,
+          "z": 7986,
+          "facing": "N",
+          "footprint": [
+            14,
+            14
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -9107,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -9083,
+          "z": 7982,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Street light",
+          "model": "west_ox_street_sodium",
+          "x": -9073,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Diner",
+          "model": null,
+          "x": -9008,
+          "z": 7987,
+          "facing": "N",
+          "footprint": [
+            22,
+            18
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -8998,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Main Street",
+      "road": "west_ox_main",
+      "parts": [
+        {
+          "kind": "Boarded storefront",
+          "model": "west_ox_strip_boarded",
+          "x": -8900,
+          "z": 7981,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Utility pole",
+          "model": "west_ox_street_pole_a",
+          "x": -8890,
+          "z": 7965,
+          "facing": "N",
+          "footprint": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Church hall",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Bend Church Hall",
+          "model": "west_ox_strip_hall",
+          "x": -9300,
+          "z": 8088,
+          "facing": "N",
+          "footprint": [
+            24,
+            32
+          ]
+        },
+        {
+          "kind": "Water tower",
+          "model": "west_ox_strip_tower",
+          "x": -9275,
+          "z": 8126,
+          "facing": "N",
+          "footprint": [
+            18,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9625,
+          "z": 7675,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9611,
+          "z": 7675,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9626,
+          "z": 7700,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9627,
+          "z": 7725,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9613,
+          "z": 7725,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9575,
+          "z": 7675,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9589,
+          "z": 7675,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9574,
+          "z": 7700,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9588,
+          "z": 7700,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9573,
+          "z": 7725,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9626,
+          "z": 7775,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9627,
+          "z": 7800,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9628,
+          "z": 7825,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9574,
+          "z": 7775,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9588,
+          "z": 7775,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9573,
+          "z": 7800,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9587,
+          "z": 7800,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9572,
+          "z": 7825,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9586,
+          "z": 7825,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9625,
+          "z": 7870,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9611,
+          "z": 7870,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9575,
+          "z": 7870,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9625,
+          "z": 8030,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9611,
+          "z": 8030,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9575,
+          "z": 8030,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9625,
+          "z": 8075,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9626,
+          "z": 8100,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9612,
+          "z": 8100,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9627,
+          "z": 8125,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9575,
+          "z": 8075,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9574,
+          "z": 8100,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9588,
+          "z": 8100,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9573,
+          "z": 8125,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9587,
+          "z": 8125,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9626,
+          "z": 8175,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9612,
+          "z": 8175,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9627,
+          "z": 8200,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9628,
+          "z": 8225,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9614,
+          "z": 8225,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9574,
+          "z": 8175,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9573,
+          "z": 8200,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9572,
+          "z": 8225,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9586,
+          "z": 8225,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9627,
+          "z": 8275,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9628,
+          "z": 8300,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9614,
+          "z": 8300,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9625,
+          "z": 8325,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9573,
+          "z": 8275,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9572,
+          "z": 8300,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9575,
+          "z": 8325,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9525,
+          "z": 7674,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9525,
+          "z": 7688,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9500,
+          "z": 7673,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9475,
+          "z": 7672,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9525,
+          "z": 7726,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9475,
+          "z": 7728,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9527,
+          "z": 7775,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9513,
+          "z": 7775,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9525,
+          "z": 7825,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9511,
+          "z": 7825,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9473,
+          "z": 7775,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9472,
+          "z": 7800,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9475,
+          "z": 7825,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9525,
+          "z": 7872,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9500,
+          "z": 7875,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9475,
+          "z": 7874,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9525,
+          "z": 8025,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9500,
+          "z": 8026,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9500,
+          "z": 8012,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9475,
+          "z": 8027,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9525,
+          "z": 8074,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9500,
+          "z": 8073,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9475,
+          "z": 8072,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9475,
+          "z": 8086,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9525,
+          "z": 8126,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9525,
+          "z": 8112,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9475,
+          "z": 8128,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9475,
+          "z": 8114,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9527,
+          "z": 8175,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9525,
+          "z": 8225,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9473,
+          "z": 8175,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9487,
+          "z": 8175,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9472,
+          "z": 8200,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9486,
+          "z": 8200,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9475,
+          "z": 8225,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9489,
+          "z": 8225,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9525,
+          "z": 8272,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9525,
+          "z": 8286,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9500,
+          "z": 8275,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9475,
+          "z": 8274,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9525,
+          "z": 8328,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9475,
+          "z": 8326,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9427,
+          "z": 7675,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9428,
+          "z": 7700,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9425,
+          "z": 7725,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9373,
+          "z": 7675,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9372,
+          "z": 7700,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9375,
+          "z": 7725,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9425,
+          "z": 7772,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9400,
+          "z": 7775,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9400,
+          "z": 7789,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9375,
+          "z": 7774,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9425,
+          "z": 7828,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9400,
+          "z": 7825,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9375,
+          "z": 7826,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9425,
+          "z": 7875,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9425,
+          "z": 7889,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9400,
+          "z": 7874,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9400,
+          "z": 7888,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9375,
+          "z": 7873,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9425,
+          "z": 8026,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9400,
+          "z": 8027,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9400,
+          "z": 8013,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9375,
+          "z": 8028,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9427,
+          "z": 8075,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9413,
+          "z": 8075,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9428,
+          "z": 8100,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9425,
+          "z": 8125,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9411,
+          "z": 8125,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9373,
+          "z": 8075,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9372,
+          "z": 8100,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9375,
+          "z": 8125,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9425,
+          "z": 8172,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9400,
+          "z": 8175,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9375,
+          "z": 8174,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9425,
+          "z": 8228,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9400,
+          "z": 8225,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9375,
+          "z": 8226,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9375,
+          "z": 8212,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9425,
+          "z": 8275,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9411,
+          "z": 8275,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9426,
+          "z": 8300,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9427,
+          "z": 8325,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9413,
+          "z": 8325,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9375,
+          "z": 8275,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9389,
+          "z": 8275,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9374,
+          "z": 8300,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9388,
+          "z": 8300,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9373,
+          "z": 8325,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9325,
+          "z": 7672,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9325,
+          "z": 7686,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9275,
+          "z": 7674,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9275,
+          "z": 7688,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9325,
+          "z": 7728,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9325,
+          "z": 7714,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9300,
+          "z": 7725,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9300,
+          "z": 7711,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9275,
+          "z": 7726,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9325,
+          "z": 7775,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9326,
+          "z": 7800,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9312,
+          "z": 7800,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9327,
+          "z": 7825,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9275,
+          "z": 7775,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9273,
+          "z": 7825,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9325,
+          "z": 7874,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9275,
+          "z": 7872,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9325,
+          "z": 8027,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9275,
+          "z": 8025,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9325,
+          "z": 8175,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9311,
+          "z": 8175,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9326,
+          "z": 8200,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9327,
+          "z": 8225,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9275,
+          "z": 8175,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9273,
+          "z": 8225,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9325,
+          "z": 8274,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9325,
+          "z": 8288,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9275,
+          "z": 8272,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9325,
+          "z": 8326,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9300,
+          "z": 8327,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9300,
+          "z": 8313,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9275,
+          "z": 8328,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9325,
+          "z": 8373,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9300,
+          "z": 8372,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9275,
+          "z": 8375,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9325,
+          "z": 8427,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9325,
+          "z": 8413,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9275,
+          "z": 8425,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 7572,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 7575,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9175,
+          "z": 7574,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9225,
+          "z": 7628,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 7625,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9175,
+          "z": 7626,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 7675,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9226,
+          "z": 7700,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9227,
+          "z": 7725,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 7675,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9189,
+          "z": 7675,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9174,
+          "z": 7700,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9188,
+          "z": 7700,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9173,
+          "z": 7725,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9187,
+          "z": 7725,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9225,
+          "z": 7774,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 7773,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 7772,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9175,
+          "z": 7786,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 7826,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9225,
+          "z": 7812,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 7827,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 7828,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9175,
+          "z": 7814,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 7873,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 7872,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9200,
+          "z": 7886,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 7875,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 8028,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9225,
+          "z": 8014,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 8025,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9200,
+          "z": 8011,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9175,
+          "z": 8026,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 8075,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9226,
+          "z": 8100,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9212,
+          "z": 8100,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9227,
+          "z": 8125,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 8075,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9174,
+          "z": 8100,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9173,
+          "z": 8125,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 8174,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 8173,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9200,
+          "z": 8187,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 8172,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 8226,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9200,
+          "z": 8227,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9200,
+          "z": 8213,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 8228,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9227,
+          "z": 8275,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9228,
+          "z": 8300,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9225,
+          "z": 8325,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9173,
+          "z": 8275,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9172,
+          "z": 8300,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 8325,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9225,
+          "z": 8372,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 8375,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9200,
+          "z": 8389,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9175,
+          "z": 8374,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8450",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9225,
+          "z": 8428,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9200,
+          "z": 8425,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8450",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9175,
+          "z": 8426,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9125,
+          "z": 7575,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9111,
+          "z": 7575,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9127,
+          "z": 7625,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9113,
+          "z": 7625,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 7575,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9074,
+          "z": 7600,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9073,
+          "z": 7625,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9125,
+          "z": 7674,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9100,
+          "z": 7673,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 7672,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9125,
+          "z": 7726,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 7728,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9127,
+          "z": 7775,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9113,
+          "z": 7775,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9125,
+          "z": 7825,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9111,
+          "z": 7825,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9073,
+          "z": 7775,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9087,
+          "z": 7775,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9072,
+          "z": 7800,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 7825,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9125,
+          "z": 7872,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9100,
+          "z": 7875,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9075,
+          "z": 7874,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9125,
+          "z": 8025,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9100,
+          "z": 8026,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9100,
+          "z": 8012,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9075,
+          "z": 8027,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9125,
+          "z": 8074,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9100,
+          "z": 8073,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 8072,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9075,
+          "z": 8086,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9125,
+          "z": 8126,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9125,
+          "z": 8112,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 8128,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9075,
+          "z": 8114,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9127,
+          "z": 8175,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9125,
+          "z": 8225,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9073,
+          "z": 8175,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9087,
+          "z": 8175,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9072,
+          "z": 8200,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9086,
+          "z": 8200,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 8225,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -9089,
+          "z": 8225,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9125,
+          "z": 8272,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9125,
+          "z": 8286,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9100,
+          "z": 8275,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 8274,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9075,
+          "z": 8288,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9125,
+          "z": 8328,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9125,
+          "z": 8314,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9075,
+          "z": 8326,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9125,
+          "z": 8375,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9127,
+          "z": 8425,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9075,
+          "z": 8375,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9074,
+          "z": 8400,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9073,
+          "z": 8425,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7550",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9025,
+          "z": 7574,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -9025,
+          "z": 7588,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9000,
+          "z": 7573,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7550",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8975,
+          "z": 7572,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9025,
+          "z": 7626,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9000,
+          "z": 7627,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9000,
+          "z": 7613,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8975,
+          "z": 7628,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9027,
+          "z": 7675,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -9013,
+          "z": 7675,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9028,
+          "z": 7700,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9025,
+          "z": 7725,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8973,
+          "z": 7675,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8972,
+          "z": 7700,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8975,
+          "z": 7725,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9025,
+          "z": 7772,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9000,
+          "z": 7775,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9000,
+          "z": 7789,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8975,
+          "z": 7774,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9025,
+          "z": 7828,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9000,
+          "z": 7825,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8975,
+          "z": 7826,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -8975,
+          "z": 7812,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9025,
+          "z": 7875,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9025,
+          "z": 7889,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9000,
+          "z": 7874,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8975,
+          "z": 7873,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9025,
+          "z": 8026,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9000,
+          "z": 8027,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8975,
+          "z": 8028,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9027,
+          "z": 8075,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -9013,
+          "z": 8075,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9028,
+          "z": 8100,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9025,
+          "z": 8125,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -9011,
+          "z": 8125,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8973,
+          "z": 8075,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -8987,
+          "z": 8075,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8972,
+          "z": 8100,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8975,
+          "z": 8125,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9025,
+          "z": 8172,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9000,
+          "z": 8175,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8975,
+          "z": 8174,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9025,
+          "z": 8228,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9000,
+          "z": 8225,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8975,
+          "z": 8226,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9025,
+          "z": 8275,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -9026,
+          "z": 8300,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-9050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -9027,
+          "z": 8325,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8975,
+          "z": 8275,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -8989,
+          "z": 8275,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8974,
+          "z": 8300,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -8988,
+          "z": 8300,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8973,
+          "z": 8325,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -8987,
+          "z": 8325,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8927,
+          "z": 7575,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8928,
+          "z": 7600,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -8914,
+          "z": 7600,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 7625,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8873,
+          "z": 7575,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8875,
+          "z": 7625,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 7672,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Tarp fence",
+          "model": "west_ox_fence_tarp",
+          "x": -8925,
+          "z": 7686,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8875,
+          "z": 7674,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -8875,
+          "z": 7688,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 7728,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Lean-to",
+          "model": "west_ox_corrugated_leanto",
+          "x": -8925,
+          "z": 7714,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8900,
+          "z": 7725,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -8900,
+          "z": 7711,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7750",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8875,
+          "z": 7726,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 7775,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8926,
+          "z": 7800,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Pickup on blocks",
+          "model": "west_ox_pickup_on_blocks",
+          "x": -8912,
+          "z": 7800,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8927,
+          "z": 7825,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8875,
+          "z": 7775,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8873,
+          "z": 7825,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 7874,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -8925,
+          "z": 7888,
+          "facing": "N",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z7850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8875,
+          "z": 7872,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 8027,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -8925,
+          "z": 8013,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8875,
+          "z": 8025,
+          "facing": "S",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 8072,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8050",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8875,
+          "z": 8074,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 8128,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8900,
+          "z": 8125,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8150",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8875,
+          "z": 8126,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -8875,
+          "z": 8112,
+          "facing": "S",
+          "footprint": [
+            8,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8925,
+          "z": 8175,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -8911,
+          "z": 8175,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8926,
+          "z": 8200,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8950",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8927,
+          "z": 8225,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -8913,
+          "z": 8225,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8875,
+          "z": 8175,
+          "facing": "E",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8873,
+          "z": 8225,
+          "facing": "E",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8925,
+          "z": 8274,
+          "facing": "N",
+          "footprint": [
+            14,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8250",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8875,
+          "z": 8272,
+          "facing": "N",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8925,
+          "z": 8326,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8900,
+          "z": 8327,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "z8350",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8875,
+          "z": 8328,
+          "facing": "S",
+          "footprint": [
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 7710,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 7740,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        },
+        {
+          "kind": "Burn barrel",
+          "model": "west_ox_burn_barrel",
+          "x": -8814,
+          "z": 7740,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 7770,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8828,
+          "z": 7800,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8828,
+          "z": 7830,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        },
+        {
+          "kind": "Porch couch",
+          "model": "west_ox_porch_couch",
+          "x": -8814,
+          "z": 7830,
+          "facing": "W",
+          "footprint": [
+            6,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 7875,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Duplex",
+          "model": "west_ox_homes_duplex",
+          "x": -8828,
+          "z": 8020,
+          "facing": "W",
+          "footprint": [
+            16,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 8130,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 8180,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 8210,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 8260,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homes",
+      "road": "x-8850",
+      "parts": [
+        {
+          "kind": "Shotgun house",
+          "model": "west_ox_shotgun_house",
+          "x": -8828,
+          "z": 8290,
+          "facing": "W",
+          "footprint": [
+            16,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Trailer court",
+      "road": "z7650",
+      "parts": [
+        {
+          "kind": "Court entrance",
+          "model": "west_ox_street_sign",
+          "x": -9410,
+          "z": 7635,
+          "facing": "S",
+          "footprint": [
+            2,
+            2
+          ]
+        },
+        {
+          "kind": "Double-wide",
+          "model": "west_ox_doublewide",
+          "x": -9500,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            12,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9500,
+          "z": 7536,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9473,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9446,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9419,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9419,
+          "z": 7536,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9392,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Double-wide",
+          "model": "west_ox_doublewide",
+          "x": -9365,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            12,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9338,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9338,
+          "z": 7536,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9311,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9284,
+          "z": 7520,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9500,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9473,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9473,
+          "z": 7583,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9446,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9419,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Double-wide",
+          "model": "west_ox_doublewide",
+          "x": -9392,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            12,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9392,
+          "z": 7583,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9365,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9338,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9311,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9311,
+          "z": 7583,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9284,
+          "z": 7567,
+          "facing": "W",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9500,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9473,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9446,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9446,
+          "z": 7630,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Double-wide",
+          "model": "west_ox_doublewide",
+          "x": -9419,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            12,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9392,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9365,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9365,
+          "z": 7630,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9338,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9311,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            8,
+            22
+          ]
+        },
+        {
+          "kind": "Double-wide",
+          "model": "west_ox_doublewide",
+          "x": -9284,
+          "z": 7614,
+          "facing": "E",
+          "footprint": [
+            12,
+            22
+          ]
+        },
+        {
+          "kind": "Yard junk",
+          "model": "west_ox_yard_junk",
+          "x": -9284,
+          "z": 7630,
+          "facing": "S",
+          "footprint": [
+            6,
+            5
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9540,
+          "z": 7530,
+          "facing": "S",
+          "footprint": [
+            20,
+            8
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9540,
+          "z": 7555,
+          "facing": "S",
+          "footprint": [
+            20,
+            8
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9540,
+          "z": 7580,
+          "facing": "S",
+          "footprint": [
+            20,
+            8
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9540,
+          "z": 7605,
+          "facing": "S",
+          "footprint": [
+            20,
+            8
+          ]
+        },
+        {
+          "kind": "Single-wide",
+          "model": "west_ox_homes_trailer",
+          "x": -9540,
+          "z": 7630,
+          "facing": "S",
+          "footprint": [
+            20,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Toad Hop",
+      "road": "west_ox_lane_toad_hop_row",
+      "parts": [
+        {
+          "kind": "Bottoms house",
+          "model": "west_ox_bottoms_house",
+          "x": -8860,
+          "z": 9415,
+          "facing": "S",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Propane tank",
+          "model": "west_ox_bottoms_propane",
+          "x": -8847,
+          "z": 9415,
+          "facing": "S",
+          "footprint": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Toad Hop",
+      "road": "west_ox_lane_toad_hop_row",
+      "parts": [
+        {
+          "kind": "Bottoms house",
+          "model": "west_ox_bottoms_house",
+          "x": -8810,
+          "z": 9418,
+          "facing": "S",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Well pump",
+          "model": "west_ox_bottoms_pump",
+          "x": -8797,
+          "z": 9418,
+          "facing": "S",
+          "footprint": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Toad Hop",
+      "road": "west_ox_lane_toad_hop_row",
+      "parts": [
+        {
+          "kind": "Shuttered house",
+          "model": "west_ox_bottoms_house_shut",
+          "x": -8752,
+          "z": 9410,
+          "facing": "S",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Propane tank",
+          "model": "west_ox_bottoms_propane",
+          "x": -8739,
+          "z": 9410,
+          "facing": "S",
+          "footprint": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Toad Hop",
+      "road": "west_ox_lane_toad_hop_row",
+      "parts": [
+        {
+          "kind": "Bottoms house",
+          "model": "west_ox_bottoms_house",
+          "x": -8675,
+          "z": 9417,
+          "facing": "S",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Well pump",
+          "model": "west_ox_bottoms_pump",
+          "x": -8662,
+          "z": 9417,
+          "facing": "S",
+          "footprint": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Toad Hop",
+      "road": "west_ox_lane_toad_hop_row",
+      "parts": [
+        {
+          "kind": "Bottoms house",
+          "model": "west_ox_bottoms_house",
+          "x": -8850,
+          "z": 9466,
+          "facing": "N",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Propane tank",
+          "model": "west_ox_bottoms_propane",
+          "x": -8837,
+          "z": 9466,
+          "facing": "N",
+          "footprint": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Toad Hop",
+      "road": "west_ox_lane_toad_hop_row",
+      "parts": [
+        {
+          "kind": "Bottoms house",
+          "model": "west_ox_bottoms_house",
+          "x": -8730,
+          "z": 9470,
+          "facing": "N",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Well pump",
+          "model": "west_ox_bottoms_pump",
+          "x": -8717,
+          "z": 9470,
+          "facing": "N",
+          "footprint": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Toad Hop",
+      "road": "west_ox_lane_toad_hop_row",
+      "parts": [
+        {
+          "kind": "Bottoms house",
+          "model": "west_ox_bottoms_house",
+          "x": -8680,
+          "z": 9465,
+          "facing": "N",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Propane tank",
+          "model": "west_ox_bottoms_propane",
+          "x": -8667,
+          "z": 9465,
+          "facing": "N",
+          "footprint": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Toad Hop",
+      "road": "west_ox_lane_toad_hop",
+      "parts": [
+        {
+          "kind": "Roadside stand",
+          "model": "west_ox_bottoms_stand",
+          "x": -8796,
+          "z": 9504,
+          "facing": "E",
+          "footprint": [
+            7,
+            9
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9390,
+          "z": 6315,
+          "facing": "S",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9363,
+          "z": 6315,
+          "facing": "S",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -9409,
+          "z": 6315,
+          "facing": "S",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_north_top",
+      "parts": [
+        {
+          "kind": "Ranch",
+          "model": "west_ox_farm_ranch",
+          "x": -9120,
+          "z": 6322,
+          "facing": "S",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9093,
+          "z": 6322,
+          "facing": "S",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -9139,
+          "z": 6322,
+          "facing": "S",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_north_top",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9010,
+          "z": 6400,
+          "facing": "N",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9037,
+          "z": 6400,
+          "facing": "N",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -8991,
+          "z": 6400,
+          "facing": "N",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9210,
+          "z": 6530,
+          "facing": "W",
+          "footprint": [
+            16,
+            17
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9210,
+          "z": 6557,
+          "facing": "W",
+          "footprint": [
+            26,
+            18
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -9210,
+          "z": 6511,
+          "facing": "W",
+          "footprint": [
+            12,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_north_west",
+      "parts": [
+        {
+          "kind": "Ranch",
+          "model": "west_ox_farm_ranch",
+          "x": -9390,
+          "z": 6710,
+          "facing": "S",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9363,
+          "z": 6710,
+          "facing": "S",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -9409,
+          "z": 6710,
+          "facing": "S",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_north_west",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9450,
+          "z": 6800,
+          "facing": "N",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9477,
+          "z": 6800,
+          "facing": "N",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -9431,
+          "z": 6800,
+          "facing": "N",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_north_loop",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9130,
+          "z": 6714,
+          "facing": "S",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9103,
+          "z": 6714,
+          "facing": "S",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -9149,
+          "z": 6714,
+          "facing": "S",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_north_loop",
+      "parts": [
+        {
+          "kind": "Ranch",
+          "model": "west_ox_farm_ranch",
+          "x": -8990,
+          "z": 6802,
+          "facing": "N",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9017,
+          "z": 6802,
+          "facing": "N",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -8971,
+          "z": 6802,
+          "facing": "N",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_north_loop",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -8810,
+          "z": 6920,
+          "facing": "W",
+          "footprint": [
+            16,
+            17
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -8810,
+          "z": 6947,
+          "facing": "W",
+          "footprint": [
+            26,
+            18
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -8810,
+          "z": 6901,
+          "facing": "W",
+          "footprint": [
+            12,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_north_strip",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9650,
+          "z": 7010,
+          "facing": "W",
+          "footprint": [
+            16,
+            17
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9650,
+          "z": 7037,
+          "facing": "W",
+          "footprint": [
+            26,
+            18
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -9650,
+          "z": 6991,
+          "facing": "W",
+          "footprint": [
+            12,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_south_farm",
+      "parts": [
+        {
+          "kind": "Ranch",
+          "model": "west_ox_farm_ranch",
+          "x": -9650,
+          "z": 8760,
+          "facing": "W",
+          "footprint": [
+            16,
+            17
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9650,
+          "z": 8787,
+          "facing": "W",
+          "footprint": [
+            26,
+            18
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -9650,
+          "z": 8741,
+          "facing": "W",
+          "footprint": [
+            12,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_south_bow",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9570,
+          "z": 9020,
+          "facing": "N",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9597,
+          "z": 9020,
+          "facing": "N",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -9551,
+          "z": 9020,
+          "facing": "N",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9340,
+          "z": 9090,
+          "facing": "S",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9313,
+          "z": 9090,
+          "facing": "S",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -9359,
+          "z": 9090,
+          "facing": "S",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_south_fork",
+      "parts": [
+        {
+          "kind": "Ranch",
+          "model": "west_ox_farm_ranch",
+          "x": -9550,
+          "z": 9200,
+          "facing": "N",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9577,
+          "z": 9200,
+          "facing": "N",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -9531,
+          "z": 9200,
+          "facing": "N",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_south_wall",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9600,
+          "z": 9440,
+          "facing": "W",
+          "footprint": [
+            16,
+            17
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9600,
+          "z": 9467,
+          "facing": "W",
+          "footprint": [
+            26,
+            18
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -9600,
+          "z": 9421,
+          "facing": "W",
+          "footprint": [
+            12,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_south_low",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9340,
+          "z": 9490,
+          "facing": "S",
+          "footprint": [
+            17,
+            16
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9313,
+          "z": 9490,
+          "facing": "S",
+          "footprint": [
+            18,
+            26
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -9359,
+          "z": 9490,
+          "facing": "S",
+          "footprint": [
+            10,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "Ranch",
+          "model": "west_ox_farm_ranch",
+          "x": -9100,
+          "z": 9330,
+          "facing": "W",
+          "footprint": [
+            16,
+            17
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9100,
+          "z": 9357,
+          "facing": "W",
+          "footprint": [
+            26,
+            18
+          ]
+        },
+        {
+          "kind": "Seed shed",
+          "model": "west_ox_farm_seed_shed",
+          "x": -9100,
+          "z": 9311,
+          "facing": "W",
+          "footprint": [
+            12,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Homesteads",
+      "road": "west_ox_lane_south_low",
+      "parts": [
+        {
+          "kind": "Farmhouse",
+          "model": "west_ox_farm_house",
+          "x": -9410,
+          "z": 9630,
+          "facing": "W",
+          "footprint": [
+            16,
+            17
+          ]
+        },
+        {
+          "kind": "Pole barn",
+          "model": "west_ox_farm_pole_barn",
+          "x": -9410,
+          "z": 9657,
+          "facing": "W",
+          "footprint": [
+            26,
+            18
+          ]
+        },
+        {
+          "kind": "Corn crib",
+          "model": "west_ox_farm_corn_crib",
+          "x": -9410,
+          "z": 9611,
+          "facing": "W",
+          "footprint": [
+            12,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "FOB Toadhop",
+      "road": "west_ox_west_road",
+      "parts": [
+        {
+          "kind": "East gate",
+          "model": "fob_perimeter_gate",
+          "x": -9680,
+          "z": 7950,
+          "facing": "E",
+          "footprint": [
+            6,
+            32
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9925,
+          "z": 7710,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9925,
+          "z": 7755,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9925,
+          "z": 7800,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9925,
+          "z": 7845,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9925,
+          "z": 7890,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9835,
+          "z": 7710,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9835,
+          "z": 7755,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9835,
+          "z": 7800,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9835,
+          "z": 7845,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Barracks",
+          "model": "fob_toadhop_barracks",
+          "x": -9835,
+          "z": 7890,
+          "facing": "S",
+          "footprint": [
+            68,
+            25
+          ]
+        },
+        {
+          "kind": "Guardhouse",
+          "model": "fob_toadhop_gatehouse",
+          "x": -9705,
+          "z": 7918,
+          "facing": "E",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Blast barriers",
+          "model": "fob_toadhop_jersey_barrier",
+          "x": -9700,
+          "z": 7980,
+          "facing": "E",
+          "footprint": [
+            3,
+            18
+          ]
+        },
+        {
+          "kind": "Command post",
+          "model": "fob_command_post",
+          "x": -9740,
+          "z": 7840,
+          "facing": "E",
+          "footprint": [
+            40,
+            65
+          ]
+        },
+        {
+          "kind": "Comms",
+          "model": "fob_command_comms",
+          "x": -9730,
+          "z": 7760,
+          "facing": "S",
+          "footprint": [
+            28,
+            24
+          ]
+        },
+        {
+          "kind": "Radar mast",
+          "model": "fob_radar_mast",
+          "x": -9704,
+          "z": 7700,
+          "facing": "E",
+          "footprint": [
+            14,
+            14
+          ]
+        },
+        {
+          "kind": "Flagpole",
+          "model": "fob_command_flagpole",
+          "x": -9730,
+          "z": 7920,
+          "facing": "S",
+          "footprint": [
+            4,
+            4
+          ]
+        },
+        {
+          "kind": "Washhouse",
+          "model": "fob_command_washhouse",
+          "x": -9750,
+          "z": 7705,
+          "facing": "W",
+          "footprint": [
+            24,
+            36
+          ]
+        },
+        {
+          "kind": "Motor pool",
+          "model": "fob_motor_pool_roof",
+          "x": -9930,
+          "z": 8060,
+          "facing": "E",
+          "footprint": [
+            49,
+            130
+          ]
+        },
+        {
+          "kind": "Motor pool",
+          "model": "fob_motor_pool_roof",
+          "x": -9880,
+          "z": 8185,
+          "facing": "N",
+          "footprint": [
+            130,
+            42
+          ]
+        },
+        {
+          "kind": "Truck parking",
+          "model": null,
+          "x": -9850,
+          "z": 8050,
+          "facing": "W",
+          "footprint": [
+            60,
+            90
+          ]
+        },
+        {
+          "kind": "Fuel",
+          "model": "fob_command_fuel",
+          "x": -9780,
+          "z": 8000,
+          "facing": "W",
+          "footprint": [
+            20,
+            24
+          ]
+        },
+        {
+          "kind": "Generator",
+          "model": "fob_command_generator",
+          "x": -9730,
+          "z": 8010,
+          "facing": "S",
+          "footprint": [
+            22,
+            18
+          ]
+        },
+        {
+          "kind": "Helipad",
+          "model": "fob_helipad_pad",
+          "x": -9750,
+          "z": 8150,
+          "facing": "N",
+          "footprint": [
+            82,
+            82
+          ]
+        },
+        {
+          "kind": "Floodlight",
+          "model": "fob_light_mast",
+          "x": -9810,
+          "z": 8110,
+          "facing": "E",
+          "footprint": [
+            6,
+            6
+          ]
+        },
+        {
+          "kind": "Floodlight",
+          "model": "fob_light_mast",
+          "x": -9790,
+          "z": 7925,
+          "facing": "W",
+          "footprint": [
+            6,
+            6
+          ]
+        },
+        {
+          "kind": "Corner tower",
+          "model": "fob_toadhop_watchtower",
+          "x": -9990,
+          "z": 7660,
+          "facing": "E",
+          "footprint": [
+            16,
+            16
+          ]
+        },
+        {
+          "kind": "Corner tower",
+          "model": "fob_toadhop_watchtower",
+          "x": -9990,
+          "z": 8240,
+          "facing": "E",
+          "footprint": [
+            16,
+            16
+          ]
+        },
+        {
+          "kind": "Corner tower",
+          "model": "fob_toadhop_watchtower",
+          "x": -9680,
+          "z": 7660,
+          "facing": "E",
+          "footprint": [
+            16,
+            16
+          ]
+        },
+        {
+          "kind": "Corner tower",
+          "model": "fob_toadhop_watchtower",
+          "x": -9680,
+          "z": 8240,
+          "facing": "E",
+          "footprint": [
+            16,
+            16
+          ]
+        },
+        {
+          "kind": "Hesco run",
+          "model": "fob_toadhop_hesco_wall",
+          "x": -9835,
+          "z": 7660,
+          "facing": "N",
+          "footprint": [
+            294,
+            4
+          ]
+        },
+        {
+          "kind": "Hesco run",
+          "model": "fob_toadhop_hesco_wall",
+          "x": -9835,
+          "z": 8240,
+          "facing": "S",
+          "footprint": [
+            294,
+            4
+          ]
+        },
+        {
+          "kind": "Hesco run",
+          "model": "fob_toadhop_hesco_wall",
+          "x": -9990,
+          "z": 7950,
+          "facing": "W",
+          "footprint": [
+            4,
+            564
+          ]
+        },
+        {
+          "kind": "Hesco run",
+          "model": "fob_toadhop_hesco_wall",
+          "x": -9680,
+          "z": 7801,
+          "facing": "E",
+          "footprint": [
+            4,
+            266
+          ]
+        },
+        {
+          "kind": "Hesco run",
+          "model": "fob_toadhop_hesco_wall",
+          "x": -9680,
+          "z": 8099,
+          "facing": "E",
+          "footprint": [
+            4,
+            266
+          ]
+        }
+      ]
+    },
+    {
+      "zone": "Checkpoint",
+      "road": "row_5_1",
+      "parts": [
+        {
+          "kind": "Bridge gatehouse",
+          "model": "fob_bridgehead_gatehouse",
+          "x": -8500,
+          "z": 7925,
+          "facing": "S",
+          "footprint": [
+            14,
+            12
+          ]
+        },
+        {
+          "kind": "Inspection canopy",
+          "model": "fob_bridgehead_canopy",
+          "x": -8500,
+          "z": 7900,
+          "facing": "E",
+          "footprint": [
+            26,
+            18
+          ]
+        },
+        {
+          "kind": "Scanner",
+          "model": "fob_bridgehead_scanner",
+          "x": -8480,
+          "z": 7900,
+          "facing": "E",
+          "footprint": [
+            6,
+            8
+          ]
+        },
+        {
+          "kind": "Raised arm",
+          "model": "fob_bridgehead_arm_up",
+          "x": -8470,
+          "z": 7900,
+          "facing": "E",
+          "footprint": [
+            4,
+            4
+          ]
+        },
+        {
+          "kind": "Chicane",
+          "model": "fob_bridgehead_chicane",
+          "x": -8530,
+          "z": 7900,
+          "facing": "W",
+          "footprint": [
+            16,
+            18
+          ]
+        },
+        {
+          "kind": "Checkpoint sign",
+          "model": "fob_bridgehead_sign",
+          "x": -8462,
+          "z": 7930,
+          "facing": "E",
+          "footprint": [
+            3,
+            6
+          ]
+        },
+        {
+          "kind": "Floodlight",
+          "model": "fob_light_mast",
+          "x": -8520,
+          "z": 7925,
+          "facing": "S",
+          "footprint": [
+            5,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "perimeter": [
+    {
+      "kind": "Wall run",
+      "model": "fob_perimeter_wall",
+      "x": -10048,
+      "z": 7900,
+      "facing": "E",
+      "footprint": [
+        4,
+        4900
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 5650,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 5670,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 5950,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 5970,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 6250,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 6270,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 6550,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 6570,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 6850,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 6870,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 7150,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 7170,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 7450,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 7470,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 7750,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 7770,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 7900,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 7920,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 8050,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 8070,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 8200,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 8220,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 8350,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 8370,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 8650,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 8670,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 8950,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 8970,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 9250,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 9270,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 9550,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 9570,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 9850,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 9870,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    },
+    {
+      "kind": "Watchtower",
+      "model": "fob_toadhop_watchtower",
+      "x": -10035,
+      "z": 10150,
+      "facing": "E",
+      "footprint": [
+        18,
+        18
+      ]
+    },
+    {
+      "kind": "Floodlight",
+      "model": "fob_light_mast",
+      "x": -10036,
+      "z": 10170,
+      "facing": "E",
+      "footprint": [
+        6,
+        6
+      ]
+    }
+  ]
+}
