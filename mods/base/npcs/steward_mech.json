@@ -1,5 +1,5 @@
 {
-  "name": "Stewardship heavy android", "shape": "capsule", "height": 3.2, "radius": 0.77,
+  "name": "Planetary Police heavy android", "shape": "capsule", "height": 3.2, "radius": 0.77,
   "figure": "base:steward_mech", "build": { "height": [1.84, 1.84] },
   "own_clothes": true, "no_ambient": true, "mass": 680, "speed": 2.3, "run_speed": 7,
   "blocks": 0, "fights_back": 1, "flees": false, "health": 15600, "fights_with": "base:shotgun",

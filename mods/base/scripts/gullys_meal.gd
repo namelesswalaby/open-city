@@ -18,8 +18,10 @@ extends Node
 ##
 ## For the check (tools/gullys_meal.gd): meal() is the record, holder what is drawn, seat_places the
 ## booths. --gullys-meal-forget is its made fault: the record is cleared when the square goes;
-## --gullys-meal-overbook another: a full room still promises booth 1.
+## --gullys-meal-overbook another: a full room still promises booth 1; --gullys-meal-ownseat a third:
+## the host asks the eater's body for its seat, which a guest's body does not tell it, so a guest never eats.
 
+const Seats := preload("res://core/seats.gd")
 const SHARED := "gullys_meal"
 const EVERY := 0.25
 
@@ -31,6 +33,7 @@ var cafe_xf := Transform3D()       # where Gully's stands (it never moves); know
 var known := false
 var forget := false                # the check's made fault
 var overbook := false              # its second: a full room still promises booth 1 (as before run 2)
+var ownseat := false               # its third: the seat read off the body (as before 2026-12-28)
 var _drawn := ""
 var _look := 0.0
 var _cook := 0.0                   # host: seconds until the basket is out
@@ -42,6 +45,7 @@ func _ready() -> void:
 	conf = Mods.data_by_id("diners").get("gullys", {})
 	forget = "--gullys-meal-forget" in OS.get_cmdline_user_args()
 	overbook = "--gullys-meal-overbook" in OS.get_cmdline_user_args()
+	ownseat = "--gullys-meal-ownseat" in OS.get_cmdline_user_args()
 	if conf.is_empty():
 		return
 	add_to_group("offer_providers")
@@ -227,7 +231,8 @@ func _host(step: float) -> void:
 				m["stage"] = "served"
 				_say(m, str(lines["served"]) % booth)
 		"served", "eating":
-			var seat := str(p.get("seat"))
+			# Who sits where is the host's own table: a guest's seat name is on the guest's machine only.
+			var seat := str(p.get("seat")) if ownseat else Seats.seat_of(int(m["by"]))
 			if not seat.begins_with("fixed:gullys:%d," % int(m["booth"])):
 				_bite = float(conf["bite_every"])
 				return

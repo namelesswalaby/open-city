@@ -12,8 +12,17 @@ extends Node
 ##   M7 every one of the 24 places taken: asked, the counter says the room is full and holds no booth; one booth
 ##      freed, asked again, that booth is held.
 ##     godot --headless --path . tools/gullys_meal.tscn -- --solo --map=base:region
+## With a guest (--gullys-meal=guests on the host, --gullys-meal=guest on the guest) each eats in turn, by their own
+## offers, while the other watches, and each machine says what it saw. G is the guest's meal, H the host's:
+##   G1/H1 the order is taken and served in the eater's name, the burger drawn on both;
+##   G2/H2 the eater sits by their own Use, and the seat table has them there on both;
+##   G3/H3 the meal goes ordered, served, eating, eaten, bite by bite, on both; the paper is left, the burger gone;
+##   G4/H4 the eater stands: tray, paper, card and napkin are the same on both.
+##     godot --headless --path . tools/gullys_meal.tscn -- --host --gullys-meal=guests --map=base:region --port=N
+##     godot --headless --path . tools/gullys_meal.tscn -- --join=127.0.0.1 --gullys-meal=guest --map=base:region --port=N
 ## Ends with GULLYS_MEAL: PASS or FAIL. To see it fail: --gullys-meal-forget clears the record as the
-## square goes (M5 and M6 fail); --gullys-meal-overbook promises booth 1 in a full room (M7 fails).
+## square goes (M5 and M6 fail); --gullys-meal-overbook promises booth 1 in a full room (M7 fails);
+## --gullys-meal-ownseat, with a guest: the host reads the seat off the guest's body (G3 fails on both, and both stop there).
 
 const GULLYS := Vector2i(-64, 78)
 
@@ -21,6 +30,11 @@ var main: Node
 var me: Node3D
 var keeper: Node
 var failed := 0
+var who := ""                  # " guest" on the guest: its lines and its verdict carry it
+var their := {}                # watching: what the eater had drawn at the end ({} until they say so)
+var heard := false             # eating: the watcher has what it was told
+var stages: Array = []         # with a guest: the record's stages in the order this machine saw them
+var bites: Array = []
 
 
 func _ready() -> void:
@@ -28,7 +42,7 @@ func _ready() -> void:
 
 
 func _say(ok: bool, what: String) -> void:
-	print("GULLYS_MEAL %s: %s" % ["ok" if ok else "FAIL", what])
+	print("GULLYS_MEAL%s %s: %s" % [who, "ok" if ok else "FAIL", what])
 	if not ok:
 		failed += 1
 
@@ -95,8 +109,9 @@ func _voice() -> String:
 
 func run() -> void:
 	main = get_parent()
+	who = " guest" if "--gullys-meal=guest" in OS.get_cmdline_user_args() else ""
 	get_tree().create_timer(280.0).timeout.connect(func():
-		print("GULLYS_MEAL: FAIL (timed out)")
+		print("GULLYS_MEAL%s: FAIL (timed out)" % who)
 		get_tree().quit(1))
 	while not main.in_game or main.local_player() == null or main.city == null:
 		await get_tree().physics_frame
@@ -108,6 +123,12 @@ func run() -> void:
 	if keeper == null:
 		_say(false, "no meal keeper (mods/base/scripts/gullys_meal.gd) was loaded")
 		_done()
+		return
+	if "--gullys-meal=guests" in OS.get_cmdline_user_args():
+		await _with_guest()
+		return
+	if "--gullys-meal=guest" in OS.get_cmdline_user_args():
+		await _as_guest()
 		return
 	var conf: Dictionary = keeper.conf
 	var c := await _go()
@@ -274,5 +295,154 @@ func _carry(at: Vector3) -> void:
 
 
 func _done() -> void:
-	print("GULLYS_MEAL: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	print("GULLYS_MEAL%s: %s" % [who, "PASS" if failed == 0 else "FAIL (%d)" % failed])
 	get_tree().quit(0 if failed == 0 else 1)
+
+
+# --- with a guest ---
+
+## Waits until `f` is true, `most` seconds at most; whether it came.
+func _until(f: Callable, most: float) -> bool:
+	var t := 0.0
+	while not f.call() and t < most:
+		await _wait(0.1)
+		t += 0.1
+	return f.call()
+
+
+## Keeps the record's stages and bites in the order they reach this machine.
+func _watch(key: String, value) -> void:
+	if key != "gullys_meal" or not value is Dictionary or (value as Dictionary).is_empty():
+		return
+	if str(value["stage"]) == "ordered" and not stages.is_empty() and stages[-1] != "ordered":
+		stages = []                # a new meal
+		bites = []
+	if stages.is_empty() or stages[-1] != str(value["stage"]):
+		stages.append(str(value["stage"]))
+	if bites.is_empty() or bites[-1] != int(value["bites"]):
+		bites.append(int(value["bites"]))
+
+
+## The host puts a body somewhere; a guest asks for it.
+@rpc("any_peer", "call_remote", "reliable")
+func put_me(at: Vector3) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	var p: Node = main.players.get_node_or_null(str(id))
+	if multiplayer.is_server() and p != null:
+		p.teleport.rpc_id(id, at)
+
+
+## The eater tells the watcher what is left on the table, as the eater's machine draws it.
+@rpc("any_peer", "call_remote", "reliable")
+func i_have(drawn: Dictionary) -> void:
+	their = drawn
+	got_it.rpc_id(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func got_it() -> void:
+	heard = true
+
+
+func _stand_guest(c: Node3D, local: Vector3, look: Vector3) -> void:
+	var at := c.global_transform * Vector3(local.x, 1.0, local.z)
+	put_me.rpc_id(1, at)
+	await _until(func(): return Vector2(me.global_position.x - at.x, me.global_position.z - at.z).length() < 0.5, 8.0)
+	var to := c.global_transform * look - at
+	to.y = 0.0
+	me.global_basis = Basis.looking_at(to.normalized(), Vector3.UP)
+	await _wait(1.0)
+
+
+## Whether the meal is on the table: served, in this peer's name, and the burger drawn here.
+func _served_to(id: int) -> bool:
+	return str(_meal().get("stage", "")) == "served" and int(_meal().get("by", 0)) == id \
+		and is_instance_valid(keeper.holder) and keeper.holder.get_node_or_null("Tray/Burger") != null
+
+
+## What both machines ask of the meal once the eater has sat down.
+func _judge_eating(g: String) -> void:
+	var n := int(keeper.conf["bites"])
+	await _until(func(): return str(_meal().get("stage", "")) == "eaten", float(n) * float(keeper.conf["bite_every"]) + 10.0)
+	await _wait(0.5)             # (drawn on the keeper's next look)
+	_say(stages == ["ordered", "served", "eating", "eaten"] and bites == range(n, -1, -1),
+		"%s3 the meal went %s, bites %s" % [g, stages, bites])
+	_say(keeper.holder.get_node_or_null("Tray/Paper") != null and keeper.holder.get_node_or_null("Tray/Burger") == null, "%s3 the paper is left, the burger gone" % g)
+
+
+## This machine's player orders, sits and eats by their own offers. False when it cannot go on.
+func _eat(g: String, stand: Callable) -> bool:
+	var c := _cafe()
+	var conf: Dictionary = keeper.conf
+	var id := int(me.get("peer_id"))
+	var counter: Array = conf["counter"]
+	await stand.call(c, Vector3(float(counter[0]), 0, float(counter[2]) + 0.3), Vector3(float(counter[0]), 0, -2.0))
+	var won: Dictionary = main.offers.look(me)
+	_say(str(won.get("verb", "")) == "order", "%s1 at the counter the offer is '%s'" % [g, won.get("label", "")])
+	main.offers.press(me, "use")
+	var served := await _until(func(): return _served_to(id), float(conf["cook"]) + 15.0)
+	_say(served, "%s1 served, the burger drawn here: %s" % [g, _meal()])
+	if not served:
+		return false
+	var booth := int(_meal()["booth"])
+	var table: Array = conf["booths"][booth]
+	var side := -signf(float(table[0]))
+	var seat := "fixed:gullys:%d,1,%d" % [booth, int(side)]
+	await stand.call(c, Vector3(float(table[0]) + side * 0.8, 0, float(table[1]) + 0.56), Vector3(float(table[0]), 0, float(table[1]) + 0.56))
+	var bench: Dictionary = main.offers.look(me)
+	main.offers.press(me, "use")
+	var sat := await _until(func(): return str(me.get("seat")) == seat and str(main.seats.seat_of(id)) == seat, 5.0)
+	_say(sat, "%s2 the offer '%s' on '%s' sat them at '%s'" % [g, bench.get("label", ""), bench.get("thing", ""), me.get("seat")])
+	await _judge_eating(g)
+	me.unseat()
+	await _wait(1.5)
+	var here := _drawn()
+	_say(here.has("Napkin") and here.has("Tray/Board") and here.has("Tray/Card"), "%s4 up again, left behind: %s" % [g, here.keys()])
+	i_have.rpc_id(1 if who != "" else multiplayer.get_peers()[0], here)
+	_say(await _until(func(): return heard, 10.0), "%s4 the other machine has what was seen here" % g)
+	return true
+
+
+## The other player eats and this machine watches.
+func _watch_them(g: String, id: int, most: float) -> bool:
+	var served := await _until(func(): return _served_to(id), most)
+	_say(served, "%s1 their order is served, their name on it, the burger drawn here: %s" % [g, _meal()])
+	if not served:
+		return false
+	var mine := "fixed:gullys:%d," % int(_meal()["booth"])
+	var sat := await _until(func(): return str(main.seats.seat_of(id)).begins_with(mine), 30.0)
+	_say(sat, "%s2 the seat table has them at '%s' (their body here says '%s')" % [g, main.seats.seat_of(id), main.players.get_node(str(id)).get("seat")])
+	await _judge_eating(g)
+	await _until(func(): return not their.is_empty(), 30.0)
+	var here := _drawn()
+	_say(not their.is_empty() and their == here and here.has("Napkin"), "%s4 they are up; drawn the same on both: %s%s" % [g, here.keys(), "" if their == here else " (they had %s)" % their])
+	return true
+
+
+func _with_guest() -> void:
+	Net.shared_changed.connect(_watch)
+	if not await _until(func(): return main.players.get_child_count() >= 2, 150.0):
+		_say(false, "no guest came")
+		_done()
+		return
+	if await _go() == null:
+		_say(false, "Gully's square %s did not load" % GULLYS)
+		_done()
+		return
+	if await _watch_them("G", multiplayer.get_peers()[0], 90.0) and failed == 0:
+		await _eat("H", _stand)
+	await _wait(4.0)             # (the guest says its verdict first)
+	_done()
+
+
+func _as_guest() -> void:
+	Net.shared_changed.connect(_watch)
+	put_me.rpc_id(1, Vector3(GULLYS.x * 100.0, main.city.stand_on(Vector3(GULLYS.x * 100.0, 0.0, GULLYS.y * 100.0)) + 2.0, GULLYS.y * 100.0))
+	if not await _until(func(): return _cafe() != null and is_instance_valid(keeper.holder), 90.0):
+		_say(false, "Gully's square %s did not load" % GULLYS)
+		_done()
+		return
+	await _wait(3.0)
+	if await _eat("G", _stand_guest) and failed == 0:
+		await _watch_them("H", 1, float(keeper.conf["cook"]) + 17.0)
+	_done()

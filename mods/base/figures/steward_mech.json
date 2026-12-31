@@ -1,5 +1,5 @@
 {
-  "name": "Stewardship heavy android",
+  "name": "Planetary Police heavy android",
   "model": "models/steward_mech.glb",
   "stride": 1.4,
   "motion": {"near":32,"check_phone":23},

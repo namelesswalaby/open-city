@@ -92005,6 +92005,199 @@ A test alone, so the version stays where it was.
 
 **Backlog.** NAM-45: the launcher starts the game although Godot's import ended early. This makes that import shorter and does not mend it.
 
+## Iteration 1202 (2026-12-28 15:03): people walk on from Oxgate's ballfield, and down the footpath by the mile road
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1066.
+
+**What a player now sees.** In the north of Oxgate, people at the ballfield walk on past the stand, through its car park and along the park's paths. Before, they went up and down beside the stand and nowhere else. People also walk the footpath by the mile road in nine squares where it was drawn and nobody used it.
+
+**What was wrong.** `walknet_region` was red on two small groups, squares (-73, 62) and (-80, 64).
+- The ballfield's path is drawn on into the next square and up to the car park. The walking line stopped at the square's edge, 72 m from the park's.
+- The maker left a footpath by the mile road out of the walking line wherever the square also has a street of its own.
+
+**What changed.** `tools/make_oxgate_north.py`, and the ten block scenes it rewrote. In each scene the walking line is all that differs. No model, paint or solid moved.
+
+**Verified.**
+- The whole region's pavements: WALKNET: PASS (run 985d325600). 18 groups, none of them small.
+- The same with no crossings at all: WALKNET: FAIL (run 31eeb444cf, made fault --walknet-break)
+- Every home, drive and pavement of the north side in the game; a body walks each of the ten changed lines and meets nothing solid: OXGATE_NORTH_WALK: PASS (95 squares, 0 failed) (run cf014905ef)
+- The scenes are what their maker writes: OXGATE_NORTH: PASS (95 squares) (run 956ada8cbc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7bfe335cb0)
+
+**Checks changed.** None.
+
+**Not verified.**
+- Nobody watched a walker go the whole of the new ways, on screen or as a guest. Not run on Windows.
+- The ballfield and the park are one group of four squares now. No crossing joins them to the streets round them yet; the check does not ask for it.
+
+**Backlog.** Nothing new.
+
+## Iteration 1203 (2026-12-28 15:18): a guest's meal at Gully's is eaten, and the host can order after it
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1067.
+
+**What a player now sees.** A guest who orders at Gully's and sits at their booth eats the meal, bite by bite, and both screens show it. Before, the basket sat there for good. The host could not order either while it did: the counter kept saying "Hold on, booth 1's basket is still coming."
+
+**What was wrong.** The host decides when a meal is eaten, and asked the eater's body which seat it had. A guest's body does not carry that on the host's machine.
+
+**What changed.** `mods/base/scripts/gullys_meal.gd` asks the host's own seat table instead.
+
+**Verified.**
+- A host and a guest, each eating while the other watches: ordered, served, eating, eaten on both screens, five bites to none, the same things left on the table on both: GULLYS_MEAL: PASS (run 287aa1cba7)
+- The old way of asking, put back on purpose: GULLYS_MEAL guest FAIL: FAIL (run 3370e9a88c, the guest's meal stays served on both)
+- The host's own meal, with leaving and coming back and a full room: GULLYS_MEAL: PASS (run e513f83c42)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9f0e5d02bf)
+
+**Run on another machine.** On Mark, commit 6d97a56fb: main's script as it was fails with a host and a guest, stuck at served (run e53406cbb3), and the mend passes (run 7bd72bdab8).
+
+**Checks changed.** `tools/gullys_meal.gd` has a guest's side and a third made fault. Its solo part is the same. Stricter.
+
+**Not verified.**
+- Two machines: host and guest were two copies on one Mac. Not run on Windows.
+- How it looks: every run was without a window.
+- The sweep runs the solo part only. Its row for the guest is written in the Linear issue, and `tools/sweep.json` is for walaby to open.
+
+**Backlog.** The guest's row in the sweep.
+
+## Iteration 1204 (2026-12-28 15:32): level seven is the Planetary Police
+
+*Written by Claude, on the Mac.*
+
+**Version.** 0.1.1068.
+
+**What a player now sees.** At wanted level seven the game says the Planetary Police, and its officers, androids and heavy androids carry that name. It said the Stewardship. walaby settled the name on 2026-12-18 (item 627), and the change had been left in a stash since 2026-12-21.
+
+**What changed.** The names in five data files: the police ladder, three people and one figure. File names and the words inside scripts still say steward; no player reads them.
+
+**Verified.**
+- The check asks for the new name; on main's data it fails: RUNGSEVEN: FAIL (1) (run 3b826d08e1, R0, the old name)
+- With the names changed, for a host and a guest, no arrest and no cooling at seven as before: RUNGSEVEN: PASS (run ff4806aebe)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 624d8302e2)
+
+**Checks changed.** `tools/rungseven.gd` asks for the new name instead of the old. Neither stricter nor looser.
+
+**Not verified.** Not looked at on screen, and not run on Windows.
+
+**Backlog.** Nothing new.
+
+## Iteration 1205 (2026-12-28 15:39): a car you asked for and gave up on is let go
+
+*Written by Claude, on the Mac. The mend and its test are Codex's.*
+
+**Version.** 0.1.1069.
+
+**What a player now sees.** A guest who asks for one car and at once for another no longer leaves the first one taken in their name while they stand beside it. It is free again within a second or so, for the wheel and for a passenger's seat. In that case neither car is given: they are on foot, and the next press gets them in.
+
+**What was wrong.** The guest's game let go of a seat it did not want only when it was asking for nothing at all. The host's late yes to the first car came while the second was still being asked for, so it stayed.
+
+**What changed.** `core/player.gd`: on foot, any seat the host holds for you that you are not asking for now is let go.
+
+**Verified.**
+- The old code, a guest at the wheel's door: BOARDING: FAIL (1) (run 11d11d9800, with --seat-race-driver, the first car stays theirs)
+- The old code, a passenger's: BOARDING: FAIL (1) (run 3e0adbfbb6, with --seat-race-passenger, the first car's seat stays theirs)
+- The mend, the wheel, then asking again and getting in: BOARDING: PASS (run a1134b1eab, with --seat-race-driver)
+- The mend, a passenger's seat, the same: BOARDING: PASS (run d5caae4098, with --seat-race-passenger)
+- Getting in and out of everything, as before: BOARDING: PASS (run 2e10e37b99)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d2cb176f56)
+
+**Checks changed.** `tools/boarding.gd` has two more parts, `--seat-race-driver` and `--seat-race-passenger`, run by hand. The sweep's row is the same. Stricter.
+
+**Not verified.** Host and guest were two copies on one Mac. Not run on Windows, nor with a slow line between them.
+
+**Backlog.** Two rows in the sweep for the new parts.
+
+## Iteration 1206 (2026-12-28 16:22): a car a guest gets back into no longer lunges off
+
+*Written by Claude, on the Mac. The mend is the Windows chat's; the Mac mini ran it first and mended its check.*
+
+**Version.** 0.1.1070.
+
+**What a player now sees.** A guest who gets back into a car they left rolling finds it standing where it stopped. It lunged off at the speed it had been left at, and was then pulled back. A car a guest takes while it is moving keeps its speed.
+
+**What was wrong.** A guest's own car starts from the speed the host shares. The host filled that in only on its next step, so the guest could be told it had the wheel first, and start from what the last drive had left.
+
+**What changed.** `core/vehicle.gd`: the host shares the car's speed and spin as it hands a guest the wheel.
+
+**Verified.**
+- Left at 10.8 m/s, stopped, and taken again, with 100 ms of delay: LAG: PASS (run bb1683b50c)
+- The made fault, the old speed left in place; the car starts at over 10 m/s: LAG: FAIL (1) (run 66b96a1bf8, made fault --lag-break=speed)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ed225336c4)
+
+**Checks changed.** `tools/lag.gd` has a last part, "taken again". It also waits for the host to have the guest at the barrel before asking for it: on the Mac mini that older part had failed, because the guest asked while the host still had it out of reach. Given `--lagtest` as well, the host now closes itself when its guest has gone. Stricter.
+
+**Not verified.** Taking a car while it is moving was read in the code, not run. Host and guest were on one Mac. Not run on Windows.
+
+**Backlog.** Nothing new.
+
+## Iteration 1207 (2026-12-28 16:27): the driving display goes when the car is taken from under you
+
+*Written by Claude, on the Mac. The mend and its check are the Windows chat's; the Mac mini ran it first.*
+
+**Version.** 0.1.1071.
+
+**What a player now sees.** If the car you are driving is removed, the driving display goes with it. It stayed on the screen while you stood in the street.
+
+**What was wrong.** To the script a removed car equals no car at all, so the display saw no change.
+
+**What changed.** `core/drive_hud.gd`: a panel with no car is taken down.
+
+**Verified.**
+- The display's whole check, with a new part, D11, the car removed from under its driver: DRIVEHUD: PASS (18 verdicts, 0 failed) (run e14ce1d474)
+- The made fault, the old way; the panel is still up: DRIVEHUD: FAIL (18 verdicts, 1 failed) (run b3b4b85b01, made fault --drivehud-break=freed)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7c6f7a4e41)
+
+**Checks changed.** `tools/drivehud.gd` has D11. Stricter.
+
+**Not verified.** The host's own player only: no guest's display was looked at. Not run on Windows.
+
+**Backlog.** Nothing new.
+
+## Iteration 1208 (2026-12-28 16:33): a bus's passengers go when the bus does
+
+*Written by Claude, on the Mac. The mend and its check are the Windows chat's.*
+
+**Version.** 0.1.1072.
+
+**What a player now sees.** When a bus is removed by something other than its own service, its passengers go with it. They were left behind.
+
+**What was wrong.** Only the service's own way of taking a bus off the road took its riders too.
+
+**What changed.** `mods/base/scripts/buses.gd`: the riders of a bus found gone are taken off as well.
+
+**Verified.**
+- The buses' check, with a new part, B5, a bus freed on its route: BUSCLEAR: PASS (run 665c84ac00)
+- The made fault, the old way: BUSCLEAR: FAIL (1) (run 066bb74961, made fault --bus-break=riders)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2c55b85dbb)
+
+**Checks changed.** `tools/busclear.gd` has B5. Stricter.
+
+**Not verified.** One player only, no guest. Not run on Windows.
+
+**Backlog.** Nothing new.
+
+## Windows 819 (2026-12-31 02:27): the launcher asks Godot again until no model is left without its import
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1072 (unchanged): the launcher changes, the game does not.
+
+**What a player now sees.** A first start or an update that stops part way is finished before the game opens, instead of starting with buildings missing. If a model can never be prepared, the window says how many are missing and the game still starts.
+
+**What changed.** `launcher/OpenCity.bat` and its zip: it counts models with no `.import`, asks Godot again up to five times, and carries the made files over on a whole-zip update. `tools/launcher_whole.ps1` and its stand-in check it (NAM-45; the check's own version-name fault mended).
+
+**Verified.** On the PC, on this merge with main:
+- LAUNCHERWHOLE: PASS. The old launcher FAILs the same check (4 models left waiting).
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1, no errors.
+- Before the merge, a first start from an empty folder with this launcher: 1640 models, 0 without an import; Direct3D 12 pictures showed both Oxgate Motors buildings.
+
+**Not verified.** A real player's whole-zip update from GitHub. A player who already has the old launcher has to get the new one.
+
+**Backlog.** NAM-86: the in-game updater has the same unchecked import.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

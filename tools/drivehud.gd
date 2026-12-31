@@ -14,12 +14,14 @@ extends Node
 ##   D7 the gear: N standing, a number moving forward, R backing
 ##   D8 a plane: the HUD shows, with no gear and no handbrake light
 ##   D9 a car set burning: the warning says so and the health is empty
+##   D11 removing a car while driving clears the HUD when the driver is back on foot
 ## As a guest (G1 to G3), the guest spawns its own sedan and drives it: the HUD reads its own
 ## (predicted) car's speed within ERR at two speeds; the host (--drivehud-host) shoots that
 ## car once a guest drives one, and the guest's health part falls (health is shared).
 ## Ends DRIVEHUD: PASS or FAIL (the host half, --drivehud-host, prints DRIVEHUD-HOST: DONE).
 ## `--drivehud-shot=FILE.png` (with a window) saves a picture of the HUD at 80 km/h.
 ## `--drivehud-break` leaves the HUD's speed in m/s labelled as km/h: D2 must FAIL.
+## `--drivehud-break=freed` leaves a panel with no car up, as it was: D11 must FAIL.
 
 const ROAD_Z := -400.0      # the airport's runway (see tools/flight.gd)
 const RUNWAY_WEST := 1262.0
@@ -182,6 +184,46 @@ func _alone() -> void:
 		"D8 at a plane's controls the HUD shows the speed and health (%.2f), no gear (\"%s\") and no handbrake light" % [float(hud.read.get("health", -1.0)), hud.read.get("gear", "x")])
 	await _leave(plane)
 	await _teleport_from_wheel()
+	await _removed_from_under()
+
+
+## D11: the host removes the sedan its own player is driving, by the game's own request_remove.
+## The player is put on foot by core/player.gd; the HUD must go too.
+func _removed_from_under() -> void:
+	var me: Node3D = main.local_player()
+	me.auto_drive = null
+	me.auto_hand = 0.0
+	me.position = main.ground(Vector3(RUNWAY_WEST + 26.0, 1.0, ROAD_Z - 12.0))      # (west of where the other checks leave their cars)
+	await _wait(2.5)
+	var car: Node3D = await _spawn("base:sedan", Vector3(RUNWAY_WEST + 30.0, 0.6, ROAD_Z))
+	if car == null:
+		_verdict(false, "D11 a sedan could be spawned and got into")
+		return
+	await _wait(0.5)
+	await _frame()
+	var at_wheel: bool = me.vehicle == car and me.in_car and int(car.driver_id) == multiplayer.get_unique_id()
+	var shown: bool = hud.panel != null and hud.panel.is_visible_in_tree() and _panels() == 1
+	var filled: bool = hud.shown_for == car and hud.read.has("speed") and hud.read.has("health") and hud.panel != null and hud._speed.text != ""
+	_verdict(at_wheel and shown and filled,
+		"D11 before the removal: at the wheel %s, the HUD shown %s (%d panels) and filled %s" % [at_wheel, shown, _panels(), filled])
+	if not (at_wheel and shown and filled):
+		return
+	var freed_before: int = hud.stats["freed"]
+	main.rpc_id(1, "request_remove", String(car.name))
+	for i in 120:                        # at most two seconds: the car freed, then the player's own step puts them on foot
+		await get_tree().physics_frame
+		if not is_instance_valid(car) and me.vehicle == null and not me.in_car:
+			break
+	var freed: bool = not is_instance_valid(car)
+	var on_foot: bool = me.vehicle == null and not me.in_car
+	_verdict(freed and on_foot, "D11 the removal: the car freed %s, the player on foot %s" % [freed, on_foot])
+	if not (freed and on_foot):
+		return
+	await _wait(0.3)
+	await _frame()
+	var there: bool = hud.panel != null
+	_verdict(not there and _panels() == 0 and hud.read.is_empty() and int(hud.stats["freed"]) == freed_before + 1,
+		"D11 the car gone from under its driver, the HUD is gone (there %s, shown %s, %d panels, read %d values, freed %d more)" % [there, there and hud.panel.is_visible_in_tree(), _panels(), hud.read.size(), int(hud.stats["freed"]) - freed_before])
 
 
 ## D10 (item 594; walaby's shot at the covered bridge, 2026-12-17): at the wheel at speed, the big

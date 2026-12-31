@@ -472,6 +472,7 @@ var net_seq := 0                  # host: the number of the driver's controls th
 var net_tick := 0                 # host: how many steps it has run with a guest driving, at that same moment. Shared.
 var net_vel := Vector3.ZERO       # host: speed and spin at that moment. Shared, and only filled in while a guest drives.
 var net_spin := Vector3.ZERO
+var _speed_held := 0               # host, testing only (--lag-break=speed): physics steps for which the two above are left as they were
 var predicting := false           # this machine is a guest and its own player is driving this
 var predict_stats := {"steps": 0, "replies": 0, "matched": 0, "pulls": 0, "snaps": 0, "worst": 0.0, "last": 0.0, "sum": 0.0}
 var _want := Vector3.ZERO         # guest: the controls asked for (throttle, steer, brake)
@@ -2373,8 +2374,11 @@ func _physics_process(delta: float) -> void:
 			_let_go_controls()
 	if driver_id > 1:                 # a guest is driving: say which of its controls this position is the result of
 		net_seq = _used_seq
-		net_vel = linear_velocity
-		net_spin = angular_velocity
+		if _speed_held > 0:
+			_speed_held -= 1
+		else:
+			net_vel = linear_velocity
+			net_spin = angular_velocity
 		_next_controls()
 		_used_seq = _in_seq
 		net_tick += 1
@@ -3320,6 +3324,16 @@ func request_enter() -> void:
 		autopilot = false                         # a player's now: nothing else clears it for a unit whose crew are on foot
 		seat_left = false
 		driver_id = Net.sender()
+		# A guest's own car starts on the guest's machine from the speed and spin shared here (_set_predicting).
+		# They were filled in only from the next physics step, and the guest can be told it is the driver
+		# before that: its car then started from what the last guest's drive had left (a parked car lunged
+		# off at the speed it was left at) or from nothing (a car taken while moving stopped dead).
+		if driver_id > 1:
+			if "--lag-break=speed" in OS.get_cmdline_user_args():      # (testing only: what was there is left, and kept for half a second: tools/lag.gd's "taken again" must FAIL)
+				_speed_held = 30
+			else:
+				net_vel = linear_velocity
+				net_spin = angular_velocity
 		# A police car put on in passing (a unit's, a patrol's) is a player's once taken: no police unit's,
 		# and kept where it is left when its square is put away (core/city.gd _stash).
 		if is_police_car() and bool(get_meta("data", {}).get("transient", false)):

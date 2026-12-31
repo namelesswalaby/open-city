@@ -81,6 +81,7 @@ var _health_row: HBoxContainer
 var _bar_quiet := 1.0e9            # seconds since the health bar last meant something
 var _bar_last := -1.0              # the health last frame (a fall is a hit)
 var _broken := false               # `-- --drivehud-break`: the speed shown in m/s, labelled as km/h (tools/drivehud.gd D2 must FAIL)
+var _broken_freed := false         # `-- --drivehud-break=freed`: a panel with no car is left up, as before (tools/drivehud.gd D11 must FAIL)
 
 
 func setup(m: Node) -> void:
@@ -96,6 +97,7 @@ func setup(m: Node) -> void:
 				else:
 					conf[k] = found[id][k]
 	_broken = "--drivehud-break" in OS.get_cmdline_user_args()
+	_broken_freed = "--drivehud-break=freed" in OS.get_cmdline_user_args()
 	main.add_child(self)
 
 
@@ -125,7 +127,9 @@ func driving() -> Node:
 
 func _process(delta: float) -> void:
 	var car := driving()
-	if car != shown_for or (car != null and panel == null):
+	# A car removed from under its driver: the freed car is equal to null, as "nobody's at the wheel" is,
+	# so the first test alone saw no change and the panel stayed up. A panel with no car goes too.
+	if car != shown_for or (car != null and panel == null) or (car == null and panel != null and not _broken_freed):
 		_free()
 		if car != null:
 			_make(car)

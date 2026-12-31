@@ -16,6 +16,10 @@ const AT := Vector3(2000, 0, -400)     # on the runway (tools/vehicles.gd), far 
 var main: Node
 var me: Node3D
 var failed := 0
+var _seat_reports: Dictionary = {}
+var _seat_guest := 0
+var _seat_passenger := false
+var _seat_cars: Array[Node3D] = []
 var guest_seen: Dictionary = {}       # what the guest last reported: {in_car, riding, pos}
 
 
@@ -135,8 +139,108 @@ func _guest_part(v: Node3D) -> void:
 	var guest_out := _outside(v, gp)
 	_say(v.driver_id == 0 and not bool(guest_seen.get("in_car", true)) and guest_out[0],
 		"the guest gets out of the airliner onto the ground (driver %d, the guest says %s; %s)" % [v.driver_id, guest_seen, guest_out[1]])
+	var args := OS.get_cmdline_user_args()
+	if "--seat-race-driver" in args or "--seat-race-passenger" in args:
+		await _seat_race(guest, "--seat-race-passenger" in args)
 	guest_do.rpc_id(guest, "end", Vector3.ZERO)
 	await _wait(0.5)
+
+
+## Opt in on the host with --seat-race-driver or --seat-race-passenger, one fresh pair per role.
+## The guest issues real entry requests. The host samples its own seats, never the guest's idea of ownership.
+func _seat_race(guest: int, passenger: bool) -> void:
+	var mid := Vector3(-22, 0, 24)
+	_seat_guest = guest
+	_seat_passenger = passenger
+	for x: float in [-2.4, 2.4]:
+		var car: Node3D = main.spawn_entity({"id": "base:sedan", "transient": true,
+			"xform": Transform3D(Basis(), _on(mid + Vector3.RIGHT * x) + Vector3.UP * 0.8)})
+		if car == null or car.seats.is_empty():
+			_say(false, "seat race needs two sedans with passenger seats")
+			return
+		_seat_cars.append(car)
+	await _wait(2.5)
+	var a: Node3D = _seat_cars[0]
+	var b: Node3D = _seat_cars[1]
+	var role := "passenger" if passenger else "driver"
+	print("BOARDING seat race %s A=%s B=%s guest=%d" % [role, a.name, b.name, guest])
+	for phase in ["control", "race", "retry"]:
+		guest_do.rpc_id(guest, "stand", _on(mid))
+		await _wait(1.2)
+		_seat_reports.clear()
+		_seat_ask.rpc_id(guest, phase, str(a.name), str(b.name), passenger)
+		for i in 80:
+			if _seat_reports.has(phase):
+				break
+			await _wait(0.1)
+		var r: Dictionary = _seat_reports.get(phase, {})
+		var free_a: bool = a.driver_id == 0 and a.seat_of(guest) < 0
+		var free_b: bool = b.driver_id == 0 and b.seat_of(guest) < 0
+		var target: Node3D = a if phase == "control" else b
+		var held: bool = target.seat_of(guest) >= 0 if passenger else target.driver_id == guest
+		var ok: bool = r.get("ok", false) and held and (free_b if phase == "control" else free_a)
+		if phase == "race":
+			ok = r.get("ok", false) and _seat_reports.get("grant", {}).get("ok", false) and free_a and free_b
+		_say(ok, "%s %s: host A/B driver,seat %s / %s guest %s" % [role, phase,
+			[a.driver_id, a.seat_of(guest)], [b.driver_id, b.seat_of(guest)], r])
+		if not ok:
+			return
+		if phase != "race":
+			guest_seen.clear()
+			guest_do.rpc_id(guest, "use", Vector3.ZERO)
+			await _wait(2.0)
+			var exited: bool = not guest_seen.get("in_car", true) and target.driver_id == 0 and target.seat_of(guest) < 0
+			_say(exited, "%s %s: guest and host agree on exit" % [role, phase])
+			if not exited:
+				return
+
+
+@rpc("authority", "call_remote", "reliable")
+func _seat_ask(phase: String, first: String, second: String, passenger: bool) -> void:
+	var a: Node3D = main.entities.get_node_or_null(first)
+	var b: Node3D = main.entities.get_node_or_null(second)
+	if a == null or b == null or a == b or me.vehicle != null or me.in_car or me.riding >= 0:
+		_seat_report.rpc_id(1, phase, false, -1)
+		return
+	var target: Node3D = b if phase == "retry" else a
+	var stale: int = me._stale_hold
+	me._get_in(target, passenger)
+	var pending: bool = (me.pending_ride if passenger else me.pending_vehicle) == target
+	var waiting: bool = pending and me.vehicle == null and target.driver_id != me.peer_id and target.seat_of(me.peer_id) < 0
+	if phase == "race":
+		# No yield between requests. This marker follows both on the same reliable channel.
+		me._get_in(b, passenger)
+		var replaced: bool = (me.pending_ride if passenger else me.pending_vehicle) == b
+		_seat_report.rpc_id(1, "grant", waiting and replaced, 0)
+		await _wait(2.0)
+		var pending_b: bool = (me.pending_ride if passenger else me.pending_vehicle) == b
+		var on_foot: bool = me.vehicle == null and not me.in_car and me.riding < 0
+		print("BOARDING race guest on_foot=%s stale_delta=%d" % [on_foot, me._stale_hold - stale])
+		var held_a: bool = a.seat_of(me.peer_id) >= 0 if passenger else a.driver_id == me.peer_id
+		if on_foot and pending_b and held_a and me._stale_hold == stale:
+			print("BOARDING reproduced: guest on foot waiting for B, A still held, no stale release")
+		_seat_report.rpc_id(1, phase, on_foot and me._stale_hold > stale, me._stale_hold - stale)
+		return
+	var frames := 0
+	while me.vehicle == null and frames < 180:
+		await get_tree().physics_frame
+		frames += 1
+	await _wait(0.75)
+	var right_role: bool = me.riding >= 0 if passenger else me.riding < 0
+	_seat_report.rpc_id(1, phase, waiting and frames > 0 and me.vehicle == target and me.in_car and right_role and me._stale_hold == stale, frames)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _seat_report(phase: String, ok: bool, count: int) -> void:
+	if not multiplayer.is_server() or _seat_cars.size() != 2 or multiplayer.get_remote_sender_id() != _seat_guest:
+		return
+	if phase == "grant":
+		var a: Node3D = _seat_cars[0]
+		var b: Node3D = _seat_cars[1]
+		var granted: bool = a.seat_of(_seat_guest) >= 0 if _seat_passenger else a.driver_id == _seat_guest
+		ok = ok and granted and b.driver_id == 0 and b.seat_of(_seat_guest) < 0
+		_say(ok, "same-tick A then B: host granted A only, guest still awaiting B")
+	_seat_reports[phase] = {"ok": ok, "count": count}  # stale releases for race, frames to board otherwise
 
 
 ## Guest: the host's word. "stand" at a spot, or "use" (E). Then it says how it is.
