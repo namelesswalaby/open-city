@@ -92571,6 +92571,30 @@ A test alone, so the version stays where it was.
 
 **Backlog.** Next: the Pond School and Pond Lane.
 
+## Iteration 1219 (2026-12-31 08:54): what the freight row costs a frame is its people
+
+*Written by Claude, on the Mac.*
+
+**Why (NAM-93).** The PC read about 5 ms a frame before the freight row and 12 ms after, looking in from the west. This finds where it goes. Nothing in the game is changed.
+
+**What changed.**
+- `tools/oxgate_cost.gd`: `--oxgate-lively` leaves traffic, people and police on. `--oxgate-hide=WORD` hides each built square whose name holds the word and reads the view again, then does the same for all of them, for every vehicle, thing and person, and for their shadows. It lists who is there. `--oxgate-heavy` lists the ten heaviest models in reach. Each line now gives the time of a physics step too.
+- `docs/lessons/what_we_missed.md`: row 27.
+
+**Verified.**
+- Read: all on Mark, in a window at 1600x900, the view from the west at 13:00. With an empty city the row takes the middle frame from about 8.7 to 9.4 ms and the draws from 1,066 to 1,337. With the city alive it goes from about 8.5 to between 10.3 and 12.0 ms.
+- Read: before the row 2 or 3 vehicles and people were near; after it about 73, some 60 of them people of 13 pieces each. Hiding them gives back 1.2 to 2.5 ms. Hiding the row's six squares gives back nothing steady; they are about 57,000 of 1.5 million triangles.
+- Read: turning off those people's shadows gives back nothing that could be told from noise.
+- Read: an older Oxgate street, Bell Street, read 11.2 to 11.5 ms in the same way, so the row is about as dear as a street that was there already.
+- Read: Station Street East by the clinic (Iteration 1217) reads 8.3 to 9.2 ms without it and 9.0 to 9.2 with it, and brings no crowd: 25 vehicles and no people.
+
+**Run on another machine.**
+- On Mark, commit 9ac0a7e7f: the load check, clean at 311 fixed and 77 roaming (run 17cd3c052c).
+
+**Not verified.** The PC's 7 ms: Mark shows at most about half of it, and draws with Metal. The tool ends red on Mark, as Metal gives it no graphics time; its other numbers are read all the same.
+
+**Backlog.** The same reading on the PC. Then a cheap form for a person past 60 m, as a standing car has.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

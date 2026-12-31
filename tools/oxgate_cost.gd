@@ -7,6 +7,8 @@ extends Node
 ## and the triangles drawn. --oxgate-eye=H stands that camera H metres above the ground in place of 12 (1.7: someone on the sidewalk).
 ## --oxgate-views=FILE.json reads several cameras in one run, the whole list twice over (--oxgate-once: once): [{"name", "from": [x, up, z], "at": [x, up, z],
 ## "hour", "weather", "fov", "lod"}, ..], heights over the ground; it prints one VIEW line for each and saves its picture in .test/<--out=, or cost>/.
+## With --oxgate-hide=WORD every built square whose block's name holds WORD is hidden, one at a time and then all together, and the view read
+## again, and once more without the vehicles, crates and people on the map: what each of them costs there. --oxgate-lively leaves traffic, people and police on. --oxgate-heavy prints the ten models with the most triangles standing within 150 m of the camera.
 ## Ends OXGATECOST: PASS when it read frames and a GPU time, and with --oxgate-max-draws=N the calls
 ## are at most N (the check that a merge holds). --oxgate-merge=on puts core/block_merge.gd on (off by default: the "before").
 ## --oxgate-at=X,Z stands the player somewhere else in the town (the mall's car park, the flats, the strip: Windows 401), and
@@ -42,9 +44,10 @@ func run(m: Node) -> void:
 				look = Vector2(float(lk[0]), float(lk[1]))
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
-	Rules.set_value("base:police", 0)
-	Rules.set_value("base:pedestrians", 0)
-	Rules.set_value("base:traffic", 0)
+	if not "--oxgate-lively" in OS.get_cmdline_user_args():
+		Rules.set_value("base:police", 0)
+		Rules.set_value("base:pedestrians", 0)
+		Rules.set_value("base:traffic", 0)
 	var city: Node = main.city
 	var p: Node3D = main.local_player()
 	p.global_position = main.ground(Vector3(AT.x, 0.0, AT.y)) + Vector3.UP * 0.3
@@ -133,6 +136,10 @@ func _views(file: String, p: Node3D) -> void:
 	var own_lod: float = get_viewport().mesh_lod_threshold
 	var own_fov: float = cam.fov
 	var bad := 0
+	var hide := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--oxgate-hide="):
+			hide = a.get_slice("=", 1)
 	var turns := 1 if "--oxgate-once" in OS.get_cmdline_user_args() else 2
 	for turn in turns:
 		for v: Dictionary in list:
@@ -146,30 +153,113 @@ func _views(file: String, p: Node3D) -> void:
 			var began := Time.get_ticks_msec()
 			while Time.get_ticks_msec() - began < 3000 or (main.city._to_build.size() > 0 and Time.get_ticks_msec() - began < 30000):
 				await get_tree().process_frame
-			var ms: Array[float] = []
-			var sums := {"gpu": 0.0, "draw": 0.0, "game": 0.0, "calls": 0.0, "tris": 0.0, "objects": 0.0}
-			var t := 0.0
-			var last := Time.get_ticks_usec()
-			while t < VIEW_SECS:
-				await get_tree().process_frame
-				var now := Time.get_ticks_usec()
-				ms.append((now - last) / 1000.0)
-				t += (now - last) / 1e6
-				last = now
-				sums["gpu"] += RenderingServer.viewport_get_measured_render_time_gpu(vp)
-				sums["draw"] += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
-				sums["game"] += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
-				sums["calls"] += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-				sums["tris"] += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
-				sums["objects"] += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
-			var n := ms.size()
-			ms.sort()
-			if n < 10 or sums["gpu"] <= 0.0:
+			if not await _read(vp, "VIEW %s turn %d" % [v["name"], turn + 1]):
 				bad += 1
-			print("VIEW %s turn %d: %.1f fps, middle frame %.2f ms, GPU %.2f ms, CPU draw %.2f ms, game %.2f ms, draws %.0f, triangles %.0f, objects %.0f" % [v["name"], turn + 1, n / t, ms[n / 2],
-				sums["gpu"] / n, sums["draw"] / n, sums["game"] / n, sums["calls"] / n, sums["tris"] / n, sums["objects"] / n])
+			if turn == 0 and "--oxgate-heavy" in OS.get_cmdline_user_args():
+				_heavy(cam.global_position)
+			if turn == 0 and hide != "":
+				var all: Array[Node3D] = []
+				for k: Vector2i in main.city.cells:
+					var c: Dictionary = main.city.cells[k]
+					var root = c.get("root")
+					if hide in str(c.get("block_id", "")) and root is Node3D and is_instance_valid(root) and root.visible:
+						all.append(root)
+						root.visible = false
+						await _read(vp, "  without %s" % c["block_id"])
+						root.visible = true
+				for r in all:
+					r.visible = false
+				await _read(vp, "  without all %d" % all.size())
+				for r in all:
+					r.visible = true
+				var things: Node = main.get_node_or_null("Entities")
+				var seen: Array[Node3D] = []
+				for e in things.get_children() if things else []:
+					if e is Node3D and e.visible and e != p:
+						seen.append(e)
+						e.visible = false
+				await _read(vp, "  without %d vehicles, things and people" % seen.size())
+				var kinds := {}
+				for e in seen:
+					if is_instance_valid(e):
+						var kind := str(e.name).rstrip("0123456789")
+						var pieces := 0
+						for g: GeometryInstance3D in e.find_children("*", "GeometryInstance3D", true, false):
+							pieces += 1 if g.visible else 0
+						var row: Array = kinds.get(kind, [0, 0, 0])
+						kinds[kind] = [row[0] + 1, row[1] + pieces, row[2] + (1 if e.global_position.distance_to(cam.global_position) < 60.0 else 0)]
+				for e in seen:
+					if is_instance_valid(e):
+						e.visible = true
+				var cast: Array = []
+				for e in seen:
+					for g: GeometryInstance3D in e.find_children("*", "GeometryInstance3D", true, false) if is_instance_valid(e) else []:
+						if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+							cast.append(g)
+							g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				await _read(vp, "  with their shadows off (%d pieces)" % cast.size())
+				for g in cast:
+					if is_instance_valid(g):
+						g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+				await _read(vp, "  as at first")
+				for kind in kinds:
+					print("    %3d %s, %d pieces, %d of them within 60 m" % [kinds[kind][0], kind, kinds[kind][1], kinds[kind][2]])
 			if turn == 0:
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [folder, v["name"]])
 	print("OXGATECOST: " + ("PASS (%d views, %d times)" % [list.size(), turns] if bad == 0 else "FAIL (%d views gave no frames or no graphics time)" % bad))
 	get_tree().quit(0 if bad == 0 else 1)
+
+
+## Reads VIEW_SECS seconds of frames and prints them; false when there were none or no graphics time was given.
+func _read(vp: RID, what: String) -> bool:
+	for i in 20:
+		await get_tree().process_frame
+	var ms: Array[float] = []
+	var sums := {"gpu": 0.0, "draw": 0.0, "game": 0.0, "calls": 0.0, "tris": 0.0, "objects": 0.0, "steps": 0.0}
+	var t := 0.0
+	var last := Time.get_ticks_usec()
+	while t < VIEW_SECS:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		ms.append((now - last) / 1000.0)
+		t += (now - last) / 1e6
+		last = now
+		sums["gpu"] += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		sums["draw"] += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
+		sums["game"] += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		sums["steps"] += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		sums["calls"] += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		sums["tris"] += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		sums["objects"] += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+	var n := ms.size()
+	ms.sort()
+	print("%s: %.1f fps, middle frame %.2f ms, GPU %.2f ms, CPU draw %.2f ms, game %.2f ms, a physics step %.2f ms, draws %.0f, triangles %.0f, objects %.0f" % [what, n / t, ms[n / 2],
+		sums["gpu"] / n, sums["draw"] / n, sums["game"] / n, sums["steps"] / n, sums["calls"] / n, sums["tris"] / n, sums["objects"] / n])
+	return n >= 10 and sums["gpu"] > 0.0
+
+
+## The meshes (single and in copies) with the most triangles that may be drawn from `eye`.
+func _heavy(eye: Vector3) -> void:
+	var got := {}
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if not g.is_visible_in_tree():
+			continue
+		var mesh: Mesh = g.mesh if g is MeshInstance3D else g.multimesh.mesh if g is MultiMeshInstance3D and g.multimesh else null
+		var far := (g.global_transform * g.get_aabb()).get_center().distance_to(eye)
+		if mesh == null or far > 150.0 or g.visibility_range_end > 0.0 and far > g.visibility_range_end or far < g.visibility_range_begin:
+			continue
+		var tris := 0
+		for s in mesh.get_surface_count():
+			tris += (mesh.surface_get_array_index_len(s) if mesh.surface_get_array_index_len(s) > 0 else mesh.surface_get_array_len(s)) / 3 if mesh is ArrayMesh else 0
+		var copies: int = g.multimesh.visible_instance_count if g is MultiMeshInstance3D and g.multimesh.visible_instance_count >= 0 else g.multimesh.instance_count if g is MultiMeshInstance3D else 1
+		var name_ := "%s %s" % [mesh.resource_path.get_file() if mesh.resource_path != "" else str(mesh.resource_name), g.get_path().get_concatenated_names().right(70)]
+		got[name_] = got.get(name_, 0) + tris * copies
+	var names := got.keys()
+	names.sort_custom(func(a, b): return got[a] > got[b])
+	var total := 0
+	for n in names:
+		total += got[n]
+	print("  heaviest within 150 m, %d triangles in all:" % total)
+	for n in names.slice(0, 10):
+		print("    %7d  %s" % [got[n], n])
