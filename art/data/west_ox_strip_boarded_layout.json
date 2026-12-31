@@ -1,0 +1,10 @@
+{"size": [1024, 512], "pieces": [
+{"name": "enamel", "rect": [8, 456, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "tin", "rect": [896, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "front", "rect": [8, 8, 520, 265], "wrap": false, "metres": [10, 5.1]},
+{"name": "back", "rect": [8, 296, 280, 143], "wrap": false, "metres": [10, 5.1]},
+{"name": "side", "rect": [544, 264, 336, 143], "wrap": false, "metres": [12, 5.1]},
+{"name": "old fascia", "rect": [304, 424, 658, 80], "wrap": false, "metres": [9.4, 1.15]},
+{"name": "salvage", "rect": [72, 456, 160, 8], "wrap": false, "metres": [4, 0.2]},
+{"name": "patched felt", "rect": [544, 8, 200, 240], "wrap": false, "metres": [10, 12]}
+]}
