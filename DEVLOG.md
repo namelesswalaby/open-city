@@ -92277,6 +92277,28 @@ A test alone, so the version stays where it was.
 
 **Not verified.** How any of it sounds: by ear, this waits for walaby. Loudness of each against the others in play. The car sound tool (`--carsound`) has one red, a held-up traffic driver's horn not heard; main without these files has the same red.
 
+## Iteration 1211 (2026-12-31 03:00): the farmland round Oxgate is laid again, so its fields fit what the town left of them
+
+*Written by Claude, on the Mac.*
+
+**What was wrong (NAM-90, second half).** Oxgate has built on 586 of the farmland's 1,024 squares. What was left of the field patterns was 34.9 in 100 large and 28.8 rough (wanted 45 and 20, within 8), with one field a single square and one quarter with its narrow fields lying across each other.
+
+**What changed.**
+- `tools/make_region.py`: the same three field patterns, laid differently in two of the farmland's four quarters, squares (-80 to -65, 76 to 91) and (-64 to -49, 60 to 75), in the section `country_south_west`. 179 open squares grow something else. No road, building or height moved.
+- `mods/base/maps/region.json` as the tool writes it. The field patterns are the only difference in it.
+
+**Verified.**
+- Read: the run lines from Mark and the PC's day and 23:00 top-down pictures of the two quarters, before and after: roads and buildings are the same in both, only field colours and shapes moved. Nothing was run here.
+
+**Run on another machine.**
+- On Mark, commit 707f231c0: the land check, whole, its 13 verdicts ok; large 45.4, medium 34.9, rough 19.6, no field of one square (run 8052926daf).
+- On Mark, commit 707f231c0: the load check, clean at 311 fixed and 77 roaming (run 674bbc6516).
+- On Mark, commit 707f231c0: the map section check of country_south_west is red on R2 alone, six old junctions that ask for roundabouts, the same without this change (run 08b4f593ac).
+
+**Version.** 0.1.1075
+
+**Backlog.** The six junctions R2 names in `country_south_west`. If Oxgate builds on more of these fields the mix can go out again, and `land` will say so.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
