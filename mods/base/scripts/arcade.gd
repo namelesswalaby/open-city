@@ -192,9 +192,17 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	holder.name = "Arcade_" + k.validate_node_name()
 	add_child(holder)
 	holder.global_transform = xf
-	var body: Color = Color.html(str(conf.get("colour", "#2a3a8a")))
-	_box(holder, "Cabinet", Vector3(0.75, 1.8, 0.7), Vector3(0, 0.9, 0), body)
-	_box(holder, "Panel", Vector3(0.75, 0.08, 0.3), Vector3(0, 1.0, 0.45), body.darkened(0.3))
+	var model := str(conf.get("model", ""))
+	if model.is_empty():
+		var body: Color = Color.html(str(conf.get("colour", "#2a3a8a")))
+		_box(holder, "Cabinet", Vector3(0.75, 1.8, 0.7), Vector3(0, 0.9, 0), body)
+		_box(holder, "Panel", Vector3(0.75, 0.08, 0.3), Vector3(0, 1.0, 0.45), body.darkened(0.3))
+	else:
+		var cabinet := Mods.model(Mods.dir_of("base").path_join(model))
+		if cabinet != null:
+			holder.add_child(cabinet)
+		else:
+			push_error("Cannot load arcade model " + model)
 	var st := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
@@ -222,7 +230,8 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	var title := _label(holder, "Title", _v(conf.get("marquee", [0, 1.95, 0.36])), 40, Color(1.0, 0.85, 0.3))
 	title.text = str(conf.get("title", ""))
 	var score := _label(holder, "Score", top, 24, Color(0.9, 1.0, 0.9))
-	var best := _label(holder, "Best", at + Vector3(0, -float(sc["size"][1]) * 0.5 - 0.15, 0.01), 18, Color(1.0, 0.9, 0.6))
+	var best_offset := 0.15 if model.is_empty() else 0.27
+	var best := _label(holder, "Best", at + Vector3(0, -float(sc["size"][1]) * 0.5 - best_offset, 0.01), 18, Color(1.0, 0.9, 0.6))
 	var voice := _label(holder, "Voice", _v(conf["voice"]), 28, Color(1.0, 0.93, 0.75))
 	voice.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	var sound := AudioStreamPlayer3D.new()

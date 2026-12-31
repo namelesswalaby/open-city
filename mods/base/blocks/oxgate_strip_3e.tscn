@@ -130,6 +130,14 @@ metadata/pad = "outgasstation"
 metadata/height = 6.1
 metadata/walk_in = true
 
+[node name="Arcade" type="Node3D" parent="Buildings/OutFastFoodGullys" groups=["arcade_places"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.6, 0.08, 8.34)
+metadata/arcade = "test_arcade"
+
+[node name="Guitar" type="Node3D" parent="Buildings/OutFastFoodGullys" groups=["guitar_places"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.74, 0.08, 5.35)
+metadata/guitar = "test_guitar"
+
 [node name="Sign" parent="Buildings" instance=ExtResource("oxgate_pylon_3e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.8, 0, -3.0)
 metadata/pad = false

@@ -92384,6 +92384,41 @@ A test alone, so the version stays where it was.
 
 **Backlog.** None from this.
 
+## Iteration 1213 (2026-12-31 06:31): Gully's has an arcade game and a guitar, and three vehicles sound like themselves (version 0.1.1078)
+
+*Written by Claude, on the Mac.*
+
+**What a player now has.** In Gully's in Oxgate an arcade cabinet, CONE RUN, stands by the front window: a dollar in, left and right, high scores kept. A guitar hangs on the wall between two booths: take it down, play it with 1 to 5, and people stop to listen. Both have painted models by Codex (NAM-111). Both have worked since item 795 and stood nowhere a player could go. The police van and the tank now run on the armored diesel recording and the houseboat on the inboard V8, in place of the ordinary car's engine and the outboard.
+
+**What changed.**
+- The two models, by Codex (`art/oxgate_gullys_toys.py`), named by a `model` line in `mods/base/arcades/test_arcade.json` and `mods/base/guitars/test_guitar.json` and read by `mods/base/scripts/arcade.gd` and `guitar.gd`; with no `model` the plain boxes stand as before. Their four `.glb.import` files.
+- `tools/make_oxgate_crossroads.py`: a short table, `PLAY`, of what there is to play in a building, and a check that each stands in its own place once in all the blocks (`--break=unplayed`). It wrote `mods/base/blocks/oxgate_strip_3e.tscn`.
+- `mods/base/arcades/test_arcade.json`: the title hung over the line under it; it is 10 cm higher.
+- `mods/base/vehicles/police_van.json`, `tank.json`, `houseboat.json`: their `sounds`, and pitches to suit. `mods/base/car_sounds/armored_truck.json`: tires that skid, as the car's do.
+- `tools/arcade.gd`: `--arcade-at=gullys` plays the two in Gully's itself, host and guest; `--arcade-shot` takes pictures. `tools/carsound.gd`: a part for the three engines (`--carsound-only=own`, `--carsound-break=plain`). Both in `docs/testing_catalog.md`. No old check was loosened.
+
+**Version.** 0.1.1078.
+
+**Verified.**
+- Read: the change to the two scripts, and the PC's pictures of the room with the models in, day and 23:00, on the Studio. Nothing was run here.
+
+**Run on another machine.**
+- On Mark, commit e69e730ea: the arcade check in Gully's, host and guest together, came out ok; the guest drew the game, the high score and the five notes as the host had them (run 627834b576).
+- On Mark, commit e69e730ea: with a guitar that will not go back it came out red on the host (run a469c03e39), and with a guest's screen made wrong it came out red on the guest (run de02246fa7), as they should.
+- On Mark, commit e69e730ea: the arcade check at its old test place, host and guest, came out ok (run 4e5c8ac5b7).
+- On Mark, commit e69e730ea: the three engines' check, made before the models came, came out ok (run 6ec87aefe3), and red with the car's engine put back (run 2922978b68). The whole car sound tool came out ok (run 149e2fa10e).
+- On Mark, commit e69e730ea: a meal at Gully's (run d60d9e9f2f) and its front doors (run 6c32a47204), before the models came, came out ok.
+- On Mark, commit e69e730ea: the Crossroads maker came out ok, 18 of 18 pads (run 09cbef70cb), and red with the two things to play taken out (run 8a4b46b2ae), before the models came.
+- On Mark, commit e69e730ea: the load check, clean at 311 fixed and 77 roaming (run c8c792cb4f).
+
+**Also seen.** The folder these ran in held the freight row too, which lands after this.
+
+**The check's own faults, mended before it was trusted.** The guest's half first ended without a word and with exit code 0, and was taken for a pass: the host had played everything and left while the guest was still loading, and only the host may move a player, so the guest never left the spawn. The host now sends the guest there and plays nothing until it stands in the room, and the run counts only if both halves print their own line.
+
+**Not verified.** Nobody has listened to the three engines: the check shows which recording plays, not how it sounds. Nobody has walked up and played either by hand on Windows. Their far versions are here and nothing uses them yet.
+
+**Backlog.** The skiff's and the VTOL's sound sets still play nowhere, because the game has no skiff and no VTOL. `tyres_wet.wav` and the Branches lift's sound are still unused. A sweep line for `--arcade-at=gullys`, which is walaby's to add.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
