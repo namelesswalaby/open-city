@@ -868,7 +868,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	if figure and figure.parts.has("fork"):
 		_fork = figure.parts["fork"]
 		_fork_rest = _fork.basis
-	# a car whose file says "far_plain" (the sedan, item 799) is one plain mesh past 60 m while it stands
+	# a car whose file says "far_plain" (items 799, NAM-93) is one plain mesh past 60 m while it stands or the game drives it unlit
 	# (headless draws nothing, so only tools/far_car.gd, --farcar, makes them there)
 	if figure and bool(def.get("far_plain", false)) and fly.is_empty() and boat.is_empty() and tank.is_empty() and not _wheels.is_empty() and (DisplayServer.get_name() != "headless" or OS.get_cmdline_user_args().has("--farcar") or OS.get_cmdline_user_args().has("--farcar-make")) and not OS.get_cmdline_user_args().has("--farcar-off"):
 		far_car = FarCar.new(self)
@@ -1118,7 +1118,9 @@ func _process(_delta: float) -> void:
 	if fire != _fire_shown:
 		_show_fire()
 	if far_car:
-		far_car.step(_delta, driver_id == 0 and not autopilot and not lights_on and riders.count(0) == riders.size(), health < full_health or marks != "" or lost != "" or wrecked or fire != 0 or smoke != 0)
+		var plain := driver_id == 0 and not lights_on and riders.count(0) == riders.size()
+		far_car.step(_delta, plain and not autopilot, health < full_health or marks != "" or lost != "" or wrecked or fire != 0 or smoke != 0,
+			plain and autopilot and not siren and not flooded)
 	if wrecked and fire != 1 and not _wreck_shown:      # (while it burns it still has its paint)
 		_wreck_shown = true
 		for m in _body_mats:              # burnt out (a painted car's roof and bare trim too: Look.burn, item 833)

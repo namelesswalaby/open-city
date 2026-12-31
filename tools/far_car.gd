@@ -9,6 +9,12 @@ extends Node
 ## FC3: somebody at the wheel (the host's own player): it goes; gone again: it comes back.
 ## FC4: pushed along: it goes while it moves.
 ## FC5: hurt: it goes, and does not come back.
+## FC6 (NAM-93; before FC5): driven by the game and moving, it keeps its far mesh; its lamps, its siren or a player
+##      aboard bring the whole car back. --farcar-break=parked (core/far_car.gd): FC6 must FAIL.
+## FC7: every kind of car, van and truck there has a far mesh, and cars of one kind and paint share one.
+##      --farcar-break=own (each car makes its own): FC7 must FAIL.
+## Pictures: -- --host --farcar --farcar-look (in a window): every kind that has a far mesh stood in two rows and seen
+##      from 63 m or more through a long lens, .test/farcar/far.png (as drawn) and whole.png (the parts, as from near).
 ## Guest: host  -- --host --farcar=host  and  -- --join=127.0.0.1 --farcar. The guest runs FC1 to FC4 on its
 ## own copies; for FC5 the host hurts every standing car once the guest has been in HURT_AFTER seconds,
 ## and the guest's far mesh must go when the shared health arrives.
@@ -37,6 +43,9 @@ func run(m: Node) -> void:
 	if multiplayer.is_server():
 		Rules.set_value("base:traffic", 0)
 	await _wait(4.0)
+	if "--farcar-look" in OS.get_cmdline_user_args():
+		await _look()
+		return
 	var cars: Array = []
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		if v.get("far_car") != null and v.driver_id == 0 and not v.autopilot:
@@ -95,6 +104,37 @@ func run(m: Node) -> void:
 		await get_tree().process_frame
 	_expect("FC4 moving", car, false)
 	await _wait(2.0)
+	# FC6: driven by the game (held each frame, as a guest's copy sees the shared values)
+	await _wait(1.6)
+	await _cruise(car, {})
+	_expect("FC6 the game drives it along", car, true)
+	await _cruise(car, {"lights_on": true})
+	_expect("FC6 the same with its lamps on", car, false)
+	await _cruise(car, {})
+	_expect("FC6 lamps off", car, true)
+	await _cruise(car, {"siren": true})
+	_expect("FC6 the same with a siren", car, false)
+	var seats: Array = car.riders.duplicate()
+	if not seats.is_empty():
+		var full := seats.duplicate()
+		full[0] = multiplayer.get_unique_id()
+		await _cruise(car, {"riders": full})
+		_expect("FC6 the same with a player aboard", car, false)
+		car.riders = seats
+	car.siren = false
+	car.lights_on = false
+	car.autopilot = false
+	await _wait(2.0)
+	# FC7
+	var kinds := {}
+	var shared := {}
+	for v in cars:
+		if v.far_car.far:
+			kinds[v.def_id if v.get("def_id") else str(v.def.get("name", v.name))] = true
+			shared[v.far_car.far.mesh] = true
+	print("FARCAR FC7: %d cars of %d kinds share %d meshes; %d were made" % [cars.size(), kinds.size(), shared.size(), FarCar.made])
+	if shared.size() >= cars.size() or shared.size() > FarCar.made:
+		failed.append("FC7 %d cars have %d meshes: none is shared" % [cars.size(), shared.size()])
 	# FC5: hurt (a guest waits for the host's hurt to arrive, in the shared health)
 	if multiplayer.is_server():
 		if not NO_HURT:
@@ -113,6 +153,36 @@ func run(m: Node) -> void:
 	_expect("FC5 hurt", car, false)
 	await _wait(2.0)
 	_expect("FC5 still hurt later", car, false)
+	_end("")
+
+
+func _look() -> void:
+	Rules.set_value("base:time_of_day", 13.0)
+	var base: Vector3 = main.local_player().global_position
+	var stood: Array = []
+	var all: Dictionary = Mods.data("vehicles")
+	for id: String in all:
+		if bool(all[id].get("far_plain", false)):
+			var n := stood.size()
+			stood.append(main.spawn_entity({"id": id, "xform": Transform3D(Basis(Vector3.UP, 0.9), base + Vector3(-22.0 + 6.4 * (n % 8), 60.6 + 7.0 * (n / 8), 0)), "color": ["#b03a2e", "#2e6da4", "#d8d2c0", "#3d7a4a"][n % 4]}))
+			var car: Node3D = stood[-1]
+			car.global_position = base + Vector3(-22.0 + 6.4 * (n % 8), 60.5, -7.0 * (n / 8))
+			car.set("freeze", true)
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.fov = 26.0
+	cam.look_at_from_position(base + Vector3(0, 74.0, 64.5), base + Vector3(0, 61.0, -3.0))
+	cam.current = true
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/farcar"))
+	await _wait(4.0)
+	for how in ["far", "whole"]:
+		if how == "whole":
+			for v in stood:
+				v.far_car.spoilt = true
+			await _wait(1.0)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/farcar/%s.png" % how))
+	print("FARCAR look: %d kinds, %d far meshes made" % [stood.size(), FarCar.made])
 	_end("")
 
 
@@ -162,6 +232,20 @@ func _hold(car: Node, prop: String, value, secs: float) -> void:
 	while Time.get_ticks_msec() < t:
 		await get_tree().process_frame
 		car.set(prop, value)
+
+
+## The car driven along by the game for a third of a second, with these values shared too.
+func _cruise(car: Node, more: Dictionary) -> void:
+	var t := Time.get_ticks_msec() + 300
+	while Time.get_ticks_msec() < t:
+		await get_tree().process_frame
+		car.driver_id = 0
+		car.siren = false
+		car.lights_on = false
+		car.autopilot = true
+		for k in more:
+			car.set(k, more[k])
+		car.global_position += Vector3(0.0, 0.0, 0.05)
 
 
 func _wait(secs: float) -> void:

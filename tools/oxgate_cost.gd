@@ -8,7 +8,7 @@ extends Node
 ## --oxgate-views=FILE.json reads several cameras in one run, the whole list twice over (--oxgate-once: once): [{"name", "from": [x, up, z], "at": [x, up, z],
 ## "hour", "weather", "fov", "lod"}, ..], heights over the ground; it prints one VIEW line for each and saves its picture in .test/<--out=, or cost>/.
 ## With --oxgate-hide=WORD every built square whose block's name holds WORD is hidden, one at a time and then all together, and the view read
-## again, and once more without the vehicles, crates and people on the map: what each of them costs there. --oxgate-lively leaves traffic, people and police on. --oxgate-heavy prints the ten models with the most triangles standing within 150 m of the camera.
+## again, then without the vehicles, without the people and without either (nobody hidden is posed): what each of them costs there. --oxgate-lively leaves traffic, people and police on. --oxgate-heavy prints the ten models with the most triangles standing within 150 m of the camera.
 ## Ends OXGATECOST: PASS when it read frames and a GPU time, and with --oxgate-max-draws=N the calls
 ## are at most N (the check that a merge holds). --oxgate-merge=on puts core/block_merge.gd on (off by default: the "before").
 ## --oxgate-at=X,Z stands the player somewhere else in the town (the mall's car park, the flats, the strip: Windows 401), and
@@ -172,41 +172,7 @@ func _views(file: String, p: Node3D) -> void:
 				await _read(vp, "  without all %d" % all.size())
 				for r in all:
 					r.visible = true
-				var things: Node = main.get_node_or_null("Entities")
-				var seen: Array[Node3D] = []
-				for e in things.get_children() if things else []:
-					if e is Node3D and e.visible and e != p:
-						seen.append(e)
-						e.visible = false
-				await _read(vp, "  without %d vehicles, things and people" % seen.size())
-				var kinds := {}
-				for e in seen:
-					if is_instance_valid(e):
-						var kind := str(e.name).rstrip("0123456789")
-						var pieces := 0
-						for g: GeometryInstance3D in e.find_children("*", "GeometryInstance3D", true, false):
-							pieces += 1 if g.visible else 0
-						var row: Array = kinds.get(kind, [0, 0, 0])
-						kinds[kind] = [row[0] + 1, row[1] + pieces, row[2] + (1 if e.global_position.distance_to(cam.global_position) < 60.0 else 0)]
-				for e in seen:
-					if is_instance_valid(e):
-						e.visible = true
-				var cast: Array = []
-				for e in seen:
-					for g: GeometryInstance3D in e.find_children("*", "GeometryInstance3D", true, false) if is_instance_valid(e) else []:
-						if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
-							cast.append(g)
-							g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				await _read(vp, "  with their shadows off (%d pieces)" % cast.size())
-				for g in cast:
-					if is_instance_valid(g):
-						g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-				await _read(vp, "  as at first")
-				for kind in kinds:
-					print("    %3d %s, %d pieces, %d of them within 60 m" % [kinds[kind][0], kind, kinds[kind][1], kinds[kind][2]])
-			if turn == 0:
-				await RenderingServer.frame_post_draw
-				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [folder, v["name"]])
+				await _without(vp, p, cam.global_position)
 	print("OXGATECOST: " + ("PASS (%d views, %d times)" % [list.size(), turns] if bad == 0 else "FAIL (%d views gave no frames or no graphics time)" % bad))
 	get_tree().quit(0 if bad == 0 else 1)
 
@@ -263,3 +229,37 @@ func _heavy(eye: Vector3) -> void:
 	print("  heaviest within 150 m, %d triangles in all:" % total)
 	for n in names.slice(0, 10):
 		print("    %7d  %s" % [got[n], n])
+
+
+## The view without the vehicles, without the people, and without everything that is on the map's list of things; then who they are, with the
+## pieces of each that are drawn from here (hidden ones, and those past or short of their own range, are not counted).
+func _without(vp: RID, me: Node3D, eye: Vector3) -> void:
+	var things: Node = main.get_node_or_null("Entities")
+	var cars: Array = []
+	var people: Array = []
+	var rest: Array = []
+	var kinds := {}
+	for e in things.get_children() if things else []:
+		if not e is Node3D or not e.visible or e == me:
+			continue
+		var list: Array = cars if e.is_in_group("vehicles") else people if e.get("figure") != null else rest
+		list.append(e)
+		var kind := str(e.name).rstrip("0123456789")
+		var row: Array = kinds.get(kind, [0, 0, 0])
+		var pieces := 0
+		for g: GeometryInstance3D in e.find_children("*", "GeometryInstance3D", true, false):
+			var far := g.global_position.distance_to(eye)
+			if g.is_visible_in_tree() and (g.visibility_range_end <= 0.0 or far < g.visibility_range_end) and far >= g.visibility_range_begin:
+				pieces += maxi(1, g.mesh.get_surface_count()) if g is MeshInstance3D and g.mesh else 1
+		kinds[kind] = [row[0] + 1, row[1] + pieces, row[2] + (1 if e.global_position.distance_to(eye) < 60.0 else 0)]
+	for set_: Array in [["%d vehicles" % cars.size(), cars], ["%d people" % people.size(), people], ["%d vehicles, things and people" % (cars.size() + people.size() + rest.size()), cars + people + rest]]:
+		for e in set_[1]:
+			if is_instance_valid(e):
+				e.visible = false
+		await _read(vp, "  without " + set_[0])
+		for e in set_[1]:
+			if is_instance_valid(e):
+				e.visible = true
+	await _read(vp, "  as at first")
+	for kind in kinds:
+		print("    %3d %s, %d surfaces drawn, %d of them within 60 m" % [kinds[kind][0], kind, kinds[kind][1], kinds[kind][2]])

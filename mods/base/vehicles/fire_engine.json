@@ -1,4 +1,5 @@
 {
+  "far_plain": true,
   "siren": "sounds/siren_hi_lo.wav", "siren_second": "sounds/siren_yelp.wav", "siren_gain_db": -10, "siren_reach": 18,
   "name": "Fire Engine",
   "hose": {"reach": 8, "half_angle": 30, "about": "With the siren on, it puts out any vehicle alight whose middle is within reach metres of its front and half_angle degrees of straight ahead (core/vehicle.gd _hose_step, item 616)."},
