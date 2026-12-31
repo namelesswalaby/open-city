@@ -54,6 +54,7 @@ places swapped, so its line crosses itself), unwalled (a walled cut, --on=oxgate
 of its wall's blocks). A break is made in the first
 earthwork, or in the one named by --on=NAME (just after a --break, for that break alone).
 """
+import bisect
 import json
 import math
 import os
@@ -79,6 +80,48 @@ def seg_dist(p, a, b):
 
 def edges(line):
     return [(line[n], line[(n + 1) % len(line)]) for n in range(len(line))]
+
+
+def bounds(line):
+    xs, zs = zip(*((p[0], p[1]) for p in line))
+    return min(xs), max(xs), min(zs), max(zs)
+
+
+def water_cells(es, box, lakes, cell):
+    """E5 only needs cells with water and at least one interior sample."""
+    if len(es) < 3 or not lakes:
+        return set()
+    x0, x1, z0, z1 = box
+    i0, i1, j0, j1 = (math.floor(v / cell + 0.5) for v in box)
+    rows = {}
+    for i, j in lakes:
+        if i0 <= i <= i1 and j0 <= j <= j1:
+            rows.setdefault(j, set()).add(i)
+    if not rows:
+        return set()
+
+    # Keep the original grid origin and cell rounding, including at negative boundaries.
+    samples = {}
+    x = x0
+    while x <= x1:
+        samples.setdefault(math.floor(x / cell + 0.5), []).append(x)
+        x += SAMPLE
+    hits = set()
+    z = z0
+    while z <= z1 and rows:
+        j = math.floor(z / cell + 0.5)
+        if j in rows:
+            # Same strict ray test as inside(), with the crossings shared by the whole row.
+            crossings = sorted(a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+                               for a, b in es if (a[1] > z) != (b[1] > z))
+            for i in tuple(rows[j]):
+                if any((len(crossings) - bisect.bisect_right(crossings, x)) % 2 for x in samples.get(i, ())):
+                    hits.add((i, j))
+                    rows[j].remove(i)
+            if not rows[j]:
+                del rows[j]
+        z += SAMPLE
+    return hits
 
 
 def inside(p, line):
@@ -260,6 +303,9 @@ def main():
     land = Land(m)
     ways = m.get("ways", [])
     by_name = {w["name"]: w for w in ways}
+    cell_size = float(m.get("cell_size", 100))
+    waters = [(wt, {(int(i), int(j)) for i, j in wt.get("cells", [])}) for wt in m.get("waters", [])]
+    lakes = set().union(*(wet for _, wet in waters))
     verdicts = []
 
     def verdict(name, ok, say):
@@ -270,6 +316,7 @@ def main():
         tag = e.get("name", "?")
         face = float(e.get("face", 3.0))
         levels = e.get("levels", [])
+        polygons = [(edges(line), bounds(line) if line else None) for line in (lv.get("line", []) for lv in levels)]
         is_works = e.get("kind", "pit") == "works"
         # E1
         bad = []
@@ -280,7 +327,7 @@ def main():
                 continue
             if math.hypot(line[0][0] - line[-1][0], line[0][1] - line[-1][1]) < 0.05:
                 bad.append("level %d repeats its first place at its end" % n)
-            es = edges(line)
+            es = polygons[n][0]
             for i in range(len(es)):
                 for j in range(i + 2, len(es)):
                     if i == 0 and j == len(es) - 1:
@@ -305,14 +352,21 @@ def main():
                 continue
             run = [p[:2] for p in w["run"]] + ([w["run"][0][:2]] if w.get("closed") else [])
             zs = [p[2] if len(p) > 2 else None for p in w["run"]] + ([w["run"][0][2] if len(w["run"][0]) > 2 else None] if w.get("closed") else [])
-            for lv in levels:
-                line = lv.get("line", [])
+            for lv, (es, box) in zip(levels, polygons):
+                if not es:
+                    continue
+                x0, x1, z0, z1 = box
                 top = float(lv.get("y", 0.0))
                 for (a, b), za, zb in zip(zip(run, run[1:]), zs, zs[1:]):
                     have = [z for z in (za, zb) if z is not None]       # a place with no height rides the land
                     if have and min(have) >= top + OVERPASS:      # a bridge deck well over the level passes it by
                         continue
-                    for c, d in edges(line):
+                    # Reuse E5's bounds to skip segments that cannot improve E2's nearest distance.
+                    gap = nearest[0]
+                    if (max(a[0], b[0]) < x0 - gap or min(a[0], b[0]) > x1 + gap or
+                            max(a[1], b[1]) < z0 - gap or min(a[1], b[1]) > z1 + gap):
+                        continue
+                    for c, d in es:
                         g = segs_dist(a, b, c, d)
                         if g < nearest[0]:
                             nearest = (g, w["name"])
@@ -390,27 +444,8 @@ def main():
             tag, len(ramps), ("%.1f" % (1.0 / steepest)) if steepest > 0 else "-", ("; " + "; ".join(bad)) if bad else ""))
         # E5
         bad, said = [], []
-        cell = float(m.get("cell_size", 100))
-        grounds = []                         # each level's ground: every 2 m inside its line, by square
-        lakes = set((int(c[0]), int(c[1])) for wt in m.get("waters", []) for c in wt.get("cells", []))
-        for lv in levels:
-            line = lv.get("line", [])
-            sq = set()
-            box = [int(math.floor(f(p[k] for p in line) / cell + 0.5)) for k in (0, 1) for f in (min, max)] if line else [0, 0, 0, 0]
-            # (a level with no lake's square in its box has no lake over it: its ground is not walked, which over Oxgate's water took ten minutes)
-            if len(line) >= 3 and any(box[0] <= i <= box[1] and box[2] <= j <= box[3] for i, j in lakes):
-                xs, zs = [p[0] for p in line], [p[1] for p in line]
-                z = min(zs)
-                while z <= max(zs):
-                    x = min(xs)
-                    while x <= max(xs):
-                        if inside((x, z), line):
-                            sq.add((int(math.floor(x / cell + 0.5)), int(math.floor(z / cell + 0.5))))
-                        x += SAMPLE
-                    z += SAMPLE
-            grounds.append(sq)
-        for wt in m.get("waters", []):
-            wet = set((int(c[0]), int(c[1])) for c in wt.get("cells", []))
+        grounds = [water_cells(es, box, lakes, cell_size) for es, box in polygons]
+        for wt, wet in waters:
             for n, lv in enumerate(levels):
                 if not (grounds[n] & wet):
                     continue

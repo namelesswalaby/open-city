@@ -737,18 +737,25 @@ def check():
     # (every square of the map, whatever its block, with a corner within 300 m of the line is guarded too: the list of Oxgate's
     #  squares grows with each landing of the town, so what is checked is the squares there are, read from the map as it stands)
     wide = Line(line.line, reach=400.0)
+    launch_water = set()
     for c in m["cells"]:
         i, j = c["at"]
         if "oxgate" not in c["block"] and any(-wide.depth(((i + a - 0.5) * CELL, (j + b - 0.5) * CELL)) < 300.0 for a in (0, 1) for b in (0, 1)):
             for a in (0, 1):
                 for b in (0, 1):
-                    guard.setdefault((i + a, j + b), "a square near the water")
+                    k = (i + a, j + b)
+                    # Only this launch expects submerged corners. A shared dry square still guards them.
+                    if c["block"] == "base:sw_l_16_75" and (i, j) == (-16, 75) and k in ((-15, 75), (-15, 76)):
+                        launch_water.add(k)
+                    else:
+                        guard.setdefault(k, "a square near the water")
     for name, poly in list(places.items()) + [("the river homes", homes)]:
         for k in stored:
             p = ((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)
             if abs(p[0] - poly[0][0]) < 3000 and abs(p[1] - poly[0][1]) < 4000 and (E.inside(p, poly) or min(E.seg_dist(p, a, b) for a, b in E.edges(poly)) <= 40.0):
                 guard.setdefault(k, name)
-    wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
+    wet = sorted(k for k in guard.keys() | launch_water if k in keys or (k in guard and got_h[k] <= 0.0)
+                 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
     moved_town = sorted(k for k in town_corners() if k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (no corner of an Oxgate square is other than the map made without the lake made it)
     named = set(places) | {"the river homes"}
     moved_places = sorted(k for k in guard if guard[k] in named and k in got_h and k in before and abs(got_h[k] - before[k]) > 0.005)     # (the fairgrounds', Shore Park's and the river homes' corners are the ground before the lake, to 5 mm)
