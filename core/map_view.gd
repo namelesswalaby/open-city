@@ -220,6 +220,7 @@ func _paint() -> void:
 	var sea := Color(str(style["sea"]))
 	image = Image.create_empty(maxi(1, ceili(extent.x * per_metre)), maxi(1, ceili(extent.y * per_metre)), false, Image.FORMAT_RGB8)
 	image.fill(sea)
+	_edge_sea = []                         # (the sea or the land off each edge is read again from this picture)
 	var paper := Color(str(style["paper"]))
 	var soften := clampf(float(style["soften"]), 0.0, 1.0)
 	var water: float = city.water_level
@@ -596,8 +597,100 @@ func to_picture(x: float, z: float) -> Vector2:
 func colour_at(x: float, z: float) -> Color:
 	var p := Vector2i(to_picture(x, z))
 	if p.x < 0 or p.y < 0 or p.x >= image.get_width() or p.y >= image.get_height():
-		return Color(str(style["sea"]))
+		# Off the edge: the sea where the nearest edge is under water, the borderland where it is dry.
+		var e := Vector2i(clampi(p.x, 0, image.get_width() - 1), clampi(p.y, 0, image.get_height() - 1))
+		return Color(str(style["sea"])) if _is_sea(image.get_pixel(e.x, e.y)) else borderland()
 	return image.get_pixel(p.x, p.y)
+
+
+# --- off the picture's edge (the map's extent): the sea where the edge is in the water, borderland where it is dry ---
+# The picture ends at the extent, and the world goes on past it as water off a lake's or a river's mouth and as
+# country off the dry edges (core/city.gd's far ring), so the map says the same: blue only past an edge that is
+# under water, a muted, paler country colour with a thin line at the playable edge past a dry one.
+const EDGE_STEPS := 64         # how many stretches each edge is read in
+var _edge_sea: Array = []      # [top, bottom, left, right]: for each stretch 1 where the picture's edge is sea (read from the picture, so the same on every machine)
+
+
+func _is_sea(c: Color) -> bool:
+	var sea := Color(str(style["sea"]))
+	return absf(c.r - sea.r) + absf(c.g - sea.g) + absf(c.b - sea.b) < 0.03
+
+
+## The colour off a dry edge: the country's own colour paled towards the paper and drained of most of its green.
+func borderland() -> Color:
+	var paper := Color(str(style["paper"]))
+	var base := paper
+	if city != null and city.has_country:
+		base = Color(str(city.country.get("map_color", city.country.get("ground_color", city.map.get("lot_color", "#77736b")))))
+	var c := base.lerp(paper, 0.75)
+	c.s *= 0.45
+	c.v *= 0.94
+	return c
+
+
+func _edges() -> Array:
+	if _edge_sea.is_empty() and image != null:
+		var w := image.get_width()
+		var h := image.get_height()
+		for side in 4:
+			var line := PackedByteArray()
+			line.resize(EDGE_STEPS)
+			for n in EDGE_STEPS:
+				var t := (n + 0.5) / EDGE_STEPS
+				var px := clampi(int(t * w), 0, w - 1) if side < 2 else (0 if side == 2 else w - 1)
+				var py := clampi(int(t * h), 0, h - 1) if side >= 2 else (0 if side == 0 else h - 1)
+				line[n] = 1 if _is_sea(image.get_pixel(px, py)) else 0
+			_edge_sea.append(line)
+	return _edge_sea
+
+
+## Everything of `bounds` outside `tex` (the picture's rectangle, in the same space): borderland, with the sea
+## strips off the edges that are in water carried out to the bounds, and a thin line along the dry edges.
+func _draw_outside(on: CanvasItem, bounds: Rect2, tex: Rect2, line_width: float) -> void:
+	var edges := _edges()
+	var sea := Color(str(style["sea"]))
+	if edges.is_empty():
+		on.draw_rect(bounds, sea)
+		return
+	on.draw_rect(bounds, borderland())
+	var lo := tex.position
+	var hi := tex.end
+	var cell := Vector2(tex.size.x / EDGE_STEPS, tex.size.y / EDGE_STEPS)
+	# (each strip runs a little over its neighbour's so no hairline shows between them; a corner is the end of the side next to it)
+	for n in EDGE_STEPS:
+		var a := lo.x + n * cell.x
+		var b := lo.y + n * cell.y
+		var top0 := n == 0
+		var last := n == EDGE_STEPS - 1
+		if edges[0][n] == 1:
+			var x0 := bounds.position.x if top0 else a
+			var x1 := bounds.end.x if last else a + cell.x + 0.5
+			on.draw_rect(Rect2(x0, bounds.position.y, x1 - x0, lo.y - bounds.position.y), sea)
+		if edges[1][n] == 1:
+			var x0 := bounds.position.x if top0 else a
+			var x1 := bounds.end.x if last else a + cell.x + 0.5
+			on.draw_rect(Rect2(x0, hi.y, x1 - x0, bounds.end.y - hi.y), sea)
+		if edges[2][n] == 1:
+			var y0 := bounds.position.y if top0 else b
+			var y1 := bounds.end.y if last else b + cell.y + 0.5
+			on.draw_rect(Rect2(bounds.position.x, y0, lo.x - bounds.position.x, y1 - y0), sea)
+		if edges[3][n] == 1:
+			var y0 := bounds.position.y if top0 else b
+			var y1 := bounds.end.y if last else b + cell.y + 0.5
+			on.draw_rect(Rect2(hi.x, y0, bounds.end.x - hi.x, y1 - y0), sea)
+	# The playable edge: a thin line only along the dry stretches.
+	var edge_col := Color(0.30, 0.28, 0.24, 0.55)
+	for n in EDGE_STEPS:
+		var a := lo.x + n * cell.x
+		var b := lo.y + n * cell.y
+		if edges[0][n] == 0:
+			on.draw_line(Vector2(a, lo.y), Vector2(a + cell.x, lo.y), edge_col, line_width)
+		if edges[1][n] == 0:
+			on.draw_line(Vector2(a, hi.y), Vector2(a + cell.x, hi.y), edge_col, line_width)
+		if edges[2][n] == 0:
+			on.draw_line(Vector2(lo.x, b), Vector2(lo.x, b + cell.y), edge_col, line_width)
+		if edges[3][n] == 0:
+			on.draw_line(Vector2(hi.x, b), Vector2(hi.x, b + cell.y), edge_col, line_width)
 
 
 ## The same on every machine if the picture is: its size, what went into it, and a fingerprint of every pixel.
@@ -898,10 +991,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _draw_mini() -> void:
 	var size := mini.size
-	var sea := Color(str(style["sea"]))
-	mini.draw_rect(Rect2(Vector2.ZERO, size), sea)
 	var me := _me()
 	if me.is_empty() or texture == null:
+		mini.draw_rect(Rect2(Vector2.ZERO, size), Color(str(style["sea"])))
 		return
 	var at := Vector2(me["at"].x, me["at"].z)
 	var turn := 0.0
@@ -911,6 +1003,8 @@ func _draw_mini() -> void:
 	var s := size.x / mini_shows
 	var c := size * 0.5
 	mini.draw_set_transform(c, turn, Vector2(s, s))
+	var reach := size.length() / s       # (far enough, in metres, to cover the corner map's whole square turned any way)
+	_draw_outside(mini, Rect2(Vector2(-reach, -reach), Vector2(reach, reach) * 2.0), Rect2(from - at, extent), 1.5 / s)
 	mini.draw_texture_rect(texture, Rect2(from - at, extent), false)
 	mini.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if route.size() >= 2:
@@ -1068,11 +1162,11 @@ func _draw_full() -> void:
 
 
 func _draw_sheet() -> void:
-	var sea := Color(str(style["sea"]))
-	sheet.draw_rect(Rect2(Vector2.ZERO, sheet.size), sea)
 	if texture == null:
+		sheet.draw_rect(Rect2(Vector2.ZERO, sheet.size), Color(str(style["sea"])))
 		return
 	var s := _scale()
+	_draw_outside(sheet, Rect2(Vector2.ZERO, sheet.size), Rect2(to_sheet(from.x, from.y), extent * s), 1.5)
 	sheet.draw_texture_rect(texture, Rect2(to_sheet(from.x, from.y), extent * s), false)
 	var me := _me()
 	if route.size() >= 2:
