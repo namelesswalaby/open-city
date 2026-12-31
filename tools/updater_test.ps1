@@ -12,6 +12,8 @@
 #   - the approved branch (item 721): a copy that follows "approved" takes no newer commit of main
 #     while the approved one is the commit it has; with no approved build yet it says it is the
 #     newest, not that GitHub could not be reached; and when "approved" moves on it updates to it
+#   - the import cut off (NAM-86): the commit is not marked installed while models have no import,
+#     the copy says so, and the next start prepares them and marks it
 #   - a file held open by another program (Windows will not overwrite it): the rest is put in
 #     place, that one is kept and written at the next start, before anything loads, and the
 #     log names it (walaby, 2026-12-06: "it keeps saying 1/97 couldnt be written", item 30)
@@ -23,7 +25,7 @@ param(
     [string]$Old = "HEAD~2",     # the older commit the copy is told it is
     [int]$Port = 8766,
     [switch]$Keep,               # use the copy in .test/updater/OpenCity from the last run, if it is of this commit
-    [string]$Only = ""           # "held": only the case of a file held open (otherwise every case runs)
+    [string]$Only = ""           # "held" or "cut": only that case (otherwise every case runs)
 )
 $proj = Split-Path -Parent $PSScriptRoot
 $T = Join-Path $proj ".test\updater"
@@ -105,7 +107,7 @@ function Whole {
     return @{ ok = ($same -and $v -and $mark -and $mod -and $clean); says = "the deleted script ($lost, without which the game does not load) is back and the same as the repository's: $same, the version number is $version again: $v, marked as the newest commit: $mark, the player's own mod is still there: $mod, nothing left lying about: $clean" }
 }
 
-if ($Only -ne "held") {
+if ($Only -eq "") {
 # --- files one by one ---
 Spoil $oldSha
 $r = Play $here 300
@@ -157,10 +159,36 @@ Say ($r.starts -eq 2 -and $r.text -match 'put in place' -and $r.text -match 'new
 
 }
 
+# --- the import cut off (NAM-86) ---
+# The models' ".import" files are taken from the copy (a whole-zip update loses them), and every
+# Godot the copy starts to prepare them is stopped at once, by its process id.
+function Waiting {
+    @(Get-ChildItem (Join-Path $game "mods\base\models") -Recurse -Filter *.glb | Where-Object { -not (Test-Path -LiteralPath ($_.FullName + ".import")) }).Count
+}
+if ($Only -eq "" -or $Only -eq "cut") {
+    Spoil $oldSha
+    $taken = @(Get-ChildItem (Join-Path $game "mods\base\models") -Filter *.glb.import | Select-Object -First 40)
+    $taken | Remove-Item -Force
+    $script:killed = 0
+    $cutIt = {
+        param($l)
+        Get-CimInstance Win32_Process -Filter "Name like 'OpenCity%'" | Where-Object { $_.ExecutablePath -eq $exe -and $_.CommandLine -match '--import' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $script:killed++ }
+    }
+    $r = Play $here 300 $cutIt
+    $left = Waiting
+    $marked = (Get-Content -Raw $markFile) -match $new
+    Say ($taken.Count -eq 40 -and $script:killed -gt 0 -and $left -gt 0 -and -not $marked -and $r.text -match 'not ready') ("with the import cut off {0} times, {1} models are left without an import: marked as the newest commit: {2} (wanted: not), and it says they are not ready: {3}" -f $script:killed, $left, $marked, ($r.text -match 'not ready'))
+    $r = Play $here 600
+    $left = Waiting
+    $w = Whole
+    Say ($left -eq 0 -and $w.ok -and $r.text -match 'newest \(have') ("at the next start, left alone, they are prepared ({0} without an import) and only then is it marked: {1}; in {2:n0} s" -f $left, $w.says, $r.took)
+}
+
 # --- a file held open by another program ---
 # This script opens one of the changed files with no sharing at all, as a second copy of the game
 # or a virus scanner may, until the copy has tried to write it; then lets go. Before item 30 the
 # copy said "1 of the N new files could not be written", named none, and stayed at the old commit.
+if ($Only -eq "" -or $Only -eq "held") {
 Spoil $oldSha
 $held = @(& git -C $proj diff --name-only $oldSha $new | Where-Object { $_ -ne $lost -and $_ -ne 'project.godot' -and $_ -ne 'core/updater.gd' -and $_ -match '\.(gd|json)$' -and (Test-Path (Join-Path $game ($_ -replace '/', [char]92))) }) | Select-Object -First 1
 if (-not $held) { Say $false "no file that changed between $Old and the last commit is in the copy to hold open: pass an older -Old" }
@@ -183,9 +211,11 @@ else {
     $n = 0; if ($r.text -match 'put in place: (\d+) files') { $n = [int]$Matches[1] }
     Say ($script:wasHeld -and $named -and $same -and $r.starts -eq 2 -and $r.text -match 'newest \(have' -and $w.ok) ("with $held held open by another program (no sharing) while the copy updated: it put {0} files in place, and named the one it could not write and kept it for the next start, where it was written before anything loaded: {1}; it is the repository's: {2}; {3} starts (2 wanted), newest at the end; {4}; in {5:n0} s" -f $n, $named, $same, $r.starts, $w.says, $r.took)
 }
+}
 
 if (-not $server.HasExited) { $server.Kill() }      # (the stand-in server, started here)
-$want = 10; if ($Only -eq "held") { $want = 2 }
+$want = 12; if ($Only -ne "") { $want = 3 }
+if ($Only -eq "held") { $want = 2 }
 if ($said -ne $want) { "UPDATER FAIL: $said verdicts, $want expected"; $failed++ }
 if ($failed -eq 0) { "UPDATER: PASS"; exit 0 }
 "UPDATER: FAIL ($failed)"; exit 1

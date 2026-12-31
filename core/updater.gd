@@ -19,6 +19,8 @@ extends Node
 ## when all of it has arrived; a player's own files (a mod of theirs) are never touched,
 ## since only paths the repository names are written or removed.
 ## `launcher.json`'s "leave_out" lists what a player's copy does not carry (art/, the logs).
+## A newer commit is marked as installed only when Godot has finished looking at it and no
+## model is left without its import (NAM-86); until then `preparing.json` says it is owed.
 ## What it did is written to `update.log` in the game's folder.
 
 signal settled(how: String)
@@ -26,6 +28,9 @@ signal settled(how: String)
 const REPO := "namelesswalaby/open-city"
 const PAGE := 300            # GitHub's comparison names this many files at the most
 const PENDING := "pending.json"   # in update/: what the last update could not write, for the next start
+const PREPARE := "preparing.json" # in the game's folder: {"commit"} put in place but not yet shown ready
+const TRIES := 5                  # Godot is asked again while each try leaves fewer models waiting
+const PREPARE_LIMIT := 1800.0     # seconds one try may take before it is stopped (by its process id)
 
 var state := "off"           # off, asking, newest, offline, fetching, preparing, restarting, failed
 var said := ""               # the last line for the player
@@ -47,6 +52,8 @@ var _curl := false           # ask through Windows' curl, since Godot could not 
 var _newest_version := ""
 var _leave_out: Array = []
 var _held: Array = []        # files the last update could not write, and still cannot
+var _owed := ""              # the commit in place that Godot has not got ready yet
+var _missing := 0            # ...and how many of its models have no import
 
 
 ## The game's folder, if this copy was put there for a player; else "".
@@ -63,6 +70,9 @@ func _ready() -> void:
 	if here != "" and FileAccess.file_exists(here.path_join("update").path_join(PENDING)):
 		_dir = here
 		_finish_pending()
+	if here != "" and FileAccess.file_exists(here.path_join(PREPARE)):
+		_dir = here
+		_finish_preparing()
 	if DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
 		return
 	_dir = installed_at()
@@ -71,13 +81,7 @@ func _ready() -> void:
 	for pair in [["OC_API", "_api"], ["OC_RAW", "_raw"], ["OC_SITE", "_site"]]:
 		if OS.get_environment(pair[0]) != "":
 			set(pair[1], OS.get_environment(pair[0]))
-	_mark_file = _dir.path_join("install.json")
-	if FileAccess.file_exists(_mark_file):
-		var read = JSON.parse_string(_read(_mark_file))
-		_mark = read if read is Dictionary else {}
-	else:
-		_mark_file = _dir.path_join("../version.txt")
-		_mark = {"commit": _read(_mark_file).strip_edges()}
+	_read_mark()
 	if OS.get_environment("OC_REPO") != "":
 		_mark["repo"] = OS.get_environment("OC_REPO")
 	have = str(_mark.get("commit", ""))
@@ -105,6 +109,9 @@ func _run() -> void:
 	if not _sha(newest):
 		newest = ""
 		_end("offline", "GitHub could not be reached: this may not be the newest version")
+		return
+	if newest == _owed:      # (it is all here already: fetching it again would not make Godot read it)
+		_end("failed", "%s: close the game and start it again to finish" % _not_ready())
 		return
 	if newest == have:
 		_end("newest", "this is the newest version")
@@ -170,7 +177,8 @@ func _run() -> void:
 		else:
 			_end("failed", "the newer version could not be fetched: this is still the one you had")
 		return
-	# All of it is here: put it in place.
+	# All of it is here: put it in place. Owed from here until Godot has got it ready.
+	_write(_dir.path_join(PREPARE), JSON.stringify({"commit": newest}) + "\n")
 	for path: String in gone:
 		if FileAccess.file_exists(_dir.path_join(path)):
 			DirAccess.remove_absolute(_dir.path_join(path))
@@ -190,20 +198,42 @@ func _run() -> void:
 		_remove_tree(_stage(""))
 	else:
 		_write(_stage(PENDING), JSON.stringify({"commit": newest, "files": held, "aside": aside}, "  ") + "\n")
-	_mark_as(newest)
 	if not held.is_empty():
 		_log("held for the next start: %d of the %d new files (%s)" % [held.size(), changed.size(), ", ".join(held)])
-	_log("put in place: %d files, %d taken away, %s, now commit %s" % [placed, gone.size(), "from the whole zip" if whole else "one by one", newest.left(7)])
+	_log("put in place: %d files, %d taken away, %s, commit %s" % [placed, gone.size(), "from the whole zip" if whole else "one by one", newest.left(7)])
 	_log("placing took %.1f s" % ((Time.get_ticks_msec() - placing) / 1000.0))
 	# Godot looks at what changed (models, sounds, pictures), in a process of its own.
 	_tell("preparing", "Getting the newer version ready ...")
 	_doing = "Godot is looking at the files that changed"
-	var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", _dir, "--import"])
-	var waited := 0.0
-	while pid > 0 and OS.is_process_running(pid) and waited < 300.0:
-		await get_tree().create_timer(0.25).timeout
-		waited += 0.25
-	_log("prepared in %.1f s" % waited)
+	var before := -1
+	for attempt in TRIES:
+		var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", _dir, "--import"])
+		var waited := 0.0
+		while pid > 0 and OS.is_process_running(pid) and waited < PREPARE_LIMIT:
+			await get_tree().create_timer(0.25).timeout
+			waited += 0.25
+		var code := -1
+		if pid > 0 and OS.is_process_running(pid):
+			OS.kill(pid)
+		elif pid > 0:
+			code = OS.get_process_exit_code(pid)
+		_missing = _waiting(_dir)
+		_log("preparing, try %d: ended with %d after %.1f s, %d models without an import" % [attempt + 1, code, waited, _missing])
+		if code == 0 and _missing == 0:
+			_owed = ""
+			break
+		_owed = newest
+		if before >= 0 and _missing >= before:
+			break
+		before = _missing
+	if _owed != "":
+		_doing = ""
+		_hide_panel()
+		_end("failed", "%s: close the game and start it again to finish" % _not_ready())
+		return
+	if held.is_empty():      # (with a file still held, the next start writes it, prepares and marks)
+		_mark_as(newest)
+		DirAccess.remove_absolute(_dir.path_join(PREPARE))
 	_tell("restarting", "Starting the newer version ...")
 	_doing = ""
 	_log("restarting")
@@ -279,9 +309,63 @@ func _finish_pending() -> void:
 	# A model, a picture or a sound needs Godot to look at it before the game can load it.
 	var plain := ["gd", "json", "tscn", "tres", "cfg", "godot", "md", "txt", "uid", "py", "ps1", "sh"]
 	if put.any(func(q: String) -> bool: return not plain.has(q.get_extension())):
+		_write(_dir.path_join(PREPARE), JSON.stringify({"commit": told.get("commit", "")}) + "\n")
+
+
+## At a start: what is in place and Godot has not been shown to have got ready. Marked only if it now is.
+func _finish_preparing() -> void:
+	var told = JSON.parse_string(_read(_dir.path_join(PREPARE)))
+	var commit := str(told.get("commit", "")) if told is Dictionary else ""
+	var before := -1
+	var code := -1
+	for attempt in TRIES:
 		var began := Time.get_ticks_msec()
-		OS.execute(OS.get_executable_path(), PackedStringArray(["--headless", "--path", _dir, "--import"]))
-		_log("prepared what was put in place in %.1f s" % ((Time.get_ticks_msec() - began) / 1000.0))
+		code = OS.execute(OS.get_executable_path(), PackedStringArray(["--headless", "--path", _dir, "--import"]))
+		_missing = _waiting(_dir)
+		_log("preparing at this start, try %d: ended with %d after %.1f s, %d models without an import" % [attempt + 1, code, (Time.get_ticks_msec() - began) / 1000.0, _missing])
+		if code == 0 and _missing == 0:
+			break
+		if before >= 0 and _missing >= before:
+			break
+		before = _missing
+	if code != 0 or _missing != 0:
+		_owed = commit
+		return
+	if _held.is_empty() and _sha(commit):
+		_read_mark()
+		_mark_as(commit)
+		DirAccess.remove_absolute(_dir.path_join(PREPARE))
+
+
+## The models Godot has not got ready: it writes "<name>.glb.import" beside each it has read,
+## and reads nothing in a folder with a .gdignore (the rule the launcher uses, NAM-45).
+static func _waiting(dir: String) -> int:
+	if FileAccess.file_exists(dir.path_join(".gdignore")):
+		return 0
+	var count := 0
+	for file in DirAccess.get_files_at(dir):
+		if file.to_lower().ends_with(".glb") and not FileAccess.file_exists(dir.path_join(file + ".import")):
+			count += 1
+	for sub in DirAccess.get_directories_at(dir):
+		if not sub.begins_with("."):
+			count += _waiting(dir.path_join(sub))
+	return count
+
+
+func _not_ready() -> String:
+	if _missing > 0:
+		return "%d model%s of the newer version %s not ready yet" % [_missing, "" if _missing == 1 else "s", "is" if _missing == 1 else "are"]
+	return "the newer version is not ready yet"
+
+
+func _read_mark() -> void:
+	_mark_file = _dir.path_join("install.json")
+	if FileAccess.file_exists(_mark_file):
+		var read = JSON.parse_string(_read(_mark_file))
+		_mark = read if read is Dictionary else {}
+	else:
+		_mark_file = _dir.path_join("../version.txt")
+		_mark = {"commit": _read(_mark_file).strip_edges()}
 
 
 func _mark_as(commit: String) -> void:
