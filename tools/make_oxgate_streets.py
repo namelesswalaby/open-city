@@ -17,6 +17,10 @@ The data is in tools/oxgate_streets/: one file for each group of streets, so tha
       "folk"             {who: how often}, of FOLK below
       "trees"            [how many a square, "oak" | "poplar" | "mixed", smallest gap in metres]
       "lawn", "drive"    "kept" | "worn" | "long", "asphalt" | "gravel"
+      "aprons"           [[name, "drive" | "walk" | "lawn", x0, z0, x1, z1]]: ground across the strip between this street and a place
+                         another maker built beside it, in metres of the map (only in squares of ours; the place paves its own)
+      "plots"            true: on a lane, each home has its lawn round it, laid in three steps along its lot. (A straight street's
+                         homes have theirs already. Without it a home on a lane stands in whatever the field there grows.)
       "setback"          metres added to how far back the plan has each house (-3 to 6)
 To add streets: write a file (or a line in yours), run this, then tools/make_region.py. Two groups may share a square: its
 scene is made from all the files, so after a merge run both again and take what they write.
@@ -335,6 +339,9 @@ def build():
     for k, b in others.items():
         if -66 < k[0] < -31 and 58 < k[1] < 99:
             ground.add(box(k[0] * CELL - 50, k[1] * CELL - 50, k[0] * CELL + 50, k[1] * CELL + 50), b)
+    for s in STREETS:
+        for _, _, *r in s.get("aprons", []):
+            ground.add(box(r[0] - 1, r[1], r[2] + 1, r[3]), "an apron of " + s["name"])
     for x, z in posts():
         ground.add(box(x - 0.2, z - 0.2, x + 0.2, z + 0.2), "a marker post")
     waits = lambda why: left.__setitem__(why, left.get(why, 0) + 1)
@@ -470,6 +477,13 @@ def build():
         h["steps"] = [at(d_mid, kerb), at(d_mid, end)]
         h["doors"] = [(at(a + hand * d, b), at(a + hand * d, kerb if s["kind"] == "street" else kerb + 0.4)) for d in DOORS[m]] + [(at(a + hand * d, b + e), at(a + hand * d, kerb if s["kind"] == "street" else kerb + 0.4)) for d, e in ASIDE.get(m, [])]
         h["lawn"] = (lawn or s["lawn"], [at(0.4, kerb + (4.0 if s["kind"] == "street" else 3.0)), at(wide - 0.4, min(deep, rear + 9))])
+        h["plot"] = []
+        if s.get("plots") and not square:                   # (the ground is painted square to the map, so a lot that is not is laid in steps)
+            to = min(deep, rear + 9)
+            for t in range(3):
+                b0, b1 = kerb + (to - kerb) * t / 3, kerb + (to - kerb) * (t + 1) / 3
+                p, q, e, f = at(0.4, (b0 + b1) / 2), at(wide - 0.4, (b0 + b1) / 2), at(wide / 2, b0), at(wide / 2, b1)
+                h["plot"].append([(p[0], e[1]), (q[0], f[1])] if abs(u[0]) > abs(u[1]) else [(e[0], p[1]), (f[0], q[1])])
         for n, t in enumerate(cars):
             cb = max(kerb + 3.4 + (3.9 if s["kind"] == "street" else 0), b + 3.0) if n == 0 else b - 3.4
             if n == 0 or cb > kerb + 7:
@@ -511,6 +525,7 @@ def squares(homes, others):
             for n in range(int(math.dist((ax, az), (bx, bz)) / CELL)):
                 x, z = (ax, min(az, bz) + 50 + n * CELL) if ax == bx else (min(ax, bx) + 50 + n * CELL, az)
                 out |= {square_of(x - 40, z), square_of(x + 40, z)} if ax == bx else {square_of(x, z - 40), square_of(x, z + 40)}
+        out |= {square_of((r[0] + r[2]) / 2, z) for _, _, *r in s.get("aprons", []) for z in (r[1] + 1, r[3] - 1)}
     return sorted(k for k in out if k not in others)
 
 
@@ -558,6 +573,11 @@ def scene(k, homes, dead, coarse=False):
         r = lay("TurnRound", box(x - 9, z - 9, x + 9, z + 9), ASPHALT)
         if r:
             clear.append([round(v + d, 1) for v, d in zip(r, (-2, -2, 2, 2))])
+    for s in STREETS:
+        for name, kind, *a in s.get("aprons", []):
+            r = lay("Apron" + name, box(*a), {"drive": ASPHALT, "walk": WALK, "lawn": LAWN["kept"]}[kind], extra if kind == "lawn" else None)
+            if r and kind != "lawn":
+                clear.append([round(v + d, 1) for v, d in zip(r, (-1, -1, 1, 1))])
     half = 2.3 if coarse else 1.5                           # a drive that is not square to the map is laid in tiles; larger ones where a square has too many
 
     def tiles(h):
@@ -584,6 +604,8 @@ def scene(k, homes, dead, coarse=False):
                 lay("Walk%d%s" % (n, "abcde"[d]), box(min(p[0], q[0]) - 0.6 * (abs(p[0] - q[0]) < 1), min(p[1], q[1]) - 0.6 * (abs(p[1] - q[1]) < 1), max(p[0], q[0]) + 0.6 * (abs(p[0] - q[0]) < 1), max(p[1], q[1]) + 0.6 * (abs(p[1] - q[1]) < 1)), WALK)
         if h["square"]:
             lay("Lawn%d" % n, h["lawn"][1], LAWN[h["lawn"][0]], extra)
+        for t, q in enumerate(h["plot"]):
+            lay("Lawn%d%s" % (n, "abc"[t]), q, LAWN[h["lawn"][0]], extra)
         if mine(h["at"]):
             models.append(("Home%d" % n, h["glb"], h["at"], h["deg"], h))
             ways.append(["Drive%d" % n] + [round(v - o, 1) for p in h["nose"] for v, o in zip(p, (ox, oz))])

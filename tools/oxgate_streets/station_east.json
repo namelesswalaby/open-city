@@ -1,0 +1,9 @@
+{"group": "station_east",
+ "about": "Station Street East: the hospital's own street, going on past the last of its nurses to the mile road.",
+ "streets": [
+  {"name": "Station Street East", "kind": "lane",
+   "plots": true,
+   "aprons": [["ClinicLawnWest", "lawn", -5547.0, 7641.0, -5506.5, 7650.0], ["ClinicLawnEast", "lawn", -5506.5, 7636.0, -5464.0, 7650.0], ["Clinic", "drive", -5513.0, 7637.0, -5506.5, 7650.0], ["ClinicWalk", "walk", -5537.0, 7641.5, -5534.2, 7650.0]],
+   "about": "Hospital people, and people who want to be near one. The clinic is halfway; the ambulances use the mile road end.",
+   "folk": {"hospital shift": 4, "old couple": 3, "widow": 2, "young family": 2, "mechanic": 1}, "trees": [6, "mixed", 10.0], "lawn": "kept", "drive": "asphalt"}
+ ]}
