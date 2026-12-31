@@ -92595,6 +92595,46 @@ A test alone, so the version stays where it was.
 
 **Backlog.** The same reading on the PC. Then a cheap form for a person past 60 m, as a standing car has.
 
+## Iteration 1220 (2026-12-31 09:34): traffic past 60 m is one mesh a car, as parked sedans were (version 0.1.1083)
+
+*Written by Claude, on the Mac.*
+
+**What a player now has (NAM-93).** A steadier frame on any street with traffic, by day. Nothing should look different: past 60 m a car, van, truck or bus is drawn as one plain mesh in its own colours, whether it is parked or the game is driving it. Before, only parked sedans were; every other vehicle was drawn in 14 to 22 parts, about 50 draws, at any distance.
+
+**What changed.**
+- `core/far_car.gd`: a car the game drives takes the far mesh too, while its lamps and siren are off and no player is aboard. Two cars of one kind and paint now share one mesh, and a kind's shape is read back from the graphics card once, not once a car.
+- `core/vehicle.gd`: it says when the game is driving. `far_plain` is set for 14 more kinds in `mods/base/vehicles/`; motorcycles, the tank, boats and aircraft are left as they were.
+- `tools/far_car.gd`: FC6 (driven by the game it keeps the far mesh; lamps, siren or a player aboard bring the car back) and FC7 (cars of one kind and paint share). `--farcar-break=parked` and `--farcar-break=own` are the made faults. `--farcar-look` takes two pictures of every kind. The check is stricter: FC1 now holds every kind to it, where it held sedans.
+- `tools/oxgate_cost.gd`: it reads vehicles and people apart, and counts only what is drawn.
+- `docs/lessons/what_we_missed.md`: row 27 is written again.
+
+**Correcting Iteration 1219.** Its heading blames the row's people. That was wrong. It counted 13 pieces a person, but those were hidden parts of the old model; a person is one skin. It also called Station Street East cheap from the Mac's milliseconds, where the PC lost about 7. In both places most of the added draws were vehicles.
+
+**Version.** 0.1.1083.
+
+**Verified.**
+- Read, on the PC (Direct3D 12, 1600x900, Iteration 1219's tool, one pass, before this change): hiding vehicles, things and people took 1.3 to 8.9 ms off the middle frame of the freight row's eight views, most of it not graphics time.
+- Read, on Mark, before and after this change, city alive: from Station Street East the draws went from 1,218 to 604, and from the freight row's west from 1,484 to 1,159. Traffic differs from run to run, so these are not exact.
+- Read, on Mark, after it: hiding the row's 14 vehicles gives back nothing. Hiding its 60 people gives back 0.9 to 1.7 ms.
+- Read: two pictures of all 15 kinds from 63 m or more, one mesh and whole. The bus's windows go dark; no other difference was seen.
+
+**Run on another machine.**
+- On Mark, commit 51b45cfec: the far car check came out ok on the host, FC1 to FC7 (run 8819ff9a42).
+- On Mark, commit 51b45cfec: the same red as it should be with driven cars left whole (run a6fa52f626).
+- On Mark, commit 51b45cfec: the same red as it should be with every car making a mesh of its own (run d894659e68).
+- On Mark, commit 51b45cfec: the same check came out ok on a guest, on its own copies (run c8c646dea1).
+- On Mark, commit 51b45cfec: the draws check at Oxgate's Main came out ok (run d3fe8e252b).
+- On Mark, commit 51b45cfec: the livery check came out ok with a guest looking on (run 35329d1e48).
+- On Mark, commit 51b45cfec: the load check, clean at 311 fixed and 77 roaming (run 65692264a7).
+
+**Saved, not landed.** walaby stopped all development on 2026-12-31. This branch is finished work waiting for his word.
+
+**Not verified.** What it saves on the PC in milliseconds. No Windows pictures.
+
+**Falls short.** At night traffic has its lamps on and is still drawn whole. By day a far car's brake lamps do not show past 60 m.
+
+**Backlog.** The night form: one mesh with its lamps kept. Then the cost of 60 people.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
