@@ -2,6 +2,7 @@
   "id": "test_arcade",
   "notes": "An arcade cabinet from data alone (item 795): the test place's (tools/arcade_place.tscn), and the pattern for any cabinet. Read by mods/base/scripts/arcade.gd, which runs every Node3D in the group 'arcade_places' whose metadata 'arcade' is this file's id. In the place's own metres: its origin the cabinet's foot, the screen facing +Z. 'stand' is where the player stands to play, within 'reach' metres. 'game': the road's 'lanes' and 'rows', one row every 'tick' seconds, cones on every 'row_every'th row after the first 'clear' ticks, two in a row now and then after 'two_after'. 'best_kept' high scores are kept. 'sounds' are files in the mod, each replaceable. Lines: %s a price or a name, %d a score or a player's number.",
   "title": "CONE RUN",
+  "model": "models/oxgate_gullys_toys_arcade.glb",
   "colour": "#2a3a8a",
   "price": 1,
   "till": "town",

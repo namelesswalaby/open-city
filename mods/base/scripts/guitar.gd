@@ -102,13 +102,26 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	holder.name = "Guitar_" + k.validate_node_name()
 	add_child(holder)
 	holder.global_transform = xf
-	_box(holder, Vector3(0.2, 0.06, 0.1), _v(conf["hook"]) + Vector3(0, 0.02, -0.05), Color(0.3, 0.3, 0.32))      # the hook
 	var body := Node3D.new()                  # the guitar: its neck up, its face to +Z
 	body.name = "Body"
-	var wood := Color.html(str(conf.get("colour", "#a0522d")))
-	_box(body, Vector3(0.36, 0.44, 0.09), Vector3(0, -0.45, 0), wood)
-	_box(body, Vector3(0.06, 0.5, 0.04), Vector3(0, 0.0, 0.01), Color(0.25, 0.15, 0.08))
-	_box(body, Vector3(0.09, 0.1, 0.04), Vector3(0, 0.29, 0.01), Color(0.15, 0.1, 0.05))
+	var model := str(conf.get("model", ""))
+	if model.is_empty():
+		_box(holder, Vector3(0.2, 0.06, 0.1), _v(conf["hook"]) + Vector3(0, 0.02, -0.05), Color(0.3, 0.3, 0.32))      # the hook
+		var wood := Color.html(str(conf.get("colour", "#a0522d")))
+		_box(body, Vector3(0.36, 0.44, 0.09), Vector3(0, -0.45, 0), wood)
+		_box(body, Vector3(0.06, 0.5, 0.04), Vector3(0, 0.0, 0.01), Color(0.25, 0.15, 0.08))
+		_box(body, Vector3(0.09, 0.1, 0.04), Vector3(0, 0.29, 0.01), Color(0.15, 0.1, 0.05))
+	else:
+		var instrument := Mods.model(Mods.dir_of("base").path_join(model))
+		if instrument != null:
+			body.add_child(instrument)
+			# The optional Hook mesh shares the guitar's origin but stays on the wall.
+			var hook := instrument.get_node_or_null("Hook") as Node3D
+			if hook != null:
+				hook.reparent(holder, false)
+				hook.position += _v(conf["hook"])
+		else:
+			push_error("Cannot load guitar model " + model)
 	holder.add_child(body)
 	var voice := Label3D.new()
 	voice.name = "Voice"
