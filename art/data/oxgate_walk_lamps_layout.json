@@ -1,0 +1,6 @@
+{"size": [128, 128], "pieces": [
+{"name": "iron", "rect": [8, 8, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "band", "rect": [72, 8, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "plate", "rect": [8, 72, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "fluted glass", "rect": [72, 72, 48, 48], "wrap": false, "metres": [1, 1]}
+]}

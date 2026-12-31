@@ -1,0 +1,35 @@
+{
+  "bytes": 161648,
+  "triangles_drawn": 320,
+  "surfaces_drawn": 2,
+  "triangles_solid": 320,
+  "vertices_drawn": 640,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 113680,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_toad_hop_bungalow",
+  "file": "mods/base/models/west_ox_toad_hop_bungalow.glb",
+  "blender": "5.3.0",
+  "notes": "Toad Hop. Front +Z. Open door at x=0, z=4.1. Floor 0.45 m."
+}

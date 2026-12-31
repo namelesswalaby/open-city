@@ -1,0 +1,40 @@
+{
+  "bytes": 10740,
+  "triangles_drawn": 20,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 40,
+  "images": [
+    {
+      "size": [
+        128,
+        128
+      ],
+      "png_bytes": 6336,
+      "video_memory_rgba8_kb": 85,
+      "video_memory_bc1_kb": 11
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "lamp": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_walk_lamps_handrail_far",
+  "file": "mods/base/models/oxgate_walk_lamps_handrail_far.glb",
+  "blender": "5.3.0",
+  "notes": "Stair strip, center of the rail underside, local X along the rail. +Z faces the path. Night material: lamp."
+}

@@ -396,6 +396,11 @@ nowhere in this document, so a new one gets its line here, or a better place abo
 - `tools/check_west_ox_swamp.gd`, `tools/check_west_ox_swamp.tscn`: checks the west_ox swamp models (art, not in the game yet).
 - `tools/check_oxgate_freight_yard.gd`, `tools/check_oxgate_freight_yard.tscn`: checks the oxgate freight_yard models (art, not in the game yet).
 
+- `tools/check_west_ox_utility_vehicle.gd`, `tools/check_west_ox_utility_vehicle.tscn`: checks the west_ox utility_vehicle models (art, not in the game yet).
+- `tools/check_west_ox_toad_hop.gd`, `tools/check_west_ox_toad_hop.tscn`: checks the west_ox toad_hop models (art, not in the game yet).
+- `tools/check_oxgate_walk_lamps.gd`, `tools/check_oxgate_walk_lamps.tscn`: checks the oxgate walk_lamps models (art, not in the game yet).
+- `tools/check_west_ox_rural.gd`, `tools/check_west_ox_rural.tscn`: checks the west_ox rural models (art, not in the game yet).
+
 The game's checks, each started by a switch (`godot --headless --path . -- --host <switch>`; the sweep's name for it after it):
 
 - `--aboardleave` (`aboardleave`; `tools/aboard_leave.gd`): A teleport or a respawn leaves nobody aboard a train (item 463; both copies run it).

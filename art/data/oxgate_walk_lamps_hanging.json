@@ -1,0 +1,40 @@
+{
+  "bytes": 15120,
+  "triangles_drawn": 48,
+  "surfaces_drawn": 2,
+  "triangles_solid": 24,
+  "vertices_drawn": 96,
+  "images": [
+    {
+      "size": [
+        128,
+        128
+      ],
+      "png_bytes": 6336,
+      "video_memory_rgba8_kb": 85,
+      "video_memory_bc1_kb": 11
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "lamp": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_walk_lamps_hanging",
+  "file": "mods/base/models/oxgate_walk_lamps_hanging.glb",
+  "blender": "5.3.0",
+  "notes": "Viaduct pendant, origin at the ceiling. +Z faces the path. Night material: lamp."
+}

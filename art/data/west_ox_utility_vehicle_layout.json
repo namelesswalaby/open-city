@@ -1,0 +1,21 @@
+{"size": [512, 512], "pieces": [
+{"name": "enamel", "rect": [468, 180, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "rubber", "rect": [468, 228, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "phosphate", "rect": [468, 268, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "distant glass", "rect": [4, 292, 24, 24], "wrap": false, "metres": [1, 1]},
+{"name": "seat", "rect": [4, 236, 48, 48], "wrap": false, "metres": [1, 1]},
+{"name": "door", "rect": [276, 108, 112, 96], "wrap": false, "metres": [1, 0.73]},
+{"name": "pool stencil", "rect": [396, 108, 104, 64], "wrap": false, "metres": [0.58, 0.35]},
+{"name": "waxed duck", "rect": [276, 4, 152, 96], "wrap": false, "metres": [1.39, 0.87]},
+{"name": "roll flap", "rect": [4, 148, 136, 80], "wrap": false, "metres": [1.88, 0.97]},
+{"name": "radiator", "rect": [148, 212, 160, 64], "wrap": false, "metres": [1.9, 0.75]},
+{"name": "pressed hood", "rect": [148, 4, 120, 104], "wrap": false, "metres": [1.9, 1.4]},
+{"name": "drop gate", "rect": [316, 252, 144, 56], "wrap": false, "metres": [1.46, 0.64]},
+{"name": "recovery bar", "rect": [116, 284, 168, 32], "wrap": false, "metres": [1, 1]},
+{"name": "split rim", "rect": [4, 4, 136, 136], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "lugs", "rect": [60, 284, 48, 40], "wrap": false, "metres": [1, 1]},
+{"name": "beam", "rect": [60, 236, 64, 40], "wrap": false, "metres": [1, 1]},
+{"name": "stop", "rect": [396, 180, 40, 64], "wrap": false, "metres": [1, 1]},
+{"name": "reflective stripe", "rect": [436, 4, 48, 16], "wrap": false, "metres": [1, 1]},
+{"name": "instruments", "rect": [292, 316, 112, 32], "wrap": false, "metres": [1, 1]}
+]}
