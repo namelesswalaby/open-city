@@ -254,6 +254,7 @@ var _seat_prop: Node = null     # the loose thing sat on, whose collision with t
 var _seat_turned := false       # the body is turned to its seat (every machine)
 var _seat_drawn := ""           # the seat it was last drawn on (every machine; a death lets the body off it)
 var _ride_v := Vector3.ZERO     # a moving thing's speed, kept after stepping off it (its own machine)
+static var step_far_only := false      # (tools/step_over.gd --stepover-break=treads: a step up tried at the one distance, as it was)
 var _off_floor := 0.0           # seconds since the feet were last on the ground (a step up is taken only just off it)
 var stepped_up := 0.0           # metres stepped up onto things so far, all told (its own machine; read by tools/step_over.gd)
 # On a board (core/skate.gd; DEVLOG Iteration 147). The board is a prop the host says we
@@ -1148,11 +1149,12 @@ func _step_up(delta: float) -> float:
 		reach = motion
 		if test_move(high, reach, ahead, safe_margin):
 			return 0.0                               # still in the way lifted: a wall, not a step
-	var down := KinematicCollision3D.new()
-	if not test_move(high.translated(reach), Vector3.DOWN * (lift + 0.05), down, safe_margin):
-		return 0.0                                   # nothing there to stand on
-	var rise: float = lift - down.get_travel().length()
-	if rise < 0.02 or rise > step + 0.01 or down.get_normal().y < cos(floor_max_angle) or not _steppable(down.get_collider()):
+	var rise := _step_down_onto(high, reach, lift, step)
+	if rise == 0.0 and reach != motion and not step_far_only:
+		# On a stair about as deep as the body is round, so far on is against the edge of the step after: too steep to
+		# stand on, and the stair was a wall. Half as far on, the feet come down on the first step.
+		rise = _step_down_onto(high, flat.normalized() * maxf(motion.length(), radius * 0.55), lift, step)
+	if rise == 0.0:
 		return 0.0
 	global_position.y += rise + 0.02
 	velocity.y = maxf(velocity.y, 0.0)
@@ -1161,6 +1163,17 @@ func _step_up(delta: float) -> float:
 	if pivot != null:                                # the eyes follow over a moment, not in one jolt
 		_eye -= rise
 		pivot.position.y = _eye
+	return rise
+
+
+## How far up the feet come to stand, put down `reach` on from the lifted body `high` (0: nothing there to stand on).
+func _step_down_onto(high: Transform3D, reach: Vector3, lift: float, step: float) -> float:
+	var down := KinematicCollision3D.new()
+	if not test_move(high.translated(reach), Vector3.DOWN * (lift + 0.05), down, safe_margin):
+		return 0.0
+	var rise: float = lift - down.get_travel().length()
+	if rise < 0.02 or rise > step + 0.01 or down.get_normal().y < cos(floor_max_angle) or not _steppable(down.get_collider()):
+		return 0.0
 	return rise
 
 

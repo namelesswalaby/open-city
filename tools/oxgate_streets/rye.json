@@ -6,7 +6,7 @@
    "houses": {"kit_foursquare": 3, "kit_cape_cod": 4, "kit_gable_cottage": 3},
    "folk": {"old couple": 5, "widow": 4, "hospital shift": 2, "young family": 2},
    "trees": [8, "oak", 10.0], "lawn": "kept", "drive": "asphalt", "setback": 0.0},
-  {"name": "Rye Street", "kind": "lane", "reverse": true,
+  {"name": "Rye Street", "kind": "lane", "reverse": true, "plots": "kept",
    "stops": "Sexton Street crosses its end, and is another group's.",
    "about": "A farmer sold it off one lot at a time whenever the corn was bad, so no two houses are the same age.",
    "houses": {"kit_ranch_house": 4, "kit_bungalow": 4, "kit_shotgun_house": 2, "kit_gable_cottage": 3, "kit_cape_cod": 3, "kit_foursquare": 2},

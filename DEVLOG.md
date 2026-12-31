@@ -92299,6 +92299,278 @@ A test alone, so the version stays where it was.
 
 **Backlog.** The six junctions R2 names in `country_south_west`. If Oxgate builds on more of these fields the mix can go out again, and `land` will say so.
 
+## Iteration 1209 (2026-12-31 02:23): the check of taking a car no longer trips over the cars it took itself
+
+*Written by Claude, on the Mac.*
+
+**What was wrong (NAM-87).** `takecar` was red now and then with nothing wrong in the game. Its first half takes five moving cars and leaves them where they stop. Its second half stands a car with crates at its doors and asks where the driver lands. A car left over from the first half could be standing in that place; the game rightly put the driver in the next one, and the check called it a fault. Seen in play: a Kestrel from the first half, parked beside the test car.
+
+**What changed.** `tools/takecar.gd`: every other vehicle is taken away before each of the five blocked-door cases. When a driver still lands in the wrong place, the line above says what stood in the right one.
+
+**Verified.**
+- Read: the run lines from Mark and the change to `tools/takecar.gd`, on the Studio. Nothing was run here.
+
+**Run on another machine.**
+- On Mark, commit c8da6ab5d: the taking-a-car check, whole, came out ok three times over (run 557caa90de) (run ccc231edfd) (run 859035f7d8).
+- On Mark, commit c8da6ab5d: with a car left behind the driver's door on purpose, it came out red as it should (run 382f3b9874).
+- On Mark, commit c8da6ab5d: with nobody put out of the car, it came out red as it should (run cff6ceae5c).
+- On Mark, commit c8da6ab5d: the load check, clean at 311 fixed and 77 roaming (run cd4aa5cc97).
+
+**Checks changed.** `tools/takecar.gd`: neither stricter nor looser. The same places, speeds and health are asked for. `--takecar-break=leftover` is new and must FAIL.
+
+**Not verified.** Not run on Windows or on the Studio. Not run with a guest.
+
+**Backlog.** A real driving fault, not mended here, and `takecar` can still go red on it: traffic does not see somebody lying in the road. `_build_walkers` in `mods/base/scripts/ambient.gd` leaves out anyone knocked down. Of eight traffic cars with a person laid 24 m ahead, five drove over them without braking, at 8 to 10 m/s, and the person was unhurt; with the person standing, no car came nearer than 2.7 m. On the Studio a car hit a driver who had just got up. The first half of the check, which can meet this, is as it was.
+
+## Iteration 1212 (2026-12-31 04:54): traffic stops for somebody lying in the road, and driving over them hurts (version 0.1.1076)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-91).** Knock somebody down in the road, or throw a driver out of their car, and the traffic stops short of them, waits, and goes on when they are up or goes round them. Before, it drove over them at 8 to 10 m/s without braking, and they were unhurt. Now a car that does go over somebody lying down hurts them as a car hurts anyone: at 10 m/s about 42 of their 100 health. A player's own car does it too.
+
+**What was wrong.** `_build_walkers` in `mods/base/scripts/ambient.gd`, the list of people a car may stop for, left out anybody knocked down. And `core/npc.gd` looked for a car's hit only on people on their feet.
+
+**What changed.**
+- `mods/base/scripts/ambient.gd`: people lying down are in the list. The dead still are not: traffic drives over a body.
+- `core/npc.gd`: `_driven_over`, for people on the ground only, once a second at most, by the numbers in `mods/base/rules/run_down.json` (its new `lying_after`: the first second on the ground is the fall's own). `core/vehicle.gd`: the car somebody was put out of does not count while it rolls on.
+- `tools/lying_road.gd` (new, `--lyingroad`, in `docs/testing_catalog.md`): eight traffic cars at speed with somebody lying 24 m ahead, what a hit does, and what a guest sees.
+- `tools/takecar.gd`: when somebody is struck, the report says where they were to the car and whether it had slowed for them.
+
+**Version.** 0.1.1076.
+
+**Verified.**
+- Read: the run lines from Mark and the change to the game's code, on the Studio. Nothing was run here.
+
+**Run on another machine.**
+- On Mark, commit b17d4267f: the new lying-in-the-road check, host and guest together, came out ok; the guest saw eight people lying down and no moving car over one (run c51580ac31).
+- On Mark, commit b17d4267f: the same check, host alone, came out ok twice (run b979bca5e3) (run 7004cc3feb).
+- On Mark, commit b17d4267f: with traffic made blind to people lying down, as it was, it came out red as it should (run 66dbd26eb6).
+- On Mark, commit b17d4267f: with cars made unable to hurt people, it came out red as it should (run 416e621abd).
+- On Mark, commit b17d4267f: the taking-a-car check came out ok (run 2fb50eb1b0), and red as it should with a car left behind the door (run 4af900abd1) and with nobody put out (run 2676b68dd5).
+- On Mark, commit b17d4267f: the people-and-traffic check of the region's streets came out ok, none of 74 meetings driven through (run 1fed40cce2).
+- On Mark, commit b17d4267f: the load check, clean at 311 fixed and 77 roaming (run bbee01ebca).
+
+**The check's own faults, mended before it was trusted.** Its first runs went red now and then on two mistakes of its own: it laid people on top of an awning or a deck over the street, from where they fell in front of the car, and it laid some down right in front of a second car.
+
+**Not verified.** `takecar` was red once in the 18 runs made while this was built: a put-out driver, up again and walking in the lane by their own car, was struck by a passing Kestrel at 5.6 m/s. It did not come again, so its cause is not known; the report now says enough to find it. Not run on Windows. No picture: nothing new is drawn.
+
+**Backlog.** That one red. The sweep's line for `lyingroad`, which is walaby's to add. Traffic and the dead.
+
+## Iteration 1214 (2026-12-31 06:30): the player no longer sticks on stairs with deep treads (version 0.1.1077)
+
+*Written by Claude, on the Mac.*
+
+**What a player now has.** On some stairs the player stopped partway up, as if at a wall, and had to jump or come at it from another distance. It hung on the depth of the tread: about 0.36 to 0.40 m. They now walk up. The stairs of Oxgate's freight house, which come with the freight row, are such stairs, and are how it was found.
+
+**What was wrong.** `_step_up` in `core/player.gd` puts the body down 0.40 m ahead, to land on a step and not on its edge. With a tread about as deep as that, the body came down against the edge of the step after, too steep to stand on, and the step up was refused.
+
+**What changed.**
+- `core/player.gd`: when the feet cannot stand that far on, a place half as far on is tried. Nothing else about a step up is different: the greatest height, what may be stood on, and what stops the body.
+- `tools/step_over.gd`: S8, 36 stairs with treads of 0.34 to 0.40 m, walked at from three distances. `--stepover-break=treads` puts the old rule back. The check is stricter; nothing in it was loosened. `docs/testing_catalog.md` says so.
+
+**Version.** 0.1.1077.
+
+**Verified.**
+- Read: the change to `core/player.gd` and the run lines from Mark, on the Studio. Nothing was run here.
+
+**Run on another machine.**
+- On Mark, commit 51e962c88: the step check, host and guest together, came out ok; each went up 36 of 36 stairs, and a 0.8 m wall stopped each of them 8 times of 8 (run 92dd3dbdb5).
+- On Mark, commit 51e962c88: with the old rule put back it came out red as it should, on the new part alone, 21 of 36 stairs climbed on each machine (run 78d0e58b10).
+- On Mark, commit 51e962c88: the load check, clean at 311 fixed and 77 roaming (run c8c792cb4f).
+
+**Also seen on Mark, not kept as runs.** The folder held Gully's arcade and the freight row too, which land after this. Before the check had its new part, 99 climbs of plain stairs with treads of 0.24 to 0.60 m were walked by hand-written script: 12 stuck with the old rule and none with the new.
+
+**Not verified.** Not run on Windows. The people of the city move by their own code and were not looked at.
+
+**Backlog.** None from this.
+
+## Iteration 1213 (2026-12-31 06:31): Gully's has an arcade game and a guitar, and three vehicles sound like themselves (version 0.1.1078)
+
+*Written by Claude, on the Mac.*
+
+**What a player now has.** In Gully's in Oxgate an arcade cabinet, CONE RUN, stands by the front window: a dollar in, left and right, high scores kept. A guitar hangs on the wall between two booths: take it down, play it with 1 to 5, and people stop to listen. Both have painted models by Codex (NAM-111). Both have worked since item 795 and stood nowhere a player could go. The police van and the tank now run on the armored diesel recording and the houseboat on the inboard V8, in place of the ordinary car's engine and the outboard.
+
+**What changed.**
+- The two models, by Codex (`art/oxgate_gullys_toys.py`), named by a `model` line in `mods/base/arcades/test_arcade.json` and `mods/base/guitars/test_guitar.json` and read by `mods/base/scripts/arcade.gd` and `guitar.gd`; with no `model` the plain boxes stand as before. Their four `.glb.import` files.
+- `tools/make_oxgate_crossroads.py`: a short table, `PLAY`, of what there is to play in a building, and a check that each stands in its own place once in all the blocks (`--break=unplayed`). It wrote `mods/base/blocks/oxgate_strip_3e.tscn`.
+- `mods/base/arcades/test_arcade.json`: the title hung over the line under it; it is 10 cm higher.
+- `mods/base/vehicles/police_van.json`, `tank.json`, `houseboat.json`: their `sounds`, and pitches to suit. `mods/base/car_sounds/armored_truck.json`: tires that skid, as the car's do.
+- `tools/arcade.gd`: `--arcade-at=gullys` plays the two in Gully's itself, host and guest; `--arcade-shot` takes pictures. `tools/carsound.gd`: a part for the three engines (`--carsound-only=own`, `--carsound-break=plain`). Both in `docs/testing_catalog.md`. No old check was loosened.
+
+**Version.** 0.1.1078.
+
+**Verified.**
+- Read: the change to the two scripts, and the PC's pictures of the room with the models in, day and 23:00, on the Studio. Nothing was run here.
+
+**Run on another machine.**
+- On Mark, commit e69e730ea: the arcade check in Gully's, host and guest together, came out ok; the guest drew the game, the high score and the five notes as the host had them (run 627834b576).
+- On Mark, commit e69e730ea: with a guitar that will not go back it came out red on the host (run a469c03e39), and with a guest's screen made wrong it came out red on the guest (run de02246fa7), as they should.
+- On Mark, commit e69e730ea: the arcade check at its old test place, host and guest, came out ok (run 4e5c8ac5b7).
+- On Mark, commit e69e730ea: the three engines' check, made before the models came, came out ok (run 6ec87aefe3), and red with the car's engine put back (run 2922978b68). The whole car sound tool came out ok (run 149e2fa10e).
+- On Mark, commit e69e730ea: a meal at Gully's (run d60d9e9f2f) and its front doors (run 6c32a47204), before the models came, came out ok.
+- On Mark, commit e69e730ea: the Crossroads maker came out ok, 18 of 18 pads (run 09cbef70cb), and red with the two things to play taken out (run 8a4b46b2ae), before the models came.
+- On Mark, commit e69e730ea: the load check, clean at 311 fixed and 77 roaming (run c8c792cb4f).
+
+**Also seen.** The folder these ran in held the freight row too, which lands after this.
+
+**The check's own faults, mended before it was trusted.** The guest's half first ended without a word and with exit code 0, and was taken for a pass: the host had played everything and left while the guest was still loading, and only the host may move a player, so the guest never left the spawn. The host now sends the guest there and plays nothing until it stands in the room, and the run counts only if both halves print their own line.
+
+**Not verified.** Nobody has listened to the three engines: the check shows which recording plays, not how it sounds. Nobody has walked up and played either by hand on Windows. Their far versions are here and nothing uses them yet.
+
+**Backlog.** The skiff's and the VTOL's sound sets still play nowhere, because the game has no skiff and no VTOL. `tyres_wet.wav` and the Branches lift's sound are still unused. A sweep line for `--arcade-at=gullys`, which is walaby's to add.
+
+## Windows 823 (2026-12-31 06:54): leaving Tag leaves nobody IT
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.1079
+
+**Changed.** NAM-46: Tag stops its own physics step when it ends, so picking another mode no longer leaves "Player 1 is IT" on every screen. `tools/tag_switch.tscn` is the host and guest check.
+
+**Verified.**
+- Read: the change to the mode and the run lines from the PC, on the Studio. Nothing was run here.
+
+**Run on another machine.**
+- On the PC, commit 891524d87: the load check, clean at 311 fixed and 77 roaming (run b5e68f2aa3).
+- On the PC, commit 891524d87: Tag left for the sandbox eight times, host and guest, nobody left IT on either (run 5e621b8365).
+- On the PC, commit 891524d87: the same with the ended mode's last step left in on purpose, red as it should be (run 8c2627f7f2).
+
+**Not verified.** Pressing the menu by hand.
+
+## Iteration 1215 (2026-12-31 07:08): Oxgate's freight row stands north of Depot Street (version 0.1.1080)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** Six squares that were empty, from Water Street to Mill Street: 24 flats in the old cereal warehouse with their parking, the brewery and its beer garden, the farm co-op with its yard, and the freight house with its docks, trailers and crates. Depot Street runs on west to Water Street. The co-op's, the flats', the brewery's and the freight house's doors are open to walk in by, and the freight house can be entered up its stairs or its hand-truck ramp.
+
+**Where it comes from.** `ready/oxgate-cereal-works-freight-row`, made on the PC on 2026-12-23. The cereal works and all the art on that branch were already on main; this brings the row itself, made again on today's map.
+
+**What changed.**
+- `tools/make_oxgate_freight_row.py` (new here): it borrows the hand of `tools/make_oxgate_cereal.py`, which is what the branch's helper is called now. It wrote six squares in `mods/base/blocks/`. `tools/make_region.py` puts them on the map: six cells and one street in `region.json`, nothing else in it changed. `tools/map_sections.json` lists the two squares Market Road crosses.
+- Three corners where a truck's wheel left the paving are flared.
+- `tools/oxgate_freight_row.gd` (new here): the row's check in the game. The six `.glb.import` files of the brewery, the co-op and the freight house, which were missing.
+- `tools/built_squares.json`: the six squares are recorded as built. `tools/oxgate_freight_row_views.json`: the pictures.
+
+**The red it came with, and why.** Six lines. Three were stairs: the check looked every 0.5 m and took two stairs for one, and its way left the stairs sideways halfway up; it now looks every 0.25 m, which is stricter, and turns at the top. Three were real: the paving was short at three corners. A seventh came and went: the check asked a building's file name, which a square put back from its stored copy does not have; it now reads it from the square's own scene. The player is now also walked up both stairs by the keys, which found the fault of Iteration 1214.
+
+**Version.** 0.1.1080.
+
+**Verified.**
+- Read: eight pictures taken on Mark by day and at 23:00 (`tools/oxgate_freight_row_views.json`): the four buildings stand on their lots and their windows light at night. The first game check of the old row came out red as told above.
+- Read: the maker's 13 made faults, each red when tried; those tries were not recorded runs.
+- Read: the PC's eight pictures of the row on Windows, on the Studio.
+
+**Seen on the PC, not kept as runs.** Frame time from the worst view, looking in from the west, 1600x900: about 5 ms a frame before and 12 ms after on settled runs; at night from the row's view 4.4 before, 7.9 after; the other six views within about 3 ms. In the pictures the freight house's sign board is blank white, its yard is one bare pale slab, and at 23:00 the yard is nearly black away from one lamp.
+
+**Run on another machine.**
+- On Mark, commit ec93e675b: the row's check in the game came out ok: 12 ways walked, both stairs climbed by the keys, an army truck driven three ways with no wheel more than 0.07 m off the paving (run a8646b92bb).
+- On Mark, commit ec93e675b: the same check red as it should be with a post on the sidewalk (run dbba95b834).
+- On Mark, commit ec93e675b: red as it should be with a building read as missing (run 7348dc50ae).
+- On Mark, commit ec93e675b: red as it should be with a crate in the lane (run d45fb870fa).
+- On Mark, commit ec93e675b: red as it should be with the step up as it was before Iteration 1214 (run 6f0e79e793).
+- On Mark, commit ec93e675b: the row's maker came out ok, 6 squares (run 6a00397b4b).
+- On Mark, commit ec93e675b: the cereal works' maker came out ok, 22 squares (run 0c9143ce15).
+- On Mark, commit ec93e675b: the land check, whole, its 13 verdicts ok; large 46.1, medium 34.0, rough 19.9 (run 72d014a457).
+- On Mark, commit ec93e675b: the map section check of country_south_west is red on R2 alone, the six old junctions that ask for roundabouts (run b27b8c4a7d).
+- On Mark, commit ec93e675b: check_ways is red on its one old line, the motorway's corner at [4,-6] (run e46f71bb19).
+- On Mark, commit ec93e675b: check_earth is red on its three old lines, branches_e1, branches_lake_ramp and north_arrivals (run 4b60e7ae00).
+- On Mark, commit ec93e675b: the load check, clean at 311 fixed and 77 roaming (run d8f46f9d21).
+
+**Not verified.** The made faults, the cereal maker, the land and the map checks were run before the PC's Tag fix came in under this; it touches none of their files. Not run with a guest.
+
+**Backlog.** The freight house's blank sign, its bare yard and the dark there at night; why the view from the west costs 7 ms more. Where Market Road crosses Depot Street its asphalt lies over the junction's darker asphalt and the edges show. The flats are the same model as OldMill on the north side, about 745 m off: the check names that one twin and allows no other. `tools/oxgate_downtown.gd`, `oxgate_cereal.gd` and `oxgate_quad.gd` ask a building's file name the way this check did, and may come and go the same way. The boxcar at the north dock waits for the railroad. Sweep lines for the row, which are walaby's to add.
+
+## Iteration 1216 (2026-12-31 07:49): the models of Oxgate's seven finished buildings are on main, not yet placed
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** Nothing yet. These are the Pond School, the East Clinic, the cemetery's chapel and shed, the park boathouse, the station walk and the rail yard office. Each is placed by a change of its own.
+
+**What changed.**
+- 75 files from `oxgate/town` (626b862cf), taken as they were: the seven scripts in `art/`, their records and pictures in `art/data/`, and twelve models in `mods/base/models/`. None replaces a file.
+- The twelve models' `.glb.import` files.
+- `mods/base/painted.json`: which windows light at night for the five painted buildings, near and far, as today's `tools/make_painted_json.py` lists them.
+
+**Verified.**
+- Read: `tools/make_painted_json.py --check` came out ok over 592 models, and `tools/check_model_parts.py` names none of the seven; it is red on six records that were red before (`branches_cafe`, `_care`, `_classroom`, `_inside_a`, `_inside_b`, `_market`).
+
+**Not verified.** The models were not built again by today's scripts: there is no Blender on Mark. None has been seen in the game. The five painted ones have no far-off colour in `painted.json` yet; the tool works that out when a building is placed, and it needs numpy, which Mark has not.
+
+**Backlog.** Placing them, the East Clinic first.
+
+## Iteration 1217 (2026-12-31 07:49): Station Street East runs to the mile road, with the East Side Clinic on it (version 0.1.1081)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** The hospital's street goes on east past Bell Street to the mile road, about 1.1 km, with 38 new houses along it. Halfway, on the south side, is the East Side Clinic of 1994: a waiting room, a desk and three rooms with couches, open to walk into by the front, the ambulance door and the staff door. Its car park has 36 spaces and an ambulance in one of them.
+
+**What changed.**
+- `tools/make_oxgate_east.py`: the clinic, the first of the seven finished buildings, on square (-55, 77). Its front faces the street and its ambulance bay the car park.
+- `tools/oxgate_streets/station_east.json` (new): the street, on the line the plan drew, with the lots the plan gave it. Ten squares are new and six beside it are written again.
+- `tools/make_oxgate_streets.py`: two new words a street may use. `aprons` paves or grasses the strip between a street and a place another maker built. `plots` gives each home on a lane its lawn; without it they stood in bare wheat, because a square takes the colour of the field it was cut from. No other street uses either, so no other square changed.
+- `tools/make_region.py` was run again: one road, ten cells. `tools/built_squares.json` records the ten squares. `mods/base/painted.json` has the clinic's far-off colour. `tools/plan_oxgate_districts.py` knows the clinic's square as its own.
+- `tools/oxgate_station_east_views.json`: nine views for pictures.
+
+**Version.** 0.1.1081.
+
+**Verified.**
+- Read: nine pictures taken on Mark by day and at 23:00. The clinic's windows and the houses' light at night; the lawns are there.
+- Read: the clinic's far-off colour (#79715f) was worked out by hand-written script, as Mark has not the tool's numpy. The script gave the recorded colour exactly for eight other buildings first.
+- Read: the east maker's made faults `door`, `bays`, `dark` and `sunk`, each red when tried, not recorded runs.
+
+- Read: the PC's Windows pictures, nine outside and one inside, on the Studio.
+
+**Seen on the PC, not kept as runs.** Holding forward, the player got in at all three doors. Frame time from the worst view, the clinic from the street, 1600x900: about 6 ms before and 13 ms after on settled runs; the street at night 5.6 before, 8.4 after. In the pictures the clinic stands alone on a big lawn in bare field, and Station Street East has no street lamps.
+
+**Run on another machine.**
+- On Mark, commit 194d6f593: the street check on the 15 squares of the street came out ok: in at every front door, out of every drive, windows lit (run 783c74bf9b).
+- On Mark, commit 194d6f593: the same check red as it should be with a wall across a drive (run 016ef65d56).
+- On Mark, commit 194d6f593: the east side's check, whole, came out ok with the clinic in it (run 5f8b1c5750).
+- On Mark, commit 194d6f593: its doors part red as it should be with a pane across a door, the lots read too high and one building more expected to light (run bfb7be9291).
+- On Mark, commit 194d6f593: the east maker came out ok, 13 places (run 367a48afe9).
+- On Mark, commit 194d6f593: the streets maker came out ok, 19 streets (run ef0b78757d).
+- On Mark, commit 194d6f593: the land check, whole, its 13 verdicts ok (run b38898bf80).
+- On Mark, commit 194d6f593: the map section check of country_south_west is red on R2 alone, the six old junctions that ask for roundabouts (run fc431bdee5).
+- On Mark, commit 194d6f593: check_ways is red on its one old line, the motorway's corner at [4,-6] (run a2e5328d62).
+- On Mark, commit 194d6f593: check_earth is red on its three old lines, branches_e1, branches_lake_ramp and north_arrivals (run ac40ffed4c).
+- On Mark, commit 194d6f593: the load check, clean at 311 fixed and 77 roaming (run 0214101c0a).
+
+**Not verified.** Not run with a guest. Nobody drove an ambulance into its bay; the east check drives a car off the road by each drive.
+
+**Backlog.** Street lamps on Station Street East; why the view from the street costs 7 ms more. Tern Street and Rye Street are lanes too, and their homes have no lawns yet: `"plots": true` in `rye.json` would give them. The clinic's sign does not light. Next of the seven: the Pond School.
+
+## Iteration 1218 (2026-12-31 08:06): the homes on Rye Street have lawns (version 0.1.1082)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** Every home on Rye Street has a green lawn round it, from the road to behind the house. Until now they stood in whatever the field there grows, bare wheat on the bend. The drives on Rye Street and Station Street East are long clean strips where the lot is nearly square to the map, in place of a row of small tiles.
+
+**What changed.**
+- `tools/oxgate_streets/rye.json`: Rye Street takes its lawns, all of them kept grass.
+- `tools/make_oxgate_streets.py`: `plots` may name one kind of lawn for a whole street. A lot turned under 3 degrees gets its lawn in one piece, under 6 in two, else three. A drive that steps aside by less than 0.18 of its length is laid in long strips. Both leave room on a full square, where lawns are the first thing dropped.
+- The maker's check is stricter: a home on a street with `plots` and no lawn at all is a fault, with a made fault `--break=lawn`. It also prints how many pieces were left out for want of room: five, in two squares, and every home still has some.
+- 26 squares are written again: 14 of Rye Street's and 12 of Station Street East's. Only what is painted on the ground changed: no house, car, tree or lamp in them moved, compared line by line.
+- `tools/oxgate_rye_street_views.json`: five views for pictures.
+
+**Version.** 0.1.1082.
+
+**Verified.**
+- Read: Iteration 1217 was wrong to say Tern Street has no lawns. It is straight, so its homes had theirs already. It is not changed.
+- Read: five pictures of Rye Street before and five after, taken on Mark by day and at 23:00, and Station Street East's nine again.
+
+- Read: the PC's Windows pictures, five before and five after, on the Studio. The lawns show; where they meet the bare field on the bend their edges are stair-stepped.
+
+**Run on another machine.**
+- On Mark, commit 0ae41933c: the streets maker came out ok, 19 streets (run 7286cd2851).
+- On Mark, commit 0ae41933c: the same maker red as it should be with the lawns left out (run e6c49296e3).
+- On Mark, commit 0ae41933c: the street check on the 26 squares came out ok: in at the front doors, out of the drives, windows lit (run 0c05b32490).
+- On Mark, commit 0ae41933c: the land check, whole, came out ok (run aa19b78bce).
+- On Mark, commit 0ae41933c: the load check, clean at 311 fixed and 77 roaming (run 1bfaa118ef).
+
+**Not verified.** Not run with a guest. Frame time not measured.
+
+**Backlog.** Next: the Pond School and Pond Lane.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

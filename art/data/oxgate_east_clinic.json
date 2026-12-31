@@ -1,0 +1,47 @@
+{
+  "bytes": 402064,
+  "triangles_drawn": 1064,
+  "surfaces_drawn": 3,
+  "triangles_solid": 792,
+  "vertices_drawn": 2122,
+  "images": [
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 263860,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.584,
+      0.503,
+      0.347
+    ]
+  },
+  "model": "oxgate_east_clinic",
+  "file": "mods/base/models/oxgate_east_clinic.glb",
+  "blender": "5.3.0",
+  "notes": "The east side's clinic, 1994: 27 x 20.4 m with its ambulance bay and paving, parapets at 5 and 5.5 m. A step-free door 1.7 x 2.4 m under a canopy, a double door 2.1 m wide under a bay 3.77 m high for ambulances, a staff door behind. A waiting room, a desk, a corridor, three rooms with couches. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    27.2,
+    20.6,
+    5.545
+  ],
+  "triangles_outside": 534,
+  "triangles_inside": 530
+}

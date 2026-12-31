@@ -1,6 +1,7 @@
 {
   "id": "test_guitar",
   "notes": "A guitar on a shop's wall, from data alone (item 795): the test place's (tools/arcade_place.tscn), and the pattern for any. Read by mods/base/scripts/guitar.gd, which runs every Node3D in the group 'guitar_places' whose metadata 'guitar' is this file's id. In the place's own metres: the origin the floor under the hook, the wall behind (-Z). 'stand' is where the player picks it up from, within 'reach' metres; held further than 'keep_near' metres from there, the shop has it put back. Each of 'notes' is an input action (core/controls.gd's names; menu_1 to menu_8 are the keys 1 to 8) and the sound file it plays, each replaceable. People within 'hear' metres may stop to listen: 'listen_chance' of them, for 'listen_secs' [least, most] seconds. Lines: %d a count of listeners.",
+  "model": "models/oxgate_gullys_toys_guitar.glb",
   "colour": "#a0522d",
   "hook": [0.0, 1.5, 0.0],
   "stand": [0.0, 0.0, 0.9],

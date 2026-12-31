@@ -15,6 +15,9 @@ path: the ground the path will take (tools/plan_oxgate_town.py, PATHS) is kept c
   schoolyard(-47, 89)  its car park, at the lane's end, and the playground
   fieldlot  (-49, 88)  the south ballfield's car park, across the mile road
   field     (-50, 88)  the ballfield: a backstop, two dugouts, a stand and a scoreboard
+  clinic    (-55, 77)  the East Side Clinic, on the south side of Station Street East: patients at the front, ambulances under the
+                       canopy on its east side, the staff behind. The strip between the street and the square is paved by
+                       tools/make_oxgate_streets.py (oxgate_streets/station_east.json, "aprons")
   green     (-49, 89)  the grass between, with a shelter, and the walk from the field to the crossing
 
 Where Main meets the mile road there are lights, kerbs and crossings: four people's worth of errands on three corners.
@@ -40,9 +43,10 @@ CELL = 100.0
 CORNER = (-4850.0, 7950.0)  # where Main meets the mile road
 ARM = 40.0                  # m of town street each way from it: a drive comes in farther out, where the road has no kerb
 ROAD = 46.0                 # a square's drives run to here: the road's own paving covers the last of it
-BUILT = ("grocery", "bank", "station", "shops", "wash", "church", "garden", "school", "schoolyard", "fieldlot", "field", "green")      # the places written so far: a piece adds its own, in the order they were asked for
+BUILT = ("grocery", "bank", "station", "shops", "wash", "church", "garden", "school", "schoolyard", "fieldlot", "field", "green", "clinic")      # the places written so far: a piece adds its own, in the order they were asked for
 CARS_MOST = 4               # parked in a square (oxgate_traps.md, Main Street 1: six at the most)
 GRASS, ASPHALT, GRAVEL, WALK = "Color(0.36, 0.42, 0.27, 1)", "Color(0.24, 0.24, 0.25, 1)", "Color(0.62, 0.59, 0.53, 1)", "Color(0.55, 0.55, 0.53, 1)"
+LAWN = "Color(0.35, 0.46, 0.25, 1)"      # mown grass round a building ("lawn"), where the field the square was cut from is not green
 OAK, POPLAR = "models/tree_oak.glb", "models/tree_poplar.glb"
 # a car park's painted bays: model -> (spaces, across, deep)
 BAYS = {"kit_bay_rows_painted": (24, 32.4, 10.8), "kit_bay_rows_6_painted": (12, 16.2, 10.8), "kit_bay_row_single_12_painted": (12, 32.4, 5.4)}
@@ -154,6 +158,14 @@ PLACES = {
         "models": [], "doors": {}, "props": [("Shelter", SHELTER, -23.0, -20.0, 62)],
         "drive": [], "walk": [("Down", -8.6, -50.0, -6.0, -8.6), ("ToCrossing", -8.6, -8.6, 39.4, -6.0), ("ToShelter", -17.0, -21.2, -8.6, -18.8)],
         "trees": [(OAK, 7, (-46, 0, 34, 45), 12.0), (POPLAR, 2, (4, -44, 32, -16), 10.0)]},
+    "clinic": {"at": (-55, 77), "title": "The East Side Clinic, Oxgate", "need": 30, "roads": "n",
+        "models": [("Clinic", "oxgate_east_clinic", -33.0, -10.0, 180)], "doors": {"Clinic": [(2.6, 9.2), (-10.4, -1.0), (2.4, -9.4)]},
+        "lawn": [("Lawn", -47.0, -50.0, 36.0, 14.0)],
+        "drive": [("Way", -13.0, -50.0, -6.5, 11.0), ("Bay", -18.5, -14.0, -13.0, -4.0), ("Lot", -6.5, -20.0, 34.0, 11.0)],
+        "walk": [("Front", -46.0, -23.6, -13.0, -20.0), ("ToStreet", -37.0, -50.0, -34.2, -23.6), ("Back", -37.4, -1.6, -33.8, 3.0), ("BackWay", -37.4, 3.0, -13.0, 5.4)],
+        "bays": [(D, 15.0, -8.0), (S, 15.0, 8.2)],
+        "cars": [("base:ambulance", 0.15, 8.2, 180, "0.93, 0.93, 0.9"), (SEDAN, 8.25, -10.7, 0, "0.32, 0.4, 0.46"), (PICKUP, 19.05, -5.3, 180, "0.44, 0.2, 0.14"), (SEDAN, 24.45, 8.2, 180, "0.7, 0.68, 0.6")],
+        "trees": [(OAK, 5, (37, -44, 47, 44), 10.0), (POPLAR, 5, (-46, 14, 32, 46), 10.0)]},
 }
 if BREAK == "door":                         # a car park's bays pushed up against the bank's own doors
     PLACES["bank"]["models"][0] = ("Bank", "oxgate_east_bank", 24.0, 11.0, 0)
@@ -178,7 +190,7 @@ if BREAK == "bays":
 # is a flat sheet stood at one height, so on land that slopes its lines go under the ground at one end and into the air at the
 # other (Codex's review of Iteration 964: 0.16 m under and 0.07 m over at the garden centre). (place, row's index in "bays").
 # One row first; the others are counted as owed.
-TO_LINE = {("garden", 0)}
+TO_LINE = {("garden", 0), ("clinic", 0), ("clinic", 1)}
 LINED = set() if BREAK == "sunk" else TO_LINE           # (--break=sunk: the row written as the model again, and it must FAIL)
 BAY_FALL = 0.03             # m the ground under a row of bays may differ from its lines
 LINE_COLOUR = "Color(0.894, 0.882, 0.831, 1)"           # (#e4e1d4, the painted rows' own line paint: art/kit_bay_row_single_12_painted.py)
@@ -289,7 +301,7 @@ def write(key):
             '[node name="Paint" type="Node3D" parent="."]', '']
     if not P["models"]:
         out.insert(-3, 'metadata/open_ground = true')       # (no building with a door here, for the same check)
-    for kind, colour in (("yard", GRAVEL), ("drive", ASPHALT), ("walk", WALK)):
+    for kind, colour in (("lawn", LAWN), ("yard", GRAVEL), ("drive", ASPHALT), ("walk", WALK)):
         for n, x0, z0, x1, z1 in P.get(kind, []):
             out += ['[node name="%s" type="Node3D" parent="Paint"]' % n, 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (round((x0 + x1) / 2, 2), round((z0 + z1) / 2, 2)),
                     'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(x1 - x0, 2), round(z1 - z0, 2)), 'color = %s' % colour, '']
@@ -429,7 +441,7 @@ def check():
             if max(sunk, raised) > BAY_FALL:
                 text = "the lines of the bays at (%.0f, %.0f) are up to %.2f m under the ground and %.2f m over it" % (x, z, sunk, raised)
                 (say if (key, n) in TO_LINE else sloped.append)(text if (key, n) in TO_LINE else "%s: %s" % (key, text))
-        paints = len(P["drive"]) + len(P.get("yard", [])) + len(P["walk"]) + len(P.get("marks", [])) + sum(len(bay_lines(*b)) for n, b in enumerate(P["bays"]) if (key, n) in LINED)
+        paints = len(P["drive"]) + len(P.get("yard", [])) + len(P.get("lawn", [])) + len(P["walk"]) + len(P.get("marks", [])) + sum(len(bay_lines(*b)) for n, b in enumerate(P["bays"]) if (key, n) in LINED)
         if paints > PAINT_MOST:
             say("%d rectangles of paint, the ground draws %d" % (paints, PAINT_MOST))
         for n, b in enumerate(P["bays"]):                   # the stripes make the row's own bays, a line on each end
