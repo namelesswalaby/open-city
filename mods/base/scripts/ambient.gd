@@ -27,6 +27,7 @@ extends Node
 ## city.height() knows only the land.
 
 const People := preload("res://core/people.gd")
+const Wreckage := preload("res://core/wreckage.gd")      # (a wreck stays while a player is near: card B01)
 const CORNER := 4.5             # metres per second through a junction
 const LINE_AT := 11.6           # a stop line is this far from the middle of its junction (painted by core/city.gd)
 const BOX := 9.5                # a car nearer the middle of a junction than this is in it
@@ -299,6 +300,9 @@ func _clear_wrecks(main: Node) -> void:
 	if wrecks_kept:
 		return
 	var now := Time.get_ticks_msec()
+	if not Wreckage.break_clock and not Wreckage.wanted(get_tree()):
+		_quiet_wrecks(main, now)
+		return
 	var faded := false
 	for w in wrecks.duplicate():
 		var v: Node = w["node"]
@@ -316,6 +320,38 @@ func _clear_wrecks(main: Node) -> void:
 			wrecks.erase(w)
 			v.fade_away.rpc(float(reach["fade_out"]))
 			stats["wrecks_faded"] = int(stats.get("wrecks_faded", 0)) + 1
+
+
+## Card B01, nobody wanted: wreck_secs is "at least". A wreck past it goes only when every player is more than
+## wreckage.json's far off and none can see it (as traffic tells it, _in_view); over wrecks_most, the farthest go
+## first, then the unseen, then the oldest, seen or not. Anyone wanted: _clear_wrecks' old rule above.
+func _quiet_wrecks(main: Node, now: int) -> void:
+	var far := float(Wreckage.conf()["far"])
+	var held: Array = []
+	for w in wrecks.duplicate():
+		var v: Node3D = w["node"]
+		if v.fire == 1:
+			continue                  # (alight: it bursts first)
+		var age := float(now - int(w["at"])) / 1000.0
+		var dist: float = Wreckage.reach_of(main, v.global_position)[0]
+		var seen: bool = _in_view(main, v.global_position) < INF
+		if age >= float(reach["wreck_secs"]) and dist > far and not seen:
+			wrecks.erase(w)
+			v.queue_free()
+			stats["wrecks_cleared"] = int(stats.get("wrecks_cleared", 0)) + 1
+			continue
+		held.append([v, dist, seen, age])
+	var over: int = held.size() - int(reach["wrecks_most"])
+	if over > 0 and not Wreckage.break_cap:
+		for e in Wreckage.order(held, far):
+			if over <= 0:
+				break
+			for w in wrecks.duplicate():
+				if w["node"] == e[0]:
+					wrecks.erase(w)
+			(e[0] as Node).queue_free()
+			stats["wrecks_cleared"] = int(stats.get("wrecks_cleared", 0)) + 1
+			over -= 1
 
 
 ## A driver put out of their car (core/vehicle.gd) is somebody on foot from then on: once

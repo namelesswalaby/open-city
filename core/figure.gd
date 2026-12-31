@@ -54,6 +54,7 @@ const HumanRig := preload("res://core/human_rig.gd")
 const PersonMotion := preload("res://core/person_motion.gd")
 const Look := preload("res://core/look.gd")
 const WoundLook := preload("res://core/wound_look.gd")      # (how holes, opened parts and chunks look)
+const Wreckage := preload("res://core/wreckage.gd")      # (a loose part stays while a player is near: card B01)
 const Aboard := preload("res://core/aboard.gd")      # (what carries the body: stride() measures the walk in its space)
 const KICK_TIME := 0.16          # seconds for a shot's kick to settle
 
@@ -964,7 +965,7 @@ func break_part(part_name: String, from: Vector3, speed: float = 9.0, quiet: boo
 		piece.linear_velocity = out.normalized() * speed * randf_range(0.6, 1.2) + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1))
 		piece.angular_velocity = Vector3(randf_range(-8, 8), randf_range(-8, 8), randf_range(-8, 8))
 		piece.add_to_group("debris")
-		get_tree().create_timer(float(def.get("debris_time", 25.0))).timeout.connect(piece.queue_free)
+		Wreckage.keep(piece, float(def.get("debris_time", 25.0)))
 		made += 1
 	chunks_made[part_name] = made
 	return made
@@ -1071,7 +1072,7 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 		piece.set_meta("blood", true)            # (core/blood.gd splashes where it lands)
 	if def.get("twitch") is Array and (def["twitch"] as Array).size() >= 2:
 		_twitch(piece, float(def["twitch"][0]), float(def["twitch"][1]))     # (a robot's part keeps moving: core/robot.gd)
-	get_tree().create_timer(float(def.get("debris_time", 25.0))).timeout.connect(piece.queue_free)
+	Wreckage.keep(piece, float(def.get("debris_time", 25.0)))
 
 	if DisplayServer.get_name() != "headless" and str(def.get("blood", "#8a0a0a")) != "":      # "blood": "" for things that do not bleed
 		var burst := _blood(40, 0.9, 3.2)

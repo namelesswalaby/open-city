@@ -21,6 +21,7 @@ extends Node
 ## wants real models: `holes`, `opened_marks` and the "Meat"/"Paste" nodes are what to replace.
 
 const Look := preload("res://core/look.gd")
+const Wreckage := preload("res://core/wreckage.gd")      # (a loose piece stays while a player is near: card B01)
 
 static var _conf: Dictionary = {}
 static var _mats: Dictionary = {}       # colour -> material (shared by every body)
@@ -411,7 +412,7 @@ func paste(from: Vector3, speed: float) -> int:
 		piece.linear_velocity = out.normalized() * speed * randf_range(0.5, 1.3)
 		piece.angular_velocity = Vector3(randf_range(-10, 10), randf_range(-10, 10), randf_range(-10, 10))
 		piece.add_to_group("debris")
-		get_tree().create_timer(float(fig.def.get("debris_time", 25.0))).timeout.connect(piece.queue_free)
+		Wreckage.keep(piece, float(fig.def.get("debris_time", 25.0)))
 	stats["paste"] += bits
 	drawn += 1
 	return bits
