@@ -92377,7 +92377,7 @@ A test alone, so the version stays where it was.
 - The step check, host and guest together, came out ok: each went up 36 of 36 stairs, and a 0.8 m wall stopped each of them 8 times of 8 (run 92dd3dbdb5).
 - The same check with the old rule put back came out red as it should, on S8 alone: 21 of 36 stairs climbed, on each machine (run 78d0e58b10).
 - The load check, clean at 311 fixed and 77 roaming (run c8c792cb4f).
-- Before the check had this part, 99 climbs of plain stairs with treads of 0.24 to 0.60 m were walked by hand-written script: 11 stuck with the old rule and none with the new. Those two were not recorded runs.
+- Before the check had this part, 99 climbs of plain stairs with treads of 0.24 to 0.60 m were walked by hand-written script: 12 stuck with the old rule and none with the new. Those two were not recorded runs.
 
 **Not verified.** Not run on Windows. The people of the city move by their own code and were not looked at.
 
