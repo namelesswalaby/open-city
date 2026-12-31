@@ -12,6 +12,8 @@ extends Node
 ##    shown at its wheel or thrown from it, whoever takes it drives it as their own and it goes
 ##    quiet when left; and officers who get back into their own car can drive it off again.
 ## With a window and --takecar-shot=<file.png>: a picture of that parked car, its officers hidden.
+## --takecar-break=leftover: other cars are not cleared away, and one stands behind the driver's door with
+## both doors blocked, as one taken in part 1 did (NAM-87): it must FAIL.
 ## Prints one TAKECAR line per check and ends with TAKECAR: PASS or FAIL.
 
 var main: Node
@@ -146,6 +148,14 @@ func _take_moving(me: Node3D, car: Node3D, ambient: Node, n: int) -> void:
 
 
 func _take_blocked(me: Node3D, at: Vector3, what: String, blocked: Array) -> void:
+	# Every other vehicle goes first (NAM-87): the cars taken in part 1 stay where they were left and a traffic
+	# car in view drives on after the rule is 0, and one of them standing in a landing place was read as a fault.
+	if not "--takecar-break=leftover" in OS.get_cmdline_user_args():
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			v.queue_free()
+	elif blocked.size() == 2:
+		main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, -PI * 0.5), main.ground(at + Vector3(3.6, 0.0, 2.4))), "transient": true})
+	await _wait(0.5)
 	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, -PI * 0.5), main.ground(at)), "transient": true})
 	car.autopilot = true
 	await _wait(1.2)
@@ -183,6 +193,10 @@ func _take_blocked(me: Node3D, at: Vector3, what: String, blocked: Array) -> voi
 		var hits: Array = me.get_world_3d().direct_space_state.intersect_shape(q, 4)
 		if not hits.is_empty():
 			inside = ", ".join(hits.map(func(h): return str(h.collider.name)))
+	var expect := 0
+	while blocked.has(expect):
+		expect += 1               # (all six taken: 6, the roof)
+	var stray := _in_place(me, car, person, spots[expect]) if expect < spots.size() else ""
 	for i in 3:
 		await get_tree().physics_frame
 	if person != null and not is_instance_valid(person):
@@ -200,9 +214,8 @@ func _take_blocked(me: Node3D, at: Vector3, what: String, blocked: Array) -> voi
 			await get_tree().physics_frame
 			if is_instance_valid(person):
 				top_speed = maxf(top_speed, person.linear_velocity.length())
-	var expect := 0
-	while blocked.has(expect):
-		expect += 1               # (all six taken: 6, the roof)
+	if where != expect and stray != "":
+		print("TAKECAR   in the place wanted, as the driver was put out: ", stray)
 	var alive: bool = person != null and is_instance_valid(person) and not person.dead and person.health >= 99.0
 	_say(person != null and where == expect and alive and top_speed < 7.0 and inside == "nothing",
 		"a standing car with %s: the driver was put inside %s, landed at place %d of 0 to 5, 6 the roof (wanted %d), never faster than %.1f m/s, unhurt (%s)" % [what, inside, where, expect, top_speed, alive])
@@ -211,6 +224,20 @@ func _take_blocked(me: Node3D, at: Vector3, what: String, blocked: Array) -> voi
 	for crate in crates:
 		crate.queue_free()
 	car.autopilot = false
+
+
+## What stands in a landing place, asked as core/vehicle.gd asks it; "" when it is clear.
+func _in_place(me: Node3D, car: Node3D, person, spot: Vector3) -> String:
+	var flat: Vector3 = car.global_transform * spot
+	var ball := SphereShape3D.new()
+	ball.radius = 0.4
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.transform = Transform3D(Basis(), main.ground(Vector3(flat.x, 1.2, flat.z)))
+	q.exclude = [car.get_rid()] + main.players.get_children().map(func(p): return p.get_rid())
+	if is_instance_valid(person):
+		q.exclude = q.exclude + [person.get_rid()]
+	return ", ".join(me.get_world_3d().direct_space_state.intersect_shape(q, 4).map(func(h): return "%s (%s)" % [h.collider.name, h.collider.get("def_id")]))
 
 
 ## A police unit as the police keep one (mods/base/scripts/police.gd), pulled up at `at` with its
