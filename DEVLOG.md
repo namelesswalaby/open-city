@@ -92356,6 +92356,34 @@ A test alone, so the version stays where it was.
 
 **Backlog.** That one red. The sweep's line for `lyingroad`, which is walaby's to add. Traffic and the dead.
 
+## Iteration 1214 (2026-12-31 06:30): the player no longer sticks on stairs with deep treads (version 0.1.1077)
+
+*Written by Claude, on the Mac.*
+
+**What a player now has.** On some stairs the player stopped partway up, as if at a wall, and had to jump or come at it from another distance. It hung on the depth of the tread: about 0.36 to 0.40 m. They now walk up. The stairs of Oxgate's freight house, which come with the freight row, are such stairs, and are how it was found.
+
+**What was wrong.** `_step_up` in `core/player.gd` puts the body down 0.40 m ahead, to land on a step and not on its edge. With a tread about as deep as that, the body came down against the edge of the step after, too steep to stand on, and the step up was refused.
+
+**What changed.**
+- `core/player.gd`: when the feet cannot stand that far on, a place half as far on is tried. Nothing else about a step up is different: the greatest height, what may be stood on, and what stops the body.
+- `tools/step_over.gd`: S8, 36 stairs with treads of 0.34 to 0.40 m, walked at from three distances. `--stepover-break=treads` puts the old rule back. The check is stricter; nothing in it was loosened. `docs/testing_catalog.md` says so.
+
+**Version.** 0.1.1077.
+
+**Verified.**
+- Read: the change to `core/player.gd` and the run lines from Mark, on the Studio. Nothing was run here.
+
+**Run on another machine.**
+- On Mark, commit 51e962c88: the step check, host and guest together, came out ok; each went up 36 of 36 stairs, and a 0.8 m wall stopped each of them 8 times of 8 (run 92dd3dbdb5).
+- On Mark, commit 51e962c88: with the old rule put back it came out red as it should, on the new part alone, 21 of 36 stairs climbed on each machine (run 78d0e58b10).
+- On Mark, commit 51e962c88: the load check, clean at 311 fixed and 77 roaming (run c8c792cb4f).
+
+**Also seen on Mark, not kept as runs.** The folder held Gully's arcade and the freight row too, which land after this. Before the check had its new part, 99 climbs of plain stairs with treads of 0.24 to 0.60 m were walked by hand-written script: 12 stuck with the old rule and none with the new.
+
+**Not verified.** Not run on Windows. The people of the city move by their own code and were not looked at.
+
+**Backlog.** None from this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

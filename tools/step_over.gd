@@ -21,6 +21,9 @@ extends Node
 ##   S6  the step height is the data file's (movement/on_foot.json "step" "height"): a box
 ##       0.1 m over it stops the body;
 ##   S7  (host, with a guest) the host saw the guest's body go up its stair and over its boxes.
+##   S8  stairs with treads about as deep as the body is round (0.34 to 0.40 m, risers 0.15 to 0.20 m),
+##       walked at from three distances: up every one. --stepover-break=treads (the step up tried at
+##       one distance only, as it was) must FAIL here and nowhere else.
 ## The host ends STEPOVER: PASS or STEPOVER: FAIL (n); the guest STEPOVER guest: PASS or FAIL (n).
 
 const Movement := preload("res://core/movement.gd")
@@ -54,6 +57,7 @@ func run(m: Node) -> void:
 	if multiplayer.is_server():
 		for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 			Rules.set_value(rule, 0)
+	me.step_far_only = args.has("--stepover-break=treads")
 	if args.has("--stepover-break"):
 		Movement.conf()["step"]["height"] = 0.0
 	var step: float = float(Movement.conf()["step"]["height"])
@@ -100,6 +104,21 @@ func run(m: Node) -> void:
 			stair.append([AHEAD + 0.3 * i, 0.3 * (6 - i) + 1.5, 0.17 * (i + 1), 0.0])
 		var r := await _try(0.0, run_it, stair, 6.0, AHEAD + 0.3 * 6 + 0.5)
 		_say(r["top"] >= 6 * 0.17 - 0.05 and r["stall"] < STALL and not r["jumped"], "S4 a stair of six 0.17 m risers, %s: up to %.2f m of %.2f (%s)" % ["running" if run_it else "walking", r["top"], 6 * 0.17, _told(r)])
+
+	# S8: stairs whose treads are about as deep as the body is round.
+	var stuck: Array = []
+	var stairs := 0
+	for riser in [0.15, 0.18, 0.2]:
+		for tread in [0.34, 0.36, 0.38, 0.4]:
+			for ahead in [1.5, 1.63, 1.81]:
+				var stair: Array = []
+				for i in 6:
+					stair.append([ahead + tread * i, tread * (6 - i) + 1.5, riser * (i + 1), 0.0])
+				var r := await _try(0.0, false, stair, 6.0, ahead + tread * 6 + 0.5)
+				stairs += 1
+				if r["top"] < 6 * riser - 0.05 or r["stall"] >= STALL or r["jumped"]:
+					stuck.append("%.2f on %.2f from %.2f m, up to %.2f" % [riser, tread, ahead, r["top"]])
+	_say(stuck.is_empty(), "S8 up %d of %d stairs with treads of 0.34 to 0.40 m%s" % [stairs - stuck.size(), stairs, "" if stuck.is_empty() else "; stuck: " + "; ".join(stuck.slice(0, 4))])
 
 	# S5: a wall still stops.
 	var stopped := 0
