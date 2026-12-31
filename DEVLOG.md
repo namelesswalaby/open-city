@@ -92437,6 +92437,46 @@ A test alone, so the version stays where it was.
 
 **Not verified.** Pressing the menu by hand.
 
+## Iteration 1215 (2026-12-31 07:08): Oxgate's freight row stands north of Depot Street (version 0.1.1080)
+
+*Written by Claude, on the Mac.*
+
+**What a player now sees (NAM-93).** Six squares that were empty, from Water Street to Mill Street: 24 flats in the old cereal warehouse with their parking, the brewery and its beer garden, the farm co-op with its yard, and the freight house with its docks, trailers and crates. Depot Street runs on west to Water Street. The co-op's, the flats', the brewery's and the freight house's doors are open to walk in by, and the freight house can be entered up its stairs or its hand-truck ramp.
+
+**Where it comes from.** `ready/oxgate-cereal-works-freight-row`, made on the PC on 2026-12-23. The cereal works and all the art on that branch were already on main; this brings the row itself, made again on today's map.
+
+**What changed.**
+- `tools/make_oxgate_freight_row.py` (new here): it borrows the hand of `tools/make_oxgate_cereal.py`, which is what the branch's helper is called now. It wrote six squares in `mods/base/blocks/`. `tools/make_region.py` puts them on the map: six cells and one street in `region.json`, nothing else in it changed. `tools/map_sections.json` lists the two squares Market Road crosses.
+- Three corners where a truck's wheel left the paving are flared.
+- `tools/oxgate_freight_row.gd` (new here): the row's check in the game. The six `.glb.import` files of the brewery, the co-op and the freight house, which were missing.
+- `tools/built_squares.json`: the six squares are recorded as built. `tools/oxgate_freight_row_views.json`: the pictures.
+
+**The red it came with, and why.** Six lines. Three were stairs: the check looked every 0.5 m and took two stairs for one, and its way left the stairs sideways halfway up; it now looks every 0.25 m, which is stricter, and turns at the top. Three were real: the paving was short at three corners. A seventh came and went: the check asked a building's file name, which a square put back from its stored copy does not have; it now reads it from the square's own scene. The player is now also walked up both stairs by the keys, which found the fault of Iteration 1214.
+
+**Version.** 0.1.1080.
+
+**Verified.**
+- Read: eight pictures taken on Mark by day and at 23:00 (`tools/oxgate_freight_row_views.json`): the four buildings stand on their lots and their windows light at night. The first game check of the old row came out red as told above.
+- Read: the maker's 13 made faults, each red when tried; those tries were not recorded runs.
+
+**Run on another machine.**
+- On Mark, commit ec93e675b: the row's check in the game came out ok: 12 ways walked, both stairs climbed by the keys, an army truck driven three ways with no wheel more than 0.07 m off the paving (run a8646b92bb).
+- On Mark, commit ec93e675b: the same check red as it should be with a post on the sidewalk (run dbba95b834).
+- On Mark, commit ec93e675b: red as it should be with a building read as missing (run 7348dc50ae).
+- On Mark, commit ec93e675b: red as it should be with a crate in the lane (run d45fb870fa).
+- On Mark, commit ec93e675b: red as it should be with the step up as it was before Iteration 1214 (run 6f0e79e793).
+- On Mark, commit ec93e675b: the row's maker came out ok, 6 squares (run 6a00397b4b).
+- On Mark, commit ec93e675b: the cereal works' maker came out ok, 22 squares (run 0c9143ce15).
+- On Mark, commit ec93e675b: the land check, whole, its 13 verdicts ok; large 46.1, medium 34.0, rough 19.9 (run 72d014a457).
+- On Mark, commit ec93e675b: the map section check of country_south_west is red on R2 alone, the six old junctions that ask for roundabouts (run b27b8c4a7d).
+- On Mark, commit ec93e675b: check_ways is red on its one old line, the motorway's corner at [4,-6] (run e46f71bb19).
+- On Mark, commit ec93e675b: check_earth is red on its three old lines, branches_e1, branches_lake_ramp and north_arrivals (run 4b60e7ae00).
+- On Mark, commit ec93e675b: the load check, clean at 311 fixed and 77 roaming (run d8f46f9d21).
+
+**Not verified.** The made faults, the cereal maker, the land and the map checks were run before the PC's Tag fix came in under this; it touches none of their files. No Windows pictures. Not run with a guest. Frame time not measured.
+
+**Backlog.** Where Market Road crosses Depot Street its asphalt lies over the junction's darker asphalt and the edges show. The flats are the same model as OldMill on the north side, about 745 m off: the check names that one twin and allows no other. `tools/oxgate_downtown.gd`, `oxgate_cereal.gd` and `oxgate_quad.gd` ask a building's file name the way this check did, and may come and go the same way. The boxcar at the north dock waits for the railroad. Sweep lines for the row, which are walaby's to add.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
