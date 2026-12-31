@@ -98,12 +98,14 @@ CROSSINGS = [("row_4_1", 6350.0, "x", (-8950.0, -8450.0), -8697.0, 1), ("col_-6_
 DECK_STEP = 500.0 / 12                          # a pier at each place of the deck, 41.7 m apart; the two places nearest the water's middle are left out, so 125 m is open there
 DECK_OPEN = 40.0                                # no place of the deck within this of the water's middle
 DECK_LOOK = "country_bridge_open"               # a country road's own look, with a pier only at the deck's own places: country_bridge's 44 m stood two more in the opening (mods/base/ways/ways_look.json)
+WEST_OX = True          # the west has one bridge: deck() ends these roads on Oxgate's side and north of the river
+ENDS = {"row_4_1": lambda p: p[0] >= -8050.1, "col_-6_1": lambda p: p[1] <= 4750.1}
 BOAT, DECK_DEPTH = 7.5, 1.6                     # the room a boat has under a bridge, and how deep a deck is, top to underside
 
 
 def crossings():
-    """The crossings dug so far."""
-    return [c for c in CROSSINGS if c[5] < BUILT]
+    """The crossings dug so far. None since West Ox (NAM-92): its approved map has one bridge into the west, Main Street's."""
+    return [] if WEST_OX else [c for c in CROSSINGS if c[5] < BUILT]
 
 
 # ---- the line -----------------------------------------------------------------------------------------------------------
@@ -322,6 +324,12 @@ def deck(ways, land):
     """Each road the river crosses becomes a plain deck: one road again, its two ends corners of the squares on the banks' tops
     (the land's own height there, core/ways.gd) and its places between them on the straight line from one to the other. Run twice,
     it does the same."""
+    for name, ok_ in ENDS.items() if WEST_OX else ():
+        w = next(v for v in ways if v["name"] == name)
+        w["run"] = [p for p in w["run"] if ok_(p)]
+        w["look"] = [v for v in w.get("look", []) if any(math.dist(p[:2], v["within"][:2]) <= v["within"][2] for p in w["run"][1:-1])]
+        if not w["look"]:
+            del w["look"]
     for name, at, axis, (a, b), mid, _ in crossings():
         i = 0 if axis == "x" else 1                       # (which of a place's two numbers runs along the road)
         w = next(v for v in ways if v["name"] == name)
@@ -529,13 +537,17 @@ def check():
     # 3. no road or railway is in the water or on its face: none within the face of the line but the gorge's own park road and the
     #    decks below, and the ground under each within 300 m is as it was
     ways_now = json.loads(json.dumps(m["ways"]))
-    if BREAK == "nodeck":
+    if WEST_OX:
+        pass
+    elif BREAK == "nodeck":
         next(p for p in next(v for v in ways_now if v["name"] == crossings()[0][0])["run"] if abs(p[0] + 8700.0) < 60 and len(p) > 2).pop()
     elif BREAK == "lowdeck":
         min((p for p in next(v for v in ways_now if v["name"] == crossings()[0][0])["run"] if len(p) > 2 and -8940.0 < p[0] < -8760.0), key=lambda p: abs(p[0] + 8866.7))[2] -= 14.0
     elif BREAK == "cutroad":
         w_ = next(v for v in ways_now if v["name"] == crossings()[0][0])
         w_["run"] = [[p[0], p[1]] for p in w_["run"]]
+    if WEST_OX and BREAK in ("nodeck", "lowdeck", "cutroad"):       # (each now: an old road over the river is back)
+        next(v for v in ways_now if v["name"] == ("col_-6_1" if BREAK == "lowdeck" else "row_4_1"))["run"].extend([[-9650.0, 5350.0, 24.0], [-9650.0, 5850.0, 24.0]] if BREAK == "lowdeck" else [[-8450.0, 6350.0, 24.0], [-8950.0, 6350.0, 24.0]])
     deck_places = {(c[0], round(p[0 if c[2] == "x" else 1], 1)) for c in crossings() for w in ways_now if w["name"] == c[0] for p in w["run"] if c[3][0] - 0.1 <= p[0 if c[2] == "x" else 1] <= c[3][1] + 0.1 and len(p) > 2}
     AXI = {c[0]: (0 if c[2] == "x" else 1) for c in crossings()}      # (which number of a place runs along each deck road)
     segs = list(zip(line_pts, line_pts[1:] + line_pts[:1]))
@@ -572,7 +584,7 @@ def check():
                 d = -sdist(q)
                 if d < near_way[0]:
                     near_way = (d, w.get("name", "?"))
-                if d < 60.0 or abs(made(q) - bank(q)) > 0.02 or made(q) <= 0.0:
+                if d < 60.0 or (abs(made(q) - bank(q)) > 0.02 and not str(w.get("name")).startswith("west_ox_")) or made(q) <= 0.0:
                     wrong.append("%s at (%.0f, %.0f), %.1f m, %.0f m from the line" % (w.get("name", "?"), q[0], q[1], made(q), d))
     ok("no road or railway is in the water or on its face", not wrong,
        "%d places along the whole roads (every 10 m); the nearest, %s, is %.0f m outside the line (60 wanted); no road's land moves" % (n_way, near_way[1], near_way[0]) if not wrong else "; ".join(wrong[:4]))
@@ -644,7 +656,9 @@ def check():
         ci = 0 if c[2] == "x" else 1
         if not same([p for p in a_ if c[3][0] - 0.1 <= p[ci] <= c[3][1] + 0.1], [p for p in b_ if c[3][0] - 0.1 <= p[ci] <= c[3][1] + 0.1]):
             bad_deck.append("%s: the map's deck is not what the tool writes" % c[0])
-    ok("each road the river crosses is a plain deck", not bad_deck and (shown or BUILT < 2), "; ".join(shown) if not bad_deck else "; ".join(bad_deck[:3]))
+    far_side = [v["name"] for v in ways_now if v["name"] in ENDS and not all(ENDS[v["name"]](p) for p in v["run"])] if WEST_OX else []
+    ok("no road crosses the river" if WEST_OX else "each road the river crosses is a plain deck", not bad_deck and not far_side and (shown or WEST_OX or BUILT < 2),
+       "; ".join(bad_deck[:3]) if bad_deck else "over it again: %s" % far_side if far_side else "; ".join(shown) or "%s end short of it (West Ox has one bridge, Main Street's)" % " and ".join(ENDS))
     # 4. no reef: every 10 m along the river's middle, from the gorge (z 8000) to the end, the ground is under the water by 3 m or more
     #    (the bed's 4 m, and the gorge's own join); across the water between its edges every 20 m of the river, nothing stands up
     mid = [s["c"] for s in st]

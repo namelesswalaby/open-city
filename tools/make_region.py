@@ -111,6 +111,7 @@ import make_oxgate_north  # noqa: E402  (Oxgate's north side, a piece at a time:
 import make_oxgate_river  # noqa: E402  (Oxgate's river at Main: the gorge and Main Street's bridge over it, docs/towns/oxgate_slice.md section 3)
 import make_oxgate_water  # noqa: E402  (Oxgate's open water along the south, a piece at a time: docs/towns/oxgate_brief.md section 1)
 import make_oxgate_park  # noqa: E402  (what stands in the riverside park, and the ground its dock, ramp and landing need)
+import make_west_ox  # noqa: E402  (West Ox: the ground, the levee, the sloughs and the roads west of the river, NAM-92)
 import make_oxgate_bigriver  # noqa: E402  (Oxgate's big river, W1 to W3, dug from the gorge's north end: cards R01 to R03)
 import make_oxgate_arm_bridges  # noqa: E402  (bridges over the smaller arm's crossings, one as each piece of the water lands)
 import make_oxgate_arm  # noqa: E402  (Oxgate's smaller arm of water, S1 to S8, dug beside the lake on a branch of its own)
@@ -3959,6 +3960,7 @@ def write():
     m, notes = build()
     if RING_1968:
         check_walabys_site(m["cells"])
+        make_west_ox.apply(m)       # (last, on the finished map: it takes three of the map's own bridges out of the west)
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
     lines = ["{"]
     for key, v in m.items():
@@ -4007,7 +4009,7 @@ def picture(m):
     e = m["extent"]
     x0, z0, x1, z1 = (e[0] - 0.5) * 100, (e[1] - 0.5) * 100, (e[2] + 0.5) * 100, (e[3] + 0.5) * 100
     k = 0.1
-    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5), "main_street": ("#3a3a3d", 1.5), DIRT_TRACK: ("#8a6a44", 1.5)}
+    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5), "main_street": ("#3a3a3d", 1.5), DIRT_TRACK: ("#8a6a44", 1.5), "levee_trail": ("#a39a83", 1)}
     out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % ((x1 - x0) * k, (z1 - z0) * k, (x1 - x0) * k, (z1 - z0) * k),
            '<rect width="100%" height="100%" fill="#dfe3cf"/>']
     first = m["heights"]["origin"]

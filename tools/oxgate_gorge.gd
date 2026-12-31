@@ -26,7 +26,7 @@ extends Node
 ##     ... --gorge-high-raft    a made fault: the raft lifted 1.2 m, its deck out of a swimmer's reach: G21 must FAIL
 ##     ... --gorge-no-dock      a made fault: the park's dock and the raft taken away before G18 and G21 (must FAIL)
 ##     ... --gorge-bar          a made fault: 6 m of ground across the mouth at z 10155, which G12 and G16 must FAIL
-##     ... --gorge-split        a made fault: a stretch of Bottom Road's deck left out of G12's count, which must FAIL
+##     ... --gorge-split        a made fault: Bottom Road's end looked for over the river, where its bridge was, which must FAIL (G12)
 ##     ... --gorge-boom         a made fault: a boom across the water at z 9000 before G16, which must FAIL
 ##     ... --gorge-sink         a made fault: one corner of the flats' squares and Water Street set at the bed; G17 must FAIL
 ##     ... --gorge-no-bus       G9 without the bus round the loop
@@ -473,7 +473,7 @@ func run(m: Node) -> void:
 	_end()
 
 
-# G12: the gorge south of the park, to the shore, and Bottom Road over it.
+# G12: the gorge south of the park, to the shore, and Bottom Road's end beside it.
 func _south(water: float) -> void:
 	await _put(Vector3(-8470.0, city.height(-8470.0, BOTTOM_Z) + 0.2, BOTTOM_Z + 20.0), Vector3(1, 0, 0))
 	await _wait(1.0)
@@ -496,37 +496,20 @@ func _south(water: float) -> void:
 			flats_lo = minf(flats_lo, y)
 			flats_hi = maxf(flats_hi, y)
 	var args := OS.get_cmdline_user_args()
-	var deck_said := "no deck with road at both its ends"
-	var one_road := false               # Bottom Road goes over the gorge in one piece, on a deck from bank to bank
-	var low := INF                      # its deck's least height over the water, less the deck's own depth
+	var end_said := "no such road"
+	var ends_here := false              # Bottom Road ends on this side of the gorge, on the land
 	var over: Array = []                # ways with a place over the gorge (over ground 5 m or more under the land's own top), south of the park
 	for way: Dictionary in city.ways.list:
 		var keys: Array = way["keys"]
 		if way["name"] == "row_6_1":
-			# (one chain of deck with no break in it, from the west bank to the east one, on the line of the road; the land at both its ends
-			#  at its own height, and a stretch of plain road leading on from each)
-			var first := -1
-			var last := -1
-			var whole := true
+			# (West Ox, NAM-92: the west has one bridge, Main Street's. Bottom Road ends at Water Street, on the land.
+			#  --gorge-split asks for the end where the old deck's was, over the river, and must FAIL.)
+			var end: Vector3 = city.corner_pos(keys[0])
+			var on_bank := -8450.0 if args.has("--gorge-split") else -8050.0
+			ends_here = absf(end.x - on_bank) < 1.0 and absf(end.z - BOTTOM_Z) < 1.0 and absf(end.y - city.height(end.x, end.z)) < 0.15
 			for n in keys.size() - 1:
-				if city.ways.is_deck(keys[n], keys[n + 1]) and not (args.has("--gorge-split") and n == first + 4 and first >= 0):
-					if first < 0:
-						first = n
-					elif last != n:
-						whole = false
-					last = n + 1
-					var a: Vector3 = city.corner_pos(keys[n])
-					var b: Vector3 = city.corner_pos(keys[n + 1])
-					whole = whole and absf(a.z - BOTTOM_Z) < 0.5 and absf(b.z - BOTTOM_Z) < 0.5
-					for t in [0.0, 0.25, 0.5, 0.75, 1.0]:
-						var on := a.lerp(b, t)
-						if city.height(on.x, on.z) < water:
-							low = minf(low, on.y - water - DECK_UNDER)
-			if first > 0 and last > 0 and last + 1 < keys.size():
-				var west: Vector3 = city.corner_pos(keys[first])
-				var east: Vector3 = city.corner_pos(keys[last])
-				deck_said = "x %.0f to %.0f in %d stretches, its ends %.2f and %.2f m off the land" % [west.x, east.x, last - first, absf(west.y - city.height(west.x, west.z)), absf(east.y - city.height(east.x, east.z))]
-				one_road = whole and west.x < BANKS[0] and east.x > BANKS[1] and absf(west.y - city.height(west.x, west.z)) < 0.15 and absf(east.y - city.height(east.x, east.z)) < 0.15
+				ends_here = ends_here and not city.ways.is_deck(keys[n], keys[n + 1])
+			end_said = "its end at (%.0f, %.0f), %.2f m off the land" % [end.x, end.z, absf(end.y - city.height(end.x, end.z))]
 		if way["name"] in [ROAD, "row_5_1", "row_6_1"]:
 			continue
 		for k in keys:
@@ -534,9 +517,9 @@ func _south(water: float) -> void:
 			if f.x > -8700.0 and f.x < TOP + 1.0 and f.y > 8350.0 and f.y < REACH_END + 100.0 and city.height(f.x, f.y) < 20.0:
 				over.append("%s at %s" % [way["name"], f.round()])
 				break
-	_say(deep >= 3.9 and mouth >= 3.0 and street > 24.0 and flats_lo > 20.0 and over.is_empty() and one_road and low >= 7.5,
-		"G12 south of the park: the channel %.1f m deep at the least within 30 m of its middle from z 8240 to %.0f; on out into the lake, to z %.0f, %.1f m deep at the least; Water Street's ground %.1f m over it at the least; the flats' squares %.1f to %.1f m; Bottom Road %s (%s), its caps %.1f m clear of the water at the least; other ways over the gorge: %s" % [
-			deep, 10010.0, REACH_END + 200.0, mouth, street, flats_lo, flats_hi, "goes over in one piece" if one_road else "does NOT go over in one piece", deck_said, low, ", ".join(over) if not over.is_empty() else "none"])
+	_say(deep >= 3.9 and mouth >= 3.0 and street > 24.0 and flats_lo > 20.0 and over.is_empty() and ends_here,
+		"G12 south of the park: the channel %.1f m deep at the least within 30 m of its middle from z 8240 to %.0f; on out into the lake, to z %.0f, %.1f m deep at the least; Water Street's ground %.1f m over it at the least; the flats' squares %.1f to %.1f m; Bottom Road %s (%s); other ways over the gorge: %s" % [
+			deep, 10010.0, REACH_END + 200.0, mouth, street, flats_lo, flats_hi, "ends at Water Street" if ends_here else "does NOT end at Water Street", end_said, ", ".join(over) if not over.is_empty() else "none"])
 
 
 ## The river's middle at z, south of the park.

@@ -18,8 +18,8 @@ extends Node
 ##   B4 a motorboat from the gorge below Main's bridge, under it, up the river to 120 m short of its end and back, never aground
 ##   B5 a swimmer climbs out on both banks at places along the river, with no key but forward
 ##   B6 a person walks up the steepest bank, from the bed's edge to the top
-##   B7 the plain deck of row_4_1 (R02): the road is one road over the river, on 500 m of deck 24 m up; a person runs it both ways, from
-##      the land before it to the land past it, on its surface: never under it, and over nothing stood on it
+##   B7 the west has one bridge (West Ox, NAM-92): row_4_1 and col_-6_1 stop short of the river, and a person runs Main Street's bridge both
+##      ways, from the land before it to the land past it, on its surface: never under it, and over nothing stood on it
 ##     ... --bigriver-only=face         the land and B6b, the walk up the steepest square of it
 ##     ... --bigriver-only=deck         the land and B7; --bigriver-break=gap (the deck's solid gone) and =block (a 1 m box on the land before it): B7 must FAIL
 ## Ends with OXGATE_BIGRIVER_GAME: PASS or FAIL, and exits nonzero on FAIL.
@@ -294,10 +294,6 @@ func _dry() -> void:
 			var b := a if n + 1 >= r.size() else Vector2(float(r[n + 1][0]), float(r[n + 1][1]))
 			if not (a.x > -10300.0 and a.x < -7700.0 and a.y > 5200.0 and a.y < 7750.0):
 				continue
-			if str(w.get("name", "")) == "row_4_1" and r[n].size() > 2 and n + 1 < r.size() and r[n + 1].size() > 2 and a.x > -8951.0 and a.x < -8449.0:
-				continue                # (the plain deck over the river, B7)
-			if str(w.get("name", "")) == "col_-6_1" and r[n].size() > 2 and n + 1 < r.size() and r[n + 1].size() > 2 and a.y > 5349.0 and a.y < 5851.0:
-				continue                # (the plain deck over W3, B7)
 			var steps := maxi(1, int(a.distance_to(b) / 5.0))
 			for s in steps:
 				var p := a.lerp(b, float(s) / steps)
@@ -636,10 +632,17 @@ func _walk_face() -> void:
 		rad_to_deg(atan(tri_slope)), tri_at.x, tri_at.y, foot.x, foot.y, "at the top" if here.distance_to(top) < 6.0 else "SHORT", t, here.distance_to(top), me.global_position.y - _h(foot.x, foot.y)])
 
 
-# ---- B7: the plain deck over the river ---------------------------------------------------------------------------------------------
+# ---- B7: the one bridge into the west ---------------------------------------------------------------------------------------------
 func _deck() -> void:
-	await _deck_one("row_4_1", true, 6350.0, -8950.0, -8450.0, "row_4_1 over W2")
-	await _deck_one("col_-6_1", false, -9650.0, 5350.0, 5850.0, "col_-6_1 over W3")
+	var back: Array = []                 # (West Ox, NAM-92: the west has one bridge; these two roads stop on this side of the river)
+	for way: Dictionary in city.ways.list:
+		for k in way["keys"]:
+			var f: Vector2 = city.corner_flat(k)
+			if (way["name"] == "row_4_1" and f.x < -8051.0) or (way["name"] == "col_-6_1" and f.y > 4751.0):
+				back.append("%s at %s" % [way["name"], f.round()])
+				break
+	_say(back.is_empty(), "B7 the north mile road and the west road stop short of the river: %s" % (", ".join(back) if not back.is_empty() else "neither goes over it"))
+	await _deck_one("row_5_1", true, 7950.0, -8450.0, -8050.0, "Main Street, the one bridge")
 
 
 ## One road's plain deck: `along_x` says which way it runs, `at` the line it runs on, a to b its two ends along it.
@@ -667,12 +670,12 @@ func _deck_one(road: String, along_x: bool, at: float, a_end: float, b_end: floa
 	var walked: bool = legs[0]["arrived"] and legs[1]["arrived"]
 	var worst: float = minf(legs[0]["worst"], legs[1]["worst"])
 	var most: float = maxf(legs[0]["most"], legs[1]["most"])
-	_say(walked and absf(decked - 500.0) < 1.0 and low > 7.5 and worst > -0.5 and most < 0.6,
-		"B7 %s over the river on a plain deck: %.0f m of deck in %d spans, %.1f m clear over the water at the least (a boat wants 7.5); a person runs it from 20 m before one end to 20 m past the other: east to (%.0f), %.0f s, west to (%.0f), %.0f s, %.2f to %.2f m against its surface and the land's at the joins" % [
+	_say(walked and absf(decked - (b_end - a_end)) < 1.0 and low > 7.5 and worst > -0.5 and most < 0.6,
+		"B7 %s over the river: %.0f m of deck in %d spans, %.1f m clear over the water at the least (a boat wants 7.5); a person runs it from 20 m before one end to 20 m past the other: east to (%.0f), %.0f s, west to (%.0f), %.0f s, %.2f to %.2f m against its surface and the land's at the joins" % [
 			label, decked, spans, low, legs[0]["x"], legs[0]["t"], legs[1]["x"], legs[1]["t"], worst, most])
 
 
-## A run over row_4_1's deck, east (1) or west (-1), its feet against the road's own height all the way: over the deck the straight line
+## A run over a road's deck, east (1) or west (-1), its feet against the road's own height all the way: over the deck the straight line
 ## between its ends, on the land beyond them the land. --bigriver-break=gap (the deck's solid gone) and =block (a 1 m box over it) must FAIL.
 func _cross_deck(way: float, along_x: bool, at: float, a_end: float, b_end: float) -> Dictionary:
 	var y0: float = city.height(a_end if along_x else at, at if along_x else a_end)
