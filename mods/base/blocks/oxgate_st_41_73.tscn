@@ -1,0 +1,222 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a_painted.glb" id="kit_backyard_a_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_foursquare_painted_c.glb" id="kit_foursquare_painted_c"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_painted.glb" id="kit_garage_painted"]
+
+[node name="oxgate_st_41_73" type="Node3D"]
+script = ExtResource("block")
+title = "Pond Lane, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb","models/tree_oak.glb","models/tree_poplar.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":8,"area":[-48,-48,48,48],"gap":11.0,"seed":4173,"height":[6,11],"clear":[[15.3,-3.8,20.3,1.2],[14.7,-6.6,19.7,-1.6],[14.1,-9.5,19.1,-4.5],[13.4,-12.3,18.4,-7.3],[12.8,-15.2,17.8,-10.2],[12.2,-18.0,17.2,-13.0],[11.6,-20.8,16.6,-15.8],[11.0,-23.7,16.0,-18.7],[10.4,-26.5,15.4,-21.5],[9.8,-29.4,14.8,-24.4],[9.2,-32.2,14.2,-27.2],[8.5,-35.1,13.5,-30.1],[7.9,-37.9,12.9,-32.9],[-24.9,15.4,-19.9,20.4],[-23.9,18.2,-18.9,23.2],[-23.0,20.9,-18.0,25.9],[-22.0,23.7,-17.0,28.7],[-21.0,26.4,-16.0,31.4],[-20.0,29.1,-15.0,34.1],[-19.0,31.9,-14.0,36.9],[-18.1,34.6,-13.1,39.6],[9.8,-41.7,28.2,-19.6],[3.5,-48.2,14.6,-35.2],[9.4,-48.9,23.3,-37.2],[-18.0,25.0,2.3,48.3],[-50,13.0,-32.5,37.0],[-37.6,3.6,-8.7,23.8],[-12.0,-2.2,16.3,15.2],[14.1,-5.9,40.9,9.6],[39.5,-8.2,50,6.0]]}]}
+metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
+metadata/ways_out = [["Drive699",17.8,-1.1,18.7,3.2],["Drive716",-22.5,17.7,-24.0,13.6]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lawn699a_0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.46, 0, -8.1)
+script = ExtResource("paint")
+size = Vector2(24.73, 15.12)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Lawn699b_1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.2, 0, -23.22)
+script = ExtResource("paint")
+size = Vector2(24.73, 15.12)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Lawn699c_2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.95, 0, -38.34)
+script = ExtResource("paint")
+size = Vector2(24.73, 15.12)
+color = Color(0.35, 0.46, 0.25, 1)
+
+[node name="Lawn716a_3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.96, 0, 22.59)
+script = ExtResource("paint")
+size = Vector2(25.15, 12.7)
+color = Color(0.45, 0.45, 0.29, 1)
+
+[node name="Lawn716b_4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.44, 0, 35.29)
+script = ExtResource("paint")
+size = Vector2(25.15, 12.7)
+color = Color(0.45, 0.45, 0.29, 1)
+
+[node name="Lawn716c_5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.91, 0, 45.82)
+script = ExtResource("paint")
+size = Vector2(25.15, 8.36)
+color = Color(0.45, 0.45, 0.29, 1)
+
+[node name="Drive699_6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.78, 0, -1.27)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.16, 0, -4.12)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.55, 0, -6.96)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_9" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.94, 0, -9.81)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_10" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.33, 0, -12.65)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_11" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.72, 0, -15.5)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_12" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.1, 0, -18.34)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_13" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.49, 0, -21.19)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_14" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.88, 0, -24.03)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_15" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.27, 0, -26.88)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_16" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.66, 0, -29.72)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_17" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.04, 0, -32.57)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive699_18" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.43, 0, -35.41)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive716_19" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.41, 0, 17.94)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive716_20" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.43, 0, 20.68)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive716_21" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.45, 0, 23.42)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive716_22" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.48, 0, 26.16)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive716_23" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, 28.9)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive716_24" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.52, 0, 31.64)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive716_25" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.55, 0, 34.38)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive716_26" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.57, 0, 37.12)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Home699" parent="Buildings" instance=ExtResource("kit_foursquare_painted_c")]
+transform = Transform3D(0.97764, 0, 0.2103, 0, 1, 0, -0.2103, 0, 0.97764, 18.79, 0, -31.41)
+metadata/pad = "home699"
+metadata/height = 10.1
+metadata/walk_in = true
+metadata/doors = [[1.95, 9.32]]
+metadata/_who = "old couple"
+
+[node name="Home699Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted")]
+transform = Transform3D(0.97764, 0, 0.2103, 0, 1, 0, -0.2103, 0, 0.97764, 9.06, 0, -41.81)
+metadata/pad = "home699yard1"
+
+[node name="Home699Yard2" parent="Buildings" instance=ExtResource("kit_backyard_a_painted")]
+transform = Transform3D(-0.97764, 0, -0.2103, 0, 1, 0, 0.2103, 0, -0.97764, 16.27, 0, -43.12)
+metadata/pad = false
+
+[node name="Home716" parent="Buildings" instance=ExtResource("kit_foursquare_painted_c")]
+transform = Transform3D(-0.942, 0, -0.33562, 0, 1, 0, 0.33562, 0, -0.942, -7.53, 0, 37.36)
+metadata/pad = "home716"
+metadata/height = 10.1
+metadata/walk_in = true
+metadata/doors = [[1.95, 9.32]]
+metadata/_who = "young family"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.97764, 0, 0.2103, 0, 1, 0, -0.2103, 0, 0.97764, 12.78, 0.3, -24.48)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.942, 0, 0.33562, 0, 1, 0, -0.33562, 0, 0.942, -16.44, 0.3, 34.68)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)

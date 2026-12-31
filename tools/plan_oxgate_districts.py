@@ -161,7 +161,7 @@ if BREAK == "gate":                         # the way in to the fairgrounds' fie
 BUILT_AS = {"The second college": ("base:oxgate_college_",), "College shops": ("base:oxgate_college_",),
             "Main at the mile road: filling station and garage": ("base:oxgate_east_station",), "Main at the mile road: grocery": ("base:oxgate_east_grocery",),
             "Bank of the east side": ("base:oxgate_east_bank",), "Garden centre and feed store": ("base:oxgate_east_garden",),
-            "Main Street laundromat and bar": ("base:oxgate_east_wash",), "Post Street shops": ("base:oxgate_east_shops",), "Tern Street church": ("base:oxgate_east_church",), "Station Street East clinic": ("base:oxgate_east_clinic",),
+            "Main Street laundromat and bar": ("base:oxgate_east_wash",), "Post Street shops": ("base:oxgate_east_shops",), "Tern Street church": ("base:oxgate_east_church",), "Station Street East clinic": ("base:oxgate_east_clinic",), "Pond School": ("base:oxgate_east_pond",),
             "South ballfield and South-east School": ("base:oxgate_east_school", "base:oxgate_east_field"),
             # the highway's thirteen places, each on the squares tools/make_oxgate_highway.py builds it on
             "Boat and caravan sales": ("base:oxgate_highway_64_88", "base:oxgate_highway_64_89"),
