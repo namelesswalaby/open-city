@@ -1,0 +1,13 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "trim", "rect": [952, 8, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "steel", "rect": [952, 64, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "dark", "rect": [952, 120, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "gold", "rect": [952, 176, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "lamp", "rect": [600, 208, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "seat", "rect": [656, 208, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "wood", "rect": [712, 208, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "ivory", "rect": [768, 208, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "gravel", "rect": [8, 8, 576, 792], "wrap": false, "metres": [16, 22]},
+{"name": "board", "rect": [600, 8, 336, 179], "wrap": false, "metres": [3, 1.6]},
+{"name": "stop", "rect": [600, 264, 288, 24], "wrap": false, "metres": [3, 0.25]}
+]}

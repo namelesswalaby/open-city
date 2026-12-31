@@ -1,0 +1,35 @@
+{
+  "bytes": 206488,
+  "triangles_drawn": 578,
+  "surfaces_drawn": 2,
+  "triangles_solid": 600,
+  "vertices_drawn": 1156,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 121238,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_shops_diner",
+  "file": "mods/base/models/west_ox_shops_diner.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox diner. Street faces +Z."
+}

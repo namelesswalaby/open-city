@@ -1,0 +1,35 @@
+{
+  "bytes": 469352,
+  "triangles_drawn": 126,
+  "surfaces_drawn": 1,
+  "triangles_solid": 120,
+  "vertices_drawn": 252,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 449973,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_shops_parking",
+  "file": "mods/base/models/west_ox_shops_parking.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox parking. Street faces +Z."
+}
