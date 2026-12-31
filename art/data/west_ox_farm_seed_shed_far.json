@@ -1,0 +1,35 @@
+{
+  "bytes": 28288,
+  "triangles_drawn": 88,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 180,
+  "images": [
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 18986,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_farm_seed_shed_far",
+  "file": "mods/base/models/west_ox_farm_seed_shed_far.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Distant shell."
+}
