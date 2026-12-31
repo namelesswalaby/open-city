@@ -1,0 +1,35 @@
+{
+  "bytes": 78780,
+  "triangles_drawn": 286,
+  "surfaces_drawn": 2,
+  "triangles_solid": 180,
+  "vertices_drawn": 572,
+  "images": [
+    {
+      "size": [
+        512,
+        384
+      ],
+      "png_bytes": 41412,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_checkpoint_booth",
+  "file": "mods/base/models/west_ox_checkpoint_booth.glb",
+  "blender": "5.3.0",
+  "notes": "Walk in from +Z through a 1.2 m opening. Watch desk and relief roster inside."
+}

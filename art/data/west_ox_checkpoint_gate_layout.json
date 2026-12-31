@@ -1,0 +1,10 @@
+{"size": [512, 256], "pieces": [
+{"name": "dark", "rect": [72, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "steel", "rect": [136, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "olive", "rect": [200, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "gold", "rect": [264, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "white", "rect": [328, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "stone", "rect": [392, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "reflector tape", "rect": [8, 200, 477, 23], "wrap": false, "metres": [3.36, 0.16]},
+{"name": "manual override", "rect": [8, 8, 44, 176], "wrap": false, "metres": [0.32, 1.28]}
+]}

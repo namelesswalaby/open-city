@@ -1,0 +1,23 @@
+{
+  "models": {
+    "west_ox_checkpoint_canopy": {
+      "lit": {
+        "image": [
+          1024,
+          448
+        ],
+        "share": 1.0,
+        "lamp": "#e5f4ff",
+        "power": 1.4,
+        "windows": [
+          [
+            8,
+            384,
+            175,
+            412
+          ]
+        ]
+      }
+    }
+  }
+}

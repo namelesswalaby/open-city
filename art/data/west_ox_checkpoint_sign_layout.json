@@ -1,0 +1,9 @@
+{"size": [512, 256], "pieces": [
+{"name": "dark", "rect": [336, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "steel", "rect": [400, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "olive", "rect": [336, 56, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "gold", "rect": [400, 56, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "white", "rect": [336, 104, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "stone", "rect": [400, 104, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "approach notice", "rect": [8, 8, 306, 228], "wrap": false, "metres": [1.56, 1.16]}
+]}

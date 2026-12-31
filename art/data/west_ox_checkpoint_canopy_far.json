@@ -1,0 +1,35 @@
+{
+  "bytes": 19588,
+  "triangles_drawn": 92,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 184,
+  "images": [
+    {
+      "size": [
+        256,
+        112
+      ],
+      "png_bytes": 10159,
+      "video_memory_rgba8_kb": 149,
+      "video_memory_bc1_kb": 19
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_checkpoint_canopy_far",
+  "file": "mods/base/models/west_ox_checkpoint_canopy_far.glb",
+  "blender": "5.3.0",
+  "notes": "Four 3.5 m lanes along Z. LED strips above each inspection lane."
+}
