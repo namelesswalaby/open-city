@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.62, 0.2, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.17, 0.33, 0.52, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(6.1, 2.6, 2.44)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(6.1, 2.6, 2.44)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(6.1, 2.6, 2.44)
+
+[node name="sw_t_50_18" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Haul Road"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_pine.glb"], "leaves": ["#1e3c32", "#294835", "#31563e"], "height": [6.0, 10.0], "kind": "tree", "count": 7, "area": [-38.0, -36.0, -12.0, 36.0], "gap": 5.0, "seed": 210, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Road" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("paint")
+size = Vector2(10, 100)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Stored_a" type="StaticBody3D" parent="."]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, 22, 1.3, 10)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Stored_a"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Stored_a"]
+shape = SubResource("s0")
+
+[node name="Stored_b" type="StaticBody3D" parent="."]
+transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, 24, 1.3, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Stored_b"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="Stored_b"]
+shape = SubResource("s0")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.38, -30)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.38, -15)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.38, 0)
+script = ExtResource("spawn")
+thing = "base:cone"

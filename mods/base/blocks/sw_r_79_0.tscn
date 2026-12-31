@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted.glb" id="kit_carriage_house_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse_painted.glb" id="kit_farmhouse_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_grain_elevator_painted.glb" id="kit_grain_elevator_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_cluster_painted.glb" id="kit_mailbox_cluster_painted"]
+
+[node name="sw_r_79_0" type="Node3D"]
+script = ExtResource("block")
+title = "Old Wyrlstone, the Farmstead"
+ground_color = Color(0.36, 0.45, 0.26, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 10.0], "kind": "tree", "count": 8, "area": [-37.0, -36.0, -26.0, 36.0], "gap": 5.0, "seed": 410, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_rural.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Drive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -16.5)
+script = ExtResource("paint")
+size = Vector2(6, 45)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Yard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 15)
+script = ExtResource("paint")
+size = Vector2(48, 18)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="House" parent="Buildings" instance=ExtResource("kit_farmhouse_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, 0, -10)
+metadata/pad = "house"
+metadata/height = 10.65
+metadata/walk_in = true
+
+[node name="Barn" parent="Buildings" instance=ExtResource("kit_grain_elevator_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 0, 30)
+metadata/pad = "barn"
+metadata/height = 23.1
+
+[node name="Shed" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18, 0, -8)
+metadata/pad = "shed"
+metadata/height = 8.25
+
+[node name="Mail" parent="Buildings" instance=ExtResource("kit_mailbox_cluster_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -37)
+metadata/pad = false
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0.3, 14)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.48, 14)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.48, 14)
+script = ExtResource("spawn")
+thing = "base:barrel"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.48, 15.4)
+script = ExtResource("spawn")
+thing = "base:barrel"

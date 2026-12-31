@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.55, 0.52, 0.46, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.52, 0.27, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(10, 0.4, 30)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(0.5, 2.3368, 0.5)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m1")
+size = Vector3(0.5, 4.1589, 0.5)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m1")
+size = Vector3(0.5, 5.7786, 0.5)
+
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m1")
+size = Vector3(0.6, 3, 0.6)
+
+[sub_resource type="BoxMesh" id="b5"]
+material = SubResource("m1")
+size = Vector3(0.6, 2.2, 0.6)
+
+[sub_resource type="BoxMesh" id="b6"]
+material = SubResource("m1")
+size = Vector3(0.6, 1.4, 0.6)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(10, 0.4, 30)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.5, 2.3368, 0.5)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.5, 4.1589, 0.5)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.5, 5.7786, 0.5)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(0.6, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(0.6, 2.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(0.6, 1.4, 0.6)
+
+[node name="sw_t_49_27" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Broken Drop"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Drop_deck" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.225, 0.9744, 0, 0.9744, -0.225, -1, 0, 0, -6, 3.1794, 0)
+metadata/pad = "drop"
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop_deck"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Drop_deck"]
+shape = SubResource("s0")
+
+[node name="Drop_col00" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5384, 1.1684, -4.5)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop_col00"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="Drop_col00"]
+shape = SubResource("s1")
+
+[node name="Drop_col01" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5384, 1.1684, 4.5)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop_col01"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="Drop_col01"]
+shape = SubResource("s1")
+
+[node name="Drop_col10" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4308, 2.0795, -4.5)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop_col10"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Drop_col10"]
+shape = SubResource("s2")
+
+[node name="Drop_col11" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4308, 2.0795, 4.5)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop_col11"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Drop_col11"]
+shape = SubResource("s2")
+
+[node name="Drop_col20" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.4463, 2.8893, -4.5)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop_col20"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Drop_col20"]
+shape = SubResource("s3")
+
+[node name="Drop_col21" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.4463, 2.8893, 4.5)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Drop_col21"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Drop_col21"]
+shape = SubResource("s3")
+
+[node name="Stub0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 1.5, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Stub0"]
+mesh = SubResource("b4")
+
+[node name="Shape" type="CollisionShape3D" parent="Stub0"]
+shape = SubResource("s4")
+
+[node name="Stub1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 1.1, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Stub1"]
+mesh = SubResource("b5")
+
+[node name="Shape" type="CollisionShape3D" parent="Stub1"]
+shape = SubResource("s5")
+
+[node name="Stub2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0.7, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Stub2"]
+mesh = SubResource("b6")
+
+[node name="Shape" type="CollisionShape3D" parent="Stub2"]
+shape = SubResource("s6")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.14, 10)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 0.14, 10.6)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 0.14, 10.8)
+script = ExtResource("spawn")
+thing = "base:tire"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 0.14, 11.6)
+script = ExtResource("spawn")
+thing = "base:tire"

@@ -1,0 +1,501 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.64, 0.63, 0.59, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.52, 0.27, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.66, 0.5, 0.31, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(2, 0.28, 2)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(0.12, 0.5, 0.12)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m0")
+size = Vector3(2, 0.7, 2)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m2")
+size = Vector3(5, 0.4, 9)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(2, 0.28, 2)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.12, 0.5, 0.12)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(2, 0.7, 2)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(5, 0.4, 9)
+
+[node name="sw_t_49_28" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Footer Field"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Pour" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13)
+script = ExtResource("paint")
+size = Vector2(68, 42)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Grid_f0-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.14, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f0-0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f0-0"]
+shape = SubResource("s0")
+
+[node name="Grid_b0-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.53, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b0-0"]
+mesh = SubResource("b1")
+
+[node name="Grid_f0-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.35, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f0-1"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f0-1"]
+shape = SubResource("s2")
+
+[node name="Grid_b0-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.95, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b0-1"]
+mesh = SubResource("b1")
+
+[node name="Grid_f0-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.35, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f0-2"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f0-2"]
+shape = SubResource("s2")
+
+[node name="Grid_b0-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.95, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b0-2"]
+mesh = SubResource("b1")
+
+[node name="Grid_f0-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.14, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f0-3"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f0-3"]
+shape = SubResource("s0")
+
+[node name="Grid_b0-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.53, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b0-3"]
+mesh = SubResource("b1")
+
+[node name="Grid_f1-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.35, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f1-0"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f1-0"]
+shape = SubResource("s2")
+
+[node name="Grid_b1-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.95, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b1-0"]
+mesh = SubResource("b1")
+
+[node name="Grid_f1-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.35, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f1-1"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f1-1"]
+shape = SubResource("s2")
+
+[node name="Grid_b1-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.95, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b1-1"]
+mesh = SubResource("b1")
+
+[node name="Grid_f1-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.14, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f1-2"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f1-2"]
+shape = SubResource("s0")
+
+[node name="Grid_b1-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.53, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b1-2"]
+mesh = SubResource("b1")
+
+[node name="Grid_f1-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.35, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f1-3"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f1-3"]
+shape = SubResource("s2")
+
+[node name="Grid_b1-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.8, 0.95, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b1-3"]
+mesh = SubResource("b1")
+
+[node name="Grid_f2-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.35, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f2-0"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f2-0"]
+shape = SubResource("s2")
+
+[node name="Grid_b2-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.95, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b2-0"]
+mesh = SubResource("b1")
+
+[node name="Grid_f2-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.14, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f2-1"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f2-1"]
+shape = SubResource("s0")
+
+[node name="Grid_b2-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.53, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b2-1"]
+mesh = SubResource("b1")
+
+[node name="Grid_f2-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.35, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f2-2"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f2-2"]
+shape = SubResource("s2")
+
+[node name="Grid_b2-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.95, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b2-2"]
+mesh = SubResource("b1")
+
+[node name="Grid_f2-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.35, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f2-3"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f2-3"]
+shape = SubResource("s2")
+
+[node name="Grid_b2-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.95, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b2-3"]
+mesh = SubResource("b1")
+
+[node name="Grid_f3-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.14, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f3-0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f3-0"]
+shape = SubResource("s0")
+
+[node name="Grid_b3-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.53, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b3-0"]
+mesh = SubResource("b1")
+
+[node name="Grid_f3-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.35, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f3-1"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f3-1"]
+shape = SubResource("s2")
+
+[node name="Grid_b3-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.95, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b3-1"]
+mesh = SubResource("b1")
+
+[node name="Grid_f3-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.35, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f3-2"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f3-2"]
+shape = SubResource("s2")
+
+[node name="Grid_b3-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.95, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b3-2"]
+mesh = SubResource("b1")
+
+[node name="Grid_f3-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.14, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f3-3"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f3-3"]
+shape = SubResource("s0")
+
+[node name="Grid_b3-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.53, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b3-3"]
+mesh = SubResource("b1")
+
+[node name="Grid_f4-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.35, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f4-0"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f4-0"]
+shape = SubResource("s2")
+
+[node name="Grid_b4-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.95, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b4-0"]
+mesh = SubResource("b1")
+
+[node name="Grid_f4-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.35, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f4-1"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f4-1"]
+shape = SubResource("s2")
+
+[node name="Grid_b4-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.95, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b4-1"]
+mesh = SubResource("b1")
+
+[node name="Grid_f4-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.14, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f4-2"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f4-2"]
+shape = SubResource("s0")
+
+[node name="Grid_b4-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.53, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b4-2"]
+mesh = SubResource("b1")
+
+[node name="Grid_f4-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.35, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f4-3"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f4-3"]
+shape = SubResource("s2")
+
+[node name="Grid_b4-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.95, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b4-3"]
+mesh = SubResource("b1")
+
+[node name="Grid_f5-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.35, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f5-0"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f5-0"]
+shape = SubResource("s2")
+
+[node name="Grid_b5-0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.95, -28)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b5-0"]
+mesh = SubResource("b1")
+
+[node name="Grid_f5-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.14, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f5-1"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f5-1"]
+shape = SubResource("s0")
+
+[node name="Grid_b5-1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.53, -16.8)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b5-1"]
+mesh = SubResource("b1")
+
+[node name="Grid_f5-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.35, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f5-2"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f5-2"]
+shape = SubResource("s2")
+
+[node name="Grid_b5-2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.95, -5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b5-2"]
+mesh = SubResource("b1")
+
+[node name="Grid_f5-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.35, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_f5-3"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Grid_f5-3"]
+shape = SubResource("s2")
+
+[node name="Grid_b5-3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.95, 5.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Grid_b5-3"]
+mesh = SubResource("b1")
+
+[node name="Kicker_deck" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.2419, 0.9703, 0, 0.9703, -0.2419, -1, 0, 0, 26, 0.8946, 28)
+metadata/pad = "kicker"
+
+[node name="Mesh" type="MeshInstance3D" parent="Kicker_deck"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Kicker_deck"]
+shape = SubResource("s3")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.48, 20)
+script = ExtResource("spawn")
+thing = "base:barrier"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.48, 20)
+script = ExtResource("spawn")
+thing = "base:barrier"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.48, 20)
+script = ExtResource("spawn")
+thing = "base:barrier"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.48, 20)
+script = ExtResource("spawn")
+thing = "base:barrier"

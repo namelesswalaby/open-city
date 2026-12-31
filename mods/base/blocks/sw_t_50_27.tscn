@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.55, 0.52, 0.46, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.52, 0.27, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(9, 0.4, 34)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(0.5, 3.7733, 0.5)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m1")
+size = Vector3(0.5, 6.4573, 0.5)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m1")
+size = Vector3(0.5, 8.843, 0.5)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(9, 0.4, 34)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(0.5, 3.7733, 0.5)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.5, 6.4573, 0.5)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.5, 8.843, 0.5)
+
+[node name="sw_t_50_27" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Big Lift"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="RunUp" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, 0)
+script = ExtResource("paint")
+size = Vector2(31, 14)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Lift_deck" type="StaticBody3D" parent="."]
+transform = Transform3D(0, -0.2924, 0.9563, 0, 0.9563, 0.2924, -1, 0, 0, 12, 4.7791, 0)
+metadata/pad = "lift"
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift_deck"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Lift_deck"]
+shape = SubResource("s0")
+
+[node name="Lift_col00" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3743, 1.8866, -4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift_col00"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="Lift_col00"]
+shape = SubResource("s1")
+
+[node name="Lift_col01" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.3743, 1.8866, 4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift_col01"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="Lift_col01"]
+shape = SubResource("s1")
+
+[node name="Lift_col10" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.1532, 3.2286, -4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift_col10"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Lift_col10"]
+shape = SubResource("s2")
+
+[node name="Lift_col11" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.1532, 3.2286, 4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift_col11"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="Lift_col11"]
+shape = SubResource("s2")
+
+[node name="Lift_col20" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.9566, 4.4215, -4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift_col20"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Lift_col20"]
+shape = SubResource("s3")
+
+[node name="Lift_col21" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.9566, 4.4215, 4)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Lift_col21"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Lift_col21"]
+shape = SubResource("s3")
+
+[node name="LiftSign" type="Label3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24, 3, -12)
+metadata/pad = false
+pixel_size = 0.0192
+text = "Ride Height Not Yet Determined"
+font_size = 64
+outline_size = 12
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.38, -8)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0.38, 8)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.38, -8)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.38, 8)
+script = ExtResource("spawn")
+thing = "base:cone"
+
+[node name="Thing5" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -34, 0.3, 0)
+script = ExtResource("spawn")
+thing = "base:dirtbike"
+
+[node name="Thing6" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -34, 0.3, 4)
+script = ExtResource("spawn")
+thing = "base:switchback"

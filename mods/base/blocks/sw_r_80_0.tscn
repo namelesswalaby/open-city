@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_farm_stand_painted.glb" id="kit_farm_stand_painted"]
+
+[node name="sw_r_80_0" type="Node3D"]
+script = ExtResource("block")
+title = "Old Wyrlstone, the Orchard"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.0, 5.5], "kind": "tree", "count": 5, "area": [-30.0, -30.0, -26.0, 34.0], "gap": 5.0, "seed": 400, "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.0, 5.5], "kind": "tree", "count": 5, "area": [-16.0, -30.0, -12.0, 34.0], "gap": 5.0, "seed": 401, "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.0, 5.5], "kind": "tree", "count": 5, "area": [-2.0, -30.0, 2.0, 34.0], "gap": 5.0, "seed": 402, "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.0, 5.5], "kind": "tree", "count": 5, "area": [12.0, -30.0, 16.0, 34.0], "gap": 5.0, "seed": 403, "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.0, 5.5], "kind": "tree", "count": 5, "area": [26.0, -30.0, 30.0, 34.0], "gap": 5.0, "seed": 404, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_rural.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Stand" parent="Buildings" instance=ExtResource("kit_farm_stand_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 0, -33)
+metadata/pad = false
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0.53, -33)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 0.53, -33)
+script = ExtResource("spawn")
+thing = "base:crate"

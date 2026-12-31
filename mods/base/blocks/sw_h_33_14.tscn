@@ -1,0 +1,169 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_park_shelter_painted.glb" id="kit_park_shelter_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_canopy_painted.glb" id="omni_mart_canopy_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_shop_painted.glb" id="omni_mart_shop_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/omni_mart_sign_painted.glb" id="omni_mart_sign_painted"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.45, 0.32, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.45, 0.38, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.52, 0.33, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(0.3, 2.4, 0.3)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(4.2, 0.2, 1.8)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m2")
+size = Vector3(11, 3.2, 0.6)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(0.3, 2.4, 0.3)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(4.2, 0.2, 1.8)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(11, 3.2, 0.6)
+
+[node name="sw_h_33_14" type="Node3D"]
+script = ExtResource("block")
+title = "Front Gate Bus Loop"
+ground_color = Color(0.62, 0.59, 0.53, 1)
+more = {"street_mix": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site1.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Loop" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 15)
+script = ExtResource("paint")
+size = Vector2(36, 38)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="LoopIsland" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 15)
+script = ExtResource("paint")
+size = Vector2(16, 18)
+color = Color(0.36, 0.45, 0.26, 1)
+
+[node name="Apron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 11)
+script = ExtResource("paint")
+size = Vector2(32, 46)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="BusShelter" parent="Buildings" instance=ExtResource("kit_park_shelter_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -11)
+metadata/pad = "loop"
+metadata/height = 5.18
+
+[node name="OmniShop" parent="Buildings" instance=ExtResource("omni_mart_shop_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 13)
+metadata/pad = "omni"
+metadata/height = 5.4
+metadata/walk_in = true
+
+[node name="OmniCanopy" parent="Buildings" instance=ExtResource("omni_mart_canopy_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 13)
+metadata/pad = "omni"
+metadata/height = 6.15
+
+[node name="OmniSign" parent="Buildings" instance=ExtResource("omni_mart_sign_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 13)
+metadata/pad = "omni"
+metadata/height = 17.7
+
+[node name="Kiosk_0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 1.2, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Kiosk_0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Kiosk_0"]
+shape = SubResource("s0")
+
+[node name="Kiosk_1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 1.2, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Kiosk_1"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Kiosk_1"]
+shape = SubResource("s0")
+
+[node name="Kiosk_top" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 2.55, -14)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Kiosk_top"]
+mesh = SubResource("b1")
+
+[node name="WallS_4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.6, 37.6)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="WallS_4"]
+mesh = SubResource("b2")
+
+[node name="Shape" type="CollisionShape3D" parent="WallS_4"]
+shape = SubResource("s2")
+
+[node name="LoopSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4.6, -6)
+metadata/pad = false
+pixel_size = 0.0168
+text = "Port Accord Bus Loop"
+font_size = 64
+outline_size = 12
+
+[node name="KioskSign" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 1.8, -13.7)
+metadata/pad = false
+pixel_size = 0.0144
+text = "Welcome Home"
+font_size = 64
+outline_size = 12
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0.3, 14)
+script = ExtResource("spawn")
+thing = "base:bus"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.47, -5.5)
+script = ExtResource("spawn")
+thing = "base:bench"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.43, -8)
+script = ExtResource("spawn")
+thing = "base:trash_can"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 19, 0.3, 18)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)

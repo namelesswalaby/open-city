@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.53, 0.52, 0.47, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.52, 0.33, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(12, 0.2, 16)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(2.4, 8, 2.4)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(12, 0.2, 16)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(2.4, 8, 2.4)
+
+[node name="sw_r_79_1" type="Node3D"]
+script = ExtResource("block")
+title = "Old Wyrlstone, the Old Footings"
+ground_color = Color(0.42, 0.45, 0.28, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 10.0], "kind": "tree", "count": 8, "area": [-36.0, -36.0, -32.0, 36.0], "gap": 5.0, "seed": 423, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_rural.py: do not edit by hand."
+
+[node name="Slab1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.05, -22)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab1"]
+mesh = SubResource("b0")
+
+[node name="Slab2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, -22)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab2"]
+mesh = SubResource("b0")
+
+[node name="Slab3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, -22)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab3"]
+mesh = SubResource("b0")
+
+[node name="Slab4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.05, -22)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab4"]
+mesh = SubResource("b0")
+
+[node name="Slab5" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.05, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab5"]
+mesh = SubResource("b0")
+
+[node name="Slab6" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab6"]
+mesh = SubResource("b0")
+
+[node name="Slab7" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab7"]
+mesh = SubResource("b0")
+
+[node name="Slab8" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.05, 0)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab8"]
+mesh = SubResource("b0")
+
+[node name="Slab9" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.05, 22)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab9"]
+mesh = SubResource("b0")
+
+[node name="Slab10" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, 22)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab10"]
+mesh = SubResource("b0")
+
+[node name="Slab11" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.05, 22)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab11"]
+mesh = SubResource("b0")
+
+[node name="Slab12" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.05, 22)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab12"]
+mesh = SubResource("b0")
+
+[node name="Chimney" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 4, -34)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Chimney"]
+mesh = SubResource("b1")
+
+[node name="Shape" type="CollisionShape3D" parent="Chimney"]
+shape = SubResource("s1")

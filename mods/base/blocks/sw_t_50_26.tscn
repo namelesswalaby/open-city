@@ -1,0 +1,235 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.79, 0.62, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.2, 0.2, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.52, 0.27, 0.17, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(1, 10, 1)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m0")
+size = Vector3(43, 0.8, 1.2)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m1")
+size = Vector3(0.12, 6, 0.12)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m2")
+size = Vector3(0.4, 0.6, 12)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(1, 10, 1)
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(43, 0.8, 1.2)
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(0.12, 6, 0.12)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(0.4, 0.6, 12)
+
+[node name="sw_t_50_26" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Gantry Yard"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Gantry0_leg0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gantry0_leg0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Gantry0_leg0"]
+shape = SubResource("s0")
+
+[node name="Gantry0_leg1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gantry0_leg1"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Gantry0_leg1"]
+shape = SubResource("s0")
+
+[node name="Gantry0_beam" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gantry0_beam"]
+mesh = SubResource("b1")
+
+[node name="Gantry0_hook" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 7, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gantry0_hook"]
+mesh = SubResource("b2")
+
+[node name="Gantry1_leg0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5, 16)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gantry1_leg0"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Gantry1_leg0"]
+shape = SubResource("s0")
+
+[node name="Gantry1_leg1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5, 16)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gantry1_leg1"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Gantry1_leg1"]
+shape = SubResource("s0")
+
+[node name="Gantry1_beam" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.4, 16)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gantry1_beam"]
+mesh = SubResource("b1")
+
+[node name="Gantry1_hook" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 7, 16)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Gantry1_hook"]
+mesh = SubResource("b2")
+
+[node name="Steel0" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.3, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Steel0"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Steel0"]
+shape = SubResource("s3")
+
+[node name="Steel1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.3, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Steel1"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Steel1"]
+shape = SubResource("s3")
+
+[node name="Steel2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.3, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Steel2"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Steel2"]
+shape = SubResource("s3")
+
+[node name="Steel3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.3, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Steel3"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Steel3"]
+shape = SubResource("s3")
+
+[node name="Steel4" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.3, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Steel4"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Steel4"]
+shape = SubResource("s3")
+
+[node name="Steel5" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.3, -18)
+metadata/pad = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Steel5"]
+mesh = SubResource("b3")
+
+[node name="Shape" type="CollisionShape3D" parent="Steel5"]
+shape = SubResource("s3")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.53, 16)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.53, 16)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0.53, 16)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 0.53, 17.4)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing5" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0.53, 17.4)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing6" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.08, 16)
+script = ExtResource("spawn")
+thing = "base:plank"
+
+[node name="Thing7" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.08, 16.6)
+script = ExtResource("spawn")
+thing = "base:plank"
+
+[node name="Thing8" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.08, 17.2)
+script = ExtResource("spawn")
+thing = "base:plank"
+
+[node name="Thing9" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.08, 17.8)
+script = ExtResource("spawn")
+thing = "base:plank"
+
+[node name="Thing10" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.3, 0)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.77, 0.55, 0.14, 1)

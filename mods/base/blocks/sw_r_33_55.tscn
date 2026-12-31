@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_grain_elevator_painted.glb" id="kit_grain_elevator_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_silo_painted.glb" id="oxgate_silo_painted"]
+
+[node name="sw_r_33_55" type="Node3D"]
+script = ExtResource("block")
+title = "Co-op Corner, the Elevator"
+ground_color = Color(0.62, 0.59, 0.53, 1)
+more = {"street_mix": false, "roads": false, "pavement_ring": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 10.0], "kind": "tree", "count": 5, "area": [-36.0, 26.0, 36.0, 36.0], "gap": 5.0, "seed": 450, "clear": []}]}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_rural.py: do not edit by hand."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Elevator" parent="Buildings" instance=ExtResource("kit_grain_elevator_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 0)
+metadata/pad = "elevator"
+metadata/height = 23.1
+metadata/walk_in = true
+
+[node name="Silo" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, -20)
+metadata/pad = "silo"
+metadata/height = 28.1
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.3, 16)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.55, 0.17, 0.13, 1)
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0.53, -14)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, 0.53, -14)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 0.53, -14)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing5" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.53, -15.6)
+script = ExtResource("spawn")
+thing = "base:crate"

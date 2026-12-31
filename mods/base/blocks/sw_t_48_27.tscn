@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[sub_resource type="StandardMaterial3D" id="m0"]
+albedo_color = Color(0.66, 0.5, 0.31, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="b0"]
+material = SubResource("m0")
+size = Vector3(6, 0.4, 10)
+
+[sub_resource type="BoxShape3D" id="s0"]
+size = Vector3(6, 0.4, 10)
+
+[node name="sw_t_48_27" type="Node3D"]
+script = ExtResource("block")
+title = "Unfinished Park, the Runoff"
+ground_color = Color(0.373, 0.431, 0.282, 1)
+level = true
+more = {"street_mix": false, "roads": false, "pavement_ring": false}
+metadata/_about = "Outer south-west (docs/towns/sw_spec.md). Written by tools/make_sw_site2.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Runoff" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, 0)
+script = ExtResource("paint")
+size = Vector2(59, 18)
+color = Color(0.47, 0.42, 0.3, 1)
+
+[node name="Kicker_deck" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0.2588, 0.9659, 0, 0.9659, -0.2588, -1, 0, 0, -8, 1.1009, 22)
+metadata/pad = "kicker"
+
+[node name="Mesh" type="MeshInstance3D" parent="Kicker_deck"]
+mesh = SubResource("b0")
+
+[node name="Shape" type="CollisionShape3D" parent="Kicker_deck"]
+shape = SubResource("s0")
+
+[node name="Things" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.53, -3)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing2" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.53, -1.7)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing3" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.53, -0.4)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing4" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.53, 0.9)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing5" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.3, 0.53, -2.4)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing6" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.3, 0.53, -1.1)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing7" type="Node3D" parent="Things"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.3, 0.53, 0.2)
+script = ExtResource("spawn")
+thing = "base:crate"

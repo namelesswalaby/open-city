@@ -1,0 +1,15 @@
+{"size": [1024, 576], "pieces": [
+{"name": "canopy road fascia", "rect": [8, 392, 880, 56], "wrap": false, "metres": [22.0, 0.95]},
+{"name": "canopy rear fascia", "rect": [8, 464, 528, 44], "wrap": false, "metres": [22.0, 0.95]},
+{"name": "canopy end fascia", "rect": [552, 464, 440, 56], "wrap": false, "metres": [11.0, 0.95]},
+{"name": "canopy soffit", "rect": [8, 8, 512, 256], "wrap": false, "metres": [21.8, 10.8]},
+{"name": "canopy roof", "rect": [536, 248, 256, 128], "wrap": false, "metres": [21.8, 10.8]},
+{"name": "canopy column", "rect": [680, 8, 48, 208], "wrap": false, "metres": [0.45, 5.2]},
+{"name": "island top", "rect": [8, 280, 224, 56], "wrap": false, "metres": [7.0, 1.5]},
+{"name": "island kerb", "rect": [120, 528, 224, 24], "wrap": false, "metres": [7.0, 0.24]},
+{"name": "island bollard", "rect": [904, 8, 48, 48], "wrap": false, "metres": [0.8, 0.5]},
+{"name": "fuel pump face", "rect": [536, 8, 128, 224], "wrap": false, "metres": [1.0, 1.75]},
+{"name": "fuel pump side", "rect": [744, 8, 76, 224], "wrap": false, "metres": [0.6, 1.75]},
+{"name": "pump valance", "rect": [8, 528, 96, 32], "wrap": false, "metres": [1.05, 0.2]},
+{"name": "nozzle hose", "rect": [360, 528, 32, 32], "wrap": false, "metres": [0.4, 0.4]}
+]}
