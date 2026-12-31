@@ -1,0 +1,35 @@
+{
+  "bytes": 8412,
+  "triangles_drawn": 40,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 80,
+  "images": [
+    {
+      "size": [
+        64,
+        64
+      ],
+      "png_bytes": 3391,
+      "video_memory_rgba8_kb": 21,
+      "video_memory_bc1_kb": 3
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_checkpoint_sandbags_far",
+  "file": "mods/base/models/west_ox_checkpoint_sandbags_far.glb",
+  "blender": "5.3.0",
+  "notes": "Four courses of staggered canvas bags."
+}

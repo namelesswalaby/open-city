@@ -379,6 +379,23 @@ its own file (or, for a switch, from its line in `core/main.gd`): read the file 
 `tools/check_contributing.py` fails while a tool in `tools/` or a check in `tools/sweep.json` is named
 nowhere in this document, so a new one gets its line here, or a better place above (item 405).
 
+- `tools/check_west_ox_homes.gd`, `tools/check_west_ox_homes.tscn`: checks the West Ox duplex, single-wide trailer and dead laundromat models (art, not in the game yet).
+- `tools/check_west_ox_farm.gd`, `tools/check_west_ox_farm.tscn`: checks the West Ox farmhouse, pole barn and outbuilding models (art, not in the game yet).
+- `tools/check_west_ox_street.gd`, `tools/check_west_ox_street.tscn`: checks the West Ox utility poles, streetlight and shop sign models (art, not in the game yet).
+- `tools/check_west_ox_bridge.gd`, `tools/check_west_ox_bridge.tscn`: checks the west_ox bridge models (art, not in the game yet).
+- `tools/check_west_ox_strip.gd`, `tools/check_west_ox_strip.tscn`: checks the west_ox strip models (art, not in the game yet).
+- `tools/check_oxgate_rail_yard.gd`, `tools/check_oxgate_rail_yard.tscn`: checks the oxgate rail_yard models (art, not in the game yet).
+- `tools/check_oxgate_cemetery_grounds.gd`, `tools/check_oxgate_cemetery_grounds.tscn`: checks the oxgate cemetery_grounds models (art, not in the game yet).
+- `tools/check_oxgate_park_dressing.gd`, `tools/check_oxgate_park_dressing.tscn`: checks the oxgate park_dressing models (art, not in the game yet).
+- `tools/check_oxgate_signboards.gd`, `tools/check_oxgate_signboards.tscn`: checks the oxgate signboards models (art, not in the game yet).
+- `tools/check_west_ox_shops.gd`, `tools/check_west_ox_shops.tscn`: checks the west_ox shops models (art, not in the game yet).
+- `tools/check_west_ox_fob_halls.gd`, `tools/check_west_ox_fob_halls.tscn`: checks the west_ox fob_halls models (art, not in the game yet).
+- `tools/check_west_ox_wall.gd`, `tools/check_west_ox_wall.tscn`: checks the west_ox wall models (art, not in the game yet).
+- `tools/check_west_ox_checkpoint.gd`, `tools/check_west_ox_checkpoint.tscn`: checks the west_ox checkpoint models (art, not in the game yet).
+- `tools/check_west_ox_levee.gd`, `tools/check_west_ox_levee.tscn`: checks the west_ox levee models (art, not in the game yet).
+- `tools/check_west_ox_swamp.gd`, `tools/check_west_ox_swamp.tscn`: checks the west_ox swamp models (art, not in the game yet).
+- `tools/check_oxgate_freight_yard.gd`, `tools/check_oxgate_freight_yard.tscn`: checks the oxgate freight_yard models (art, not in the game yet).
+
 The game's checks, each started by a switch (`godot --headless --path . -- --host <switch>`; the sweep's name for it after it):
 
 - `--aboardleave` (`aboardleave`; `tools/aboard_leave.gd`): A teleport or a respawn leaves nobody aboard a train (item 463; both copies run it).

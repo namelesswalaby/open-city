@@ -1,0 +1,35 @@
+{
+  "bytes": 276216,
+  "triangles_drawn": 688,
+  "surfaces_drawn": 2,
+  "triangles_solid": 720,
+  "vertices_drawn": 1376,
+  "images": [
+    {
+      "size": [
+        1024,
+        1152
+      ],
+      "png_bytes": 175003,
+      "video_memory_rgba8_kb": 6144,
+      "video_memory_bc1_kb": 768
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_fob_halls_command",
+  "file": "mods/base/models/west_ox_fob_halls_command.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop command, 12 x 11 West Ox v4 pixels at 2.93 m. Front +Z."
+}

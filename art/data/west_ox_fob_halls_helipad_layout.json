@@ -1,0 +1,4 @@
+{"size": [1024, 768], "pieces": [
+{"name": "steel", "rect": [744, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "landing", "rect": [8, 8, 720, 720], "wrap": false, "metres": [72, 72]}
+]}

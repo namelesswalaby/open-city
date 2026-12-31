@@ -1,0 +1,44 @@
+{
+  "bytes": 11776,
+  "triangles_drawn": 28,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 56,
+  "images": [
+    {
+      "size": [
+        128,
+        64
+      ],
+      "png_bytes": 1850,
+      "video_memory_rgba8_kb": 43,
+      "video_memory_bc1_kb": 5
+    },
+    {
+      "size": [
+        128,
+        64
+      ],
+      "png_bytes": 5752,
+      "video_memory_rgba8_kb": 43,
+      "video_memory_bc1_kb": 5
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_street_sign_far",
+  "file": "mods/base/models/west_ox_street_sign_far.glb",
+  "blender": "5.3.0",
+  "notes": "NAM-101. python3 art/build.py west_ox_street\n\nStand B 24 m east of A at the same grade. Rotate the pair together.\nThe lamp reaches east. The freestanding sign reads from north and south.\n"
+}

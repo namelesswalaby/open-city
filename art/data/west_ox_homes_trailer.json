@@ -1,0 +1,35 @@
+{
+  "bytes": 157568,
+  "triangles_drawn": 766,
+  "surfaces_drawn": 2,
+  "triangles_solid": 432,
+  "vertices_drawn": 1532,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 65257,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_homes_trailer",
+  "file": "mods/base/models/west_ox_homes_trailer.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox trailer, street +Z. Floor 0.45 m. Openings 1.20 x 2.18 m at x=[-2]."
+}

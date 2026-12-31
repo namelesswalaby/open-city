@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_park_dressing_lamp_far": {
+      "lit": {
+        "image": [256, 256],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [16, 28, 100, 116]
+        ]
+      }
+    }
+  }
+}

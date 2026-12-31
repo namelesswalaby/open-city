@@ -1,0 +1,35 @@
+{
+  "bytes": 33392,
+  "triangles_drawn": 70,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 140,
+  "images": [
+    {
+      "size": [
+        256,
+        352
+      ],
+      "png_bytes": 25779,
+      "video_memory_rgba8_kb": 469,
+      "video_memory_bc1_kb": 59
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_fob_halls_motor_pool_far",
+  "file": "mods/base/models/west_ox_fob_halls_motor_pool_far.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop motor_pool, 46 x 16 West Ox v4 pixels at 2.93 m. Front +Z."
+}

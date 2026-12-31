@@ -1,0 +1,19 @@
+{"size": [1024, 512], "pieces": [
+{"name": "trim", "rect": [960, 8, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "iron", "rect": [960, 56, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "rust", "rect": [960, 104, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "teal", "rect": [960, 152, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "ply", "rect": [928, 200, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "tin", "rect": [976, 200, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "fabric", "rect": [928, 248, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "porcelain", "rect": [976, 248, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "olive", "rect": [560, 272, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "street", "rect": [216, 144, 616, 110], "wrap": false, "metres": [14, 2.49]},
+{"name": "yard", "rect": [216, 272, 322, 57], "wrap": false, "metres": [14, 2.49]},
+{"name": "end", "rect": [848, 120, 92, 57], "wrap": false, "metres": [4, 2.49]},
+{"name": "patches", "rect": [216, 8, 240, 120], "wrap": false, "metres": [10, 5]},
+{"name": "wainscot", "rect": [8, 184, 192, 93], "wrap": false, "metres": [6, 2.9]},
+{"name": "lino", "rect": [8, 8, 192, 160], "wrap": false, "metres": [6, 5]},
+{"name": "quilt", "rect": [848, 8, 96, 96], "wrap": false, "metres": [2, 2]},
+{"name": "stove", "rect": [848, 200, 64, 56], "wrap": false, "metres": [0.8, 0.7]}
+]}

@@ -1,0 +1,6 @@
+{"size": [256, 256], "pieces": [
+{"name": "iron", "rect": [8, 104, 64, 64], "wrap": false, "metres": [1, 1]},
+{"name": "brass", "rect": [88, 152, 48, 32], "wrap": false, "metres": [1, 1]},
+{"name": "chute", "rect": [8, 8, 176, 80], "wrap": false, "metres": [1, 1]},
+{"name": "rail", "rect": [88, 104, 128, 32], "wrap": false, "metres": [1, 1]}
+]}

@@ -1,0 +1,5 @@
+{"size": [256, 256], "pieces": [
+{"name": "steel", "rect": [8, 64, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "oxide", "rect": [56, 64, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "stop beam", "rect": [8, 8, 224, 40], "wrap": false, "metres": [2.6, 0.42]}
+]}

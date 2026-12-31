@@ -1,0 +1,18 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "trim", "rect": [776, 488, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "steel", "rect": [832, 488, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "dark", "rect": [888, 488, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "gold", "rect": [944, 488, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "lamp", "rect": [776, 544, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "seat", "rect": [832, 544, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "wood", "rect": [888, 544, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "ivory", "rect": [944, 544, 40, 40], "wrap": false, "metres": [1, 1]},
+{"name": "board", "rect": [8, 488, 749, 86], "wrap": false, "metres": [9.6, 1.1]},
+{"name": "roof", "rect": [608, 8, 200, 160], "wrap": false, "metres": [10, 8]},
+{"name": "wall", "rect": [608, 184, 400, 144], "wrap": false, "metres": [10, 3.6]},
+{"name": "display", "rect": [376, 344, 284, 124], "wrap": false, "metres": [3.55, 1.55]},
+{"name": "floor", "rect": [8, 8, 280, 224], "wrap": false, "metres": [10, 8]},
+{"name": "lining", "rect": [680, 344, 288, 126], "wrap": false, "metres": [8, 3.5]},
+{"name": "stock", "rect": [304, 8, 288, 192], "wrap": false, "metres": [3, 2]},
+{"name": "notice", "rect": [8, 248, 346, 144], "wrap": false, "metres": [3.6, 1.5]}
+]}

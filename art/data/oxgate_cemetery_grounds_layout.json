@@ -1,0 +1,10 @@
+{"size": [512, 256], "pieces": [
+{"name": "stone", "rect": [8, 8, 112, 112], "wrap": false, "metres": [1, 1]},
+{"name": "courses", "rect": [136, 8, 112, 112], "wrap": false, "metres": [1, 1]},
+{"name": "iron", "rect": [264, 8, 112, 112], "wrap": false, "metres": [1, 1]},
+{"name": "bronze", "rect": [392, 8, 112, 112], "wrap": false, "metres": [1, 1]},
+{"name": "oak", "rect": [8, 136, 112, 112], "wrap": false, "metres": [1, 1]},
+{"name": "dawn", "rect": [136, 136, 112, 112], "wrap": false, "metres": [1, 1]},
+{"name": "flower", "rect": [264, 136, 112, 112], "wrap": false, "metres": [1, 1]},
+{"name": "star", "rect": [392, 136, 112, 112], "wrap": false, "metres": [1, 1]}
+]}

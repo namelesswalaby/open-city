@@ -1,0 +1,6 @@
+{"size": [256, 256], "pieces": [
+{"name": "galvanised", "rect": [216, 8, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "backplate", "rect": [216, 56, 32, 32], "wrap": false, "metres": [1, 1]},
+{"name": "number", "rect": [120, 8, 80, 40], "wrap": false, "metres": [0.5, 0.25]},
+{"name": "aspect", "rect": [8, 8, 96, 184], "wrap": false, "metres": [0.72, 1.38]}
+]}

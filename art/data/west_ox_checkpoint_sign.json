@@ -1,0 +1,35 @@
+{
+  "bytes": 63880,
+  "triangles_drawn": 32,
+  "surfaces_drawn": 1,
+  "triangles_solid": 36,
+  "vertices_drawn": 64,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 56999,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_checkpoint_sign",
+  "file": "mods/base/models/west_ox_checkpoint_sign.glb",
+  "blender": "5.3.0",
+  "notes": "Stop and have ID ready. Face toward +Z."
+}

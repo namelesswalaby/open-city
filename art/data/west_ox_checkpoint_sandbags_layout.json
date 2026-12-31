@@ -1,0 +1,11 @@
+{"size": [256, 256], "pieces": [
+{"name": "dark", "rect": [160, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "steel", "rect": [160, 56, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "olive", "rect": [160, 104, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "gold", "rect": [160, 152, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "white", "rect": [8, 176, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "stone", "rect": [72, 176, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "canvas", "rect": [8, 8, 136, 38], "wrap": false, "metres": [0.85, 0.24]},
+{"name": "canvas 2", "rect": [8, 64, 136, 38], "wrap": false, "metres": [0.85, 0.24]},
+{"name": "canvas 3", "rect": [8, 120, 136, 38], "wrap": false, "metres": [0.85, 0.24]}
+]}

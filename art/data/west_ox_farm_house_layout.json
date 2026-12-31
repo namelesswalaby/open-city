@@ -1,0 +1,18 @@
+{"size": [1024, 768], "pieces": [
+{"name": "plain trim", "rect": [1000, 8, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain dark", "rect": [1000, 40, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain accent", "rect": [1000, 72, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain iron", "rect": [1000, 104, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain clay", "rect": [1000, 136, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain straw", "rect": [1000, 168, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain wood", "rect": [1000, 200, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain linen", "rect": [1000, 232, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "front", "rect": [8, 8, 352, 365], "wrap": false, "metres": [8, 8.3]},
+{"name": "back", "rect": [376, 8, 352, 365], "wrap": false, "metres": [8, 8.3]},
+{"name": "side", "rect": [8, 392, 352, 197], "wrap": false, "metres": [10, 5.6]},
+{"name": "roof", "rect": [376, 392, 328, 161], "wrap": false, "metres": [10.6, 5.212]},
+{"name": "slider", "rect": [744, 8, 88, 160], "wrap": false, "metres": [1.24, 2.26]},
+{"name": "floor", "rect": [744, 296, 144, 180], "wrap": false, "metres": [8, 10]},
+{"name": "lining", "rect": [720, 496, 208, 78], "wrap": false, "metres": [8, 3]},
+{"name": "stack", "rect": [888, 184, 96, 96], "wrap": false, "metres": [1.2, 1.2]}
+]}

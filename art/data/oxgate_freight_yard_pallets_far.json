@@ -1,0 +1,35 @@
+{
+  "bytes": 10080,
+  "triangles_drawn": 60,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 120,
+  "images": [
+    {
+      "size": [
+        64,
+        64
+      ],
+      "png_bytes": 3363,
+      "video_memory_rgba8_kb": 21,
+      "video_memory_bc1_kb": 3
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_freight_yard_pallets_far",
+  "file": "mods/base/models/oxgate_freight_yard_pallets_far.glb",
+  "blender": "5.3.0",
+  "notes": "Oxbend Freight, Depot Street. pallets"
+}

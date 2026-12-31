@@ -1,0 +1,44 @@
+{
+  "bytes": 46972,
+  "triangles_drawn": 2,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 4,
+  "images": [
+    {
+      "size": [
+        512,
+        128
+      ],
+      "png_bytes": 25318,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        512,
+        128
+      ],
+      "png_bytes": 19679,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_signboards_motors_wall_far",
+  "file": "mods/base/models/oxgate_signboards_motors_wall_far.glb",
+  "blender": "5.3.0",
+  "notes": "OXGATE MOTORS. Back centre on panel at (0, 6.08, 10.277), +Z outward before rotation."
+}

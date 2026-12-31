@@ -1,0 +1,44 @@
+{
+  "bytes": 54508,
+  "triangles_drawn": 2,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 4,
+  "images": [
+    {
+      "size": [
+        512,
+        128
+      ],
+      "png_bytes": 30248,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        512,
+        128
+      ],
+      "png_bytes": 22282,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_signboards_oxgate_furniture_wall_far",
+  "file": "mods/base/models/oxgate_signboards_oxgate_furniture_wall_far.glb",
+  "blender": "5.3.0",
+  "notes": "OXGATE FURNITURE. Back centre on panel at (0, 5.45, 10.11), +Z outward before rotation."
+}

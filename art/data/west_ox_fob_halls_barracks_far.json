@@ -1,0 +1,35 @@
+{
+  "bytes": 29804,
+  "triangles_drawn": 50,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 100,
+  "images": [
+    {
+      "size": [
+        256,
+        272
+      ],
+      "png_bytes": 23922,
+      "video_memory_rgba8_kb": 363,
+      "video_memory_bc1_kb": 45
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_fob_halls_barracks_far",
+  "file": "mods/base/models/west_ox_fob_halls_barracks_far.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop barracks, 24 x 9 West Ox v4 pixels at 2.93 m. Front +Z."
+}

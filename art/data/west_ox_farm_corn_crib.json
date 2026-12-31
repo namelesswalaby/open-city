@@ -1,0 +1,35 @@
+{
+  "bytes": 160412,
+  "triangles_drawn": 170,
+  "surfaces_drawn": 2,
+  "triangles_solid": 170,
+  "vertices_drawn": 340,
+  "images": [
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "png_bytes": 133481,
+      "video_memory_rgba8_kb": 4096,
+      "video_memory_bc1_kb": 512
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_farm_corn_crib",
+  "file": "mods/base/models/west_ox_farm_corn_crib.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox. Ground floor open to +Z. 94 exterior triangles."
+}

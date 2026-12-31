@@ -1,0 +1,49 @@
+{
+  "bytes": 142132,
+  "triangles_drawn": 96,
+  "surfaces_drawn": 1,
+  "triangles_solid": 60,
+  "vertices_drawn": 192,
+  "images": [
+    {
+      "size": [
+        1024,
+        256
+      ],
+      "png_bytes": 68872,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    },
+    {
+      "size": [
+        1024,
+        256
+      ],
+      "png_bytes": 59185,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "solid": [
+      0.125,
+      0.162,
+      0.184
+    ]
+  },
+  "model": "oxgate_signboards_oxgate_furniture_post",
+  "file": "mods/base/models/oxgate_signboards_oxgate_furniture_post.glb",
+  "blender": "5.3.0",
+  "notes": "OXGATE FURNITURE. Two faces +/-Z, origin on grade."
+}

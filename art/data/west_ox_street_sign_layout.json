@@ -1,0 +1,5 @@
+{"size": [512, 256], "pieces": [
+{"name": "steel", "rect": [8, 208, 32, 40], "wrap": false, "metres": [0.4, 0.6]},
+{"name": "strap", "rect": [56, 208, 24, 24], "wrap": false, "metres": [0.25, 0.25]},
+{"name": "Mud Bend", "rect": [8, 8, 496, 184], "wrap": false, "metres": [3.2, 1.24]}
+]}

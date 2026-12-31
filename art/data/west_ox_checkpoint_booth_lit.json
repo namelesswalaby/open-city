@@ -1,0 +1,23 @@
+{
+  "models": {
+    "west_ox_checkpoint_booth": {
+      "lit": {
+        "image": [
+          512,
+          384
+        ],
+        "share": 1.0,
+        "lamp": "#e5f4ff",
+        "power": 1.4,
+        "windows": [
+          [
+            192,
+            344,
+            312,
+            358
+          ]
+        ]
+      }
+    }
+  }
+}

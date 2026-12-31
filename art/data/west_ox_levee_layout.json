@@ -1,0 +1,9 @@
+{"size": [512, 512], "pieces": [
+{"name": "overlook", "rect": [8, 224, 288, 192], "wrap": false, "metres": [4.8, 3.2]},
+{"name": "oak", "rect": [312, 232, 176, 36], "wrap": false, "metres": [1.8, 0.36]},
+{"name": "edge", "rect": [312, 400, 176, 36], "wrap": false, "metres": [1.8, 0.36]},
+{"name": "steel", "rect": [312, 288, 176, 36], "wrap": false, "metres": [1.8, 0.36]},
+{"name": "tread", "rect": [312, 344, 176, 36], "wrap": false, "metres": [1.8, 0.36]},
+{"name": "blazed upright", "rect": [416, 8, 32, 208], "wrap": false, "metres": [0.16, 1.04]},
+{"name": "trail marker", "rect": [8, 8, 392, 196], "wrap": false, "metres": [1.4, 0.7]}
+]}

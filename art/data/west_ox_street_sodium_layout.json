@@ -1,0 +1,6 @@
+{"size": [128, 512], "pieces": [
+{"name": "steel", "rect": [64, 8, 32, 40], "wrap": false, "metres": [0.4, 0.6]},
+{"name": "strap", "rect": [64, 104, 24, 24], "wrap": false, "metres": [0.25, 0.25]},
+{"name": "galvanized", "rect": [8, 8, 40, 464], "wrap": false, "metres": [0.66, 7.65]},
+{"name": "prismatic glass", "rect": [64, 64, 48, 24], "wrap": false, "metres": [0.68, 0.34]}
+]}

@@ -1,0 +1,44 @@
+{
+  "bytes": 8940,
+  "triangles_drawn": 48,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 96,
+  "images": [
+    {
+      "size": [
+        64,
+        64
+      ],
+      "png_bytes": 112,
+      "video_memory_rgba8_kb": 21,
+      "video_memory_bc1_kb": 3
+    },
+    {
+      "size": [
+        64,
+        64
+      ],
+      "png_bytes": 2785,
+      "video_memory_rgba8_kb": 21,
+      "video_memory_bc1_kb": 3
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_freight_yard_lamp_far",
+  "file": "mods/base/models/oxgate_freight_yard_lamp_far.glb",
+  "blender": "5.3.0",
+  "notes": "Oxbend Freight, Depot Street. lamp"
+}

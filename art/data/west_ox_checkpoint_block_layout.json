@@ -1,0 +1,9 @@
+{"size": [512, 192], "pieces": [
+{"name": "dark", "rect": [384, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "steel", "rect": [448, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "olive", "rect": [384, 56, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "gold", "rect": [448, 56, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "white", "rect": [8, 104, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "stone", "rect": [72, 104, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "worn chevrons", "rect": [8, 8, 354, 79], "wrap": false, "metres": [2.6, 0.58]}
+]}

@@ -1,0 +1,12 @@
+{"size": [1024, 448], "pieces": [
+{"name": "dark", "rect": [192, 384, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "steel", "rect": [256, 384, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "olive", "rect": [320, 384, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "gold", "rect": [384, 384, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "white", "rect": [448, 384, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "stone", "rect": [512, 384, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "bridge fascia", "rect": [8, 304, 992, 58], "wrap": false, "metres": [16, 0.94]},
+{"name": "standing seams", "rect": [56, 8, 448, 168], "wrap": false, "metres": [16, 6]},
+{"name": "impact sleeve", "rect": [8, 8, 25, 273], "wrap": false, "metres": [0.44, 4.8]},
+{"name": "inspection LED", "rect": [8, 384, 167, 28], "wrap": false, "metres": [1.44, 0.24]}
+]}

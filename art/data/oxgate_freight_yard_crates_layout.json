@@ -1,0 +1,7 @@
+{"size": [512, 512], "pieces": [
+{"name": "lid", "rect": [8, 8, 160, 128], "wrap": false, "metres": [1, 0.8]},
+{"name": "rail", "rect": [8, 296, 160, 22], "wrap": false, "metres": [1, 0.14]},
+{"name": "case", "rect": [184, 8, 160, 128], "wrap": false, "metres": [1, 0.8]},
+{"name": "case 2", "rect": [8, 152, 160, 128], "wrap": false, "metres": [1, 0.8]},
+{"name": "case 3", "rect": [184, 152, 160, 128], "wrap": false, "metres": [1, 0.8]}
+]}

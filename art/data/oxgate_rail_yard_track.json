@@ -1,0 +1,35 @@
+{
+  "bytes": 48336,
+  "triangles_drawn": 176,
+  "surfaces_drawn": 1,
+  "triangles_solid": 36,
+  "vertices_drawn": 352,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 27270,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_rail_yard_track",
+  "file": "mods/base/models/oxgate_rail_yard_track.glb",
+  "blender": "5.3.0",
+  "notes": "NAM-105. python art/build.py oxgate_rail_yard\n\nGround origins, 9 m centres along Z. Overlay the buffer on track, approach\nfrom +Z. Set platform and dock origins 4 m to the right of track centre\n(working edge at x=-2 locally). Signal faces +Z. No map placement here.\n"
+}

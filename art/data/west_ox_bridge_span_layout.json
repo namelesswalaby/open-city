@@ -1,0 +1,7 @@
+{"size": [1024, 512], "pieces": [
+{"name": "blacktop", "rect": [8, 8, 576, 320], "wrap": false, "metres": [25, 14]},
+{"name": "walk", "rect": [8, 344, 768, 64], "wrap": false, "metres": [25, 2]},
+{"name": "riveted web", "rect": [8, 424, 768, 40], "wrap": false, "metres": [25, 1.25]},
+{"name": "precast", "rect": [600, 8, 360, 48], "wrap": false, "metres": [5, 0.68]},
+{"name": "rail", "rect": [8, 480, 352, 24], "wrap": false, "metres": [5, 0.22]}
+]}

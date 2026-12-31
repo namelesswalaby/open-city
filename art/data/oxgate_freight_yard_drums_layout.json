@@ -1,0 +1,5 @@
+{"size": [512, 256], "pieces": [
+{"name": "bung", "rect": [8, 128, 96, 96], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "oiled steel", "rect": [8, 8, 206, 101], "wrap": false, "metres": [1.84, 0.9]},
+{"name": "oiled steel 2", "rect": [232, 8, 206, 101], "wrap": false, "metres": [1.84, 0.9]}
+]}

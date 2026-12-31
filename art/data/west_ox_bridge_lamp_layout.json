@@ -1,0 +1,5 @@
+{"size": [128, 256], "pieces": [
+{"name": "pole", "rect": [8, 8, 24, 224], "wrap": false, "metres": [0.5, 6]},
+{"name": "collar", "rect": [48, 120, 64, 72], "wrap": false, "metres": [0.48, 0.55]},
+{"name": "lens", "rect": [48, 8, 48, 96], "wrap": false, "metres": [0.42, 0.86]}
+]}

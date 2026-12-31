@@ -1,0 +1,14 @@
+{"size": [512, 384], "pieces": [
+{"name": "dark", "rect": [128, 272, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "steel", "rect": [192, 272, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "olive", "rect": [128, 320, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "gold", "rect": [128, 224, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "white", "rect": [192, 224, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "stone", "rect": [328, 344, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "pressed siding", "rect": [8, 8, 312, 104], "wrap": false, "metres": [3, 1]},
+{"name": "booth door panel", "rect": [8, 128, 99, 204], "wrap": false, "metres": [0.62, 1.28]},
+{"name": "watch changes", "rect": [272, 176, 220, 145], "wrap": false, "metres": [1, 0.66]},
+{"name": "lane status", "rect": [128, 128, 128, 75], "wrap": false, "metres": [0.58, 0.34]},
+{"name": "seamed roof", "rect": [336, 8, 147, 147], "wrap": false, "metres": [3.5, 3.5]},
+{"name": "desk strip", "rect": [192, 344, 120, 14], "wrap": false, "metres": [1, 0.12]}
+]}

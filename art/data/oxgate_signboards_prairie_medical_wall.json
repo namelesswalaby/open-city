@@ -1,0 +1,49 @@
+{
+  "bytes": 115836,
+  "triangles_drawn": 10,
+  "surfaces_drawn": 1,
+  "triangles_solid": 12,
+  "vertices_drawn": 20,
+  "images": [
+    {
+      "size": [
+        1024,
+        256
+      ],
+      "png_bytes": 62117,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    },
+    {
+      "size": [
+        1024,
+        256
+      ],
+      "png_bytes": 49619,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "solid": [
+      0.125,
+      0.162,
+      0.184
+    ]
+  },
+  "model": "oxgate_signboards_prairie_medical_wall",
+  "file": "mods/base/models/oxgate_signboards_prairie_medical_wall.glb",
+  "blender": "5.3.0",
+  "notes": "PRAIRIE MEDICAL. Back centre on panel at (0, 4.92, 6.69), +Z outward before rotation."
+}

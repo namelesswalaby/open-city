@@ -1,0 +1,35 @@
+{
+  "bytes": 70104,
+  "triangles_drawn": 180,
+  "surfaces_drawn": 1,
+  "triangles_solid": 36,
+  "vertices_drawn": 360,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 50477,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_freight_yard_crates",
+  "file": "mods/base/models/oxgate_freight_yard_crates.glb",
+  "blender": "5.3.0",
+  "notes": "Oxbend Freight, Depot Street. crates"
+}

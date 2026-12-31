@@ -1,0 +1,5 @@
+{"size": [256, 256], "pieces": [
+{"name": "deck", "rect": [8, 8, 192, 160], "wrap": false, "metres": [1.2, 1]},
+{"name": "stringers", "rect": [8, 184, 192, 22], "wrap": false, "metres": [1.2, 0.14]},
+{"name": "fork pockets", "rect": [8, 224, 115, 15], "wrap": false, "metres": [1.2, 0.16]}
+]}
