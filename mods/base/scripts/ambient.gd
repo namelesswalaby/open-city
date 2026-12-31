@@ -2830,6 +2830,7 @@ func _flank_person(v: Node3D) -> Node:
 const WALKER_CELL := 24.0
 var _walkers_grid := {}
 var _walkers_built := false
+var fault_lying := false          # --lyingroad-break=unseen (tools/lying_road.gd): people lying down are not seen, as before NAM-91
 var fault_walkers := false        # --longdrive-fault=walkers (tools/longdrive.gd): the grid built again for every car, as costly as before item 265
 
 func _build_walkers() -> void:
@@ -2838,7 +2839,10 @@ func _build_walkers() -> void:
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if n.get("dead") == true or n.get("aboard") not in [null, ""]:
 			continue
-		if n.get("knocked") != null and float(n.knocked) > 0.0:
+		# (Somebody lying down, knocked over or put out of a car, counts too: until NAM-91 they were left out, and
+		# five cars of eight drove over them at 8 to 10 m/s. They cannot step aside, so a car waits STUCK_AFTER
+		# seconds for them to get up and then goes round.)
+		if fault_lying and n.get("knocked") != null and float(n.knocked) > 0.0:
 			continue
 		var p: Vector3 = n.global_position
 		var k := Vector2i(floori(p.x / WALKER_CELL), floori(p.z / WALKER_CELL))

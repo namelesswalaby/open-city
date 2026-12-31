@@ -1347,6 +1347,7 @@ func put_out_driver(by: int = 0) -> Node:
 	if person == null:
 		return null
 	if person.has_method("thrown"):
+		person.spared_by = self              # (this car rolling on is not a car driving over them)
 		person.thrown(global_position, away * 2.4 + Vector3.UP * 1.2 + linear_velocity * Vector3(1, 0, 1) * 0.5)
 	Hooks.emit("driver_put_out", {"vehicle": self, "driver": person, "by": by})
 	return person
