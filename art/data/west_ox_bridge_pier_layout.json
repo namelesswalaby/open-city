@@ -1,0 +1,4 @@
+{"size": [256, 512], "pieces": [
+{"name": "flood marks", "rect": [8, 8, 72, 472], "wrap": false, "metres": [4.4, 29.6]},
+{"name": "cap", "rect": [96, 8, 144, 32], "wrap": false, "metres": [8, 1.8]}
+]}

@@ -1,0 +1,35 @@
+{
+  "bytes": 55148,
+  "triangles_drawn": 80,
+  "surfaces_drawn": 1,
+  "triangles_solid": 80,
+  "vertices_drawn": 160,
+  "images": [
+    {
+      "size": [
+        256,
+        512
+      ],
+      "png_bytes": 38868,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_bridge_pier",
+  "file": "mods/base/models/west_ox_bridge_pier.glb",
+  "blender": "5.3.0",
+  "notes": "NAM-103. python3 art/build.py west_ox_bridge\n\nGodot metres. Tile 16 spans along X between -8450 and -8050 at y=29.2,\nz=7950. Seat piers at joins, origins on the road. Ramp centre origin is\nat HIGH road level, high edge at local -12.5, low edge 1.2 down. Turn\n180 degrees for the west bank. Lamp on the south walk at z=8.45, y=.16,\narm facing -Z. Turn for north. No map placement in this maker.\n"
+}
