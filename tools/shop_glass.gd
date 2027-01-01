@@ -30,6 +30,8 @@ var failed := 0
 var dir := ""
 var _there := false
 var _said = null
+var _number := 0              # the host's last shot, and the guest's, by the number the guest gave it
+var _own_number := 0
 var _own: Array = []          # where the guest's own machine showed its last shot ending
 
 
@@ -90,7 +92,9 @@ func _check() -> void:
 	await _picture("3_after")
 	# the wall under it, and the same pane
 	var ends: Array = []
-	Hooks.on("weapon_fired", func(shot: Dictionary) -> void: ends.append_array(shot["ends"]))
+	Hooks.on("weapon_fired", func(shot: Dictionary) -> void:
+		ends.append_array(shot["ends"])
+		_number = int(shot.get("number", 0)))
 	var side: Vector3 = first.global_basis.x.normalized()
 	var wall: Vector3 = mid - Vector3.UP * (first.scale.y * 0.5 + 0.3)
 	main.combat.shoot(PISTOL, wall + n * 5.0, wall, 1, [me.get_rid()])
@@ -117,9 +121,10 @@ func _check() -> void:
 		for how: String in ["whole glass", "the hole"]:
 			ends.clear()
 			_own = []
+			_number = 0
 			_shoot.rpc_id(guest, to, n)
 			await _until(func(): return not ends.is_empty() and not _own.is_empty(), 10.0)
-			_say(_on_thing(ends, to, n) and _on_thing(_own, to, n), "G10 the guest aims through %s at a thing 5 m inside: the host's shot ended %s m behind the glass, its own %s m" % [how, _behind(ends, to, n), _behind(_own, to, n)])
+			_say(_number != 0 and _number == _own_number and _on_thing(ends, to, n) and _on_thing(_own, to, n), "G10 (the same shot on both) the guest aims through %s at a thing 5 m inside: the host's shot ended %s m behind the glass, its own %s m" % [how, _behind(ends, to, n), _behind(_own, to, n)])
 			await _wait(1.0)
 		broken += 1
 		seen = await _both()
@@ -222,12 +227,14 @@ func _end() -> void:
 @rpc("authority", "call_remote", "reliable")
 func _shoot(mid: Vector3, n: Vector3) -> void:
 	_thing(mid - n * 5.0, n)
+	main.combat.last_own_shot = {}
 	await _aimed(mid, n)
-	_shown.rpc_id(1, main.combat.last_own_shot.get("ends", PackedVector3Array()))
+	_shown.rpc_id(1, main.combat.last_own_shot.get("ends", PackedVector3Array()), int(main.combat.last_own_shot.get("number", 0)))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _shown(ends: PackedVector3Array) -> void:
+func _shown(ends: PackedVector3Array, number: int) -> void:
+	_own_number = number
 	_own = Array(ends)
 
 
