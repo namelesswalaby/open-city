@@ -326,7 +326,8 @@ func carry(rig, phase: float, root: Vector3, level: float, by: float) -> Vector3
 ## How high the recorded steps let the hips ride at `phase`, for a leg of length 1: as high as the shorter of the two legs reaches, its knee
 ## bent no more than `knee` says (a share of the whole leg), smoothed to one rise and fall a step. Worked out once for a walk.
 func ride(phase: float, step_by_leg: float, knee: float) -> float:
-	if not _gait.has("ride"):
+	var key := Vector2(step_by_leg, knee)
+	if not _gait.has("ride") or _gait.ride_key != key:
 		var of := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
 		for n in PHASES:
 			var high := 9.0
@@ -338,6 +339,7 @@ func ride(phase: float, step_by_leg: float, knee: float) -> float:
 			var turn := 2.0 * TAU * n / PHASES
 			for k in 5:
 				of[k] += high * [0.5, cos(turn), sin(turn), cos(2.0 * turn), sin(2.0 * turn)][k] * 2.0 / PHASES
+		_gait.ride_key = key
 		_gait.ride = of
 	var c: PackedFloat32Array = _gait.ride
 	var a := 2.0 * TAU * phase

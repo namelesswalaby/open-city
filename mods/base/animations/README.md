@@ -74,6 +74,27 @@ Everything here follows from what each machine knows already: the shared pose, e
 sees the same people in the same move at the same place in it. Only the easing in and the wait before standing about begin when
 that machine first sees them stand.
 
+## Standing and walking
+
+The figure's `gait` (see `figures/person.json`) describes how people carry their weight.
+`full_step` is the speed in m/s at which a foot takes a full step (default 1). Omit
+the gait for the old sway and even steps. In the street, the same person number picks the
+body, pace and carriage on every machine. The host's private mood can change independently.
+
+- `stand` sets the time between chances to shift weight (`every`, seconds, at least 3),
+  the time a shift `takes` in seconds, the sideways `shift` in meters, the hip `tilt`
+  in radians per meter and the small motion between shifts (`quiet`, a fraction of a shift).
+- `walk` sets the sideways error at landing (`uneven`, meters), the share of the hip rise
+  taken from the recorded steps (`tall`), and the fraction of leg length to reach with the
+  knee bent (`knee`). `fall` is the forward pitch in radians each step. `lean` adds pitch
+  per meter per second squared of acceleration. `arms` gives the two swing multipliers
+  and `vary` the fraction by which they can change each stride.
+- In `carriage`, the `sad` and `angry` shares are fractions of the street population.
+  The rest walk normally. `speed` multiplies walking pace, `arms` multiplies the swing,
+  and `head`, `chest` and `elbow` add angles in radians. With no share the pose is unused.
+  The base pedestrian starts at 1.33 m/s, with a personal multiplier from 0.88 to 1.12.
+  The older designs (14, 24, 25 and 26) take another factor of 0.8.
+
 ## A move's file
 
 `length` in seconds, `loop`, `hips` (where they are, in leg lengths above the ankles' height), and `turns`: for each of the sixteen

@@ -249,6 +249,8 @@ func _put_on(how: Dictionary) -> void:
 		human.own = pick
 		if how.street:
 			human.carried = carriage_for(human.gait_row, pick)
+			if not human.gait_row.is_empty():
+				human.distance = human.step_length * 2.0 * float(number_for(pick, "first step")) / 2147483648.0
 		human.moves.setup(def.get("moves", {}), mod_dir, pick, [human.design.bounds.get("hand_l", AABB()), human.design.bounds.get("hand_r", AABB())],
 			(human.design.bounds.get("fore_l", AABB()) as AABB).size.x)
 		add_child(human)

@@ -538,7 +538,7 @@ func draw(f, delta: float) -> void:
 	distance = fposmod(distance, 2.0 * step_length)
 	push = lerpf(push, clampf((f.speed - was_speed) / maxf(delta, 0.001), -3.0, 3.0), 1.0 - exp(-5.0 * delta))
 	was_speed = f.speed
-	var moving := smoothstep(0.05, 1.0, f.speed)
+	var moving := smoothstep(0.05, float(gait_row.get("full_step", 1.0)), f.speed)
 	pace = f.speed
 	var boundary := cutoff - 0.45 if distant else cutoff
 	var simple: bool = gap > boundary * boundary and rise_from.is_empty() and moving > 0.99 and not acting and f.pose == "" and sitting == 0.0 and not is_instance_valid(f.held)
@@ -729,9 +729,9 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		put("shoe" + SIDES[i], ankle, shoe)
 	var y := 0.8978 + 0.83 * (leg - 1.0) + 0.0022 * breathe * (1.0 - moving) - moving * 0.0543 + 0.0465 * gait * gait + level
 	if by > 0.0:
-		var carried: Vector3 = moves.carry(self, phase, Vector3(lateral, y, 0), level, by)
-		lateral = carried.x
-		y = carried.y
+		var hips: Vector3 = moves.carry(self, phase, Vector3(lateral, y, 0), level, by)
+		lateral = hips.x
+		y = hips.y
 		by *= moves.share(individual)
 		hip = moves.trunk("hips", phase, hip, by)
 	if astray > 0.0:                   # the body goes over the foot it lands on, wherever that is
@@ -778,7 +778,7 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 				var of := lerpf(Gait.luck(own, at + 2 * floori(phase + 0.5 * i), 10), Gait.luck(own, at + 2 * floori(phase + 0.5 * i) + 2, 10), smoothstep(0.0, 1.0, ripe))
 				wide[i] = (float(range_of[1]) if i == more else float(range_of[0])) * (1.0 + float(gait_row.walk.get("vary", 0.0)) * of) * float(carried.get("arms", 1.0))
 		moves.swing(self, phase, by, wide)
-		if carried.has("elbow"):         # (fists half up)
+		if not even and carried.has("elbow"):         # (fists half up)
 			for i in 2:
 				var at: int = Moves.ARM[i]
 				var fore := frames[at + 1].basis * turn(0, -float(carried.elbow))

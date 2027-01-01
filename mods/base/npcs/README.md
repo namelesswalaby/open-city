@@ -43,6 +43,9 @@ draws the same, on every machine. A single number is that number for all of them
 | `height` | m | 1.7 | how tall the body is |
 | `mass` | kg | 10 | how heavy (what a car or a throw does to them) |
 | `speed` | m/s | 1.6 | walking pace |
+| `pace_range` | multipliers | [1, 1] | a person's own share of this range times `speed` |
+| `older_styles` | street design numbers | [] | which designs get the older pace |
+| `older_pace` | multiplier | 1 | further change for those designs |
 | `run_speed` | m/s | 4.5 | running pace (running away, or after you) |
 | `health` | points | 100 | what it takes to kill one |
 | `nerve` | 0 to 1, or a range | 0.5 | how hard to frighten: above |
