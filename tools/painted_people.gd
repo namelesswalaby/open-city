@@ -8,14 +8,16 @@ extends Node3D
 ##   P3  each stands on the floor, as tall as a grown person, with every part a body is hit and cut by
 ##   P4  after the game's own warm-up, putting each one down reads no model and works out no skin there and then
 ##   --painted-people-break=cold (no warm-up), =small (each at eight tenths), =none (the cast is ignored): each must FAIL
-## Pictures, in a window: --painted-shots, and --painted-only=03,16 for some of them; --painted-old puts the design each
+## Pictures, in a window: --painted-shots (and --painted-street before the shop fronts of Main), and --painted-only=03,16 for some of them; --painted-old puts the design each
 ## replaced at their side. They go to .test/painted_people/. Ends PAINTED_PEOPLE: PASS or FAIL (n).
 const Figure := preload("res://core/figure.gd")
 const PaintedRig := preload("res://core/painted_rig.gd")
 const Bodies := preload("res://core/bodies.gd")
 const People := preload("res://core/people.gd")
-const NEAR := 4200
+const NEAR := 8200            # (4,200 until their heads were rounded off for 4K screens; today's 45 are 6,200 on average, 22,300 at most)
 const FAR := 1450
+const Look := preload("res://core/look.gd")
+const MAIN := [["kit_shopfront_narrow", 7.5], ["kit_shopfront_wide", 12.0], ["kit_shopfront_narrow_b", 7.5], ["kit_shopfront_narrow_c", 7.5]]
 const OUT := "res://.test/painted_people/"
 var failed := 0
 var broken := ""
@@ -142,6 +144,39 @@ func shot(name_: String, wait := 3) -> void:
 	print("PAINTED_PEOPLE picture ", name_)
 
 
+## The same people on the pavement before the painted shop fronts of Oxgate's Main (the picture art/ART_DIRECTION.md holds things to).
+func street(people: Array) -> void:
+	var x := -17.25
+	var fronts := []
+	for m in MAIN:
+		var b: Node3D = Mods.model("res://mods/base/models/%s_painted.glb" % m[0]).duplicate()
+		Look.convert(b, {})
+		for solid in b.find_children("solid*", "", true, false):       # (what a player bumps into is not drawn)
+			solid.visible = false
+		b.position = Vector3(x + m[1] * 0.5, 0, -16.9)
+		x += m[1]
+		add_child(b)
+		fronts.append(b)
+	var was := cam.global_transform
+	var fov := cam.fov
+	var spots := []
+	for i in people.size():
+		spots.append(people[i].position)
+		people[i].position = Vector3(people[i].position.x * 1.25 - 2.6, 0, [0.0, -0.9, 0.3, -0.5, 0.2, -0.8][i % 6])
+		people[i].rotation.y = [0.5, -0.6, 0.25, -0.3, 0.7, -0.45][i % 6]
+	cam.fov = 40.0
+	cam.look_at_from_position(Vector3(-2.2, 1.6, 6.6), Vector3(-2.5, 1.25, 0))
+	await shot("street", 12)
+	cam.look_at_from_position(Vector3(-2.0, 1.7, 15.0), Vector3(-2.4, 2.6, 0))
+	await shot("street_wide", 6)
+	for b in fronts:
+		b.queue_free()
+	for i in people.size():
+		people[i].position = spots[i]
+	cam.global_transform = was
+	cam.fov = fov
+
+
 func shots() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var sun := DirectionalLight3D.new()
@@ -188,6 +223,10 @@ func shots() -> void:
 		for f in people:
 			f.rotation.y = turn[1]
 		await shot(turn[0])
+	for f in people:
+		f.rotation.y = PI * 0.5
+	if "--painted-street" in OS.get_cmdline_user_args():
+		await street(people)
 	for f in people:
 		f.rotation.y = PI * 0.5
 	var left := 1.2                       # seconds of walking past, the camera beside them

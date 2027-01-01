@@ -16,6 +16,9 @@ from oc_body import V, BONES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FAR_SHARE = 0.34            # of the near model's triangles
+DRAWN = 512                 # the islands are laid out on an image this wide,
+SCALE = 2                   # and painted this many times as large: a face has to hold close up on a 4K screen
+ROUND = ("face", "hair", "ear", "brim", "bun")      # what the near model draws with four triangles for one, bent to the form: a head is looked at, and seen against the sky
 CUT = (300, 470, 40, 28)    # where the image is flesh: the ends of a severed part
 PARTS = {                   # a part: the bones it carries, the bone it turns with, what it hangs from
     "hips": (["hips"], "hips", None), "torso": (["waist", "chest", "collar_l", "collar_r"], "waist", "hips"),
@@ -161,7 +164,7 @@ def parts_model(b, rest, name, sheet):
     tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(sheet)
     mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    flesh = ((CUT[0] + CUT[2] / 2) / b.W, (CUT[1] + CUT[3] / 2) / b.H)
+    flesh = ((CUT[0] + CUT[2] / 2) / DRAWN, (CUT[1] + CUT[3] / 2) / DRAWN)
     objects, count = {}, 0
     for part, (bones, lead, parent) in PARTS.items():
         tri = [i for i, p in enumerate(belongs) if p == part]
@@ -226,19 +229,60 @@ def parts_model(b, rest, name, sheet):
     return out, count
 
 
+def enlarge(b, k):
+    """The same islands on an image k times as wide."""
+    b.W, b.H, b.U = b.W * k, b.H * k, b.U * k
+    b.islands = {n: tuple(i * k for i in box) for n, box in b.islands.items()}
+
+
+def rounded(b, isles, bend=.75):
+    """A copy whose triangles on these islands are each cut in four, the new points drawn out on to the curve their corners' normals
+    give (Phong tessellation). Nothing outside the islands moves, and no island here shares a point with one that is left alone."""
+    out = ob.Body(b.W, b.H)
+    P, w, T, U = [p for p in b.P], list(b.w), [], []
+    mid = {}
+
+    def half(i, j):
+        key = (min(i, j), max(i, j))
+        if key not in mid:
+            a, c = b.P[i], b.P[j]
+            m = (a + c) / 2
+            on = (m - b.N[i] * ((m - a) @ b.N[i]) + m - b.N[j] * ((m - c) @ b.N[j])) / 2
+            mid[key] = len(P)
+            P.append(m + (on - m) * bend)
+            both = {k: (b.w[i].get(k, 0) + b.w[j].get(k, 0)) / 2 for k in {**b.w[i], **b.w[j]}}
+            w.append(both)
+        return mid[key]
+    for t, u, isle in zip(b.T, b.U, b.isle):
+        if isle not in isles:
+            T.append(t)
+            U.append(u)
+            continue
+        i, j, k = (int(x) for x in t)
+        ij, jk, ki = half(i, j), half(j, k), half(k, i)
+        uij, ujk, uki = (u[0] + u[1]) / 2, (u[1] + u[2]) / 2, (u[2] + u[0]) / 2
+        T += [(i, ij, ki), (ij, j, jk), (ki, jk, k), (ij, jk, ki)]
+        U += [(u[0], uij, uki), (uij, u[1], ujk), (uki, ujk, u[2]), (uij, ujk, uki)]
+    out.P, out.T, out.U, out.w = np.array(P), np.array(T), np.array(U), w
+    out.N = out.normals()
+    return out
+
+
 def finish(b, tw):
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
     name, rest = tw.NAME, tw.R
-    img = tw.paint(b, 3)
-    x, y, w, h = CUT
+    enlarge(b, SCALE)
+    img = tw.paint(b, 2)
+    x, y, w, h = (i * SCALE for i in CUT)
     img[y:y + h, x:x + w] = ob.rgb("#6e1512") * (0.85 + 0.15 * np.random.default_rng(3).random((h, w, 1)))
     sheet = os.path.join(ROOT, "art", "data", name + "_sheet.png")
     ob.write_png(sheet, img)
     hold = tw.far_keep(b.P) if getattr(tw, "far_keep", None) else None
     if getattr(tw, "settle", None):                                    # someone whose legs are shorter than they are modelled
         rest = tw.settle(b)
-    near = split(b.P, b.N, b.T, b.U, b.w)
+    r = rounded(b, ROUND)
+    near = split(r.P, r.N, r.T, r.U, r.w)
     far = far_model(b, FAR_SHARE, hold)
     skin = {"what": "A painted person's smooth skin (art/%s.py): points tied to up to four bones, for core/painted_rig.gd." % name,
             "bones": BONES, "rest": rest.record(), "image_size": [b.W, b.H],

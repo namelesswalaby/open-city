@@ -331,7 +331,8 @@ def sleeve(b, ids):
     b.sheet(grid, u, np.repeat(v[:, None], 11, 1), "sleeve", closed=True)
     q = pts[-1]
     m = q.mean(0)
-    lip = b.add(m + (q - m) * .80 - FO * .02, [{"fore_l": 1.0}] * 10, "cuff")
+    # a cuff turns in under itself; a bare arm runs on into the hand
+    lip = b.add(m + (q - m) * .70 + FO * .016 if BARE else m + (q - m) * .80 - FO * .02, [{"fore_l": 1.0}] * 10, "cuff")
     b.sheet([grid[-1], lip], [u[0], u[0]], [[.965] * 11, [1.0] * 11], "sleeve", closed=True)
 
 
@@ -689,6 +690,7 @@ CLOTH, CLOTH_DARK, THREAD = "#a87642", "#74502c", "#d0a878"
 TEE, DENIM, DENIM_LIGHT, DENIM_DARK, GOLD = "#e6dfcc", "#3f5a86", "#7f9bbf", "#273a5c", "#b98b4c"
 LEATHER, SOLE, WELT, TOE = "#4b2e1f", "#1c1512", "#8a6a4a", "#7a5236"
 SHADE = .60                                                           # the most a sleeve or a hem is darkened
+BARE = False                                                          # whether the arms are bare below a short sleeve
 NAIL = "#e3b7a2"
 NAPE = 0.0                                                            # behind the ears the scalp is hair-coloured down to here
 FACE = dict(blush=1.0, lash=.95, lash_wide=.0011, open=.0060, shut=.0036, brow=[(-.0215, .1368), (-.0120, .1398), (.0010, .1418), (.0125, .1405), (.0215, .1362)],
@@ -1065,7 +1067,7 @@ def paint(b, ss=2):
             c.times(1 + .03 * ob.noise(p, .005, 31))
             c.lay((iv > .58) * (np.abs(((iv - .58) / .42) - .30) < .03) + (iv > .58) * (np.abs(((iv - .58) / .42) - .60) < .025), SKIN_DARK, .30)    # knuckles
             c.lay((iv > .925) * (iu % .2 > .02) * (iu % .2 < .11), NAIL, .8)                                                                    # nails
-            c.lay((iv < .08), SKIN_DARK, .25)
+            c.lay((iv < .08), SKIN_DARK, 0 if BARE else .25)
             c = paint_back(c, iu, iv)
         elif isle == "boot":
             c = paint_boot(ob.Coat(len(s), LEATHER), p, n)
@@ -1076,6 +1078,9 @@ def paint(b, ss=2):
     arm = np.isin(K, [names.index(i) for i in ("top", "sleeve")])
     ao[K == names.index("hair")] = np.minimum(ao[K == names.index("hair")], .55)
     ao[arm] = np.minimum(ao[arm], SHADE)                                 # an armpit opens when she sits or reaches: shade, not a black hole
+    if BARE:                                                             # no cuff for the wrist to go up into
+        wrist = np.isin(K, [names.index(i) for i in ("sleeve", "hand")]) & ((sides(P) - S) @ UP > .30)
+        ao[wrist] = np.minimum(ao[wrist], .22)
     cloth = np.isin(K, [names.index(i) for i in ("top", "sleeve", "leg", "seat", "boot")])
     skin = np.isin(K, [names.index(i) for i in ("face", "hand")])
     k = (1 - np.where(skin, .38, .55) * ao) * (.80 + .20 * (.5 + .5 * N[:, 1])) * 1.06
