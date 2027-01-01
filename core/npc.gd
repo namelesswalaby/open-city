@@ -4015,6 +4015,7 @@ func _stand_y_at(p: Vector3) -> float:
 ## to stand on. INF: no room, they stay down and try again every half second, as long as it takes (they used to get up regardless after
 ## NO_ROOM_MOST tries, 1.70 m tall inside a shelf 0.9 m up: Codex on Iteration 973). The count stays for the checks.
 const NO_ROOM_MOST := 12
+const FAR_TRIES := 3              # tries with no room (half a second apart) before they look further off than 0.75 m
 const NO_ROOM_KG := 20.0          # a loose thing from this weight (a crate, a bench) is in the way of getting up; under it, it is stood up through and pushed aside
 func _standing_spot() -> Vector3:
 	var y := _standing_y()
@@ -4028,7 +4029,9 @@ func _standing_spot() -> Vector3:
 			var up: Vector3 = at + Vector3.UP * lift
 			if _room_at(up) and (lift == 0.0 or _ground_at(up)):
 				return up
-	for off in [0.25, 0.5, 0.75]:      # (0.75: out from under a shelf or a table as deep as they are)
+	# 0.75: out from under a shelf or a table as deep as they are. After a few tries with no room, further: a body 1.7 m
+	# long can lie across a hole too wide for 0.75 m to reach firm ground ("near", the made fault: never further).
+	for off in ([0.25, 0.5, 0.75] if _no_room < FAR_TRIES or _break == "near" else [0.25, 0.5, 0.75, 1.0, 1.25]):
 		for i in 8:
 			var to := at + Vector3(off, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 8.0)
 			# Their middle where THAT ground is (a step down or up beside them), not where they lie: feet on it, never above it.
@@ -4073,10 +4076,11 @@ func _room_at(at: Vector3) -> bool:
 	return true
 
 
-## Ground under their feet with their middle at `at`: within 10 cm of the feet (a ray from 10 cm over to 10 cm under them).
+## Ground under their feet with their middle at `at`: within 8 cm of the feet (a ray from 10 cm over to 8 cm under them; at 10 cm
+## somebody lifted 0.1 m still found the step they lay on, and stood with their feet off it, on the edge of the next).
 func _ground_at(at: Vector3) -> bool:
 	var feet := at + Vector3.DOWN * _half
-	var q := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.1, feet + Vector3.DOWN * 0.1, collision_mask, [get_rid()])
+	var q := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * 0.1, feet + Vector3.DOWN * 0.08, collision_mask, [get_rid()])
 	return _break == "edge" or not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 

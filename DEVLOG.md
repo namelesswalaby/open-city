@@ -92796,28 +92796,35 @@ No version: nothing in the game changes.
 
 **Backlog.** Two real blasts on a soldier with a soldier's health. The throw measured from where the car stood at the burst, not from where it lands. The car fire check's count of parts, which should not hang on chance.
 
-## Windows 833 (2026-12-31 23:13): nobody stands up over a gap
+## Windows 833 (2026-12-31 23:41): somebody who falls across a gap gets up on firm ground
 
-*Written by Claude, in a cloud session. The change was made on the Mac; it is checked and landed here.*
+*Written by Claude, in a cloud session. The change was made on the Mac; it is checked, added to and landed here.*
 
-**Version.** 0.1.1089.
+**Version.** 0.1.1090.
 
-**What a player now has.** Somebody who falls across a hole, or beside a step, gets up with their feet on the ground next to it. Before, they stood up on nothing over the hole, or 0.25 m above the lower floor, and dropped.
+**What a player now has.** Somebody who falls across a hole, or beside a step, gets up with their feet on the ground next to it. Before, they stood up on nothing over the hole, or 0.25 m above the lower floor, and dropped. A player meets it rarely: at the edge of a platform, a stairwell, a dock or a roof.
 
 **What changed.**
-- `core/npc.gd`: where a person stands up is worked out from the ground under that place, not from where they lay. No ground under it, or a drop of more than a step, and they look for another place beside them. There has to be ground under both sides of their feet.
-- `tools/fall_cases.gd`: two new cases, `gap` and `step`, and their made fault, `--npc-break=float`. `tools/sweep.json` and `docs/testing_catalog.md` name them.
+- `core/npc.gd`: where a person stands up is worked out from the ground under that place, not from where they lay. No ground under it, or a drop of more than a step, and they look for another place beside them, with ground under both sides of their feet. After three tries with no room they look 1.0 and 1.25 m away as well as 0.75 m.
+- `core/npc.gd`: on steep stairs somebody could get up 0.1 m over the step they lay on, resting on the edge of the next. It happened on the game before this change too, to 1 of 15 people. Nobody did in 30 falls after the mend.
+- `tools/fall_cases.gd`: three new cases, `gap`, `step` and `wide` (a hole 1.4 m across), and two made faults, `--npc-break=float` and `--npc-break=near`.
+- `tools/carfire.gd`: `--carfire=twiceguest` is the guest's half of the second blast's check (Windows 832), which was landed without it. `core/main.gd`: a made fault's switch, `--carfire-break=`, no longer starts a second car fire test beside the first.
+- `tools/sweep.json` and `docs/testing_catalog.md` name them.
 
 **Verified.**
-- The two new cases, `--fall-only=gap,step`: FALL_CASES: PASS (rule off, 10 verdicts) (run 22cc3913bd)
-- The same on the game before this change: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 966dcc2ab8, core/npc.gd as before this entry)
+- A gap and a step on the game before this change: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 966dcc2ab8, core/npc.gd as before this entry)
 - Standing up where they lay, as before: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 30efc1e440, made fault --npc-break=float)
-- Every way of falling, with the active ragdoll off and on, and each made fault: FALL_CASES: PASS (rule off, then on, 520 verdicts) (run 66a57af3e8)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 639df89cf9)
+- The wide hole when they never look further than 0.75 m: FALL_CASES: FAIL (1) (rule off, 15 verdicts) (run f322624873, made fault --npc-break=near)
+- Every way of falling, the three new cases among them, with the active ragdoll off and on, and each made fault: FALL_CASES: PASS (rule off, then on, 536 verdicts) (run 6c4e6b40fe)
+- What a guest sees of the second blast, all six people thrown: CARFIRE (twice only): PASS: PASS (run e1f21bc9c2)
+- The same with only the blast that floors them counted: carfire_twice_guest: FAIL (run 2d35a24697, made fault --carfire-break=once)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dc239cd204)
 
-**Not verified.** What a guest sees: the host decides where they stand. Windows, and a fall at a real hole or kerb in the city: the cases are built on a test floor.
+**Not verified.** Windows, and a fall at a real hole, platform or dock in the city: the cases are built on a test floor. What a guest sees of somebody getting up: the host decides where they stand.
 
-**Backlog.** The fairer hit area for people sitting down (`save/1227/mark-falls2`).
+**Falls short.** On a narrow lower floor between a raised strip and a wall somebody can still stay down, where none of the places they try fits. Somebody can rise right at the lip of an edge. On a car's bonnet they can stay down until the car moves.
+
+**Backlog.** Those three. Falls at a kerb, a slope, a car's roof and a real hole in the city. The fairer hit area for people sitting down (`save/1227/mark-falls2`).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
