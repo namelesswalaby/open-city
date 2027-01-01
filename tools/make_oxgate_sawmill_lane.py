@@ -127,18 +127,19 @@ def build():
         place(label, model, 0, 0, who=E.HOUSES[i][1])
         entry, inside, offset, finish = ENTRIES[i]
         step = at(*entry)
-        kerb = closest(step, road)
-        walk = [toward(kerb, step, 8.2), toward(step, kerb, 6), step]
-        # The mobile home's front door is off the side deck.
+        # Give the hoist and its drip tray a wide berth on the way to the side deck.
+        approach = [at(7.5, 12), at(7.5, -2), step] if i == 3 else [toward(step, closest(step, road), 6), step]
+        kerb = closest(approach[0], road)
+        walk = [toward(kerb, approach[0], 8.2)] + approach
         if i == 3:
             walk += [at(3.6, 5.25), at(1.4, 5.25)]
         walk.append(at(*inside))
-        sheet.strip("walk", [toward(kerb, step, 6.1), walk[1], step], 1.9)
-        for side in [-1, 1]:
-            x, z = step
-            dx, dz = (x - kerb[0]) / math.dist(step, kerb), (z - kerb[1]) / math.dist(step, kerb)
-            sheet.strip("edge", [(p[0] - side * dz * .9, p[1] + side * dx * .9)
-                                  for p in (toward(kerb, step, 6.1), step)], .12)
+        path = [toward(kerb, approach[0], 6.1)] + approach
+        sheet.strip("walk", path, 1.9)
+        for a, b in zip(path, path[1:]):
+            dx, dz = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
+            for side in [-1, 1]:
+                sheet.strip("edge", [(p[0] - side * dz * .9, p[1] + side * dx * .9) for p in (a, b)], .12)
         end = at(offset, 1)
         mouth = closest(end, road)
         drive = [mouth, end]
@@ -215,9 +216,11 @@ def build():
         homes.append(dict(name=label, square=name(square(origin)), at=origin, front=front,
                           entry=entry, walk=walk, drive=drive, rooms=rooms(model, i),
                           bounds=[max(abs(x), abs(y)) + 1 for x, y in zip(*[v[::2] for v in south.oxgate_painted.model(model)["box"]])]))
+        lit_floors = set()
         for j, (x, y, z) in enumerate(homes[-1]["rooms"].values()):
-            if j == 0 or (i in (0, 2, 5) and y > 2 and j == len(homes[-1]["rooms"]) - 2):
+            if y not in lit_floors:
                 details.append((f"RoomLight{i}_{j}", at(x, z), yaw, y + 1.85))
+                lit_floors.add(y)
     return plots, road, sheet, homes, objects, cars, trees, lamps, details
 
 
@@ -358,6 +361,11 @@ def check():
     test("outside drawn lot", off)
     for p in trees + [p for p, _ in lamps]:
         obstacles.append(("tree or lamp", south.rect(p[0]-.35, p[1]-.35, p[0]+.35, p[1]+.35)))
+    mobile = homes[3]
+    angle = math.degrees(math.atan2(*mobile["front"]))
+    hoist = [tuple(a+b for a, b in zip(mobile["at"], south.turned(x, z, angle)))
+             for x, z in south.rect(2.7, 7.85, 5, 9.35)]
+    obstacles.append(("engine hoist", hoist))
     if BREAK == "way":
         x, z = homes[0]["walk"][1]
         obstacles.append(("made post", south.rect(x-.5, z-.5, x+.5, z+.5)))
