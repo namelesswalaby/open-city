@@ -9,8 +9,9 @@ over the body's own standing and walking, so a mod adds a move with a file and o
 | `talking` | talking with the hands | the same, `Idle_Talking_Loop` | CC0 1.0 |
 | `phone_call` | a call, the phone at the ear | Quaternius, Universal Animation Library 2 (Standard), `Idle_TalkingPhone_Loop` | CC0 1.0 |
 | `fold_arms` | standing with the arms folded | the same, `Idle_FoldArms_Loop` | CC0 1.0 |
+| `check_watch` | a look at the watch, done once (nobody does it yet) | made for this game: a Gemini video of one of our own people, read by `tools/move_from_video.py` | MIT, as the game |
 
-Both are the free editions: the files that were downloaded are named Standard, and a `License.txt`
+The two Quaternius libraries are the free editions: the files that were downloaded are named Standard, and a `License.txt`
 in each says CC0 1.0. The moves were read from `Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb` and
 `Universal Animation Library 2 [Standard]/Unreal-Godot/UAL2_Standard.glb`, in the two zips OpenGameArt hands out (sha256 `18ff1a72...`
 and `ec0e40d6...`, on 2027-01-01).
