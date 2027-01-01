@@ -195,6 +195,9 @@ def paint(s, st):
     return p
 
 
+HX, HZ, FOOT, RIDGE = 15.3, 10.3, EAVE + 0.36, EAVE + 1.93      # the slope, which touches the corners of today's steps and is never under them
+STEPS = 20                                                    # the solid under it: boxes, each half a step over the slope at its edge and half under at its top's
+RISES = [((0, (EAVE + 0.3 + FOOT + (RIDGE - FOOT) * (i + .5) / STEPS) / 2, 0), (2 * HX, FOOT + (RIDGE - FOOT) * (i + .5) / STEPS - EAVE - 0.3, 2 * HZ * (1 - i / STEPS))) for i in range(STEPS)]
 SIDE_LIGHT = 0.86                                            # a gable's end, in the shade of its own roof edge
 
 
@@ -211,8 +214,8 @@ def outside(t, p, far):
     t.wall("north", N, W, E, 0, EAVE, p["back"], [] if far else [BACK])
     t.face("west", N, S, 0, EAVE, W, p["west"], whole=True)
     t.face("east", N, S, 0, EAVE, E, p["east"], whole=True)
-    # the roof: one low gable over today's three solid steps (never more than 0.4 m off what you stand on)
-    hx, hz, foot, ridge = 15.3, 10.3, EAVE + 0.3, EAVE + 1.45
+    # the roof: one low gable over today's three solid steps, and RISES more between them to stand on
+    hx, hz, foot, ridge = HX, HZ, FOOT, RIDGE
     for way, at, half in (("south", hz, hx), ("north", -hz, hx), ("east", hx, hz), ("west", -hx, hz)):
         t.face(way, -half, half, EAVE, foot, at, p["green"], whole=True, ground=False)
     for side in (1, -1):
@@ -258,10 +261,12 @@ def inside(t, p):
     t.wall("south", c, a, b, FL, EAVE, p["inshop"], [BACK])
     t.face("east", c, d, FL, EAVE, a, p["inshop"])
     t.face("west", c, -2.0, FL, EAVE, b, p["inshop"])
+    t.face("north", 3.89, b, CEIL + 0.17, EAVE, d, p["inshop"])                  # over the showroom's lid, seen from the shop floor
+    t.face("west", -2.0, d, CEIL + 0.17, EAVE, b, p["inshop"])
     t.flat_up(a, b, c, d, EAVE - 0.05, p["roof"], light=0.7, down=True)
     for x in (-9.0, -1.5):
         t.flat_up(x - 0.6, x + 0.6, -6.0, 6.0, EAVE - 0.2, p["ceil"], down=True, whole=True)
-    t.box((-5.0, FL + 1.2, N + 0.7), (16.0, 2.4, 0.7), p["racks"], sides="SEWU", per={"E": p["dark"], "W": p["dark"], "U": p["dark"]})
+    t.box((-3.9, FL + 1.2, N + 0.7), (13.8, 2.4, 0.7), p["racks"], sides="SEWU", per={"E": p["dark"], "W": p["dark"], "U": p["dark"]})
     t.box((-13.4, FL + 0.9, 2.0), (1.0, 0.1, 3.0), p["wood"], sides="SNEWUD")    # the bench and its vice
     for z in (0.7, 3.3):
         t.box((-13.4, FL + 0.43, z), (0.9, 0.86, 0.1), p["dark"], sides="SNE")
@@ -270,14 +275,15 @@ def inside(t, p):
 
     # the showroom and parts counter in the south-east corner
     hole_side = (4.0, 1.4, FL, FL + 2.3)
-    for way, x, y1 in (("west", 3.89, CEIL + 0.1), ("east", 4.11, CEIL)):
-        t.wall(way, x, -2.0, d, FL, y1, p["show"], [hole_side])
+    for way, x, y1 in (("west", 3.89, CEIL + 0.17), ("east", 4.11, CEIL)):
+        t.wall(way, x, -2.11, d, FL, y1, p["show"], [hole_side])
     for z, way in ((3.3, "south"), (4.7, "north")):
         t.face(way, 3.89, 4.11, FL, FL + 2.3, z, p["dark"], whole=True)
     t.flat_up(3.89, 4.11, 3.3, 4.7, FL + 2.3, p["dark"], down=True, whole=True)
     t.wall("south", -1.89, 4.11, b, FL, CEIL, p["show"])
     t.wall("north", -2.11, 3.89, b, FL, EAVE, p["inshop"])
     t.wall("north", d, 4.11, b, FL, CEIL, p["show"], [SHOP])
+    t.face("west", -1.89, d, FL, CEIL, b, p["show"])
     t.flat_up(4.11, b, -1.89, d, CEIL, p["ceil"], down=True, whole=True)
     t.flat_up(3.9, b, -2.1, d, CEIL + 0.17, p["conc"], whole=True)
     t.box((9.75, FL + 0.5, 0.2), (7.2, 1.0, 0.9), p["counter"], sides="SNEWU", per={"U": p["wood"]})
@@ -297,4 +303,4 @@ def model(t, p, st, far):
 
 ot.build(__file__, "oxgate_implement_dealer", {"": {"seed": 97}}, paint, model,
          "Oxgate's farm machinery dealer, painted: a 30 x 20 m ribbed steel shed with two tall service doors open on the workshop, "
-         "its tool boards, parts racks and bench, the glazed showroom with its parts counter, and a blank roof sign on struts.")
+         "its tool boards, parts racks and bench, the glazed showroom with its parts counter, and a blank roof sign on struts.", more=RISES)

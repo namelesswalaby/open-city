@@ -17,6 +17,7 @@ and run it.
 """
 import collections
 import json
+import math
 import os
 import random
 import re
@@ -113,6 +114,10 @@ SUPER = {
 # (staging/gemini/PACK.md has its brief): its footprint is a bare concrete slab until it is.
 MALL_X0, MALL_Z0, MALL_X1, MALL_Z1 = -6280.0, 8190.0, -6040.0, 8300.0
 SLAB, PAVE_C = "Color(0.62, 0.61, 0.58, 1)", "Color(0.553, 0.553, 0.533, 1)"
+# No tree's trunk nearer the mall than a crown's reach (one came through the west store's wall), nor in front of its four docks (Windows, 2027-01-01).
+CROWN = 6.0
+MALL_CLEAR = [(MALL_X0 - CROWN, MALL_Z0 - CROWN, MALL_X1 + CROWN, MALL_Z1 + CROWN)] + [
+    (x - 8.0, z0, x + 8.0, z1) for x in (-6216.0, -6104.0) for z0, z1 in ((MALL_Z0 - 30.0, MALL_Z0), (MALL_Z1, MALL_Z1 + 30.0))]
 RING, DRIVE_W = 7.3, 14.0
 
 
@@ -369,6 +374,30 @@ def greens(sb):
     return out, S["green"].get("back")        # (no "back": islands only, the lot as deep as it was)
 
 
+def trees_off_mall():
+    """No scattered tree of a mall square may stand where its crown meets the mall, or before a dock. --break=trees must FAIL."""
+    bad = []
+    for nm, _, text in STAGED:
+        m = re.search(r'^more = (\{.*\})$', text, re.M)
+        at = [(i, j) for i in SUPER["mall"]["cols"] for j in SUPER["mall"]["rows"] if name_of("mall", i, j) == nm]
+        for s in (json.loads(m.group(1)).get("scatter", []) if m and at else []):
+            if s.get("anywhere"):
+                continue
+            (i, j), (x0, z0, x1, z1) = at[0], s["area"]
+            for x in range(math.ceil(x0), math.floor(x1) + 1, 2):
+                for z in range(math.ceil(z0), math.floor(z1) + 1, 2):
+                    if any(a[0] < x + i * CELL < a[2] and a[1] < z + j * CELL < a[3] for a in MALL_CLEAR) and not any(c[0] <= x <= c[2] and c[1] <= z <= c[3] for c in s["clear"]):
+                        bad.append((nm, x, z))
+    print("  trees clear of the mall and its docks: %s" % ("%d spots where one could stand, %s" % (len(bad), bad[0]) if bad else "all"))
+    return not bad
+
+
+def mall_clear(i, j):
+    """The mall's clear ground for trees in square (i, j), in the square's own metres. --break=trees: none."""
+    out = [(max(a[0] - i * CELL, -50.0), max(a[1] - j * CELL, -50.0), min(a[2] - i * CELL, 50.0), min(a[3] - j * CELL, 50.0)) for a in MALL_CLEAR]
+    return [] if BREAK == "trees" else [[round(q, 2) for q in a] for a in out if a[2] > a[0] and a[3] > a[1]]
+
+
 def scatter(sb, i, j):
     """A green superblock's trees in square (i, j), in the square's own metres: one on each island, and a ragged few
     on the grass behind the lot, clear of the pavement along the street behind."""
@@ -384,7 +413,7 @@ def scatter(sb, i, j):
                             gap=1.0, seed=n + 1, clear=[], anywhere=True))   # (anywhere: a scatter keeps off painted ground, and an island is painted)
     if SUPER[sb]["green"].get("trees"):                     # anywhere in the square that is not painted (a scatter keeps off paint)
         out.append(dict(TREES, kind="tree", count=SUPER[sb]["green"]["trees"], area=[-49.0, -49.0, 49.0, 49.0], gap=8.0,
-                        seed=200 + (i * 7 + j) % 50, clear=[]))
+                        seed=200 + (i * 7 + j) % 50, clear=mall_clear(i, j) if sb == "mall" else []))
     if back is None:
         return out
     rows = SUPER[sb]["rows"]
@@ -425,10 +454,15 @@ def lamps_inside(text, i, j, builds):
 
 
 # Lamps inside, lit day and night (RoomLight: core/city.gd _light_rooms): name, metres from the building's middle, height, energy, reach.
-# The mall's hall and stores were dark behind lit shop windows (Windows, 2027-01-01). No reach goes past an outside wall but at the doors.
-ROOM_LAMPS = {"oxgate_mall": [("WingWestOut", -58, 6.0, 0, 2.0, 17.0), ("WingWestIn", -34, 6.0, 0, 2.0, 17.0), ("WingEastIn", 34, 6.0, 0, 2.0, 17.0), ("WingEastOut", 58, 6.0, 0, 2.0, 17.0),
-                              ("CourtWest", -10, 6.5, 0, 2.0, 19.0), ("CourtEast", 10, 6.5, 0, 2.0, 19.0), ("EntryNorth", 0, 6.0, -36, 1.8, 16.0), ("EntrySouth", 0, 6.0, 36, 1.8, 16.0),
-                              ("StoreWestNorth", -95, 4.6, -24, 2.0, 24.0), ("StoreWestSouth", -95, 4.6, 24, 2.0, 24.0), ("StoreEastNorth", 95, 4.6, -24, 2.0, 24.0), ("StoreEastSouth", 95, 4.6, 24, 2.0, 24.0)]}
+# The mall's hall and stores were dark behind lit shop windows (Windows, 2027-01-01). Walls don't stop this light: no store lamp's reach ends more than SPILL outside its store.
+ROOM_LAMPS = {"oxgate_mall": [("WingWestOut", -58, 6.0, 0, 3.0, 19.0), ("WingWestIn", -34, 6.0, 0, 3.0, 19.0), ("WingEastIn", 34, 6.0, 0, 3.0, 19.0), ("WingEastOut", 58, 6.0, 0, 3.0, 19.0),
+                              ("CourtWest", -10, 6.5, 0, 3.0, 19.0), ("CourtEast", 10, 6.5, 0, 3.0, 19.0), ("EntryNorth", 0, 6.0, -36, 2.5, 16.0), ("EntrySouth", 0, 6.0, 36, 2.5, 16.0)]
+              # the two big stores, each 50 by 110 m under a 5 m ceiling: two weak lamps left the floor and shelves dark, and strong ones burnt a white patch on the ceiling over them: STORE_FADE (Windows, 2027-01-01)
+              + [("Store%s%s%s" % (side, row, col), x, 3.4, z, 0.8, 20.0) for side, xs in (("West", (-106, -84)), ("East", (84, 106))) for col, x in zip("AB", xs) for row, z in (("North", -41), ("MidNorth", -14), ("MidSouth", 14), ("South", 41))]}
+STORE_CEILING = 5.0
+SPILL = 6.5                                                   # m: as near as a tree comes (CROWN), and faint long before
+STORE_FADE = 0.2                                              # how fast a store lamp's light falls off (1 is the engine's own): slow, so the ceiling 1.6 m over it gets little more than the floor
+STORE_REACH = 24.0                                            # m: no spot on a big store's floor is farther than this from a lamp, on the ground
 
 
 def room_lamps(builds):
@@ -502,7 +536,7 @@ def write_square(sb, i, j, builds, paint, lines, cars):
     for name, x, y, z, energy, reach in here_r:
         out += ['[node name="%s" type="OmniLight3D" parent="Lights"]' % name,
                 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)' % (round(x - mx, 2), y, round(z - mz, 2)),
-                'light_color = Color(1, 0.93, 0.8, 1)', 'light_energy = %s' % energy, 'omni_range = %s' % reach, '']
+                'light_color = Color(1, 0.93, 0.8, 1)', 'light_energy = %s' % energy, 'omni_range = %s' % reach] + (['omni_attenuation = %s' % STORE_FADE] if name.startswith("RoomLightStore") and BREAK != "glare" else []) + ['']
     if here_m:                                              # (pad false: paint on the ground, not a building; no collider)
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for n, (model, x, z, side) in enumerate(here_m):         # (a single row on a south kerb is turned to face north)
@@ -622,6 +656,20 @@ def night_lit():
     dark = sorted(n[0] for kit in ROOM_LAMPS for n in ROOM_LAMPS[kit] if hung.count(n[0]) != 1)
     if dark:
         bad.append("no lamp inside at %s" % ", ".join(dark))
+    lamps = [n for n in ROOM_LAMPS["oxgate_mall"] if n[0].startswith("Store")] if BREAK != "stores" else [("Store", x, 4.6, z, 2.0, 24.0) for x in (-95, 95) for z in (-24, 24)]      # (--break=stores: the two each that left them dark)
+    far = [(x, z) for s in (-1, 1) for x in range(72 * s, 120 * s, 4 * s) for z in range(-52, 53, 4) if min(math.hypot(x - n[1], z - n[3]) for n in lamps) > STORE_REACH]
+    if far:
+        bad.append("%d spots in the big stores over %.0f m from a lamp, %s" % (len(far), STORE_REACH, far[0]))
+    # A store lamp's light on the ceiling over it may be at most 1.5 times what it throws on the floor (at the engine's own fade it was over twice, a white patch). --break=glare must FAIL.
+    texts = [text for _, _, text in STAGED if 'name="RoomLightStore' in text]
+    for name, y, fade in [m for text in texts for m in re.findall(r'name="(RoomLightStore\w+)".*\ntransform = Transform3D\([^)]*, ([\d.]+), [-\d.]+\)\nlight_color.*\nlight_energy.*\nomni_range.*\n(?:omni_attenuation = ([\d.]+))?', text)]:
+        over = (float(y) / (STORE_CEILING - float(y))) ** float(fade or 1.0)
+        if over > 1.5:
+            bad.append("%s burns its ceiling, %.1f times the floor" % (name, over))
+    # (--break=spill: the reach of 26 m they had at first, 13 m from the walls)
+    wide = [n[0] for n in lamps if (26.0 if BREAK == "spill" else n[5]) - min(abs(n[1]) - 70.0, 120.0 - abs(n[1]), 55.0 - abs(n[3])) > SPILL] if BREAK != "stores" else []
+    if wide:
+        bad.append("light through the walls from %s" % ", ".join(wide))
     strip = _painted_sign_power()
     for g, lights in NIGHT_LIT.items():
         for node, role, _, power in lights:
@@ -776,6 +824,7 @@ def check():
             good = False
         ok = ok and good
     ok = night_lit() and ok
+    ok = trees_off_mall() and ok
     bad = moved()
     if bad or not ok:                            # write nothing unless every check passed (Gemini's audit of Windows 743)
         why = "; ".join(bad) if bad else "a layout check above failed"
