@@ -92968,6 +92968,55 @@ No version: nothing in the game changes.
 
 **Backlog.** The cause of that line. A passenger who takes the wheel of a boxed-in car (`nam-46` branch of its own) builds on this.
 
+## Windows 836 (2027-01-01 01:05): no grass on any bridge, and a full sidewalk behind a rail
+
+*Written by Claude, in a cloud session. walaby asked for it after driving over a bridge, and said yes to the look on 2027-01-01.*
+
+**Version.** 0.1.1093.
+
+**What a player now has.** Four bridges had a strip of grass on their curb: the west, the north-west, the east and the south. It is gone. The whole curb is a sidewalk, a metal crash rail stands along it beside the cars, and the lamp posts rise out of the wall at the bridge's side. walaby's rule is that no bridge has grass, and the check holds every bridge and ramp to it.
+
+**What changed.**
+- `core/ways.gd`: a deck has no grass, and a planted median is paved over on one. The sidewalk runs on past the deck to where the outer wall ends. A rail on a deck's curb gets solids that are fitted end to end along it, and slope down with the last 4 m of the rail.
+- `mods/base/ways/ways_look.json`: the rail and the lamps' new place, in the four looks with a verge: `avenue`, `avenue_suburb`, `boulevard`, `highway_strip`. Only `avenue_suburb` is on a bridge today.
+- `core/city.gd`: people on a bridge walk down the middle of what is left between the rail and the wall.
+- `tools/bridge_edges.gd` (new), `--bridgeedges`: every bridge and ramp is built and looked at for grass, for lamps outside the wall, and for a rail that is whole, drawn and solid. It has five made faults.
+- `tools/bridge_walk.gd`: the check's player stands at the road's edge, beside the rail. Where they stood is now behind it. Neither stricter nor looser.
+- `tools/bridges.gd`: on a deck with a rail on its curb the crashes are aimed at that rail, and it is the line a car may not cross. Stricter: that line is further in than the outer wall.
+- `tools/sweep.json` and `docs/testing_catalog.md` name the new check, and the far part of the north-west bridge.
+
+**Verified.**
+- Every bridge and ramp, no grass, lamps in the wall, a whole rail: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run 9f03fd44fc)
+- The grass put back, as it was: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run c6756c0ef5, made fault --bridgeedges-break=grass)
+- The lamps left where they were: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run d2c606af5b, made fault --bridgeedges-break=lamps)
+- No rail: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 7e9dbd033c, made fault --bridgeedges-break=barrier)
+- The rail's solids with gaps at the joints: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run a615f65167, made fault --bridgeedges-break=gaps)
+- The rail's solids upright where the rail turns down: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 08e61bc29e, made fault --bridgeedges-break=ends)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run 2cef45d9e1, with --fixed-fps 60)
+- A traffic car over each of the four bridges, and six cars sent into the rail of each, `--bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge`: BRIDGES: PASS (8 verdicts) (run 3a5e6d07e9, with --bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge)
+- The same on the far part of the north-west bridge: BRIDGES: PASS (2 verdicts) (run c933c3ad2d)
+- The rails of the other bridges: RAIL_LOOK: PASS (run 923d5955b1)
+- The roads on land with the same look: ARTERIAL: PASS (run 7a661a1e0a)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 24e381e714)
+- Looked at: pictures taken on the Windows PC (Direct3D 12), the west and south bridges before and after at 13:00 and 23:00 (at d8e30c918), and the west bridge's east end at 13:00 and 23:00 (at c90829547): branch `nam-9/bridge-sidewalks-pictures`, commits eb901a9a6 and 20b190573. No grass on a deck, the rail whole, the lamps in the wall, and at the end the sidewalk runs on as far as the wall does.
+
+**Run on another machine.**
+- The Windows PC (Direct3D 12), commit c90829547, run 91247accfd, host and guest on the west bridge for 709 s: 228 people were on the deck and none fell; the guest saw 96 and none fell. Nobody walked in the car lanes.
+
+**Measured once, with no check of its own.** In the cloud, a car was sent straight at the end of the rail at 20 m/s, at both ends of the four bridges, on both sides. With its middle on the rail it either stopped at the rail's tip or rode up the slope, about 1 m high, and came down on its wheels; at one end of the east bridge it was left standing tilted on the rail. With its middle 0.8 m nearer the road it passed. None went over the side.
+
+**Not verified.** Pictures of the north-west and east bridges, which wear the same look. Frame time on the four bridges. On Windows: a car straight into the rail's end, and the ends of the other three bridges. Flicker. What a guest sees of a car against the rail: the host decides it.
+
+**Known.**
+- The check lets a solid stand up to 0.20 m over the rail as drawn.
+- The tip of the rail is about 0.27 m high, and a car that meets it dead on can stop there at once.
+
+**Falls short.** The tip of the outer wall's rail sticks out a little past its last post.
+
+**Found, not mended.** A driver pulled out of their car on a bridge is put on the ground under it, not on the deck (`put_out_driver` in `core/vehicle.gd`). It was so before.
+
+**Backlog.** That driver. They will also have to get over the rail to the sidewalk, which nobody can do yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
