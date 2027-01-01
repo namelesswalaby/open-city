@@ -1,7 +1,7 @@
 extends Node3D
 ## Recorded moves on real people (core/moves.gd), on a plain floor without the city (Linear NAM-14).
 ##     godot --headless --path . res://tools/check_npc_anim_clips.tscn
-##     [-- --break=interp | limit | feet | hold]      each a made fault: must print FAIL
+##     [-- --break=interp | limit | feet | hold | clock]      each a made fault: must print FAIL
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
 ##     ... -- --time                                  what a person costs to draw, with the moves and without
@@ -75,6 +75,15 @@ func hand(f: Figure, side: String) -> Vector3:
 	return f.human.pos("hand" + side)
 
 
+func palm(f: Figure) -> Vector3:
+	return f.human.frames[f.human.Geometry.BONES.find("hand_r")] * Vector3(0, -0.08, 0)
+
+
+## The right hand as the chest has it: the body's own sway under the move goes by each machine's own count, as it always did.
+func from_chest(f: Figure) -> Vector3:
+	return (f.human.frames[2] as Transform3D).affine_inverse() * hand(f, "_r")
+
+
 func run() -> void:
 	# A plain floor to stand on.
 	var floor_body := StaticBody3D.new()
@@ -98,6 +107,7 @@ func run() -> void:
 	files()
 	refusals()
 	walking()
+	far_off()
 	poses(config)
 	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
 	get_tree().quit(0 if wrong.is_empty() else 1)
@@ -142,6 +152,47 @@ func refusals() -> void:
 	check(Moves.fault(short).contains("shin_l"), "a joint with a frame missing is not refused by name")
 
 
+	var no_feet: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + "walk.json"))
+	no_feet.feet.erase("_r")
+	check(Moves.fault(no_feet).contains("_r"), "a walk that says nothing of one foot is not refused by name")
+	# A move that is missing leaves people as they were without it, and so does a walk with no feet.
+	var bare := Moves.new()
+	bare.setup({"walk": {"move": "fold_arms"}}, "res://mods/base", 1)
+	check(bare.gait(1.3) == 0.0, "a move with no feet is walked with")
+	var f := person(3, Vector3(30, 0, 0))
+	f.human.moves.setup({"poses": {"phone": {"moves": ["not_there"]}}}, "res://mods/base", 3)
+	f.pose = "phone"
+	check(f.human.moves.wanted(f) == "", "a move that is not there is wanted all the same")
+	f.get_parent().free()
+
+
+## Far off, everybody of one design shares one set of steps: there are two, for walking and for running.
+func far_off() -> void:
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.make_current()
+	cam.global_position = Vector3(60, 2, 0)
+	var widest := {}
+	for pace in [1.3, 3.5]:
+		var f := person(11, Vector3(60, 0, 40))
+		live(f, 1.0, pace)
+		var reach := 0.0
+		for i in 60:
+			live(f, TICK, pace)
+			reach = maxf(reach, f.human.pos("shoe_l").y)
+		check(f.human.distant, "somebody 40 m off is drawn as if they were near")
+		widest[pace] = f.human.design.phases.keys().max()
+		f.get_parent().free()
+	check(widest[1.3] < 48 and widest[3.5] >= 48, "far off, a runner has the walker's steps")
+	# And past "near" nobody is in a move, whatever their pose.
+	var caller := person(7, Vector3(60, 0, 40))
+	caller.pose = "phone"
+	live(caller, 1.0)
+	check(caller.human.moves.weight == 0.0, "a call 40 m off is worked out in full")
+	caller.get_parent().free()
+	cam.free()
+
+
 ## On the move: what is on the ground stays where it is on the ground, and does not sink.
 func walking() -> void:
 	var f := person(11, Vector3(20, 0, 0))
@@ -182,30 +233,39 @@ func poses(config: Dictionary) -> void:
 		var moves = f.human.moves
 		live(f, 0.5)
 		live(twin, 0.5)
+		twin.human.clock += 1.3                                # (which first saw them at another time)
+		Moves.told = 400.0 + n
 		var rest := hand(f, "_r")
 		var rest_l := hand(f, "_l")
 		f.pose = pose
 		twin.pose = pose
 		var start := hand(f, "_r")
 		var leap := 0.0
+		var away := 0.0
 		for i in 30:
+			Moves.told += TICK
 			live(f, TICK)
 			live(twin, TICK)
+			if is_instance_valid(moves.phone) and moves.phone.visible:
+				away = maxf(away, palm(f).distance_to(moves.phone.position))
 			leap = maxf(leap, hand(f, "_r").distance_to(start))
 			start = hand(f, "_r")
 		check(moves.weight == 1.0 and (row.moves as Array).has(moves.name), "%s: nobody is in a recorded move" % pose)
 		check(hand(f, "_r").distance_to(rest) + hand(f, "_l").distance_to(rest_l) > 0.1, "%s: the hands have not moved" % pose)
 		check(leap < 0.14, "%s: a hand jumps %.2f m in a frame going in" % [pose, leap])
-		check(twin.human.moves.name == moves.name and hand(twin, "_r").distance_to(hand(f, "_r")) < 0.03, "%s: a guest sees another move than the host" % pose)
+		check(twin.human.moves.name == moves.name and from_chest(twin).distance_to(from_chest(f)) < 0.02,
+			"%s: a guest sees another move than the host, or another place in it (a hand %.3f m off)" % [pose, from_chest(twin).distance_to(from_chest(f))])
 		for side in ["_l", "_r"]:
 			check(absf(f.human.pos("shoe" + side).y - 0.08) < 0.005, "%s: a shoe is %.3f m off the ground" % [pose, f.human.pos("shoe" + side).y - 0.08])
 			var reach: float = f.human.pos("upper" + side).distance_to(f.human.pos("fore" + side))
 			check(absf(reach - 0.31) < 0.002, "%s: an arm is stretched" % pose)
 		if config.phone.hand.has(moves.name):
-			var gap: float = f.human.to_local(moves.phone.global_position).distance_to(f.human.pos("head") + Vector3.UP * 0.1) if is_instance_valid(moves.phone) else 9.0
+			var gap: float = f.human.to_local(moves.phone.global_position).distance_to(f.human.frames[4] * Vector3(0, 0.1, 0)) if is_instance_valid(moves.phone) else 9.0
 			check(is_instance_valid(moves.phone) and moves.phone.visible and gap < 0.16, "%s: no phone at the ear (%.2f m from the head)" % [pose, gap])
-			var palm: Vector3 = f.human.frames[f.human.Geometry.BONES.find("hand_r")] * Vector3(0, -0.08, 0)
-			check(is_instance_valid(moves.phone) and palm.distance_to(moves.phone.position) < 0.09, "%s: the phone is not in the hand" % pose)
+			check(away > 0.0 and away < 0.1, "%s: the phone is %.2f m from the hand on its way up" % [pose, away])
+			f.motion.attend(twin, true)                        # an answer to somebody does not end the call
+			live(f, 0.5)
+			check(moves.weight == 1.0 and moves.phone.visible, "%s: speaking to them ends the call" % pose)
 		# A blow ends it in the same frame.
 		if Moves.broke != "hold":
 			f.flinch(Vector3.BACK)
@@ -240,6 +300,7 @@ func poses(config: Dictionary) -> void:
 	check(idle.human.moves.weight == 0.0, "everybody stands the same way")
 	idle.get_parent().remove_from_group("npcs")
 	idle.get_parent().free()
+	Moves.told = NAN
 	# Somebody with a stick does not fold their arms round it.
 	for m in range(1, 3000):
 		if [26, 27].has(1 + Figure.number_for(m, "street body") % 45) and picks_one(config, m) < float(config.poses.lean.share):
@@ -250,6 +311,19 @@ func poses(config: Dictionary) -> void:
 			stick.pose = "talk"
 			live(stick, 1.5)
 			check(stick.human.moves.weight == 1.0 and hand(stick, "_r").y < 1.0, "talking, a walking stick is in the air")
+			stick.pose = ""
+			live(stick, 1.0, 1.3)
+			var high := 0.0
+			for i in 45:
+				live(stick, TICK, 1.3)
+				high = maxf(high, absf(hand(stick, "_r").z))
+			Moves.off = true
+			var usual := 0.0
+			for i in 45:
+				live(stick, TICK, 1.3)
+				usual = maxf(usual, absf(hand(stick, "_r").z))
+			Moves.off = false
+			check(high < usual + 0.06, "walking, a walking stick swings %.2f m, and %.2f without the moves" % [high, usual])
 			stick.get_parent().free()
 			break
 	# One that is not a loop ends by itself.

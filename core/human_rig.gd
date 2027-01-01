@@ -508,6 +508,7 @@ func draw(f, delta: float) -> void:
 	var seated: bool = f.pose == "sit"
 	var acting: bool = (f.pose != "" and not seated and f.pose != "talk") or f.under != "" or f._flinch_t >= 0.0 or is_instance_valid(f.held)
 	# A pose somebody has a recorded move for is drawn standing or walking, with the move laid over it.
+	moves.seen_from(gap)
 	var recorded: bool = acting and sitting == 0.0 and moves.wanted(f) != ""
 	var legacy: bool = acting or seated or not f._pose_now.is_empty()
 	if legacy:
@@ -532,13 +533,14 @@ func draw(f, delta: float) -> void:
 		last_phase = -1
 	if simple:
 		moves.drop()
-		# One table of transforms per design, independent of how many wear it.
-		var phase := posmod(roundi(distance * PHASES / (step_length * 2.0)), PHASES)
+		# One table of transforms per design, independent of how many wear it. Who runs has the second half of it.
+		var runs: bool = moves.gait(f.speed) < 0.5
+		var phase := posmod(roundi(distance * PHASES / (step_length * 2.0)), PHASES) + (PHASES if runs else 0)
 		if last_phase != phase:
 			if not design.has("phases"):
 				design.phases = {}
 			if not design.phases.has(phase):
-				pace = 1.3
+				pace = 99.0 if runs else 0.0      # (which walk: past the recorded one's fastest, or well inside it)
 				walk(float(phase) / PHASES, 1.0, false, false)
 				design.phases[phase] = frames.duplicate()
 			apply_pose(design.phases[phase])
@@ -567,8 +569,9 @@ func draw(f, delta: float) -> void:
 		if sitting > 0.0 or seated:
 			moves.drop()
 		else:
-			moves.follow(f, delta, answering or (f.motion != null and f.motion.checking > 0.001))
-			moves.lay(self, moving, f.parts.head.basis.orthonormalized() if f.motion != null and f.motion.applied and f.pose != "phone" and f.parts.has("head") else Basis.IDENTITY)
+			moves.follow(f, delta, (answering and f.pose != "phone") or (f.motion != null and f.motion.checking > 0.001))
+			moves.lay(self, moving, f.parts.head.basis.orthonormalized() if f.motion != null and f.motion.applied and f.pose != "phone" and f.parts.has("head") else Basis.IDENTITY,
+				Moves.city_clock(f) if moves.weight > 0.0 else NAN)
 	if not rise_from.is_empty():
 		rising(delta)
 	apply_pose(frames)

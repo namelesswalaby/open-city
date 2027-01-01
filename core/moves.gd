@@ -22,6 +22,7 @@ const LIMITS := {"waist": ["hips", 75.0], "chest": ["waist", 60.0], "head": ["ch
 static var kept := {}             # path -> the move, or {} where there is none or it was refused
 static var refused := {}          # path -> why
 static var off := "--moves-off" in OS.get_cmdline_user_args()      # the game without them, to see and time the difference
+static var told := NAN            # tests only: the city's clock, as told
 static var broke := ""            # made faults, tests only (tools/check_npc_anim_clips.gd --break=)
 
 var name := ""                    # the move they are in ("" for none), still set while it fades out
@@ -33,6 +34,8 @@ var _config: Dictionary
 var _dir := ""
 var _own := 0.0                   # 0 to 1, their own, the same on every machine
 var _full := [false, false]
+var _found := {}                  # a move's name -> the move
+var far := false                  # too far off for more than the held pose
 var _gait := {}
 var _gait_share := 0.0
 var _gait_far := 0.0
@@ -60,6 +63,10 @@ static func fault(raw: Dictionary) -> String:
 	for bone in BONES:
 		if not raw.turns.has(bone) or raw.turns[bone].size() != raw.hips.size():
 			return "%s needs a turn for every one of the %d frames" % [bone, raw.hips.size()]
+	if raw.has("feet"):
+		for side in SIDES:
+			if not (raw.feet is Dictionary and raw.feet.get(side) is Array and raw.feet[side].size() == raw.hips.size()):
+				return "feet needs %s, with a place for every one of the %d frames" % [side, raw.hips.size()]
 	if broke == "limit":
 		return ""
 	for bone in LIMITS:
@@ -188,6 +195,11 @@ func setup(config: Dictionary, dir: String, own: int, hands: Array = []) -> void
 	var walking: Dictionary = config.get("walk", {})
 	if walking.has("move"):
 		_gait = find(str(walking.move))
+		if not _gait.is_empty() and _gait.feet.is_empty():
+			if not refused.has(str(walking.move)):
+				push_warning("move %s is no walk: it says nothing of the feet" % walking.move)
+				refused[str(walking.move)] = "no feet"
+			_gait = {}
 		var share: Array = walking.get("share", [1.0, 1.0])
 		_gait_share = lerpf(float(share[0]), float(share[1]), _own)
 		_gait_far = lerpf(float(share[0]), float(share[1]), 0.5)
@@ -195,7 +207,9 @@ func setup(config: Dictionary, dir: String, own: int, hands: Array = []) -> void
 
 
 func find(move_name: String) -> Dictionary:
-	return read(_dir.path_join("animations/%s.json" % move_name))
+	if not _found.has(move_name):
+		_found[move_name] = read(_dir.path_join("animations/%s.json" % move_name))
+	return _found[move_name]
 
 
 ## How far they are in the recorded walk at this speed (0 to 1): all of its steps, since a foot half in one walk and half in
@@ -230,12 +244,12 @@ func trunk(bone: String, phase: float, was: Basis, by: float) -> Basis:
 
 
 func swing(rig, phase: float, by: float) -> void:
-	_arms(rig, _gait, place(_gait, phase * _gait.length), by, _arms_now(rig))
+	_arms(rig, _gait, place(_gait, phase * _gait.length), by, _arms_now(rig), _full)
 
 
 ## The move this person's pose (or standing about) asks for, or "".
 func wanted(f) -> String:
-	if off or _config.is_empty() or f.limp or f.under != "" or f._flinch_t >= 0.0 or is_instance_valid(f.held) or not f.lost.is_empty():
+	if off or far or _config.is_empty() or f.limp or f.under != "" or f._flinch_t >= 0.0 or is_instance_valid(f.held) or not f.lost.is_empty():
 		return ""
 	var row: Dictionary = _config.get("poses", {}).get(f.pose, {}) if f.pose != "" else _config.get("stand", {})
 	if row.is_empty() or _own >= float(row.get("share", 1.0)):
@@ -247,7 +261,23 @@ func wanted(f) -> String:
 	if f.pose == "" and (still < float(row.get("after", 3.0)) or f.get_parent() == null or not f.get_parent().is_in_group("npcs")):
 		return ""
 	var list: Array = row.get("moves", [])
-	return "" if list.is_empty() else str(list[int(_own * 9973.0) % list.size()])
+	var which := "" if list.is_empty() else str(list[int(_own * 9973.0) % list.size()])
+	return "" if which == "" or find(which).is_empty() else which          # (none, or refused: the held pose, as before)
+
+
+## How far off the camera is, squared. Past "near" metres people keep the held pose, which costs less.
+func seen_from(gap: float) -> void:
+	var near := float(_config.get("near", 32.0)) + (0.0 if far else 1.0)
+	far = gap > near * near
+
+
+## The city's clock, the same on every machine (core/trains.gd), or NAN where there is none yet.
+static func city_clock(f) -> float:
+	if not is_nan(told):
+		return told
+	var main: Node = f.get_tree().current_scene
+	var trains = main.get("trains") if main != null else null
+	return trains.now() if trains != null and trains.clock_known() else NAN
 
 
 ## Every frame: on toward the move they should be in, or out of it. `busy`: their hands are wanted for something else
@@ -276,14 +306,15 @@ func drop() -> void:
 
 ## Lay the move over the rig's frames, which hold its own standing or walking body. `moving`: 0 standing to 1 walking,
 ## when only the arms and head are the move's. `look`: the turn of the head somebody paying attention has.
-func lay(rig, moving: float, look: Basis) -> void:
+func lay(rig, moving: float, look: Basis, city := NAN) -> void:
 	if weight <= 0.0 or name == "":
 		_show_phone(null, false)
 		return
 	var move := find(name)
 	var by := smoothstep(0.0, 1.0, weight)
-	# Each at their own place in it and their own pace, the same on every machine within a breath.
-	var at := place(move, rig.clock * (0.92 + 0.16 * _own) if move.loop else time)
+	# Each at their own place in it and their own pace, by the city's clock: the same on every machine.
+	var t := city if not is_nan(city) and broke != "clock" else float(rig.clock)
+	var at := place(move, t * (0.92 + 0.16 * _own) + _own * 60.0 if move.loop else time)
 	var were := _arms_now(rig)
 	var whole := by * (1.0 - moving)
 	var f: Array = rig.frames
@@ -307,13 +338,13 @@ func lay(rig, moving: float, look: Basis) -> void:
 	var hand := str(_config.get("phone", {}).get("hand", {}).get(name, ""))
 	if hand != "":
 		_to_ear(rig, "_" + hand, by)
-	_show_phone(rig, hand != "" and weight > 0.5, hand)
+	_show_phone(rig, hand != "" and weight > 0.9, hand)          # (the hand is there by then)
 
 
 ## The hand that holds the phone goes to this person's own ear, however wide their shoulders are.
 func _to_ear(rig, side: String, by: float) -> void:
 	var out := 1.0 if side == "_l" else -1.0
-	var wrist: Array = _config.phone.wrist
+	var wrist: Array = _config.phone.get("wrist", [0.195, -0.045, 0.1])
 	var ear: Vector3 = (rig.frames[4] as Transform3D).orthonormalized() * Vector3(out * wrist[0], wrist[1], wrist[2])
 	var palm: Basis = rig.frames[rig.Geometry.BONES.find("hand" + side)].basis
 	var shoulder: Vector3 = rig.pos("upper" + side)
@@ -331,8 +362,8 @@ func _show_phone(rig, on: bool, hand := "") -> void:
 		rig.add_child(phone)
 	phone.visible = true
 	var out := 1.0 if hand == "l" else -1.0
-	var ear: Array = _config.phone.ear
-	var lean := float(_config.phone.lean)
+	var ear: Array = _config.phone.get("ear", [0.135, 0.08, 0.05])
+	var lean := float(_config.phone.get("lean", 0.45))
 	var up := Vector3(0, cos(lean), -sin(lean))
 	var back := Vector3(out, 0, 0)               # (the screen is on its -Z, toward the ear)
 	phone.transform = (rig.frames[4] as Transform3D).orthonormalized() * Transform3D(Basis(up.cross(back), up, back), Vector3(out * ear[0], ear[1], ear[2]))

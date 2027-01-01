@@ -10,6 +10,11 @@ over the body's own standing and walking, so a mod adds a move with a file and o
 | `phone_call` | a call, the phone at the ear | Quaternius, Universal Animation Library 2 (Standard), `Idle_TalkingPhone_Loop` | CC0 1.0 |
 | `fold_arms` | standing with the arms folded | the same, `Idle_FoldArms_Loop` | CC0 1.0 |
 
+Both are the free editions: the files that were downloaded are named Standard, and a `License.txt`
+in each says CC0 1.0. The moves were read from `Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb` and
+`Universal Animation Library 2 [Standard]/Unreal-Godot/UAL2_Standard.glb`, in the two zips OpenGameArt hands out (sha256 `18ff1a72...`
+and `ec0e40d6...`, on 2027-01-01).
+
 Each file says the same of itself in `source` and `license`. A move whose maker and licence are not known does not go in.
 
 ## Who does which
@@ -22,11 +27,13 @@ Each file says the same of itself in `source` and `license`. A move whose maker 
 - `stand`: the same for somebody with nothing to do, once they have stood still for `after` seconds.
 - `walk`: the walk everybody has. `share`: how much of its trunk and arms is the recorded one, from the least to the most a person
   has; the rest is the walk `core/human_rig.gd` works out, so no two walk quite alike. `until`: the speed (metres a second) it is gone by.
-- `ease`: seconds into a move and out of it.
+- `ease`: seconds into a move and out of it. `near`: metres from the camera; farther off people keep the held pose.
 - `phone`: for a move with a phone in it, the `hand` (`l` or `r`); where the phone is (`ear`) and the wrist (`wrist`), in metres
   out, up and forward from the head's joint; and how far the phone leans from ear to mouth (`lean`, radians).
 
-Everything here follows from what each machine knows already, so a guest sees what the host sees.
+Everything here follows from what each machine knows already: the shared pose, each person's number and the city's clock. So a guest
+sees the same people in the same move at the same place in it. Only the easing in and the wait before standing about begin when
+that machine first sees them stand.
 
 ## A move's file
 
