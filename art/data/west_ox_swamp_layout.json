@@ -1,0 +1,8 @@
+{"size": [256, 256], "pieces": [
+{"name": "bark", "rect": [8, 8, 112, 112], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "sprays", "rect": [136, 8, 112, 112], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "pad", "rect": [8, 136, 112, 112], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "blade", "rect": [136, 136, 32, 112], "wrap": false, "metres": [0.286, 1.0]},
+{"name": "seed", "rect": [184, 136, 48, 40], "wrap": false, "metres": [0.429, 0.357]},
+{"name": "cut", "rect": [184, 192, 48, 40], "wrap": false, "metres": [0.429, 0.357]}
+]}

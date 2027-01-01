@@ -1,0 +1,34 @@
+{
+  "bytes": 203432,
+  "triangles_drawn": 265,
+  "surfaces_drawn": 1,
+  "triangles_solid": 26,
+  "vertices_drawn": 555,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 180561,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted_cutout": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_swamp_cypress_a",
+  "file": "mods/base/models/west_ox_swamp_cypress_a.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox bald cypress, mud level origin."
+}
