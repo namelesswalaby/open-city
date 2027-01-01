@@ -417,6 +417,18 @@ for w in m.get("waters", []):
 
 # --- the ways, each on its own ---
 ways = m.get("ways", [])
+bad_widths = []
+for w in ways:
+    for field in ("lane_width", "shoulder"):
+        if field not in w:
+            continue
+        value = w[field]
+        if (type(value) not in (int, float) or not math.isfinite(value)
+                or value < 0 or (field == "lane_width" and value == 0)):
+            bad_widths.append("%s: %s=%r" % (w.get("name", "?"), field, value))
+            # Keep checking the remaining geometry with the same fallback as the loader.
+            del w[field]
+check("lane widths are positive and shoulders nonnegative", not bad_widths, few(bad_widths))
 
 
 # --- a ramp's named join (item 707; core/ways.gd, "A ramp's named join") ---
@@ -434,7 +446,7 @@ SHOULDER = {k: float(v.get("shoulder", 1.0)) for k, v in json.load(open(LOOKS, e
 
 def paving_of(w):
     """How far a way's paving reaches from its middle line: half its lanes and median, and its shoulder."""
-    return (w.get("lanes", 2) * LANE + w.get("median", 0.0)) / 2 + SHOULDER.get(w.get("kind"), 1.0)
+    return (w.get("lanes", 2) * w.get("lane_width", LANE) + w.get("median", 0.0)) / 2 + w.get("shoulder", SHOULDER.get(w.get("kind"), 1.0))
 
 def near_on(w, pn, p):
     """Where p lies against the motorway w beside its place pn: (how far right of its middle line,
@@ -517,7 +529,7 @@ def lay_demo_join(ways, fault):
             hit = [k for k, q in enumerate(mw["run"]) if math.hypot(q[0] - run[-1][0], q[1] - run[-1][1]) <= 1.0]
             if not hit:
                 continue
-            S = (mw.get("lanes", 2) * LANE + mw.get("median", 0.0)) / 2 + LANE / 2
+            S = (mw.get("lanes", 2) * mw.get("lane_width", LANE) + mw.get("median", 0.0)) / 2 + mw.get("lane_width", LANE) / 2
             lat = [near_on(mw, hit[0], p)[0] for p in run]
             if abs(lat[-2]) < S:
                 continue
@@ -635,7 +647,7 @@ def place_height(p):
     return p[2] if len(p) == 3 else land(p[0], p[1])
 
 def half_width(w):
-    return (w.get("lanes", 2) * LANE + w.get("median", 0.0)) / 2
+    return (w.get("lanes", 2) * w.get("lane_width", LANE) + w.get("median", 0.0)) / 2
 
 # --- where runs meet ---
 spots = {}          # a place, to 2 m -> [(way number, place number)]
