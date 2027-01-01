@@ -16,7 +16,7 @@ How a picture of somebody in the game becomes something everybody in the game ca
    3D joint positions: {"order":["nose","ear_l","ear_r","shoulder_l","shoulder_r","elbow_l","elbow_r","wrist_l","wrist_r","fingers_l",
    "fingers_r","hip_l","hip_r"],"rows":[[time,[x,y,z],...]]}, whole centimetres, character 170 cm tall, origin between the hips, +x to
    the character's own left, +y up, +z straight ahead of the chest. One JSON code block only." Save the answer, its times counted
-   from the start of the clip (`staging/moves/check_watch_points.json` is the first).
+   from the start of the clip (one that came with its palms instead of the hips, as `staging/moves/check_watch_points.json` did, goes through `stills`, below).
    **Move.** `python tools/move_from_video.py clip.mp4 --model pose_landmarker_heavy.task --out mods/base/animations
    --name check_watch --source "Gemini video made for this game" --license MIT --once --stands --points joints.json`.
    `--points` takes the head and arms from step 3 and only the palms and legs from the film. `--stands`: the film begins with somebody

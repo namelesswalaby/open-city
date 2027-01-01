@@ -1,7 +1,7 @@
 extends Node3D
 ## Recorded moves on real people (core/moves.gd), on a plain floor without the city (Linear NAM-14).
 ##     godot --headless --path . res://tools/check_npc_anim_clips.tscn
-##     [-- --break=interp | limit | feet | hold | clock | rest | glance | gesture | sit | down | soles | prop | face | few]      each a made fault: must print FAIL
+##     [-- --break=interp | limit | feet | hold | clock | rest | glance | gesture | sit | down | soles | prop | face | few]      each a made fault: must print FAIL. --break=each: all of them, one after another
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
 ##     ... -- --time                                  what a person costs to draw, with the moves and without
@@ -10,6 +10,7 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const DIR := "res://mods/base/animations/"
 const TICK := 1.0 / 30.0
+const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture", "sit", "down", "soles", "prop", "face", "few"]
 var wrong: Array[String] = []
 var count := 0
 
@@ -80,8 +81,8 @@ func palm(f: Figure) -> Vector3:
 
 
 ## The right hand as the chest has it: the body's own sway under the move goes by each machine's own count, as it always did.
-func from_chest(f: Figure) -> Vector3:
-	return (f.human.frames[2] as Transform3D).affine_inverse() * hand(f, "_r")
+func from_chest(f: Figure, side := "_r") -> Vector3:
+	return (f.human.frames[2] as Transform3D).affine_inverse() * hand(f, side)
 
 
 func run() -> void:
@@ -104,6 +105,32 @@ func run() -> void:
 	Moves.broke = arg("break")
 	var config: Dictionary = Mods.data("figures").get("base:person", {}).get("moves", {})
 	check(not config.is_empty(), "the person's file says nothing of moves")
+	if Moves.broke == "each":
+		await each(config)
+		return
+	await everything(config)
+	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
+	get_tree().quit(0 if wrong.is_empty() else 1)
+
+
+## Every made fault in turn, each in a run of its own over the same checks. FAIL says that every one was found; one that was not is a PASS by name.
+func each(config: Dictionary) -> void:
+	var missed := []
+	for fault: String in FAULTS:
+		wrong.clear()
+		Moves.kept.clear()
+		Moves.refused.clear()
+		Moves.told = NAN
+		Moves.broke = fault
+		await everything(config)
+		print("NPC_ANIM_CLIPS fault %s: %d wrong" % [fault, wrong.size()])
+		if wrong.is_empty():
+			missed.append(fault)
+	print("NPC_ANIM_CLIPS: %s" % ("FAIL, as it must: each of the %d made faults is found" % FAULTS.size() if missed.is_empty() else "PASS with a made fault in it: %s" % [missed]))
+	get_tree().quit(1 if missed.is_empty() else 0)
+
+
+func everything(config: Dictionary) -> void:
 	files()
 	refusals()
 	walking()
@@ -116,8 +143,6 @@ func run() -> void:
 	resting(config)
 	hands_and_knees(config)
 	await seats(config)
-	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
-	get_tree().quit(0 if wrong.is_empty() else 1)
 
 
 func files() -> void:
@@ -343,6 +368,12 @@ func glances(config: Dictionary) -> void:
 	Moves.told = 500.0
 	while moves.glance_move(Moves.told + 6.0) != "check_watch" or moves.glance_at(Moves.told + 6.0) < 0.0 or moves.glance_at(Moves.told + 5.8) >= 0.0:
 		Moves.told += 0.1
+		if Moves.told > 1500.0:
+			check(false, "nobody looks at a watch in a thousand seconds: is the move there?")
+			for one in [f, twin, other]:
+				one.get_parent().free()
+			Moves.told = NAN
+			return
 	live(twin, 1.3)                         # (the guest saw them first a while before)
 	var seen := 0
 	var starts := 0
@@ -362,7 +393,7 @@ func glances(config: Dictionary) -> void:
 		if on:
 			seen += 1
 			high = maxf(high, hand(f, "_l").y)
-			apart = maxf(apart, from_chest(f).distance_to(from_chest(twin)))
+			apart = maxf(apart, maxf(from_chest(f).distance_to(from_chest(twin)), from_chest(f, "_l").distance_to(from_chest(twin, "_l"))))      # (the left wrist is the one that moves)
 		others += 1 if row.moves.has(other.human.moves.name) else 0
 		leap = maxf(leap, hand(f, "_l").distance_to(was))
 		was = hand(f, "_l")
