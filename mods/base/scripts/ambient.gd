@@ -452,7 +452,7 @@ func _keep_population(main: Node) -> void:
 			walkers.erase(w)
 	# How many by the hour (Iteration 266, the people's day, R5): the rule's number is the
 	# number at 13:00, times hours/people.json's on_foot at the clock's hour, never above it.
-	var rule_walkers := int(Rules.get_value("base:pedestrians", 0))
+	var rule_walkers := 0   # TRIAL: never to land
 	var share := 1.0 if hours_flat else Hours.share("people", "on_foot", float(Rules.get_value("base:time_of_day", 13.0)))
 	var sky := Weather.now()
 	share *= float(sky.get("on_foot", 1.0))
