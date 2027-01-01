@@ -50,10 +50,10 @@ VANS = [(37.5, 0, -35.0), (37.5, 0, -24.0)]
 BAY = 2.8
 LINE = 0.12                                             # a painted line's width
 ROWS = [(6.0, BACK), (20.0, BACK), (25.4, ID)]          # bay rows' middles; the cars' facing (BACK: nose to the store)
-# The ways in for cars, 8 m wide as the strip's are drawn (tools/make_oxgate_crossroads.py, DRIVEWAY): one on the street in front, into the
-# aisle before the last row, and one on each side street, into the aisle between the first two rows. None by the walk to the door.
-DRIVEWAY = 8.0
-DRIVEWAYS = [("South", 12.0, 43.0), ("West", -43.0, 13.0), ("East", 43.0, 13.0)]
+# The ways in for cars: (name, x, z, width). One on the street in front, into the aisle before the last row, 11 m wide so that a bus or a
+# truck with a trailer can turn in (walaby, 2027-01-01); and one on each side street, into the aisle between the first two rows, 8 m as the
+# strip's are drawn (tools/make_oxgate_crossroads.py, DRIVEWAY). The front one keeps its corners 0.2 m off the walk to the door.
+DRIVEWAYS = [("South", 11.0, 43.0, 11.0), ("West", -43.0, 13.0, 8.0), ("East", 43.0, 13.0, 8.0)]
 WALK = (-3.0, 3.0)                                      # the walk from the street to the door, left clear
 MART_LAMPS = [(-40.5, 6), (-40.5, 22), (40.5, 6), (40.5, 22), (-18, 33), (18, 33)]
 MART_CARS = [  # (row index, bay number counted from the west, kind, colour)
@@ -166,15 +166,15 @@ def car(w, name, xf, at, kind, colour):
 def driveways(w, ways):
     """Each way in, with a yellow line down its middle inside the lot and a white line across the side that drives out (on the right)."""
     w('[node name="Driveways" type="Node3D" parent="."]\n')
-    for name, x, z in ways:
+    for name, x, z, width in ways:
         w('[node name="%s" type="Node3D" parent="Driveways"]' % name)
         w('transform = ' + ID % (x, 0, z))
         w('script = ExtResource("driveway")')
-        w('width = %s\n' % DRIVEWAY)
+        w('width = %s\n' % width)
         side = abs(x) > abs(z)
         out = 1 if (x if side else z) > 0 else -1
         right = out if side else -out                       # facing the street, the right hand is this way along the kerb
-        for what, off, along, size, colour in (("Middle", 36.9, 0.0, (4.0, 0.14), "0.79, 0.69, 0.22"), ("Stop", 38.7, right * DRIVEWAY / 4, (0.4, DRIVEWAY / 2 - 0.5), "0.85, 0.85, 0.82")):
+        for what, off, along, size, colour in (("Middle", 36.9, 0.0, (4.0, 0.14), "0.79, 0.69, 0.22"), ("Stop", 38.7, right * width / 4, (0.4, width / 2 - 0.5), "0.85, 0.85, 0.82")):
             at = (out * off, 0, z + along) if side else (x + along, 0, out * off)
             w('[node name="%s%s" type="Node3D" parent="Driveways"]' % (name, what))
             w('transform = ' + ID % tuple(round(v, 2) for v in at))

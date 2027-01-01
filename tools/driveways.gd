@@ -6,10 +6,12 @@ extends Node
 ##   D3 no lamp post or street thing stands in one, and a car's box fits through both of its halves and its middle, street to lot;
 ##   D4 a sedan put in the street and driven straight at each one ends in the lot, and never loses its way or its speed,
 ##      and one in the lot drives out by the side with the white line, over the kerb and into the street;
+##   D6 the longest vehicle of the road, the bus (11 m), turns in by the front one from its own lane and along the aisle, and out
+##      again onto the street: no wheel of it on the sidewalk, and nothing solid touched;
 ##   D5 the rule by itself, on all four sides and turned: where a driveway takes the middle of each side, the post that
 ##      stood there is gone and nothing of a full street mix stands in it, and without the driveways both do.
 ## What the ground looks like is for pictures. --driveway-break=none: the square without its driveways;
-## =wall: something solid across each. Both must FAIL. Ends DRIVEWAYS: PASS or FAIL.
+## =wall: something solid across each; =narrow: each 5 m wide, too tight for the bus (D6). All must FAIL. Ends DRIVEWAYS: PASS or FAIL.
 
 const MapBuilder := preload("res://core/map_builder.gd")
 const CAR := Vector3(2.0, 1.0, 4.6)
@@ -67,6 +69,10 @@ func _mart(k: Vector2i, broke: String) -> void:
 	if broke == "none":
 		cell["block"] = (cell["block"] as Dictionary).duplicate(true)
 		cell["block"].erase("driveways")
+	if broke == "narrow":
+		cell["block"] = (cell["block"] as Dictionary).duplicate(true)
+		for d: Dictionary in cell["block"]["driveways"]:
+			d["width"] = 5.0
 	var ways_in: Array = cell["block"].get("driveways", [])
 	var wrong: Array = []
 	for d: Dictionary in ways_in:
@@ -132,7 +138,9 @@ func _mart(k: Vector2i, broke: String) -> void:
 			var got: Array = await _drive(o, d, leaving)
 			all_in = all_in and got[0]
 			drove.append(got[1])
+	var bus: Array = await _bus(k)
 	_say(all_in, "D4 a sedan driven in by each, and out: %s" % "; ".join(drove))
+	_say(bus[0], "D6 %s" % bus[1])
 
 
 ## A sedan from the street straight in by driveway d, down its middle, or from the lot out by its right-hand side:
@@ -177,6 +185,108 @@ func _drive(o: Vector3, d: Dictionary, leaving: bool) -> Array:
 	car.queue_free()
 	await get_tree().physics_frame
 	return [ok, "%s %.1f m past the kerb in %.1f s, %.1f m off its line" % ["out" if leaving else "in", along, secs, aside]]
+
+
+## The ways the bus takes, in the block's own metres (x east, z south; the front's way in is at x 11): in from the lane beside the
+## kerb, round to the right and left along the aisle; out from the aisle, round to the right and off in the same lane.
+const BUS_IN := [[38.0, 46.4], [26.0, 46.8], [19.5, 47.2], [14.5, 45.6], [11.9, 41.5], [10.8, 37.5], [8.0, 34.4], [3.0, 33.2], [-3.0, 33.0], [-16.0, 33.0]]
+const BUS_OUT := [[-9.0, 33.0], [0.0, 32.4], [6.0, 32.8], [10.6, 35.6], [12.2, 40.0], [11.6, 44.6], [8.0, 48.0], [1.0, 48.4], [-9.0, 47.0], [-26.0, 46.4]]
+
+
+func _bus(k: Vector2i) -> Array:
+	var turns := posmod(int(city.cell_at(k).get("turn", 0)), 4)
+	var south := Vector2(0, 1)
+	for n in turns:
+		south = Vector2(-south.y, south.x)
+	var over := k + Vector2i(roundi(south.x), roundi(south.y))      # (the far half of the street is the next square's)
+	if city.cell_at(over) != null and city.cell_at(over)["root"] == null:
+		var steps := 0
+		while not city._build_step(over, true) and steps < 20000:
+			steps += 1
+		for f in 5:
+			await get_tree().physics_frame
+	var said: Array = []
+	var all_ok := true
+	for leg: Array in [["in", BUS_IN], ["out", BUS_OUT]]:
+		var got: Array = await _bus_leg(k, turns, leg[1])
+		all_ok = all_ok and got[0]
+		said.append("%s %s" % [leg[0], got[1]])
+	return [all_ok, "the bus by the front one: %s" % "; ".join(said)]
+
+
+## How far a place on square k (from its middle, as it lies in the world) is onto the sidewalk, outside every driveway. 0 off it.
+func _onto_walk(k: Vector2i, p: Vector2) -> float:
+	var m := maxf(absf(p.x), absf(p.y))
+	if m <= 39.0 or m >= 43.0:
+		return 0.0
+	var least := minf(m - 39.0, 43.0 - m)
+	for d: Dictionary in city.cell_at(k)["block"].get("driveways", []):
+		var out := _out(d)
+		if p.dot(out) < 39.0:
+			continue
+		var beside := absf((p - Vector2(d["pos"][0], d["pos"][2])).dot(Vector2(-out.y, out.x)))
+		least = minf(least, beside - float(d["width"]) * 0.5 - 2.0 * clampf((p.dot(out) - 41.0) / 2.0, 0.0, 1.0))
+	return maxf(0.0, least)
+
+
+func _bus_leg(k: Vector2i, turns: int, plan: Array) -> Array:
+	var o: Vector3 = city.origin(k)
+	var path: Array = []
+	for q: Array in plan:
+		var w := Vector2(q[0], q[1])
+		for n in turns:
+			w = Vector2(-w.y, w.x)
+		path.append(w)
+	var go: Vector2 = (path[1] - path[0]).normalized()
+	_me.global_position = Vector3(o.x, city.height(o.x, o.z) + 1.2, o.z)       # (inside the store)
+	var start: Vector2 = path[0]
+	var bus: Node3D = main.spawn_entity({"id": "base:bus", "xform": Transform3D(Basis.looking_at(Vector3(-go.x, 0, -go.y)), Vector3(o.x + start.x, city.height(o.x + start.x, o.z + start.y) + 0.6, o.z + start.y))})
+	bus.autopilot = true
+	bus.can_sleep = false
+	for f in 40:
+		await get_tree().physics_frame
+	bus.sleeping = false
+	var wheels: Array = bus.find_children("*", "VehicleWheel3D", true, false)
+	var space: PhysicsDirectSpaceState3D = get_viewport().world_3d.direct_space_state
+	var mask := PhysicsShapeQueryParameters3D.new()
+	mask.shape = BoxShape3D.new()
+	mask.shape.size = Vector3(2.5, 1.6, 11.0)
+	mask.exclude = [bus.get_rid()]
+	var secs := 0.0
+	var next := 1
+	var walk := 0.0
+	var where := Vector2.ZERO
+	var hits: Array = []
+	while secs < 40.0 and next < path.size():
+		var front := Vector2(bus.global_position.x - o.x, bus.global_position.z - o.z)
+		var ahead := Vector2(bus.global_basis.z.x, bus.global_basis.z.z).normalized()
+		front += ahead * 2.9                          # (its front axle keeps to the plan)
+		while next < path.size() and front.distance_to(path[next]) < 3.0:
+			next += 1
+		if next >= path.size():
+			break
+		var want: Vector2 = (path[next] - front).normalized()
+		var turn := ahead.angle_to(want)                 # (+ is to the right, seen from above with z to the south)
+		var v: float = bus.linear_velocity.length()
+		bus.in_steer = clampf(-turn / 0.72, -1.0, 1.0)
+		bus.in_throttle = 0.45 if v < 3.0 else 0.0
+		bus.in_brake = 0.15 if v > 3.6 else 0.0
+		await get_tree().physics_frame
+		secs += get_physics_process_delta_time()
+		for w: Node3D in wheels:
+			var at := Vector2(w.global_position.x - o.x, w.global_position.z - o.z)
+			var on := _onto_walk(k, at)
+			if on > walk:
+				walk = on
+				where = at
+		mask.transform = Transform3D(bus.global_basis.orthonormalized(), bus.global_position + Vector3.UP * 1.3)
+		for h in space.intersect_shape(mask, 4):
+			if not hits.has(str(h["collider"].name)):
+				hits.append(str(h["collider"].name))
+	var there := next >= path.size()
+	bus.queue_free()
+	await get_tree().physics_frame
+	return [there and walk < 0.05 and hits.is_empty(), "%s in %.0f s, %.2f m onto the sidewalk%s, touching %s" % ["all the way" if there else "stuck at step %d" % next, secs, walk, " at %s" % where.round() if walk > 0.0 else "", hits if not hits.is_empty() else "nothing"]]
 
 
 func _rule() -> void:

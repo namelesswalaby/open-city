@@ -220,20 +220,20 @@ stripe_width = 0.12
 [node name="Driveways" type="Node3D" parent="."]
 
 [node name="South" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, 43.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0, 43.0)
 script = ExtResource("driveway")
-width = 8.0
+width = 11.0
 
 [node name="SouthMiddle" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, 36.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0, 36.9)
 script = ExtResource("paint")
 size = Vector2(0.14, 4.0)
 color = Color(0.79, 0.69, 0.22, 1)
 
 [node name="SouthStop" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, 38.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 0, 38.7)
 script = ExtResource("paint")
-size = Vector2(3.5, 0.4)
+size = Vector2(5.0, 0.4)
 color = Color(0.85, 0.85, 0.82, 1)
 
 [node name="West" type="Node3D" parent="Driveways"]
