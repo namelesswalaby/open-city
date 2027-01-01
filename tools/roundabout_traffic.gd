@@ -58,6 +58,9 @@ const ON_RING := 1.75 + 2.0     # metres from the lane's middle radius that coun
 const MOVES := {
 	"roundabout_east_end_north": [[0, 4], [0, 8], [8, 0], [8, 4]],
 	"roundabout_east_end_south": [[0, 8], [4, 0], [4, 8], [8, 0]],
+	# The one-way arrivals are in ways.into, outside the outward roads scanned by _moves_allowed.
+	"roundabout_road_stop_west": [[0, 4], [0, 8], [0, 12], [4, 8], [4, 12], [12, 4], [12, 8]],
+	"roundabout_road_stop_east": [[4, 0], [4, 12], [8, 0], [8, 4], [8, 12], [12, 0], [12, 4]],
 }
 
 var main: Node
