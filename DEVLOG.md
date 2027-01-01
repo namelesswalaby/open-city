@@ -94264,6 +94264,151 @@ Tools only: the game's version is unchanged.
 
 **Falls short.** GitHub does not run it on a pull request that clashes with main. The daily look reads those.
 
+## Windows 889 (2027-01-01 11:47): people drink coffee, smoke, read a map, laugh and argue, and sit in ways of their own
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1127.
+
+Fifteen more moves, on the people in the city (Linear NAM-14). walaby saw them on the painted people, asked for weight and feeling ("the way humans walk is more of a constantly controlled gambit with reality"), saw them again, and on 2027-01-01 said yes to all of them, faces included.
+
+**What a player sees.** People waiting drink coffee, smoke, pat their pockets, unfold a map, shade their eyes, stand with their hands on their hips or go down on a knee to tie a shoe. Not everybody does everything: about one in five smokes, one in eight has a map. People in a talk sometimes laugh until they bend, or argue, and a painted face laughs, shouts or frowns with it. Somebody who takes a bench lets themselves down onto it in two seconds, where it took a third of one, then sits leaned back, elbows on the knees, legs crossed, an arm along the back or, rarely, bolt upright, and changes after a while. They lean back only where there is a back, and put an arm out only where nobody sits.
+
+**How.** `core/moves.gd` plays moves with the legs and hips in them (`whole`), lays the ways to sit over the rig's own sitting body (`sit`), and shows what is in the hand (`props`) and the face (`core/painted_rig.gd`, `feel`). Who does what is data, in `mods/base/figures/person.json`; the README beside the moves says what each key means. The cup, the cigarette and the map are built by `art/carried_things.py`. All of it goes by the city's clock and each person's number, so a guest sees the same and nothing new is sent. A player sits as before.
+
+After the first Windows pictures: the cigarette floated behind the fingers and now sits between the first two, and a cup or a cigarette comes all the way to the lips, on any body (`at_mouth` and `lip` in the move's row). The check for both fails on the old numbers.
+
+Also: a wave stops when a fight starts (it went on with the fists up), and `tools/move_from_video.py` always reaches the last still. Both came from the review of the five moves (PR 116).
+
+**Verified.**
+- The moves on people without the city, a guest the same as the host: NPC_ANIM_CLIPS: PASS (288 checks, 0 wrong) (run 0ef94c2e37)
+- Sixteen made faults, each found: NPC_ANIM_CLIPS: FAIL , as it must: each of the 16 made faults is found (run be61dfa9f4, made fault --break=each)
+- Eleven people on a street in the city, each in their own move: STREET_MOVES: PASS (run ff3f0b34b8)
+- Nobody glances: STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 09bb7c0a11, made fault --break=glance)
+- People sit on benches, with a second player: SITPEOPLE: PASS (run fa4a6be2b4). It failed once before this, on a loaded machine: the second player had joined a moment before and still saw one person 9.9 m from the seat.
+- What is said in the street, alone and with a second player: BARKS: PASS (run c3c08f12ae), BARKS_GUEST: PASS (run fae9822eb8, with --player-secret=barks_guest-guest)
+- A limb that comes off is the limb they had, on a host and a guest: LIMBMATCH: PASS (run cce18d4bfa), LIMBMATCH: PASS (run e1ef3eed38, with --limbmatch-share=2 --player-secret=limbmatch_2-guest)
+- No drawn body is worked out while the game stands still for it: BODYSHAPES: PASS (run 421bfdf27c)
+- Looking at the player, limping, a bad day, errands: REGARD: PASS (run f4213cb089), LIMP: PASS (run 64e537c8bf), BADDAYPOSE: PASS (run 865051997c), ERRANDS: PASS (run ddd3f97592)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 565b6a8f5b)
+- Counted: on the Windows PC at 8b7f854f2, a crowd of 60 in eight rounds. Middle frame 17.44 ms with the moves and 16.89 without, with rounds from 15.8 to 18.0.
+- Looked at: on the Windows PC at 8b7f854f2, every move and all five ways to sit, on a painted and an old-style man.
+- Looked at: on the Windows PC at ff0e56729, the mended cup and cigarette in ten steps through each move: the cup 8 mm and the cigarette 11 mm from the lips, and nothing floats.
+
+**Not verified.** On Windows: the joined commit, and women and other builds in these moves. Every one of the nine painted people in every one of the fifteen moves. What the ways to sit look like on trains and buses.
+
+**Falls short.** On a drag the cigarette points steeply up past the nose. Tying a shoe, the hands work in the air a little in front of it. On the end seat of a bench the arm over the back sticks out past it. Getting up from a seat is still the quick way. The cigarette has no smoke. Only three moves have a face: the laugh, the argument and the hands on the hips. Old bodies have the moves and no faces. People on trains and buses only lean back or sit upright. In the base game few people look for a seat; the Living Street mod is what has walkers sit.
+
+**Backlog.** The walk: slower, uneven, with a sad and an angry one, and a stand that shifts its weight now and then. walaby has seen it and said yes (branch `nam-14/uneven-walk`).
+
+## Windows 893 (2027-01-01 12:05): crossing roads no longer get green together at two Oxgate lights
+
+*Written by Claude, in a cloud session. The mend is Codex's, from walaby's road audit, finding 1.*
+
+**Version.** 0.1.1128.
+
+**What a player sees.** At two lights in Oxgate, roads that cross no longer get green at the same time. Where Main meets the mile road (-4850, 7950) all four sides went green together. At the west end of Main (-8050, 7950) Market Road went green with Main, which it crosses; it now has a turn of its own, after the other two, so the wait there is a little longer.
+
+**What changed.**
+- `core/city.gd`: whose turn it is went by the numbers of the places next door, which mean nothing off the grid. It now goes by which way each road runs, worked out once when the roads are built. A road that crosses both pairs gets a third turn.
+- `tools/check_lights.py` is new: it puts the game's own light rules to every junction with lights on both maps, 57 of them.
+
+**Verified.**
+- Crossing roads never go together, at every junction with lights on both maps: LIGHTS: PASS lights=57 faults=0 (run ae14d9a0ac)
+- The old rule put back, the two places found: LIGHTS: FAIL lights=57 faults=6 (run b07c5ba4fd, made fault --break=keys)
+- Roads that lie anywhere: WAYS: PASS (16 verdicts), exit 0, script errors 16 (run 24343a6f45). Red, and landed all the same: all 16 of its verdicts are good, but it ends with 16 script errors from its own stand-in city, which knows no town names; the same 16 come with main's core/city.gd
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2a043fa080)
+- Looked at: the lamps and the traffic at both places in the running game on the change alone (647318408, main 3bfd6f2b), a minute each, with a script that is not kept. Under the old rule crossing roads had their go at the same time at both; under the new one they never did, and every lamp agreed with the light the cars obey.
+- Looked at: two players at Main and the mile road on the same commit. Both had the same lamps lit in each of 45 seconds.
+- Looked at: a picture of each place with traffic, drawn in the cloud.
+- Looked at: the real map (base:region) loads on the joined game with no error.
+
+**Not verified.** Windows. The second player was not taken to the west end of Main. Nobody drove through either junction by hand.
+
+**Backlog.** Card NAM-194. From the second read, none of it shows today: count ramps joined by name when the turns are worked out, or warn when an unknown arm asks, and mend the comment that says they are counted; leave out roads that only lead away; compare two roads that both miss the first two turns with each other.
+
+## Windows 881 (2027-01-01 12:14): a block of the old city is rebuilt, painted
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1129.
+
+**What you can see.** The shops beside the Mega Mart were twelve plain boxes round a car park, the same as on 84 other squares. That one square is now Eastfield Row: thirteen painted shops, no two alike, with fronts on both streets, painted signs, goods in the windows and rooms you walk into. Behind them is a car court with bays and two ways in. Ten new street trees have leaves with sky between them instead of green lumps. walaby saw the Windows pictures and said yes to this one block. The others stay as they are. The cracks that 0.1.1121 put on streets no longer show on floors indoors, as they did in Oxgate's mall.
+
+**What changed.**
+- `tools/make_eastfield_row.py` lays the block out, `art/eastfield_row_signs.py` letters the signs, and `art/tree_street_painted.py` makes the two trees. The shops are the painted kit Oxgate already uses.
+- **A fault in every painted fence and gate.** A painted face with holes in it, such as a fence's bars, was drawn as a solid sheet. `core/look.gd` now leaves the holes open and draws both sides. New check: `tools/cutout.gd`.
+- No street lamp stands in front of the two doors that are cut across a corner.
+- **A fault from 0.1.1121, mended.** Where a building's floor is the block's own ground, the streets' wear was drawn on it. In `core/square.gd` a lot laid in concrete now stays clean, and so does asphalt under a building with a way in. Streets, sidewalks and open asphalt lots keep their wear. Two smaller mends: the wear fades out under beach sand instead of stopping at a line, and the check leaves the mouse alone.
+- `tools/worn_streets.gd` is stricter by two parts, S4 and D6 (floors indoors). D4 now looks for the wear on an asphalt lot, since a concrete one no longer has any.
+- `tools/real_map.json`: one shops square less, 85 to 84, on purpose.
+
+**Verified.**
+- The layout, with no two shops alike or in one place, and no lamp before a corner door: EASTFIELD_ROW: PASS (run 4ba4f6a33c), and with the lamps back: EASTFIELD_ROW: FAIL (run 98dc9db6d3, made fault --break=lamp)
+- In the real game, all 13 shops walked into, a pickup driven in from both streets and along the bays, ten trees solid: EASTFIELD_WALK: PASS (run cd106b4698)
+- A pane across a door: EASTFIELD_WALK: FAIL (1) (run a68ec8b8c5, made fault --break=shut); a post in the way in: EASTFIELD_WALK: FAIL (1) (run 5005c8751c, made fault --break=post); trees you walk through: EASTFIELD_WALK: FAIL (1) (run b803f932de, made fault --break=ghost)
+- Holes in painted faces stay holes: CUTOUT: PASS (run 728b9057c2), and drawn as before: CUTOUT: FAIL (3) (run e58be44685, made fault --cutout-break)
+- Every painted model is drawn in its colors: PAINTED: PASS (run 198808319f), and at night: PAINTED_NIGHT: PASS (run af23f61f19)
+- Their lists of lit windows are today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run fd602ebdef)
+- The streets' wear, on the real map, in a window: WORNSTREETS: PASS (run 5d8350972a), and with the ground as 0.1.1121 drew it, in the old town: WORNSTREETS: FAIL S4, D6 (run 03791306e7, core/square.gd as it was in 0.1.1121)
+- Wet streets still work: WEATHERLOOK: PASS (16 verdicts) (run 53d6aed803)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9998541a4c)
+- Looked at, in the cloud on the real map: the floor of the mall's west store is clean, and an old iron fence in Oxgate has its bars with the park between them.
+- Looked at: six Windows pictures beside main's, by day and at night. Signs are sharp, windows are clear with shelves behind, and lamp posts are straight.
+
+**Not verified.** The mended floor and the fence were not seen on Windows: the PC was in use. Nobody walked the block as a second player. Flicker while moving was not looked for. What the block costs on the Windows PC by itself; on the Mac Studio it ran at 41 to 58 frames a second in true 4K. The tree crowns still look rather solid up close, and the corner column of the Signal Box hides part of its door from straight ahead.
+
+**Backlog.** The next block of the old city, only when walaby names it. A real driveway for the two ways in, once the store driveways are in.
+
+## Windows 896 (2027-01-01 12:21): the weld hint says what to do
+
+*Written by Claude, in a cloud session.* The change was built by ChatGPT (Codex) from a brief, and checked here.
+
+**Version.** 0.1.1130.
+
+**What a player now sees.** The hint said "weld it to what it touches", and a player who did that got nothing. It now says to press once on one thing, then on another. On a pad it no longer offers delete on the button that pulls a held thing closer.
+
+**What changed.** Words, and a check for them.
+- `mods/base/hints/weld.json`: both lines.
+- `mods/base/controls/default.json`: in the list of every control, "weld: once on each of two things" and "unweld everything on this thing".
+- `tools/hints.gd`: one more check, that both lines say the two presses, neither says "touches", and the pad's line has no delete. Stricter.
+
+**Verified.**
+- The hints, in the old town: HINTS: PASS (run 45bd49371a)
+- The same check with the old hint: HINTS: FAIL (1) (run 0b3673e672, it still said "touches")
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 047f689f23)
+
+**Not verified.** Windows; only words changed. Nobody welded anything in this run.
+
+**Found on the way.** On the real map (`--map=base:region`) the hints check fails one old part, "nothing for the first seconds, then the first hint is how to move". It fails the same without this change, so it is today's game or the check, not this. Not looked into.
+
+**Backlog.** The rest of `docs/sandbox_tools_plan.md` (branch `nam-151/sandbox-tools-plan`): a refused grab that lets go, a mark on a frozen thing, and a weld that says so only when it held.
+
+## Windows 899 (2027-01-01 12:24): money is not lost when a purse or a till is full
+
+*Written by Claude, in a cloud session.* The change was built by another Claude session, and joined and checked here.
+
+**Version.** 0.1.1131.
+
+**What a player now has.** With the Money rule on, every purse, till and vault holds only so much. What did not fit used to vanish. Now only what fits changes hands and the rest stays where it was, and a shop whose till cannot hold the price does not take it. With Money off, as the game ships, nothing changes.
+
+**What changed.**
+- `core/economy.gd`: `move()` takes no more than the other side has room for. `charge()` refuses a price the till cannot hold whole.
+- `tools/bank.gd`: four more checks, and a made fault, `--bank-break=full`, that puts the old loss back. Its row in `tools/sweep.json` runs that fault too. Stricter.
+
+**Verified.**
+- The bank's books: BANK: PASS (run 4431ad3aca)
+- The same with the fault: BANK: FAIL (a purse with room for 1 takes 1 of 5, and the payer keeps the 4, a full purse takes nothing, and the ledger has no line for it, a price a till has no room for is refused, and nothing is taken, nothing is lost at the limit) (run e3149efa8d, made fault --bank-break=full)
+- The same with the old money code: BANK: FAIL (a purse with room for 1 takes 1 of 5, and the payer keeps the 4, a full purse takes nothing, and the ledger has no line for it, a price a till has no room for is refused, and nothing is taken, nothing is lost at the limit) (run 311e368e86, money was lost at the limit)
+- Robbing the branches, a host and a guest, in the old town: BRANCHES: PASS (run 11bf369301)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1d678763e0)
+
+**Not verified.** Windows; nothing here is drawn. No full till was met in play.
+
+**Falls short.** A player turned away by a full till hears the same words as one who is short of money.
+
+**Backlog.** A word from the shop when its till is full.
+
 ## Windows 860 (2027-01-01 16:53): the scraping-car check wants something to look at, and a car that has come to rest
 
 *Written by Claude, in a cloud session.*
@@ -94275,8 +94420,12 @@ No version: nothing in the game changes.
 **What changed.**
 - `tools/bridges.gd`: a bridge whose deck is not found fails the scrapes, a run that judged nothing fails, and a scraping car that has not stood still for half a second fails. Stricter in all three. Made fault `--bridges-break=rolling`: the car never brakes.
 - `docs/testing_catalog.md`: the fault.
+- `tools/sweep.json`: a new row, `bridges_scrapes_rest`, the scrapes on the west bridge alone with that fault. Stricter.
 
 **Verified.**
+- Joined with 0.1.1131, the scrapes on the west bridge, `bridges_scrapes_rest` in `tools/sweep.json`: BRIDGES: PASS (1 verdicts) (run 61ccca3c8c), and with a car that never brakes: BRIDGES: FAIL : west_bridge scrapes (run 5881de2fb5, made fault --bridges-break=rolling)
+- The load check on that join: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d3088766f9)
+- Before that join:
 - Forty-eight cars scrape along the four bridges' rails, and all come to rest: BRIDGES: PASS (4 verdicts) (run 20731e33f3)
 - A car that never brakes, on the west bridge, `--bridges-only=west_bridge`: BRIDGES: FAIL : west_bridge scrapes (run 3198714536, with --bridges-only=west_bridge --bridges-scrape-only, made fault --bridges-break=rolling)
 - A place with no bridge near it, `--bridges-at=99999,99999`: BRIDGES: FAIL : west_bridge scrapes (run 9740c41a93, with --bridges-at=99999,99999 --bridges-only=west_bridge --bridges-scrape-only, the place given has no deck near it)
@@ -94289,7 +94438,7 @@ No version: nothing in the game changes.
 
 **Falls short.** A car driven dead straight at the sloped tip of the rail can climb it and hang there. That is known and stays.
 
-**Backlog.** A row in `tools/sweep.json` for the new fault, which is not added here: `bridges_scrapes_rest`, the scrapes on the west bridge alone, with `--bridges-break=rolling`. The driver who is put on the ground under a bridge (Windows 836).
+**Backlog.** The driver who is put on the ground under a bridge (Windows 836).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

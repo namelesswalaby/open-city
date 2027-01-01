@@ -368,6 +368,7 @@ or edit the file and leave the script alone from then on.
 | `sw_t_*` (the unfinished theme park, a yard to drive and break things in; `docs/towns/sw_site2_blocks.md`) | scenes written by `python3 tools/make_sw_site2.py` (`SW_SITE2: PASS`; faults: `--break=overlap`, `words`, `outside`) |
 | `sw_r_*` (Old Wyrlstone's open ground and the two south-west mile-road crossroads; `docs/towns/sw_rural_blocks.md`) | scenes written by `python3 tools/make_sw_rural.py` (`SW_RURAL: PASS`; faults: `--break=overlap`, `words`, `outside`) |
 | `sw_l_*` (the two South Wend boat launches; `docs/towns/sw_launches.md`) | scenes written by `python3 tools/make_sw_launches.py` (`SW_LAUNCHES: PASS`; faults: `--break=overlap`, `words`, `outside`, `shift`) |
+| `eastfield_row` (the painted sample beside the Mega Mart) | a scene written by `python3 tools/make_eastfield_row.py` (`EASTFIELD_ROW: PASS`; faults: `--break=overlap`, `plain`, `twin`, `closed`, `lamp`); its shop signs by `python3 art/eastfield_row_signs.py` |
 | `avenue_square`, `circle_green`, `circle_monument` | scenes written by `python3 tools/make_green_blocks.py` |
 | the dry-stone wall's sets (`mods/base/sets/dry_wall*.tscn`) and street things | `python3 tools/make_dry_wall.py` |
 | `town_hall`, `fire_station`, `hospital`, `school` | `python3 tools/make_civic.py` |

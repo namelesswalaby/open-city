@@ -539,6 +539,7 @@ The other files in `tools/`:
 - `tools/check_places.py`: Every place named exists (item 303, part 3).
 - `tools/check_platform_gap.py`: Is every metro platform's edge close to the cars, and has every platform under the land a way up?
 - `tools/check_signs.py`: Does every road sign's face say what the sign means?
+- `tools/check_lights.py`: Traffic lights on both maps: no two roads that cross are let go together, and every road gets its turn. It runs the game's own light rules in a small throwaway Godot project, not the game. `--break=keys` puts the old rule back.
 - `tools/check_streets.py`: The neighbourhoods' rules (mods/base/lore/README.md, "The rules a neighbourhood keeps"), and a brand's founding against the lore.
 - `tools/check_wake.py`: Wake from the Rounds (item 389, docs/org/plan.md section 5, row 3).
 - `tools/check_window_guard.py`: Item 200's check: a session cannot open a game window while a window that is not its own is open.
@@ -757,9 +758,11 @@ Landed after that list (item 825, run 2), one line each:
 - `tools/bank_branches.gd`: any building a bank branch, the account shared between branches; sweep check `bankbranch` (`--branches`).
 - `tools/cam_wall.gd`: the third-person camera never starts inside a wall; sweep check `camwall` (`--camwall`).
 - `tools/clear_generated.sh`: clears Godot's untracked `.uid` and `.import` files that would stop a slot's rebase; sweep check `cleargen`.
+- `tools/cutout.gd`: a painted face with holes (a fence's bars, a tree's leaves) keeps its holes in the game; sweep check `cutout` (`--cutout-break` must FAIL).
 - `tools/cops_panic.gd`: cops can panic when a partner is maimed in front of them; sweep check `cops_panic` (`--copspanic`).
-- `tools/check_npc_anim_clips.gd` and `.tscn`: the recorded moves (`core/moves.gd`) on people without the city: between two frames, a loop's ends, feet on the ground, a guest the same as the host, a blow ends it, a bad file refused by name; `--show=DIR` films them; sweep check `npc_anim_clips`.
+- `tools/check_npc_anim_clips.gd` and `.tscn`: the recorded moves (`core/moves.gd`) on people without the city: between two frames, a loop's ends, feet on the ground, a guest the same as the host, a blow ends it, a bad file refused by name, the ways to sit on a seat and getting down onto it, a cup, cigarette or map in the hand, kneeling, the face; `--show=DIR` films them; sweep check `npc_anim_clips`.
 - `tools/street_moves.gd` and `tools/street_moves.tscn`: recorded moves on a street of the city, with a window: pictures, then a crowd of 60 timed with the moves and without.
+- `tools/eastfield_walk.gd` (`tools/eastfield_walk.tscn`): Eastfield Row's shops walked into, its court driven through, its trees solid; sweep check `eastfield_walk` (`--break=shut`, `post` and `ghost` must FAIL).
 - `tools/regard.gd`: a passer-by within a few metres turns the head to the player and holds it by nerve; sweep check `regard` (`--regard`).
 - `tools/spawn_spot.gd`: a spawned aircraft or long vehicle lands clear of walls and of the player, on the nearest clear ground round them when there is no room just where it was asked for, never beyond a wall they could not step over, high or low, with no part of it (an aircraft's skids too) made inside something, and nothing is let down on a rail, a post, a person or another car's roof; sweep check `spawn_spot` (`--spawn-spot`).
 - `tools/bullet_marks.gd`: a shot at the ground leaves one mark, the oldest going first past the file's "most"; sweep check `bulletmarks` (`--bulletmarks`).

@@ -1,16 +1,18 @@
 extends Node
 ## Check: the streets and sidewalks the squares draw are worn (core/square.gd GROUND_SHADER, art/ground_worn.py):
 ##     -- --host --wornstreets [--wornstreets-break] --port=N
-## Headless reads what is set (S1 to S3). D1 to D5 need a window: they draw one town square from above, clean and worn,
+## Headless reads what is set (S1 to S4). D1 to D6 need a window: they draw one town square from above, clean and worn,
 ## into .test/worn/. Ends WORNSTREETS: PASS or FAIL, and says so when the drawn part was not run.
 ##   S1 every square standing is given its own place on the map, one square's size from its neighbour's, so the wear runs on across the seam.
 ##   S2 the wear's picture is the shader's own, in no square's material: a kept square's file (core/baked.gd) is as it was.
 ##   S3 a map that says "worn_streets": false has clean streets.
+##   S4 every building with a way in, on every square standing, is given to its square's ground as a floor to leave alone.
 ##   D1 the street is worn: its brightness varies over the asphalt at least three times as much as the clean one's.
 ##   D2 and is the same road by day: its average brightness is within a tenth of the clean one's.
 ##   D3 a lawn inside the sidewalks is not touched;
-##   D4 nor is a forest's floor, which is nearly as gray as a dark concrete lot, while such a lot is;
-##   D5 nor the sand where a beach lies over a sidewalk.
+##   D4 nor is a forest's floor, nearly as gray as asphalt, while a lot laid in asphalt is worn;
+##   D5 nor the sand where a beach lies over a sidewalk;
+##   D6 nor a floor indoors: the concrete ground that is the floor of Oxgate's mall, and asphalt under a building with a way in.
 ## --wornstreets-cost (a window, a real graphics card, a quiet machine; with --map=base:region) measures instead, and judges nothing:
 ## the same street drawn at 1920x1080 and at true 3840x2160, whatever the window's size and the "3D size" option, its wear turned
 ## on and off TURNS times in the one run, so that only the wear differs. One WORNCOST line a view and size. --rendering-driver
@@ -40,17 +42,25 @@ func run(m: Node) -> void:
 	var wrong := 0
 	var seen := 0
 	var street := {}
+	var rooms := 0
+	var left_out := 0
 	for k: Vector2i in city.cells:
 		var look: Dictionary = city._ground_look(k, city.cells[k]["block"])
 		if breaking:
 			look.erase("worn")
 		seen += 1
+		for b: Dictionary in city.cells[k]["block"].get("buildings", []):
+			if b.get("enterable", false) or b.get("walk_in", false):
+				rooms += 1
+				var at := Vector4(b["pos"][0], b["pos"][2], b["size"][0] * 0.5, b["size"][2] * 0.5)
+				left_out += 0 if at in Array(look.get("floors", PackedVector4Array())).slice(0, look.get("floor_count", 0)) else 1
 		if look.get("worn", Vector4()) != Vector4(k.x * city.cell_size, k.y * city.cell_size, 1.0, 0.0):
 			wrong += 1
 		if street.is_empty() and look["ring"] > 0.5 and float(look["lot_half"]) == city.LOT:
 			street = look        # a town block: drawn with a street on every side and a lawn for its lot
 			street.merge({"sides": Vector4.ONE, "junctions": Vector4.ONE, "owned": Vector4(), "rect_count": 0, "lot": Color("5f6e48")}, true)
 	_verdict("S1", seen > 0 and wrong == 0, "%d squares standing, %d without their own place in the wear" % [seen, wrong])
+	_verdict("S4", rooms > 0 and left_out == 0, "%d buildings with a way in, %d not known to their ground" % [rooms, left_out])
 	var mat: ShaderMaterial = city._ground_material_of(city._ground_look(city.cells.keys()[0], city.cells.values()[0]["block"]))
 	var tex = city._ground_shader.get_default_texture_parameter("worn_image")
 	_verdict("S2", tex is Texture2D and mat.get_shader_parameter("worn_image") == null, "the shader holds the picture (%s), a square's material does not" % tex)
@@ -65,7 +75,7 @@ func run(m: Node) -> void:
 	var drawn := DisplayServer.get_name() != "headless"
 	if drawn:
 		await _draw(city, street)
-	print("WORNSTREETS: %s%s%s" % ["PASS" if failed.is_empty() else "FAIL", "" if failed.is_empty() else " " + ", ".join(failed), "" if drawn else " (D1 to D5 not run: no window)"])
+	print("WORNSTREETS: %s%s%s" % ["PASS" if failed.is_empty() else "FAIL", "" if failed.is_empty() else " " + ", ".join(failed), "" if drawn else " (D1 to D6 not run: no window)"])
 	get_tree().quit(0 if failed.is_empty() else 1)
 
 
@@ -87,10 +97,15 @@ func _draw(city: Node, look: Dictionary) -> void:
 	var most := _apart(a, b, lot)
 	_verdict("D3", most < 0.006, "the lawn differs by at most %.4f" % most)
 	most = await _wear_on(city, look, {"lot": Color("3f5136")}, lot)
-	var paved := await _wear_on(city, look, {"lot": Color("8a8a86")}, lot)
-	_verdict("D4", most < 0.006 and paved > 0.02, "a forest's floor differs by at most %.4f, a concrete lot by %.4f" % [most, paved])
+	var paved := await _wear_on(city, look, {"lot": Color("414144")}, lot)
+	_verdict("D4", most < 0.006 and paved > 0.02, "a forest's floor differs by at most %.4f, an asphalt lot by %.4f" % [most, paved])
 	most = await _wear_on(city, look, {"water_y": float(look["pad_y"])}, Rect2i(75, 200, 30, 600))
 	_verdict("D5", most < 0.006, "sand over the west sidewalk differs by at most %.4f" % most)
+	most = await _wear_on(city, look, {"lot": Color(0.62, 0.61, 0.58)}, lot)         # (Oxgate's mall: tools/make_oxgate_hospital.py, MallSlab)
+	var floors := PackedVector4Array([Vector4(0, 0, 20, 20)])
+	floors.resize(16)
+	var room := await _wear_on(city, look, {"lot": Color("414144"), "floor_count": 1, "floors": floors}, Rect2i(310, 310, 380, 380))
+	_verdict("D6", most < 0.006 and room < 0.006, "a concrete floor differs by at most %.4f, asphalt under a building by %.4f" % [most, room])
 
 
 ## How far a part of the picture is changed by the wear, on the same square with `other` laid over its look.
