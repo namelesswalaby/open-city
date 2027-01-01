@@ -42,6 +42,8 @@ func _host_half() -> void:
 
 func run(m: Node) -> void:
 	main = m
+	if "--lag-break=stale" in OS.get_cmdline_user_args():      # (the pose seen is not kept up while the guest drives, as before: "it stays where it was left" must FAIL with --lag=200)
+		Net.troll_hole = "stale_pose"
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	if multiplayer.is_server():
@@ -197,9 +199,16 @@ func run(m: Node) -> void:
 		_say(st["snaps"] - before["snaps"] <= 2, "ramming: the car jumped to the host's place at most twice (%d)" % (st["snaps"] - before["snaps"]))
 		_say(crash_apart <= 0.2, "ramming: and both machines end with the car in the same place (%.3f m apart)" % crash_apart)
 		_say(parked != null and car.position.distance_to(parked.position) > 2.5, "ramming: not inside the parked car")
+	# Leaving the wheel: the car must stay where it was left. It used to be put back where it stood
+	# before the drive (some 100 m behind) for as long as the network is late, and then brought on again.
+	var left_at: Vector3 = car.position
+	var pulled := 0.0
 	me._use()
-	await _wait(1.0)
+	for _i in 60:
+		await get_tree().physics_frame
+		pulled = maxf(pulled, car.position.distance_to(left_at))
 	_say(not car.predicting and car.freeze, "out of the car, it is the host's to move again")
+	_say(pulled <= 1.0, "out of the car, it stays where it was left (it moved %.2f m at most in the second after)" % pulled)
 	await _hands(me)
 	await _taken_again(me, car)
 	print("LAG: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
