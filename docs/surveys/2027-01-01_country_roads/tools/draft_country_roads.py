@@ -1,4 +1,4 @@
-"""Draft and check the three corners. Run with python3 tools/draft_country_roads.py [map].
+"""Draft and check the three corners. Run with python3 tools/draft_country_roads.py [map] [--saved].
 
 The graph reader below is adapted from the road survey.
 
@@ -23,7 +23,9 @@ from bisect import bisect_right
 
 OUT = Path(__file__).resolve().parents[1]
 ROOT = next((p for p in OUT.parents if (p / "mods/base/maps/region.json").exists()), OUT.parent)
-PATH = Path(sys.argv[1]) if len(sys.argv)>1 else ROOT / "mods/base/maps/region.json"
+SAVED = "--saved" in sys.argv         # check after.json as it stands, mended by hand, and do not draw it again
+MAPS = [a for a in sys.argv[1:] if a != "--saved"]
+PATH = Path(MAPS[0]) if MAPS else ROOT / "mods/base/maps/region.json"
 SRC = PATH.resolve().parent if (PATH.parent / "mods/base").exists() else ROOT
 BASE = SRC / "mods/base"
 ROW = 1 << 20
@@ -630,6 +632,18 @@ def cut_stretches(data):
                 yield name,a+unit(v)*start,a+unit(v)*left
             start = max(start,right)
 
+# The west corner was the edge of what stays. Its curve takes the place of these metres of
+# col_-6_1 south of it, and of the end of row_0_1.
+WEST_END = -9650+200j
+
+def add_removed(data):
+    """A kept road that a hand-mended line has replaced counts as taken out too."""
+    for name,start,end in ranges():
+        run = old(name)
+        removed.extend((name,run[i],run[i+1]) for i in range(start,end) if i in cuts[name])
+    if any(r["name"]=="West corner" for r in data):
+        removed.extend(("col_-6_1",a,b) for a,b in ((-9650-50j,-9650+50j),(-9650+50j,-9650+150j),(-9650+150j,WEST_END)))
+
 def write_removed(data):
     sites = defaultdict(list)
     for (x,z),names in planned().items():
@@ -661,8 +675,13 @@ def graph(data):
         if oneway:
             blocked.add((b,a))
     blocked = set()
+    west_corner = any(r["name"]=="West corner" for r in data)
     for e in net.edges.values():
         a,b = complex(*net.xy[e.a]),complex(*net.xy[e.b])
+        if west_corner and e.name=="col_-6_1" and a.imag>-51 and b.imag>-51 and min(a.imag,b.imag)<WEST_END.imag:
+            if max(a.imag,b.imag)>WEST_END.imag:       # (the square that the new curve comes in at the middle of)
+                join(WEST_END,max(a,b,key=lambda p:p.imag),e.name)
+            continue
         if e.name in cuts:
             if e.name in boundary and (e.segment<boundary[e.name] if e.name=="row_3_1" else e.segment>=boundary[e.name]):
                 join(a,b,e.name)
@@ -1003,6 +1022,8 @@ def verify_layout(data):
         run = old(name)
         for i in cuts[name]:
             a,b = run[i:i+2]
+            if SAVED and name=="row_0_1" and min(a.real,b.real)<-9350:
+                continue                       # (the west corner is a curve now)
             for p in (a,(a+b)/2,b):
                 assert any(k==name and distance(p,u,v)<.001 for k,u,v in nearby(drawing,p,p,1)),(name,i,p)
     for name,coords in {
@@ -1026,15 +1047,22 @@ def main():
     draft()
     original()
     pin(roads)
-    rows = [json.dumps(r,separators=(',',':')) for r in roads]
-    (OUT/'after.json').write_text('{"roads":[\n'+',\n'.join(rows)+'\n]}\n')
+    if not SAVED:
+        write_after()
     saved = load(OUT/"after.json")["roads"]
+    if SAVED:
+        add_removed(saved)
     write_removed(saved)
     verify_layout(saved)
     old_result = check(before)
     result = check(saved)
     faults(saved)
     report(old_result,result)
+
+
+def write_after():
+    rows = [json.dumps(r,separators=(',',':')) for r in roads]
+    (OUT/'after.json').write_text('{"roads":[\n'+',\n'.join(rows)+'\n]}\n')
 
 
 def report(old_result,result):
@@ -1086,7 +1114,7 @@ def report(old_result,result):
         f"New arcs {min(radii.values())} m designed, {minimum[0]:.1f} m sampled. "
         f"The 7950 ramp leaves 152 m for the west turn. Other arcs ≥{min_regular:.1f} m. "
         "Fixed tight bends remain at the mill bridge (174), North Arrivals (121), lake shoulder (136) and Lake Road (150). "
-        "The fixed boundary leaves a hard corner at (-9650,-50). Roundabouts reach 17 m.",
+        +("" if SAVED else "The fixed boundary leaves a hard corner at (-9650,-50). ")+"Roundabouts reach 17 m.",
         "",
         "**Failures.** Lake Road still exceeds 6%. Fixed clearance faults remain at the dam service road "
         "(6488,-5450) inside the reservoir outline, North Arrivals (786,-10082) and lake ramp (6772,-5350) "
@@ -1097,13 +1125,17 @@ def report(old_result,result):
         "The 46 m Lake Town gap spans two existing gaps.",
         "",
         f"**Rail.** Raised quarry line at truck road {rail['row_3_1']}, col_4_3 {rail['col_4_3']} and "
-        f"quarry turn {rail['Quarry turn']}, replacing col_3_2 {old_rail['col_3_2']} and row_2_2 {old_rail['row_2_2']}. "
+        +(f"row_2_2 {rail['row_2_2']}, without col_3_2 {old_rail['col_3_2']}. " if SAVED else
+          f"quarry turn {rail['Quarry turn']}, replacing col_3_2 {old_rail['col_3_2']} and row_2_2 {old_rail['row_2_2']}. ")+
         f"Wendwater runs underground at rows -5 {rail['row_-5_1']}, -4 {rail['row_-4_2']} and -3 {rail['row_-3_1']}.",
         "",
         "**Changes.** The river road shares the bridge approaches and four-lane spur. It nears the river within 300 m there. "
         "A 150 m parking entrance makes a T. The shift road uses the existing junction to avoid a 60 m gap. "
         "Hill road shares the final 300 m. The farm approach shifts west for greenhouses. West fields slant along the hill. "
-        "Correction line meets Old Highway directly. The quarry turn moves east to raised rail. "
+        "Correction line meets Old Highway directly. "
+        +("The quarry turn leaves Quarry Road square and passes under the railroad where it is raised today. "
+          "The corner at (-9650,-50) is a 250 m curve, and the end of col_-6_1 south of it goes. " if SAVED else
+          "The quarry turn moves east to raised rail. ")+
         "Haul Road eases onto row_5_2 and turns squarely into the mill frontage. "
         "Field roads turn at the woods, ending row_6_2 at 5150. A creek could follow the hill foot near (-7800,-3000).",
         "",
