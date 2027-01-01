@@ -94015,6 +94015,36 @@ No version: nothing in the game changes.
 
 **Backlog.** Thirty-six street designs still to be replaced. A second hand on the bat.
 
+## Windows 883 (2027-01-01 09:39): people wave, shrug, point the way, stretch and scratch their heads
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1120.
+
+**What a player sees.** Somebody who greets an acquaintance in the street waves as the words are said. People in a talk shrug or point the way now and then. People who stand waiting stretch or scratch their heads as well as looking at a watch, each at their own time. A painted caller's hand closes round the phone. walaby saw the five in motion on the painted people and said yes to all five (2027-01-01).
+
+**What changed.**
+- Gemini made a video of each from one of the game's own painted people and read the joints and palms off labelled stills; elbows and heads were fitted by hand. Steps: `docs/moves_from_video.md`. Each file is MIT, as the game.
+- Who does what is data: `glance.moves`, `gestures`, `gesture_every` and `said` in `mods/base/figures/person.json`. All of it goes by the city's clock and each person's number; the wave goes with the greeting, which guests already hear.
+- From the review of the watch check (PR 107): a wrist at the far end of its roll sprang round to the other end in one frame when a move was read from points. `tools/move_from_video.py` now carries the roll on from frame to frame, and the stretch and the head scratch were made again: the forearm turned up to 171 degrees in a fifteenth of a second before, 54 now. The other moves come out the same, number for number.
+- `tools/check_npc_anim_clips.gd`: the guest check compares the wrist that moves as well (stricter); the search for a look at the watch ends; `--break=each` runs all eight made faults one after another, where the sweep only ever ran the first.
+- `street_moves` and `npc_anim_clips` step over the moments somebody is in a gesture when they ask which talking move a person is in. Neither is looser about the move itself.
+
+**Verified.**
+- The moves on people without the city, a guest the same as the host: NPC_ANIM_CLIPS: PASS (118 checks, 0 wrong) (run 696b9f7656)
+- Eight made faults, each found: NPC_ANIM_CLIPS: FAIL , as it must: each of the 8 made faults is found (run 41587b8aa7, made fault --break=each)
+- Eleven people on a street in the city, each in their own move: STREET_MOVES: PASS (run 6ea11d09a8)
+- Nobody glances: STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run dc9beda0b3, made fault --break=glance)
+- What is said in the street, with a second player: BARKS_GUEST: PASS (run 98f4485bb7, with --player-secret=barks_guest-guest)
+- People still look at the player: REGARD: PASS (run b517e2ed32)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run bfb91c1fcb)
+
+**Not verified.** Windows pictures of the joined commit. Nobody was filmed waving in the city itself, only on a plain floor.
+
+**Falls short.** Pointing is done with an open hand: there is no pointing finger yet. The wave is a hello, not a goodbye.
+
+**Backlog.** Fifteen more moves, with ways to sit, things in the hand and faces that change: walaby has said yes to them, and they are connected on a branch of their own (PR 115). Then the walk.
+
 ## Windows 886 (2027-01-01 09:47): the privacy guard reads authors, pictures and posts, and GitHub looks a second time
 
 *Written by Claude, in a cloud session.*
