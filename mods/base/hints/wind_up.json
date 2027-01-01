@@ -4,5 +4,5 @@
   "times": 2,
   "seconds": 7,
   "text": "[Left mouse]  hold to wind up, let go to strike",
-  "pad": "{rt}  hold to wind up, let go to strike"
+  "pad": "<fire>  hold to wind up, let go to strike"
 }
