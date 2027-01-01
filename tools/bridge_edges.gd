@@ -26,6 +26,7 @@ extends Node
 const PARAPET := 0.6             # the parapet's inner face lies at most this far in from the deck's edge
 const BACK := -0.2                # a barrier's middle from the kerb's back edge (ways_look.json)
 const STEP := 0.02               # metres between the places asked along a barrier
+const LAPPED := [12, 16]            # the points of a rail piece lapped at one end, and at both
 const HOLE_MOST := 0.12          # the longest part of a barrier that may be drawn and not solid, or not drawn
 const OVER_MOST := 0.2           # a solid may stand this far over the top of the rail as drawn: the box is 0.07 taller than the rail, and the rail, drawn from a place every 2 m, cuts the corner where it turns down by up to 0.09
 const PAST_MOST := 0.3           # a solid may go on this far past a deck's end
@@ -255,11 +256,31 @@ func _keep_boxes(job: Dictionary) -> void:
 	if body == null:
 		return
 	for cs: Node in body.get_children():
-		if not (cs is CollisionShape3D and cs.shape is BoxShape3D):
+		if not (cs is CollisionShape3D):
 			continue
-		var xf: Transform3D = (body.get_parent() as Node3D).transform * (body as Node3D).transform * (cs as Node3D).transform
-		var half: Vector3 = (cs.shape as BoxShape3D).size * 0.5
-		var box := [xf.affine_inverse(), half]
+		var half := Vector3.ZERO
+		var tops: Array = []
+		var mid := Vector3.ZERO      # (a piece lapped at one end is longer that way)
+		if cs.shape is BoxShape3D:
+			half = (cs.shape as BoxShape3D).size * 0.5
+		elif cs.shape is ConvexPolygonShape3D and (cs.shape as ConvexPolygonShape3D).points.size() in LAPPED:      # (a piece of a deck's rail that runs on into the next: core/ways.gd _lapped)
+			var lo := Vector3.INF
+			var hi := -Vector3.INF
+			for v: Vector3 in (cs.shape as ConvexPolygonShape3D).points:
+				lo = lo.min(v)
+				hi = hi.max(v)
+			half = (hi - lo) * 0.5
+			mid = (hi + lo) * 0.5
+			for v: Vector3 in (cs.shape as ConvexPolygonShape3D).points:      # (its top comes down towards a lapped tip: how high it is at each place along it)
+				if v.y > mid.y and v.z > mid.z:
+					tops.append(Vector2(v.x - mid.x, v.y - mid.y))
+			tops.sort()
+			if half.y > 0.5 or half.z > 0.3:      # (something else: a kerb)
+				continue
+		else:
+			continue
+		var xf: Transform3D = (body.get_parent() as Node3D).transform * (body as Node3D).transform * (cs as Node3D).transform * Transform3D(Basis(), mid)
+		var box := [xf.affine_inverse(), half, tops]
 		var far := half.length()
 		for x in range(floori((xf.origin.x - far) / 10.0), floori((xf.origin.x + far) / 10.0) + 1):
 			for z in range(floori((xf.origin.z - far) / 10.0), floori((xf.origin.z + far) / 10.0) + 1):
@@ -269,9 +290,16 @@ func _keep_boxes(job: Dictionary) -> void:
 func _solid_at(q: Vector3) -> bool:
 	for box: Array in _boxes.get(Vector2i(floori(q.x / 10.0), floori(q.z / 10.0)), []):
 		var l: Vector3 = (box[0] as Transform3D) * q
-		if absf(l.x) <= box[1].x + 0.01 and absf(l.y) <= box[1].y and absf(l.z) <= box[1].z + 0.15:
+		if absf(l.x) <= box[1].x + 0.01 and absf(l.y) <= box[1].y and absf(l.z) <= box[1].z + 0.15 and l.y <= _top_at(box[2], l.x, box[1].y):
 			return true
 	return false
+
+
+func _top_at(tops: Array, x: float, plain: float) -> float:
+	for i in range(1, tops.size()):
+		if x <= tops[i].x or i == tops.size() - 1:
+			return lerpf(tops[i - 1].y, tops[i].y, clampf((x - tops[i - 1].x) / maxf(tops[i].x - tops[i - 1].x, 0.001), 0.0, 1.0))
+	return plain
 
 
 ## Every asked line walked: drawn, solid, and not solid past a deck's own end.

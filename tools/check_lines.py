@@ -313,9 +313,9 @@ for f in sorted(glob.glob(os.path.join(ROOT, "mods", "*", "ways", "*.json"))):
 def way_outer(w):
     """Half a way's width to its outer edge: lanes, median, parking (core/ways.gd) and outside()."""
     k = looks.get(str(w.get("look") or w.get("kind", "")), looks.get(str(w.get("kind", ""))))
-    out = 1.0
+    out = float(w.get("shoulder", k.get("shoulder", 1.0) if isinstance(k, dict) else 1.0))
     if isinstance(k, dict):
-        out = float(w.get("shoulder", k.get("shoulder", 1.0))) + ((float(k["kerb"].get("width", 0.3)) + float(k["kerb"].get("pavement", 0.0))) if isinstance(k.get("kerb"), dict) else 0.0)
+        out += ((float(k["kerb"].get("width", 0.3)) + float(k["kerb"].get("pavement", 0.0))) if isinstance(k.get("kerb"), dict) else 0.0)
     return (int(w.get("lanes", 2)) * float(w.get("lane_width", 3.5)) + float(w.get("median", 0)) + 2.0 * float(w.get("parking", 0))) / 2 + out
 
 
