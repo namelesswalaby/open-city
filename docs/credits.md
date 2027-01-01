@@ -392,6 +392,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/train_squeal.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/truck_diesel.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/tyres_wet.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/voice/older_woman_draws.wav`: `tools/make_person_lines.py`; Piper's en_US-ljspeech-high, made an older woman's (public domain: tools/radio_talk/claudia.json)
 - `mods/base/sounds/vtol_ducted.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/weapons/casing_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/weapons/casing_2.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own

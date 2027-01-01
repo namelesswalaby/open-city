@@ -7,7 +7,8 @@ extends Node
 ##   G1  every painted person is there, drawn by the painted skin of its own design
 ##   G2  their heads are as high as they should be
 ##   G3  who was given a gun holds it: its grip lies in the palm of the closed right hand
-## --no-painted on the guest must FAIL (G1). --painted-guest-break=gun on the guest moves the guns 20 cm off: must FAIL (G3).
+##   G4  an armed older woman is set on the host, called off and set on them again: her line is said once, on both copies (with a window: and it is playing)
+## --no-painted on the guest must FAIL (G1, G4). --painted-guest-break=repeat on the host takes the wait off her line, and =silent takes the line away (as it was before she had one): each must FAIL (G4). --painted-guest-break=gun on the guest moves the guns 20 cm off: must FAIL (G3).
 
 const Figure := preload("res://core/figure.gd")
 const PaintedRig := preload("res://core/painted_rig.gd")
@@ -16,6 +17,7 @@ const IN_HAND := 0.03          # metres from the middle of what the closed finge
 
 var main: Node
 var fails := 0
+var who_talks := 0
 
 
 func _ready() -> void:
@@ -29,6 +31,41 @@ func say(ok: bool, what: String) -> void:
 
 func _wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
+
+
+## A second older woman, not the one in the row, with a gun of her own.
+func grandma() -> int:
+	var row := picks()
+	for pick in range(1001, 9000):
+		if Figure.painted_for(Mods.data("figures")["base:person"]["human_rig"], pick).get("name", "") == "town_older_woman" and not pick in row:
+			return pick
+	return 1002          # (--no-painted: nobody is her)
+
+
+## G4, on either copy: watch her take the gun out twice, and count what she said.
+func listen() -> void:
+	var her: Node = null
+	var outs := 0
+	var was := ""
+	var waited := 0.0
+	var heard := DisplayServer.get_name() == "headless"          # (no speaker is made there)
+	while waited < 40.0 and outs < 2:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+		if her == null:
+			for p in get_tree().get_nodes_in_group("npcs"):
+				if int(p.person) == who_talks:
+					her = p
+		if her == null or her.figure == null:
+			continue
+		if was == "" and her.drawn != "":
+			outs += 1
+			print("PAINTED_GUEST G4 the gun is out (%d), lines said %d" % [outs, her.figure.lines_said])
+		was = her.drawn
+		heard = heard or (is_instance_valid(her.figure._saying) and her.figure._saying.playing and her.figure._saying.stream.get_length() > 4.0)
+	await _wait(0.5)
+	var said: int = her.figure.lines_said if her != null and her.figure != null else -1
+	say(outs == 2 and said == 1 and heard, "G4 she took her gun out %d times and said her line %d times (wanted 2 and 1)%s" % [outs, said, "" if heard else ", and nothing was playing"])
 
 
 ## The first pick whose street design each painted person has taken.
@@ -48,6 +85,10 @@ func run() -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	Net.ui_open = false
+	if "--painted-guest-break=repeat" in OS.get_cmdline_user_args():
+		Mods.data("figures")["base:person"]["human_rig"]["painted"]["24"]["says"]["draws"]["gap"] = 0
+	if "--painted-guest-break=silent" in OS.get_cmdline_user_args():
+		Mods.data("figures")["base:person"]["human_rig"]["painted"]["24"].erase("says")
 	if multiplayer.is_server():
 		await host()
 	else:
@@ -79,10 +120,25 @@ func host() -> void:
 		i += 1
 	await _wait(5.0)
 	look()
+	who_talks = grandma()
+	var her: Node = main._server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(Vector3.UP, PI), main.ground(mid + Vector3(0, 0, 14)) + Vector3.UP * 0.95), "pick": who_talks,
+		"transient": true, "nerve": 0.9, "temper": 0.9, "fighter": true, "armed": true})
+	angers(her)
+	await listen()
 	waited = 0.0
 	while not multiplayer.get_peers().is_empty() and waited < 600.0:          # (the guest looks, and leaves first)
 		await _wait(0.5)
 		waited += 0.5
+
+
+## Set her on the host's player, call her off, set her on them again (npc.gd's own way: nothing here touches `drawn`).
+func angers(her: Node) -> void:
+	await _wait(12.0)          # (time for the guest to have looked at the row and to have her)
+	for i in 2:
+		her.go_after(1, 30.0)
+		await _wait(2.5)
+		her.calm()
+		await _wait(2.5)
 
 
 func guest() -> void:
@@ -93,6 +149,8 @@ func guest() -> void:
 		waited += 0.5
 	await _wait(2.0)
 	look()
+	who_talks = grandma()
+	await listen()
 	if DisplayServer.get_name() != "headless":
 		await pictures()
 

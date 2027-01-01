@@ -107,6 +107,9 @@ var _flinch_t := -1.0            # seconds into a flinch, or -1
 var _flinch_way := Vector3.ZERO  # the way the blow was going, in the figure's own space, level
 var _flinch_by := 0.0            # how hard, 0 to 1
 var _voice_at := -10.0
+var lines_said := 0              # how many spoken lines it has said (see say())
+var _said_at := {}               # when it last said each: what sets it off -> seconds
+var _saying: AudioStreamPlayer3D = null
 
 
 ## A big whole number that is always the same for the same pick and name, and quite
@@ -666,6 +669,45 @@ func voice(kind: String) -> bool:
 	speaker.finished.connect(speaker.queue_free)
 	speaker.play()
 	return true
+
+
+## Say aloud the line a painted person has for `moment` ("draws": a gun comes out; core/npc.gd), from "says" on their row
+## in the figure's human_rig.painted. Played as it was recorded, and not again by them for "gap" seconds. Every machine
+## calls it for itself, as it does the gun in the hand. False if they have no such line or said it too lately.
+func say(moment: String) -> bool:
+	if painted.is_empty() or not is_inside_tree():
+		return false
+	var conf: Dictionary = def.get("human_rig", {}).get("painted", {}).get("%02d" % int(painted.style), {}).get("says", {}).get(moment, {})
+	var now := Time.get_ticks_msec() / 1000.0
+	if conf.is_empty() or now - float(_said_at.get(moment, -INF)) < float(conf.get("gap", 30.0)):
+		return false
+	var stream: AudioStream = Mods.sound(mod_dir.path_join(str(conf.get("sound", ""))))
+	if stream == null:
+		return false
+	_said_at[moment] = now
+	lines_said += 1
+	if DisplayServer.get_name() == "headless":
+		return true
+	hush()
+	var own: Dictionary = def.get("voice", {})
+	_saying = AudioStreamPlayer3D.new()
+	_saying.stream = stream
+	_saying.position = Vector3(0.0, 1.5 * size.y, 0.0)
+	_saying.volume_db = float(conf.get("gain_db", 0.0))
+	_saying.bus = "Voices"
+	_saying.unit_size = float(conf.get("loudness", own.get("loudness", 4.0)))
+	_saying.max_distance = float(conf.get("far", own.get("far", 60.0)))
+	add_child(_saying)
+	_saying.finished.connect(_saying.queue_free)
+	_saying.play()
+	return true
+
+
+## Cut off what they are saying (the dead say nothing).
+func hush() -> void:
+	if is_instance_valid(_saying):
+		_saying.queue_free()
+	_saying = null
 
 
 ## What the pose asks of each part right now: part name -> its turn from rest (x, y, z).

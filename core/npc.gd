@@ -844,8 +844,12 @@ func _process(delta: float) -> void:
 			# (down under a roof, a deck or the land: W10, asked only of those who would carry one; WS8)
 			_show_umbrella(up and Weather.open_at(global_position + Vector3.UP * 0.9, [get_rid()]) > 0.5)
 	if drawn != _drawn_shown:
+		if _drawn_shown == "" and figure and not dead:
+			figure.say("draws")        # (a line of their own, if they have one: on every machine, as the gun is)
 		_drawn_shown = drawn           # (before the pose is chosen: it is the gun's)
 		_show_drawn()
+	if dead and figure:
+		figure.hush()
 	if figure:
 		# Fists up while in a fight, and a swing each time a blow is thrown.
 		if parries != _parries_shown:
