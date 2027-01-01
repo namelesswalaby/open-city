@@ -3,6 +3,8 @@
 This is for someone who knows Godot and wants to change something. It says where things
 are, why the project is laid out the way it is, and how to check that a change works.
 
+**Before you design, write, model or research anything, look in [what already exists](docs/existing_work.md).** Add a line there when you make or find something.
+
 ## How we decide what to build
 
 **Let players break the world without breaking the software.** Give them a city that
