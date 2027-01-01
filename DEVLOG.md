@@ -94360,6 +94360,30 @@ Also: a wave stops when a fight starts (it went on with the fists up), and `tool
 
 **Backlog.** The next block of the old city, only when walaby names it. A real driveway for the two ways in, once the store driveways are in.
 
+## Windows 896 (2027-01-01 12:21): the weld hint says what to do
+
+*Written by Claude, in a cloud session.* The change was built by ChatGPT (Codex) from a brief, and checked here.
+
+**Version.** 0.1.1130.
+
+**What a player now sees.** The hint said "weld it to what it touches", and a player who did that got nothing. It now says to press once on one thing, then on another. On a pad it no longer offers delete on the button that pulls a held thing closer.
+
+**What changed.** Words, and a check for them.
+- `mods/base/hints/weld.json`: both lines.
+- `mods/base/controls/default.json`: in the list of every control, "weld: once on each of two things" and "unweld everything on this thing".
+- `tools/hints.gd`: one more check, that both lines say the two presses, neither says "touches", and the pad's line has no delete. Stricter.
+
+**Verified.**
+- The hints, in the old town: HINTS: PASS (run 45bd49371a)
+- The same check with the old hint: HINTS: FAIL (1) (run 0b3673e672, it still said "touches")
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 047f689f23)
+
+**Not verified.** Windows; only words changed. Nobody welded anything in this run.
+
+**Found on the way.** On the real map (`--map=base:region`) the hints check fails one old part, "nothing for the first seconds, then the first hint is how to move". It fails the same without this change, so it is today's game or the check, not this. Not looked into.
+
+**Backlog.** The rest of `docs/sandbox_tools_plan.md` (branch `nam-151/sandbox-tools-plan`): a refused grab that lets go, a mark on a frozen thing, and a weld that says so only when it held.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
