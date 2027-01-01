@@ -26,21 +26,9 @@ size = Vector2(88, 6.2)
 color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="MillWalkEast" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 46.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 0, 46.1)
 script = ExtResource("paint")
-size = Vector2(80, 3)
-color = Color(0.553, 0.553, 0.533, 1)
-
-[node name="MillWalkEnd" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.4, 0, 45.6)
-script = ExtResource("paint")
-size = Vector2(0.8, 2)
-color = Color(0.553, 0.553, 0.533, 1)
-
-[node name="MillWalkTip" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.25, 0, 45.1)
-script = ExtResource("paint")
-size = Vector2(0.9, 1)
+size = Vector2(83.5, 3)
 color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]

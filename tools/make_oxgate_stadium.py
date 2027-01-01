@@ -8,7 +8,7 @@ here: the yard's coal, the drive in, the walks from Station Street, the goalpost
 
     python tools/make_oxgate_stadium.py         writes the squares, the routes the game's check goes (tools/oxgate_stadium.gd)
                                                 and their checks: OXGATE_STADIUM: PASS or FAIL
-    --break=ground | lot | rail | post | route | twice | paving | overlap | lane | cars | cell      made faults: each must FAIL, and nothing is written
+    --break=ground | knot | lot | rail | post | route | twice | paving | overlap | lane | cars | cell      made faults: each must FAIL, and nothing is written
 
 New squares: tools/make_region.py first, then this. The squares are written by tools/make_oxgate_cereal.py's hand (a
 copy of it, holding this table in place of its own); everything in the table is in the map's own metres.
@@ -28,7 +28,7 @@ _spec = importlib.util.spec_from_file_location("oxgate_stadium_hand", os.path.jo
 W = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(W)
 M, BREAK = W.M, W.BREAK
-OURS = ("lot", "rail", "post", "route", "twice", "paving", "ground")    # the made faults that are this file's own; the rest are the other maker's
+OURS = ("lot", "rail", "post", "route", "twice", "paving", "ground", "knot")    # the made faults that are this file's own; the rest are the other maker's
 W.BREAK = "own" if BREAK in OURS else BREAK                   # (never empty in a made fault: the maker writes nothing then)
 
 ROUTES = os.path.join(HERE, "oxgate_stadium_routes.json")
@@ -126,14 +126,20 @@ BALLS = [("Football", -6948.6, FIELD_Z), ("Basketball", -7123.0, 7570.0)]
 DRAWN = {"heating": "HeatingPlant", "fieldhouse": "Fieldhouse", "grandstand": "Grandstand", "coal": "CoalYard", "parking": "Lot"}
 # Where people walk, a round for each square from the west, in world metres, walked out and back. Along the street alone, everybody on
 # this side of it went in one long file; now they also go round to the yard, the court, the field and the lot.
-FOOT = {-72: [(-7151, 7641), (-7241, 7641), (-7241, 7596), (-7233, 7596)], -71: [(-7149, 7641), (-7051, 7641), (-7051, 7593.5), (-7125, 7593.5)],
+# Each side of a round gets as many people as any other side, however short (mods/base/scripts/ambient.gd _put_walker): an 8 m end had
+# twenty of them on it, so no side is under SIDE_LEAST. A round that ends where it began is walked round and round.
+SIDE_LEAST = 30.0
+FOOT = {-72: [(-7166, 7641), (-7241, 7641), (-7241, 7596), (-7166, 7596), (-7166, 7641)], -71: [(-7149, 7641), (-7051, 7641), (-7051, 7593.5), (-7125, 7593.5)],
         -70: [(-6951, 7641), (-7048, 7641), (-7048, 7600), (-7012, 7600)], -69: [(-6949, 7641), (-6852, 7641), (-6852, 7599), (-6886, 7599)],
         -68: [(-6761, 7641), (-6848, 7641), (-6848, 7594)]}
+
+if BREAK == "knot":                                           # (the round as it was, turning back on its 8 m end)
+    FOOT[-72] = [(-7151, 7641), (-7241, 7641), (-7241, 7596), (-7233, 7596)]
 
 
 def walk(P, i, j):
     line = [(round(x - i * 100, 2), round(z - j * 100, 2)) for x, z in FOOT[i]]
-    return [[x, 0, z] for x, z in line + line[-2:0:-1]]
+    return [[x, 0, z] for x, z in (line[:-1] if line[0] == line[-1] else line + line[-2:0:-1])]
 
 
 W.walk = walk
@@ -289,6 +295,8 @@ def check():
     wrong += ["a bite out of the yard at %d, %d" % (x, z) for x in range(-7238, -7164, 2) for z in range(7557, 7599, 2) if top(x, z) != CINDERS]
     wrong += ["the sidewalk stops at the plant's corner"] if top(-7241, 7637) != M.WALK else []
     wrong += ["a walker's round off the pavement at %s, %s" % (x, z) for way in FOOT.values() for x, z in way if top(x, z) is None and not rect["Turf"][1] < z < rect["Turf"][3]]
+    short = [(i, round(math.dist(a, b), 1)) for i, way in FOOT.items() for a, b in zip(way, way[1:]) if 0 < math.dist(a, b) < SIDE_LEAST]
+    ok("no short end for walkers to pack on", not short, "every side %.0f m or more" % SIDE_LEAST if not short else "%s" % short)
     ok("kerb, yard and walks join up", not wrong, "yes" if not wrong else "%d: %s" % (len(wrong), wrong[:3]))
     blocks = os.path.join(HERE, "..", "mods", "base", "blocks")
     on_map = {str(c.get("block", ""))[5:] for c in region["cells"]} - set(SQUARES)

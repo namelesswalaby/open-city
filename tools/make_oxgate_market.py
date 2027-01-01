@@ -5,7 +5,7 @@ What stands where is the signed drawing's (tools/plan_oxgate_downtown.py), with 
 runs at 45 degrees instead, through three corners (IN_TOWN), and there it is dressed as a town street (LOOK).
 
     python tools/make_oxgate_market.py          writes the squares and their checks: OXGATE_MARKET: PASS or FAIL
-    --break=corner | bend | cell | mouth | overlap | road | door | lamp | dark | name | signs | country       made faults: each must FAIL, and nothing is written
+    --break=corner | bend | cell | mouth | overlap | road | door | lamp | dark | name | signs | country | brown       made faults: each must FAIL, and nothing is written
 
 The names over the shops, and on the boatyard's and the chapel's own blank boards, are art/oxgate_market_signs.py's, from ROWS
 and BOARDS here.
@@ -38,6 +38,8 @@ D.STREETS_X[-78] = ("Second", "Third")
 # ---- Market Road: the map's farm_town_link, from where the drawing's line is left to Water and Main ----
 IN_TOWN = [[-7750.0, 7650.0], [-7850.0, 7750.0], [-7950.0, 7850.0]]                                         # from Depot and Third to Cherry and First it is a town street: curbs, sidewalks, crosswalks, and no marker posts (beyond, Main's square draws it)
 LOOK = {"name": "market_road", "within": [-7850.0, 7750.0, 120.0]}      # (mods/base/ways/ways_look.json; the pieces whose middle is that near Elm and Second)
+MOUTH = {"name": "country_mouth", "within": [-7731.0, 7612.0, 30.0]}        # the country road's last stretch before Third and Depot runs on through the junction, so it wears the junction's gray
+WORN = [LOOK, MOUTH]                                                       # (a piece wears the first that fits it: core/districts.gd own_look)
 WALK_BACK = 8.3                                             # metres from its middle to the back of its sidewalk, as that look has it
 POSTS, POST_EVERY = 5.3, 50.0                               # metres from the road's middle, and along it (mods/base/ways/ways_look.json, base:marker_post)
 CORNERS = {(-7750.0, 7650.0): "Depot and Third", (-7850.0, 7750.0): "Elm and Second", (-7950.0, 7850.0): "Cherry and First"}
@@ -46,7 +48,7 @@ BEND_MOST = 20.0                                            # degrees at one pla
 
 def road(ways):
     """Dresses Market Road as a town street between its three corners here (tools/make_region.py)."""
-    next(w for w in ways if w["name"] == "farm_town_link")["look"] = LOOK
+    next(w for w in ways if w["name"] == "farm_town_link")["look"] = WORN
 
 
 def marker_posts(run):
@@ -307,7 +309,17 @@ def check():
     its = [w.get("look") for w in region["ways"] if w["name"] == "farm_town_link"]
     dressed = json.load(open(os.path.join(HERE, "..", "mods", "base", "ways", "ways_look.json"), encoding="utf-8")).get(LOOK["name"], {})
     back = 7.0 / 2 + dressed.get("shoulder", 0) + dressed.get("kerb", {}).get("width", 0) + dressed.get("kerb", {}).get("pavement", 0)
-    ok("in town it has curbs and sidewalks", its == [LOOK] and abs(back - WALK_BACK) < .01 and BREAK != "country", "to %.1f m from its middle" % back if its == [LOOK] else "the map has %s" % its)
+    ok("in town it has curbs and sidewalks", its == [WORN] and abs(back - WALK_BACK) < .01 and BREAK != "country", "to %.1f m from its middle" % back if its == [WORN] else "the map has %s" % its)
+    # What Windows showed (2027-01-01): the country road's last stretch lay brown over the middle of Third and Depot, whose ground is the town's gray.
+    looks = json.load(open(os.path.join(HERE, "..", "mods", "base", "ways", "ways_look.json"), encoding="utf-8"))
+    worn = its[0] if len(its) == 1 and isinstance(its[0], list) else its
+    worn = [q for q in worn if q and not (BREAK == "brown" and q["name"] == MOUTH["name"])]
+    gray, brown = looks[LOOK["name"]]["surface"]["color"], []
+    for a, b in zip(run, run[1:]):
+        name = next((q["name"] for q in worn if math.dist(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), q["within"][:2]) <= q["within"][2]), "country")
+        if (k0 <= run.index(a) < k1 or b[:2] == run[k0][:2]) and looks[name]["surface"]["color"] != gray:
+            brown.append((name, a[:2], b[:2]))
+    ok("no brown road over the middle of a gray junction", not brown, "Third and Depot" if not brown else "%s" % brown)
     listed = json.load(open(os.path.join(HERE, "map_sections.json"), encoding="utf-8"))["carry_ways"]
     lost = [n for n in ["oxgate_main_15n"] + [n for n, at in SQUARES.items() if at in SLANTED] if "base:" + n not in listed]
     ok("the squares it crosses are listed for it", not lost, "tools/map_sections.json, carry_ways" if not lost else "not in carry_ways: %s" % lost)

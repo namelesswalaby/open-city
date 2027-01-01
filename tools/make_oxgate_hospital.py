@@ -424,6 +424,18 @@ def lamps_inside(text, i, j, builds):
     return [n for n in posts_inside(i, j, builds) if n not in out]
 
 
+# Lamps inside, lit day and night (RoomLight: core/city.gd _light_rooms): name, metres from the building's middle, height, energy, reach.
+# The mall's hall and stores were dark behind lit shop windows (Windows, 2027-01-01). No reach goes past an outside wall but at the doors.
+ROOM_LAMPS = {"oxgate_mall": [("WingWestOut", -58, 6.0, 0, 2.0, 17.0), ("WingWestIn", -34, 6.0, 0, 2.0, 17.0), ("WingEastIn", 34, 6.0, 0, 2.0, 17.0), ("WingEastOut", 58, 6.0, 0, 2.0, 17.0),
+                              ("CourtWest", -10, 6.5, 0, 2.0, 19.0), ("CourtEast", 10, 6.5, 0, 2.0, 19.0), ("EntryNorth", 0, 6.0, -36, 1.8, 16.0), ("EntrySouth", 0, 6.0, 36, 1.8, 16.0),
+                              ("StoreWestNorth", -95, 4.6, -24, 2.0, 24.0), ("StoreWestSouth", -95, 4.6, 24, 2.0, 24.0), ("StoreEastNorth", 95, 4.6, -24, 2.0, 24.0), ("StoreEastSouth", 95, 4.6, 24, 2.0, 24.0)]}
+
+
+def room_lamps(builds):
+    """(node name, world x, height, world z, energy, reach) of every lamp inside these buildings. --break=halls: none."""
+    return [] if BREAK == "halls" else [("RoomLight" + n, bx + x, y, bz + z, e, r) for _, model, bx, bz, _, _ in builds for n, x, y, z, e, r in ROOM_LAMPS.get(oxgate_painted.kit_of(model[0]), [])]
+
+
 def write_square(sb, i, j, builds, paint, lines, cars):
     nm = name_of(sb, i, j)
     TITLE = SUPER[sb]["title"]
@@ -484,6 +496,13 @@ def write_square(sb, i, j, builds, paint, lines, cars):
         for node, role, day, power in ([] if BREAK == "dark" else NIGHT_LIT.get(model[0], [])):         # what else the building lights at night, every piece of it
             out += ['[node name="%s" type="Node3D" parent="Buildings/%s"]' % (node, lab), 'script = ExtResource("night_glass")',
                     'target = NodePath("..")', 'role = "%s"' % role, 'share = 1.0', 'glass = %s' % day, 'lamp = %s' % SIGN_LAMP, 'power = %s' % power, '']
+    here_r = [q for q in room_lamps(builds) if mine(q[1], q[3])]      # (a lamp is its own square's: it shines while somebody is within 130 m of that)
+    if here_r:
+        out += ['[node name="Lights" type="Node3D" parent="."]', '']
+    for name, x, y, z, energy, reach in here_r:
+        out += ['[node name="%s" type="OmniLight3D" parent="Lights"]' % name,
+                'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)' % (round(x - mx, 2), y, round(z - mz, 2)),
+                'light_color = Color(1, 0.93, 0.8, 1)', 'light_energy = %s' % energy, 'omni_range = %s' % reach, '']
     if here_m:                                              # (pad false: paint on the ground, not a building; no collider)
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for n, (model, x, z, side) in enumerate(here_m):         # (a single row on a south kerb is turned to face north)
@@ -599,6 +618,10 @@ def night_lit():
                     bad.append("%s %s: no %s light%s" % (nm, path, role, "" if role in materials(g) else " (the model has no such part)"))
             if g in SHARE and not re.search(r'\[node name="NightGlass" type="Node3D" parent="%s"\]\n[^\[]*?share = %s' % (re.escape(path), SHARE[g]), text):
                 bad.append("%s %s: its glass not lit at %s" % (nm, path, SHARE[g]))
+    hung = [n for _, _, text in STAGED for n in re.findall(r'\[node name="RoomLight(\w+)" type="OmniLight3D" parent="Lights"\]', text)]
+    dark = sorted(n[0] for kit in ROOM_LAMPS for n in ROOM_LAMPS[kit] if hung.count(n[0]) != 1)
+    if dark:
+        bad.append("no lamp inside at %s" % ", ".join(dark))
     strip = _painted_sign_power()
     for g, lights in NIGHT_LIT.items():
         for node, role, _, power in lights:

@@ -183,8 +183,7 @@ PIECES[24] = {
     "drives": LONG(7145) + [[(-7976.5, 7143), (-7976.5, 7111.5)], [(-7976.5, 7111.4), (-8014, 7111.4)], [(-7452, 7088), (-7500, 7088)]]}
 # The yard road, Water Street to Market Road, and the pavement along the mills' north doors: piece 19 lays them, and piece 22 has them when it takes the squares over.
 YARD = [("YardRoad", -8045.5, 7236.9, -7462, 7243.1, M.ASPHALT), ("YardCorner", -7850, 7243.1, -7846, 7247.1, M.ASPHALT), ("EastLaneTop", -7860.5, 7243.1, -7850, 7250, M.ASPHALT),
-        ("MillWalk", -7830, 7243.9, -7550, 7249.6, CONCRETE), ("MillWalkEast", -7550, 7244.6, -7470, 7247.6, M.WALK),
-        ("MillWalkEnd", -7470, 7244.6, -7469.2, 7246.6, M.WALK), ("MillWalkTip", -7469.2, 7244.6, -7468.3, 7245.6, M.WALK)]   # (stepped, to the edge of a road that passes slantwise)
+        ("MillWalk", -7830, 7243.9, -7550, 7249.6, CONCRETE), ("MillWalkEast", -7550, 7244.6, -7466.5, 7247.6, M.WALK)]   # (its end lies under the edge of Market Road, which passes slantwise over it, as the yard road's does)
 YARD_PATHS = [[(-7470, 7246.1), (-7551, 7246.1)], [(-7551, 7246.1), (-7650, 7246.1)], [(-7650, 7246.1), (-7750, 7246.1)], [(-7750, 7246.1), (-7826, 7246.1)]]
 YARD_FOOT = {(-78, 72): [(-28, 46.5), (49, 46.5)], (-77, 72): [(-49, 46.5), (49, 46.5)], (-76, 72): [(-49, 46.5), (49, 46.5)], (-75, 72): [(-49, 46.1), (-24, 46.1)]}
 PIECES[22]["paint"] = YARD + PIECES[22]["paint"][1:]
