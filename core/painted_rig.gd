@@ -219,10 +219,12 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 			pair[level] = ArrayMesh.new()
 			pair[level].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, array)
 		whole.left[name_of] = pair
+	var trunk := ["hips", "waist", "chest"].any(func(bone): return not gone.has(Geometry.BONES.find(bone)))
 	design = whole.duplicate()           # (this one's own from now on; the shared one stays whole)
 	design.whole = whole
-	design.near = whole.left[name_of].near
-	design.far = whole.left[name_of].far
+	# Blown apart, there is none: the skin of the trunk is shared between its bones, and would hang from joint to joint as a sheet.
+	design.near = whole.left[name_of].near if trunk or trust_all else null
+	design.far = whole.left[name_of].far if trunk or trust_all else null
 	surface.mesh = design.far if distant else design.near
 	var now: Array = []
 	for i in BONE_COUNT:
