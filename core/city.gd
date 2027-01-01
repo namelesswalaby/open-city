@@ -3283,6 +3283,7 @@ func _foot_bands(k: Vector2i) -> Array:
 const LANE_IN := 0.4
 const JUNCTION_ROOM := 4.0
 var _lane_cache := {}              # cell -> {"bands": [[a, b, reach, height a, height b, deck]], "junctions": [[point, radius]]}
+var _sidewalk_crossings := {}      # cell -> the sidewalk links checked by the live network
 
 var lane_loops_dropped := 0        # pavement loops left out for running along a road's lanes (for the tests)
 var _loop_most = null
@@ -3296,8 +3297,23 @@ func _lane_loop_most() -> float:
 	return _loop_most
 
 
-func in_lanes(p: Vector3) -> bool:
-	var lb: Dictionary = _lane_bands(cell_of(p))
+## A walker can be up to a meter to either side of the line on an errand.
+## Keep the crossing local to the link, even where it straddles a cell edge.
+func mark_sidewalk_crossing(a: Vector3, b: Vector3) -> void:
+	var line := PackedVector2Array([Vector2(a.x, a.z), Vector2(b.x, b.z)])
+	var k := cell_of((a + b) * 0.5)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var square := k + Vector2i(dx, dz)
+			if not _sidewalk_crossings.has(square):
+				_sidewalk_crossings[square] = []
+			if not _sidewalk_crossings[square].has(line):
+				_sidewalk_crossings[square].append(line)
+
+
+func in_lanes(p: Vector3, count_crossings := false) -> bool:
+	var k := cell_of(p)
+	var lb: Dictionary = _lane_bands(k)
 	var q := Vector2(p.x, p.z)
 	for j: Array in lb["junctions"]:
 		if q.distance_to(j[0]) < j[1]:
@@ -3311,6 +3327,10 @@ func in_lanes(p: Vector3) -> bool:
 		var t := 0.0 if a.distance_squared_to(b) < 0.0001 else a.distance_to(c) / a.distance_to(b)
 		var road: float = lerpf(band[3], band[4], t) if band[5] else height(c.x, c.y)
 		if absf(p.y - road) < FOOT_HEIGHT:
+			if not count_crossings and not band[5] and _sidewalk_crossings.has(k):
+				for line: PackedVector2Array in _sidewalk_crossings[k]:
+					if q.distance_to(Geometry2D.get_closest_point_to_segment(q, line[0], line[1])) <= 1.0:
+						return false
 			return true
 	return false
 
@@ -3322,7 +3342,7 @@ func lanes_between(a: Vector3, b: Vector3, most: float) -> bool:
 	var inside := 0.0
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		if in_lanes(Vector3(p.x, height(p.x, p.z), p.z)):
+		if in_lanes(Vector3(p.x, height(p.x, p.z), p.z), true):
 			inside += step
 			if inside > most:
 				return true

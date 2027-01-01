@@ -183,6 +183,8 @@ func _join_ends(city: Node, join: float, lane_most: float, speed_limit: float) -
 			if junction == null or not _wall_clear(city, a, b):
 				continue
 			_link(i, j)
+			if walls:
+				city.mark_sidewalk_crossing(a, b)
 			way_crossings.append([i, j, junction])
 			crossings += 1
 
