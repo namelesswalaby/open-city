@@ -93017,6 +93017,41 @@ No version: nothing in the game changes.
 
 **Backlog.** That driver. They will also have to get over the rail to the sidewalk, which nobody can do yet.
 
+## Windows 839 (2027-01-01 01:38): with no room to get out, a passenger takes the wheel, and nobody is stuck in a wreck
+
+*Written by Claude, in a cloud session. The change was begun on the Mac; it is checked, mended and brought here.*
+
+**Version.** 0.1.1094.
+
+**What a player now has.** A passenger in a car boxed in on every side, with nobody at the wheel, could neither get out nor drive clear. The use key now moves them over to the wheel. Somebody boxed in inside a wreck or a flooded car, which nobody can drive clear, is put out beside it where there is room; before, they stayed in it for good. And somebody the game itself puts out of a car no longer lands past a wall while there is room on their own side of it.
+
+**What changed.**
+- `core/player.gd`: the use key with no way out asks for the empty wheel and says "No room to get out"; "You move over to the wheel" is said when the host has agreed. While a guest waits they stay seated, and a yes counts however late it comes. A wreck or a flooded car counts as one you must leave. The look for room further off looks for walls too, and past one only when there is no room at all on this side; last of all straight up, over whatever is over the car.
+- `core/vehicle.gd`, `request_move_over`: the seat and the wheel change hands in one request, refused in a wreck or a flooded car. The saved work asked twice, and a guest who was refused the wheel had already lost the seat.
+- `tools/way_out.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: W10 to W20 and five made faults. Stricter. The saved W13 passed with its own fault put in, because the room past the wall was no nearer than the room on this side; the wall now stands closer.
+
+**Verified.**
+- The whole way out check, a host and a guest: WAYOUT: PASS (run 2128624102)
+- The same alone, without a guest: (run 54983523b9, with --wayout-solo)
+- Taking the wheel from a friend who has driven the car earns no stars, and taking one nobody has driven, with a friend in it, earns two: W19 and W20 of the first run, WAYOUT: PASS (run 2128624102)
+- The same check on the game before this change, W19 and W20 not written yet: WAYOUT: FAIL (7) (run 3f1d88a855, core/ as on main before this entry). The seven are W10, W11, W12, W13, W14, W17 and W18.
+- A guest on foot while they wait for the host: WAYOUT: FAIL (2) (run b53153ac2c, with --wayout-only=over, made fault --wayout-break=onfoot)
+- A yes after the first second not heard: WAYOUT: FAIL (1) (run dd2cbb89ac, with --wayout-only=over, made fault --wayout-break=late)
+- The seat given up before the wheel is got: WAYOUT: FAIL (2) (run 1ce2b12f93, with --wayout-only=over, made fault --wayout-break=twoasks)
+- A passenger only refused, as before: WAYOUT: FAIL (2) (run 71aeb5e742, made fault --wayout-break=stay --wayout-break=stay)
+- Walls not looked for further off: WAYOUT: FAIL (1), and wayout wants a guest: none was started (run 9654bfd0d7, with --wayout-only=ring, made fault --wayout-break=past)
+- Getting out of a flying helicopter, a passenger staying when the pilot leaves: AIRSEAT: PASS (run 3dbe23cf80)
+- The same on the road: AIRSEAT: PASS (run 9ae37e8e1d)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ff0c7834e9)
+
+**Not verified.** Windows. Two passengers who press the key at the same moment: the second is refused the wheel and keeps the seat by the same code W16 runs, but no check has two. A wreck in a real street: the walls are the check's own. W15 (a flooded car under a deck) passes on the old game too, so it proves nothing new; W18 is the flooded car's proof. W17 sets the host's late yes by hand. No case sends a request for a wrecked or flooded car and sees it refused.
+
+**Falls short.** Nobody is seen climbing across; the player is at the wheel at once. The look for room tries eight directions a metre apart, so it can miss a small pocket and then go past a wall. It does not ask for ground underfoot: from a bridge or a roof the place can be over the edge, up to 15 m off. A passenger boxed in in a police car whose crew got out is still stuck. In a car wrecked between the key and the answer, the key must be pressed again. In solid ground with nothing free round it, the way out of a wreck is onto the roof over it.
+
+**Found, not mended.** When a car is taken away with a guest in it, `core/lore.gd` and `core/drive_hud.gd` ask for its place once more and print an engine error. It was seen on the game before this change too. No harm to play was seen.
+
+**Backlog.** The three gaps above. Two passengers and one wheel. The line in `core/lore.gd` (a mend is saved on `save/1227/sherry-fixes`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

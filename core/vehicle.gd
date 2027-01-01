@@ -3560,6 +3560,19 @@ func request_leave_seat() -> void:
 		drop_rider(Net.sender())
 
 
+## A passenger moves over to the empty wheel (core/player.gd _no_way_out). One request, so a refusal
+## (somebody else got there first, a home's own wheel) leaves them in the seat they had.
+@rpc("any_peer", "call_local", "reliable")
+func request_move_over() -> void:
+	var who := Net.sender()
+	if not multiplayer.is_server() or driver_id != 0 or autopilot or wrecked or flooded or seat_of(who) < 0 or not _may_board(who):
+		return
+	if home_place != "" and not _home_wheel(who):
+		return
+	drop_rider(who)
+	request_enter()
+
+
 ## Host: a player is no longer in a passenger seat (got out, died, left the game).
 func drop_rider(peer: int) -> void:
 	var seat := seat_of(peer)
