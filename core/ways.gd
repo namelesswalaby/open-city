@@ -902,7 +902,7 @@ func deck_under(x: float, z: float) -> float:
 	return best
 
 
-const SEAM_LAP := [0.1, 0.5, 0.06, 0.1]  # metres a piece of a deck's kerb barrier runs on past a joint at its full thickness, and to its tip, and how far its faces draw in and its top comes down on the way (the top, so that it stays under its neighbour's over a crest, and where the rail starts to turn down): a car scraping along met the square corner of the next box and stopped dead (Windows 866)
+const SEAM_LAP := [0.1, 0.5, 0.06, 0.12]  # metres a piece of a deck's kerb barrier runs on past a joint at its full thickness, and to its tip, and how far its faces draw in and its top comes down on the way (the top, so that it stays under its neighbour's over a crest, and where the rail starts to turn down): a car scraping along met the square corner of the next box and stopped dead (Windows 866)
 const SLOPE_LAP := 0.14             # metres a leaning piece of a barrier runs on under the upright one beside it: its height times its lean
 const SIDE_REACH := 20.0             # metres either way rail_carried looks for a road's middle line: more than half the widest road with its pavements
 
@@ -1876,6 +1876,7 @@ func _finish_sweeps(job: Dictionary) -> void:
 ## A box of a barrier that runs on into its neighbour's at the ends asked for (along its own x: [the low end, the high one]), its
 ## two faces drawn in on the way, so that its corners stand inside the neighbour and no square corner is at the joint (SEAM_LAP).
 ## For a deck that is straight or nearly: from a bend of about 7 degrees between two pieces the tip starts to show on the inner side.
+## A piece beside an opening (one left out where another road crosses the rail) runs on 0.5 m into it: no bridge has one today.
 func _lapped(size: Vector3, on: Array) -> ConvexPolygonShape3D:
 	var half := size * 0.5
 	var out := PackedVector3Array()
