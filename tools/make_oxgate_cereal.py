@@ -693,6 +693,9 @@ def check():
             if r["label"] in labels and z0 - 11 <= (lot[1] + lot[3]) / 2 <= z1 + 11:
                 roof = sum(max(0, min(b[2], lot[2]) - max(b[0], lot[0])) * max(0, min(b[3], lot[3]) - max(b[1], lot[1])) for _, b in houses)
                 share = roof / ((lot[2] - lot[0]) * (lot[3] - lot[1]))
+                if r["label"] == "church":                  # (15% of its lot could be anything's roof: the church itself must stand there)
+                    it = [b for n_, b in houses if n_ == "Church" and BREAK != "nochurch"]
+                    ok("the church stands on its lot", bool(it) and it[0][0] < lot[2] and it[0][2] > lot[0] and it[0][1] < lot[3] and it[0][3] > lot[1], "yes" if it else "gone")
                 ok("the drawn lot at %d, %d is built" % lot[:2], share >= (.15 if r["label"] in ("silos", "church") else .25), "%s, %d%% of it under roof" % (r["label"], round(share * 100)))
         if n in (22, 24):                                          # no two rows of bays side by side made alike: how long, how tall, how far back
             runs = {}
@@ -727,6 +730,9 @@ def check():
             for face, street, squares_along in (("w", "Mill Street", P["rows"]), ("n", "Oat Street", P["cols"])):
                 posts_along = [round((z if face == "w" else x) / 100) for x, z, f in frontage
                                if f == face and 11.5 < (x + 7450 if face == "w" else z - 7050) <= 14]
+                at_ = sorted(z if face == "w" else x for x, z, f in frontage if f == face)[:: 2 if BREAK == "halflamps" else 1]
+                far = max([b_ - a_ for a_, b_ in zip(at_, at_[1:])], default=999)
+                ok("no more than 90 m between lamps along " + street, far <= 90, "%d m" % far)
                 ok("lamps beside every square along " + street, set(squares_along) <= set(posts_along), "%d posts" % len(posts_along))
             near = [(a, round(q, 1)) for a, b in all_ + kerb for q in [from_line(b, [(W.market_x(z), z) for z in (7000, 7300)])] if q < W.D.W_MARKET / 2]
             ok("clear of Market Road", not near, "yes" if not near else "%s" % near[:4])
