@@ -94182,11 +94182,13 @@ walaby's choice, as it was: we pick one set and put it in, and walaby says what 
 - `tools/look_lessons.gd`: L10 is now two checks. L10a wants the base game's shimmer off and hidden after six seconds at 14:30 in clear weather. L10b puts the strength at 1 and wants it to show, and to stay away under cloud, in fog, in rain, in the morning and at night. Stricter: the old one only asked that it showed.
 
 **Verified.**
-- The looks check: LOOKLESSONS: PASS (run 01144b8d0f)
+- The looks check: LOOKLESSONS: PASS (run 01144b8d0f, on main a98b27232)
 - The same check with the old setting: LOOKLESSONS: FAIL (1) (run d90ae1f25a, the shimmer was on: L10a)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run b21233231f)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f6f94076bc)
 
-**Not verified.** Windows: its run was still being made when this was written. The same check on the region map (`--map=base:region --looklessons-air`) fails its L7, far air, on the builder's Mac, with the old setting as well as the new one. Nothing here touches it.
+**Run on another machine.** The Windows PC, commit 13a54a0c7, run 515977ce75, `--host --looklessons` in a window at 1920x1080: it ended with all 15 checks met and no script error. Looked at there: one long street at 14:30 in clear weather. The far lamp posts are bent on main and straight with this change, and nothing else differs (3019e66ad on `nam-148/windows-pictures`).
+
+**Not verified.** The picture in motion on Windows, and other places than that one street. The same check on the region map (`--map=base:region --looklessons-air`) fails its L7, far air, on the builder's Mac, with the old setting as well as the new one. Nothing here touches it.
 
 **Backlog.** L7 on the region map.
 
