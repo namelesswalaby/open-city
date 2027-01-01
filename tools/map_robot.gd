@@ -14,6 +14,9 @@ extends Node
 ##     --robot-only=NAME,NAME   these units only (a unit: "sq_12_-4", "road_37")
 ##     --robot-box=x0,z0,x1,z1  only the units inside this box, metres
 ##     --robot-reverse          drive the roads the other way (one-way roads left out)
+##     --robot-car=ID           another vehicle than the sedan to drive (base:bus)
+##   With --join=ADDRESS in place of --solo the robot is a guest of a plain host, which makes and moves its cars
+##   ("put_back": the car stood more than 3 m from where it was a step before). Rules are the host's (--rule=).
 ##     --robot-traffic          with the town's own traffic and people (else none)
 ##     --robot-break=hole|wall|freeze (commas)   made faults, which the run must find: a 5 m hole in the ground, a
 ##                              wall (a pen round the walker, a block across the road), a 600 ms stop
@@ -39,6 +42,7 @@ var only: PackedStringArray = []
 var box: Array = []
 var breaks: PackedStringArray = []
 var reverse := false
+var car_id := "base:sedan"
 var grid := 1.0
 var done := {}
 var unit := ""
@@ -77,6 +81,8 @@ func run() -> void:
 			breaks = v.split(",", false)
 		elif a.begins_with("--robot-grid="):
 			grid = float(v)
+		elif a.begins_with("--robot-car="):
+			car_id = v
 		elif a == "--robot-reverse":
 			reverse = true
 	_open()
@@ -87,8 +93,10 @@ func run() -> void:
 	me.make_view()
 	var life := "--robot-traffic" in OS.get_cmdline_user_args()
 	for r in ["base:police"] + ([] if life else ["base:pedestrians", "base:traffic"]):
-		Rules.set_value(r, 0)
-	Rules.set_value("base:fall_harm", false)
+		if multiplayer.is_server():
+			Rules.set_value(r, 0)
+	if multiplayer.is_server():
+		Rules.set_value("base:fall_harm", false)
 	await _wait(2.0)
 	print("ROBOT %s part %d/%d version %s, %d units done before" % [mode, part, parts, ProjectSettings.get_setting("application/config/version"), done.size()])
 	_busy = true
@@ -841,8 +849,27 @@ func _leave_car() -> void:
 		old.rpc_id(1, "request_exit")
 		await _wait(0.5)
 		if is_instance_valid(old):
-			old.queue_free()
+			if multiplayer.is_server():
+				old.queue_free()
+			else:
+				main.request_remove.rpc_id(1, str(old.name))
 		await _wait(0.2)
+
+
+## The car to drive: made here on the host, asked of the host by a guest.
+func _new_car(xform: Transform3D) -> Node3D:
+	if multiplayer.is_server():
+		return main.spawn_entity({"id": car_id, "xform": xform, "transient": true})
+	await _wait(1.5)                    # (the host's picture of the guest, and its ground, come here too)
+	for n in 5:
+		var before: Array = main.entities.get_children()
+		main.request_spawn.rpc_id(1, car_id, xform)
+		for k in 20:
+			await _wait(0.15)
+			for e in main.entities.get_children():
+				if not before.has(e) and e.has_method("request_enter") and e.global_position.distance_to(xform.origin) < 15.0:
+					return e
+	return null
 
 
 func _seat(at: Vector3, dir: Vector3) -> bool:
@@ -851,7 +878,8 @@ func _seat(at: Vector3, dir: Vector3) -> bool:
 	if not await _stand(at + Vector3.UP * 1.0 + dir.cross(Vector3.UP) * 2.4):
 		return false
 	_mute_until = INF
-	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), at + Vector3.UP * 0.7), "transient": true})
+	var xform := Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), at + Vector3.UP * 0.7)
+	var car: Node3D = await _new_car(xform)
 	await _wait(0.5)
 	for n in 6:
 		if car == null or not is_instance_valid(car):
@@ -929,6 +957,8 @@ func _drive_from(pts: PackedVector3Array, i: int) -> Array:
 		var here := car.global_position
 		var vel: Vector3 = car.linear_velocity
 		var speed := Vector2(vel.x, vel.z).length()
+		if here.distance_to(last) > 3.0 and t - began > 2.0 and not multiplayer.is_server():
+			_find("put_back", here, {"from": _v(last), "by": snappedf(here.distance_to(last), 0.1), "speed": snappedf(speed, 0.1)})
 		metres += minf(here.distance_to(last), 5.0)
 		last = here
 		while i < pts.size() - 2 and (pts[i + 1] - pts[i]).dot((here - pts[i]) * Vector3(1, 0, 1)) > (pts[i + 1] - pts[i]).length_squared() * 0.99:
