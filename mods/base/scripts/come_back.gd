@@ -12,9 +12,11 @@ var settings: Dictionary
 var records := {}
 var last := {}
 var arriving := {}
+# A guest's first position can take several frames to reach the host.
+var landings := {}
 var marks := {}
 # A guest gets a new peer id on each visit. Only the host keeps these weak
-# references. The world file still holds just the kind and paint.
+# references. The world file holds the kind, paint and ownership flag.
 var cars := {}
 var next_look := {}
 var clock := 0.0
@@ -27,6 +29,7 @@ func _ready() -> void:
 	Hooks.on("player_left", _left)
 	Hooks.on("player_killed", _killed)
 	Hooks.on("vehicle_wrecked", _wrecked)
+	Hooks.on("vehicle_flooded", _wrecked)
 
 
 func _opened(info: Dictionary) -> void:
@@ -36,6 +39,7 @@ func _opened(info: Dictionary) -> void:
 	records.clear()
 	last.clear()
 	arriving.clear()
+	landings.clear()
 	marks.clear()
 	cars.clear()
 	next_look.clear()
@@ -104,12 +108,14 @@ func _physics_process(delta: float) -> void:
 	if not _enabled() or not main.in_game:
 		return
 	clock += delta
-	var landings: Array[Vector3] = []
+	for peer in landings.keys():
+		if clock >= landings[peer].until:
+			landings.erase(peer)
 	for p in main.players.get_children():
 		if not records.has(p.peer_id) or p.is_queued_for_deletion():
 			continue
 		if arriving.has(p.peer_id):
-			_arrive(p, delta, landings)
+			_arrive(p, delta)
 		elif clock >= float(next_look[p.peer_id]):
 			next_look[p.peer_id] = clock + float(settings.look_every)
 			_remember(p)
@@ -132,6 +138,7 @@ func _left(info: Dictionary) -> void:
 	next_look.erase(peer)
 	records.erase(peer)
 	arriving.erase(peer)
+	landings.erase(peer)
 
 
 func _store(peer: int) -> void:
@@ -141,7 +148,7 @@ func _store(peer: int) -> void:
 		var v = cars[key].get_ref()
 		if place.car.is_empty():
 			cars.erase(key)
-		elif is_instance_valid(v) and (v.wrecked or main.home_berth.stood.values().has(v)):
+		elif is_instance_valid(v) and (v.wrecked or v.flooded or main.home_berth.stood.values().has(v)):
 			place.car = {}
 			cars.erase(key)
 	records[peer]["come_back"] = place
@@ -201,7 +208,10 @@ func _remember(p: Node) -> void:
 				var paint = data.get("color", def.get("color", ""))
 				if v.livery != "":
 					paint = def.get("livery", {}).get("paint", paint)
-				car = {"id": v.def_id, "color": str(paint)}
+				# Keep the driver's right to the car across changes of peer id.
+				# A car stood from a berth also carries its owner's spawned_by.
+				var own: bool = v.get_meta("spawned_by", 0) == p.peer_id
+				car = {"id": v.def_id, "color": str(paint), "own": own}
 			break
 		if not seated:
 			return
@@ -237,12 +247,23 @@ func _floor(p: Node, at: Vector3):
 	return hit.position
 
 
-func _arrive(p: Node, delta: float, landings: Array[Vector3]) -> void:
+func _arrive(p: Node, delta: float) -> void:
 	var peer: int = p.peer_id
 	var start: Dictionary = arriving[peer]
 	var at: Vector3 = start.at
-	start.wait += delta
-	if not main.city.ground_ready(at):
+	if p.in_car:
+		arriving.erase(peer)
+		return
+	var ground = null
+	var ready: bool = main.city.ground_ready(at)
+	if not ready and main.city.solid_at(p.global_position) and (not p.is_local or p.is_on_floor()):
+		# At the edge, a corner of the search can be outside the map forever.
+		ground = _floor(p, p.global_position)
+		if ground != null and _reserved(p, ground):
+			at = ground
+			ready = true
+	if not ready and ground == null:
+		start.wait += delta
 		# Keep the city's search centered here if the two-second hold ran out.
 		if start.wait >= 2.0:
 			start.late = true
@@ -251,7 +272,8 @@ func _arrive(p: Node, delta: float, landings: Array[Vector3]) -> void:
 				start.wait = 0.0
 		return
 	arriving.erase(peer)
-	var ground = _landing(p, at, landings)
+	if ready:
+		ground = _landing(p, at)
 	if ground == null:
 		print("COME BACK: no clear ground, using the usual start")
 		fallback_peer = peer
@@ -259,8 +281,8 @@ func _arrive(p: Node, delta: float, landings: Array[Vector3]) -> void:
 		fallback_peer = 0
 		p.teleport.rpc_id(peer, fallback)
 		return
-	landings.append(ground)
-	if start.late or ground.distance_to(at) > p.safe_margin or p.global_position.y < ground.y - p.floor_snap_length:
+	landings[peer] = {"at": ground, "until": clock + float(settings.look_every)}
+	if ready and (start.late or ground.distance_to(at) > p.safe_margin or p.global_position.y < ground.y - p.floor_snap_length):
 		if not p.is_local:
 			p.global_position = ground
 		p.teleport.rpc_id(peer, ground)
@@ -273,23 +295,28 @@ func _arrive(p: Node, delta: float, landings: Array[Vector3]) -> void:
 		_park(p, ground, car)
 
 
-func _landing(p: Node, at: Vector3, landings: Array[Vector3]):
+func _landing(p: Node, at: Vector3):
 	var ground = _floor(p, at)
-	if ground != null and _clear(p, ground, landings):
+	if ground != null and _clear(p, ground):
 		return ground
 	for distance in [1.0, 2.0]:
 		for direction in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 			ground = _floor(p, at + direction * distance)
-			if ground != null and _clear(p, ground, landings):
+			if ground != null and _clear(p, ground):
 				return ground
 	return null
 
 
-func _clear(p: Node, at: Vector3, landings: Array[Vector3]) -> bool:
-	# A guest's body will only move on the host when its next update arrives.
-	for other in landings:
-		if at.distance_to(other) < 1.0:
-			return false
+func _reserved(p: Node, at: Vector3) -> bool:
+	for peer in landings:
+		if peer != p.peer_id and at.distance_to(landings[peer].at) < 1.0:
+			return true
+	return false
+
+
+func _clear(p: Node, at: Vector3) -> bool:
+	if _reserved(p, at):
+		return false
 	var space: PhysicsDirectSpaceState3D = p.get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = p.col.shape
@@ -317,11 +344,11 @@ func _park(p: Node, at: Vector3, car: Dictionary) -> void:
 			cars.erase(key)
 			old = null
 	if old != null:
-		if old.wrecked or old.autopilot or old.driver_id != 0 or old.riders.count(0) != old.riders.size():
+		if old.wrecked or old.flooded or old.autopilot or old.driver_id != 0 or old.riders.count(0) != old.riders.size():
 			return
 		if main.home_berth.stood.values().has(old):
 			return
-		old.set_meta("spawned_by", p.peer_id)
+		_mark_car(old, p.peer_id, car)
 		if old.global_position.distance_to(at) < float(settings.nearby):
 			return
 	# Older saves can name a car both here and in the owner's berth.
@@ -346,8 +373,18 @@ func _park(p: Node, at: Vector3, car: Dictionary) -> void:
 		data.color = car.color
 	var v: Node = main.spawn_entity(data)
 	if v != null:
-		v.set_meta("spawned_by", p.peer_id)
+		_mark_car(v, p.peer_id, car)
 		cars[key] = weakref(v)
+
+
+func _mark_car(v: Node, peer: int, car: Dictionary) -> void:
+	# Old records have no ownership flag. Only a live car already marked
+	# for this player can establish ownership in that case.
+	if car.get("own", v.get_meta("spawned_by", 0) == peer) == true:
+		v.set_meta("spawned_by", peer)
+	else:
+		v.remove_meta("spawned_by")
+		v.set_meta("taken_by", peer)
 
 
 # find_near puts the body above the ground. Check the ground itself, including

@@ -258,12 +258,16 @@ func _result(label: String, ok: bool) -> bool:
 
 func _car_checks(me: Node, car: Node, at: Vector3) -> bool:
 	var rec: Dictionary = main.world_save.record(1)
-	# A later world write may already have saved the player on foot.
+	var existing := get_tree().get_nodes_in_group("vehicles")
+	# A save on foot clears both the record and the host's link to the car.
+	var rule: Node = Hooks.get_node("base_come_back")
+	rule.cars[main.world_save.keys[1]] = weakref(car)
 	var original := {"at": [at.x, me.global_position.y, at.z], "car": {"id": CAR, "color": PAINT}, "weapon": GUN}
 	rec["come_back"] = original
 	main.come_back_at(1, "join")
 	await _wait(0.5)
-	var ok := _result("repeat", _return_cars(me).size() == 1)
+	var ok := _result("repeat", _return_cars(me) == [car])
+	await _clear_extra_sedans(existing)
 	var stolen: int = Hooks.counts.get("vehicle_stolen", 0)
 	me._get_in(car, false)
 	await _wait(1.0)
@@ -278,9 +282,7 @@ func _car_checks(me: Node, car: Node, at: Vector3) -> bool:
 	me.teleport(main.come_back_at(1, "join"))
 	await _wait(1.0)
 	ok = _result("moved car", far and _return_cars(me) == [car]) and ok
-	for extra in _return_cars(me):
-		if extra != car:
-			extra.queue_free()
+	await _clear_extra_sedans(existing)
 	me.teleport(car.global_position + Vector3.RIGHT * 2.0)
 	me._get_in(car, false)
 	await _wait(1.0)
@@ -288,8 +290,8 @@ func _car_checks(me: Node, car: Node, at: Vector3) -> bool:
 	car.hurt(99999.0, 1, {})
 	var cleared: bool = main.world_save.save() and rec.has("come_back") and rec.come_back.car.is_empty()
 	ok = _result("wreck", saved and car.wrecked and cleared) and ok
-	car.queue_free()
-	await _wait(0.5)
+	existing.erase(car)
+	await _clear_extra_sedans(existing)
 	# Put a shallow sheet just under the first parking spot, clear of the feet.
 	var sheet := MeshInstance3D.new()
 	var box := BoxMesh.new()
@@ -304,9 +306,7 @@ func _car_checks(me: Node, car: Node, at: Vector3) -> bool:
 	await _wait(1.0)
 	ok = _result("shallow water", _flat(me.global_position, at) < 1.0 and _return_cars(me).is_empty()) and ok
 	sheet.queue_free()
-	for extra in _return_cars(me):
-		extra.queue_free()
-	await _wait(0.5)
+	await _clear_extra_sedans(existing)
 	return ok
 
 
@@ -361,7 +361,15 @@ func _return_cars(me: Node) -> Array:
 	return cars
 
 
+func _clear_extra_sedans(existing: Array) -> void:
+	for vehicle in get_tree().get_nodes_in_group("vehicles"):
+		if vehicle.def_id == CAR and not existing.has(vehicle):
+			vehicle.queue_free()
+	await _wait(0.5)
+
+
 func _home_check(me: Node) -> bool:
+	var existing := get_tree().get_nodes_in_group("vehicles")
 	var save: Node = main.world_save
 	var rec: Dictionary = save.record(1)
 	var home := "_return_home"
@@ -380,11 +388,7 @@ func _home_check(me: Node) -> bool:
 	var ok: bool = is_instance_valid(car) and main.homes.wake_of(1) != null
 	ok = ok and _flat(car.global_position, at) > 7.0
 	ok = ok and _flat(me.global_position, at) < 1.0 and _return_cars(me).is_empty()
-	if is_instance_valid(car):
-		car.queue_free()
-	for extra in _return_cars(me):
-		extra.queue_free()
-	await _wait(0.5)
+	await _clear_extra_sedans(existing)
 	return _result("home", ok)
 
 

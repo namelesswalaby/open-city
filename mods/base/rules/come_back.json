@@ -1,7 +1,7 @@
 {
   "name": "Come back where you were",
   "type": "int", "default": 1, "min": 0, "max": 1, "step": 1,
-  "help": "Return to your last safe place with your weapon. Your car comes back if there is room. A car kept at home stays there. If you quit while dead, you start as usual. Turn this off to start at home or the map's start.",
+  "help": "Return to your last safe place with your weapon. The car you drove comes back if there is room. A stolen car stays stolen. A wreck or a flooded car stays behind. A car kept at home stays there. If you quit while dead, you start as usual. Turn this off to start at home or the map's start.",
   "look_every": 0.5,
   "car_drop": 1.5,
   "nearby": 7

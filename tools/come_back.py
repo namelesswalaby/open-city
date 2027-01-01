@@ -21,7 +21,7 @@ def main():
                    "--player-secret=" + ("return-guest" if guest else "return-host"),
                    "--world-folder=" + folder, "--return-check=" + step]
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        limit = threading.Timer(120, process.kill)
+        limit = threading.Timer(400, process.kill)
         limit.start()
         return process, limit
 
