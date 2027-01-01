@@ -93944,6 +93944,36 @@ No version: nothing in the game changes.
 
 **Backlog.** An alarm or a shopkeeper who answers a broken front; then the other streets' shops.
 
+## Windows 878 (2027-01-01 09:04): people who wait look at their watch, and phones have colored cases
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1118.
+
+**What a player sees.** About half of the people who stand waiting, such as at a crossing, look at their wrist for four seconds, about twice a minute, each at their own time. A caller's phone has one of six colored cases, so it can be seen from the front. walaby saw the move in motion and said yes to it (2027-01-01).
+
+**What changed.**
+- The move `check_watch` was read from a Gemini video of one of the game's own painted people; the steps and both prompts are in `docs/moves_from_video.md`. Its file is MIT, as the game.
+- `"glance"` in `mods/base/figures/person.json` says which move, how often, who and after how long. `core/moves.gd` and `core/person_motion.gd` go by the city's clock, so nothing is sent to guests.
+- Mended after the first Windows pictures: both hands met in front of the belly, and on the people in the game today it looked like somebody staring at clasped hands. One forearm now comes up across the chest with the wrist to the face, and the other arm hangs.
+- `tools/check_npc_anim_clips.gd` and `tools/street_moves.gd` know the glance: new cases, nothing looser.
+
+**Verified.**
+- The moves on people without the city, a guest the same as the host: NPC_ANIM_CLIPS: PASS (96 checks, 0 wrong) (run d076ee3348, on main 7105611ec)
+- Nobody glances: NPC_ANIM_CLIPS: FAIL (96 checks, 2 wrong) (run f2b4fbda0d, made fault --break=glance)
+- Eleven people on a street in the city, each in their own move: STREET_MOVES: PASS (run 7e9be47b54, on main e2ba6bb43)
+- As a host with a second player, the limbs each copy draws: LIMBMATCH: PASS (run ed26bb7dcb, on main e2ba6bb43)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 015b553fe4)
+
+**Run on another machine.**
+- The Windows PC, commit b1d593df7, the move as it was before the mend: the street check passed three times (runs c18a35e757, 51b415abd7 and 08e7f6ae55) and failed with the glance taken out (run 391f7329db), a crowd of 60 cost the same with the moves and without, 16.15 ms and 16.33 ms (run 242aee182b), and the phones looked right.
+
+**Not verified.** The mended move had not been pictured on Windows when this was written; the pull request waits for that. No second player was filmed watching the move in the city: the check has two copies of one person, started at different times, look at the same moment.
+
+**Falls short.** Only somebody with nothing else to do looks; somebody leaning does not. Most of them wear no watch, so they look at a bare wrist or a sleeve. A caller's fingers lie flat along the phone.
+
+**Backlog.** Five more moves from videos (wave, shrug, point, stretch, scratch the head), which walaby has said yes to.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

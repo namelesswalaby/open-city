@@ -73,7 +73,8 @@
       "lean": { "moves": ["fold_arms"], "both_hands": true, "sleeve": 0.145, "share": 0.6 }
     },
     "stand": { "moves": ["fold_arms"], "both_hands": true, "sleeve": 0.145, "share": 0.35, "after": 3.0 },
-    "phone": { "hand": { "phone_call": "r" }, "ear": [0.135, 0.08, 0.05], "lean": 0.45, "wrist": [0.195, -0.045, 0.1] }
+    "glance": { "move": "check_watch", "every": 30.0, "share": 0.5, "after": 2.0, "left_hand": true },
+    "phone": { "hand": { "phone_call": "r" }, "cases": ["d94f4a", "f2efe6", "35a6a0", "e8b33c", "202833", "c77fb0"], "ear": [0.135, 0.08, 0.05], "lean": 0.45, "wrist": [0.195, -0.045, 0.1] }
   },
   "swing": { "thigh_l": 0.55, "thigh_r": -0.55, "upper_arm_l": -0.45, "upper_arm_r": 0.45 },
   "knees": { "shin_l": -0.9, "shin_r": 0.9 },
