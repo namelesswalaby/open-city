@@ -19,10 +19,10 @@ from town_woman import sides, band, lines, tidy, around
 
 # ------------------------------------------------------------------ builds: height, half width, front, back, squareness
 MAN_TOP = [
-    (0.84, .178, .098, -.112, 2.2), (0.885, .1800, .105, -.113, 2.2), (0.93, .1795, .1145, -.108, 2.2), (0.98, .1765, .1215, -.100, 2.2),
-    (1.03, .1715, .1260, -.094, 2.2), (1.08, .1685, .1280, -.091, 2.2), (1.13, .1675, .1275, -.092, 2.2), (1.18, .1690, .1250, -.097, 2.2),
-    (1.24, .1730, .1200, -.106, 2.25), (1.30, .1765, .1130, -.115, 2.3), (1.36, .1750, .1010, -.121, 2.3), (1.42, .1570, .081, -.117, 2.3),
-    (1.465, .120, .061, -.110, 2.2), (1.50, .083, .048, -.104, 2.0), (1.53, .066, .044, -.098, 2.0)]
+    (0.84, 0.1780, .098, -.112, 2.2), (0.885, 0.1800, .105, -.113, 2.2), (0.93, 0.1795, .1145, -.108, 2.2), (0.98, 0.1765, .1215, -.100, 2.2),
+    (1.03, 0.1715, .1260, -.094, 2.2), (1.08, 0.1685, .1280, -.091, 2.2), (1.13, 0.1675, .1275, -.092, 2.2), (1.18, 0.1639, .1250, -.097, 2.2),
+    (1.24, 0.1643, .1200, -.106, 2.25), (1.30, 0.1659, .1130, -.115, 2.3), (1.36, 0.1662, .1010, -.121, 2.3), (1.42, 0.1539, .081, -.117, 2.3),
+    (1.465, 0.1200, .061, -.110, 2.2), (1.50, 0.0830, .048, -.104, 2.0), (1.53, 0.0660, .044, -.098, 2.0)]
 MAN_LOW = [
     (0.78, .168, .083, -.094, 2.1), (0.82, .167, .087, -.100, 2.1), (0.86, .165, .090, -.102, 2.1), (0.90, .164, .093, -.101, 2.1),
     (0.94, .166, .096, -.098, 2.1), (0.98, .163, .100, -.092, 2.1), (1.02, .160, .102, -.086, 2.1), (1.06, .158, .103, -.082, 2.1)]
@@ -104,7 +104,7 @@ def dress(name, who, reads="woman", tall=1.0, lean=1.0, skin="#cc9773", body=Non
     male = reads == "man"
     K = kit
     tone = complexion(skin)
-    R = ob.Rest(leg=1.03, hips=body.get("hips", 1.0 if male else .98), span=body.get("span", .98 if male else .82), slope=body.get("slope", .17 if male else .20))
+    R = ob.Rest(leg=1.03, hips=body.get("hips", 1.0 if male else .98), span=body.get("span", 1.01 if male else .93), slope=body.get("slope", .17 if male else .20))
     S, E, W = R.at["upper_l"], R.at["fore_l"], R.at["hand_l"]
     HIP, J = R.at["thigh_l"], R.at["head"]
     UP, FO = unit(E - S), unit(W - E)
@@ -115,7 +115,7 @@ def dress(name, who, reads="woman", tall=1.0, lean=1.0, skin="#cc9773", body=Non
 
     # ---- the body in its clothes
     wide, deep, belly, at = body.get("wide", 1.0), body.get("deep", 1.0), body.get("belly", 0.0), body.get("belly_at", 1.08)
-    K.JACKET = ob.Table(rows(top.get("rows", MAN_TOP if male else WOMAN_TOP), wide + top.get("loose", 0), deep + top.get("loose", 0), belly, at, body.get("back", 0)))
+    K.JACKET = ob.Table(rows(top.get("rows", MAN_TOP if male else WOMAN_TOP), wide + top.get("loose", 0), deep * (1 if male else 1.06) + top.get("loose", 0), belly, at, body.get("back", 0)))
     K.JEANS = ob.Table(rows(MAN_LOW if male else WOMAN_LOW, body.get("hip", wide), body.get("hip", deep), belly * .6, .98))
     thick = body.get("arm", 1.0)
     bare = top.get("sleeve")                                           # metres of sleeve from the shoulder, or None for a long one
@@ -280,7 +280,7 @@ def dress(name, who, reads="woman", tall=1.0, lean=1.0, skin="#cc9773", body=Non
     K.SEAT, K.TUCK = (hem + .040, hem + .015, hem - .003, hem - .019, min(hem - .035, .850)), (hem + .005, hem + .040)
     b_ = body.get("seat", 1.0)
     K.BUTTOCK = ((.070, .870, -.050 * b_), (.072, .078, .060 * b_)) if male else ((.076, .878, -.056 * b_), (.084, .086, .064 * b_))
-    K.BOOT, K.HAND = (1, 1, 0) if male else (.92, .90, 0), body.get("hand", 1.0 if male else .93)
+    K.BOOT, K.HAND, K.LONG = (1, 1, 0) if male else (.92, .90, 0), body.get("hand", 1.0 if male else .98), body.get("long", 1.07 if male else 1.12)
     K.SHOE = SHOES["trainer" if shoes.get("kind", "trainer") == "trainer" else "work"]
     if male:
         K.PALM, K.FINGERS, K.TIP, K.THUMB = HIS_HANDS

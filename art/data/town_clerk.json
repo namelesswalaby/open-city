@@ -3,6 +3,10 @@
   "file": "mods/base/models/town_clerk.glb",
   "skin": "mods/base/models/people_painted/town_clerk.json",
   "reads": "woman",
+  "head": [
+    0.1553,
+    0.1946
+  ],
   "blender": "5.3.0",
   "image": [
     1024,
@@ -13,13 +17,13 @@
     "corners": 4387
   },
   "far": {
-    "triangles": 1283,
-    "corners": 952
+    "triangles": 1284,
+    "corners": 942
   },
   "parts": {
     "triangles": 4159,
-    "bytes": 843080
+    "bytes": 839888
   },
-  "skin_bytes": 626921,
+  "skin_bytes": 625985,
   "notes": "One clerk, modelled and painted by art/town_clerk.py: a smooth skin on the game's nineteen bones, one image."
 }

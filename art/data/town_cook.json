@@ -3,6 +3,10 @@
   "file": "mods/base/models/town_cook.glb",
   "skin": "mods/base/models/people_painted/town_cook.json",
   "reads": "man",
+  "head": [
+    0.1556,
+    0.1981
+  ],
   "blender": "5.3.0",
   "image": [
     1024,
@@ -13,13 +17,13 @@
     "corners": 4368
   },
   "far": {
-    "triangles": 1294,
-    "corners": 940
+    "triangles": 1292,
+    "corners": 937
   },
   "parts": {
     "triangles": 4174,
-    "bytes": 960904
+    "bytes": 961540
   },
-  "skin_bytes": 619482,
+  "skin_bytes": 619191,
   "notes": "One cook, modelled and painted by art/town_cook.py: a smooth skin on the game's nineteen bones, one image."
 }

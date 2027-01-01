@@ -295,6 +295,7 @@ def finish(b, tw):
     glb, cut = parts_model(b, rest, name, sheet)
     rec = {"model": name, "file": "mods/base/models/%s.glb" % name, "skin": "mods/base/models/people_painted/%s.json" % name,
            "reads": getattr(tw, "READS", "woman"),
+           "head": [round(2 * float(tw.HEAD.v[:, 0].max()), 4), round(float(tw.HEAD.v[:, 1].max() - tw.HEAD.v[:, 2].min()), 4)],      # wide, deep: no hair
            "blender": bpy.app.version_string, "image": [b.W, b.H],
            "near": {"triangles": len(near["tris"]), "corners": len(near["p"])}, "far": {"triangles": len(far["tris"]), "corners": len(far["p"])},
            "parts": {"triangles": cut, "bytes": os.path.getsize(glb)}, "skin_bytes": os.path.getsize(out),

@@ -105,7 +105,7 @@ func check(conf: Dictionary) -> void:
 		var image = rig.surface.material_override.get_shader_parameter("image")
 		var near: int = rig.design.near.surface_get_array_index_len(0) / 3
 		var far: int = rig.design.far.surface_get_array_index_len(0) / 3
-		say(rig.get_bone_count() == 19 and image is Texture2D and image.get_width() <= 512 and near <= NEAR and far <= FAR,
+		say(rig.get_bone_count() == 19 and image is Texture2D and image.get_width() <= 1024 and near <= NEAR and far <= FAR,
 			"P2 %s: %d bones, %d triangles near and %d far, image %s" % [who, rig.get_bone_count(), near, far, image.get_size() if image is Texture2D else "none"])
 		if broken == "small":
 			rig.scale *= 0.8

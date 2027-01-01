@@ -3,6 +3,10 @@
   "file": "mods/base/models/town_nurse.glb",
   "skin": "mods/base/models/people_painted/town_nurse.json",
   "reads": "woman",
+  "head": [
+    0.1479,
+    0.1946
+  ],
   "blender": "5.3.0",
   "image": [
     1024,
@@ -13,13 +17,13 @@
     "corners": 4443
   },
   "far": {
-    "triangles": 1302,
-    "corners": 944
+    "triangles": 1300,
+    "corners": 938
   },
   "parts": {
-    "triangles": 4240,
-    "bytes": 909508
+    "triangles": 4244,
+    "bytes": 908040
   },
-  "skin_bytes": 628613,
+  "skin_bytes": 627806,
   "notes": "One nurse, modelled and painted by art/town_nurse.py: a smooth skin on the game's nineteen bones, one image."
 }

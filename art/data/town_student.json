@@ -3,6 +3,10 @@
   "file": "mods/base/models/town_student.glb",
   "skin": "mods/base/models/people_painted/town_student.json",
   "reads": "man",
+  "head": [
+    0.145,
+    0.1981
+  ],
   "blender": "5.3.0",
   "image": [
     1024,
@@ -13,13 +17,13 @@
     "corners": 4456
   },
   "far": {
-    "triangles": 1297,
-    "corners": 931
+    "triangles": 1299,
+    "corners": 929
   },
   "parts": {
     "triangles": 4187,
-    "bytes": 902024
+    "bytes": 901244
   },
-  "skin_bytes": 630032,
+  "skin_bytes": 630043,
   "notes": "One student, modelled and painted by art/town_student.py: a smooth skin on the game's nineteen bones, one image."
 }
