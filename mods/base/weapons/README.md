@@ -178,6 +178,12 @@ models and the grenade.
   ball, a dumpster and a car at much the same speed. `lift`: how much of the shove goes
   upwards. `floors`: `true` makes every blow put people down. `puff`: the size of the dust
   where a blow lands.
+- `charge`: a hand weapon that is wound up: the button held, the blow made when it is let go. Held
+  no longer than `tap` seconds it is the plain blow; over the next `time` seconds it grows to
+  `damage`, `push` and `throw` times that, and waits there. `wait`: seconds before the next blow
+  after a full one. `sound` rises in `pitch` [from, to] as it builds, and everyone near hears it;
+  `pose` is the body's meanwhile, and `view` (`move`, `turn`, `shake`) the first-person model's.
+  The host times it. `tools/fist_charge.gd` checks it, with a guest.
 - `"kind": "launcher"` throws a shell instead of casting a ray. `speed` (metres a second),
   `drop` (1 falls as everything falls, 0 flies straight), `fuse` (seconds until it bursts
   in the air if it has hit nothing), `shell` (the model that flies, nose along +Z). The

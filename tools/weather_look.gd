@@ -153,6 +153,8 @@ func _wet_checks() -> void:
 	var before := _model("concrete_dark")
 	var wall := _model("wall")
 	WetLook.apply(city, 1.0, 0.7)
+	while not WetLook._to_walk.is_empty():      # (the walk over the scene is done a little a frame since Windows 856)
+		WetLook.step()
 	var after := _model("slab")
 	var models_on: bool = before.mesh.surface_get_material(0).next_pass != null and after.mesh.surface_get_material(0).next_pass != null
 	var wall_dry: bool = wall.mesh.surface_get_material(0).next_pass == null

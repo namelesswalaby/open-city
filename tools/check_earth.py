@@ -211,7 +211,7 @@ def shaped(land, e, p, upto):
 
 
 def half_width(w):
-    return float(w.get("lanes", 2)) * 3.5 * 0.5 + 1.0
+    return float(w.get("lanes", 2)) * float(w.get("lane_width", 3.5)) * 0.5 + 1.0
 
 
 def broken(m, how, on=None):

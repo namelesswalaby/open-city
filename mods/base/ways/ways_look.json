@@ -1,5 +1,5 @@
 {
-  "_about": "What a way of each kind wears. corner_radius: how a kerb rounds a junction's corner, 0 (a true corner) until the junction cut draws others (J7). Read by whatever draws ways (city.way_strips); the form is in DEVLOG, Windows 27. Keys starting with _ are notes. A kind not listed here is drawn as the plain strip. piers: what stands under a deck of the kind (core/ways.gd _piers): a bent every 'every' metres along the stretch, a column of 'size' [across, along] at each 'across' (a share of the deck's half width, -1 to 1), under a cap beam 'cap' m deep, on the land or the river's bed and sunk 'sink' into it; none where the deck is less than 'min_height' m up, and a bent moved up to 'shift' of 'every' along to keep its columns 'clear' m out of any road below (none where it cannot be; its cap only where nothing runs under it). Another mod's ways/*.json adds kinds or replaces one whole. The four fields of Windows 69 (DEVLOG, Windows 57, Part 4 (d); drawn by core/ways.gd with core/ways_pattern.gdshader): surface.pattern and kerb.pavement_pattern, {kind: plain, setts, slabs, blocks or chips (loose stone chips with no joints, Windows 86); size: metres (a sett's length across the road, a slab's side); strength: 0 to 1}, laid along the way; kerb.profile, square (an upright face), rolled (rising from the road over the kerb's width) or rough (laid in blocks); verge, {width, color}, grass between the kerb and the pavement, taking the pavement's first metres (so a look stays as wide as its kind); rails, {at: [metres across, + right], gauge, width, color}, two steel lines a track let into the road. The street_*, main_street_* and market_street looks are the districts' (mods/base/districts/), each as wide as the street kind. far_wear and far_edge (item 348): what the far view (core/far_view.gd) lays on a far way's ribbon besides its paint: far_wear the tyres' darker tracks, two to a lane, 'apart' metres between their middles, each 'width' wide; far_edge the crash barrier's line along each side, 'width' wide. Item 386: far_shoulder {color}, the hard shoulder's unworn tone from the outer lane to the barrier; far_paint_floor (a paint entry's own far_floor wins; far_edge and far_wear take far_floor too), 0 to 1, the least share of its colour a line keeps far off while a lane is still 2 pixels wide on the screen, fading to none by 1 pixel, so lane and edge lines read and never run together. The near view does not read them.",
+  "_about": "What a way of each kind wears. corner_radius: how a kerb rounds a junction's corner, 0 (a true corner) until the junction cut draws others (J7). Read by whatever draws ways (city.way_strips); the form is in DEVLOG, Windows 27. Keys starting with _ are notes. A kind not listed here is drawn as the plain strip. piers: what stands under a deck of the kind (core/ways.gd _piers): a bent every 'every' metres along the stretch, a column of 'size' [across, along] at each 'across' (a share of the deck's half width, -1 to 1), under a cap beam 'cap' m deep, on the land or the river's bed and sunk 'sink' into it; none where the deck is less than 'min_height' m up, and a bent moved up to 'shift' of 'every' along to keep its columns 'clear' m out of any road below (none where it cannot be; its cap only where nothing runs under it). Another mod's ways/*.json adds kinds or replaces one whole. The four fields of Windows 69 (DEVLOG, Windows 57, Part 4 (d); drawn by core/ways.gd with core/ways_pattern.gdshader): surface.pattern and kerb.pavement_pattern, {kind: plain, setts, slabs, blocks or chips (loose stone chips with no joints, Windows 86); size: metres (a sett's length across the road, a slab's side); strength: 0 to 1}, laid along the way; kerb.profile, square (an upright face), rolled (rising from the road over the kerb's width) or rough (laid in blocks); verge, {width, color}, grass between the kerb and the pavement, taking the pavement's first metres (so a look stays as wide as its kind); never on a deck, where the flags run from the kerb to the edge; rails, {at: [metres across, + right], gauge, width, color}, two steel lines a track let into the road. The street_*, main_street_* and market_street looks are the districts' (mods/base/districts/), each as wide as the street kind. far_wear and far_edge (item 348): what the far view (core/far_view.gd) lays on a far way's ribbon besides its paint: far_wear the tyres' darker tracks, two to a lane, 'apart' metres between their middles, each 'width' wide; far_edge the crash barrier's line along each side, 'width' wide. Item 386: far_shoulder {color}, the hard shoulder's unworn tone from the outer lane to the barrier; far_paint_floor (a paint entry's own far_floor wins; far_edge and far_wear take far_floor too), 0 to 1, the least share of its colour a line keeps far off while a lane is still 2 pixels wide on the screen, fading to none by 1 pixel, so lane and edge lines read and never run together. The near view does not read them.",
 
   "motorway": { "far_wear": {"color": "#2a2b2d", "width": 0.8, "apart": 1.8}, "far_edge": {"color": "#8f908b", "width": 0.45, "far_floor": 0.25},
     "far_shoulder": {"color": "#444547"}, "far_paint_floor": 0.45,
@@ -69,11 +69,15 @@
     "corner_radius": 6.0,
     "piers": { "every": 30.0, "size": [1.4, 1.4], "across": [-0.6, 0.6], "cap": 0.8, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [
-      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" },
+      { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "pavement", "on": "deck", "back": -0.2, "sides": "both",
+        "_note": "on a bridge a barrier stands on the kerb, between the cars and the people walking" }
     ],
     "lamps": [
-      { "model": "base:models/lamp_post.glb", "every": 30.0, "where": "pavement", "on": "both", "back": 0.4, "sides": "both",
-        "stagger": true, "turn": 0, "lights": [[0.0, 5.72, 1.6]] }
+      { "model": "base:models/lamp_post.glb", "every": 30.0, "where": "pavement", "on": "land", "back": 0.4, "sides": "both",
+        "stagger": true, "turn": 0, "lights": [[0.0, 5.72, 1.6]] },
+      { "model": "base:models/lamp_post.glb", "every": 30.0, "where": "edge", "on": "deck", "back": -0.34, "sides": "both",
+        "stagger": true, "turn": 0, "lights": [[0.0, 5.72, 1.6]], "_note": "on a bridge the posts rise out of the parapet, clear of the sidewalk" }
     ]
   },
 
@@ -97,16 +101,18 @@
     "corner_radius": 0,
     "piers": { "every": 30.0, "size": [1.4, 1.4], "across": [-0.6, 0.6], "cap": 0.8, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [
-      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" },
+      { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "pavement", "on": "deck", "back": -0.2, "sides": "both",
+        "_note": "on a bridge a barrier stands on the kerb, between the cars and the people walking" }
     ],
     "verge": {"width": 1.4, "color": "#66793f"},
     "lamps": [
       { "model": "base:models/utility_pole.glb", "every": 40.0, "where": "pavement", "on": "land", "back": 0.5, "sides": "left",
         "turn": 0, "lights": [[0.0, 8.1, 2.7]], "_note": "its wires reach 20 m both ways, so 'every' stays 40" },
-      { "model": "base:models/cobra_lamp.glb", "every": 40.0, "where": "pavement", "on": "both", "back": 0.5, "sides": "right",
+      { "model": "base:models/cobra_lamp.glb", "every": 40.0, "where": "pavement", "on": "land", "back": 0.5, "sides": "right",
         "turn": 0, "lights": [[0.0, 8.05, 2.7]] },
-      { "model": "base:models/cobra_lamp.glb", "every": 40.0, "where": "pavement", "on": "deck", "back": 0.4, "sides": "left",
-        "turn": 0, "lights": [[0.0, 8.05, 2.7]], "_note": "on a bridge's deck a steel pole, not a wooden one" }
+      { "model": "base:models/cobra_lamp.glb", "every": 40.0, "where": "edge", "on": "deck", "back": -0.34, "sides": "both",
+        "turn": 0, "lights": [[0.0, 8.05, 2.7]], "_note": "on a bridge the posts rise out of the parapet, clear of the sidewalk" }
     ]
   },
 
@@ -653,11 +659,15 @@
     "corner_radius": 0,
     "piers": { "every": 25.0, "size": [1.2, 1.2], "across": [-0.6, 0.6], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [
-      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" },
+      { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "pavement", "on": "deck", "back": -0.2, "sides": "both",
+        "_note": "on a bridge a barrier stands on the kerb, between the cars and the people walking" }
     ],
     "lamps": [
-      { "model": "base:models/lamp_post.glb", "every": 25.0, "where": "pavement", "on": "both", "back": 0.4, "sides": "both",
-        "turn": 0, "lights": [[0.0, 5.72, 1.6]] }
+      { "model": "base:models/lamp_post.glb", "every": 25.0, "where": "pavement", "on": "land", "back": 0.4, "sides": "both",
+        "turn": 0, "lights": [[0.0, 5.72, 1.6]] },
+      { "model": "base:models/lamp_post.glb", "every": 25.0, "where": "edge", "on": "deck", "back": -0.34, "sides": "both",
+        "turn": 0, "lights": [[0.0, 5.72, 1.6]], "_note": "on a bridge the posts rise out of the parapet, clear of the sidewalk" }
     ]
   },
   "highway_strip": {
@@ -680,11 +690,15 @@
     "corner_radius": 9.0,
     "piers": { "every": 30.0, "size": [1.4, 1.4], "across": [-0.6, 0.6], "cap": 0.8, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
     "pieces": [
-      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" },
+      { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "pavement", "on": "deck", "back": -0.2, "sides": "both",
+        "_note": "on a bridge a barrier stands on the kerb, between the cars and the people walking" }
     ],
     "lamps": [
-      { "model": "base:models/lamp_post.glb", "every": 40.0, "where": "pavement", "on": "both", "back": 0.4, "sides": "both",
-        "stagger": true, "turn": 0, "lights": [[0.0, 5.72, 1.6]] }
+      { "model": "base:models/lamp_post.glb", "every": 40.0, "where": "pavement", "on": "land", "back": 0.4, "sides": "both",
+        "stagger": true, "turn": 0, "lights": [[0.0, 5.72, 1.6]] },
+      { "model": "base:models/lamp_post.glb", "every": 40.0, "where": "edge", "on": "deck", "back": -0.34, "sides": "both",
+        "stagger": true, "turn": 0, "lights": [[0.0, 5.72, 1.6]], "_note": "on a bridge the posts rise out of the parapet, clear of the sidewalk" }
     ]
   },
   "roundabout": {"_about": "Item 647 (walaby, 2026-12-19: roundabouts at the ramp tops): a single-lane roundabout's ring, a way named roundabout_* that asks for this look. The country road's surface and edge lines, without its centre dashes (one lane, one way) and without marker posts, which a tight ring's curve puts in a car's path (tools/east_end.gd found self-drive stopping for one).", "far_paint_floor": 0.42, "far_wear": {"color": "#3d3c37", "width": 0.7, "apart": 1.75}, "surface": {"color": "#4a4943", "rough": 1.0, "texture": null}, "shoulder": 0.3, "ragged": 0.25, "kerb": null, "paint": [{"at": "outer", "inset": 0.05, "width": 0.1, "color": "#d6d2c2", "wear": 0.12, "_note": "faint country verge edge lines so rural roads and bends read cleanly"}], "crossings": null, "corner_radius": 6.0, "pieces": [], "lamps": []},

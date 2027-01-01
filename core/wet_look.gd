@@ -5,12 +5,18 @@ extends RefCounted
 ## frame is fine: it does nothing when they have not). It sets the two numbers every shader
 ## reads, oc_wet and oc_rain (as oc_night is set), and lays the wet pass
 ## (core/wet_pass.gdshader) over the plain ways' material while the ground is wet, taking it
-## off when it is dry, so a dry day draws exactly what it drew before and costs nothing more.
+## off when it is dry, so a dry day draws exactly what it drew before. With oc_wet 0 the wet's
+## functions in a shader return at once.
+## **Nothing is left for the first rain (Windows 856).** A shader or a pass met for the first time is
+## built by the graphics card's driver before the next frame, and the first drizzle of a session
+## stopped the game for 1.9 s on the Windows PC. So both shaders are made wet before they are first
+## drawn, the passes are laid once behind the title and taken off when play begins (`getting_ready`),
+## and the walk over the whole scene at the first rain is done a little a frame (step()).
 ## The laid ways (setts, slabs, chips: core/ways_pattern.gdshader) read the two numbers
 ## themselves. **Most streets are drawn by the squares' ground** (core/square.gd,
 ## GROUND_SHADER: asphalt, pavements, lots, verges in one shader every square shares), and
 ## that file is one of the stamp's: so the wet is put into the one shared Shader at run time,
-## the first time the ground is wet (ground_wet()), never into square.gd's text. Water lies in
+## as soon as the city has made it (ground_wet()), never into square.gd's text. Water lies in
 ## puddles on the asphalt, less on paving (POOLS), least on grass and lots. The look's numbers
 ## are data: mods/base/looks/wet.json.
 ##
@@ -85,24 +91,25 @@ static func apply(city: Node, wet_now: float, rain_now: float) -> void:
 		RenderingServer.global_shader_parameter_set("oc_rain", rain_now)
 	wet = wet_now
 	rain = rain_now
-	if wet > 0.0 and city != null and (not ground_done or city.get("_ground_shader") != ground_shader):
+	if (wet > 0.0 or not break_unready) and city != null and city.get("_ground_shader") != null and (not ground_done or city.get("_ground_shader") != ground_shader):
 		ground_wet(city)
-	if wet > 0.0 and not buildings_done:
+	if (wet > 0.0 or not break_unready) and not buildings_done:
 		buildings_wet()
+	var laid_on := wet > 0.0 or getting_ready
 	var ways = city.get("ways") if city != null else null
 	if ways == null:
 		return
 	var plain: BaseMaterial3D = ways.get("_material")
 	if plain != null:
-		if wet > 0.0 and plain.next_pass != wet_pass():
+		if laid_on and plain.next_pass != wet_pass():
 			plain.next_pass = wet_pass()
-		elif wet <= 0.0 and plain.next_pass == _pass and _pass != null:
+		elif not laid_on and plain.next_pass == _pass and _pass != null:
 			plain.next_pass = null
 	var laid: ShaderMaterial = ways.get("_pattern_material")
 	if laid != null and laid != _pattern_done:
 		_numbers(laid)
 		_pattern_done = laid
-	models(city, wet > 0.0)
+	models(city, laid_on)
 
 
 ## The models' outdoor materials (Windows 117): a platform's concrete and slabs, a stone wall, a
@@ -117,16 +124,23 @@ static var _surface_passes: Dictionary = {}    # word -> ShaderMaterial
 static var _wetted: Dictionary = {}            # Material -> the pass laid on it
 static var _watching := false
 static var _tree: SceneTree
+static var _to_walk: Array = []                # nodes still to be looked at by the walk, the next one last
+static var getting_ready := false              # the passes are laid though it is dry (the keeper: behind the title)
+static var break_unready := "--firstrain-break=unready" in OS.get_cmdline_user_args()     # (made fault: nothing is readied, as before Windows 856)
+const WALK_USEC := 1500                        # the walk's share of a frame
 
 
 static func models(city: Node, on: bool) -> void:
 	if on and not _watching and city != null and city.is_inside_tree():
 		_watching = true
 		_tree = city.get_tree()
-		_walk(city.get_tree().root)
+		_to_walk = [_tree.root]
 		_tree.node_added.connect(_on_added)
+		if break_unready:
+			step(1 << 40)
 	elif not on and _watching:
 		_watching = false
+		_to_walk.clear()
 		if _tree and _tree.node_added.is_connected(_on_added):
 			_tree.node_added.disconnect(_on_added)
 		for m: Material in _wetted:
@@ -140,11 +154,21 @@ static func _on_added(node: Node) -> void:
 		_wet_mesh(node)
 
 
-static func _walk(node: Node) -> void:
-	if node is MeshInstance3D:
-		_wet_mesh(node)
-	for child in node.get_children():
-		_walk(child)
+## The next part of the walk over the scene: the keeper calls it every frame, and it stops after `usec`.
+## What is added meanwhile is looked at as it comes.
+static func step(usec: int = WALK_USEC) -> void:
+	if _to_walk.is_empty():
+		return
+	var until := Time.get_ticks_usec() + usec
+	while not _to_walk.is_empty():
+		var node = _to_walk.pop_back()
+		if not is_instance_valid(node):
+			continue
+		if node is MeshInstance3D:
+			_wet_mesh(node)
+		_to_walk.append_array(node.get_children())
+		if Time.get_ticks_usec() >= until:
+			return
 
 
 static func _wet_mesh(mi: MeshInstance3D) -> void:
@@ -191,7 +215,7 @@ static func surface_of(material_name: String) -> String:
 
 
 ## Puts the wet into the squares' shared ground shader (once; every square's ground material
-## uses that one Shader, kept squares too: core/baked.gd builds them on it). False if the
+## uses that one Shader, kept squares too: core/baked.gd builds them on it), before it is first drawn. False if the
 ## shader is not made yet or is not the text this expects (then the ground stays dry, and
 ## tools/weather_look.gd's G3 says so).
 static func ground_wet(city: Node) -> bool:
@@ -215,9 +239,9 @@ static func ground_wet(city: Node) -> bool:
 
 ## Puts the wet into the city's one building shader (Windows P79): every generated building's
 ## walls, footings and roofs are drawn by core/building_detail.gd's one material, kept squares
-## too (core/baked.gd builds them on it). As with the ground, the text is changed at run time the
-## first time it is wet, never in building_detail.gd (one of the stamp's SHAPERS: W8), so a dry
-## day draws what it did and bakes nothing again. False if the text is not what this expects.
+## too (core/baked.gd builds them on it). As with the ground, the text is changed at run time, before
+## it is first drawn, never in building_detail.gd (one of the stamp's SHAPERS: W8), so a dry day
+## looks as it did and bakes nothing again. False if the text is not what this expects.
 const BUILDING_VERTEX := "\twpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n"
 const BUILDING_END := "\tALBEDO = col;\n\tROUGHNESS = rough;\n\tEMISSION = glow;\n}"
 const BUILDING_WET := """	vec3 oc_n = NORMAL;
