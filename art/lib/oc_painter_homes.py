@@ -1033,6 +1033,35 @@ SIDE = {"S": "front", "N": "back", "E": "left", "W": "right"}
 
 
 # ================================================================ the step from boxes to a painted house
+def far_windows(hits, x, y):
+    """Pack the covered pixels into rectangles without bridging gaps in the glass."""
+    height, width = hits.shape
+    samples = hits.reshape(height // 2, 2, width // 2, 2)
+    pixels = np.zeros((height // 2, width // 2), dtype=np.int32)
+    for number in np.unique(hits):
+        if number:
+            pixels[(samples == number).sum(axis=(1, 3)) >= 2] = number
+
+    windows = []
+    previous = {}
+    for row, line in enumerate(pixels, y):
+        spans = {}
+        edges = np.flatnonzero(np.diff(np.pad(line, 1)))
+        for left, right in zip(edges, edges[1:]):
+            if not line[left]:
+                continue
+            key = (x + int(left), x + int(right), int(line[left]))
+            if key in previous:
+                rect = previous[key]
+                rect[3] = row + 1
+            else:
+                rect = [key[0], row, key[1], row + 1, key[2]]
+                windows.append(rect)
+            spans[key] = rect
+        previous = spans
+    return windows
+
+
 class Painting:
     """Mixed into a house builder (oc_home.Home): roles become paints when the shape is finished."""
 
@@ -1748,6 +1777,8 @@ class Painting:
 
     @staticmethod
     def _photo(mid, wide, shots, folder, name, size=(800, 600)):
+        if os.environ.get("OC_SKIP_PREVIEWS") == "1":
+            return
         import mathutils
         sc = bpy.context.scene
         sc.render.resolution_x, sc.render.resolution_y = size
@@ -1882,12 +1913,7 @@ class Painting:
                         hits[b, a] = numbers[row, col_index]
                     got[b, a] = (c if wall[hit[2]] else c / np.maximum(tint, 0.05)) if colour else c * tint if wall[hit[2]] else c
             if lane:
-                for number in np.unique(hits):
-                    if not number:
-                        continue
-                    rows, cols = np.where(hits == number)
-                    windows.append([x + int(cols.min()) // 2, y + int(rows.min()) // 2,
-                                    x + int(cols.max()) // 2 + 1, y + int(rows.max()) // 2 + 1, int(number)])
+                windows.extend(far_windows(hits, x, y))
             if miss.any():
                 got[miss] = np.median(got[~miss], axis=0) * 0.25 if (~miss).any() else 0.05
             got = np.clip(got, 0, 1).reshape(hh, 2, w, 2, 3).mean(axis=(1, 3))

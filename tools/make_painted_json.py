@@ -268,15 +268,18 @@ for name, m in data["models"].items():
         elif not fits(name, m["lit"]["image"]):
             refused.append("%s (measured on %dx%d, wears %s)" % (name, *m["lit"]["image"], " and ".join("%dx%d" % p for p in pictures(name)) or "nothing"))
 data["models"] = {k: v for k, v in data["models"].items() if v}
-placed, pictured = set(), set()
+placed, pictured, lane = set(), set(), set()
 for f in glob.glob(os.path.join(ROOT, "mods", "base", "blocks", "*.tscn")):
     text = open(f, encoding="utf-8").read()
     placed |= {g for g in re.findall(r"models/(\w+_painted\w*)\.glb", text) if not any(d in g for d in DARK)}
+    lane.update(re.findall(r"models/(oxgate_sawmill_\w+)\.glb", text))
     # Any other model a block places that wears a picture is painted too, whatever its name (Oxgate's east side, Iteration 964:
     # the bank, the church hall, the garden centre, the grocery, Post Street's shops, the filling station, its garage and the bar
     # are painted the same way and are not called `_painted`, so none was given a colour and each was a white box far off).
     pictured |= {g for g in re.findall(r"models/(\w+)\.glb", text) if "_painted" not in g and not g.endswith("_far") and pictures(g)}
-dark = sorted(g for g in placed if "lit" not in data["models"].get(g, {}))
+placed.update(lane)
+required = placed | {g + "_far" for g in lane}
+dark = sorted(g for g in required if not data["models"].get(g, {}).get("lit", {}).get("windows"))
 if refused or dark or not n:
     print("PAINTED WINDOWS: FAIL, nothing written: %d models found; pictures that are not the built ones: %s; placed in a block with no windows: %s" % (n, ", ".join(refused) or "none", ", ".join(dark) or "none"))
     raise SystemExit(1)

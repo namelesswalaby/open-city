@@ -15,6 +15,7 @@ One index of the design, writing, research, art and decisions this project alrea
 | What | Where | Made by | State |
 |---|---|---|---|
 | Oxgate, the agreed brief. It wins over every other Oxgate page | `docs/towns/oxgate_brief.md` | walaby and Claude | Approved, partly in the game |
+| Sawmill Lane, six homes with matching near and far window numbers | `art/lib/oc_painter_homes.py`, `tools/make_painted_json.py` | NAM-93 | Branch, awaiting review |
 | Oxgate: finished models placed nowhere, with the plot for each | `docs/towns/oxgate_unplaced.md` | Gemini | Draft list: check each row first |
 | Oxgate: what it still lacks, worst first | Linear NAM-97 | Gemini | Draft list |
 | Oxgate: seven finished buildings. The clinic and the school's square are now on the map | Linear NAM-94, branch `oxgate/town` | Claude | Partly in the game |
