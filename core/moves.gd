@@ -135,6 +135,18 @@ static func _lay_out(move: Dictionary) -> void:
 			for j in 3:
 				arms[side][j].append(chest * turned(move, ["upper", "fore", "hand"][j] + SIDES[side], at))
 			shoes[SIDES[side]].append(turned(move, "shoe" + SIDES[side], at))
+	# The middle of each arm's swing: an arm that swings less stays nearer to it.
+	move.arms_mid = []
+	for side in 2:
+		var mids := []
+		for j in 3:
+			var sum := Quaternion(0, 0, 0, 0)
+			var first := (arms[side][j][0] as Basis).get_rotation_quaternion()
+			for b: Basis in arms[side][j]:
+				var q := b.get_rotation_quaternion()
+				sum += q if q.dot(first) > 0.0 else -q
+			mids.append(Basis(sum.normalized()))
+		move.arms_mid.append(mids)
 	move.trunk = trunk
 	move.arms_at = arms
 	move.shoes = shoes
@@ -311,12 +323,34 @@ func carry(rig, phase: float, root: Vector3, level: float, by: float) -> Vector3
 	return root.lerp(Vector3(p.x, p.y + ANKLE + level, root.z), by)
 
 
+## How high the recorded steps let the hips ride at `phase`, for a leg of length 1: as high as the shorter of the two legs reaches, its knee
+## bent no more than `knee` says (a share of the whole leg), smoothed to one rise and fall a step. Worked out once for a walk.
+func ride(phase: float, step_by_leg: float, knee: float) -> float:
+	if not _gait.has("ride"):
+		var of := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
+		for n in PHASES:
+			var high := 9.0
+			for side in SIDES:
+				var p := along(_gait.feet[side], place(_gait, _gait.length * n / PHASES))
+				var shoe: Basis = _gait.shoes[side][n]
+				var far_from: float = p.z * 2.0 * step_by_leg
+				high = minf(high, p.y * 0.83 - minf((shoe * TOE).y, (shoe * HEEL).y) + sqrt(maxf(0.0, pow(0.8285 * knee, 2.0) - far_from * far_from)))
+			var turn := 2.0 * TAU * n / PHASES
+			for k in 5:
+				of[k] += high * [0.5, cos(turn), sin(turn), cos(2.0 * turn), sin(2.0 * turn)][k] * 2.0 / PHASES
+		_gait.ride = of
+	var c: PackedFloat32Array = _gait.ride
+	var a := 2.0 * TAU * phase
+	return c[0] + c[1] * cos(a) + c[2] * sin(a) + c[3] * cos(2.0 * a) + c[4] * sin(2.0 * a)
+
+
 func trunk(bone: String, phase: float, was: Basis, by: float) -> Basis:
 	return was.slerp(_gait.trunk[bone][_nearest(phase)], by)
 
 
 ## The walk's arms, `by` of the way from where the rig has hung them.
-func swing(rig, phase: float, by: float) -> void:
+## `wide`: how far each arm swings about its middle, 1 as recorded.
+func swing(rig, phase: float, by: float, wide := [1.0, 1.0]) -> void:
 	var frames: Array[Transform3D] = rig.frames
 	var chest: Basis = frames[2].basis
 	var n := _nearest(phase)
@@ -325,12 +359,17 @@ func swing(rig, phase: float, by: float) -> void:
 			continue
 		var bone: int = ARM[i]
 		var lists: Array = _gait.arms_at[i]
+		var as_far: float = wide[i]
+		var part := []
+		for j in 3:
+			part.append(lists[j][n] if as_far == 1.0 else Basis((_gait.arms_mid[i][j] as Basis).get_rotation_quaternion().slerp((lists[j][n] as Basis).get_rotation_quaternion(), as_far)))
+		lists = [[part[0]], [part[1]], [part[2]]]
 		var was_upper := frames[bone].basis
 		var was_fore := frames[bone + 1].basis
 		# (joint by joint, as _arms() does: the elbow's bend is as far along as the shoulder is)
-		var upper := was_upper.slerp(chest * lists[0][n], by)
-		var fore := upper * (was_upper.transposed() * was_fore).slerp((lists[0][n] as Basis).transposed() * lists[1][n], by)
-		var hand := fore * (was_fore.transposed() * frames[bone + 2].basis).slerp((lists[1][n] as Basis).transposed() * lists[2][n], by)
+		var upper := was_upper.slerp(chest * lists[0][0], by)
+		var fore := upper * (was_upper.transposed() * was_fore).slerp((lists[0][0] as Basis).transposed() * lists[1][0], by)
+		var hand := fore * (was_fore.transposed() * frames[bone + 2].basis).slerp((lists[1][0] as Basis).transposed() * lists[2][0], by)
 		var shoulder := frames[bone].origin
 		var elbow := shoulder - upper.y * 0.31
 		frames[bone] = Transform3D(upper, shoulder)

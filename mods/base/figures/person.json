@@ -75,6 +75,12 @@
     "jock": { "strong_share": 0.35, "strong": 1.8 }
   },
   "motion": { "near": 32.0, "check_phone": 23.0, "regard": { "range": 6.0, "front": 0.5, "hold": [0.9, 3.6], "ease": 0.3, "limit": 1.0, "head": 0.7, "shoulders": 0.3 } },
+  "gait": {
+    "about": "how the weight is carried, core/gait.gd and mods/base/animations/README.md",
+    "stand": { "every": 10.0, "takes": 1.1, "shift": 0.052, "tilt": 1.7, "quiet": 0.06 },
+    "walk": { "uneven": 0.014, "tall": 0.85, "knee": 0.99, "fall": 0.022, "lean": 0.05, "arms": [0.78, 1.12], "vary": 0.14 },
+    "carriage": { "sad": { "speed": 0.8, "arms": 0.6, "head": 0.34, "chest": 0.13 }, "angry": { "speed": 1.15, "arms": 1.25, "head": 0.12, "chest": 0.1, "elbow": 0.55 } }
+  },
   "moves": {
     "about": "recorded moves, mods/base/animations/README.md",
     "ease": 0.5, "near": 60.0, "rest": [[5, 0.033], [15, 0.066], [30, 0.125]], "more": { "talking": 1.5 },
