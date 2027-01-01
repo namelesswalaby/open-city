@@ -1,0 +1,62 @@
+[
+ {
+  "name": "stadium_from_above_night",
+  "from": [
+   -6990,
+   200,
+   7830
+  ],
+  "at": [
+   -6990,
+   0,
+   7600
+  ],
+  "hour": 23.0,
+  "settle": 12.0
+ },
+ {
+  "name": "heating_plant_from_station_street_night",
+  "from": [
+   -7250,
+   5,
+   7656
+  ],
+  "at": [
+   -7205,
+   9,
+   7620
+  ],
+  "hour": 23.0,
+  "settle": 12.0
+ },
+ {
+  "name": "fieldhouse_front_night",
+  "from": [
+   -7140,
+   4,
+   7652
+  ],
+  "at": [
+   -7095,
+   6,
+   7626
+  ],
+  "hour": 23.0,
+  "settle": 12.0
+ },
+ {
+  "name": "grandstand_and_lot_night",
+  "from": [
+   -6775,
+   5,
+   7649
+  ],
+  "at": [
+   -6880,
+   6,
+   7628
+  ],
+  "hour": 23.0,
+  "settle": 12.0
+ }
+]

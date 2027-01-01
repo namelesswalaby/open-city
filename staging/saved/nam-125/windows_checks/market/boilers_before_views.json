@@ -1,0 +1,212 @@
+[
+ {
+  "name": "mill_street",
+  "from": [
+   -7466,
+   4,
+   7290
+  ],
+  "at": [
+   -7424,
+   3,
+   7270
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "works_gate",
+  "from": [
+   -7463,
+   3,
+   7247
+  ],
+  "at": [
+   -7493,
+   3,
+   7247
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "boilers",
+  "from": [
+   -7415,
+   4,
+   7351
+  ],
+  "at": [
+   -7380,
+   10,
+   7401
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "staff_parking",
+  "from": [
+   -7361,
+   36,
+   7210
+  ],
+  "at": [
+   -7350,
+   0,
+   7285
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "oat_street",
+  "from": [
+   -7415,
+   3,
+   7052
+  ],
+  "at": [
+   -7300,
+   1,
+   7050
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "used_cars",
+  "from": [
+   -7440,
+   4,
+   7348
+  ],
+  "at": [
+   -7415,
+   2,
+   7332
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "water_tower",
+  "from": [
+   -7442,
+   4,
+   7414
+  ],
+  "at": [
+   -7419,
+   14,
+   7443
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "mill_street_night",
+  "from": [
+   -7466,
+   4,
+   7290
+  ],
+  "at": [
+   -7424,
+   3,
+   7270
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "works_gate_night",
+  "from": [
+   -7463,
+   3,
+   7247
+  ],
+  "at": [
+   -7493,
+   3,
+   7247
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "boilers_night",
+  "from": [
+   -7415,
+   4,
+   7351
+  ],
+  "at": [
+   -7380,
+   10,
+   7401
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "staff_parking_night",
+  "from": [
+   -7361,
+   36,
+   7210
+  ],
+  "at": [
+   -7350,
+   0,
+   7285
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "oat_street_night",
+  "from": [
+   -7415,
+   3,
+   7052
+  ],
+  "at": [
+   -7300,
+   1,
+   7050
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "used_cars_night",
+  "from": [
+   -7440,
+   4,
+   7348
+  ],
+  "at": [
+   -7415,
+   2,
+   7332
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "water_tower_night",
+  "from": [
+   -7442,
+   4,
+   7414
+  ],
+  "at": [
+   -7419,
+   14,
+   7443
+  ],
+  "hour": 23,
+  "settle": 12
+ }
+]

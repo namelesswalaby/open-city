@@ -1,0 +1,7 @@
+[
+  {"name": "sidewalk_day", "from": [-838, 6.75, -444.5], "abs_from": true, "at": [-900, 5.2, -445.6], "abs_at": true, "hour": 13.0, "settle": 12.0},
+  {"name": "bridge_day", "from": [-828, 11.5, -437.0], "abs_from": true, "at": [-890, 4.8, -449.0], "abs_at": true, "hour": 13.0, "settle": 8.0},
+  {"name": "driving_day", "from": [-838, 6.6, -451.8], "abs_from": true, "at": [-900, 5.4, -449.5], "abs_at": true, "hour": 13.0, "settle": 8.0},
+  {"name": "sidewalk_night", "from": [-838, 6.75, -444.5], "abs_from": true, "at": [-900, 5.2, -445.6], "abs_at": true, "hour": 23.0, "settle": 10.0},
+  {"name": "bridge_night", "from": [-828, 11.5, -437.0], "abs_from": true, "at": [-890, 4.8, -449.0], "abs_at": true, "hour": 23.0, "settle": 8.0}
+]

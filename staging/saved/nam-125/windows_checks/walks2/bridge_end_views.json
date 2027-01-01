@@ -1,0 +1,70 @@
+[
+ {
+  "name": "west_end_out_day",
+  "from": [
+   -800,
+   6.4,
+   -444.6
+  ],
+  "abs_from": true,
+  "at": [
+   -783,
+   3.6,
+   -446.2
+  ],
+  "abs_at": true,
+  "hour": 13.0,
+  "settle": 8.0
+ },
+ {
+  "name": "west_end_in_day",
+  "from": [
+   -774,
+   6.2,
+   -441
+  ],
+  "abs_from": true,
+  "at": [
+   -790,
+   4.0,
+   -446.2
+  ],
+  "abs_at": true,
+  "hour": 13.0,
+  "settle": 8.0
+ },
+ {
+  "name": "west_end_out_night",
+  "from": [
+   -800,
+   6.4,
+   -444.6
+  ],
+  "abs_from": true,
+  "at": [
+   -783,
+   3.6,
+   -446.2
+  ],
+  "abs_at": true,
+  "hour": 23.0,
+  "settle": 8.0
+ },
+ {
+  "name": "west_end_in_night",
+  "from": [
+   -774,
+   6.2,
+   -441
+  ],
+  "abs_from": true,
+  "at": [
+   -790,
+   4.0,
+   -446.2
+  ],
+  "abs_at": true,
+  "hour": 23.0,
+  "settle": 8.0
+ }
+]

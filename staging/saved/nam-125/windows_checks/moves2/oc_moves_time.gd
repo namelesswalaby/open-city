@@ -1,0 +1,156 @@
+extends Node
+## Recorded moves in the city itself, for the eye and the clock (core/moves.gd, Linear NAM-14). Needs a window.
+##     godot --path . --resolution 1920x1080 res://tools/street_moves.tscn -- --solo --map=base:region
+##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off]
+## Six people stand on a sidewalk (two talking, one on the phone, three waiting) and four walk by: `pictures` pictures, half a
+## second apart, in DIR (.test/street_moves). Then `crowd` people within 15 m of the camera, half of them walking, are timed for
+## 300 frames with the moves and 300 without, four times over in one run after a warm-up that is thrown away: each round is printed,
+## then the middle one of each. Ends STREET_MOVES: PASS, or FAIL saying why.
+const Figure := preload("res://core/figure.gd")
+const Moves := preload("res://core/moves.gd")
+const Weather := preload("res://core/weather.gd")
+const PLACE := Vector3(-213.0, 0.0, -539.5)
+const STYLES := [2, 16, 9, 5, 11, 22, 13, 20, 31, 36]
+var main: Node
+var cam := Camera3D.new()
+var walkers := []                 # [person, metres a second]
+var made := 0
+
+
+func arg(key: String, fallback: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % key):
+			return a.split("=", true, 1)[1]
+	return fallback
+
+
+func _ready() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("STREET_MOVES: FAIL it needs a window")
+		get_tree().quit(1)
+		return
+	Net.no_capture = true
+	call_deferred("run")
+
+
+## Somebody of this street design who has arms folded among their moves, if `folds`.
+func pick_of(style: int, folds: bool) -> int:
+	made += 1
+	for n in range(made * 1000, made * 1000 + 20000):
+		if 1 + Figure.number_for(n, "street body") % 45 == style and (not folds or float(posmod(n * 7919, 10007)) / 10007.0 < 0.34):
+			return n
+	return made * 1000
+
+
+## One person, held where they are put: these do nothing of their own.
+func stand(at: Vector3, facing: float, pick: int, pose: String) -> Node3D:
+	var place := Vector3(at.x, main.city.stand_on(at) + 0.86, at.z)
+	var p: Node3D = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), place), "path": [place, place + Vector3.BACK],
+		"pick": pick, "nerve": 0.97, "temper": 0.1, "fighter": false, "armed": false, "transient": true})
+	p.set_physics_process(false)
+	p.freeze = true
+	p.rotation.y = facing
+	p.pose = pose
+	if p.figure != null and p.figure.motion != null:
+		p.figure.motion.check_every = 0.0          # (no look at a phone of their own meanwhile: that is by the clock)
+	return p
+
+
+func _process(delta: float) -> void:
+	for w in walkers:
+		w[0].global_position += w[0].global_basis.z * w[1] * delta
+		if w[0].global_position.distance_to(PLACE) > 40.0:
+			w[0].rotation.y += PI
+			w[0].global_position += w[0].global_basis.z * w[1] * delta * 2.0
+
+
+func run() -> void:
+	main = get_parent()
+	while not main.in_game or main.local_player() == null or main.city == null:
+		await get_tree().physics_frame
+	Rules.set_value(Weather.RULE, true)
+	Rules.set_value(Weather.HOLD, Weather.hold_number("clear"))
+	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+		Rules.set_value(rule, 0)
+	Rules.set_value("base:time_of_day", 15.0)
+	var origin: Vector3 = main.ground(PLACE)
+	var me: Node3D = main.local_player()
+	me.global_position = origin + Vector3(12, 1, 0)
+	me.visible = false
+	main.add_child(cam)
+	cam.fov = 38.0
+	cam.look_at_from_position(origin + Vector3(0, 1.7, -7.6), origin + Vector3.UP * 0.95)
+	main.city.refresh()
+	for layer in get_tree().root.find_children("*", "CanvasLayer", true, false):
+		layer.visible = false
+	for i in 120:
+		await get_tree().physics_frame
+	cam.current = true
+	# The camera looks along +Z, so -X is on its right. Pose, place along the street, place back from it, the way they face.
+	var cast := [["talk", -3.1, 0.0, 105.0], ["talk", -2.2, 0.1, 235.0], ["phone", -0.7, 0.6, 195.0], ["lean", 0.7, 0.9, 170.0], ["", 1.9, 0.3, 210.0], ["lean", 3.0, 0.8, 145.0]]
+	var people := []
+	for i in cast.size():
+		var c: Array = cast[i]
+		people.append(stand(origin + Vector3(c[1], 0, c[2]), deg_to_rad(c[3]), pick_of(STYLES[i], true), c[0]))
+	for i in 4:
+		var left := i % 2 == 0
+		var p := stand(origin + Vector3(-5.5 if left else 6.5, 0, -1.0 - 0.3 * i) + Vector3(0.0 if i < 2 else (-2.5 if left else 2.5), 0, 0), PI / 2 if left else -PI / 2, pick_of(STYLES[6 + i], false), "phone" if i == 1 else "")
+		people.append(p)
+		walkers.append([p, 1.35])
+	for i in 60:
+		await get_tree().physics_frame
+	var out := arg("out", "res://.test/street_moves_time")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
+	for i in int(arg("pictures", "4")):
+		for k in 30:
+			await get_tree().physics_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(out.path_join("street_%d%s.png" % [i, "_off" if Moves.off else ""]))
+	var moving := 0
+	for p in people:
+		if p.figure != null and p.figure.human != null and p.figure.human.moves.weight > 0.9:
+			moving += 1
+	print("STREET_MOVES: %d of %d people in a move" % [moving, people.size()])
+	for p in people:
+		print("STREET_MOVES who: pose '%s' move '%s' weight %.2f" % [p.pose, p.figure.human.moves.name, p.figure.human.moves.weight])
+	if moving < 1 and not Moves.off:
+		print("STREET_MOVES: FAIL fewer than 6 of the people are in a move")
+		get_tree().quit(1)
+		return
+	await crowd(origin)
+	print("STREET_MOVES: PASS")
+	get_tree().quit()
+
+
+func crowd(origin: Vector3) -> void:
+	var count := int(arg("crowd", "60"))
+	for i in count:
+		var at := origin + Vector3(-5.0 + (i % 12) * 0.9, 0, -2.0 + (i / 12) * 1.0)
+		var p := stand(at, PI / 2 if i % 4 == 0 else -PI / 2, pick_of(1 + i % 45, i % 2 == 1), ["", "phone", "", "talk"][i % 4])
+		if i % 2 == 0:
+			walkers.append([p, 0.6])
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	for i in int(arg("frames", "300")):
+		await get_tree().process_frame                 # (thrown away: the first pictures of a crowd are slow either way)
+	var was := Moves.off
+	var middles := {false: [], true: []}
+	for round_of in 4:
+		for off in ([false, true] if round_of % 2 == 0 else [true, false]):
+			Moves.off = off
+			for i in 60:
+				await get_tree().process_frame
+			var times := []
+			for i in int(arg("frames", "300")):
+				var t := Time.get_ticks_usec()
+				await get_tree().process_frame
+				times.append((Time.get_ticks_usec() - t) / 1000.0)
+			times.sort()
+			middles[off].append(times[times.size() / 2])
+			print("STREET_MOVES: crowd of %d, round %d, moves %s: median %.2f ms, 99 in 100 under %.2f ms" % [count, round_of + 1, "off" if off else "on", times[times.size() / 2], times[times.size() * 99 / 100]])
+	Moves.off = was
+	for off in middles:
+		middles[off].sort()
+	var on_ms: float = (middles[false][1] + middles[false][2]) / 2.0
+	var off_ms: float = (middles[true][1] + middles[true][2]) / 2.0
+	print("STREET_MOVES: crowd of %d, all rounds: %.2f ms with the moves, %.2f without: they cost %.2f ms a frame" % [count, on_ms, off_ms, on_ms - off_ms])
