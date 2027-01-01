@@ -287,6 +287,10 @@ var _bail_up := 0.0             # seconds spent getting up
 var _bail_conf: Dictionary = {} # the bail's numbers, from the board, the blow or the fall
 var _bail_tip := 0.0            # 0 to 1: how far a bailed body has tipped over (every machine, from the stance)
 var _bail_limp := false
+var _impact := 0.0
+var _landing := 0.0
+var _fall_y := 0.0
+var _fall_speed := 0.0
 var limp: bool:                 # down: true while bailed (the fight code asks whether someone is on the ground)
 	get:
 		return stance == "bail"
@@ -622,7 +626,12 @@ func _physics_process(delta: float) -> void:
 		_show_weapon()
 	if in_combat and weapon == "" and stance != "block" and not dead:
 		fists_up = maxf(fists_up, float(Movement.conf()["hands"].get("fists_up", 0.5)))     # in combat bare fists stay up
+	# A guest can read the drop from the heights it already receives.
+	if not is_local and stance == "fall":
+		_fall_speed = maxf(_fall_speed, (_fall_y - global_position.y) / delta) if _stance_shown == "fall" else 0.0
+		_fall_y = global_position.y
 	if stance != _stance_shown:
+		var from_fall := _stance_shown == "fall"
 		var was_wet: bool = _stance_shown == "swim" or _stance_shown == "dive"
 		_stance_shown = stance
 		var stance_conf: Dictionary = Movement.conf()
@@ -646,9 +655,14 @@ func _physics_process(delta: float) -> void:
 		if (stance == "bail") != _bail_limp and _limp and not dead:
 			_bail_limp = stance == "bail"
 			if _bail_limp:
-				_limp.start()
+				if not is_local and from_fall:
+					var landing: Dictionary = stance_conf["fall"].get("landing", {})
+					_impact = clampf(_fall_speed / float(landing.get("full_speed", INF)), 0.0, 1.0)
+				_landing = 0.0
+				_limp.start({}, _impact)
 			else:
 				_limp.stop(0.35)
+				_impact = 0.0
 		if (stance == "swim" or stance == "dive") and not was_wet:
 			swims += 1
 			_splash()
@@ -774,10 +788,15 @@ func _physics_process(delta: float) -> void:
 	# Down after a bail: the body tips over as a dying one does, quicker.
 	var tip_to := 1.0 if stance == "bail" and not dead else 0.0
 	if _bail_tip != tip_to and not dead:
-		_bail_tip = move_toward(_bail_tip, tip_to, delta / 0.3)
+		var landing: Dictionary = Movement.conf()["fall"].get("landing", {})
+		_bail_tip = move_toward(_bail_tip, tip_to, delta / float(landing.get("tip", 0.3)))
+		_landing += delta
+		var fold := _impact * smoothstep(0.0, float(landing.get("give", 0.18)), _landing)
 		var tip := _bail_tip * _bail_tip
-		body_mesh.rotation.x = -PI * 0.5 * tip
-		body_mesh.position.y = lerpf(0.9, 0.15 if figure else 0.35, tip)
+		var lean := deg_to_rad(float(landing.get("lean", 0.0))) * fold
+		body_mesh.rotation.x = -lerpf(lean, PI * 0.5, tip)
+		var sink := float(landing.get("sink", 0.0)) * fold
+		body_mesh.position.y = lerpf(0.9 - sink, 0.15 if figure else 0.35, tip)
 	_bed_draw(delta)
 	_seat_draw()
 	if not is_local:
@@ -1674,6 +1693,8 @@ func _touch_down(v: float, fall: Dictionary, depth: float) -> void:
 			var tumbled: Dictionary = fall["tumbled"]
 			# Slide on without bouncing. The host would count another fall if we went up again.
 			_go_down(Vector3(velocity.x, 0.0, velocity.z) * float(tumbled["keep"]), tumbled)
+			var landing: Dictionary = fall.get("landing", {})
+			_impact = clampf(v / float(landing.get("full_speed", INF)), 0.0, 1.0)
 			_thud()       # the sound normally comes with the "land" stance
 		else:
 			stance = "land"
@@ -3659,6 +3680,7 @@ func knock_down(v: Vector3) -> void:
 
 ## A blow or a hard landing: both leave the body to slide and get up in _bail_step.
 func _go_down(v: Vector3, conf: Dictionary) -> void:
+	_impact = 0.0
 	_bail_conf = conf
 	_bail_t = 0.0
 	_bail_up = 0.0

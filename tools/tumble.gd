@@ -15,9 +15,21 @@ var seen: Dictionary = {}
 var landed := 0
 var camera: Camera3D
 var shots := 0
+var previous := {}
+var lowest := INF
+var knee := 0.0
+var buried := 0.0
+var jump := 0.0
+var raised := 0.0
+var alike := 0.0
+var rising := 0.0
+var measure := false
+var measuring := false
 
 
 func run(m: Node, which: String) -> void:
+	process_priority = 2
+	measure = OS.get_cmdline_user_args().has("--draw-bodies")
 	main = m
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
@@ -135,8 +147,12 @@ func _ten(who: int) -> void:
 		if who == guest:
 			_drop.rpc_id(guest, FLOOR, 10.0)
 	if who == 1:
+		measuring = true
 		_drop(FLOOR, 10.0)
 	await _wait(5.7)
+	if measure and not guest:
+		measuring = false
+		_judge_pose()
 	var lost: float = combat.max_health() - combat.health_of(who)
 	var hits: int = combat.falls["taken"] - before
 	var name_is := "host" if who == 1 else "guest"
@@ -148,6 +164,53 @@ func _ten(who: int) -> void:
 		var report: Dictionary = seen.get("guest", {})
 		_say(report.get("down", false) and report.get("up", false) and report.time <= 4.0 and (who != guest or report.landed == 1),
 			"T2 %s 10 m, guest saw: %s" % [name_is, report])
+
+
+## Read the skin's bones after the figure has drawn them, in world space.
+func _process(delta: float) -> void:
+	if not measure or not measuring or guest or not multiplayer.is_server() or seen.is_empty() or not seen.down:
+		return
+	var rig: Node3D = me.figure.human
+	if rig == null or (seen.up and not rig.was_down and rig.rise_from.is_empty()):
+		return
+	var points := {}
+	for key in rig.design.bounds:
+		var frame: Transform3D = rig.global_transform * rig.frames[rig.find_bone(key)]
+		var box: AABB = rig.design.bounds[key]
+		var at := frame * box.get_center()
+		points[key] = at
+		if previous.has(key):
+			jump = maxf(jump, at.distance_to(previous[key]))
+		for corner in 8:
+			buried = maxf(buried, FLOOR.y - (frame * box.get_endpoint(corner)).y)
+	previous = points
+	if seen.time <= 0.2:
+		lowest = minf(lowest, points.hips.y - FLOOR.y)
+		var thigh: Basis = rig.frames[rig.find_bone("thigh_l")].basis
+		var shin: Basis = rig.frames[rig.find_bone("shin_l")].basis
+		knee = maxf(knee, rad_to_deg(thigh.y.angle_to(shin.y)))
+	if seen.time > 0.5 and me.stance == "bail":
+		if points.hand_l.y > points.upper_l.y and points.hand_r.y > points.upper_r.y:
+			raised += delta
+		var left: Vector3 = points.shoe_l - points.thigh_l
+		var right: Vector3 = points.shoe_r - points.thigh_r
+		if absf(left.length() - right.length()) < 0.02 and absf(left.y - right.y) < 0.02:
+			alike += delta
+	if me.stance != "bail":
+		rising += delta
+
+
+func _judge_pose() -> void:
+	_say(lowest < 0.58 and knee > 55.0, "T2 fold in 0.2 s: hips %.3f m knee %.1f degrees" % [lowest, knee])
+	if OS.get_cmdline_user_args().has("--tumble-stage=1"):
+		return
+	_say(raised < 0.1, "T2 both arms up: %.3f s" % raised)
+	_say(alike < 0.3, "T2 legs alike: %.3f s" % alike)
+	if OS.get_cmdline_user_args().has("--tumble-stage=2"):
+		return
+	_say(buried < 0.04, "T2 under ground: %.3f m" % buried)
+	_say(jump < 0.2, "T2 largest move: %.3f m" % jump)
+	_say(rising >= 0.9 and rising < 1.8, "T2 getting up: %.3f s" % rising)
 
 
 func _physics_process(delta: float) -> void:

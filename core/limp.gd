@@ -46,6 +46,9 @@ var _from: Dictionary = {}        # part name -> where it was (relative to its p
 var _grown: Dictionary = {}       # part name -> how much bigger than the model this figure's part is (a body cannot be stretched, so the part is)
 var _blend := 0.0
 var _blend_time := 0.35
+var _fold := 0.0
+var _give := 0.0
+var _landing: Dictionary = {}
 
 
 func setup(f: Node3D, body: PhysicsBody3D) -> void:
@@ -61,11 +64,14 @@ func can() -> bool:
 
 ## `pose` (core/stagger.gd, item 687b-1): part name -> [its world transform, speed, spin] where a
 ## powered body left it. The bodies and joints are made standing as always, then put there.
-func start(pose: Dictionary = {}) -> void:
+func start(pose: Dictionary = {}, impact := 0.0) -> void:
 	if active or not can() or not core.is_inside_tree():
 		return
 	var spec: Dictionary = figure.def["limp"]
 	active = true
+	_fold = impact
+	_give = 0.0
+	_landing = preload("res://core/movement.gd").conf()["fall"].get("landing", {}) if impact > 0.0 else {}
 	preload("res://core/foley.gd").watch(core, "body")      # heard as it meets the ground (card S01), on every machine
 	_blend = 0.0
 	figure.limp = true
@@ -151,6 +157,30 @@ func start(pose: Dictionary = {}) -> void:
 			b.global_transform = pose[part_name][0]
 			b.linear_velocity = pose[part_name][1]
 			b.angular_velocity = pose[part_name][2]
+
+
+## The feet are still taking the weight. Keep the knees under the hips
+## through the compression, then let the joints carry the rest of the fall.
+func _physics_process(delta: float) -> void:
+	if not active or _fold <= 0.0 or _give >= float(_landing["give"]):
+		return
+	_give += delta
+	var duration := float(_landing["give"])
+	var bend := deg_to_rad(float(_landing["knee"])) * _fold * smoothstep(0.0, duration, _give)
+	for side in ["_l", "_r"]:
+		var thigh: RigidBody3D = bodies.get("thigh" + side)
+		var shin: RigidBody3D = bodies.get("shin" + side)
+		if thigh and shin:
+			var hip: Node3D = figure.parts["thigh" + side]
+			var socket := hip.get_parent() as Node3D
+			var top: Transform3D = socket.global_transform * figure.rest_of("thigh" + side)
+			var axis := top.basis.x.normalized()
+			var turn := Basis(axis, -bend * 0.5)
+			thigh.global_transform = Transform3D(turn * top.basis.orthonormalized(), top.origin)
+			var knee: Vector3 = thigh.global_transform * (figure.rest_of("shin" + side).origin * _grown["shin" + side])
+			shin.global_transform = Transform3D(Basis(axis, bend) * thigh.global_basis, knee)
+			thigh.angular_velocity = Vector3.ZERO
+			shin.angular_velocity = Vector3.ZERO
 
 
 ## A guest's core was put at a fresh network position, `before` being where it was (core/net_body.gd). The
