@@ -12,6 +12,7 @@ var settings: Dictionary
 var records := {}
 var last := {}
 var arriving := {}
+var until_look := 0.0
 
 
 func _ready() -> void:
@@ -73,12 +74,17 @@ func _answer(info: Dictionary) -> void:
 func _physics_process(delta: float) -> void:
 	if not _enabled() or not main.in_game:
 		return
+	# Looking means going through every vehicle and loose thing for each player: now and then is enough.
+	until_look -= delta
+	var look := until_look <= 0.0
+	if look:
+		until_look = float(settings.look_every)
 	for p in main.players.get_children():
 		if not records.has(p.peer_id):
 			continue
 		if arriving.has(p.peer_id):
 			_arrive(p, delta)
-		else:
+		elif look:
 			_remember(p)
 
 
