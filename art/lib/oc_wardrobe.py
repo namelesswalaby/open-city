@@ -60,6 +60,8 @@ SHORT_HAIR = [
     (.222, .0630, .0610, -.088, 2.0), (.237, .0420, .0350, -.062, 2.0), (.2470, .0175, .0060, -.034, 2.0)]
 # Where short hair ends: degrees round from the front, height about the head joint.
 CUTS = {
+    "long": ([0, 20, 38, 52, 62, 72, 84, 98, 112, 128, 145, 162, 180],
+             [.189, .185, .170, .134, .092, .046, .020, .012, .008, .006, .005, .005, .005]),
     "man": ([0, 18, 34, 48, 58, 66, 74, 84, 95, 106, 115, 124, 138, 158, 180], [.192, .194, .199, .184, .148, .100, .090, .124, .142, .140, .116, .070, .042, .030, .026]),
     "thin": ([0, 18, 34, 48, 58, 66, 74, 84, 95, 106, 115, 124, 138, 158, 180], [.214, .212, .205, .190, .160, .106, .094, .124, .142, .140, .116, .070, .042, .030, .026]),
     "up": ([0, 20, 38, 52, 64, 75, 87, 101, 117, 137, 158, 180], [.187, .188, .184, .166, .132, .108, .128, .140, .110, .062, .036, .028]),
@@ -105,9 +107,9 @@ IRIS = {"brown": ("#1c100a", "#4a2e1a", "#6e4a2c"), "hazel": ("#2e1d12", "#6a4a2
 # What each part can be told. A word that is not here is a slip of the pen, and is refused.
 KNOWN = {
     "body": "arm back belly belly_at bust clearance deep hand hip hips leg long neck seat slope span stance wide",
-    "face": "beard beard_colour blush brow_colour brow_wide cheeks chin earring eyes flesh glasses jaw jowl lash lines lips mouth nose open shut stubble stubble_colour wide",
-    "hair": "badge bun colour curly full grey grey_colour hat hat_colour light peak style tie soft_curls",
-    "top": "apron button check colour cord dark flare foot hem kind laid letter loose neck open rib rows sleeve slope stripe thread tie reflective under under_foot under_neck under_shirt vest",
+    "face": "beard beard_colour blush brow_colour brow_wide cheeks chin earring eyes flesh glasses jaw jowl lash lines lips mouth nose open shut stubble stubble_colour wide white_beard",
+    "hair": "badge bun colour curly full grey grey_colour hat hat_colour light peak style tie soft_curls mesh silver loose_knot",
+    "top": "apron button check colour cord dark flare foot hem kind laid letter loose neck open rib rows sleeve slope stripe thread tie reflective under under_foot under_neck under_shirt vest plaid fishing",
     "low": "band cargo colour crease cut dark kind light hem_room",
     "shoes": "colour heel kind lace sole toe tongue welt",
 }
@@ -203,7 +205,9 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
         d = smin(d, egg(q, (.0115 * nose, .0782, .0885), (.0090 * nose, .0080, .0115)), .005)
         d = smin(d, egg(h, (0, .0562, .0780), (.0222, .0070 * lips, .0105 * (1 + .25 * (lips - 1)))), .008)
         d = smin(d, egg(h, (0, .0470, .0775), (.0195, .0075 * lips, .0104 * (1 + .25 * (lips - 1)))), .007)
-        if face.get("beard"):                                          # a beard has some body to it
+        if face.get("white_beard"):
+            d = smin(d, egg(h, (0, -.004, .051), (.058, .050, .049)), .018)
+        elif face.get("beard"):                                          # a beard has some body to it
             d = smin(d, egg(h, (0, .008, .052), (.052, .034, .046)), .016)
         return smax(d, -egg(h, (0, .0355, .0945), (.0175, .0045, .0065)), .010)
 
@@ -220,6 +224,8 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
         K.hair = HERS["hair"]
     else:
         ang, low_y = CUTS["hat" if hat else style]
+        if hair.get("mesh") or (hat == "visor" and hair.get("silver")):
+            low_y = [min(y, .150) for y in low_y]
         puff = hair.get("full", 1.0)
         table = [(y, a * (1 + (puff - 1) * float(ease(y, .06, .15))), f * (1 + (puff - 1) * float(ease(y, .13, .19))), b * (1 + (puff - 1) * float(ease(y, .04, .12))), n) for y, a, f, b, n in SHORT_HAIR]
         lift = .0175 * (puff - 1) / .15 if puff > 1 else 0
@@ -245,8 +251,11 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
 
         def grow(b):
             start = len(b.p)
-            K.short_hair(b, ang, low_y, (0, .10, .25, .44, .66, .84, 1.0) if hat or puff > 1.05 else (0, .09, .23, .44, .72, 1.0), (.2435 + lift, .2495 + lift), .08 if puff < 1.05 else .30)
-            if hat == "visor":
+            first_tri = len(b.tris)
+            K.short_hair(b, ang, low_y, (0, .10, .25, .44, .66, .84, 1.0) if hat or puff > 1.05 or style == "long" else (0, .09, .23, .44, .72, 1.0), (.2435 + lift, .2495 + lift), .08 if puff < 1.05 else .30)
+            if style == "long":
+                long_hair(b, start, first_tri, ang, low_y)
+            if hat == "visor" or hair.get("mesh"):
                 # Align two hair rings to the band edges, above the ear.
                 count = 2 * len(ang) - 2
                 directions = around(ang + [360 - a for a in ang[-2:0:-1]])
@@ -259,25 +268,29 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
                     for i, point in enumerate(points):
                         b.p[start + row * count + i] = point + (.002 if row < 5 else 0) * directions[i]
             if hat:
-                brim(b, hat)
+                brim(b, hat, hair.get("mesh"))
             if style == "pony":
                 ponytail(b, J)
-            if hair.get("bun"):
+            if hair.get("loose_knot"):
+                knot(b, V(.009, .146, -.142), V(.047, .041, .037))
+            elif hair.get("bun"):
                 knot(b, V(0, .165, -.140), V(.040, .038, .030))
         K.hair = grow
         if style == "pony":
             extra.extend([((0, .162, -.136), (.024, .024, .030)), ((0, .085, -.174), (.037, .085, .034))])
-        if hair.get("bun"):
+        if hair.get("loose_knot"):
+            extra.append(((.009, .146, -.142), (.047, .041, .037)))
+        elif hair.get("bun"):
             extra.append(((0, .165, -.140), (.040, .038, .030)))
         far = (ang, low_y)
 
-    def brim(b, kind):
+    def brim(b, kind, mesh=False):
         """The peak of a cap: a thin wedge that stands out over the eyes."""
         b.islands["brim"] = (398, 402, 110, 50)
         t0 = len(b.tris)
         a = np.linspace(-62, 62, 11) if kind == "cap" else np.linspace(-58, 58, 11)
         out, drop, y = (.070, .020, .1630) if kind == "cap" else (.030, .012, .1620)
-        if kind == "visor":
+        if kind == "visor" or mesh:
             out, drop, y = .079, .013, .169
         c = J + V(0, y, -.012)
         root = ob.cast(K.f_hair, np.tile(c, (11, 1)), around(a), 0, .2) * 1.0
@@ -320,7 +333,7 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
     K.ROWS = [hem] + [hem + (1.280 - hem) * k for k in (.112, .238, .378, .519, .660, .788, .898, 1.0)] + [1.330, 1.385, 1.430]
     K.HOLE = 9
     K.NECK, K.DIP = (((.188, .080, -.106, 0), (.128, .068, -.101, 0), (.075, .052, -.093, .007)), .022) if male else (((.154, .068, -.098, 0), (.110, .060, -.094, 0), (.068, .046, -.086, .006)), .026)
-    if top.get("kind") == "shirt" and top.get("tie"):
+    if (top.get("kind") == "shirt" and top.get("tie")) or top.get("kind") in ("track", "college", "utility", "fishing"):
         K.DIP = 0
     K.LAID, K.HANG, K.ARMPIT = top.get("laid", .007), .13, .003
     K.SEAT, K.TUCK = (hem + .040, hem + .015, hem - .003, hem - .019, min(hem - .035, .850)), (hem + .005, hem + .040)
@@ -360,21 +373,64 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
         K.paint = padded_sheet
     K.paint_denim = HERS["paint_denim"] if low.get("kind", "jeans") == "jeans" else (lambda c, P, N, isle, iu, iv: paint_plain(c, P, N, isle, iu, iv, low))
     if style != "bob" or hat:
-        K.paint_hair = lambda c, P, N, iu, iv: paint_short(c, P, N, iu, iv, hair, CUTS["hat" if hat else style])
+        K.paint_hair = lambda c, P, N, iu, iv: paint_short(c, P, N, iu, iv, hair, far)
         K.paint_other = lambda isle, P, N, iu, iv: paint_bits(isle, P, N, iu, iv, hair, face)
         ang, low_y = far
         K.far_keep = lambda P: K.keep_shape(P, ang, low_y, hem - .04, hem + .05)
     K.paint_boot = paint_trainer(shoes) if shoes.get("kind", "trainer") == "trainer" else man.paint_shoe
     if shoes.get("kind") == "lug":
         K.paint_boot = paint_lug
+    if shoes.get("kind") == "steel":
+        K.SHOE = SHOES["lug"]
+        K.paint_boot = paint_steel
     K.paint_back = (lambda c, iu, iv: knuckles(c, iu, iv, skin))
     K.paint_nape = (lambda c, x, hy, fwd: nape(c, x, hy, fwd, male and not hat))
+    if face.get("white_beard"):
+        K.paint_face = lambda c, P, N, iu, iv: white_beard(HERS["paint_face"](c, P, N, iu, iv), P, face["white_beard"])
     if face.get("glasses"):
         PAINT_FACE = HERS["paint_face"]
         K.paint_face = lambda c, P, N, iu, iv: spectacles(PAINT_FACE(c, P, N, iu, iv), P, face["glasses"])
     K.jacket_creases = man.shirt_creases if bare is None else (lambda: man.shirt_creases()[:-9])      # (the last nine are a long sleeve's)
     K.jeans_creases = man.trouser_creases if low.get("kind", "jeans") != "jeans" or male else HERS["jeans_creases"]
     return K
+
+
+def long_hair(b, start, first_tri, angles, ends):
+    """Draw the back of the seven-ring cut down over the shoulders, turning the tips in."""
+    count = 2 * len(angles) - 2
+    degrees = np.roll(angles + [360 - a for a in angles[-2:0:-1]], count // 2)
+    edge = np.roll(ends + ends[-2:0:-1], count // 2)
+    way = around(degrees)
+    fall = ease(-way[:, 2], .04, .56)
+    for row, height, reach in ((4, -.042, .114), (5, -.165, .154), (6, -.283, .158)):
+        ids = start + row * count + np.arange(count)
+        old = np.array([b.p[i] for i in ids])
+        y = height + .012 * np.sin(np.radians(degrees * 5)) + .025 * way[:, 0] ** 2
+        if row == 6:
+            y += .016 * np.cos(np.radians(degrees * 9))
+        target = kit.J + way * reach + V(0, 0, -.012)
+        target[:, 1] += y
+        target[:, 2] -= .056 * way[:, 0] ** 2
+        target[:, 0] *= .89
+        for i, idx in enumerate(ids):
+            if fall[i] == 0:
+                continue
+            point = old[i] + fall[i] * (target[i] - old[i])
+            if row == 6:
+                point[1] = min(point[1], kit.J[1] + edge[i])
+            b.p[idx] = point
+            chest = float(ease(kit.J[1] - point[1], .04, .23))
+            neck = (1 - chest) * float(ease(kit.J[1] - point[1], -.01, .08))
+            b.w[idx] = tidy({"head": 1 - chest - neck, "neck": neck, "chest": chest})
+    # Close the edge into the sweatshirt, on the same painted hair island.
+    rear = np.flatnonzero(fall > 0)
+    rear = np.roll(rear, -np.count_nonzero(rear < count // 2))
+    outer = [start + 6 * count + i for i in rear]
+    inner = b.add([b.p[i] - .032 * way[j] for i, j in zip(outer, rear)],
+                  [b.w[i] for i in outer], "hair")
+    u = np.linspace(0, 1, len(outer))
+    b.sheet([outer, inner], [u, u], [[.95] * len(u), [.99] * len(u)], "hair")
+    b.orient(first_tri)
 
 
 HAIR_BOB = [
@@ -392,6 +448,8 @@ def paint_top(c, P, N, isle, iu, iv, top, bare):
     ax = np.abs(x)
     base = K.CLOTH
     dark, thread, rib = top.get("dark", shade(base, .64)), top.get("thread", shade(base, 1.35)), top.get("rib", base)
+    if kind in ("flannel", "fishing", "college", "utility", "track", "canvas"):
+        return paint_layers(c, P, isle, iu, iv, top, kind, dark, thread)
     c.times(1 + .045 * ob.noise(P, .014, 3) + .035 * ob.noise(P, .0035, 4))
     if isle == "sleeve":
         if bare is not None:
@@ -585,6 +643,108 @@ def paint_top(c, P, N, isle, iu, iv, top, bare):
     return c
 
 
+def paint_layers(c, P, isle, iu, iv, top, kind, dark, thread):
+    """Long sleeves and a continuous front. Paint the skin last, outside the weave."""
+    K = kit
+    x, y, z = P.T
+    ax = np.abs(x)
+    base = K.CLOTH
+    front = z > 0
+    sleeve = isle == "sleeve"
+    c.times(1 + .035 * ob.noise(P, .009, 3) + .025 * ob.noise(P, .003, 4))
+    if kind in ("flannel", "fishing"):
+        broad, fine = top["plaid"]
+        # Run the check around the sleeve, and around the sides of the shirt.
+        across = iu * .32 if sleeve else np.arctan2(x, z + .008) * .14
+        down = iv * .60 if sleeve else y
+        for coord in (across, down):
+            c.lay(band(np.mod(coord, .040), 0, .016, .001), broad, .54)
+            c.lay(band(np.mod(coord, .040), .027, .030, .001), fine, .75)
+    if sleeve:
+        cuff = band(iv, .872, .962, .003)
+        c.lay(cuff, top.get("rib", base), .82)
+        c.lay(band(iv, .866, .872, .002), dark, .65)
+        if kind in ("college", "track"):
+            c.times(1 + .08 * cuff * np.sin(iu * 2 * math.pi * 24))
+        else:
+            c.lay(cuff * oval(iu, iv, .59, .918, .020, .010), top["button"])
+        if kind == "canvas":
+            c.lay((x < 0) * oval(iv, iu, .71, .57, .09, .16) * (1 + ob.noise(P, .022, 61)), dark, .12)
+        c.lay(iv > .962, dark)
+        return c
+
+    ring = np.sqrt(x * x + (z + .024) ** 2 + (y - 1.505) ** 2)
+    neck = (.067 if K.HAND >= 1 else .058) - ring
+    neck = np.where(y > 1.40, neck, -1)
+    if kind in ("track", "utility", "fishing", "college"):
+        neck = np.minimum(neck, y - 1.487)
+    if kind in ("flannel", "canvas"):
+        foot, slope, width = top["open"]
+        opening = np.clip((y - foot) * slope, 0, width) - ax
+        opening = np.where(front, opening, -1)
+        inside = np.clip(opening / .002 + .5, 0, 1)
+        c.lay(inside, top["under"])
+        c.lay(inside * band(opening, 0, .009, .002), dark, .45)
+        c.lay(inside * band(-neck, .009, .020, .001), shade(top["under"], .78))
+        c.lay(front * band(-opening, 0, .018, .001), base, .68)
+        c.lay(front * band(-opening, .014, .017, .001), dark, .85)
+        for height in (1.31, 1.23, 1.15, 1.07, .99, .91):
+            c.lay(front * (x > 0) * oval(opening, y, -.009, height, .005, .005), top["button"])
+    if kind in ("utility", "fishing", "track"):
+        c.lay(front * band(ax, 0, .013, .001), dark, .38)
+        c.lay(front * band(ax, .010, .013, .001), dark, .8)
+        if kind == "fishing":
+            for height in (1.32, 1.24, 1.16, 1.08, 1.0, .92):
+                c.lay(front * oval(x, y, 0, height, .005, .005), top["button"])
+        else:
+            c.lay(front * band(ax, 0, .003, .001), thread)
+            c.lay(front * oval(x, y, 0, 1.403, .005, .014), thread)
+    if kind in ("flannel", "fishing", "utility", "canvas"):
+        point = band(ax, .025, .095, .002) * band(y, 1.35 + (ax - .025) * 1.4, 1.462, .002)
+        c.lay(front * point, base, .78)
+        c.lay(front * point * band(y - 1.35 - (ax - .025) * 1.4, 0, .004, .001), dark)
+    if kind == "college":
+        # Two block letters in an arch, sewn across the chest.
+        h = y - 1.24 + 2.3 * x * x
+        a = band(x, -.096, -.010, .002) * band(h, -.045, .045, .002)
+        a *= 1 - band(x, -.074, -.010, .002) * band(h, -.024, .024, .002)
+        v = band(np.abs(x - .055) - .68 * (h + .045), -.010, .010, .002) * band(h, -.045, .045, .002)
+        c.lay(front * np.maximum(a, v), top["letter"])
+        c.lay(front * band(ax, 0, .091, .002) * band(h, -.062, -.058, .001), thread)
+    if kind in ("college", "track"):
+        ribbed(c, x, y, z, K.HEM + .055, dark)
+        c.lay(band(-neck, 0, .024, .001), top["rib"])
+    if kind == "track":
+        c.lay(band(y, 1.333, 1.351, .002) * (ax > .014), thread, .85)
+    if kind == "fishing":
+        vest_colour = top["fishing"]
+        border = np.maximum(.032 + .48 * np.maximum(y - 1.28, 0) - ax, neck + .015)
+        on = np.where(front, border, neck + .015)
+        c.lay(on < 0, vest_colour)
+        dark, thread = shade(vest_colour, .65), shade(vest_colour, 1.18)
+        c.lay(band(on, -.014, 0, .001), dark, .65)
+        c.lay(front * band(ax, .033, .037, .001) * (y < 1.28), thread)
+        c.lay(front * oval(x, y, -.121, 1.335, .017, .022), thread)
+    if kind in ("utility", "fishing"):
+        for centre, bottom, height in ((-.102, .96, 1.112), (.102, .96, 1.112), (.101, 1.192, 1.298)):
+            px = x - centre
+            pocket(c, front, px, y, bottom, height, .052, dark, thread)
+            flap = front * band(px, -.053, .053, .001) * band(y, height - .033, height, .001)
+            c.lay(flap, dark, .28)
+            c.lay(flap * oval(px, y, 0, height - .022, .006, .006), top["button"])
+    if kind in ("track", "canvas"):
+        c.lay(front * band(ax + .34 * (y - 1.06), .108, .118, .002) * band(y, .98, 1.12, .002), dark, .8)
+    if kind == "flannel":
+        pocket(c, front, x + .102, y, 1.185, 1.288, .041, dark, thread)
+    if kind == "canvas":
+        wear = front * oval(x, y, .126, 1.03, .033, .062, 1.2)
+        c.lay(wear * (1 + .65 * ob.noise(P, .014, 21)), thread, .14)
+    c.lay(band(y, K.HEM + .014, K.HEM + .018, .001), dark, .58)
+    c.lay(band(-neck, 0, .009, .001), dark, .6)
+    c.lay(np.clip(neck / .0015 + .5, 0, 1), K.SKIN)
+    return c
+
+
 def pocket(c, on, px, y, low, high, half, dark, thread):
     foot = low + .012 * np.clip(np.abs(px) / half, 0, 1)
     box = on * band(px, -half, half, .0012) * band(y, foot, high, .0012)
@@ -685,6 +845,14 @@ def paint_plain(c, P, N, isle, iu, iv, low):
     c.lay(lines(np.stack([ax, y, np.zeros_like(y)], 1), [V(.120, .93, 0), V(.158, .800, 0)], .0022, .0010) * (z > .0), dark, .8)
     if isle == "leg":
         c.lay(band(iv, .925, .931, .0015), dark, .5)
+        if low.get("kind") == "cuffed":
+            turn = band(iv, .890, .975, .003)
+            c.lay(turn, light, .65)
+            c.lay(band(iv, .885, .892, .002), dark, .85)
+            c.lay(band(iv, .901, .905, .002), dark, .45)
+        if low.get("kind") == "track":
+            c.lay(band(iv, .90, .975, .002), dark, .38)
+            c.lay(band(iv, .898, .904, .002), light, .5)
         c.lay(iv > .975, shade(K.DENIM, .3))
     return c
 
@@ -695,7 +863,12 @@ def paint_short(c, P, N, iu, iv, hair, cut):
     h = P - K.J
     a = np.degrees(np.arctan2(np.abs(h[:, 0]), h[:, 2] + .012))
     light, grey = K.HAIR_LIGHT, hair.get("grey", 0.0)
-    if hair.get("soft_curls"):
+    if hair.get("silver"):
+        strand = ob.noise(P, .014, 5)
+        wave = np.sin(52 * iu + 4 * iv + strand)
+        c.lay(.5 + .5 * wave, light, .75)
+        c.times(1 + .018 * strand)
+    elif hair.get("soft_curls"):
         size = hair["curly"]
         strand = ob.noise(P, size, 5)
         # Bent strands with a soft grey trough and a white crest.
@@ -717,9 +890,21 @@ def paint_short(c, P, N, iu, iv, hair, cut):
         temple = np.clip((a - 45) / 30, 0, 1) * np.clip((.175 - h[:, 1]) / .06, 0, 1)
         c.lay(np.clip(temple * (.62 + .55 * strand) + .16 + .8 * strand * grey, 0, 1), hair.get("grey_colour", "#9a948c"), .78 * grey)
     edge = np.interp(a, *cut)
-    c.lay(np.clip(1 - (h[:, 1] - edge) / .009, 0, 1), K.SKIN_DARK, .45)
+    if not hair.get("silver"):
+        fade = np.clip(1 - (h[:, 1] - edge) / .009, 0, 1)
+        if hair.get("style") == "long":
+            fade *= h[:, 1] > 0
+        c.lay(fade, K.SKIN_DARK, .45)
     hat = hair.get("hat")
-    if hat == "visor":
+    if hair.get("mesh"):
+        col = hair["hat_colour"]
+        crown = iv < .443
+        c.lay(crown, col)
+        mesh = crown * (h[:, 2] < .018)
+        holes = np.sin(2 * math.pi * 48 * iu) * np.sin(2 * math.pi * 30 * iv)
+        c.lay(mesh * (holes > .32), hair["mesh"], .75)
+        c.lay(band(iv, .443, .662, .002), col)
+    elif hat == "visor":
         c.lay(band(iv, .443, .662, .002), hair["hat_colour"])
         c.lay(band(iv, .451, .464, .002), shade(hair["hat_colour"], .85))
     elif hat:
@@ -770,6 +955,17 @@ def paint_bits(isle, P, N, iu, iv, hair, face):
     return c
 
 
+def white_beard(c, P, colour):
+    x, y, z = (P - kit.J).T
+    edge = .074 + .65 * np.maximum(np.abs(x) - .028, 0)
+    beard = np.clip((edge - y) / .006, 0, 1) * np.clip((z + .012) / .014, 0, 1)
+    beard *= np.clip((y + .058) / .012, 0, 1)
+    beard *= 1 - oval(x, y, 0, .052, .026, .011, .25)
+    c.lay(beard, colour)
+    c.lay(beard * (.5 + .5 * np.sin(590 * x + 3 * np.sin(51 * y))), "#fffdf6", .45)
+    return c
+
+
 def spectacles(c, P, g):
     """Glasses, painted on: a frame round each eye, a bridge, and the arms going back to the ears."""
     h = P - kit.J
@@ -780,9 +976,10 @@ def spectacles(c, P, g):
     r = (np.abs(u) ** n + np.abs(v) ** n) ** (1 / n)
     d = (r - 1) * .0165
     c.lay(fr * band(d, -1, 0, .001), "#dfe8ea", .12)
-    c.lay(fr * band(d, -.0014, .0014, .0009), g["colour"])
-    c.lay(fr * band(ax, -1, .0150, .001) * band(hy - .1205 + 8 * ax * ax, -.0014, .0014, .0009), g["colour"])
-    c.lay((ax > .0535) * (fwd > -.035) * band(hy - .1205, -.0016, .0016, .0009), g["colour"])
+    wire = g.get("wire", .0014)
+    c.lay(fr * band(d, -wire, wire, .0009), g["colour"])
+    c.lay(fr * band(ax, -1, .0150, .001) * band(hy - .1205 + 8 * ax * ax, -wire, wire, .0009), g["colour"])
+    c.lay((ax > .0535) * (fwd > -.035) * band(hy - .1205, -wire - .0002, wire + .0002, .0009), g["colour"])
     return c
 
 
@@ -816,6 +1013,16 @@ def paint_lug(c, p, n):
     c.lay(band(y, 0, .026, .001), kit.SOLE)
     c.lay(band(y, 0, .012, .001) * band(np.mod(z, .031), 0, .009, .001), "#100e0d")
     c.lay(band(y, .025, .029, .001), kit.WELT)
+    return c
+
+
+def paint_steel(c, p, n):
+    paint_lug(c, p, n)
+    x, y, z = p.T
+    cap = z - .14 * (np.abs(x) - kit.HIP[0]) ** 2 / .05
+    c.lay((y > .029) * (cap > .148), kit.TOE, .85)
+    c.lay((y > .029) * band(cap, .146, .150, .001), kit.SOLE, .78)
+    c.lay((x > 0) * (y > .029) * oval(z, y, .189, .053, .023, .016, 1.2), kit.WELT, .16)
     return c
 
 
