@@ -92939,6 +92939,35 @@ No version: nothing in the game changes.
 
 **Backlog.** The stadium (Windows 848), Market Road (849) and the cereal works' boiler house (850), each with its own squares in the record.
 
+## Windows 848 (2027-01-01 00:56): Oxgate University's stadium, fieldhouse and heating plant stand on Station Street
+
+*Written by Claude, in a cloud session.*
+
+The version number is given when it lands.
+
+**What you can see and do.** North of Station Street in Oxgate, between Sixth and Tenth, five empty squares are now the college's: a brick heating plant with its coal yard, a fieldhouse with a court behind it, the football field with its grandstand along the street, and the stadium's parking lot. You can walk in at every door of the plant and the fieldhouse, under the grandstand by each of its eight ways, up the rear stair to the top and down between the seats, and round to the field. A truck gets into the coal yard, round the heap and out, and through the lot.
+
+**What changed.**
+- `tools/make_oxgate_stadium.py`: the five squares, where the signed drawing has them (detail drawing 5), and their checks. `tools/make_region.py` puts them on the map; `tools/built_squares.json` and `tools/real_map.json` have them.
+- Two small models: a goalpost and a heap of coal. The three big buildings were already made and painted, and placed nowhere.
+- `tools/oxgate_stadium.gd`: the check in the real game. `tools/oxgate_stadium_views.json`: where its pictures are taken from, at street level.
+- The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
+
+**Verified.**
+- On foot: OXGATE_STADIUM_GAME: PASS (run 90dc9c0491). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run 92d2e48aff). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 48f2127417)
+- The land check: LAND: PASS (13 verdicts) (run 8cbb4ec31f, history: on main 1e7fdda47, and since then: tools/land.gd)
+- A post on the sidewalk: OXGATE_STADIUM_GAME: FAIL (1) (run 61ec862841, made fault --break=post)
+- A building read as missing: OXGATE_STADIUM_GAME: FAIL (1) (run 59e90a4793, made fault --break=gone)
+- A box across the grandstand's stair: OXGATE_STADIUM_GAME: FAIL (1) (run eb881841ac, made fault --break=stair)
+- A crate in the coal drive: OXGATE_STADIUM_GAME: FAIL (1) (run 44ff356058, made fault --break=lane)
+- The same check with main's map: OXGATE_STADIUM_GAME: FAIL (27) (run e6f0011a9a, mods/base/maps/region.json as on main before this entry, so none of the five squares is there)
+
+**Not verified.** No match is played and nobody sits in the stand. The field has no floodlights, so at 23:00 it is dark. No guest walked it: the squares hold nothing a guest sees differently. What they cost to draw on the Windows PC.
+
+**Backlog.** Market Road and its shops (849), the cereal works' boiler house (850), then the painted buildings that still stand plain.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -230,7 +230,7 @@ Proposed. Nothing starts until walaby says so, but for the one block of Main he 
 | **4** | The strip redrawn round the path, and the path from the hospital to the mall | 0.9 km of the strip | walk from the mall to Gully's without crossing traffic, but at Main |
 | **5** | The rest of [the slice](oxgate_slice.md): Main to the river, and the park | the slice's own list, 59 commits with 1 in it | the whole of Main |
 | **6** | Sawmill Lane | 6 homes, 45 rooms | visit, or break in |
-| **7** | The water, from the open water upward: the south shore, the west side, the north, then the east. Each road's bridge goes in before the cut under it | 1,127 squares, 9 road bridges and two for the railways | go by boat, further each time |
+| **7** | The water, from the open water upward: the south shore, the west side, the north, then the east. Each cut is dug before the bridge over it (walaby's order, 2026-12-23: ground and water, then city pieces, then roads) | 1,127 squares, 9 road bridges and two for the railways | go by boat, further each time |
 | **8** | The highway's shops, the truck stop and the elevator | 15 places | drive in from the north through a town |
 | **9** | The north side and the old village | 141 squares, 1,351 homes | |
 | **10** | The south side and the fairgrounds, after the south shore | 88 squares, 733 homes | race on the dirt track |
