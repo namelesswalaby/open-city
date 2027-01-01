@@ -14,7 +14,7 @@ extends Node
 ##     "seen": true     nothing unless somebody saw who did it: a person (an officer too) within
 ##                      "seen_within" metres (in police/, default 25) with a clear line to them,
 ##                      or a police vehicle that near; or somebody was in the thing (a car the
-##                      game was driving, a car another player was in)
+##                      game was driving, a car another player was in, at the wheel or riding)
 ##     "police_within": 40
 ##                      nothing unless an officer on foot, a unit's vehicle or a patrol among the traffic
 ##                      was within that many metres of the event's "from" (or "at"): they saw or heard it
@@ -400,6 +400,8 @@ func _seen_share() -> float:
 	return _seen
 
 
+## --parkedtheft-break=rider: a player riding in a car that is taken saw nothing, as before (tools/parkedtheft.gd must FAIL).
+var riders_blind := OS.get_cmdline_user_args().has("--parkedtheft-break=rider")
 ## Why this event is no crime ("" if it is one): the crime file's "owned" and "seen" (above).
 func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	# "unless": the name of a flag in the event that makes it some other crime (item 604: a blow
@@ -432,6 +434,15 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var doer: Node3D = main.players.get_node_or_null(str(by)) if main != null and main.get("players") != null else null
 	if doer == null:
 		return "no doer"
+	# Another player riding in the car as it is taken saw it, with nobody else about (walaby, 2027-01-01). The test
+	# above, of who is at the wheel, never finds them: when a theft is told the thief is at the wheel already.
+	# Only the first time a player takes it: friends who swap seats in it do not steal it from each other, whoever
+	# stays in the back. (So one sitting in a car another player has driven is no witness to a stranger taking it.)
+	if thing != null and thing.get("riders") is PackedInt32Array and str(crime.get("event", "")) in ["vehicle_stolen", "police_car_stolen"] and not riders_blind \
+			and (thing.get_meta("drove", []) as Array).all(func(d): return int(d) == by):
+		for peer: int in thing.riders:
+			if peer > 0 and peer != by and main.players.has_node(str(peer)) and not _down(main, peer):
+				return ""
 	var within := float(response.get("seen_within", 25.0)) * _seen_share()
 	var at: Vector3 = doer.global_position
 	for u in units:
