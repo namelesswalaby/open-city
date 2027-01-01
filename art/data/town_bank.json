@@ -1,0 +1,30 @@
+{
+  "model": "town_bank",
+  "file": "mods/base/models/town_bank.glb",
+  "skin": "mods/base/models/people_painted/town_bank.json",
+  "reads": "man",
+  "head": [
+    0.1495,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7480,
+    "corners": 4356
+  },
+  "far": {
+    "triangles": 1292,
+    "corners": 931
+  },
+  "parts": {
+    "triangles": 4152,
+    "bytes": 1080524
+  },
+  "skin_bytes": 618071,
+  "notes": "One bank worker, modelled and painted by art/town_bank.py: a smooth skin on the game's nineteen bones, one image."
+}

@@ -1,0 +1,30 @@
+{
+  "model": "town_fleece",
+  "file": "mods/base/models/town_fleece.glb",
+  "skin": "mods/base/models/people_painted/town_fleece.json",
+  "reads": "woman",
+  "head": [
+    0.1534,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7644,
+    "corners": 4456
+  },
+  "far": {
+    "triangles": 1299,
+    "corners": 938
+  },
+  "parts": {
+    "triangles": 4178,
+    "bytes": 1262552
+  },
+  "skin_bytes": 631100,
+  "notes": "One fleece worker, modelled and painted by art/town_fleece.py: a smooth skin on the game's nineteen bones, one image."
+}
