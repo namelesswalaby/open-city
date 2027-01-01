@@ -99,9 +99,24 @@ def complexion(skin, flush=1.0):
 IRIS = {"brown": ("#1c100a", "#4a2e1a", "#6e4a2c"), "hazel": ("#2e1d12", "#6a4a2a", "#8c6a3a"), "blue": ("#26323a", "#4f6672", "#7a93a0"), "green": ("#242c20", "#56664a", "#808f68")}
 
 
-def dress(name, who, reads="woman", tall=1.0, lean=1.0, skin="#cc9773", body=None, face=None, hair=None, top=None, low=None, shoes=None, hands=None):
+# What each part can be told. A word that is not here is a slip of the pen, and is refused.
+KNOWN = {
+    "body": "arm back belly belly_at bust clearance deep hand hip hips leg long neck seat slope span stance wide",
+    "face": "beard beard_colour blush brow_colour brow_wide cheeks chin earring eyes flesh glasses jaw jowl lash lines lips mouth nose open shut stubble stubble_colour wide",
+    "hair": "badge bun colour curly full grey grey_colour hat hat_colour light peak style",
+    "top": "apron button check colour cord dark flare foot hem kind laid letter loose neck open rib rows sleeve slope stripe thread under under_foot under_neck vest",
+    "low": "band cargo colour crease cut dark kind light",
+    "shoes": "colour kind lace sole stripe toe tongue welt",
+}
+
+
+def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=None, hair=None, top=None, low=None, shoes=None, hands=None):
     """Sets the kit up as this person. Each of the last arguments is a dict; what is left out is the plain one."""
     body, face, hair, top, low, shoes = dict(body or {}), dict(face or {}), dict(hair or {}), dict(top or {}), dict(low or {}), dict(shoes or {})
+    for part, told in dict(body=body, face=face, hair=hair, top=top, low=low, shoes=shoes).items():
+        unknown = sorted(set(told) - set(KNOWN[part].split()))
+        if unknown:
+            raise ValueError("%s: %s does not know %s. It knows: %s" % (name, part, ", ".join(unknown), KNOWN[part]))
     male = reads == "man"
     K = kit
     tone = complexion(skin)

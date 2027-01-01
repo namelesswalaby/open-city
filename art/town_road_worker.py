@@ -12,7 +12,7 @@ import oc_wardrobe
 
 NAME, WHO, READS = "town_road_worker", "One road mender", "man"
 kit = oc_wardrobe.dress(NAME, WHO, READS,
-                        skin="#a8714d", tall=1.0,
+                        skin="#a8714d",
                         body=dict(span=1.06, wide=1.03, deep=1.05, arm=1.12, leg=1.04, belly=.012, neck=1.10, slope=.19),
                         face=dict(wide=1.03, jaw=.08, flesh=1.06, nose=1.10, eyes="brown", stubble=.55, lines=.25),
                         hair=dict(colour="#1b1513", hat="cap", hat_colour="#2f3d55", badge="#e0812c"),

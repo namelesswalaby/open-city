@@ -12,7 +12,7 @@ import oc_wardrobe
 
 NAME, WHO, READS = "town_clerk", "One clerk", "woman"
 kit = oc_wardrobe.dress(NAME, WHO, READS,
-                        skin="#e0b39a", tall=.97,
+                        skin="#e0b39a",
                         body=dict(span=.96, hips=1.05, wide=1.14, deep=1.12, belly=.030, belly_at=1.06, arm=1.14, leg=1.08, bust=1.5, hip=1.10, neck=1.08),
                         face=dict(wide=1.05, cheeks=1.08, flesh=1.14, jowl=.85, lines=.45, eyes="green", lips=("#9c3f48", "#b05058", "#d58a8a"), glasses=dict(colour="#5a2434", high=.0135)),
                         hair=dict(style="bob", colour="#7d6450", light="#dcd2c2", full=1.03),
