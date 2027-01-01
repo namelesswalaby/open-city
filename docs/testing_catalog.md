@@ -465,7 +465,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--pickupcab` (`pickupcab`; `tools/pickup_cab.gd`): The pickup's cab inside, drawn up close, and its own steering wheel (item 281).
 - `--portlessons` (`portlessons_framerate`, `portlessons_wreckpaint`, `portlessons_camera`, `portlessons_sound`; `tools/port_lessons.gd`): What ports of older games got wrong, one part a run: framerate, wreckpaint, camera (item 295).
 - `--prop-seen` (`prop_seen`; `tools/prop_seen.gd`): A block's small things drawn only as far as their seen_to, and what that saves (item 371).
-- `--purseloss` (`purseloss`; `tools/purse_loss.gd`): What you carry is lost when you are caught or killed; the bank keeps the rest (item 497).
+- `--purseloss` (`purseloss`; `tools/purse_loss.gd`): Death drops cash and arrest takes a peak fine. Check both players, shortfalls, duplicate delivery, privacy and the sum. Add `--busted-rejoin` on the host and start a second guest with the same secret and `--busted-back` at BUSTED REJOIN.
 - `--rail-look` (`rail_look`; `tools/rail_look.gd`): The motorway's rails drawn as one run along its curve; pictures with a window (item 236).
 - `--railbridge` (`railbridge`; `tools/rail_bridge.gd`): A railway over water stands on piers with parapets; lists every crossing of water (item 364; with --map=base:region).
 - `--ridecheck` (`ridecheck`; `tools/ride_check.gd`): P84, inside a train's car: its lamps lit, on the under-land layer in the tunnel, dark glass (with --map=base:region).
@@ -629,7 +629,7 @@ The other files in `tools/`:
 - `tools/plan_oxgate_quarter.py`: Oxgate's Victorian quarter and the arena (items 21 and 24 of docs/towns/oxgate.md), east of the first railroad from Main Street down to Viaduct Street: detail drawing 4.
 - `tools/plan_oxgate_university.py`: Oxgate's university (item 19 of docs/towns/oxgate.md), between the first railroad and Tenth Street, from the second railroad down to Main: detail drawing 5.
 - `tools/plan_oxgate_works.py`: Oxgate's cereal works (items 10 and 11 of docs/towns/oxgate.md), the second detail drawing.
-- `tools/purse_loss.gd`: Check: what you carry is lost when you are caught or killed; the bank keeps the rest (item 497; core/purse_loss.gd, core/bank.gd, mods/base/economy/bank.json): `-- --host --purseloss`, a guest beside it.
+- `tools/purse_loss.gd`: Check: death drops cash and arrest takes a peak fine (core/purse_loss.gd, core/bank.gd, mods/base/police/response.json). Made faults `--busted-break=current`, `twice` and `total` must FAIL. `-- --host --purseloss`, a guest beside it.
 - `tools/rungseven.gd`: Check: rung seven, the Stewardship, has no arrest and never cools (item 484; mods/base/police/response.json's "no_arrest_from" and "never_cools_from"): `-- --host --rungseven`.
 - `tools/shootout.gd`: Check (item 483): a police shootout downtown, staged headless, and what it leaves round one player: `-- --host --shootout --shootout-steps=10`.
 - `tools/spike.gd`: Check: nothing of a damaged car reaches further than the car is long (item 489): `-- --host --spike`.

@@ -150,7 +150,7 @@ extends Node
 ## A level is a whole number, 0 to the number of level_at's steps (7 in the base game). Stay out of sight of every unit and officer and heat
 ## drains. Caught: heat resets and you go back to the start, healed. Killing an officer is
 ## a crime of its own (event officer_killed).
-## Events: crime_committed, heat_changed, police_dismounted {vehicle, crew}, player_busted {id},
+## Events: crime_committed, heat_changed, police_dismounted {vehicle, crew}, player_busted {id, n, peak},
 ## officer_killed {entity, by}, vehicle_stolen, police_car_stolen.
 
 const Hours := preload("res://core/hours.gd")
@@ -302,9 +302,16 @@ func _ready() -> void:
 	Net.shared_changed.connect(_on_shared)
 
 
+var _peak: Dictionary = {}    # the most stars since the last clear slate
+
+
 func level_of(peer: int) -> int:
 	if paused:
 		return 0
+	return _stars(peer)
+
+
+func _stars(peer: int) -> int:
 	var h := float(heat.get(peer, 0.0))
 	var level := 0
 	for at in response["level_at"]:
@@ -327,7 +334,12 @@ func raise_rungs(peer: int, rungs: int, least: int, charge: String) -> int:
 		var sheet: Dictionary = ledger.get(peer, {})
 		sheet[charge] = int(sheet.get(charge, 0)) + 1
 		ledger[peer] = sheet
+	_remember_peak(peer)
 	return level_of(peer)
+
+
+func _remember_peak(peer: int) -> void:
+	_peak[peer] = maxi(int(_peak.get(peer, 0)), _stars(peer))
 
 
 ## What is sent at a level (1 to 7): the ladder's line for it, or its last line.
@@ -355,6 +367,7 @@ func _on_crime(info: Dictionary, crime: Dictionary) -> void:
 		heat[by] = minf(float(response["heat_most"]), maxf(float(heat.get(by, 0.0)), float(crime.get("heat", 1.0))))
 	else:
 		heat[by] = minf(float(response["heat_most"]), float(heat.get(by, 0.0)) + float(crime.get("heat", 1.0)))
+	_remember_peak(by)
 	_last_crime[by] = _now()
 	stats["crimes"] += 1
 	if break_court != "count":
@@ -387,6 +400,7 @@ func _called(info: Dictionary) -> void:
 	_last_crime[by] = _now()
 	if float(heat.get(by, 0.0)) < least:
 		heat[by] = least
+		_remember_peak(by)
 		Hooks.emit("crime_committed", {"by": by, "crime": {"name": "Called in", "event": "crowd_called", "heat": least}, "heat": least})
 
 
@@ -733,6 +747,7 @@ func mode_holds_police() -> bool:
 func _forget(peer) -> void:
 	_squad_off(peer)
 	heat.erase(peer)
+	_peak.erase(peer)
 	arrest.erase(peer)
 	lost.erase(peer)
 	ledger.erase(peer)
@@ -819,6 +834,7 @@ func _physics_process(delta: float) -> void:
 				heat[peer] = float(steps[call - 1])
 				_last_crime[peer] = _now()
 				stats["armour_calls"] += 1
+		_remember_peak(peer)
 		in_sight = in_sight or bool(seen.get(peer, false))
 		lost[peer] = not in_sight and _now() - float(_last_crime.get(peer, 0.0)) > GRACE
 		# Item 484: from "never_cools_from" (the Stewardship, rung seven) the heat never falls and
@@ -1251,6 +1267,7 @@ func _bust(main: Node, peer: int, p: Node) -> void:
 	stats["when"].append("arrest %.1f s" % (Time.get_ticks_msec() / 1000.0))
 	# The rung and the sheet are read before _forget wipes them (the PC's warning, 2026-12-11 12:58).
 	var rung := level_of(peer)
+	var peak := maxi(rung, int(_peak.get(peer, 0)))
 	var sheet: Dictionary = ledger.get(peer, {}).duplicate()
 	_forget(peer)
 	if break_court == "forget":
@@ -1265,7 +1282,7 @@ func _bust(main: Node, peer: int, p: Node) -> void:
 		told["charges"] = sheet
 		told["months"] = sentence_of(sheet)
 	Net.share("busted", told)
-	Hooks.emit("player_busted", {"id": peer})
+	Hooks.emit("player_busted", {"id": peer, "n": stats["busts"], "peak": peak})
 
 
 ## The months a sheet earns (court.json's months_each, months_other, months_least, months_most).
@@ -2132,7 +2149,7 @@ func _show_trial(main: Node, told: Dictionary) -> void:
 	var lines: Array = []     # [text, colour]
 	var plain := Color.from_string(str(court.get("colour", "#8cf2b0")), Color(0.55, 0.95, 0.7))
 	var red := Color.from_string(str(court.get("verdict_colour", "#ff5a4a")), Color(1.0, 0.35, 0.3))
-	lines.append([str(court.get("title", "")), plain])
+	lines.append(["BUSTED   " + str(court.get("title", "")), plain])
 	lines.append([str(court.get("case", "%s")) % ("%d-%04d" % [int(told.get("id", 0)), int(told.get("n", 0))]), plain])
 	lines.append(["", plain])
 	lines.append([str(court.get("agency", "%s")) % str(told.get("agency", "")).to_upper(), plain])
@@ -2179,6 +2196,18 @@ func _show_trial(main: Node, told: Dictionary) -> void:
 	_court_shut_at = now + int(float(court.get("shows_for", 8.0)) * 1000.0)
 	_court_keys_at = now + int(float(court.get("close_after", 0.6)) * 1000.0)
 	trial = {"lines": lines.map(func(x): return x[0]), "agency": str(told.get("agency", "")), "charges": sheet.duplicate(), "months": int(told.get("months", 0)), "open": true}
+
+
+## The host sends this line to the arrested player alone, after the public case.
+func receipt(text: String) -> void:
+	if not is_instance_valid(_court):
+		return
+	var column: Node = _court.get_child(0)
+	var line := (column.get_child(0) as Label).duplicate() as Label
+	line.text = text
+	line.show()
+	column.add_child(line)
+	trial.lines.append(text)
 
 
 func _close_trial() -> void:

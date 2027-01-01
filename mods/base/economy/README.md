@@ -59,8 +59,8 @@ The trade names are those of `hours/shops.json`, which says when each opens and 
 | `alarm.level` | stars | 4 | the wanted level the silent alarm calls the police at (a hold-up, a drill, a blast) |
 | `alarm.silent` | yes/no | true | the alarm rings at the police, not in the hall |
 | `arrest` | record | {} | what an arrest costs (core/purse_loss.gd; the bank account is kept) |
-| `arrest.takes` | share | 1.0 | the share of the purse the police take on an arrest |
-| `arrest.to` | text | "police" | the store it goes to |
+| Fine | dollars | see police/response.json | the most stars reached set the cap on cash taken |
+| `arrest.to` | text | "chest:police" | the store it goes to |
 | `dropped` | record | {} | cash lying where a player died, picked up by anybody who walks over it |
 | `dropped.reach` | metres | 1.6 | how near a player must come to pick it up |
 | `dropped.settle` | seconds | 1.0 | how long it lies before it can be picked up |
@@ -68,7 +68,7 @@ The trade names are those of `hours/shops.json`, which says when each opens and 
 | `dropped.colour` | colour | "#3f8f46" | the bundle's colour |
 | `words` | record | {} | the line on the player's screen, one for each of the three below |
 | `words.died` | text | "" (nothing said) | on dying with cash: `{lost}` is what was dropped, `{account}` what the bank still holds |
-| `words.busted` | text | "" (nothing said) | on an arrest: `{lost}` is what the police took, `{account}` what the bank still holds |
+| `words.busted` | text | "" (nothing said) | on an arrest: `{lost}` is what the police took, `{left}` the cash remaining |
 | `words.picked` | text | "" (nothing said) | on picking up dropped cash: `{amount}` |
 | `vans` | list | [] | the armoured vans, one record each |
 | `id` | text | "" | a van's name |

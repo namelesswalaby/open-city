@@ -91,7 +91,48 @@ func on() -> bool:
 	return rules != null and float(rules.get_value(RULE, 0.0)) != 0.0
 
 
+# Existing counters ask for "peer N". Resolve that name at the mover so every
+# counter uses the same resident balance, even when the player reconnects.
+var residents: Dictionary = {}
+
+
+func _store(name: String) -> String:
+	if name.begins_with("purse:") or name.begins_with("account:"):
+		var key := name.get_slice(":", name.get_slice_count(":") - 1)
+		if residents.has(key):
+			return name.trim_suffix(key) + str(residents[key])
+	return name
+
+
+func bind_player(peer: int, key: String) -> void:
+	var old := "peer %d" % peer
+	if key == "":
+		unbind_player(peer)
+		stores["purse:" + old] = 0
+		return
+	if peer != 1:
+		unbind_player(peer)
+	residents[old] = key
+	# Only the host's old peer number has a known owner.
+	if peer == 1:
+		for name: String in stores.keys():
+			var target := _store(name)
+			if target != name and not stores.has(target):
+				stores[target] = stores[name]
+				stores.erase(name)
+
+
+func unbind_player(peer: int) -> void:
+	var old := "peer %d" % peer
+	residents.erase(old)
+	for name: String in stores.keys():
+		if name.ends_with(":" + old) and (name.begins_with("purse:") or name.begins_with("account:")):
+			move(name, TOWN, balance(name), "visitor left")
+			stores.erase(name)
+
+
 func balance(store: String) -> int:
+	store = _store(store)
 	return int(stores.get(store, 0))
 
 
@@ -104,6 +145,8 @@ func room(store: String) -> int:
 ## what moved. "town" never runs dry. Whole numbers only (E2), never below nought. A store holds
 ## money.json's 'most': no more is taken than it has room for, and the rest stays where it was.
 func move(from: String, to: String, amount: int, why: String) -> int:
+	from = _store(from)
+	to = _store(to)
 	if amount <= 0 or from == to or from == "" or to == "":
 		return 0
 	var n := amount if from == TOWN else mini(amount, balance(from))
@@ -136,7 +179,7 @@ func sum_kept() -> int:
 
 ## A player's purse, begun at 'start' the first time it is asked for (a visitor's the same, in memory).
 func purse(key: String) -> int:
-	var store := "purse:" + key
+	var store := _store("purse:" + key)
 	if not stores.has(store):
 		stores[store] = 0
 		move(TOWN, store, int(money("start", 50)), "start")
@@ -212,7 +255,13 @@ func kept() -> Dictionary:
 	var c := {}
 	for k: String in collected:
 		c[k] = [int(collected[k][0]), int(collected[k][1])]
-	return {"stores": stores.duplicate(), "to_town": to_town, "day": day, "collected": c}
+	var saved := stores.duplicate()
+	var net := to_town
+	for name: String in stores:
+		if name.contains(":peer ") and (name.begins_with("purse:") or name.begins_with("account:")):
+			net += int(saved[name])
+			saved.erase(name)
+	return {"stores": saved, "to_town": net, "day": day, "collected": c}
 
 
 ## Read back from the world file (main.keep_back). A part that is not right is left out whole and

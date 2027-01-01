@@ -8,7 +8,7 @@ extends RefCounted
 ##     b.van_round("north", 19.0)            the van collects its stops' tills and banks them
 ##     b.deposit(key, 40) / b.withdraw(key, 40)   the counter or a cash machine
 ##     b.died(key)                           the purse drops its share; the account stays
-##     b.busted(key)                         an arrest: the purse's 'arrest' share to the police; the account stays
+##     b.busted(key, fine)                   an arrest: up to the fine to the police; the account stays
 ##     b.hold_up(key, secs)                  a gun on a teller: the drawer, a little at a time
 ##     b.vault_try("time" | "drill" | "blow", hour, amount)   the vault opens only by its rules
 ##     b.van_hit("north", harm)              forcing the back doors; open, the cash spills
@@ -225,12 +225,11 @@ func died(key: String) -> String:
 	return cash
 
 
-## An arrest: bank.json's arrest.takes of the purse goes to arrest.to (the police's store); the
-## account is the bank's to keep for them. Returns what was taken.
-func busted(key: String) -> int:
+## An arrest takes only the cash on hand. The mover also handles a full police chest.
+func busted(key: String, fine: int) -> int:
 	var a: Dictionary = cfg().get("arrest", {})
-	var share := int(floor(e.purse(key) * clampf(float(a.get("takes", 1.0)), 0.0, 1.0)))
-	return e.move("purse:" + key, str(a.get("to", "chest:police")), share, "busted")
+	var amount := mini(e.purse(key), fine)
+	return e.move("purse:" + key, str(a.get("to", "chest:police")), amount, "busted")
 
 
 # --- (d) robbing it ---------------------------------------------------------------------------------

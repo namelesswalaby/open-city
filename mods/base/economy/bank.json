@@ -6,11 +6,11 @@
   "drawer": { "holds": 600, "rate": 15 },
   "vault": { "starts": 20000, "time_lock": [9, 16], "drill": 90, "blow": 400 },
   "alarm": { "level": 4, "silent": true },
-  "arrest": { "takes": 1.0, "to": "chest:police" },
+  "arrest": { "to": "chest:police" },
   "dropped": { "reach": 1.6, "settle": 1.0, "size": [0.32, 0.08, 0.2], "colour": "#3f8f46" },
   "words": {
     "died": "You died: {lost} of your purse lies where you fell. The bank still holds your {account}.",
-    "busted": "Arrested: the police took {lost} from your purse. The bank still holds your {account}.",
+    "busted": "Arrested: fine {lost}. Cash left {left}.",
     "picked": "Picked up {amount} lying on the ground."
   },
   "vans": [

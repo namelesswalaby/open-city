@@ -112,7 +112,7 @@ extends Node
 ##   person_talked   {entity, peer, line, declined}   (host; mods/base/scripts/talk.gd)
 ##   player_aiming   {id, aiming}   (machine NOT KNOWN; core/player.gd)
 ##   player_bailed   {id, speed, harm, kind}   (host; core/prop.gd)
-##   player_busted   {id}   (host; core/main.gd, mods/base/scripts/police.gd)
+##   player_busted   {id, n, peak}   (host; core/main.gd, mods/base/scripts/police.gd)
 ##   player_dismounted {id, prop, bail, kind}   (machine NOT KNOWN; core/player.gd; some raises leave keys out)
 ##   player_downed   {id, by}   (host; core/combat.gd)
 ##   player_grind    {id, at}   (machine NOT KNOWN; core/player.gd)

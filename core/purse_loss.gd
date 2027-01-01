@@ -3,11 +3,11 @@ extends Node
 ## With the Money rule on (core/economy.gd, "base:money"), on the host:
 ##   player_killed -> bank.died("peer N"): money.json's death.drops of the purse lies as cash where
 ##                    they fell, for anybody to walk over and pick up;
-##   player_busted -> bank.busted("peer N"): bank.json's arrest.takes of the purse goes to the police.
+##   player_busted -> bank.busted("peer N"): up to the peak fine goes to the police.
 ## The account is never touched. The player is told in one line (bank.json "words").
-## The same node on every machine ("PurseLoss"): the host decides and shares
+## The same node on every machine ("PurseLoss"): the host decides and sends
 ##   Net.shared["cash_lying"]  {store: [x, y, z, amount]}   drawn on every machine;
-##   Net.shared["purses"]      {"N": [purse, account]}      what each player carries and has banked.
+##   Net.shared["purses"]      {"N": [purse, account]}      the local player only.
 ## The look and reach of a pile are bank.json's "dropped".
 
 var main: Node
@@ -15,6 +15,7 @@ var piles: Dictionary = {}          # store -> [Vector3, amount, laid at]  (host
 var _drawn: Dictionary = {}         # store -> MeshInstance3D  (every machine)
 var _tick := 0.0
 var _purses_sent: Dictionary = {}
+var _last_bust: Dictionary = {}
 var _guest_look: Dictionary = {}
 const Economy := preload("res://core/economy.gd")
 ## Tests only (tools/purse_loss.gd): "calls" leaves the purse alone on a death or an arrest.
@@ -26,6 +27,32 @@ func setup(m: Node) -> void:
 	Net.shared_changed.connect(_on_shared)
 	Hooks.on("player_killed", _on_killed)
 	Hooks.on("player_busted", _on_busted)
+	Hooks.on("player_joined", _joined)
+	Hooks.on("player_left", _left)
+
+
+func _joined(info: Dictionary) -> void:
+	if not multiplayer.is_server() or main.economy == null:
+		return
+	var ws: Node = main.world_save
+	if not ws.joined.is_connected(_identified):
+		ws.joined.connect(_identified)
+	var peer := int(info.id)
+	if ws.keys.has(peer) and not main.economy.residents.has("peer %d" % peer):
+		_identified(peer, ws.keys[peer])
+
+
+func _identified(peer: int, key: String) -> void:
+	main.economy.bind_player(peer, key)
+	_purses_sent.erase(str(peer))
+
+
+func _left(info: Dictionary) -> void:
+	var peer := int(info.id)
+	_last_bust.erase(peer)
+	_purses_sent.erase(str(peer))
+	if multiplayer.is_server() and main.economy != null:
+		main.economy.unbind_player(peer)
 
 
 func _cfg() -> Dictionary:
@@ -61,13 +88,22 @@ func _on_killed(info: Dictionary) -> void:
 
 
 func _on_busted(info: Dictionary) -> void:
-	if not _live() or break_calls:
+	if not multiplayer.is_server() or break_calls:
 		return
 	var peer := int(info.get("id", 0))
+	var n := int(info.get("n", 0))
+	var peak := int(info.get("peak", 0))
+	var cops: Node = Hooks.get_node("base_police")
+	if cops == null or peak <= 0 or peak >= int(cops.response["no_arrest_from"]):
+		return
+	if n <= int(_last_bust.get(peer, 0)):
+		return
+	_last_bust[peer] = n
+	if not _live():
+		return
 	var key := "peer %d" % peer
-	var lost: int = main.bank.busted(key)
-	print("PURSE player %d arrested: %d to the police, purse %d, account %d" % [peer, lost, main.economy.purse(key), main.bank.account(key)])
-	_tell(peer, _words("busted", {"lost": main.economy.shown(lost), "account": main.economy.shown(main.bank.account(key))}))
+	var lost: int = main.bank.busted(key, int(cops.row_of(peak).get("fine", 0)))
+	_tell(peer, _words("busted", {"lost": main.economy.shown(lost), "left": main.economy.shown(main.economy.purse(key))}), true)
 	_share_purses()
 
 
@@ -109,30 +145,43 @@ func _share_piles() -> void:
 	Net.share("cash_lying", out)
 
 
-## What each player carries and has banked, shared when it changes.
+## Only the owner gets the balance. A late arrival gets no table of other players' money.
 func _share_purses() -> void:
-	var out := {}
 	for p in main.players.get_children():
-		var key := "peer %d" % int(p.peer_id)
-		out[str(int(p.peer_id))] = [main.economy.purse(key), main.bank.account(key)]
-	if out != _purses_sent:
-		_purses_sent = out
-		Net.share("purses", out)
-
-
-func _tell(peer: int, text: String) -> void:
-	if text == "":
-		return
-	if peer == multiplayer.get_unique_id():
-		_told(text)
-	elif multiplayer.get_peers().has(peer):
-		_told.rpc_id(peer, text)
+		var peer := int(p.peer_id)
+		if not main.world_save.keys.has(peer):
+			continue
+		var key := "peer %d" % peer
+		var amounts := [main.economy.purse(key), main.bank.account(key)]
+		if _purses_sent.get(str(peer)) == amounts:
+			continue
+		_purses_sent[str(peer)] = amounts
+		if peer != multiplayer.get_unique_id() and multiplayer.get_peers().has(peer):
+			_balance.rpc_id(peer, amounts)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _told(text: String) -> void:
+func _balance(amounts: Array) -> void:
+	Net.shared["purses"] = {str(multiplayer.get_unique_id()): amounts}
+
+
+func _tell(peer: int, text: String, arrest := false) -> void:
+	if text == "":
+		return
+	if peer == multiplayer.get_unique_id():
+		_told(text, arrest)
+	elif multiplayer.get_peers().has(peer):
+		_told.rpc_id(peer, text, arrest)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _told(text: String, arrest: bool) -> void:
 	print("PURSE told: %s" % text)
 	Hooks.emit("purse_told", {"text": text})
+	if arrest:
+		var cops: Node = Hooks.get_node("base_police")
+		if cops != null:
+			cops.receipt(text)
 	if main.has_method("toast"):
 		main.toast(text)
 

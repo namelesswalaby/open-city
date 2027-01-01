@@ -160,7 +160,7 @@ func _init() -> void:
 	# Item 690: an arrest with cash, kept and read back, loses nothing; old bare "police" reads too.
 	b.withdraw("p1", 30)
 	var held: int = e.purse("p1")
-	var taken: int = b.busted("p1")
+	var taken: int = b.busted("p1", held)
 	var sum2: int = e.sum_kept()
 	var back2 = Economy.new(_files())
 	var ok2: bool = back2.keep_from(JSON.parse_string(JSON.stringify(e.kept())))

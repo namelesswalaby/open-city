@@ -906,7 +906,7 @@ func _ready() -> void:
 
 ### `player_busted`
 
-- Passes: `{id}`
+- Passes: `{id, n, peak}`
 - Machine: host
 - Note: (host; core/main.gd, mods/base/scripts/police.gd)
 - Raised in: `core/main.gd`, `mods/base/scripts/police.gd`
