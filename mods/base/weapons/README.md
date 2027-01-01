@@ -65,8 +65,8 @@ way: it is the check `modweapon` in `tools/sweep.json`.
   it prints.
 - `hands`: where the hands go on it, for the people whose fingers close (`core/painted_rig.gd`), in
   metres from the model's zero. `grip`: the middle of its grip; `lean`: degrees the foot of the grip
-  is set back. For a long gun, `front`: the underside of the part the other hand holds, as far forward
-  as it is held; `along`: how far back from there the hand may slide for a short arm; `front_hold`:
+  is set back. For a long gun, `front`: the middle of the part the other hand holds, as far forward
+  as it is held; `front_half`: half its thickness; `along`: how far back from there the hand may slide for a short arm; `front_hold`:
   `fore` round a slim one (if not said) or `wide` for one over 7 cm thick. Without `hands` the fist
   closes where the arm is, and the other hand does as the pose says. What has a `held_turn` is held in
   a fist and needs none of this.
