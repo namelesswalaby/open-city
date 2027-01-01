@@ -93067,8 +93067,8 @@ No version: nothing in the game changes.
 - `tools/wedged_unit.gd`: a new check, in the sweep. The street corner, in two headings, and the corner of a block on a pad, on the left and on the right. Made fault `--unit-break=wedged`.
 
 **Verified.**
-- The corner and the pad: WEDGED_UNIT: PASS (run b4606bad02, on main e4e638354)
-- The same the old way, 7.9 to 8.7 s to get clear where 4 are allowed: WEDGED_UNIT: FAIL (4) (run 2f09a6164b, made fault --unit-break=wedged)
+- The corner and the pad: WEDGED_UNIT: PASS (run 8595f9f485)
+- The same the old way, 7.9 to 8.7 s to get clear where 4 are allowed: WEDGED_UNIT: FAIL (4) (run 50dd6d7677, made fault --unit-break=wedged)
 - Chases by car: PURSUIT: PASS (run 0944690bb0, on main e4e638354)
 - The climb to six stars: WANTED: PASS (run ec862d3d69, on main e4e638354)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2bcee3f6d1)
@@ -93078,7 +93078,13 @@ No version: nothing in the game changes.
 
 **Known.** `pursuit` failed 1 of 4 runs here (run 33852a24df), on two lines about the helicopter, with no police car in either: its rotor shot off, it came down on something after 7.5 m and was wrecked before the 3 seconds were up, and it took a fifth of a second to find the player, and the heat fell 0.34 where 0.3 is allowed. It passed in the one run made on the game without this change. This change steers cars only.
 
-**Backlog.** The patrol car in a chase that the player is no part of (`mods/base/scripts/chases.gd`) backs out the old way, and traffic has a way of its own.
+**Falls short.** All from a second reading of the code, none seen in play.
+- There is no limit to it: along a long wall, or between two walls, a car can touch, steer off and touch again. After a few tries it should take another way or let its crew out.
+- It steers off anything upright it touches, another car or the chased car among them, and does not look whether the other side is free.
+- Backing out with the nose coming off the wall is right for a wall beside the front. One beside the tail can still catch a long car.
+- The made fault takes both halves away together, so nothing proves the backing out alone.
+
+**Backlog.** Those four. The patrol car in a chase that the player is no part of (`mods/base/scripts/chases.gd`) backs out the old way, and traffic has a way of its own.
 
 ## Windows 846 (2027-01-01 02:00): the police take turns shooting
 
@@ -93123,7 +93129,7 @@ How long a player lives standing still, full health to dead:
 - With a guest, a second copy of the game with `--fire-turns-guest`, both players wanted, four officers after each: FIRE_TURNS: PASS (run c65b5f4295, with ..., on main e4e638354)
 - The other police checks: POLICE: PASS (run 0cd7f912de, on main e4e638354), ARREST: PASS (run f5d86e13ec, on main e4e638354)
 - The climb to six stars: WANTED: PASS (run d27407607f, on main e4e638354)
-- A police car against a wall gets clear: WEDGED_UNIT: PASS (run af71fdfcff, on main e4e638354)
+- A police car against a wall gets clear: WEDGED_UNIT: PASS (run 5c465ec96a)
 - Standing still at four stars, 5.8 s in this run; the ten run from 4.9 s, with deputies 2 to 5 m from the player, to 9.2 s, with most 8 to 11 m off: HARMLADDER: FAIL (12) (run 29f5108f85, with --harmladder-only=4 --harmladder-secs=150, on main e4e638354). Red, and landed all the same: it is a part of the harm ladder, which is red on main, asked for level four alone
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6be48c822b)
 
