@@ -94223,6 +94223,32 @@ walaby's choice, as it was: we pick one set and put it in, and walaby says what 
 
 **Backlog.** The first block of West Ox's Main Street.
 
+## Windows 898 (2027-01-01 11:28): a punch and a cry no longer clip
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1126.
+
+**What changed.**
+- In a fist fight the blow, the cry of whoever is hit and the player's own land together right beside the ear, and their sum went over full scale. `punch.wav` is 7.5 dB quieter and `hurt.wav` 4 dB, the sounds themselves unchanged. A fight is still clearly louder than the street around it.
+- The sound level check knows Grandma's line (`older_woman_draws.wav`) as a voice. Without that it has failed since 0.1.1123: one file with no kind.
+- `tools/make_codex_foley.py` no longer writes over a sound that somebody has since registered as a recording in `recordings.json`. It says "kept" and leaves it alone.
+
+**Verified.**
+- Looked at: the same fight recorded from the game's own mix on a cloud machine, with the old files and with these (seven blows by the player, and the other person hitting back). Before, its peak was 1.0, full scale, and 169 samples were cut off there, in nine places. After, its peak is 0.62 and none are.
+- The 18 sounds come out of the tool byte for byte as they are in the game: FOLEY: PASS (18 takes) (run 1dc9061429)
+- The same with its switch: FOLEY: FAIL (18 takes) (run 65ab81acbb, made fault --break)
+- Every sound decodes, and the table of levels is written again: SOUNDS: PASS (370 files, 389 named, 0 faults) (run 1d26d74de1)
+- Every sound file has a maker and a credit: SOUND_FILES: PASS (run 5505daa855)
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 44dcc15c0b)
+- Looked at: with `punch.wav` registered as a recording in a copy of the folder, the tool as it was wrote over it; the tool as it is keeps it.
+
+**Not verified.** walaby has not heard the quieter punch. Not run on Windows. The bat, the knife and the power fist were not measured in a fight.
+
+**A correction to Windows 894.** It said that the sound check looks at the ends of every sound. It looks at the joins of the weather and place beds only, not at the ends of single sounds.
+
+**Backlog.** The maker audit (`tools/check_makers_clean.py`) does not know the two new sound tools, `make_codex_foley.py` and `make_foley_mixes.py`, and counts each as a fault. That file is locked, so walaby adds them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

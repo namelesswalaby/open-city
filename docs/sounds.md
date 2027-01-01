@@ -29,7 +29,7 @@ the data and the scripts, so a gain mended there moves it. A recording swapped i
 | foley | you splash into water | sounds/splash.wav | -21.4 | -6.0 | Foley | +0.0 | reach 5.0 at 3.5 m | -24.7 |
 | foley | your round meets metal 10 m off | sounds/impacts/impact_metal_1.wav | -20.4 | -8.0 | Foley | +0.0 | reach 4.0 at 10.0 m | -37.9 |
 | foley | your round meets asphalt 10 m off | sounds/impacts/impact_asphalt_1.wav | -20.4 | -6.0 | Foley | +0.0 | reach 4.0 at 10.0 m | -35.9 |
-| foley | you are hurt (flat) | sounds/hurt.wav | -17.3 | -6.0 | Foley | +0.0 | flat | -23.3 |
+| foley | you are hurt (flat) | sounds/hurt.wav | -21.3 | -6.0 | Foley | +0.0 | flat | -27.3 |
 | engine | your car's engine, foot down, half way up the revs | sounds/engine.wav | -18.6 | -4.5 | Engines | -3.0 | reach 9.0 at 7.0 m | -24.6 |
 | engine | the helicopter's engine at a hover, lever centred | sounds/aero_engine.wav | -20.9 | -3.1 | Engines | -3.0 | reach 22.0 at 13.0 m | -23.8 |
 | song | your car radio, its loudest song | esswalaby/radio/low_light/fries_in_the_bag.mp3 | -11.6 | -0.6 | RadioMusic | -5.0 | flat | -17.2 |
@@ -37,7 +37,7 @@ the data and the scripts, so a gain mended there moves it. A recording swapped i
 
 | rule | the loudest under | heard | the quietest over | heard | gap (dB) | at least | |
 |---|---|---:|---|---:|---:|---:|---|
-| footsteps under the guns | you are hurt (flat) | -23.3 | a Shotgun fired by you | -19.9 | 3.5 | 3.0 | ok |
+| footsteps under the guns | you land hard | -24.1 | a Shotgun fired by you | -19.9 | 4.3 | 3.0 | ok |
 | the radio under the engine | your car radio, its loudest talk | -26.1 | your car's engine, foot down, half way up the revs | -24.6 | 1.5 | 0.0 | ok |
 
 Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines -3.0, Explosions +0.0, Foley +0.0, Gunfire +0.0, Horns -3.0, Master +0.0, RadioHosts -5.0, RadioMusic -5.0, RadioOutsideMusic -9.0, Sirens -3.0, Voices +0.0.
@@ -56,7 +56,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | one-shot: place | -23.7 | 5 |
 | one-shot: signal | -18.3 | 6 |
 | one-shot: step | -26.4 | 43 |
-| one-shot: voice | -14.6 | 6 |
+| one-shot: voice | -15.3 | 7 |
 | place: bed | -24.0 | 12 |
 | radio: song | -16.0 | 90 |
 | radio: talk | -20.7 | 39 |
@@ -89,7 +89,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | heartbeat.wav | one-shot: signal | `tools/make_codex_foley.py` | -3.6 | -16.6 | -18.3 | -0.0 | 0 | 0.52 | 1 | 44100 |
 | home_hull_return.wav | one-shot: signal | `tools/make_home_hull_sound.py` | -6.0 | -17.9 | -18.3 | +0.0 | 0 | 1.60 | 1 | 44100 |
 | horn.wav | loop: vehicle | a recording: credits.md | -6.0 | -17.1 | -17.2 | +0.1 | 0 | 0.50 | 1 | 44100 |
-| hurt.wav | one-shot: hit | `tools/make_codex_foley.py` | -1.1 | -15.0 | -17.2 | +3.3 | 0 | 0.55 | 1 | 44100 |
+| hurt.wav | one-shot: hit | `tools/make_codex_foley.py` | -5.1 | -19.0 | -21.2 | -0.7 | 0 | 0.55 | 1 | 44100 |
 | inboard_v8.wav | loop: vehicle | a recording: credits.md | -6.0 | -18.2 | -18.1 | -0.8 | 0 | 2.00 | 1 | 44100 |
 | jet_engine.wav | loop: vehicle | a recording: credits.md | -6.0 | -17.9 | -17.9 | -0.6 | 0 | 2.00 | 1 | 44100 |
 | knife.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.5 | -18.5 | +2.0 | 0 | 0.29 | 1 | 44100 |
@@ -97,12 +97,12 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | launcher.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -16.8 | -16.8 | +3.4 | 0 | 0.40 | 1 | 44100 |
 | lockon.wav | one-shot: signal | `tools/make_lockon_sound.py` | -6.0 | -12.1 | -12.8 | +5.5 | 0 | 0.62 | 1 | 44100 |
 | m4.wav | one-shot: gun |  | -1.6 | -18.9 | -18.9 | +1.3 | 0 | 0.36 | 1 | 44100 |
-| metro_arrive_open.wav | one-shot: voice |  | -3.0 | -16.1 | -15.3 | -0.7 | 0 | 1.60 | 1 | 22050 |
-| metro_arrive_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -15.4 | -13.9 | +0.7 | 0 | 2.40 | 1 | 22050 |
-| metro_closing_open.wav | one-shot: voice |  | -3.0 | -8.1 | -7.9 | +6.8 | 0 | 1.10 | 1 | 22050 |
-| metro_closing_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -8.5 | -8.2 | +6.4 | 0 | 1.10 | 1 | 22050 |
-| metro_doors_open.wav | one-shot: voice |  | -3.0 | -17.1 | -16.8 | -2.2 | 0 | 0.96 | 1 | 22050 |
-| metro_doors_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -16.5 | -15.7 | -1.0 | 0 | 1.44 | 1 | 22050 |
+| metro_arrive_open.wav | one-shot: voice |  | -3.0 | -16.1 | -15.3 | +0.0 | 0 | 1.60 | 1 | 22050 |
+| metro_arrive_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -15.4 | -13.9 | +1.4 | 0 | 2.40 | 1 | 22050 |
+| metro_closing_open.wav | one-shot: voice |  | -3.0 | -8.1 | -7.9 | +7.5 | 0 | 1.10 | 1 | 22050 |
+| metro_closing_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -8.5 | -8.2 | +7.1 | 0 | 1.10 | 1 | 22050 |
+| metro_doors_open.wav | one-shot: voice |  | -3.0 | -17.1 | -16.8 | -1.5 | 0 | 0.96 | 1 | 22050 |
+| metro_doors_under.wav | one-shot: voice | `tools/make_metro_voice_sounds.py` | -3.0 | -16.5 | -15.7 | -0.3 | 0 | 1.44 | 1 | 22050 |
 | mill_belt.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -27.1 | -27.2 | -7.5 | 0 | 4.00 | 1 | 22050 |
 | mill_falls.wav | loop: place | `tools/make_mill_sounds.py` | -6.0 | -16.7 | -16.7 | +2.9 | 0 | 4.00 | 1 | 22050 |
 | mill_grind.wav | loop: place | `tools/make_mill_drive_sounds.py` | -6.0 | -20.3 | -20.3 | -0.7 | 0 | 4.00 | 1 | 22050 |
@@ -119,7 +119,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | place_river_wharf.wav | place: bed | a recording: credits.md | -6.0 | -22.6 | -22.6 | +1.4 | 0 | 4.00 | 1 | 44100 |
 | police_v8.wav | loop: vehicle | a recording: credits.md | -6.0 | -15.8 | -15.9 | +1.5 | 0 | 3.00 | 1 | 44100 |
 | power_fist.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.1 | -19.7 | +0.8 | 0 | 0.50 | 1 | 44100 |
-| punch.wav | one-shot: hit | `tools/make_codex_foley.py` | -1.2 | -15.3 | -15.3 | +5.2 | 0 | 0.25 | 1 | 44100 |
+| punch.wav | one-shot: hit | `tools/make_codex_foley.py` | -8.7 | -22.8 | -22.8 | -2.3 | 0 | 0.25 | 1 | 44100 |
 | quarry_belt.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -25.5 | -25.6 | -5.9 | 0 | 4.00 | 1 | 22050 |
 | quarry_crusher.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.1 | 0 | 4.00 | 1 | 22050 |
 | quarry_winch.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.0 | 0 | 4.00 | 1 | 22050 |
@@ -191,7 +191,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | bodyfall/bodyfall_hard_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.6 | -19.4 | +1.1 | 0 | 0.48 | 1 | 44100 |
 | bodyfall/bodyfall_hard_3.wav | one-shot: hit | a recording: credits.md | -2.5 | -19.6 | -20.4 | +0.1 | 0 | 0.48 | 1 | 44100 |
 | bodyfall/bodyfall_metal_1.wav | one-shot: hit | a recording: credits.md | -1.3 | -19.3 | -20.4 | +0.1 | 0 | 0.64 | 1 | 44100 |
-| bodyfall/bodyfall_metal_2.wav | one-shot: hit | a recording: credits.md | -2.6 | -20.3 | -20.5 | -0.0 | 0 | 0.64 | 1 | 44100 |
+| bodyfall/bodyfall_metal_2.wav | one-shot: hit | a recording: credits.md | -2.6 | -20.3 | -20.5 | +0.0 | 0 | 0.64 | 1 | 44100 |
 | bodyfall/bodyfall_metal_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.2 | -20.9 | -0.4 | 0 | 0.64 | 1 | 44100 |
 | bodyfall/bodyfall_soft_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.5 | -19.0 | +1.5 | 0 | 0.42 | 1 | 44100 |
 | bodyfall/bodyfall_soft_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -16.9 | -18.6 | +1.9 | 0 | 0.42 | 1 | 44100 |
@@ -247,7 +247,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | impacts/impact_stone_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -23.3 | -23.3 | -2.8 | 0 | 0.28 | 1 | 44100 |
 | impacts/impact_stone_2.wav | one-shot: hit | a recording: credits.md | -1.1 | -21.8 | -21.8 | -1.3 | 0 | 0.28 | 1 | 44100 |
 | impacts/impact_stone_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.7 | -22.7 | -2.2 | 0 | 0.28 | 1 | 44100 |
-| impacts/impact_tiles_1.wav | one-shot: hit | a recording: credits.md | -2.0 | -20.5 | -20.5 | -0.0 | 0 | 0.29 | 1 | 44100 |
+| impacts/impact_tiles_1.wav | one-shot: hit | a recording: credits.md | -2.0 | -20.5 | -20.5 | +0.0 | 0 | 0.29 | 1 | 44100 |
 | impacts/impact_tiles_2.wav | one-shot: hit | a recording: credits.md | -1.4 | -20.1 | -20.1 | +0.4 | 0 | 0.29 | 1 | 44100 |
 | impacts/impact_tiles_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.7 | -22.7 | -2.2 | 0 | 0.29 | 1 | 44100 |
 | impacts/impact_water_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.5 | -20.5 | -0.0 | 0 | 0.34 | 1 | 44100 |
@@ -297,6 +297,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | steps/step_wood_1.wav | one-shot: step | a recording: credits.md | -1.7 | -22.9 | -24.1 | +2.3 | 0 | 0.50 | 1 | 44100 |
 | steps/step_wood_2.wav | one-shot: step | a recording: credits.md | -1.0 | -23.4 | -24.4 | +2.0 | 0 | 0.50 | 1 | 44100 |
 | steps/step_wood_3.wav | one-shot: step | a recording: credits.md | -1.0 | -24.2 | -25.3 | +1.1 | 0 | 0.50 | 1 | 44100 |
+| voice/older_woman_draws.wav | one-shot: voice |  | -3.0 | -20.8 | -20.6 | -5.2 | 0 | 4.31 | 1 | 22050 |
 | weapons/casing_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.3 | -23.1 | -2.6 | 0 | 0.55 | 1 | 44100 |
 | weapons/casing_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.3 | -21.6 | -1.1 | 0 | 0.55 | 1 | 44100 |
 | weapons/casing_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -20.6 | -22.7 | -2.2 | 0 | 0.55 | 1 | 44100 |
@@ -540,4 +541,4 @@ None.
 - over the engine (reported): mods/namelesswalaby/radio/blue_current/green_wave.mp3 is heard 0.6 dB louder than the quietest engine
 - over the engine (reported): mods/namelesswalaby/radio/small_hours/almost.mp3 is heard 0.1 dB louder than the quietest engine
 
-369 files on disk, 388 names in the data and the core's defaults.
+370 files on disk, 389 names in the data and the core's defaults.
