@@ -52,7 +52,7 @@ WAY = 0.8                                                   # m kept clear at do
 SPILL = 0.15                                                # m a painting may stick out past the old one (a rake against a wall)
 # Painted, and not to be placed yet: take a line out when it is settled, and run this again.
 HOLD = {"kit_raised_bed": "the painted plants are not good enough"}
-TALLER = {"kit_mobile_home_painted_c", "oxgate_glass_warehouse_painted", "oxgate_river_warehouse_painted"}      # drawn more than SPILL m past the old one and still right: only an aerial, or roof fans, are taller; the river warehouse is 0.23 m deeper, and nothing stands within a meter of it
+TALLER = {"kit_mobile_home_painted_c", "oxgate_glass_warehouse_painted", "oxgate_river_warehouse_painted", "oxgate_library_painted"}      # the library's eave reaches out at its two sharp corners, over its own lot; the rest: drawn more than SPILL m past the old one and still right: only an aerial, or roof fans, are taller; the river warehouse is 0.23 m deeper, and nothing stands within a meter of it
 # Only its ground-floor doors are held clear, those over a floor lower than this many metres. The paintings have a board along the edge of the porch
 # roof, before the upstairs door: 1.2 m of roof is left (0.7 on _b), and upper floors are set aside for now (walaby, 2026-12-22, through Dave).
 GROUND_DOORS = {"kit_victorian_brick": 2.0}
@@ -297,9 +297,10 @@ def fits(kit, painted):
             why.append("%d triangles of the old solid shape are gone" % len(gone) if gone else "the old one has no solid shape")
         elif added:
             lo, hi = around(p for t in a["solid"] for p in t)
+            lo, hi = [min(lo[i], a["box"][0][i]) for i in range(3)], [max(hi[i], a["box"][1][i]) for i in range(3)]      # (or inside what the old one drew: kit_shopfront_wide_25's crest can be stood on since Iteration 1186)
             out = [q for q in lumps(added) if any(q[0][i] < lo[i] - .01 or q[1][i] > hi[i] + .01 for i in range(3))]
             if out:
-                why.append("%d added solid pieces lie outside the old outline" % len(out))
+                why.append("%d added solid pieces lie outside the old outline and the old drawing" % len(out))
             else:
                 shut, doors = in_the_way(a["solid"], added, GROUND_DOORS.get(kit, 1e9))
                 why += sorted(set(shut))

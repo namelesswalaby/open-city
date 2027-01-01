@@ -12,7 +12,9 @@
 {"why": "NAM-90, written in afterwards: Old Wyrlstone farmed again and the two mile-road crossroads, landed by merge 48c6beda0 (port/sw-boat-launches)", "built": 23, "opened": 0, "in_all": 1817},
 {"why": "NAM-90, written in afterwards: two public boat launches on the South Wend, landed by merge 48c6beda0 (port/sw-boat-launches)", "built": 2, "opened": 0, "in_all": 1819},
 {"why": "NAM-93: Oxgate University's heating plant, fieldhouse and stadium, five squares north of Station Street", "built": 5, "opened": 0, "in_all": 1824},
-{"why": "NAM-93: the stadium's ground level under the stand, a goalpost a ball can hit", "built": 0, "opened": 0, "in_all": 1824}
+{"why": "NAM-93: Oxgate's library and Market Road, six squares between Third Street and the river", "built": 6, "opened": 0, "in_all": 1830},
+{"why": "NAM-93: Market Road on the mended stadium", "built": 0, "opened": 0, "in_all": 1830},
+{"why": "NAM-93: Market Road on top of the level stadium, in the record", "built": 0, "opened": 0, "in_all": 1830}
 ],
 "built": [
 [-84, -11, -2],
@@ -248,14 +250,14 @@
 [76, -39, -38],
 [76, -31, -26],
 [76, -21, -21],
-[77, -77, -75],
+[77, -80, -75],
 [77, -72, -53],
 [77, -42, -41],
 [77, -39, -38],
 [77, -32, -26],
 [77, -21, -21],
 [78, -82, -82],
-[78, -77, -75],
+[78, -80, -75],
 [78, -72, -67],
 [78, -65, -56],
 [78, -39, -39],
