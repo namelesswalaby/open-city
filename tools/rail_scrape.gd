@@ -4,7 +4,8 @@ extends Node
 ## For each place a car is sent at each of SPEEDS m/s into the rail at ANGLE degrees, both ways along the road,
 ## and held against it for RUN metres by its steering. It must not lose JERK m/s in a tenth of a
 ## second (somewhat more where the road itself has a corner) once it has settled on the rail, come to lie on its side, or go through or over the rail.
-##     godot --headless --path . --fixed-fps 60 tools/rail_scrape.tscn -- --host --map=base:region
+##     godot --headless --path . --fixed-fps 60 tools/rail_scrape.tscn -- --host --map=base:region --bake=off
+## (--bake=off: it reads where the rails run as they are built; a square read from the kept city's files is not built)
 ##     ... --scrape-only=ramp,median      some of the places
 ##     ... --scrape-tries=N               N starts for each speed, side and direction
 ## Ends RAIL_SCRAPE: PASS or FAIL.
@@ -28,7 +29,7 @@ const RUN := 90.0
 const JERK := 6.0
 const CORNER := 0.5       # at a corner of the road a rail turns the car aside at once: this part of that knock is allowed on top of JERK
 const SETTLE := 0.35      # seconds after the first touch: the first knock is the driver's own
-const LEAST := 40.0       # metres it must come along the rail, slowed or not
+const LEAST := 50.0       # metres it must come along the rail, slowed or not
 const WAIT := 2.6         # metres from the rail to the car's middle at the start
 
 var main: Node
@@ -66,6 +67,9 @@ func _run() -> void:
 		elif arg.begins_with("--scrape-tries="):
 			tries = int(arg.get_slice("=", 1))
 	city.ways.keep_sweeps = true
+	if city.bake:
+		print("RAIL_SCRAPE needs --bake=off")
+		failed.append("the kept city is on")
 	for place: Array in PLACES:
 		if only.is_empty() or only.has(place[0]):
 			await _place(place)
