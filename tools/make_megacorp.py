@@ -50,10 +50,14 @@ VANS = [(37.5, 0, -35.0), (37.5, 0, -24.0)]
 BAY = 2.8
 LINE = 0.12                                             # a painted line's width
 ROWS = [(6.0, BACK), (20.0, BACK), (25.4, ID)]          # bay rows' middles; the cars' facing (BACK: nose to the store)
-# The ways in for cars: (name, x, z, width). One on the street in front, into the aisle before the last row, 11 m wide so that a bus or a
-# truck with a trailer can turn in (walaby, 2027-01-01); and one on each side street, into the aisle between the first two rows, 8 m as the
-# strip's are drawn (tools/make_oxgate_crossroads.py, DRIVEWAY). The front one keeps its corners 0.2 m off the walk to the door.
-DRIVEWAYS = [("South", 11.0, 43.0, 11.0), ("West", -43.0, 13.0, 8.0), ("East", 43.0, 13.0, 8.0)]
+# The ways in for cars: (name, x, z, width, painted). The street on the east side is the store's own road (the map's "store_roads",
+# walaby, 2027-01-01: one entrance with a stoplight, and a side street made into the access road). Off it one way in, into the
+# aisle between the first two rows, and the yard by the goods door, where the delivery truck stops.
+DRIVEWAYS = [("East", 43.0, 13.0, 8.0, True), ("Yard", 43.0, -22.0, 28.0, False)]
+# The road's far end: a gate for the trucks (5.2 m), and the hedges along the store's edge, 5 m each: (x, z, turned a quarter).
+# The gaps, by the store's back corner and the gate's east post, are for people on foot and too narrow for a car at the gate.
+TRUCK_GATE = (52.5, 0, -38.4)
+HEDGES = [(37.0, -38.4, 0), (42.0, -38.4, 0), (47.0, -38.4, 0), (42.3, -3.2, 1), (42.3, 3.6, 1), (42.3, 22.0, 1), (42.3, 27.0, 1), (42.3, 32.0, 1)]
 WALK = (-3.0, 3.0)                                      # the walk from the street to the door, left clear
 MART_LAMPS = [(-40.5, 6), (-40.5, 22), (40.5, 6), (40.5, 22), (-18, 33), (18, 33)]
 MART_CARS = [  # (row index, bay number counted from the west, kind, colour)
@@ -166,11 +170,13 @@ def car(w, name, xf, at, kind, colour):
 def driveways(w, ways):
     """Each way in, with a yellow line down its middle inside the lot and a white line across the side that drives out (on the right)."""
     w('[node name="Driveways" type="Node3D" parent="."]\n')
-    for name, x, z, width in ways:
+    for name, x, z, width, painted in ways:
         w('[node name="%s" type="Node3D" parent="Driveways"]' % name)
         w('transform = ' + ID % (x, 0, z))
         w('script = ExtResource("driveway")')
         w('width = %s\n' % width)
+        if not painted:
+            continue
         side = abs(x) > abs(z)
         out = 1 if (x if side else z) > 0 else -1
         right = out if side else -out                       # facing the street, the right hand is this way along the kerb
@@ -206,13 +212,14 @@ def save(name, s):
 def mega_mart():
     s = []
     w = s.append
-    head(w, ("mega_mart_store", "mega_mart_sign", "mega_mart_billboard", "megacorp_van"), (("driveway", "res://core/blocks/driveway.gd"),))
+    head(w, ("mega_mart_store", "mega_mart_sign", "mega_mart_billboard", "megacorp_van", "kit_chain_link_gate"), (("driveway", "res://core/blocks/driveway.gd"),))
     w('[node name="mega_mart" type="Node3D"]')
     w('script = ExtResource("block")')
     w('title = "Mega Mart"')
     w('ground_color = Color(0.25, 0.25, 0.26, 1)')
     w('street_fill = 0.2')
     w('street_kinds = {"base:sign": 1, "base:trolley_bay": 1, "base:bin": 1}')
+    w('more = {"street_things": [%s]}' % ", ".join('["base:hedge", %s, %s, %d]' % (x, z, 90 * q) for x, z, q in HEDGES))
     w('')
     w('[node name="Buildings" type="Node3D" parent="."]\n')
     lit_piece(w, "Buildings", "Store", "mega_mart_store", STORE, MARK_GLOW, "mega_mart", 12.4, walk_in=True)
@@ -226,6 +233,7 @@ def mega_mart():
     w('[node name="Vans" type="Node3D" parent="."]\n')
     for i, at in enumerate(VANS):
         plain_piece(w, "Vans", "Van%d" % (i + 1), "megacorp_van", at, 3.2, xf=BACK)
+    plain_piece(w, ".", "TruckGate", "kit_chain_link_gate", TRUCK_GATE, 2.1)
     lights(w, MART_LIGHTS)
     lamps(w, MART_LAMPS)
     w('[node name="Paint" type="Node3D" parent="."]\n')

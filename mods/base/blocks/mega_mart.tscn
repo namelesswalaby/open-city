@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/mega_mart_sign.glb" id="mega_mart_sign"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mega_mart_billboard.glb" id="mega_mart_billboard"]
 [ext_resource type="PackedScene" path="res://mods/base/models/megacorp_van.glb" id="megacorp_van"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_chain_link_gate.glb" id="kit_chain_link_gate"]
 
 [node name="mega_mart" type="Node3D"]
 script = ExtResource("block")
@@ -17,6 +18,7 @@ title = "Mega Mart"
 ground_color = Color(0.25, 0.25, 0.26, 1)
 street_fill = 0.2
 street_kinds = {"base:sign": 1, "base:trolley_bay": 1, "base:bin": 1}
+more = {"street_things": [["base:hedge", 37.0, -38.4, 0], ["base:hedge", 42.0, -38.4, 0], ["base:hedge", 47.0, -38.4, 0], ["base:hedge", 42.3, -3.2, 90], ["base:hedge", 42.3, 3.6, 90], ["base:hedge", 42.3, 22.0, 90], ["base:hedge", 42.3, 27.0, 90], ["base:hedge", 42.3, 32.0, 90]]}
 
 [node name="Buildings" type="Node3D" parent="."]
 
@@ -54,6 +56,11 @@ metadata/height = 3.2
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 37.5, 0, -24.0)
 metadata/pad = false
 metadata/height = 3.2
+
+[node name="TruckGate" parent="." instance=ExtResource("kit_chain_link_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.5, 0, -38.4)
+metadata/pad = false
+metadata/height = 2.1
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -219,40 +226,6 @@ stripe_width = 0.12
 
 [node name="Driveways" type="Node3D" parent="."]
 
-[node name="South" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0, 43.0)
-script = ExtResource("driveway")
-width = 11.0
-
-[node name="SouthMiddle" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0, 36.9)
-script = ExtResource("paint")
-size = Vector2(0.14, 4.0)
-color = Color(0.79, 0.69, 0.22, 1)
-
-[node name="SouthStop" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 0, 38.7)
-script = ExtResource("paint")
-size = Vector2(5.0, 0.4)
-color = Color(0.85, 0.85, 0.82, 1)
-
-[node name="West" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.0, 0, 13.0)
-script = ExtResource("driveway")
-width = 8.0
-
-[node name="WestMiddle" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.9, 0, 13.0)
-script = ExtResource("paint")
-size = Vector2(4.0, 0.14)
-color = Color(0.79, 0.69, 0.22, 1)
-
-[node name="WestStop" type="Node3D" parent="Driveways"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.7, 0, 11.0)
-script = ExtResource("paint")
-size = Vector2(0.4, 3.5)
-color = Color(0.85, 0.85, 0.82, 1)
-
 [node name="East" type="Node3D" parent="Driveways"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.0, 0, 13.0)
 script = ExtResource("driveway")
@@ -269,6 +242,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.7, 0, 15.0)
 script = ExtResource("paint")
 size = Vector2(0.4, 3.5)
 color = Color(0.85, 0.85, 0.82, 1)
+
+[node name="Yard" type="Node3D" parent="Driveways"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.0, 0, -22.0)
+script = ExtResource("driveway")
+width = 28.0
 
 [node name="Vehicles" type="Node3D" parent="."]
 

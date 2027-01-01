@@ -48,6 +48,7 @@ const SCATTER_DOOR := 3.0        # ...and this much ground outside a door is kep
 const STEP := 2.0                # size of one square of the ground mesh
 const MAX_PAINT := 40
 const MAX_DRIVEWAYS := 8         # ways in for cars a block can have (its "driveways", core/blocks/driveway.gd)
+const STORE_ROAD_HALF := 5.5      # half the width of a store's own road where it meets the street: a lane in and two out (GROUND_SHADER draws it)
 const DRIVEWAY_FLARE := 2.0      # a driveway's corners open out this much each side, over the last this far to the road
 const WIRE_PIECES := 6           # a wire between two poles hangs in this many straight pieces
 var map: Dictionary = {}
@@ -129,6 +130,7 @@ var _ground_shader: Shader
 var _ground_indices := PackedInt32Array()
 var hole_off := OS.get_cmdline_user_args().has("--lines-break=hole")   # made fault: the metro's holes (M5) not cut, the ground left whole (tools/lines.gd's "mouth" and "the way down" must FAIL)
 var _ranks: Dictionary = {}      # a stretch of road (see _road_key) -> {"rank", "speed"}, for the map's main roads
+var store_roads: Array = []      # streets given over to a store: {"from", "to", "lot"} (core/city_shape.gd, _take_store_roads)
 var signal_posts: Array = []     # every traffic light post: [junction, the junction its road comes from, where it stands (y 0), the way its traffic is going]
 var signals: Dictionary = {}     # a junction with traffic lights -> true if east-west goes first there (so not every light in town changes as one)
 var _lines: Dictionary = {}      # a lane into a junction (Vector4i: from x, y, into x, y) -> [what is painted across it, has it the right of way]
@@ -1816,6 +1818,11 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	m["rects"] = (rects)
 	m["rect_cols"] = (colours)
 	m["rect_lines"] = (lines)
+	# A store's own road along one of its sides (left out where there is none).
+	var own := store_road_by(k)
+	if not own.is_empty():
+		m["store_at"] = Vector4(own["at"].x, own["at"].y, own["dir"].x, own["dir"].y)
+		m["store_out"] = Vector4(own["out"].x, own["out"].y, 1.0, 0.0)
 	# Its ways in for cars (left out where it has none: the shader's own count is 0).
 	var mouths := PackedVector4Array()
 	for d: Dictionary in block.get("driveways", []):
@@ -1828,6 +1835,44 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 		mouths.resize(MAX_DRIVEWAYS)
 		m["driveways"] = mouths
 	return m
+
+
+## The store's road along one of square k's sides, or {}: "at" the junction it is driven in from, "dir" the way in along it, "out"
+## the way across it from the lot, all from the square's middle; "side" the side it lies on; "lot" whether k is the store's own.
+func store_road_by(k: Vector2i) -> Dictionary:
+	for sr: Dictionary in store_roads:
+		for side in 4:
+			var ends := _side_ends(k, side)
+			if ends.has(sr["from"]) and ends.has(sr["to"]):
+				var mine: bool = sr["lot"] == k
+				var face := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)][side] as Vector2
+				return {"at": (Vector2(sr["from"] - k) - Vector2(0.5, 0.5)) * cell_size, "dir": Vector2(sr["to"] - sr["from"]), "out": face if mine else -face, "side": side, "lot": mine}
+	return {}
+
+
+## What is underfoot on a store's road or the grass beside it, as the shader draws them: "road", "grass" or "pavement"; "" off it.
+func store_road_under(k: Vector2i, x: float, z: float) -> String:
+	var own := store_road_by(k)
+	if own.is_empty():
+		return ""
+	var p: Vector2 = Vector2(x, z) - own["at"]
+	var s: float = p.dot(own["dir"])
+	var t: float = p.dot(own["out"])
+	if s < ROAD_HALF or s > cell_size - ROAD_HALF or t > ROAD_HALF or t < LOT - cell_size * 0.5:
+		return ""
+	if t < -ROAD_HALF and (s < cell_size * 0.5 - LOT or s > cell_size * 0.5 + LOT):
+		return ""
+	if s > cell_size * 0.5 + LOT:
+		return "pavement"
+	var near := -STORE_ROAD_HALF + 2.1 * clampf((s - 41.5) / 10.5, 0.0, 1.0) + 2.2 * clampf((s - 80.0) / 9.0, 0.0, 1.0)
+	if t > near and t < STORE_ROAD_HALF:
+		return "road"
+	if t < 0.0 and own["lot"]:
+		for d: Dictionary in cell_at(k)["block"].get("driveways", []):
+			var at := Vector2(d["pos"][0], d["pos"][2])
+			if at.dot(own["out"]) > LOT and absf((Vector2(x, z) - at).dot(own["dir"])) < float(d["width"]) * 0.5 + DRIVEWAY_FLARE:
+				return "road"
+	return "pavement" if s < cell_size * 0.5 - LOT else "grass"
 
 
 ## Is a place on square k's pavement (from its middle) in one of its block's driveways, or within `room` of one?
@@ -1869,6 +1914,8 @@ uniform float water_y = 0.0;
 uniform int rect_count = 0;
 uniform vec4 rects[40];
 uniform vec4 rect_cols[40] : source_color;
+uniform vec4 store_at = vec4(0.0);      // a store's own road along one side: the junction it is driven in from (x, z), and the way in along it
+uniform vec4 store_out = vec4(0.0);     // ...the way across it, from the lot; and 1 if there is one
 uniform int driveway_count = 0;
 uniform vec4 driveways[8];     // a way in for cars: its place on the kerb (x, z), half its width, how far its corners open out
 uniform vec4 rect_lines[40];   // a slab's stripes: (period, line width, 1 along x / 0 along z, -); period 0 is a plain slab
@@ -1909,6 +1956,13 @@ void fragment() {
 		}
 		if (m > half_size - road_half - 0.3) {
 			col = min(pavement * 1.22, vec3(1.0));        // the kerb stone
+		}
+		// Beside a store's own road its lot has grass, not a pavement.
+		if (store_out.z > 0.5) {
+			float along = dot(p - store_at.xy, store_at.zw);
+			if (dot(p - store_at.xy, store_out.xy) < 0.0 && dot(p, store_out.xy) > lot_half && along > half_size - lot_half && along < half_size + lot_half) {
+				col = verge;
+			}
 		}
 		// A driveway: the lot's ground runs out through the pavement and the kerb, its corners opening to
 		// the road, with a kerb stone down each side.
@@ -1975,6 +2029,74 @@ void fragment() {
 			float stop = run_z ? (low ? (at_a > 0.5 ? to_a : 99.0) : (at_b > 0.5 ? to_b : 99.0)) : (low ? (at_b > 0.5 ? to_b : 99.0) : (at_a > 0.5 ? to_a : 99.0));
 			if (lined > 0.5 && stop > 4.3 && stop < 4.75 && across > 0.35 && (lined > 1.5 || fract(across / 1.3 + 0.2) < 0.55)) {
 				col = vec3(0.80);
+			}
+		}
+	}
+	// A store's own road, where a street was given over to it (core/city_shape.gd, _take_store_roads). Measured along
+	// it from the junction it is driven in from, and across it from its middle, + away from the lot. At the far end the cross
+	// street's pavement and kerb run straight on, with a flat drive over them for the store's trucks.
+	if (store_out.z > 0.5 && !corner) {
+		float s = dot(p - store_at.xy, store_at.zw);
+		float t = dot(p - store_at.xy, store_out.xy);
+		float end = half_size * 2.0 - road_half;
+		float walk = half_size - lot_half;          // where the cross street's pavement ends, from the junction
+		if (abs(t) < road_half && s > road_half && s < end) {
+			vec3 kerb = min(pavement * 1.22, vec3(1.0));
+			vec2 slab = fract(p / 2.0);
+			vec3 paved = pavement * (min(slab.x, slab.y) < 0.035 ? 0.9 : 1.0);
+			float flare = 1.5 * clamp((walk - s) / (walk - road_half), 0.0, 1.0);
+			float near = -5.5 + 2.1 * clamp((s - 41.5) / 10.5, 0.0, 1.0) + 2.2 * clamp((s - 80.0) / 9.0, 0.0, 1.0) - flare;
+			float far = 5.5 + flare;
+			if (s > half_size + lot_half) {
+				col = s > end - 0.3 ? kerb : paved;
+				if (t > -1.6 && t < 5.5) {
+					col *= 0.86;
+				}
+			} else if (t > near && t < far) {
+				col = asphalt;
+				float left = t + 0.25;                 // the lane out to the left is the middle one
+				float right = t + 3.75;
+				if (s > 7.7 && s < 10.3) {
+					if (fract((t + road_half) / 1.4 + 0.25) < 0.5) {
+						col = vec3(0.80);
+					}
+				} else if (s > 11.3 && s < 34.0) {
+					// The yellow line between the way in and the ways out, the white one between the two lanes out, their stop
+					// lines (the left one 3 m back: a truck turning in swings over there) and their arrows.
+					if (abs(t - 1.5) < 0.07) {
+						col = line;
+					}
+					if (abs(t + 2.0) < 0.06 && s < 31.0) {
+						col = vec3(0.80);
+					}
+					if ((t < -2.1 && t > -5.2 && s < 11.75) || (t > -1.9 && t < 1.4 && s > 14.3 && s < 14.75)) {
+						col = vec3(0.80);
+					}
+					for (int i = 0; i < 2; i++) {
+						float across = i == 0 ? left : -right;       // + to the side the arrow turns
+						float from = s - 19.0;
+						bool shaft = abs(across) < 0.09 && from > 0.0 && from < 2.6;
+						bool arm = abs(from) < 0.09 && across > -0.09 && across < 0.6;
+						bool head = across >= 0.6 && across < 1.15 && abs(from) < (1.15 - across) * 0.75;
+						if (shaft || arm || head) {
+							col = vec3(0.80);
+						}
+					}
+				}
+			} else if (t > near - 0.3 && t < far + 0.3) {
+				col = kerb;
+			} else {
+				col = s < walk ? paved : verge;
+			}
+			// The lot's ways in cross the grass to the road.
+			if (t < near) {
+				for (int i = 0; i < driveway_count; i++) {
+					vec4 d = driveways[i];
+					float beside = abs(dot(p - d.xy, store_at.zw));
+					if (dot(d.xy, store_out.xy) > lot_half && beside < d.z + d.w + 0.3) {
+						col = beside < d.z + d.w ? lot : kerb;
+					}
+				}
 			}
 		}
 	}

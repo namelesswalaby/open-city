@@ -552,6 +552,8 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 	# The ground's look (F5) reads the roads at the square's corners and the lanes that arrive at
 	# them (sides, stops, ranks), and its land's colour.
 	var roads: Array = [str(city.land_at(k).get("color", ""))]
+	if not city.store_road_by(k).is_empty():
+		roads.append(_plain(city.store_road_by(k)))
 	for j in range(-1, 3):
 		for i in range(-1, 3):
 			var c := k + Vector2i(i, j)
