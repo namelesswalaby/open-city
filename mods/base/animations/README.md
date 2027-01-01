@@ -15,6 +15,16 @@ over the body's own standing and walking, so a mod adds a move with a file and o
 | `point_way` | pointing the way with the right arm, done once | the same way | MIT, as the game |
 | `stretch` | a stretch, hands behind the head, done once | the same way | MIT, as the game |
 | `scratch_head` | a puzzled scratch of the head, done once | the same way | MIT, as the game |
+| `laugh` | a laugh that bends them double, done once; nobody does it yet | the same way | MIT, as the game |
+| `argue` | arms thrown up, then a pointed finger, done once; nobody does it yet | the same way | MIT, as the game |
+| `sip_coffee` | a drink from a cup in the right hand, done once; nobody does it yet | the same way | MIT, as the game |
+| `smoke` | a drag on a cigarette, and the smoke let out to one side, done once; nobody does it yet | the same way | MIT, as the game |
+| `check_pockets` | patting the pockets for something lost, done once; nobody does it yet | the same way | MIT, as the game |
+| `read_map` | a look at a map held in both hands, and round about, done once; nobody does it yet | the same way | MIT, as the game |
+| `shade_eyes` | a hand over the eyes, looking into the distance, done once; nobody does it yet | the same way | MIT, as the game |
+| `hands_on_hips` | waiting, hands on the hips, done once; nobody does it yet | the same way | MIT, as the game |
+| `tie_shoe` | down on one knee to tie a shoe, done once; nobody does it yet | the same way | MIT, as the game |
+| `sit_down` | sitting down on a seat 45 cm high and standing up again, done once; nobody does it yet | the same way | MIT, as the game |
 
 The two Quaternius libraries are the free editions: the files that were downloaded are named Standard, and a `License.txt`
 in each says CC0 1.0. The moves were read from `Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb` and

@@ -15,6 +15,7 @@ NOSE, EAR, SHOULDER, ELBOW, WRIST, PINKY, INDEX, HIP, KNEE, ANKLE, HEEL, TOE = 0
 
 
 def sub(a, b): return [x - y for x, y in zip(a, b)]
+def add(a, b): return [x + y for x, y in zip(a, b)]
 def mid(a, b): return [(x + y) / 2 for x, y in zip(a, b)]
 def dot(a, b): return sum(x * y for x, y in zip(a, b))
 def cross(a, b): return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]]
@@ -109,7 +110,7 @@ def turned_front(track):
     return [[[c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]] for p in f] for f in track]
 
 
-def joints(f):
+def joints(f, tips=False):
     hip, neck = mid(f[HIP], f[HIP + 1]), mid(f[SHOULDER], f[SHOULDER + 1])
     back = sub(neck, hip)
     q = {"chest": basis(sub(f[SHOULDER], f[SHOULDER + 1]), back)}
@@ -133,7 +134,8 @@ def joints(f):
         q["thigh" + side] = hang(q["hips"], sub(f[KNEE + i], f[HIP + i]))
         q["shin" + side] = hang(q["thigh" + side], sub(f[ANKLE + i], f[KNEE + i]))
         ahead = sub(f[TOE + i], f[HEEL + i])
-        q["shoe" + side] = basis(cross([0, 1, 0], ahead), [0, 1, 0])
+        across = cross([0, 1, 0], ahead)
+        q["shoe" + side] = basis(across, cross(ahead, across) if tips else [0, 1, 0])
     return q, math.atan2(bow[2], bow[1])
 
 
@@ -165,7 +167,8 @@ def read_points(path, film, times):
 
 
 def read_stills(path):
-    """The same, where the joints came with the way each palm faces ("palm_l", "palm_r"): no film is needed then. The legs stand."""
+    """The same, where the joints came with the way each palm faces ("palm_l", "palm_r"): no film is needed then. The legs stand, unless
+    hips, knees and ankles came too (a kneel, a seat): then "planted" ("l" or "r") names the foot that never leaves its place."""
     with open(path) as f:
         given = json.load(f)
     at = {name: i + 1 for i, name in enumerate(given["order"])}
@@ -190,8 +193,13 @@ def read_stills(path):
             x = 0.1 if i == 0 else -0.1
             f[HIP + i] = [x, 0.0, 0.0]; f[KNEE + i] = [x, -0.42, 0.01]; f[ANKLE + i] = [x, -0.83, 0.0]
             f[HEEL + i] = [x, -0.85, -0.05]; f[TOE + i] = [x, -0.85, 0.15]
+            if "knee" + side in at:
+                f[HIP + i], f[KNEE + i], f[ANKLE + i] = [where(n + side, t) for n in ("hip", "knee", "ankle")]
+                # A heel that lifts tips the shoe onto its toes: 8 cm up is flat, 14 cm more is on the toes.
+                tip = math.radians(70) * max(0.0, min(1.0, (f[ANKLE + i][1] - 0.08) / 0.14))
+                f[HEEL + i] = f[ANKLE + i]; f[TOE + i] = add(f[ANKLE + i], [0.0, -0.2 * math.sin(tip), 0.2 * math.cos(tip)])
         out.append(f)
-    return out, times
+    return out, times, given.get("planted", "")
 
 
 def within(move):
@@ -229,8 +237,8 @@ def upright(frames, bows, sinks):
     return frames
 
 
-def convert(track, times, loop, stands=False, sinks=True):
-    frames, bows = zip(*[joints(f) for f in turned_front(evened(track, times, 0.07))])
+def convert(track, times, loop, stands=False, sinks=True, planted=""):
+    frames, bows = zip(*[joints(f, bool(planted)) for f in turned_front(evened(track, times, 0.07))])
     if stands:
         upright(frames, bows, sinks)
     for a, b in zip(frames, frames[1:]):
@@ -262,6 +270,10 @@ def convert(track, times, loop, stands=False, sinks=True):
     for k in range(count):
         drop = [rot(turns["thigh" + s][k], [0, -0.42, 0])[1] + rot(turns["shin" + s][k], [0, -0.41, 0])[1] for s in ("_l", "_r")]
         hips.append([0.0, round(-min(drop) / 0.83, 4), 0.0])
+    if planted:          # the hips go where that foot lets them
+        foot = [add(rot(turns["thigh_" + planted][k], [0, -0.42, 0]), rot(turns["shin_" + planted][k], [0, -0.41, 0])) for k in range(count)]
+        for at_hips, here in zip(hips, foot):
+            at_hips[0] = round((foot[0][0] - here[0]) / 0.83, 4); at_hips[2] = round((foot[0][2] - here[2]) / 0.83, 4)
     return {"length": round(length, 4), "loop": loop, "hips": hips, "turns": {b: [[round(c, 4) for c in q] for q in turns[b]] for b in turns}}
 
 
@@ -274,13 +286,14 @@ def main():
     ap.add_argument("--stands", action="store_true", help="it begins with the person standing straight, looking ahead")
     ap.add_argument("--points", default="", help="a .json of joints read from the same film by Gemini, used in place of MediaPipe's")
     args = ap.parse_args()
+    planted = ""
     if args.video == "stills":
-        track, times = read_stills(args.points)
+        track, times, planted = read_stills(args.points)
     else:
         track, times = points(args.video, args.model, args.start, args.to)
     if args.points and args.video != "stills":
         track = read_points(args.points, evened(track, times, 0.07), times)
-    move = {"source": args.source, "license": args.license, **within(convert(track, times, not args.once, args.stands, not args.points))}
+    move = {"source": args.source, "license": args.license, **within(convert(track, times, not args.once, args.stands, not args.points, planted))}
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, args.name + ".json"), "w", newline="\n") as f:
         json.dump(move, f, separators=(",", ":")); f.write("\n")
