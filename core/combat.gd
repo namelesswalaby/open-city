@@ -1495,6 +1495,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	var wounds: Dictionary = def["wounds"] if def.get("wounds") is Dictionary else {}
 	var blows: Dictionary = {}           # body -> {part: harm}: this one shot's harm to each body (see figure.hit_part, "opens")
 	var burning := str(def.get("kind", "")) == "flame"
+	var gun := not burning and str(def.get("kind", "hitscan")) == "hitscan"
 	for d: Vector3 in _spray(def, from, aim, extra_spread, number):
 		var start := from
 		var skip: Array = exclude.duplicate()
@@ -1554,7 +1555,11 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
 			damage(target, amount * float(how.get("damage", 1.0)) * keep * _falloff(wounds, gap), by, details)
 			if not burning and target is StaticBody3D and main.get("windows") != null:      # a building: the window there breaks (core/windows.gd)
-				if not main.windows.shot(hit.position) and main.get("bullet_marks") != null and not hit.normal.is_zero_approx():
+				var broke: bool = main.windows.shot(hit.position)
+				if gun and main.windows.lets_through(hit.position):      # a shop's glass, gone: the round goes on into the room
+					start = hit.position + d * 0.3
+					continue
+				if not broke and main.get("bullet_marks") != null and not hit.normal.is_zero_approx():
 					main.bullet_marks.shot(hit.position, hit.normal)      # (a wall that was not a pane, the road, the ground: it keeps the mark)
 			if not through:
 				break

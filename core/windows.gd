@@ -9,7 +9,12 @@ extends Node
 ## built, and a block built later gets its own when it arrives. The sound and the falling
 ## glass are a message of their own (_broke), for those who were there when it happened. The newest `MOST` are kept.
 ## The rule "Windows break" (base:windows_break) off: nothing new breaks.
-## Not yet: shop fronts and other glass that is a model of its own, and a hole to climb through.
+##
+## Shop fronts: a painted shop's glass is a part of its model ("glass"), clear, with the room behind
+## it, and a marker for each pane ("pane_front_1"..., its middle, its way out along z, its size as its
+## scale). A broken one is cut out of the glass and a pane with a hole in it put there, so the room is
+## seen through the hole, and a bullet goes on into it. The model's solid stays: the way in is still the door.
+## Not yet: other models' glass, a far copy's, and a hole to climb through.
 
 const BuildingDetail := preload("res://core/building_detail.gd")
 const Look := preload("res://core/look.gd")
@@ -17,6 +22,8 @@ const Look := preload("res://core/look.gd")
 const MOST := 240            # panes kept; the oldest is mended when another breaks
 const MOST_PER_BLAST := 24
 const KEY := "windows"
+const SHOP_GLASS := Color(0.55, 0.66, 0.68)      # what a shop's broken glass looks like: clear, a little green
+const SHOP_DEPTH := 0.45     # a shot this near a shop's pane, in front or behind, has hit it (the model's solid is a plain wall, not the glass)
 
 const SHADER := """
 shader_type spatial;
@@ -72,12 +79,36 @@ void fragment() {
 }
 """
 
+## A shop's pane: nothing at all where the glass is gone, and a little see-through where it is left.
+## Its seed, glass and size are its material's own, not the instance's: on a street of painted shops the card's
+## room for instance values can be full (tools/shader_places.gd), and a pane without them shows no hole.
+const CLEAR := {
+	"instance uniform": "uniform",
+	"render_mode cull_back;": "render_mode cull_disabled, depth_draw_never;",
+	"""		// The room: dark, a little lighter low down where the daylight reaches the floor.
+		ALBEDO = vec3(0.012, 0.012, 0.014) + vec3(0.02, 0.018, 0.016) * smoothstep(0.75, 1.0, UV.y);
+		ROUGHNESS = 1.0;
+""": "		discard;\n",
+	"	bool gone = side.x * (d.y - p0.y) - side.y * (d.x - p0.x) > 0.0;": """	// (a shop's: teeth of glass stand in along each edge)
+	float rim = -(side.x * (d.y - p0.y) - side.y * (d.x - p0.x)) / length(side);      // metres from the straight edge, out towards the frame
+	float teeth = fract(f * (2.0 + floor(hash(mod(a, spokes) + 30.0) * 3.0)) + hash(mod(a, spokes) + 40.0));
+	rim += (1.0 - abs(teeth * 2.0 - 1.0)) * 0.16 * hash(mod(a, spokes) + 20.0);
+	bool gone = rim < 0.0;""",
+	"		ROUGHNESS = 0.25;": "		ROUGHNESS = 0.12;\n		ALPHA = rim < 0.014 ? 0.85 : (crack < 0.006 ? 0.6 : mix(0.2, 0.45, hash(a + 70.0)));",
+	"if (crack < 0.012) {": "if (crack < 0.006 || rim < 0.014) {",
+	"glass * 1.5 + 0.12": "glass + 0.45",
+}
+
 var main: Node
 var broken := PackedVector3Array()      # the middle of each broken pane, in the world (the host's list, and what every machine was last sent)
 var counts := {"shot": 0, "blast": 0, "shown": 0, "bursts": 0}
 
 var _panes: Dictionary = {}             # Vector3i (the pane's middle, in tenths of a metre) -> its MeshInstance3D
 var _material: ShaderMaterial
+var _clear: ShaderMaterial              # a shop's, see-through where the glass is gone
+var _shops: Dictionary = {}             # Vector2i (a square) -> [its root's id, [{"on", "glass", "mid", "u", "v", "n"} for each pane of its shop fronts]]
+var _slivers: Dictionary = {}           # [colour, which] -> a splinter's mesh
+var _cut: Dictionary = {}               # a shop's glass (its id) -> [the MeshInstance3D, its whole mesh, which panes are out of it (a hash)]
 var _since := 0.0
 
 
@@ -134,6 +165,13 @@ func mend() -> void:
 		_send()
 
 
+## Is this place on a shop's broken pane? A bullet goes through the hole: what is behind is hit too.
+func lets_through(point: Vector3) -> bool:
+	for found in _lookup(point, 0.0, 1):
+		return found.has("glass_of") and is_broken(found["world"])
+	return false
+
+
 ## Is the pane whose middle is at `mid` broken?
 func is_broken(mid: Vector3) -> bool:
 	return _at(mid) != -1
@@ -164,9 +202,92 @@ func _lookup(point: Vector3, radius: float, most: int) -> Array:
 					pane["on"] = node
 					pane["world"] = node.global_transform * pane["mid"]
 					out.append(pane)
+			var near: Dictionary = {}
+			for pane: Dictionary in _shop_panes(c):
+				if not is_instance_valid(pane["on"]) or not pane["on"].is_inside_tree():
+					continue
+				var local: Vector3 = pane["on"].global_transform.affine_inverse() * point - pane["mid"]
+				var w: float = pane["u"].length() * 0.5
+				var h: float = pane["v"].length() * 0.5
+				var off := Vector3(local.dot(pane["u"]) / (w * 2.0), local.dot(pane["v"]) / (h * 2.0), local.dot(pane["n"]))
+				if radius <= 0.0:
+					if absf(off.x) <= w + 0.05 and absf(off.y) <= h + 0.05 and absf(off.z) <= SHOP_DEPTH and (near.is_empty() or absf(off.z) < near["off"]):
+						near = pane.merged({"off": absf(off.z), "world": pane["on"].global_transform * pane["mid"]})
+				elif Vector3(maxf(absf(off.x) - w, 0.0), maxf(absf(off.y) - h, 0.0), off.z).length() <= radius:
+					out.append(pane.merged({"world": pane["on"].global_transform * pane["mid"]}))
+			if not near.is_empty() and out.size() < most:
+				out.append(near)
 	if radius > 0.0:
 		out.sort_custom(func(a, b): return a["world"].distance_squared_to(point) < b["world"].distance_squared_to(point))
 		out = out.slice(0, most)
+	return out
+
+
+## The panes of the shop fronts in a built square (found once for as long as it stands).
+func _shop_panes(c: Vector2i) -> Array:
+	var root: Node = main.city.cell_at(c)["root"]
+	var held: Array = _shops.get(c, [])
+	if not held.is_empty() and held[0] == root.get_instance_id():
+		return held[1]
+	var out: Array = []
+	for mark: Node3D in root.find_children("pane_*", "Node3D", true, false):
+		var top := mark.get_parent() as Node3D
+		var glass := top.get_node_or_null("glass") as MeshInstance3D if top != null else null
+		if glass == null or glass.mesh == null:
+			continue
+		var at := mark.transform
+		out.append({"on": top, "glass_of": glass, "mid": at.origin, "u": at.basis.x, "v": at.basis.y, "n": at.basis.z.normalized(), "glass": SHOP_GLASS})
+	for old in _shops.keys():
+		if not main.city.is_loaded(old):
+			_shops.erase(old)
+	_shops[c] = [root.get_instance_id(), out]
+	return out
+
+
+## Every shop's glass here with just the panes that are not broken in it.
+func _cut_glass() -> void:
+	var gone: Dictionary = {}           # a glass's id -> [it, its broken panes]
+	for k in _panes:
+		if is_instance_valid(_panes[k]) and _panes[k].has_meta("pane"):
+			var pane: Dictionary = _panes[k].get_meta("pane")
+			if is_instance_valid(pane["glass_of"]):
+				var id: int = pane["glass_of"].get_instance_id()
+				if not gone.has(id):
+					gone[id] = [pane["glass_of"], []]
+				gone[id][1].append(pane)
+	for id in _cut.keys():
+		if not is_instance_valid(_cut[id][0]):
+			_cut.erase(id)
+		elif not gone.has(id):
+			_cut[id][0].mesh = _cut[id][1]
+			_cut.erase(id)
+	for id in gone:
+		var glass: MeshInstance3D = gone[id][0]
+		if not _cut.has(id):
+			_cut[id] = [glass, glass.mesh, 0]
+		var which := hash(gone[id][1].map(func(p: Dictionary): return p["mid"]))
+		if _cut[id][2] != which:
+			_cut[id][2] = which
+			glass.mesh = _without(_cut[id][1], gone[id][1], glass.transform)
+
+
+## A shop's glass without these panes: the triangles whose middle lies on one of them left out.
+func _without(whole: Mesh, panes: Array, at: Transform3D) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for s in whole.get_surface_count():
+		var arrays := whole.surface_get_arrays(s)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(points.size()))
+		var left := PackedInt32Array()
+		for i in range(0, index.size(), 3):
+			var mid: Vector3 = at * ((points[index[i]] + points[index[i + 1]] + points[index[i + 2]]) / 3.0)
+			if not panes.any(func(p: Dictionary) -> bool:
+					var off: Vector3 = mid - p["mid"]
+					return absf(off.dot(p["n"])) < 0.05 and absf(off.dot(p["u"])) < p["u"].length_squared() * 0.5 and absf(off.dot(p["v"])) < p["v"].length_squared() * 0.5):
+				left.append_array(index.slice(i, i + 3))
+		arrays[Mesh.ARRAY_INDEX] = left if not left.is_empty() else PackedInt32Array([0, 0, 0])      # (never empty: the surface keeps its number, and so its material)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(s, whole.surface_get_material(s))
 	return out
 
 
@@ -233,6 +354,7 @@ func _show() -> void:
 			if is_instance_valid(_panes[k]):
 				_panes[k].queue_free()
 			_panes.erase(k)
+	_cut_glass()
 
 
 ## How many panes this machine is showing.
@@ -250,6 +372,14 @@ func _make(pane: Dictionary) -> MeshInstance3D:
 		shader.code = Look.with_snap(SHADER)
 		_material = ShaderMaterial.new()
 		_material.shader = shader
+	var shop: bool = pane.has("glass_of")
+	if shop and _clear == null:
+		var code := SHADER
+		for was: String in CLEAR:
+			code = code.replace(was, CLEAR[was])
+		_clear = ShaderMaterial.new()
+		_clear.shader = Shader.new()
+		_clear.shader.code = Look.with_snap(code)
 	var u: Vector3 = pane["u"]
 	var v: Vector3 = pane["v"]
 	var n: Vector3 = pane["n"]
@@ -259,18 +389,26 @@ func _make(pane: Dictionary) -> MeshInstance3D:
 	mi.name = "BrokenWindow"
 	mi.add_to_group("broken_windows")
 	mi.mesh = quad
-	mi.material_override = _material
+	mi.material_override = _clear.duplicate() if shop else _material
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# The quad faces along its own z, its x across the window and its y up it. A hair proud of the wall.
 	var x := u.normalized()
 	if x.cross(v.normalized()).dot(n) < 0.0:
 		x = -x
 	mi.transform = Transform3D(Basis(x, v.normalized(), n), pane["mid"] + n * 0.012)
+	if shop:                                       # in the glass's own place, and seen no further than it
+		quad.size = Vector2(u.length(), v.length())
+		mi.position = pane["mid"]
+		mi.visibility_range_end = pane["glass_of"].visibility_range_end
+		mi.set_meta("pane", pane)
 	var where: Vector3 = pane["world"]
 	var glass: Color = (pane["glass"] as Color).srgb_to_linear()
-	mi.set_instance_shader_parameter("seed", fposmod(where.x * 1.31 + where.y * 2.17 + where.z * 0.73, 97.0))
-	mi.set_instance_shader_parameter("glass", Vector3(glass.r, glass.g, glass.b))
-	mi.set_instance_shader_parameter("size", quad.size)
+	var own := {"seed": fposmod(where.x * 1.31 + where.y * 2.17 + where.z * 0.73, 97.0), "glass": Vector3(glass.r, glass.g, glass.b), "size": quad.size}
+	for key: String in own:
+		if shop:
+			mi.material_override.set_shader_parameter(key, own[key])
+		else:
+			mi.set_instance_shader_parameter(key, own[key])
 	pane["on"].add_child(mi)
 	return mi
 
@@ -306,31 +444,52 @@ func _burst(pane: Dictionary, heard: bool = true) -> void:
 		return
 	var w: float = pane["u"].length()
 	var h: float = pane["v"].length()
-	var bits := CPUParticles3D.new()
-	bits.one_shot = true
-	bits.emitting = false
-	bits.amount = clampi(int(w * h * 26.0), 14, 70)
-	bits.lifetime = 2.2
-	bits.explosiveness = 1.0
-	bits.local_coords = false
-	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	bits.emission_box_extents = Vector3(w * 0.5, h * 0.5, 0.02)
-	var piece := PrismMesh.new()                    # a thin three-cornered sliver
-	piece.size = Vector3(0.13, 0.16, 0.006)
-	var c: Color = pane["glass"]
-	piece.material = Look.mat(c.lightened(0.45), {"rough": 0.1})
-	bits.mesh = piece
-	bits.direction = Vector3(0, 0.15, 1)            # out of the wall (the node looks along the wall's way out)
-	bits.spread = 50.0
-	bits.initial_velocity_min = 0.5
-	bits.initial_velocity_max = 3.6
-	bits.gravity = Vector3(0, -9.8, 0)
-	bits.angle_min = 0.0
-	bits.angle_max = 360.0
-	bits.angular_velocity_min = -400.0
-	bits.angular_velocity_max = 400.0
-	add_child(bits)
-	var up := Vector3.UP if absf(out.dot(Vector3.UP)) < 0.9 else Vector3.RIGHT
-	bits.global_transform = Transform3D(Basis.looking_at(-out, up), at + out * 0.08)
-	bits.emitting = true
-	get_tree().create_timer(bits.lifetime + 0.5).timeout.connect(bits.queue_free)
+	var out_way := Basis.looking_at(-out, Vector3.UP if absf(out.dot(Vector3.UP)) < 0.9 else Vector3.RIGHT)
+	var kinds := 3 if heard else 1                  # (each kind its own shape and tilt, so they do not fall as one; fewer for a blast's many panes)
+	for kind in kinds:
+		var bits := CPUParticles3D.new()
+		bits.one_shot = true
+		bits.emitting = false
+		bits.amount = maxi(5, clampi(int(w * h * 26.0), 14, 70) / kinds)
+		bits.lifetime = 2.2
+		bits.explosiveness = 1.0
+		bits.local_coords = false
+		bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		bits.emission_box_extents = Vector3(w * 0.5, h * 0.5, 0.02)
+		bits.mesh = _sliver(pane["glass"], randi() % 6)
+		bits.scale_amount_min = 0.5
+		bits.scale_amount_max = 1.7
+		bits.direction = Vector3(0, 0.15, 1)            # out of the wall (the node looks along the wall's way out)
+		bits.spread = 50.0
+		bits.initial_velocity_min = 0.5
+		bits.initial_velocity_max = 3.6
+		bits.gravity = Vector3(0, -9.8, 0)
+		bits.particle_flag_rotate_y = true              # (a mesh turns about its own y, and only with this)
+		bits.angle_min = 0.0
+		bits.angle_max = 360.0
+		bits.angular_velocity_min = -700.0
+		bits.angular_velocity_max = 700.0
+		add_child(bits)
+		bits.global_transform = Transform3D(out_way, at + out * 0.08)
+		bits.emitting = true
+		get_tree().create_timer(bits.lifetime + 0.5).timeout.connect(bits.queue_free)
+
+
+## A splinter of this glass: a flat, uneven three-cornered piece, tilted one of six ways, seen from both sides.
+func _sliver(glass: Color, which: int) -> ArrayMesh:
+	var key := [glass, which]
+	if _slivers.has(key):
+		return _slivers[key]
+	var tilt := Basis(Vector3(1, 0, 0), 0.5 + which * 1.05) * Basis(Vector3(0, 0, 1), which * 2.3)
+	var long := 0.07 + 0.016 * which
+	var at := [tilt * Vector3(-0.03 - 0.006 * (which % 3), -long * 0.5, 0), tilt * Vector3(0.045, -long * 0.3, 0), tilt * Vector3(0.012 * (which % 2), long * 0.7, 0)]
+	var n := tilt * Vector3(0, 0, 1)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([at[0], at[2], at[1], at[0], at[1], at[2]])
+	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([n, n, n, -n, -n, -n])
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	out.surface_set_material(0, Look.mat(glass.lightened(0.45), {"rough": 0.1}))
+	_slivers[key] = out
+	return out
