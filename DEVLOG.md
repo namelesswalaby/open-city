@@ -93303,6 +93303,59 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** What makes `waytraffic` unsteady. The highway's worn surface, then its junctions, one at a time (NAM-128). Whether other fast country roads get wider lanes is walaby's, after driving this one.
 
+## Windows 855 (2027-01-01 03:57): townspeople fold their arms, talk with their hands, hold a phone and walk by recorded moves
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1101.
+
+**What a player now has.** People waiting about fold their arms. Two people talking use their hands by turns: one speaks while the other listens. Somebody on a call holds a phone to the ear, also while walking. Everybody walks with a heel-to-toe step. Linear NAM-14.
+
+**What changed.**
+- `core/moves.gd` is new. It lays a recorded move over the body `core/human_rig.gd` works out, keeps the feet on the ground, and lets go in the same frame when the person is hit, falls or is given something to hold.
+- Who does which is data: `"moves"` in `mods/base/figures/person.json`. A mod adds a move with a file and one line (`mods/base/animations/README.md`).
+- Nothing new is sent to guests. The move follows from the shared pose, each person's number and the city's clock.
+- The four moves are from Quaternius's Universal Animation Library 1 and 2, free editions, CC0 1.0. walaby agreed to this exception to the rule against downloaded packs, for these two only. `docs/credits.md` lists them.
+- `core/human_geometry.gd`: a sharply bent elbow ends round. It was a flat disc.
+- People whose forearm is thicker than 14.5 cm, such as the suit's, do not fold their arms. The arms went through each other. Nobody folds their arms round a stick or a bag.
+- `core/figure.gd`: somebody standing in a move is redrawn about 30 times a second from 5 m away, about 15 from 15 m and about 8 from 30 m. Anything that happens to them is drawn at once. Past 60 m nobody is in a move.
+- `tools/regard.gd`: the check is now set between two idle glances. It failed on and off when a glance fell inside its run. It measures the same things as before.
+- New: `tools/check_npc_anim_clips.gd`, in the sweep; `tools/street_moves.gd`, which needs a window; `tools/move_from_glb.py` and `tools/move_from_video.py`, which make a move from a file or a video; `tools/move_show.gd`, which films one.
+
+**Verified.**
+- Joints between two frames, feet on the ground, a guest in the same move as the host, a blow ends it, turns at talking, sleeves, how often they are redrawn: NPC_ANIM_CLIPS: PASS (86 checks, 0 wrong) (run df5f716d71)
+- Made faults in the same check: everybody redrawn in every frame, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run fa2280904f, made fault --break=rest); joints not worked out between two frames, NPC_ANIM_CLIPS: FAIL (86 checks, 5 wrong) (run a87e6d55b4, made fault --break=interp); joints turned further than allowed, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run e6cfab8abc, made fault --break=limit); feet pushed into the ground, NPC_ANIM_CLIPS: FAIL (86 checks, 2 wrong) (run 9b89ca503f, made fault --break=feet); a move that goes on after a blow, NPC_ANIM_CLIPS: FAIL (86 checks, 4 wrong) (run ea99f422b8, made fault --break=hold); a guest with a clock of its own, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run 5d5d73f442, made fault --break=clock)
+- The neighbours: LIMP: PASS (run 1d86f65a90, on main 04ee2b394), REGARD: PASS (run 115d45f0c5, on main 04ee2b394), BADDAYPOSE: PASS (run f415ea4e8c, on main 04ee2b394), ERRANDS: PASS (run 3b2e634d4d, on main 04ee2b394)
+- With a guest: LIMBMATCH: PASS (run 81b6b9b0be, on main 04ee2b394), SITPEOPLE: PASS (run df5874535b, on main 04ee2b394), BODYSHAPES: PASS (run ee303efe90, history: on main 04ee2b394, and since then: tools/ways.gd)
+- The glance that used to upset `regard`, put back: REGARD: FAIL (run 278115b2f9, made fault --regard-break=glance)
+- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run e70e0c7588)
+
+**Run on another machine.**
+- Windows PC, commit 1ad22fc43, `street_moves` in a window with the crowd (run 633bf27ddd): it ended well, all ten people in the moves that are theirs.
+- Windows PC, commit 1ad22fc43, `street_moves --crowd=0` nine times (run ecad96a92c, run 929d97e117, run 59bf620c8b, run 499bc2af2c, run 5c34f2d5e2, run 02d484c904, run 136ce2752d, run 8e5cc4c62d, run 2dc9b4e287): all nine ended the same way.
+- Windows PC, commit 1ad22fc43, `street_moves --break=pose` (run 947091d9c8): it stopped on the caller, who had been told nothing, as it should.
+- Windows PC, commit 1ad22fc43, `street_moves --break=turns` (run 84603dc451): it stopped on the listener, who never listened, as it should.
+- Windows PC, commit 1ad22fc43, `figure_cull` (run 40b9306e23): it ended well. Somebody out of view is left unposed and the time is given back.
+
+**Pictures.** On that same Windows run: branch `nam-14/street-moves-pictures`, `staging/saved/nam-14/street_moves/joined/`. The caller's phone is dark and seen edge-on between the hand and the hair, in front of a dark window, so it is easy to miss there. The city's callers hold the same one.
+
+**What it costs.** Nothing that shows. The Windows PC drew a crowd of 60 in 16.27 ms a frame with the moves and 16.18 ms without, over four rounds each, with another program busy. 46 to 48 of the 60 were worked out afresh in a frame with the moves and all 60 without, because people standing in a move are redrawn less often. That pays for the moves. For one person redrawn once they do cost more, on a cloud machine: 101 against 76 microseconds walking, 160 against 100 on the phone.
+
+**Not verified.**
+- Nobody is walked across the 15 m and 60 m lines by a check.
+- A guest's hands may skip once when the city's clock first reaches them.
+- A mod's walk with a broken foot point may give a script error and not a plain refusal.
+- `bad_day_poses` failed once in an earlier run beside three other checks, with no pose on two people. Why is not known. It has passed each time since.
+
+**Falls short.**
+- People standing in a move are redrawn about 12 to 15 times a second at 15 to 25 m, and 7 to 9 past 30 m. Somebody who looks closely may see it.
+- The phone is dark and hard to see from the front.
+- Talkers hold loose fists, and some gestures are small.
+- There is one talking move, one on the phone and one for waiting, so a crowd repeats itself.
+- Past 15 m a walker changes to the run's steps at once, at 2.4 m/s. Nearer, feet may slide a little between 2.2 and 2.6 m/s.
+
+**Backlog.** Open hands for talkers. A look at a wristwatch, made from a generated video, is ready as the next move.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
