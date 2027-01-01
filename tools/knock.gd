@@ -990,8 +990,7 @@ func _pine_line() -> void:
 		clear_off.worst, clear_on.worst, city.knock.told["swap_ms_most"], stumps, left, back.worst, unloaded, bytes, hit.speeds])
 	_say(clear_off.exit > 0.0 and clear_on.exit > 0.0 and clear_off.hits == 0 and clear_on.hits == 0,
 		"both clear runs finished with no hits")
-	# Nobody holds the wheel, so the car wanders off the row before the last pine.
-	_say(hit.hits >= 25 and hit.stops == 0 and hit.exit > 0.0 and hit.peak > 0 and hit.peak <= limit and bodies == 1
+	_say(hit.hits == 50 and hit.stops == 0 and hit.exit > 0.0 and hit.peak > 0 and hit.peak <= limit and bodies == 1
 		and hit.draws <= limit + 2 and stumps == hit.hits and left == 0 and back.exit > 0.0 and back.hits == 0
 		and unloaded, "a row of 50 pines at full throttle: %d down, no stop, clear return and unload" % hit.hits)
 
@@ -1026,6 +1025,9 @@ func _line_drive(spots: Array, lane: float, off: bool, reverse := false) -> Dict
 	var gap := 0.0
 	for i in 900:
 		await get_tree().physics_frame
+		# Hands on the wheel: the car is held on the row.
+		car.linear_velocity.x = clampf(start.x - car.global_position.x, -1.0, 1.0)
+		car.angular_velocity.y = clampf(wrapf(turn.get_euler().y - car.global_rotation.y, -PI, PI) * 2.0, -1.0, 1.0)
 		if Engine.get_process_frames() != frame:
 			var now := Time.get_ticks_usec()
 			gap = maxf(gap, (now - stamp) / 1000.0)

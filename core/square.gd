@@ -1389,6 +1389,9 @@ func _small_tree(rule: Dictionary, height_m: float, wide: float) -> bool:
 func _link_tree(k: Vector2i, root: Node3D, box: CollisionShape3D, batch: MultiMeshInstance3D,
 		slot: int, xf: Transform3D, tint: Color, rule: Dictionary, entry: int, n: int) -> void:
 	var key := "%d,%d,%d,%d" % [k.x, k.y, entry, n]
+	var breaker = get("knock")       # (city.gd's: cut the model now, while the square loads, not at the first crash)
+	if breaker != null:
+		breaker._split(batch.multimesh.mesh, float(rule["cut_height_m"]))
 	var links: Dictionary = root.get_meta("tree_links", {})
 	links[key] = {"box": box, "batch": batch, "slot": slot, "xf": xf, "tint": tint, "rule": rule}
 	root.set_meta("tree_links", links)
