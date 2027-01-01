@@ -5,6 +5,7 @@ extends Skeleton3D
 const Geometry := preload("res://core/human_geometry.gd")
 const Kinds := preload("res://core/kinds.gd")
 const Look := preload("res://core/look.gd")
+const Gait := preload("res://core/gait.gd")
 const Moves := preload("res://core/moves.gd")
 const PHASES := 48
 const SIDES := ["_l", "_r"]
@@ -25,6 +26,12 @@ var leg := 1.0
 var train: Node3D
 var last_phase := -1
 var seat_drop := 0.82
+var gait_row := {}                # "gait" in the figure's file, or empty: the walk as it was
+var own := 0                      # their own number
+var strides := 0                  # whole strides walked: each step lands in its own way
+var push := 0.0                   # how hard they are speeding up (below 0: slowing down)
+var was_speed := 0.0
+var carried := {}                 # how their mood is carried (one of "carriage" in the gait row)
 var seat_time := 0.35
 var stood := 0.0                  # seconds on their feet, as drawn: somebody first seen on a seat does not sit down on it
 var going_down := {}              # the move they are sitting down in
@@ -526,7 +533,11 @@ func draw(f, delta: float) -> void:
 		f.stride(delta)
 		if f.motion != null:
 			f.motion.clear(false)
-	distance = fposmod(distance + f.step_metres / scale.y, 2.0 * step_length)
+	distance += f.step_metres / scale.y
+	strides += floori(distance / (2.0 * step_length))
+	distance = fposmod(distance, 2.0 * step_length)
+	push = lerpf(push, clampf((f.speed - was_speed) / maxf(delta, 0.001), -3.0, 3.0), 1.0 - exp(-5.0 * delta))
+	was_speed = f.speed
 	var moving := smoothstep(0.05, 1.0, f.speed)
 	pace = f.speed
 	var boundary := cutoff - 0.45 if distant else cutoff
@@ -685,9 +696,13 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 	var gait := sin(cycle * PI) * moving
 	var twist := cos(cycle * PI) * moving
 	var breathe := sin(t * (1.35 + 0.074 * (style % 8)) + style * 0.61)
-	var shift := sin(t * 1.22 + style * 1.73)
-	var lateral := lerpf(shift * 0.043, -0.0247 * gait, moving)
-	var hip := turn(0.15 * twist + 0.034 * shift * (1.0 - moving), 0.014, 0.8 * lateral + 0.052 * gait)
+	var even: bool = gait_row.is_empty() or not individual
+	var standing: Dictionary = gait_row.get("stand", {})
+	var shift := sin(t * 1.22 + style * 1.73) if even else Gait.weight(standing, own, t + own % 97)
+	var astray := 0.0 if even else float(gait_row.walk.get("uneven", 0.0)) * moving
+	var steps := strides * 2
+	var lateral := lerpf(shift * (0.043 if even else float(standing.get("shift", 0.05))), -0.0247 * gait, moving)
+	var hip := turn(0.15 * twist + 0.034 * shift * (1.0 - moving), 0.014, (0.8 if even else lerpf(float(standing.get("tilt", 1.6)), 0.8, moving)) * lateral + 0.052 * gait)
 	var level := 0.0
 	var by: float = moves.gait(pace) * moving
 	for i in 2:
@@ -701,6 +716,9 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		var height := lift * lift * (0.0983 - 0.0243 * u) * moving
 		height += maxf(0, maxf(0.1934 * sin(pitch), -0.0824 * sin(pitch)) + 0.08 * cos(pitch) - 0.08)
 		var ankle := Vector3(s * lerpf(0.145, 0.0983, moving) * design.hips, 0.08 + height, lerpf(0.034 * s, gap, moving))
+		if astray > 0.0:
+			var n := steps + k
+			ankle.x += astray * (lerpf(Gait.landing(own, n - 1), Gait.landing(own, n + 1), smoothstep(0, 1, u)) if swing else Gait.landing(own, n))
 		if by > 0.0:
 			var stepped: Transform3D = moves.step(self, SIDES[i], phase, ankle, shoe, by)
 			ankle = stepped.origin
@@ -716,6 +734,12 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		y = carried.y
 		by *= moves.share(individual)
 		hip = moves.trunk("hips", phase, hip, by)
+	if astray > 0.0:                   # the body goes over the foot it lands on, wherever that is
+		var over := lerpf(Gait.landing(own, steps + k), Gait.landing(own, steps + k + 1), smoothstep(0.0, 1.0, u))
+		lateral += 0.6 * astray * over
+	if not even and by > 0.0:
+		# The leg somebody stands on is nearly straight as they go over it: the hips ride as high as the recorded steps let them.
+		y = lerpf(y, moves.ride(phase, step_length / leg, float(gait_row.walk.get("knee", 0.99))) * leg + level, float(gait_row.walk.get("tall", 0.0)) * smoothstep(0.0, 1.0, moving))
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
 		var v := Vector3(lateral, 0, 0) + hip * Vector3(0.09 * s * design.hips, 0, 0) - pos("shoe" + SIDES[i])
@@ -728,6 +752,12 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		waist = moves.trunk("waist", phase, waist, by)
 		chest = moves.trunk("chest", phase, chest, by)
 		head = moves.trunk("head", phase, head, by)
+	if not even:
+		# Each step is a fall that is caught; setting off they lean into it, and stopping they lean back against it.
+		var fall := (float(gait_row.walk.get("fall", 0.0)) * sin(cycle * TAU - 0.7) + float(gait_row.walk.get("lean", 0.0)) * push) * minf(1.0, moving + 0.3)
+		waist = waist * turn(0, 0.5 * (fall + float(carried.get("chest", 0.0))))
+		chest = chest * turn(0, fall + float(carried.get("chest", 0.0)))
+		head = head * turn(0, float(carried.get("head", 0.0)) - 0.4 * fall)
 	spine(root, hip, waist, chest, head, breathe)
 	legs(root, hip)
 	for i in 2:
@@ -737,7 +767,23 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		var hand := pos("upper" + SIDES[i]) + Vector3(s * spread, -0.5549 * cos(swing), 0.02 + 0.5215 * sin(swing))
 		arm(i, hand, turn(s * 0.18, -0.81 * swing - 0.078, -s * 0.139), Vector3(s * 0.55, -0.42, -1))
 	if by > 0.0:
-		moves.swing(self, phase, by)
+		var wide := [1.0, 1.0]
+		if not even:
+			# One arm swings more than the other, and no two swings are quite alike.
+			var range_of: Array = gait_row.walk.get("arms", [1.0, 1.0])
+			var more := 0 if Gait.luck(own, 0, 9) > -0.5 else 1
+			for i in 2:
+				var at := strides * 2 + i
+				var ripe := fposmod(phase + 0.5 * i, 1.0)
+				var of := lerpf(Gait.luck(own, at + 2 * floori(phase + 0.5 * i), 10), Gait.luck(own, at + 2 * floori(phase + 0.5 * i) + 2, 10), smoothstep(0.0, 1.0, ripe))
+				wide[i] = (float(range_of[1]) if i == more else float(range_of[0])) * (1.0 + float(gait_row.walk.get("vary", 0.0)) * of) * float(carried.get("arms", 1.0))
+		moves.swing(self, phase, by, wide)
+		if carried.has("elbow"):         # (fists half up)
+			for i in 2:
+				var at: int = Moves.ARM[i]
+				var fore := frames[at + 1].basis * turn(0, -float(carried.elbow))
+				frames[at + 1].basis = fore
+				frames[at + 2] = Transform3D(fore * turn(0, -0.15), frames[at + 1].origin - fore.y * 0.26)
 
 func seat_motion(on: bool, delta: float, carrier: Node3D, unhurried := false) -> void:
 	# The game moves the standing origin to the seat top minus drop. During
