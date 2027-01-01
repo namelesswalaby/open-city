@@ -3345,6 +3345,7 @@ func _foot_bands(k: Vector2i) -> Array:
 const LANE_IN := 0.4
 const JUNCTION_ROOM := 4.0
 var _lane_cache := {}              # cell -> {"bands": [[a, b, reach, height a, height b, deck]], "junctions": [[point, radius]]}
+var _sidewalk_crossings := {}      # cell -> the sidewalk links checked by the live network
 
 var lane_loops_dropped := 0        # pavement loops left out for running along a road's lanes (for the tests)
 var _loop_most = null
@@ -3358,8 +3359,23 @@ func _lane_loop_most() -> float:
 	return _loop_most
 
 
-func in_lanes(p: Vector3) -> bool:
-	var lb: Dictionary = _lane_bands(cell_of(p))
+## A walker can be up to a meter to either side of the line on an errand.
+## Keep the crossing local to the link, even where it straddles a cell edge.
+func mark_sidewalk_crossing(a: Vector3, b: Vector3) -> void:
+	var line := PackedVector2Array([Vector2(a.x, a.z), Vector2(b.x, b.z)])
+	var k := cell_of((a + b) * 0.5)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var square := k + Vector2i(dx, dz)
+			if not _sidewalk_crossings.has(square):
+				_sidewalk_crossings[square] = []
+			if not _sidewalk_crossings[square].has(line):
+				_sidewalk_crossings[square].append(line)
+
+
+func in_lanes(p: Vector3, count_crossings := false) -> bool:
+	var k := cell_of(p)
+	var lb: Dictionary = _lane_bands(k)
 	var q := Vector2(p.x, p.z)
 	for j: Array in lb["junctions"]:
 		if q.distance_to(j[0]) < j[1]:
@@ -3373,6 +3389,10 @@ func in_lanes(p: Vector3) -> bool:
 		var t := 0.0 if a.distance_squared_to(b) < 0.0001 else a.distance_to(c) / a.distance_to(b)
 		var road: float = lerpf(band[3], band[4], t) if band[5] else height(c.x, c.y)
 		if absf(p.y - road) < FOOT_HEIGHT:
+			if not count_crossings and not band[5] and _sidewalk_crossings.has(k):
+				for line: PackedVector2Array in _sidewalk_crossings[k]:
+					if q.distance_to(Geometry2D.get_closest_point_to_segment(q, line[0], line[1])) <= 1.0:
+						return false
 			return true
 	return false
 
@@ -3384,7 +3404,7 @@ func lanes_between(a: Vector3, b: Vector3, most: float) -> bool:
 	var inside := 0.0
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		if in_lanes(Vector3(p.x, height(p.x, p.z), p.z)):
+		if in_lanes(Vector3(p.x, height(p.x, p.z), p.z), true):
 			inside += step
 			if inside > most:
 				return true
@@ -3417,6 +3437,109 @@ func _lane_bands(k: Vector2i) -> Dictionary:
 	var got := {"bands": bands, "junctions": junctions}
 	_lane_cache[k] = got
 	return got
+
+
+## Ends of two sidewalks can face each other just past a junction's drawn ground.
+## Check the arm they face across without opening its lanes to walks along the road.
+func sidewalk_crossing(a: Vector3, b: Vector3, speed_limit: float, line: Array = []):
+	if ways == null or no_foot_between(a, b):
+		return null
+	var p := Vector2(a.x, a.z)
+	var q := Vector2(b.x, b.z)
+	var k := cell_of((a + b) * 0.5)
+	var records: Dictionary = ways.junction_records().records
+	for j: Vector2i in walk_junctions_near(k):
+		if not records.has(j):
+			continue
+		var rec: Dictionary = records[j]
+		var at: Vector2 = rec["at"]
+		var names := {}
+		for arm: Dictionary in rec["arms"]:
+			if arm["way"] >= 0:
+				names[arm["way"]] = true
+		if names.size() < 2:
+			continue
+		for arm: Dictionary in rec["arms"]:
+			if arm["way"] < 0 or arm["outer"] <= arm["paved"]:
+				continue
+			var road: Dictionary = ways.list[arm["way"]]
+			if road["lanes"] != 2 or road["median"] > 0.0 or road["speed"] > speed_limit:
+				continue
+			var dir: Vector2 = arm["dir"]
+			var along_a := (p - at).dot(dir)
+			var along_b := (q - at).dot(dir)
+			var reach := minf(arm["reach"], arm["join"] + JUNCTION_ROOM)
+			# Inside the drawn junction, the ordinary joins serve the corners.
+			# The extra link is for sidewalk ends beyond that ground.
+			if minf(along_a, along_b) < arm["join"] or maxf(along_a, along_b) > reach:
+				continue
+			if absf(along_a - along_b) > JUNCTION_ROOM:
+				continue
+			var side_a := (p - at).cross(dir)
+			var side_b := (q - at).cross(dir)
+			if side_a * side_b >= 0 or minf(absf(side_a), absf(side_b)) < arm["paved"]:
+				continue
+			if maxf(absf(side_a), absf(side_b)) > arm["outer"]:
+				continue
+			if _clear_sidewalk_crossing(p, q, k, arm["way"]):
+				if rec["drawn"] and ways.junction_paint:
+					line.append_array(_painted_walk(rec, arm, p, q, k))
+				return j
+	return null
+
+
+## The stripes share a depth along the arm. Keep the sidewalk's distance
+## from the road, and follow it to the middle of the paint on each side.
+func _painted_walk(rec: Dictionary, arm: Dictionary, p: Vector2, q: Vector2, k: Vector2i) -> Array:
+	var dir: Vector2 = arm["dir"]
+	for mark: Dictionary in ways.junction_paint_of(rec):
+		if mark["what"] != "crossing" or rec["arms"][mark["arm"]] != arm:
+			continue
+		var poly: PackedVector2Array = mark["poly"]
+		var center := (poly[0] + poly[2]) * 0.5
+		var half_depth := absf((poly[2] - poly[0]).dot(dir)) * 0.5
+		var shift_p := (center - p).dot(dir)
+		var shift_q := (center - q).dot(dir)
+		if maxf(absf(shift_p), absf(shift_q)) > half_depth + JUNCTION_ROOM:
+			return []
+		var left := p + dir * shift_p
+		var right := q + dir * shift_q
+		if not _clear_sidewalk_crossing(left, right, k, arm["way"]):
+			return []
+		return [ground(Vector3(left.x, 0, left.y)), ground(Vector3(right.x, 0, right.y))]
+	return []
+
+
+## The whole crossing must stay on dry ground and clear of every other road and rail bed.
+func _clear_sidewalk_crossing(p: Vector2, q: Vector2, k: Vector2i, way: int) -> bool:
+	var kinds: Array = map.get("no_foot_kinds", NO_FOOT_KINDS)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var square := k + Vector2i(dx, dz)
+			for st: Dictionary in ways.strips(square):
+				if st["way"] == way and not st["deck"] and not st["cut"] and not kinds.has(st["kind"]):
+					continue
+				var half: float = st["width"] * 0.5
+				if st["deck"]:
+					half += ways.outside_of(ways.list[st["way"]], st["kind"])
+				if _touches_strip(p, q, st["line"], half):
+					return false
+			for rail: Dictionary in ways.rail_strips(square):
+				if _touches_strip(p, q, rail["line"], rail["half"]):
+					return false
+	var steps := maxi(1, ceili(p.distance_to(q)))
+	for i in steps + 1:
+		var pt := p.lerp(q, float(i) / steps)
+		if height(pt.x, pt.y) < water_at(pt.x, pt.y):
+			return false
+	return true
+
+
+static func _touches_strip(p: Vector2, q: Vector2, line: PackedVector3Array, half: float) -> bool:
+	var a := Vector2(line[0].x, line[0].z)
+	var b := Vector2(line[1].x, line[1].z)
+	var near := Geometry2D.get_closest_points_between_segments(p, q, a, b)
+	return near[0].distance_to(near[1]) <= half
 
 
 ## The nearest place off the no-foot way a place is on (a metre past its reach, flat), or

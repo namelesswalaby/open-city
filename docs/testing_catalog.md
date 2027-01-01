@@ -444,7 +444,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--kept` (`kept`; `tools/kept.gd`): Kept thoughts (docs/people.md section 13, part C, item 456).
 - `--keptback` (`keptback`; `tools/kept_back.gd`): A square built, left and come back to is read from the kept city, not built again (item 380).
 - `--kerbknocks` (`kerbknocks`; `tools/kerb_knocks.gd`): Every car over 104 kerb edges at 30 km/h and into a post at 50 km/h (item 228).
-- `--kerbstep` (`kerbstep`, `kerbstep_plot`; `tools/kerb_step.gd`): A walker sent across a road at a crossing gets up the far kerb, no twitch at its foot (item 388).
+- `--kerbstep` (`kerbstep`, `kerbstep_plot`; `tools/kerb_step.gd`): A walker sent across a road at a crossing gets up the far kerb, no twitch at its foot (item 388). Use `--map=base:region --kerbstep-at=-7459,7251` for Mill Street. The check counts the driving lanes under a sidewalk crossing too.
 - `--lagrec` (`lagrec`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
 - `--lagrecaboard` (`lagrec_aboard`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
 - `--livery` (`livery`; `tools/livery.gd`): A company's livery on a van, the same on a guest (see tools/livery.gd; item 278).
@@ -507,7 +507,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--trainthrough` (`trainthrough`; `tools/train_through.gd`): Check: from car to car of a real moving train, on its real track (item 224).
 - `--traintrack` (`train_track`; `tools/train_track.gd`): Every metro car's bogies on its drawn track over a whole circuit, a train at a platform square to it, no swing or snap (item 223).
 - `--traits` (`traits`, `traits_guest`; `tools/traits.gd`): A person's traits (docs/people.md section 13, part A; =guest).
-- `--walknet` (`walknet`, `walknet_region`; `tools/walk_net.gd`): Item 292, do the walkers' pavements join up? the whole map's network counted into groups.
+- `--walknet` (`walknet`, `walknet_region`; `tools/walk_net.gd`) counts the whole map's walking network into groups. It requires the crossing between sidewalk ends at Mill Street on `--map=base:region` and no others. The route must follow the middle of the painted stripes, with room for a walker's offset. It checks that four lanes, a median, excess speed or a cut close that crossing. `--walknet-break` must FAIL with the joins cut short. On the region map, `--walknet-no-ways` must FAIL with the boiler house blocks cut off, `--walknet-wide` with the crossing open over four lanes and `--walknet-off-stripes` with the old direct link.
 - `--walkto` (`walkto`; `tools/walkto.gd`): A pick on the map is a waypoint to walk to, never a teleport (item 232; tools/walkto.gd).
 - `--waterlook` (`waterlook`; `tools/water_look.gd`): The water's own shader on every sheet, a ring for a splash and behind a boat under way, the waver under water. `--water-plain`, `--waterlook-break=ring`, `=nine` and `=wake` must each FAIL; `--water-plain` alone is the flat colour as it was, to set a picture beside (`tools/water_look_views.json`, `tools/water_look_rain_views.json`).
 - `--waternight` (`waternight`; `tools/water_night.gd`): Water is dark at night, its colour going with the day (item 365).
