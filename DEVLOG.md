@@ -94522,6 +94522,37 @@ walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the thir
 
 **Backlog.** Five of Market Road's shopfront kits have no entry in `art/oxgate_main_signs.py`, so its signs cannot be painted again until they are measured (the signs in the game are whole). `tools/make_oxgate_market.py` writes its squares before it checks their night windows. Somebody useful behind every open door on Main (NAM-135).
 
+## Windows 902 (2027-01-01 13:25): cars round the Circle no longer hit the corner shop
+
+*Written by Claude, in a cloud session.* The change was made by Claude and joined first on a Mac; the test drive is Codex's.
+
+**Version.** 0.1.1134.
+
+**What a player sees.** The Circle's lane ran into the corner of the shop where Axis West meets it, so a car keeping its lane hit the building. The lane moved; the building did not. The Circle's 28 parking bays now lie on the marks painted for them, and none reaches into a lane. Nothing parks in them yet.
+
+**What changed.**
+- `tools/make_region.py` and `mods/base/maps/region.json`: the lane of `circle`, its bays, and the ends of the four roads that meet it there (`axis_west`, `axis_south`, `avenue_north_west`, `avenue_south_west`). Nothing else in the map differs.
+- `core/ways.gd`: a fence or rail piece that stands turned, or that breaks away piece by piece, keeps its own solids. That is a note from the rails' review (0.1.1108).
+- Checks, all stricter: `tools/forest_streets.gd` keeps the forest 18 m from a street's middle where it asked 11, `tools/rail_scrape.gd` fails for a place it cannot find and measures a full tenth of a second. `tools/tighten.gd` no longer counts a road's own kerb as a rail.
+
+**Verified.**
+- The Circle's lanes and bays: CIRCLE: PASS (run 53bd42e798, on main be87588db), and with the bays as they were: CIRCLE: FAIL (1: no bay reaches into the driving lanes: the nearest bay corner 1.99 m from the middle line, the lanes end 3.50 m out) (run 574c89f9a1, made fault --break=bays)
+- Trees off the streets: FOREST_STREETS: PASS (run 69c921a680, on main be87588db), and with no room kept for streets: FOREST_STREETS: FAIL (2) (run 7cd0e4d9c0, made fault --streets-break)
+- Cars slide along the rails of the highways and the ring: RAIL_SCRAPE: PASS (run 2597952a80, on main be87588db), and with the seams back: RAIL_SCRAPE: FAIL : motorway, ring_bend, median, ring_median (run 2e8164755c, made fault --scrape-break=seams)
+- The same on the ramps: RAIL_SCRAPE: PASS (run b5dcc1136f, on main be87588db), and on the bridges: RAIL_SCRAPE: PASS (run a8de17bec1, on main be87588db)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e20347d764)
+- Looked at, in pictures from a Mac on `base:region`: Axis West's mouth from above and from two driver's seats, before and after.
+
+**Run on another machine.**
+- On Sherry, at 29e783eac (the lane on 0.1.1129), every square of the real map was built with no fault (run 745d1fbaf5).
+- On Sherry, at 29e783eac, `--tighten` is red as it was before, with 1315 faults where main had 1673; most are bridges in Oxgate whose own models have the rails it looks for (run b39a661f93).
+
+**Not verified.** Windows. A sedan was moved along both of the Circle's lanes and both turns of Axis West on the Mac by a script that is not kept: it touched the shop before and nothing after, with 1.23 m to spare.
+
+**Falls short.** The shop's corner still stands on the kerb and blocks the sidewalk. Eight painted parking spaces on the park side never get a car.
+
+**Backlog.** Parked cars round the Circle (NAM-187) can now use the bays.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
