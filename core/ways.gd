@@ -126,6 +126,7 @@ var piers_made: Array = []           # each {at (its foot's middle, in the world
 var deck_grass := OS.get_cmdline_user_args().has("--bridgeedges-break=grass")      # true: a look's verge lies on its decks too, and tools/bridge_edges.gd must FAIL
 var deck_barrier_gaps := OS.get_cmdline_user_args().has("--bridgeedges-break=gaps")     # (a made fault: the kerb barriers' solids every 4 m of each stretch, holes at its joints, as first built)
 var deck_barrier_ends := OS.get_cmdline_user_args().has("--bridgeedges-break=ends")     # (a made fault: those solids kept upright to a bridge's end, over a rail turned down into the deck)
+var deck_barrier_ramp := OS.get_cmdline_user_args().has("--bridges-break=ramp")       # (a made fault: those rails turned down into the deck at a bridge's ends, solids and all, as first built: a car climbs them)
 var rail_bridges := not OS.get_cmdline_user_args().has("--railbridge-break=bare")   # false: a rail deck is the bare slab again, no piers or parapets (tools/rail_bridge.gd must FAIL; item 364)
 var piers_clear := not OS.get_cmdline_user_args().has("--piers-break=lanes")   # false: piers stand where the look puts them, roads below or not (tools/piers.gd must FAIL)
 var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
@@ -1624,6 +1625,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 				verge_w = 0.0
 			# (nor on the land beside a bridge as far as the bridge's wall runs on along it: from the deck that is the bridge still)
 			var walled := approach(own) if verge_w > 0.0 and not deck and not deck_grass and carry_rails and rail_specs(look).any(func(q) -> bool: return q is Dictionary and is_rail(q)) else Vector2.ZERO
+			if walled.y > walled.x:      # (the wall's last piece stands up to half a metre on past that: _fitted lays whole ones)
+				walled += Vector2(-0.5, 0.5)
 			var verge_col := Color.from_string(str(verge.get("color", "#5f7a3f")), Color.DARK_OLIVE_GREEN)
 			for sub: Array in runs:
 				var kerb_mesh := _patterned(mesh, pmesh, kerb_pat)    # (set again each run: the pavement's sets its own)
@@ -1857,7 +1860,7 @@ func _finish_sweeps(job: Dictionary) -> void:
 		root.add_child(body)
 	for pair: Array in solids:
 		var def: Dictionary = Mods.data("street")[pair[0]]
-		for s in def.get("solid", []):
+		for s in (pair[2] if pair.size() > 2 else def.get("solid", [])):      # (its own boxes, where it brings them: a rail's end post)
 			var size: Array = s.get("size", [0.4, 1.0, 0.4])
 			var box := BoxShape3D.new()
 			var fit: float = (pair[1] as Transform3D).basis.x.length()      # (a fitted piece's length, as a share of its kind's: 1 for the rest)
@@ -1963,7 +1966,9 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 			var other := _next_of_way(own, e) if own >= 0 else -1
 			open_end[e] = other >= 0 and (on == "both" or (seg[other][7] > 0.5) == (on == "deck"))
 	var step := maxf(0.25, float(sweep.get("step", 2.0)))
-	var end_len := maxf(0.0, float(sweep.get("end", 4.0)))
+	var end_len := _turned_down(spec, sweep)
+	if deck_barrier_ends and is_deck_barrier(spec):
+		end_len = maxf(0.0, float(sweep.get("end", 4.0)))
 	var d0: float = maxf(st[0][2], lo)
 	var d1: float = minf(st[st.size() - 1][2], hi)
 	if d1 - d0 < 0.01:
@@ -1995,6 +2000,7 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 	if not (m["kinds"] as Array).has(short_id):
 		(m["kinds"] as Array).append(short_id)
 	var posts: Dictionary = sweep["posts"] if sweep.get("posts") is Dictionary else {}
+	var end_post = spec.get("end_post")
 	for s: float in sides:
 		# Which samples are kept: _along's tests (another road, a drawn junction's ground, a street's carriageway).
 		# Only the samples within end_len (and a step) of this square's part are tested (item 205:
@@ -2061,9 +2067,60 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 			_sweep_mesh(m, pts, profile, col)
 			if not posts.is_empty():
 				_sweep_posts(m, pts, posts, st, reach, s, paved, kerb_w, kerb_h, deck, off)
+			if end_post is Dictionary and end_len <= 0.0:
+				var half := float(end_post.get("size", [0.34, 0.5])[1]) * 0.5
+				for d: float in ([ra_d + half] if down_a else []) + ([rb_d - half] if down_b else []):
+					if d >= d0 and d < d1:       # (the square its middle is in draws it)
+						var at := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
+						_end_post(job, m, str(spec["id"]), end_post, at)
+						if keep_sweeps:
+							var along: Vector3 = (at[1] as Vector3).cross(Vector3.UP).normalized() * half
+							sweeps_made.append({"row": [[at[0] + off - along, 0.0], [at[0] + off + along, 0.0]], "top": float(end_post.get("height", 1.05)), "id": str(spec["id"]), "a": at[0] + off - along, "b": at[0] + off + along, "drop_a": 0.0, "drop_b": 0.0, "samples": 2, "side": s, "name": str(p["name"]), "post": true})
 			if keep_sweeps:
 				sweeps_made.append({"row": pts.map(func(q: Array) -> Array: return [q[0] + off, q[2]]), "top": top, "id": str(spec["id"]), "a": pts[0][0] + off, "b": pts[pts.size() - 1][0] + off,
 					"drop_a": pts[0][2], "drop_b": pts[pts.size() - 1][2], "samples": pts.size(), "side": s, "name": str(p["name"])})
+
+
+## How many metres of a swept rail are turned down into the ground at a run's end: the look's entry says ("end"), or else
+## the kind's own "sweep". On a bridge the rail on the kerb stays up to its end ("end": 0) and closes with a post: turned
+## down it was a ramp, and a car that met it straight on climbed it and hung on the rail (Windows 860).
+func _turned_down(spec: Dictionary, sweep: Dictionary) -> float:
+	if deck_barrier_ramp and is_deck_barrier(spec):
+		return maxf(0.0, float(sweep.get("end", 4.0)))
+	return maxf(0.0, float(spec.get("end", sweep.get("end", 4.0))))
+
+
+# The post that closes a rail's end that is not turned down ("end_post" of a look's entry: "size" [across, along], "height",
+# "sink" into the ground, "back" from the rail's line away from the road, "color"), and its solid. It stands higher than a car's
+# wheel: on one no higher than the rail, a car that clipped it was now and then thrown over on its springs.
+func _end_post(job: Dictionary, m: Dictionary, id: String, post: Dictionary, at: Array) -> void:
+	var size: Array = post.get("size", [0.34, 0.5])
+	var away: Vector3 = at[1] * float(size[0]) * 0.5
+	var along: Vector3 = (at[1] as Vector3).cross(Vector3.UP).normalized() * float(size[1]) * 0.5
+	var c: Vector3 = at[0] + (at[1] as Vector3) * float(post.get("back", 0.05))
+	var low := Vector3.DOWN * float(post.get("sink", 0.1))
+	var high := Vector3.UP * float(post.get("height", 1.05))
+	var col := Color.from_string(str(post.get("color", "#8d9295")), Color.GRAY)
+	var corners: Array = [c - away - along, c + away - along, c + away + along, c - away + along]
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	for i in 4:
+		var p0: Vector3 = corners[i]
+		var p1: Vector3 = corners[(i + 1) % 4]
+		v.append_array(PackedVector3Array([p0 + low, p1 + low, p1 + high, p0 + low, p1 + high, p0 + high]))
+		for k in 6:
+			n.append(((p0 + p1) * 0.5 - c).normalized())
+	v.append_array(PackedVector3Array([corners[0] + high, corners[1] + high, corners[2] + high, corners[0] + high, corners[2] + high, corners[3] + high]))
+	for k in 6:
+		n.append(Vector3.UP)
+	var cc := PackedColorArray()
+	cc.resize(v.size())
+	cc.fill(col)
+	m["v"] += v
+	m["n"] += n
+	m["c"] += cc
+	var face: Vector3 = -(at[1] as Vector3)
+	(job["rail_solids"] as Array).append([id, Transform3D(Basis(Vector3.UP.cross(face).normalized(), Vector3.UP, face), c), [{"size": [size[1], high.y, size[0]], "pos": [0.0, high.y * 0.5, 0.0]}]])
 
 
 # The profile (each [across, up], across away from the road) swept along the row: a band of
@@ -3401,7 +3458,7 @@ func _barrier_solids(p: Dictionary, spec: Dictionary, sweep: Dictionary, st: Arr
 		return out
 	var every := maxf(0.5, float(spec.get("every", 4.0)))
 	var reach := paved + kerb_w + float(spec.get("back", 0.0))
-	var end_len := maxf(0.0, float(sweep.get("end", 4.0))) if not deck_barrier_ends else 0.0
+	var end_len := _turned_down(spec, sweep) if not deck_barrier_ends else 0.0
 	var top := 0.0
 	for q in sweep.get("profile", []):
 		top = maxf(top, float(q[1]))

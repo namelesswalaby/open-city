@@ -19,12 +19,17 @@ extends Node
 ##     ... --bridges-turn=left|on|right             the road the car takes at the deck's far end (it chooses by chance without)
 ##     ... --bridges-old-end                        the end judged as Iteration 1162 judged it: with --bridges-turn=right row_5_1 must FAIL
 ##     ... --bridges-rails-only                        the rail check alone, no drive over
+##     ... --bridges-nose-only                         the crashes into the kerb rail's own ends alone (_noses)
+##     ... --bridges-break=ramp                      that rail's ends turned down into the deck, as first built (core/ways.gd): a car climbs them and hangs there, and the noses must FAIL
 ##     ... --bridges-crash-say                         every step of every crash printed
 ## And the rails (the bridge rule, B6, Iteration 135 Part 3): on each bridge a car with nobody
 ## in it is sent at CRASH_SPEED m/s into the rail at CRASH_ANGLE degrees, at the middle of
 ## the deck and RAIL_END m from each end, on both sides (six crashes): it must stay on the
 ## deck, never LOW m under its top, for CRASH_WATCH seconds. At an end that lies on the land a car may
 ## leave it for the land beside; the rail itself must stop one on each side where there is a drop.
+## And where a rail stands on the deck's kerb (_noses): at each end of the deck a car is sent at CRASH_SPEED dead straight into
+## the rail's own end, its middle on the rail and again NOSE_ASIDE m nearer the road. It must stay on the bridge or the land before it,
+## never climb the rail (NOSE_CLIMB), come to rest on its wheels, and then drive NOSE_FREE m away under its own power, in reverse or forwards.
 ## For each bridge a traffic car is put on the road before its deck, given the bridge's
 ## next stretch at every junction, and followed (the player is held 25 m above and beside
 ## it, so the traffic round it lives on and nothing of the player's touches a road). It
@@ -58,6 +63,11 @@ const CRASH_WATCH := 3.0         # seconds watched after it is sent
 const TOUCH := 2.3                 # a sedan's middle within this of the rail's line has touched it: its corner is 1.9 m ahead of its middle at CRASH_ANGLE, and the rail's face stands up to TOUCH_IN inside the line
 const TOUCH_IN := 0.4              # a rail whose face stands further in than this (the bridge's look says where: _rail_in) is touched from that much further off
 const RAIL_END := 2.0            # metres from each end of the deck for the end crashes
+const NOSE_RUN := 6.0            # metres before the deck's end a car starts from for the crash into the rail's end (further back the kerb of the junction before the north-west bridge stands in its way)
+const NOSE_ASIDE := 0.75         # metres nearer the road its middle passes the second time
+const NOSE_CLIMB := 0.5           # its middle may come this far up over the deck: the rail is no ramp
+const NOSE_LEVEL := 0.94         # its up against the world's, at rest, at least (20 degrees: the decks climb at 3)
+const NOSE_FREE := 4.0           # metres it must then drive
 const TRAFFIC := 12
 const UNDER_TRAFFIC := 20         # the crowd while the way underneath is watched
 
@@ -74,6 +84,7 @@ var stop_short := false
 var touch := TOUCH                # how near the rail's line a car's middle counts as touching, on the bridge of the last crash
 var end_gone := false            # --bridges-break=end: the car falls through the road from where it turns to its next road, 9 m or less before the deck's end
 var rails_only := false
+var nose_only := false
 var angle := CRASH_ANGLE          # --bridges-angle=N: the rail crashes at N degrees off the road's line (a harder one: 45)
 var back := false                # the car over each bridge driven against the way's order of places
 var _stripped_rails := 0
@@ -98,6 +109,7 @@ func run(m: Node) -> void:
 	stop_short = OS.get_cmdline_user_args().has("--bridges-stop-short")
 	end_gone = OS.get_cmdline_user_args().has("--bridges-break=end")
 	rails_only = OS.get_cmdline_user_args().has("--bridges-rails-only")
+	nose_only = OS.get_cmdline_user_args().has("--bridges-nose-only")
 	back = OS.get_cmdline_user_args().has("--bridges-back")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--bridges-angle="):
@@ -124,9 +136,11 @@ func run(m: Node) -> void:
 		if not by_name.has(name):
 			_verdict(name, false, "no way of that name on the map")
 			continue
-		if not rails_only:
+		if not rails_only and not nose_only:
 			await _bridge(by_name[name])
-		await _rails(by_name[name])
+		if not nose_only:
+			await _rails(by_name[name])
+		await _noses(by_name[name])
 	print("BRIDGES took %.0f s (%.0f s of game time)%s" % [(Time.get_ticks_msec() - began) / 1000.0, clock, "; --bridges-no-deck: %d deck bodies taken away" % _stripped if no_deck else ""])
 	print("BRIDGES: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit(0 if failed.is_empty() else 1)
@@ -435,6 +449,101 @@ func _rails(way: Dictionary) -> void:
 			elif r.size() > 3 and r[3]:
 				held[side] += 1
 	_verdict(way["name"] + " rails", bad == 0 and held[-1.0] > 0 and held[1.0] > 0, "the rail itself stopped %d on the left and %d on the right over a drop (one each side wanted; a car touches it within %.2f m of its line); " % [held[-1.0], held[1.0], touch] + "%d of %d crashes at %.0f m/s and %.0f degrees into the rail stayed on the deck (%.0f m of deck%s): %s" % [2 * where.size() - bad, 2 * where.size(), CRASH_SPEED, angle, total, "; --bridges-no-rails: %d bodies of ways' things taken away" % _stripped_rails if no_rails else "", "; ".join(kept)])
+
+
+## The crashes into the ends of the rail on a deck's kerb. Nothing is asked of a bridge that has none.
+func _noses(way: Dictionary) -> void:
+	Rules.set_value("base:traffic", 0)
+	var keys: Array = way["keys"]
+	var decks: Array = _deck_run(keys)
+	if decks.is_empty():
+		return
+	var kept: Array = []
+	var bad := 0
+	for e in 2:
+		var a: Vector2i = keys[decks[0]] if e == 0 else keys[decks[-1] + 1]
+		var b: Vector2i = keys[decks[0] + 1] if e == 0 else keys[decks[-1]]
+		var own: String = city.ways.look_name_at(a, b)
+		if own == "":
+			own = str(way["kind"])
+		if _guard_in(own) <= 0.0:
+			continue
+		var line: float = float(way["width"]) * 0.5 + city.ways.outside(own) - _guard_in(own)
+		for side: float in [-1.0, 1.0]:
+			for aside: float in [0.0, NOSE_ASIDE]:
+				var r: Array = await _nose(a, b, side, line, aside, line + _guard_in(own))
+				kept.append("%s %s%s: %s" % ["start" if e == 0 else "end", "left" if side < 0.0 else "right", "" if aside == 0.0 else " %.2f m in" % aside, r[1]])
+				print("BRIDGES %s, rail's %s" % [way["name"], kept[-1]])
+				if not r[0]:
+					bad += 1
+	if kept.is_empty():
+		return
+	_verdict(way["name"] + " rail ends", bad == 0, "%d of %d cars sent straight into the end of the kerb's rail at %.0f m/s came to rest on their wheels and drove away: %s" % [kept.size() - bad, kept.size(), CRASH_SPEED, "; ".join(kept)])
+
+
+## One of them, onto the deck at place a towards b: [whether it did as asked, what was seen].
+func _nose(a: Vector2i, b: Vector2i, side: float, line: float, aside: float, edge: float) -> Array:
+	var fa: Vector2 = city.ways.flat(a)
+	var dn: Vector2 = (city.ways.flat(b) - fa).normalized()
+	var right := Vector2(-dn.y, dn.x)
+	var start: Vector2 = fa - dn * NOSE_RUN + right * side * (line - aside)
+	_hold_at(Vector3(fa.x, 0.0, fa.y) - Vector3(right.x, 0.0, right.y) * side * 25.0)
+	await _settled(40.0)
+	var y0: float = maxf(city.height(start.x, start.y), city.ways.height_on(a, b, start.x, start.y))
+	var dir3 := Vector3(dn.x, 0.0, dn.y)
+	var node: Node = main.spawn_entity({"id": "base:sedan" if Mods.defs.has("base:sedan") else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-dir3, Vector3.UP), Vector3(start.x, y0 + 0.6, start.y)), "color": "#3070c0", "transient": true})
+	if node == null:
+		return [false, "no car could be put down"]
+	node.autopilot = true
+	node.in_brake = 1.0
+	await get_tree().create_timer(0.8).timeout      # (down on its wheels first)
+	node.linear_velocity = dir3 * CRASH_SPEED
+	var v: Node3D = node
+	var met := -1.0                  # its speed as its nose came to the rail's end
+	var far := -INF                  # how far past the deck's end its middle got
+	var high := 0.0                  # how far up over the deck it got there
+	var over := false                # past the deck's outer edge, or under its top
+	var t0 := clock
+	var still := 0.0
+	while clock - t0 < 7.0 and still < 0.5:
+		await get_tree().physics_frame
+		if not is_instance_valid(node):
+			return [false, "the car was taken away"]
+		var rel := Vector2(v.global_position.x, v.global_position.z) - fa
+		var on := rel.dot(dn)
+		far = maxf(far, on)
+		if on > 0.0:
+			high = maxf(high, v.global_position.y - city.ways.height_on(a, b, v.global_position.x, v.global_position.z))
+		if OS.get_cmdline_user_args().has("--bridges-crash-say"):
+			print("BRIDGES nose t %.2f on %.2f across %.2f up %.2f v %s level %.2f spin %s" % [clock - t0, on, rel.dot(right) * side - line, v.global_position.y - city.ways.height_on(a, b, v.global_position.x, v.global_position.z), node.linear_velocity.snapped(Vector3.ONE * 0.1), v.global_basis.y.y, node.angular_velocity.snapped(Vector3.ONE * 0.1)])
+		if met < 0.0 and on > -2.6:
+			met = node.linear_velocity.length()
+		if on > 0.0 and (rel.dot(right) * side > edge or v.global_position.y < city.ways.height_on(a, b, v.global_position.x, v.global_position.z) - LOW):
+			over = true
+		node.in_steer = 0.0
+		node.in_throttle = 0.5 if met < 0.0 else 0.0
+		node.in_brake = 0.0 if met < 0.0 or clock - t0 < 2.0 else 1.0      # (let go at the rail, and the brake on once the crash is over)
+		still = still + get_physics_process_delta_time() if node.linear_velocity.length() < 0.2 and met >= 0.0 else 0.0
+	var level: float = v.global_basis.y.y
+	var at := v.global_position
+	var went := 0.0
+	var how := "neither way"
+	for way: float in [-1.0, 1.0]:      # in reverse first, as anybody would, then forwards
+		t0 = clock
+		var from := v.global_position
+		while clock - t0 < 3.0 and went < NOSE_FREE:
+			node.in_brake = 0.0
+			node.in_throttle = way
+			await get_tree().physics_frame
+			went = maxf(went, Vector2(v.global_position.x - from.x, v.global_position.z - from.z).length())
+		if went >= NOSE_FREE:
+			how = "in reverse" if way < 0.0 else "forwards"
+			break
+	var up: float = v.global_basis.y.y
+	var ok := met >= CRASH_SPEED * 0.5 and not over and high <= NOSE_CLIMB and level >= NOSE_LEVEL and went >= NOSE_FREE and up >= NOSE_LEVEL
+	var said_it := "%s%.1f m/s at the end, its middle %.1f m past it and %.2f m up at most, at rest leaning %.0f degrees at %s, then drove %.1f m (%s), leaning %.0f%s" % ["" if ok else "FAULT: ", maxf(met, 0.0), far, high, rad_to_deg(acos(clampf(level, -1.0, 1.0))), at.round(), went, how, rad_to_deg(acos(clampf(up, -1.0, 1.0))), ", OFF THE BRIDGE" if over else ""]
+	node.queue_free()
+	return [ok, said_it]
 
 
 ## One crash: [stayed on, what was seen, reached the rail]. Stayed on: it reached the rail,
