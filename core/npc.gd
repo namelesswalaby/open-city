@@ -268,6 +268,8 @@ var _found_there := false
 var _found_call := -1.0          # seconds till the call goes in ("call"), -1 for none
 var _friend_said: Dictionary = {}    # host: who did it ("p<peer>" or "w<person>") -> when they last answered them ("again_after")
 var _crawl_from := Vector3.ZERO
+var _since_blast := INF        # host: seconds since a blast last caught them
+static var blast_once := OS.get_cmdline_user_args().has("--carfire-break=once")     # made fault (tools/carfire.gd): only the blast that floors them holds the crawl off
 
 # Mood and bad days (item 318; core/mood.gd; mods/base/people/moods.json). Host only, but for
 # `breaking` and `pose`, which are shared so that a guest sees the same break.
@@ -2337,6 +2339,8 @@ func make_for(place: Vector3) -> void:
 func hurt(amount: float, by: int, info: Dictionary) -> void:
 	var fatal := false
 	var by_who := int(info.get("by_who", 0)) if by == 0 else 0     # a person's blow (docs/people.md Job 2): their number, `by` 0
+	if bool(info.get("blast", false)) and not blast_once:
+		_since_blast = 0.0
 	_hurt_at = Time.get_ticks_msec() / 1000.0      # (thrown by a blow just now is no bump: item 214)
 	var combat_here = get_tree().current_scene.get("combat")
 	if multiplayer.is_server() and seat != "":
@@ -3684,7 +3688,9 @@ func _downed_step(delta: float) -> void:
 	# Nor in the first moment down: a blast floors them (combat.gd explode: damage, then the impulse), and the
 	# impulse shows in linear_velocity only once the physics step has run, so the crawl read them as still and
 	# set its 0.35 m/s over the throw (carfire: someone lying 3.6 m from a car's burst thrown 0.9 m, at 0.1 m/s).
-	var settled := float(body["down_for"]) >= float(d.get("crawl_after", 0.1))
+	# So does every blast after that, however long they have been down.
+	var settled := minf(float(body["down_for"]), _since_blast) >= float(d.get("crawl_after", 0.1))
+	_since_blast += delta
 	if float(body["down_for"]) < float(d.get("crawl_secs", 5.0)) and holder == 0 and not legless and still and settled:
 		var way := global_position - _crawl_from
 		way.y = 0.0
