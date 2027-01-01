@@ -344,7 +344,7 @@ def inside(t, p):
                                          ("east", "west", HALL_W, HALL_N, HALL_S, PORTALS["hx"]), ("west", "east", HALL_E, HALL_N, HALL_S, PORTALS["hx"])):
         k = 0.25 if way in ("south", "east") else -0.25
         t.wall(way, at + k, lo, hi, 0, CONC_CEIL_Y, p["wall"], holes)                  # the hall's face
-        t.wall(back, at - k, lo, hi, 0, CONC_CEIL_Y, p["wall"], holes)                 # the concourse's face
+        t.wall(back, at - k, lo - 0.25, hi + 0.25, 0, CONC_CEIL_Y, p["wall"], holes)   # the concourse's face: round the corner too, half the wall's thickness more at each end
         cv.reveals(t, way, at + k, 0.5, holes, p["lime"])
     # the balconies, stepping back over the concourse, and the wall behind them
     for side, at, sign, lo, hi in (("x", HALL_S, 1, HALL_W, HALL_E), ("x", HALL_N, -1, HALL_W, HALL_E), ("z", HALL_W, -1, HALL_N, HALL_S), ("z", HALL_E, 1, HALL_N, HALL_S)):

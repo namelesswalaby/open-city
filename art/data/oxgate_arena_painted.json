@@ -1,5 +1,5 @@
 {
-  "bytes": 796596,
+  "bytes": 796812,
   "triangles_drawn": 774,
   "surfaces_drawn": 2,
   "triangles_solid": 2436,
@@ -10,7 +10,7 @@
         1024,
         3968
       ],
-      "png_bytes": 595283,
+      "png_bytes": 595497,
       "video_memory_rgba8_kb": 21163,
       "video_memory_bc1_kb": 2645
     }
@@ -30,6 +30,6 @@
   },
   "model": "oxgate_arena_painted",
   "file": "mods/base/models/oxgate_arena_painted.glb",
-  "blender": "5.3.0",
+  "blender": "5.3.1",
   "notes": "Oxgate's municipal fieldhouse, painted: brick and limestone bays, the arched glass ends and the ribbed seam roof, five open double doors under the marquee with a blank name band, the walkable concourse with ticket windows and stands, and the hall with its court and balconies. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_arena."
 }
