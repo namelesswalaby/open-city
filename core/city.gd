@@ -3307,6 +3307,12 @@ func _lane_loop_most() -> float:
 
 
 func in_lanes(p: Vector3) -> bool:
+	return _lanes_at(p, false)
+
+
+## in_lanes(); with `on_land`, for a place on the ground: how high that is is asked only beside a road, where it matters
+## (lanes_between asks every metre, and the land's height was most of its cost: NAM-180).
+func _lanes_at(p: Vector3, on_land: bool) -> bool:
 	var lb: Dictionary = _lane_bands(cell_of(p))
 	var q := Vector2(p.x, p.z)
 	for j: Array in lb["junctions"]:
@@ -3320,6 +3326,9 @@ func in_lanes(p: Vector3) -> bool:
 			continue
 		var t := 0.0 if a.distance_squared_to(b) < 0.0001 else a.distance_to(c) / a.distance_to(b)
 		var road: float = lerpf(band[3], band[4], t) if band[5] else height(c.x, c.y)
+		if on_land:
+			p.y = height(p.x, p.z)
+			on_land = false
 		if absf(p.y - road) < FOOT_HEIGHT:
 			return true
 	return false
@@ -3332,7 +3341,7 @@ func lanes_between(a: Vector3, b: Vector3, most: float) -> bool:
 	var inside := 0.0
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		if in_lanes(Vector3(p.x, height(p.x, p.z), p.z)):
+		if _lanes_at(Vector3(p.x, 0.0, p.z), true):
 			inside += step
 			if inside > most:
 				return true
