@@ -1,0 +1,44 @@
+{
+  "bytes": 187144,
+  "triangles_drawn": 444,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 896,
+  "images": [
+    {
+      "size": [
+        256,
+        176
+      ],
+      "png_bytes": 29262,
+      "video_memory_rgba8_kb": 235,
+      "video_memory_bc1_kb": 29
+    },
+    {
+      "size": [
+        1024,
+        704
+      ],
+      "png_bytes": 117599,
+      "video_memory_rgba8_kb": 3755,
+      "video_memory_bc1_kb": 469
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "eastfield_row_signs_n",
+  "file": "mods/base/models/eastfield_row_signs_n.glb",
+  "blender": "5.3.1",
+  "notes": "Oxgate, Eastfield Row, n: the names over its shops, west to east: Eastfield Pharmacy, Conductor Uniforms, Left Luggage, Whistle Stop Lunch, Sleeper Mattress, The Signal Box. Painted: art/lib/oc_painter_signs.py."
+}

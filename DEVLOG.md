@@ -94327,6 +94327,39 @@ Also: a wave stops when a fight starts (it went on with the fists up), and `tool
 
 **Backlog.** Card NAM-194. From the second read, none of it shows today: count ramps joined by name when the turns are worked out, or warn when an unknown arm asks, and mend the comment that says they are counted; leave out roads that only lead away; compare two roads that both miss the first two turns with each other.
 
+## Windows 881 (2027-01-01 12:14): a block of the old city is rebuilt, painted
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1129.
+
+**What you can see.** The shops beside the Mega Mart were twelve plain boxes round a car park, the same as on 84 other squares. That one square is now Eastfield Row: thirteen painted shops, no two alike, with fronts on both streets, painted signs, goods in the windows and rooms you walk into. Behind them is a car court with bays and two ways in. Ten new street trees have leaves with sky between them instead of green lumps. walaby saw the Windows pictures and said yes to this one block. The others stay as they are. The cracks that 0.1.1121 put on streets no longer show on floors indoors, as they did in Oxgate's mall.
+
+**What changed.**
+- `tools/make_eastfield_row.py` lays the block out, `art/eastfield_row_signs.py` letters the signs, and `art/tree_street_painted.py` makes the two trees. The shops are the painted kit Oxgate already uses.
+- **A fault in every painted fence and gate.** A painted face with holes in it, such as a fence's bars, was drawn as a solid sheet. `core/look.gd` now leaves the holes open and draws both sides. New check: `tools/cutout.gd`.
+- No street lamp stands in front of the two doors that are cut across a corner.
+- **A fault from 0.1.1121, mended.** Where a building's floor is the block's own ground, the streets' wear was drawn on it. In `core/square.gd` a lot laid in concrete now stays clean, and so does asphalt under a building with a way in. Streets, sidewalks and open asphalt lots keep their wear. Two smaller mends: the wear fades out under beach sand instead of stopping at a line, and the check leaves the mouse alone.
+- `tools/worn_streets.gd` is stricter by two parts, S4 and D6 (floors indoors). D4 now looks for the wear on an asphalt lot, since a concrete one no longer has any.
+- `tools/real_map.json`: one shops square less, 85 to 84, on purpose.
+
+**Verified.**
+- The layout, with no two shops alike or in one place, and no lamp before a corner door: EASTFIELD_ROW: PASS (run 4ba4f6a33c), and with the lamps back: EASTFIELD_ROW: FAIL (run 98dc9db6d3, made fault --break=lamp)
+- In the real game, all 13 shops walked into, a pickup driven in from both streets and along the bays, ten trees solid: EASTFIELD_WALK: PASS (run cd106b4698)
+- A pane across a door: EASTFIELD_WALK: FAIL (1) (run a68ec8b8c5, made fault --break=shut); a post in the way in: EASTFIELD_WALK: FAIL (1) (run 5005c8751c, made fault --break=post); trees you walk through: EASTFIELD_WALK: FAIL (1) (run b803f932de, made fault --break=ghost)
+- Holes in painted faces stay holes: CUTOUT: PASS (run 728b9057c2), and drawn as before: CUTOUT: FAIL (3) (run e58be44685, made fault --cutout-break)
+- Every painted model is drawn in its colors: PAINTED: PASS (run 198808319f), and at night: PAINTED_NIGHT: PASS (run af23f61f19)
+- Their lists of lit windows are today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run fd602ebdef)
+- The streets' wear, on the real map, in a window: WORNSTREETS: PASS (run 5d8350972a), and with the ground as 0.1.1121 drew it, in the old town: WORNSTREETS: FAIL S4, D6 (run 03791306e7, core/square.gd as it was in 0.1.1121)
+- Wet streets still work: WEATHERLOOK: PASS (16 verdicts) (run 53d6aed803)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9998541a4c)
+- Looked at, in the cloud on the real map: the floor of the mall's west store is clean, and an old iron fence in Oxgate has its bars with the park between them.
+- Looked at: six Windows pictures beside main's, by day and at night. Signs are sharp, windows are clear with shelves behind, and lamp posts are straight.
+
+**Not verified.** The mended floor and the fence were not seen on Windows: the PC was in use. Nobody walked the block as a second player. Flicker while moving was not looked for. What the block costs on the Windows PC by itself; on the Mac Studio it ran at 41 to 58 frames a second in true 4K. The tree crowns still look rather solid up close, and the corner column of the Signal Box hides part of its door from straight ahead.
+
+**Backlog.** The next block of the old city, only when walaby names it. A real driveway for the two ways in, once the store driveways are in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
