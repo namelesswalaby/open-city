@@ -40,6 +40,8 @@ const SHOW_IN := 20.0      # ...and seen again once any of it is within S + this
 const SWITCHES := 8        # at most this many switches a frame, nearest first
 const HIDE_EVERY := 0.1    # seconds between looks at what to hide
 const SEEN_KEYS := ["light", "sun", "cloud", "top"]
+const READY_SECS := 2.0    # the wet passes are laid, and the rain falls unseen, at least this long before they are put away (Windows 856)
+const READY_FRAMES := 20   # ...and for this many frames
 const SETTLE := 0.5        # seconds after this machine's player is in the world that the record is taken whole (WS9)
 
 var main: Node
@@ -47,7 +49,7 @@ var record: Dictionary = {}      # the pure record (W5)
 var seen: Dictionary = {}        # light, sun, cloud, sight, top: eased (only what is seen)
 var hidden: Dictionary = {}      # Node3D -> [kind, key]: what this keeper switched off
 var sound: Node                  # core/weather_sound.gd (WS6): the beds and the thunder, made at the first step
-var rain_node: Node3D            # core/rain.gd (Windows 109): the streaks round the camera, made at the first rain
+var rain_node: Node3D            # core/rain.gd (Windows 109): the streaks round the camera, made behind the title (Windows 856)
 var lightning: Node              # core/lightning.gd (WS7): the strikes, the flash, the host's aimed strike
 var step_usec := 0               # the last frame's step, in microseconds
 var worst_usec := 0              # the slowest since `reset_cost()`
@@ -59,6 +61,8 @@ var _since := INF
 var _hide_since := INF
 var _thick := 0.0                # 1 / sight, eased (the fog's thickness, as core/weather.gd turns it)
 var _lamps_was = null
+var _ready_secs := 0.0           # how long the rain's things have been drawn to get them ready; -1 once they are put away
+var _ready_frames := 0
 var _settled := 0.0              # seconds this machine's player has been in the world (to SETTLE)
 
 
@@ -95,6 +99,7 @@ func _process(delta: float) -> void:
 		lightning.keeper = self
 		add_child(lightning)
 	lightning.step(delta, record)
+	_get_ready(delta, settling)
 	_wet_and_rain(worked)
 	t = Time.get_ticks_usec()
 	parts_usec["lightning"] += t - t2
@@ -121,10 +126,50 @@ func _process(delta: float) -> void:
 	steps += 1
 
 
+## Everything the first rain needs is drawn once behind the title (Windows 856), so that the graphics
+## card's driver has built it before play: the wet passes lie on what wears them while the title
+## shows, and the rain falls for READY_SECS with nothing of it to be seen. A game begun without a
+## title does it in its first seconds. With no window nothing is drawn, and the rain node is only made.
+func _get_ready(delta: float, settling: bool) -> void:
+	if _ready_secs < 0.0 or main == null:
+		return
+	if WetLook.break_unready:
+		_ready_secs = -1.0
+		return
+	if DisplayServer.get_name() == "headless":
+		if rain_node == null:
+			_make_rain()                       # (made all the same: some 35 ms of work)
+		_ready_secs = -1.0
+		return
+	if get_viewport().get_camera_3d() == null:
+		return
+	if rain_node == null:
+		_make_rain()
+		rain_node.get_ready(true)
+		WetLook.getting_ready = true
+	_ready_secs += delta
+	_ready_frames += 1
+	if _ready_secs >= READY_SECS and _ready_frames >= READY_FRAMES:
+		rain_node.get_ready(false)
+		if not settling:
+			WetLook.getting_ready = false
+			_ready_secs = -1.0
+
+
+func _exit_tree() -> void:
+	WetLook.getting_ready = false
+
+
+func _make_rain() -> void:
+	rain_node = load("res://core/rain.gd").new()
+	rain_node.name = "Rain"
+	main.add_child(rain_node)
+
+
 ## The PC's looks (Windows 109, wired in Windows 117): the record's wet and rain go to every
 ## shader (core/wet_look.gd: the ground, the ways, and what the wet pass is laid on), and one rain
 ## node (core/rain.gd) round the camera takes the rain, the wind and the ear's `land` (0 under the
-## land: the metro's box, a tunnel). Clear sets both to 0 and the rain node is never made, so a dry
+## land: the metro's box, a tunnel). Clear sets both to 0 and the rain node stands idle, so a dry
 ## day draws what it drew before (W6). The record changes only when it is worked (`worked`, four
 ## times a second); `land` is eased every frame, so only that is set on the frames between.
 ## Not the ear's `open` (W10) since 2026-12-19: under an awning, a bus shelter or a car's roof
@@ -135,12 +180,11 @@ func _wet_and_rain(worked: bool) -> void:
 		var rain_now := float(record.get("rain", 0.0))
 		WetLook.apply(main.city if main else null, float(record.get("wet", 0.0)), rain_now)
 		if rain_node == null and rain_now > 0.0 and main:
-			rain_node = load("res://core/rain.gd").new()
-			rain_node.name = "Rain"
-			main.add_child(rain_node)
+			_make_rain()
 		if rain_node:
 			rain_node.rain = rain_now
 			rain_node.wind = float(record.get("wind", 0.0))
+	WetLook.step()
 	if rain_node:
 		rain_node.open = float(sound.land) if sound else 1.0
 

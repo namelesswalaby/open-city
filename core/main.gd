@@ -1312,6 +1312,10 @@ func _ready() -> void:
 			var heli_popin_tool: Node = load("res://tools/heli_popin.gd").new()
 			add_child(heli_popin_tool)
 			heli_popin_tool.run(self)
+		elif arg.begins_with("--firstrain") and not arg.begins_with("--firstrain-"):      # check: the first rain of a session builds nothing in the middle of play (tools/first_rain.gd), then quit
+			var first_rain: Node = load("res://tools/first_rain.gd").new()
+			add_child(first_rain)
+			first_rain.run(self)
 		elif arg == "--heliframes":      # development tool and check: the helicopter flown over the city, every frame's time logged and the spikes named (tools/heli_frames.gd; item 160; in a window), then quit
 			var heli_tool: Node = load("res://tools/heli_frames.gd").new()
 			add_child(heli_tool)
