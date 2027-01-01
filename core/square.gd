@@ -935,27 +935,36 @@ func _side_has_road(k: Vector2i, side: int) -> bool:
 	return roads.has(ends[0]) and roads[ends[0]].has(ends[1])
 
 
-## Does open country paint a street's asphalt along this side? Not under a way: a way lays its own paving, and a country
-## road is narrower than a street, so the street's asphalt stood 3 m out on both sides of it and stopped short wherever
-## the road left the squares' lines for a curve.
+## Does a square paint a street's asphalt along this side? Not under a country road with open country on both sides of it:
+## the road lays its own paving and is narrower than a street, so the street's asphalt stood 3 m out beside it and
+## stopped short wherever the road left the squares' lines for a curve. Beside a town's square it stays, on both sides.
 func _side_painted(k: Vector2i, side: int) -> bool:
 	if not _side_has_road(k, side):
 		return false
 	var ends := _side_ends(k, side)
-	return ways == null or not is_open_country(k) or not ways.has(ends[0], ends[1])
+	return not (_country_road(ends[0], ends[1]) and is_open_country(k) and is_open_country(k + [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][side]))
 
 
-## Does a square paint a crossing's asphalt at this corner? Not in open country where one way only runs on through it.
-func _corner_painted(k: Vector2i, n: Vector2i) -> bool:
+func _country_road(a: Vector2i, b: Vector2i) -> bool:
+	var w = ways.way_of(a, b) if ways != null else null
+	return w != null and w["kind"] == "country"
+
+
+## Does a square paint a crossing's asphalt at this corner? Not in open country where a country road only runs on, bends
+## or ends: the road paves that itself.
+func _corner_painted(n: Vector2i) -> bool:
 	if not roads.has(n):
 		return false
-	if ways == null or not is_open_country(k):
-		return true
 	var ends: Array = arms(n)
-	if ends.size() != 2 or not ways.has(n, ends[0]) or not ways.has(n, ends[1]):
+	if ends.is_empty() or ends.size() > 2:
 		return true
-	var at := corner_flat(n)
-	return at.direction_to(corner_flat(ends[0])).dot(at.direction_to(corner_flat(ends[1]))) > -0.9
+	for e: Vector2i in ends:
+		if not _country_road(n, e):
+			return true
+	for c in [n, n - Vector2i(1, 0), n - Vector2i(0, 1), n - Vector2i(1, 1)]:
+		if not is_open_country(c):
+			return true
+	return false
 
 
 ## A block's data with every building and thing stood on the ground where it is. (A
@@ -1827,7 +1836,7 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	var corners := Vector4()
 	var which := [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]
 	for c in 4:
-		corners[c] = 1.0 if _corner_painted(k, which[c]) else 0.0
+		corners[c] = 1.0 if _corner_painted(which[c]) else 0.0
 	m["junctions"] = (corners)
 	var owned := Vector4()
 	if ways != null and ways.junctions != null and ways.junction_paint:
