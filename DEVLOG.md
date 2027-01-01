@@ -9725,7 +9725,7 @@ trial has counted how often that is.
   models". A Fable session also carries `seven_day_overage_included`: that is "Weekly ·
   Fable", inferred from the program's own list of the models that window covers (the Fable
   models). Its `resetsAt` is 2026-12-13 04:00 UTC. The figure has two decimals, so it moves
-  in whole percents. This probe cost two tiny sessions, about $0.22 of them Fable's. The
+  in whole percents. This probe cost two tiny sessions. The
   watcher's sessions now print stream-json (`tools/watch.sh`), and `watch_role.py digest`
   writes each session's reading into `.test/plan.csv`. That is a reading for every session
   at no cost, beside the ones Claudia reads off the app. There is no reading without a
@@ -33595,8 +33595,7 @@ refuse or clamp, never crash, never stall, never change another player's state.
   changelog posted from the DEVLOG (item 254), both for him to read before anything is posted.
 
 - 2026-12-07 (22:45 by the clock), **no answering bot on the mini**: told that a bot reading strangers'
-  messages could, by a fault in its code, put a stranger on the machine: "the mini also runs my personal
-  assistant with lots of my personal info so this is a bad idea". So the mini only sends the changelog
+  messages could, by a fault in its code, put a stranger on the machine, walaby said no. So the mini only sends the changelog
   (item 254), and an answering bot waits for a machine of its own, his to choose (CLAUDE.md, the lanes).
 - 2026-12-09, evening: "lets go flat out but leave the PC open for now as im about to meet up with some friends for gaming"; and of the mini, "act as if its a full worker until I tell you otherwise, as I will need to eventually transfer the data".
 - 2026-12-09 19:18: what the game is called. Asked whether it is a city simulation; told that word promises a city builder, he chose "An open-world city sandbox: a living low-poly city to drive, fly, fight and mod." for the README and the GitHub listing (he sets the listing himself).
@@ -47948,7 +47947,7 @@ session has read is paid again on every later turn.
   (`entities=381`). This change touches no file in `core/` or `mods/` (only the version), so the count is not
   from it; left for the sweep, which runs it on a quieter build, to say whether it is the load or the game.
 - The measure before, `python3 tools/usage_compare.py --since "2026-12-07 16:30"`: the Mac's last 20 builder
-  sessions cost **$5.01 a session on average ($4.43 median, $100.19 in all), 110 turns on average, and
+  sessions took **110 turns on average, and
   read 113k tokens of cache per turn over all (95k median)**.
 
 ### What was not verified
@@ -48117,7 +48116,7 @@ as the sweep's.
 *Written by Claudia, on the Mac.*
 
 Item 196 (walaby, 15:22: "The top four"). A builder's whole context is paid for again on every turn, so
-the long sessions cost the most: one today ran 307 turns and cost $15.
+the long sessions cost the most: one today ran 307 turns.
 
 ### What changed
 
@@ -48162,15 +48161,15 @@ the long sessions cost the most: one today ran 307 turns and cost $15.
   `error_max_turns` is `capped`; the caps are 150/80/60; a role without one gets 0.
 - `python3 tools/check_watch_claim.py`: `WATCHCLAIM: PASS`, so item 194's claim and release still work. Also
   `python3 tools/check.py selftest`: `CHECKSH: PASS (17 of 17)`.
-- **Today's sessions against the caps**, from `.test/usage.csv` (the Mac's, 214 sessions, $638.73 at list
-  price by 16:37):
+- **Today's sessions against the caps**, from `.test/usage.csv` (the Mac's, 214 sessions
+  by 16:37):
   - **22 would have been capped**: 20 builders, 1 architect (93 turns) and 1 verifier (61 turns). Together
-    they cost **$172.71**, 27% of the day.
+    they cost 27% of the day.
   - The builders' median is 102 turns, so most builders never come near 150. The capped ones ran 155 to 307
     turns.
-  - The 712 turns past the caps would have cost about $33 at each session's average cost per turn. Late
-    turns carry the biggest context, so that is a floor, not an estimate. The session that ran 307 turns
-    ($15.30) would have stopped at about half.
+  - The 712 turns past the caps were not priced here. Late
+    turns carry the biggest context. The session that ran 307 turns
+    would have stopped at about half.
   - The real saving depends on how much of a capped session's work is lost, or picked up again from its
     one-line note.
 
@@ -48514,9 +48513,9 @@ walaby, about 17:30: cutting the team's token cost is now one of Claudia's main 
 
 ### Where the money goes (`.test/usage.csv`, 2026-12-06 and 2026-12-07)
 
-- Builders are 87% of the Mac's spend today ($558 of $643 at list price), Vera 10%, Ada 3%, Dot 0.3%.
-  Since yesterday: 249 builder sessions, median 101 turns, $4.16 (p90 $7.94); `high` effort costs
-  $7.05 a session against $3.98 at `medium`.
+- Builders are 87% of the Mac's spend today, Vera 10%, Ada 3%, Dot 0.3%.
+  Since yesterday: 249 builder sessions, median 101 turns; `high` effort costs
+  1.8 times as much a session as `medium`.
 - **71% of a builder's cost is cache reads**: the model rereads its whole context on every turn, and
   the median turn carries about 91,000 tokens. What it reads with its tools is small (8k to 33k tokens
   over a whole session, in this account's first transcripts), so most of each turn is what is loaded
@@ -48541,8 +48540,8 @@ walaby, about 17:30: cutting the team's token cost is now one of Claudia's main 
 ### What it should save
 
 About 27,000 tokens on each of a builder's ~100 turns is some 2.7 million cache-read tokens, about
-$1.10 at Opus's list price, a quarter of a median builder; a Vera check (22 turns) about $0.25, some
-30%. At today's pace that is in the order of $150 a day at list price. **An estimate**: the first
+a quarter of a median builder; of a Vera check (22 turns) some
+30%. **An estimate**: the first
 sessions under the new switches will show it in `.test/usage.csv`, and the next entry on cost says
 what it really was.
 
@@ -49145,7 +49144,7 @@ and it is the finding worth having.
   digest; by eye, both failing digests hold the cause (`WALK FAIL: somebody calming down goes
   back to their own pavement...` with the three lines before it; `COUNTRY ground out there:
   FAILED...`). A builder or Vera who reads a failing log in place of that digest pays some
-  136,000 tokens more; at Opus 5.5's $4 a million that is about $0.55 a log read in full.
+  136,000 tokens more for a log read in full.
 - The fence was not exercised: `type` never ran.
 
 ### Not verified
@@ -63603,7 +63602,7 @@ assistant: "lets go flat out but leave the PC open for now as im about to meet u
 - `tools/roles.json`: off, until the week reaches 90%. It was at 63% at the last reading.
 - `NOW.md`: the PC's two slots paused until walaby says the PC is free; 390 and 391 wait for it. The Mac runs.
 - Not in the repository: the mini's weekday 09:00 to 17:00 limit is gone (walaby: "act as if its a full worker
-  until I tell you otherwise"). His assistant's data is still on it, to be moved later; nothing of his is touched.
+  until I tell you otherwise"). Nothing of his is touched.
 
 **Verified.** `manage.py selftest`: MANAGE: PASS, with three new checks (goes under 90%, holds at 90%, an end in
 percent is not an open exception). Shown failing: with the end made unreachable the second fails ("a week goal: a
@@ -94016,6 +94015,102 @@ No version: nothing in the game changes.
 
 **Backlog.** Thirty-six street designs still to be replaced. A second hand on the bat.
 
+## Windows 883 (2027-01-01 09:39): people wave, shrug, point the way, stretch and scratch their heads
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1120.
+
+**What a player sees.** Somebody who greets an acquaintance in the street waves as the words are said. People in a talk shrug or point the way now and then. People who stand waiting stretch or scratch their heads as well as looking at a watch, each at their own time. A painted caller's hand closes round the phone. walaby saw the five in motion on the painted people and said yes to all five (2027-01-01).
+
+**What changed.**
+- Gemini made a video of each from one of the game's own painted people and read the joints and palms off labelled stills; elbows and heads were fitted by hand. Steps: `docs/moves_from_video.md`. Each file is MIT, as the game.
+- Who does what is data: `glance.moves`, `gestures`, `gesture_every` and `said` in `mods/base/figures/person.json`. All of it goes by the city's clock and each person's number; the wave goes with the greeting, which guests already hear.
+- From the review of the watch check (PR 107): a wrist at the far end of its roll sprang round to the other end in one frame when a move was read from points. `tools/move_from_video.py` now carries the roll on from frame to frame, and the stretch and the head scratch were made again: the forearm turned up to 171 degrees in a fifteenth of a second before, 54 now. The other moves come out the same, number for number.
+- `tools/check_npc_anim_clips.gd`: the guest check compares the wrist that moves as well (stricter); the search for a look at the watch ends; `--break=each` runs all eight made faults one after another, where the sweep only ever ran the first.
+- `street_moves` and `npc_anim_clips` step over the moments somebody is in a gesture when they ask which talking move a person is in. Neither is looser about the move itself.
+
+**Verified.**
+- The moves on people without the city, a guest the same as the host: NPC_ANIM_CLIPS: PASS (118 checks, 0 wrong) (run 696b9f7656)
+- Eight made faults, each found: NPC_ANIM_CLIPS: FAIL , as it must: each of the 8 made faults is found (run 41587b8aa7, made fault --break=each)
+- Eleven people on a street in the city, each in their own move: STREET_MOVES: PASS (run 6ea11d09a8)
+- Nobody glances: STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run dc9beda0b3, made fault --break=glance)
+- What is said in the street, with a second player: BARKS_GUEST: PASS (run 98f4485bb7, with --player-secret=barks_guest-guest)
+- People still look at the player: REGARD: PASS (run b517e2ed32)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run bfb91c1fcb)
+
+**Not verified.** Windows pictures of the joined commit. Nobody was filmed waving in the city itself, only on a plain floor.
+
+**Falls short.** Pointing is done with an open hand: there is no pointing finger yet. The wave is a hello, not a goodbye.
+
+**Backlog.** Fifteen more moves, with ways to sit, things in the hand and faces that change: walaby has said yes to them, and they are connected on a branch of their own (PR 115). Then the walk.
+
+## Windows 886 (2027-01-01 09:47): the privacy guard reads authors, pictures and posts, and GitHub looks a second time
+
+*Written by Claude, in a cloud session.*
+
+Tools only: the game's version is unchanged.
+
+**What changed.**
+- `tools/privacy.py` now also reads what is hidden in pictures, sounds, models, compiled files and zips (notes, file paths, the place a photo was taken), and looks for phone, card and social security numbers, keys, links to a private project thread and "Requested by" lines. A commit must be made as namelesswalaby, by name as well as by address. It says how many commits it read, so that an empty range no longer looks like a clean one.
+- It reads a pull request, comment or issue before it goes up: `text` by hand, and `gh` through a stand-in for that program.
+- `tools/privacy_setup.sh` turns the guard on for every copy of the game on a machine, later ones too, with the right author. Until now each copy had to be told, and one that was not let two commits through with a machine's own user as author.
+- `.github/workflows/privacy.yml` reads every pull request, issue and comment as it arrives, and once a day everything that went public the day before, reviews too. Its log is public, so it holds only a count. It runs main's copy of the tool, never the pull request's.
+- Looser in one place: a merge made with GitHub's own button, whose committer is GitHub, is no longer refused. Stricter everywhere else.
+
+**Verified.**
+- Every kind of private detail as a made-up example, each refused, and an ordinary push, picture and comment let through: PRIVACY: PASS (run 7b89d468e1)
+- The same with its switch: PRIVACY: FAIL : broken on purpose (OC_PRIVACY_BREAK) (run e451fb0b60, broken on purpose)
+- The guard comes on in a new folder with this remote and stays off in another project's: PRIVACY_SETUP: PASS (run 7c13e40df6)
+- The testing catalog names the new tool and its words: CONTRIBUTING: PASS (run c02eef7a75)
+- Looked at: a made-up repository with a folder in a picture's notes and a commit by "Some Body". The old tool called both clean; this one names both.
+- Counted: every file on main read with the general rules, with nothing found; 124 posts and 121 commits of two hours read by the daily look, with nothing found.
+
+**Not verified.** The GitHub check runs only once it is on main; its steps were run by hand in a cloud session. Nobody has run the setup on a Mac or the Windows PC.
+
+**Falls short.** It does not see what a picture shows. A branch is public from the moment it is pushed, so GitHub's check can only say so afterwards. A post made on GitHub's own page or through Linear is read only by that second check.
+
+## Windows 887 (2027-01-01 09:50): old notes tidied, and the status page keeps to the work
+
+*Written by Claude, in a cloud session.*
+
+Notes and one tool: the game's version is unchanged.
+
+**What changed.** Some old notes said more than a public page needs, and are shorter now. `tools/manage.py` no longer writes those figures on the status page, and its check of them became a check that they stay off it (stricter). The two watcher scripts, which are switched off, would still write a figure in `NOW.md` if they were started again.
+
+**Verified.**
+- The manager's own test, on a machine whose clock is set to Eastern time: MANAGE: PASS (run 10132724b2). On one set to UTC two points about a day's share fail, on main as well.
+- Looked at: the status report as the tool writes it now, 248 lines, and the old pages.
+
+**Not verified.** The public status page was not opened after the change; it follows main.
+
+## Windows 880 (2027-01-01 10:18): the town's streets look lived on
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1121.
+
+**What you can see.** The streets of the town grid were one flat gray from curb to curb. Now they have hairline cracks, darker tracks where tires run, and here and there a square that was dug up and filled again. The sidewalks are stained, the yellow and white lines are a little rubbed, and the asphalt and concrete lots behind the shops have the same wear.
+
+**What changed.**
+- `art/ground_worn.py` paints one 8 m tile, `mods/base/textures/ground_worn.png`. It is our own script's work, with nothing downloaded.
+- The ground shader in `core/square.gd` lays it over streets, sidewalks and hard lots, by the spot on the map, so it runs on from one square to the next without a seam. Grass, forest floor and sand stay as they were, and a lot is judged hard or soft the same way on every renderer. The filled holes are placed by chance in half of the 12 m pieces, because a hole painted into the tile came back in a row like a dashed line.
+- A mod's map can turn it off with `"worn_streets": false`.
+- New check: `--wornstreets`. `--wornstreets --wornstreets-cost` measures what the wear costs at 1080p and true 4K, turning only the wear on and off.
+
+**Verified.**
+- The streets vary as worn asphalt does, keep their average brightness, and grass, a forest's floor and beach sand are left alone: WORNSTREETS: PASS (run a82c2c6965, on main e30fa2911), and on the real map: WORNSTREETS: PASS (run 93a959fe21, on main e30fa2911)
+- With the wear taken away: WORNSTREETS: FAIL S1, D1, D4 (run 7c7d26993d, made fault --wornstreets-break)
+- Streets still turn wet in the rain: WEATHERLOOK: PASS (16 verdicts) (run 2a155c65c3, on main e30fa2911)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d4708a726b)
+- Read: a reviewer saw that the first version also marked a forest's floor. Drawn with Forward+ here, that floor changed by 0.0249 before the mend and by 0.0000 after it, and six hard lots looked the same both times.
+- Looked at: Windows pictures, the same views before and after. Cracks are gray and do not stand in rows, there are no seams between squares, and the yellow lines are clear.
+- Read: the cost, in the Windows PC's own numbers (RTX 3060, commit 1ccf70468): the wear takes 0.03 to 0.05 ms a frame at 1080p and 0.10 to 0.15 ms at true 4K. One of the three views reads a little low, because a piece of ground stayed worn in the clean picture. The cost run now asks for the pieces again at each turn; it has not been repeated there since.
+
+**Not verified.** The Windows pictures are from before the mend for forest floor and sand. KEPT_SCRIPTS: FAIL (1) (run 1f53c6851d, on main e30fa2911). Red, and landed all the same: the same one fault is on main without this change. Flicker while moving was not looked for: the pictures are stills. A guest's screen was not pictured; the ground is drawn on each machine from the same map, and nothing new is sent. Up close some thick cracks are a bit blurry.
+
+**Backlog.** Highways, country roads and Oxgate's roads are drawn elsewhere (`core/ways.gd`) and are still clean. The Mega Mart's own road needs the same wear once it is in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
@@ -94985,9 +95080,8 @@ No version: nothing in the game changes.
   from that, and nothing in it is promised in public until he has read it.
 
 - 2026-12-07 (15:10 by the clock), **the Discord, and who runs it**: walaby made the project's Discord
-  ("ive made the discord open-city"), and gave its bot to the Mac mini, whose first job stays his
-  personal assistant ("yes the mini"), asking that nobody could trick the bot into revealing what the
-  assistant knows. So the bot is walled off from it (`CLAUDE.md`, the lanes): its own user, no tools,
+  ("ive made the discord open-city"), and gave its bot to the Mac mini ("yes the mini"), asking that
+  nobody could trick the bot into revealing anything private. So the bot is walled off (`CLAUDE.md`, the lanes): its own user, no tools,
   only public text.
 - 2026-12-07 (17:29 by the clock, when Claudia wrote it down), **the team's token cost**: "one of your
   main goals is to find ways to save tokens on development cost. so you do whatever you think is best
@@ -95063,7 +95157,7 @@ No version: nothing in the game changes.
 
 - 2026-12-09, afternoon (just before 15:58 by the clock), **the plan agreed**: "Agree all four. instead of fixed at once, lets say it goes to a review for urgency." So the decision card (what Claudia decides alone), two standing slots a machine, an idea list answered weekly, and the first milestone "Runs well, nothing red" all stand; and a fault he hits while playing goes to Claudia for a review of urgency (within the hour; queued at once only if it spoils play now) instead of being fixed at once (`docs/org/plan.md`, section 6).
 
-- 2026-12-09 (16:13 by the clock), **Steam, later**: asked whether his $100 is better spent putting the game on Steam, free, for the Workshop ("the workshop could be handy for players"); told the fee, what Valve needs, and that milestone 1 should close first: "yeah I would like to have an economic and npc system before we do that, I was just asking". So Steam is an idea, not a plan: it waits for an economy and an NPC system, and the zip on Discord stays how players get the game.
+- 2026-12-09 (16:13 by the clock), **Steam, later**: asked about putting the game on Steam, free, for the Workshop ("the workshop could be handy for players"); told the fee, what Valve needs, and that milestone 1 should close first: "yeah I would like to have an economic and npc system before we do that, I was just asking". So Steam is an idea, not a plan: it waits for an economy and an NPC system, and the zip on Discord stays how players get the game.
 
 - 2026-12-09 (16:23 by the clock), **Ada's seven ideas**: asked for her other creative opinions on improving development, Ada (Fable) gave seven not in the plan: a robot player, nightly postcards, one feature a milestone built as a mod, the most-heard sounds list, a price guess on every item, the failing check written first for faults, and a taking-away week at each milestone's end. walaby: "I love all of that." Placed in `docs/org/milestone.md`.
 
@@ -95082,8 +95176,8 @@ No version: nothing in the game changes.
 - 2026-12-10 15:54 (by the clock), **the 2030 perimeter and Level 7** (log only, nothing built yet): walaby sent a design note, kept whole in `docs/org/ideas.md`. In short, in his words: "Turn the map boundary and Level 7 into a hard, unsurvivable 2030-era stop to a crime spree with zero idle CPU/network cost"; "No idle border guards or standing patrols. Enforcement triggers only when a player enters the perimeter strip (~100 m from map edge)"; "Roads end at closed/automated checkpoint gates"; a clear-out of people and traffic 10 to 15 s before "a tight, capped squad of android containment units (e.g., 4-6 units) teleports in out of direct line-of-sight"; "players cannot win a firefight against them, only run and break sight to delay the inevitable"; "Level 7 does not decay on a short timer; it ends only on player death or bust." (So the border idea of 13:10 the same day, a force standing a gate, gives way to gates that work themselves; it waits behind the stage lock, and on a ladder with a seventh rung: item 252, designed, not built.)
 
 - 2026-12-10 16:03 (by the clock), **the ladder of seven, the border's two kinds, trials by machine** (log only, nothing built or queued): a second design note, kept whole in `docs/org/ideas.md`. In his words: the land border, "getting past the treeline means getting devoured"; sea and air, "Planetary police intercept boats/aircraft (e.g., tractor beam from an air/space ship pulling craft back inside the boundary)"; the ladder, "1: Local PD (nonviolent) 2: Local PD (violent) 3: Local SWAT 4: County 5: Federal / FBI 6: Military 7: Planetary (full containment lockdown)"; the lockdown "Scoped to the wanted player's active area so distant players in other parts of the map keep their normal scene"; and "AI judges run immediate trials without requiring the defendant present, routing busted players straight to prison", the prison's site planned and "deferred/empty for now". (So rung four is county where 2026-12-07 said state police; the federal force will get a name of its own in the lore; the prison's spot is Wyrlstone, already on the map's plan.)
-- (2026-12-10 20:38) **A sprint before the reset, to 98% of the week.** "Unfreeze the builder for a pre-reset sprint so we burn our remaining weekly Claude budget before Saturday night's reset. (Bump `week_pct` in `tools/roles.json` from 90 to 98 - my personal assistant moved to Gemini, so no Claude reserve is needed.) Keep \"One builder, one list\" (Mac slot 1 only, NO `(alongside)` tags)." Nine items in his order, the people's Jobs 1, 2, 3 and 13 and the calendar among them, ahead of the parked reds: his exception to the stage lock. Their causes and joins come staged from outside the repository (`staging/gemini_sprint_pack.md`, `staging/gemini_sprint_pack_2.md`), read from the source mirror and not run; each item makes its check fail first.
-- (2026-12-11 04:35, to the PC's chat) **Flat out to 100% of the week, no reserve.** "Wake the Mac builder and run flat-out to 100% of the weekly limit until Saturday's 22:59 reset. Since my personal assistant is off Claude completely, make sure `reserve` in `tools/roles.json` (and any daily-share pacing hold in `manage.py gate`) is set to 0 so nothing throttles the slot at 90%." And: "I am lifting the sweep-green stage lock for Jobs 1–3 above so we burn to 100% on playable systems instead of doc/map lints." Done by Claude on the PC at his word, small and in the Mac's lane (`tools/roles.json`: `reserve_pct` 10 to 0, `off_until.week_pct` 98 to 100; `NOW.md`: two items queued). He sent nine items with it; seven had landed the night before (the bus door, Iteration 600; the helicopter's 15.2 m/s fall, 598; the idle bake and the lag recorder's cause, 602 and 596; the respawn nearby, 597; `docs/people.md` Jobs 1, 2 and 3, Iterations 603, 605 and 606), so they are not queued again. Queued: item 447 (`CONTRIBUTING.md` slimmed) and item 448 (the adverts' PNG loads, what 596 left).
+- (2026-12-10 20:38) **A sprint before the reset, to 98% of the week.** "Unfreeze the builder for a pre-reset sprint so we burn our remaining weekly Claude budget before Saturday night's reset. (Bump `week_pct` in `tools/roles.json` from 90 to 98 [...].) Keep \"One builder, one list\" (Mac slot 1 only, NO `(alongside)` tags)." Nine items in his order, the people's Jobs 1, 2, 3 and 13 and the calendar among them, ahead of the parked reds: his exception to the stage lock. Their causes and joins come staged from outside the repository (`staging/gemini_sprint_pack.md`, `staging/gemini_sprint_pack_2.md`), read from the source mirror and not run; each item makes its check fail first.
+- (2026-12-11 04:35, to the PC's chat) **Flat out to 100% of the week, no reserve.** "Wake the Mac builder and run flat-out to 100% of the weekly limit until Saturday's 22:59 reset. [...] make sure `reserve` in `tools/roles.json` (and any daily-share pacing hold in `manage.py gate`) is set to 0 so nothing throttles the slot at 90%." And: "I am lifting the sweep-green stage lock for Jobs 1–3 above so we burn to 100% on playable systems instead of doc/map lints." Done by Claude on the PC at his word, small and in the Mac's lane (`tools/roles.json`: `reserve_pct` 10 to 0, `off_until.week_pct` 98 to 100; `NOW.md`: two items queued). He sent nine items with it; seven had landed the night before (the bus door, Iteration 600; the helicopter's 15.2 m/s fall, 598; the idle bake and the lag recorder's cause, 602 and 596; the respawn nearby, 597; `docs/people.md` Jobs 1, 2 and 3, Iterations 603, 605 and 606), so they are not queued again. Queued: item 447 (`CONTRIBUTING.md` slimmed) and item 448 (the adverts' PNG loads, what 596 left).
 - (2026-12-11 04:39, to the PC's chat) **Wave 2, and the stage lock lifted for it.** "Do NOT requeue the 7 landed items. From the leftovers, queue ONLY the bus walker-brush fix (skip mid-air helicopter boarding and skip any windowed hitch measurement—headless only on the Mac, I will test window feel on the PC)." And: "explicitly lift the `CLAUDE.md` stage lock for the Wave 2 playable queue below so the Mac watcher burns the remaining 18% (`82% -> 100%`) straight through after `447` and `448`". Queued by Claude on the PC at his word, items 449 to 457: the bus brushing walkers, the city's districts in `tools/make_region.py`, `docs/people.md` Jobs 4, 5, 6 and 7, section 13's traits and kept thoughts, and item 435's part 1 (the bars that hide). Two of his eleven lines had landed and are not queued: Job 13 (Iteration 607) and the tap-to-pin card (Iteration 608). `CLAUDE.md`, "Testing", says the lift.
 - (2026-12-11 06:33, to the PC's chat) **The Ditch Line's portal at (-215, 55), seen in 0.614.** "Looking out of the Ditch Line tunnel mouth from inside (x -213, z 55, h 1, SW 240), a solid green wall of Ground terrain blocks the entire portal opening; the train passes straight through it, while a player on foot collides with it." And: "Up on the street above (x -215, z 41..61, h 6..7), a jagged staircase hole is punched right through the road and avenue_south_west near the crosswalk, leaving floating torn road triangles, sunken truck wheels, and an exposed grey slab sticking into the street." He asked for the mend as "a prefabricated box-culvert + U-trough portal engineering model": "A portal (`under` <-> `open` transition) must never lie within `outer + BLEND + 4 m` of any way or square street"; "Never punch a `portal` ground hole over the buried `+Z` tunnel box roof or inside any road/street carriageway"; the cutout goes along -Z with a concrete U-trough in it; and a check that rays along every portal's bore hit no ground or road "so a player on foot can walk straight through every portal mouth". Queued at the top of the Mac's list as two items, each one place: item 460 (the check, then the hole and the U-trough in `core/lines.gd`, this portal first) and item 461 (the portal moved clear of the road in `tools/make_region.py`, one section).
 - (2026-12-11 06:46, to the PC's chat) **The lag report of 0.614.** "Fix 190 ms/frame WholeMap (M) freeze, stale `aboard` state on teleport/respawn, and profile/cut the 11-15 ms Downtown physics-script step + 70-474 ms single-step script spikes". The three, in his words: "185-199 ms `process_ms` every single frame (4-8 fps, 8 physics steps/frame) while standing still right before map teleports"; rows at the spawn that "report `aboard the ditch_line train, 144.0 km/h` right after `the player coming back`"; and "10.2-15.1 ms median `step_scripts_ms` vs 4.5 ms in open country, causing 21-25 fps multi-step catch-up spirals", with the aim "Downtown median `step_scripts_ms` comfortably under 6.5 ms so 60 fps holds without multi-step catch-up". Queued for the Mac behind the portal's two as items 462 (the map), 463 (aboard) and 464 (the downtown step: measured first, then the dearest thing).

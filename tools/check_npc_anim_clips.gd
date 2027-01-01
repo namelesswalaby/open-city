@@ -1,7 +1,7 @@
 extends Node3D
 ## Recorded moves on real people (core/moves.gd), on a plain floor without the city (Linear NAM-14).
 ##     godot --headless --path . res://tools/check_npc_anim_clips.tscn
-##     [-- --break=interp | limit | feet | hold | clock | rest | glance]      each a made fault: must print FAIL
+##     [-- --break=interp | limit | feet | hold | clock | rest | glance | gesture]      each a made fault: must print FAIL. --break=each: all of them, one after another
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
 ##     ... -- --time                                  what a person costs to draw, with the moves and without
@@ -10,6 +10,7 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const DIR := "res://mods/base/animations/"
 const TICK := 1.0 / 30.0
+const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture"]
 var wrong: Array[String] = []
 var count := 0
 
@@ -80,8 +81,8 @@ func palm(f: Figure) -> Vector3:
 
 
 ## The right hand as the chest has it: the body's own sway under the move goes by each machine's own count, as it always did.
-func from_chest(f: Figure) -> Vector3:
-	return (f.human.frames[2] as Transform3D).affine_inverse() * hand(f, "_r")
+func from_chest(f: Figure, side := "_r") -> Vector3:
+	return (f.human.frames[2] as Transform3D).affine_inverse() * hand(f, side)
 
 
 func run() -> void:
@@ -104,6 +105,32 @@ func run() -> void:
 	Moves.broke = arg("break")
 	var config: Dictionary = Mods.data("figures").get("base:person", {}).get("moves", {})
 	check(not config.is_empty(), "the person's file says nothing of moves")
+	if Moves.broke == "each":
+		await each(config)
+		return
+	await everything(config)
+	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
+	get_tree().quit(0 if wrong.is_empty() else 1)
+
+
+## Every made fault in turn, each in a run of its own over the same checks. FAIL says that every one was found; one that was not is a PASS by name.
+func each(config: Dictionary) -> void:
+	var missed := []
+	for fault: String in FAULTS:
+		wrong.clear()
+		Moves.kept.clear()
+		Moves.refused.clear()
+		Moves.told = NAN
+		Moves.broke = fault
+		await everything(config)
+		print("NPC_ANIM_CLIPS fault %s: %d wrong" % [fault, wrong.size()])
+		if wrong.is_empty():
+			missed.append(fault)
+	print("NPC_ANIM_CLIPS: %s" % ("FAIL, as it must: each of the %d made faults is found" % FAULTS.size() if missed.is_empty() else "PASS with a made fault in it: %s" % [missed]))
+	get_tree().quit(1 if missed.is_empty() else 0)
+
+
+func everything(config: Dictionary) -> void:
 	files()
 	refusals()
 	walking()
@@ -111,10 +138,9 @@ func run() -> void:
 	poses(config)
 	bouts(config)
 	glances(config)
+	gestures(config)
 	sleeves(config)
 	resting(config)
-	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
-	get_tree().quit(0 if wrong.is_empty() else 1)
 
 
 func files() -> void:
@@ -247,6 +273,75 @@ func bouts(config: Dictionary) -> void:
 	f.get_parent().free()
 
 
+## Talking, somebody now and then shrugs or points the way, and a guest sees the same. With a greeting they wave, once. Waiting, each thing
+## has its turn, and nobody does one that takes a hand with a bag in it.
+func gestures(config: Dictionary) -> void:
+	var row: Dictionary = config.poses.talk
+	var f := person(21, Vector3(0, 0, -18))
+	var twin := person(21, Vector3(3, 0, -18))
+	var moves = f.human.moves
+	moves._full = [false, false]
+	twin.human.moves._full = [false, false]
+	f.pose = "talk"
+	twin.pose = "talk"
+	var turn := float(row.bouts[0]) + float(row.bouts[1])
+	var done := {}
+	var apart := 0.0
+	var part := 0
+	Moves.told = 2000.0
+	for k in 40:                        # the start of every turn at talking in five minutes, and two seconds of those with a gesture
+		Moves.told = (floorf((2000.0 + moves._own * 977.0) / turn) + k) * turn - moves._own * 977.0 + 0.01
+		var which: String = moves.gesture(row, Moves.told)
+		if which == "" or done.has(which):
+			continue
+		moves.drop()
+		twin.human.moves.drop()
+		for i in int(2.0 / TICK):
+			Moves.told += TICK
+			live(f, TICK)
+			if i * TICK > 0.4:           # (the guest sees them a little later)
+				live(twin, TICK)
+		done[which] = moves.name == which and moves.weight == 1.0
+		part += 1 if done[which] else 0
+		apart = maxf(apart, from_chest(f).distance_to(from_chest(twin)))
+	check(part == row.gestures.size(), "talking, they do %d of the %d gestures" % [part, row.gestures.size()])
+	check(apart < 0.02, "a guest sees a gesture elsewhere in it (a hand %.3f m off)" % apart)
+	f.pose = ""
+	twin.pose = ""
+	Moves.told = NAN                    # (nothing but the greeting)
+	for i in 60:
+		live(f, TICK)
+	var wave: String = config.said.greeting.move
+	var high := -9.0
+	var starts := 0
+	var was := false
+	moves.said("greeting")
+	for i in int((moves.find(wave).length + 4.0) / TICK):
+		live(f, TICK)
+		var on: bool = moves.name == wave and moves.weight > 0.5
+		starts += 1 if on and not was else 0
+		was = on
+		if on:
+			high = maxf(high, hand(f, "_r").y)
+	check(starts == 1 and not was, "with a greeting they wave %d times%s" % [starts, ", and never stop" if was else ""])
+	check(high > f.human.pos("chest").y + 0.2, "waving, the wrist comes no higher than %.2f m" % high)
+	moves._full = [false, true]
+	moves.said("greeting")
+	check(moves._asked == "", "somebody with a bag in that hand waves it")
+	var seen := {false: {}, true: {}}
+	for n in range(1, 30):
+		for full in [false, true]:
+			var m := Moves.new()
+			m.setup(config, "res://mods/base", n)
+			m._full = [false, full]
+			for k in 12:
+				seen[full][m.glance_move(500.0 + k * 20.0)] = true
+	check(seen[false].has_all(config.glance.moves.keys()), "waiting, they only ever do %s" % [seen[false].keys()])
+	check(seen[true].keys().all(func(w): return w == "" or not str(config.glance.moves[w]).contains("r")), "with a bag in the right hand they do %s" % [seen[true].keys()])
+	f.get_parent().free()
+	twin.get_parent().free()
+
+
 ## Somebody who waits looks at their watch now and then: at the same time on a guest's machine, once, and then back to what they did.
 func glances(config: Dictionary) -> void:
 	var row: Dictionary = config.glance
@@ -265,8 +360,14 @@ func glances(config: Dictionary) -> void:
 		check(false, "the one picked to look at a watch carries something")
 	# Six seconds before the look.
 	Moves.told = 500.0
-	while moves.glance_at(Moves.told + 6.0) < 0.0 or moves.glance_at(Moves.told + 5.8) >= 0.0:
+	while moves.glance_move(Moves.told + 6.0) != "check_watch" or moves.glance_at(Moves.told + 6.0) < 0.0 or moves.glance_at(Moves.told + 5.8) >= 0.0:
 		Moves.told += 0.1
+		if Moves.told > 1500.0:
+			check(false, "nobody looks at a watch in a thousand seconds: is the move there?")
+			for one in [f, twin, other]:
+				one.get_parent().free()
+			Moves.told = NAN
+			return
 	live(twin, 1.3)                         # (the guest saw them first a while before)
 	var seen := 0
 	var starts := 0
@@ -275,19 +376,19 @@ func glances(config: Dictionary) -> void:
 	var high := -9.0
 	var leap := 0.0
 	var was := hand(f, "_l")
-	for i in int((6.0 + moves._ease() * 2.0 + float(moves.find(row.move).length) + 2.0) / TICK):
+	for i in int((6.0 + moves._ease() * 2.0 + float(moves.find("check_watch").length) + 2.0) / TICK):
 		Moves.told += TICK
 		for one in [f, twin, other]:
 			live(one, TICK)
 		if i == 120:
 			check(moves.name == "fold_arms" and moves.weight == 1.0, "before the look at the watch they do not fold their arms")
-		var on: bool = moves.name == row.move and moves.weight > 0.5
+		var on: bool = moves.name == "check_watch" and moves.weight > 0.5
 		starts += 1 if on and seen == 0 else 0
 		if on:
 			seen += 1
 			high = maxf(high, hand(f, "_l").y)
-			apart = maxf(apart, from_chest(f).distance_to(from_chest(twin)))
-		others += 1 if other.human.moves.name == row.move else 0
+			apart = maxf(apart, maxf(from_chest(f).distance_to(from_chest(twin)), from_chest(f, "_l").distance_to(from_chest(twin, "_l"))))      # (the left wrist is the one that moves)
+		others += 1 if row.moves.has(other.human.moves.name) else 0
 		leap = maxf(leap, hand(f, "_l").distance_to(was))
 		was = hand(f, "_l")
 	var long := seen * TICK
@@ -356,7 +457,7 @@ func poses(config: Dictionary) -> void:
 		live(twin, 0.5)
 		twin.human.clock += 1.3                                # (which first saw them at another time)
 		Moves.told = 400.0 + n
-		while row.has("bouts") and not (moves.speaks(row.bouts, Moves.told) and moves.speaks(row.bouts, Moves.told + 1.1)):
+		while row.has("bouts") and not (moves.speaks(row.bouts, Moves.told) and moves.speaks(row.bouts, Moves.told + 1.1) and moves.gesture(row, Moves.told) == ""):
 			Moves.told += 0.1                                  # (their turn to speak)
 		var rest := hand(f, "_r")
 		var rest_l := hand(f, "_l")
