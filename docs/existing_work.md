@@ -65,6 +65,7 @@ Write a thing where its reader can open it. Point to it by its number or path; d
 | What | Where | State |
 |---|---|---|
 | How people behave, objects, money | `docs/people.md`, `objects.md`, `economy.md` | Designs: see the top of each |
+| The baker's bread run | `docs/bakers_counter_brief.md`, `mods/base/scripts/bakers.gd`, `tools/bakers_run.gd` | In the game on base:region |
 | Building codes by era; people in the rain | `docs/building_codes.md`, `people_rain.md` | Draft |
 | How to paint cars, and the order for the rest | branch `study/mechanics`: `docs/lessons/cars_*.md` | Draft: the sedan needs walaby's yes |
 | Fights, police, crowds and breakable things, measured | branch `study/mechanics`: `docs/lessons/mechanics_measured.md` | Research |

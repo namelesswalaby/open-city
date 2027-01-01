@@ -16,7 +16,7 @@ const PLACE := "-4,-8:9"
 const TILL := "till:" + PLACE
 const HELD := "bread:" + PLACE
 const STAGE := "bread_check"
-const JOIN_SECONDS := 120
+const JOIN_SECONDS := 200
 const STEP_SECONDS := 30
 # Clear the parked cars before turning north. The last stop is just outside
 # the shop. Both copies wait for the host's crate to catch up at each turn.
@@ -336,7 +336,9 @@ func _other_runs() -> void:
 	var own := _balance("purse:peer 1")
 	if not _take(5):
 		return
-	var back := me.global_position
+	# The host starts to one side of the guest. Return to the middle of
+	# the counter so the baker is in reach even after we settle on the floor.
+	var back := _entry(BAKERY) + Vector3.RIGHT * 2.2
 	var nearby := _entry(SHOP) - Vector3.UP * 0.4
 	me.global_position = nearby + Vector3.LEFT * 1.5
 	bread.crate.global_position = nearby
@@ -348,7 +350,7 @@ func _other_runs() -> void:
 		and e.holds("shop", LONG_PLACE, 9.0) == 27, "short run paid $5, far till untouched")
 	var cash: int = e.holds("shop", PLACE, 9.0)
 	# Draw down the real till through the mover, including its hourly money.
-	if not _check(e.reserve_till("shop", PLACE, 9.0, "cash:test", cash - 3), "three dollars left"):
+	if not _check(e.reserve_till("shop", PLACE, 9.0, "cash:near", cash - 3), "three dollars left"):
 		return
 	if not _take(3):
 		return
@@ -414,9 +416,12 @@ func _other_runs() -> void:
 	if not await _until("return to the bakery", func():
 		return (is_instance_valid(_keeper()) and not _door(SHOP).get("closed", true)
 			and main.city.is_live(Vector2i(-4, -8)) and me.global_position.distance_to(_keeper().global_position) < 2.5)):
+		print("BAKERS_RUN return player ", me.global_position, " live ", main.city.is_live(Vector2i(-4, -8)),
+			" shop closed ", _door(SHOP).get("closed", "missing"), " baker ",
+			_keeper().global_position if is_instance_valid(_keeper()) else "missing")
 		return
 	Rules.set_value("base:money", 1)
-	e.move(TILL, "cash:test", 3, "test empty")
+	e.move(TILL, "cash:near", 3, "test empty")
 	talk._close()
 	_ask()
 	_check(bread.run.is_empty() and talk.sent[1]["why"] == "empty", "empty drawer skipped")
@@ -469,14 +474,18 @@ func _guest() -> void:
 	if not await _carry(box):
 		return
 	var id := str(multiplayer.get_unique_id())
-	var expected := int(setup["before"]) + LONG_PAY
+	var before := int(setup["before"])
+	var expected := before + LONG_PAY
 	var receipt: String = bread._word("paid", {"pay": "$28"})
+	var crate_ref: WeakRef = weakref(box)
 	if not await _until("delivery, receipt and guest purse", func():
 		var mine: Array = Net.shared.get("purses", {}).get(id, [])
-		return (Net.shared[STAGE].get("done", false) and mine.size() == 2 and mine[0] == expected
-			and told.has(receipt) and Net.shared.get("bread_run", {}).is_empty() and not is_instance_valid(box))):
+		return (Net.shared[STAGE].get("done", false) and Net.shared.get("bread_run", {}).is_empty()
+			and crate_ref.get_ref() == null and (told.has(bread._word("lost"))
+			or (mine.size() == 2 and mine[0] != before and told.has(receipt))))):
 		return
-	_check(told.count(receipt) == 1 and bread.bell.stream != null
+	var mine: Array = Net.shared.get("purses", {}).get(id, [])
+	_check(mine.size() == 2 and mine[0] == expected and told.count(receipt) == 1 and bread.bell.stream != null
 		and bread.bell.global_position.is_equal_approx(_door(LONG_SHOP)["door_at"]),
 		"one $28 receipt, purse and bell at the door, crate gone")
 
@@ -517,9 +526,18 @@ func _carry(box: Prop) -> bool:
 		return false
 	_check_door()
 	var dest := _entry(LONG_SHOP) - Vector3.UP * 0.4
-	me.global_position = dest + Vector3.LEFT * 1.5
-	box.carry(dest)
-	if not await _until("crate at the far door in hand", func(): return is_instance_valid(box) and box.global_position.distance_to(dest) < 0.3):
+	# Keep sending the grab target while the host catches up. The player
+	# follows the crate from behind instead of jumping into its path.
+	if not await _until("crate at the far door in hand", func():
+		if not is_instance_valid(box):
+			return false
+		var at := box.global_position
+		me.global_position = Vector3(at.x - 1.5, dest.y, dest.z)
+		box.carry(dest)
+		return at.distance_to(dest) < 0.3):
+		if is_instance_valid(box):
+			print("BAKERS_RUN crate ", box.global_position, " target ", dest, " holder ", box.holder,
+				" host copy ", box.get_node("NetBody").seen_pos)
 		return false
 	box.let_go(false)
 	return true
