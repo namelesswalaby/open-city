@@ -92670,6 +92670,30 @@ Both corners still get checked for changes to the ground.
 
 **Backlog.** The people on the west bridge (NAM-9), then the bus shelter at Oxgate Motors (NAM-46).
 
+## Windows 826 (2026-12-31 21:08): people on the west bridge stay on its deck
+
+*Written by Claude, in a cloud session. The fix was made on the Mac (NAM-9).*
+
+**Version.** 0.1.1086.
+
+**What a player now has.** People who walk over the west bridge stay on it. Before, now and then somebody dropped from its edge into the river.
+
+**What changed.**
+- `core/city.gd`: on a deck the footway lies midway between the lamp posts and the parapet, and each walker's own line beside it is narrower.
+- `mods/base/scripts/ambient.gd`: nobody is put down on a deck that is not solid yet, and companions are put on the deck, in file, not on the land under it.
+- `tools/bridge_walk.gd`: it counts everybody who falls, and a guest asks the same. Stricter.
+
+**Verified.**
+- The bridge walked both ways, with a guest: BRIDGEWALK: PASS (run ec9d046241, with --fixed-fps 60)
+- The same walk on the game before this change: BRIDGEWALK guest: FAIL (run fdc2d6aafd, with --fixed-fps 60, core/city.gd and ambient.gd as on main before this entry)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f42f0c2559)
+
+**Not verified.** On Windows: the same walk with a guest, and pictures by day and at 23:00.
+
+**Falls short.** A walker on a deck that unloads, with a short View distance and a fast player, can still drop.
+
+**Backlog.** The bus shelter at Oxgate Motors (NAM-46).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
