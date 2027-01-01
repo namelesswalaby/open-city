@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_shops_garage.glb" id="west_ox_shops_garage"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_street_pole_a.glb" id="west_ox_street_pole_a"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_street_sodium.glb" id="west_ox_street_sodium"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_strip_boarded.glb" id="west_ox_strip_boarded"]
+
+[node name="MainStreet" type="Node3D"]
+script = ExtResource("block")
+title = "West Ox Main Street"
+ground_color = Color(0.38, 0.4, 0.26, 1)
+
+[node name="Piece0" parent="." instance=ExtResource("west_ox_strip_boarded")]
+position = Vector3(-17, 0, 12.91)
+
+[node name="Piece1" parent="." instance=ExtResource("west_ox_street_pole_a")]
+position = Vector3(-12.87, 0, 35)
+
+[node name="Piece2" parent="." instance=ExtResource("west_ox_shops_garage")]
+position = Vector3(17, 0, 16.79)
+metadata/walk_in = true
+
+[node name="Piece3" parent="." instance=ExtResource("west_ox_street_sodium")]
+position = Vector3(25.665, 0, 35)

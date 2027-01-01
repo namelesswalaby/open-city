@@ -190,6 +190,65 @@ SLOUGHS = [
 OUR = "west_ox_"
 
 
+LAYOUT = "A"  # Set to B for the close shops, then run this tool with --main-street.
+MAIN_BLOCK = (-9000, 7950)
+
+
+def main_lots(plan):
+    lots = copy.deepcopy(plan["lots"])
+    x, z = MAIN_BLOCK
+    row = [lot for lot in lots if lot["zone"] == "Main Street" and abs(lot["parts"][0]["x"] - x) < 50]
+    if LAYOUT == "B":
+        boarded, garage, diner = [lot["parts"][0] for lot in row]
+        market = dict(kind="Low Bank Market", model="west_ox_strip_market", facing="N")
+        width, depth = plan["models"][market["model"]]["size"]
+        market["footprint"] = [width, depth + 2]
+        extra = dict(zone="Main Street", road=OUR + "main", parts=[market])
+        row.append(extra)
+        lots.append(extra)
+        # The footprint already includes a meter of clearance on each end.
+        for part, east in [(boarded, -11), (garage, 4), (diner, -8), (market, 6)]:
+            side = -1 if part["facing"] == "S" else 1
+            part.update(x=x + east, z=z + side * (12.1 + part["footprint"][1] / 2))
+        for lot, east in zip(row, (-30, 15, -27)):
+            lot["parts"][1]["x"] = x + east
+    return lots, row
+
+
+def main_scenes():
+    root = os.path.join(HERE, "..")
+    with open(os.path.join(root, "docs/towns/west_ox/lots.json")) as f:
+        plan = json.load(f)
+    _, row = main_lots(plan)
+    for side, facing in [(-1, "S"), (1, "N")]:
+        parts = [p for lot in row for p in lot["parts"] if p["facing"] == facing]
+        lines = ['[gd_scene format=3]', '',
+                 '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]']
+        for model in sorted({p["model"] for p in parts}):
+            lines.append(f'[ext_resource type="PackedScene" path="res://mods/base/models/{model}.glb" id="{model}"]')
+        if side == 1 and LAYOUT == "B":
+            lines.append('[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]')
+        lines += ['', '[node name="MainStreet" type="Node3D"]', 'script = ExtResource("block")',
+                  'title = "West Ox Main Street"', 'ground_color = Color(0.38, 0.4, 0.26, 1)']
+        for i, p in enumerate(parts):
+            model = p["model"]
+            # Lots mark the bounds center, which can be well away from a pole's foot.
+            cx, cz = plan["models"][model]["center"]
+            dx = p["x"] - MAIN_BLOCK[0] + side * cx
+            dz = p["z"] - MAIN_BLOCK[1] - side * 50 + side * cz
+            lines += ['', f'[node name="Piece{i}" parent="." instance=ExtResource("{model}")]',
+                      f'position = Vector3({dx:g}, 0, {dz:g})']
+            if side == 1:
+                lines.append('rotation = Vector3(0, 3.14159265, 0)')
+            if p["kind"] in ("Diner", "Auto repair garage", "Low Bank Market"):
+                lines.append('metadata/walk_in = true')
+        if side == 1 and LAYOUT == "B":
+            lines += ['', '[node name="DirtLot" type="Node3D" parent="."]', 'script = ExtResource("paint")',
+                      'position = Vector3(28, 0, -27)', 'size = Vector2(16, 24)', 'color = Color(0.53, 0.43, 0.31, 1)']
+        with open(os.path.join(root, "mods/base/blocks", f"west_ox_main_{facing.lower()}.tscn"), "w") as f:
+            f.write("\n".join(lines) + "\n")
+
+
 def ways():
     road = {"kind": "country", "lanes": 2, "speed": 14, "rank": 1}
     drawn = NORTH_ROAD[:-1] + RIM_ROAD[:1] + sorted(RIM_ROAD[1:-1] + [LEVEE[0], LEVEE[-1]], key=lambda p: p[1]) + SOUTH_ROAD
@@ -289,6 +348,8 @@ def apply(m):
         new[2]["run"][0][0] += 30.0
     m["ways"] += new
     m["roads"] = m["roads"] + copy.deepcopy(STREETS)
+    for side, row in [("s", 79), ("n", 80)]:
+        m["cells"].append({"at": [-90, row], "block": "base:west_ox_main_" + side})
     return m
 
 
@@ -377,6 +438,10 @@ def audit(m):
 
 
 if __name__ == "__main__":
+    if "--main-street" in sys.argv:
+        main_scenes()
+        print("West Ox Main Street layout", LAYOUT)
+        sys.exit(0)
     if BREAK and BREAK not in FAULTS:
         sys.exit("WEST_OX: no such fault: %s (%s)" % (BREAK, ", ".join(FAULTS)))
     with open(MAP, encoding="utf-8") as f:

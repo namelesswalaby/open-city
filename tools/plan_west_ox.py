@@ -13,15 +13,18 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 import make_west_ox as ground
 
-try:
-    from PIL import Image, ImageDraw, ImageFont
-except ModuleNotFoundError:
-    # On the planning Mac HOME is a scratch directory, hiding user site packages.
-    import os
-    import pwd
-    home = Path(pwd.getpwuid(os.getuid()).pw_dir)
-    sys.path.append(str(home / "Library/Python" / f"{sys.version_info.major}.{sys.version_info.minor}" / "lib/python/site-packages"))
-    from PIL import Image, ImageDraw, ImageFont
+def drawing_tools():
+    global Image, ImageDraw, ImageFont
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ModuleNotFoundError:
+        # On the planning Mac HOME is a scratch directory, hiding user site packages.
+        import os
+        import pwd
+        home = Path(pwd.getpwuid(os.getuid()).pw_dir)
+        sys.path.append(str(home / "Library/Python" / f"{sys.version_info.major}.{sys.version_info.minor}" / "lib/python/site-packages"))
+        from PIL import Image, ImageDraw, ImageFont
+
 
 OUT = Path(__file__).resolve().parents[1] / "docs/towns/west_ox"
 DIR = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
@@ -474,7 +477,8 @@ def main():
         plan = json.loads((OUT / "lots.json").read_text())
         MODELS.update(plan["models"])
     if args.check:
-        lots, wall = plan["lots"], plan["perimeter"]
+        lots, _ = ground.main_lots(plan)
+        wall = plan["perimeter"]
     else:
         lots = [*town(), *country(), *military()]
         wall = list(perimeter())
@@ -577,6 +581,7 @@ def panel(lots, wall, bounds, scale):
 
 
 def write(lots, wall):
+    drawing_tools()
     all_parts = wall + [p for site in lots for p in site["parts"]]
     missing = sorted({p["kind"] for p in all_parts if p["model"] is None})
     counts = Counter(site["zone"] for site in lots)

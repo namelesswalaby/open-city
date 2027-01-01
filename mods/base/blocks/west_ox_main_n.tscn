@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_shops_diner.glb" id="west_ox_shops_diner"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_street_pole_a.glb" id="west_ox_street_pole_a"]
+
+[node name="MainStreet" type="Node3D"]
+script = ExtResource("block")
+title = "West Ox Main Street"
+ground_color = Color(0.38, 0.4, 0.26, 1)
+
+[node name="Piece0" parent="." instance=ExtResource("west_ox_shops_diner")]
+position = Vector3(-8, 0, -12.255)
+rotation = Vector3(0, 3.14159265, 0)
+metadata/walk_in = true
+
+[node name="Piece1" parent="." instance=ExtResource("west_ox_street_pole_a")]
+position = Vector3(7.87, 0, -35)
+rotation = Vector3(0, 3.14159265, 0)
