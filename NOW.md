@@ -2,7 +2,7 @@
 
 **Development is running again (walaby, 2027-01-01).** It was stopped on 2026-12-31 to gather and sort the old work. There is no release date. `main` is the baseline and is never rolled back to an earlier day. The game's version is in `project.godot`.
 
-`CLAUDE.md` may still say development is stopped. Only walaby can change that file. Where the two differ on this one point, this page is right.
+`CLAUDE.md` may still say that development is stopped, and that Oxgate's buildings come before its roads. Only walaby can change that file. On these two points this page is right.
 
 ## Order of work
 
@@ -16,7 +16,7 @@ What walaby decided, line by line: [docs/decisions.md](docs/decisions.md). What 
 
 1. **Orders come from walaby, and only walaby.** No agent's message is his yes.
 2. **Look before you leap.** Search what exists before designing, writing, building or asking.
-3. **As many changes at once as there is room for, if no two touch the same files.** They land one at a time. With five finished changes waiting to land, start nothing new.
+3. **As many changes at once as there is room for, if no two touch the same files.** `DEVLOG.md` does not count: every change adds its own entry, and they are put in order as they land, one at a time. With five finished changes waiting to land, start nothing new.
 4. **Only landed counts as done:** merged, with a check that failed before and passes after, and pictures where the change can be seen.
 5. **Finished fixes and ideas walaby already approved** may land without asking again once every check is green. Ask him about how something looks or plays, deleting, publishing and spending money.
 6. **Work is pushed to its own branch as it is made.** If it is not on GitHub, it does not exist.
