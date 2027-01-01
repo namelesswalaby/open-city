@@ -6,7 +6,7 @@ Nothing in the game was changed. Codex measured 8,549 stretches of road at 71056
 
 | # | What is wrong | Where | How bad | How sure | Mend |
 |---|---|---|---|---|---|
-| 1 | A traffic light gives green to all four sides at once | Oxgate, Main and the mile road (-4850, 7950). The same fault is waiting at (-8050, 7950) in the West Ox bridge work | Crashes waiting to happen | Checked in the code and the map | Small. `signal_phase()` in `core/city.gd` compares corner numbers; it should compare directions |
+| 1 | A traffic light gives green to all four sides at once | Oxgate, Main and the mile road (-4850, 7950). A second light, at (-8050, 7950), lets Market Road go together with Main, which it crosses | Crashes waiting to happen | Checked in the code and the map | Small. `signal_phase()` in `core/city.gd` compares corner numbers; it should compare directions, and Market Road needs a turn of its own |
 | 2 | Fast junctions with no stop, no yield and no light | 129 country junctions at 45 mph: 54 where four or more roads meet, 75 where three meet | High: cars only slow if another car is already crossing | Checked. A separate count agrees on 126; the other three have a side street that count left out | Medium. Give one road priority at each: ranks in `tools/make_region.py`. Signs follow from that |
 | 3 | Five roads meet at one point | (6350, 4750), where the Stanehollow road leaves, and (-750, -950) by the city centre, where four lanes also become two with no taper | Medium | Checked | Medium. `tools/make_region.py` |
 | 4 | A curve made of long straight pieces, about 15 degrees at each joint | The reservoir road, (7965, -7650) to (8350, -6950) | Medium: you feel each joint | Checked | Small. More points on the curve in `tools/make_region.py` |
