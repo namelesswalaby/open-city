@@ -324,6 +324,8 @@ static func turned(block: Dictionary, turns: int) -> Dictionary:
 			_turn_pos(slab)
 			var size: Array = slab.get("size", [1, 0, 1])
 			slab["size"] = [size[2], size[1], size[0]]
+		for d in out.get("driveways", []):
+			_turn_pos(d)
 		var lamps: Array = out.get("lamps", [])
 		for i in lamps.size():
 			lamps[i] = [-lamps[i][1], lamps[i][0]] + ([float(lamps[i][2]) - 90.0] if lamps[i].size() > 2 else [])

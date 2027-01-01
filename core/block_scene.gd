@@ -180,6 +180,8 @@ static func _gather(top: Node3D, parent: Node, at: Transform3D, block: Dictionar
 		var here: Transform3D = at * (child as Node3D).transform
 		if child.has_method("block_item"):
 			var item: Dictionary = child.block_item(here)
+			if not block.has(item["list"]):
+				block[item["list"]] = []           # (a list most blocks have none of: "driveways")
 			block[item["list"]].append(item["data"])
 		elif child is Path3D:
 			var points: Array = []

@@ -50,6 +50,10 @@ VANS = [(37.5, 0, -35.0), (37.5, 0, -24.0)]
 BAY = 2.8
 LINE = 0.12                                             # a painted line's width
 ROWS = [(6.0, BACK), (20.0, BACK), (25.4, ID)]          # bay rows' middles; the cars' facing (BACK: nose to the store)
+# The ways in for cars, 8 m wide as the strip's are drawn (tools/make_oxgate_crossroads.py, DRIVEWAY): one on the street in front, into the
+# aisle before the last row, and one on each side street, into the aisle between the first two rows. None by the walk to the door.
+DRIVEWAY = 8.0
+DRIVEWAYS = [("South", 12.0, 43.0), ("West", -43.0, 13.0), ("East", 43.0, 13.0)]
 WALK = (-3.0, 3.0)                                      # the walk from the street to the door, left clear
 MART_LAMPS = [(-40.5, 6), (-40.5, 22), (40.5, 6), (40.5, 22), (-18, 33), (18, 33)]
 MART_CARS = [  # (row index, bay number counted from the west, kind, colour)
@@ -93,11 +97,11 @@ TOWER_LIGHTS = [
 ]
 
 
-def head(w, models):
+def head(w, models, more=()):
     w('[gd_scene format=3]\n')
     for rid, path in (("block", "res://core/blocks/block.gd"), ("spawn", "res://core/blocks/spawn.gd"),
                       ("lamp", "res://core/blocks/lamp.gd"), ("paint", "res://core/blocks/paint.gd"),
-                      ("glow", "res://core/blocks/glow.gd")):
+                      ("glow", "res://core/blocks/glow.gd")) + more:
         w('[ext_resource type="Script" path="%s" id="%s"]' % (path, rid))
     for rid in models:
         w('[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (rid, rid))
@@ -159,6 +163,26 @@ def car(w, name, xf, at, kind, colour):
     w('color = Color(%s, 1)\n' % colour)
 
 
+def driveways(w, ways):
+    """Each way in, with a yellow line down its middle inside the lot and a white line across the side that drives out (on the right)."""
+    w('[node name="Driveways" type="Node3D" parent="."]\n')
+    for name, x, z in ways:
+        w('[node name="%s" type="Node3D" parent="Driveways"]' % name)
+        w('transform = ' + ID % (x, 0, z))
+        w('script = ExtResource("driveway")')
+        w('width = %s\n' % DRIVEWAY)
+        side = abs(x) > abs(z)
+        out = 1 if (x if side else z) > 0 else -1
+        right = out if side else -out                       # facing the street, the right hand is this way along the kerb
+        for what, off, along, size, colour in (("Middle", 36.9, 0.0, (4.0, 0.14), "0.79, 0.69, 0.22"), ("Stop", 38.7, right * DRIVEWAY / 4, (0.4, DRIVEWAY / 2 - 0.5), "0.85, 0.85, 0.82")):
+            at = (out * off, 0, z + along) if side else (x + along, 0, out * off)
+            w('[node name="%s%s" type="Node3D" parent="Driveways"]' % (name, what))
+            w('transform = ' + ID % tuple(round(v, 2) for v in at))
+            w('script = ExtResource("paint")')
+            w('size = Vector2(%s, %s)' % (size if side else size[::-1]))
+            w('color = Color(%s, 1)\n' % colour)
+
+
 def bay_lines():
     xs = []
     x = -38.0
@@ -182,7 +206,7 @@ def save(name, s):
 def mega_mart():
     s = []
     w = s.append
-    head(w, ("mega_mart_store", "mega_mart_sign", "mega_mart_billboard", "megacorp_van"))
+    head(w, ("mega_mart_store", "mega_mart_sign", "mega_mart_billboard", "megacorp_van"), (("driveway", "res://core/blocks/driveway.gd"),))
     w('[node name="mega_mart" type="Node3D"]')
     w('script = ExtResource("block")')
     w('title = "Mega Mart"')
@@ -221,6 +245,7 @@ def mega_mart():
                 w('size = Vector2(%s, 5.4)' % round(wide, 2) + ('' if striped else '\n'))
                 if striped:
                     w('stripes = %s\nstripe_width = %s\n' % (BAY, LINE))
+    driveways(w, DRIVEWAYS)
     w('[node name="Vehicles" type="Node3D" parent="."]\n')
     for i, (row, bay, kind, colour) in enumerate(MART_CARS):
         z, turn = ROWS[row]
