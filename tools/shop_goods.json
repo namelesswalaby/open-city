@@ -1,0 +1,297 @@
+{
+  "about": "Sign kinds and permitted stock. Model keys are kit names without kit_shopfront_, depth, handedness or paint suffix except where the display differs. These are displays, not purchases. A generic or unlisted display is a fallback. Fixed rows describe named displays in dedicated models. An empty sign means a blank board. See the model makers and art/oxgate_pylons.py for separate signs.",
+  "kinds": {
+    "guitar shop": ["guitar trial"],
+    "rehearsal rooms": ["practice session"],
+    "hardware": ["hardware", "tools", "housewares"],
+    "food": [
+      "food",
+      "groceries",
+      "cafe",
+      "drink"
+    ],
+    "clothing": ["clothes", "shoes", "cloth"],
+    "music": ["records", "instruments", "sheet music"],
+    "furniture": ["furniture"],
+    "books": ["books", "stationery"],
+    "pharmacy": ["medicine"],
+    "gifts": ["gifts", "cloth"],
+    "housewares": ["housewares", "hardware"],
+    "service": ["service"],
+    "vacant": ["none"],
+    "bank": ["bank"],
+    "unmarked": [],
+    "grocer": ["groceries"],
+    "video": ["video"],
+    "bait": ["bait"],
+    "pawn": ["secondhand"],
+    "auto": ["parts"],
+    "medical": ["medical"],
+    "general store": ["groceries", "housewares", "food"]
+  },
+  "signs": {
+    "Strickland Guitars": "guitar shop",
+    "Rehearsal Rooms": "rehearsal rooms",
+    "Dented Box": "hardware",
+    "The Beepis Shop": "food",
+    "The Hung Jury": "food",
+    "The Red Signal": "food",
+    "The Crossing Tap": "food",
+    "The Last Call": "food",
+    "The Layover": "food",
+    "The Caboose": "food",
+    "To let": "vacant",
+    "For Rent": "vacant",
+    "The Vault": "bank",
+    "The Oxgate": "service",
+    "The Flatiron Tap": "food",
+    "Karaoke Rooms": "service",
+    "The Lucky Carp": "food",
+    "Heel and Sole": "service",
+    "Rewind Video": "video",
+    "Spin Cycle": "service",
+    "Steve's Food n Stuff": "grocer",
+    "Hollis Drug": "pharmacy",
+    "Bell Pharmacy": "pharmacy",
+    "Prairie Medical": "medical",
+    "Shoe Barn": "clothing",
+    "Oxgate Furniture": "furniture",
+    "Tri-County Tire": "auto",
+    "Tire Shop": "auto",
+    "Muffler Shop": "auto",
+    "Bait": "bait",
+    "Co-op": "grocer",
+    "Grocery": "grocer",
+    "Pawnshop": "pawn",
+    "Omni Mart": "general store",
+    "Mega Mart": "general store",
+    "Walaby's Store": "general store"
+  },
+  "words": {
+    "hardware": [
+      "hardware",
+      "ironmonger",
+      "keys & locks",
+      "tools",
+      "paint & wallpaper",
+      "mops & buckets",
+      "bolt cutters",
+      "welding supply"
+    ],
+    "food": [
+      "bakery",
+      "baker",
+      "butcher",
+      "grocer",
+      "fishmonger",
+      "food",
+      "tacos",
+      "pizza",
+      "cafe",
+      "lunch",
+      "buffet",
+      "grill",
+      "diner",
+      "tavern",
+      "coffee",
+      "noodle",
+      "hot dogs",
+      "ice cream",
+      "doughnuts",
+      "donut",
+      "tea",
+      "pretzels",
+      "soup",
+      "fish fry",
+      "tamales",
+      "tortillas",
+      "candy",
+      "bread",
+      "eggs",
+      "cakes",
+      "ramen",
+      "chili",
+      "falafel",
+      "burrito",
+      "sub shop",
+      "smoothies",
+      "smokehouse",
+      "sausage",
+      "fries",
+      "popcorn",
+      "snow cones",
+      "late slice",
+      "honey",
+      "supper"
+    ],
+    "clothing": [
+      "draper",
+      "cobbler",
+      "tailor",
+      "uniform",
+      "shoes",
+      "boots",
+      "suits",
+      "coats",
+      "clothes",
+      "jackets",
+      "shirt",
+      "bridal",
+      "costume",
+      "gowns",
+      "overalls",
+      "shoelaces",
+      "sunday best",
+      "work gloves"
+    ],
+    "music": [
+      "records",
+      "piano",
+      "organs",
+      "drums",
+      "sheet music"
+    ],
+    "furniture": [
+      "furniture",
+      "chairs",
+      "beds",
+      "mattress",
+      "futons",
+      "cabinets"
+    ],
+    "books": [
+      "books",
+      "newsagent",
+      "paperbacks",
+      "encyclopedias",
+      "envelopes",
+      "bookmarks",
+      "textbooks"
+    ],
+    "pharmacy": ["pharmacy", "chemist", "drugs"],
+    "gifts": [
+      "florist",
+      "flowers",
+      "candles",
+      "party supply",
+      "poster shop"
+    ],
+    "housewares": [
+      "appliance",
+      "refrigerators",
+      "vacuums",
+      "canning jars",
+      "ceiling fans",
+      "lunch pails"
+    ],
+    "bank": [
+      "savings",
+      "credit union",
+      "bank",
+      "national"
+    ]
+  },
+  "models": {
+    "wide_b_painted": ["hardware", "paint, brooms, spades and key cutting"],
+    "wide_b_painted_glass": ["housewares", "paint tins, radio, pots and drawers"],
+    "wide_b_20": ["housewares", "paint tins, radio, pots and drawers"],
+    "wide_b_25": ["food", "fruit, bottles, bread and food boxes"],
+    "wide": ["gifts", "parcels, pictures, vases and folded cloth"],
+    "wide_c": ["housewares", "paint tins, radio, pots and drawers"],
+    "wide_d": ["food", "fruit, bottles, bread and food boxes"],
+    "wide_e": ["gifts", "parcels, pictures, vases and folded cloth"],
+    "narrow": ["gifts", "parcels, pictures, vases and folded cloth"],
+    "narrow_b": ["food", "fruit, bottles, bread and food boxes"],
+    "narrow_c": ["gifts", "parcels, pictures, vases and folded cloth"],
+    "narrow_d": ["housewares", "paint tins, radio, pots and drawers"],
+    "narrow_e": ["housewares", "paint tins, radio, pots and drawers"],
+    "narrow_f": ["food", "fruit, bottles, bread and food boxes"],
+    "corner": ["gifts", "parcels, pictures, vases and folded cloth"],
+    "corner_w": ["gifts", "parcels, pictures, vases and folded cloth"],
+    "corner_b": ["bank", "banking hall"],
+    "corner_b_w": ["housewares", "paint tins, radio, pots and drawers"]
+  },
+  "fixed": {
+    "oxgate_post_street_shops": [
+      ["Spin Cycle", "service", "laundry"],
+      ["The Lucky Carp", "food", "noodles, rice and soup"],
+      ["Heel and Sole", "service", "shoe repairs"],
+      ["Rewind Video", "video", "videos"]
+    ],
+    "oxgate_bottom_road_stores": [
+      ["Grocery", "groceries", "groceries"],
+      ["Bait", "bait", "bait, fishing rods and ice"]
+    ],
+    "oxgate_college_shops": [
+      [
+        "",
+        "books",
+        "books"
+      ],
+      [
+        "",
+        "service",
+        "copying"
+      ],
+      [
+        "",
+        "food",
+        "pizza"
+      ]
+    ],
+    "steves_store": [
+      ["Steve's Food n Stuff", "groceries", "eggs, milk, tins and soap"]
+    ],
+    "stone_coop": [
+      ["Co-op", "groceries", "groceries"]
+    ],
+    "kit_grocery": [
+      ["Grocery", "groceries", "groceries"]
+    ],
+    "oxgate_mile_road_grocery": [
+      ["Grocery", "groceries", "groceries"]
+    ],
+    "oxgate_second_corner_grocer": [
+      ["Grocery", "groceries", "groceries"]
+    ],
+    "oxgate_coop_store": [
+      ["Co-op", "groceries", "groceries"]
+    ],
+    "kit_drugstore": [
+      ["Hollis Drug", "medicine", "pharmacy shelves"]
+    ],
+    "kit_roadside_pharmacy": [
+      ["Bell Pharmacy", "medicine", "pharmacy shelves"]
+    ],
+    "kit_medical_supply": [
+      ["Prairie Medical", "medical", "medical supplies"]
+    ],
+    "kit_furniture_store": [
+      ["Oxgate Furniture", "furniture", "furniture"]
+    ],
+    "kit_shoe_outlet": [
+      ["Shoe Barn", "shoes", "shoes"]
+    ],
+    "kit_tire_centre": [
+      ["Tri-County Tire", "parts", "tires"]
+    ],
+    "kit_tire_shop": [
+      ["Tire Shop", "parts", "tires"]
+    ],
+    "kit_muffler_shop": [
+      ["Muffler Shop", "parts", "exhausts"]
+    ],
+    "oxgate_pawn_loans": [
+      ["Pawnshop", "secondhand", "secondhand goods"]
+    ],
+    "omni_mart_shop": [
+      ["Omni Mart", "food", "convenience goods"]
+    ],
+    "mega_mart_store": [
+      ["Mega Mart", "groceries", "groceries and sundries"]
+    ],
+    "walabys_store": [
+      ["Walaby's Store", "groceries", "store goods"]
+    ]
+  }
+}
