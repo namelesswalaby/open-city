@@ -56,7 +56,7 @@ def box_faces(box):
     for i in range(8):
         local = [size[k] * (.5 if i & (1 << k) else -.5) for k in range(3)]
         corners.append(tuple(t[9+r] + sum(t[3*k+r]*local[k] for k in range(3)) for r in range(3)))
-    for a,b,c,d in ((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)):
+    for a, b, c, d in ((0,1,3,2), (4,6,7,5), (0,4,5,1), (2,3,7,6), (0,2,6,4), (1,5,7,3)):
         yield tuple(corners[i] for i in (a,b,c))
         yield tuple(corners[i] for i in (a,c,d))
 
@@ -64,6 +64,7 @@ def box_faces(box):
 def triangles(name):
     doc, data = read_glb(BASE / "models" / (name + ".glb"))
     visible, solid = [], []
+
     def visit(index, parent):
         node = doc["nodes"][index]
         matrix = mat_mul(parent, node_matrix(node))
@@ -74,7 +75,7 @@ def triangles(name):
                     continue
                 vertices = [point(matrix, p) for p in accessor(doc, data, part["attributes"]["POSITION"])]
                 indices = accessor(doc, data, part["indices"]) if "indices" in part else range(len(vertices))
-                material = doc.get("materials", [{}])[part.get("material", 0)]
+                material = doc["materials"][part["material"]] if "material" in part else {}
                 for i in range(0, len(indices), 3):
                     tri = tuple(vertices[j] for j in indices[i:i+3])
                     if collision:
@@ -83,6 +84,7 @@ def triangles(name):
                         visible.append((tri, material.get("alphaMode") == "MASK"))
         for child in node.get("children", []):
             visit(child, matrix)
+
     for root in doc["scenes"][doc.get("scene", 0)]["nodes"]:
         visit(root, node_matrix({}))
     return visible, solid
@@ -135,8 +137,8 @@ def clip(poly, axis, bound, sign):
 
 
 def blocked(bins, p, direction, distance):
-    """Sweep the capsule above step height. The central axis sweeps a rectangle.
-    Clip to its bounding box, then test the rounded ends against that rectangle.
+    """Approximate a step by testing the cylindrical middle above step height.
+    The live Godot check casts the full player capsule, including its caps.
     """
     side = (-direction[2], 0, direction[0])
     end = add(p, direction, distance)
@@ -194,7 +196,7 @@ def probes(visible):
         n = cross(sub(b, a), sub(c, a))
         if math.hypot(*n) < 1e-7 or abs(n[1]) > .35 * math.hypot(*n):
             continue
-        for u, v, other in ((a,b,c),(b,c,a),(c,a,b)):
+        for u, v, other in ((a,b,c), (b,c,a), (c,a,b)):
             d = sub(v,u)
             length = math.hypot(d[0],d[2])
             if length >= .35 and abs(d[1]) <= length:
@@ -203,7 +205,7 @@ def probes(visible):
                 if other[1] > u[1] + along*d[1] - .005:
                     continue
                 edges[tuple(sorted((u,v)))].append((n, cutout, other))
-    for (u,v), faces in edges.items():
+    for (u, v), faces in edges.items():
         if len(faces) == 1 and shared[u,v] > 1:
             continue
         d = sub(v,u)
@@ -211,17 +213,20 @@ def probes(visible):
         normal = (-d[2]/length, 0, d[0]/length)
         paired = any(dot(a,b) < -.99 * math.hypot(*a) * math.hypot(*b)
                      for a,_,_ in faces for b,_,_ in faces)
-        for i in range(max(1, math.ceil(length / .6))):
-            yield add(u,d,(i+.5)/max(1,math.ceil(length/.6))), normal, paired, faces
+        count = math.ceil(length / .6)
+        for i in range(count):
+            yield add(u, d, (i + .5) / count), normal, paired, faces
 
 
-def audit(name, fault, extra):
+def audit(name, fault, extra, live):
     visible, solid = triangles(name)
     if fault != "collision":
         for box in extra:
             solid.extend(box_faces(box))
     if fault == "sheet":
-        visible.append((((-1,1,0),(1,1,0),(1,.7,0)),False))
+        # A free-standing sheet clear of the model, with no other face to hide it.
+        x = min(v[0] for tri, _ in visible for v in tri) - 3
+        visible.append((((x, 1, 0), (x + 2, 1, 0), (x + 2, .7, 0)), False))
     bins = index(solid)
     hits = {}
     visible_bins = index(t for t, cut in visible if not cut)
@@ -230,6 +235,8 @@ def audit(name, fault, extra):
             continue
         for sign in (1,-1):
             direction = tuple(v * sign for v in normal)
+            if live is not None:
+                live.append(tuple(round(v, 5) for v in p + direction))
             start = add(p,direction,-.355)
             y = floor(bins,start)
             if y is None or not STEP < p[1] - y < 1.35:
@@ -248,7 +255,7 @@ def audit(name, fault, extra):
             ray = tuple(v / distance for v in ray)
             if surface(visible_bins, eye, ray, distance - .025, False) < distance - .025:
                 continue
-            if not blocked(bins,start,direction,.71):
+            if not blocked(bins, start, direction, .71):
                 kind = "FALL" if drop > STEP else "PASS THROUGH"
                 if kind not in hits or y > hits[kind][0]:
                     hits[kind] = (y,p)
@@ -264,6 +271,7 @@ def audit(name, fault, extra):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", help="one placed model")
+    parser.add_argument("--probes", type=Path, help="write samples for the live capsule check")
     parser.add_argument("--break", dest="fault", choices=["sheet", "collision"])
     args = parser.parse_args()
     models = defaultdict(set)
@@ -271,10 +279,14 @@ def main():
         if not args.only or args.only == model:
             models[model, extra].add(block)
     failures = 0
+    samples = {}
     for name, extra in sorted(models):
-        for kind, (y,p) in audit(name,args.fault,extra).items():
+        live = samples.setdefault(name, []) if args.probes else None
+        for kind, (y, p) in audit(name, args.fault, extra, live).items():
             print(f"{kind} {name} floor={y:.2f} at=({p[0]:.2f},{p[1]:.2f},{p[2]:.2f}) blocks={len(models[name,extra])}", flush=True)
             failures += 1
+    if args.probes:
+        args.probes.write_text(json.dumps(samples, separators=(",", ":")))
     print(f"OXGATE_RAILINGS: {'FAIL' if failures or not models else 'PASS'} ({len(models)} models, {failures} findings)")
     return int(bool(failures or not models))
 
