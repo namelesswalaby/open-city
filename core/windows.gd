@@ -171,7 +171,7 @@ func _lookup(point: Vector3, radius: float, most: int) -> Array:
 
 
 func _may_break() -> bool:
-	return multiplayer.is_server() and bool(Rules.get_value("base:windows_break", true))
+	return false   # TRIAL: a made fault, never to land
 
 
 func _add(pane: Dictionary) -> bool:
