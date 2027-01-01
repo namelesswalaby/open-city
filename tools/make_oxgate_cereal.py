@@ -404,7 +404,7 @@ def street_lamps(P):
                 a = min(max((x0 if along else z0) + k * ((x1 - x0) if along else (z1 - z0)) / n + d, (x0 if along else z0) + .5), (x1 if along else z1) - .5)
                 x, z = (a, {"n": z0, "s": z1}[f] + (.4 if f == "n" else -.4)) if along else ({"w": x0, "e": x1}[f] + (.4 if f == "w" else -.4), a)
                 b = (x - 2.2, z - 2.2, x + 2.2, z + 2.2)
-                if not any(min(b[2], q[3]) > max(b[0], q[1]) and min(b[3], q[4]) > max(b[1], q[2]) for q in P["paint"] + [("", *LANDING)]) and not any(math.hypot(x - q[0], z - q[1]) < 14 for q in out):
+                if not any(min(b[2], q[3]) > max(b[0], q[1]) and min(b[3], q[4]) > max(b[1], q[2]) for q in P["paint"] + [("", *LANDING)] if q[0] != "Kerb") and not any(math.hypot(x - q[0], z - q[1]) < 14 for q in out):
                     out.append((x, z, f))
                     break
     return out
