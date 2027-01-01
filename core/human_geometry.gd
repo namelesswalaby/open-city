@@ -526,6 +526,12 @@ const LIMBS := {"head": ["neck", "head"], "upper_arm_l": ["upper_l"], "upper_arm
 static func limb_meshes(item: Dictionary) -> Dictionary:
 	if item.has("limbs"):
 		return item.limbs
+	if item.has("limb_arrays"):            # (a painted body's were sorted out with its skin: core/painted_rig.gd)
+		item.limbs = {}
+		for key in item.limb_arrays:
+			item.limbs[key] = ArrayMesh.new()
+			item.limbs[key].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, item.limb_arrays[key])
+		return item.limbs
 	var whole: Array = item.near.surface_get_arrays(0)
 	var out := {}
 	for key in LIMBS:

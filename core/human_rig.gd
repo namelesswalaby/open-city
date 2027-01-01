@@ -52,6 +52,7 @@ const STUMP_ON := {"head": "chest", "upper_arm_l": "collar_l", "upper_arm_r": "c
 	"thigh_l": "hips", "thigh_r": "hips", "shin_l": "thigh_l", "shin_r": "thigh_r"}
 const NOTHING := Basis(Vector3(0.0001, 0, 0), Vector3(0, 0.0001, 0), Vector3(0, 0, 0.0001))    # (a bone drawn at this size is not seen)
 var gone := {}                    # bones cut off -> true: drawn as nothing from then on
+var soft := false                 # a skin whose points follow more than one bone (core/painted_rig.gd)
 var stumps := {}                  # part -> the node on the stump it left (the raw end)
 var blood := "#8a0a0a"
 static var blocks_again := false  # made fault (tools/limb_match.gd, --limbmatch-break=blocks): what was drawn before 2026-12-23
@@ -127,6 +128,8 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	clock = (f.pick % 101) * 0.237
 	build_skin(Geometry.material(f.roles, wardrobe, fixed))
 	for node in f._model.find_children("*", "MeshInstance3D", true, false):
+		if is_instance_valid(f.held) and (node == f.held or f.held.is_ancestor_of(node)):
+			continue                       # (this body came after the gun in its hand, which stays in sight)
 		original[node] = node.layers
 		_set_layers(node, 0)
 	fit_limp(f)
@@ -221,7 +224,11 @@ func show_original(show_body: bool) -> void:
 
 func apply_pose(values: Array) -> void:
 	for i in values.size():
-		set_bone_pose(i, values[i] if not gone.has(i) else Transform3D(NOTHING, values[i].origin))
+		set_bone_pose(i, values[i] if not gone.has(i) else gone_pose(i, values))
+
+## Where a bone that is cut off is put: drawn as nothing at its joint. (A smooth skin does otherwise: core/painted_rig.gd.)
+func gone_pose(i: int, values: Array) -> Transform3D:
+	return Transform3D(NOTHING, values[i].origin)
 
 # The existing nine local bodies still solve contacts. Fit their joints to
 # this skin, with hands and shoes included in the lower limb collision boxes.
@@ -285,7 +292,7 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 			var xf := get_bone_pose(i)
 			if bones.has(i):
 				box = box.merge(xf * (design.bounds[Geometry.BONES[i]] as AABB))
-			else:
+			elif not soft:
 				xf = Transform3D(NOTHING, at)
 			out.set_bone_pose(i, xf)
 		out.set_meta("box", box)
@@ -485,7 +492,7 @@ func draw(f, delta: float) -> void:
 		f.animate(delta)
 		if not pieces:
 			if distant:
-				surface.mesh = design.near
+				surface.mesh = near_mesh()
 				distant = false
 			if sitting > 0.0:
 				surface.set_instance_shader_parameter("seat_plane", -5.0)
@@ -529,7 +536,7 @@ func draw(f, delta: float) -> void:
 			f.motion.draw(f, delta, false)
 	if simple != distant:
 		distant = simple
-		surface.mesh = design.far if simple else design.near
+		surface.mesh = design.far if simple else near_mesh()
 		last_phase = -1
 	if simple:
 		moves.drop()
@@ -575,6 +582,18 @@ func draw(f, delta: float) -> void:
 	if not rise_from.is_empty():
 		rising(delta)
 	apply_pose(frames)
+
+## The skin drawn near by. (A painted person's hands close on what they hold: core/painted_rig.gd.)
+func near_mesh() -> Mesh:
+	return design.near
+
+## Close the hands: the name of a hold for the left and for the right, "" for a hand hanging open. Only a painted person has any.
+func closed(_left: String, _right: String) -> void:
+	pass
+
+## What the figure holds has changed (core/figure.gd, hold()).
+func holding(_f) -> void:
+	pass
 
 func pos(key: String) -> Vector3:
 	return frames[Geometry.AT[key]].origin

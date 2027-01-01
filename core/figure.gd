@@ -51,6 +51,7 @@ extends Node3D
 ##         f.free()
 
 const HumanRig := preload("res://core/human_rig.gd")
+const PaintedRig := preload("res://core/painted_rig.gd")
 const PersonMotion := preload("res://core/person_motion.gd")
 const Look := preload("res://core/look.gd")
 const WoundLook := preload("res://core/wound_look.gd")      # (how holes, opened parts and chunks look)
@@ -96,6 +97,8 @@ var _last_on: Node3D = null      # ...and that carrier, or null for the world
 var _carrier: Node3D = null      # carrier()'s last find
 static var break_world := false  # tests: measure the walk in the world's space, as before item 173 (tools/ride_stride.gd --ridestride-break)
 var _pose_now: Dictionary = {}   # part name -> the turn the pose gives it right now, from its rest (it eases to the pose's)
+var painted: Dictionary = {}     # who it is, if it is a painted person (painted_for), else {}
+static var no_painted := "--no-painted" in OS.get_cmdline_user_args()     # everybody is the old design, to compare (tools/painted_people.gd)
 var pick := 0                    # the number its looks (and its voice) were picked by
 var mod_dir := ""                # the folder of the mod its file is in
 var flinches := 0                # how many times it has flinched (see flinch())
@@ -118,20 +121,58 @@ static func number_for(pick: int, what: String) -> int:
 static var drawn_here := DisplayServer.get_name() != "headless" or OS.get_cmdline_user_args().has("--draw-bodies")
 
 
+## The painted person who has taken the place of this pick's street design (human_rig.painted in the figure's data,
+## core/painted_rig.gd): {"name", "tall", "style"}, or {} while that design is still the old one.
+static func painted_for(config: Dictionary, who: int) -> Dictionary:
+	var cast: Dictionary = config.get("painted", {})
+	if cast.is_empty() or no_painted:
+		return {}
+	var number := 1 + number_for(who, "street body") % int(config.count)
+	var one: Dictionary = cast.get("%02d" % number, {})
+	return {} if one.is_empty() else {"name": str(one.name), "tall": float(one.get("tall", 1.0)), "style": number}
+
+
+## Read every painted person once, before play begins (core/main.gd): the first of each would else stop the game for the
+## time their model and image take, 25 to 130 ms (the skins are worked out on other threads).
+static func warm(figure_id := "base:person") -> void:
+	var dir: String = Mods.dir_of(figure_id.get_slice(":", 0))
+	var cast: Dictionary = Mods.data("figures").get(figure_id, {}).get("human_rig", {}).get("painted", {})
+	for number in cast:
+		if no_painted:
+			return
+		var one: Node3D = Mods.model(dir.path_join("models/%s.glb" % cast[number].name))
+		if one == null:
+			push_warning("Figure: no model for the painted person '%s'" % cast[number].name)
+			continue
+		Look.convert(one, {})
+		one.free()
+		if drawn_here:
+			PaintedRig.ask(dir.path_join("models/people_painted/%s.json" % cast[number].name))
+
+
 ## Returns false (and builds nothing) if the figure or its model cannot be found.
 func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bool:
 	def = Mods.data("figures").get(figure_id, {})
 	if def.is_empty():
 		return false
-	var model: Node3D = Mods.model(Mods.dir_of(figure_id.get_slice(":", 0)).path_join(str(def.get("model", ""))))
+	pick = int(o.get("pick", 0))
+	mod_dir = Mods.dir_of(figure_id.get_slice(":", 0))
+	size = o.get("size", Vector3.ONE)
+	var model_file := str(def.get("model", ""))
+	if bool(o.get("street_looks", false)) and not o.get("mechanical", false):
+		painted = painted_for(def.get("human_rig", {}), pick)
+		if drawn_here and not painted.is_empty() and not PaintedRig.works(mod_dir, painted.name):
+			painted = {}
+	if not painted.is_empty():
+		model_file = "models/%s.glb" % painted.name
+		# Modelled at their own height and build: a pick makes them a little taller or shorter, and no wider.
+		size = Vector3.ONE * float(painted.tall) * lerpf(1.0, size.y, 0.4)
+	var model: Node3D = Mods.model(mod_dir.path_join(model_file))
 	if model == null:
 		return false
 	name = "Figure"
-	pick = int(o.get("pick", 0))
-	mod_dir = Mods.dir_of(figure_id.get_slice(":", 0))
 	add_child(model)
 	_model = model
-	size = o.get("size", Vector3.ONE)
 	model.scale = size
 	# Swappable pieces: keep one of each group, by the caller's number, and drop the rest.
 	# They are decoration: they hang from a part and go where it goes, but take no hits.
@@ -182,7 +223,7 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 
 ## The script its body is drawn by: its to_come says whether the shape has still to be worked out, its install puts it on.
 func _rig() -> GDScript:
-	return HumanRig
+	return HumanRig if painted.is_empty() else PaintedRig
 
 
 func _put_on(how: Dictionary) -> void:
@@ -191,6 +232,8 @@ func _put_on(how: Dictionary) -> void:
 		human.moves.setup(def.get("moves", {}), mod_dir, pick, [human.design.bounds.get("hand_l", AABB()), human.design.bounds.get("hand_r", AABB())],
 			(human.design.bounds.get("fore_l", AABB()) as AABB).size.x)
 		add_child(human)
+		if is_instance_valid(held):
+			human.holding(self)
 	else:
 		human.free()
 		human = null
@@ -671,6 +714,8 @@ func hold(thing: Node3D, turn: Variant = null) -> bool:
 		held.queue_free()
 	held = null
 	if thing == null:
+		if _coming.is_empty() and human != null:         # (a body still being worked out is told when it comes: _put_on())
+			human.holding(self)
 		return true
 	var part: Node3D = parts.get(str(def.get("holds", "")))
 	if part == null:
@@ -680,6 +725,8 @@ func hold(thing: Node3D, turn: Variant = null) -> bool:
 	thing.position = hand()
 	held_follows = turn is Basis
 	thing.basis = turn if turn is Basis else Basis(Vector3.RIGHT, PI * 0.5)       # (a gun: along the hanging arm until a pose raises it)
+	if _coming.is_empty() and human != null:
+		human.holding(self)
 	return true
 
 
@@ -699,6 +746,8 @@ func hand() -> Vector3:
 	if mi == null or mi.mesh == null:
 		return Vector3.ZERO
 	var box: AABB = mi.mesh.get_aabb()
+	if not painted.is_empty():             # (longer hands, hanging open: the palm is measured from the wrist, not from the fingertips)
+		return Vector3(box.get_center().x, -0.26 - PaintedRig.PALM, box.get_center().z)
 	return Vector3(box.get_center().x, box.position.y + 0.055, box.get_center().z)
 
 
