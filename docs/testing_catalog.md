@@ -715,6 +715,7 @@ Named here first, so that a ticket's branch need not touch this page (its files 
 - `west-ox-levee-kit-1`: `check_west_ox_levee.gd`, `check_west_ox_levee.tscn`
 - `fob-bridgehead-kit-1`: `check_fob_bridgehead.gd`, `check_fob_bridgehead.tscn`
 - `fob-command-kit-1`: `check_fob_command.gd`, `check_fob_command.tscn`
+- `west-ox-swamp` (a leafier cypress, parked): `check_west_ox_swamp.py`, `check_west_ox_swamp.gd`, `check_west_ox_swamp.tscn`, `check_west_ox_swamp_preview.gd`
 - `west-ox-slough-kit-1`: `check_west_ox_slough.gd`, `check_west_ox_slough.tscn`
 - `west-ox-bottoms-kit-1`: `check_west_ox_bottoms.gd`, `check_west_ox_bottoms.tscn`
 - `car-wagon-1`: `check_station_wagon.gd`, `check_station_wagon.tscn`
