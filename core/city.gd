@@ -441,7 +441,9 @@ func on_deck(p: Vector3) -> bool:
 ## DECK_LINE of it on a deck and wherever its parapet carries on along the land, where 0.9 m either way is into
 ## the lamp posts or the parapet.
 const DECK_LINE := 0.6
+var walk_line_points := 0      # places worked out so far (tools/put_walkers.gd)
 func walk_line(route: Array, aside: Vector3) -> Array:
+	walk_line_points += route.size()
 	return route.map(func(p: Vector3) -> Vector3: return p + aside * (DECK_LINE if on_deck(p) or (ways != null and ways.rail_carried(p.x, p.z, BRIDGE_WALK_STEP)) else 1.0))
 
 
@@ -758,13 +760,21 @@ const BROKEN_STEP := 2.0
 const BROKEN_DROP := 1.5
 var break_cutlip := OS.get_cmdline_user_args().has("--cutlip-break=lip")
 var _broken: Dictionary = {}         # _road_key -> true or false
+var roads_found := {}                # physics step -> how many streets were worked out in it (tools/put_walkers.gd)
 func road_broken(a: Vector2i, b: Vector2i) -> bool:
 	if break_cutlip:
 		return false
 	var key := _road_key(a, b)
 	if not _broken.has(key):
 		_broken[key] = _find_drop(a, b) != Vector3.INF
+		var step := Engine.get_physics_frames()
+		roads_found[step] = int(roads_found.get(step, 0)) + 1
 	return _broken[key]
+
+
+## Whether road_broken() has its answer already (the first time it is worked out, some 2 ms a street).
+func road_known(a: Vector2i, b: Vector2i) -> bool:
+	return break_cutlip or _broken.has(_road_key(a, b))
 
 
 ## Where the sheer drop in the road between two junctions is (see road_broken), Vector3.INF if none.
@@ -3297,6 +3307,12 @@ func _lane_loop_most() -> float:
 
 
 func in_lanes(p: Vector3) -> bool:
+	return _lanes_at(p, false)
+
+
+## in_lanes(); with `on_land`, for a place on the ground: how high that is is asked only beside a road, where it matters
+## (lanes_between asks every metre, and the land's height was most of its cost: NAM-180).
+func _lanes_at(p: Vector3, on_land: bool) -> bool:
 	var lb: Dictionary = _lane_bands(cell_of(p))
 	var q := Vector2(p.x, p.z)
 	for j: Array in lb["junctions"]:
@@ -3310,6 +3326,9 @@ func in_lanes(p: Vector3) -> bool:
 			continue
 		var t := 0.0 if a.distance_squared_to(b) < 0.0001 else a.distance_to(c) / a.distance_to(b)
 		var road: float = lerpf(band[3], band[4], t) if band[5] else height(c.x, c.y)
+		if on_land:
+			p.y = height(p.x, p.z)
+			on_land = false
 		if absf(p.y - road) < FOOT_HEIGHT:
 			return true
 	return false
@@ -3322,7 +3341,7 @@ func lanes_between(a: Vector3, b: Vector3, most: float) -> bool:
 	var inside := 0.0
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		if in_lanes(Vector3(p.x, height(p.x, p.z), p.z)):
+		if _lanes_at(Vector3(p.x, 0.0, p.z), true):
 			inside += step
 			if inside > most:
 				return true

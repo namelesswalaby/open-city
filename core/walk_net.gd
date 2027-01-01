@@ -21,6 +21,8 @@ var slices := 1                        # the physics steps a spread build took (
 var _budget := 0                       # µs a physics step may spend building, 0: all at once
 var _slice := 0                        # when this step's slice began
 var _city_gone := false
+var longest := 0                       # µs: the longest slice of a spread build (tools/put_walkers.gd)
+static var sort_old := OS.get_cmdline_user_args().has("--putwalkers-break=sort")     # made fault: the candidates sorted by a function of ours
 
 
 ## Settings, read once: mods/*/people/errands.json's "errands".
@@ -100,6 +102,7 @@ func build(city: Node, loops: Array, budget_usec: int = 0) -> void:
 					_grid[key] = PackedInt32Array()
 				_grid[key].append(i)
 			await _join(city, reach, only)
+	longest = maxi(longest, Time.get_ticks_usec() - _slice)
 	done = not _city_gone
 
 
@@ -114,9 +117,12 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 	var c := conf()
 	var lane_most := float(c["lane_most"])
 	var apart := float(c.get("second_apart", 40.0))
-	var pairs := {}                         # Vector2i(loop, loop) -> [[distance, i, j], ...]
+	# Vector2i(loop, loop) -> its candidates, each one number: the distance (in 2^-19 m), then i, then j, so the engine
+	# sorts them itself. As arrays sorted by a function of ours, two long pavements side by side were 454,196 calls and
+	# 95 ms in one step, which no slice could break (NAM-180).
+	var pairs := {}
 	for i in points.size():
-		if _budget > 0 and i % 64 == 0:
+		if _budget > 0 and i % 16 == 0:
 			await _pause(city)
 		var li := loop_of[i]
 		if not only.is_empty() and not only.has(li):
@@ -130,28 +136,35 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 				continue
 			var key := Vector2i(mini(li, lj), maxi(li, lj))
 			if not pairs.has(key):
-				pairs[key] = []
-			pairs[key].append([d, i, j])
+				pairs[key] = PackedInt64Array()
+			pairs[key].append((int(d * 524288.0) << 36) | (i << 18) | j)
 	for key in pairs:
 		if _budget > 0:
 			await _pause(city)
 		if _city_gone:
 			return
-		var cands: Array = pairs[key]
-		cands.sort_custom(func(x, y): return x[0] < y[0])
+		var cands: PackedInt64Array = pairs[key]
+		if sort_old:
+			var slow: Array = Array(cands)
+			slow.sort_custom(func(x: int, y: int) -> bool: return x < y)
+			cands = PackedInt64Array(slow)
+		else:
+			cands.sort()
 		var made: Array = []
 		var tries := 0
-		for cand: Array in cands:
+		for cand: int in cands:
 			if made.size() >= 2 or tries >= 12:
 				break
-			var a: Vector3 = points[cand[1]]
-			var b: Vector3 = points[cand[2]]
+			var i := (cand >> 18) & 0x3FFFF
+			var j := cand & 0x3FFFF
+			var a: Vector3 = points[i]
+			var b: Vector3 = points[j]
 			if not made.is_empty() and (made[0] as Vector3).distance_to(a) < apart:
 				continue
 			tries += 1
 			if city != null and not _can_cross(city, a, b, lane_most):
 				continue
-			_link(cand[1], cand[2])
+			_link(i, j)
 			made.append(a)
 			crossings += 1
 
@@ -160,6 +173,7 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 func _pause(city: Node) -> void:
 	if Time.get_ticks_usec() - _slice < _budget:
 		return
+	longest = maxi(longest, Time.get_ticks_usec() - _slice)
 	await Engine.get_main_loop().physics_frame
 	slices += 1
 	_slice = Time.get_ticks_usec()

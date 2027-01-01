@@ -173,6 +173,7 @@ var _timer := 0.0
 var _warmup := 1.0
 var draw_ignored := false       # tests only (tools/hours.gd --hours=where --hours-nodraw): pavements picked at random, the break
 const PUT_STEP_USEC := 8000       # item 653: what one physics step may spend putting walkers out
+var put_whole := OS.get_cmdline_user_args().has("--putwalkers-break=whole")     # (NAM-180's break: a walker's whole line worked out for every place tried, as before)
 var put_old := OS.get_cmdline_user_args().has("--walkers-put-old")     # (item 653's break: the whole batch in one step)
 var _owed := 0
 var _owed_ctx := {}
@@ -397,6 +398,13 @@ func _took_to_the_street(info: Dictionary) -> void:
 	on_foot.append(person)
 
 
+## Whether a street is broken takes a millisecond or so to find out the first time, and a step that put cars on new streets
+## asked about up to twelve: 15 ms of it (NAM-180). Those a car may soon be put on or turn into are asked about ahead, one a step.
+const ROADS_AHEAD := 200.0       # metres past where cars are put on
+var _roads_due: Array = []
+var _roads_late := OS.get_cmdline_user_args().has("--putwalkers-break=roads")     # made fault: none asked about ahead, as before (tools/put_walkers.gd)
+
+
 func _physics_process(delta: float) -> void:
 	var main := get_tree().current_scene
 	if main == null or not multiplayer.is_server() or not main.get("in_game"):
@@ -410,6 +418,9 @@ func _physics_process(delta: float) -> void:
 		var kept_began := Time.get_ticks_usec()
 		_keep_population(main)
 		stats["keep_ms"] = float(stats.get("keep_ms", 0.0)) + (Time.get_ticks_usec() - kept_began) / 1000.0      # what keeping the street full costs, for the tests (tools/longdrive.gd)
+	elif not _roads_due.is_empty() and is_instance_valid(main.get("city")):
+		var due: Array = _roads_due.pop_back()
+		main.city.road_broken(due[0], due[1])
 	if _owed > 0:
 		_put_owed(main)
 	var began := Time.get_ticks_usec()
@@ -611,6 +622,8 @@ func _keep_population(main: Node) -> void:
 				taken_cars += 1
 		stats["cars_taken_off"] = int(stats.get("cars_taken_off", 0)) + taken_cars
 	var segments: Array = city.road_segments_near(anchors, _r("far") + city.cell_size * 0.5)
+	if not _roads_late:
+		_roads_due = city.road_segments_near(anchors, _r("far") + float(reach["ahead_far"]) + ROADS_AHEAD).filter(func(s: Array) -> bool: return not city.road_known(s[0], s[1]))
 	var car_kinds := _ids("vehicle")
 	var room := 0.0                # metres of road nearby (a street of the squares is a square long; a stretch of a way is as long as it is)
 	for s: Array in segments:
@@ -881,10 +894,12 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 		route.reverse()
 	# Each walker keeps its own line on the pavement so they do not share one track.
 	var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
-	route = city.walk_line(route, lane)
 	var k := randi() % route.size()
 	var next := (k + 1) % route.size()
-	var on: Vector3 = route[k].lerp(route[next], randf())
+	# Most places tried will not do, and a pavement is some 300 places long: only the two they would stand between are
+	# worked out until this one does (NAM-180: a step spent up to 62 ms on whole lines, nearly all of them thrown away).
+	var here: Array = city.walk_line([route[k], route[next]] if not put_whole else route, lane)
+	var on: Vector3 = (here[0] as Vector3).lerp(here[1], randf()) if not put_whole else (here[k] as Vector3).lerp(here[next], randf())
 	var at: Vector3 = city.walk_ground(Vector3(on.x, 0, on.z), on.y) + Vector3.UP * 0.95     # (on a bridge's deck where its footway is: item 807)
 	var d_walker := _nearest(at, anchors)
 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
@@ -901,6 +916,7 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			stats["walkers_not_shown"] = int(stats.get("walkers_not_shown", 0)) + 1      # (in plain view: another place)
 			return false
 		stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
+	route = city.walk_line(route, lane) if not put_whole else here
 	var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true, "body_later": true}      # (unseen, or see-through at first: core/figure.gd "later")
 	if float(city.stream.get("things_fade", 0.0)) > 0.0:
 		data["fade_in"] = float(city.stream["things_fade"])     # (comes in see-through, not snapping into sight: item 162)
@@ -3429,10 +3445,10 @@ func _road_at(city: Node, p: Vector3, dir: Vector3) -> Array:
 			pa = pb
 			pb = tp
 		var along := (pb - pa).normalized()
-		if along.dot(dir) < 0.9 or not city.roads.get(a, []).has(b) or city.traffic_closed(a, b) or city.road_broken(a, b):
+		if along.dot(dir) < 0.9 or not city.roads.get(a, []).has(b) or city.traffic_closed(a, b):
 			continue
 		var off := flat.distance_to(Geometry3D.get_closest_point_to_segment(flat, pa, pb))
-		if off >= best:
+		if off >= best or city.road_broken(a, b):      # (asked last: see _roads_due)
 			continue
 		var lane := 0
 		var way = city.way_of(a, b)
