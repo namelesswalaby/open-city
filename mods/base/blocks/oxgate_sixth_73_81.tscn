@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_arena_painted.glb" id="oxgate_arena_painted"]
+
+[node name="oxgate_sixth_73_81" type="Node3D"]
+script = ExtResource("block")
+title = "Beepis Arena, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [], "paths": {"pavement": [[41, 0, -49], [41, 0, 49]]}}
+metadata/_about = "Sixth Street, Oxgate. Written by tools/make_oxgate_sixth_street.py: do not edit by hand."
+metadata/holds = 1
+metadata/drives = [[[-40, -48], [40, -48]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementE" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, 3.5)
+script = ExtResource("paint")
+size = Vector2(4, 93)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Entry" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0, -39.5)
+script = ExtResource("paint")
+size = Vector2(48, 7)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="EastDoor" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.0, 0, -26.0)
+script = ExtResource("paint")
+size = Vector2(2, 6)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Loading" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0, 40.5)
+script = ExtResource("paint")
+size = Vector2(52, 5)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Arena" parent="Buildings" instance=ExtResource("oxgate_arena_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, 0)
+metadata/pad = "arena"
+metadata/height = 26.8
+metadata/walk_in = true
+metadata/about = "The city rents the floor for games and dances. Beepis pays for the name over the doors."
+metadata/front = 36.2
+metadata/half = 44
+metadata/deep = 16
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0, -40)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -40)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, 3.5)
+script = ExtResource("lamp")
+
+[node name="Beepis" type="Label3D" parent="Buildings"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 7.15, -37.71)
+metadata/pad = false
+pixel_size = 0.023
+shaded = true
+double_sided = false
+modulate = Color(0.61, 0.09, 0.07, 1)
+outline_size = 0
+font_size = 96
+text = "BEEPIS ARENA"

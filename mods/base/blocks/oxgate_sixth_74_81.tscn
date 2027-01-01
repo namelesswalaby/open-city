@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
+
+[node name="oxgate_sixth_74_81" type="Node3D"]
+script = ExtResource("block")
+title = "Beepis Arena, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [20.9, -30.1, 21.1, -29.9], "gap": 0.5, "seed": 3100, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [28.9, -0.1, 29.1, 0.1], "gap": 0.5, "seed": 3101, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [18.9, 14.9, 19.1, 15.1], "gap": 0.5, "seed": 3102, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [29.9, 37.9, 30.1, 38.1], "gap": 0.5, "seed": 3103, "clear": [], "anywhere": true}]}
+metadata/_about = "Sixth Street, Oxgate. Written by tools/make_oxgate_sixth_street.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="WestDoor" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.0, 0, -26.0)
+script = ExtResource("paint")
+size = Vector2(8, 6)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WestWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4, 86)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="CyclePad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -11.0)
+script = ExtResource("paint")
+size = Vector2(5, 18)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="CourtTurn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.0, 0, -46.5)
+script = ExtResource("paint")
+size = Vector2(14, 7)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WalnutTurn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.0, 0, 47.0)
+script = ExtResource("paint")
+size = Vector2(14, 6)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -17)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -11)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -5)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -15)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 35)
+script = ExtResource("lamp")
