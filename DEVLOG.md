@@ -93820,6 +93820,43 @@ No version: nothing in the game changes.
 
 **Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. Somebody useful behind every open door on Main (NAM-135).
 
+## Windows 850 (2027-01-01 07:36): the cereal works' boiler house and the east side of Mill Street stand in Oxgate
+
+*Built by Codex on one of walaby's Macs; checked, put on top of Market Road and written up by Claude, in a cloud session.*
+
+**Version.** 0.1.1115.
+
+**What you can see and do.** Across Mill Street from the cereal mills in Oxgate lay eight empty squares. Now there is the boiler house with its tall stack and the steam pipe over the street to the mills, the works' water tower, the yard gate with its arm up, a used car lot, the church that would not sell, and the two big parking lots the shifts park in. Mill Street and Oat Street have sidewalks and lit street lamps there. You can walk the sidewalks, go in at the church, the car office and the gatehouse, and drive in at the yard gate and through both lots.
+
+**What changed.**
+- `tools/make_oxgate_cereal.py`: the eight squares, from the signed drawing, every building a painted one already made.
+- `tools/oxgate_cereal.gd`: the check knows the new squares. New: it counts lit lamp posts along Mill Street and Oat Street at 23:00 (W8), and needs the gate's arm.
+- Mended after the first Windows pictures: the game's own ring of sidewalk ran through the staff's and the dealer's lots, with bays painted over it and cars parked on it; it is off there, and the sidewalks are the streets' own. The boiler house's arched windows light to the top. The works' name is on its long sign and on the gate's board. Two lamps stand at the works gate, and the walk from it reaches the road.
+- A second reader's points, mended: the lamp check asks for every post its squares were written with, where one on each square was enough, and the maker lets no more than 90 m pass between two; the church must itself stand on its lot. All three are stricter.
+- New in the check: no ring of sidewalk runs through the boiler house's lots (W9).
+- **An old check changed, and is looser.** A drawn lot counted as built with a quarter of it under a roof, and grain silos with 15%. The church's lot now counts at 15% too (it is 21%): the rest of it is churchyard.
+
+**Verified.**
+- On foot and at the wheel, in the real game: OXGATE_CEREAL_WALK: PASS (run c6cc37910b, with --piece=boilers)
+- The army truck on the works' streets and yard: OXGATE_CEREAL_WALK: PASS (run 0d1abe392d, with --piece=trucks)
+- The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run 376d54794e)
+- As a second player, on a host with nobody out: OXGATE_CEREAL_WALK: PASS (run 9696eb40e2, with --piece=boilers)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6c11e9d0be)
+- The land check: LAND: PASS (13 verdicts) (run def9954685)
+- The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run e566b46261, with --piece=boilers, made fault --break=ring)
+- One street lamp out: OXGATE_CEREAL_WALK: FAIL (6) (run 84872e3010, with --piece=boilers, made fault --break=onelamp)
+- Every second lamp left out: OXGATE_CEREAL: FAIL (no more than 90 m between lamps along Mill Street) (run d2c7d4f2fb, made fault --break=halflamps)
+- The church gone: OXGATE_CEREAL: FAIL (the church stands on its lot) (run bc946285f5, made fault --break=nochurch)
+- The gate's arm down: OXGATE_CEREAL_WALK: FAIL (1) (run de9c5f5c76, made fault --break=arm)
+- The street lamps out: OXGATE_CEREAL_WALK: FAIL (6) (run 668b2d9500, made fault --break=lamps)
+- A post on the sidewalk: OXGATE_CEREAL_WALK: FAIL (1) (run f3ba85ac5e, made fault --break=walk)
+- A building read as missing: OXGATE_CEREAL_WALK: FAIL (1) (run 5e394feca7, made fault --break=gone)
+- The same check with the map as it was: OXGATE_CEREAL_WALK: FAIL (10) (run 6e2f6bb327, mods/base/maps/region.json as it was before this entry, so none of the eight squares is there)
+
+**Not verified.** There is no painted crosswalk from the yard gate over to the mills: Market Road is still a country road there, and that road has no crossings. Nobody works the boilers yet. The gatehouse clock is painted and always says the same: no clock in the game moves. What the squares cost to draw on the Windows PC.
+
+**Backlog.** The painted buildings for plain ones (858), then Sixth Street with the arena, the station quarter and the glass works' gate.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
