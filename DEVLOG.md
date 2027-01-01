@@ -92796,6 +92796,29 @@ No version: nothing in the game changes.
 
 **Backlog.** Two real blasts on a soldier with a soldier's health. The throw measured from where the car stood at the burst, not from where it lands. The car fire check's count of parts, which should not hang on chance.
 
+## Windows 851 (2027-01-01 00:02): 77 squares built on purpose are in the record, and the land check can find a new fault again
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What was wrong.** The land check failed on main, so it could not show a new fault. Two landings of 2026-12-31 built on 77 squares and never wrote them into `tools/built_squares.json`. And its count of fence rows took in a box that only says how near the road the walls may come at Main Street's bridge (Windows 825), and called the country's own walls there wrong.
+
+**What changed.**
+- `tools/built_squares.json`: the 77 squares, each group with the landing it came from. The river arm's bridges at Oxgate, 5 squares, merge f6d9305a3. The outer south-west, merge 48c6beda0: converted prison housing 12, the unfinished theme park 35, Old Wyrlstone's farms and the two mile-road crossroads 23, two boat launches 2. No square was left that could not be traced.
+- `tools/land.gd`: **an old check changed.** The fence rows are counted in the boxes that plant something, not in a box that only keeps walls off a road. It asked for more than 200 pieces over the whole area; it now asks for the same number to a square as when it was written (200 over 921 squares), because towns are built over that area a piece at a time. Looser in the whole number, the same by the square.
+
+**Verified.**
+- The land check: LAND: PASS (13 verdicts) (run c61f45f236)
+- The same check on main as it was: LAND: FAIL : table; fencerows (run c11df41666, tools/land.gd and tools/built_squares.json as on main before this entry)
+- 150 wood squares built on with no reason written: LAND: FAIL : table (run abf8df2887, made fault --land-break=lots)
+- The fence rows' key taken away: LAND: FAIL : fencerows (run d72b5ea355, made fault --land-break=fencerows)
+- The record against the map: BUILT_SQUARES: PASS (run 2caa5a853c)
+
+**Not verified.** How the 77 squares look and play. They have been on main since 2026-12-31; this only writes down that they were meant.
+
+**Backlog.** The stadium (Windows 848), Market Road (849) and the cereal works' boiler house (850), each with its own squares in the record.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
