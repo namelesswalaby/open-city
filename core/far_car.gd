@@ -46,6 +46,7 @@ static var made := 0                # how many of those were made (tools/far_car
 static var break_parked := "--farcar-break=parked" in OS.get_cmdline_user_args()
 static var break_own := "--farcar-break=own" in OS.get_cmdline_user_args()      # every car makes a mesh of its own (FC7 must FAIL)
 static var break_keep := "--farcar-break=keep" in OS.get_cmdline_user_args()
+static var break_gone := "--farcar-break=gone" in OS.get_cmdline_user_args()    # a part is not asked whether it is still there (FC8 must FAIL)
 
 var car: Node3D
 var far: MeshInstance3D = null      # the one mesh, made the first time the car stands
@@ -95,8 +96,8 @@ func _on() -> void:
 			spoilt = true
 			return
 	for e in parts:
-		var g: GeometryInstance3D = e[0]
-		if is_instance_valid(g):
+		if is_instance_valid(e[0]):          # (asked before it is put in a typed variable: a part knocked off and gone made that an error)
+			var g: GeometryInstance3D = e[0]
 			g.visibility_range_end = FROM if float(e[1]) <= 0.0 else minf(float(e[1]), FROM)
 			g.visibility_range_end_margin = MARGIN
 	far.visible = true
@@ -106,8 +107,8 @@ func _on() -> void:
 
 func _off() -> void:
 	for e in parts:
-		var g: GeometryInstance3D = e[0]
-		if is_instance_valid(g):
+		if is_instance_valid(e[0]) or break_gone:
+			var g: GeometryInstance3D = e[0]
 			g.visibility_range_end = float(e[1])
 			g.visibility_range_end_margin = float(e[2])
 	if far:
