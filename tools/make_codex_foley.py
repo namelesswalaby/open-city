@@ -39,6 +39,9 @@ TAKES = {
     "steps/step_tiles_5.wav": (12310, -24.8, 1006),
     "steps/step_tiles_6.wav": (6926, -24.8, 1007),
 }
+# Turned down afterwards, in dB, the sound itself unchanged: a blow, its cry and the player's own
+# land together right beside the ear, and at the table's level their sum went over full scale.
+TURNED_DOWN = {"hurt.wav": -4.0, "punch.wav": -7.5}
 
 
 def frames(seconds):
@@ -304,6 +307,9 @@ def render(name, check, broken):
                   "punch.wav": punch, "splash.wav": splash}
         voices[name](track, rng)
     pcm, meter = master(track, level)
+    if name in TURNED_DOWN:
+        pcm = [round(x * 10 ** (TURNED_DOWN[name] / 20)) for x in pcm]
+        meter = sounds.measure(pcm, 1, RATE, 32768)
     if broken:
         pcm[len(pcm) // 2] ^= 1
     buffer = io.BytesIO()
@@ -333,6 +339,12 @@ def main():
     for name in names:
         if name not in TAKES:
             parser.error("unknown take: " + name)
+    # A file somebody has recorded since (recordings.json, "files") is theirs: never written over, nor compared.
+    recorded = sounds.recordings()
+    theirs = [name for name in names if "mods/base/sounds/" + name in recorded]
+    for name in theirs:
+        print("kept mods/base/sounds/%s: a recording (mods/base/sounds/recordings.json)" % name)
+    names = [name for name in names if name not in theirs]
     passed = True
     for index, name in enumerate(names):
         if not render(name, args.check, args.broken and index == 0):
