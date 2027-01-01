@@ -1521,9 +1521,11 @@ func _build_next(job: Dictionary) -> bool:
 	elif not (job["sweep_todo"] as Array).is_empty():
 		var a: Array = (job["sweep_todo"] as Array).pop_front()
 		if float(a[13]) < 0.0:
-			var stand: Array = _barrier_solids(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[8], a[9], a[10], a[11], a[12]) if is_deck_barrier(a[1]) and not deck_barrier_gaps else _along(a[0], a[1], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
-			if not is_deck_barrier(a[1]) and not rail_seams:
-				stand = []               # (_sweep_rail lays them along the run it draws)
+			var stand: Array = []        # (none for most: _sweep_rail lays them along the run it draws)
+			if is_deck_barrier(a[1]) and not deck_barrier_gaps:
+				stand = _barrier_solids(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[8], a[9], a[10], a[11], a[12])
+			elif is_deck_barrier(a[1]) or rail_seams:
+				stand = _along(a[0], a[1], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
 			for xf in stand:
 				(job["rail_solids"] as Array).append([str(a[1]["id"])] + xf if xf is Array else [str(a[1]["id"]), xf])
 		_sweep_rail(job, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13])
@@ -1944,7 +1946,7 @@ func _lapped(size: Vector3, on: Array, bend := [0.0, 0.0]) -> ConvexPolygonShape
 		for z: float in [-1.0, 1.0]:
 			var inner: float = tan(clampf(bend[e], -1.0, 1.0)) * z
 			var draw := clampf(float(SEAM_LAP[2]) - float(SEAM_LAP[1]) * inner, 0.0, half.z * 2.0 - 0.02 if inner < 0.0 else half.z)
-			var full: float = SEAM_LAP[0] if inner > -0.02 else 0.0      # (on the outside of a bend nothing runs on at its full thickness)
+			var full := minf(SEAM_LAP[0], 0.0005 / maxf(-inner, 0.0001))      # (on the outside of a bend nothing stands out from the neighbour: half a millimetre at most)
 			var cuts: Array = [[half.x + full, half.z, half.y], [half.x + SEAM_LAP[1], half.z - draw, half.y - SEAM_LAP[3]]] if on[e] else [[half.x, half.z, half.y]]
 			for c: Array in cuts:
 				for y: float in [-half.y, c[2]]:
@@ -2146,7 +2148,7 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 			if not is_deck_barrier(spec) and not rail_seams:
 				# Its solids, along the same run: upright to half way down a turned-down end, as they always stood there.
 				var stood: Array = pts.filter(func(q: Array) -> bool: return (not down_a or q[3] > ra_d + end_len * 0.5 - 0.001) and (not down_b or q[3] < rb_d - end_len * 0.5 + 0.001))
-				_lay_solids(job, str(spec["id"]), stood, maxf(0.5, float(spec.get("every", 4.0))), not down_a or from > ra_d + 0.001, not down_b or to < rb_d - 0.001)
+				_lay_solids(job, str(spec["id"]), stood, maxf(0.5, float(spec.get("every", 4.0))), not down_a or from > ra_d + 0.001, not down_b or to < rb_d - 0.001, [from <= sweep_gap + 0.001, to >= stretch_len - sweep_gap - 0.001])
 			_sweep_mesh(m, pts, profile, col)
 			if not posts.is_empty():
 				_sweep_posts(m, pts, posts, st, reach, s, paved, kerb_w, kerb_h, deck, off)
@@ -3481,8 +3483,9 @@ func _fitted(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: f
 
 # The solids of a run of rail laid through its points ([place of its line on the ground, away from the road, ...], along the
 # road): one piece about `every` metres long after another, leaning with the run, each running on into the next (_lapped)
-# and, where `on_a` or `on_b` says the run goes on past these points, into the one laid there.
-func _lay_solids(job: Dictionary, id: String, pts: Array, every: float, on_a: bool, on_b: bool) -> void:
+# and, where `on_a` or `on_b` says the run goes on past these points, into the one laid there. `corner`: which ends are their
+# stretch's own, where the road may bend: that bend is read from the mitre (_bend_at). Any other end is a square's edge, and straight.
+func _lay_solids(job: Dictionary, id: String, pts: Array, every: float, on_a: bool, on_b: bool, corner: Array) -> void:
 	var breaks: Array = []
 	var gone := INF
 	for n in pts.size():
@@ -3499,9 +3502,18 @@ func _lay_solids(job: Dictionary, id: String, pts: Array, every: float, on_a: bo
 		if a.distance_to(b) < 0.05:
 			continue
 		var dir := (b - a).normalized()
-		var bend := [_bend_at(-dir, breaks[n - 1][1]), _bend_at(dir, breaks[n][1])]
+		var away: Vector3 = breaks[n - 1][1] + breaks[n][1]
+		var bend := [0.0, 0.0]
+		if n > 1:
+			bend[0] = _bend_between(a - breaks[n - 2][0], b - a, away)
+		elif corner[0]:
+			bend[0] = _bend_at(-dir, breaks[n - 1][1])
+		if n < breaks.size() - 1:
+			bend[1] = _bend_between(b - a, breaks[n + 1][0] - b, away)
+		elif corner[1]:
+			bend[1] = _bend_at(dir, breaks[n][1])
 		var on := [on_a or n > 1, on_b or n < breaks.size() - 1]
-		var face: Vector3 = -(breaks[n - 1][1] + breaks[n][1])
+		var face := -away
 		face = (face - dir * face.dot(dir)).normalized()
 		var x_axis := dir * signf(dir.dot(Vector3.UP.cross(face)))
 		if x_axis.dot(dir) < 0.0:
@@ -3510,8 +3522,15 @@ func _lay_solids(job: Dictionary, id: String, pts: Array, every: float, on_a: bo
 		(job["rail_solids"] as Array).append([id, Transform3D(Basis(x_axis * (a.distance_to(b) / _solid_length(id)), face.cross(x_axis).normalized(), face), (a + b) * 0.5), on, bend])
 
 
-# How far the run bends at a place, above 0 where the road is on the inside of the bend: its "away" there is mitred, half the
-# bend off square to the piece. `dir`: along the piece towards that place.
+# How far a run turns from one piece to the next, above 0 where the road is on the inside of the bend. (Not from the "away" of the
+# place between them: inside a stretch that turns evenly from one end's mitre to the other's, and the rail itself is straight.)
+func _bend_between(before: Vector3, after: Vector3, away: Vector3) -> float:
+	var v := Vector2(before.x, before.z)
+	var w := Vector2(after.x, after.z)
+	return absf(v.angle_to(w)) * -signf((w.normalized() - v.normalized()).dot(Vector2(away.x, away.z)))
+
+
+# The same at a stretch's own end, where "away" is mitred, half the bend off square to the piece. `dir`: along the piece towards it.
 func _bend_at(dir: Vector3, away: Vector3) -> float:
 	return 2.0 * asin(clampf(Vector2(dir.x, dir.z).normalized().dot(Vector2(away.x, away.z).normalized()), -1.0, 1.0))
 
@@ -3554,7 +3573,7 @@ func _fitted_solids(job: Dictionary, p: Dictionary, spec: Dictionary, st: Array,
 			elif not run.is_empty():
 				# (a run that stops at this square's edge goes on in the next one's)
 				var before := span.x + (first - 0.5) * step
-				_lay_solids(job, str(spec["id"]), run, 0.0, goes_on[0] if first == 0 else before < d0, goes_on[1] if i == n else mid >= d1)
+				_lay_solids(job, str(spec["id"]), run, 0.0, goes_on[0] if first == 0 else before < d0, goes_on[1] if i == n else mid >= d1, [first == 0 and span.x < 0.001, i == n and span.y > stretch_len - 0.001])
 				run = []
 
 

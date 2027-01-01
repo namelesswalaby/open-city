@@ -13,6 +13,8 @@ const PLACES := [
 	["motorway", "east_west", "base:crash_barrier", Vector2(-700, 193)],
 	["ring_bend", "ring", "base:crash_barrier", Vector2(0, 0)],
 	["ramp", "north_south_to_east_west_1", "base:crash_barrier", Vector2(554, 240)],
+	["ramp_corner", "north_south_to_east_west_1", "base:crash_barrier", Vector2(478, 318)],
+	["ramp_mouth", "north_south_to_east_west_1", "base:crash_barrier", Vector2(424, 411)],
 	["median", "east_west", "base:median_barrier", Vector2(-700, 193)],
 	["ring_median", "ring", "base:median_barrier", Vector2(0, 0)],
 	["motorway_bridge", "ring", "base:parapet", Vector2(2021, 698)],
@@ -26,6 +28,7 @@ const RUN := 90.0
 const JERK := 6.0
 const CORNER := 0.5       # at a corner of the road a rail turns the car aside at once: this part of that knock is allowed on top of JERK
 const SETTLE := 0.35      # seconds after the first touch: the first knock is the driver's own
+const LEAST := 40.0       # metres it must come along the rail, slowed or not
 const WAIT := 2.6         # metres from the rail to the car's middle at the start
 
 var main: Node
@@ -93,7 +96,6 @@ func _place(place: Array) -> void:
 		print("RAIL_SCRAPE %s: a bend of %.1f degrees at %s" % [place[0], rad_to_deg(best), near.round()])
 	elif near == Vector2.INF:
 		near = line[line.size() / 2]
-	ways.sweeps_made.clear()
 	hold = Vector3(near.x, city.height(near.x, near.y) + 30.0, near.y)
 	me.global_position = hold
 	await _settled(60.0)
@@ -102,7 +104,7 @@ func _place(place: Array) -> void:
 	var ran := 0
 	var short := 0
 	var said: Array = []
-	for side: float in ([1.0] if place[2] == "base:median_barrier" else [-1.0, 1.0]):
+	for side: float in [-1.0, 1.0]:
 		var rail: Array = []          # [how far along the way, point, height]
 		for sw: Dictionary in ways.sweeps_made:
 			if sw["id"] != place[2] or sw["name"] != place[1] or (sw["side"] != side and place[2] != "base:median_barrier"):
@@ -124,15 +126,20 @@ func _place(place: Array) -> void:
 					rail.append([d, p, ways.height_on(way["keys"][i - 1], way["keys"][i], p.x, p.y)])
 				d += 2.0
 		rail.sort_custom(func(a, b): return a[0] < b[0])
-		rail = _longest(rail)
+		var once: Array = []             # (a square built again brings its points again)
+		for q: Array in rail:
+			if once.is_empty() or q[0] - once[-1][0] > 0.05:
+				once.append(q)
+		rail = _longest(once, mid)
 		if rail.size() < 20 or rail[-1][0] - rail[0][0] < RUN * 0.6:
 			print("RAIL_SCRAPE %s side %d: only %d points of it there" % [place[0], int(side), rail.size()])
 			short += 1
 			continue
+		print("RAIL_SCRAPE %s side %d: the rail runs from %.0f m before the place to %.0f m past it" % [place[0], int(side), mid - rail[0][0], rail[-1][0] - mid])
 		for dir: float in [1.0, -1.0]:
 			for speed: float in SPEEDS:
 				for n in tries:
-					var r: Array = await _car(rail, side, dir, speed, n * 1.37 + 0.2, place[2] == "base:median_barrier")
+					var r: Array = await _car(rail, mid, side, dir, speed, n * 1.37 + 0.2, place[2] == "base:median_barrier")
 					ran += 1
 					if r[0] != "":
 						faults += 1
@@ -145,8 +152,10 @@ func _place(place: Array) -> void:
 
 
 ## [what went wrong or "", what was seen] of one car along the rail.
-func _car(rail: Array, side: float, dir: float, speed: float, start: float, median: bool) -> Array:
-	var from: float = (rail[0][0] + 8.0 + start) if dir > 0.0 else (rail[-1][0] - 8.0 - start)
+func _car(rail: Array, mid: float, side: float, dir: float, speed: float, start: float, median: bool) -> Array:
+	# (the place itself is half way along the run, where the rail is long enough)
+	var from: float = clampf(mid - dir * (RUN * 0.5 - start), rail[0][0] + 8.0 + start, rail[-1][0] - 8.0 - start)
+	var room: float = (rail[-1][0] - 8.0 - from) if dir > 0.0 else (from - rail[0][0] - 8.0)      # (the rail it has before it)
 	var i := _at(rail, from)
 	var t := _tangent(rail, i) * dir
 	var inward := _inward(rail, i, side, median)
@@ -216,6 +225,8 @@ func _car(rail: Array, side: float, dir: float, speed: float, start: float, medi
 	var seen := "%.0f m in %.1f s, %.1f s on the rail, the worst loss %.1f m/s, %.1f m/s at the end" % [went, clock, on_rail, worst, node.linear_velocity.length()]
 	if what == "" and on_rail < 0.5:
 		what = "never lay on the rail"
+	if what == "" and went < LEAST and went < room - 1.0:
+		what = "came to a stop, %.0f m on" % went
 	node.queue_free()
 	await get_tree().physics_frame
 	return [what, seen]
@@ -239,15 +250,17 @@ func _touching(v: Node3D) -> void:
 
 
 ## The longest part of it with no gap: past one a car meets the next run's blunt end, which is another matter.
-func _longest(rail: Array) -> Array:
+func _longest(rail: Array, mid: float) -> Array:
 	var best: Array = []
 	var run: Array = []
 	for q: Array in rail:
 		if not run.is_empty() and q[0] - run[-1][0] > 4.5:
 			run = []
 		run.append(q)
-		if run.size() > best.size():
+		if run.size() > best.size() and not (not best.is_empty() and best[0][0] <= mid and best[-1][0] >= mid and run[0][0] > mid):
 			best = run
+		elif run[0][0] <= mid and q[0] >= mid:
+			best = run             # (the run that holds the place itself goes before a longer one)
 	return best
 
 

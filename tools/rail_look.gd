@@ -11,7 +11,7 @@ extends Node
 ## Verdicts:
 ##   drawn    the squares have WayRails meshes carrying crash_barrier and median_barrier, and no
 ##            4 m copies of either model are laid under WayThings
-##   solids   the rails' solids (item 41's boxes, 4 m each) still stand: as many as the swept
+##   solids   the rails' solids (core/ways.gd _lay_solids) still stand: as long, within a tenth, as the swept
 ##            crash barrier's length over 4 m, within a fifth (the same places _along gives)
 ##   joined   every end of a swept piece in the middle 3 by 3 squares either meets another piece's
 ##            end within 3 cm (a square's edge, a stretch's mitred end) or is turned down into the
@@ -89,7 +89,7 @@ func run(m: Node) -> void:
 	var rail_meshes := 0
 	var kinds: Dictionary = {}
 	var copies := 0
-	var solids := 0
+	var solids := 0.0
 	for k: Vector2i in cells:
 		var root: Node3D = city.cell_at(k)["root"]
 		if root == null:
@@ -103,8 +103,10 @@ func run(m: Node) -> void:
 				for g in c.get_children():
 					if g is MultiMeshInstance3D and (String(g.name) == "crash_barrier" or String(g.name) == "median_barrier"):
 						copies += (g as MultiMeshInstance3D).multimesh.instance_count
-					elif g is CollisionShape3D and g.shape is BoxShape3D and (g.shape.size as Vector3).is_equal_approx(Vector3(4.0, 0.75, 0.3)):
-						solids += 1
+					elif g is CollisionShape3D and g.shape is ConvexPolygonShape3D:
+						var size := _solid(g.shape)
+						if is_equal_approx(size.y, 0.75) and is_equal_approx(size.z, 0.3):
+							solids += size.x
 	_verdict("drawn", rail_meshes > 0 and kinds.has("crash_barrier") and kinds.has("median_barrier") and copies == 0,
 		"%d WayRails meshes in %d squares, carrying %s; 4 m copies of a barrier's model laid: %d" % [rail_meshes, cells.size(), ", ".join(kinds.keys()) if not kinds.is_empty() else "nothing", copies])
 	# solids
@@ -112,9 +114,8 @@ func run(m: Node) -> void:
 	for s: Dictionary in ways.sweeps_made:
 		if str(s["id"]) == "base:crash_barrier":
 			swept_len += (s["a"] as Vector3).distance_to(s["b"])
-	var want := swept_len / 4.0
-	_verdict("solids", solids > 0 and absf(solids - want) <= want * 0.2 + 2.0,
-		"%d crash barrier solids for %.0f m of swept rail (%.0f wanted, within a fifth)" % [solids, swept_len, want])
+	_verdict("solids", solids > 0.0 and absf(solids - swept_len) <= swept_len * 0.1,
+		"%.0f m of crash barrier solids for %.0f m of swept rail (a tenth either way allowed: a turned-down end is solid for half its length)" % [solids, swept_len])
 	# joined
 	var inner := func(p: Vector3) -> bool:
 		var k: Vector2i = city.cell_of(p)
@@ -230,3 +231,21 @@ func _verdict(name: String, ok: bool, what: String) -> void:
 func _end() -> void:
 	print("RAIL_LOOK: %s" % ("PASS" if failed.is_empty() else "FAIL (%s)" % ", ".join(failed)))
 	get_tree().quit(0 if failed.is_empty() else 1)
+
+
+## A rail's solid (core/ways.gd _lapped): how long it is without the tips that run on into its neighbours, how high, how thick.
+func _solid(shape: ConvexPolygonShape3D) -> Vector3:
+	var most := Vector3.ZERO
+	for p: Vector3 in shape.points:
+		most = most.max(p.abs())
+	var long := 0.0
+	for way: float in [-1.0, 1.0]:
+		var tip := 0.0
+		for p: Vector3 in shape.points:
+			tip = maxf(tip, p.x * way)
+		var top := -INF
+		for p: Vector3 in shape.points:
+			if p.x * way > tip - 0.001:
+				top = maxf(top, p.y)
+		long += tip - (0.5 if top < most.y - 0.001 else 0.0)
+	return Vector3(long, most.y * 2.0, most.z * 2.0)
