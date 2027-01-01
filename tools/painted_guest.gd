@@ -8,6 +8,7 @@ extends Node
 ##   G2  their heads are as high as they should be
 ##   G3  who was given a gun holds it: its grip lies in the palm of the closed right hand
 ## --no-painted on the guest must FAIL (G1). --painted-guest-break=gun on the guest moves the guns 20 cm off: must FAIL (G3).
+## --painted-guest-break=one on the host hands out one gun and not one to every other person: must FAIL (G3).
 
 const Figure := preload("res://core/figure.gd")
 const PaintedRig := preload("res://core/painted_rig.gd")
@@ -75,7 +76,8 @@ func host() -> void:
 		var one: Node = main._server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(Vector3.UP, PI), at + Vector3.UP * 0.95), "pick": pick, "transient": true,
 			"path": [at] if gun else [at, main.ground(at + Vector3(0, 0, 5))], "nerve": 0.9, "temper": 0.0, "fighter": false, "armed": false})
 		if gun:
-			one.drawn = ["base:pistol", "base:shotgun", "base:smg"][(i / 2) % 3]
+			if i == 0 or not "--painted-guest-break=one" in OS.get_cmdline_user_args():
+				one.drawn = gun_of(i)
 		i += 1
 	await _wait(5.0)
 	look()
@@ -83,6 +85,11 @@ func host() -> void:
 	while not multiplayer.get_peers().is_empty() and waited < 600.0:          # (the guest looks, and leaves first)
 		await _wait(0.5)
 		waited += 0.5
+
+
+## What the one at this place in the row has in the hand: every other one a gun.
+func gun_of(i: int) -> String:
+	return ["base:pistol", "base:shotgun", "base:smg"][(i / 2) % 3] if i % 2 == 0 else ""
 
 
 func guest() -> void:
@@ -113,7 +120,10 @@ func look() -> void:
 		say(str(p.figure.painted.get("name", "")) == str(who.name) and PaintedRig.path_of(p.figure).contains(str(who.name)) and rig.is_visible_in_tree(), "G1 %s is there in their own skin" % who.name)
 		var head: float = (rig.global_transform * rig.get_bone_global_pose(4).origin).y - main.ground(Vector3(p.global_position.x, 0, p.global_position.z)).y
 		say(absf(head - 1.551 * float(who.tall)) < 0.12, "G2 %s: head joint %.2f m up, standing %.2f" % [who.name, head, 1.551 * float(who.tall)])
-		if str(p.drawn) != "":
+		var due := gun_of(want.keys().find(int(p.person)))
+		if str(p.drawn) != due:
+			say(false, "G3 %s should have %s in the hand, and has %s" % [who.name, due if due != "" else "nothing", str(p.drawn) if str(p.drawn) != "" else "nothing"])
+		elif due != "":
 			held += 1
 			var thing = p.figure.held
 			var at := 9.0
