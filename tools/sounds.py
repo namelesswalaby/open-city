@@ -98,7 +98,8 @@ KINDS = {
     "loop: place": ["mill_falls.wav", "mill_stones.wav", "mill_wheel.wav", "mill_belt.wav", "mill_grind.wav",
                     "quarry_belt.wav", "quarry_crusher.wav", "quarry_winch.wav", "beam_hum.wav"],
     "one-shot: voice": ["metro_arrive_open.wav", "metro_arrive_under.wav", "metro_closing_open.wav",
-                        "metro_closing_under.wav", "metro_doors_open.wav", "metro_doors_under.wav"],
+                        "metro_closing_under.wav", "metro_doors_open.wav", "metro_doors_under.wav",
+                        "older_woman_draws.wav"],
     "place: bed": ["place_mill.wav", "place_quarry.wav", "place_metro.wav", "place_pub.wav",
                    "place_chapel.wav", "place_farm.wav", "place_river_wharf.wav",
                    "branches_canopy.wav", "branches_water.wav", "branches_motor.wav", "branches_air.wav",
@@ -119,6 +120,8 @@ KINDS = {
                      ["bodyfall_%s_%d.wav" % (k, n) for k in ("hard", "soft", "metal") for n in (1, 2, 3)],
     "one-shot: step": ["step_%s_%d.wav" % (s, n) for s in ("asphalt", "pavement", "grass", "gravel", "wood",
                        "metal", "stone", "water", "tiles") for n in (1, 2, 3)] +
+                     ["step_grass_4.wav"] +
+                     ["step_%s_%d.wav" % (s, n) for s in ("pavement", "stone", "tiles") for n in (4, 5, 6)] +
                      ["branches_%s_%d.wav" % (s, n) for s in ("stone", "wood") for n in (1, 2, 3)],
     "one-shot: gun": ["pistol.wav", "smg.wav", "m4.wav", "shotgun.wav", "launcher.wav", "explosion.wav"],
     "one-shot: signal": ["train_brake.wav", "train_chime.wav", "heartbeat.wav",
@@ -145,6 +148,9 @@ def rel(p):
 
 
 def generator_of(name):
+    # A replacement can share a filename with several older stand-ins.
+    if name in synthesised():
+        return synthesised()[name]
     for f in sorted(os.listdir(os.path.join(ROOT, "tools"))):
         if f.startswith("make_") and f.endswith(".py"):
             with open(os.path.join(ROOT, "tools", f), errors="ignore") as fh:
@@ -154,6 +160,13 @@ def generator_of(name):
 
 
 _recordings = None
+_synthesised = {}
+
+
+def synthesised():
+    """Explicit makers by basename, for files that have more than one recipe."""
+    recordings()
+    return _synthesised
 
 
 def recordings():
@@ -169,6 +182,7 @@ def recordings():
         if os.path.isfile(p):
             with open(p, encoding="utf-8") as fh:
                 d = json.load(fh)
+            _synthesised.update(d.get("synthesised", {}))
             for name, entry in d.get("files", {}).items():
                 _recordings["mods/base/" + name] = dict(entry, **{"from": d.get("sources", {}).get(str(entry.get("source", "")), {})})
     return _recordings
