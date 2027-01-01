@@ -90,8 +90,16 @@ func _road_stop(main: Node, city: Node, me: Node) -> void:
 	if failures:
 		return
 	await _grades(main, city, me, STOP_RAMPS)
-	if "--road-stop-break" in OS.get_cmdline_user_args():
-		var keys: Array = _way(city, STOP_RAMPS[0])["keys"]
+	# --road-stop-break closes off_north. Add =off_south, =on_north or =on_south for another ramp.
+	for arg in OS.get_cmdline_user_args():
+		if arg != "--road-stop-break" and not arg.begins_with("--road-stop-break="):
+			continue
+		var closed := STOP_RAMPS[0] if arg == "--road-stop-break" else "road_stop_" + arg.get_slice("=", 1)
+		if closed not in STOP_RAMPS:
+			_check(false, "unknown ramp %s" % closed)
+			return
+		print("ROAD_STOP break: closed ", closed)
+		var keys: Array = _way(city, closed)["keys"]
 		for i in keys.size() - 1:
 			city.traffic_closures[Vector4i(keys[i].x, keys[i].y, keys[i + 1].x, keys[i + 1].y)] = true
 	var entry := Vector3(765, 0, 4920)
