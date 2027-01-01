@@ -29,6 +29,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from oxgate_blocks import railings
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 MODEL_DIR = os.path.join(HERE, "..", "mods", "base", "models")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
@@ -487,7 +488,8 @@ def write(nm, q):
     o += ['[node name="Vehicles" type="Node3D" parent="."]', '']
     for k, (x, z, f, c) in enumerate(q["cars"]):
         o += ['[node name="Car%d" type="Node3D" parent="Vehicles"]' % (k + 1), put(f, x, z, 0.3), 'script = ExtResource("spawn")', 'thing = "%s"' % CARS[c % 3], 'use_color = true', 'color = %s' % COLOURS[c % 6], '']
-    open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write("\n".join(o))
+    text = railings.add_rails("\n".join(o), "oxgate_signal_tower_painted", railings.signal_tower())
+    open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
 
 
 def cells():

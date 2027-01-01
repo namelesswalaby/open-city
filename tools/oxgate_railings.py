@@ -191,13 +191,12 @@ def probes(visible):
     for tri, cutout in visible:
         a, b, c = tri
         n = cross(sub(b, a), sub(c, a))
-        if abs(n[1]) > .35 * math.hypot(*n):
+        if math.hypot(*n) < 1e-7 or abs(n[1]) > .35 * math.hypot(*n):
             continue
-        for u, v in ((a,b),(b,c),(c,a)):
+        for u, v, other in ((a,b,c),(b,c,a),(c,a,b)):
             d = sub(v,u)
             length = math.hypot(d[0],d[2])
             if length >= .35 and abs(d[1]) <= length:
-                other = next(q for q in tri if q != u and q != v)
                 along = ((other[0]-u[0])*d[0] + (other[2]-u[2])*d[2]) / length**2
                 if other[1] > u[1] + along*d[1] - .005:
                     continue

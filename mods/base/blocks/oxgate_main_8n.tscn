@@ -9,6 +9,18 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old.glb" id="oxgate_shed_old"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_signal_tower_painted.glb" id="oxgate_signal_tower_painted"]
 
+[sub_resource type="BoxShape3D" id="Rail0"]
+size = Vector3(5.3528, 1.04, 0.1)
+
+[sub_resource type="BoxShape3D" id="Rail1"]
+size = Vector3(5.3528, 1.04, 0.1)
+
+[sub_resource type="BoxShape3D" id="Rail2"]
+size = Vector3(1.55, 1.04, 0.1)
+
+[sub_resource type="BoxShape3D" id="Rail3"]
+size = Vector3(0.1, 1.04, 1.36)
+
 [node name="oxgate_main_8n" type="Node3D"]
 script = ExtResource("block")
 title = "Main Street, Oxgate, the railroad to Sixth"
@@ -82,3 +94,21 @@ script = ExtResource("spawn")
 thing = "base:pickup"
 use_color = true
 color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Rails" type="StaticBody3D" parent="Buildings/Tower"]
+
+[node name="Rail0" type="CollisionShape3D" parent="Buildings/Tower/Rails"]
+transform = Transform3D(0.756613, 0.653863, 0, -0.653863, 0.756613, 0, 0, 0, 1, -0.325, 2.27, -3.45)
+shape = SubResource("Rail0")
+
+[node name="Rail1" type="CollisionShape3D" parent="Buildings/Tower/Rails"]
+transform = Transform3D(0.756613, 0.653863, 0, -0.653863, 0.756613, 0, 0, 0, 1, -0.325, 2.27, -2.25)
+shape = SubResource("Rail1")
+
+[node name="Rail2" type="CollisionShape3D" parent="Buildings/Tower/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.475, 4.02, -3.45)
+shape = SubResource("Rail2")
+
+[node name="Rail3" type="CollisionShape3D" parent="Buildings/Tower/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 4.02, -2.79)
+shape = SubResource("Rail3")

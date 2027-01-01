@@ -306,10 +306,10 @@ def model(s, p, st, far, hits):
     for z in (za - 0.04, zb + 0.04):
         flat(k, [(-2.35, FY - 0.17, z), (1.70, F2 - 0.17, z), (1.70, F2 + 0.05, z), (-2.35, FY + 0.05, z)], steel)
         for lift in (0.50, 0.96):
-            strut(k, (-2.35, FY + lift, z), (1.70, F2 + lift, z), 0.05, 1, steel)
+            k.rail_bar((-2.35, FY + lift, z), (1.70, F2 + lift, z), (0, 1, 0), 0.05, steel)
         for t in (0.0, 0.5, 1.0):
             x, y = -2.35 + 4.05 * t, FY + (F2 - FY) * t
-            strut(k, (x, y, z), (x, y + 0.98, z), 0.055, 0, steel)
+            k.rail_bar((x, y, z), (x, y + 0.98, z), (1, 0, 0), 0.055, steel)
         k.box(-0.30, -0.18, 0.0, 1.88, z - 0.06, z + 0.06, steel, "SNEW")
     k.box(1.67, 3.23, F2 - 0.12, F2, -3.48, -2.10, grate, "SNEWUD", uvs={"D": steel})
     for x in (1.74, 3.16):
@@ -317,10 +317,10 @@ def model(s, p, st, far, hits):
     strut(k, (1.74, 0.25, -3.42), (3.16, 3.35, -3.42), 0.09, 0, steel)
     strut(k, (3.16, 0.25, -3.42), (1.74, 3.35, -3.42), 0.09, 0, steel)
     for lift in (0.50, 0.96):
-        strut(k, (1.70, F2 + lift, -3.45), (3.20, F2 + lift, -3.45), 0.05, 1, steel)
-        strut(k, (3.20, F2 + lift, -3.45), (3.20, F2 + lift, -2.14), 0.05, 1, steel)
+        k.rail_bar((1.70, F2 + lift, -3.45), (3.20, F2 + lift, -3.45), (0, 1, 0), 0.05, steel)
+        k.rail_bar((3.20, F2 + lift, -3.45), (3.20, F2 + lift, -2.14), (0, 1, 0), 0.05, steel)
     for x, z in ((1.74, -3.45), (2.45, -3.45), (3.20, -3.45), (3.20, -2.79), (3.20, -2.16)):
-        strut(k, (x, F2, z), (x, F2 + 1.0, z), 0.06, 0 if z == -3.45 else 2, steel)
+        k.rail_bar((x, F2, z), (x, F2 + 1.0, z), (1, 0, 0), 0.06, steel)
     oh.jambs(k, lime, "east", 0.0, 1.10, FY, 2.24, X1, WT, sill=conc)
 
     # ------------------------------------------------ indoors: the relay room

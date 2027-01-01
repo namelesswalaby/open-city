@@ -1053,6 +1053,21 @@ class Skin:
             f, a = at[s]
             f(*a, uvs.get(s, uv), **k)
 
+    def rail_bar(self, a, b, across, width, uv):
+        """A square-section rail. Keep the long faces visible from above and below."""
+        a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+        along = b - a
+        up = np.cross(along, across)
+        up *= width / (2 * np.linalg.norm(up))
+        side = np.cross(up, along)
+        side *= width / (2 * np.linalg.norm(side))
+        rim = (side + up, -side + up, -side - up, side - up)
+        for i, u in enumerate(rim):
+            v = rim[(i + 1) % 4]
+            self.quad([a + u, a + v, b + v, b + u], uv)
+        self.quad([a + p for p in reversed(rim)], uv)
+        self.quad([b + p for p in rim], uv)
+
     def tiled(self, way, a0, a1, y0, y1, at, region, tint=1.0, slide=0.0, y_from=0.0, role="painted"):
         """A wall of a wrapped strip: long quads, cut only where the strip ends going up. `slide` moves each
         higher row along (whole bricks) so the eye finds no repeat."""
