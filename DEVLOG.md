@@ -92796,6 +92796,41 @@ No version: nothing in the game changes.
 
 **Backlog.** Two real blasts on a soldier with a soldier's health. The throw measured from where the car stood at the burst, not from where it lands. The car fire check's count of parts, which should not hang on chance.
 
+## Windows 828 (2026-12-31 23:38): a metro train that arrives no longer stops the game while it is made
+
+*Written by Claude, in a cloud session. walaby's 0.1.1084 lag report led here (NAM-126).*
+
+**Version.** 0.1.1089.
+
+**What a player now has.** Driving near a metro line, the game no longer freezes for a moment each time a train comes within reach. In that report, freezes of 86 to 188 ms stood at seven of the eight times the trains' clock says one arrived.
+
+**What changed.**
+- `core/trains.gd`: a train that comes within reach was made whole in one physics step, three cars and nine people. Far off, it is now made one car or one person a step, and is kept out of `shown` until its last car stands. Its people's bodies are worked out on another thread. Near a player it is still made whole at once: on the host within 120 m of any player, on a guest within 120 m of their own.
+- `core/npc.gd`: a rider is put down in their seat. A guest could otherwise see one in the aisle for a moment.
+- `tools/train_arrive.gd` (new): `--trainarrive`, and `--trainarrive=guest` with two players. `--trainarrive-break=whole` is the made fault, the old behaviour.
+- `tools/trains.gd`: it waits for a train that is being made before it looks, which is a little looser. It takes the guest's place and the time at the same instant, and says why a look was over the limit. The limits are as they were.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1c190d2b05)
+- A far train is made a piece a step, 1 piece at most: TRAINARRIVE: PASS (run 7b179a46ae)
+- The old behaviour, 24 pieces in one step: TRAINARRIVE: FAIL pieces, shapes (run 42a1039e93, made fault --trainarrive-break=whole)
+- A guest far from a train that the host stands beside: TRAINARRIVE: PASS (run 752a8768e6)
+- The trains' places and times, host and guest: TRAINS: PASS (run ae12c0a204)
+- Riders in their seats, host and guest: TRAINSEATS: PASS (run 0a74f8e885)
+
+**Run on another machine.**
+- The Windows PC (Direct3D 12, RTX 3060), commit bf220f2bd, whose `core/` and `mods/` differ from these only by the second blast. Old behaviour, run d54512331b: the trains' step when it made something took 170.4 ms in the middle and 314.9 ms at the longest. New, run 3b5aaa5789: 3.0 ms in the middle and 44.1 ms at the longest. One run each, and the longest step moves from run to run.
+
+**Not verified.** A drive through the city with the recorder on, to see the freezes gone from a report. Nothing here mends the freezes that had no train near.
+
+**Known.**
+- The longest step is not settled. In the cloud run above one step took 161.9 ms with three copies of the game running side by side, though no single car took over 11 ms and no rider over 32 ms. What filled it is not known.
+- A train that appears beside a player, after a jump or at a start there, still costs one long step.
+- On the host, a player near one train has the bodies of every train being made then worked out at once.
+- Two older checks fail now and then in the cloud, with the old code too. `trains`: 4 of 10 runs on the old code and 5 of 20 on the new. `metropeople`, on the riders' places: 2 of 3 on the old code and 1 of 3 on the new, just before main was merged in. Its cause is not known.
+
+**Backlog.** The cause of `metropeople`'s drift of the riders on the host. The first rain's freeze in the same report.
+
 ## Windows 833 (2026-12-31 23:41): somebody who falls across a gap gets up on firm ground
 
 *Written by Claude, in a cloud session. The change was made on the Mac; it is checked, added to and landed here.*
@@ -92815,10 +92850,10 @@ No version: nothing in the game changes.
 - A gap and a step on the game before this change: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 966dcc2ab8, core/npc.gd as before this entry)
 - Standing up where they lay, as before: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 30efc1e440, made fault --npc-break=float)
 - The wide hole when they never look further than 0.75 m: FALL_CASES: FAIL (1) (rule off, 15 verdicts) (run f322624873, made fault --npc-break=near)
-- Every way of falling, the three new cases among them, with the active ragdoll off and on, and each made fault: FALL_CASES: PASS (rule off, then on, 536 verdicts) (run 6c4e6b40fe)
+- Every way of falling, the three new cases among them, with the active ragdoll off and on, and each made fault: FALL_CASES: PASS (rule off, then on, 536 verdicts) (run 1968e86946)
 - What a guest sees of the second blast, all six people thrown: CARFIRE (twice only): PASS: PASS (run e1f21bc9c2)
 - The same with only the blast that floors them counted: carfire_twice_guest: FAIL (run 2d35a24697, made fault --carfire-break=once)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dc239cd204)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run bfe30ee708)
 
 **Not verified.** Windows, and a fall at a real hole, platform or dock in the city: the cases are built on a test floor. What a guest sees of somebody getting up: the host decides where they stand.
 
