@@ -5,7 +5,8 @@
 {"why": "NAM-90: the map as it stood on main at 5f3bccc48, when the record was begun", "built": 1704, "opened": 0, "in_all": 1704},
 {"why": "NAM-93: Oxgate's freight row, six squares north of Depot Street", "built": 6, "opened": 0, "in_all": 1710},
 {"why": "NAM-93: Station Street East, its homes and the East Side Clinic", "built": 10, "opened": 0, "in_all": 1720},
-{"why": "NAM-93: Pond Lane and Pond School, Oxgate", "built": 22, "opened": 0, "in_all": 1742}
+{"why": "NAM-93: Pond Lane and Pond School, Oxgate", "built": 22, "opened": 0, "in_all": 1742},
+{"why": "NAM-93: Oxgate's station quarter east of Mill Street", "built": 5, "opened": 0, "in_all": 1747}
 ],
 "built": [
 [-84, -11, -2],
@@ -204,12 +205,14 @@
 [75, -39, -38],
 [75, -21, -21],
 [76, -80, -75],
+[76, -74, -73],
 [76, -66, -49],
 [76, -43, -41],
 [76, -39, -38],
 [76, -31, -26],
 [76, -21, -21],
 [77, -77, -75],
+[77, -74, -73],
 [77, -72, -53],
 [77, -42, -41],
 [77, -39, -38],
@@ -217,6 +220,7 @@
 [77, -21, -21],
 [78, -82, -82],
 [78, -77, -75],
+[78, -74, -74],
 [78, -72, -67],
 [78, -65, -56],
 [78, -39, -39],
