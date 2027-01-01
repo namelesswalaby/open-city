@@ -1,0 +1,37 @@
+[
+  {
+    "name": "viaduct_street_front",
+    "from": [-7408, 3, 8785],
+    "at": [-7400, 5, 8727],
+    "hour": 13.0,
+    "settle": 12.0
+  },
+  {
+    "name": "viaduct_street_front_at_night",
+    "from": [-7408, 3, 8785],
+    "at": [-7400, 5, 8727],
+    "hour": 23.0,
+    "settle": 12.0
+  },
+  {
+    "name": "switch_house_and_gate",
+    "from": [-7390, 2.5, 8761],
+    "at": [-7391, 3, 8738],
+    "hour": 13.0,
+    "settle": 12.0
+  },
+  {
+    "name": "switch_house_and_gate_at_night",
+    "from": [-7390, 2.5, 8761],
+    "at": [-7391, 3, 8738],
+    "hour": 23.0,
+    "settle": 12.0
+  },
+  {
+    "name": "transformers_and_service_lot",
+    "from": [-7360, 15, 8780],
+    "at": [-7372, 4, 8715],
+    "hour": 13.0,
+    "settle": 12.0
+  }
+]
