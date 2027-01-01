@@ -83,7 +83,12 @@ var _clear_later: Array = []  # [[npc, bus, seconds left]]: someone who got off,
 
 func _physics_process(delta: float) -> void:
 	var main := get_tree().current_scene
-	if off or main == null or not multiplayer.is_server() or not main.get("in_game"):
+	if off or main == null or not main.get("in_game"):
+		return
+	if not multiplayer.is_server():
+		_warm -= delta
+		if _map_cache == null and _warm <= 0.0 and main.get("city") != null and _learned(main.city):      # (a guest's own map, ready before it is opened)
+			map_routes(main.city)
 		return
 	var ambient: Node = Hooks.get_node_or_null("base_ambient")
 	if ambient == null or main.get("city") == null:
@@ -92,8 +97,14 @@ func _physics_process(delta: float) -> void:
 		_warm -= delta
 		return
 	if not _built:
-		_built = true
-		build(main.city, ambient)
+		var began := Time.get_ticks_usec()
+		_built = _learned(main.city)
+		if _built:
+			build(main.city, ambient)
+		stats["first_steps"] = int(stats.get("first_steps", 0)) + 1
+		stats["first_worst_ms"] = maxf(float(stats.get("first_worst_ms", 0.0)), (Time.get_ticks_usec() - began) / 1000.0)
+		if not _built:
+			return
 	_step(main, ambient, delta)
 	_timer -= delta
 	if _timer <= 0.0:
@@ -102,6 +113,59 @@ func _physics_process(delta: float) -> void:
 
 
 # --- the routes ---
+
+## Finding the routes is a fifth of a second and more (which squares have a shelter, which streets are broken), and was one
+## step, 1.5 s after every start of play: the first freeze of every game (NAM-180). Here it is learned a little a physics step, and
+## build() or map_routes() then works from what is known. Asked before it is all known, they find out the rest at once, as before.
+const LEARN_USEC := 3000       # what a step may spend on it (one square or one street more, when it runs out)
+var _learn_whole := OS.get_cmdline_user_args().has("--busfirst-break=whole")     # made fault: nothing learned ahead, all in one step (tools/bus_first.gd must FAIL)
+var _shelters := {}            # [kind, square] -> where its shelters stand
+var _legs := {}                # where a shelter stands -> _kerb_leg's answer
+var _learn_until := 0          # while learning: when this step's share is spent (0: not learning)
+var _learn_found := 0          # things found out this step: one at least, whatever it costs, so it always gets there
+var _learn_short := false      # the share was spent with something still to find out
+var _learn_lines = null        # lines_of(), asked once
+
+func _learned(city: Node) -> bool:
+	if _learn_whole:
+		return true
+	_learn_until = Time.get_ticks_usec() + LEARN_USEC
+	_learn_found = 0
+	_learn_short = false
+	if _learn_lines == null:
+		_learn_lines = lines_of(city)
+	for id in _learn_lines:
+		_route(city, null, str(id), _learn_lines[id])
+		if _learn_short:
+			break
+	_learn_until = 0
+	var all_known := not _learn_short
+	_learn_short = false           # (build() and map_routes(), asked now, find out whatever is left)
+	return all_known
+
+
+## Whether this step's share is spent, so that what is not known yet waits for the next one.
+func _learn_later() -> bool:
+	if _learn_until == 0 or (not _learn_short and (_learn_found == 0 or Time.get_ticks_usec() < _learn_until)):
+		_learn_found += 1
+		return false
+	_learn_short = true
+	return true
+
+
+func _shelters_of(city: Node, k: Vector2i, kind: String) -> Array:
+	var key := [kind, k]
+	if not _shelters.has(key):
+		if _learn_later():
+			return []
+		var o: Vector3 = city.origin(k)
+		_shelters[key] = city.street_things(k).filter(func(t) -> bool: return str(t["id"]) == kind).map(func(t) -> Vector3: return o + (t["xform"] as Transform3D).origin)
+	return _shelters[key]
+
+
+func _is_broken(city: Node, a: Vector2i, b: Vector2i) -> bool:
+	return true if not city.road_known(a, b) and _learn_later() else city.road_broken(a, b)
+
 
 func build(city: Node, ambient: Node) -> void:
 	routes.clear()
@@ -186,11 +250,7 @@ func _route(city: Node, ambient: Node, id: String, r: Dictionary) -> Dictionary:
 			var k := kc + Vector2i(dx, dz)
 			if not city.in_map(k) or not city.cells.has(k):
 				continue
-			var o: Vector3 = city.origin(k)
-			for t in city.street_things(k):
-				if str(t["id"]) != kind:
-					continue
-				var at: Vector3 = o + (t["xform"] as Transform3D).origin
+			for at: Vector3 in _shelters_of(city, k, kind):
 				if Vector2(at.x - centre.x, at.z - centre.z).length() > within:
 					continue
 				var leg := _kerb_leg(city, ambient, at)
@@ -198,7 +258,7 @@ func _route(city: Node, ambient: Node, id: String, r: Dictionary) -> Dictionary:
 					continue
 				legs_seen[[leg["a"], leg["b"]]] = true
 				found.append(leg)
-	if found.size() < 2:
+	if found.size() < 2 or _learn_short:
 		return {}
 	found.sort_custom(func(x, y): return Vector2(x["at"].x - centre.x, x["at"].z - centre.z).length() < Vector2(y["at"].x - centre.x, y["at"].z - centre.z).length())
 	# The nearest stop first, then each time the nearest of the rest that can be driven to.
@@ -244,6 +304,8 @@ func _placed_route(city: Node, ambient: Node, id: String, r: Dictionary, vid: St
 		var at := Vector3(float(p[0]), 0.0, float(p[1]))
 		at.y = city.height(at.x, at.z)
 		var leg := _kerb_leg(city, ambient, at)
+		if _learn_short:
+			return {}
 		if leg.is_empty():
 			print("BUSES route %s: no street beside the stop at %s" % [id, str(p)])
 			return {}
@@ -258,6 +320,8 @@ func _placed_route(city: Node, ambient: Node, id: String, r: Dictionary, vid: St
 	for i in order.size():
 		var j := (i + 1) % order.size()
 		var way := _streets(city, order[i]["a"], order[i]["b"], order[j]["a"], order[j]["b"])
+		if _learn_short:
+			return {}
 		if way.is_empty():
 			print("BUSES route %s: no way from stop %d to stop %d" % [id, i + 1, j + 1])
 			return {}
@@ -277,13 +341,17 @@ func _placed_route(city: Node, ambient: Node, id: String, r: Dictionary, vid: St
 ## The street a shelter at `at` is the stop of: {a, b, along, at}, driven from a to b with the
 ## shelter on its right, or {} (none near, or too near a junction).
 func _kerb_leg(city: Node, ambient: Node, at: Vector3) -> Dictionary:
+	if _legs.has(at):
+		return _legs[at]
+	if _learn_later():
+		return {}
 	var best := {}
 	var nearest := INF
 	for seg in city.road_segments_near([at], 160.0):
 		for pair in [[seg[0], seg[1]], [seg[1], seg[0]]]:
 			var a: Vector2i = pair[0]
 			var b: Vector2i = pair[1]
-			if not city.roads.get(a, []).has(b) or city.way_of(a, b) != null or city.road_broken(a, b):      # (item 268: no stop on a broken street)
+			if not city.roads.get(a, []).has(b) or city.way_of(a, b) != null:
 				continue
 			var from: Vector3 = city.corner_pos(a)
 			var flat: Vector3 = (city.corner_pos(b) - from) * Vector3(1, 0, 1)
@@ -295,8 +363,12 @@ func _kerb_leg(city: Node, ambient: Node, at: Vector3) -> Dictionary:
 			if side < 2.0 or side > 14.0 or along < 26.0 or along > len - 20.0:
 				continue
 			if side < nearest:
+				if _is_broken(city, a, b):      # (item 268: no stop on a broken street; asked last, for it is 2 ms a street the first time)
+					continue
 				nearest = side
 				best = {"a": a, "b": b, "along": along, "at": at}
+	if not _learn_short:
+		_legs[at] = best
 	return best
 
 
@@ -307,7 +379,7 @@ func _streets(city: Node, a0: Vector2i, b0: Vector2i, a1: Vector2i, b1: Vector2i
 	var came: Dictionary = {start: null}
 	var queue: Array = [start]
 	var head := 0
-	while head < queue.size() and head < 6000:
+	while head < queue.size() and head < 6000 and not _learn_short:
 		var s: Array = queue[head]
 		head += 1
 		if s[0] == a1 and s[1] == b1 and head > 1:
@@ -321,7 +393,7 @@ func _streets(city: Node, a0: Vector2i, b0: Vector2i, a1: Vector2i, b1: Vector2i
 				cur = prev
 			return out
 		for nx: Vector2i in city.roads.get(s[1], []):
-			if nx == s[0] or city.way_of(s[1], nx) != null or city.road_broken(s[1], nx):      # (item 268: never along a broken street, the metro cut in it)
+			if nx == s[0] or city.way_of(s[1], nx) != null or _is_broken(city, s[1], nx):      # (item 268: never along a broken street, the metro cut in it)
 				continue
 			var st := [s[1], nx]
 			if not came.has(st):
