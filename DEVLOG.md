@@ -93356,6 +93356,36 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** Open hands for talkers. A look at a wristwatch, made from a generated video, is ready as the next move.
 
+## Windows 865 (2027-01-01 03:04): in a wreck with solid ground all round, you keep your seat and are told there is no room
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1102.
+
+**What a player now has.** The use key in a wreck or a flooded car looks for room up to 15 m round it and 30 m over it. With nothing free anywhere, it put the player on the roof without looking, inside whatever was there, and that hurt them. Now they stay in the seat and hear "No room to get out", and can get out once there is room.
+
+**What changed.**
+- `core/player.gd`: the unlooked-at roof is kept only for somebody who is put out and cannot keep the seat, such as by the host's word. A passenger with no way out of a wreck or a flooded car no longer asks for its wheel, which the host never gave.
+- `tools/way_out.gd`: W21, and made fault `--wayout-break=roof`. Stricter. W2 failed once by chance in 120 steps: a police car somebody had driven is kept when its square is put away, and came back under the next test car. The test now takes it away, and fails if anything else stands in its yard. `--wayout-only=ends` runs those cases alone, in a minute.
+- `tools/wedged_unit.gd`: the crew count as arrived only by the player, and not out of a wreck. Stricter. Its heading names the map.
+- `tools/guest_spot.gd`: a sedan is measured at its real half length, 2.1 m. Stricter. `tools/net_interest.gd`: its two people start on the ground, not some metres over it.
+
+**Verified.**
+- Every way out, a host and a guest: WAYOUT: PASS (run 27d431902d)
+- The game before this change, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 41eb59571f, with --wayout-solo, core/ and mods/ as in 0.1.1098). Both are W21.
+- The roof put back, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 6062009c87, with --wayout-solo, made fault --wayout-break=roof)
+- The yard with the older car left in it: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run b2324f436d, with --wayout-only=ends --wayout-solo, the test before it cleared its yard), both the car left there. Cleared, it is in the first line
+- A police car against a wall: WEDGED_UNIT: PASS (run f48a28af6c)
+- The same with the older fault put in: WEDGED_UNIT: FAIL (4) (run 66ebd595f0, made fault --unit-break=wedged)
+- A guest asks for a car: GUESTSPOT: PASS (run a61f9d9da7)
+- A guest comes back near people: NETINTEREST: PASS (run c892b2beff)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f3549fd316)
+
+**Not verified.** Windows. The made faults and the older game were run on this change alone, before it joined 0.1.1101. W21 has the host at the wheel; a guest's own machine runs the same code. No check has a passenger in a wreck with no way out.
+
+**Falls short.** Somebody in a wreck that nothing ever frees stays in it. Putting the car menu's place on top of stairs 1.5 m high can count the stairs as a wall, and the car then goes to the nearest clear ground another way.
+
+**Backlog.** Somebody shut in a wreck for good could be moved to the nearest road by the host.
+
 ## Windows 867 (2027-01-01 03:59): a mouse look speed slider, and the options' Game tab fits the screen
 
 *Written by Claude, in a cloud session.*
