@@ -32,7 +32,7 @@ func arg(key: String, fallback: String) -> String:
 
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless" and (int(arg("pictures", "4")) > 0 or int(arg("crowd", "60")) > 0):
+	if DisplayServer.get_name() == "headless" and not "--sidewalk" in OS.get_cmdline_user_args() and (int(arg("pictures", "4")) > 0 or int(arg("crowd", "60")) > 0):
 		print("STREET_MOVES: FAIL it needs a window")
 		get_tree().quit(1)
 		return
@@ -148,6 +148,10 @@ func run() -> void:
 	for i in 120:
 		await get_tree().physics_frame
 	cam.current = true
+	if "--sidewalk" in OS.get_cmdline_user_args():
+		Rules.set_value("base:pedestrians", 220)
+		await sidewalk(origin)
+		return
 	# The camera looks along +Z, so -X is on its right. Pose, place along the street, place back from it, the way they face.
 	var cast := [["talk", -3.1, 0.0, 105.0], ["talk", -2.2, 0.1, 235.0], ["phone", -0.7, 0.6, 195.0], ["lean", 0.7, 0.9, 170.0], ["", 1.9, 0.3, 210.0], ["lean", 3.0, 0.8, 145.0], ["", 0.0, -1.2, 165.0]]
 	var people := []
@@ -229,6 +233,106 @@ func run() -> void:
 		await crowd(origin)
 	print("STREET_MOVES: PASS")
 	get_tree().quit()
+
+
+## One continuous shot per view. The camera sees the same street on a screen or in the check.
+func sidewalk(origin: Vector3) -> void:
+	get_window().size = Vector2i(1280, 720)
+	get_window().content_scale_size = Vector2i(1280, 720)
+	cam.fov = 44.0
+	print("SIDEWALK view ", get_viewport().get_visible_rect(), " origin ", origin)
+	var row: Dictionary = Mods.data("figures")["base:person"].gait
+	var cast := []
+	var pick := 0
+	for i in 6:
+		var wanted: Dictionary = row.carriage.get(["", "sad", "angry", "", "", ""][i], {})
+		while true:
+			pick += 1
+			if (Figure.street_style(pick, 45) in [14, 24]) == (i == 5) and Figure.carriage_for(row, pick) == wanted:
+				break
+		var p := stand(origin, PI / 2, pick, "")
+		cast.append(p)
+	var samples := 0
+	var missed := 0
+	var moved := 0
+	var town := []
+	var starts := []
+	for shot in 3:
+		var people: Array = cast
+		if shot == 2:
+			for p in cast:
+				p.queue_free()
+			var ambient: Node = Hooks.get_node("base_ambient")
+			for w in ambient.walkers:
+				var p: Node3D = w.node
+				if p.def_id != "base:pedestrian" or p.figure == null or p.figure.body_to_come() or p.dead or p.aboard != "" or p.sitting or p.limp or p.party != "":
+					continue
+				if p.manner != "" or p.seat != "" or p.breaking != "" or p.angry > 0 or p.scared > 0 or p.watching > 0:
+					continue
+				var at := origin + Vector3(-6.0 + town.size() * 1.4, 0, 0.75 * (-1 if town.size() % 2 == 0 else 1))
+				at.y = main.city.stand_on(at) + 0.86
+				# Keep these residents on their own sidewalk for the shot, as for the cast.
+				p.set_physics_process(false)
+				p.freeze = true
+				p.global_position = at
+				p.linear_velocity = Vector3.ZERO
+				p.rotation.y = PI / 2
+				p.pose = ""
+				town.append(p)
+				starts.append(at)
+				if town.size() == 8:
+					break
+			people = town
+		else:
+			for i in cast.size():
+				var offset := Vector3(-6.0 + 1.4 * i, 0, 0.0)
+				if shot == 1:
+					offset = Vector3(-1.4 * i, 0, (i - 2.5) * 0.62)
+					if i in [3, 4]:
+						offset.x = 0.0
+				var p: Node3D = cast[i]
+				p.global_position = origin + offset + Vector3.UP * 0.86
+				p.rotation.y = PI / 2
+		for frame in 192:
+			if shot < 2:
+				for i in cast.size():
+					if i != 3 and i != 4:
+						cast[i].global_position.x += cast[i].walk_speed / 24.0
+			else:
+				for p in town:
+					if is_instance_valid(p):
+						p.global_position.x += p.walk_speed / 24.0
+			var focus := origin + Vector3.UP
+			if shot == 1:
+				focus.x = cast[0].global_position.x
+				cam.look_at_from_position(focus + Vector3(9.5, 0.55, 0), focus, Vector3.UP)
+			else:
+				# Keep the two bystanders in view as the others pass them.
+				var left := INF
+				var right := -INF
+				for p in people:
+					if is_instance_valid(p):
+						left = minf(left, p.global_position.x)
+						right = maxf(right, p.global_position.x)
+				if left <= right:
+					focus.x = (left + right) * 0.5
+				cam.look_at_from_position(focus + Vector3(0, 0.7, -12.0), focus, Vector3.UP)
+			if frame % 10 == 0:
+				for p in people:
+					samples += 1
+					if not is_instance_valid(p) or not cam.is_position_in_frustum(p.global_position + Vector3.UP) or not cam.is_position_in_frustum(p.global_position - Vector3.UP):
+						missed += 1
+						if missed <= 3:
+							print("SIDEWALK outside shot %d frame %d at %s, camera %s" % [shot, frame, p.global_position if is_instance_valid(p) else "gone", cam.global_position])
+			await get_tree().process_frame
+	for i in town.size():
+		if is_instance_valid(town[i]):
+			print("SIDEWALK town %d moved %.2f m" % [i, town[i].global_position.distance_to(starts[i])])
+		if is_instance_valid(town[i]) and town[i].global_position.distance_to(starts[i]) > 4.0:
+			moved += 1
+	var ok := moved == 8 and missed == 0 and samples == 400
+	print("SIDEWALK: %s 576 frames, %d people checked, %d outside, %d town walkers" % ["PASS" if ok else "FAIL", samples, missed, moved])
+	get_tree().quit(0 if ok else 1)
 
 
 func crowd(origin: Vector3) -> void:
