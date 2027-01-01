@@ -93468,6 +93468,41 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** For walaby to feel: how long it takes to fill (1.2 s) and how far a full one throws.
 
+## Windows 874 (2027-01-01 05:47): police cars on a chase go round other people instead of through them
+
+*Written by Claude, in a cloud session. walaby reported it from play on 2026-12-13 (NAM-134): a police car came in behind a man in traffic, siren on, drove into the back of him and went on pushing him around.*
+
+**Version.** 0.1.1106.
+
+**What a player now has.** A police car on a chase goes round the cars and people in its way, or brakes behind them when there is no room. That holds for the police after a player and for the police chasing somebody else in the traffic, which is most likely what was seen. Held up in a jam near you, the crew get out and come on foot.
+
+**What was wrong.** A unit steered straight for the next corner of its route and looked at nothing between. In a chase of somebody else the police car also braked too late for the one it was after: it only slowed within 17 m, from up to 24 m/s.
+
+**What changed.**
+- `mods/base/scripts/police.gd`: `make_way` looks, a few times a second, for everybody within 90 m who is not the quarry, not wanted and not the police: cars, people, and other players on foot. It picks the side with room, and never comes up faster than it can brake from. `_meets` brakes for those who will cross its way in the next second and a half. Held up with no way round for 3 seconds, the crew get out if their quarry is within 35 m and has stopped. A wreck or an empty car with no way round it is pushed aside slowly. `back_out` looks behind when reversing.
+- `mods/base/scripts/chases.gd` uses the same, and keeps a distance it can stop in from the driver it is after. It gives up after 12 seconds stuck in a queue, or 25 seconds after telling somebody to pull over if it cannot reach them; the driver goes on.
+- `mods/base/police/response.json` ("make_way", "held_out", "held_within") and `chases.json` ("held_for", "stop_for") hold the numbers.
+- `tools/spare_traffic.gd` (new, in the sweep): thirteen cases on a pad, one more with a guest, and two counts in real traffic that judge nothing. Made fault `--spare-break=ram`.
+
+**Verified.**
+- The cases on the pad: SPARE_TRAFFIC: PASS (run 99248829b6, with --audio-driver Dummy, on main 4c23dada8)
+- The same the old way: SPARE_TRAFFIC: FAIL (11) (run 41dac7bf34, with --audio-driver Dummy, made fault --spare-break=ram)
+- A guest on foot in the way, not wanted: SPARE_TRAFFIC: PASS (run 6cdc6e56b4, with --audio-driver --spare-guest Dummy ..., on main 4c23dada8)
+- A police car against a wall (Windows 859): WEDGED_UNIT: PASS (run 2447ed70e0, with --audio-driver Dummy, on main 4c23dada8)
+- Chases by car: PURSUIT: PASS (run 861c173738, with --audio-driver Dummy, on main 4c23dada8)
+- The climb to six stars: WANTED: PASS (run 73ffd17c77, with --audio-driver Dummy, on main 4c23dada8)
+- The police, arrests, and taking turns to fire in the street at four stars: POLICE: PASS (run a8ed48507a, with --audio-driver Dummy, on main 4c23dada8), ARREST: PASS (run cb7a6803eb, with --audio-driver Dummy, on main 4c23dada8), FIRE_TURNS: PASS (run 19f933e71e, with --audio-driver Dummy, on main 4c23dada8)
+- Chases of other people, a car, a runner, what is left after, and a player taking the police car: CHASES CAR: PASS (run ed21882a97, with --audio-driver Dummy, on main 4c23dada8), CHASES RUNNER: PASS (run 9491ab9789, with --audio-driver Dummy, on main 4c23dada8), CHASES AFTER: PASS (run 5c79f6950c, with --audio-driver Dummy, on main 4c23dada8), CHASES TAKE: PASS (run b598ac44ba, on main 4c23dada8)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 4056761e61, with --audio-driver Dummy)
+- Counted: how often a police car after a player drove into somebody in the old town's traffic, 170 s a run: once in 411 s of driving now, at 3.1 m/s (run 8d6dfa3220), and once in 389 s the old way, at 7.9 m/s (run c3d0d90785). One run each says little. All the runs together: 28 times in 1,790 s the old way (4 runs, 2 of them on main), and 2 in 1,178 s with this (3 runs, two on earlier commits of it, before the last mends).
+- Counted: the same for the police after somebody else: once in 340 s now, at 2.5 m/s (run a0fac73a82), and 7 times in 243 s the old way (run 1af2fb5350), pushing for 17.4 s. All together: 45 times in 1,019 s the old way (4 runs), and 2 in 881 s with this (3 runs).
+
+**Not verified.** Windows, the real map's streets, hills, and how a chase feels to drive in. A guest's own screen: the host decides where police cars go, and the guest was only stood in the way.
+
+**Falls short.** The looking costs about 0.1 ms a unit a step in the cloud. It knows solid things and people, not sidewalks, drops or water. Behind a jam that never clears, with the quarry 35 m or more away, the crew stays in the car. A police car that was stuck three times in one place can, held in a queue later, push the car behind it slowly. All on NAM-179.
+
+**Backlog.** NAM-179, and the police car of such a chase still being put down about 26 m behind somebody whether or not a player is looking.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
