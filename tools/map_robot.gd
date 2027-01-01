@@ -136,7 +136,7 @@ func _find(kind: String, at: Vector3, more := {}) -> void:
 
 
 func _begin(name: String) -> void:
-	if _units > 0 and _holds_gb() > 4.5:      # (between two units: a new game goes on from here, tools/map_robot.py)
+	if _units > 0 and _holds_gb() > 4.2:      # (between two units: a new game goes on from here, tools/map_robot.py)
 		print("ROBOT STOP at %s: this game holds %.1f GB" % [name, _holds_gb()])
 		if out != null:
 			out.close()
@@ -560,7 +560,7 @@ func _walk_square(k: Vector2i) -> void:
 		if i == 2 and breaks.has("freeze"):
 			await _wait(1.5)
 			_make_freeze()
-		var r := await _walk_to(places[i], i % 2 == 0, 30.0)
+		var r := await _walk_to(places[i], i % 2 == 0, 18.0)
 		walked += r[1]
 		if r[0] == "there":
 			reached += 1
@@ -684,6 +684,7 @@ func _check_all() -> void:
 		if done.has(name):
 			continue
 		_begin(name)
+		await _leave_car()
 		var at := Vector3(d["x"], d["y"], d["z"])
 		if d["kind"] == "hole":
 			var bad := 0
@@ -833,8 +834,7 @@ func _lane_path(line: Array) -> PackedVector3Array:
 	return pts
 
 
-func _seat(at: Vector3, dir: Vector3) -> bool:
-	_mute_until = INF
+func _leave_car() -> void:
 	if me.vehicle != null:
 		me.auto_drive = null
 		var old: Node = me.vehicle
@@ -843,6 +843,11 @@ func _seat(at: Vector3, dir: Vector3) -> bool:
 		if is_instance_valid(old):
 			old.queue_free()
 		await _wait(0.2)
+
+
+func _seat(at: Vector3, dir: Vector3) -> bool:
+	_mute_until = INF
+	await _leave_car()
 	if not await _stand(at + Vector3.UP * 1.0 + dir.cross(Vector3.UP) * 2.4):
 		return false
 	_mute_until = INF

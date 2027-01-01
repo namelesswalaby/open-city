@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PARTS = {"scan": 24, "drive": 24, "walk": 60, "check": 3}
 LIMIT = 2400           # seconds a part's game may run
-LEAST_GB = 2.0         # with less than this free on the computer one game is stopped, and goes on in a new one
+LEAST_GB = 2.6         # with less than this free on the computer one game is stopped, and goes on in a new one
 QUIET = 420            # seconds without a line written, once it has begun, is a hang
 
 
