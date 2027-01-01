@@ -233,7 +233,7 @@ func _late_or_early(who: int) -> void:
 		var early := await _both(who)
 		await _wait(1.2)
 		var late := await _both(who)
-		_say((early + late).all(func(s): return s["winding"]) and late.all(func(s): return s["pose"] == early[0]["pose"]), "C11 a second charge is held when the guest hears of the tap before it: until then %s, after %s" % [early, late])
+		_say((early + late).all(func(s): return s["winding"]) and late.all(func(s): return s["pose"] == early[0]["pose"]) and late[-1]["told"] > early[-1]["told"], "C11 a second charge is held when the guest hears of the tap before it: until then %s, after %s" % [early, late])
 		await _wait(2.5)
 	else:
 		combat._next_shot[who] = combat._now() + 0.5
@@ -274,7 +274,7 @@ func _both(who: int) -> Array:
 func _look(who: int) -> Dictionary:
 	var p: Node = main.players.get_node_or_null(str(who))
 	var w: Array = combat.winding.get(who, [])
-	return {"winding": not w.is_empty(), "charge": snappedf(combat.charge_of(who), 0.01), "pose": str(p.figure.pose) if p and p.figure else "",
+	return {"winding": not w.is_empty(), "charge": snappedf(combat.charge_of(who), 0.01), "pose": str(p.figure.pose) if p and p.figure else "", "told": combat.stats["seen"],
 		"pitch": snappedf(w[2].pitch_scale, 0.01) if not w.is_empty() and is_instance_valid(w[2]) else 0.0}
 
 
