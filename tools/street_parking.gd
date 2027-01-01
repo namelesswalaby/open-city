@@ -230,6 +230,12 @@ func _measure() -> void:
 	var direction := (b - a).normalized()
 	var previous := {}
 	var passes := 0
+	var started := 0          # traffic put out with a parked car within 22 m
+	var least_gap := INF      # the least room between its sides and a parked car's, when put out
+	var touching := 0
+	for row in ambient.cars:
+		if is_instance_valid(row.node):
+			previous[row.node.get_instance_id()] = 0.0
 	var parked := _cars().size()
 	sys.reset()
 	for step in 120 * Engine.physics_ticks_per_second:
@@ -241,9 +247,39 @@ func _measure() -> void:
 			var delta := Vector2(car.position.x, car.position.z) - gate
 			var along := delta.dot(direction)
 			var id: int = car.get_instance_id()
+			if not previous.has(id):
+				var mine := _footprint(car)
+				var near := _cars().filter(func(c): return c.global_position.distance_to(car.global_position) < 22.0)
+				started += 0 if near.is_empty() else 1
+				for other in near:
+					var gap := _gap(mine, _footprint(other))
+					least_gap = minf(least_gap, gap)
+					touching += 1 if gap <= 0.0 else 0
 			if previous.get(id, along) < 0 and along >= 0 and absf(delta.cross(direction)) < 3.5:
 				passes += 1
 			previous[id] = along
 	print("PARKING 120s parked=%d passes=%d steps=%d median_ms=%.3f longest_ms=%.3f odd=%d" % [
 		parked, passes, sys.step_ms.size(), sys.median_ms(), sys.worst.ms, sys.odd])
+	print("PARKING started beside parked cars=%d least_gap=%.2f m touching=%d nearest in a player's view=%.1f m" % [
+		started, least_gap, touching, float(ambient.stats.get("nearest_car_spawn_seen", INF))])
 	main.quit_quietly()
+
+
+func _footprint(car: Node3D) -> PackedVector2Array:
+	var half: Vector3 = car.body_size * 0.5
+	var out := PackedVector2Array()
+	for corner in [Vector3(-half.x, 0, -half.z), Vector3(half.x, 0, -half.z), Vector3(half.x, 0, half.z), Vector3(-half.x, 0, half.z)]:
+		var at := car.to_global(corner)
+		out.append(Vector2(at.x, at.z))
+	return out
+
+
+func _gap(a: PackedVector2Array, b: PackedVector2Array) -> float:
+	if not Geometry2D.intersect_polygons(a, b).is_empty():
+		return 0.0
+	var best := INF
+	for pair in [[a, b], [b, a]]:
+		for point in pair[0]:
+			for i in 4:
+				best = minf(best, point.distance_to(Geometry2D.get_closest_point_to_segment(point, pair[1][i], pair[1][(i + 1) % 4])))
+	return best
