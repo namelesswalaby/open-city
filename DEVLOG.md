@@ -93052,6 +93052,35 @@ No version: nothing in the game changes.
 
 **Backlog.** The three gaps above. Two passengers and one wheel. The line in `core/lore.gd` (a mend is saved on `save/1227/sherry-fixes`).
 
+## Windows 840 (2027-01-01 02:06): the spawn menu no longer sets a car past a low wall, or a helicopter on a rail
+
+*Written by Claude, in a cloud session. The change was begun on the Mac; it is checked and brought here.*
+
+**What a player now has.** When there is no room where they aim, the menu finds the nearest clear ground round them. It looked for a wall with one line 1.2 m up, so a wall or a rail lower than that did not count, and the car could appear on the far side of it. Now anything higher than a person steps over counts. A helicopter asked for over a rail is no longer let down on top of it.
+
+**What changed.**
+- `core/vehicle.gd`: `find_near` looks along the way with a thin upright sheet, from just over the step height to 1.3 m, in place of the one line. `find_spot` judges what an aircraft comes down on as it does for a car.
+- `core/main.gd`: the step height comes from `movement/on_foot.json`.
+- `tools/spawn_spot.gd`, `tools/guest_spot.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: cases with low walls and rails, two of them asked for by a guest, on foot and at the wheel. Made faults `--spawn-break=ray` and `=onrail`. Stricter.
+
+**Verified.**
+- One player, every case: SPAWNSPOT: PASS (run 0772dd5eab)
+- A host and a guest: GUESTSPOT: PASS (run bb86b7c5da)
+- One player, the game before this change: SPAWNSPOT: FAIL (run fd703db1bc, core/ as on main before this entry)
+- A host and a guest, the game before this change: GUESTSPOT: FAIL (4) (run a9bf558b8c, core/ as on main before this entry). The four are in the two new cases, where the sedan stands past the wall on both copies.
+- The one line put back, one player: SPAWNSPOT: FAIL (run b0c267500a, made fault --spawn-break=ray)
+- The one line put back, a host and a guest: GUESTSPOT: FAIL (4) (run 50dbdd67f4, made fault --spawn-break=ray)
+- What an aircraft comes down on not looked at: SPAWNSPOT: FAIL (run 35148d31e1, made fault --spawn-break=onrail)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6046062ef1)
+
+**Not verified.** Windows. A low wall in a real street: the walls are the checks' own. A helicopter over a rail asked for by a guest: only the host's own asking is checked, and the host decides both by the same code.
+
+**Falls short.** Aimed at plainly, a place beyond a low wall is still where the car goes: that is where they aimed. The sheet is thin, so a single narrow post beside the way does not count as a wall.
+
+**Put right.** In Windows 839 the second line under Verified (the way out check alone, run 54983523b9) lost its result. That run passed.
+
+**Backlog.** A guest's helicopter over a rail. From 839: the way out of a wreck in solid ground can be a roof nobody looked at; better to keep the seat and say there is no room.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
