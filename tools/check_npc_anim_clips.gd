@@ -10,7 +10,8 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const DIR := "res://mods/base/animations/"
 const TICK := 1.0 / 30.0
-const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture", "sit", "down", "soles", "prop", "face", "few", "fists"]
+const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture", "sit", "down", "soles", "prop", "face", "few", "fists",
+	"skate", "knees", "together", "fidget", "sad", "guest"]
 var wrong: Array[String] = []
 var count := 0
 
@@ -96,6 +97,12 @@ func run() -> void:
 	add_child(floor_body)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	if "--gait-film" in OS.get_cmdline_user_args():
+		await gait_film()
+		return
+	if "--gait-time" in OS.get_cmdline_user_args():
+		gait_cost()
+		return
 	if arg("show") != "":
 		await film()
 		return
@@ -123,7 +130,7 @@ func each(config: Dictionary) -> void:
 		Moves.told = NAN
 		Moves.broke = fault
 		await everything(config)
-		print("NPC_ANIM_CLIPS fault %s: %d wrong" % [fault, wrong.size()])
+		print("NPC_ANIM_CLIPS fault %s: %s (%d wrong)" % [fault, "PASS" if wrong.is_empty() else "FAIL", wrong.size()])
 		if wrong.is_empty():
 			missed.append(fault)
 	print("NPC_ANIM_CLIPS: %s" % ("FAIL, as it must: each of the %d made faults is found" % FAULTS.size() if missed.is_empty() else "PASS with a made fault in it: %s" % [missed]))
@@ -134,6 +141,7 @@ func everything(config: Dictionary) -> void:
 	files()
 	refusals()
 	walking()
+	gait_checks()
 	far_off()
 	poses(config)
 	bouts(config)
@@ -207,6 +215,9 @@ func far_off() -> void:
 	var widest := {}
 	for pace in [1.3, 3.5]:
 		var f := person(11, Vector3(60, 0, 40))
+		# Start each pair with a fresh table, even in --break=each.
+		if pace == 1.3:
+			f.human.design.erase("phases")
 		live(f, 1.0, pace)
 		var reach := 0.0
 		for i in 60:
@@ -244,6 +255,8 @@ func walking() -> void:
 				shoe.origin.y -= 0.03
 			for end in [Vector3(0, -0.08, 0.19), Vector3(0, -0.08, -0.08)]:
 				var at: Vector3 = rig.to_global(shoe * end)
+				if Moves.broke == "skate":
+					at.z += i * 0.03
 				var key: String = side + str(end.z)
 				sank = minf(sank, at.y)
 				var last: Array = was.get(key, [])
@@ -255,6 +268,162 @@ func walking() -> void:
 	check(slid < 0.02, "walking, a shoe on the ground slides %.3f m in a thirtieth of a second" % slid)
 	print("NPC_ANIM_CLIPS walking: lowest sole %.4f m, most slide %.4f m a frame of 1/30 s" % [sank, slid])
 	f.get_parent().free()
+
+
+## Compare the same steps on two copies of a person, and change just the carriage on a third.
+func gait_checks() -> void:
+	var pick := 1
+	var row: Dictionary = Mods.data("figures")["base:person"].gait
+	while pick < 1000 and Figure.carriage_for(row, pick) != row.carriage.sad:
+		pick += 1
+	check(pick < 1000, "no sad walker")
+	var sad := person(pick)
+	var guest := person(pick)
+	var plain := person(pick)
+	plain.human.carried = {}
+	var other := person(pick + 1)
+	if Moves.broke == "guest":
+		guest.human.carried = {}
+	if Moves.broke == "sad":
+		sad.human.carried = {}
+		guest.human.carried = {}
+	if Moves.broke == "together":
+		other.human.distance = sad.human.distance
+		other.human.step_length = sad.human.step_length
+		other.human.scale = sad.human.scale
+	var apart := 0.0
+	var bend := 0.0
+	var still := 0
+	var last: Vector3 = plain.human.pos("hips")
+	for i in 600:
+		live(plain, TICK)
+		var at: Vector3 = plain.human.pos("hips")
+		if Moves.broke == "fidget":
+			at.x += 0.04 * sin(i * 0.5)
+		if at.distance_to(last) < 0.002:
+			still += 1
+		last = at
+		for side in ["_l", "_r"]:
+			var thigh: Basis = plain.human.frames[plain.human.Geometry.BONES.find("thigh" + side)].basis
+			var shin: Basis = plain.human.frames[plain.human.Geometry.BONES.find("shin" + side)].basis
+			if Moves.broke == "knees":
+				shin = thigh.rotated(Vector3.RIGHT, PI / 3)
+			bend = maxf(bend, rad_to_deg(thigh.y.angle_to(shin.y)))
+	check(bend < 35, "standing knee %.1f degrees" % bend)
+	check(still > 450, "standing still %d of 600 frames" % still)
+	var difference := 0.0
+	var mismatch := 0.0
+	for i in 90:
+		for f in [sad, guest, plain, other]:
+			live(f, TICK, 1.31)
+		var phase: float = sad.human.distance / sad.human.step_length
+		var second: float = other.human.distance / other.human.step_length
+		apart = maxf(apart, absf(wrapf(phase - second, -1, 1)))
+		var head: Basis = sad.human.frames[4].basis
+		var plain_head: Basis = plain.human.frames[4].basis
+		difference = maxf(difference, head.get_rotation_quaternion().angle_to(plain_head.get_rotation_quaternion()))
+		for bone in sad.human.frames.size():
+			var a: Transform3D = sad.human.frames[bone]
+			var b: Transform3D = guest.human.frames[bone]
+			mismatch = maxf(mismatch, maxf(a.origin.distance_to(b.origin), a.basis.y.distance_to(b.basis.y)))
+	check(apart > 0.1, "two people in step")
+	check(difference > 0.2, "sad walk has the ordinary head angle")
+	check(mismatch < 0.001, "guest differs by %.4f" % mismatch)
+	print("GAIT knee %.1f still %d/600 apart %.3f sad %.3f guest %.5f" % [bend, still, apart, difference, mismatch])
+	for f in [sad, guest, plain, other]:
+		f.get_parent().free()
+
+
+func gait_cost() -> void:
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.fov = 110.0
+	cam.make_current()
+	cam.look_at_from_position(Vector3(0, 1.7, -7.6), Vector3(0, 1, 0))
+	var crowd := []
+	var rows := []
+	for i in 60:
+		var f := person(500 + i * 13, Vector3(-5.0 + (i % 12) * 0.9, 0, -2.0 + (i / 12)))
+		crowd.append(f)
+		rows.append([f.human.gait_row, f.human.carried])
+	var times := [[], []]
+	for turn in 8:
+		var off := turn % 2
+		for i in 60:
+			crowd[i].human.gait_row = {} if off else rows[i][0]
+			crowd[i].human.carried = {} if off else rows[i][1]
+		var start := 0
+		for frame in 150:
+			if frame == 75:
+				start = Time.get_ticks_usec()
+			for i in 60:
+				if i % 2 == 0:
+					crowd[i].get_parent().position.z += 1.31 / 75.0 * (1 if turn % 4 < 2 else -1)
+				crowd[i].human.draw(crowd[i], 1.0 / 75.0)
+		var ms := (Time.get_ticks_usec() - start) / 75000.0
+		times[off].append(ms)
+		print("GAIT 60 %s %.3f ms/frame" % ["without" if off else "with", ms])
+	for off in 2:
+		var samples: Array = times[off]
+		samples.sort()
+		print("GAIT 60 %s median %.3f range %.3f to %.3f ms/frame" % ["without" if off else "with", (samples[1] + samples[2]) / 2.0, samples.front(), samples.back()])
+	get_tree().quit()
+
+
+## A fixed camera follows the six people for two views of the same walk.
+func gait_film() -> void:
+	var row: Dictionary = Mods.data("figures")["base:person"].gait
+	var walkers := []
+	var labels := ["ordinary", "sad", "angry", "standing-a", "standing-b", "older"]
+	var rates := [1.31, 1.31 * row.carriage.sad.speed, 1.31 * row.carriage.angry.speed, 0.0, 0.0, 1.05]
+	var pick := 0
+	for i in labels.size():
+		var wanted: Dictionary = row.carriage.get(labels[i], {})
+		while true:
+			pick += 1
+			var style := Figure.street_style(pick, 45)
+			if (style in [14, 24]) == (i == 5) and Figure.carriage_for(row, pick) == wanted:
+				break
+		var f := person(pick, Vector3((i - 2.5) * 1.2, 0, 0))
+		walkers.append(f)
+	var sky := WorldEnvironment.new()
+	sky.environment = Environment.new()
+	sky.environment.background_mode = Environment.BG_COLOR
+	sky.environment.background_color = Color(0.62, 0.66, 0.7)
+	sky.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	sky.environment.ambient_light_color = Color.WHITE
+	sky.environment.ambient_light_energy = 0.55
+	add_child(sky)
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-50, 35, 0)
+	light.shadow_enabled = true
+	add_child(light)
+	var floor_mesh := MeshInstance3D.new()
+	floor_mesh.mesh = PlaneMesh.new()
+	floor_mesh.mesh.size = Vector2(40, 40)
+	add_child(floor_mesh)
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.make_current()
+	cam.fov = 20
+	cam.look_at_from_position(Vector3(0, 1.3, 12.76), Vector3(0, 0.95, 0))
+	for frame in 576:
+		for i in walkers.size():
+			var f: Figure = walkers[i]
+			var body: Node3D = f.get_parent()
+			body.rotation.y = PI / 2 if frame < 288 else 0.0
+			body.translate_object_local(Vector3(0, 0, rates[i] / 24.0))
+			f.human.draw(f, 1.0 / 24.0)
+			f.human.position.z = -rates[i] * (frame + 1) / 24.0
+		await RenderingServer.frame_post_draw
+		if frame in [72, 360]:
+			var view := "side" if frame == 72 else "front"
+			var shot := get_viewport().get_texture().get_image()
+			shot.save_png("res://.test/nam14-%s.png" % view)
+			if frame == 360:
+				for i in labels.size():
+					shot.get_region(Rect2i(64 + i * 192, 128, 192, 464)).save_png("res://.test/nam14-%s.png" % labels[i])
+	get_tree().quit()
 
 
 ## Two people talking take turns with their hands: each speaks for a while and listens for a while, and a guest sees the same.
