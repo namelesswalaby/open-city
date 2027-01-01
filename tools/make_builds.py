@@ -105,16 +105,19 @@ def stage(project, loose):
     (project / "project.godot").write_text(settings + '\n[open_city]\npackaged=true\n')
 
 
-def presets(project, templates):
+def presets(project, templates, windows_only=False):
     # Keep the editor's existing Windows preset and the old scripts independent.
     cfg = (ROOT / "export_presets.cfg").read_text()
     cfg = cfg.replace('exclude_filter="mods/*, ', 'exclude_filter="')
     cfg = cfg.replace('include_filter=""', 'include_filter="*.json"')
     cfg = cfg.replace("debug/export_console_wrapper=2", "debug/export_console_wrapper=0")
     if templates:
-        win = json.dumps(str(templates / "windows_release_x86_64.exe"), ensure_ascii=False)
-        mac = json.dumps(str(templates / "macos.zip"), ensure_ascii=False)
+        template = "windows_release_x86_64.exe"
+        copy_file(templates / template, project.parent / template)
+        win = json.dumps("../" + template)
         cfg = cfg.replace('custom_template/release=""', "custom_template/release=" + win)
+    if templates and not windows_only:
+        mac = json.dumps(str(templates / "macos.zip"), ensure_ascii=False)
         cfg += f"""
 [preset.1]
 name="macOS"
@@ -139,7 +142,7 @@ notarization/notarization=0
 
 def godot(project, *args):
     command = [GODOT, "--headless", "--audio-driver", "Dummy", "--path", str(project), *args]
-    process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    process = subprocess.Popen(command, cwd=project, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     with process:
         failed = False
         for line in process.stdout:
@@ -204,6 +207,7 @@ def main():
     parser.add_argument("--songs", type=Path, help="mod folder or tar with mod.json at its root")
     parser.add_argument("--songs-sha256")
     parser.add_argument("--pack-only", action="store_true", help="make a test PCK and loose mods without templates")
+    parser.add_argument("--windows-only", action="store_true", help="export and check only the Windows zip")
     args = parser.parse_args()
     output = args.output.resolve()
     if output == ROOT or ROOT in output.parents:
@@ -214,9 +218,14 @@ def main():
     if args.songs_sha256 and not args.songs:
         parser.error("--songs-sha256 needs --songs")
     templates = args.templates.resolve() if args.templates else None
+    if args.pack_only and args.windows_only:
+        parser.error("choose --pack-only or --windows-only")
     if not args.pack_only:
-        if not templates or not all((templates / f).is_file() for f in ("macos.zip", "windows_release_x86_64.exe")):
-            parser.error("--templates must contain macos.zip and windows_release_x86_64.exe")
+        needed = ["windows_release_x86_64.exe"]
+        if not args.windows_only:
+            needed.append("macos.zip")
+        if not templates or not all((templates / f).is_file() for f in needed):
+            parser.error("--templates must contain " + " and ".join(needed))
     label = f"Open City {version()}" + (" dirty" if dirty else "")
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temp:
@@ -228,7 +237,7 @@ def main():
             if not (loose / SONGS / "mod.json").is_file():
                 raise ValueError("songs need mod.json")
         stage(project, loose)
-        presets(project, templates)
+        presets(project, templates, args.windows_only)
         copy_file(ROOT / "LICENSE", loose / "LICENSE")
         copy_file(ROOT / "docs/credits.md", loose / "docs/credits.md")
         (loose / "BUILD.txt").write_text(f"{label}\n{git('rev-parse', 'HEAD')}\n")
@@ -239,10 +248,13 @@ def main():
             loose.rename(output / (label + " pack"))
             return
         godot(project, "--export-release", "Windows", str(work / "OpenCity.exe"))
-        godot(project, "--export-release", "macOS", str(work / "Open City.zip"))
+        targets = [("windows", work)]
+        if not args.windows_only:
+            godot(project, "--export-release", "macOS", str(work / "Open City.zip"))
+            targets.insert(0, ("mac", work / "Open City.zip"))
         from check_builds import check
         packages = []
-        for platform, program in (("mac", work / "Open City.zip"), ("windows", work)):
+        for platform, program in targets:
             path = work / f"{label} {platform}.zip"
             archive(path, loose, program, platform == "mac")
             check(path, bool(args.songs))
