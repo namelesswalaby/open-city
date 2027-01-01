@@ -4,7 +4,7 @@ The old square is mods/base/blocks/shops.json: twelve boxes in flat colours roun
 fronts on both its streets, a car court behind them with two ways in, and no two buildings alike. Nothing else on the map changes.
 
     python tools/make_eastfield_row.py               writes mods/base/blocks/eastfield_row.tscn, then checks it: EASTFIELD_ROW: PASS or FAIL
-    --break=overlap | plain | twin | closed          made faults, each must FAIL (nothing is written)
+    --break=overlap | plain | twin | closed | lamp        made faults, each must FAIL (nothing is written)
 
 The names over the shops are lettered by art/eastfield_row_signs.py, which reads this file. South is +z; the lot is 39 m each way.
 """
@@ -43,6 +43,8 @@ SHOPS = [
 ]
 TREE_KINDS = ("tree_street_painted", "tree_street_painted_b")     # the tall one, and the lopsided one where h is under 6.7
 TREES = [(-20.2, 42.2, 6.4), (-2.0, 42.2, 7.0), (22.0, 42.2, 5.6), (-9.0, -42.2, 6.8), (8.0, -42.2, 5.8), (42.2, -2.0, 7.2), (42.2, 20.0, 6.0), (-42.2, 1.5, 7.4), (-34.6, 0.4, 9.0), (36.0, 1.0, 8.4)]
+CORNER_DOORS = {"corner_b_k", "corner_w"}                 # the kits whose door is cut across the corner: a street lamp there stands in its way
+DARK = ["sw", "ne"]                                       # the street lamps left out, by corner of the block
 CARS = [("base:sedan", -14.0, 15.6, "n", "Color(0.33, 0.13, 0.12, 1)"), ("base:pickup", -2.9, 15.4, "s", "Color(0.62, 0.58, 0.48, 1)"), ("base:sedan", 21.9, -4.2, "s", "Color(0.16, 0.24, 0.34, 1)"), ("base:van", 33.0, 15.0, "n", "Color(0.75, 0.73, 0.68, 1)")]
 FACES = {"s": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)", "n": "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, %s, %s)", "e": "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, %s, %s)", "w": "Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %s, %s, %s)"}
 put = lambda f, x, z, y=0: "transform = " + FACES[f] % (round(x, 2), y, round(z, 2))
@@ -76,7 +78,7 @@ def paint():
 
 def write():
     glbs = sorted({model_of(k, d) for _, k, d, *_ in SHOPS} | {"eastfield_row_signs_s", "eastfield_row_signs_n", "kit_dumpster_pen_painted", *TREE_KINDS})
-    more = {"street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": False}
+    more = {"street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": False, "lamps_out": DARK}
     o = ["[gd_scene format=3]", ""] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (s, s) for s in ("block", "paint", "spawn", "lamp")]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in glbs]
     o += ["", '[node name="%s" type="Node3D"]' % NAME, 'script = ExtResource("block")', 'title = "Eastfield Row"', "ground_color = Color(0.42, 0.41, 0.39, 1)", "more = " + json.dumps(more),
@@ -124,6 +126,9 @@ def check():
     ok("every building is a painted one", all(images.values()), ", ".join(g for g, n in images.items() if not n) or "%d models" % len(images))
     kits = [k for _, k, *_ in SHOPS] + (["wide"] if BREAK == "twin" else [])
     ok("no two shops alike", len(set(kits)) == len(kits), "%d kinds" % len(set(kits)))
+    doors = {s + ("w" if a == -LOT else "e") for s, k, _, a, _, _, _ in SHOPS if k in CORNER_DOORS}
+    lit = doors - set([] if BREAK == "lamp" else DARK)
+    ok("no street lamp in front of a corner door", len(doors) == 2 and not lit, ", ".join(sorted(lit)) or "%d corner doors" % len(doors))
     gates = dict(GATES, s=(10.5, 11.0)) if BREAK == "closed" else GATES
     for s, (a, b) in gates.items():
         free = [n for n, x0, z0, x1, z1 in boxes if (z0 > 0) == (s == "s") and min(b, x1) - max(a, x0) > .05]

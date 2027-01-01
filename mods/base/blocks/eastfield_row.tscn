@@ -27,7 +27,7 @@
 script = ExtResource("block")
 title = "Eastfield Row"
 ground_color = Color(0.42, 0.41, 0.39, 1)
-more = {"street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": false}
+more = {"street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": false, "lamps_out": ["sw", "ne"]}
 metadata/_about = "Written by tools/make_eastfield_row.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
