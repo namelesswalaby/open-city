@@ -8,7 +8,7 @@ extends Node
 ##   S3 a map that says "worn_streets": false has clean streets.
 ##   D1 the street is worn: its brightness varies over the asphalt at least three times as much as the clean one's.
 ##   D2 and is the same road by day: its average brightness is within a tenth of the clean one's.
-##   D3 the grass and the lot inside the sidewalks are not touched.
+##   D3 a lawn inside the sidewalks is not touched.
 ## --wornstreets-break takes the wear off again: S1 and D1 must FAIL.
 
 const SIDE := 1000      # the picture's width in pixels: a square is 100 m, so 10 to the metre
@@ -34,8 +34,8 @@ func run(m: Node) -> void:
 		if look.get("worn", Vector4()) != Vector4(k.x * city.cell_size, k.y * city.cell_size, 1.0, 0.0):
 			wrong += 1
 		if street.is_empty() and look["ring"] > 0.5 and float(look["lot_half"]) == city.LOT:
-			street = look        # a town block: drawn with a street on every side and nothing painted on its lot
-			street.merge({"sides": Vector4.ONE, "junctions": Vector4.ONE, "owned": Vector4(), "rect_count": 0, "lot": Color("77736b")}, true)
+			street = look        # a town block: drawn with a street on every side and a lawn for its lot
+			street.merge({"sides": Vector4.ONE, "junctions": Vector4.ONE, "owned": Vector4(), "rect_count": 0, "lot": Color("5f6e48")}, true)
 	_verdict("S1", seen > 0 and wrong == 0, "%d squares standing, %d without their own place in the wear" % [seen, wrong])
 	var mat: ShaderMaterial = city._ground_material_of(city._ground_look(city.cells.keys()[0], city.cells.values()[0]["block"]))
 	var tex = city._ground_shader.get_default_texture_parameter("worn_image")
@@ -74,7 +74,7 @@ func _draw(city: Node, look: Dictionary) -> void:
 	for y in range(lot.position.y, lot.end.y, 7):
 		for x in range(lot.position.x, lot.end.x, 7):
 			most = maxf(most, absf(a.get_pixel(x, y).get_luminance() - b.get_pixel(x, y).get_luminance()))
-	_verdict("D3", most < 0.006, "the lot differs by at most %.4f" % most)
+	_verdict("D3", most < 0.006, "the lawn differs by at most %.4f" % most)
 
 
 func _picture(city: Node, look: Dictionary, name_: String) -> Image:
