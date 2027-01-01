@@ -92863,30 +92863,31 @@ No version: nothing in the game changes.
 
 **Backlog.** Those five. A case with a low wall between the person and clear ground, and one with the trench. Falls at a kerb, a slope, a car's roof and a real hole in the city. The fairer hit area for people sitting down (`save/1227/mark-falls2`).
 
-## Windows 834 (2027-01-01 00:07): every parking bay at the Mega Mart has its lines
+## Windows 834 (2027-01-01 00:08): every parking bay at the Mega Mart has its lines
 
 *Written by Claude, in a cloud session.*
 
-No version: nothing in the game changes.
+**Version.** 0.1.1091.
 
-**What it is for.** The load check on GitHub built the old test town, and the real map only along two lines. A town that loads without a word and is empty passed it. Now every square of the map the player plays is built before anything lands.
+**What a player now has.** Every parking bay at the Mega Mart has its lines. 78 were meant and 40 were drawn: the row nearest the street had none, and the one behind it only some.
 
 **What changed.**
-- `tools/real_map.py` and `tools/real_map.gd` (new): every square `base:region` lists or a road crosses is built by the loader's own steps, with every piece of its block. Every script in `core/`, `mods/` and `tools/`, every data file, and one of each kind of thing the squares hold is loaded. What each block holds is held against `tools/real_map.json`: a block gone, or with less than half its pieces left, is a fault. Something taken away on purpose is landed with `--write`.
-- `--faults` makes ten faults in the files of a copy of the project, and passes only when each is named and the good square beside them is not.
-- `.github/workflows/load-check.yml`: the real map is checked on a second machine beside the first. A merge waits for `load-check`, which now needs both. The older steps are as they were. Stricter; nothing is looser.
-- `tools/sweep.json` and `docs/testing_catalog.md` name the two checks.
+- `tools/make_megacorp.py`: the ground draws at most 40 rectangles of paint a block (`core/square.gd`, MAX_PAINT), and every line was a rectangle of its own. Each run of bays is now one striped rectangle with its two end lines, 18 rectangles in all. `mods/base/blocks/mega_mart.tscn` is written again by it; the tower's file came out as it was.
+- `tools/megacorp.gd` counts the lines that are drawn, each at its place. It used to count the rectangles in the file, 60 or more, so it passed with half the lines missing. Stricter.
+- `tools/real_map.py`: a block with more than 40 rectangles of paint is now a fault. It was let through for the Mega Mart. Stricter.
 
 **Verified.**
-- Every square of the real map: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 275 s) (run ad4047c604)
-- Ten faults made in a copy, each one named: REALMAP_FAULTS: PASS (10 of 10 made faults found) (run fe628e77f3)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c1ebf34fec)
+- The Megacorp blocks, all 78 lines in their places: MEGACORP: PASS (run c67b52d681)
+- The same check on the block as it was: MEGACORP: FAIL (1) (run 3731c86cdd, mega_mart.tscn as on main before this entry, 38 of 78 lines missing)
+- Every square of the real map, none with more paint than is drawn: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 294 s) (run 286fe9a711, on main 7831734a1)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 409f37ac63)
+- Looked at: pictures taken on the Windows PC (Direct3D 12) before, at 7831734a1, and after, at bb9ba5d19: from above and along the rows at 13:00 and 23:00, and from the street at 13:00 (branch `nam-123/mega-mart-pictures`). Before, the street-side row is bare. After, every row is lined from end to end, with the walk to the door left clear.
 
-**Found by it, not mended.** The Mega Mart's block lists 78 painted parking bays and the ground draws 40 (`core/square.gd`, MAX_PAINT), so 38 are never seen. The check says so and does not fail on it, because it judges no look.
+**Not verified.** The check holds each line's middle to its place, not its length or width; those were looked at in the pictures. Nobody has parked in every bay.
 
-**Not verified.** How anything looks or sounds, whether you can walk or drive it, a guest's side, and faults that only come with play. A block that loses less than half of its pieces is not noticed.
+**Falls short.** At 23:00 the lines are dim away from the lamps.
 
-**Backlog.** The Mega Mart's missing bays.
+**Backlog.** `mods/base/blocks/mall.tscn`, on no map, has the same 38 lines missing: give `tools/make_mall.py` the same mend before it is used, and `tools/mall.gd` counts what is in the file, not what is drawn. The lot has no way in for cars through the sidewalk; that is the next piece, on a branch of its own.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
