@@ -93544,6 +93544,46 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** Windows 860. The other rails laid as square boxes, on land and on the highways (Windows 871). The driver who is put on the ground under a bridge (Windows 836).
 
+## Windows 871 (2027-01-01 06:20): a car scraping along a highway's rail or a bridge's wall slides on
+
+*Written by Claude, in a cloud session. A second AI read the change and found two of its faults, both mended here.*
+
+**Version.** 0.1.1108.
+
+**What a player now has.** Scrape along the crash barrier of a motorway or a ramp, along the median, or along a bridge's concrete wall, and the car slides on. Before, it often stopped dead or was thrown on its side: of 144 test cars on seven such places, 111 did. It is the fault Windows 866 mends on the rail of a bridge's kerb, here on all the others.
+
+**What was wrong.** A rail is drawn in one piece, and was solid as square boxes laid end to end. A car pressed on one met the corner of the next.
+
+**What changed.**
+- `core/ways.gd`: every swept rail (`_sweep_rail`) and every bridge wall (`_fitted`) is solid in pieces that run on into each other (`_lay_solids`, `_lapped` from Windows 866). Where the run bends, the face on the outside draws in further so that no corner stands out, and the one on the inside runs on straight into the next piece. A swept rail's solids follow the very run that is drawn: 1,755 m of solid for 1,773 m of rail round the ring's sharpest bend. Their old places are no longer worked out.
+- `core/square.gd`: a thing laid along a road may bring its solid another way ("bare").
+- `tools/rail_scrape.gd` (new): cars sent at 20 and 30 m/s into the rail of nine highway places and a bridge's kerb rail, both ways along the road, and held on it. Each must come 50 m along it, if the rail is that long, and none may lose 6 m/s in a tenth of a second (more where the road itself has a corner), be thrown on its side or go over. `--scrape-break=seams` gives the square boxes back. Three rows in `tools/sweep.json`. It runs with `--bake=off`: a square read back from the kept city's files is not built, and the check could not see its rails.
+- From the review of Windows 854: `core/baked.gd` tells two roads of one width apart when their lanes and parking differ; `core/square.gd` keeps scattered trees as far from a wider shoulder as hedges; `tools/bridges.gd` and `tools/check_lines.py` ask a way for its own shoulder in one more place each.
+- Two old checks read the new shape: `tools/rail_look.gd` now counts metres of solid, within a tenth, where it counted boxes within a fifth (stricter), and runs with the kept city off, as above. `tools/tighten.gd` takes a lapped piece's middle as it took a box's (the same).
+
+**Verified.**
+- Motorway, the ring's 16.8 degree bend and both faces of the medians: RAIL_SCRAPE: PASS (run e106113328)
+- A ramp, its corner and its mouth: RAIL_SCRAPE: PASS (run dac3b58ba3)
+- Two bridges' walls, and a bridge's kerb rail: RAIL_SCRAPE: PASS (run 6c0b7abd6b)
+- The same three with the square boxes back: RAIL_SCRAPE: FAIL : motorway, ring_bend, median, ring_median (run 64b752ca2f, made fault --scrape-break=seams), RAIL_SCRAPE: FAIL : ramp, ramp_corner, ramp_mouth (run 6131538af9, made fault --scrape-break=seams), RAIL_SCRAPE: FAIL : motorway_bridge, highway_bridge (run 3135fa0fa7, made fault --scrape-break=seams)
+- The kerb rails of Windows 866: BRIDGES: PASS (4 verdicts) (run cf1c5714b9, history: on main ab25f088d, and since then: tools/bridges.gd)
+- Every long bridge, a traffic car over it and cars sent into its sides: BRIDGES: FAIL : row_6_1; row_6_1 rails (run a4ae35cde8, history: on main ab25f088d, and since then: tools/bridges.gd). Red, and landed all the same: the sweep's list names row_6_1, a road whose river piece is not in, so it has no bridge; the same on main. No other bridge is at fault
+- Every bridge's rail, lamps and sidewalk: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run a0e6cebbce, history: on main ab25f088d, and since then: tools/bridge_edges.gd)
+- The rails as drawn, and the length of their solids: RAIL_LOOK: PASS (run 9de9101bd3, on main ab25f088d)
+- Rails not swept: RAIL_LOOK: FAIL (drawn, solids, joined, ends) (run 163a54b693, made fault --tighten-make=unswept)
+- Roads over each other and rails on decks: TIGHTEN: FAIL (1673) pavement 86, water 0, rail 1531, junction counts 56 (run 96dd652a85, on main ab25f088d). Red, and landed all the same: the same faults as on main. Oxgate's gorge bridge, which has its rails from its own model, is written as 369 lines instead of 193, for the same 387 places
+- Kerbs: KERBS: PASS (run 562f593781, on main ab25f088d)
+- Drawing: DRAWS: PASS (run 0cac14c0dc, on main ab25f088d)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dfcab237f6)
+
+**Measured.** Building the roads of 536 highway squares, on a cloud machine without a graphics card, four times each way: 10.9 to 11.0 s against 11.8 to 12.1 s with the square boxes, the longest single step 14 ms against 24 ms.
+
+**Known.** Where a bridge's wall begins, its blunt end stands about 0.8 m nearer the road than the land's rail before it, so a car scraping along that rail can meet it head on. It was so before; a piece of its own.
+
+**Not verified.** Frame time and a drive on Windows. What a guest sees: the rails are built the same way on each machine, from the map. Nothing of it can be seen, so no pictures. The full sweep.
+
+**Backlog.** The start of a bridge's wall. The highway's worn surface and its junctions, one at a time (NAM-128).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
