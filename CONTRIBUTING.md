@@ -577,5 +577,7 @@ backlog. Things a newcomer will meet early:
 - `core/main.gd` is very long and does too many jobs.
 - `tools/wedged_unit.gd` (scene `tools/wedged_unit.tscn`): a police car against a wall on the side it is turning to gets
   clear of it, at a street corner and on a pad; `--unit-break=wedged` must FAIL.
+- `tools/spare_traffic.gd` (scene `tools/spare_traffic.tscn`): a police car on a chase goes round or brakes for the cars
+  and people in its way; `--spare-break=ram` must FAIL. `--spare-street=170` and `--spare-chases=170` only count, in real traffic.
 - `tools/fire_turns.gd` (scene `tools/fire_turns.tscn`): only so many of the police fire at one player at once, on a pad,
   in the street (`--fire-turns-street=4`) and with a guest; `--turns-break=off` and `--turns-break=keep` must FAIL.
