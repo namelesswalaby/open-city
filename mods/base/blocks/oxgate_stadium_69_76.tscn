@@ -224,6 +224,6 @@ script = ExtResource("lamp")
 [node name="Vehicles" type="Node3D" parent="."]
 
 [node name="Football" type="Node3D" parent="Vehicles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.0, 0.5, -11.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.6, 0.5, -11.6)
 script = ExtResource("spawn")
 thing = "base:ball"
