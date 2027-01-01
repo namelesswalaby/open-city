@@ -216,6 +216,9 @@ var _own_until := 0             # ...shown until then (ms), before the host's wo
 var _click_use := false         # free hands: the click is holding the use key down
 var click_horn := false         # in a car: the click holds the horn
 var _trigger := false
+var _winding := ""              # the weapon this machine's own player is winding up, the button held (core/combat.gd, "charge")
+var _wind_idle := 0             # steps since that was last looked at (_wind_on): more than one, and the step went another way (a seat, a board, a climb, water)
+var _wound_up := false          # the body shown is in the pose of winding one up
 var _pad_fire := false          # the pad's fire trigger is down (read each frame; see _pad_step)
 var _gun_click := false         # the left mouse button went down in a vehicle with a gun (fired in _tank_gun)
 var _pad_aim := false           # the pad's left trigger is down
@@ -563,6 +566,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _winding != "":
+		_wind_idle += 1
+		if _wind_idle > 1:
+			_wind_drop()
 	if self_drive != null and (dead or not in_car or riding >= 0 or not SelfDrive.eligible(vehicle, peer_id) or self_drive.car != vehicle):
 		_stop_drive("Self-drive ended")
 	_foot_step(delta)
@@ -664,6 +671,18 @@ func _physics_process(delta: float) -> void:
 			if _strike <= 0.0 and (stance == "" or stance == "crouch" or stance == "block"):
 				figure.pose = str(guard_def().get("pose", _pose)) if stance == "block" else _pose
 				figure.flip = false
+	var wind: Array = _main.combat.winding.get(peer_id, []) if _main and _main.get("combat") != null else []
+	if figure and (stance == "" or stance == "crouch"):      # winding up a blow, or done with it
+		if not wind.is_empty():
+			var drawn := str(_main.combat.charge_def(str(wind[0])).get("pose", _pose))
+			if figure.pose != drawn:         # (also after crouching or standing up, which set their own)
+				_strike = 0.0
+				figure.pose = drawn
+			_wound_up = true
+		elif _wound_up:
+			_wound_up = false
+			if _strike <= 0.0:
+				figure.pose = _pose
 	if is_instance_valid(_hands_view):
 		_update_hands(delta)
 	if is_instance_valid(_gun_view):
@@ -682,6 +701,13 @@ func _physics_process(delta: float) -> void:
 		var swing_turn := Prop._v3(_swing_conf.get("turn", []), Vector3.ZERO) * (PI / 180.0)
 		_gun_view.position = _view_at + Vector3(0, 0.012, 0.045) * back + Prop._v3(_swing_conf.get("move", []), Vector3.ZERO) * swing
 		_gun_view.rotation = _view_rot + Vector3(-0.06 * back, 0, 0) + swing_turn * swing
+		if not wind.is_empty():              # drawn back as it winds up, and shaking
+			var full: float = _main.combat.charge_of(peer_id)
+			var wv = _main.combat.charge_def(str(wind[0])).get("view")
+			if wv is Dictionary:
+				var shake := float(wv.get("shake", 0.0)) * full
+				_gun_view.position += Prop._v3(wv.get("move", []), Vector3.ZERO) * sqrt(full) + Vector3(randf_range(-shake, shake), randf_range(-shake, shake), 0.0)
+				_gun_view.rotation += Prop._v3(wv.get("turn", []), Vector3.ZERO) * (PI / 180.0) * sqrt(full)
 	var combat = _main.get("combat") if _main else null
 	var now_dead: bool = combat != null and combat.is_dead(peer_id)
 	if now_dead != dead:
@@ -1098,8 +1124,11 @@ func _physics_process(delta: float) -> void:
 		_touch_down(coming_down, fall, depth)
 
 	_look_stopped()
-	if _trigger and weapon != "" and cam and not Net.ui_open and not dead:
-		_fire()
+	if _winding != "":
+		_wind_on()
+	elif _trigger and weapon != "" and cam and not Net.ui_open and not dead:
+		if not _wind_begin():
+			_fire()
 	if held != null:
 		if not is_instance_valid(held):
 			held = null
@@ -1839,6 +1868,8 @@ func _primary(pressed: bool) -> void:
 		return
 	if weapon != "":           # a weapon in hand: the button is the trigger
 		_trigger = pressed and vehicle == null and not dead
+		if pressed and _trigger and not Net.ui_open:
+			_wind_begin()            # (at once: a click shorter than a step is still a blow)
 	elif pressed:
 		# Empty hands pick up what the crosshair is on, or punch; with the fists up (a fight
 		# going on) they punch whatever is there.
@@ -3142,6 +3173,35 @@ func _rumble_step(delta: float) -> void:
 	Rumble.step(delta, stars)
 
 
+## A weapon that is wound up (core/combat.gd, "charge"): the button held begins it. False for any other.
+func _wind_begin() -> bool:
+	if _winding != "" or _main.combat.charge_def(weapon).is_empty():
+		return _winding != ""
+	if Time.get_ticks_msec() / 1000.0 >= _next_fire:      # (too soon after the last: it begins as soon as it may, if the button is still down)
+		_winding = weapon
+		_wind_idle = 0
+		_main.combat.wind_up(weapon)
+	return true
+
+
+## The button still down: it builds. Let go: the blow. Anything else that stops a blow lets it go with none.
+func _wind_on() -> void:
+	_wind_idle = 0
+	if weapon != _winding or Net.ui_open or dead or downed_now() or vehicle != null or not armed() or cam == null:
+		_wind_drop()
+	elif not _trigger:
+		_winding = ""
+		_fire()
+	elif _main.combat.wind_lost(peer_id):
+		_wind_drop()
+
+
+func _wind_drop() -> void:
+	_winding = ""
+	_trigger = false
+	_main.combat.wind_up("")
+
+
 func _fire(with: String = "") -> void:
 	if with == "":
 		with = weapon
@@ -3161,9 +3221,12 @@ func _fire(with: String = "") -> void:
 		var hit := _aim_shot(def)
 		aim = hit["at"]
 		lying = hit.has("collider") and hit.collider.get("limp") == true
+	var wound: float = _main.combat.charge_of(peer_id, with)
 	var move: String = _main.combat.pull_trigger(with, aim, lying)
 	Rumble.play(str(def.get("rumble", "punch" if str(def.get("kind", "hitscan")) == "melee" else "shot")))      # (a weapon file may name its own: core/rumble.gd)
 	var wait := float(_main.combat.move_of(def, move).get("wait", 0.0))
+	if wound > 0.0:
+		wait = _main.combat.charged_wait(def, wound)
 	if wait > 0.0:                       # a heavy move: longer before the next
 		_next_fire = now + wait
 
