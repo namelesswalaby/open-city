@@ -1,0 +1,56 @@
+{
+  "bytes": 67136,
+  "triangles_drawn": 98,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 176,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 57934,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_utility_vehicle_far",
+  "file": "mods/base/models/west_ox_utility_vehicle_far.glb",
+  "blender": "5.3.0",
+  "notes": "FOB Toadhop supply truck. 3.10 m wheelbase, 1.68 m track, 0.40 m tyres.",
+  "parts": [
+    {
+      "name": "west_ox_utility_vehicle_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "triangles": 98,
+      "roles": [
+        "paint"
+      ]
+    }
+  ],
+  "size_m": [
+    2.01,
+    4.92,
+    2.12
+  ],
+  "tint_mask": "paint alpha 1 body, 0.5 roof, 0 untinted"
+}
