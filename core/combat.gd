@@ -59,6 +59,15 @@ extends Node
 ##            car at the same speed instead of sending the bin into orbit (the power fist).
 ##            lift: how much of the shove goes upwards (0.4: thrown up and away). puff: the size
 ##            of the dust where a blow lands. floors: true makes every blow of it put people down.
+##   charge   { "time": 1.2, "tap": 0.15, "damage": 1.5, "push": 2.0, "throw": 1.8, "wait": 1.4,
+##              "sound": "sounds/hum.wav", "pitch": [0.6, 1.8], "pose": "wind_up",
+##              "view": { "turn": [0, 0, 0], "move": [0.05, -0.05, 0.25], "shake": 0.01 } }
+##            a hand weapon that is wound up: the button held, the blow made when it is let go. Held no
+##            longer than "tap" seconds it is the plain blow; from there it grows over "time" seconds to
+##            "damage", "push" and "throw" times the plain one, and waits there. "wait": seconds before the
+##            next blow after a full one (none: as ever). The sound goes up in pitch as it builds, for
+##            everyone; the pose is the body's while it does, and "view" is the first-person model's. The
+##            host times it, from when it hears the button go down to when it hears it let go.
 ##   A "launcher" throws a shell instead of casting a ray:
 ##     "speed": 45        metres a second as it leaves. It falls as everything falls ("drop": 1 is
 ##                        the world's gravity, 0 flies straight). It is thrown so that its arc
@@ -265,6 +274,8 @@ func setup(m: Node) -> void:
 		_dead.erase(info.id)
 		_asked.erase(info.id)
 		_next_shot.erase(info.id)
+		winding.erase(info.id)
+		charge_last.erase(info.id)
 		_fall_of.erase(info.id)          # (kept for every guest who had left, until P46's churn found it)
 		_last_hurt.erase(info.id)        # (the same, found by churn again: item 409)
 		_bled_by.erase(info.id)
@@ -1050,6 +1061,121 @@ func _share() -> void:
 	Net.share("health", out)
 
 
+# --- winding up a blow ("charge" at the top of this file) ---
+
+var winding: Dictionary = {}         # peer id -> [weapon id, when it began, its sound or null]: who is winding up a blow, as this machine has it (the host's is the one that counts)
+var charge_last: Dictionary = {}     # peer id -> how far the last blow of theirs was wound up (0 to 1), as this machine had it
+var fault_no_charge := "--heavy-break=charge" in OS.get_cmdline_user_args()      # (made fault: a blow held is no more than a tap. tools/heavy.gd must FAIL)
+
+
+## What a weapon file says of winding it up ({}: it has none).
+func charge_def(weapon_id: String) -> Dictionary:
+	var c = weapons.get(weapon_id, {}).get("charge")
+	return c if c is Dictionary else {}
+
+
+## How far this player's blow is wound up, 0 to 1, as this machine has it.
+func charge_of(peer: int, weapon_id: String = "") -> float:
+	var w: Array = winding.get(peer, [])
+	if w.is_empty() or (weapon_id != "" and str(w[0]) != weapon_id):
+		return 0.0
+	var c := charge_def(str(w[0]))
+	return clampf((_now() - float(w[1]) - float(c.get("tap", 0.15))) / maxf(0.05, float(c.get("time", 1.0))), 0.0, 1.0)
+
+
+## This machine's own player begins to wind up the weapon in hand, or with "" lets it go with no blow.
+func wind_up(weapon_id: String) -> void:
+	var own := multiplayer.get_unique_id()
+	if multiplayer.is_server():
+		_wind(own, weapon_id)
+		return
+	_wind_shown(own, weapon_id)
+	if Net.lag > 0.0:
+		_later.append([Time.get_ticks_msec() + Net.lag * 500.0, func(): request_wind.rpc_id(1, weapon_id)])
+	else:
+		request_wind.rpc_id(1, weapon_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_wind(weapon_id: String) -> void:
+	if multiplayer.is_server():
+		_wind(Net.sender(), weapon_id)
+
+
+## Host: somebody begins, or stops. Only with that weapon in hand, and able to strike with it.
+func _wind(peer: int, weapon_id: String) -> void:
+	if weapon_id == "":
+		if winding.has(peer):
+			_wind_told.rpc(peer, "")
+		return
+	if weapon_id.length() > 128 or winding.has(peer) or charge_def(weapon_id).is_empty() or not _may_wind(peer, weapon_id):
+		return
+	_wind_told.rpc(peer, weapon_id)
+
+
+func _may_wind(peer: int, weapon_id: String) -> bool:
+	var p: Node = main.players.get_node_or_null(str(peer)) if main != null else null
+	return p != null and str(p.weapon) == weapon_id and not p.in_car and not _dead.has(peer) and not is_dead(peer) and not is_downed(peer) and bool(Rules.get_value("base:weapons", true)) and not (p.figure and not p.figure.can_hold())
+
+
+@rpc("authority", "call_local", "reliable")
+func _wind_told(peer: int, weapon_id: String) -> void:
+	if peer == multiplayer.get_unique_id() and not multiplayer.is_server():
+		return                     # (a guest has shown its own already)
+	_wind_shown(peer, weapon_id)
+
+
+func _wind_shown(peer: int, weapon_id: String) -> void:
+	var was: Array = winding.get(peer, [])
+	if not was.is_empty() and is_instance_valid(was[2]):
+		was[2].queue_free()
+	winding.erase(peer)
+	if weapon_id == "":
+		return
+	winding[peer] = [weapon_id, _now(), null]
+	var p: Node = main.players.get_node_or_null(str(peer))
+	var stream: AudioStream = Mods.sound(file_of(charge_def(weapon_id).merged({"mod_dir": weapons[weapon_id].get("mod_dir", "")}), "sound"))
+	if p == null or stream == null:
+		return
+	if stream is AudioStreamWAV and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED:
+		stream = stream.duplicate()
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_end = int(stream.get_length() * stream.mix_rate)
+	var hum := AudioStreamPlayer3D.new()
+	hum.stream = stream
+	hum.unit_size = 5.0
+	hum.max_distance = 60.0
+	hum.bus = "Gunfire"
+	hum.position = Vector3.UP * 0.3
+	hum.volume_db = -60.0
+	p.add_child(hum)
+	hum.play()
+	winding[peer][2] = hum
+	_wind_sound(peer)
+
+
+func _wind_sound(peer: int) -> void:
+	var w: Array = winding[peer]
+	if not is_instance_valid(w[2]):
+		return
+	var full := charge_of(peer)
+	var c := charge_def(str(w[0]))
+	var pitch: Array = c["pitch"] if c.get("pitch") is Array and c["pitch"].size() == 2 else [0.6, 1.8]
+	w[2].pitch_scale = clampf(lerpf(float(pitch[0]), float(pitch[1]), full), 0.05, 8.0)
+	w[2].volume_db = lerpf(-22.0, -4.0, sqrt(full)) if full > 0.0 else -60.0
+
+
+## Every frame, every machine: the sounds climb, and whoever can no longer strike is winding nothing up.
+func _wind_step() -> void:
+	for peer in winding.keys():
+		if multiplayer.is_server() and not _may_wind(peer, str(winding[peer][0])):
+			_wind_told.rpc(peer, "")
+		elif main.players.get_node_or_null(str(peer)) == null:
+			_wind_shown(peer, "")
+		else:
+			_wind_sound(peer)
+
+
 # --- shooting ---
 
 ## The local player pulls the trigger. `aim` is the point their crosshair is on.
@@ -1264,11 +1390,20 @@ func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
 	if str(def.get("kind", "hitscan")) == "melee":
 		move = next_move(peer, weapon_id, speed_seen(peer), false)
 		_open_until[peer] = now + float(def.get("block", {}).get("open", 0.35)) if def.get("block") is Dictionary else now
+	var wound := charge_of(peer, weapon_id)
 	var wait: float = float(move_of(def, move).get("wait", 0.0))
+	if wound > 0.0:
+		wait = charged_wait(def, wound)
 	_next_shot[peer] = now + 0.85 * (wait if wait > 0.0 else 1.0 / maxf(0.1, float(def.get("rate", 2.0))))
 	# Crouched, the shot leaves lower and the spread is tighter (the guest's own picture of it does the same).
-	shoot(weapon_id, p.global_position + Vector3.UP * p.shot_height(), aim, peer, [p.get_rid()], (-float(def.get("spread", 0.0)) * (1.0 - p.steadiness()) + _hand_spread(def, peer)), 1.0, number, move)
+	shoot(weapon_id, p.global_position + Vector3.UP * p.shot_height(), aim, peer, [p.get_rid()], (-float(def.get("spread", 0.0)) * (1.0 - p.steadiness()) + _hand_spread(def, peer)), 1.0, number, move, {}, 0.0 if fault_no_charge else wound)
 	return true
+
+
+## Seconds before the next blow, after one wound up this far.
+func charged_wait(def: Dictionary, wound: float) -> float:
+	var plain := 1.0 / maxf(0.1, float(def.get("rate", 2.0)))
+	return lerpf(plain, float(def["charge"].get("wait", plain)), wound) if def.get("charge") is Dictionary else plain
 
 
 ## Host only. Fire a weapon from anywhere at a point: a player's shot, a patrol car, a turret
@@ -1276,8 +1411,9 @@ func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
 ## (pass get_rid() of the shooter). Returns how many rays hit something. `number` fixes the
 ## spread (see pull_trigger); leave it 0.
 ## `move`: which of a hand weapon's moves this is (see next_move); landing on someone who is
-## lying down it becomes the weapon's "ground" move whatever it was.
-func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude: Array = [], extra_spread: float = 0.0, damage_scale: float = 1.0, number: int = 0, move: String = "", blame: Dictionary = {}) -> int:
+## lying down it becomes the weapon's "ground" move whatever it was. `wound`: how far it was wound up
+## (0 to 1, for a weapon with a "charge").
+func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude: Array = [], extra_spread: float = 0.0, damage_scale: float = 1.0, number: int = 0, move: String = "", blame: Dictionary = {}, wound: float = 0.0) -> int:
 	var def: Dictionary = weapons.get(weapon_id, {})
 	if def.is_empty() or not multiplayer.is_server() or (aim - from).length() < 0.05:
 		return 0
@@ -1293,8 +1429,10 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 		_fired.rpc(weapon_id, from, PackedVector3Array([from + way]), by, number, "")
 		return 0
 	var reach := float(def.get("range", 60.0))
-	var amount := float(def.get("damage", 10.0)) * damage_scale
-	var push := float(def.get("push", 100.0))
+	var more: Dictionary = def["charge"] if wound > 0.0 and def.get("charge") is Dictionary else {}
+	var amount := float(def.get("damage", 10.0)) * damage_scale * lerpf(1.0, float(more.get("damage", 1.0)), wound)
+	var push := float(def.get("push", 100.0)) * lerpf(1.0, float(more.get("push", 1.0)), wound)
+	var throw := float(def.get("throw", 0.0)) * lerpf(1.0, float(more.get("throw", 1.0)), wound)
 	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var ends := PackedVector3Array()
 	var hits := 0
@@ -1333,7 +1471,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				"floors": bool(how.get("floors", def.get("floors", false))), "move": move, "bleeds": def.get("bleeds")}
 			details.merge(blame)          # (a person's blow: by_who and by_body, docs/people.md Job 2; `by` stays 0, so no player is blamed)
 			if def.has("throw"):
-				details["throw"] = float(def["throw"])
+				details["throw"] = throw
 				details["lift"] = float(def.get("lift", 0.0))
 			# A round in a person goes through them if there is less of them on its line than it
 			# can get through ("pierce"), and lodges if not.
@@ -1354,7 +1492,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 			if target is RigidBody3D and not target.freeze and not burning:
 				var shove := push * float(how.get("push", 1.0)) * keep
 				if def.has("throw"):                 # no faster than this, whatever it weighs
-					shove = minf(shove, target.mass * float(def["throw"]))
+					shove = minf(shove, target.mass * throw)
 					blasts["thrown"] += 1
 				target.sleeping = false
 				target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
@@ -1528,6 +1666,10 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 	if by != 0 and by == multiplayer.get_unique_id():
 		last_own_shown = Time.get_ticks_msec()
 	var def: Dictionary = weapons.get(weapon_id, {})
+	var wound := charge_of(by, weapon_id)
+	charge_last[by] = wound
+	if winding.has(by):
+		_wind_shown(by, "")
 	var launcher := str(def.get("kind", "hitscan")) == "launcher"
 	if launcher and not ends.is_empty():
 		_add_shell(weapon_id, from, ends[0] - from, by)
@@ -1571,7 +1713,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 		if gun:
 			_tracer(start, end)
 		if end.distance_to(from) < float(def.get("range", 60.0)) - 0.01:
-			_puff(end, float(def.get("puff", 0.10 if gun else 0.16)))
+			_puff(end, float(def.get("puff", 0.10 if gun else 0.16)) * (1.0 + wound))
 	var stream: AudioStream = Mods.sound(file_of(def, "sound")) if preload("res://core/foley.gd").own_sound(def, from, ends) else null      # (a hand weapon's blow that met nothing is its swing alone: card S01)
 	if stream:
 		# One held voice per shooter (item 641): a flame's pulse every eighth of a second does not start a
@@ -1587,7 +1729,8 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 		player.position = start
 		player.unit_size = float(def.get("loudness", 14.0))
 		player.max_distance = 250.0
-		player.pitch_scale = randf_range(0.96, 1.04)
+		player.pitch_scale = randf_range(0.96, 1.04) * (1.0 - 0.2 * wound)      # (wound up: deeper, and further off)
+		player.volume_db = 3.0 * wound
 		player.bus = "Gunfire"
 		_fx.add_child(player)
 		player.finished.connect(player.queue_free)
@@ -2176,6 +2319,8 @@ func _health_hud(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not winding.is_empty():
+		_wind_step()
 	var at := Time.get_ticks_msec()
 	while not _later.is_empty() and at >= float(_later[0][0]):
 		var due: Callable = _later.pop_front()[1]

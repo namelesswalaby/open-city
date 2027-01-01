@@ -1795,6 +1795,11 @@ func _ready() -> void:
 			gspot_tool.name = "GuestSpot"          # (the same path on both, for the rpc)
 			add_child(gspot_tool)
 			gspot_tool.run(self)
+		elif arg.begins_with("--fistcharge"):       # check, alone or both halves (=guest: a host waits for one): the power fist wound up (tools/fist_charge.gd), then quit
+			var charge_tool: Node = load("res://tools/fist_charge.gd").new()
+			charge_tool.name = "FistCharge"        # (the same path on both, for the rpc)
+			add_child(charge_tool)
+			charge_tool.run(self, arg.trim_prefix("--fistcharge").trim_prefix("="))
 		elif arg == "--runabout-frames": # check: what the runabout costs a frame against the sedan, and that it stays upright (tools/runabout_frames.gd; item 229), then quit
 			var rf_tool: Node = load("res://tools/runabout_frames.gd").new()
 			add_child(rf_tool)
