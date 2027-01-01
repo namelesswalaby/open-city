@@ -1,0 +1,51 @@
+{
+  "model": "oxgate_goalpost",
+  "file": "mods/base/models/oxgate_goalpost.glb",
+  "bytes": 11484,
+  "blender": "5.3.1",
+  "built": "2027-01-01",
+  "build_seconds": 0.1,
+  "triangles": 168,
+  "size_m": [
+    5.75,
+    1.72,
+    9.5
+  ],
+  "roles": [
+    "pad",
+    "yellow"
+  ],
+  "notes": "A football goalpost: one padded post 1.4 m behind, a gooseneck, a 5.6 m crossbar 3.05 m up and two uprights to 9.1 m.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_goalpost",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "yellow",
+        "pad"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 84,
+      "roles": [
+        "yellow"
+      ]
+    }
+  ]
+}

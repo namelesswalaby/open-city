@@ -9,13 +9,45 @@ extends "res://tools/oxgate_downtown.gd"
 ##   W7 the game's longest truck (base:army_truck), somebody at its wheel, is driven by the pedals along each of ROUTES in
 ##      tools/make_oxgate_cereal.py: its wheels on the paving, meeting nothing solid, unhurt;
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version.
-##     godot --headless --path . tools/oxgate_cereal.tscn -- --solo --map=base:region      (--piece=glass, packing, cereal, mill or mills for one of them; --piece=trucks: only W7)
+##   W9 no ring of sidewalk runs through the boiler house's lots, with bays painted over it and cars parked on it (--break=ring: it must fail).
+##   W8 Mill Street and Oat Street have every lamp post their squares were written with, lit at 23:00 (--break=lamps, --break=onelamp).
+##      --break=lamps reads the street lights as out.
+##     godot --headless --path . tools/oxgate_cereal.tscn -- --solo --map=base:region      (--piece=glass, packing, cereal, mill, mills or boilers for one of them; --piece=trucks: only W7)
 ## Ends with OXGATE_CEREAL_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a door, W1), --break=path (a box
 ## before a door, W2), --break=post (a post in a way in, W4), --break=gone (a building read as missing, W0),
-## --break=walk (a post on the sidewalk, W6), --break=corner (a block in the truck's way out of its second corner, W7).
+## --break=arm (the works gate's arm down, W4), --break=walk (a post on the sidewalk, W6), --break=corner (a block in the truck's way out of its second corner, W7).
 
 const ROUTES := "res://tools/oxgate_cereal_routes.json"
 const TRUCK := "army_truck"
+
+
+func _street_lights(root: Node3D, k: Vector2i, written: Array) -> void:
+	var lamps := root.get_node_or_null("Lamps")
+	var posts: Array[Vector3] = []
+	var lights: Array[Vector3] = []
+	if lamps:
+		for child in lamps.get_children():
+			if child is CollisionShape3D:
+				posts.append(child.global_position)
+			elif child is OmniLight3D and child.is_visible_in_tree() and child.light_energy > 0 and broke != "lamps":
+				lights.append(child.global_position)
+	for street in ["Mill Street", "Oat Street"]:
+		var mill: bool = street == "Mill Street"
+		if (mill and k.x != -74) or (not mill and k.y != 71):
+			continue
+		var count := 0
+		for p in posts:
+			var offset := p.x + 7450.0 if mill else p.z - 7050.0
+			if offset < 7.0 or offset > 14.0:
+				continue
+			if lights.any(func(l: Vector3): return l.y > p.y and Vector2(l.x, l.z).distance_to(Vector2(p.x, p.z)) < 3.0):
+				count += 1
+		var due := 0
+		for at: Vector3 in written:
+			var off := k.x * 100.0 + at.x + 7450.0 if mill else k.y * 100.0 + at.z - 7050.0
+			due += int(off >= 7.0 and off <= 14.0)
+		count -= int(broke == "onelamp")
+		_say(count > 0 and count == due, "W8 %s beside %s at 23:00: %d lit posts of the %d it was written with" % [street, k, count, due])
 
 
 func _say(ok: bool, what: String) -> void:
@@ -178,10 +210,19 @@ func run() -> void:
 	var city: Node = main.city
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
-		for of: String in ["glass", "packing", "cereal", "mill", "mills"]:
+		for of: String in ["glass", "packing", "cereal", "mill", "mills", "boilers"]:
 			if nm.begins_with("oxgate_%s_" % of) and piece in ["", of]:
 				squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty() or piece == "trucks", "W0 %d squares on the map" % squares.size())
+	if piece == "boilers":
+		for i in [-74, -73]:
+			for j in range(71, 75):
+				var expected := "oxgate_boilers_%d_%d" % [-i, j]
+				_say(squares.get(expected) == Vector2i(i, j), "W0 %s at (%d, %d)" % [expected, i, j])
+		_say(squares.size() == 8, "W0 exactly eight boiler squares")
+		# The gate spans the yard road just across Mill Street.
+		if not squares.is_empty():
+			squares["oxgate_mills_75_72"] = Vector2i(-75, 72)
 	me.set_physics_process(false)              # (held up over each square: he looks on, and does not fall)
 	var todo := {"gone": true, "shut": true, "path": true, "post": true, "walk": true}      # each made fault is made once
 	for nm: String in squares:
@@ -198,6 +239,14 @@ func run() -> void:
 		if root == null:
 			_say(false, "W0 %s was not built" % nm)
 			continue
+		if nm.begins_with("oxgate_boilers_"):
+			main.apply_light(23.0)
+			var as_written: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
+			var spots: Array = [] if as_written.get_node_or_null("Lamps") == null else as_written.get_node("Lamps").get_children().map(func(l): return (l as Node3D).position)
+			as_written.free()
+			_street_lights(root, k, spots)
+			var ring: bool = city.cells[k]["block"].get("pavement_ring", true) or broke == "ring"
+			_say(not ring, "W9 %s: the game's own ring of sidewalk, 39 to 43 m from the middle, %s" % [nm, "runs through its lots" if ring else "is off"])
 		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
 		var drives: Array = scene.get_meta("drives", [])
 		var holds: int = scene.get_meta("holds", 0)
@@ -227,6 +276,11 @@ func run() -> void:
 		if broke == "post" and not drives.is_empty() and todo.erase("post"):
 			var a: Array = drives[0]
 			_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3((a[0][0] + a[1][0]) * 0.5, 0, (a[0][1] + a[1][1]) * 0.5)) + Vector3.UP), Vector3(0.3, 2, 0.3))
+		if nm == "oxgate_mills_75_72" and piece == "boilers":
+			var boom := root.find_child("boom", true, false) as Node3D
+			_say(boom != null, "W0 the yard gate has its arm")
+			if boom and broke == "arm":
+				boom.basis = Basis.IDENTITY
 		if broke == "walk" and not strolls.is_empty() and todo.erase("walk"):
 			var a: Array = strolls[0]
 			_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3((a[0][0] + a[1][0]) * 0.5, 0, (a[0][1] + a[1][1]) * 0.5)) + Vector3.UP), Vector3(0.2, 2, 0.2))
@@ -248,6 +302,8 @@ func run() -> void:
 					at.rotation.y = PI
 				if side == "left":
 					at.rotation.y = -PI * 0.5
+				if side == "front" and b.has_meta("door_x"):
+					at.position.x = b.get_meta("door_x")
 				var front: float = b.get_meta(side)
 				var deep: float = b.get_meta("deep")
 				var w := _way_in(at, 70.0 if side == "left" else float(b.get_meta("half")), front, deep)
@@ -260,7 +316,7 @@ func run() -> void:
 					high = maxf(high, u[0])
 					var p: Vector3 = at.global_transform * Vector3(w[0], 0, front + 3.6)
 					var q: Vector3 = at.global_transform * Vector3(w[0], 0, front + 0.6)
-					var y := maxf(_floor(main.ground(p) + Vector3.UP * 0.5), _floor(main.ground(q) + Vector3.UP * 0.5)) + 1.2
+					var y := maxf(_floor(main.ground(Vector3(p.x, 0, p.z)) + Vector3.UP * 0.5), _floor(main.ground(Vector3(q.x, 0, q.z)) + Vector3.UP * 0.5)) + 1.2
 					if _goes(body, Basis.IDENTITY, Vector3(p.x, y, p.z), Vector3(q.x, y, q.z)) < 1.0:
 						blocked.append("%s's %s: %s" % [b.name, side, _met(body, Vector3(q.x, y, q.z))])
 				at.free()

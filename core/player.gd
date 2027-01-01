@@ -3113,10 +3113,8 @@ func _would_stop() -> bool:
 	var to: Vector3 = aimed["at"]
 	if kind == "launcher":                # (its shell sets off up its arc: the first of that)
 		to = from + _main.combat._launch_way(def, from, to) * minf(from.distance_to(to), float(said.get("within", 2.25)))
-	var q := PhysicsRayQueryParameters3D.create(from, to)
-	q.exclude = [get_rid()]
-	var met: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
-	if met.is_empty() or from.distance_to(met.position) > float(said.get("within", 2.25)):
+	var met: Dictionary = _main.combat.ray(def, from, to, [get_rid()])
+	if not met.has("position") or from.distance_to(met.position) > float(said.get("within", 2.25)):
 		return false
 	if met.collider == aimed.get("collider") and not (met.collider is StaticBody3D):
 		return false                     # (the very person, or car, the crosshair is on: hit a little nearer)
@@ -3417,6 +3415,7 @@ func _weapon_model(def: Dictionary) -> Node3D:
 		model.add_child(box)
 		_muzzle = Vector3(0, size.y * 0.25, size.z - 0.06)
 	model.name = "Held"
+	model.set_meta("hands", def.get("hands", {}))
 	return model
 
 

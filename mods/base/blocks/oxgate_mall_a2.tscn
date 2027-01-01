@@ -69,6 +69,14 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="RoomLightStoreWestNorth" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.0, 4.6, 21.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 2.0
+omni_range = 24.0
+
 [node name="Vehicles" type="Node3D" parent="."]
 
 [node name="Car1" type="Node3D" parent="Vehicles"]

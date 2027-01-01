@@ -29,7 +29,9 @@ The game was directed by walaby and built with Claude (Anthropic's AI model) on 
   [Quaternius](https://quaternius.com/)'s Universal Animation Library and Universal Animation Library 2, the free
   Standard editions, both CC0 1.0. `tools/move_from_glb.py` turned them into the game's own files; the packs
   themselves are not in this repository. Which file is from which move: `mods/base/animations/README.md`.
-  Everything else people do is worked out in the code. MIT.
+- The look at a watch (`check_watch`) was made for this game: Gemini made a video from a picture of one of our own people, and Gemini and
+  `tools/move_from_video.py` (MediaPipe, Apache 2.0, a tool only) read the movement from it. The video is not in this repository. MIT.
+- Everything else people do is worked out in the code. MIT.
 
 ## Pictures
 
