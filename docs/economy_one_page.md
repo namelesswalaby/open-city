@@ -1,57 +1,51 @@
 # A dollar in Open City
 
-## Where money comes from
+## Getting busted
 
-**Today.** Money starts off in Sandbox. Turn it on and a new purse holds $50. The bank can pay a van crew. Players can’t sign up.
+Walaby settled it. A fine **and** a hit to your social credit score. County jail for small crimes. Exile for capital crimes.
 
-**Plan.** Shops take in money by the hour. Ask the baker for work. Carry a crate to a shop that needs bread. Its till pays you when you set it down.
+Today, with Money on, the police take your whole purse. The draft caps that at the fine for your highest wanted level since you were last clear. You owe nothing afterward.
 
-**My pick.** Quote the pay at pickup and set it aside from that till. A run of about 1,000 feet might pay $28. If there’s only $9, offer $9. Skip empty tills. Deliver the crate while the shop’s open and get what you were promised.
+The fine works on its own if the score comes later.
 
-## What it buys
+One through six stars cost $50, $150, $400, $900, $2,000 or $4,000. Those are guesses. **(new)** Take 20, 30, 40, 50, 60 or 70 points too, even if you’re broke. At seven there’s no arrest today.
 
-**Today.** At Gully’s in Oxgate the basket is free and an arcade game costs $1 with Money on. On the taco branch, Walaby’s Road Stop serves kangaroo tacos in three degrees of heat. Classic costs $6, Hot $7 and Extra Hot $8. All three are free with Money off.
+## The brain chip
 
-**Plan.** Keep Money optional. Taco money goes into the Road Stop’s own till. Later you can buy a $2 loaf at the bakery or save up for a $300 pistol. Those prices and the wages are guesses.
+You get it leaving quarantine. It’s tied to money, credit and how fast police identify you. You can see how people feel. The game never tells you everything it does.
 
-## Who turns up
+The northwest plan names No bull. The county draft leaves Sandbox open. **(new)** Keep score in No bull even with Money off. In Sandbox, Money turns on fines alone.
 
-**Today.** The baker’s hours start at four in the morning. The shop opens at five. On the taco branch, the counter takes orders on its own.
+**(new)** Start at 100. Below 90, Gully’s bags your lunch. On the local bus you sit behind the driver if there’s room. Port Accord’s gate turns you back. When you’re wanted, police recognize you a second sooner.
 
-**Plan.** The baker comes early to get the bread ready. Nell Tavrel takes the Road Stop’s dinner shift from two to ten. That leaves her mornings free to look after her kids. At ten she walks home. Between orders she checks her watch. Point a gun at her and she stops selling until two minutes after you put it away. Kill her and somebody else takes the next shift.
+**(new)** Earn 10 back per minute without stars. Even at zero you can eat free, ride the bus or walk.
 
-## Flat broke
+## One evening (new)
 
-**Today.** Ride with a friend, claim a vacant home or eat at Gully’s.
+One star. You had $58. Now you’ve got $8.
 
-**Plan.** No rent, debt or hunger. The baker points you to a paying shop or tells you when to come back. Meanwhile, catch a free bus.
+At Gully’s your friend gets a tray. The till beeps. The clerk bags your basket.
 
-## One evening with the proposed rules
+“I’m eating here.”
 
-You get busted with $58 and one star. The police take $50. That leaves $8.
+“Sure. It’s the tray that can’t leave the counter.”
 
-At the Road Stop your friend orders Hot. You ask for Extra Hot.
+Your friend watches the clerk put it back. You sit down together.
 
-A beep. “Give me a second. I’ve got one ahead of you.”
+“Want a fry?”
 
-Your friend’s tray lands. You try again.
+“Sure. You got a permit for that?”
 
-“Extra Hot. Seat two. Mind the little cup.”
+## Work
 
-There goes your last $8. Your friend asks if you want to play at the arcade.
+Money starts off in Sandbox. Today a new purse holds $50. You can’t see it, drop cash on purpose or earn wages. Changing player numbers can swap purses.
 
-“Sure. You got a dollar?”
+The first job is a bread run. The shop might pay $28. If there’s only $9, promise $9. Set it aside at pickup. Skip empty tills.
 
-## Today
+## Settled
 
-With Money on, you can’t see your balance, drop cash on purpose or earn a dollar through work, and you keep every gun even after arrest. A change in player number can cost you your money or give you somebody else’s.
+The baker is the first counter. A broke player can walk in and come out with work.
 
 ## For walaby
 
-- **Busted** — I’d cap the loss at the fine for your highest wanted level instead of taking all your cash, so a one-star arrest costs a player with $200 only $50.
-- **First keeper** — I’d pick the baker for loaf sales and paid deliveries over Nell at the Road Stop for taco orders because the baker gives a broke player work.
-
-## Decided, easy to change
-
-- **First paid job** — The design puts the bread run first.
-- **Cash pickup** — The design says press Use. Today you walk over it.
+**Where the score lives.** No bull only, or Sandbox too? I'd pick No bull only. Sandbox is the toybox, and getting busted there stays a fine.
