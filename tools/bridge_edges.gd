@@ -25,7 +25,7 @@ extends Node
 
 const PARAPET := 0.6             # the parapet's inner face lies at most this far in from the deck's edge
 const BACK := -0.2                # a barrier's middle from the kerb's back edge (ways_look.json)
-const STEP := 0.05               # metres between the places asked along a barrier
+const STEP := 0.02               # metres between the places asked along a barrier
 const HOLE_MOST := 0.12          # the longest part of a barrier that may be drawn and not solid, or not drawn
 const OVER_MOST := 0.2           # a solid may stand this far over the top of the rail as drawn: the box is 0.07 taller than the rail, and the rail, drawn from a place every 2 m, cuts the corner where it turns down by up to 0.09
 const PAST_MOST := 0.3           # a solid may go on this far past a deck's end
@@ -315,7 +315,8 @@ func _barriers(seen: Dictionary) -> void:
 					open[what] = x
 				if open[what] >= 0.0 and (not bad[what] or i == n):
 					# (a part that runs up to a joint may go on over it: each side of one is allowed half)
-					if x - open[what] > (HOLE_MOST * 0.5 if open[what] <= 0.0 and not l[3][0] or bad[what] and not l[3][1] else HOLE_MOST):
+					# (measured from the last good place to the next one, so the real part is never longer than it is said to be)
+					if x - maxf(open[what] - STEP, 0.0) > (HOLE_MOST * 0.5 if open[what] <= 0.0 and not l[3][0] or bad[what] and not l[3][1] else HOLE_MOST):
 						bare.append("%s, %.1f m %s" % [(from + dir * open[what]).snapped(Vector3.ONE * 0.1), x - open[what], what])
 					open[what] = -1.0
 		for e in 2:
@@ -323,7 +324,7 @@ func _barriers(seen: Dictionary) -> void:
 				continue
 			var out := -dir if e == 0 else dir
 			var far := 0.0
-			for i in range(1, 61):
+			for i in range(1, ceili(3.0 / STEP) + 1):
 				if _solid_at((from if e == 0 else to) + out * i * STEP + Vector3.UP * 0.35) or _solid_at((from if e == 0 else to) + out * i * STEP + Vector3.UP * 0.1):
 					far = i * STEP
 			if far > PAST_MOST:
