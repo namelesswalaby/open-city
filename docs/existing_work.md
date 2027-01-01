@@ -9,7 +9,7 @@ One index of the design, writing, research, art and decisions this project alrea
 | Kind of thing | Its one home |
 |---|---|
 | The game, its designs, and this list | This repository |
-| Mac and Windows release builds with loose mods | `tools/make_builds.py` and `tools/check_builds.py` |
+| Mac and Windows release builds with loose mods | `tools/make_builds.py` and `tools/check_builds.py`. Both Windows builders use `tools/pack_radio.py` for the same music checks. |
 | Jobs, bugs and briefs | Linear cards |
 | What walaby decided | The project's own notes. `docs/decisions.md` is a daily copy for reading |
 | What is going on now | `NOW.md` |

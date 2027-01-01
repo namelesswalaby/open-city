@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
@@ -13,6 +14,11 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SONGS = Path("mods/namelesswalaby")
+SONGS_SHA256 = "878a926894b5c3aebe181445231468148e202ed7251616fb0859a465acb8dd0a"
+MANIFEST_SHA256 = "aa965b4fbb326605e1241fde40e6c7853aaab974492d906f2521b436f3a97117"
+MANIFEST = "CHECKSUMS.sha256"
+CLAUDE = Path("mods/base/radio/claude_radio")
+STORIES = {"story_001.ogg", "story_002.ogg"}
 GODOT = "/Applications/Godot.app/Contents/MacOS/Godot"
 NOTICES = ("LICENSE.txt", "COPYRIGHT.txt")
 EXCLUDE = {".uid", ".import", ".md", ".py", ".pyc"}
@@ -21,6 +27,16 @@ RUNTIME = ("tools/step_systems.gd", "tools/step_systems.gd.uid")
 
 def git(*args):
     return subprocess.check_output(["git", "--no-optional-locks", *args], cwd=ROOT).decode().strip()
+
+
+def unclean():
+    """Any change at all, but for the .import and .uid files the engine writes beside a file git has: none of those is packed."""
+    tracked = set(git("ls-files", "-z").split("\0"))
+    for line in git("status", "--porcelain", "-z", "--no-renames", "--untracked-files=all").split("\0"):
+        name = line[3:]
+        if line and not (line.startswith("?? ") and name.endswith((".import", ".uid")) and name.rsplit(".", 1)[0] in tracked):
+            return True
+    return False
 
 
 def version():
@@ -35,6 +51,8 @@ def public_mods():
             continue
         if path.name in {"README.txt", "host_script.txt"}:
             continue
+        if path.parent == CLAUDE and path.name in STORIES:
+            continue
         yield path
 
 
@@ -45,47 +63,63 @@ def copy_file(source, target):
     shutil.copyfile(source, target)
 
 
-def copy_songs(source, digest, dest):
-    if source.is_dir():
-        if digest:
-            raise ValueError("--songs-sha256 is for a tar")
-        if source.is_symlink() or source.resolve() in dest.resolve().parents:
-            raise ValueError("linked songs folder or output inside songs folder")
-        for path in source.rglob("*"):
-            if path.is_symlink():
-                raise ValueError("link in songs folder")
-            if path.is_file():
-                copy_file(path, dest / path.relative_to(source))
-        return
-    if not digest:
-        raise ValueError("a songs tar requires --songs-sha256")
+def sha256(stream):
+    sha = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        sha.update(chunk)
+    return sha.hexdigest()
+
+
+def verify_tar(source):
+    if not source or not source.is_file():
+        sys.exit("BUILD: FAIL Supply a songs tar with --songs or OPEN_CITY_SONGS, or choose --no-songs.")
     with source.open("rb") as stream:
-        sha = hashlib.sha256()
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            sha.update(chunk)
-        if sha.hexdigest() != digest.lower():
-            raise ValueError("songs SHA-256 mismatch")
-        stream.seek(0)
-        with tarfile.open(fileobj=stream, mode="r:*") as archive:
-            for entry in archive:
-                path = PurePosixPath(entry.name)
-                if path.is_absolute() or ".." in path.parts or "\\" in entry.name:
-                    raise ValueError("unsafe songs path")
-                if entry.isdir():
-                    continue
-                if not entry.isfile():
-                    raise ValueError("non-file in songs tar")
-                for prefix in (SONGS, Path(SONGS.name)):
-                    if prefix in path.parents:
-                        path = path.relative_to(prefix)
-                        break
-                target = dest / path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with archive.extractfile(entry) as data, target.open("xb") as out:
-                    shutil.copyfileobj(data, out)
+        if sha256(stream) != SONGS_SHA256:
+            sys.exit("BUILD: FAIL The songs tar has the wrong SHA-256.")
+
+
+def verify_songs(files, read):
+    """Check the exact loose file set, using the same list for folders and zips."""
+    if MANIFEST not in files:
+        raise ValueError("missing songs checksum list")
+    data = read(MANIFEST)
+    if hashlib.sha256(data).hexdigest() != MANIFEST_SHA256:
+        raise ValueError("wrong songs checksum list")
+    expected = {}
+    for line in data.decode().splitlines():
+        digest, name = line.split("  ./", 1)
+        expected[name] = digest
+    if len(expected) != 72:
+        raise ValueError("expected 72 songs files")
+    if files - expected.keys() - {MANIFEST}:
+        raise ValueError("unexpected songs file")
+    for name, digest in expected.items():
+        if name not in files:
+            raise ValueError("missing songs file " + name)
+        if hashlib.sha256(read(name)).hexdigest() != digest:
+            raise ValueError("songs checksum mismatch " + name)
+
+
+def copy_songs(source, dest):
+    with tarfile.open(source, mode="r:") as archive:
+        for entry in archive:
+            path = PurePosixPath(entry.name)
+            if path.is_absolute() or ".." in path.parts or "\\" in entry.name:
+                raise ValueError("unsafe songs path")
+            if entry.isdir():
+                continue
+            if not entry.isfile():
+                raise ValueError("non-file in songs tar")
+            target = dest / path.relative_to(SONGS)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.extractfile(entry) as data, target.open("xb") as out:
+                shutil.copyfileobj(data, out)
+    files = {p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()}
+    verify_songs(files, lambda name: (dest / name).read_bytes())
 
 
 def stage(project, loose):
+    tracked = set(git("ls-files", "-z").split("\0"))
     # Scenes refer to imported models by res://. Keep their original paths.
     for path in public_mods():
         copy_file(ROOT / path, loose / path)
@@ -93,12 +127,14 @@ def stage(project, loose):
             copy_file(ROOT / path, project / path)
             for suffix in (".import", ".uid"):
                 sidecar = Path(str(path) + suffix)
-                if (ROOT / sidecar).is_file():
+                if sidecar.as_posix() in tracked:      # one the engine made here by itself is made again in the import
                     copy_file(ROOT / sidecar, project / sidecar)
     for name in ("core", "icon.svg", "icon.svg.import", *RUNTIME):
         path = ROOT / name
         if path.is_dir():
-            shutil.copytree(path, project / name, ignore=shutil.ignore_patterns(".*", "__pycache__"))
+            for held in sorted(tracked):
+                if held.startswith(name + "/"):
+                    copy_file(ROOT / held, project / held)
         elif path.exists():
             copy_file(path, project / name)
     settings = (ROOT / "project.godot").read_text()
@@ -204,19 +240,21 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--templates", type=Path, help="folder with macos.zip and windows_release_x86_64.exe")
     parser.add_argument("--dirty", action="store_true")
-    parser.add_argument("--songs", type=Path, help="mod folder or tar with mod.json at its root")
-    parser.add_argument("--songs-sha256")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--songs", type=Path, help="songs tar (defaults to OPEN_CITY_SONGS)")
+    mode.add_argument("--no-songs", action="store_true", help="mark a package without the music mod")
     parser.add_argument("--pack-only", action="store_true", help="make a test PCK and loose mods without templates")
     parser.add_argument("--windows-only", action="store_true", help="export and check only the Windows zip")
     args = parser.parse_args()
+    source = args.songs or (Path(os.environ["OPEN_CITY_SONGS"]) if os.getenv("OPEN_CITY_SONGS") else None)
+    if not args.no_songs:
+        verify_tar(source)
     output = args.output.resolve()
     if output == ROOT or ROOT in output.parents:
         parser.error("output must be outside the checkout")
-    dirty = bool(git("status", "--porcelain", "--untracked-files=all"))
+    dirty = unclean()
     if dirty and not args.dirty:
         parser.error("unclean checkout, use --dirty for a marked test build")
-    if args.songs_sha256 and not args.songs:
-        parser.error("--songs-sha256 needs --songs")
     templates = args.templates.resolve() if args.templates else None
     if args.pack_only and args.windows_only:
         parser.error("choose --pack-only or --windows-only")
@@ -227,16 +265,19 @@ def main():
         if not templates or not all((templates / f).is_file() for f in needed):
             parser.error("--templates must contain " + " and ".join(needed))
     label = f"Open City {version()}" + (" dirty" if dirty else "")
+    if args.no_songs:
+        label += " no songs"
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output) as temp:
         work = Path(temp)
         project, loose = work / "project", work / "loose"
         project.mkdir()
-        if args.songs:
-            copy_songs(args.songs, args.songs_sha256, loose / SONGS)
-            if not (loose / SONGS / "mod.json").is_file():
-                raise ValueError("songs need mod.json")
+        if not args.no_songs:
+            copy_songs(source, loose / SONGS)
         stage(project, loose)
+        if args.pack_only:
+            # The editor proof needs its driver inside the test pack.
+            copy_file(ROOT / "tools/radio.gd", project / "tools/radio.gd")
         presets(project, templates, args.windows_only)
         copy_file(ROOT / "LICENSE", loose / "LICENSE")
         copy_file(ROOT / "docs/credits.md", loose / "docs/credits.md")
@@ -245,7 +286,11 @@ def main():
         notices(project, loose)
         if args.pack_only:
             godot(project, "--export-pack", "Windows", str(loose / "OpenCity.pck"))
-            loose.rename(output / (label + " pack"))
+            from check_builds import check
+            pack = work / (label + " pack")
+            loose.rename(pack)
+            check(pack)
+            pack.rename(output / pack.name)
             return
         godot(project, "--export-release", "Windows", str(work / "OpenCity.exe"))
         targets = [("windows", work)]
@@ -257,7 +302,7 @@ def main():
         for platform, program in targets:
             path = work / f"{label} {platform}.zip"
             archive(path, loose, program, platform == "mac")
-            check(path, bool(args.songs))
+            check(path)
             packages.append(path)
         for path in packages:
             path.replace(output / path.name)

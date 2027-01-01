@@ -1,5 +1,6 @@
 """Check a release zip against this checkout without extracting or launching it."""
 import argparse
+import json
 from pathlib import Path, PurePosixPath
 import plistlib
 import re
@@ -9,6 +10,7 @@ import sys
 import zipfile
 
 from make_builds import ROOT, SONGS, NOTICES, public_mods, version
+from make_builds import CLAUDE, STORIES, verify_songs
 from privacy import private_words
 
 
@@ -28,7 +30,7 @@ def check_text(raw, words):
     require(not any(word.search(text) for word in words), "private word in package")
 
 
-def check_pack(data, words):
+def check_pack(data, words, proof=False):
     # Godot 4.7 puts the directory at the end, with offsets relative to the data base.
     magic, fmt, major, minor, _, flags, base, directory = struct.unpack("<4s5I2Q", data.read(40))
     require(magic == b"GDPC" and (fmt, major, minor) == (4, 4, 7) and flags == 2,
@@ -42,7 +44,8 @@ def check_pack(data, words):
         offset, size, _, entry_flags = struct.unpack("<QQ16sI", data.read(36))
         require(not entry_flags and base + offset + size <= directory, "invalid pack entry")
         require(not name.casefold().startswith(SONGS.as_posix() + "/"), "songs inside pack")
-        require(not name.startswith(("docs/", "tools/")) or name == "tools/step_systems.gd",
+        require(not name.startswith(("docs/", "tools/")) or name == "tools/step_systems.gd"
+                or (proof and name == "tools/radio.gd"),
                 "unexpected tool or document in pack")
         if name.endswith((".gd", ".gdshader", ".gdshaderinc", ".json", ".txt", ".md", ".cfg",
                           ".import", ".remap", ".tscn", ".tres", ".svg", ".xml", ".ini", ".csv")):
@@ -69,11 +72,69 @@ def check_program(package, mac):
     return pack
 
 
-def check(path, songs=False):
+def check_radio(names, read, songs):
+    prefix = SONGS.as_posix() + "/"
+    files = {name[len(prefix):] for name in names if name.casefold().startswith(prefix)}
+    require(songs or not files, "unexpected songs")
+    if songs:
+        verify_songs(files, lambda name: read(prefix + name))
+    for folder, dial, count in ((CLAUDE, 103.5, 70), (Path("mods/example/radio/open_frequency"), 88.1, 1)):
+        station = folder.as_posix() + "/station.json"
+        require(station in names, "missing " + station)
+        data = json.loads(read(station))
+        require(not data.get("off_air") and data.get("dial") == dial, "wrong dial or off air " + station)
+        tracks = [item["file"] for item in data["tracks"]]
+        require(len(set(tracks)) == count, "wrong track count " + station)
+        require(not STORIES.intersection(tracks), "archived story on air")
+        if dial == 88.1:
+            require(tracks == ["notice.ogg"] and data["tracks"][0].get("kind") == "hosts",
+                    "missing example notice")
+        for track in tracks:
+            name = folder.as_posix() + "/" + track
+            require(name in names and read(name), "missing or empty track " + name)
+        require(read(station) == (ROOT / station).read_bytes(), "wrong station list " + station)
+
+
+def check_proof(path, label, songs):
+    names = {file.relative_to(path).as_posix() for file in path.rglob("*") if file.is_file()}
+    read = lambda name: (path / name).read_bytes()
+    check_radio(names, read, songs)
+    check_loose(names, read, label)
+    words = patterns()
+    with (path / "OpenCity.pck").open("rb") as data:
+        check_pack(data, words, proof=True)
+    for name in names:
+        if not name.endswith((".pck", ".glb", ".png", ".wav", ".mp3", ".ogg")):
+            check_text(read(name), words)
+
+
+def patterns():
+    return [re.compile(r"(?<![A-Za-z0-9])" + re.escape(word) + r"(?![A-Za-z0-9])", re.I)
+            for word in private_words()]
+
+
+def check_loose(names, read, label):
+    for name in ("LICENSE", "docs/credits.md", *("licences/godot-" + f for f in NOTICES)):
+        require(name in names and read(name), "missing " + name)
+    for name in ("LICENSE", "docs/credits.md"):
+        require(read(name) == (ROOT / name).read_bytes(), "wrong " + name)
+    required = {p.as_posix() for p in public_mods()}
+    missing = sorted(required - names)
+    require(not missing, "missing loose mod file " + next(iter(missing), ""))
+    build = read("BUILD.txt").decode()
+    require(re.fullmatch(re.escape(label) + r"\n[0-9a-f]{40,64}\n", build), "invalid build record")
+    return required
+
+
+def check(path):
     label = f"Open City {version()}"
-    match = re.fullmatch(re.escape(label) + r"( dirty)? (mac|windows)\.zip", path.name)
+    match = re.fullmatch(re.escape(label) + r"( dirty)?( no songs)? (mac\.zip|windows\.zip|pack)", path.name)
     require(match, "wrong package name or version")
-    mac = match[2] == "mac"
+    label += (match[1] or "") + (match[2] or "")
+    songs = not match[2]
+    if match[3] == "pack":
+        return check_proof(path, label, songs)
+    mac = match[3] == "mac.zip"
     with zipfile.ZipFile(path) as package:
         files = [item for item in package.infolist() if not item.is_dir()]
         names = {item.filename for item in files}
@@ -84,16 +145,8 @@ def check(path, songs=False):
             require(not name.startswith("/") and "\\" not in name and ".." not in parts
                     and not stat.S_ISLNK(item.external_attr >> 16), "unsafe package path")
         prefix = SONGS.as_posix() + "/"
-        has_songs = any(name.casefold().startswith(prefix) for name in names)
-        require(songs or not has_songs, "unexpected songs")
-        require(not songs or prefix + "mod.json" in names, "missing songs mod")
-        for name in ("LICENSE", "docs/credits.md", *("licences/godot-" + f for f in NOTICES)):
-            require(name in names and package.getinfo(name).file_size, "missing " + name)
-        for name in ("LICENSE", "docs/credits.md"):
-            require(package.read(name) == (ROOT / name).read_bytes(), "wrong " + name)
-        required = {p.as_posix() for p in public_mods()}
-        missing = sorted(required - names)
-        require(not missing, "missing loose mod file " + next(iter(missing), ""))
+        check_radio(names, package.read, songs)
+        required = check_loose(names, package.read, label)
         allowed = required | {"LICENSE", "docs/credits.md", "BUILD.txt", "OpenCity.exe", "OpenCity.pck"}
         allowed.update("licences/godot-" + f for f in NOTICES)
         for name in names:
@@ -105,11 +158,8 @@ def check(path, songs=False):
                 require("tools" not in PurePosixPath(name).parts and not name.endswith((".py", ".pyc")), "unexpected tool")
                 continue
             require(name in allowed and (not mac or name not in ("OpenCity.exe", "OpenCity.pck")), "unexpected file")
-        build = package.read("BUILD.txt").decode()
-        require(re.fullmatch(re.escape(label + (match[1] or "")) + r"\n[0-9a-f]{40,64}\n", build), "invalid build record")
         pack = check_program(package, mac)
-        words = [re.compile(r"(?<![A-Za-z0-9])" + re.escape(word) + r"(?![A-Za-z0-9])", re.I)
-                 for word in private_words()]
+        words = patterns()
         with package.open(pack) as data:
             check_pack(data, words)
         for item in files:
@@ -123,14 +173,18 @@ def check(path, songs=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("packages", type=Path, nargs="+", help="ZIP files or the directory containing both releases")
-    parser.add_argument("--songs", action="store_true")
+
     args = parser.parse_args()
     for path in args.packages:
-        if path.is_dir():
-            for platform in ("mac", "windows"):
-                check(path / f"Open City {version()} {platform}.zip", args.songs)
+        if path.is_dir() and not path.name.endswith(" pack"):
+            labels = [f"Open City {version()}" + suffix for suffix in ("", " no songs", " dirty", " dirty no songs")]
+            found = [label for label in labels if (path / (label + " mac.zip")).is_file()]
+            require(found, "missing Mac package")
+            for label in found:
+                for platform in ("mac", "windows"):
+                    check(path / f"{label} {platform}.zip")
         else:
-            check(path, args.songs)
+            check(path)
     print("BUILDS: PASS")
 
 

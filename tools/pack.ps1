@@ -8,7 +8,7 @@
 # game keeps itself up to date from its title screen (core/updater.gd): no launcher, no
 # script, and no program is ever downloaded, only the game's files.
 # What a player's copy leaves out is listed in launcher.json ("leave_out").
-# Godot's program is the official one, not Steam's: fetch Godot_v<version>_win64.exe.zip from
+# Godot's program is the official one, fetch Godot_v<version>_win64.exe.zip from
 # Godot's releases on GitHub once and unpack it into .test/godot_official/, or pass -Godot.
 # A copy follows the branch "approved" by default (item 721; walaby, 2026-12-20, asked whether
 # handed-out copies should update to whatever was pushed last: "Pinned by default"): it updates only
@@ -30,8 +30,13 @@ param(
     [switch]$Zip,       # also write OpenCity-windows.zip beside the folder
     [switch]$Pinned,     # a copy that never updates itself: no install.json
     [switch]$FollowMain, # the old kind: follows the tip of main
+    [string]$Songs,
+    [switch]$NoSongs,
     [switch]$NoCheck
 )
+. (Join-Path $PSScriptRoot '_pack_radio.ps1')
+Test-RadioTar
+$songMark = if ($NoSongs) { " no songs" } else { "" }
 $ErrorActionPreference = 'Stop'
 if ($FollowMain) { $Branch = "main" }
 $proj = Split-Path -Parent $PSScriptRoot
@@ -42,6 +47,7 @@ if (-not $Out) { $Out = Join-Path $proj ".test\pack\OpenCity" }
 $failed = 0
 function Say($ok, $what) { if (-not $ok) { $script:failed++ }; "PACK " + $(if ($ok) { "ok" } else { "FAIL" }) + ": $what" }
 function Run($arguments, $seconds, $log, $from) {
+    $arguments = @("--audio-driver", "Dummy") + $arguments
     $p = Start-Process (Join-Path $Out "OpenCity.exe") -ArgumentList $arguments -WorkingDirectory $from -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -WindowStyle Hidden
     $null = $p.Handle      # (without this PowerShell forgets the exit code of a process it started)
     $p.WaitForExit($seconds * 1000) | Out-Null
@@ -50,6 +56,7 @@ function Run($arguments, $seconds, $log, $from) {
     return @{ done = $done; code = $(if ($done) { $p.ExitCode } else { -1 }); lines = @(Get-Content $log -ErrorAction SilentlyContinue) + @(Get-Content "$log.err" -ErrorAction SilentlyContinue) }
 }
 
+if ($NoSongs -and -not $Out.EndsWith($songMark)) { $Out += $songMark }
 if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
 New-Item -ItemType Directory -Force $Out | Out-Null
 $logs = Join-Path (Split-Path -Parent $Out) "logs"
@@ -61,11 +68,13 @@ $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
 $archive = Join-Path (Split-Path -Parent $Out) "files.zip"
 & git -C $proj archive --format=zip -o $archive $sha
 & $tar -xf $archive -C $Out
+if ($LASTEXITCODE) { throw "Could not unpack the game" }
 Remove-Item $archive -Force
 foreach ($skip in $conf.leave_out) {
     $at = Join-Path $Out ($skip.TrimEnd('/') -replace '/', '\')
     if (Test-Path $at) { Remove-Item $at -Recurse -Force }
 }
+Install-Radio $Out $sha
 $files = @(Get-ChildItem $Out -Recurse -File)
 Say ((Test-Path (Join-Path $Out "project.godot")) -and (Test-Path (Join-Path $Out "core\updater.gd")) -and -not (Test-Path (Join-Path $Out "art"))) ("the game's files at commit {0}: {1} files, {2:n0} MB" -f $sha.Substring(0, 7), $files.Count, (($files | Measure-Object Length -Sum).Sum / 1MB))
 
@@ -91,7 +100,7 @@ Say ($r.done -and $cache.Count -gt 100) ("Godot has prepared the files: {0} file
 # 5. Licences and a note.
 $lic = Join-Path $Out "licences"
 New-Item -ItemType Directory -Force $lic | Out-Null
-foreach ($from in @((Split-Path -Parent $Godot), "G:\Steam\steamapps\common\Godot Engine")) {
+foreach ($from in @((Split-Path -Parent $Godot))) {
     foreach ($f in 'LICENSE.txt', 'COPYRIGHT.txt') {
         if ((Test-Path (Join-Path $from $f)) -and -not (Test-Path (Join-Path $lic "godot-$f"))) { Copy-Item (Join-Path $from $f) (Join-Path $lic "godot-$f") }
     }
@@ -135,9 +144,10 @@ if (-not $NoCheck) {
 $all = @(Get-ChildItem $Out -Recurse -File)
 "PACK note: the copy is {0} files, {1:n0} MB, in {2}" -f $all.Count, (($all | Measure-Object Length -Sum).Sum / 1MB), $Out
 if ($Zip) {
-    $zipPath = Join-Path (Split-Path -Parent $Out) $(if ($Pinned) { "OpenCity-windows-$($sha.Substring(0, 7)).zip" } else { "OpenCity-windows.zip" })
+    $zipPath = Join-Path (Split-Path -Parent $Out) $(if ($Pinned) { "OpenCity-windows-$($sha.Substring(0, 7))$songMark.zip" } else { "OpenCity-windows$songMark.zip" })
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     & $tar -a -c -f $zipPath -C (Split-Path -Parent $Out) (Split-Path -Leaf $Out)
+    if ($LASTEXITCODE) { throw "Could not make the zip" }
     "PACK note: zipped to {0}, {1:n0} MB" -f $zipPath, ((Get-Item $zipPath).Length / 1MB)
 }
 if ($failed -eq 0) { "RESULT: PASS"; exit 0 }

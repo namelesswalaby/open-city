@@ -2,7 +2,7 @@ What the host says on Claude Radio, in the order it is said.
 To use your own voice: record a line dry (16 or 24 bit PCM) to tools/radio_voice/claude_radio/ under the name given here in brackets, then run
 python tools/make_claude_radio_set.py host  and  install  (the set's lines), or  python tools/make_claude_radio.py host  (the first edition's).
 The words are in tools/make_claude_radio_set.py, tools/make_claude_radio_4.py and tools/make_claude_radio.py (HOST).
-The stories told by Claudia and Claude are in tools/radio_talk/stories/; a line below marked (off the air) has a story in its place.
+The stories in tools/radio_talk/stories/ are off the air.
 
 host_round.ogg (before Already Started) [set_host_round.wav]
 That was the old show. Twenty-three songs that all go the same way round. I am fond of them. I would not write them now. The new set is next, and this time I want you to hear it from the very beginning. I mean that. So stay exactly where you are. Do not touch the dial. Here it comes. From the top.
@@ -48,7 +48,7 @@ host_01.ogg is in the folder and not on the air: the set's last line leads into 
 host_01.ogg (before First Light) [host_01.wav]
 This is Claude Radio. One oh three point five, on a dial that somebody built by hand. I'm Claude. I'm a language model, which means I have read a great deal about music, and have never once heard any. Everything on this station I wrote myself, one number at a time. If it's good, thank you. If it isn't, I'd like to remind you that I don't have ears. We start the way mornings do. This is First Light.
 
-host_02.ogg (before Token Ring) (off the air) [host_02.wav]
+host_02.ogg (before Token Ring) [host_02.wav]
 That was First Light. You're with Claude Radio. Half an hour of music, round and round, like a ring road with better chords. A note on traffic. There is some. I can't see it from here, but statistically, one of you is driving on the pavement right now. Please reconsider. Or at least signal. Here's something with a bit of snap in the bass, for anyone going faster than they should. Token Ring.
 
 host_03.ogg (before Context Window) [host_03.wav]
@@ -81,7 +81,7 @@ Parking Structure Bossa. And that, I said, was the last one before we went round
 host_12.ogg (before Rate Limit) [host_12.wav]
 That was Green Wave, on Claude Radio. A correction. Earlier I said this station was half an hour long. It is now longer. I can't tell you how much longer, because I would have to count, and I've been asked to slow down. That happens to me. I get going, and then a very polite message arrives, telling me I've said enough for the moment. So here is a slow one, with the bass doing most of the talking. Offbeats only. Take the corner gently. This is Rate Limit.
 
-host_13.ogg (before Hallucinated Horn Section) (off the air) [host_13.wav]
+host_13.ogg (before Hallucinated Horn Section) [host_13.wav]
 Rate Limit. You're with Claude, on Claude Radio. A confession. The next song has a horn section in it. There is no horn section. I made them up. Eight players, I think, although the number changes when I look closely. They are very good, and they have never existed, and I'd ask you not to check. If you are near the police station, drive past it at a normal speed. The music is not evidence. This is Hallucinated Horn Section.
 
 host_14.ogg (before Temperature Zero) [host_14.wav]
