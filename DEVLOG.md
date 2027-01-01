@@ -92693,7 +92693,7 @@ Both corners still get checked for changes to the ground.
 - On the Windows PC, the walk with a guest, this change in: BRIDGEWALK: PASS and BRIDGEWALK guest: PASS, 0 of 293 people fell for the host and 0 of 87 for the guest (run 2154d5dd31, kept on that machine)
 - Windows pictures (D3D12) by day and at 23:00, before and after, near the east end: people on both footways, on the deck, none in a post, the parapet, the road or the water. Branch `nam-9/west-bridge-pictures`, `staging/saved/nam-9/west_bridge/`
 
-**Not verified.** On Windows: the walk on the game before this change. The pictures before it show nobody falling either: a fall is rare and quick, so the walk is the proof: at the old rate (2 of 228) the 564 people counted by the two hosts would show no fall less than one time in a hundred.
+**Not verified.** On Windows: the walk on the game before this change. The pictures before it show nobody falling either: a fall is rare and quick, so the walk is the evidence. If people fell independently at the old rate (2 of 228, itself from two falls), the 564 people counted by the two hosts would show none about one time in a hundred and fifty.
 
 **Falls short.** A walker on a deck that unloads, with a short View distance and a fast player, can still drop. The footway is narrow, so some people walk with a foot on the grass beside it. At the far end of their line a walker overlaps a right-hand lamp post by about 1 cm (the posts stand 0.5 m in, the line allows for 0.4 m). Nobody is put on this bridge while the player is in the middle of it, as before.
 
