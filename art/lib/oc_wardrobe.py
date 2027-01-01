@@ -12,6 +12,7 @@ import oc_body as ob
 import town_woman as kit
 HERS = {k: v for k, v in vars(kit).items() if not k.startswith("__")}      # the kit as it stands for the first woman, before the man's script changes it
 import town_man as man
+kit_flesh = kit.flesh
 HIS_HANDS = (kit.PALM, kit.FINGERS, kit.TIP, kit.THUMB)
 vars(kit).update(HERS)
 from oc_body import V, ease, smin, smax, limb, egg, trunk, unit, curve, oval
@@ -90,8 +91,8 @@ def shade(c, *k):
 def complexion(skin, flush=1.0):
     """A skin colour and the colours that go with it."""
     dark = shade(skin, .73, .635, .61)
-    return dict(skin=skin, dark=dark, blush=shade(skin, .96, .74 - .04 * flush, .74), nail=shade(skin, 1.10, 1.18, 1.26),
-                face=dict(under=shade(skin, .76, .70, .78), light=shade(skin, 1.10, 1.17, 1.24), bridge=shade(skin, 1.12, 1.22, 1.32), crease=shade(skin, .59, .50, .50),
+    return dict(skin=skin, dark=dark, blush=shade(skin, 1.06, .80 - .03 * flush, .76), nail=shade(skin, 1.10, 1.18, 1.26),
+                face=dict(under=shade(skin, .84, .76, .76), light=shade(skin, 1.10, 1.17, 1.24), bridge=shade(skin, 1.12, 1.22, 1.32), crease=shade(skin, .59, .50, .50),
                           lid=shade(skin, 1.05, 1.08, 1.12), rim=shade(skin, .43, .37, .39), nostril=shade(skin, .38, .27, .27)))
 
 
@@ -167,7 +168,8 @@ def dress(name, who, reads="woman", tall=1.0, lean=1.0, skin="#cc9773", body=Non
         h = p - J
         q = sides(h)
         d = trunk(h, HEAD)
-        d = smin(d, egg(q, (.042 * face.get("wide", 1.0), .089, .052), (.026 * full, .026, .022 * full)), .035)
+        d = smin(d, egg(q, (.039 * face.get("wide", 1.0), .089, .052), (.024 * full, .026, .021 * full)), .040)
+        d = kit_flesh(d, q, face.get("flesh", 1.0), face.get("wide", 1.0) * (1.02 if male else .95))
         d = smin(d, egg(h, (0, .0140, .0705 + .002 * (face.get("chin", 1.0) - 1) * 10), (.022 if male else .017, .014, .015)), .016)
         if face.get("jowl"):
             d = smin(d, egg(h, (0, -.0040, .0360), (.036, .018 * face["jowl"], .032)), .022)

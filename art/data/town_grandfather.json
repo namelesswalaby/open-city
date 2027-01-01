@@ -18,12 +18,12 @@
   },
   "far": {
     "triangles": 1316,
-    "corners": 956
+    "corners": 952
   },
   "parts": {
     "triangles": 4238,
-    "bytes": 1033660
+    "bytes": 1034488
   },
-  "skin_bytes": 648925,
+  "skin_bytes": 648568,
   "notes": "One old man, modelled and painted by art/town_grandfather.py: a smooth skin on the game's nineteen bones, one image."
 }

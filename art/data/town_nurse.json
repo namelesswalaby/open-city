@@ -22,8 +22,8 @@
   },
   "parts": {
     "triangles": 4244,
-    "bytes": 908040
+    "bytes": 908440
   },
-  "skin_bytes": 627806,
+  "skin_bytes": 627824,
   "notes": "One nurse, modelled and painted by art/town_nurse.py: a smooth skin on the game's nineteen bones, one image."
 }

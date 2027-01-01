@@ -17,13 +17,13 @@
     "corners": 4621
   },
   "far": {
-    "triangles": 1332,
+    "triangles": 1330,
     "corners": 960
   },
   "parts": {
     "triangles": 4286,
-    "bytes": 959920
+    "bytes": 960160
   },
-  "skin_bytes": 651940,
+  "skin_bytes": 651871,
   "notes": "One road mender, modelled and painted by art/town_road_worker.py: a smooth skin on the game's nineteen bones, one image."
 }
