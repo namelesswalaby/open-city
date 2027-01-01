@@ -93744,6 +93744,42 @@ No version: nothing in the game changes.
 
 **Backlog.** The lane where Axis West meets the Circle, beside a shop front's corner: mended on a branch, and lands after Oxgate's pieces, which change the same map file. The six small review notes on pull request 80.
 
+## Windows 848 (2027-01-01 07:31): Oxgate University's stadium, fieldhouse and heating plant stand on Station Street
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1113.
+
+**What you can see and do.** North of Station Street in Oxgate, between Sixth and Tenth, five empty squares are now the college's: a brick heating plant with its coal yard, a fieldhouse with a court behind it, the football field with its grandstand along the street, and the stadium's parking lot. You can walk in at every door of the plant and the fieldhouse, under the grandstand by each of its eight ways, up the rear stair to the top and down between the seats, and round to the field. A truck gets into the coal yard, round the heap and out, and through the lot.
+
+**What changed.**
+- `tools/make_oxgate_stadium.py`: the five squares, where the signed drawing has them (detail drawing 5), and their checks. `tools/make_region.py` puts them on the map; `tools/built_squares.json` and `tools/real_map.json` have them.
+- Two small models: a goalpost and a heap of coal. The three big buildings were already made and painted, and placed nowhere.
+- `tools/oxgate_stadium.gd`: the check in the real game. `tools/oxgate_stadium_views.json`: where its pictures are taken from, at street level.
+- Mended after the first Windows pictures: Station Street has its light curb on the college's side; the coal yard's asphalt fills its corner and reaches the plant's big doors, with no strip of grass between; the sidewalk no longer stops dead at the plant's west corner. About 25 people bunched between the plant and the fieldhouse: one long sidewalk was the only way to walk, so everyone was on it, going the same way. They now also walk to the yard, the court, the field and the lot.
+- A second reader's points, mended: the ground under the grandstand's west half ran downhill, up to 15 cm under its foot; it is level now from end to end (two corners of the map). A goalpost's crossbar and uprights are solid, so a ball comes back off them. The football starts inside one square.
+- The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
+
+**Verified.**
+- On foot: OXGATE_STADIUM_GAME: PASS (run 8907c4d39e, with --only=walk). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run c8181c6272, with --only=walk)
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run 69b62558ca, with --only=drive). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d33aa76b25)
+- The land check: LAND: PASS (13 verdicts) (run 16af1101b2)
+- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run 75d893749c)
+- The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
+- The ground under the stand on a slope: OXGATE_STADIUM_GAME: FAIL (1) (run 517e8983dc, with --only=small, made fault --break=slope)
+- A crossbar a ball goes through: OXGATE_STADIUM_GAME: FAIL (2) (run 47d2649d52, with --only=small, made fault --break=bar)
+- A post on the sidewalk: OXGATE_STADIUM_GAME: FAIL (1) (run 61ec862841, made fault --break=post)
+- A building read as missing: OXGATE_STADIUM_GAME: FAIL (1) (run 59e90a4793, made fault --break=gone)
+- A box across the grandstand's stair: OXGATE_STADIUM_GAME: FAIL (1) (run eb881841ac, made fault --break=stair)
+- A crate in the coal drive: OXGATE_STADIUM_GAME: FAIL (1) (run 44ff356058, made fault --break=lane)
+- The same check with main's map: OXGATE_STADIUM_GAME: FAIL (27) (run e6f0011a9a, mods/base/maps/region.json as on main before this entry, so none of the five squares is there)
+
+**Not verified.** No match is played and nobody sits in the stand. The field has no floodlights, so at 23:00 it is dark. What they cost to draw on the Windows PC.
+
+**Backlog.** Market Road and its shops (849), the cereal works' boiler house (850), then the painted buildings that still stand plain.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

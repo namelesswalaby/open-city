@@ -10,7 +10,9 @@
 {"why": "NAM-90, written in afterwards: the prison's converted housing in the outer south-west, landed by merge 48c6beda0 (port/sw-boat-launches)", "built": 12, "opened": 0, "in_all": 1759},
 {"why": "NAM-90, written in afterwards: the unfinished theme park in the outer south-west, landed by merge 48c6beda0 (port/sw-boat-launches)", "built": 35, "opened": 0, "in_all": 1794},
 {"why": "NAM-90, written in afterwards: Old Wyrlstone farmed again and the two mile-road crossroads, landed by merge 48c6beda0 (port/sw-boat-launches)", "built": 23, "opened": 0, "in_all": 1817},
-{"why": "NAM-90, written in afterwards: two public boat launches on the South Wend, landed by merge 48c6beda0 (port/sw-boat-launches)", "built": 2, "opened": 0, "in_all": 1819}
+{"why": "NAM-90, written in afterwards: two public boat launches on the South Wend, landed by merge 48c6beda0 (port/sw-boat-launches)", "built": 2, "opened": 0, "in_all": 1819},
+{"why": "NAM-93: Oxgate University's heating plant, fieldhouse and stadium, five squares north of Station Street", "built": 5, "opened": 0, "in_all": 1824},
+{"why": "NAM-93: the stadium's ground level under the stand, a goalpost a ball can hit", "built": 0, "opened": 0, "in_all": 1824}
 ],
 "built": [
 [-84, -11, -2],
@@ -240,6 +242,7 @@
 [75, -21, -21],
 [75, -16, -16],
 [76, -80, -75],
+[76, -72, -68],
 [76, -66, -49],
 [76, -43, -41],
 [76, -39, -38],
