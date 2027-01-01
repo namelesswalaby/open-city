@@ -1,0 +1,20 @@
+TITLE ok: no desktop icons at boot (shortcuts: [&"start"])
+TITLE ok: boots with only the taskbar and the focus on Start
+TITLE ok: one click on Start raises its menu from the taskbar, with no task (menu [P: (2.0, 250.0), S: (277.0, 360.0)], up true, button down true, tasks [], bar at 610, desktop [P: (0.0, 0.0), S: (1152.0, 648.0)])
+TITLE ok: the Start menu fits in the window
+TITLE ok: it holds Single player, Multiplayer, Open City, Mod Folder, Radio Guide, AI Court Records, Options, How to play, Shut Down, each with its picture
+TITLE ok: Start again puts it away; so does a click on a task, which still restores its window
+TITLE ok: one click opens each of its seven windows, the five tasks focused inside and back on Start after B (servers, game, mods, radio, court, options, help)
+TITLE ok: Single player and Shut Down are wired; neither is pressed here
+TITLE ok: the radio menu label (Radio Guide) names no station that is off the dial (88.1, 105.9, 95.7, 89.9, 101.9, 100.7, 91.7, 98.3, 90.7, 94.5, 92.9)
+TITLE ok: Enter and Down open all five windows focused inside (["servers", "game", "mods", "radio", "court"])
+TITLE ok: B closes each window back onto Start (["servers", "game", "mods", "radio", "court"])
+TITLE ok: one click opens only Open City
+TITLE ok: minimize leaves a task
+TITLE ok: task restores the window
+TITLE ok: close removes the task and returns to Start
+TITLE ok: two applications keep two tasks
+TITLE ok: one mod shortcut fits above the taskbar with its nearest-filtered picture and label
+TITLE ok: one click selects the mod shortcut without launching
+TITLE ok: double-click opens the mod folder and B returns to the shortcut
+TITLE: PASS
