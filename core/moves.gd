@@ -267,7 +267,7 @@ func wanted(f) -> String:
 
 ## How far off the camera is, squared. Past "near" metres people keep the held pose, which costs less.
 func seen_from(gap: float) -> void:
-	var near := float(_config.get("near", 32.0)) + (0.0 if far else 1.0)
+	var near := float(_config.get("near", 60.0)) + (0.0 if far else 1.0)
 	far = gap > near * near
 
 

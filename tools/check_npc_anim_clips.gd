@@ -185,10 +185,13 @@ func far_off() -> void:
 		f.get_parent().free()
 	check(widest[1.3] < 48 and widest[3.5] >= 48, "far off, a runner has the walker's steps")
 	# And past "near" nobody is in a move, whatever their pose.
-	var caller := person(7, Vector3(60, 0, 40))
+	var caller := person(7, Vector3(60, 0, 45))
 	caller.pose = "phone"
 	live(caller, 1.0)
-	check(caller.human.moves.weight == 0.0, "a call 40 m off is worked out in full")
+	check(caller.human.moves.weight == 1.0, "a call 45 m off is the old held pose")
+	caller.get_parent().position.z = 75.0
+	live(caller, 1.0)
+	check(caller.human.moves.weight == 0.0, "a call 75 m off is worked out in full")
 	caller.get_parent().free()
 	cam.free()
 

@@ -65,7 +65,7 @@
   "motion": { "near": 32.0, "check_phone": 23.0, "regard": { "range": 6.0, "front": 0.5, "hold": [0.9, 3.6], "ease": 0.3, "limit": 1.0, "head": 0.7, "shoulders": 0.3 } },
   "moves": {
     "about": "recorded moves, mods/base/animations/README.md",
-    "ease": 0.5, "near": 32.0,
+    "ease": 0.5, "near": 60.0,
     "walk": { "move": "walk", "share": [0.6, 1.0], "until": 2.6 },
     "poses": {
       "phone": { "moves": ["phone_call"], "walking": true, "right_hand": true },
