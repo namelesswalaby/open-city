@@ -1,0 +1,17 @@
+{
+  "models": {
+    "oxgate_implement_dealer_painted_far": {
+      "lit": {
+        "image": [1024, 1856],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [626, 996, 746, 1061],
+          [838, 996, 958, 1061],
+          [26, 1204, 374, 1269]
+        ]
+      }
+    }
+  }
+}

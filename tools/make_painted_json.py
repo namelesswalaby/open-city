@@ -23,11 +23,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "mods", "base", "painted.json")
 ROOM = 255                                                  # (art/painted_windows.py's number for a shop's own walls and goods, behind its glass)
 SHARE, LAMP, POWER = 0.6, "#ffd08a", 1.4                    # how many windows are lit on a full night, by what, how bright
-ALWAYS = ("oxgate_glass_furnace_hall",)                     # every window of it, every night: the glass works' tanks never go out
+ALWAYS = ("oxgate_glass_furnace_hall", "oxgate_mall_painted")      # every window of it, every night: the glass works' tanks never go out, and an open mall lights its doors and boards
 SKY = 0.25                                                  # a light that sees less of the sky than this from everywhere it is drawn is in a room (the glass works' rooms: 0.06 at most, their windows 0.53 at least)
 GLOW_IN = ("oxgate_glass_",)                                # whose lights on their rooms' walls (a furnace's mouth) go in the rooms' own list
 share = lambda name: 1.0 if name.startswith(ALWAYS) else SHARE
-DARK = ("vacant", "kit_shed_", "kit_garage_", "kit_alley_garage_", "kit_compost", "kit_iron_", "kit_raised_bed", "_boards_painted", "campus_bollard", "kit_bay_row", "derelict", "kit_house_frame", "kit_country_church", "oxgate_motors", "alley_garage", "kit_backyard_", "kit_mailbox_", "kit_yard_sale", "kit_dumpster_pen", "oxgate_picnic_table", "oxgate_campus_bollard", "kit_bike_rack", "kit_park_shelter_", "oxgate_playground_", "oxgate_ballfield_", "oxgate_glass_warehouse", "oxgate_silo", "oxgate_shed_", "_bay_painted_empty", "kit_fencerow_", "kit_town_limit_sign")    # no windows is no fault: nobody is in a shop to let, a shed, a garage, an empty house or the church at night; bays are paint on the ground
+DARK = ("vacant", "kit_shed_", "kit_garage_", "kit_alley_garage_", "kit_compost", "kit_iron_", "kit_raised_bed", "_boards_painted", "campus_bollard", "kit_bay_row", "derelict", "kit_house_frame", "kit_country_church", "oxgate_motors", "alley_garage", "kit_backyard_", "kit_mailbox_", "kit_yard_sale", "kit_dumpster_pen", "oxgate_picnic_table", "oxgate_campus_bollard", "kit_bike_rack", "kit_park_shelter_", "oxgate_playground_", "oxgate_ballfield_", "oxgate_glass_warehouse", "oxgate_silo", "oxgate_shed_", "_bay_painted_empty", "kit_fencerow_", "kit_town_limit_sign", "kit_bus_stop_post")    # no windows is no fault: nobody is in a shop to let, a shed, a garage, an empty house or the church at night; bays are paint on the ground
 FOLDER = [a for a in sys.argv[1:] if not a.startswith("--")]         # (--add: what it always does, still taken)
 
 

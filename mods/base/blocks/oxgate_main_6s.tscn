@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c_painted_b.glb" id="kit_backyard_c_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_wide_b_painted_b.glb" id="kit_backyard_wide_b_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted_b.glb" id="kit_bungalow_painted_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bus_stop_post.glb" id="kit_bus_stop_post"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bus_stop_post_painted.glb" id="kit_bus_stop_post_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_cape_cod_painted_b.glb" id="kit_cape_cod_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted.glb" id="kit_carriage_house_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted_b.glb" id="kit_carriage_house_painted_b"]
@@ -225,7 +225,7 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 17.0)
 metadata/pad = false
 
-[node name="BusStop" parent="Buildings" instance=ExtResource("kit_bus_stop_post")]
+[node name="BusStop" parent="Buildings" instance=ExtResource("kit_bus_stop_post_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -30.0, 0, -42.4)
 metadata/pad = false
 

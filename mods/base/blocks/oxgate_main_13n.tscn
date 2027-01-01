@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bus_stop_post.glb" id="kit_bus_stop_post"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bus_stop_post_painted.glb" id="kit_bus_stop_post_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_b_painted_glass.glb" id="kit_shopfront_corner_b_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_k_painted_glass.glb" id="kit_shopfront_corner_k_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_painted_glass.glb" id="kit_shopfront_corner_painted_glass"]
@@ -19,7 +19,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_marks_13.glb" id="oxgate_main_marks_13"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_signs_13n.glb" id="oxgate_main_signs_13n"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_signs_13nb.glb" id="oxgate_main_signs_13nb"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_movie_palace.glb" id="oxgate_movie_palace"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_movie_palace_painted.glb" id="oxgate_movie_palace_painted"]
 
 [node name="oxgate_main_13n" type="Node3D"]
 script = ExtResource("block")
@@ -182,7 +182,7 @@ metadata/pad = false
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -39.0)
 metadata/pad = false
 
-[node name="Big1" parent="Buildings" instance=ExtResource("oxgate_movie_palace")]
+[node name="Big1" parent="Buildings" instance=ExtResource("oxgate_movie_palace_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 0, 21.5)
 metadata/pad = "shops"
 metadata/height = 22.9
@@ -191,16 +191,7 @@ metadata/front = 17.5
 metadata/wide = 32.4
 metadata/about = "The Oxgate"
 
-[node name="Lit" type="Node3D" parent="Buildings/Big1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.45
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="BusStop" parent="Buildings" instance=ExtResource("kit_bus_stop_post")]
+[node name="BusStop" parent="Buildings" instance=ExtResource("kit_bus_stop_post_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, 42.4)
 metadata/pad = false
 
