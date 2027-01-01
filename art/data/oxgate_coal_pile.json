@@ -1,0 +1,51 @@
+{
+  "model": "oxgate_coal_pile",
+  "file": "mods/base/models/oxgate_coal_pile.glb",
+  "bytes": 57508,
+  "blender": "5.3.0",
+  "built": "2026-12-31",
+  "build_seconds": 0.07,
+  "triangles": 952,
+  "size_m": [
+    11.849,
+    8.921,
+    3.482
+  ],
+  "roles": [
+    "coal",
+    "dull"
+  ],
+  "notes": "A heap of coal about 11 by 8 m and 3 m high.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_coal_pile",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 476,
+      "roles": [
+        "dull",
+        "coal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 476,
+      "roles": [
+        "coal"
+      ]
+    }
+  ]
+}
