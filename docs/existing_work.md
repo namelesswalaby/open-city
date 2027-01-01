@@ -20,7 +20,7 @@ One index of the design, writing, research, art and decisions this project alrea
 | Oxgate: seven finished buildings. The clinic and the school's square are now on the map | Linear NAM-94, branch `oxgate/town` | Claude | Partly in the game |
 | Oxgate: 25 pieces in one build order, and a place-by-place ledger | branch `study/mechanics`: `docs/towns/oxgate_signed_pieces.md`, `oxgate_ledger.md` | Claude | Counts are from 12-22: recheck |
 | Oxgate: older designs | `docs/towns/oxgate_design.md`, `oxgate.md`, `oxgate_master_plan.md` | Claude | Old: do not build from them |
-| West Ox and FOB Toadhop, version 4 | `docs/towns/west_ox_spec.md`, `west_ox/`, checklist on NAM-96 | walaby, ChatGPT, Gemini | Approved. Needs `port/terrain-map-edge-fix` first |
+| West Ox and FOB Toadhop, version 4 | `docs/towns/west_ox_spec.md`, `west_ox/`, checklist on NAM-96 | walaby, ChatGPT, Gemini | Approved. Its ground, levee, roads and four-lane bridge are in the game; no building of it is yet |
 | West Landing, the earlier village on that same west bank | `staging/gemini_desktop/reply_10.md`, Jobs 4 and 6 | Gemini | Draft from before West Ox. Its people can be reused; its name and layout give way |
 | Stanehollow and the Old Pit, third version | `docs/towns/stanehollow_spec.md` | Gemini, reviewed by ChatGPT | The page says approved 12-26. It was on no GitHub branch until this index |
 | Tolvermill and the north-west, four layers | `docs/towns/nw_spec.md` and the other `nw_` pages | Gemini | Approved |

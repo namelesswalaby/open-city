@@ -1,6 +1,6 @@
 # West Ox: the ground and the roads, to plan the lots on (NAM-92)
 
-**Not landed.** This branch is a plan to read. It waits for `port/terrain-map-edge-fix`, its runs in the game and Windows pictures. Its Python checks were run on Mark on 2026-12-31: `python3 tools/make_west_ox.py` passes and its five made faults fail. The game has not been run on it.
+**In the game since 0.1.1084** (Windows 824): the ground, the levee, the sloughs and the roads. The four-lane bridge came after (NAM-174). `python3 tools/make_west_ox.py` checks what the map holds. No building of the town is placed yet.
 
 Everything is written by `tools/make_west_ox.py` into `mods/base/maps/region.json`, read from `west_ox_v4.webp` at 2.93 m to its dot: dot (250, 613) is (-9650, 7950). `python3 tools/make_west_ox.py --audit` prints every part. **Lay out lots, buildings, the trailer court, Toad Hop and FOB Toadhop on this. Move no road.**
 
@@ -8,7 +8,7 @@ A square `[i, j]` is 100 m, its middle at (100i, 100j). A street runs along squa
 
 | Part | Where |
 |---|---|
-| Main Street | z 7950, from the bridge (x -8450 to -8050) west to the west road, x -9650; four lanes west of x -8550 |
+| Main Street | z 7950, from the bridge (x -8450 to -8050) west to the west road, x -9650; four lanes all the way; the bridge and its ends (x -8550 to -8050) are the way `west_ox_bridge` |
 | West road (the town's west edge) | x -9650, z 7450 to 8450; winding country roads go on from both ends |
 | Streets east and west | z 7550 (x -9250 to -8850); z 7650, 7750, 7850, 8050, 8150, 8250 (x -9550 to -8850); z 8350 (x -9650 to -8850); z 8450 (x -9350 to -9050) |
 | Streets north and south | x -9550, -9450 (z 7650 to 8350); x -9350 (z 7650 to 8450); x -9250, -9150, -9050 (z 7550 to 8450); x -8950, -8850 (z 7550 to 8350) |
@@ -23,7 +23,7 @@ A square `[i, j]` is 100 m, its middle at (100i, 100j). A street runs along squa
 
 Mr. Scott's rule: the words for the bridge, the picture for the layout. Each is walaby's to overrule.
 
-1. **The bridge**: four lanes (words). Its steel is still the two-lane model.
+1. **The bridge**: four lanes (words), since NAM-174. The steel needed no new model: it was always 14 m from kerb to kerb.
 2. **The checkpoint**: one (words), not the picture's two pads.
 3. **The FOB** stands beside the west road and Main Street ends at its gate (picture), not astride the road.
 4. **The levee trail** crosses Main Street at the road's own height, and does not go round the bridgehead (picture).
