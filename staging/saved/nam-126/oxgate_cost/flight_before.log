@@ -1,0 +1,57 @@
+DRIVECOMPARE made: --headless --host --helipopin --farcar-make --map=base:region --helipopin-only=middle,edge --helipopin-heights=40,150 --rule=base:weather=1 --rule=base:weather_hold=1
+DRIVECOMPARE extra: 
+DRIVECOMPARE build: 9773c4bb3f
+DRIVECOMPARE before: processor 21%, disk 0.2%
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 37608, debug build (Godot's editor program), switches: -- --host --helipopin --farcar-make --map=base:region --helipopin-only=middle,edge --helipopin-heights=40,150 --rule=base:weather=1 --rule=base:weather_hold=1 --port=24617
+MAP base:region
+[example] player 1 joined
+HOSTING on port 24617, 92.3 s after the start
+TRAINS circuit ditch_line n=15 built in 91 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+HELIPOPIN view distance 800 m, a square is woken within 110 m of a grounded player, an aircraft over 80 m wakes nothing, things fade in over 0.60 s; 8636 drawn pieces to start
+HELIPOPIN middle 40 m 50 m/s: 8740 changes noted, 2784 in view, 57 pops (in view, not faded, 4 px or more, nearer than the haze's end, 773 to 800 m); an aircraft to the loader: false
+HELIPOPIN middle 40 m 50 m/s   far view: 9 (0 in, 9 out), 36.0 a minute, at 667 to 738 (median 722) m, 136 to 444 (median 147) px
+HELIPOPIN middle 40 m 50 m/s   car twin: 30 (26 in, 4 out), 120.0 a minute, at 55 to 200 (median 177) m, 4 to 94 (median 21) px
+HELIPOPIN middle 40 m 50 m/s   car part: 8 (8 in, 0 out), 32.0 a minute, at 57 to 372 (median 139) m, 4 to 26 (median 21) px
+HELIPOPIN middle 40 m 50 m/s   sign: 6 (6 in, 0 out), 24.0 a minute, at 109 to 133 (median 117) m, 8 to 18 (median 10) px
+HELIPOPIN middle 40 m 50 m/s   person: 2 (2 in, 0 out), 8.0 a minute, at 119 to 119 (median 119) m, 4 to 4 (median 4) px
+HELIPOPIN middle 40 m 50 m/s   car behind something: 2 (2 in, 0 out), 8.0 a minute, at 272 to 372 (median 372) m, 10 to 13 (median 13) px
+HELIPOPIN middle 40 m 50 m/s   squares: 15 square from far box in view, at 815 to 942 (median 872) m
+HELIPOPIN middle 40 m 50 m/s   squares: 115 square from nothing in view, at 802 to 966 (median 945) m
+HELIPOPIN middle 40 m 50 m/s   frames: 1672, mean 8.1 ms with the tool's looks taken out (they cost 9.7 ms each, 145 looks), worst 55.1 ms
+HELIPOPIN middle 150 m 50 m/s: 2329 changes noted, 541 in view, 60 pops (in view, not faded, 4 px or more, nearer than the haze's end, 2075 to 2102 m); an aircraft to the loader: true
+HELIPOPIN middle 150 m 50 m/s   far view: 28 (13 in, 15 out), 112.0 a minute, at 847 to 1140 (median 870) m, 90 to 353 (median 117) px
+HELIPOPIN middle 150 m 50 m/s   car twin: 19 (19 in, 0 out), 76.0 a minute, at 228 to 256 (median 243) m, 11 to 24 (median 16) px
+HELIPOPIN middle 150 m 50 m/s   sign: 1 (1 in, 0 out), 4.0 a minute, at 196 to 196 (median 196) m, 6 to 6 (median 6) px
+HELIPOPIN middle 150 m 50 m/s   other: 12 (12 in, 0 out), 48.0 a minute, at 897 to 913 (median 904) m, 5 to 11 (median 11) px
+HELIPOPIN middle 150 m 50 m/s   frames: 2157, mean 6.5 ms with the tool's looks taken out (they cost 7.2 ms each, 145 looks), worst 8.9 ms
+HELIPOPIN edge 40 m 50 m/s: 3062 changes noted, 886 in view, 42 pops (in view, not faded, 4 px or more, nearer than the haze's end, 774 to 798 m); an aircraft to the loader: false
+HELIPOPIN edge 40 m 50 m/s   car twin: 22 (18 in, 4 out), 88.0 a minute, at 55 to 196 (median 165) m, 4 to 121 (median 27) px
+HELIPOPIN edge 40 m 50 m/s   car behind something: 8 (7 in, 1 out), 32.0 a minute, at 224 to 386 (median 341) m, 10 to 22 (median 17) px
+HELIPOPIN edge 40 m 50 m/s   car part: 12 (10 in, 2 out), 48.0 a minute, at 57 to 404 (median 136) m, 4 to 34 (median 7) px
+HELIPOPIN edge 40 m 50 m/s   squares: 3 square from far box in view, at 917 to 947 (median 934) m
+HELIPOPIN edge 40 m 50 m/s   squares: 113 square from nothing in view, at 912 to 979 (median 954) m
+HELIPOPIN edge 40 m 50 m/s   frames: 2126, mean 6.6 ms with the tool's looks taken out (they cost 7.2 ms each, 145 looks), worst 13.3 ms
+HELIPOPIN edge 150 m 50 m/s: 1631 changes noted, 560 in view, 24 pops (in view, not faded, 4 px or more, nearer than the haze's end, 2086 to 2093 m); an aircraft to the loader: true
+HELIPOPIN edge 150 m 50 m/s   far view: 5 (1 in, 4 out), 20.0 a minute, at 826 to 925 (median 858) m, 114 to 295 (median 123) px
+HELIPOPIN edge 150 m 50 m/s   car twin: 19 (19 in, 0 out), 76.0 a minute, at 221 to 257 (median 235) m, 12 to 23 (median 20) px
+HELIPOPIN edge 150 m 50 m/s   frames: 2163, mean 6.5 ms with the tool's looks taken out (they cost 6.7 ms each, 145 looks), worst 11.7 ms
+HELIPOPIN summary (route height speed: pops in view nearer than the haze's end / a minute / squares shown in view / mean frame ms without the tool's looks / worst frame ms):
+HELIPOPIN   middle 40 m 50 m/s: 57 / 228.0 / 130 / 8.1 / 55.1
+HELIPOPIN   middle 150 m 50 m/s: 60 / 240.0 / 0 / 6.5 / 8.9
+HELIPOPIN   edge 40 m 50 m/s: 42 / 168.0 / 116 / 6.6 / 13.3
+HELIPOPIN   edge 150 m 50 m/s: 24 / 96.0 / 0 / 6.5 / 11.7
+HELIPOPIN table, pops a minute in view over 1.0 minutes flown: car twin 90.0, far view 42.0, car part 20.0, other 12.0, car behind something 10.0, sign 7.0, person 2.0
+HELIPOPIN pieces of no known kind that popped (name: count): Ads/Ad_##/@MeshInstance#D@#####: 10, Ads/Ad_##/Poster: 2
+HELIPOPIN settings: window 1152x648 (none: headless), drawn at 1.00, anti-aliasing 2/0, driver d3d12 forward_plus, card , cap 0, vsync 0, render cap 1080p, view 800.0 m, debug build true
+HELIPOPIN walls: 42.0 a minute in view (building, block piece, street, ground, far view, middle tile, far land, water)
+HELIPOPIN ok: 83.0 pops a minute in view, all kinds (at most 100)
+HELIPOPIN: PASS
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 463 kept as built, written in 1182.3 ms (slowest 32.79 ms); 464 stale; refused: { "buildings: a node of a kind not kept (CPUParticles3D)": 1, "buildings: a node of a kind not kept (Marker3D)": 1, "buildings: a node with a script (res://core/blocks/quarry_drive.gd)": 3, "buildings: a node of a kind not kept (Label3D)": 1, "buildings: a node with a script (res://core/blocks/cover.gd)": 1 }; stamps worked out 537 (1.35 ms each, most 14.72), index not trusted; files refused and deleted: none
+BAKE HASHES: 53 model and scene files read for the stamps in 29.2 ms on the main thread (most 2.3 ms, bank_tower.glb); 114 on another in 64.8 ms (0 not given back); 410 squares waited for theirs; the wait given up 0 times
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 725.5 ms; title: 333 dear squares (4 baked, 6 fresh, 27 the loader's, 0 refused), 142 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 540 pieces, 0 squares baked, 0 checked fresh, 0 let go half built, 0 long pieces let through, 0 squares passed over, 312.5 ms (most 21.39, piece (-3, 1)); the stage at the end: stamps

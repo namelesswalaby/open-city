@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 8440, debug build (Godot's editor program), switches: -- --host --map=base:region --oxgatecost --oxgate-lively --oxgate-at=-7040,7650 --oxgate-views=<folder> --out=oxcost
+MAP base:region
+[example] player 1 joined
+HOSTING on port 24565, 132.8 s after the start
+TRAINS circuit ditch_line n=15 built in 90 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+VIEW station_street_grandstand turn 1: 119.3 fps, middle frame 8.80 ms, 99th 15.32, worst 20.04, GPU 2.82 ms, CPU draw 1.90 ms, game 8.23 ms, a physics step 10.38 ms, draws 1039, triangles 1513494, objects 1829
+PLAYER died at (-7938.9, 29.3, 7839.6), the ground here built
+COMEBACK player 1 after dying, at (-6343.0, 32.6, 7800.0) (hook)
+PLAYER is back at (-6343.0, 32.6, 7800.0), the ground here not built yet
+VIEW market_road_along turn 1: 61.9 fps, middle frame 16.05 ms, 99th 21.79, worst 24.38, GPU 5.36 ms, CPU draw 3.39 ms, game 11.63 ms, a physics step 13.17 ms, draws 2007, triangles 2191588, objects 3292
+VIEW market_road_along_night turn 1: 82.3 fps, middle frame 13.20 ms, 99th 19.40, worst 49.86, GPU 3.90 ms, CPU draw 2.29 ms, game 9.21 ms, a physics step 14.99 ms, draws 1148, triangles 1305722, objects 2118
+VIEW market_from_main turn 1: 34.8 fps, middle frame 30.27 ms, 99th 39.17, worst 49.99, GPU 9.35 ms, CPU draw 3.66 ms, game 12.25 ms, a physics step 17.52 ms, draws 2147, triangles 1983989, objects 3215
+VIEW market_from_main_night turn 1: 56.2 fps, middle frame 17.06 ms, 99th 29.30, worst 58.47, GPU 5.60 ms, CPU draw 3.16 ms, game 10.13 ms, a physics step 17.47 ms, draws 1583, triangles 1527111, objects 2622
+VIEW mall_hall turn 1: 131.4 fps, middle frame 6.41 ms, 99th 13.35, worst 41.02, GPU 2.67 ms, CPU draw 1.54 ms, game 10.51 ms, a physics step 7.75 ms, draws 720, triangles 1480854, objects 1495
+VIEW mall_hall_night turn 1: 149.9 fps, middle frame 5.59 ms, 99th 11.78, worst 14.76, GPU 2.25 ms, CPU draw 1.36 ms, game 7.39 ms, a physics step 7.14 ms, draws 670, triangles 1210628, objects 1444
+VIEW station_street_grandstand turn 2: 137.6 fps, middle frame 6.19 ms, 99th 12.86, worst 39.15, GPU 2.45 ms, CPU draw 2.04 ms, game 9.65 ms, a physics step 9.30 ms, draws 1173, triangles 1550882, objects 1953
+PLAYER died at (-7941.1, 29.3, 7842.0), the ground here built
+COMEBACK player 1 after dying, at (-6343.0, 32.6, 7800.0) (hook)
+PLAYER is back at (-6343.0, 32.6, 7800.0), the ground here not built yet
+VIEW market_road_along turn 2: 75.4 fps, middle frame 13.78 ms, 99th 20.01, worst 35.72, GPU 4.23 ms, CPU draw 3.49 ms, game 11.49 ms, a physics step 11.77 ms, draws 2058, triangles 2185508, objects 3323
+PLAYER died at (-7943.3, 29.3, 7844.2), the ground here built
+COMEBACK player 1 after dying, at (-6343.0, 32.6, 7800.0) (hook)
+PLAYER is back at (-6343.0, 32.6, 7800.0), the ground here not built yet
+VIEW market_road_along_night turn 2: 82.8 fps, middle frame 12.79 ms, 99th 17.91, worst 29.43, GPU 3.84 ms, CPU draw 3.51 ms, game 11.61 ms, a physics step 9.69 ms, draws 2124, triangles 1991459, objects 3392
+VIEW market_from_main turn 2: 43.1 fps, middle frame 20.21 ms, 99th 38.23, worst 57.06, GPU 7.40 ms, CPU draw 3.59 ms, game 13.78 ms, a physics step 17.87 ms, draws 2036, triangles 1880646, objects 3098
+VIEW market_from_main_night turn 2: 69.3 fps, middle frame 14.96 ms, 99th 20.22, worst 48.81, GPU 4.74 ms, CPU draw 3.34 ms, game 14.27 ms, a physics step 11.41 ms, draws 1720, triangles 1450532, objects 2756
+VIEW mall_hall turn 2: 118.6 fps, middle frame 9.01 ms, 99th 13.93, worst 38.09, GPU 2.96 ms, CPU draw 1.67 ms, game 10.94 ms, a physics step 8.04 ms, draws 724, triangles 1512875, objects 1499
+VIEW mall_hall_night turn 2: 151.0 fps, middle frame 5.56 ms, 99th 12.02, worst 40.78, GPU 2.20 ms, CPU draw 1.37 ms, game 9.34 ms, a physics step 8.86 ms, draws 671, triangles 1211909, objects 1446
+OXGATECOST: PASS (7 views, 2 times)
+BAKE GROUNDS: 1 squares' heights read from their files (files opened in 20.5 ms in all); street things put back from 11 (3.3 ms in all); trees put back from 11 (2.8 ms in all); buildings put back from 11 (14.1 ms in all; the most in one frame 3.14, base:oxgate_main_15s (-80, 80); at most 1 frames a square)
+BAKE STREETS: 11 read from their files in 3.4 ms (slowest 1.41 ms, base:oxgate_main_15s (-80, 80)); 566 kept as built, written in 1462.3 ms (slowest 59.70 ms); 556 stale; refused: { "buildings: a node of a kind not kept (CPUParticles3D)": 1, "buildings: a node of a kind not kept (Marker3D)": 2, "buildings: a node of a kind not kept (Label3D)": 2, "buildings: a surface\'s material nobody can name": 1 }; stamps worked out 6437 (1.68 ms each, most 58.73), index not trusted; files refused and deleted: none
+BAKE HASHES: 247 model and scene files read for the stamps in 144.5 ms on the main thread (most 2.4 ms, bank_tower.glb); 1995 on another in 1834.6 ms (0 not given back); 365 squares waited for theirs; the wait given up 0 times
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 739.4 ms; title: 337 dear squares (10 baked, 0 fresh, 29 the loader's, 0 refused), 6437 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 9753 pieces, 157 squares baked, 159 checked fresh, 0 let go half built, 2 long pieces let through, 1 squares passed over, 13838.7 ms (most 43.21, piece (-84, 89)); the stage at the end: idle

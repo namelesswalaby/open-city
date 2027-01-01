@@ -1,0 +1,76 @@
+== compare drive after1
+oxgate_new (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  freezes (frames of 100 ms or more)                 5.0       2.0       6.0
+  the longest frame after the start, ms            655.8    1104.7    1033.7   WORSE
+  time in frames of 50 ms or more, ms             2463.5    1370.7    3995.2
+  frames over 33.3 ms                              126.0      96.0     194.0
+  middle frame, ms                                  11.2      12.1      13.4
+  99th of 100 frames, ms                            27.8      27.4      36.8
+  the card's frame, ms                               3.5       3.7       4.7
+  game memory, MB                                 2056.0    2066.0    2414.4
+  card memory, MB                                 6837.0    7069.0    7962.5
+  before: the longest frame, the start counted, 655.8 ms; the longest frame, the start counted, 437.8 ms
+  before: 121 ms at 182 s, x -7450 z 7671, base:oxgate_town
+  before: 410 ms at 183 s, x -7450 z 7690, base:oxgate_town
+  before: 327 ms at 184 s, x -7450 z 7716, base:oxgate_town
+  before: 349 ms at 184 s, x -7450 z 7717, base:oxgate_town
+  before: 656 ms at 184 s, x -7450 z 7719, base:oxgate_town
+  before: 112 ms at 0 s (the start, not counted)
+  before: 626 ms at 0 s (the start, not counted)
+  before: 131 ms at 0 s (the start, not counted)
+  before: 438 ms at 0 s (the start, not counted)
+  after: the longest frame, the start counted, 1153.3 ms
+  after: 104 ms at 70 s, x -7971 z 7867, base:oxgate_town
+  after: 1105 ms at 191 s, x -7450 z 7859, base:oxgate_town
+  after: 120 ms at 0 s (the start, not counted)
+  after: 411 ms at 0 s (the start, not counted)
+  after: 1153 ms at 0 s (the start, not counted)
+NEW FREEZE: oxgate_new, 1153 ms at 0 s, x -6664 z 7650, base:oxgate_university
+NEW FREEZE: oxgate_new, 104 ms at 70 s, x -7971 z 7867, base:oxgate_town
+NEW FREEZE: oxgate_new, 1105 ms at 191 s, x -7450 z 7859, base:oxgate_town
+DRIVECOMPARE: FAIL: oxgate_new, the longest frame after the start, ms: 1104.7, was 655.8
+exit 1
+== compare drive after2
+oxgate_new (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  freezes (frames of 100 ms or more)                 5.0       2.0       6.0
+  the longest frame after the start, ms            655.8     129.3    1033.7
+  time in frames of 50 ms or more, ms             2463.5     688.0    3995.2
+  frames over 33.3 ms                              126.0     109.0     194.0
+  middle frame, ms                                  11.2      11.9      13.4
+  99th of 100 frames, ms                            27.8      27.1      36.8
+  the card's frame, ms                               3.5       3.6       4.7
+  game memory, MB                                 2056.0    2066.0    2414.4
+  card memory, MB                                 6837.0    7716.0    7962.5
+  before: the longest frame, the start counted, 655.8 ms; the longest frame, the start counted, 437.8 ms
+  before: 121 ms at 182 s, x -7450 z 7671, base:oxgate_town
+  before: 410 ms at 183 s, x -7450 z 7690, base:oxgate_town
+  before: 327 ms at 184 s, x -7450 z 7716, base:oxgate_town
+  before: 349 ms at 184 s, x -7450 z 7717, base:oxgate_town
+  before: 656 ms at 184 s, x -7450 z 7719, base:oxgate_town
+  before: 112 ms at 0 s (the start, not counted)
+  before: 626 ms at 0 s (the start, not counted)
+  before: 131 ms at 0 s (the start, not counted)
+  before: 438 ms at 0 s (the start, not counted)
+  after: the longest frame, the start counted, 443.2 ms
+  after: 129 ms at 8 s, x -6828 z 7650, base:oxgate_university
+  after: 126 ms at 18 s, x -7028 z 7650, base:oxgate_university
+  after: 107 ms at 0 s (the start, not counted)
+  after: 443 ms at 0 s (the start, not counted)
+  after: 146 ms at 3 s (the start, not counted)
+NEW FREEZE: oxgate_new, 107 ms at 0 s, x -6651 z 7650, base:oxgate_university
+NEW FREEZE: oxgate_new, 129 ms at 8 s, x -6828 z 7650, base:oxgate_university
+NEW FREEZE: oxgate_new, 126 ms at 18 s, x -7028 z 7650, base:oxgate_university
+DRIVECOMPARE: PASS WITH NEW FREEZES: 3, named above
+exit 3
+== compare flight
+flight_clear (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  walls, roads or ground popping in, a minute       42.0      42.0      59.7
+  everything popping in, a minute                   83.0      73.0     123.8
+  before: a minute, by kind: car twin 90.0, far view 42.0, car part 20.0, other 12.0, car behind something 10.0, sign 7.0, person 2.0
+  after: a minute, by kind: car twin 89.0, far view 42.0, car behind something 17.0, other 12.0, car part 10.0, sign 7.0, person 2.0
+(one earlier run only: how far that build wanders from itself is not known)
+DRIVECOMPARE: PASS
+exit 0

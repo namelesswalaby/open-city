@@ -1,0 +1,95 @@
+DRIVECOMPARE made: --resolution 1920x1080 --host --longdrive --uncapped --map=base:region --secs=345 --longdrive-route=-6650,7650;-7250,7650;-7750,7650;-7800,7700;-7850,7750;-7900,7800;-7950,7850;-8005,7896;-8050,7950;-7450,7950;-7450,7650;-7450,7050;-7450,7950;-5950,7950;-5950,8450;-6350,8450 --longdrive-speed=20
+DRIVECOMPARE extra: 
+DRIVECOMPARE build: 7105611ec9
+DRIVECOMPARE before: processor 22.2%, disk 0.2%
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 29296, debug build (Godot's editor program), switches: -- --host --longdrive --uncapped --map=base:region --secs=345 --longdrive-route=-6650,7650;-7250,7650;-7750,7650;-7800,7700;-7850,7750;-7900,7800;-7950,7850;-8005,7896;-8050,7950;-7450,7950;-7450,7650;-7450,7050;-7450,7950;-5950,7950;-5950,8450;-6350,8450 --longdrive-speed=20 --port=24617
+MAP base:region
+[example] player 1 joined
+HOSTING on port 24617, 133.3 s after the start
+LONGDRIVE: map Open City: the new map, motorway 6325 m from x -6650 to -6350, 20.0 m/s for 345 s; traffic 16, people 60, police 1.0; kept city on; view 800.0 m, far crowd true, render scale 1.00
+TRAINS circuit ditch_line n=15 built in 88 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+WATCHDOG: a frame took 13.5 s (doing: nothing named); the last 200 lines are in stall_2027-01-01_08-40-54.txt
+LONGDRIVE OVER: city step 19.0 ms at 0 s (x -6657): street 0, street things 2, buildings 15 (base:oxgate_hall_75_78)
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+LONGDRIVE OVER: city step 13.1 ms at 4 s (x -6727): street 1, street things 0, buildings 11 (base:oxgate_mills_75_72)
+LONGDRIVE OVER: city step 18.8 ms at 4 s (x -6728): street 0, street things 2, buildings 16 (base:oxgate_county_75_81)
+LONGDRIVE OVER: city step 16.7 ms at 8 s (x -6814): street things 1, buildings 16 (base:oxgate_freight_77_76)
+LONGDRIVE OVER: city step 18.1 ms at 9 s (x -6824): buildings 18 (base:oxgate_hall_77_78)
+LONGDRIVE OVER: city step 14.2 ms at 9 s (x -6827): street 0, street things 2, buildings 12 (base:oxgate_county_76_81)
+LONGDRIVE OVER: city step 21.6 ms at 13 s (x -6915): street 0, street things 0, buildings 21 (base:oxgate_freight_78_76)
+LONGDRIVE OVER: city step 13.8 ms at 14 s (x -6929): buildings 14 (base:oxgate_county_77_81)
+LONGDRIVE OVER: city step 16.8 ms at 14 s (x -6929): buildings 17 (base:oxgate_county_77_81)
+LONGDRIVE OVER: city step 18.8 ms at 15 s (x -6943): buildings 19 (base:oxgate_main_13n)
+LONGDRIVE OVER: city step 23.2 ms at 17 s (x -6985): street 0, street things 1, buildings 22 (base:oxgate_north_76_70)
+LONGDRIVE OVER: city step 14.9 ms at 19 s (x -7027): buildings 15 (base:oxgate_market_79_78)
+LONGDRIVE settings: window 1920x1080, drawn at 1.00, anti-aliasing 2/0, driver d3d12 forward_plus, card NVIDIA GeForce RTX 3060, cap 0, vsync 0, render cap 1080p, view 800.0 m, debug build true
+LONGDRIVE: 28704 frames in 345 s of game time, 83.2 frames a second
+LONGDRIVE worst 20 frames (ms):
+  1153.3 at 1 s (x -6664, 33 cars): physics scripts 21.4, physics engine 5.6 (4 steps), scripts 5.3, tidying 0.5, drawing 1119.7 | loader 5.2, city step 7.4, middle 0.0, traffic 1.5 (keeping the street full 0.0: ), far crowd 1.1 | heights 2 0, heights 1, ground 1, solid 4
+  1104.7 at 192 s (x -7450, 59 cars): physics scripts 4.6, physics engine 0.3 (1 steps), scripts 2.6, tidying 0.5, drawing 1095.8 | loader 0.0, city step 0.1, middle 0.0, traffic 1.2 (keeping the street full 0.0: ), far crowd 0.0 | 
+  411.0 at 1 s (x -6661, 33 cars): physics scripts 387.5, physics engine 3.0 (1 steps), scripts 14.6, tidying 0.5, drawing 5.0 | loader 5.3, city step 6.0, middle 0.0, traffic 23.8 (keeping the street full 23.3: walkers gone 0.1, pavement loops 0.3, errands 0.2, walkers due (8) 0.0, walkers owed (12) 0.1, cars gone 0.0, roads near (17) 0.2, cars put 22.4, queues, stats 0.0), far crowd 0.0 | heights 2 0, heights 1, ground 1, solid 4
+  119.7 at 0 s (x -6651, 31 cars): physics scripts 80.1, physics engine 2.4 (1 steps), scripts 30.9, tidying 0.4, drawing 5.1 | loader 0.0, city step 0.2, middle 0.0, traffic 69.4 (keeping the street full 69.0: walkers gone 0.2, pavement loops 44.4, errands 0.1, walkers due (0) 0.0, walkers owed (12) 0.1, cars gone 2.6, roads near (6) 0.2, cars put 21.4, queues, stats 0.0), far crowd 0.0 | 
+  104.3 at 70 s (x -7971, 59 cars): physics scripts 18.5, physics engine 1.2 (1 steps), scripts 2.9, tidying 0.4, drawing 80.6 | loader 10.3, city step 12.6, middle 0.0, traffic 1.4 (keeping the street full 0.0: ), far crowd 0.0 | lines 0, heights 10 (open country)
+  74.4 at 2 s (x -6692, 37 cars): physics scripts 45.9, physics engine 0.4 (1 steps), scripts 22.6, tidying 0.4, drawing 4.5 | loader 4.8, city step 5.5, middle 0.0, traffic 37.4 (keeping the street full 36.8: walkers gone 0.1, pavement loops 0.3, errands 11.1, walkers due (21) 0.0, walkers owed (0) 0.0, cars gone 0.1, roads near (16) 0.2, cars put 25.0, queues, stats 0.1), far crowd 0.0 | street things 1, buildings 0, trees 1, trees 3
+  72.6 at 1 s (x -6662, 33 cars): physics scripts 35.2, physics engine 25.1 (4 steps), scripts 6.3, tidying 0.5, drawing 5.0 | loader 7.6, city step 8.2, middle 0.0, traffic 1.7 (keeping the street full 0.0: ), far crowd 2.2 | street 0, street things 1, buildings 6 (base:oxgate_porch_71_84)
+  57.6 at 192 s (x -7450, 59 cars): physics scripts 24.1, physics engine 3.4 (4 steps), scripts 24.2, tidying 0.5, drawing 4.6 | loader 0.0, city step 0.5, middle 0.0, traffic 7.1 (keeping the street full 2.8: walkers gone 0.1, pavement loops 0.3, errands 0.2, walkers due (15) 0.0, walkers owed (1) 0.1, cars gone 0.1, roads near (22) 0.3, cars put 1.8, queues, stats 0.0), far crowd 0.4 | 
+  52.8 at 38 s (x -7415, 25 cars): physics scripts 38.5, physics engine 2.4 (1 steps), scripts 6.1, tidying 0.4, drawing 4.7 | loader 5.1, city step 11.1, middle 0.0, traffic 16.1 (keeping the street full 15.1: walkers gone 0.1, pavement loops 6.1, errands 0.3, walkers due (23) 0.0, walkers owed (5) 0.1, cars gone 0.1, roads near (13) 0.2, cars put 8.1, queues, stats 0.1), far crowd 0.0 | heights 2 0, heights 2 0, heights 1, ground 0, solid 4
+  51.3 at 265 s (x -6083, 93 cars): physics scripts 35.5, physics engine 2.5 (2 steps), scripts 7.4, tidying 0.5, drawing 4.5 | loader 3.9, city step 4.5, middle 0.0, traffic 18.5 (keeping the street full 16.1: walkers gone 0.1, pavement loops 6.9, errands 0.3, walkers due (11) 0.0, walkers owed (2) 0.1, cars gone 0.1, roads near (17) 0.2, cars put 8.4, queues, stats 0.0), far crowd 0.0 | lines 0, solid 4
+  48.8 at 52 s (x -7684, 37 cars): physics scripts 31.7, physics engine 0.9 (1 steps), scripts 5.5, tidying 0.4, drawing 4.3 | loader 0.1, city step 0.4, middle 0.0, traffic 24.5 (keeping the street full 23.2: walkers gone 0.1, pavement loops 0.3, errands 6.9, walkers due (11) 0.0, walkers owed (2) 0.1, cars gone 0.1, roads near (23) 0.2, cars put 15.5, queues, stats 0.0), far crowd 0.3 | lines 0
+  48.7 at 71 s (x -7972, 59 cars): physics scripts 36.4, physics engine 2.7 (4 steps), scripts 4.4, tidying 0.5, drawing 4.0 | loader 10.1, city step 15.7, middle 0.0, traffic 5.8 (keeping the street full 0.0: ), far crowd 0.4 | heights 2 0, heights 10 (open country)
+  48.6 at 250 s (x -6383, 93 cars): physics scripts 35.5, physics engine 2.3 (2 steps), scripts 5.7, tidying 0.4, drawing 3.8 | loader 4.2, city step 4.6, middle 0.0, traffic 20.2 (keeping the street full 18.2: walkers gone 0.1, pavement loops 6.9, errands 0.5, walkers due (10) 0.0, walkers owed (2) 0.1, cars gone 0.1, roads near (25) 0.2, cars put 10.3, queues, stats 0.0), far crowd 0.0 | ground 0, solid 4
+  48.6 at 150 s (x -7450, 36 cars): physics scripts 33.7, physics engine 1.0 (1 steps), scripts 8.3, tidying 0.5, drawing 4.2 | loader 0.0, city step 0.3, middle 0.0, traffic 20.1 (keeping the street full 18.5: walkers gone 0.1, pavement loops 0.3, errands 0.2, walkers due (27) 0.0, walkers owed (5) 0.1, cars gone 0.1, roads near (15) 0.2, cars put 17.4, queues, stats 0.1), far crowd 1.0 | heights 2 0
+  48.4 at 62 s (x -7849, 55 cars): physics scripts 36.4, physics engine 3.0 (2 steps), scripts 3.2, tidying 0.6, drawing 4.1 | loader 0.3, city step 0.6, middle 0.0, traffic 27.8 (keeping the street full 25.1: walkers gone 0.1, pavement loops 22.8, errands 0.2, walkers due (16) 0.0, walkers owed (1) 0.1, cars gone 0.1, roads near (33) 0.4, cars put 1.3, queues, stats 0.0), far crowd 0.0 | putting back 0, keeping 0, keeping 0
+  48.0 at 240 s (x -6580, 75 cars): physics scripts 31.2, physics engine 1.1 (1 steps), scripts 5.5, tidying 0.4, drawing 4.5 | loader 0.0, city step 0.2, middle 0.0, traffic 25.1 (keeping the street full 24.2: walkers gone 0.1, pavement loops 5.3, errands 5.9, walkers due (13) 0.0, walkers owed (1) 0.1, cars gone 0.1, roads near (28) 0.3, cars put 12.4, queues, stats 0.0), far crowd 0.6 | 
+  47.3 at 53 s (x -7715, 39 cars): physics scripts 35.1, physics engine 0.7 (1 steps), scripts 5.8, tidying 0.5, drawing 4.5 | loader 3.7, city step 4.0, middle 0.0, traffic 25.9 (keeping the street full 24.8: walkers gone 0.1, pavement loops 5.4, errands 0.1, walkers due (13) 0.0, walkers owed (1) 0.2, cars gone 0.1, roads near (24) 0.2, cars put 18.6, queues, stats 0.0), far crowd 1.2 | street 0, street things 2, buildings 0, trees 2
+  47.2 at 255 s (x -6280, 89 cars): physics scripts 32.8, physics engine 2.2 (2 steps), scripts 6.1, tidying 0.4, drawing 4.7 | loader 2.9, city step 3.3, middle 0.0, traffic 16.9 (keeping the street full 14.6: walkers gone 0.2, pavement loops 6.6, errands 0.2, walkers due (10) 0.0, walkers owed (2) 0.1, cars gone 0.1, roads near (19) 0.2, cars put 7.2, queues, stats 0.0), far crowd 0.7 | trees 3
+  47.0 at 244 s (x -6487, 82 cars): physics scripts 32.9, physics engine 2.1 (2 steps), scripts 6.2, tidying 0.4, drawing 4.3 | loader 1.5, city step 2.0, middle 0.0, traffic 20.9 (keeping the street full 18.7: walkers gone 0.1, pavement loops 10.0, errands 0.2, walkers due (13) 0.0, walkers owed (1) 0.1, cars gone 0.1, roads near (32) 0.3, cars put 7.8, queues, stats 0.0), far crowd 0.0 | heights 1, keeping 0, keeping 0
+  45.3 at 44 s (x -7538, 37 cars): physics scripts 9.4, physics engine 0.3 (1 steps), scripts 2.4, tidying 0.5, drawing 32.0 | loader 4.8, city step 5.0, middle 0.0, traffic 1.1 (keeping the street full 0.0: ), far crowd 0.0 | heights 5
+LONGDRIVE where: 119.7 ms at 0.03 s, x -6651 z 7650, base:oxgate_university
+LONGDRIVE where: 411.0 ms at 0.55 s, x -6661 z 7650, base:oxgate_university
+LONGDRIVE where: 72.6 ms at 0.62 s, x -6662 z 7650, base:oxgate_university
+LONGDRIVE where: 1153.3 ms at 0.68 s, x -6664 z 7650, base:oxgate_university
+LONGDRIVE where: 74.4 ms at 2.10 s, x -6692 z 7650, base:oxgate_university
+LONGDRIVE where: 52.8 ms at 38.27 s, x -7415 z 7650, open country
+LONGDRIVE where: 104.3 ms at 70.50 s, x -7971 z 7867, base:oxgate_town
+LONGDRIVE where: 1104.7 ms at 191.68 s, x -7450 z 7859, base:oxgate_town
+LONGDRIVE where: 57.6 ms at 191.75 s, x -7450 z 7860, base:oxgate_town
+LONGDRIVE where: 51.3 ms at 264.58 s, x -6083 z 7950, base:oxgate_edge
+LONGDRIVE parts (worst frame ms at s, frames over 12 ms of 28704):
+  total            1153.3 ms at    1 s, 14727 over, 1141.3 ms over the ceiling
+  physics scripts   387.5 ms at    1 s, 778 over, 375.5 ms over the ceiling
+  physics engine     31.1 ms at  325 s, 3 over, 19.1 ms over the ceiling
+  scripts            30.9 ms at    0 s, 6 over, 18.9 ms over the ceiling
+  tidying             6.3 ms at   19 s, 0 over
+  drawing          1119.7 ms at    1 s, 26 over, 1107.7 ms over the ceiling
+  loader             22.9 ms at   17 s, 21 over, 10.9 ms over the ceiling
+  city step          23.5 ms at   43 s, 27 over, 11.5 ms over the ceiling
+  middle              0.0 ms at    0 s, 0 over
+  traffic            69.4 ms at    0 s, 61 over, 57.4 ms over the ceiling
+  keeping            69.0 ms at    0 s, 47 over, 57.0 ms over the ceiling
+  far crowd           4.7 ms at   96 s, 0 over
+  walkers ahead       0.4 ms at   71 s, 0 over
+  lane looks          0.6 ms at   71 s, 0 over
+LONGDRIVE means (ms a frame): total 12.11, physics scripts 4.21, physics engine 0.35, scripts 2.92, tidying 0.50, drawing 3.60, loader 0.40, city step 0.62, middle 0.00, traffic 0.93, keeping 0.13, far crowd 0.21, walkers ahead 0.06, lane looks 0.07, physics steps 0.72
+LONGDRIVE frames: median 12.1 ms, 99th centile 27.4 ms, worst 1153.3 ms, 3584 over 16.7 ms, 96 over 33.3 ms (render scale 1.00)
+LONGDRIVE squares read from their files: 0 frames, 0.0 ms on average, 99th centile 0.0 ms, worst 0.0 ms
+LONGDRIVE squares built live and kept: 379 frames, 17.4 ms on average, 99th centile 34.9 ms, worst 74.4 ms
+LONGDRIVE card: 3.66 ms a frame on average, 99th centile 5.82 ms, worst 7.81 ms (0: not measured, headless or a driver without the card's clock)
+LONGDRIVE memory: static 2066 MB at most (2054 MB at the end), video 7069 MB at most, 28010 nodes, 110520 objects
+LONGDRIVE D3 roads near, the same: ok (0 of 60 places differ from a look at every stretch; 1141 stretches found in all, within 223 m)
+LONGDRIVE D3 roads near, the cost: ok (the slowest ask 0.05 ms (at most 1.0))
+LONGDRIVE D5 pavement junctions in road order: ok (0 of 60 places differ, 711 junctions)
+LONGDRIVE D4 the route, block work: ok (the most in one frame 22.9 ms (at most 100))
+LONGDRIVE D4 the route, looks for walkers: ok (0.18 ms a physics step (at most 1.0): cars' 0.09, walkers' lane looks 0.10)
+LONGDRIVE D1 the city's step: ok (27 frames over 12 ms (at most 3), the worst 23.5 ms)
+LONGDRIVE D2 the whole way: ok (east end reached, 345 of 345 s)
+LONGDRIVE: PASS (7 verdicts)
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 563 kept as built, written in 1231.6 ms (slowest 15.08 ms); 553 stale; refused: { "buildings: a node of a kind not kept (CPUParticles3D)": 1, "buildings: a node of a kind not kept (Marker3D)": 2, "buildings: a node of a kind not kept (Label3D)": 2, "buildings: a surface\'s material nobody can name": 1 }; stamps worked out 563 (2.26 ms each, most 37.28), index not trusted; files refused and deleted: none
+BAKE HASHES: 795 model and scene files read for the stamps in 454.6 ms on the main thread (most 2.2 ms, bank_tower.glb); 592 on another in 536.4 ms (0 not given back); 379 squares waited for theirs; the wait given up 0 times
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 742.4 ms; title: 337 dear squares (0 baked, 0 fresh, 0 the loader's, 0 refused), 0 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 73 pieces, 0 squares baked, 0 checked fresh, 0 let go half built, 0 long pieces let through, 0 squares passed over, 0.7 ms (most 0.01, dear far (-5, -7)); the stage at the end: dear
