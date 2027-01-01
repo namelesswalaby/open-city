@@ -92915,6 +92915,59 @@ No version: nothing in the game changes.
 
 **Backlog.** A train that appears beside a player still costs one long step.
 
+## Windows 851 (2027-01-01 00:29): 77 squares built on purpose are in the record, and the land check can find a new fault again
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What was wrong.** The land check failed on main, so it could not show a new fault. Two landings of 2026-12-31 built on 77 squares and never wrote them into `tools/built_squares.json`. And its count of fence rows took in a box that only says how near the road the walls may come at Main Street's bridge (Windows 825), and called the country's own walls there wrong.
+
+**What changed.**
+- `tools/built_squares.json`: the 77 squares, each group with the landing it came from. The river arm's bridges at Oxgate, 5 squares, merge f6d9305a3. The outer south-west, merge 48c6beda0: converted prison housing 12, the unfinished theme park 35, Old Wyrlstone's farms and the two mile-road crossroads 23, two boat launches 2. No square was left that could not be traced.
+- `tools/land.gd`: **an old check changed.** The fence rows are counted in the boxes that plant something, not in a box that only keeps walls off a road. It asked for more than 200 pieces over the whole area; it now asks for the same number to a square as when it was written (200 over 921 squares), because towns are built over that area a piece at a time. Looser in the whole number, the same by the square.
+
+**Verified.**
+- The land check: LAND: PASS (13 verdicts) (run 3c36fec18e)
+- The same check on main as it was: LAND: FAIL : table; fencerows (run c11df41666, tools/land.gd and tools/built_squares.json as on main before this entry)
+- 150 wood squares built on with no reason written: LAND: FAIL : table (run 05f20859ef, made fault --land-break=lots)
+- The fence rows' key taken away: LAND: FAIL : fencerows (run 422d7c9588, made fault --land-break=fencerows)
+- The record against the map: BUILT_SQUARES: PASS (run de59d1e67e)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c8a1b1cd87)
+
+**Not verified.** How the 77 squares look and play. They have been on main since 2026-12-31; this only writes down that they were meant.
+
+**Backlog.** The stadium (Windows 848), Market Road (849) and the cereal works' boiler house (850), each with its own squares in the record.
+
+## Windows 847 (2027-01-01 00:51): a player riding in a car that is stolen is a witness
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1092.
+
+**What a player now has.** Steal a car with another player sitting in it and that player saw it, even with nobody else near: two stars, three for a police car. walaby chose this (2027-01-01: "Yes, they saw it").
+
+**What changed.**
+- `mods/base/scripts/police.gd`: whether anyone saw a car taken now asks the players riding in it. Not one who is dead. One who only stands near it is still no witness.
+- `core/vehicle.gd`: a car keeps a list of the players who have driven it. Only the first player to take it can be reported by a rider, so friends who take turns at the wheel do not report each other, whoever stays in the back.
+- `tools/parkedtheft.gd`: with a guest beside it, the guest rides and the host takes the car, the other way about, a police car, the two swapping seats, and the guest only standing by. Then a third player, a copy the check starts itself, rides in the back of a bus while the other two swap. New made fault, `--parkedtheft-break=rider`. Stricter; no old line is changed.
+- `tools/sweep.json`: that fault, and 330 s for the check, which is longer now.
+
+**Verified.**
+- Host, guest and a third player: PARKEDTHEFT: PASS (run 45ee0c6123, on main 1e7fdda47)
+- The same with riders not asked, as on main: PARKEDTHEFT: FAIL (4) (run bf7b86d831, made fault --parkedtheft-break=rider)
+- The same with a rule that looks only at whether the rider has driven, so the friend in the back reports every swap: PARKEDTHEFT: FAIL (1) (run 23b260df74, police.gd as at bf6bf199, the first try at this)
+- Arrests and the court, host and guest: COURT: PASS (run 9b93f6c11b, on main 1e7fdda47)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dcc98f4a77)
+
+**Not verified.** Windows. Nothing here shows in a picture but the stars. Three people in one car on three computers. The three-player part looks at the third's seat only at the end.
+
+**Falls short.** Once any player has driven a car, a player sitting in it is no witness to a stranger taking it. Anyone else near it still is. A car forgets who drove it when its part of the city is put away and comes back, so friends in it could get the two stars once more.
+
+**Known.** `parkedtheft` has an older line, a pedestrian watching a parked police car being taken, that fails now and then: 1 of 9 runs on main, and 2 or 3 of about 10 with this change, which does not touch what it tests. Its cause is not known.
+
+**Backlog.** The cause of that line. A passenger who takes the wheel of a boxed-in car (`nam-46` branch of its own) builds on this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
