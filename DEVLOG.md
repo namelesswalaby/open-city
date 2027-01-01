@@ -92805,7 +92805,7 @@ No version: nothing in the game changes.
 **What a player now has.** Driving near a metro line, the game no longer freezes for a moment each time a train comes within reach. In that report, freezes of 86 to 188 ms stood at seven of the eight times the trains' clock says one arrived.
 
 **What changed.**
-- `core/trains.gd`: a train that comes within reach was made whole in one physics step, three cars and nine people. Far off, it is now made one car or one person a step, and is kept out of `shown` until its last car stands. Its people's bodies are worked out on another thread. Near a player it is still made whole at once: on the host within 120 m of any player, on a guest within 120 m of their own.
+- `core/trains.gd`: a train that comes within reach was made whole in one physics step, three cars and nine people. Far off, it is now made one car or one person a step, and is kept out of `shown` until its last car stands. Its people's bodies are worked out on another thread. Near a player it is still made whole at once: on the host within 120 m of any player, on a guest, whose program makes only the cars, within 120 m of their own.
 - `core/npc.gd`: a rider is put down in their seat. A guest could otherwise see one in the aisle for a moment.
 - `tools/train_arrive.gd` (new): `--trainarrive`, and `--trainarrive=guest` with two players. `--trainarrive-break=whole` is the made fault, the old behaviour.
 - `tools/trains.gd`: it waits for a train that is being made before it looks, which is a little looser. It takes the guest's place and the time at the same instant, and says why a look was over the limit. The limits are as they were.
@@ -92815,21 +92815,23 @@ No version: nothing in the game changes.
 - A far train is made a piece a step, 1 piece at most: TRAINARRIVE: PASS (run 7b179a46ae)
 - The old behaviour, 24 pieces in one step: TRAINARRIVE: FAIL pieces, shapes (run 42a1039e93, made fault --trainarrive-break=whole)
 - A guest far from a train that the host stands beside: TRAINARRIVE: PASS (run 752a8768e6)
+- The same guest with the old behaviour, 6 pieces in one step: TRAINARRIVE guest: FAIL (run e162268205, made fault --trainarrive-break=whole)
 - The trains' places and times, host and guest: TRAINS: PASS (run ae12c0a204)
 - Riders in their seats, host and guest: TRAINSEATS: PASS (run 0a74f8e885)
 
 **Run on another machine.**
 - The Windows PC (Direct3D 12, RTX 3060), commit bf220f2bd, whose `core/` and `mods/` differ from these only by the second blast. Old behaviour, run d54512331b: the trains' step when it made something took 170.4 ms in the middle and 314.9 ms at the longest. New, run 3b5aaa5789: 3.0 ms in the middle and 44.1 ms at the longest. One run each, and the longest step moves from run to run.
 
-**Not verified.** A drive through the city with the recorder on, to see the freezes gone from a report. Nothing here mends the freezes that had no train near.
+**Not verified.** The two-player check judges the cars only: it runs without drawn bodies, and it counts trains seen near the host, not trains made while near it. A drive through the city with the recorder on, to see the freezes gone from a report. Nothing here mends the freezes that had no train near.
 
 **Known.**
 - The longest step is not settled. In the cloud run above one step took 161.9 ms with three copies of the game running side by side, though no single car took over 11 ms and no rider over 32 ms. What filled it is not known.
 - A train that appears beside a player, after a jump or at a start there, still costs one long step.
-- On the host, a player near one train has the bodies of every train being made then worked out at once.
-- Two older checks fail now and then in the cloud, with the old code too. `trains`: 4 of 10 runs on the old code and 5 of 20 on the new. `metropeople`, on the riders' places: 2 of 3 on the old code and 1 of 3 on the new, just before main was merged in. Its cause is not known.
+- With any player beside an arriving train, a guest far off still works out its riders' bodies on the spot, up to nine at once, about 20 ms for each new shape. No worse than before. Whether they are built there is decided by the host from the nearest of all players.
+- A guest who rides far from the host gets a train with nobody in it, as before.
+- Two older checks fail now and then in the cloud, with the old code too. `trains`: 4 of 10 runs on the old code and 5 of 20 on the new: two with a train 68 m out because the guest heard of a delay late or the check misdated a look, one where the check did not wait for a train being made, one with the trains 0.6 m out (0.5 allowed; the old code did the same by 5 m and more), and one whose log was not kept. `metropeople`, on the riders' places: 2 of 3 on the old code and 1 of 3 on the new, just before main was merged in. Its cause is not known.
 
-**Backlog.** The cause of `metropeople`'s drift of the riders on the host. The first rain's freeze in the same report.
+**Backlog.** Let each guest decide for itself whether a rider's body can wait. People aboard for a guest who is far from the host. The cause of `metropeople`'s drift of the riders on the host. The first rain's freeze in the same report.
 
 ## Windows 833 (2026-12-31 23:41): somebody who falls across a gap gets up on firm ground
 
