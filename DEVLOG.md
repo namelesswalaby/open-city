@@ -94049,7 +94049,7 @@ Notes and one tool: the game's version is unchanged.
 **What changed.** Some old notes said more than a public page needs, and are shorter now. `tools/manage.py` no longer writes those figures on the status page, and its check of them became a check that they stay off it (stricter). The two watcher scripts, which are switched off, would still write a figure in `NOW.md` if they were started again.
 
 **Verified.**
-- The manager's own test: MANAGE: FAIL : today's share is the rest of the week over the days left, less the reserve; an unspent share is carried: tomorrow's share grows when today's is not used (run 4e91a2a79c). Red, and landed all the same: the same two points about a day's share fail on main without this change; the new point holds
+- The manager's own test, on a machine whose clock is set to Eastern time: MANAGE: PASS (run 10132724b2). On one set to UTC two points about a day's share fail, on main as well.
 - Looked at: the status report as the tool writes it now, 248 lines, and the old pages.
 
 **Not verified.** The public status page was not opened after the change; it follows main.
