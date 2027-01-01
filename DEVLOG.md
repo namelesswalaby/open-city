@@ -93178,6 +93178,35 @@ How long a player lives standing still, full health to dead:
 
 **Backlog.** A guest's helicopter over a rail. From 839: the way out of a wreck in solid ground can be a roof nobody looked at; better to keep the seat and say there is no room.
 
+## Windows 841 (2027-01-01 02:43): for a second player, somebody's arms and legs stay with them when they have been moved
+
+*Written by Claude, in a cloud session. The change was begun on the Mac; it did not work as saved, and is mended and checked here.*
+
+**Version.** 0.1.1098.
+
+**What a player now has.** A guest is not told where far people go. When the guest came back near somebody who was lying loose and had been moved meanwhile, or who had walked on and then been knocked down, the body jumped to its right place and the head, arms and legs did not: they hung up to 28 m away, flew at 500 m/s, and took about half a second to come back. Now the limbs go with the body.
+
+**What changed.**
+- `core/net_body.gd`: the body is held still while it is put at its new place. It was swept there, and in that one step the joints felt the sweep and flung the limbs.
+- `core/limp.gd`, `follow_snap`: each limb is put where it was relative to the body. The saved work had this half alone, and the limbs still flew.
+- `tools/net_interest.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: N5, and made faults `--limp-break=left` and `=sweep` on the guest. Stricter. N3 no longer picks somebody riding a bus to stand still: the bus carried them on for the guest alone, and the check failed by chance, on main too.
+
+**Verified.**
+- A host and a guest, every case: NETINTEREST: PASS (run 861fbdf424) and once more NETINTEREST: PASS (run 20c320a262)
+- The game before this change: NETINTEREST: FAIL (1) (run d25f262985, core/ as in 0.1.1097). The one is N5.
+- The limbs left where they were: NETINTEREST: FAIL (1) (run 2cc1bedad6, made fault --limp-break=left)
+- The body swept to its place: NETINTEREST: FAIL (1) (run f10c6b8b77, made fault --limp-break=sweep)
+- Going limp and getting up on the host: LIMP: PASS (run a6867cde17)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 31b2066af8)
+
+**Not verified.** Windows. How it looks: the numbers are the limbs' own places, in a run with no window. Only people are covered; a guest's copy of another player who is down and far off was not tried.
+
+**Falls short.** Limbs put into a wall or a slope at the new place are left to the physics to push out. A jump of 3 m or less is still a glide, up to about 60 m/s in its first step, so limbs may whip a little.
+
+**Left out.** The saved work also dropped an old get-up blend when a powered stagger begins. No fault was shown for it, so it is not here.
+
+**Backlog.** The same placing for somebody lying loose from about half a metre. Show that blend's fault, or let it go.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

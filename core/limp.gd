@@ -153,6 +153,25 @@ func start(pose: Dictionary = {}) -> void:
 			b.angular_velocity = pose[part_name][2]
 
 
+## A guest's core was put at a fresh network position, `before` being where it was (core/net_body.gd). The
+## limbs are bodies of their own and do not go with it: each is put where it was relative to the core.
+func follow_snap(before: Transform3D) -> void:
+	if not active or OS.get_cmdline_user_args().has("--limp-break=left"):     # (made fault: the limbs stay where they were)
+		return
+	var after := core.global_transform
+	var turn := after.basis.orthonormalized() * before.basis.orthonormalized().transposed()
+	var shift := Transform3D(turn, after.origin - turn * before.origin)
+	for part in bodies.values():
+		if not is_instance_valid(part) or part.is_queued_for_deletion():
+			continue
+		var limb: RigidBody3D = part
+		var velocity := limb.linear_velocity
+		var spin := limb.angular_velocity
+		limb.global_transform = shift * limb.global_transform
+		limb.linear_velocity = turn * velocity
+		limb.angular_velocity = turn * spin
+
+
 ## Stop being limp. The limbs go back to where the figure holds them over `blend` seconds.
 func stop(blend: float = 0.35) -> void:
 	if not active:
