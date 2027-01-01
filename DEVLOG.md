@@ -93761,12 +93761,12 @@ No version: nothing in the game changes.
 - The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
 
 **Verified.**
-- On foot: OXGATE_STADIUM_GAME: PASS (run cf7cc8f4fa, with --only=walk). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
-- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run 71e4a0ac3d, with --only=walk)
-- At the wheel: OXGATE_STADIUM_GAME: PASS (run 535f96f650, with --only=drive). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9111978c06)
-- The land check: LAND: PASS (13 verdicts) (run e8df678287)
-- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run fc14fc075a)
+- On foot: OXGATE_STADIUM_GAME: PASS (run 8907c4d39e, with --only=walk). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run c8181c6272, with --only=walk)
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run 69b62558ca, with --only=drive). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d33aa76b25)
+- The land check: LAND: PASS (13 verdicts) (run 16af1101b2)
+- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run 75d893749c)
 - The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
 - The ground under the stand on a slope: OXGATE_STADIUM_GAME: FAIL (1) (run 517e8983dc, with --only=small, made fault --break=slope)
 - A crossbar a ball goes through: OXGATE_STADIUM_GAME: FAIL (2) (run 47d2649d52, with --only=small, made fault --break=bar)
@@ -93798,10 +93798,10 @@ No version: nothing in the game changes.
 - A second reader's points, mended: the signs of the shops that face First, Second and Third (Fresh Eggs, Lunch Pails, Canning Jars, Polka & Waltz Lessons) hung at the middle of the square's north edge, 55 m from their shops; they hang over their own doors now, and the maker checks every row. The climb up to the library and the chapel must now end as high as their floors.
 
 **Verified.**
-- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run f0329c74bb, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
-- As a second player, on a host with nobody out: OXGATE_DOWNTOWN_WALK: PASS (run 6a69e28802, with --piece=market)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e718dcd65d)
-- The land check: LAND: PASS (13 verdicts) (run 57da57205b)
+- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run 9428597ca7, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
+- As a second player, on a host with nobody out: OXGATE_DOWNTOWN_WALK: PASS (run fbf0024ed0, with --piece=market)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2192ddef77)
+- The land check: LAND: PASS (13 verdicts) (run 53e7de8c47)
 - A pane across a shop's door: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 3370e50fc9, with --piece=market, made fault --break=shut)
 - One window list in each square read as missing: OXGATE_DOWNTOWN_WALK: FAIL (6) (run a3dac1726a, with --piece=market, made fault --break=dark)
 - Something solid across two of the ways in: OXGATE_DOWNTOWN_WALK: FAIL (2) (run 4efaa7d48c, with --piece=market, made fault --break=drive)
@@ -93810,11 +93810,11 @@ No version: nothing in the game changes.
 - The same check with the map as it was: OXGATE_DOWNTOWN_WALK: FAIL (1) (run b6e507b39a, with --piece=market, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
 - The corners with their back sides up, as they were: OXGATE_DOWNTOWN_WALK: FAIL (1) (run c9a50527d3, with --piece=market, made fault --tighten-make=cornerback)
 - The climbs read as ending 9 m lower: OXGATE_DOWNTOWN_WALK: FAIL (3) (run c284fedc09, with --piece=market, made fault --break=flat)
-- The signs as they first hung: OXGATE_MARKET: FAIL (the signs hang over their own shops) (run 9831328aa3, made fault --break=signs)
-- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run c8934f4e96)
+- The signs as they first hung: OXGATE_MARKET: FAIL (the signs hang over their own shops) (run e08541ce8b, made fault --break=signs)
+- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run 01d10ef8b1)
 - The freight row's own check, which builds on the same script: OXGATE_FREIGHT_ROW_GAME: PASS (run 7314f32d86). Two functions of one name had kept it from starting; the newer one is `_climb_line` now.
-- The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 7d3b2c77ea, made fault --break=country)
-- A tree set in the road: OXGATE_MARKET: FAIL (Market Road runs clear) (run ad270e5d92, made fault --break=road)
+- The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 1aeeeefa93, made fault --break=country)
+- A tree set in the road: OXGATE_MARKET: FAIL (Market Road runs clear) (run 2e52e48b79, made fault --break=road)
 
 **Not verified.** Nobody works in the shops yet. What the squares cost to draw on the Windows PC.
 
@@ -93837,16 +93837,16 @@ No version: nothing in the game changes.
 - **An old check changed, and is looser.** A drawn lot counted as built with a quarter of it under a roof, and grain silos with 15%. The church's lot now counts at 15% too (it is 21%): the rest of it is churchyard.
 
 **Verified.**
-- On foot and at the wheel, in the real game: OXGATE_CEREAL_WALK: PASS (run 89917a70a5)
-- The army truck on the works' streets and yard: OXGATE_CEREAL_WALK: PASS (run 7d1c0c8f42)
-- The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run acd811fafb)
-- As a second player, on a host with nobody out: OXGATE_CEREAL_WALK: PASS (run 4d1920c0c4, with --piece=boilers)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 67ff096bbb)
-- The land check: LAND: PASS (13 verdicts) (run a8fdd9bae7)
+- On foot and at the wheel, in the real game: OXGATE_CEREAL_WALK: PASS (run c6cc37910b, with --piece=boilers)
+- The army truck on the works' streets and yard: OXGATE_CEREAL_WALK: PASS (run 0d1abe392d, with --piece=trucks)
+- The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run 376d54794e)
+- As a second player, on a host with nobody out: OXGATE_CEREAL_WALK: PASS (run 9696eb40e2, with --piece=boilers)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6c11e9d0be)
+- The land check: LAND: PASS (13 verdicts) (run def9954685)
 - The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run e566b46261, with --piece=boilers, made fault --break=ring)
 - One street lamp out: OXGATE_CEREAL_WALK: FAIL (6) (run 84872e3010, with --piece=boilers, made fault --break=onelamp)
-- Every second lamp left out: OXGATE_CEREAL: FAIL (no more than 90 m between lamps along Mill Street) (run cf16b3896d, made fault --break=halflamps)
-- The church gone: OXGATE_CEREAL: FAIL (the church stands on its lot) (run efde9cc8f7, made fault --break=nochurch)
+- Every second lamp left out: OXGATE_CEREAL: FAIL (no more than 90 m between lamps along Mill Street) (run d2c7d4f2fb, made fault --break=halflamps)
+- The church gone: OXGATE_CEREAL: FAIL (the church stands on its lot) (run bc946285f5, made fault --break=nochurch)
 - The gate's arm down: OXGATE_CEREAL_WALK: FAIL (1) (run de9c5f5c76, made fault --break=arm)
 - The street lamps out: OXGATE_CEREAL_WALK: FAIL (6) (run 668b2d9500, made fault --break=lamps)
 - A post on the sidewalk: OXGATE_CEREAL_WALK: FAIL (1) (run f3ba85ac5e, made fault --break=walk)
@@ -93884,31 +93884,31 @@ No version: nothing in the game changes.
 - Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,832 in 18.
 
 **Verified.**
-- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run 71114be431)
-- The dealer's, the head office's and the mall's windows at 23:00: OXGATE_LIT: PASS (run 71b2aa0cfe)
+- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run 08b29b3a87)
+- The dealer's, the head office's and the mall's windows at 23:00: OXGATE_LIT: PASS (run 30020c73b5)
 - The same with the lists of windows as they were: OXGATE_LIT: FAIL, oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted (run 5e3ba231c6, mods/base/painted.json as it was)
 - The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
-- Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run aa1a6f7c97, with --blocks=1,8,10,13)
+- Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run 76e83316f8, with --blocks=1,8,10,13)
 - A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)
-- As a second player, on a host with nobody out: OXGATE_MAIN_WALK: PASS (run 666d43a3b3, with --blocks=10,13)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 246ed366ec)
-- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 48d0244ad2)
+- As a second player, on a host with nobody out: OXGATE_MAIN_WALK: PASS (run 0ce1ff3f58, with --blocks=10,13)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5ea5c172f1)
+- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 25c618b587)
 - The mall's night lights taken away: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: dark) (run 17ec758fb9, made fault --break=dark)
-- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run b5a96713ad)
-- Every roof on the list stands where it is drawn: ROOF_SOLIDS: PASS (59 models, 333 pieces) (run 3072b0574b)
+- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run 697e480558)
+- Every roof on the list stands where it is drawn: ROOF_SOLIDS: PASS (59 models, 333 pieces) (run 3dcd96e58d)
 - The same with the palace and the mall as they were: ROOF_SOLIDS: FAIL (19) (59 models, 333 pieces) (run c17cd4c911, their models as they were)
 - The mall's lights with its list as it was: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (run 765ff2c011, mods/base/painted.json as it was)
 - The mall with its old far version: OXGATE_LIT: FAIL , oxgate_mall_painted (run 3e3f28d569, mods/base/models/oxgate_mall_painted_far.glb as it was)
 - Empty lists of windows: OXGATE_LIT: FAIL , oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted; oxgate_mall_painted (run 86169c8870, made fault --break=empty)
-- After the second pictures, the gray at Third and Depot: OXGATE_MARKET: PASS (6 squares) (run 3362df1084), and with the stretch brown again: OXGATE_MARKET: FAIL (no brown road over the middle of a gray junction) (run 3910dc956e, made fault --break=brown)
-- The heating plant's round: OXGATE_STADIUM: PASS (5 squares) (run d4668a0e74), and with its 8 m end again: OXGATE_STADIUM: FAIL (no short end for walkers to pack on) (run 49fa82acc8, made fault --break=knot)
+- After the second pictures, the gray at Third and Depot: OXGATE_MARKET: PASS (6 squares) (run 2d228424ba), and with the stretch brown again: OXGATE_MARKET: FAIL (no brown road over the middle of a gray junction) (run 3910dc956e, made fault --break=brown)
+- The heating plant's round: OXGATE_STADIUM: PASS (5 squares) (run 71296bd90e), and with its 8 m end again: OXGATE_STADIUM: FAIL (no short end for walkers to pack on) (run 49fa82acc8, made fault --break=knot)
 - The mall with no lamps inside: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: halls) (run 3502079ab8, made fault --break=halls)
-- The works' walks and yards: OXGATE_CEREAL: PASS (30 squares) (run 830676d5b2)
-- The looks of the roads: WAYS_LOOK: PASS (37 kinds, 0 faults) (run ea06a11725)
-- Market Road walked and driven: OXGATE_DOWNTOWN_WALK: PASS (run 9403269943, with --piece=market)
-- The stadium walked: OXGATE_STADIUM_GAME: PASS (run 0eea3ccb51, with --only=walk), and as a second player: OXGATE_STADIUM_GAME: PASS (run b1d181fed6, with --only=walk)
-- The boiler house walked, and the works' trucks: OXGATE_CEREAL_WALK: PASS (run 2efdc36cbc, with --piece=boilers) and OXGATE_CEREAL_WALK: PASS (run d8d55d2f17, with --piece=trucks)
-- The land: LAND: PASS (13 verdicts) (run 5681ae9f2d)
+- The works' walks and yards: OXGATE_CEREAL: PASS (30 squares) (run 49dc93595e)
+- The looks of the roads: WAYS_LOOK: PASS (37 kinds, 0 faults) (run 28e13f2762)
+- Market Road walked and driven: OXGATE_DOWNTOWN_WALK: PASS (run bad46128f8, with --piece=market)
+- The stadium walked: OXGATE_STADIUM_GAME: PASS (run 3c65db4c73, with --only=walk), and as a second player: OXGATE_STADIUM_GAME: PASS (run b1d181fed6, with --only=walk, before this was joined with the four builds below it)
+- The boiler house walked, and the works' trucks: OXGATE_CEREAL_WALK: PASS (run 80110b7543, with --piece=boilers) and OXGATE_CEREAL_WALK: PASS (run d8d55d2f17, with --piece=trucks, before this was joined with the four builds below it)
+- The land: LAND: PASS (13 verdicts) (run b4311d2443)
 - Read once in the running game, before and after: the road over the junction's middle was #4a4943 and is #3a3a3d; lamps burning inside the mall were 0 and are 12.
 
 **Not verified.** The strip under the grandstand and the walk's end at the works gate have no check of their own; they are judged on the pictures. Nobody walked through the mall or the dealer in this run; their solid shapes are the plain ones', triangle for triangle. The gain in frames on the Windows PC.
