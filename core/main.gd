@@ -1334,6 +1334,10 @@ func _ready() -> void:
 			var far_car_tool: Node = load("res://tools/far_car.gd").new()
 			add_child(far_car_tool)
 			far_car_tool.run(self)
+		elif arg == "--busfirst":        # check: the bus routes are found a little a step at the start of play, the same ones (tools/bus_first.gd; NAM-180), then quit
+			var bus_first_tool: Node = load("res://tools/bus_first.gd").new()
+			add_child(bus_first_tool)
+			bus_first_tool.run(self)
 		elif arg == "--putwalkers":      # check: a place a walker is not put costs little, and the places are as ever (tools/put_walkers.gd; NAM-180), then quit
 			var put_walkers_tool: Node = load("res://tools/put_walkers.gd").new()
 			add_child(put_walkers_tool)

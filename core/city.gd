@@ -769,6 +769,11 @@ func road_broken(a: Vector2i, b: Vector2i) -> bool:
 	return _broken[key]
 
 
+## Whether road_broken() has its answer already (the first time it is worked out, some 2 ms a street).
+func road_known(a: Vector2i, b: Vector2i) -> bool:
+	return break_cutlip or _broken.has(_road_key(a, b))
+
+
 ## Where the sheer drop in the road between two junctions is (see road_broken), Vector3.INF if none.
 func _find_drop(a: Vector2i, b: Vector2i) -> Vector3:
 	var way = way_of(a, b)
