@@ -3519,10 +3519,22 @@ func _clear_to(space: PhysicsDirectSpaceState3D, p: Node, from: Vector3, to: Vec
 
 
 func _space_is_clear(at: Vector3, radius: float) -> bool:
+	var parking: Dictionary = Mods.data("ways").get("base:street_parking", {})
+	var parked_room := float(parking.get("traffic_room", radius))
+	var farthest := maxf(radius, parked_room)
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		# A car at the curb in its bay (street_parking.gd) is no queue to keep back from: only its own room counts.
-		var room: float = minf(radius, 6.0) if v.get_meta("data", {}).has("street_parking") else radius
-		if v.global_position.distance_to(at) < room:
+		var distance_sq: float = v.global_position.distance_squared_to(at)
+		if distance_sq >= farthest * farthest:
+			continue
+		var data: Dictionary = v.get_meta("data", {})
+		var room := radius
+		# Allow for both cars' corners, even a bus beside a sedan. A pushed
+		# car, a wreck or a car with someone aboard needs the usual room.
+		if data.has("street_parking") and not v.wrecked and v.driver_id == 0 and v.riders.count(0) == v.riders.size():
+			var tolerance := float(parking.get("bay_tolerance", 0.0))
+			if v.global_position.distance_squared_to(data.xform.origin) <= tolerance * tolerance:
+				room = parked_room
+		if distance_sq < room * room:
 			return false
 	return true
 

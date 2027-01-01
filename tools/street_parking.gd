@@ -56,12 +56,20 @@ func _run() -> void:
 	if "--parking-measure" not in args:
 		rules.set_value("base:traffic", 0)
 		rules.set_value("base:pedestrians", 0)
+	elif "--parking-empty" in args:
+		var parking := root.get_node("Hooks/base_street_parking")
+		parking.parking = parking.parking.duplicate()
+		parking.parking.share = 0.0
+		parking.by_cell.clear()
+		parking.pending.clear()
 	await _visit(CENTER, true)
 	if "--parking-measure" in args:
 		await _measure()
 		return
 	var first := _cars()
 	var problem := _check(first)
+	if problem.is_empty():
+		problem = _check_clearance(first)
 	if not problem.is_empty():
 		_finish(problem)
 		return
@@ -163,6 +171,51 @@ func _check(cars: Array) -> String:
 	if sides.size() != 2:
 		return "only one side occupied"
 	return ""
+
+
+func _check_clearance(cars: Array) -> String:
+	var ambient := root.get_node("Hooks/base_ambient")
+	var vehicles := get_nodes_in_group("vehicles")
+	for car in cars:
+		var pose: Transform3D = car.global_transform
+		var side := pose.basis.x
+		if way.bays[car.get_meta("data").bay][3] == "park":
+			side = -side
+		var lane := pose.origin + side * 3.0
+		var at := lane - pose.basis.z * 10.0
+		if vehicles.any(func(v): return v != car and v.global_position.distance_to(at) < 22.0):
+			continue
+		var beside := pose.origin + side * 10.0
+		if vehicles.any(func(v): return v != car and v.global_position.distance_to(beside) < 22.0):
+			continue
+		if not ambient._space_is_clear(beside, 22.0):
+			return "10 m blocked beside a car in its bay"
+		car.global_position = lane
+		var pushed: bool = ambient._space_is_clear(at, 22.0)
+		car.global_transform = pose
+		if pushed:
+			return "10 m clear after a parked car was pushed into the lane"
+		at = beside
+		car.wrecked = true
+		var wreck: bool = ambient._space_is_clear(at, 22.0)
+		car.wrecked = false
+		if wreck:
+			return "10 m clear beside a wreck in its bay"
+		car.riders[0] = 1
+		var passenger: bool = ambient._space_is_clear(at, 22.0)
+		car.riders[0] = 0
+		if passenger:
+			return "10 m clear beside a car with a passenger"
+		car.driver_id = 1
+		var taken: bool = ambient._space_is_clear(at, 22.0)
+		car.driver_id = 0
+		if taken:
+			return "10 m clear beside a car with a driver"
+		if ambient._space_is_clear(pose.origin + pose.basis.z * 6.0, 22.0):
+			return "a bus could start 6 m from a parked car"
+		print("PARKING 10 m clear in bay, blocked after a push, wreck, passenger or driver")
+		return ""
+	return "no isolated bay for the 10 m check"
 
 
 func _lane_distance(point: Vector2) -> float:
@@ -339,7 +392,7 @@ func _new_day() -> void:
 
 
 func _measure() -> void:
-	seed(187)
+	seed(net.shared.seed.seed)
 	var sys := STEPS.new()
 	main.add_child(sys)
 	var ambient := root.get_node("Hooks/base_ambient")
@@ -356,9 +409,17 @@ func _measure() -> void:
 		if is_instance_valid(row.node):
 			previous[row.node.get_instance_id()] = 0.0
 	var parked := _cars().size()
+	var times := []
+	var band: int = sys.keys.find("ambient.gd")
+	if band < 0:
+		_finish("ambient.gd missing from step timer")
+		return
 	sys.reset()
 	for step in 120 * Engine.physics_ticks_per_second:
 		await physics_frame
+		# The marks on either side of ambient's physics process have just run.
+		if sys.steps > times.size():
+			times.append(sys._t[band + 1] - sys._t[band])
 		for row in ambient.cars:
 			var car = row.node
 			if not is_instance_valid(car):
@@ -367,6 +428,8 @@ func _measure() -> void:
 			var along := delta.dot(direction)
 			var id: int = car.get_instance_id()
 			if not previous.has(id):
+				if "--parking-break=touch" in args and touching == 0 and parked > 0:
+					car.global_position = _cars()[0].global_position
 				var mine := _footprint(car)
 				var near := _cars().filter(func(c): return c.global_position.distance_to(car.global_position) < 22.0)
 				started += 0 if near.is_empty() else 1
@@ -381,7 +444,13 @@ func _measure() -> void:
 		parked, passes, sys.step_ms.size(), sys.median_ms(), sys.worst.ms, sys.odd])
 	print("PARKING started beside parked cars=%d least_gap=%.2f m touching=%d nearest in a player's view=%.1f m" % [
 		started, least_gap, touching, float(ambient.stats.get("nearest_car_spawn_seen", INF))])
-	main.quit_quietly()
+	times.sort()
+	print("PARKING ambient seed=%d parked=%d steps=%d median_ms=%.3f longest_ms=%.3f" % [
+		net.shared.seed.seed, parked, times.size(), times[times.size() / 2] / 1000.0, times.back() / 1000.0])
+	if touching > 0:
+		_finish("traffic started touching parked cars %d times" % touching)
+		return
+	_finish()
 
 
 func _footprint(car: Node3D) -> PackedVector2Array:
