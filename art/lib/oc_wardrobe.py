@@ -906,7 +906,7 @@ def paint_short(c, P, N, iu, iv, hair, cut):
     if not hair.get("silver"):
         fade = np.clip(1 - (h[:, 1] - edge) / .009, 0, 1)
         if hair.get("style") == "long":
-            fade *= h[:, 1] > 0
+            fade *= (h[:, 1] > 0) * np.clip((110 - a) / 20, 0, 1)   # round the face only: behind, the hair runs on past the neck
         c.lay(fade, K.SKIN_DARK, .45)
     hat = hair.get("hat")
     if hair.get("mesh"):
