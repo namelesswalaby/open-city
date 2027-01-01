@@ -257,7 +257,7 @@ func run() -> void:
 				_block(Transform3D(Basis.IDENTITY, main.ground(middle + at) + Vector3.UP), Vector3(6, 3, 6))
 				await get_tree().physics_frame
 				await get_tree().physics_frame
-			var got := _climb(middle, climbs[n])
+			var got := _climb_line(middle, climbs[n])
 			_say(got[0] == "" and got[1] > 4.0, "W10 %s: a person walks %.0f m from %s to %s, ending %.1f m up%s" % [nm, got[1], climbs[n][0], climbs[n][-1], got[2], "" if got[0] == "" else ": stopped by %s" % got[0]])
 		var held: Array = []
 		for i in gates.size():
@@ -289,7 +289,7 @@ func run() -> void:
 
 ## A person along a line of places (metres from a square's middle), a tenth of a metre at a time, the floor felt for under every step
 ## from the ground's own height on: [what stopped them, or "", how far they got, how high over where they began].
-func _climb(middle: Vector3, line: Array) -> Array:
+func _climb_line(middle: Vector3, line: Array) -> Array:
 	var body := CapsuleShape3D.new()
 	body.radius = 0.3
 	body.height = 1.4                                           # (its feet STEP up, its head at 1.7 m)
