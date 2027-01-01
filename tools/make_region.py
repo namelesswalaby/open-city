@@ -3393,6 +3393,23 @@ def build():
             # The land can fall between the gore and the start of the raised road.
             base = h_g if east_end else min(lh[i_g:])
             y = math.floor(base / EAST_END_STEP_Y) * EAST_END_STEP_Y + EAST_END_STEP_Y
+            if not east_end and ups[0][1] > ring_c[1]:
+                # The southern feet dip below the gore. Filling to its height
+                # would put the shoulders above the cut and bring up walls.
+                # Return to the rising land in shallow steps along the outside.
+                foot = round(y1 - EAST_END_LIFT, 1)
+                y = max(y, math.floor(h_g / EAST_END_STEP_Y) * EAST_END_STEP_Y + EAST_END_STEP_Y)
+                for n in range(7):
+                    limit = round(foot + n * 0.1, 1)
+                    start = ups[0][1] - 45.0
+                    end = ups[0][1] + 55.0 + n * 20.0
+                    outer = ups[0][0] - side * 90.0
+                    # Leave the unraised places and the motorway on their own land.
+                    inner = [g] + [place_at(*q) for q in low] + ups[:3]
+                    edge = [[x - side * 3.5, z] for x, z in inner if start < z < end]
+                    edge.sort(key=lambda p: p[1])
+                    boundary = [[edge[0][0], start]] + edge + [[edge[-1][0], end], [outer, end], [outer, start]]
+                    levels.append({"y": limit, "how": "cut", "line": [[round(x, 1), round(z, 1)] for x, z in boundary]})
             while y < top - 1e-6:
                 from_ = next(q[3] for q in samples if q[2] >= y) - EAST_END_FACE / 2
                 part = [q for q in samples if q[3] >= from_]
