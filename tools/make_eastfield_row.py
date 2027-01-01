@@ -9,6 +9,7 @@ fronts on both its streets, a car court behind them with two ways in, and no two
 The names over the shops are lettered by art/eastfield_row_signs.py, which reads this file. South is +z; the lot is 39 m each way.
 """
 import json
+import math
 import os
 import struct
 import sys
@@ -40,6 +41,7 @@ SHOPS = [
     ("n", "narrow_e", 30, -24.0, -16.5, "Conductor Uniforms", "painted:gothic || button"),
     ("n", "corner", 30, -39.0, -24.0, "Eastfield Pharmacy", "raised | Prescriptions | mortar | -"),
 ]
+TREE_KINDS = ("tree_street_painted", "tree_street_painted_b")     # the tall one, and the lopsided one where h is under 6.7
 TREES = [(-20.2, 42.2, 6.4), (-2.0, 42.2, 7.0), (22.0, 42.2, 5.6), (-9.0, -42.2, 6.8), (8.0, -42.2, 5.8), (42.2, -2.0, 7.2), (42.2, 20.0, 6.0), (-42.2, 1.5, 7.4), (-34.6, 0.4, 9.0), (36.0, 1.0, 8.4)]
 CARS = [("base:sedan", -14.0, 15.6, "n", "Color(0.33, 0.13, 0.12, 1)"), ("base:pickup", -2.9, 15.4, "s", "Color(0.62, 0.58, 0.48, 1)"), ("base:sedan", 21.9, -4.2, "s", "Color(0.16, 0.24, 0.34, 1)"), ("base:van", 33.0, 15.0, "n", "Color(0.75, 0.73, 0.68, 1)")]
 FACES = {"s": "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)", "n": "Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, %s, %s, %s)", "e": "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, %s, %s)", "w": "Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, %s, %s, %s)"}
@@ -73,10 +75,8 @@ def paint():
 
 
 def write():
-    glbs = sorted({model_of(k, d) for _, k, d, *_ in SHOPS} | {"eastfield_row_signs_s", "eastfield_row_signs_n", "kit_dumpster_pen_painted"})
-    more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [h, h + .4], "kind": "tree", "count": 1, "area": [x - .1, z - .1, x + .1, z + .1], "gap": .5, "seed": 900 + k, "clear": [], "anywhere": True}
-                        for k, (x, z, h) in enumerate(TREES)],
-            "street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": False}
+    glbs = sorted({model_of(k, d) for _, k, d, *_ in SHOPS} | {"eastfield_row_signs_s", "eastfield_row_signs_n", "kit_dumpster_pen_painted", *TREE_KINDS})
+    more = {"street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": False}
     o = ["[gd_scene format=3]", ""] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (s, s) for s in ("block", "paint", "spawn", "lamp")]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in glbs]
     o += ["", '[node name="%s" type="Node3D"]' % NAME, 'script = ExtResource("block")', 'title = "Eastfield Row"', "ground_color = Color(0.42, 0.41, 0.39, 1)", "more = " + json.dumps(more),
@@ -91,6 +91,11 @@ def write():
         o += ['[node name="Signs%s" parent="Buildings" instance=ExtResource("eastfield_row_signs_%s")]' % (side.upper(), side), put(side, 0, z), "metadata/pad = false", ""]
     for k, (x, z, f) in enumerate([(-7.6, -6.6, "s"), (6.8, 11.0, "n")]):
         o += ['[node name="Bins%d" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]' % (k + 1), put(f, x, z), "metadata/pad = false", ""]
+    for k, (x, z, h) in enumerate(TREES):                    # (no two turned alike)
+        turn = math.radians(47 * k + 11)
+        c, n = round(math.cos(turn), 4), round(math.sin(turn), 4)
+        o += ['[node name="Tree%d" parent="Buildings" instance=ExtResource("%s")]' % (k + 1, TREE_KINDS[h < 6.7]),
+              "transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s, 0, %s)" % (c, n, -n, c, x, z), "metadata/pad = false", ""]
     o += ['[node name="Lamps" type="Node3D" parent="."]', ""]
     for k, (x, z, f) in enumerate([(-27.0, 6.9, "n"), (2.0, 7.4, "n"), (28.0, -6.9, "s")]):
         o += ['[node name="Lamp%d" type="Node3D" parent="Lamps"]' % (k + 1), put(f, x, z), 'script = ExtResource("lamp")', ""]

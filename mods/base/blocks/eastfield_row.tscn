@@ -20,12 +20,14 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_b_25_painted_glass.glb" id="kit_shopfront_wide_b_25_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_d_painted_glass.glb" id="kit_shopfront_wide_d_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_e_painted_glass.glb" id="kit_shopfront_wide_e_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/tree_street_painted.glb" id="tree_street_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/tree_street_painted_b.glb" id="tree_street_painted_b"]
 
 [node name="eastfield_row" type="Node3D"]
 script = ExtResource("block")
 title = "Eastfield Row"
 ground_color = Color(0.42, 0.41, 0.39, 1)
-more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [6.4, 6.800000000000001], "kind": "tree", "count": 1, "area": [-20.3, 42.1, -20.099999999999998, 42.300000000000004], "gap": 0.5, "seed": 900, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [7.0, 7.4], "kind": "tree", "count": 1, "area": [-2.1, 42.1, -1.9, 42.300000000000004], "gap": 0.5, "seed": 901, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [5.6, 6.0], "kind": "tree", "count": 1, "area": [21.9, 42.1, 22.1, 42.300000000000004], "gap": 0.5, "seed": 902, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [6.8, 7.2], "kind": "tree", "count": 1, "area": [-9.1, -42.300000000000004, -8.9, -42.1], "gap": 0.5, "seed": 903, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [5.8, 6.2], "kind": "tree", "count": 1, "area": [7.9, -42.300000000000004, 8.1, -42.1], "gap": 0.5, "seed": 904, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [7.2, 7.6000000000000005], "kind": "tree", "count": 1, "area": [42.1, -2.1, 42.300000000000004, -1.9], "gap": 0.5, "seed": 905, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [6.0, 6.4], "kind": "tree", "count": 1, "area": [42.1, 19.9, 42.300000000000004, 20.1], "gap": 0.5, "seed": 906, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [7.4, 7.800000000000001], "kind": "tree", "count": 1, "area": [-42.300000000000004, 1.4, -42.1, 1.6], "gap": 0.5, "seed": 907, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [-34.7, 0.30000000000000004, -34.5, 0.5], "gap": 0.5, "seed": 908, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#4f7440", "#5d8447", "#486f3e"], "height": [8.4, 8.8], "kind": "tree", "count": 1, "area": [35.9, 0.9, 36.1, 1.1], "gap": 0.5, "seed": 909, "clear": [], "anywhere": true}], "street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": false}
+more = {"street_things": [["base:bench", -11.0, 41.6, 180], ["base:bin", -13.0, 41.8, 0], ["base:bench", -12.0, -41.6, 0], ["base:bin", 24.2, 41.8, 0], ["base:hydrant", 19.2, 42.3, 0]], "street_mix": false}
 metadata/_about = "Written by tools/make_eastfield_row.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
@@ -202,6 +204,46 @@ metadata/pad = false
 
 [node name="Bins2" parent="Buildings" instance=ExtResource("kit_dumpster_pen_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.8, 0, 11.0)
+metadata/pad = false
+
+[node name="Tree1" parent="Buildings" instance=ExtResource("tree_street_painted_b")]
+transform = Transform3D(0.9816, 0, 0.1908, 0, 1, 0, -0.1908, 0, 0.9816, -20.2, 0, 42.2)
+metadata/pad = false
+
+[node name="Tree2" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(0.5299, 0, 0.848, 0, 1, 0, -0.848, 0, 0.5299, -2.0, 0, 42.2)
+metadata/pad = false
+
+[node name="Tree3" parent="Buildings" instance=ExtResource("tree_street_painted_b")]
+transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, 22.0, 0, 42.2)
+metadata/pad = false
+
+[node name="Tree4" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(-0.8829, 0, 0.4695, 0, 1, 0, -0.4695, 0, -0.8829, -9.0, 0, -42.2)
+metadata/pad = false
+
+[node name="Tree5" parent="Buildings" instance=ExtResource("tree_street_painted_b")]
+transform = Transform3D(-0.9455, 0, -0.3256, 0, 1, 0, 0.3256, 0, -0.9455, 8.0, 0, -42.2)
+metadata/pad = false
+
+[node name="Tree6" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(-0.4067, 0, -0.9135, 0, 1, 0, 0.9135, 0, -0.4067, 42.2, 0, -2.0)
+metadata/pad = false
+
+[node name="Tree7" parent="Buildings" instance=ExtResource("tree_street_painted_b")]
+transform = Transform3D(0.3907, 0, -0.9205, 0, 1, 0, 0.9205, 0, 0.3907, 42.2, 0, 20.0)
+metadata/pad = false
+
+[node name="Tree8" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(0.9397, 0, -0.342, 0, 1, 0, 0.342, 0, 0.9397, -42.2, 0, 1.5)
+metadata/pad = false
+
+[node name="Tree9" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(0.891, 0, 0.454, 0, 1, 0, -0.454, 0, 0.891, -34.6, 0, 0.4)
+metadata/pad = false
+
+[node name="Tree10" parent="Buildings" instance=ExtResource("tree_street_painted")]
+transform = Transform3D(0.2756, 0, 0.9613, 0, 1, 0, -0.9613, 0, 0.2756, 36.0, 0, 1.0)
 metadata/pad = false
 
 [node name="Lamps" type="Node3D" parent="."]

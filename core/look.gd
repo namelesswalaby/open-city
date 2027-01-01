@@ -143,6 +143,7 @@ static var _painted_break := "--painted-break" in OS.get_cmdline_user_args()    
 static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: a 512 image drawn that is not the model's own)
 static var _nolight_break := "--signnight-break" in OS.get_cmdline_user_args()     # (tools/sign_night.gd's fault: the night picture dropped, as before item 819)
 static var _mask_break := "--paintmask-break" in OS.get_cmdline_user_args()     # (tools/painted_car.gd's fault: the mask ignored, body colour everywhere, as before item 833)
+static var _cut_break := "--cutout-break" in OS.get_cmdline_user_args()     # (tools/cutout.gd's fault: a cut-out face drawn solid, as before)
 static var _clear_break := "--clearglass-break" in OS.get_cmdline_user_args()     # (tools/clear_glass.gd's fault: a see-through model material drawn solid, as before item 816)
 
 
@@ -152,7 +153,7 @@ static var _clear_break := "--clearglass-break" in OS.get_cmdline_user_args()   
 ## scattered in it (water: item 365), where a painted colour lit by the night's blue fill glows. Left out, 1.
 static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 	var c: Color = color if color is Color else Color.from_string(str(color), Color.GRAY)
-	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 or o.get("clear", false) else "o") + ("s" if o.get("snap", true) else "n")
+	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 or o.get("clear", false) else ("c" if o.get("cut", false) and o.get("image") is Texture2D else "o")) + ("s" if o.get("snap", true) else "n")
 	if o.has("night") and float(o["night"]) < 1.0 and not _night_break:
 		key += "d"
 	if o.get("image") is Texture2D:
@@ -286,7 +287,7 @@ static func _all_clear(mi: MeshInstance3D) -> bool:
 
 ## Is `m` one of the game's see-through materials (drawn after the solid ones, in the transparent pass)?
 static func is_clear(m: Material) -> bool:
-	return m is ShaderMaterial and m.shader != null and m.shader.code.contains("ALPHA =")
+	return m is ShaderMaterial and m.shader != null and m.shader.code.contains("ALPHA =") and not m.shader.code.contains("ALPHA_SCISSOR_THRESHOLD")
 
 
 ## Is a model's own material `src` see-through (glTF alpha blend: Godot imports it as alpha, or
@@ -318,6 +319,8 @@ static func _converted(src: Material, colors: Dictionary) -> Material:
 	o["rough"] = rough
 	if _source_clear(src):
 		o["clear"] = true
+	elif src is BaseMaterial3D and src.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and not _cut_break:
+		o["cut"] = true
 	return mat(c if c != null else Color.GRAY, o)
 
 
@@ -418,6 +421,9 @@ static func _shader(key: String) -> Shader:
 		if key[1] == "a":
 			# item 816: a painted see-through surface keeps its image's alpha (times the colour's)
 			code = code.replace("//@alpha", "ALPHA = albedo.a * texture(image, UV).a;" if key.ends_with("t") else "ALPHA = albedo.a;")
+		if key[1] == "c":              # holes cut by the image's alpha (a fence's bars, leaves): drawn with the solid things, both sides, and casting shadows
+			code = code.replace("//@mode", "render_mode cull_disabled;")
+			code = code.replace("//@alpha", "ALPHA = texture(image, UV).a;\n\tALPHA_SCISSOR_THRESHOLD = 0.5;")
 		if key.length() > 3 and key[3] == "d":
 			code = code.replace("uniform float rough", "global uniform float oc_night;\nuniform float night_keep = 1.0;\nuniform float rough")
 			code = code.replace("//@night", "ALBEDO *= mix(1.0, night_keep, clamp(oc_night, 0.0, 1.0));")

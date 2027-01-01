@@ -1,0 +1,49 @@
+{
+  "bytes": 172136,
+  "triangles_drawn": 128,
+  "surfaces_drawn": 2,
+  "triangles_solid": 12,
+  "vertices_drawn": 258,
+  "images": [
+    {
+      "size": [
+        1024,
+        448
+      ],
+      "png_bytes": 44413,
+      "video_memory_rgba8_kb": 2389,
+      "video_memory_bc1_kb": 299
+    },
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 112565,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "painted_cutout": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "tree_street_painted",
+  "file": "mods/base/models/tree_street_painted.glb",
+  "blender": "5.3.1",
+  "notes": "Street tree, painted: trunk, boughs and a crown of leaf sprays; only the trunk is solid. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as street_tree_solid."
+}
