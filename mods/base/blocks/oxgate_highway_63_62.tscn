@@ -5,6 +5,12 @@
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_grain_elevator_painted.glb" id="oxgate_grain_elevator_painted"]
 
+[sub_resource type="BoxShape3D" id="Rail0"]
+size = Vector3(26.2, 1.08, 0.1)
+
+[sub_resource type="BoxShape3D" id="Rail1"]
+size = Vector3(26.2, 1.08, 0.1)
+
 [node name="oxgate_highway_63_62" type="Node3D"]
 script = ExtResource("block")
 title = "The Beepis grain elevator on the highway, north of Oxgate"
@@ -75,3 +81,13 @@ text = "BEEPIS\nWE BUY GRAIN"
 [node name="Lamp1" type="Node3D" parent="Lamps"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -46, 0, 29)
 script = ExtResource("lamp")
+
+[node name="Rails" type="StaticBody3D" parent="Buildings/Elevator"]
+
+[node name="Rail0" type="CollisionShape3D" parent="Buildings/Elevator/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.1, 29.45, -4.45)
+shape = SubResource("Rail0")
+
+[node name="Rail1" type="CollisionShape3D" parent="Buildings/Elevator/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.1, 29.45, 0.45)
+shape = SubResource("Rail1")

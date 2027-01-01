@@ -31,6 +31,11 @@ def water_tower():
             c, 0, s, 0, 1, 0, -s, 0, c, c * offset, 18.84, s * offset)
 
 
+def gallery():
+    for z in (-4.45, .45):
+        yield (26.2, 1.08, .10), (1, 0, 0, 0, 1, 0, 0, 0, 1, -22.1, 29.45, z)
+
+
 def park_rails(text):
     text = add_rails(text, "kit_bandstand_painted", bandstand())
     return add_rails(text, "kit_water_tower_painted", water_tower())
