@@ -122,6 +122,7 @@ import make_sw_site1  # noqa: E402  (the outer south-west's converted-housing qu
 import make_sw_site2  # noqa: E402  (the unfinished theme park, a yard to drive in: docs/towns/sw_spec.md)
 import make_sw_launches  # noqa: E402  (the two South Wend boat launches: docs/towns/sw_spec.md)
 import make_sw_rural  # noqa: E402  (Old Wyrlstone's open ground and the two south-west crossroads: docs/towns/sw_spec.md)
+import downtown_bridges
 import country_curves  # noqa: E402  (the country roads' square corners turned into curves, last of all)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
@@ -4020,6 +4021,7 @@ def write():
     for name in (EAST_END[0], ROAD_STOP[0]):        # the road into an exit's first ring: its last stretch lies on the ring's shelf
         w = next(w for w in m["ways"] if w["name"] == name)     # and has no walls. The bridges laid since (row_3_1's over the arm)
         w["cut"] = [[len(w["run"]) - 2, len(w["run"]) - 1]]     # added places before it, so its number is taken again here
+    downtown_bridges.apply(m)
     notes["curves"] = country_curves.apply(m)       # (after everything that is laid by a country road's name or its corners)
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
     lines = ["{"]
