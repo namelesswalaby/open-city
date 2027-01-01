@@ -37,9 +37,7 @@ var base := Vector3.ZERO
 
 
 func _ready() -> void:
-	# Read the finished skin after the figure and the contact pass.
-	process_priority = 3
-	process_priority = 1000          # after the figure is drawn
+	process_priority = 1000          # after the figure and the contact pass
 	call_deferred("run")
 
 

@@ -78,7 +78,7 @@ func setup(f: Node3D, body: PhysicsBody3D) -> void:
 	figure = f
 	core = body
 	name = "Limp"
-	if figure.drawn_here:
+	if figure != null and figure.drawn_here:
 		var contact := Contact.new()
 		contact.process_priority = 2
 		add_child(contact)
