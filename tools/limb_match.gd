@@ -95,6 +95,8 @@ func run(m: Node) -> void:
 			if one == null or one.figure == null:
 				_say(false, "%s: is there" % s[0])
 				continue
+			if str(s[0]).begins_with("painted "):
+				_say("painted " + str(one.figure.painted.get("name", "")) == s[0], "%s: is in their own painted skin, not the old body" % s[0])
 			if one.figure.human != null and not loose:
 				print("LIMBMATCH %s wears design %d, build %s" % [s[0], one.figure.human.style, one.figure.size])
 			await _take_apart(s[0], one, 0, guest, loose)
