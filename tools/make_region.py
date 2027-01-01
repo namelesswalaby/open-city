@@ -466,21 +466,21 @@ def circle_bays(out_ways, mid):
         lens = [math.hypot(pts[n + 1][0] - pts[n][0], pts[n + 1][1] - pts[n][1]) for n in range(len(pts) - 1)]
         total = sum(lens)
         lo, hi = arms[a] + BAY_CLEAR, total - arms[b] - BAY_CLEAR
-        s = BAY_LONG * 0.5 + 0.06
-        while s < total:
-            d, n = s, 0
-            while n < len(lens) - 1 and d > lens[n]:
-                d -= lens[n]
-                n += 1
-            # (a bay lies on one straight piece of the run: across a bend it would lean into the lanes)
-            if s - BAY_LONG / 2 >= lo and s + BAY_LONG / 2 <= hi and d >= BAY_LONG / 2 and d + BAY_LONG / 2 <= lens[n]:
-                ux, uz = (pts[n + 1][0] - pts[n][0]) / lens[n], (pts[n + 1][1] - pts[n][1]) / lens[n]
-                x, z = pts[n][0] + ux * d, pts[n][1] + uz * d
-                for side in (1, -1):
-                    bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
-                    out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
-                    bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
-            s += BAY_LONG
+        gone = 0.0              # metres from the joining road to the start of this straight piece
+        for n, long in enumerate(lens):
+            # The game starts its bay marks afresh at every point of the run (core/ways.gd, a stretch's own
+            # metres), so the bays are counted from there too; and one never lies across a bend.
+            d = BAY_LONG * 0.5 + 0.06
+            while d + BAY_LONG / 2 <= long:
+                if gone + d - BAY_LONG / 2 >= lo and gone + d + BAY_LONG / 2 <= hi:
+                    ux, uz = (pts[n + 1][0] - pts[n][0]) / long, (pts[n + 1][1] - pts[n][1]) / long
+                    x, z = pts[n][0] + ux * d, pts[n][1] + uz * d
+                    for side in (1, -1):
+                        bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
+                        out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
+                        bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
+                d += BAY_LONG
+            gone += long
     circle["bays"] = bays
 
 
