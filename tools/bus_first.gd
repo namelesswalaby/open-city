@@ -6,7 +6,11 @@ extends Node
 ##      --busfirst-break=whole (mods/base/scripts/buses.gd, all in one step, as before): BF1 must FAIL.
 ## BF2: the routes found are the ones found in one go: the same streets, stops and length, and the same on the big map.
 ##      --busfirst-break=route (this tool: a stop moved): BF2 must FAIL.
+## BF3: with no time at all to spend, a machine as slow as can be, each step still finds out one thing more, and the
+##      routes come out the same. --busfirst-break=stuck (mods/base/scripts/buses.gd, a shelter's look round counted as
+##      that one thing): BF3 must FAIL, for the routes never come.
 
+const SLOW_STEPS := 2000
 const MOST := 40.0
 const LATEST := 12.0
 
@@ -37,6 +41,22 @@ func run(main: Node) -> void:
 	print("BUSFIRST BF2 %d routes, the same as found in one go: %s" % [whole.size(), same])
 	if not same:
 		failed.append("BF2")
+	service._shelters.clear()
+	service._legs.clear()
+	main.city._broken.clear()
+	service.learn_usec = 0
+	var steps := 1
+	while not service._learned(main.city) and steps < SLOW_STEPS:
+		steps += 1
+		if steps % 20 == 0:
+			await get_tree().physics_frame
+	var got_there: bool = steps < SLOW_STEPS
+	if got_there:
+		service.build(main.city, null)
+	same = got_there and _said(service.routes) == whole
+	print("BUSFIRST BF3 with no time to spend: %s, the same routes: %s" % ["found in %d steps" % steps if got_there else "not found in %d steps" % SLOW_STEPS, same])
+	if not same:
+		failed.append("BF3")
 	print("BUSFIRST: %s" % ("PASS" if failed.is_empty() else "FAIL " + " ".join(failed)))
 	get_tree().quit(0 if failed.is_empty() else 1)
 

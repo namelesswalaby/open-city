@@ -117,7 +117,8 @@ func _physics_process(delta: float) -> void:
 ## Finding the routes is a fifth of a second and more (which squares have a shelter, which streets are broken), and was one
 ## step, 1.5 s after every start of play: the first freeze of every game (NAM-180). Here it is learned a little a physics step, and
 ## build() or map_routes() then works from what is known. Asked before it is all known, they find out the rest at once, as before.
-const LEARN_USEC := 3000       # what a step may spend on it (one square or one street more, when it runs out)
+var learn_usec := 3000         # what a step may spend on it (one square or one street more, when it runs out)
+var _learn_stuck := OS.get_cmdline_user_args().has("--busfirst-break=stuck")     # made fault: a shelter's look round counts as the one thing found, so a step already late never gets past it (tools/bus_first.gd must FAIL)
 var _learn_whole := OS.get_cmdline_user_args().has("--busfirst-break=whole")     # made fault: nothing learned ahead, all in one step (tools/bus_first.gd must FAIL)
 var _shelters := {}            # [kind, square] -> where its shelters stand
 var _legs := {}                # where a shelter stands -> _kerb_leg's answer
@@ -129,7 +130,7 @@ var _learn_lines = null        # lines_of(), asked once
 func _learned(city: Node) -> bool:
 	if _learn_whole:
 		return true
-	_learn_until = Time.get_ticks_usec() + LEARN_USEC
+	_learn_until = Time.get_ticks_usec() + learn_usec
 	_learn_found = 0
 	_learn_short = false
 	if _learn_lines == null:
@@ -343,7 +344,9 @@ func _placed_route(city: Node, ambient: Node, id: String, r: Dictionary, vid: St
 func _kerb_leg(city: Node, ambient: Node, at: Vector3) -> Dictionary:
 	if _legs.has(at):
 		return _legs[at]
-	if _learn_later():
+	# (This is not asked for by _learn_later: only a square and a street are things found out, kept whatever comes after.
+	# When this counted as one, a slow machine used its one up here, put the street off, kept nothing and began again for good.)
+	if _learn_short or (_learn_stuck and _learn_later()):
 		return {}
 	var best := {}
 	var nearest := INF
