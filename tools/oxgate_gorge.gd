@@ -69,7 +69,7 @@ extends Node
 ##       (it went through all of them before Iteration 1155), and the four girders from the side
 ##   G23 a swimmer out where the park's bank is steepest: its north shore at z 7753, beside the dock at z 7857, and in the dock's own berth
 ##     ... --gorge-walled       a made fault: a wall along the bank at each place; G23 must FAIL
-## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
+## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=west_ox_bridge --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
 const Movement := preload("res://core/movement.gd")
@@ -518,7 +518,7 @@ func _south(water: float) -> void:
 			for n in keys.size() - 1:
 				ends_here = ends_here and not city.ways.is_deck(keys[n], keys[n + 1])
 			end_said = "its end at (%.0f, %.0f), %.2f m off the land" % [end.x, end.z, absf(end.y - city.height(end.x, end.z))]
-		if way["name"] in [ROAD, "row_5_1", "row_6_1"]:
+		if way["name"] in [ROAD, "row_5_1", "west_ox_bridge", "row_6_1"]:
 			continue
 		for k in keys:
 			var f: Vector2 = city.corner_flat(k)

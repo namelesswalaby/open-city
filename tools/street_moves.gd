@@ -172,6 +172,9 @@ func run() -> void:
 	var due := [["the one talking", "talking"], ["the one listening", ""], ["the one on the phone", "phone_call"], ["the one leaning", "fold_arms"],
 		["the one waiting", "fold_arms"], ["the one in thick sleeves", ""], ["the one with a watch", "check_watch"], ["the first walker", ""], ["the walker on the phone", "phone_call"],
 		["the third walker", ""], ["the fourth walker", ""]]
+	for i in [2, 8]:                 # (a stick or a bag in the right hand: no phone there)
+		if people[i].figure.human.moves._full[1]:
+			due[i][1] = ""
 	if arg("break", "") == "pose":
 		people[2].pose = ""
 		people[2].figure.human.moves._own = 0.99        # (nor one of those who fold their arms)
