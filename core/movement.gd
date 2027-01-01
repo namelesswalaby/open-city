@@ -51,6 +51,10 @@ extends RefCounted
 ##         "flail": 6.0,                    falling faster than this (m/s) is the "fall" stance: the body shows it
 ##         "stagger": 7.5,                  landing faster than this bends you double for a moment (the "land" stance)
 ##         "stagger_time": 0.45,            ...for this long at "safe" speed, longer the harder the landing
+##         "tumble": 13.0,                  from this speed (m/s) you go limp instead, as after a bail
+##         "tumbled": { "slide": 6.0,       speed lost each second on the ground (m/s)
+##           "down": 1.4, "up": 0.8,        seconds down at least, then seconds to get up once stopped
+##           "keep": 0.6 },                 share of the speed along the ground kept on landing
 ##         "safe": 9.5, "dead": 23.0,       landing speeds (m/s): no harm up to the first (about 4.6 m of drop), and
 ##         "harm": 100,                     ..."harm" health at the second (about 27 m), in proportion between. The host takes it.
 ##         "thud": "sounds/land.wav", "thud_gain_db": -5,       heard where someone lands hard
@@ -103,6 +107,7 @@ const DEFAULTS := {
 		"splash": "sounds/splash.wav", "splash_gain_db": -6.0, "poses": {"swim": "swim", "dive": "dive"}, "dive_look": 0.35},
 	"crouch": {"speed": 2.0, "height": 1.15, "eye": 1.05, "muzzle": 0.95, "body_at": 0.52, "spread": 0.6, "pose": "crouch"},
 	"fall": {"flail": 6.0, "stagger": 7.5, "stagger_time": 0.45, "safe": 9.5, "dead": 23.0, "harm": 100.0,
+		"tumble": 13.0, "tumbled": {"slide": 6.0, "down": 1.4, "up": 0.8, "keep": 0.6},
 		"thud": "sounds/land.wav", "thud_gain_db": -5.0, "poses": {"fall": "fall"}, "land_pose": "crouch"},
 	"stamina": {"sprint": 14.0, "back": 7.0, "rest": 0.8, "again": 0.25},
 	"guard": {"range": 9.0, "keep": 13.0, "arc": 75.0, "turn": 12.0, "speed": 0.6, "marker": "#ffd866"},

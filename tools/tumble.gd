@@ -1,0 +1,257 @@
+extends Node
+## -- --host --tumble                 falls on foot, ending in TUMBLE: PASS or FAIL (n)
+## -- --host --tumble=guest           T2 both ways, with --join=127.0.0.1 --tumble beside it
+## In a window the host alone takes six side views of T2 in .test/tumble/.
+
+const FLOOR := Vector3(300, 60, 300)
+const Movement := preload("res://core/movement.gd")
+
+var main: Node
+var me: Node3D
+var combat: Node
+var failed := 0
+var guest := 0
+var seen: Dictionary = {}
+var landed := 0
+var camera: Camera3D
+var shots := 0
+
+
+func run(m: Node, which: String) -> void:
+	main = m
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	combat = main.combat
+	Hooks.on("player_landed", func(_info): landed += 1)
+	_box(FLOOR - Vector3.UP * 0.5, Vector3(140, 1, 140))
+	me.global_position = FLOOR + Vector3(10, 0.1, 10)
+	me.velocity = Vector3.ZERO
+	if not multiplayer.is_server():
+		await _wait(1.0)
+		_ready_here.rpc_id(1)
+		return
+	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:bleeding"]:
+		Rules.set_value(rule, 0)
+	Rules.set_value("base:respawn_time", 1.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	if which == "guest":
+		await _until(func(): return guest != 0 and main.players.has_node(str(guest)), 90.0)
+		_say(guest != 0 and main.players.has_node(str(guest)), "a guest joined")
+		if guest != 0 and main.players.has_node(str(guest)):
+			await _ten(1)
+			await _ten(guest)
+			_end.rpc_id(guest, failed)
+			await _wait(0.5)
+	else:
+		await _other_drops()
+	_finish(failed)
+
+
+func _other_drops() -> void:
+	await _wait(1.0)
+	_drop(FLOOR, 6.0)
+	await _until(func(): return me.stance == "land", 3.0)
+	await get_tree().physics_frame       # the legs take the pose on the step after landing
+	var bent: bool = me.stance == "land" and me.figure.under == Movement.conf()["fall"]["land_pose"]
+	await _wait(1.2)
+	_say(bent and not seen.down and me.stance == "", "T1 6 m: bent=%s down=%s stance='%s'" % [bent, seen.down, me.stance])
+	if DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/tumble"))
+		camera = Camera3D.new()
+		main.add_child(camera)
+		camera.make_current()
+	await _ten(1)
+	if camera:
+		me.cam.make_current()
+		camera = null
+	var city: Node = main.city
+	var water := Vector3.ZERO
+	for ring in range(1, 600):
+		for way in 16:
+			var at := Vector3(sin(way * PI / 8.0), 0, cos(way * PI / 8.0)) * ring * 12.0
+			var level: float = city.water_at(at.x, at.z)
+			if level - city.height(at.x, at.z) > 6.0:
+				water = Vector3(at.x, level, at.z)
+				break
+		if water != Vector3.ZERO:
+			break
+	_drop(water, 10.0)
+	await _wait(3.0)
+	_say(water != Vector3.ZERO and me.stance in ["swim", "dive"] and not seen.down,
+		"T3 10 m into deep water: at %s stance='%s' down=%s" % [water, me.stance, seen.down])
+	Rules.set_value("base:fall_harm", 0)
+	await _stand(FLOOR)
+	var before: int = combat.falls["taken"]
+	_drop(FLOOR, 10.0)
+	await _wait(3.0)
+	_say(me.is_on_floor() and not seen.down and landed == 0 and combat.falls["taken"] == before,
+		"T4 10 m with the rule off: floor=%s down=%s landings=%d" % [me.is_on_floor(), seen.down, landed])
+	Rules.set_value("base:fall_harm", 1)
+	_drop(FLOOR, 35.0)
+	await _until(func(): return me.dead, 5.0)
+	var died: bool = me.dead
+	await _until(func(): return not me.dead, 6.0)
+	await _wait(0.5)
+	_say(died and not me.dead and me.stance == "" and not me._limp.active and combat.health_of(1) == combat.max_health(),
+		"T5 35 m: died=%s back=%s stance='%s' health=%.0f" % [died, not me.dead, me.stance, combat.health_of(1)])
+	await _edge()
+
+
+## Run along the bank, so the slope crosses the line of the run.
+func _edge() -> void:
+	var bank := _box(FLOOR + Vector3(0, 9, -20), Vector3(20, 1, 24))
+	bank.rotation.z = deg_to_rad(40.0)
+	_box(FLOOR + Vector3(0, 19.5, 6), Vector3(6, 1, 12))
+	await _stand(FLOOR + Vector3(0, 20, 8))
+	me.rotation.y = 0.0
+	_watch(1)
+	Input.action_press("sprint")
+	Input.action_press("move_fwd")
+	await _until(func(): return me.stance == "bail", 4.0)
+	Input.action_release("move_fwd")
+	Input.action_release("sprint")
+	var at: Vector3 = me.global_position
+	var speed: float = -me.velocity.z
+	var slope: float = me.get_floor_angle()
+	await _wait(4.0)
+	var slide: float = at.z - me.global_position.z
+	_say(seen.down and seen.up and slope > 0.6 and speed > 1.0 and slide > 0.5 and me.is_on_floor(),
+		"T6 off the edge: bank=%.0f degrees speed=%.2f slide=%.2f m up=%s" % [rad_to_deg(slope), speed, slide, seen.up])
+
+
+func _ten(who: int) -> void:
+	combat.heal(who)
+	var before: int = combat.falls["taken"]
+	if guest:
+		var aside := FLOOR + Vector3(10, 0.1, 10)
+		var start := FLOOR + Vector3.UP * 0.1
+		_place(start if who == 1 else aside)
+		_place.rpc_id(guest, aside if who == 1 else start)
+	await _wait(1.0)
+	_watch(who)
+	if guest:
+		_watch.rpc_id(guest, who)
+		if who == guest:
+			_drop.rpc_id(guest, FLOOR, 10.0)
+	if who == 1:
+		_drop(FLOOR, 10.0)
+	await _wait(5.7)
+	var lost: float = combat.max_health() - combat.health_of(who)
+	var hits: int = combat.falls["taken"] - before
+	var name_is := "host" if who == 1 else "guest"
+	_say(seen.down and seen.up and seen.time <= 4.0 and hits == 1 and lost > 0.0 and (who != 1 or landed == 1),
+		"T2 %s 10 m, host saw: down=%s up=%s time=%.2f hits=%d lost=%.1f" % [name_is, seen.down, seen.up, seen.time, hits, lost])
+	if guest:
+		_read.rpc_id(guest)
+		await _until(func(): return seen.has("guest"), 5.0)
+		var report: Dictionary = seen.get("guest", {})
+		_say(report.get("down", false) and report.get("up", false) and report.time <= 4.0 and (who != guest or report.landed == 1),
+			"T2 %s 10 m, guest saw: %s" % [name_is, report])
+
+
+func _physics_process(delta: float) -> void:
+	if seen.is_empty() or seen.up:
+		return
+	var p: Node3D = main.players.get_node_or_null(str(seen.who))
+	if not p:
+		return
+	if p.stance == "bail" and p._limp.active and not p._limp.bodies.is_empty():
+		seen.down = true
+	if seen.down:
+		seen.time += delta
+		seen.up = p.stance == "" and not p._limp.active and not p.dead and p._bail_tip == 0.0
+	if camera and shots < 6:
+		camera.look_at_from_position(p.global_position + Vector3(4, 1.4, 0), p.global_position + Vector3.UP * 0.9)
+		if (shots == 0 and p.stance == "fall") or (shots > 0 and seen.down and seen.time >= [0.0, 0.05, 0.32, 1.2, 2.1, 2.45][shots]):
+			shots += 1
+			_picture(shots)
+
+
+func _picture(number: int) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("res://.test/tumble/%d.png" % number)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _watch(who: int) -> void:
+	seen = {"who": who, "down": false, "up": false, "time": 0.0}
+	landed = 0
+
+
+@rpc("authority", "call_remote", "reliable")
+func _drop(at: Vector3, height: float) -> void:
+	_watch(me.peer_id)
+	me.global_position = at + Vector3.UP * height
+	me.velocity = Vector3.ZERO
+
+
+@rpc("authority", "call_remote", "reliable")
+func _place(at: Vector3) -> void:
+	me.global_position = at
+	me.velocity = Vector3.ZERO
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ready_here() -> void:
+	guest = multiplayer.get_remote_sender_id()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _read() -> void:
+	seen["landed"] = landed
+	_report.rpc_id(1, seen)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _report(report: Dictionary) -> void:
+	seen["guest"] = report
+
+
+@rpc("authority", "call_remote", "reliable")
+func _end(count: int) -> void:
+	_finish(count)
+
+
+func _stand(at: Vector3) -> void:
+	_place(at + Vector3.UP * 0.03)
+	await _wait(0.5)
+
+
+func _box(at: Vector3, size: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var block := BoxMesh.new()
+	block.size = size
+	mesh.mesh = block
+	body.add_child(mesh)
+	main.add_child(body)
+	body.global_position = at
+	return body
+
+
+func _until(done: Callable, limit: float) -> void:
+	var time := 0.0
+	while time < limit and not done.call():
+		await get_tree().physics_frame
+		time += 1.0 / Engine.physics_ticks_per_second
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _say(ok: bool, what: String) -> void:
+	print("TUMBLE %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+func _finish(count: int) -> void:
+	print("TUMBLE: %s" % ("PASS" if count == 0 else "FAIL (%d)" % count))
+	get_tree().quit(0 if count == 0 else 1)

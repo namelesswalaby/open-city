@@ -284,7 +284,7 @@ var _grind_wait := 0.0          # seconds before another edge may be caught (not
 var grind_balance := 0.0        # -1 to 1 on an edge (core/skate.gd balance_step); past either, a bail
 var _bail_t := 0.0              # seconds since a bail began (its own machine)
 var _bail_up := 0.0             # seconds spent getting up
-var _bail_conf: Dictionary = {} # the bail's numbers, from the board that threw us
+var _bail_conf: Dictionary = {} # the bail's numbers, from the board, the blow or the fall
 var _bail_tip := 0.0            # 0 to 1: how far a bailed body has tipped over (every machine, from the stance)
 var _bail_limp := false
 var limp: bool:                 # down: true while bailed (the fight code asks whether someone is on the ground)
@@ -1670,8 +1670,14 @@ func _tire(delta: float) -> void:
 ## host's to take (core/combat.gd), from how fast it saw the body coming down.
 func _touch_down(v: float, fall: Dictionary, depth: float) -> void:
 	if v >= float(fall["stagger"]) and depth < 0.6 and bool(Rules.get_value("base:fall_harm", true)):
-		stance = "land"
-		_land_for = float(fall["stagger_time"]) * clampf(v / maxf(0.1, float(fall["safe"])), 0.7, 2.0)
+		if not dead and v >= float(fall["tumble"]):
+			var tumbled: Dictionary = fall["tumbled"]
+			# Slide on without bouncing. The host would count another fall if we went up again.
+			_go_down(Vector3(velocity.x, 0.0, velocity.z) * float(tumbled["keep"]), tumbled)
+			_thud()       # the sound normally comes with the "land" stance
+		else:
+			stance = "land"
+			_land_for = float(fall["stagger_time"]) * clampf(v / maxf(0.1, float(fall["safe"])), 0.7, 2.0)
 		Hooks.emit("player_landed", {"id": peer_id, "speed": v})
 	elif stance == "fall":
 		stance = ""
@@ -3646,15 +3652,20 @@ func knock_down(v: Vector3) -> void:
 		unseat(true)
 	if is_instance_valid(board):
 		_skate_bail("knocked")
-	_bail_conf = Movement.conf()["knocked_down"]
+	_go_down(v, Movement.conf()["knocked_down"])
+	knocked_downs += 1
+	Hooks.emit("player_knocked_down", {"id": peer_id, "v": v})
+
+
+## A blow or a hard landing: both leave the body to slide and get up in _bail_step.
+func _go_down(v: Vector3, conf: Dictionary) -> void:
+	_bail_conf = conf
 	_bail_t = 0.0
 	_bail_up = 0.0
 	_knock = Vector3.ZERO
 	_ride_v = Vector3.ZERO
 	velocity = v
 	stance = "bail"
-	knocked_downs += 1
-	Hooks.emit("player_knocked_down", {"id": peer_id, "v": v})
 
 
 ## The camera's jolt for a crash heard (item 611; movement "crash_kick"): the car this player is in, or one
