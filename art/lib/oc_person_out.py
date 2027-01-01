@@ -279,8 +279,6 @@ def finish(b, tw):
     sheet = os.path.join(ROOT, "art", "data", name + "_sheet.png")
     ob.write_png(sheet, img)
     hold = tw.far_keep(b.P) if getattr(tw, "far_keep", None) else None
-    if getattr(tw, "settle", None):                                    # someone whose legs are shorter than they are modelled
-        rest = tw.settle(b)
     r = rounded(b, ROUND)
     near = split(r.P, r.N, r.T, r.U, r.w)
     far = far_model(b, FAR_SHARE, hold)

@@ -3637,7 +3637,7 @@ func _autotest() -> void:
 	Rules.set_value("base:traffic", 0)
 	# Combat. Damage with nobody to blame, so the police stay out of it.
 	var victim: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), ground(Vector3(40, 1, 36))), "transient": true})
-	combat_test["npc_has_figure"] = victim.figure != null and victim.figure.parts.size() >= 11 and victim.figure.roles.has("trousers")
+	combat_test["npc_has_figure"] = victim.figure != null and victim.figure.parts.size() >= 11 and (victim.figure.roles.has("trousers") if victim.figure.painted.is_empty() else load("res://core/painted_rig.gd").image_of(victim.figure._model) != null)      # (a painted person wears their picture: no role to colour)
 	combat.damage(victim, 40.0)
 	combat_test["npc_hurt"] = is_equal_approx(victim.health, 60.0) and not victim.dead
 	combat.damage(victim, 100.0)
@@ -5737,9 +5737,11 @@ func _people_differ() -> Dictionary:
 			if hair.has(str(n.name)):
 				pieces += 1
 		var kept := str(fig.look.get("hair", ""))
-		out["one_piece"] = pieces == (0 if kept == "" else 1)
+		out["one_piece"] = pieces == (0 if kept == "" or not fig.painted.is_empty() else 1)      # (a painted person's hair is their own, no piece)
 		out["not_a_part"] = fig.parts.size() == 11 and not fig.parts.has(kept)
-		out["sized"] = fig.size.y >= float(build["height"][0]) - 0.001 and fig.size.y <= float(build["height"][1]) + 0.001 and is_equal_approx(fig.size.y, fig.size.z)
+		var own: float = float(fig.painted.get("tall", 1.0))             # (painted: their own height, and four tenths of what a pick adds or takes: core/figure.gd)
+		var part := 1.0 if fig.painted.is_empty() else 0.4
+		out["sized"] = fig.size.y >= own * lerpf(1.0, float(build["height"][0]), part) - 0.001 and fig.size.y <= own * lerpf(1.0, float(build["height"][1]), part) + 0.001 and is_equal_approx(fig.size.y, fig.size.z)
 	return out
 
 

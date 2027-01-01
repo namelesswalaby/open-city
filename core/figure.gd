@@ -161,6 +161,8 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	var model_file := str(def.get("model", ""))
 	if bool(o.get("street_looks", false)) and not o.get("mechanical", false):
 		painted = painted_for(def.get("human_rig", {}), pick)
+		if drawn_here and not painted.is_empty() and not PaintedRig.works(mod_dir, painted.name):
+			painted = {}
 	if not painted.is_empty():
 		model_file = "models/%s.glb" % painted.name
 		# Modelled at their own height and build: a pick makes them a little taller or shorter, and no wider.
@@ -227,6 +229,7 @@ func _rig() -> GDScript:
 func _put_on(how: Dictionary) -> void:
 	human = _rig().new()
 	if human.install(self, def.human_rig, how.street, how.fixed):
+		human.moves.setup(def.get("moves", {}), mod_dir, pick, [human.design.bounds.get("hand_l", AABB()), human.design.bounds.get("hand_r", AABB())])
 		add_child(human)
 	else:
 		human.free()
@@ -723,6 +726,8 @@ func hand() -> Vector3:
 	if mi == null or mi.mesh == null:
 		return Vector3.ZERO
 	var box: AABB = mi.mesh.get_aabb()
+	if not painted.is_empty():             # (longer hands, hanging open: the palm is measured from the wrist, not from the fingertips)
+		return Vector3(box.get_center().x, -0.26 - PaintedRig.PALM, box.get_center().z)
 	return Vector3(box.get_center().x, box.position.y + 0.055, box.get_center().z)
 
 

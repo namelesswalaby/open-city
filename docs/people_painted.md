@@ -18,7 +18,8 @@ In the game: `town_man` (03), `town_woman` (16), `town_older_woman` (24).
 ## How one gets on the street
 One line under `painted` in `human_rig`, in `mods/base/figures/person.json`: `"03": {"name": "town_man", "tall": 0.99}`.
 The number is the design it replaces, and must be one of the same sex (`reads` is checked). `tall` is its height beside
-the old model's. A mod can add its own the same way.
+the old model's. A mod that has its own `figures/person.json` adds its own there the same way, with its skin in its own
+`models/people_painted/`. If a skin is missing or damaged, that design keeps its old body and the log says so once.
 
 - `core/painted_rig.gd` draws it. It moves on the same nineteen bones as everybody else, so any move made for one works on both.
 - All of them are read while the game loads (`Figure.warm()`), so nobody's first appearance stops the game.

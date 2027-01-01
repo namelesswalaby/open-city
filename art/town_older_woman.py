@@ -97,17 +97,6 @@ def f_hair(p):
     return np.maximum(trunk(h, HAIR), np.interp(a, EDGE_A, EDGE_Y) - h[..., 1])
 
 
-def settle(b):
-    """She is modelled on the kit's leg and stands on a shorter one: everything between the ankle and the hip comes down with its joints."""
-    global R
-    old, R = R, ob.Rest(leg=.965, hips=1.04, span=0.90, slope=0.24)
-    top, new = old.at["hips"][1], R.at["hips"][1]
-    y = b.P[:, 1]
-    b.P[:, 1] = np.where(y > top, y + new - top, np.where(y > .08, .08 + (y - .08) * (new - .08) / (top - .08), y))
-    b.N = b.normals()
-    return R
-
-
 def hair(b):
     kit.short_hair(b, EDGE_A, EDGE_Y, (0, .10, .25, .46, .70, .90, 1.0), (.2625, .2685), .30)
 
