@@ -17,7 +17,8 @@
 {"why": "NAM-93: the boiler house on top of the mended stadium and Market Road", "built": 0, "opened": 0, "in_all": 1838},
 {"why": "NAM-93: the boiler house on top of Market Road, in the record", "built": 0, "opened": 0, "in_all": 1838},
 {"why": "NAM-97: the painted six on top of the boiler house, in the record", "built": 0, "opened": 0, "in_all": 1838},
-{"why": "NAM-97: what the second Windows pictures showed: the gray at Third and Depot, the walk to the works gate, the round at the heating plant, lamps in the mall", "built": 0, "opened": 0, "in_all": 1838}
+{"why": "NAM-97: what the second Windows pictures showed: the gray at Third and Depot, the walk to the works gate, the round at the heating plant, lamps in the mall", "built": 0, "opened": 0, "in_all": 1838},
+{"why": "NAM-93: NAM-182 glass works on Second Street, five squares for the hall, gate, cullet yard and staff parking", "built": 5, "opened": 0, "in_all": 1843}
 ],
 "built": [
 [-84, -11, -2],
@@ -301,11 +302,11 @@
 [85, -65, -64],
 [85, -61, -60],
 [85, -58, -54],
-[86, -80, -79],
+[86, -80, -76],
 [86, -72, -70],
 [86, -65, -65],
 [86, -58, -55],
-[87, -80, -79],
+[87, -80, -77],
 [87, -72, -65],
 [87, -58, -55],
 [88, -80, -77],
