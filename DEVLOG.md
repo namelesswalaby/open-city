@@ -92863,6 +92863,32 @@ No version: nothing in the game changes.
 
 **Backlog.** Those five. A case with a low wall between the person and clear ground, and one with the trench. Falls at a kerb, a slope, a car's roof and a real hole in the city. The fairer hit area for people sitting down (`save/1227/mark-falls2`).
 
+## Windows 834 (2027-01-01 00:08): every parking bay at the Mega Mart has its lines
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1091.
+
+**What a player now has.** Every parking bay at the Mega Mart has its lines. 78 were meant and 40 were drawn: the row nearest the street had none, and the one behind it only some.
+
+**What changed.**
+- `tools/make_megacorp.py`: the ground draws at most 40 rectangles of paint a block (`core/square.gd`, MAX_PAINT), and every line was a rectangle of its own. Each run of bays is now one striped rectangle with its two end lines, 18 rectangles in all. `mods/base/blocks/mega_mart.tscn` is written again by it; the tower's file came out as it was.
+- `tools/megacorp.gd` counts the lines that are drawn, each at its place. It used to count the rectangles in the file, 60 or more, so it passed with half the lines missing. Stricter.
+- `tools/real_map.py`: a block with more than 40 rectangles of paint is now a fault. It was let through for the Mega Mart. Stricter.
+
+**Verified.**
+- The Megacorp blocks, all 78 lines in their places: MEGACORP: PASS (run c67b52d681)
+- The same check on the block as it was: MEGACORP: FAIL (1) (run 3731c86cdd, mega_mart.tscn as on main before this entry, 38 of 78 lines missing)
+- Every square of the real map, none with more paint than is drawn: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 294 s) (run 286fe9a711, on main 7831734a1)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 409f37ac63)
+- Looked at: pictures taken on the Windows PC (Direct3D 12) before, at 7831734a1, and after, at bb9ba5d19: from above and along the rows at 13:00 and 23:00, and from the street at 13:00 (branch `nam-123/mega-mart-pictures`). Before, the street-side row is bare. After, every row is lined from end to end, with the walk to the door left clear.
+
+**Not verified.** The check holds each line's middle to its place, not its length or width; those were looked at in the pictures. Nobody has parked in every bay.
+
+**Falls short.** At 23:00 the lines are dim away from the lamps.
+
+**Backlog.** `mods/base/blocks/mall.tscn`, on no map, has the same 38 lines missing: give `tools/make_mall.py` the same mend before it is used, and `tools/mall.gd` counts what is in the file, not what is drawn. The lot has no way in for cars through the sidewalk; that is the next piece, on a branch of its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
