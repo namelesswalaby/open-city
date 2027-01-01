@@ -93249,6 +93249,60 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Falls short.** The title does more: what the first rain waited for is now waited for there. Some 16 ms of the first drizzle's step is the street lamps coming on under the cloud, as at any dusk.
 
+## Windows 854 (2027-01-01 03:32): the old highway gets wider lanes and a real shoulder
+
+*Written by Claude, in a cloud session. The lanes were built by Claude and reviewed and mended by Codex; this entry brings them onto the newest main. walaby reported the narrow lanes from play and chose these numbers from matched pictures (NAM-124).*
+
+**Version.** 0.1.1100.
+
+**What a player now has.** The old highway, about 13 km from the city out into the country, is wider: lanes of 4.25 m where they were 3.5 m, and a shoulder of 1.5 m where it was 0.3 m. That is 11.5 m of paved road against 7.6 m. Traffic and self drive keep to the middle of the new lanes, and the highway's bridge and its far view are as wide as the road. Every other road is as it was.
+
+**What changed.**
+- `core/ways.gd`: a way's record may carry `lane_width` and `shoulder`. Without them it is 3.5 m and its look's own shoulder. A zero or negative lane width or a negative shoulder in a mod's map is ignored with a warning.
+- `tools/make_region.py` gives both to `old_highway`, and `mods/base/maps/region.json` is written by it. No other way differs from main's.
+- `core/city.gd`, `core/square.gd`, `core/junctions.gd`, `core/far_view.gd`, `core/baked.gd` and `mods/base/scripts/ambient.gd` ask the way for its width where they used the one number for all.
+- `core/ways.gd` and `tools/bridge_edges.gd`: the new sidewalk rail and its check ask the way for its own shoulder too.
+- `core/square.gd`: hedges, field walls and scattered trees keep as far from this highway's paving as from any other country road's. They kept off the lanes only, so the wider shoulder came within 0.5 m of a hedge's middle, and its end stood over the paving.
+- `tools/highway_lane.gd` (new): the lanes, shoulder, paint, paving, traffic's line, far view and hedges, read from the running city. Six made faults. `tools/sweep.json` and `docs/testing_catalog.md` name it.
+- Old checks that measure a way now read its own width: `check_circle`, `check_earth`, `check_lines`, `check_ramps`, `check_section`, `check_town`, `check_ways`, `bridges`, `kerbs`, `station_lanes`, `tighten`, `ways`. The same for every other road, stricter for the old highway. None got looser. The highway's bridge, which the sweep did not drive over, has a row of its own there, `bridges_old_highway`.
+
+**Verified.**
+- The old highway's lanes, and every other way still at 3.5 m: HIGHWAY_LANE: PASS (0 failed) (run 1469c1c987)
+- The same seen by a guest who joined over the network, a plain host beside it: (run 95b4b5b1e6, on main 746116bfc). Its host judges nothing; the guest's own copy measured the same roads and its log ends with 0 failed
+- The highway's record without its new numbers, as on main: HIGHWAY_LANE: FAIL (22 failed) (run 1d45f3180c, made fault --highwaylane-break=nofield)
+- The edge lines gone: HIGHWAY_LANE: FAIL (1 failed) (run fecb2996c6, made fault --highwaylane-break=edge)
+- The middle line gone: HIGHWAY_LANE: FAIL (1 failed) (run 39aba63943, made fault --highwaylane-break=centre)
+- A stretch with nothing drawn: HIGHWAY_LANE: FAIL (2 failed) (run 88d02f5db7, made fault --highwaylane-break=bare)
+- A stretch with no paving: HIGHWAY_LANE: FAIL (1 failed) (run a84456daf7, made fault --highwaylane-break=surface)
+- The far view at the old width: HIGHWAY_LANE: FAIL (1 failed) (run 493a1b051a, made fault --highwaylane-break=fade)
+- The hedges where they stood before: HIGHWAY_LANE: FAIL (1 failed) (run 4ea8013124, core/square.gd as on main, hedges 0.50 m from the paving)
+- The open country's fields, hedges and woods: LAND: PASS (13 verdicts) (run ae0d3c1d5a, on main 746116bfc)
+- Every bridge and ramp, no grass, lamps in the wall, a whole rail: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run 5bf229b5db, on main 746116bfc)
+- A traffic car over the highway's bridge, and cars sent into its sides, `--bridges-only=old_highway`: BRIDGES: PASS (2 verdicts) (run 55b7756c4d, on main 746116bfc)
+- The same with no deck: BRIDGES: FAIL : old_highway; old_highway rails (run 03763cd377, made fault --bridges-no-deck)
+- The far view of the roads: FARWAYS: PASS (4 verdicts) (run 90f147efa4, on main 746116bfc)
+- Curbs: KERBS: PASS (run 3178d7d03c, on main 746116bfc)
+- The bridges' legs stand clear of the roads under them: PIERS: PASS (run 69902f6852, on main 746116bfc)
+- The roads of the real map: WAYS: PASS (11 verdicts) (run d71371a245, on main 746116bfc)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run 99f8b683ae, with --fixed-fps 60, on main 746116bfc)
+- The looks: WAYS_LOOK: PASS (35 kinds, 0 faults) (run 46d9a970fc, on main 746116bfc)
+- The ring: CIRCLE: PASS (run 3e6f0977e5, on main 746116bfc)
+- Room under the bridges: BRIDGE_CLEAR: PASS (run 33730aa9c8, on main 746116bfc)
+- The towns: TOWN: PASS (run b6dda23da7, on main 746116bfc)
+- The train lines: CHECK_LINES: PASS (3 lines on region.json, 0 failed) (run 793cf7ec60, on main 746116bfc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 00efc1d7c3)
+- Ramps: RAMPS: FAIL (run 924fb05e91, on main 746116bfc). Red, and landed all the same: 58 of 60 ramps are at fault on main too; that is the next piece of road work, NAM-128
+- The map's ways: WAYS: FAIL (run 296b8ce0ed, on main 746116bfc). Red, and landed all the same: the same one fault as on main, a street corner too near a motorway
+- Looked at: pictures from the Windows PC (Direct3D 12) at a5cc64c05, before and after, five places at 13:00 and 23:00, and a drive: branch `nam-124/highway-lanes-pictures`, commit 516ab9aec. The lines run on without jumps, the bridge's rails stand at the wider edge and nothing stands in the road. Two hedge ends touched the paving; that is mended above, after those pictures.
+
+**Known.**
+- `waytraffic` judges the luck of single cars and is red about one time in three, with or without this. Counted in the cloud, 60 runs each: 17 failed with the lanes (at a5cc64c05) and 19 on main (at f518fb4a8), of the same kinds. Its map has no way with the new numbers.
+- Where the two ramps meet the highway there are slivers of grass and a dark gap beside the ramp. They were there before, and go when that junction is rebuilt (NAM-128).
+
+**Not verified.** Windows pictures of the mended hedges, the two ramp places and a country crossing (the views are in `staging/nam-124/`). The last 3.6 km of the highway on Windows, a car driven by hand, frame time. The full sweep. The landing session also ran the lane check and a 10.6 km drive among traffic on the Windows PC (at a5cc64c05) and saw nothing wrong but the hedges; no run number for them reached this entry, so they are not counted here.
+
+**Backlog.** What makes `waytraffic` unsteady. The highway's worn surface, then its junctions, one at a time (NAM-128). Whether other fast country roads get wider lanes is walaby's, after driving this one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

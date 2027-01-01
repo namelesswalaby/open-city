@@ -47,7 +47,7 @@ func run(m: Node) -> void:
 		var nm := "a street between squares"
 		if w != null:
 			var look: Dictionary = ways.look_of(str(w["kind"]))
-			half = float(w["width"]) * 0.5 + (float(look.get("shoulder", ways.VERGE)) if not look.is_empty() else ways.VERGE)
+			half = float(w["width"]) * 0.5 + ways.shoulder_of(w, look)
 			nm = "%s (%s)" % [w["name"], w["kind"]]
 		var deck: bool = w != null and ways.is_deck(sg[0], sg[1])
 		var lift: float = float(ways.deck_lift) if deck else 0.0

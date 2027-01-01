@@ -94,7 +94,7 @@ func run(m: Node) -> void:
 	var look: Dictionary = city.ways.look_of(str(best["kind"]))
 	var kerb: Dictionary = look["kerb"]
 	var kerb_h := float(kerb.get("height", 0.15))
-	var paved := float(best["width"]) * 0.5 + float(look.get("shoulder", city.ways.VERGE))
+	var paved: float = float(best["width"]) * 0.5 + city.ways.shoulder_of(best, look)
 	var outer := paved + float(kerb.get("width", 0.3)) + float(kerb.get("pavement", 0.0))
 	var line: PackedVector3Array = best["line"]
 	var along := (line[1] - line[0]) * Vector3(1, 0, 1)

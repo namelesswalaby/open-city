@@ -315,8 +315,14 @@ def way_outer(w):
     k = looks.get(str(w.get("look") or w.get("kind", "")), looks.get(str(w.get("kind", ""))))
     out = 1.0
     if isinstance(k, dict):
-        out = float(k.get("shoulder", 1.0)) + ((float(k["kerb"].get("width", 0.3)) + float(k["kerb"].get("pavement", 0.0))) if isinstance(k.get("kerb"), dict) else 0.0)
-    return (int(w.get("lanes", 2)) * 3.5 + float(w.get("median", 0)) + 2.0 * float(w.get("parking", 0))) / 2 + out
+        out = float(w.get("shoulder", k.get("shoulder", 1.0))) + ((float(k["kerb"].get("width", 0.3)) + float(k["kerb"].get("pavement", 0.0))) if isinstance(k.get("kerb"), dict) else 0.0)
+    return (int(w.get("lanes", 2)) * float(w.get("lane_width", 3.5)) + float(w.get("median", 0)) + 2.0 * float(w.get("parking", 0))) / 2 + out
+
+
+def trench_half_width(w):
+    """Keep the original metre of clearance and include any wider shoulder."""
+    half = (int(w.get("lanes", 2)) * float(w.get("lane_width", 3.5)) + float(w.get("median", 0))) / 2
+    return half + max(1.0, float(w.get("shoulder", 1.0)))
 
 
 listed = set()          # every square with a block: the grid's and the "cells"
@@ -444,7 +450,7 @@ for rec in records:
     # way's sample asks only the stretches near it: the same answers, in seconds rather than an hour on
     # a line of 8 km; the PC's item 66)
     GRID = 50.0
-    grow = reach_line + max([int(w.get("lanes", 2)) * 3.5 / 2 + float(w.get("median", 0)) / 2 + 1.0 for w in ways] + [0.0]) + 1.0
+    grow = reach_line + max((trench_half_width(w) for w in ways), default=0.0) + 1.0
     near_open = {}
     for n in range(len(P) - 1):
         if lie_of(rec, n) != "open":
@@ -455,7 +461,7 @@ for rec in records:
                 near_open.setdefault((gi, gj), []).append(n)
     for w in ways:
         wr = w["run"]
-        half_w = int(w.get("lanes", 2)) * 3.5 / 2 + float(w.get("median", 0)) / 2 + 1.0
+        half_w = trench_half_width(w)
         for i in range(len(wr) - 1):
             p0, p1 = wr[i], wr[i + 1]
             if len(p0) > 2 and len(p1) > 2:
