@@ -1,0 +1,122 @@
+[
+ {
+  "name": "time_office_day",
+  "from": [
+   -7821,
+   3.4,
+   8742
+  ],
+  "at": [
+   -7815,
+   2.8,
+   8720
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "bottling_hall_day",
+  "from": [
+   -7765,
+   13,
+   8741
+  ],
+  "at": [
+   -7765,
+   6,
+   8637
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "works_lane_day",
+  "from": [
+   -7847,
+   6,
+   8651
+  ],
+  "at": [
+   -7797,
+   4,
+   8637
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "glass_works_from_above_day",
+  "from": [
+   -7828,
+   190,
+   8835
+  ],
+  "at": [
+   -7765,
+   0,
+   8645
+  ],
+  "hour": 13,
+  "settle": 12
+ },
+ {
+  "name": "time_office_night",
+  "from": [
+   -7821,
+   3.4,
+   8742
+  ],
+  "at": [
+   -7815,
+   2.8,
+   8720
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "bottling_hall_night",
+  "from": [
+   -7765,
+   13,
+   8741
+  ],
+  "at": [
+   -7765,
+   6,
+   8637
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "works_lane_night",
+  "from": [
+   -7847,
+   6,
+   8651
+  ],
+  "at": [
+   -7797,
+   4,
+   8637
+  ],
+  "hour": 23,
+  "settle": 12
+ },
+ {
+  "name": "glass_works_from_above_night",
+  "from": [
+   -7828,
+   190,
+   8835
+  ],
+  "at": [
+   -7765,
+   0,
+   8645
+  ],
+  "hour": 23,
+  "settle": 12
+ }
+]
