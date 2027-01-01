@@ -94301,9 +94301,11 @@ Also: a wave stops when a fight starts (it went on with the fists up), and `tool
 
 **Backlog.** The walk: slower, uneven, with a sad and an angry one, and a stand that shifts its weight now and then. walaby has seen it and said yes (branch `nam-14/uneven-walk`).
 
-## Windows 893 (2027-01-01 10:31): crossing roads no longer get green together at two Oxgate lights
+## Windows 893 (2027-01-01 12:05): crossing roads no longer get green together at two Oxgate lights
 
 *Written by Claude, in a cloud session. The mend is Codex's, from walaby's road audit, finding 1.*
+
+**Version.** 0.1.1128.
 
 **What a player sees.** At two lights in Oxgate, roads that cross no longer get green at the same time. Where Main meets the mile road (-4850, 7950) all four sides went green together. At the west end of Main (-8050, 7950) Market Road went green with Main, which it crosses; it now has a turn of its own, after the other two, so the wait there is a little longer.
 
@@ -94312,13 +94314,14 @@ Also: a wave stops when a fight starts (it went on with the fists up), and `tool
 - `tools/check_lights.py` is new: it puts the game's own light rules to every junction with lights on both maps, 57 of them.
 
 **Verified.**
-- Crossing roads never go together, at every junction with lights on both maps: LIGHTS: PASS lights=57 faults=0 (run 25fd301186)
-- The old rule put back, the two places found: LIGHTS: FAIL lights=57 faults=6 (run e42af5ea27, made fault --break=keys)
-- Roads that lie anywhere: WAYS: PASS (16 verdicts), exit 0, script errors 16 (run ae3fbb5f62). Red, and landed all the same: all 16 of its verdicts are good, but it ends with 16 script errors from its own stand-in city, which knows no town names; the same 16 come with main's core/city.gd
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 326f335248)
+- Crossing roads never go together, at every junction with lights on both maps: LIGHTS: PASS lights=57 faults=0 (run ae14d9a0ac)
+- The old rule put back, the two places found: LIGHTS: FAIL lights=57 faults=6 (run b07c5ba4fd, made fault --break=keys)
+- Roads that lie anywhere: WAYS: PASS (16 verdicts), exit 0, script errors 16 (run 24343a6f45). Red, and landed all the same: all 16 of its verdicts are good, but it ends with 16 script errors from its own stand-in city, which knows no town names; the same 16 come with main's core/city.gd
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2a043fa080)
 - Looked at: the lamps and the traffic at both places in the running game on the change alone (647318408, main 3bfd6f2b), a minute each, with a script that is not kept. Under the old rule crossing roads had their go at the same time at both; under the new one they never did, and every lamp agreed with the light the cars obey.
 - Looked at: two players at Main and the mile road on the same commit. Both had the same lamps lit in each of 45 seconds.
 - Looked at: a picture of each place with traffic, drawn in the cloud.
+- Looked at: the real map (base:region) loads on the joined game with no error.
 
 **Not verified.** Windows. The second player was not taken to the west end of Main. Nobody drove through either junction by hand.
 
