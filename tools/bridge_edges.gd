@@ -7,13 +7,16 @@ extends Node
 ##     ... --bridgeedges-break=barrier                 the barriers on the decks' kerbs left out: must FAIL
 ##     ... --bridgeedges-break=gaps                    the barriers' solids as first built, every 4 m of each stretch, with
 ##                                                     holes at the joints that look like solid rail: must FAIL
+##     ... --bridgeedges-break=ends                    the solids upright to a bridge's end, over the rail turned down: must FAIL
 ## Each square with a deck in it has its ways built as the game builds them (core/ways.gd build_begin, build_more) and
 ## what came out is looked at, over each deck stretch:
 ##   grass     no triangle drawn on the deck is green;
 ##   lamps     on a deck with a sidewalk, no lamp stands between the kerb and the parapet;
 ##   barrier   on a deck whose look has a sidewalk and rails of its own, a barrier is drawn on the kerb all along both
 ##             sides, and a place every STEP m of its line lies in one of the solid boxes as built, across the joints of
-##             stretches and squares: no hole over HOLE_MOST; and no box goes on over PAST_MOST past the deck's own end
+##             stretches and squares: no hole over HOLE_MOST; where the rail is turned down into the deck before a
+##             bridge's end the boxes come down with it, none OVER_MOST over the rail drawn there; and none goes on over
+##             PAST_MOST past the deck's own end
 ##             (a bridge railed by a model, "deck_rail": false, is its model's: Oxgate's at Main Street);
 ##   looks     every look with a sidewalk, laid in turn on one bridge, has no grass there either, nor between its two
 ##             directions if it draws a median: a bridge yet to come.
@@ -23,6 +26,7 @@ const PARAPET := 0.6             # the parapet's inner face lies at most this fa
 const BACK := -0.2                # a barrier's middle from the kerb's back edge (ways_look.json)
 const STEP := 0.05               # metres between the places asked along a barrier
 const HOLE_MOST := 0.12          # the longest part of a barrier that may be drawn and not solid, or not drawn
+const OVER_MOST := 0.2           # a solid may stand this far over the top of the rail as drawn: the box is 0.07 taller than the rail, and the rail, drawn from a place every 2 m, cuts the corner where it turns down by up to 0.09
 const PAST_MOST := 0.3           # a solid may go on this far past a deck's end
 const ON_DECK := 0.6             # a triangle this near the deck's top is on it (not the river bank under it)
 
@@ -194,7 +198,7 @@ func _look_at(job: Dictionary, p: Dictionary, look: Dictionary) -> Dictionary:
 		for s: float in [-1.0, 1.0]:
 			var ends: Array = []
 			for e in 2:
-				ends.append((p["line"][e] as Vector3) + (p["across"][e] as Vector3) * reach * s + Vector3.UP * (float(kerb.get("height", 0.15)) + 0.35))
+				ends.append((p["line"][e] as Vector3) + (p["across"][e] as Vector3) * reach * s + Vector3.UP * (float(kerb.get("height", 0.15)) + ways.deck_lift))
 			(out["lines"] as Array).append([ends[0], ends[1], land_ends])
 	return out
 
@@ -234,33 +238,47 @@ func _barriers(seen: Dictionary) -> void:
 		if long < 0.01:
 			continue
 		var dir := (to - from) / long
-		var runs: Array = []         # the swept rail's drawn parts along this line: [from, to] in metres
+		var row: Array = []          # the swept rail as drawn along this line: [metres from, metres to, its top there, and there]
 		for sw: Dictionary in ways.sweeps_made:
-			var a: float = ((sw["a"] as Vector3) - from).dot(dir)
-			var b: float = ((sw["b"] as Vector3) - from).dot(dir)
-			if maxf(a, b) < 0.0 or minf(a, b) > long:
-				continue
-			if ((sw["a"] as Vector3) - from - dir * a).length() < 1.0 and ((sw["b"] as Vector3) - from - dir * b).length() < 1.0:
-				runs.append([minf(a, b), maxf(a, b)])
-		for what in ["not solid", "not drawn"]:
-			var open := -1.0
-			var n := ceili(long / STEP)
-			for i in n + 1:
-				var x := minf(i * STEP, long)
-				var there: bool = _solid_at(from + dir * x) if what == "not solid" else runs.any(func(r: Array) -> bool: return x >= r[0] - 0.05 and x <= r[1] + 0.05)
-				if not there and open < 0.0:
-					open = x
-				if open >= 0.0 and (there or i == n):
-					if x - open > HOLE_MOST:
-						bare.append("%s, %.1f m %s" % [(from + dir * open).snapped(Vector3.ONE * 0.1), x - open, what])
-					open = -1.0
+			var pts: Array = sw["row"]
+			for i in range(1, pts.size()):
+				var q0: Vector3 = pts[i - 1][0]
+				var q1: Vector3 = pts[i][0]
+				var a := (q0 - from).dot(dir)
+				var b := (q1 - from).dot(dir)
+				if maxf(a, b) < -0.05 or minf(a, b) > long + 0.05 or (q0 - from - dir * a).length() > 1.0 or (q1 - from - dir * b).length() > 1.0:
+					continue
+				var t0: float = q0.y + float(sw["top"]) - float(pts[i - 1][1])
+				var t1: float = q1.y + float(sw["top"]) - float(pts[i][1])
+				row.append([a, b, t0, t1] if a <= b else [b, a, t1, t0])
+		var n := ceili(long / STEP)
+		var open := {"not solid": -1.0, "not drawn": -1.0, "solid over the rail drawn there": -1.0}
+		for i in n + 1:
+			var x := minf(i * STEP, long)
+			var q := from + dir * x
+			var tip := NAN           # how high over the kerb the rail is drawn here
+			for r: Array in row:
+				if x >= r[0] - 0.05 and x <= r[1] + 0.05:
+					tip = lerpf(r[2], r[3], clampf((x - r[0]) / maxf(r[1] - r[0], 0.001), 0.0, 1.0)) - q.y
+					break
+			var bad := {"not drawn": is_nan(tip),
+				"not solid": (is_nan(tip) or tip > 0.1) and not _solid_at(q + Vector3.UP * (0.35 if is_nan(tip) else minf(0.35, tip * 0.5))),
+				"solid over the rail drawn there": not is_nan(tip) and _solid_at(q + Vector3.UP * (maxf(tip, 0.0) + OVER_MOST))}
+			for what: String in bad:
+				if bad[what] and open[what] < 0.0:
+					open[what] = x
+				if open[what] >= 0.0 and (not bad[what] or i == n):
+					# (a part that runs up to a joint may go on over it: each side of one is allowed half)
+					if x - open[what] > (HOLE_MOST * 0.5 if open[what] <= 0.0 and not l[3][0] or bad[what] and not l[3][1] else HOLE_MOST):
+						bare.append("%s, %.1f m %s" % [(from + dir * open[what]).snapped(Vector3.ONE * 0.1), x - open[what], what])
+					open[what] = -1.0
 		for e in 2:
 			if not l[3][e]:
 				continue
 			var out := -dir if e == 0 else dir
 			var far := 0.0
 			for i in range(1, 61):
-				if _solid_at((from if e == 0 else to) + out * i * STEP):
+				if _solid_at((from if e == 0 else to) + out * i * STEP + Vector3.UP * 0.35) or _solid_at((from if e == 0 else to) + out * i * STEP + Vector3.UP * 0.1):
 					far = i * STEP
 			if far > PAST_MOST:
 				bare.append("%s, solid %.1f m on past the deck's end" % [(from if e == 0 else to).snapped(Vector3.ONE * 0.1), far])

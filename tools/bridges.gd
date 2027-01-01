@@ -531,7 +531,7 @@ func _rail_in(look_name: String) -> float:
 	for p: Dictionary in city.ways.look_of(look_name).get("pieces", []):
 		if guarded and str(p.get("where", "edge")) == "pavement" and str(p.get("on", "both")) != "land":
 			for s: Dictionary in Mods.data("street").get(str(p["id"]), {}).get("solid", []):
-				most = maxf(most, float(s["size"][2]) * 0.5 - float(s["pos"][2]))      # (at most: its line is the barrier's own)
+				most = maxf(most, float(s.get("size", [0.4, 1.0, 0.4])[2]) * 0.5 - float(s.get("pos", [0, 0, 0])[2]))      # (at most: its line is the barrier's own)
 			continue
 		if guarded or str(p.get("on", "both")) == "land" or str(p.get("where", "edge")) != "edge" or not bool(p.get("joined", false)):
 			continue
