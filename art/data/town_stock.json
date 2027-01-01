@@ -1,0 +1,30 @@
+{
+  "model": "town_stock",
+  "file": "mods/base/models/town_stock.glb",
+  "skin": "mods/base/models/people_painted/town_stock.json",
+  "reads": "man",
+  "head": [
+    0.1541,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7688,
+    "corners": 4462
+  },
+  "far": {
+    "triangles": 1312,
+    "corners": 933
+  },
+  "parts": {
+    "triangles": 4208,
+    "bytes": 958160
+  },
+  "skin_bytes": 655523,
+  "notes": "One retail stocker, modelled and painted by art/town_stock.py: a smooth skin on the game's nineteen bones, one image."
+}

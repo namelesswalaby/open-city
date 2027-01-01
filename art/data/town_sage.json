@@ -1,0 +1,30 @@
+{
+  "model": "town_sage",
+  "file": "mods/base/models/town_sage.glb",
+  "skin": "mods/base/models/people_painted/town_sage.json",
+  "reads": "woman",
+  "head": [
+    0.1547,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7056,
+    "corners": 4159
+  },
+  "far": {
+    "triangles": 1258,
+    "corners": 909
+  },
+  "parts": {
+    "triangles": 4085,
+    "bytes": 849484
+  },
+  "skin_bytes": 616735,
+  "notes": "One woman in a sage tee, modelled and painted by art/town_sage.py: a smooth skin on the game's nineteen bones, one image."
+}

@@ -1,0 +1,30 @@
+{
+  "model": "town_signal",
+  "file": "mods/base/models/town_signal.glb",
+  "skin": "mods/base/models/people_painted/town_signal.json",
+  "reads": "man",
+  "head": [
+    0.1578,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7864,
+    "corners": 4583
+  },
+  "far": {
+    "triangles": 1326,
+    "corners": 966
+  },
+  "parts": {
+    "triangles": 4318,
+    "bytes": 928356
+  },
+  "skin_bytes": 672206,
+  "notes": "One road crew worker, modelled and painted by art/town_signal.py: a smooth skin on the game's nineteen bones, one image."
+}

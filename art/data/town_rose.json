@@ -1,0 +1,30 @@
+{
+  "model": "town_rose",
+  "file": "mods/base/models/town_rose.glb",
+  "skin": "mods/base/models/people_painted/town_rose.json",
+  "reads": "woman",
+  "head": [
+    0.1526,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7518,
+    "corners": 4387
+  },
+  "far": {
+    "triangles": 1296,
+    "corners": 946
+  },
+  "parts": {
+    "triangles": 4139,
+    "bytes": 1035680
+  },
+  "skin_bytes": 651294,
+  "notes": "One young woman in a grey tee, modelled and painted by art/town_rose.py: a smooth skin on the game's nineteen bones, one image."
+}

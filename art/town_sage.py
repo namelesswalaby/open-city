@@ -11,7 +11,7 @@ kit = oc_wardrobe.dress(
     NAME, WHO, READS, skin="#be8059",
     body=dict(span=1.005, wide=.95, deep=.985, hip=1.005, arm=1.065, leg=.97,
               bust=.88, seat=.97, slope=.165),
-    face=dict(wide=1.046, jaw=.052, cheeks=.98, flesh=.92, chin=1.17, nose=1.21,
+    face=dict(wide=1.046, jaw=.052, cheeks=.98, flesh=.92, chin=1.17, nose=1.06,
               mouth=.92, eyes="green", open=.0052, blush=.87, lines=.29, earring="#e5b478",
               brow_colour="#47281e"),
     hair=dict(style="long", colour="#512920", light="#a34e33", full=1.16),

@@ -16,7 +16,7 @@ kit = oc_wardrobe.dress(
               glasses=dict(colour="#403e3a", wide=.023, high=.017, wire=.0018)),
     hair=dict(style="man", colour="#635141", light="#927a61", full=1.045, grey=.78, grey_colour="#c6bcb0"),
     top=dict(kind="shirt", colour="#728798", dark="#455768", thread="#b6c6d2",
-             sleeve=.255, flare=1.12, foot=1.37, hem=.894, loose=.035),
+             sleeve=.255, flare=1.12, foot=1.425, hem=.894, loose=.035),
     low=dict(kind="plain", colour="#343e4b", cut=.005, hem_room=.01),
     shoes=dict(kind="steel", colour="#513c2b", toe="#745235", sole="#201b19", welt="#a98450"))
 kit.WHO, kit.READS = WHO, READS
