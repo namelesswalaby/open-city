@@ -11,6 +11,7 @@ extends Node3D
 ##   P4  after the game's own warm-up, putting each one down reads no model and works out no skin there and then
 ##   P7  their fingers close round a gun's grip, and the left hand lies under the front of a long gun; one who loses that arm keeps the gun
 ##   P8  who gets a gun while their body is still being worked out holds one that is seen
+##   P9  who gets up with something in the hand keeps it there on the way up, painted or not
 ##   --painted-people-break=hands (what they hold lies in an open hand, as it did) must FAIL P7
 ##   --painted-people-break=cold (no warm-up), =small (each at eight tenths), =none (the cast is ignored): each must FAIL
 ## --painted-hands with --painted-shots: the first of --painted-only with each weapon and an umbrella, whole and close to each hand.
@@ -87,6 +88,7 @@ func _ready() -> void:
 		await check(conf)
 		await grips()
 		await late()
+		await rises()
 	Bodies.finish()
 	if not cam.is_inside_tree():
 		cam.free()
@@ -375,6 +377,42 @@ func late() -> void:
 		f.queue_free()
 	for i in 4:
 		await get_tree().process_frame
+
+
+## P9: somebody who lay on their back gets up. What they hold keeps its place in the right hand all the way, and is where it was after.
+func rises() -> void:
+	var plain := ""
+	for k in range(1, count + 1):
+		if not "%02d" % k in cast:
+			plain = "%02d" % k
+			break
+	for number in [cast.keys()[0], plain]:
+		for weapon in ["smg", "shotgun", "pistol", "bat"]:
+			var f := put(pick_for(number), Vector3(0, 0, 60))
+			arm_with(f, weapon)
+			for i in 90:
+				await get_tree().process_frame
+			var rig = f.human
+			var held := func() -> Vector3: return (rig.global_transform * rig.frames[rig.find_bone("hand_r")]).affine_inverse() * f.held.global_position
+			var was: Vector3 = held.call()
+			var home: Transform3D = f.held.transform
+			rig.last_down = rig.global_transform * Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.15, 0))
+			rig.was_down = true
+			var worst := 0.0
+			var rose := 0
+			for i in 240:
+				await get_tree().process_frame
+				if not rig.rise_from.is_empty():
+					rose += 1
+					worst = maxf(worst, was.distance_to(held.call()))
+				elif rose > 0:
+					break
+			for i in 5:
+				await get_tree().process_frame
+			say(rose > 10 and worst < 0.03, "P9 design %s gets up with a %s: it is at most %.2f m out of its place in the hand, over %d frames" % [number, weapon, worst, rose])
+			say(was.distance_to(held.call()) < 0.02 and home.origin.distance_to(f.held.position) < 0.02, "P9 design %s stands again, and the %s is where it was" % [number, weapon])
+			f.hold(null)
+			f.queue_free()
 
 
 func hands(number: String) -> void:
