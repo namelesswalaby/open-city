@@ -94084,6 +94084,21 @@ Notes and one tool: the game's version is unchanged.
 
 **Not verified.** The public status page was not opened after the change; it follows main.
 
+## Windows 892 (2027-01-01 10:26): the privacy check runs on pull requests
+
+*Written by Claude, in a cloud session.*
+
+Tools only: the game's version is unchanged.
+
+**What changed.** The check of Windows 886 ran on comments and not on pull requests: GitHub has stopped the kind of run it used, in every public repository, since 2026-12-02. `.github/workflows/privacy.yml` uses the ordinary kind now.
+
+**Verified.**
+- Read: the runs on GitHub after Windows 886 landed. Both on a pull request ended before they started; those on comments ran to the end.
+- Looked at: this change's own pull request on GitHub, commit fa2336f20. The privacy check started, went through its made-up examples and found nothing private.
+- The tool is the same: PRIVACY: PASS (run 850439dc5a)
+
+**Falls short.** GitHub does not run it on a pull request that clashes with main. The daily look reads those.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
