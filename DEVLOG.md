@@ -92859,9 +92859,9 @@ No version: nothing in the game changes.
 
 **Not verified.** Windows, and a fall at a real hole, platform or dock in the city: the cases are built on a test floor. What a guest sees of somebody getting up: the host decides where they stand.
 
-**Falls short.** On a narrow lower floor between a raised strip and a wall somebody can still stay down, where none of the places they try fits. Somebody can rise right at the lip of an edge. On a car's bonnet they can stay down until the car moves.
+**Falls short.** On a narrow lower floor between a raised strip and a wall somebody can still stay down, where none of the places they try fits. Somebody can rise right at the lip of an edge. On a car's bonnet they can stay down until the car moves. A narrow trench (about 0.5 m wide, 0.4 to 1.3 m deep) still leaves them lying, as before. The way to a new place is looked along as one thin line, so after three tries with no room somebody can, rarely, be moved over a barrier lower than about 0.6 m, through a gap in a railing, or past a car.
 
-**Backlog.** Those three. Falls at a kerb, a slope, a car's roof and a real hole in the city. The fairer hit area for people sitting down (`save/1227/mark-falls2`).
+**Backlog.** Those five. A case with a low wall between the person and clear ground, and one with the trench. Falls at a kerb, a slope, a car's roof and a real hole in the city. The fairer hit area for people sitting down (`save/1227/mark-falls2`).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

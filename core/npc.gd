@@ -4014,8 +4014,8 @@ func _stand_y_at(p: Vector3) -> float:
 
 ## Host: where they stand up: over where they lie, or as near as there is room for them on their feet. A ray under
 ## their middle finds the ground, but not the next step of a stair, the wall or the car they lie against, and they
-## stood up inside it. A little higher (a stair's next step) is tried first, then to each side where there is ground
-## to stand on. INF: no room, they stay down and try again every half second, as long as it takes (they used to get up regardless after
+## stood up inside it. A little higher is tried first, only where there is ground within 8 cm under their feet (so never
+## up on the edge of a stair's next step: _ground_at), then to each side where there is ground to stand on. INF: no room, they stay down and try again every half second, as long as it takes (they used to get up regardless after
 ## NO_ROOM_MOST tries, 1.70 m tall inside a shelf 0.9 m up: Codex on Iteration 973). The count stays for the checks.
 const NO_ROOM_MOST := 12
 const FAR_TRIES := 3              # tries with no room (half a second apart) before they look further off than 0.75 m
@@ -4027,7 +4027,7 @@ func _standing_spot() -> Vector3:
 	if _break == "lift" or _break == "room":
 		return at
 	if under:
-		# (a little higher: the next step of a stair, if there is ground under their feet there)
+		# (a little higher, if there is ground under their feet there; the next step of a stair is found to the side, below)
 		for lift in [0.0, 0.1, 0.2, 0.3]:
 			var up: Vector3 = at + Vector3.UP * lift
 			if _room_at(up) and (lift == 0.0 or _ground_at(up)):
