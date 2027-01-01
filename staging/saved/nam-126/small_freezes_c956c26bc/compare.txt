@@ -1,0 +1,50 @@
+first pair, main 7105611ec against c956c26bc
+city (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  freezes (frames of 100 ms or more)                 3.0       0.0       4.0
+  the longest frame after the start, ms            129.1      76.5     243.6
+  time in frames of 50 ms or more, ms             3935.5    1195.0    6203.2
+  frames over 33.3 ms                              340.0     209.0     515.0
+  middle frame, ms                                  10.6      12.7      12.7   WORSE
+  99th of 100 frames, ms                            43.7      38.3      56.6
+  the card's frame, ms                               3.9       4.0       5.2
+  game memory, MB                                 1971.0    1981.0    2316.6
+  card memory, MB                                 3840.0    3844.0    4516.0
+  before: the longest frame, the start counted, 403.8 ms
+  before: 104 ms at 12 s, x -1099 z -450, open country
+  before: 129 ms at 15 s, x -1045 z -450, open country
+  before: 125 ms at 23 s, x -872 z -450, open country
+  before: 119 ms at 0 s (the start, not counted)
+  before: 404 ms at 0 s (the start, not counted)
+  after: the longest frame, the start counted, 161.4 ms
+  after: 161 ms at 0 s (the start, not counted)
+(one earlier run only: how far that build wanders from itself is not known)
+DRIVECOMPARE: FAIL: city, middle frame, ms: 12.7, was 10.6
+exit 1
+
+second pair, main 7105611ec against c956c26bc
+city (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  freezes (frames of 100 ms or more)                 5.0       0.0       6.0
+  the longest frame after the start, ms           3705.5      73.4    5608.2
+  time in frames of 50 ms or more, ms            11847.4    1733.7   18071.1
+  frames over 33.3 ms                              352.0     220.0     533.0
+  middle frame, ms                                  11.6      12.0      13.8
+  99th of 100 frames, ms                            44.9      38.6      58.1
+  the card's frame, ms                               4.0       3.8       5.3
+  game memory, MB                                 1976.0    1979.0    2322.4
+  card memory, MB                                 3846.0    4096.0    4522.9
+  before: the longest frame, the start counted, 3705.5 ms
+  before: 136 ms at 10 s, x -1141 z -450, open country
+  before: 148 ms at 20 s, x -944 z -450, open country
+  before: 3706 ms at 57 s, x -247 z -409, base:downtown
+  before: 1231 ms at 60 s, x -241 z -333, base:downtown
+  before: 2953 ms at 76 s, x -217 z -27, base:downtown
+  before: 133 ms at 0 s (the start, not counted)
+  before: 446 ms at 0 s (the start, not counted)
+  after: the longest frame, the start counted, 147.2 ms
+  after: 147 ms at 0 s (the start, not counted)
+(one earlier run only: how far that build wanders from itself is not known)
+DRIVECOMPARE: PASS
+exit 0
+
