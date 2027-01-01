@@ -4,7 +4,7 @@ Survey of main at 7105611ec. Nothing in the game was changed. The owner asked fo
 
 **16 open country corners are dead-square right angles at 45 mph with no other road joining.** The game draws them as a mitred point (read in `core/ways.gd`).
 
-A curve for 45 mph needs a radius of about 217 m at 4% banking (AASHTO Green Book 2011, Table 3-7, read through Florida DOT 2018 Table 122.5.5). The same formula at 8% banking gives about 180 m (worked out, not read from a table). Posted 30 mph: 76 m. Posted 20 mph: 26 m.
+A curve for 45 mph needs a radius of about 217 m at 4% banking (AASHTO Green Book 2011, Table 3-7, read through Florida DOT 2018 Table 122.5.5). Iowa's guide (Instructional Memorandum 3.210) gives 179 m, because it allows steeper banking (8%). **Use 179 m: it is the Midwest figure.** The table below keeps 217 m, the wider case; at 179 m a curve takes 179 m of each road and cuts 74 m inside the corner. Posted 30 mph: 76 m. Posted 20 mph: 26 m.
 
 | Id | x, z | Roads | Radius at 45 mph / road used each side / cut inside the corner, m | In the way |
 |---|---|---|---|---|

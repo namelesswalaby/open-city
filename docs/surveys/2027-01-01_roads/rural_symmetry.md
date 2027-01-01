@@ -32,9 +32,25 @@ Codex put the towns first and called the road grid believable. Claude moved the 
 - **Railways.** A line cuts fields into wedges, as the quarry line could.
 - **Farms split over the years.** Long lots, odd corners cut out for a house, two fields joined.
 
+## Against real places
+
+Separate research the same day measured ten real Midwest areas the size of this map, from federal road maps. Our rural roads, by three counts:
+
+| | Ours, this survey | Ours, that research | Real places |
+|---|---|---|---|
+| Road blocks about a mile long (1,450 to 1,750 m) | 62% | 65 to 73% | 2 to 38% |
+| Mile-road length dead on the compass | 98% | 96% | the flattest: 97% within 10 degrees |
+| Rural junctions that are Ts | 58% | 52 to 58% | 55 to 87% |
+
+Where the two differ: the block share, because this survey counts from junction to junction in the map data and the research reads a picture of the roads. Both are far above any real place. Its yardsticks for the mend:
+
+- No more than 4 blocks in 10 a full mile long. Take some mile roads out, add a few half-mile ones.
+- A small jog is 30 to 60 m sideways, and every road crossing that one line steps the same way. On a correction line the miss is 290 to 490 m, and roads meet it in separate Ts. Jogs scattered at random would look like mistakes.
+- Farm houses bunch: half the gaps are under 117 m, a quarter over 313 m. Houses sit 25 to 100 m back.
+
 ## Order for mending
 
-1. The grid with the hard corners, in one change: both are in `build()`.
+1. The grid with the hard corners, both in `build()`: remove some roads, then one survey line with jogs, then half-mile roads. Hold roads still near towns.
 2. Fields: use varied layouts in the whole county.
 3. Turn on the south-east, with those layouts.
 4. Give one of the twin towns its own plan.
