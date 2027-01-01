@@ -92699,6 +92699,29 @@ Both corners still get checked for changes to the ground.
 
 **Backlog.** The bus shelter at Oxgate Motors (NAM-46). Found in review, by reading only: the narrower line stops where the deck does, but the parapet runs on past it, as before; `_deck_there` can take the bank under a deck for the deck; a companion can be put past the edge when their leader stands right on a place of the route; the fall count misses somebody thrown more than 12 m from the middle.
 
+## Windows 831 (2026-12-31 22:31): a car stays where a guest leaves it
+
+*Written by Claude, in a cloud session. The fix was made on the Mac (NAM-46).*
+
+**Version.** 0.1.1087.
+
+**What a player now has.** On a slow connection, a guest who gets out of a car finds it where they left it. Before, it jumped back to where the drive began, over 100 m away, and then came forward again.
+
+**What changed.**
+- `core/net_body.gd`: while a guest drives, the place the host last gave for the car is kept up to date, so it is not an old one that is shown when the guest gets out.
+- `tools/lag.gd`: it asks that the car stays where it was left, in the second after. Stricter. `--lag-break=stale` is the made fault.
+- `tools/sweep.json` and `docs/testing_catalog.md`: the check is in the sweep as `lag_guest`, a host and a guest 200 ms apart.
+
+**Verified.**
+- A guest's drive 200 ms from the host: LAG host: the guest has gone (the guest judges): PASS (run bedc7cb352)
+- The same on the game before this change: LAG host: the guest has gone (the guest judges): FAIL (run 73848e2b11, core/net_body.gd as on main before this entry; the car moved 116.59 m)
+- The same with the old order put back: LAG host: the guest has gone (the guest judges): FAIL (run 7729d53fed, made fault --lag-break=stale)
+- The load check: LOAD fixed=311 roaming=75 (walkers 61, cars 14, other 0) players=1: PASS (run 6eb0869ac6)
+
+**Not verified.** On Windows, and with somebody really playing over a slow connection.
+
+**Backlog.** The bus shelter at Oxgate Motors (NAM-46) waits for its Windows pictures.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
