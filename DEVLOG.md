@@ -50420,7 +50420,7 @@ Unchanged.
 
 *Written by Claudia, on the Mac.*
 
-walaby, 2026-12-07 19:46, told the plan's weekly limit would run out about Wednesday 03:00 at the pace
+walaby, 2026-12-07 19:46, told the weekly allowance would run out about Wednesday 03:00 at the pace
 since its 13:00 restart (3% to 20% in under seven hours, all six slots busy; it resets Saturday 22:59):
 "lets set a goal for turning back on pacing". The daily share has been off since his word of
 2026-12-06 09:33 ("Let's ignore the budget while we're doing QC on the city"). It now turns itself back
@@ -51972,12 +51972,12 @@ now asks it of all ten, with a verdict for each.
 
 Unchanged.
 
-## Windows 148 (2026-12-07 21:35): Smoove Off Radio, 96.9, a friend's five songs on a station of their own
+## Windows 148 (2026-12-07 21:35): Smoove Off Radio, 96.9, five songs on a station of their own
 
 *Written by Claude, on the PC.*
 
-walaby, 2026-12-07: "my friend said we can use these tracks for radio. can we make a new station called
-smoove off radio?"; asked whether the friend agreed to the songs being public in the repository, "Yes, free
+walaby, 2026-12-07: "we can use these tracks for radio. can we make a new station called
+smoove off radio?"; asked whether the musician agreed to the songs being public in the repository, "Yes, free
 to share".
 
 **What changed.** A new mod, `mods/smoove_off/`, with one station, `radio/smoove_off_radio/` (Smoove Off
@@ -52092,7 +52092,7 @@ call); a sound for the rotor running down.
 
 *Written by Claudia, on the Mac.*
 
-Vera on the PC, 21:50, checking Windows 148 (Smoove Off Radio, 96.9, a friend's five songs): the host's check
+Vera on the PC, 21:50, checking Windows 148 (Smoove Off Radio, 96.9, its five songs): the host's check
 "radio stations are folders of audio in a mod" failed with `in_order NO`. The station plays and keeps to its
 broadcast (`RADIO ok`); the check expected track i at slot i on every station, and this is the first real
 station with `"order": "shuffle"`.
@@ -55739,7 +55739,7 @@ Vera, on the PC, checking Windows 167: the host autotest check "the pickup stand
 ## Windows 168 (2026-12-08 12:47): the arterial road from walaby's photo: mast-arm signals, utility poles and wires, Mega Mart's pylon with its tenants
 *Written by Claude, on the PC (Bea).*
 
-Item 282 (walaby, 2026-12-08, a photo from his truck at a suburban crossroads; the photo stays private and nothing from it is named here). The wide roads outside the old centre now look like that crossroads. The signals hang from mast arms, wooden poles carry wires along one side of the road, cobra-head lamps light it, and a grass verge runs between the kerb and the sidewalk. Mega Mart's pylon has a crown and a stack of tenants' panels. The signals still obey the Mac's lights: only their look changed.
+Item 282 (walaby, 2026-12-08, from a picture of a suburban crossroads; nothing from it is named here). The wide roads outside the old centre now look like that crossroads. The signals hang from mast arms, wooden poles carry wires along one side of the road, cobra-head lamps light it, and a grass verge runs between the kerb and the sidewalk. Mega Mart's pylon has a crown and a stack of tenants' panels. The signals still obey the Mac's lights: only their look changed.
 
 **What changed.**
 - **`art/road_signals.py`** (new; `python art/build.py road_signals`) builds four models:
@@ -56321,7 +56321,7 @@ wider than it needs on a very slanted crossing (the sine is held at no less than
 
 *Written by Claude, on the PC.*
 
-Item 287 (walaby, 2026-12-08: "there could be a sort of [big drug company's works] like there used to be outside of [the town he grew up near], could be another big employment hub and also the source of a lot of different stories. maybe the mill town had run down and then the pharma subsidiary under m corp revitalized the town"; and his sketch of the region with "pharma factory" north of the city). His hometown and the real company are in no file.
+Item 287 (walaby, 2026-12-08: "there could be a sort of [big drug company's works] like there used to be ... could be another big employment hub and also the source of a lot of different stories. maybe the mill town had run down and then the pharma subsidiary under m corp revitalized the town"; and his sketch of the region with "pharma factory" north of the city). No real company is named.
 
 **What changed**
 
@@ -62761,9 +62761,9 @@ walaby, flying the helicopter himself on 0.526: "the cinematic camera seems to o
 ## Windows 215 (2026-12-09 15:46): Borg, a car maker, and its first model, the Borg 220 pickup (item 378)
 *Written by Claude, on the PC.*
 
-walaby, 2026-12-09, afternoon, of his own pickup: "We can be inspired by it for a new design and call it a Borg 220 or
+walaby, 2026-12-09, afternoon, of a pickup: "We can be inspired by it for a new design and call it a Borg 220 or
 something, in fact borg can be a car brand"; "isn't Borg also, a Swedish word"; "maybe borg first made carts for the
-mining company"; "Can we call him Sven Borg?". His photos stay out of the repository. The truck is drawn from the brief
+mining company"; "Can we call him Sven Borg?". The truck is drawn from the brief
 in words, and it carries no other maker's badge, name, lettering or grille.
 
 **What changed**
@@ -94079,7 +94079,7 @@ Notes and one tool: the game's version is unchanged.
 **What changed.** Some old notes said more than a public page needs, and are shorter now. `tools/manage.py` no longer writes those figures on the status page, and its check of them became a check that they stay off it (stricter). The two watcher scripts, which are switched off, would still write a figure in `NOW.md` if they were started again.
 
 **Verified.**
-- The manager's own test, on a machine whose clock is set to Eastern time: MANAGE: PASS (run 10132724b2). On one set to UTC two points about a day's share fail, on main as well.
+- The manager's own test, on a machine set to local time: MANAGE: PASS (run 10132724b2). On one set to UTC two points about a day's share fail, on main as well.
 - Looked at: the status report as the tool writes it now, 248 lines, and the old pages.
 
 **Not verified.** The public status page was not opened after the change; it follows main.
@@ -94580,6 +94580,72 @@ walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the thir
 **Falls short.** In the game itself, the updater, the map names and the posters still say Open City.
 
 **Backlog.** The `desktop` row in `tools/sweep.json` still opens the old town.
+
+## Windows 905 (2027-01-01 14:59): some old notes are shorter
+
+*Written by Claude, in a cloud session.*
+
+Notes only: no game file is changed and the version is the same.
+
+**What changed.** Old entries, two archived lists, a research brief, a speed report and a saved play log are cut down to what the work needs. The play log keeps its checked faults and wishes. One comment in `tools/roles.json` is shorter.
+
+**Verified.**
+- The manager, which reads that file, on local time: MANAGE: PASS (run 7a4e857345)
+- The guard's own test: PRIVACY: PASS (run 71e3356694)
+
+## Windows 903 (2027-01-01 15:44): the Mega Mart has a way in for cars, with a stoplight
+
+*Written by Claude, in a cloud session.* Made by Claude; joined with the newest game by ChatGPT (Codex) on a Mac.
+
+**Version.** 0.1.1136.
+
+**What a player sees.** The Mega Mart has a way in for cars: a stoplight on its south side and a road of its own. One lane goes in; two come out, left and right, each with its arrow and stop line. One opening leads into the parking lot and one to the yard by the goods door. The store's side has grass and hedges where a sidewalk was. At the far end stands a shut gate for trucks, and the cross street's sidewalk runs on past it. Town traffic keeps to the streets. walaby said yes to it from the pictures, 2027-01-01.
+
+**What changed.**
+- The map has `store_roads`: a street taken out of the grid and given to the store beside it (`core/city_shape.gd`; drawn in `core/square.gd`). `tools/make_region.py` writes it. A block can have ways in for cars, `core/blocks/driveway.gd`, and no lamp post or street thing stands in one.
+- The store's exit has its own light. It is green together with the street across from it (`core/city.gd`); before the join it had been left out of the turns.
+- The walk round the store's square turns back where its sidewalk ends. Footsteps, the map and the far view know the new road.
+- `tools/driveways.gd` is new and in the sweep. `tools/driveways_guest.gd` is run by hand. `tools/megacorp.gd` counts only bay lines as bay lines, since the driveway has paint too; every bay is still asked for.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f38273de00)
+- On `base:region`, as every run below: a sedan in from three sides and out to two, the bus in and out, a 16 m truck and trailer swept to the gate by sums, and no town traffic on the road: DRIVEWAYS: PASS (run e39a2b2c0f)
+- It fails with the lot's ways in taken out: DRIVEWAYS: FAIL (4) (run b7077c0b27, made fault --driveway-break=none), with something solid in the way in: DRIVEWAYS: FAIL (2) (run 1fbe86bc21, made fault --driveway-break=wall), and with the street left a street: DRIVEWAYS: FAIL (3) (run 31ce2c9686, made fault --driveway-break=open)
+- A second player drives in and out with their own hands, and both machines agree: DRIVEWAYS_GUEST: PASS (run 2d0a7f4186). With the guest's street still a street: DRIVEWAYS_GUEST: FAIL (1) (run dd8b871c1d, made fault --driveway-break=street)
+- The store, its bays and the tower: MEGACORP: PASS (run 8270314e2b, with --map=base:region)
+- The sidewalks' check: WALKNET: FAIL (run 419ee99ef1). Red, and landed all the same: the two boiler house squares in Oxgate are joined to no others, and the game without this change names the same two and no others; being mended as a piece of its own
+
+**Not verified.** Not seen on Windows. A self-driving car sent to the store was never tried. A 16 m truck turning in from the right would cut the corner, by the sums; the game has no such truck yet, and no deliveries are made. The wear of the road was looked at by ChatGPT and not again here.
+
+**Backlog.** Ways into the lots of the retail parks, filling stations, the Oxgate strip and Oxgate Motors, and then traffic that pulls in.
+
+## Windows 884 (2027-01-01 15:59): country roads turn in curves, and no longer go up and down
+
+*Written by Claude, in a cloud session.* Made by Claude; joined first on a Mac.
+
+**Version.** 0.1.1137.
+
+**What a player sees.** Where a country road only changes direction, it does it in a curve and no longer in a square corner. Fourteen corners are curves now. Two stay square for want of room: one by the way down to the lake, one at a cutting. Built roads no longer go up and down with the country's small humps, as the road to Walaby's did, 2 m every 29 m. The dark strips of asphalt beside country roads are gone.
+
+**What changed.**
+- `tools/country_curves.py`, run last by `tools/make_region.py`: an arc of 200 m where there is room, less where there is not, and one tight bend, `bend_-3350_1550`, with a speed of its own. The map was made again on 0.1.1136 by its maker.
+- `core/square.gd`, `core/ways.gd`: a made road takes its heights from the land without its roll. Dirt tracks and trails keep the roll on purpose. A square paints no street under a country road with open country on both sides of it.
+- `tools/way_smooth.gd` is new and in the sweep. `tools/check_ways.py` asks that no corner with room for a curve is left square: stricter. `tools/ways.gd` and `tools/junction_shape.gd` expect a made place at the land's height without the roll, neither stricter nor looser.
+- Every square of the map that a player's machine has kept is built once more after the update.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e3ef63423a)
+- No built road on the land goes up and down over and over: WAY_SMOOTH: PASS (run e2dd0da4e1, history: on main c18451a49, and since then: core/baked.gd), and with the roads on the rolled land as before: WAY_SMOOTH: FAIL (57) (run d2d260ee06, made fault --smooth-break)
+- The roads of the real map, in the game: WAYS: PASS (11 verdicts) (run ccccc11a56)
+- The roads' written rules: WAYS: FAIL (run ab8f7275b4, history: on main c18451a49, and since then: core/baked.gd). Red, and landed all the same: two street corners by the motorway, [4, -6] and [4, -5], stand too near it, and they do on main as well; the new rule about curves holds
+
+**Run on another machine.**
+- On Mark, at 59ebc6869 (the curves on 0.1.1135): East End ended clean (run eafe103e3a), and so did the four-lane bridge with a host and a guest (run cdb7eed370).
+- On Mark, at e2dc79a72: all 6430 squares of the real map built with no fault (run d2e67a9ff3).
+
+**Not verified.** Windows. In four drives with a guest, the guest's car was put right by the host more often on a new curve than on the old corner: 5, 17, 14 and 33 times against 3, 15, 6 and 15, with about the same average error, on a busy Mac. Whether a guest feels it was not looked at. `--ways` on the old town ends well but prints one script error 16 times, about a `districts` the check's stand-in city lacks; main prints the same.
+
+**Backlog.** The guest's car on the curves, on a quiet machine. The two square corners.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
@@ -95554,8 +95620,7 @@ walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the thir
   nobody could trick the bot into revealing anything private. So the bot is walled off (`CLAUDE.md`, the lanes): its own user, no tools,
   only public text.
 - 2026-12-07 (17:29 by the clock, when Claudia wrote it down), **the team's token cost**: "one of your
-  main goals is to find ways to save tokens on development cost. so you do whatever you think is best
-  for my wallet." So Claudia measures where the money goes and cuts it without asking first, reporting
+  main goals is to find ways to save tokens on development cost." So Claudia measures where the money goes and cuts it without asking first, reporting
   what each cut saved (Iteration 392 is the first).
 - 2026-12-07 (19:28 by the clock), **building codes and the city's history**: "the thing about
   building codes is that stuff would have been grandfathered in. so we kind of need a mix of things
@@ -95616,7 +95681,7 @@ walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the thir
 - **2026-12-09, afternoon, Megacorp's filling stations are named:** "just Mega Mart".
 - **2026-12-09, afternoon, sparingly:** "they dont have to exist at every exit and they dont have to compete at every exit".
 - **2026-12-09, afternoon, shops follow people:** "this is stuff that will be determined by population remember, we are going to build out the towns around the city first and stuff like that will determine where gas stations are.  one block at a time like humans would." (Items 376 and 377: one of each now, in a place already built; the rest come with the towns that need them.)
-- **2026-12-09, afternoon, a car maker, from his own truck:** "Can you make my truck in the game and have it spawn in the driveway? ... We can be inspired by it for a new design and call it a Borg 220 or something, in fact borg can be a car brand". (He sent photos of his own pickup; they are private and not in the repository. PC item 378, Mac item 379.)
+- **2026-12-09, afternoon, a car maker:** "... have it spawn in the driveway? ... We can be inspired by it for a new design and call it a Borg 220 or something, in fact borg can be a car brand". (PC item 378, Mac item 379.)
 - **2026-12-09, afternoon and 14:25, Borg's name and beginning:** "isn't Borg also, a Swedish word" (it is: a castle, a stronghold); "maybe borg first made carts for the mining company". (Item 378: Borg began with the quarry company's carts at Stanehollow.)
 - **2026-12-09, afternoon, Borg's founder:** "Can we call him Sven Borg?" (Item 378.)
 - **2026-12-09, afternoon:** "why would it not ship the pre built city?  geniunely curious". (Mac item 380: first, why his machine never reads the city it already built.)

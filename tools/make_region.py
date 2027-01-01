@@ -122,6 +122,7 @@ import make_sw_site1  # noqa: E402  (the outer south-west's converted-housing qu
 import make_sw_site2  # noqa: E402  (the unfinished theme park, a yard to drive in: docs/towns/sw_spec.md)
 import make_sw_launches  # noqa: E402  (the two South Wend boat launches: docs/towns/sw_spec.md)
 import make_sw_rural  # noqa: E402  (Old Wyrlstone's open ground and the two south-west crossroads: docs/towns/sw_spec.md)
+import country_curves  # noqa: E402  (the country roads' square corners turned into curves, last of all)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -847,6 +848,10 @@ EAST = {                    # the east side, over the east bridge (DEVLOG, Windo
         {"run": [[11, -9], [11, 0]], "speed": 11},                               # a cross road
     ],
 }
+
+# Streets given over to the store beside them (core/city_shape.gd, _take_store_roads): driven in from "from", a stoplight's corner,
+# and shut at "to" but for the store's trucks. Mega Mart's is the street on its south side.
+STORE_ROADS = [{"from": [8, -2], "to": [9, -2], "lot": [8, -3]}]
 SOUTH = {                   # the south side, over the south bridge (DEVLOG, Windows 21)
     # Squares [-6..2, 5..9]. Its north edge (z = 450) is 250 m from the cutting's motorway and 90 m
     # from the half diamond; its east edge (x = 250) 140 m from the north-south motorway; its west
@@ -3585,13 +3590,14 @@ def build():
                                      "leaves": ["#1e3c32", "#294835", "#31563e", "#395d44"]}]}],
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
         "street_mix": {"fill": 0.5},
-        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5, "also": make_oxgate_main.signals() + make_oxgate_east.signals(),
+        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5, "also": make_oxgate_main.signals() + make_oxgate_east.signals() + [r["from"] for r in STORE_ROADS],
                            # item 282: the wide roads and the motorway's feeders wear mast arms over their lanes
                            "masts": [{"kinds": ["avenue"], "min_width": 12, "model": "base:models/traffic_light_mast.glb"},
                                      {"kinds": ["avenue", "ramp"], "model": "base:models/traffic_light_mast_short.glb"}]},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads() + make_oxgate_campus.roads() + make_oxgate_works_west.roads() + make_oxgate_cereal.roads() + make_oxgate_freight_row.roads() + make_oxgate_south.roads() + make_oxgate_quad.roads() + make_oxgate_streets.roads() + make_oxgate_north.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"] + make_sw_site1.main_roads(),
+        "store_roads": STORE_ROADS,
         "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks(river_road["run"], land) if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + (make_oxgate_bigriver.earthworks(H, out_rivers) if bigriver else []) + (make_oxgate_river.north_shore() + make_oxgate_park.earthworks() if river else []) + make_oxgate_college.earthworks() + make_oxgate_highway.earthworks() + make_oxgate_south.earthworks(),
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
@@ -4008,6 +4014,7 @@ def write():
     if RING_1968:
         check_walabys_site(m["cells"])
         make_west_ox.apply(m)       # (last, on the finished map: it takes three of the map's own bridges out of the west)
+    notes["curves"] = country_curves.apply(m)       # (after everything that is laid by a country road's name or its corners)
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
     lines = ["{"]
     for key, v in m.items():
@@ -4036,6 +4043,7 @@ def write():
     if notes["lost"]:
         print("left out, nothing leads to them: " + ", ".join(notes["lost"]))
     print("levee corners raised: %d" % notes["levees"])
+    print("the country roads' square corners:\n  " + "\n  ".join(notes["curves"]))
     dl = notes["ditch_line"]
     print("the Ditch Line: %d m, %d places, under from %d to %d m along it, least cover %.2f m, floor at least %.2f m over the water" % (
         dl["length"], dl["places"], dl["under"][0], dl["under"][1], dl["least_cover"], dl["least_over_water"]))
