@@ -92689,10 +92689,12 @@ Both corners still get checked for changes to the ground.
 - The bridge walked both ways, with a guest: BRIDGEWALK: PASS (run ec9d046241, with --fixed-fps 60)
 - The same walk on the game before this change: BRIDGEWALK guest: FAIL (run fdc2d6aafd, with --fixed-fps 60, core/city.gd and ambient.gd as on main before this entry)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f42f0c2559)
+- On the Windows PC, the walk with a guest, this change in: BRIDGEWALK: PASS and BRIDGEWALK guest: PASS, 0 of 293 people fell for the host and 0 of 87 for the guest (run 2154d5dd31, kept on that machine)
+- Windows pictures (D3D12) by day and at 23:00, before and after, near the east end: people on both footways, on the deck, none in a post, the parapet, the road or the water. Branch `nam-9/west-bridge-pictures`, `staging/saved/nam-9/west_bridge/`
 
-**Not verified.** On Windows: the same walk with a guest, and pictures by day and at 23:00.
+**Not verified.** On Windows: the walk on the game before this change. The pictures before it show nobody falling either: a fall is rare and quick, so the walk is the proof.
 
-**Falls short.** A walker on a deck that unloads, with a short View distance and a fast player, can still drop.
+**Falls short.** A walker on a deck that unloads, with a short View distance and a fast player, can still drop. The footway is narrow, so some people walk with a foot on the grass beside it. At the far end of their line a walker overlaps a right-hand lamp post by about 1 cm (the posts stand 0.5 m in, the line allows for 0.4 m). Nobody is put on this bridge while the player is in the middle of it, as before.
 
 **Backlog.** The bus shelter at Oxgate Motors (NAM-46).
 
