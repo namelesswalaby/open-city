@@ -3,11 +3,12 @@ footprint) drawn the painted way on `oc_trade` and `oc_shape`.
 
 Warm weathered Midwestern industrial brick with seven semicircular-arched steel-sash boiler windows along both long
 faces (glowing warm from the furnace aisle at night), dressed limestone sills, arch rings and keystones, clerestory
-monitor glazing, blank cream fascia boards, East coal pit, elevated steel coal bunker, inclined corrugated conveyor and
+monitor glazing, the name on cream fascia boards, East coal pit, elevated steel coal bunker, inclined corrugated conveyor and
 flue breeching duct, and West aluminum-jacketed insulated steam main on its steel trestle gantry.
 
 Run with:  python3 art/build.py oxgate_beepis_boiler_house_painted
 """
+import json
 import math
 import os
 import sys
@@ -96,7 +97,31 @@ def arched_boiler_window(r, cx, y0=2.40, y_spring=9.90, half=2.30, warm_fire=0.5
         r.fill(STEEL_DARK, r.line(cx, y_spring, cx + math.cos(ang) * half, y_spring + math.sin(ang) * half, 0.06) * opening)
 
     # Register lit window rectangle for night mask
-    op.glows(r, cx - half + 0.12, y0 + 0.10, cx + half - 0.12, y_spring + half * 0.65)
+    # (to the top of the arch: arch_lights() rounds it in the list the game reads)
+    op.glows(r, cx - half + 0.12, y0 + 0.10, cx + half - 0.12, y_spring + half - 0.12)
+
+
+def arch_lights(name):
+    """Rounds the arched windows' tops in art/data/<name>_lit.json: strips as wide as the glass is there, under the window's one
+    number, so they light together. One box for each left the top dark, or lit the brick at its corners."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", name + "_lit.json")
+    text = open(path, encoding="utf-8").read()
+    data = json.loads(text)
+    lit = data["models"][name]["lit"]
+    out = []
+    for n, (x0, y0, x1, y1) in enumerate(lit["windows"]):
+        if (y1 - y0) < 1.9 * (x1 - x0):                                          # (a plain window, or the long clerestory)
+            out.append([x0, y0, x1, y1, n + 1])
+            continue
+        rad, mid = (x1 - x0) / 2, (x0 + x1) / 2
+        out.append([x0, round(y0 + rad), x1, y1, n + 1])
+        cuts = [0.0, 0.25, 0.45, 0.62, 0.76, 0.87, 0.95]                         # up the arch, as shares of its height
+        for a, b in zip(cuts, cuts[1:]):
+            wide = rad * math.sqrt(1 - b * b)
+            out.append([round(mid - wide), round(y0 + rad * (1 - b)), round(mid + wide), round(y0 + rad * (1 - a)), n + 1])
+    rows = ",\n".join("          " + json.dumps(q) for q in out)
+    text = text[:text.index('"windows": [')] + '"windows": [\n' + rows + "\n        ]\n      }\n    }\n  }\n}\n"
+    open(path, "w", encoding="utf-8", newline="\n").write(text)
 
 
 def paint_long_wall(r, is_south):
@@ -191,7 +216,7 @@ def paint(s, st):
     r.fill("#c59c34", r.box(0.08, 0.0, 3.72, 0.12), 0.75)
     r.shade(1 - op.ramp(r.Y, 0.0, 0.65), op.SOOT, 0.45)
 
-    # Blank cream industrial sign panel (18.0 x 1.40 m): recessed molding, corner bolts, faint rust runs, zero words
+    # Cream industrial sign panel (18.0 x 1.40 m): recessed molding, corner bolts, faint rust runs, and whose it is
     p["sign"] = r = ot.block(s, "blank sign panel", 18.0, 1.40, px=24)
     r.fill(PANEL)
     r.mottle(1.8, 0.4, 0.07)
@@ -202,6 +227,7 @@ def paint(s, st):
         for by in (0.24, 1.16):
             r.fill(STEEL, r.oval(bx, by, 0.05, 0.05))
             r.drip(bx, by - 0.05, 0.22, 0.05, op.RUST, 0.35)
+    r.letters("BEEPIS CEREAL WORKS", 9.0, 0.36, 0.68, "#7a2f26", thick=0.22, thin=0.14, gap=0.26, serif=False)
 
     # Steel coal bunker & flue breeching plates: riveted dark boiler-plate steel with rust & coal dust
     p["bunker"] = r = ot.block(s, "coal bunker steel", 8.0, 7.20, px=20)
@@ -377,5 +403,7 @@ ot.build(
     "Painted Oxgate Beepis Cereal Works boiler house: 16.2 m brick boiler hall (19.5 m clerestory monitor) with seven "
     "semicircular-arched steel-sash windows per long side, West Mill Street service door and insulated steam main on "
     "its trestle gantry, East coal pit, elevated steel coal bunker, inclined conveyor and flue breeching duct, and "
-    "blank sign panels.",
+    "the works' name on a long sign each side.",
 )
+for _far in ("", "_far"):
+    arch_lights("oxgate_beepis_boiler_house_painted" + _far)

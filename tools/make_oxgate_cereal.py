@@ -183,8 +183,8 @@ PIECES[24] = {
     "drives": LONG(7145) + [[(-7976.5, 7143), (-7976.5, 7111.5)], [(-7976.5, 7111.4), (-8014, 7111.4)], [(-7452, 7088), (-7500, 7088)]]}
 # The yard road, Water Street to Market Road, and the pavement along the mills' north doors: piece 19 lays them, and piece 22 has them when it takes the squares over.
 YARD = [("YardRoad", -8045.5, 7236.9, -7462, 7243.1, M.ASPHALT), ("YardCorner", -7850, 7243.1, -7846, 7247.1, M.ASPHALT), ("EastLaneTop", -7860.5, 7243.1, -7850, 7250, M.ASPHALT),
-        ("MillWalk", -7830, 7243.9, -7550, 7249.6, CONCRETE), ("MillWalkEast", -7550, 7244.6, -7470, 7247.6, M.WALK)]
-YARD_PATHS = [[(-7472, 7246.1), (-7551, 7246.1)], [(-7551, 7246.1), (-7650, 7246.1)], [(-7650, 7246.1), (-7750, 7246.1)], [(-7750, 7246.1), (-7826, 7246.1)]]
+        ("MillWalk", -7830, 7243.9, -7550, 7249.6, CONCRETE), ("MillWalkEast", -7550, 7244.6, -7464, 7247.6, M.WALK)]
+YARD_PATHS = [[(-7470, 7246.1), (-7551, 7246.1)], [(-7551, 7246.1), (-7650, 7246.1)], [(-7650, 7246.1), (-7750, 7246.1)], [(-7750, 7246.1), (-7826, 7246.1)]]
 YARD_FOOT = {(-78, 72): [(-28, 46.5), (49, 46.5)], (-77, 72): [(-49, 46.5), (49, 46.5)], (-76, 72): [(-49, 46.5), (49, 46.5)], (-75, 72): [(-49, 46.1), (-24, 46.1)]}
 PIECES[22]["paint"] = YARD + PIECES[22]["paint"][1:]
 PIECES[22]["foot"].update({k: v for k, v in YARD_FOOT.items() if k not in PIECES[22]["foot"]})
@@ -448,13 +448,6 @@ def write(nm):
     grow += [dict(M.TREES, kind="tree", count=k, height=[2.2, 5.5], area=[a, b, c, d], gap=2.6, seed=3900 + 10 * no + m, clear=[], anywhere=True) for m, (a, b, c, d, k) in enumerate(q["brush"])]
     glbs = sorted({MODEL[b[1]][0] for b in q["buildings"]} | {p[0] for p in q["props"]})
     more = {"roads": False, "pavement_ring": False, "paint_reach": 50, "scatter": grow}
-    if n == 20 and (at[0] == -74 or at[1] == 71):
-        # Keep the pavement ring. Posts and street furniture inside the
-        # lots would block the aisles, so use the frontage positions above.
-        more = {"roads": False, "scatter": grow, "street_mix": False,
-                "lamps_out": ["n", "ne", "e", "se", "s", "sw", "w", "nw"]}
-        if at in ((-74, 73), (-73, 71)):
-            more["verge_color"] = "#3d3d40"
     o = ['[gd_scene format=3]', ''] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (s, s) for s in ("block", "paint", "spawn", "lamp")]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in glbs]
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % P["title"], 'ground_color = %s' % P["ground"],

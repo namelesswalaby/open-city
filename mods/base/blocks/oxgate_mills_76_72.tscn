@@ -13,7 +13,7 @@ more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."
 metadata/holds = 0
 metadata/drives = [[[-57, 40], [40, 40]]]
-metadata/paths = [[[128, 46.1], [49, 46.1]], [[49, 46.1], [-50, 46.1]]]
+metadata/paths = [[[130, 46.1], [49, 46.1]], [[49, 46.1], [-50, 46.1]]]
 
 [node name="Paint" type="Node3D" parent="."]
 

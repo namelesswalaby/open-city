@@ -9,6 +9,7 @@ extends "res://tools/oxgate_downtown.gd"
 ##   W7 the game's longest truck (base:army_truck), somebody at its wheel, is driven by the pedals along each of ROUTES in
 ##      tools/make_oxgate_cereal.py: its wheels on the paving, meeting nothing solid, unhurt;
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version.
+##   W9 no ring of sidewalk runs through the boiler house's lots, with bays painted over it and cars parked on it (--break=ring: it must fail).
 ##   W8 Mill Street and Oat Street have working posts at 23:00 beside each boiler square they serve.
 ##      --break=lamps reads the street lights as out.
 ##     godot --headless --path . tools/oxgate_cereal.tscn -- --solo --map=base:region      (--piece=glass, packing, cereal, mill, mills or boilers for one of them; --piece=trucks: only W7)
@@ -236,6 +237,8 @@ func run() -> void:
 		if nm.begins_with("oxgate_boilers_"):
 			main.apply_light(23.0)
 			_street_lights(root, k)
+			var ring: bool = city.cells[k]["block"].get("pavement_ring", true) or broke == "ring"
+			_say(not ring, "W9 %s: the game's own ring of sidewalk, 39 to 43 m from the middle, %s" % [nm, "runs through its lots" if ring else "is off"])
 		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
 		var drives: Array = scene.get_meta("drives", [])
 		var holds: int = scene.get_meta("holds", 0)
