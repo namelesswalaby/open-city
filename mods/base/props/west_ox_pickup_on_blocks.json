@@ -1,0 +1,7 @@
+{
+  "name": "Pickup on Blocks",
+  "shape": "box",
+  "size": [5.0, 1.7, 2.0],
+  "mass": 1050,
+  "model": "models/west_ox_pickup_on_blocks.glb"
+}
