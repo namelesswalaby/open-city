@@ -80,7 +80,8 @@ def f_head(p):
     h = p - J
     q = sides(h)
     d = trunk(h, HEAD)
-    d = smin(d, egg(q, (.044, .088, .052), (.025, .024, .022)), .035)                        # cheekbones, set low and wide
+    d = kit.flesh(d, q, 1.02, 1.03)
+    d = smin(d, egg(q, (.041, .088, .052), (.024, .024, .021)), .040)                        # cheekbones, set low and wide
     d = smin(d, egg(h, (0, .0120, .0720), (.022, .015, .015)), .016)                          # a square chin
     d = smin(d, egg(q, (.022, .1390, .0735), (.031, .0100, .0145)), .022)                     # a heavy brow
     d = smax(d, -egg(q, (.0335, .1190, .1020), (.0230, .0125, .0170)), .014)

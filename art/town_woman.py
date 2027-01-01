@@ -98,11 +98,18 @@ HEAD = ob.Table([
     (.203, .0610, .0610, -.088, 2.1), (.222, .0430, .0350, -.064, 2.0), (.234, .0160, .0060, -.034, 2.0)])
 
 
+def flesh(d, q, fill=1.0, wide=1.0):
+    """The soft of the cheek, from the cheekbone down to the jaw beside the mouth, so no face falls in under the bone.
+    fill: .8 lean, 1.0 as most people are, 1.15 round. Nobody goes under .8 unless they are meant to look ill."""
+    return smin(d, egg(q, (.0355 * wide, .0610, .0420), (.0250 * fill, .0360, .0275 * fill)), .030)
+
+
 def f_head(p):
     h = p - J
     q = sides(h)
     d = trunk(h, HEAD)
-    d = smin(d, egg(q, (.040, .092, .054), (.026, .026, .022)), .035)                        # cheeks
+    d = smin(d, egg(q, (.038, .092, .054), (.024, .026, .021)), .040)                        # cheekbones
+    d = flesh(d, q, .92, .96)
     d = smin(d, egg(h, (0, .0155, .070), (.017, .013, .014)), .016)                           # chin
     d = smin(d, egg(q, (.026, .1385, .074), (.030, .009, .014)), .018)                        # brow
     d = smax(d, -egg(q, (.0335, .1190, .1015), (.0230, .0125, .0170)), .014)                  # sockets
@@ -916,16 +923,16 @@ def paint_face(c, P, N, iu, iv):
     fr = np.clip(fwd / .02, 0, 1)                                                            # only on the front of the head
     c.times(1 + .025 * ob.noise(P, .006, 11))
     c.lay(band(hy, -.2, -.012, .03), SKIN_DARK, .10)                                         # the neck, a little deeper
-    c.lay(fr * oval(ax, hy, .046, .087, .030, .024, 1.6), BLUSH, .30 * FACE["blush"])                        # cheeks
+    c.lay(fr * oval(ax, hy, .046, .087, .030, .024, 1.6), BLUSH, .34 * FACE["blush"])                        # cheeks
     c.lay(fr * oval(x, hy, 0, .090, .012, .010, 1.5), BLUSH, .16 * FACE["blush"])                            # the nose's end
-    c.lay(fr * oval(ax, hy, .0335, .121, .026, .017, 1.3), SKIN_DARK, .30)                   # the sockets
-    c.lay(fr * oval(ax, hy, .0335, .108, .020, .008, 1.5), FACE["under"], .22)                   # under the eyes
+    c.lay(fr * oval(ax, hy, .0335, .121, .026, .017, 1.3), SKIN_DARK, .17)                   # the sockets
+    c.lay(fr * oval(ax, hy, .0335, .108, .020, .008, 1.5), FACE["under"], .09)                   # under the eyes
     c.lay(fr * oval(x, hy, 0, .168, .050, .028, 1.6), FACE["light"], .30)                        # the forehead catches light
     c.lay(fr * band(ax, -1, .0045, .004) * band(hy, .094, .132, .01), FACE["bridge"], .28)        # and the bridge of the nose
     c.lay(fr * band(ax, .0075, .016, .005) * band(hy, .088, .126, .012), SKIN_DARK, .20)     # its sides
     c.lay(fr * oval(ax, hy, .0088, .0778, .0040, .0024, .5), FACE["nostril"], .9)                  # nostrils
     c.lay(fr * lines(np.stack([ax, hy], 1), curve(V(.0105, .0920), V(.0152, .0855), V(.0148, .0790), V(.0105, .0755)), .0016, .003), SKIN_DARK, .5)
-    c.lay(fr * lines(np.stack([ax, hy], 1), [V(.019, .080), V(.027, .064), V(.029, .052)], .0025, .008), SKIN_DARK, .16)       # the line from nose to mouth
+    c.lay(fr * lines(np.stack([ax, hy], 1), [V(.019, .080), V(.027, .064), V(.029, .052)], .0025, .008), SKIN_DARK, .10)       # the line from nose to mouth
     c.lay(fr * band(ax, -1, .0035, .003) * band(hy, .0600, .0740, .004), SKIN_DARK, .13)     # under the nose
     # eyes: the white, the iris under the lid, the lashes, the crease
     for sgn in (1, -1):

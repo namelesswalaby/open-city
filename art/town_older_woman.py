@@ -75,7 +75,8 @@ def f_head(p):
     h = p - J
     q = sides(h)
     d = trunk(h, HEAD)
-    d = smin(d, egg(q, (.044, .086, .050), (.028, .027, .022)), .035)                        # full cheeks
+    d = kit.flesh(d, q, 1.10, 1.0)
+    d = smin(d, egg(q, (.041, .086, .050), (.026, .027, .021)), .040)                        # full cheeks
     d = smin(d, egg(h, (0, .0165, .0690), (.018, .014, .015)), .018)
     d = smin(d, egg(h, (0, -.0040, .0360), (.034, .018, .032)), .022)                         # soft under the chin
     d = smin(d, egg(q, (.022, .1390, .0730), (.030, .009, .014)), .022)

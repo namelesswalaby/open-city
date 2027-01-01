@@ -40,3 +40,9 @@ the old model's. A mod can add its own the same way.
 says where the numbers come from and why they may be used). Run it after building anybody new. What sets the sizes: `span`
 (shoulders), `wide`, `deep` and `belly` (trunk), `HAND` (the whole hand), `LONG` (its length alone). The survey covers soldiers of 17
 to 58; for people past 60 only height and waist are known here, so an older body's other sizes rest on the same range.
+
+## Faces
+
+Nobody looks ill unless they are meant to. The soft of the cheek runs from the cheekbone to the jaw (`flesh()` in `art/town_woman.py`;
+`flesh` in a wardrobe face: about .9 lean, 1.0 usual, 1.15 round), so no face falls in under the bone. Keep the paint round the eyes light and
+the blush warmer than the skin, and give each batch some leaner and some rounder faces. Look at every new one close up, in daylight, before it is committed.
