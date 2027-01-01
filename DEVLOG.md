@@ -92649,6 +92649,96 @@ The E5 earth check reuses polygon edges and bounds and tests only overlapping wa
 only the two river-facing corners of `base:sw_l_16_75`, `[-15,75]` and `[-15,76]`, to lie underwater.
 Both corners still get checked for changes to the ground.
 
+## Windows 825 (2026-12-31 20:54): no field wall across the footway at the west end of Main Street's bridge
+
+*Written by Claude, in a cloud session. The fix and its check were made on the PC (NAM-46).*
+
+**Version.** 0.1.1085.
+
+**What a player now has.** The north footway of Main Street's bridge in Oxgate can be walked past its west end. A field wall stood across it.
+
+**What changed.**
+- `tools/make_region.py`: in the one square at the bridge's west end, field walls keep 10 m off the road's lanes. Two lengths of wall go. `mods/base/maps/region.json` is written again by it.
+- `tools/oxgate_gorge.gd`: G27, `--gorge-only=footway`, walks both footways of the bridge, both ways. `--gorge-wall-back` is the made fault. `tools/sweep.json` gains its row, `gorge_footway`, host alone as `gorge_ramp` is; `docs/testing_catalog.md` names it. Nothing old is looser.
+
+**Verified.**
+- Both footways walked from Water Street to 10 m past the west end and back, host alone, `--gorge-only=footway`: GORGE: PASS , the host's half alone: 1 verdicts, the guest's (G6) not run (run c1d13af3c5)
+- The same walk with the wall put back: GORGE: FAIL (1 failed, 1 of 1 verdicts) (run 5c7e7f0693, made fault --gorge-wall-back)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 69f117bc85) It runs on the old test town and says nothing about this square.
+
+**Seen on Windows.** Direct3D 12, 1920x1080, from the footway and from above, at 13:00 and 23:00, before (54f095325) and after (023faeade): the wall crosses the whole footway before and is gone after; the rest of it stands in the field. No gap, floating thing or missing ground. The pictures are on `nam-46/bridge-footway-pictures`, in `staging/saved/nam-46/bridge_footway/`.
+
+**Not verified.** A guest's walk. Walking it by hand.
+
+**Backlog.** The people on the west bridge (NAM-9), then the bus shelter at Oxgate Motors (NAM-46).
+
+## Windows 826 (2026-12-31 21:08): people on the west bridge stay on its deck
+
+*Written by Claude, in a cloud session. The fix was made on the Mac (NAM-9).*
+
+**Version.** 0.1.1086.
+
+**What a player now has.** People who walk over the west bridge stay on it. Before, now and then somebody dropped from its edge into the river.
+
+**What changed.**
+- `core/city.gd`: on a deck the footway lies midway between the lamp posts and the parapet, and each walker's own line beside it is narrower.
+- `mods/base/scripts/ambient.gd`: nobody is put down on a deck that is not solid yet, and companions are put on the deck, in file, not on the land under it.
+- `tools/bridge_walk.gd`: it counts everybody who falls, and a guest asks the same. Stricter. The guest also watches the whole pavement now, from 3.8 m off the middle (it was 4.7 m), which is looser for that part. `--bridgewalk-break=fall` makes people fall.
+
+**Verified.**
+- The bridge walked both ways, with a guest: BRIDGEWALK: PASS (run ec9d046241, with --fixed-fps 60)
+- The same walk on the game before this change: BRIDGEWALK guest: FAIL (run fdc2d6aafd, with --fixed-fps 60, core/city.gd and ambient.gd as on main before this entry)
+- The same walk with falls made on purpose (`--bridgewalk-break=fall`): BRIDGEWALK: FAIL: fell, and BRIDGEWALK guest: FAIL (run 7526d5d295), so the count can fail
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f42f0c2559)
+- On the Windows PC, the walk with a guest, this change in: BRIDGEWALK: PASS and BRIDGEWALK guest: PASS, 0 of 293 people fell for the host and 0 of 87 for the guest (run 2154d5dd31, kept on that machine)
+- Windows pictures (D3D12) by day and at 23:00, before and after, near the east end: people on both footways, on the deck, none in a post, the parapet, the road or the water. Branch `nam-9/west-bridge-pictures`, `staging/saved/nam-9/west_bridge/`
+
+**Not verified.** On Windows: the walk on the game before this change. The pictures before it show nobody falling either: a fall is rare and quick, so the walk is the proof: at the old rate (2 of 228) the 564 people counted by the two hosts would show no fall less than one time in a hundred.
+
+**Falls short.** A walker on a deck that unloads, with a short View distance and a fast player, can still drop. The footway is narrow, so some people walk with a foot on the grass beside it. At the far end of their line a walker overlaps a right-hand lamp post by about 1 cm (the posts stand 0.5 m in, the line allows for 0.4 m). Nobody is put on this bridge while the player is in the middle of it, as before.
+
+**Backlog.** The bus shelter at Oxgate Motors (NAM-46). Found in review, by reading only: the narrower line stops where the deck does, but the parapet runs on past it, as before; `_deck_there` can take the bank under a deck for the deck; a companion can be put past the edge when their leader stands right on a place of the route; the fall count misses somebody thrown more than 12 m from the middle.
+
+## Windows 829 (2026-12-31 22:36): the load check builds every square of the real map
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What it is for.** The load check on GitHub built the old test town, and the real map only along two lines. A town that loads without a word and is empty passed it. Now every square of the map the player plays is built before anything lands.
+
+**What changed.**
+- `tools/real_map.py` and `tools/real_map.gd` (new): every square `base:region` lists or a road crosses is built by the loader's own steps, with every piece of its block. Every script in `core/`, `mods/` and `tools/`, every data file, and one of each kind of thing the squares hold is loaded. What each block holds is held against `tools/real_map.json`: a block gone, or with less than half its pieces left, is a fault. Something taken away on purpose is landed with `--write`.
+- `--faults` makes ten faults in the files of a copy of the project, and passes only when each is named and the good square beside them is not.
+- `.github/workflows/load-check.yml`: the real map is checked on a second machine beside the first. A merge waits for `load-check`, which now needs both. The older steps are as they were. Stricter; nothing is looser.
+- `tools/sweep.json` and `docs/testing_catalog.md` name the two checks.
+
+**Verified.**
+- Every square of the real map: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 275 s) (run ad4047c604)
+- Ten faults made in a copy, each one named: REALMAP_FAULTS: PASS (10 of 10 made faults found) (run fe628e77f3)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c1ebf34fec)
+
+**Found by it, not mended.** The Mega Mart's block lists 78 painted parking bays and the ground draws 40 (`core/square.gd`, MAX_PAINT), so 38 are never seen. The check says so and does not fail on it, because it judges no look.
+
+**Not verified.** How anything looks or sounds, whether you can walk or drive it, a guest's side, and faults that only come with play. A block that loses less than half of its pieces is not noticed.
+
+**Backlog.** The Mega Mart's missing bays.
+
+## Windows 830 (2026-12-31 22:52): one page that says what already exists
+
+*Written by Claude, in a cloud session. No game file changed, so the version stays as it is.*
+
+**What changed.**
+- `docs/existing_work.md`: one index of the designs, writing, research, models and decisions the project already has, where each is, who made it, and whether it is in the game, approved, a draft or old. It says how to keep itself true.
+- `CONTRIBUTING.md` points to it at the top.
+- Eight pages that were on no GitHub branch are saved word for word: `docs/towns/stanehollow_spec.md`, `staging/gemini/design_stanehollow_vet.md`, and in `staging/gemini_desktop/` the second brand round, 48 more lines, two game studies, the county and credit note, and the shops under The Branches.
+
+**Verified.** Every path the index names is on `main` or on the branch it gives. The eight pages were compared by path with the tips of all 483 GitHub branches.
+
+**Not verified.** That the Stanehollow specification is approved: the page says so, and this log has no line of it. The long agent conversation logs were not read in full.
+
+**Backlog.** walaby confirms the Stanehollow specification before anybody builds from it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

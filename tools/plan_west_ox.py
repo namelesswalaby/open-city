@@ -60,24 +60,38 @@ ENTRANCES = {
     "Corner market", "Boarded storefront", "Dive bar", "Laundromat", "Low Bank Market",
     "Bait and pawn", "Slough Tackle", "Auto repair garage", "Diner", "Hardware store",
     "Bend Church Hall", "Duplex", "Shotgun house", "Lean-to", "Double-wide", "Single-wide",
-    "Shuttered house", "Bottoms house", "Roadside stand", "Ranch", "Farmhouse", "Pole barn",
+    "Roadside stand", "Ranch", "Farmhouse", "Pole barn",
     "Corn crib", "Seed shed", "East gate", "Barracks", "Command post", "Washhouse",
-    "Motor pool", "Warehouse", "Duty hut", "Bridge gatehouse", "Comms",
+    "Motor pool", "Warehouse", "Duty hut", "Checkpoint booth", "Comms",
+    "Toad Hop shotgun", "Cottage", "Bungalow", "Mill house", "Rusted trailer", "Porch trailer", "Double trailer",
 }
+# NAM-112's wall pieces are long in local Z and look along +X, where the other kits are long in X and look along +Z.
+LONG_Z = {"west_ox_wall_straight", "west_ox_wall_blast"}
+LOOK_X = {"N": "E", "E": "S", "S": "W", "W": "N"}  # The facing that turns local +X toward the key.
+TOWER_ROOF = 9.6
 
 
 def measure(data):
-    """These exports bake transforms. Include every primitive, even collision and wires."""
+    """Include every primitive, even collision and wires. A hinged part (the checkpoint's arm) may be moved, never turned."""
     magic, version, length, size, chunk = struct.unpack_from("<4sIII4s", data)
     if (magic, version, length, chunk) != (b"glTF", 2, len(data), b"JSON"):
         raise ValueError("Expected a GLB 2.0 file")
     doc = json.loads(data[20:20+size])
-    if any(set(node) & {"matrix", "translation", "rotation", "scale"} for node in doc["nodes"]):
+    if any(set(node) & {"matrix", "rotation", "scale"} for node in doc["nodes"]):
         raise ValueError("Expected baked mesh transforms")
-    positions = [doc["accessors"][p["attributes"]["POSITION"]]
-                 for mesh in doc["meshes"] for p in mesh["primitives"]]
-    low = [min(a["min"][i] for a in positions) for i in (0, 2)]
-    high = [max(a["max"][i] for a in positions) for i in (0, 2)]
+    positions = []
+
+    def walk(i, moved):
+        node = doc["nodes"][i]
+        moved = [a+b for a, b in zip(moved, node.get("translation", (0, 0, 0)))]
+        for p in doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node else []:
+            positions.append((doc["accessors"][p["attributes"]["POSITION"]], moved))
+        for child in node.get("children", []):
+            walk(child, moved)
+    for i in doc["scenes"][doc.get("scene", 0)]["nodes"]:
+        walk(i, (0, 0, 0))
+    low = [min(a["min"][i]+t[i] for a, t in positions) for i in (0, 2)]
+    high = [max(a["max"][i]+t[i] for a, t in positions) for i in (0, 2)]
     return dict(size=[round(b-a, 6) for a, b in zip(low, high)],
                 center=[round((b+a)/2, 6) for a, b in zip(low, high)])
 
@@ -87,9 +101,12 @@ def built_model(name):
     return measure((GLB / (name + ".glb")).read_bytes())
 
 
-def footprint(kind, size, facing, count=1):
+def footprint(kind, size, facing, count=1, repeat="x"):
     width, depth = size
-    width *= count
+    if repeat == "z":
+        depth *= count
+    else:
+        width *= count
     if kind in ENTRANCES:
         depth += 2
     if kind == "Guardhouse":
@@ -98,14 +115,16 @@ def footprint(kind, size, facing, count=1):
     return spans if facing in "NS" else spans[::-1]
 
 
-def item(kind, model, x, z, facing, count=1):
+def item(kind, model, x, z, facing, count=1, y=0):
     if not model.startswith(("fob_", "west_ox_")):
         model = "west_ox_" + model
     if model not in MODELS:
         MODELS[model] = built_model(model)
+    repeat = "z" if count > 1 and model in LONG_Z else "x"
     return dict(kind=kind, model=model, x=x, z=z, facing=facing,
-                footprint=footprint(kind, MODELS[model]["size"], facing, count),
-                **({"count": count} if count > 1 else {}))
+                footprint=footprint(kind, MODELS[model]["size"], facing, count, repeat),
+                **({"count": count} if count > 1 else {}), **({"repeat": "z"} if repeat == "z" else {}),
+                **({"y": y} if y else {}))
 
 
 def lot(zone, road, primary, *extras):
@@ -196,12 +215,14 @@ def town():
 
 
 def country():
-    for i, (x, z, face) in enumerate([(-8860, 9415, "S"), (-8810, 9418, "S"),
-                                      (-8752, 9410, "S"), (-8675, 9417, "S"),
-                                      (-8850, 9466, "N"), (-8730, 9470, "N"), (-8680, 9465, "N")]):
+    for i, (kind, model, x, z, face) in enumerate([
+        ("Porch trailer", "trailer_porch", -8860, 9415, "S"), ("Cottage", "cottage", -8810, 9418, "S"),
+        ("Toad Hop shotgun", "shotgun", -8752, 9410, "S"), ("Mill house", "mill", -8675, 9417, "S"),
+        ("Bungalow", "bungalow", -8850, 9466, "N"), ("Rusted trailer", "trailer_rust", -8730, 9470, "N"),
+        ("Double trailer", "trailer_double", -8680, 9465, "N"),
+    ]):
         yield lot("Toad Hop", "west_ox_lane_toad_hop_row",
-                  item("Shuttered house" if i == 2 else "Bottoms house",
-                       "bottoms_house_shut" if i == 2 else "bottoms_house", x, z, face),
+                  item(kind, "toad_hop_"+model, x, z, face),
                   item("Well pump" if i%2 else "Propane tank", "bottoms_pump" if i%2 else "bottoms_propane",
                        x+13, z, face))
     yield lot("Toad Hop", "west_ox_lane_toad_hop", item("Roadside stand", "bottoms_stand", -8796, 9504, "E"))
@@ -248,7 +269,7 @@ def military():
         ("Warehouse", "west_ox_fob_halls_warehouse", -9720, 8050, "W"),
         ("Helipad", "west_ox_fob_halls_helipad", -9740, 8180, "N"),
         ("Guardhouse", "fob_toadhop_gatehouse", -9705, 7947.5, "E"),
-        ("Blast barriers", "fob_toadhop_jersey_barrier", -9700, 7980, "E"),
+        ("Blast barriers", "west_ox_checkpoint_block", -9700, 7980, "E"),
         ("Command post", "fob_command_post", -9775, 7730, "E"),
         ("Comms", "fob_command_comms", -9730, 7740, "S"),
         ("Radar mast", "fob_radar_mast", -9775, 7690, "E"),
@@ -262,36 +283,47 @@ def military():
         ("Fuel", "fob_command_fuel", -9770, 8030, "W"),
         ("Generator", "fob_command_generator", -9770, 8050, "S"),
         ("Landing pad", "fob_helipad_pad", -9805, 8198, "N"),
-        ("Floodlight", "fob_light_mast", -9810, 8110, "E"),
-        ("Floodlight", "fob_light_mast", -9790, 7925, "W"),
+        ("Floodlight", "west_ox_wall_flood", -9810, 8110, LOOK_X["E"]),
+        ("Floodlight", "west_ox_wall_flood", -9790, 7925, LOOK_X["W"]),
     ]:
         parts.append(item(name, model, x, z, face))
     for x in (-9990, -9680):
         for z in (7660, 8240):
-            parts.append(item("Corner tower", "fob_toadhop_watchtower", x, z, "E"))
+            # The ladder comes down inside the base.
+            face = LOOK_X["E" if x < -9800 else "W"]
+            parts += [item("Corner tower", "west_ox_wall_tower", x, z, face),
+                      item("Beacon", "west_ox_wall_strobe", x, z, face, y=TOWER_ROOF)]
     for x, z, face, length in [(-9835, 7660, "N", 304), (-9835, 8240, "S", 304),
                                (-9990, 7950, "W", 576), (-9680, 7804, "E", 284), (-9680, 8096, "E", 284)]:
-        parts.append(item("Hesco run", "fob_toadhop_hesco_wall", x, z, face, count=length//4))
+        parts.append(item("Blast wall run", "west_ox_wall_blast", x, z, LOOK_X[face], count=length//4))
     yield base
 
-    # One roadside inspection bay. Keep the through lanes clear, including the arm.
+    # One roadside inspection bay. Keep the through lanes clear. Cars come off the bridge heading west, under the
+    # canopy's four 3.5 m lanes, to an arm in each. The blocks past the arms make the slalom.
     yield lot("Checkpoint", "row_5_1",
-              item("Bridge gatehouse", "fob_bridgehead_gatehouse", -8500, 7925, "S"),
-              item("Inspection canopy", "fob_bridgehead_canopy", -8500, 7900, "E"),
-              item("Scanner", "fob_bridgehead_scanner", -8480, 7900, "E"),
-              item("Raised arm", "fob_bridgehead_arm_up", -8470, 7900, "E"),
-              item("Chicane", "fob_bridgehead_chicane", -8530, 7900, "W"),
-              item("Checkpoint sign", "fob_bridgehead_sign", -8462, 7930, "E"),
-              item("Floodlight", "fob_light_mast", -8520, 7925, "S"))
+              item("Checkpoint booth", "west_ox_checkpoint_booth", -8500, 7925, "S"),
+              *[item("Sandbags", "west_ox_checkpoint_sandbags", x, 7927, "S") for x in (-8505, -8495)],
+              item("Inspection canopy", "west_ox_checkpoint_canopy", -8500, 7900, "E"),
+              item("Scanner", "fob_bridgehead_scanner", -8480, 7901.75, "E"),
+              *[item("Lane arm", "west_ox_checkpoint_gate", -8505, z, "E") for z in (7905.5, 7902, 7898.5, 7895)],
+              *[item("Slalom block", "west_ox_checkpoint_block", x, z, "E")
+                for x, z in ((-8522, 7897), (-8530, 7903), (-8538, 7897))],
+              item("Checkpoint sign", "west_ox_checkpoint_sign", -8462, 7930, "E"),
+              item("Floodlight", "west_ox_wall_flood", -8520, 7925, LOOK_X["S"]))
 
 
 def perimeter():
-    # Continuous panel runs along the inside of the extent. No patrol road.
-    yield item("Wall run", "fob_perimeter_wall", -10048, 7900, "E", count=490)
+    # Continuous panel runs along the inside of the extent, looking east, a cap at each end. No patrol road.
+    east = LOOK_X["E"]
+    yield item("Wall run", "west_ox_wall_straight", -10048, 7900, east, count=490)
+    for z in (5449.5, 10350.5):
+        yield item("Wall end", "west_ox_wall_end", -10048, z, east)
     for z in range(5650, 10350, 300):
         for pos in ([z, z+150] if 7750 <= z <= 8050 else [z]):
-            yield item("Watchtower", "fob_toadhop_watchtower", -10035, pos, "E")
-            yield item("Floodlight", "fob_light_mast", -10036, pos+20, "E")
+            # The kit sets a tower 2.5 m east of the wall. Ten centimeters more keep the roof off the coping.
+            yield item("Watchtower", "west_ox_wall_tower", -10045.4, pos, east)
+            yield item("Beacon", "west_ox_wall_strobe", -10045.4, pos, east, y=TOWER_ROOF)
+            yield item("Floodlight", "west_ox_wall_flood", -10036, pos+20, east)
 
 
 def box(p):
@@ -302,6 +334,13 @@ def box(p):
 
 def overlaps(a, b):
     return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def perched(p, rect, parts):
+    """A beacon stands on one tower's roof, and wholly on it."""
+    under = [(q, r) for q, r in parts if q is not p and overlaps(rect, r)]
+    return (len(under) == 1 and under[0][0]["model"] == "west_ox_wall_tower" and p["y"] == TOWER_ROOF
+            and all(a >= b for a, b in zip(rect[:2], under[0][1][:2])) and all(a <= b for a, b in zip(rect[2:], under[0][1][2:])))
 
 
 def hits(rect, a, b, margin=0):
@@ -335,9 +374,11 @@ def terrain(r):
 
 # Local X at the steps or door, from the makers. Also retain the centre approach.
 OFFSETS = {
-    "Shotgun house": [-1.04], "Duplex": [-1.5, 1.5], "Bottoms house": [-1.5],
+    "Shotgun house": [-1.04], "Duplex": [-1.5, 1.5],
     "Corner market": [1.34], "Dive bar": [-1.45], "Bait and pawn": [.55],
-    "Laundromat": [2.5], "Bend Church Hall": [1.3], "Bridge gatehouse": [2.1],
+    "Laundromat": [2.5], "Bend Church Hall": [1.3],
+    "Toad Hop shotgun": [1.05], "Cottage": [-1.65], "Mill house": [1.85],
+    "Rusted trailer": [-1.4], "Porch trailer": [1.6], "Double trailer": [-2.1],
 }
 
 
@@ -378,7 +419,10 @@ def check(lots, wall):
         if not model or not isinstance(count, int) or count < 1:
             errors.append(f"{label} missing model dimensions or invalid count")
         else:
-            if p["footprint"] != footprint(p["kind"], model["size"], p["facing"], count):
+            repeat = p.get("repeat", "x")
+            if count > 1 and (repeat == "z") != (p["model"] in LONG_Z):
+                errors.append(f"{label} repeats along the wrong side of {p['model']}")
+            if p["footprint"] != footprint(p["kind"], model["size"], p["facing"], count, repeat):
                 errors.append(f"{label} footprint does not match model and clearance")
             name = p["model"]
             if name not in measured:
@@ -394,7 +438,8 @@ def check(lots, wall):
             across, along = p["footprint"]
             if p["facing"] in "EW":
                 across, along = along, across
-            if across + 1e-6 < width*count or along + 1e-6 < depth:
+            across, along = (across, along/count) if repeat == "z" else (across/count, along)
+            if across + 1e-6 < width or along + 1e-6 < depth:
                 errors.append(f"{label} footprint too small for {count} x {name}")
         obstacle = terrain(rect)
         if obstacle:
@@ -402,8 +447,12 @@ def check(lots, wall):
         for name, (half, line) in ROADS.items():
             if crosses(rect, line, half):
                 errors.append(f"{label} on road {name}")
+        if "y" in p:
+            if not perched(p, rect, parts):
+                errors.append(f"{label} is not on a tower's roof")
+            continue
         for q, other in parts[:i]:
-            if overlaps(rect, other):
+            if "y" not in q and overlaps(rect, other):
                 errors.append(f"{label} overlaps {q['kind']} ({q['x']}, {q['z']})")
     for site in lots:
         p = site["parts"][0]
@@ -417,7 +466,7 @@ def check(lots, wall):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--break", dest="fault", choices=["road", "levee", "slough", "overlap", "frontage", "fit"])
+    parser.add_argument("--break", dest="fault", choices=["road", "levee", "slough", "overlap", "frontage", "fit", "beacon", "run"])
     parser.add_argument("--check", action="store_true", help="Validate saved lots against GLBs when available")
     args = parser.parse_args()
     fault = args.fault
@@ -436,6 +485,13 @@ def main():
         first["footprint"][0] = 1
     elif fault == "frontage":
         first["facing"] = "N"
+    elif fault == "beacon":
+        next(p for p in wall if p["kind"] == "Beacon")["x"] += 3
+    elif fault == "run":
+        # The long wall laid as the other kits are, panel beside panel instead of end to end.
+        run = next(p for p in wall if p["kind"] == "Wall run")
+        del run["repeat"]
+        run["footprint"] = footprint(run["kind"], MODELS[run["model"]]["size"], run["facing"], run["count"])
     elif fault:
         first["x"], first["z"] = {"road": (-9600, 7950), "levee": (-8790, 7790),
                                   "slough": (-9150, 8850)}[fault]
@@ -528,7 +584,7 @@ def write(lots, wall):
     print("No model:", ", ".join(missing) or "none")
     plan = dict(
         units="World metres. Centers at x east, z south. Footprint is [x span, z span] after facing.",
-        scope="GLB size and center in local [x,z], +Z faces the stated direction. Repeat count along local X.",
+        scope="GLB size and center in local [x,z], +Z faces the stated direction. Repeat count along local X, or local Z where repeat is z. y is the height a part stands at, 0 when absent.",
         clearance="Center bounds in footprint after reserving 2 m at +Z for entrances, +X for Guardhouse. Other parts have no added margin.",
         entrance_kinds=sorted(ENTRANCES), approach_offsets_local_x=OFFSETS, models=dict(sorted(MODELS.items())),
         frontage="First part faces the named road. Other parts share its lot. Perimeter is linear infrastructure.",

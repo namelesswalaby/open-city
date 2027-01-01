@@ -881,7 +881,7 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 		route.reverse()
 	# Each walker keeps its own line on the pavement so they do not share one track.
 	var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
-	route = route.map(func(p): return p + lane)
+	route = city.walk_line(route, lane)
 	var k := randi() % route.size()
 	var next := (k + 1) % route.size()
 	var on: Vector3 = route[k].lerp(route[next], randf())
@@ -890,6 +890,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
 		return false
 	if _cleared(at):
+		return false
+	if not _deck_there(main, city, at):
 		return false
 	if city.no_foot(at + Vector3.DOWN * 0.95):      # (never on a motorway or a ramp: pavement_loops leaves out loops that cross one, this is the place itself)
 		stats["walkers_kept_off"] = int(stats.get("walkers_kept_off", 0)) + 1
@@ -960,6 +962,18 @@ func _party_mates(city: Node, people: Node, who: int, at: Vector3) -> Array:
 	return people.party_for(who, city.cell_of(at), size - 1)
 
 
+## A deck is solid only while the square that owns its stretch is loaded, which is not always the square a place on
+## its pavement lies in (the west bridge runs along two squares' edge): is there something to stand on? True off a deck.
+func _deck_there(main: Node, city: Node, at: Vector3) -> bool:
+	if not city.on_deck(at + Vector3.DOWN * 0.95):
+		return true
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 2.0, 1))
+	if not hit.is_empty() and hit["collider"] is StaticBody3D:
+		return true
+	stats["deck_not_there"] = int(stats.get("deck_not_there", 0)) + 1
+	return false
+
+
 func _put_party(main: Node, city: Node, leader: Node, data: Dictionary, mates: Array, kinds: Array, people: Node) -> void:
 	var at: Vector3 = (data["xform"] as Transform3D).origin
 	var route: Array = data["path"]
@@ -967,12 +981,16 @@ func _put_party(main: Node, city: Node, leader: Node, data: Dictionary, mates: A
 	ahead.y = 0.0
 	ahead = ahead.normalized() if ahead.length() > 0.05 else Vector3.FORWARD
 	var right := ahead.cross(Vector3.UP).normalized()
+	var level := at.y - 0.95
+	var deck: bool = city.on_deck(at + Vector3.DOWN * 0.95)      # (on a bridge the mates go on its deck, not the river under it, and in file: beside is in the parapet or a lamp post)
 	for i in mates.size():
 		var m := int(mates[i])
 		var place: Vector3 = at + right * (0.8 if i == 0 else -0.8)
-		if city.no_foot(place + Vector3.DOWN * 0.95) or (city.has_method("in_lanes") and city.in_lanes(place + Vector3.DOWN * 0.95)):
+		if deck or city.no_foot(place + Vector3.DOWN * 0.95) or (city.has_method("in_lanes") and city.in_lanes(place + Vector3.DOWN * 0.95)):
 			place = at - ahead * 0.9 * (i + 1)        # (no room beside: behind, in file)
-		place = city.ground(Vector3(place.x, 0, place.z)) + Vector3.UP * 0.95
+		place = (city.walk_ground(Vector3(place.x, 0, place.z), level) if deck else city.ground(Vector3(place.x, 0, place.z))) + Vector3.UP * 0.95
+		if deck and not _deck_there(main, city, place):
+			continue
 		var md := {"id": walker_kind(kinds, float(m % 1000) / 1000.0), "xform": Transform3D(Basis(), place), "path": route.duplicate(),
 			"path_i": data["path_i"], "transient": true, "party": data["party"], "body_later": true}
 		if data.has("fade_in"):
@@ -1197,9 +1215,10 @@ func _send_on(city: Node, net, loops: Array, weights: Array, w: Dictionary, c: D
 		var route: Array = []
 		var crossings := PackedInt32Array()
 		for k in way.size():
-			route.append(net.points[way[k]] + lane)
+			route.append(net.points[way[k]])
 			if k + 1 < way.size() and net.loop_of[way[k]] != net.loop_of[way[k + 1]]:
 				crossings.append(k)          # (from one block's pavement to the next: across a road, so they look first)
+		route = city.walk_line(route, lane)
 		node.crossings = crossings
 		node.path = route
 		node.path_i = 0 if node.global_position.distance_to(route[0]) > 2.0 else 1
@@ -3315,7 +3334,7 @@ func _put_at_door(main: Node, city: Node, loops: Array, anchors: Array, kinds: A
 		if randf() < 0.5:
 			route.reverse()
 		var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
-		route = route.map(func(p): return p + lane)
+		route = city.walk_line(route, lane)
 		var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": 0, "transient": true, "body_later": true}
 		var who := 0
 		if people != null:

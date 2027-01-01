@@ -14,6 +14,7 @@ What stood here before, word for word: `docs/archive/claude_md_2026-12-23.md`.
 - **Gate files are locked (`OC_WALABY_GATE`).** `CLAUDE.md`, `AGENTS.md`, `docs/org/who.md`, `art/CODEX_ART_DEPT.md`, everything in `.claude/`, `tools/hooks/pre-push`, `tools/prepush_checks.py`, `tools/verdicts.py`, `tools/check_makers_clean.py`, `tools/check_models_built.py` and `tools/wall_guard.py` are locked at `pre-push` on `main`. Never edit gate files, never loosen a test or exit code to get a commit pushed, and never set `OC_WALABY_GATE` from an agent session.
 - **Only walaby stops or starts work.** Scheduled tasks, timers, loops, automatic watchers and background queues stay **off**.
 - **Posts.** You hold a post only if walaby names you to it in your session. `NOW.md` says what is being worked on now.
+- **Report without being asked.** When you finish a piece of work, get stuck, or need walaby, add one comment to Linear card NAM-125 in the format written on that card. If you can message other chats, send the same report to the chat named "AI agent architecture constraints". "Done" with no check named counts as not done. No "still working" notes. A report is never walaby's yes.
 
 ## What the game is
 
