@@ -3323,7 +3323,7 @@ def build():
                 lane = [(s0, side * EAST_END_NOSE), (s1, side * EAST_END_LANE)] + [(clear_of_places(s1 + (gore[0] - s1) * n / 3, 1), side * EAST_END_LANE) for n in (1, 2)] + [gore]
             else:
                 s1 = clear_of_places(gore[0] - joining, -1)
-                s0 = clear_of_places(s1 - merge, -1) if east_end else gore[0] - joining - merge
+                s0 = clear_of_places(s1 - merge, -1)
                 lane = [gore] + [(clear_of_places(gore[0] - (gore[0] - s1) * n / 4, -1), side * EAST_END_LANE) for n in (1, 2, 3)] + [(s1, side * EAST_END_LANE),
                         (clear_of_places((s1 + s0) / 2, -1), side * (EAST_END_LANE + EAST_END_NOSE) / 2), (s0, side * EAST_END_NOSE)]
             # the climb: from the first high place, EAST_END_LIFT over the land there (bare, so the game's land is the
@@ -3390,7 +3390,9 @@ def build():
                     samples.append(frame(p) + (lh[n] + (lh[n + 1] - lh[n]) * j / steps, a_run + seg_len * j / steps))
                 a_run += seg_len
             samples.append(frame(line[-1]) + (lh[-1], a_run))
-            y = math.floor(h_g / EAST_END_STEP_Y) * EAST_END_STEP_Y + EAST_END_STEP_Y
+            # The land can fall between the gore and the start of the raised road.
+            base = h_g if east_end else min(lh[i_g:])
+            y = math.floor(base / EAST_END_STEP_Y) * EAST_END_STEP_Y + EAST_END_STEP_Y
             while y < top - 1e-6:
                 from_ = next(q[3] for q in samples if q[2] >= y) - EAST_END_FACE / 2
                 part = [q for q in samples if q[3] >= from_]
@@ -3412,6 +3414,28 @@ def build():
             beside = taper + slowing if exit_ else joining + merge
             said.append("%s: %.0f m long, %.0f m in the parallel lane (Indiana: %.0f), joins the motorway's place %d, climbs %.1f m from the gore to the ring, %.1f%% at most" % (
                 name, sum(dist(a, b) for a, b in zip(pts, pts[1:])), abs(gore[0] - s0), beside, join["place"], top - h_g, steepest * 100))
+        if not east_end:
+            # Carry each outer mouth to the deck. The lower levels run a face
+            # beyond the joint, leaving the first span clear of the bank.
+            for k, sign in enumerate((-1, 1)):
+                mouth, deck = pieces[0][-1:-3:-1] if k == 0 else pieces[2][:2]
+                x, z, top = mouth
+                reach = abs(deck[0] - x)
+                start = centres[k][0]
+                ground = game_land(H, deck[:2])
+                y = math.floor(ground / EAST_END_STEP_Y) * EAST_END_STEP_Y + EAST_END_STEP_Y
+                levels = []
+                while y <= top:
+                    # Stagger the toes so the smooth faces don't pile up at one edge.
+                    width = EAST_END_SIDE + EAST_END_FACE + 6 * (top - y)
+                    runout = reach * min(1, (top - y) / (top - deck[2])) + 4 * max(0, deck[2] - y)
+                    end = round(x + sign * (runout + EAST_END_FACE), digits)
+                    levels.append({"y": y, "how": "fill", "line": [
+                        [start, z - width], [end, z - width], [end, z + width], [start, z + width]]})
+                    y += EAST_END_STEP_Y
+                exit_earth.append({"name": label + "_bank_" + sides[k], "kind": "works",
+                                   "face": EAST_END_FACE, "bare": False, "color": "",
+                                   "levels": levels, "ramps": [], "ways": own_ways})
         out_ways.extend(made)
         for n, c in enumerate(centres):
             out_ways.append({"name": rings[n], "kind": "country",
