@@ -8,7 +8,8 @@ extends Node
 ## With --parkedtheft-guest on the host and a guest beside it (-- --join=127.0.0.1 --parkedtheft), the
 ## guest then steals a sedan and a police car, watched, and says how many stars its own screen has. Then the guest
 ## sits in a parked car and the host takes it, nobody else about: the guest saw it (two stars, a police car three),
-## and not when they only stand by it. --parkedtheft-break=rider (on the host): must FAIL.
+## and not when they only stand by it, nor when the two swap seats in it; and the other way about, the guest taking one
+## with the host in it. --parkedtheft-break=rider (on the host): must FAIL.
 ## Prints PARKEDTHEFT: PASS or FAIL.
 var main: Node
 var failed := 0
@@ -62,12 +63,26 @@ func run(m: Node) -> void:
 			_say(car[1] == 3, "a guest seen taking a police car: three stars on the guest's own screen (%s)" % str(car))
 			thief = 1
 			var gid := multiplayer.get_peers()[0]
-			var ridden := await _ridden(cops, me, gid, "base:sedan", true)
-			_say(ridden[0] and ridden[2] == 2, "a parked car with the guest sitting in it taken by the host, nobody else near: the guest saw it, two stars (in the seat, heat, stars: %s)" % str(ridden))
-			ridden = await _ridden(cops, me, gid, "base:police_car", true)
-			_say(ridden[0] and ridden[2] == 3, "a police car with the guest sitting in it: three stars (%s)" % str(ridden))
-			ridden = await _ridden(cops, me, gid, "base:sedan", false)
-			_say(not ridden[0] and ridden[2] == 0, "the guest standing by, not in it: no star (%s)" % str(ridden))
+			var one := await _parked(cops, me, "base:sedan")
+			var got := await _ridden(cops, one, gid, 1, true)
+			_say(got == [true, true, 2.0, 2], "a parked car with the guest sitting in it taken by the host, nobody else near: the guest saw it, two stars (in the seat, at the wheel, heat, stars: %s)" % str(got))
+			got = await _ridden(cops, one, 1, gid, true)
+			_say(got == [true, true, 0.0, 0], "the two swap seats in it: no new theft (%s)" % str(got))
+			got = await _ridden(cops, one, gid, 1, true)
+			_say(got == [true, true, 0.0, 0], "and back again: none (%s)" % str(got))
+			await _put_away(one)
+			one = await _parked(cops, me, "base:sedan")
+			got = await _ridden(cops, one, 1, gid, true)
+			_say(got == [true, true, 2.0, 2], "the guest takes one with the host sitting in it: two stars on the guest's own screen (%s)" % str(got))
+			await _put_away(one)
+			one = await _parked(cops, me, "base:police_car")
+			got = await _ridden(cops, one, gid, 1, true)
+			_say(got == [true, true, 6.0, 3], "a police car with the guest sitting in it: three stars (%s)" % str(got))
+			await _put_away(one)
+			one = await _parked(cops, me, "base:sedan")
+			got = await _ridden(cops, one, gid, 1, false)
+			_say(got == [false, true, 0.0, 0], "the guest standing by, not in it: no star (%s)" % str(got))
+			await _put_away(one)
 			_end.rpc_id(gid)
 			await _wait(0.5)
 	print("PARKEDTHEFT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -117,48 +132,76 @@ func _end() -> void:
 	get_tree().quit(0)
 
 
-## The guest gets into a parked car's passenger seat by their own key's way, or stands by it; then the host takes the
-## wheel, with nobody else about. Returns [whether the guest was in a seat, the heat it gave, the most stars shown].
-func _ridden(cops: Node, me: Node3D, gid: int, id: String, rides: bool) -> Array:
+## A parked car with nobody else about.
+func _parked(cops: Node, me: Node3D, id: String) -> Node3D:
 	for n in get_tree().get_nodes_in_group("npcs"):
 		n.queue_free()
-	cops.heat.erase(1)
-	cops._crime_at.clear()
 	var at: Vector3 = main.ground(me.global_position + Vector3(0, 0, 8))
 	var car: Node3D = main.spawn_entity({"id": id, "xform": Transform3D(Basis(), at), "transient": true})
 	await _wait(1.5)
-	me.global_position = at + Vector3(0, 1.5, -4.0)
-	_come_and_ride.rpc_id(gid, str(car.name), car.global_position + Vector3(-2.5, 0.5, 0.0), rides)
+	return car
+
+
+## Both get out if they are in it. One gets into its passenger seat by their own key's way (or stands by it), then the
+## other takes the wheel. Returns [whether the rider was in a seat, whether the other got the wheel, the heat it gave
+## them, the most stars their own screen showed].
+func _ridden(cops: Node, car: Node3D, rider: int, driver: int, rides: bool) -> Array:
+	_tell_out()
+	for i in 30:
+		await _wait(0.1)
+		if car.driver_id == 0 and car.seat_of(rider) < 0 and car.seat_of(driver) < 0:
+			break
+	await _wait(0.5)
+	_come(rider, car, Vector3(-2.5, 0.5, 0.0), rides)
+	_come(driver, car, Vector3(2.5, 0.5, 0.0), false)
 	for i in 50:
 		await _wait(0.1)
-		if car.seat_of(gid) >= 0:
+		if car.seat_of(rider) >= 0:
 			break
-	var sat: bool = car.seat_of(gid) >= 0
-	cops.heat.erase(1)
-	cops._last_unit[1] = cops._now() + 5.0      # (no unit is sent for the moment the stars are read)
-	me.pending_vehicle = car
-	car.request_enter()
+	await _wait(0.5)
+	var sat: bool = car.seat_of(rider) >= 0
+	cops.heat.erase(driver)
+	cops._crime_at.clear()
+	cops._last_unit[driver] = cops._now() + 5.0      # (no unit is sent for the moment the stars are read)
+	_guest_stars = -1
+	if driver == 1:
+		main.local_player()._get_in(car, false)
+	else:
+		_steal.rpc_id(driver, str(car.name))
 	var stars := 0
 	var heat := 0.0
-	for i in 12:
+	for i in (12 if driver == 1 else 40):
 		await _wait(0.1)
-		heat = maxf(heat, float(cops.heat.get(1, 0.0)))
-		stars = maxi(stars, int((Net.shared.get("heat", {}) as Dictionary).get(1, 0)))
-	_get_out.rpc_id(gid)
-	me._use()
+		heat = maxf(heat, float(cops.heat.get(driver, 0.0)))
+		if driver == 1:
+			stars = maxi(stars, int((Net.shared.get("heat", {}) as Dictionary).get(1, 0)))
+		elif _guest_stars >= 0:
+			stars = _guest_stars
+			break
+	var wheel: bool = car.driver_id == driver
+	cops.heat.erase(driver)
+	await _wait(1.0)                     # (their stars off the screen before the next)
+	return [sat, wheel, heat, stars]
+
+
+func _tell_out() -> void:
+	_get_out.rpc()
+	_get_out()
+
+
+func _put_away(car: Node3D) -> void:
+	_tell_out()
 	await _wait(1.0)
-	cops.heat.erase(1)
-	for u in cops.units.duplicate():
-		for o in u["crew"]:
-			if is_instance_valid(o):
-				o.queue_free()
-		if is_instance_valid(u["node"]) and u["node"] != car:
-			u["node"].queue_free()
-		cops.units.erase(u)
 	if is_instance_valid(car):
 		car.queue_free()
 	await _wait(0.5)
-	return [sat, heat, stars]
+
+
+func _come(who: int, car: Node3D, off: Vector3, rides: bool) -> void:
+	if who == 1:
+		_come_and_ride(str(car.name), car.global_position + off, rides)
+	else:
+		_come_and_ride.rpc_id(who, str(car.name), car.global_position + off, rides)
 
 
 @rpc("authority", "reliable")

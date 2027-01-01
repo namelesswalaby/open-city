@@ -436,9 +436,10 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 		return "no doer"
 	# Another player riding in the car as it is taken saw it, with nobody else about (walaby, 2027-01-01). The test
 	# above, of who is at the wheel, never finds them: when a theft is told the thief is at the wheel already.
+	# Not one who has driven that same car: two who swap seats in it do not steal it from each other.
 	if thing != null and thing.get("riders") is PackedInt32Array and str(crime.get("event", "")) in ["vehicle_stolen", "police_car_stolen"] and not riders_blind:
 		for peer: int in thing.riders:
-			if peer > 0 and peer != by and main.players.has_node(str(peer)) and not _down(main, peer):
+			if peer > 0 and peer != by and main.players.has_node(str(peer)) and not _down(main, peer) and not (thing.get_meta("drove", []) as Array).has(peer):
 				return ""
 	var within := float(response.get("seen_within", 25.0)) * _seen_share()
 	var at: Vector3 = doer.global_position
