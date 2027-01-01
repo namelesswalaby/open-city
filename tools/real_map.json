@@ -5,8 +5,8 @@
  "rivers": 3,
  "roads": 72,
  "waters": 5,
- "ways": 188,
- "ways_km": 495.9,
+ "ways": 189,
+ "ways_km": 494.8,
  "blocks": {
   "base:avenue_square": [16, 0, 0, 0],
   "base:bank": [1, 30, 0, 4],

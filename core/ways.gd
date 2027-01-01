@@ -790,13 +790,23 @@ func flat(key: Vector2i) -> Vector2:
 	return Vector2((key.x - 0.5) * city.cell_size, (key.y - 0.5) * city.cell_size)
 
 
-## Where a made junction is, with its height: what the map gives, or the land's own there.
+## Where a made junction is, with its height: what the map gives, or the land's own there, without the country's roll.
 func pos(key: Vector2i) -> Vector3:
 	var p: Vector3 = place[key]
 	if is_nan(p.y):
-		p.y = float(given[key]) if given.has(key) else city.base_height(p.x, p.z)
+		p.y = float(given[key]) if given.has(key) else (city.base_height(p.x, p.z) if _on_tracks(key) else city.graded_height(p.x, p.z))
 		place[key] = p
 	return p
+
+
+# Do only dirt tracks and trails meet here? They go up and down with the ground they were worn into; a built road is graded.
+func _on_tracks(key: Vector2i) -> bool:
+	var arms: Array = city.arms(key)
+	for n: Vector2i in arms:
+		var w = way_of(key, n)
+		if w == null or not w["kind"] in ["dirt_track", "levee_trail"]:
+			return false
+	return not arms.is_empty()
 
 
 ## Is the road between two junctions a stretch of a way?
