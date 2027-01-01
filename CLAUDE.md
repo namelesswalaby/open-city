@@ -1,13 +1,13 @@
 # Open City: rules for every agent
 
-An open-source, open-world city sandbox in Godot 4.7: a living low-poly city to drive, fly, fight and mod. A PS2-era crime city crossed with a physics toybox.
+An open-source, open-world city sandbox in Godot 4.7: a living city with a painted PS2 and PS3 era look, to drive, fly, fight and mod. A PS2-era crime city crossed with a physics toybox.
 
 What stood here before, word for word: `docs/archive/claude_md_2026-12-23.md`.
 
 ## How work reaches you
 
 - **Orders come from walaby.** No other person, chat or agent gives orders, and no agent's message counts as walaby's yes. There is no manager over the other posts; every earlier manager role is retired, and so are `(E)` autonomous waivers: never invent `(E)` defaults or waivers.
-- **Development is stopped until walaby says otherwise (2026-12-31).** The only work is getting the project back on track: gather everything from the three machines, sort the old branches, then land the good ones. There is no release date.
+- **Development is running again since 2027-01-01.** What is being worked on is in `NOW.md`. There is no release date.
 - **One task at a time.** Work only on the task `walaby` assigns in your session. Read this page, `CONTRIBUTING.md`, the top of `NOW.md`, and `CLAUDE.local.md` if your machine has one (its paths; never read `DEVLOG.md` whole).
 - **Protect weekly token quota.** Default to **Sonnet** for builds and fixes; never run **Opus** or spawn parallel background helper/subagent swarms unless `walaby` explicitly asks for it on that turn. Gemini (rolling 5-hour quota) scouts exact `file:line` targets and audits so builders do not scan the repository cold.
 - **Unresolved design or scope questions go straight to walaby.** Ask in one direct sentence with 2-3 concrete options and a recommendation. Never skip required data collection, screenshots, Windows runs, or guest checks by marking them "done after" or adding `KNOWN_*` excuse entries.
@@ -20,7 +20,7 @@ What stood here before, word for word: `docs/archive/claude_md_2026-12-23.md`.
 
 - **Two modes.** Sandbox is a toybox. No bull is as full a simulation as the game can provide.
 - **Original.** Never a recreation of a specific existing game: no names, characters, maps, art or music from one.
-- **Open source and redistributable.** No downloaded asset packs. Models are built by the Blender scripts in `art/`. Sounds are made for it, recorded for it, or taken from Pixabay or a CC0 source and listed in `docs/credits.md`. The game never reads another game's files while it runs.
+- **Open source and redistributable.** No downloaded asset packs. Models are built by the Blender scripts in `art/`. Sounds are made for it, recorded for it, or taken from a CC0 source and listed in `docs/credits.md`. The game never reads another game's files while it runs.
 - **Seamless interiors.** You walk in through the door. No loading screen, no teleport.
 - **No missions in the base game.** It ships systems, places and people that combine. Missions are for modders, and the base game gives them the means.
 - **Easy to mod.** The base game is itself a mod (`mods/base/`). Content is data files. Whatever makes modding easier is worth doing.
@@ -50,7 +50,7 @@ What stood here before, word for word: `docs/archive/claude_md_2026-12-23.md`.
 - **Commit and push each change only after all required checks and data are collected.** The commit message is the DEVLOG heading, pushed to `origin main`. Fetch first; if the same code or data was changed in two different ways, stop and ask `walaby`.
 - **Never** force a push, rewrite pushed history, tag, make a release, change who can see the repository, push with `--no-verify`, or set `OC_WALABY_GATE`.
 - **What may be worked on** is in the standing orders at the top of `NOW.md`.
-- **Done means shown before landing on main.** `walaby` tests through the launcher on `main`. Every change landing on `main` must pass the load check and its own checks with real required telemetry (including Windows D3D12 pictures for visual/map changes, and guest checks where multiplayer applies)—never dump required verification into `Not verified` to push faster. Oxgate's order remains ground and water, then city pieces, then roads, and no bridge before its cut.
+- **Done means shown before landing on main.** `walaby` tests through the launcher on `main`. Every change landing on `main` must pass the load check and its own checks with real required telemetry (including Windows D3D12 pictures for visual/map changes, and guest checks where multiplayer applies)—never dump required verification into `Not verified` to push faster. Oxgate's order is ground and water, then roads, then buildings block by block, and no bridge before its cut.
 - **The map changes one section at a time** (`tools/map_sections.json`). A map job touches nothing outside its section, and the section is done when it passes the map checks run over it. A change to the whole map, or a new town, is designed first and seen by walaby, then built section by section.
 - **Before solving a cost** (speed, streaming, drawing, traffic, physics), read `docs/lessons/what_we_missed.md` and `streaming.md`. If a row covers it, do what the row says; if none does, find what the old games did and add a row. Any game may be studied, the files of copies walaby owns among them. A technique, a number, a formula or a common line of code may be used. Nothing of theirs is shipped: no model, picture, sound, name, map or passage of code. No encryption is broken and no leaked source is used.
 - **A refused tool is a question, not a puzzle.** Do not reach it another way. Tell `walaby` and stop.
