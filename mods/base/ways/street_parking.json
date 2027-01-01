@@ -1,0 +1,8 @@
+{
+  "share": 0.6,
+  "offset": 0.09,
+  "turn": 1.8,
+  "cars": ["base:sedan", "base:switchback", "base:ridgeback"],
+  "weights": [5, 3, 2],
+  "paints": ["#873e35", "#526477", "#c4b79b", "#363f44", "#63704d", "#b6bcc0", "#dedacf", "#866644"]
+}
