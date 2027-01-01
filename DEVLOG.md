@@ -92968,6 +92968,39 @@ The version number is given when it lands.
 
 **Backlog.** Market Road and its shops (849), the cereal works' boiler house (850), then the painted buildings that still stand plain.
 
+## Windows 849 (2027-01-01 01:02): Market Road is a town street in Oxgate, with the library and 55 shops round it
+
+*Written by Claude, in a cloud session.*
+
+The version number is given when it lands.
+
+**What you can see and do.** Where Market Road cuts slantwise through the middle of Oxgate there were six empty squares, and a country road ran through them. Now there is the public library, up its steps or its ramp, the wedding chapel, the boat works with its sheds, a car park, and 55 shops with their names painted on, every one of them open to walk into and lit at night. Market Road is a town street from Depot and Third to Water and Main: curbs, sidewalks both sides, a yellow line down the middle, crosswalks at the corners.
+
+**What changed.**
+- `tools/make_oxgate_market.py`: the six squares and their checks. `art/oxgate_market_signs.py`: the shops' signs. Every building is a painted one that was already made.
+- `mods/base/ways/ways_look.json`: a new dress, `market_road`. `tools/make_region.py` puts it on the country road inside the town only. Past the last corner each way it is the country road it was.
+- `tools/oxgate_downtown.gd`: **an old check can do more.** It walks a line up steps or a ramp to a door that is not on the street's side (W10), walks in at doors that look east or west as well as north and south, and knows these six squares and the boat works.
+- `tools/oxgate_painted.py`: **two rules changed, both looser.** Solid things a painter added may lie inside the outline the old model was drawn in, not only inside its solid part. One model in the whole town changes by it, the 25 m wide shop, which was left plain because its painted counter is further forward than the old one. And the library's eaves may reach past the old model's at its two sharp corners, over its own lot.
+- In the market's own maker the clearance from the middle of Market Road is 8.3 m where it was 6.2 m, because there is a sidewalk now: stricter. Two trees moved for it.
+
+**Verified.**
+- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run a82a5a029e, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5867083040)
+- The land check: LAND: PASS (13 verdicts) (run 0a3dd2a54f)
+- A pane across a shop's door: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 3370e50fc9, with --piece=market, made fault --break=shut)
+- One window list in each square read as missing: OXGATE_DOWNTOWN_WALK: FAIL (6) (run a3dac1726a, with --piece=market, made fault --break=dark)
+- Something solid across two of the ways in: OXGATE_DOWNTOWN_WALK: FAIL (2) (run 4efaa7d48c, with --piece=market, made fault --break=drive)
+- Buildings read as missing: OXGATE_DOWNTOWN_WALK: FAIL (1) (run bb068eb448, with --piece=market, made fault --break=gone)
+- A block across the steps of the library and the chapel: OXGATE_DOWNTOWN_WALK: FAIL (2) (run e646ac3cd4, with --piece=market, made fault --break=bar)
+- The same check with the map as it was: OXGATE_DOWNTOWN_WALK: FAIL (1) (run b6e507b39a, with --piece=market, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
+- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run c594491f50)
+- The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 7d3b2c77ea, made fault --break=country)
+- A tree set in the road: OXGATE_MARKET: FAIL (Market Road runs clear) (run ad270e5d92, made fault --break=road)
+
+**Not verified.** At Elm and Second, and at Cherry and First, the two sidewalks stop a step short of each other on the sharp side of the corner and leave a small wedge of asphalt: the game's corner pieces do that wherever a road comes in slantwise, and it is not mended here. Nobody works in the shops yet. What the squares cost to draw on the Windows PC.
+
+**Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. The wedge at a slantwise corner (`core/ways.gd`). Somebody useful behind every open door on Main (NAM-135).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
