@@ -93714,6 +93714,33 @@ No version: nothing in the game changes.
 
 **Falls short.** Freezes in the flights are not judged, and walls that come in late during a drive are not counted. The flights count what comes in at once. They do not see a fade that is ugly, nor a wall that shows through the rain by its colour: that is for the film.
 
+## Windows 860 (2027-01-01 12:36): the scraping-car check wants something to look at, and a car that has come to rest
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What was wrong.** Both were found in review of Windows 866. Given a place with no bridge near it, `--bridges-scrape-only` looked at nothing and was content. And a car still rolling after seven seconds was judged as if it had come to rest.
+
+**What changed.**
+- `tools/bridges.gd`: a bridge whose deck is not found fails the scrapes, a run that judged nothing fails, and a scraping car that has not stood still for half a second fails. Stricter in all three. Made fault `--bridges-break=rolling`: the car never brakes.
+- `tools/sweep.json`, `docs/testing_catalog.md`: that fault beside the other.
+
+**Verified.**
+- Forty-eight cars scrape along the four bridges' rails, and all come to rest: BRIDGES: PASS (4 verdicts) (run a8ff68971e)
+- A car that never brakes, on the west bridge, `--bridges-only=west_bridge`: BRIDGES: FAIL : west_bridge scrapes (run d28e858f88, with --bridges-only=west_bridge --bridges-scrape-only, made fault --bridges-break=rolling)
+- A place with no bridge near it, `--bridges-at=99999,99999`: BRIDGES: FAIL : west_bridge scrapes (run 03b8f16940, with --bridges-at=99999,99999 --bridges-only=west_bridge --bridges-scrape-only, the place given has no deck near it)
+- A bridge with no rail on its kerb, asked for the scrapes alone, `--bridges-only=old_highway`: BRIDGES: FAIL : nothing judged (run aac70e4c88, with --bridges-scrape-only, there is nothing for it to look at)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run a9e3cc05ad)
+
+**Not verified.** The rest of the bridge check, the drive over and the crashes, was not run again: its code is not touched. Windows.
+
+**Decided.** The steel post that was to close the end of the rail (the number this entry first had) is not built in: walaby keeps the sloped end as it looks now.
+
+**Falls short.** A car driven dead straight at the sloped tip of the rail can climb it and hang there. That is known and stays.
+
+**Backlog.** The driver who is put on the ground under a bridge (Windows 836).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

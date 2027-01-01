@@ -21,6 +21,7 @@ extends Node
 ##     ... --bridges-rails-only                        the rail check alone, no drive over
 ##     ... --bridges-scrape-only                      the cars that scrape along the kerb's rail alone (_scrapes)
 ##     ... --bridges-break=seams                       that rail's solids square boxes end to end, as first built: the scrapes must FAIL
+##     ... --bridges-break=rolling                     a scraping car never brakes, so it is still on its way when it is judged: the scrapes must FAIL
 ##     ... --bridges-crash-say                         every step of every crash printed
 ## And the rails (the bridge rule, B6, Iteration 135 Part 3): on each bridge a car with nobody
 ## in it is sent at CRASH_SPEED m/s into the rail at CRASH_ANGLE degrees, at the middle of
@@ -90,6 +91,7 @@ var touch := TOUCH                # how near the rail's line a car's middle coun
 var end_gone := false            # --bridges-break=end: the car falls through the road from where it turns to its next road, 9 m or less before the deck's end
 var rails_only := false
 var scrape_only := false
+var rolling := false             # --bridges-break=rolling: a scraping car is driven on and never brakes
 var angle := CRASH_ANGLE          # --bridges-angle=N: the rail crashes at N degrees off the road's line (a harder one: 45)
 var back := false                # the car over each bridge driven against the way's order of places
 var _stripped_rails := 0
@@ -114,6 +116,7 @@ func run(m: Node) -> void:
 	stop_short = OS.get_cmdline_user_args().has("--bridges-stop-short")
 	end_gone = OS.get_cmdline_user_args().has("--bridges-break=end")
 	scrape_only = OS.get_cmdline_user_args().has("--bridges-scrape-only")
+	rolling = OS.get_cmdline_user_args().has("--bridges-break=rolling")
 	rails_only = OS.get_cmdline_user_args().has("--bridges-rails-only")
 	back = OS.get_cmdline_user_args().has("--bridges-back")
 	for arg in OS.get_cmdline_user_args():
@@ -146,6 +149,8 @@ func run(m: Node) -> void:
 		if not scrape_only:
 			await _rails(by_name[name])
 		await _scrapes(by_name[name])
+	if said == 0:
+		_verdict("nothing judged", false, "no bridge named here has anything this run looks at")
 	print("BRIDGES took %.0f s (%.0f s of game time)%s" % [(Time.get_ticks_msec() - began) / 1000.0, clock, "; --bridges-no-deck: %d deck bodies taken away" % _stripped if no_deck else ""])
 	print("BRIDGES: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit(0 if failed.is_empty() else 1)
@@ -548,6 +553,7 @@ func _scrapes(way: Dictionary) -> void:
 	var keys: Array = way["keys"]
 	var decks: Array = _deck_run(keys)
 	if decks.is_empty():
+		_verdict(way["name"] + " scrapes", false, "no deck of it found (--bridges-at names a place with none near)")
 		return
 	var kept: Array = []
 	var bad := 0
@@ -629,7 +635,11 @@ func _scrape(a: Vector2i, b: Vector2i, side: float, line: float, edge: float, fr
 		node.in_steer = 0.0
 		node.in_throttle = 0.5 if met < 0.0 else 0.0
 		node.in_brake = 0.0 if met < 0.0 or clock - t0 < 2.0 else 1.0      # (let go at the rail, and the brake on once the crash is over)
+		if rolling and met >= 0.0:
+			node.in_throttle = 0.5
+			node.in_brake = 0.0
 		still = still + get_physics_process_delta_time() if node.linear_velocity.length() < 0.2 and met >= 0.0 else 0.0
+	var rested := still >= 0.5
 	var level: float = v.global_basis.y.y
 	var went := 0.0
 	for way: float in [-1.0, 1.0]:      # in reverse first, as anybody would, then forwards
@@ -649,6 +659,8 @@ func _scrape(a: Vector2i, b: Vector2i, side: float, line: float, edge: float, fr
 		faults.append("jolted")
 	if over:
 		faults.append("off the bridge")
+	if not rested:
+		faults.append("never came to rest")
 	if high > SCRAPE_CLIMB:
 		faults.append("climbed")
 	if level < SCRAPE_LEVEL or v.global_basis.y.y < SCRAPE_LEVEL:
