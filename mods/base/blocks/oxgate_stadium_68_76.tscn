@@ -93,6 +93,10 @@ script = ExtResource("lamp")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 0, 15.0)
 script = ExtResource("lamp")
 
+[node name="Lamp5" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, 42.6)
+script = ExtResource("lamp")
+
 [node name="Vehicles" type="Node3D" parent="."]
 
 [node name="Car1" type="Node3D" parent="Vehicles"]
