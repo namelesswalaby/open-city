@@ -13,6 +13,8 @@ extends Node
 ## Ends OXGATE_TRIP: PASS or FAIL. To see it fail: --oxgate-trip-break=wall (Gully's south mouth walled: T2),
 ## tow (the car taken away while they are inside: T4), tray (the meal's record lost on the drive: T6).
 ## --oxgate-trip-main: only out of Motors, then the whole of Main Street to Water Street and back (2026-12-22).
+## --oxgate-trip-exit: only out of Motors and south onto the highway, over the pavement where the bus shelter stood (NAM-46).
+## --oxgate-trip-break=bench stands a bench there again: must FAIL.
 ## --oxgate-trip-market: the car is put on Market Road out in the country, and driven in by it to Water and Main, round, and
 ## out again (Windows 720). --oxgate-trip-break=wall stands across it by the point building.
 ## --oxgate-trip-show, without --headless: fullscreen, through the player's own camera, to watch.
@@ -43,6 +45,8 @@ const MAIN := [[-6453.5, 7815, 9], [-6452, 7840, 9], [-6452, 7932, 9], [-6452, 7
 const MARKET := [[-7612.5, 7425.0], [-7675.0, 7500.0], [-7712.5, 7575.0], [-7750.0, 7650.0], [-7850.0, 7750.0], [-7950.0, 7850.0], [-8005.0, 7896.0], [-8041.0, 7939.2]]
 const MARKET_ROUND := [[-8050, 7946.5, 3.5], [-8053.5, 7951.5, 3.5], [-8052, 7956, 3.5], [-8047, 7956.5, 3.5], [-8043.5, 7952.5, 3.5], [-8040.5, 7944.5, 3.5]]
 const OUT_AGAIN := [[-6469, 7804, 4], [-6466.8, 7810, 4], [-6460.5, 7814, 4], [-6455.8, 7818, 4], [-6453.5, 7826, 5]]      # (north of the bench at z 7824.5)
+# --oxgate-trip-exit: out of Motors' front row and away south over the pavement at z 7824.5, where the bus shelter's bench stood until Windows 827 (NAM-46).
+const EXIT_SOUTH := [[-6474, 7796, 3], [-6469.5, 7803, 3], [-6467, 7811, 4], [-6463, 7819, 4], [-6457.65, 7824.5, 4], [-6454, 7830, 4], [-6453.5, 7845, 5]]
 # On foot, in Gully's square's own metres from its middle.
 const TO_DOOR := [[-2.6, -2.6], [-21.5, -2.6], [-24.5, -0.6], [-31.5, -0.6], [-31.5, -12.0], [-26.5, -12.0]]
 const TO_COUNTER := [[-22.0, -12.0], [-17.0, -12.1]]
@@ -333,6 +337,21 @@ func _trip() -> void:
 	me.rotation.y = atan2(-d.x, -d.y)
 	await _wait(0.4)
 	if not await _get_in("T1 at Motors"):
+		return
+
+	if "--oxgate-trip-exit" in OS.get_cmdline_user_args():
+		if fault == "bench":
+			var put := StaticBody3D.new()
+			var shape := CollisionShape3D.new()
+			shape.shape = BoxShape3D.new()
+			shape.shape.size = Vector3(0.8, 1.0, 2.0)
+			put.add_child(shape)
+			main.add_child(put)
+			var there := Vector3(-6457.65, 0, 7824.1)
+			there.y = main.city.stand_on(there) + 0.5
+			put.global_position = there
+		var away := await _drive(EXIT_SOUTH)
+		_say(away == "", "out of Motors and south onto the highway, over the pavement at z 7824.5: %s" % ("driven" if away == "" else away))
 		return
 
 	if fault == "wall":
