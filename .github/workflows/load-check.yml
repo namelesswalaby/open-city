@@ -286,7 +286,9 @@ jobs:
         run: |
           echo "load-start: ${{ needs.load.result }}; real-map: ${{ needs.real-map.result }}"
           echo "own checks: plan ${{ needs.own-plan.result }}, machines ${{ needs.own-plan.outputs.machines }}, ${{ needs.own.result }}"
-          [ "${{ needs.load.result }}" = success ] && [ "${{ needs.real-map.result }}" = success ]
+          # One test to a line: the shell stops at a line that fails, but not when the failure stands before an "&&".
+          [ "${{ needs.load.result }}" = success ]
+          [ "${{ needs.real-map.result }}" = success ]
           # Only a pull request has own checks. None asked for is good; asked for and not run is not.
           if [ "${{ github.event_name }}" = pull_request ]; then
             [ "${{ needs.own-plan.result }}" = success ]

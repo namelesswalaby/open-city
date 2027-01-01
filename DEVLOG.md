@@ -93984,7 +93984,7 @@ No version: nothing in the game changes.
 
 **What changed.**
 - `tools/ci_checks.py` (new) reads a line in the newest commit's message, `Checks: heavy, windows, heavy!`, and shares the names over up to five of GitHub's free machines. The names, commands, time limits and judge are the sweep's own (`tools/sweep.json`, `tools/sweep.py`). `heavy!` runs the check with its made fault and is good only when the check prints words of its own and is then judged a FAIL.
-- `.github/workflows/load-check.yml`: two jobs more, `own-plan` and `own`. `load-check`, the one a merge waits for, now needs them too. A red check, a name that is not in the list, is off, or wants the Windows PC turns it red. A pull request that asks for nothing is judged as before. Stricter; nothing is looser, and the two older jobs are as they were.
+- `.github/workflows/load-check.yml`: two jobs more, `own-plan` and `own`. `load-check`, the one a merge waits for, now needs them too. A red check, a name that is not in the list, is off, or wants the Windows PC turns it red. A pull request that asks for nothing is judged as before. Stricter, and the two older jobs are as they were. The first draft was looser by mistake: with lines added after the one that tests both older jobs, `load-start` could fail and `load-check` still end well. The second read found it before it landed. Each job is now tested on a line of its own.
 - `docs/testing_catalog.md` says how to ask. The self-test has no row in `tools/sweep.json`, which is locked to agents: walaby can add one.
 
 **Verified.**
@@ -93995,6 +93995,7 @@ No version: nothing in the game changes.
 - Read: GitHub's own record of pull request 105 at 325725dd0 (its run 53148177555): bulletmarks, heavy, windows, pistolaim, pistolaim_guest, sights, clear_glass and fistcharge on five machines, every one ended well. Together 11.5 minutes of running; the last was through 9.5 minutes after the start, seconds before `load-check` itself.
 - Read: the same at 1b9cd5881 (53149369931), the same eight, each with its made fault: the sweep's judge called all eight broken, in the checks' own words.
 - Read: the same of pull request 111 at e898e044f (53150830261), closed since, where shop glass could not break: the windows check ended badly, clear_glass and both older jobs ended well, and `load-check` stopped the merge for that one check alone.
+- Counted: the last step's own commands in GitHub's kind of shell over 2,304 mixes of results: the first draft judged 1,224 wrongly, this one none.
 
 **Not verified.** More than one pull request asking at once: GitHub runs 20 jobs at a time for us, and one change takes at most eight. Checks that judge time, on GitHub's machines. `tools/verdicts.py` does not take these runs as its own record, so an entry can only say it read them, and the check a landing needs on its own record is still run by hand.
 
