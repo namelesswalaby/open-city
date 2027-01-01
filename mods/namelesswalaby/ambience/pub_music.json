@@ -1,9 +1,0 @@
-{
-  "title": "Music in the pub: Bossa Azul (89.9), the station's own broadcast, played under the talk",
-  "at": {"blocks": ["base:stanehollow_pub"]},
-  "station": "namelesswalaby:bossa_azul",
-  "gain_db": -16.0,
-  "full_within": 20.0,
-  "reach": 60.0,
-  "where": "above"
-}

@@ -3,27 +3,16 @@
 Each folder here is a station. Cars play them (`,` and `.` or the mouse wheel turn the
 dial while you drive). Any mod can add stations the same way: `<your mod>/radio/<station>/`.
 
-The stations a player can tune to come from two mods: ten in `mods/namelesswalaby/radio/`, each
-one genre or mood ([what they play](../../namelesswalaby/README.md)), and the example mod's.
+The free game has two stations.
 
-- `claude_radio` is **off the air** (`"off_air": true`) since 2026-12-23, "in favor for the remix
-  tracks" (walaby). Its files stay here, and nothing plays them. What it was:
-
-- `claude_radio` (Claude Radio, 103.5) was nearly two hours that go round: thirty-five written pieces
+- `claude_radio` (Claude Radio, 103.5) plays a repeating programme: thirty-five written pieces
   and a host between them (`python tools/make_claude_radio.py` and `tools/make_claude_radio_set.py`;
   the songs are tables in those files). The host's words are in `claude_radio/host_script.txt`.
   **His voice is a computer's**: Piper speaking in a voice trained on public-domain
   LibriVox recordings, made a robot's (`tools/radio_talk/claude.json` has the voice, its
   licence and the robot's settings). Record the lines yourself to replace it (that file
   says where to put them).
-  Now and then, in the place of one of his lines, a **story** (`story_NNN.ogg`): Claudia and
-  Claude together telling a part of how the game was made, a minute or two, from the build log.
-  Their words are `tools/radio_talk/stories/NNN.txt`, and `python3 tools/make_story.py` speaks
-  them. Claudia's voice is Piper's `en_US-ljspeech-high`, trained on public-domain recordings
-  (LJ Speech: Linda Johnson reading for LibriVox); `tools/radio_talk/README.md` has both voices'
-  credits, their licences and where they were read.
-  (Until 2026-12-06 Claudia had a talk station of her own, 107.3, and Claude answered it here.
-  walaby merged them; the old rounds are in `tools/radio_talk/` and in git's history.)
+  The two archived stories are off the air. The host introduces the songs in their places.
 - The example mod has the smallest station there can be, `mods/example/radio/open_frequency/`
   (Open Frequency, 88.1): one spoken notice and a `station.json`. Copy it to start your own.
 

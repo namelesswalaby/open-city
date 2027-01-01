@@ -237,7 +237,15 @@ def references(broken):
             on_air = {}
             for mod, sid, name in re.findall(r'"station"\s*:\s*"(\w+):(\w+)"\s*,\s*"file"\s*:\s*"([^"\n]+)"', text):
                 on_air[name] = "mods/%s/radio/%s/%s" % (mod, sid, name)
+            optional = set()
+            if f == "desktop_icons.json":
+                choices = _json(where).get("title_music", [])
+                if isinstance(choices, dict):
+                    choices = [choices]
+                optional = {song["file"] for song in choices if song.get("optional")}
             for m in pat.findall(text):
+                if m in optional and m in on_air and not os.path.isfile(os.path.join(ROOT, on_air[m])):
+                    continue
                 if m in on_air:
                     add(on_air[m], where)
                 elif m.startswith("res://"):
@@ -364,7 +372,7 @@ def decode_with_godot(godot, paths, tmp):
         args += [p, os.path.join(tmp, "%d.f32" % i)]
     res = {p: None for p in paths}
     try:
-        proc = subprocess.run([godot, "--headless", "--path", ROOT, "-s", "tools/sound_decode.gd", "--"] + args,
+        proc = subprocess.run([godot, "--headless", "--audio-driver", "Dummy", "--path", ROOT, "-s", "tools/sound_decode.gd", "--"] + args,
                               capture_output=True, text=True, timeout=600)
         text = proc.stdout + proc.stderr
     except subprocess.TimeoutExpired:
@@ -717,8 +725,16 @@ def main():
 
     # the mix
     def loudest(kind):
-        c = [(r["loud"], p) for p, r in results.items() if r and r.get("kind") == kind and "/radio/" in p
-             and not _json(os.path.dirname(p) + "/station.json").get("off_air")]      # (what a player can tune to)
+        c = []
+        for p, r in results.items():
+            if not r or r.get("kind") != kind or "/radio/" not in p:
+                continue
+            station = _json(os.path.dirname(p) + "/station.json")
+            if station.get("off_air"):
+                continue
+            if "tracks" in station and not any(t.get("file") == os.path.basename(p) for t in station["tracks"]):
+                continue
+            c.append((r["loud"], p))
         return max(c)[1] if c else ""
     cases = mix_cases(loudest("radio: song"), loudest("radio: talk"))
     buses = bus_levels()

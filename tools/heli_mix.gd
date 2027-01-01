@@ -19,7 +19,7 @@ extends Node
 
 const RUNWAY_Z := -400.0
 const RUNWAY_EAST := 2238.0
-const STATION := "namelesswalaby:after_five"     # (Claude Radio until it came off the dial, 2026-12-23) in both vehicles, so the two are measured alike
+var station_id := "base:claude_radio"
 const MARGIN_DB := 6.0          # the rotor and turbine over the radio, at least, in the helicopter
 const LISTEN := 4.0             # seconds each source is heard alone
 
@@ -33,6 +33,8 @@ var _cap_at := -1
 
 func run(m: Node) -> void:
 	main = m
+	if main.radio.stations.has("namelesswalaby:after_five"):
+		station_id = "namelesswalaby:after_five"
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -155,17 +157,17 @@ func _put_away() -> void:
 	await _wait(1.0)
 
 
-## Puts the radio's clock (the host's) at `into` seconds into track `index` of STATION, in this
+## Puts the radio's clock (the host's) at `into` seconds into track `index` of station_id, in this
 ## cycle's order, so the radio plays it from there.
 func _cue(index: int, into: float) -> void:
 	var r: Node = main.radio
-	var lengths: Array = r._lengths[STATION]
+	var lengths: Array = r._lengths[station_id]
 	var total := 0.0
 	for l in lengths:
 		total += float(l)
 	var cycle := int(floor(r.now() / total))
 	var at := cycle * total
-	for i: int in r.order_for(STATION, cycle):
+	for i: int in r.order_for(station_id, cycle):
 		if i == index:
 			break
 		at += float(lengths[i])
@@ -177,11 +179,12 @@ func _cue(index: int, into: float) -> void:
 func _loudest_song() -> Array:
 	var r: Node = main.radio
 	var best := [-200.0, -1, ""]
-	var tracks: Array = r.stations[STATION]["tracks"]
+	r.ready_to_play(station_id, true)
+	var tracks: Array = r.stations[station_id]["tracks"]
 	for i in tracks.size():
 		if str(tracks[i].get("kind", "music")) != "music":
 			continue
-		_cue(i, float(r._lengths[STATION][i]) * 0.4)
+		_cue(i, float(r._lengths[station_id][i]) * 0.4)
 		var db := await _rms(_radio_buses(), 0.6)
 		if db > float(best[0]):
 			best = [db, i, str(tracks[i]["title"])]
@@ -190,7 +193,7 @@ func _loudest_song() -> Array:
 
 ## The radio's RMS at Master over LISTEN s of its loudest song, from 40% in.
 func _radio_rms(song: Array, hold: Key = KEY_NONE) -> float:
-	_cue(int(song[1]), float(main.radio._lengths[STATION][int(song[1])]) * 0.4)
+	_cue(int(song[1]), float(main.radio._lengths[station_id][int(song[1])]) * 0.4)
 	return await _rms(_radio_buses(), LISTEN, hold)
 
 
@@ -216,7 +219,7 @@ func _helicopter() -> void:
 		t += 1.0 / 60.0
 	_key(KEY_SPACE, false)
 	await _wait(2.0)
-	main.radio.tune(craft, STATION)
+	main.radio.tune(craft, station_id)
 	await _wait(1.0)
 	var station: String = main.radio.station_of(craft)
 	var v: Dictionary = main.car_sound.voice_of(craft)
@@ -239,7 +242,7 @@ func _car() -> void:
 	if craft == null:
 		_check("H4 a car is spawned and the player is in it", false)
 		return
-	main.radio.tune(craft, STATION)
+	main.radio.tune(craft, station_id)
 	var t := 0.0
 	while t < 4.0:
 		_key(KEY_W, true, t > 0.0)

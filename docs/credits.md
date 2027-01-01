@@ -58,17 +58,17 @@ The game was directed by walaby and built with Claude (Anthropic's AI model) on 
 
 ## Music and the radio
 
-- The music on Claude Radio (103.5, off the air since 2026-12-23) is written as tables of notes in `tools/make_claude_radio*.py`
+- The music on Claude Radio (103.5) is written as tables of notes in `tools/make_claude_radio*.py`
   and synthesised by them. MIT.
 - The voices are made by [Piper](https://github.com/rhasspy/piper), a speech program run on the
   machine that makes the files (Piper itself is not shipped):
   - the host, and the notice on the example mod's station (`mods/example/radio/open_frequency/`):
     Piper's `en_US-norman-medium`, trained on public-domain LibriVox recordings, made a robot's;
     its licence and where it was read are in `tools/radio_talk/claude.json`;
-  - Claudia, in the stories between songs: Piper's `en_US-ljspeech-high`, trained on the
+  - Claudia, in the two archived stories: Piper's `en_US-ljspeech-high`, trained on the
     public-domain LJ Speech recordings (Linda Johnson reading for LibriVox);
     [tools/radio_talk/README.md](../tools/radio_talk/README.md) has its credit and licence.
-  The words they speak are written for the game (`tools/radio_talk/stories/`,
+  The scripts are written for the game (`tools/radio_talk/stories/`,
   `mods/base/radio/claude_radio/host_script.txt`).
 - No voice built into macOS or Windows is used anywhere, and no recording of a real person.
 

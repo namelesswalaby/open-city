@@ -1,8 +1,8 @@
 # Open City music
 
-[Recording catalogue](recordings.md) · [Station files and production credits](../../mods/namelesswalaby/README.md) · [Claude Radio](../../mods/base/radio/README.md)
+[Recording catalogue](recordings.md) · [Claude Radio](../../mods/base/radio/README.md)
 
-*Smoke Town* was written by namelesswalaby. The Andy's made the electronic arrangement on Low Light. Polyester picked up that version and recorded a five-minute cover. Only the Low Light arrangement is on the dial today.
+*Smoke Town* was written by namelesswalaby. The Andy's made the electronic arrangement on Low Light. Polyester picked up that version and recorded a five-minute cover. These are artist notes for the city. The recording catalogue lists the broadcasts in the game.
 
 ## The song people ask for
 
@@ -30,7 +30,7 @@ These are working artist profiles. **On record** covers existing decisions and r
 
 ## Polyester
 
-**On record.** *Seven* plays on Riff Machine 98.3. The selected cover of *Smoke Town* is the five-minute take. The band covers The Andy's arrangement of namelesswalaby’s song. The cover is a candidate for the first cut on a Polyester record and for Riff Machine. No album title or release date is settled.
+**On record.** The band recorded *Seven*. The selected cover of *Smoke Town* is the five-minute take. The band covers The Andy's arrangement of namelesswalaby’s song. The cover is a candidate for the first cut on a Polyester record and for Riff Machine. No album title or release date is settled.
 
 **Story draft.** The first Polyester flyer went up in the laundromat on Bottom Road. June Voss needed a drummer with a car. The only reply came from Cal Mott, who had a car with no reverse gear. For the first year they only booked places where you could pull through the alley. They still ask about the alley before they ask about the pay.
 
@@ -42,7 +42,7 @@ At a benefit for a family in the river flats, a kid asked for *Smoke Town*. June
 
 ## The Andy's
 
-**On record.** An android band. *Smoke Town* and *Sodium Lights* play on Low Light 100.7. *Rounded Sub-Bass* is the production title of *Smoke Town*. The older Claude Radio recording of *Sodium Lights* is also in the catalogue. Keep the apostrophe in the band name.
+**On record.** An android band. The band recorded *Smoke Town* and *Sodium Lights*. *Rounded Sub-Bass* is the production title of *Smoke Town*. The older Claude Radio recording of *Sodium Lights* is also in the catalogue. Keep the apostrophe in the band name.
 
 **Story draft.** Three androids rented a room over a work-boot shop on the dock road in the Staithes. The lease allowed one tenant, Andy. When the landlord came up the stairs, whichever one answered the door was Andy. The band's first paid bill was a handwritten sign in the window saying “Tonight at the Andy's.” They kept the spelling.
 
@@ -56,7 +56,7 @@ A local interviewer asked how they felt about Polyester changing *Smoke Town*. A
 
 **On record.** The South Ditch duo made *Everything We Lost in the Signal* above a shuttered pawn shop. They are on indefinite hiatus. *Longing for Pistachios* is their hit, with *Pistachio Blues* the planned title. The singer misses pistachios because you can’t get them anymore. Leave the reason for the hiatus open.
 
-Low Light carries the hit and *Fries in the Bag (It's Over)*. Breakline 101.9 has the jungle mix of the hit. Pulse Width’s *Still Got Spring* chiptune demo is off air. The hit still carries the production credit on the dial. A station credit, a working title and an album sequence can change independently.
+The duo also recorded *Fries in the Bag (It's Over)*. There is a jungle mix of the hit. Pulse Width’s *Still Got Spring* chiptune demo is off air.  A station credit, a working title and an album sequence can change independently.
 
 **Story draft.** Kit Vale sings so quietly you can hear the room change when she turns away from the mic. Ren Bell builds the drum tracks out of short, dry sounds and leaves a little space before the snare. They used to hit record downstairs, walk up the steps and leave the climb on the tape. People who know the record can tell you exactly which stair squeaks.
 
@@ -66,7 +66,7 @@ The pawn shop number is still on the back of the first pressing. The man who has
 
 ## Downtime
 
-**On record.** The first AI to help manage construction of The Branches had more computing power than the job required. Smaller systems took over. Downtime writes music in his spare cycles inside a five-foot steel cabinet with a light show. *Idle Process* has two recordings, the original on Claude Radio 103.5 and the longer arrangement on Low Light. His origin is established. His permanent address is open.
+**On record.** The first AI to help manage construction of The Branches had more computing power than the job required. Smaller systems took over. Downtime writes music in his spare cycles inside a five-foot steel cabinet with a light show. *Idle Process* plays on Claude Radio 103.5 and on the title screen. His origin is established. His permanent address is open.
 
 **Story draft.** A maintenance worker asked Downtime to play the tune from the beginning. He wanted to know which beginning she meant. She came back with a push button marked AGAIN. He has been keeping track of the most popular eight bars ever since.
 
@@ -102,6 +102,6 @@ For a new artist, find a place they could afford to practice, give them a recogn
 
 ### Sources
 
-- [Original STATIC notes](../org/ideas.md#unanswered) and [the music mod’s credit history](../../mods/namelesswalaby/README.md#credits).
+- [Original STATIC notes](../org/ideas.md#unanswered).
 - [The Branches](../../art/map/README.md) and [Downtime’s design notes](../../staging/gemini/design_downtime.md). The proposed locations in the design work are still alternatives.
 - [Port Accord neighborhoods](../../mods/base/lore/city.md) and [the Oxgate plans](../towns/oxgate.md). A location in the story does not imply a playable interior.

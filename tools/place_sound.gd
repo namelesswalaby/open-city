@@ -32,7 +32,7 @@ extends Node
 const WANT := ["base:chapel", "base:farm", "base:metro", "base:mill", "base:pub", "base:quarry"]
 const SETTLE_S := 1.2            # longer than any place's ease_s (0.5)
 
-const OTHER_STATION := "namelesswalaby:small_hours"     # one no place plays
+var other_station := "example:open_frequency"     # one no place plays
 var main: Node
 var ps: Node
 var failed := 0
@@ -50,8 +50,37 @@ func run(m: Node) -> void:
 		var city = main.city
 		if city.get("ways") != null and city.ways.get("lines") != null and city.ways.lines.stations.is_empty() and city.ways.lines.land.is_valid():
 			city.ways.lines._make(city.cell_size)       # (the stations are made when the first square asks: this one asks for them)
-	# A1
+	# A1: check the installed places before adding a test-only station bed.
 	var ids: Array = ps.places.map(func(p): return p["id"])
+	if Mods.dir_of("namelesswalaby").is_empty():
+		_say(not ids.has("namelesswalaby:platform_music") and not ids.has("namelesswalaby:pub_music"),
+			"A1 the optional music beds are absent")
+		var bed: Dictionary = ps.places.filter(func(p): return p["id"] == "base:pub")[0].duplicate()
+		bed["id"] = "test:station"
+		bed["station"] = "test:bed"
+		var tracks: Array = []
+		var streams: Array = []
+		for seconds in [12, 14]:
+			var tone := AudioStreamWAV.new()
+			tone.mix_rate = 8000
+			tone.format = AudioStreamWAV.FORMAT_8_BITS
+			var samples := PackedByteArray()
+			samples.resize(seconds * tone.mix_rate)
+			tone.data = samples
+			tracks.append({"title": "Test %d" % seconds})
+			streams.append(tone)
+		main.radio.stations["test:bed"] = {"order": "list", "tracks": tracks, "gain_db": 0.0}
+		main.radio._streams["test:bed"] = streams
+		main.radio._lengths["test:bed"] = [12.0, 14.0]
+		var player := AudioStreamPlayer.new()
+		player.bus = "Ambience"
+		ps.add_child(player)
+		bed["player"] = player
+		ps.places.append(bed)
+	else:
+		other_station = "namelesswalaby:small_hours"
+		_say(ids.has("namelesswalaby:platform_music") and ids.has("namelesswalaby:pub_music"),
+			"A1 the music mod supplies the platform and pub beds")
 	for w: String in WANT:
 		_say(w in ids, "A1 places: %s is read" % w)
 	for p: Dictionary in ps.places:
@@ -171,7 +200,7 @@ func run(m: Node) -> void:
 		ps.own_station_test = p["station"]
 		await _hear(spots[p["id"]])
 		var same: bool = (p["player"] as AudioStreamPlayer).playing
-		ps.own_station_test = OTHER_STATION
+		ps.own_station_test = other_station
 		await _hear(spots[p["id"]])
 		var other: bool = (p["player"] as AudioStreamPlayer).playing
 		_say(not same and other, "A8 one copy: %s: with the car on its station it is %s, with the car on another it is %s" % [p["id"],
@@ -197,7 +226,7 @@ func run(m: Node) -> void:
 			main.radio.ask(car, p["station"])
 			await _hear(spots[p["id"]])
 			var same: bool = (p["player"] as AudioStreamPlayer).playing
-			main.radio.ask(car, OTHER_STATION)
+			main.radio.ask(car, other_station)
 			await _hear(spots[p["id"]])
 			var other: bool = (p["player"] as AudioStreamPlayer).playing
 			main.radio.ask(car, "")
@@ -206,8 +235,11 @@ func run(m: Node) -> void:
 			_say(not same and other and off, "A9 in a car: %s: car on its station %s, on another %s, radio off %s" % [p["id"],
 				"PLAYING" if same else "stopped", "playing" if other else "STOPPED", "playing" if off else "STOPPED"])
 	ps.ear_override = null
+	if main.radio.stations.has("test:bed"):
+		main.radio.forget_station("test:bed")
+		main.radio.stations.erase("test:bed")
 	print("PLACESOUND: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-	get_tree().quit(0 if failed == 0 else 1)
+	main.quit_quietly(0 if failed == 0 else 1)
 
 
 func _any_empty() -> bool:

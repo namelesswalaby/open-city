@@ -1,5 +1,6 @@
 extends Control
 ## The title desktop owns its windows. Only the selected task is visible.
+const Radio := preload("res://core/radio.gd")
 const MT := preload("res://core/menu_theme.gd")
 const Ui := preload("res://core/ui.gd")
 const Options := preload("res://core/options.gd")
@@ -45,24 +46,33 @@ var _music: AudioStreamPlayer
 # Read just the selected recording. The music mod is optional, and its live
 # station clock and cached tracks must stay independent of the desktop loop.
 func _start_music() -> void:
-	var song: Dictionary = config.get("title_music", {})
-	var station: Dictionary = main.radio.stations.get(song.get("station", ""), {})
-	for track: Dictionary in station.get("tracks", []):
-		if track["file"] != song.get("file"):
-			continue
-		var path: String = track["path"]
-		_music_load = Thread.new()
-		if _music_load.start(func(): return AudioStreamMP3.load_from_file(path)) != OK:
-			_music_load = null
+	var choices = config.get("title_music", [])
+	if choices is Dictionary:
+		choices = [choices]
+	var paths: Array = []
+	for song: Dictionary in choices:
+		var station: Dictionary = main.radio.stations.get(song.get("station", ""), {})
+		for track: Dictionary in station.get("tracks", []):
+			if track["file"] == song.get("file"):
+				paths.append(track["path"])
+	if paths.is_empty():
 		return
+	_music_load = Thread.new()
+	if _music_load.start(func():
+		for path: String in paths:
+			var stream: AudioStream = Radio._read([path])[0][0]
+			if stream != null:
+				return stream
+		return null) != OK:
+		_music_load = null
 
 
 func _finish_music_load() -> void:
-	var stream: AudioStreamMP3 = _music_load.wait_to_finish()
+	var stream: AudioStream = _music_load.wait_to_finish()
 	_music_load = null
 	if stream == null or main.in_game or not is_visible_in_tree():
 		return
-	stream.loop = true
+	stream.set("loop", true)
 	_music = AudioStreamPlayer.new()
 	_music.bus = "RadioMusic"
 	_music.stream = stream

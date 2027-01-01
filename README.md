@@ -56,8 +56,7 @@ build the models and run the checks.
 
 Nothing is hidden. The [build log](DEVLOG.md) records every change, with what was checked
 and what was not. [CLAUDE.md](CLAUDE.md) holds the rules the agents work to, and
-[who is who](docs/org/who.md) lists each agent and what it does. The radio's music is the
-creator's own, with its terms in the [music mod's notes](mods/namelesswalaby/README.md).
+[who is who](docs/org/who.md) lists each agent and what it does.
 
 ## Play on Windows
 
@@ -105,18 +104,10 @@ on the in-game desktop, or choose **Multiplayer** inside **Open City.exe**.
 
 ### On the radio
 
-**namelesswalaby Radio** (91.7) plays the creator's own recordings. The rest of the dial goes
-by genre and mood.
-
-- **Bossa Azul** (89.9) plays bossa nova and Latin jazz on the dial, in the pub and on metro platforms.
-- **Small Hours** (90.7) plays piano, chamber music and film scores.
-- **Yard Echo** (92.9) plays reggae, dub and rocksteady.
-- **Steel & Dust** (94.5) plays country, folk and Americana.
-- **Blue Current** (95.7) plays blues and roots.
-- **Riff Machine** (98.3) plays rock, metal and new wave. Listen for Polyester's *Seven*.
-- **Low Light** (100.7) plays trip hop, ambient and downtempo music, including STATIC.
-- **Breakline** (101.9) plays jungle, drum and bass and house.
-- **After Five** (105.9) plays jazz, funk, soul and Afrobeat. Listen for Onomatopoeia.
+Turn the dial in a car with **,** and **.** or the mouse wheel. **Claude Radio** (103.5)
+plays 35 instrumental pieces with a host between them. **Open Frequency** (88.1) is the
+example mod's spoken notice. Open **Radio Guide** on the desktop to see the tracks.
+The title screen plays *Idle Process* from Claude Radio.
 
 ## Controls
 
@@ -159,8 +150,7 @@ The base game is itself a mod: `mods/base/` is loaded the same way yours would b
 
 The code is available under the [MIT license](LICENSE). Copyright (c) 2026 namelesswalaby.
 
-The [music mod](mods/namelesswalaby/README.md) has separate reuse terms. Its notes cover
-the original recordings, Suno arrangements and STATIC's chiptune demo.
+The [radio catalogue](docs/music/recordings.md) lists the music and voice credits.
 
 The metro's announcements and the example station's notice are spoken by Piper, a speech
 program, in voices trained on

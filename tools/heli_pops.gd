@@ -31,7 +31,7 @@ extends Node
 
 const RUNWAY_Z := -400.0
 const RUNWAY_EAST := 2238.0
-const STATION := "namelesswalaby:after_five"
+var station_id := "base:claude_radio"
 const SOURCES := {"heard": "Master", "radio": "Radio", "engine": "Cars"}
 const D2_MIN := 0.01
 const RATIO := 12.0
@@ -53,6 +53,8 @@ var _events := ""
 
 func run(m: Node) -> void:
 	main = m
+	if main.radio.stations.has("namelesswalaby:after_five"):
+		station_id = "namelesswalaby:after_five"
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -167,7 +169,7 @@ func _flight() -> void:
 	me.pending_vehicle = craft
 	craft.rpc_id(1, "request_enter")
 	await _wait(1.0)
-	main.radio.tune(craft, STATION)
+	main.radio.tune(craft, station_id)
 	for src in _caps:
 		(_caps[src][0] as AudioEffectCapture).clear_buffer()
 		_recs[src] = []
@@ -198,7 +200,7 @@ func _flight() -> void:
 	main.radio.tune(craft, "")
 	await _wait(2.0)
 	_phase("radio on")
-	main.radio.tune(craft, STATION)
+	main.radio.tune(craft, station_id)
 	await _wait(3.0)
 	_phase("the radio's clock jumps a second again")
 	main.radio._base += 1.0

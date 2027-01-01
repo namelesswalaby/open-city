@@ -17,7 +17,10 @@
     "-",
     {"id": "quit", "label": "Shut Down", "icon": "ui/icons/shut_down.png"}
   ],
-  "title_music": {"station": "namelesswalaby:low_light", "file": "idle_process.mp3"},
+  "title_music": [
+    {"station": "namelesswalaby:low_light", "file": "idle_process.mp3", "optional": true},
+    {"station": "base:claude_radio", "file": "idle_process.ogg"}
+  ],
   "wallpaper_camera": {
     "mode": "dolly",
     "view_limit_m": 300.0,

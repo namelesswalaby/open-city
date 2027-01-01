@@ -32,13 +32,13 @@ the data and the scripts, so a gain mended there moves it. A recording swapped i
 | foley | you are hurt (flat) | sounds/hurt.wav | -21.3 | -6.0 | Foley | +0.0 | flat | -27.3 |
 | engine | your car's engine, foot down, half way up the revs | sounds/engine.wav | -18.6 | -4.5 | Engines | -3.0 | reach 9.0 at 7.0 m | -24.6 |
 | engine | the helicopter's engine at a hover, lever centred | sounds/aero_engine.wav | -20.9 | -3.1 | Engines | -3.0 | reach 22.0 at 13.0 m | -23.8 |
-| song | your car radio, its loudest song | esswalaby/radio/low_light/fries_in_the_bag.mp3 | -11.6 | -0.6 | RadioMusic | -5.0 | flat | -17.2 |
-| radio | your car radio, its loudest talk | le/radio/open_frequency/notice.ogg | -21.1 | +0.0 | RadioHosts | -5.0 | flat | -26.1 |
+| radio | your car radio, its loudest song | radio/claude_radio/three_endings.ogg | -17.2 | -2.0 | RadioMusic | -5.0 | flat | -24.2 |
+| radio | your car radio, its loudest talk | radio/claude_radio/host_03.ogg | -21.0 | -2.0 | RadioHosts | -5.0 | flat | -28.0 |
 
 | rule | the loudest under | heard | the quietest over | heard | gap (dB) | at least | |
 |---|---|---:|---|---:|---:|---:|---|
 | footsteps under the guns | you land hard | -24.1 | a Shotgun fired by you | -19.9 | 4.3 | 3.0 | ok |
-| the radio under the engine | your car radio, its loudest talk | -26.1 | your car's engine, foot down, half way up the revs | -24.6 | 1.5 | 0.0 | ok |
+| the radio under the engine | your car radio, its loudest talk | -28.0 | your car's engine, foot down, half way up the revs | -24.6 | 3.4 | 0.0 | ok |
 
 Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines -3.0, Explosions +0.0, Foley +0.0, Gunfire +0.0, Horns -3.0, Master +0.0, RadioHosts -5.0, RadioMusic -5.0, RadioOutsideMusic -9.0, Sirens -3.0, Voices +0.0.
 
@@ -48,7 +48,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 |---|---:|---:|
 | loop: place | -19.6 | 9 |
 | loop: vehicle | -17.3 | 22 |
-| mod | -14.6 | 5 |
+| mod | -14.5 | 4 |
 | one-shot: arcade | -14.4 | 4 |
 | one-shot: guitar | -26.2 | 8 |
 | one-shot: gun | -20.2 | 6 |
@@ -58,7 +58,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | one-shot: step | -26.4 | 43 |
 | one-shot: voice | -15.3 | 7 |
 | place: bed | -24.0 | 12 |
-| radio: song | -16.0 | 90 |
+| radio: song | -16.0 | 35 |
 | radio: talk | -20.7 | 39 |
 | voice: announcement | -19.6 | 32 |
 | weather: bed | -21.5 | 6 |
@@ -387,62 +387,6 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | example/sounds/runabout_horn.wav | mod |  | -7.3 | -14.6 | -14.6 | +0.0 | 0 | 0.50 | 1 | 22050 |
 | example_weapon/sounds/flame.wav | mod |  | -4.7 | -17.3 | -17.3 | -2.7 | 0 | 0.26 | 1 | 44100 |
 | example_weapon/sounds/rivet_gun.wav | mod |  | -1.4 | -14.4 | -14.4 | +0.2 | 0 | 0.20 | 1 | 44100 |
-| namelesswalaby/off_air/pulse_width/still_got_spring_chiptune.mp3 | mod |  | -1.5 | -15.2 | -15.2 | -0.5 | 0 | 226.76 | 2 | 44100 |
-| namelesswalaby/radio/after_five/already_started.mp3 | radio: song |  | -2.6 | -17.7 | -17.7 | -1.6 | 0 | 189.94 | 2 | 44100 |
-| namelesswalaby/radio/after_five/first_light.mp3 | radio: song |  | -3.1 | -17.5 | -17.4 | -1.3 | 0 | 152.98 | 2 | 44100 |
-| namelesswalaby/radio/after_five/five_is_plenty.mp3 | radio: song |  | -2.9 | -17.5 | -17.5 | -1.5 | 0 | 178.68 | 2 | 44100 |
-| namelesswalaby/radio/after_five/hallucinated_horns.mp3 | radio: song |  | -2.9 | -17.6 | -17.5 | -1.5 | 0 | 298.80 | 2 | 44100 |
-| namelesswalaby/radio/after_five/last_ferry.mp3 | radio: song |  | -2.4 | -15.9 | -15.9 | +0.2 | 0 | 206.02 | 2 | 44100 |
-| namelesswalaby/radio/after_five/paid_in_full.mp3 | radio: song |  | -3.3 | -17.6 | -17.5 | -1.5 | 0 | 230.02 | 2 | 44100 |
-| namelesswalaby/radio/after_five/round_again_not_really.mp3 | radio: song |  | -2.9 | -17.4 | -17.4 | -1.4 | 0 | 198.36 | 2 | 44100 |
-| namelesswalaby/radio/after_five/sea_wall.mp3 | radio: song |  | -4.0 | -17.5 | -17.4 | -1.4 | 0 | 209.93 | 2 | 44100 |
-| namelesswalaby/radio/after_five/small_hours.mp3 | radio: song |  | -2.4 | -17.6 | -17.5 | -1.5 | 0 | 182.28 | 2 | 44100 |
-| namelesswalaby/radio/blue_current/green_wave.mp3 | radio: song |  | -4.4 | -19.0 | -19.0 | -2.9 | 0 | 234.72 | 2 | 44100 |
-| namelesswalaby/radio/blue_current/no_tricks.mp3 | radio: song |  | -4.4 | -17.8 | -17.7 | -1.7 | 0 | 226.68 | 2 | 44100 |
-| namelesswalaby/radio/bossa_azul/a_little_wild_friend.mp3 | radio: song |  | -2.1 | -17.5 | -17.4 | -1.4 | 0 | 202.64 | 2 | 44100 |
-| namelesswalaby/radio/bossa_azul/laid_back_lounge.mp3 | radio: song |  | -3.1 | -17.9 | -17.9 | -1.8 | 0 | 232.80 | 2 | 44100 |
-| namelesswalaby/radio/bossa_azul/parking_structure_bossa.mp3 | radio: song |  | -2.8 | -17.3 | -17.2 | -1.2 | 0 | 183.10 | 2 | 44100 |
-| namelesswalaby/radio/bossa_azul/rio_afternoon.mp3 | radio: song |  | -2.6 | -17.6 | -17.5 | -1.5 | 0 | 188.56 | 2 | 44100 |
-| namelesswalaby/radio/bossa_azul/sideways.mp3 | radio: song |  | -2.7 | -18.6 | -18.6 | -2.5 | 0 | 208.42 | 2 | 44100 |
-| namelesswalaby/radio/breakline/evasive_action.mp3 | radio: song |  | -3.8 | -17.3 | -17.2 | -1.2 | 0 | 124.97 | 2 | 44100 |
-| namelesswalaby/radio/breakline/half_time.mp3 | radio: song |  | -4.0 | -17.3 | -17.2 | -1.2 | 0 | 239.52 | 2 | 44100 |
-| namelesswalaby/radio/breakline/last_call.mp3 | radio: song |  | -3.3 | -16.8 | -16.8 | -0.7 | 0 | 192.82 | 2 | 44100 |
-| namelesswalaby/radio/breakline/pistachios_jungle.mp3 | radio: song |  | 0.2 | -12.9 | -12.9 | +3.2 | 101 | 213.28 | 2 | 44100 |
-| namelesswalaby/radio/low_light/fries_in_the_bag.mp3 | radio: song |  | 0.5 | -10.0 | -9.9 | +6.1 | 4709 | 178.74 | 2 | 44100 |
-| namelesswalaby/radio/low_light/idle_process.mp3 | radio: song |  | -3.7 | -16.6 | -16.5 | -0.5 | 0 | 269.62 | 2 | 44100 |
-| namelesswalaby/radio/low_light/longing_for_pistachios.mp3 | radio: song |  | -3.4 | -16.7 | -16.6 | -0.6 | 0 | 299.96 | 2 | 44100 |
-| namelesswalaby/radio/low_light/rounded_sub_bass.mp3 | radio: song |  | -2.9 | -16.1 | -16.0 | -0.0 | 0 | 211.20 | 2 | 44100 |
-| namelesswalaby/radio/low_light/sodium_lights.mp3 | radio: song |  | -4.4 | -16.0 | -15.9 | +0.1 | 0 | 183.53 | 2 | 44100 |
-| namelesswalaby/radio/low_light/spy_film_noir.mp3 | radio: song |  | -3.0 | -16.4 | -16.2 | -0.2 | 0 | 229.96 | 2 | 44100 |
-| namelesswalaby/radio/low_light/spy_film_tension.mp3 | radio: song |  | 0.5 | -10.7 | -10.5 | +5.5 | 2608 | 203.12 | 2 | 44100 |
-| namelesswalaby/radio/namelesswalaby_radio/dusty_roads.mp3 | radio: song |  | -5.9 | -26.2 | -25.5 | -9.5 | 0 | 388.51 | 2 | 44100 |
-| namelesswalaby/radio/namelesswalaby_radio/emergent_properties.mp3 | radio: song |  | -5.9 | -22.9 | -22.5 | -6.5 | 0 | 194.67 | 2 | 44100 |
-| namelesswalaby/radio/namelesswalaby_radio/verisimilitude.ogg | radio: song |  | -5.5 | -19.5 | -18.9 | -2.9 | 0 | 311.01 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/came_up_wrong.mp3 | radio: song |  | -4.3 | -17.6 | -17.6 | -1.5 | 0 | 232.80 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/come_through_the_dry_ground.mp3 | radio: song |  | -3.3 | -17.6 | -17.6 | -1.6 | 0 | 229.60 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/family_name.mp3 | radio: song |  | 0.4 | -13.2 | -13.1 | +2.9 | 58 | 299.42 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/i_almost_lost.mp3 | radio: song |  | -4.2 | -17.4 | -17.2 | -1.2 | 0 | 229.96 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/measured_rise.mp3 | radio: song |  | -5.0 | -18.6 | -18.5 | -2.5 | 0 | 198.00 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/neon_shadows.mp3 | radio: song |  | -5.8 | -17.9 | -17.9 | -1.8 | 0 | 148.36 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/overpass.mp3 | radio: song |  | -4.1 | -18.4 | -18.4 | -2.4 | 0 | 191.98 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/seven.mp3 | radio: song |  | -4.1 | -17.5 | -17.5 | -1.5 | 0 | 176.02 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/source_riff.mp3 | radio: song |  | -0.5 | -17.5 | -17.5 | -1.4 | 0 | 193.02 | 2 | 44100 |
-| namelesswalaby/radio/riff_machine/that_first_fall.mp3 | radio: song |  | -5.2 | -17.8 | -17.6 | -1.6 | 0 | 283.20 | 2 | 44100 |
-| namelesswalaby/radio/small_hours/almost.mp3 | radio: song |  | -4.5 | -19.7 | -19.5 | -3.4 | 0 | 198.34 | 2 | 44100 |
-| namelesswalaby/radio/small_hours/one_note_different.mp3 | radio: song |  | -2.7 | -16.2 | -15.7 | +0.3 | 0 | 193.20 | 2 | 44100 |
-| namelesswalaby/radio/small_hours/temperature_zero.mp3 | radio: song |  | -2.6 | -19.0 | -18.9 | -2.9 | 0 | 168.41 | 2 | 44100 |
-| namelesswalaby/radio/steel_and_dust/coffee_shop_country.mp3 | radio: song |  | -2.8 | -16.1 | -16.1 | -0.1 | 0 | 218.32 | 2 | 44100 |
-| namelesswalaby/radio/steel_and_dust/dus_counterline.mp3 | radio: song |  | -3.7 | -18.2 | -18.1 | -2.1 | 0 | 183.60 | 2 | 44100 |
-| namelesswalaby/radio/steel_and_dust/harbor_lights.mp3 | radio: song |  | -4.6 | -17.8 | -17.7 | -1.7 | 0 | 239.98 | 2 | 44100 |
-| namelesswalaby/radio/steel_and_dust/kangaroo_slow_down.mp3 | radio: song |  | -2.5 | -17.9 | -17.8 | -1.8 | 0 | 172.84 | 2 | 44100 |
-| namelesswalaby/radio/steel_and_dust/low_b_shuffle.mp3 | radio: song |  | 0.2 | -15.3 | -15.3 | +0.7 | 15 | 212.82 | 2 | 44100 |
-| namelesswalaby/radio/steel_and_dust/paper_boats.mp3 | radio: song |  | -3.1 | -17.6 | -17.6 | -1.5 | 0 | 177.96 | 2 | 44100 |
-| namelesswalaby/radio/steel_and_dust/pedal_steel_shuffle.mp3 | radio: song |  | 0.1 | -12.9 | -12.8 | +3.2 | 8 | 204.46 | 2 | 44100 |
-| namelesswalaby/radio/steel_and_dust/uneasy_brew.mp3 | radio: song |  | -2.7 | -14.7 | -14.6 | +1.4 | 0 | 217.84 | 2 | 44100 |
-| namelesswalaby/radio/yard_echo/late_again.mp3 | radio: song |  | -4.1 | -17.8 | -17.8 | -1.8 | 0 | 193.97 | 2 | 44100 |
-| namelesswalaby/radio/yard_echo/mend_the_crack.mp3 | radio: song |  | -2.1 | -17.2 | -17.2 | -1.2 | 0 | 284.04 | 2 | 44100 |
-| namelesswalaby/radio/yard_echo/rate_limit.mp3 | radio: song |  | -4.1 | -16.9 | -16.9 | -0.9 | 0 | 229.78 | 2 | 44100 |
-| namelesswalaby/radio/yard_echo/western_lead_guitar.mp3 | radio: song |  | -3.4 | -17.5 | -17.4 | -1.4 | 0 | 188.28 | 2 | 44100 |
 
 ## Faults
 
@@ -454,15 +398,6 @@ None.
 - clipped (reported): mods/base/radio/claude_radio/no_tricks.ogg (0 runs at full scale, 19 samples over)
 - clipped (reported): mods/base/radio/claude_radio/small_hours.ogg (0 runs at full scale, 2 samples over)
 - clipped (reported): mods/base/radio/claude_radio/three_endings.ogg (0 runs at full scale, 2 samples over)
-- clipped (reported): mods/namelesswalaby/radio/breakline/pistachios_jungle.mp3 (14 runs at full scale, 87 samples over)
-- clipped (reported): mods/namelesswalaby/radio/low_light/fries_in_the_bag.mp3 (553 runs at full scale, 4156 samples over)
-- clipped (reported): mods/namelesswalaby/radio/low_light/spy_film_tension.mp3 (257 runs at full scale, 2351 samples over)
-- clipped (reported): mods/namelesswalaby/radio/riff_machine/family_name.mp3 (5 runs at full scale, 53 samples over)
-- clipped (reported): mods/namelesswalaby/radio/steel_and_dust/low_b_shuffle.mp3 (1 runs at full scale, 14 samples over)
-- clipped (reported): mods/namelesswalaby/radio/steel_and_dust/pedal_steel_shuffle.mp3 (0 runs at full scale, 8 samples over)
-- named by nothing: mods/base/radio/claude_radio/host_01.ogg
-- named by nothing: mods/base/radio/claude_radio/host_02.ogg
-- named by nothing: mods/base/radio/claude_radio/host_13.ogg
 - named by nothing: mods/base/sounds/siren_containment.wav
 - named by nothing: mods/base/sounds/smg.wav
 - named by nothing: mods/base/sounds/branches/branches_air.wav
@@ -480,65 +415,7 @@ None.
 - over on its own (reported): mods/base/radio/claude_radio/no_tricks.ogg peaks at +0.35 dBFS in the file, -1.65 as played, through its gain_db of -2.0
 - over on its own (reported): mods/base/radio/claude_radio/small_hours.ogg peaks at +0.04 dBFS in the file, -1.96 as played, through its gain_db of -2.0
 - over on its own (reported): mods/base/radio/claude_radio/three_endings.ogg peaks at +0.20 dBFS in the file, -1.80 as played, through its gain_db of -2.0
-- over on its own (reported): mods/namelesswalaby/radio/breakline/pistachios_jungle.mp3 peaks at +0.24 dBFS in the file, -0.06 as played, through its gain_db of -0.3
-- over on its own (reported): mods/namelesswalaby/radio/low_light/fries_in_the_bag.mp3 peaks at +0.53 dBFS in the file, -0.07 as played, through its gain_db of -0.6
-- over on its own (reported): mods/namelesswalaby/radio/low_light/spy_film_tension.mp3 peaks at +0.49 dBFS in the file, -0.01 as played, through its gain_db of -0.5
-- over on its own (reported): mods/namelesswalaby/radio/riff_machine/family_name.mp3 peaks at +0.39 dBFS in the file, -3.11 as played, through its gain_db of -3.5
-- over on its own (reported): mods/namelesswalaby/radio/steel_and_dust/low_b_shuffle.mp3 peaks at +0.21 dBFS in the file, -1.79 as played, through its gain_db of -2.0
-- over on its own (reported): mods/namelesswalaby/radio/steel_and_dust/pedal_steel_shuffle.mp3 peaks at +0.15 dBFS in the file, -3.85 as played, through its gain_db of -4.0
-- over the engine (reported): mods/namelesswalaby/radio/low_light/fries_in_the_bag.mp3 is heard 9.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/spy_film_tension.mp3 is heard 8.6 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/breakline/pistachios_jungle.mp3 is heard 6.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/uneasy_brew.mp3 is heard 4.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/small_hours/one_note_different.mp3 is heard 3.9 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/last_ferry.mp3 is heard 3.7 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/sodium_lights.mp3 is heard 3.7 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/sea_wall.mp3 is heard 3.7 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/rounded_sub_bass.mp3 is heard 3.6 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/coffee_shop_country.mp3 is heard 3.5 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/spy_film_noir.mp3 is heard 3.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/idle_process.mp3 is heard 3.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/family_name.mp3 is heard 3.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/low_light/longing_for_pistachios.mp3 is heard 3.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/breakline/last_call.mp3 is heard 2.8 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/pedal_steel_shuffle.mp3 is heard 2.8 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/yard_echo/rate_limit.mp3 is heard 2.7 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/breakline/half_time.mp3 is heard 2.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/yard_echo/mend_the_crack.mp3 is heard 2.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/breakline/evasive_action.mp3 is heard 2.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/i_almost_lost.mp3 is heard 2.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/parking_structure_bossa.mp3 is heard 2.4 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/low_b_shuffle.mp3 is heard 2.3 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/first_light.mp3 is heard 2.2 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/small_hours/temperature_zero.mp3 is heard 2.2 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/yard_echo/western_lead_guitar.mp3 is heard 2.2 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/a_little_wild_friend.mp3 is heard 2.2 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/round_again_not_really.mp3 is heard 2.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/source_riff.mp3 is heard 2.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/five_is_plenty.mp3 is heard 2.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/small_hours.mp3 is heard 2.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/seven.mp3 is heard 2.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/hallucinated_horns.mp3 is heard 2.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/paid_in_full.mp3 is heard 2.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/rio_afternoon.mp3 is heard 2.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/came_up_wrong.mp3 is heard 2.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/paper_boats.mp3 is heard 2.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/that_first_fall.mp3 is heard 2.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/come_through_the_dry_ground.mp3 is heard 2.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/after_five/already_started.mp3 is heard 1.9 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/harbor_lights.mp3 is heard 1.9 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/blue_current/no_tricks.mp3 is heard 1.9 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/kangaroo_slow_down.mp3 is heard 1.8 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/yard_echo/late_again.mp3 is heard 1.8 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/neon_shadows.mp3 is heard 1.7 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/laid_back_lounge.mp3 is heard 1.7 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/namelesswalaby_radio/emergent_properties.mp3 is heard 1.6 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/steel_and_dust/dus_counterline.mp3 is heard 1.5 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/overpass.mp3 is heard 1.2 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/riff_machine/measured_rise.mp3 is heard 1.1 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/bossa_azul/sideways.mp3 is heard 1.0 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/namelesswalaby_radio/verisimilitude.ogg is heard 0.6 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/blue_current/green_wave.mp3 is heard 0.6 dB louder than the quietest engine
-- over the engine (reported): mods/namelesswalaby/radio/small_hours/almost.mp3 is heard 0.1 dB louder than the quietest engine
+- named by nothing: mods/base/radio/claude_radio/story_001.ogg
+- named by nothing: mods/base/radio/claude_radio/story_002.ogg
 
-370 files on disk, 389 names in the data and the core's defaults.
+314 files on disk, 333 names in the data and the core's defaults.

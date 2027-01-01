@@ -5,7 +5,7 @@ extends Node
 ## With a window you hear it. Either way it prints, for each station: what was on, how
 ## far the player was from where the broadcast was, and the loudest the "Radio" bus got
 ## (so "is anything coming out?" has an answer without ears).
-## Claude Radio is off the dial (walaby, 2026-12-23), and a car asked to tune to it is left as it was.
+## Claude Radio can be tuned. Claudia's old station and a made-up off-air station cannot.
 ## Then it checks one track ending and the next starting, and another car's radio heard
 ## from the street. Ends with RADIO: PASS or FAIL.
 
@@ -23,6 +23,7 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	await _wait(1.0)
+	_say(main.check_radio_stations(), "the dial, track lengths and timetable pass the game's checks")
 	var me: Node3D = main.local_player()
 	var radio: Node = main.radio
 	var at: Vector3 = main.ground(Vector3(me.global_position.x + 4.0, 0.6, me.global_position.z))      # (main.ground adds the ground's height)
@@ -33,18 +34,35 @@ func run(m: Node) -> void:
 	if car == null:
 		print("RADIO FAIL: no car")
 		print("RADIO: FAIL")
-		get_tree().quit()
+		main.quit_quietly(0 if failed == 0 else 1)
 		return
 	me.pending_vehicle = car
 	car.rpc_id(1, "request_enter")
 	await _wait(1.0)
 	_say(me.vehicle == car and radio.stations.has(car.radio), "in the car, and its radio came on (%s)" % car.radio)
 	print("RADIO %d stations on the dial: %s" % [radio.dial.size(), ", ".join(radio.dial.map(func(id): return "%s (%.1f)" % [radio.stations[id]["name"], radio.stations[id]["dial"]]))])
-	var gone: Array = radio.dial.filter(func(id): return "claude" in str(id).to_lower() or "claude radio" in str(radio.stations[id]["name"]).to_lower())
-	var was_on: String = car.radio
-	radio.request_tune.rpc_id(1, main.get_path_to(car), "base:claude_radio")
+	var claude := "base:claude_radio"
+	var present: Array = radio.dial.filter(func(id): return "claud" in str(id).to_lower() or "claud" in str(radio.stations[id]["name"]).to_lower())
+	radio.ask(car, "")
 	await _wait(0.8)
-	_say(gone.is_empty() and car.radio == was_on and radio.dial.size() >= 2, "Claude Radio is not on the dial (%s), and a car asked to tune to it stays on %s (%s)" % [gone, was_on, car.radio])
+	var chosen: String = radio.step(-1)
+	if chosen != claude:
+		await _wait(0.8)
+		chosen = radio.step(-1)
+	await _wait(0.8)
+	_say(present == [claude] and chosen == claude and car.radio == claude and radio.dial.size() >= 2,
+		"Claude Radio is on the dial (%s), Claudia's station is off it, and the car tuned to %s" % [present, car.radio])
+	if "--dial-picture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://.test/pictures/nam202-car.png")
+	var probe := preload("res://core/radio.gd").new()
+	var folder: String = radio.stations.get(claude, {}).get("dir", "")
+	probe._add_station("test:off_air", folder, {"off_air": true, "tracks": ["idle_process.ogg"]})
+	_say(not probe.stations.has("test:off_air"), "the made-up off-air station is excluded")
+	probe.free()
+	radio.request_tune.rpc_id(1, main.get_path_to(car), "base:claudia")
+	await _wait(0.8)
+	_say(car.radio == claude, "a request for Claudia's old station leaves the car on Claude Radio")
 	var bus := AudioServer.get_bus_index("Radio")
 	# Item 295: the dummy audio clock drifts. A headless network test uses the
 	# game's resync limit and must measure actual signal on Radio and Master.
@@ -62,7 +80,11 @@ func run(m: Node) -> void:
 		for channel in ["Master", "Radio", "RadioMusic"]:
 			var index := AudioServer.get_bus_index(channel)
 			_say(index >= 0 and not AudioServer.is_bus_mute(index), "%s bus available and unmuted" % channel)
-	for id: String in radio.dial + [""]:
+	var stops: Array = radio.dial
+	if "--common-dial" in OS.get_cmdline_user_args():
+		stops = ["example:open_frequency", claude]
+		_say(Mods.last_check.get("extra", []).has("namelesswalaby"), "the guest received the extra mod notice")
+	for id: String in stops + [""]:
 		radio.ask(car, id)
 		var loudest := -200.0
 		var mix := -200.0
@@ -70,6 +92,8 @@ func run(m: Node) -> void:
 		var worst_over := -INF      # the furthest past its limit; in step means never past it
 		var on: Dictionary = {}
 		var t := 0.0
+		var started := Time.get_ticks_msec()
+		var worst_sample := ""
 		while t < each:
 			await get_tree().process_frame
 			t += get_process_delta_time()
@@ -86,11 +110,16 @@ func run(m: Node) -> void:
 				if not on.is_empty() and radio.stations[id]["tracks"].size() == 1:
 					offset = minf(offset, absf(float(on["length"]) - offset))
 				worst_off = maxf(worst_off, offset)
-				worst_over = maxf(worst_over, offset - (DUMMY_BASE + DUMMY_DRIFT * t if dummy else 0.35))
+				var over := offset - (DUMMY_BASE + DUMMY_DRIFT * t if dummy else 0.35)
+				if over > worst_over:
+					worst_sample = "elapsed %.3f s, game %.3f s, player %.3f s, broadcast %.3f s, since mix %.3f s" % [
+						(Time.get_ticks_msec() - started) / 1000.0, t, h["at"], h["should_be_at"], AudioServer.get_time_since_last_mix()]
+					worst_over = over
 		if id == "":
 			print("RADIO off: the bus peaked at %.1f dB" % loudest)
 			_say(not radio._inside.playing and loudest < -60.0, "switched off, it is silent")
 		else:
+			print("RADIO worst sample: ", worst_sample)
 			print("RADIO %s: \"%s\" (track %d of %d), %.1f s into its %.1f s; the player was never more than %.0f ms from the broadcast; the bus peaked at %.1f dB" % [
 				radio.stations[id]["name"], on.get("title", "?"), int(on.get("index", -1)) + 1, radio.stations[id]["tracks"].size(), on.get("at", -1.0), on.get("length", -1.0), worst_off * 1000.0, loudest])
 			# A song that began in the last moment: the player takes the new track a step or two later and fades
@@ -134,8 +163,10 @@ func run(m: Node) -> void:
 		# Only the host can move the station clock and set up the parked car below.
 		_say(not radio.dial.is_empty() and me.vehicle == car and car.driver_id == multiplayer.get_unique_id(),
 			"the guest drove the car and received the station list")
+		if "--visit-beds" in OS.get_cmdline_user_args():
+			await _visit_beds(me)
 		print("RADIO guest: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-		get_tree().quit()
+		main.quit_quietly(0 if failed == 0 else 1)
 		return
 	# One track ending and the next beginning: the clock is put a second and a half before
 	# the end of whatever is playing on the station with the most tracks. (It used to be the
@@ -196,9 +227,41 @@ func run(m: Node) -> void:
 		_say(near_ok and empty_quiet and far_quiet, "another car's radio is heard from the street while someone is in it and it is near")
 	else:
 		_say(false, "a second car arrived")
+	if "--visit-beds" in OS.get_cmdline_user_args():
+		await _visit_beds(me)
 	print("RADIO files read in %d ms; players started %d times, moved to keep in step %d times" % [radio.stats["load_ms"], radio.stats["starts"], radio.stats["seeks"]])
 	print("RADIO: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-	get_tree().quit()
+	main.quit_quietly(0 if failed == 0 else 1)
+
+
+## Take the listener to the real places without replacing the game's ear or its beds.
+func _visit_beds(me: Node3D) -> void:
+	if me.vehicle != null:
+		me._use()
+		await _wait(1.0)
+	var ps: Node = main.place_sound
+	var installed := not Mods.dir_of("namelesswalaby").is_empty()
+	for id in ["base:metro", "base:pub"]:
+		var base: Array = ps.places.filter(func(p): return p["id"] == id)
+		if base.is_empty() or base[0]["anchors"].is_empty():
+			_say(false, "%s has a spot on the map" % id)
+			continue
+		var at: Vector3 = base[0]["anchors"][0]
+		if id == "base:pub":
+			# The walk-in building in the Stanehollow pub block.
+			at += Vector3(22.5, 0, 34.0)
+			at.y = main.city.surface(at.x, at.z)
+		var until := Time.get_ticks_msec() + 5000
+		while Time.get_ticks_msec() < until:
+			me.global_position = at + Vector3.UP * 0.1
+			me.velocity = Vector3.ZERO
+			await get_tree().physics_frame
+		var music: Array = ps.places.filter(func(p): return p["station"] != "" and p["player"].playing)
+		var playing: Array = music.map(func(p): return p["station"])
+		var under: bool = not main.city.under_at(ps.ear()).is_empty()
+		_say(me.vehicle == null and under == (id == "base:metro") and base[0]["player"].playing
+			and playing == (["namelesswalaby:bossa_azul"] if installed else []),
+			"%s on foot, ambient bed %s, station beds %s" % [id, base[0]["player"].playing, playing])
 
 
 ## The sedan just asked for: the nearest that was not there before (`had`). It may stand to any side of the

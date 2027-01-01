@@ -446,9 +446,12 @@ def check(station=STATION, spoken_path=SPOKEN, folder=STORIES, shortest=None, lo
     if os.environ.get("OC_RADIO_STORY_BREAK") == "1" and len(listed) > 2:   # P100: the first two tracks swapped, so two of a kind meet
         listed = [listed[1], listed[0]] + listed[2:]
     names = [str(t.get("file", "")) for t in listed]
-    for name, _ in on_air(station, spoken_path):
-        if name not in names:
-            problems.append("%s should be on the air and the station's list does not have it" % name)
+    expected = {name for name, _ in on_air(station, spoken_path)}
+    for name in sorted(expected.difference(names)):
+        problems.append("%s should be on the air and the station's list does not have it" % name)
+    for name in names:
+        if name.startswith("story_") and name not in expected:
+            problems.append("%s is off the air but on the station's list" % name)
     for t in listed:
         name = str(t.get("file", ""))
         if name.startswith("story_"):
@@ -493,6 +496,8 @@ CLAUDIA: Two lines from me in a row,
 
 
 def selftest():
+    # Only the scratch station needs a story on the air.
+    SET["on_air"] = 1
     results = []
 
     def case(ok, what):

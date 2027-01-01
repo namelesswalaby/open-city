@@ -1,9 +1,0 @@
-{
-  "title": "Music on a metro platform: Bossa Azul (89.9), the station's own broadcast, played quietly over the hall",
-  "at": {"stations": "metro"},
-  "station": "namelesswalaby:bossa_azul",
-  "gain_db": -16.0,
-  "full_within": 25.0,
-  "reach": 70.0,
-  "where": "under"
-}

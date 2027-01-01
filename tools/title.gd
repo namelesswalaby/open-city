@@ -16,7 +16,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 26, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 27, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
 
 
 func run(m: String) -> void:
@@ -482,10 +482,15 @@ func _desktop() -> void:
 		return
 	var label: String = _item(desk, "radio").text.strip_edges()
 	if "--title-break=dial" in OS.get_cmdline_user_args():
-		label = "Off the dial 103.5"
+		label = "Off the dial 107.3"
+	var music: AudioStreamPlayer = desk._music
+	var has_mod: bool = get_tree().current_scene.radio.stations.has("namelesswalaby:low_light")
+	var expected := "idle_process.mp3" if has_mod else "idle_process.ogg"
+	_say(music != null and music.playing and music.bus == "RadioMusic" and music.stream.get("loop") and (music.stream is AudioStreamMP3 if has_mod else music.stream is AudioStreamOggVorbis),
+		"the desktop loops %s on the music bus" % expected)
 	var on_dial: Array = get_tree().current_scene.radio.stations.values().map(func(s): return "%.1f" % float(s["dial"]))
 	var numbers := RegEx.create_from_string("[0-9]+[.][0-9]+").search_all(label).map(func(n): return n.get_string())
-	_say(label != "" and not label.to_lower().contains("claude") and numbers.all(func(n): return n in on_dial), "the radio menu label (%s) names no station that is off the dial (%s)" % [label, ", ".join(on_dial)])
+	_say(label != "" and not label.to_lower().contains("claudia") and numbers.all(func(n): return n in on_dial), "the radio menu label (%s) names no station that is off the dial (%s)" % [label, ", ".join(on_dial)])
 	var opened: Array = []
 	var returned: Array = []
 	desk.shortcuts.start.grab_focus()
@@ -493,6 +498,13 @@ func _desktop() -> void:
 		await _choose(desk, id, false)
 		if _inside(desk, id):
 			opened.append(id)
+			if id == "radio":
+				var picker: OptionButton = desk.windows.radio.find_children("*", "OptionButton", true, false)[0]
+				var index: int = desk.main.radio.dial.find("base:claude_radio")
+				if index >= 0:
+					picker.select(index)
+					picker.item_selected.emit(index)
+					await _picture("radio")
 		await _tap("b")
 		if _back_on_start(desk, id):
 			returned.append(id)

@@ -4,7 +4,7 @@ const Options := preload("res://core/options.gd")
 ##
 ## A station is a folder: <mod>/radio/<station>/ with audio files in it (.ogg, .wav, .mp3)
 ## and, if you want titles and an order, a station.json. See mods/base/radio/README.md.
-## Any mod can add stations; the base game's are stand-ins made by tools/make_radio.py.
+## Any mod can add stations. The base game includes Claude Radio.
 ##
 ## How it works
 ## - A station is a broadcast: it plays round the clock whether anyone listens or not.
@@ -107,39 +107,42 @@ func _find_stations() -> void:
 		for folder: String in folders:
 			var dir := root.path_join(folder)
 			var def: Dictionary = Mods.read_json(dir.path_join("station.json"))
-			if bool(def.get("off_air", false)) and not "--break-radio=offair" in OS.get_cmdline_user_args():     # kept, and on nobody's dial (made fault, tools/radio.gd: it is)
-				continue
-			var tracks: Array = []
-			if def.get("tracks") is Array:
-				for t in def["tracks"]:
-					var entry: Dictionary = t if t is Dictionary else {"file": str(t)}
-					if FileAccess.file_exists(dir.path_join(str(entry.get("file", "")))):
-						tracks.append(entry.duplicate())
-					else:
-						push_warning("Radio: %s lists %s, which is not there" % [dir, entry.get("file", "?")])
-			else:       # no list: every audio file in the folder, by name
-				var files: Array = Array(DirAccess.get_files_at(dir))
-				files.sort()
-				for f: String in files:
-					if f.get_extension().to_lower() in KINDS:
-						tracks.append({"file": f})
-			var station_name := str(def.get("name", folder.replace("_", " ").capitalize()))
-			for t: Dictionary in tracks:
-				t["path"] = dir.path_join(str(t["file"]))
-				if not t.has("title"):
-					t["title"] = str(t["file"]).get_basename().replace("_", " ").capitalize()
-				t["kind"] = kind_of(t, def, station_name)
-			if tracks.is_empty():
-				continue
-			var id := "%s:%s" % [m["id"], folder]
-			stations[id] = {"id": id, "name": str(def.get("name", folder.replace("_", " ").capitalize())), "dial": float(def.get("dial", 0.0)),
-				"about": str(def.get("about", "")), "order": str(def.get("order", "list")), "gain_db": float(def.get("gain_db", 0.0)),
-				"dir": dir, "tracks": tracks}
+			_add_station("%s:%s" % [m["id"], folder], dir, def)
 	dial = stations.keys()
 	dial.sort_custom(func(a, b):
 		var da: float = stations[a]["dial"]
 		var db: float = stations[b]["dial"]
 		return da < db if da != db else str(stations[a]["name"]) < str(stations[b]["name"]))
+
+
+func _add_station(id: String, dir: String, def: Dictionary) -> void:
+	if bool(def.get("off_air", false)) and not "--break-radio=offair" in OS.get_cmdline_user_args():     # kept, and on nobody's dial (made fault, tools/radio.gd: it is)
+		return
+	var tracks: Array = []
+	if def.get("tracks") is Array:
+		for t in def["tracks"]:
+			var entry: Dictionary = t if t is Dictionary else {"file": str(t)}
+			if FileAccess.file_exists(dir.path_join(str(entry.get("file", "")))):
+				tracks.append(entry.duplicate())
+			else:
+				push_warning("Radio: %s lists %s, which is not there" % [dir, entry.get("file", "?")])
+	else:       # no list: every audio file in the folder, by name
+		var files: Array = Array(DirAccess.get_files_at(dir))
+		files.sort()
+		for f: String in files:
+			if f.get_extension().to_lower() in KINDS:
+				tracks.append({"file": f})
+	var station_name := str(def.get("name", id.get_slice(":", 1).replace("_", " ").capitalize()))
+	for t: Dictionary in tracks:
+		t["path"] = dir.path_join(str(t["file"]))
+		if not t.has("title"):
+			t["title"] = str(t["file"]).get_basename().replace("_", " ").capitalize()
+		t["kind"] = kind_of(t, def, station_name)
+	if tracks.is_empty():
+		return
+	stations[id] = {"id": id, "name": station_name, "dial": float(def.get("dial", 0.0)),
+		"about": str(def.get("about", "")), "order": str(def.get("order", "list")), "gain_db": float(def.get("gain_db", 0.0)),
+		"dir": dir, "tracks": tracks}
 
 
 ## Whether a track is "music" or "hosts" (talk), for the options' two radio levels: the

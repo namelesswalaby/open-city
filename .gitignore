@@ -20,3 +20,6 @@ desktop.ini
 # Python caches (written when the tools run)
 __pycache__/
 *.pyc
+
+# Optional music mod, kept outside the public game.
+/mods/namelesswalaby/

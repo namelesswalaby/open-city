@@ -94,9 +94,7 @@ func run(m: Node) -> void:
 		for t: Dictionary in main.radio.stations[id]["tracks"]:
 			var key := "%s %s" % [id, t["kind"]]
 			counts[key] = int(counts.get(key, 0)) + 1
-	# (walaby, 2026-12-23: Claude Radio is off the dial, as Claudia's station was before it. The talk left is the
-	# example station's notice.)
-	var off_dial: bool = not main.radio.stations.has("base:claudia") and not main.radio.stations.has("base:claude_radio")
+	var dial_ok: bool = not main.radio.stations.has("base:claudia") and main.radio.stations.has("base:claude_radio")
 	var music := 0
 	var hosts := 0
 	for key: String in counts:
@@ -107,7 +105,7 @@ func run(m: Node) -> void:
 	var both: bool = hosts > 0 and music > 0
 	var buses: bool = main.radio.bus_for(main.radio._inside, "hosts") == "RadioHosts" and main.radio.bus_for(main.radio._inside, "music") == "RadioMusic" \
 		and main.radio.bus_for(main.radio._outside[0], "hosts") == "RadioOutsideHosts" and main.radio.bus_for(main.radio._outside[0], "music") == "RadioOutsideMusic"
-	_say(rules and off_dial and both and buses, "a track is music or hosts by its own kind, its station's, or being by the station (%s); Claude Radio and Claudia's station are off the dial (%s); the dial has both, %d music and %d talk; each kind has its own bus, inside and outside (%s)" % [rules, off_dial, music, hosts, buses])
+	_say(rules and dial_ok and both and buses, "a track is music or hosts by its own kind, its station's, or being by the station (%s); Claude Radio is on the dial and Claudia's station is off it (%s); the dial has both, %d music and %d talk; each kind has its own bus, inside and outside (%s)" % [rules, dial_ok, music, hosts, buses])
 
 	# --- kept between runs: in a file of the test's own ---
 	Options.path = "user://options_test.cfg"

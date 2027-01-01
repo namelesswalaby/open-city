@@ -1,8 +1,7 @@
 {
   "name": "Claude Radio",
-  "off_air": true,
   "dial": 103.5,
-  "about": "A programme that goes round: a set of 12 pieces in two acts (tools/make_claude_radio_set.py), then the first edition's 23 (tools/make_claude_radio.py), all written and played by a machine, with its host between them, and now and then, in a host's place, a story of the making told by Claudia and Claude (tools/make_story.py). The host's voice is a computer's: Piper speaking in a voice trained on public-domain LibriVox recordings (en_US-norman-medium), made a robot's. Record the lines in host_script.txt to replace it.",
+  "about": "A programme that goes round: a set of 12 pieces in two acts (tools/make_claude_radio_set.py), then the first edition's 23 (tools/make_claude_radio.py), all written and played by a machine, with its host between them. The host's voice is a computer's: Piper speaking in a voice trained on public-domain LibriVox recordings (en_US-norman-medium), made a robot's. Record the lines in host_script.txt to replace it.",
   "order": "list",
   "gain_db": -2.0,
   "tracks": [
@@ -137,16 +136,9 @@
       "by": "Claude"
     },
     {
-      "file": "story_001.ogg",
-      "title": "Story 1: Nobody was driving",
-      "by": "Claudia and Claude",
-      "kind": "hosts",
-      "story": 1,
-      "words_sha256": "1a1d9e1754db0c9c4c448280e1d58a6f181db2a588fe36f418ab801cf22b9480",
-      "voices": {
-        "CLAUDE": "Piper's en_US-norman-medium, made a robot's",
-        "CLAUDIA": "Piper's en_US-ljspeech-high"
-      }
+      "file": "host_02.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
     },
     {
       "file": "token_ring.ogg",
@@ -254,16 +246,9 @@
       "by": "Claude"
     },
     {
-      "file": "story_002.ogg",
-      "title": "Story 2: It looked finished",
-      "by": "Claudia and Claude",
-      "kind": "hosts",
-      "story": 2,
-      "words_sha256": "66dd5c1cb9306ebd9e1c7518a88136fb9176916cc3ca3fe4a62af6139267f7dc",
-      "voices": {
-        "CLAUDE": "Piper's en_US-norman-medium, made a robot's",
-        "CLAUDIA": "Piper's en_US-ljspeech-high"
-      }
+      "file": "host_13.ogg",
+      "title": "Claude, between songs",
+      "by": "Claude Radio"
     },
     {
       "file": "hallucinated_horn_section.ogg",
