@@ -81,9 +81,11 @@ func _host() -> void:
 	var st := _station_spot()
 	_stand(me, st)
 	await _wait(1.0)
+	await _whole(c)
 	_near(c, me, "near")
 	_stand(me, _over_spot())
 	await _wait(1.0)
+	await _whole(c)
 	_above(c, me)
 	_stand(me, st + Vector3(0, 0, 3000))
 	await _wait(1.0)
@@ -132,6 +134,14 @@ func _over_spot() -> Vector3:
 func _stand(me: Node3D, at: Vector3) -> void:
 	me.global_position = at
 	me.velocity = Vector3.ZERO
+
+
+## A train that has just come within reach is made a car a step (core/trains.gd, _bring): it may have those steps, and no more.
+func _whole(c: Dictionary) -> void:
+	for i in int(c["cars"]) + 1:
+		if trains._coming.is_empty():
+			return
+		await get_tree().physics_frame
 
 
 func _count_cars() -> int:
