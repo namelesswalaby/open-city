@@ -92982,6 +92982,7 @@ The version number is given when it lands.
 - `tools/oxgate_downtown.gd`: **an old check can do more.** It walks a line up steps or a ramp to a door that is not on the street's side (W10), walks in at doors that look east or west as well as north and south, and knows these six squares and the boat works.
 - `tools/oxgate_painted.py`: **two rules changed, both looser.** Solid things a painter added may lie inside the outline the old model was drawn in, not only inside its solid part. One model in the whole town changes by it, the 25 m wide shop, which was left plain because its painted counter is further forward than the old one. And the library's eaves may reach past the old model's at its two sharp corners, over its own lot.
 - In the market's own maker the clearance from the middle of Market Road is 8.3 m where it was 6.2 m, because there is a sidewalk now: stricter. Two trees moved for it.
+- Sidewalk corners where a road comes in slantwise looked like bare asphalt inside the curb, two of them at the library's crossing. The sidewalk was there, drawn with its back side up, so it took no light. `core/ways.gd` turns it over, everywhere on the map.
 
 **Verified.**
 - On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run 91a848dc56, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
@@ -92993,14 +92994,15 @@ The version number is given when it lands.
 - Buildings read as missing: OXGATE_DOWNTOWN_WALK: FAIL (1) (run bb068eb448, with --piece=market, made fault --break=gone)
 - A block across the steps of the library and the chapel: OXGATE_DOWNTOWN_WALK: FAIL (2) (run e646ac3cd4, with --piece=market, made fault --break=bar)
 - The same check with the map as it was: OXGATE_DOWNTOWN_WALK: FAIL (1) (run b6e507b39a, with --piece=market, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
+- The corners with their back sides up, as they were: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 078eb3b007, with --piece=market, made fault --tighten-make=cornerback)
 - The maker's own check: OXGATE_MARKET: PASS (6 squares) (run 316b76039e)
 - The freight row's own check, which builds on the same script: OXGATE_FREIGHT_ROW_GAME: PASS (run 856bbd62ba). Two functions of one name had kept it from starting; the newer one is `_climb_line` now.
 - The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 7d3b2c77ea, made fault --break=country)
 - A tree set in the road: OXGATE_MARKET: FAIL (Market Road runs clear) (run ad270e5d92, made fault --break=road)
 
-**Not verified.** At Elm and Second, and at Cherry and First, the two sidewalks stop a step short of each other on the sharp side of the corner and leave a small wedge of asphalt: the game's corner pieces do that wherever a road comes in slantwise, and it is not mended here. Nobody works in the shops yet. What the squares cost to draw on the Windows PC.
+**Not verified.** Nobody works in the shops yet. What the squares cost to draw on the Windows PC.
 
-**Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. The wedge at a slantwise corner (`core/ways.gd`). Somebody useful behind every open door on Main (NAM-135).
+**Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. Somebody useful behind every open door on Main (NAM-135).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
