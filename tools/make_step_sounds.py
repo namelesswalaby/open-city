@@ -197,6 +197,9 @@ def main():
     recorded = S.recordings()
     for n, (surface, names) in enumerate(FILES.items()):
         for take, name in enumerate(names, 1):
+            if name in S.synthesised():
+                print("kept", name, "(made by", S.synthesised()[name] + ")")
+                continue
             if "mods/base/sounds/steps/" + name in recorded:
                 print("kept mods/base/sounds/steps/%s: a recording (mods/base/sounds/recordings.json)" % name)
                 continue

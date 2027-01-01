@@ -7,6 +7,7 @@ Each take has its own seed. Frame counts come from the original releases, levels
 from the sound table. All excitation, resonances and reflections are synthesised.
 """
 import argparse
+import io
 import math
 import random
 import struct
@@ -20,6 +21,32 @@ ROOT = Path(sounds.ROOT) / sounds.STANDINS
 # Frames, gated dBFS, seed
 TAKES = {
     "hurt.wav": (24061, -17.2, 102),
+    "crash_1.wav": (26281, -18.4, 201),
+    "crash_2.wav": (26893, -22.1, 202),
+    "crash_3.wav": (67182, -22.4, 203),
+    "glass.wav": (54807, -23.9, 302),
+    "heartbeat.wav": (22932, -18.3, 402),
+    "punch.wav": (11204, -15.3, 502),
+    "splash.wav": (165132, -23.0, 602),
+    "steps/step_grass_4.wav": (16844, -21.6, 704),
+    "steps/step_pavement_1.wav": (10162, -27.5, 802),
+    "steps/step_pavement_2.wav": (17245, -27.5, 803),
+    "steps/step_pavement_3.wav": (12906, -27.5, 804),
+    "steps/step_pavement_4.wav": (12968, -27.5, 805),
+    "steps/step_pavement_5.wav": (17843, -27.5, 806),
+    "steps/step_pavement_6.wav": (12042, -27.5, 807),
+    "steps/step_stone_1.wav": (6962, -26.4, 902),
+    "steps/step_stone_2.wav": (6453, -26.4, 903),
+    "steps/step_stone_3.wav": (5510, -26.4, 904),
+    "steps/step_stone_4.wav": (6542, -26.4, 905),
+    "steps/step_stone_5.wav": (7995, -26.4, 906),
+    "steps/step_stone_6.wav": (7580, -26.4, 907),
+    "steps/step_tiles_1.wav": (8803, -24.8, 1002),
+    "steps/step_tiles_2.wav": (5684, -24.8, 1003),
+    "steps/step_tiles_3.wav": (12311, -24.8, 1004),
+    "steps/step_tiles_4.wav": (10060, -24.8, 1005),
+    "steps/step_tiles_5.wav": (12310, -24.8, 1006),
+    "steps/step_tiles_6.wav": (6926, -24.8, 1007),
 }
 
 
@@ -86,6 +113,174 @@ def hurt(track, rng):
         track[i] += 0.012 * envelope(t, 0.006, 0.034) * math.sin(math.tau * (85 * t + 0.9 * (1 - math.exp(-t / 0.017))))
 
 
+def strike(track, at, hz, decay, volume, drop=0, attack=0.001):
+    """A damped mode. The initial load can bend its pitch down as it settles."""
+    start = frames(at)
+    phase = 0.0
+    for j in range(min(len(track) - start, frames(decay * 8))):
+        t = j / RATE
+        phase += math.tau * (hz + drop * math.exp(-t / 0.012)) / RATE
+        track[start + j] += volume * envelope(t, attack, decay) * math.sin(phase)
+
+
+def grit(track, rng, at, duration, low, high, volume, attack=0.002):
+    """A band of friction noise between two one-pole cutoffs."""
+    start = frames(at)
+    slow = fast = 0.0
+    a = 1 - math.exp(-math.tau * low / RATE)
+    b = 1 - math.exp(-math.tau * high / RATE)
+    for j in range(min(len(track) - start, frames(duration * 7))):
+        x = rng.gauss(0, 1)
+        slow += a * (x - slow)
+        fast += b * (x - fast)
+        track[start + j] += volume * envelope(j / RATE, attack, duration) * (fast - slow)
+
+
+def step(track, rng, surface):
+    length = len(track) / RATE
+    # Time to roll onto the ball and where the weight lands vary independently.
+    roll = min(length * 0.54, rng.uniform(0.062, 0.144))
+    weight = rng.uniform(0.48, 1.18)
+    pitch = rng.uniform(0.82, 1.22)
+    heel = 0.005
+    if surface == "grass":
+        roll = 0.113
+        weight = 1.25
+    for at, scale in ((heel, 1.0), (heel + roll, weight)):
+        root = rng.uniform(83, 137) * pitch
+        strike(track, at, root, rng.uniform(0.016, 0.036), scale, root * 0.63, 0.004)
+        grit(track, rng, at, 0.022, 60, 420, scale * 1.7)
+        if surface == "grass":
+            # Stems fold separately under the sole, then brush back up.
+            grit(track, rng, at, 0.065, 180, 2100, scale * 0.46, 0.016)
+            for _ in range(38):
+                when = at + rng.expovariate(21)
+                grit(track, rng, when, rng.uniform(0.002, 0.014), 700, 4700, rng.uniform(0.05, 0.24))
+            continue
+        if surface == "pavement":
+            grit(track, rng, at, 0.021, 260, 2800, scale * 0.76)
+            for _ in range(11):
+                grit(track, rng, at + rng.uniform(0, 0.036), 0.002, 900, 6600, rng.uniform(0.18, 0.54))
+        elif surface == "stone":
+            # A hard edge on a dense slab, with a short, uneven knock.
+            grit(track, rng, at, 0.009, 460, 4600, scale * 0.92)
+            for hz in (385, 711, 1310, 1940):
+                strike(track, at, hz * pitch * rng.uniform(0.92, 1.08), 0.013, scale * rng.uniform(0.14, 0.47))
+        else:
+            # A thin glazed face rings above the heel. The ball lands flatter.
+            grit(track, rng, at, 0.006, 750, 9600, scale * 1.1)
+            for hz in (1120, 2160, 3480, 5130):
+                strike(track, at, hz * pitch * rng.uniform(0.96, 1.04), rng.uniform(0.016, 0.043),
+                       scale * rng.uniform(0.18, 0.49))
+    scuff = heel + roll * rng.uniform(0.67, 1.15)
+    low, high, gain = {"grass": (350, 3500, 0.21), "pavement": (430, 4200, 0.63),
+                       "stone": (850, 4200, 0.45), "tiles": (1500, 8200, 0.28)}[surface]
+    grit(track, rng, scuff, length * 0.15, low, high, gain, 0.012)
+    for _ in range(18):
+        grit(track, rng, scuff + rng.uniform(0, length * 0.28), 0.003, low, high, gain * rng.uniform(0.2, 0.95))
+    # A few short, diffuse returns from the ground and nearby walls.
+    dry = track[:]
+    for _ in range(12):
+        delay = frames(rng.uniform(0.011, 0.077))
+        gain = rng.uniform(-0.095, 0.095)
+        for i in range(delay, len(track)):
+            track[i] += gain * dry[i - delay]
+
+
+def crash(track, rng, size):
+    # A buckling panel changes tension as the folds travel across it.
+    strength = (0.68, 0.94, 1.36)[size - 1]
+    for at, scale in ((0.004, 1), (0.053, 0.46), (0.119, 0.31)):
+        strike(track, at, 108 / strength, 0.052, 1.3 * scale, 105, 0.004)
+        grit(track, rng, at, 0.043, 80, 1280, 1.7 * scale)
+    for fold in range(5 + size * 3):
+        at = 0.006 + 0.022 * fold + rng.uniform(-0.005, 0.005)
+        force = rng.uniform(0.35, 1.0) * math.exp(-at * 4)
+        grit(track, rng, at, 0.016, 370, 5800 / strength, force * 1.6)
+        for j in range(4):
+            hz = rng.uniform(230, 1680) / strength
+            strike(track, at, hz, rng.uniform(0.011, 0.048), force * 0.44, hz * 0.21)
+    # Loose fittings hit the panel in clusters, then smaller pieces skip away.
+    for j in range(size * 5):
+        at = rng.uniform(0.08, 0.26 + size * 0.07)
+        hz = rng.uniform(480, 2550)
+        for bounce in range(rng.randint(2, 5)):
+            when = at + 0.025 * bounce * rng.uniform(0.8, 1.15)
+            gain = 0.31 / (1 + bounce)
+            strike(track, when, hz, rng.uniform(0.016, 0.055), gain)
+            grit(track, rng, when, 0.006, 600, 6300, gain)
+    if size == 3:
+        strike(track, 0.22, 63, 0.12, 0.74, 80, 0.009)
+        grit(track, rng, 0.18, 0.16, 90, 2300, 0.55, 0.045)
+        for j in range(32):
+            at = rng.uniform(0.32, 1.28)
+            hz = rng.uniform(580, 4400)
+            gain = 0.47 * math.exp(-at * 1.6)
+            for bounce in range(3):
+                strike(track, at, hz, 0.029, gain)
+                grit(track, rng, at, 0.009, 500, 7200, gain)
+                at += rng.uniform(0.026, 0.06)
+                gain *= 0.54
+
+
+def glass(track, rng):
+    # A single crack branches out, then groups of fragments land together.
+    grit(track, rng, 0.004, 0.009, 1100, 14700, 2.4)
+    for j in range(44):
+        at = 0.006 + rng.expovariate(39)
+        strike(track, at, rng.uniform(1600, 10200), rng.uniform(0.009, 0.045), rng.uniform(0.11, 0.55))
+    for group in (0.11, 0.23, 0.34, 0.56, 0.82):
+        for j in range(rng.randint(5, 13)):
+            at = group + rng.expovariate(18)
+            hz = rng.uniform(1900, 7900)
+            gain = rng.uniform(0.12, 0.48) * math.exp(-at * 1.6)
+            interval = rng.uniform(0.035, 0.12)
+            for bounce in range(3):
+                for ratio in (1, 1.57, 2.14):
+                    strike(track, at, hz * ratio, rng.uniform(0.012, 0.055), gain / ratio)
+                grit(track, rng, at, 0.004, 1700, 11500, gain)
+                at += interval
+                interval *= 0.6
+                gain *= 0.58
+
+
+def punch(track, rng):
+    # A short rush of air before the slap, with a softer body behind it.
+    grit(track, rng, 0, 0.022, 180, 1450, 0.52, 0.017)
+    grit(track, rng, 0.026, 0.007, 550, 9500, 1.9)
+    grit(track, rng, 0.028, 0.033, 75, 830, 1.65)
+    strike(track, 0.027, 90, 0.034, 1.4, 125, 0.003)
+    strike(track, 0.031, 173, 0.019, 0.63, 55)
+    strike(track, 0.047, 67, 0.048, 0.48, 24, 0.007)
+    grit(track, rng, 0.056, 0.031, 200, 3800, 0.33, 0.008)
+
+
+def heartbeat(track, rng):
+    # Two valve closures. The second is tighter, higher and quieter.
+    for at, hz, level, decay in ((0.009, 49, 1, 0.066), (0.183, 68, 0.69, 0.042)):
+        strike(track, at, hz, decay, level, 28, 0.012)
+        strike(track, at + 0.013, hz * 1.68, decay * 0.56, level * 0.48, 16, 0.006)
+        grit(track, rng, at, decay, 29, 155, level * 1.65, 0.009)
+
+
+def splash(track, rng):
+    # Displacement, a sheet of water folding back, then bubbles and drops.
+    strike(track, 0.009, 51, 0.115, 1.1, 89, 0.012)
+    for at, decay, gain in ((0.005, 0.13, 1.8), (0.16, 0.26, 1.1), (0.49, 0.38, 0.72),
+                             (1.07, 0.58, 0.32), (1.62, 0.62, 0.18)):
+        grit(track, rng, at, decay, 90, 1400, gain, decay * 0.26)
+        grit(track, rng, at, decay * 0.85, 800, 7300, gain * 0.32, decay * 0.19)
+    for j in range(480):
+        at = 0.025 + rng.expovariate(1.32)
+        if at > 3.55:
+            continue
+        hz = rng.uniform(240, 4200)
+        gain = rng.uniform(0.06, 0.33) * math.exp(-at * 0.93)
+        # The growing bubble lowers its resonant frequency.
+        strike(track, at, hz, rng.uniform(0.004, 0.021), gain, hz * 0.32)
+        grit(track, rng, at, 0.008, 720, 8500, gain * 0.6)
+
+
 def master(track, target):
     """Remove DC through the fade window, then set the house level with soft peaks."""
     n = len(track)
@@ -105,28 +300,55 @@ def master(track, target):
     raise ValueError("Cannot reach target level without clipping")
 
 
-def render(name):
+def render(name, check, broken):
     count, level, seed = TAKES[name]
     track = [0.0] * count
     rng = random.Random(seed)
-    hurt(track, rng)
+    if name.startswith("steps/"):
+        step(track, rng, name.split("_")[1])
+    elif name.startswith("crash_"):
+        crash(track, rng, int(Path(name).stem.split("_")[1]))
+    else:
+        voices = {"hurt.wav": hurt, "glass.wav": glass, "heartbeat.wav": heartbeat,
+                  "punch.wav": punch, "splash.wav": splash}
+        voices[name](track, rng)
     pcm, meter = master(track, level)
-    with wave.open(str(ROOT / name), "wb") as out:
+    if broken:
+        pcm[len(pcm) // 2] ^= 1
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as out:
         out.setparams((1, 2, RATE, count, "NONE", ""))
         out.writeframes(struct.pack("<%dh" % count, *pcm))
+    path = ROOT / name
+    if check:
+        if not path.is_file() or path.read_bytes() != buffer.getvalue():
+            print("different or missing:", name)
+            return False
+    else:
+        path.write_bytes(buffer.getvalue())
     print("%s: %d frames, loud %.1f, peak %.1f dBFS" % (name, count, meter["loud"], meter["peak"]))
+    return True
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("names", nargs="*", metavar="WAV")
-    names = parser.parse_args().names or list(TAKES)
+    parser.add_argument("--check", action="store_true", help="compare bytes without writing")
+    parser.add_argument("--break", dest="broken", action="store_true", help="flip one sample bit in the first comparison")
+    args = parser.parse_args()
+    if args.broken and not args.check:
+        parser.error("--break requires --check")
+    names = args.names or list(TAKES)
     for name in names:
         if name not in TAKES:
             parser.error("unknown take: " + name)
-    for name in names:
-        render(name)
+    passed = True
+    for index, name in enumerate(names):
+        if not render(name, args.check, args.broken and index == 0):
+            passed = False
+    print("FOLEY: %s (%d takes)" % ("PASS" if passed else "FAIL", len(names)))
+    return int(not passed)
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
