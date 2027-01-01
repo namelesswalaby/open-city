@@ -93974,6 +93974,32 @@ No version: nothing in the game changes.
 
 **Backlog.** Five more moves from videos (wave, shrug, point, stretch, scratch the head), which walaby has said yes to.
 
+## Windows 882 (2027-01-01 09:30): a change's own checks run side by side on GitHub's machines
+
+*Written by Claude, in a cloud session (NAM-123).*
+
+No version: nothing in the game changes.
+
+**What it is for.** A change is held to its own checks as well as the load check. They ran one after another on one machine, again at every join with main, before GitHub's ten minutes began. Now they can run beside the load check, on the change as joined with main.
+
+**What changed.**
+- `tools/ci_checks.py` (new) reads a line in the newest commit's message, `Checks: heavy, windows, heavy!`, and shares the names over up to five of GitHub's free machines. The names, commands, time limits and judge are the sweep's own (`tools/sweep.json`, `tools/sweep.py`). `heavy!` runs the check with its made fault and is good only when the check prints words of its own and is then judged a FAIL.
+- `.github/workflows/load-check.yml`: two jobs more, `own-plan` and `own`. `load-check`, the one a merge waits for, now needs them too. A red check, a name that is not in the list, is off, or wants the Windows PC turns it red. A pull request that asks for nothing is judged as before. Stricter; nothing is looser, and the two older jobs are as they were.
+- `tools/sweep.json` runs the self-test as `ci_checks`; `docs/testing_catalog.md` says how to ask.
+
+**Verified.**
+- Eight made checks judged right, four names refused, the message read, each check given to one machine: CI_CHECKS: PASS (run 7aa2f156c2)
+- A red check let through: CI_CHECKS: FAIL (run d137f4eac3, with OC_CI_BREAK=red python3, the tool told to let it through)
+- A made fault its check cannot see: CI_CHECKS: FAIL (run a9129a0080, with OC_CI_BREAK=fault python3, the tool told to let it through)
+- An unknown name let through: CI_CHECKS: FAIL (run 433152cafa, with OC_CI_BREAK=name python3, the tool told to let it through)
+- Read: GitHub's own record of pull request 105 at 325725dd0 (its run 53148177555): bulletmarks, heavy, windows, pistolaim, pistolaim_guest, sights, clear_glass and fistcharge on five machines, every one ended well. Together 11.5 minutes of running; the last was through 9.5 minutes after the start, seconds before `load-check` itself.
+- Read: the same at 1b9cd5881 (53149369931), the same eight, each with its made fault: the sweep's judge called all eight broken, in the checks' own words.
+- Read: the same of pull request 111 at e898e044f (53150830261), closed since, where shop glass could not break: the windows check ended badly, clear_glass and both older jobs ended well, and `load-check` stopped the merge for that one check alone.
+
+**Not verified.** More than one pull request asking at once: GitHub runs 20 jobs at a time for us, and one change takes at most eight. Checks that judge time, on GitHub's machines. `tools/verdicts.py` does not take these runs as its own record, so an entry can only say it read them, and the check a landing needs on its own record is still run by hand.
+
+**Backlog.** None new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
