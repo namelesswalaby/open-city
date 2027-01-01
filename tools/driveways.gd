@@ -83,6 +83,10 @@ func run() -> void:
 			await _town(k)
 		for r in ["base:police", "base:pedestrians", "base:traffic"]:
 			Rules.set_value(r, 0)
+		for c: Dictionary in Hooks.get_node("base_ambient").cars.duplicate():          # the town's cars go too: one stood at the red light with the city held, in the way of every drive
+			if is_instance_valid(c["node"]):
+				c["node"].queue_free()
+		Hooks.get_node("base_ambient").cars.clear()
 		for f in 10:
 			await get_tree().physics_frame
 		city.set_physics_process(false)          # the loader held: this builds the squares itself
