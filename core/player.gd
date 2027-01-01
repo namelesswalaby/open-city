@@ -168,6 +168,7 @@ var col: CollisionShape3D
 var vehicle: Vehicle              # the vehicle this player is in, driving it or riding in it
 var pending_vehicle: Vehicle
 var _stale_hold := 0              # seats let go for that reason, for the check
+var _over := 0.0                   # seconds we go on waiting for the host's answer to moving over to the empty wheel (_no_way_out)
 var _stale_seat := 0.0             # how long the host has had us in a seat we are not in (item 724)
 var pending_ride: Vehicle         # a passenger seat asked for and not yet given
 var riding := -1                  # the passenger seat this player sits in (core/vehicle.gd "Passengers"), -1 at the wheel or on foot
@@ -831,15 +832,28 @@ func _physics_process(delta: float) -> void:
 		vehicle = null
 		in_car = false
 		riding = -1
+		_over = 0.0
 		velocity = Vector3.ZERO
 		_update_camera()
+	if riding >= 0 and vehicle != null and is_instance_valid(vehicle):
+		if vehicle.driver_id == peer_id:          # moved over to the wheel: ours whenever the host says so, however long it took
+			riding = -1
+			_over = 0.0
+			_update_camera()
+			if _main != null and _main.has_method("tell"):
+				_main.tell("You move over to the wheel.")
+		elif _over > 0.0:                         # no answer yet, or a refusal: still in the seat (half a second, once the host has us out of it)
+			_over -= delta
+			if vehicle.seat_of(peer_id) != riding:
+				_over = minf(_over, 0.5)
 	if vehicle != null:
 		if not is_instance_valid(vehicle):
 			vehicle = null
 			in_car = false
 			riding = -1
+			_over = 0.0
 			_update_camera()
-		elif riding >= 0 and vehicle.seat_of(peer_id) != riding:
+		elif riding >= 0 and vehicle.seat_of(peer_id) != riding and _over <= 0.0:
 			_use(true)                  # the host has taken us out of the seat
 		elif riding < 0 and vehicle.driver_id != peer_id:
 			_use(true)                  # the host has taken the wheel from us (item 724)
@@ -2068,7 +2082,7 @@ func _leave_step(delta: float) -> bool:
 		elif vehicle.linear_velocity.length() <= float(ex["out_below"]):
 			stop_to_leave = false
 			_use()
-			return true
+			return vehicle == null                      # (no room to: _no_way_out)
 	if _leave_held <= 0.0:
 		return false
 	if _leave_fast:
@@ -2105,8 +2119,10 @@ func _leave_step(delta: float) -> bool:
 		return false
 	_leave_held = 0.0
 	_leave_mark_show(-1.0)
-	print("PLAYER gets out in the air, the use key held %.1f s" % hold)
 	_use()
+	if vehicle != null:
+		return false
+	print("PLAYER gets out in the air, the use key held %.1f s" % hold)
 	return true
 
 
@@ -2149,7 +2165,7 @@ func _use(must := false) -> void:
 		var side := 1.0
 		if riding >= 0:
 			side = -1.0 if vehicle.seats[riding].x < 0.0 else 1.0      # out of the door beside the seat
-		var spot := exit_spot(vehicle, side, must)
+		var spot := exit_spot(vehicle, side, must or vehicle.wrecked or vehicle.flooded, must)      # (one that will not drive again cannot be driven clear)
 		if spot == Vector3.INF:
 			_no_way_out()
 			return
@@ -2162,6 +2178,7 @@ func _use(must := false) -> void:
 		global_position = spot
 		vehicle = null
 		riding = -1
+		_over = 0.0
 		in_car = false
 		click_horn = false
 		_update_camera()
@@ -2901,7 +2918,7 @@ func _under_ground_check(delta: float) -> void:
 ## bus's middle is inside the bus, and its solid killed whoever was put there. So how far out is taken from the
 ## solid shapes it has. Never under the ground there. Vector3.INF: there is no room anywhere round it; with
 ## `must` (the host has taken the seat, a blow, a drowning) it is then the nearest room further off.
-func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
+func exit_spot(v: Node3D, first_side: float = 1.0, must := false, at_last := false) -> Vector3:
 	var b: Basis = v.global_basis
 	var side := Vector3(b.x.x, 0, b.x.z) * signf(first_side)
 	var ahead := Vector3(b.z.x, 0, b.z.z)
@@ -2939,6 +2956,8 @@ func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
 		for out in range(2, 16):
 			for turn in 8:
 				offs.append(Vector3(out, 0.0, 0.0).rotated(Vector3.UP, turn * PI * 0.25))
+		for up in range(1, 31):           # (nothing free all round: over whatever is over it, never inside it)
+			offs.append(Vector3.UP * (tall + up))
 	var city = _main.get("city") if _main else null
 	var space := get_world_3d().direct_space_state if is_inside_tree() else null
 	var body := CapsuleShape3D.new()
@@ -2947,13 +2966,18 @@ func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = body
 	query.exclude = [get_rid()]
-	for k in offs.size():
+	# With `must`, further off too, on this side of any wall first; past one only where there is no room at all on this side.
+	var looks := range(offs.size())
+	if must:
+		looks.append_array(range(near, offs.size()))
+	for i in looks.size():
+		var k: int = looks[i]
 		var p: Vector3 = v.global_position + offs[k]
 		if city != null:
 			p.y = maxf(p.y, float(city.stand_on(p)) + 0.05)     # (a line's box's floor in a tunnel, not the street over it: M1)
 		if space == null:
 			return p + Vector3.UP * 0.4
-		if k < near:                      # not through a wall or a ceiling it stands at
+		if i < offs.size():               # not through a wall or a ceiling it stands at
 			var way := PhysicsRayQueryParameters3D.create(v.global_position + Vector3.UP * 0.95, p + Vector3.UP * 0.95, 0xFFFFFFFF, [get_rid(), v.get_rid()])
 			if not space.intersect_ray(way).is_empty():
 				continue
@@ -2961,7 +2985,7 @@ func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
 			query.transform = Transform3D(Basis(), p + Vector3.UP * (0.95 + up))
 			if space.intersect_shape(query, 1).is_empty():
 				return p + Vector3.UP * (0.2 + up)
-	return v.global_position + Vector3.UP * (tall + 0.05) if must else Vector3.INF
+	return v.global_position + Vector3.UP * (tall + 0.05) if at_last else Vector3.INF      # (onto the roof, whatever is there: only for somebody who cannot keep the seat)
 
 
 ## Everything of a vehicle that can be bumped into, as one box in its own space, from the shapes it has.
@@ -2975,10 +2999,15 @@ func _solid_box(v: Node3D) -> AABB:
 
 
 ## Asked to get out with no room for a body anywhere round the vehicle: still in the seat, and told so, with a
-## thump against the door.
+## thump against the door. A passenger with nobody at the wheel moves over to it, and can drive clear.
 func _no_way_out() -> void:
 	stop_to_leave = false
 	_thud()
+	var over: bool = riding >= 0 and not vehicle.wrecked and not vehicle.flooded and vehicle.driver_id == 0 and not vehicle.autopilot \
+			and (vehicle.home_place == "" or vehicle._home_wheel(peer_id))
+	if over:
+		_over = 5.0
+		vehicle.rpc_id(1, "request_move_over")
 	if _main != null and _main.has_method("tell"):
 		_main.tell("No room to get out")
 

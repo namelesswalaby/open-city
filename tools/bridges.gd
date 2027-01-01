@@ -415,7 +415,7 @@ func _rails(way: Dictionary) -> void:
 					d_c = cum + t * l
 				cum += city.ways.length(keys[i], keys[i + 1])
 			where = [[maxf(d_c - reach + RAIL_END, 0.0), -1.0, "start"], [d_c - reach * 0.5, -1.0, "quarter"], [d_c, 1.0, "middle"], [d_c + reach * 0.5, 1.0, "three-quarter"], [minf(d_c + reach - RAIL_END, total), 1.0, "end"]]
-	var half: float = float(way["width"]) * 0.5 + city.ways.outside(str(way["kind"]))
+	var half: float = float(way["width"]) * 0.5 + city.ways.outside_of(way, str(way["kind"]))
 	var kept: Array = []
 	var held := {-1.0: 0, 1.0: 0}      # crashes the rail itself stopped, over a drop, on each side
 	var bad := 0
@@ -453,6 +453,7 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 	var own: String = city.ways.look_name_at(a, b)      # (a stretch may wear a look of its own, wider than its kind's: Oxgate's Main is a country road with a main street's kerbs and walks over its bridge, and the rail stands at their outer edge)
 	if kind != "" and own != "" and own != kind:
 		half += city.ways.outside(own) - city.ways.outside(kind)
+	half -= _guard_in(own if own != "" else kind)         # (a barrier on the deck's kerb stands before the parapet: the crash is into that, and its line is the one not to be crossed)
 	var fa: Vector2 = city.ways.flat(a)
 	var fb: Vector2 = city.ways.flat(b)
 	var dn := (fb - fa).normalized()
@@ -526,12 +527,28 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 ## a bridge railed by its model). A parapet 0.4 m inside the line stops a sedan's middle 2.4 m short of it, touching.
 func _rail_in(look_name: String) -> float:
 	var most := 0.0
+	var guarded := _guard_in(look_name) > 0.0
 	for p: Dictionary in city.ways.look_of(look_name).get("pieces", []):
-		if str(p.get("on", "both")) == "land" or str(p.get("where", "edge")) != "edge" or not bool(p.get("joined", false)):
+		if guarded and str(p.get("where", "edge")) == "pavement" and str(p.get("on", "both")) != "land":
+			for s: Dictionary in Mods.data("street").get(str(p["id"]), {}).get("solid", []):
+				most = maxf(most, float(s.get("size", [0.4, 1.0, 0.4])[2]) * 0.5 - float(s.get("pos", [0, 0, 0])[2]))      # (at most: its line is the barrier's own)
+			continue
+		if guarded or str(p.get("on", "both")) == "land" or str(p.get("where", "edge")) != "edge" or not bool(p.get("joined", false)):
 			continue
 		for s: Dictionary in Mods.data("street").get(str(p["id"]), {}).get("solid", []):
 			most = maxf(most, -float(p.get("back", 0.0)) + float(s["size"][2]) * 0.5 + absf(float(s["pos"][2])))
 	return most
+
+
+## How far inside the deck's outer edge the line of a barrier on its kerb lies, from its look (0 where it has none).
+func _guard_in(look_name: String) -> float:
+	var look: Dictionary = city.ways.look_of(look_name)
+	if not look.get("kerb") is Dictionary:
+		return 0.0
+	for p: Dictionary in look.get("pieces", []):
+		if str(p.get("where", "edge")) == "pavement" and str(p.get("on", "both")) != "land" and bool(p.get("joined", false)):
+			return float(look["kerb"].get("pavement", 0.0)) - float(p.get("back", 0.0))
+	return 0.0
 
 
 ## --bridges-no-rails: every built square's ways' things (the rails, barriers and kerbs) taken away.

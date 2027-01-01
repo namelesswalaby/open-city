@@ -14,7 +14,7 @@ extends Node
 ##     "seen": true     nothing unless somebody saw who did it: a person (an officer too) within
 ##                      "seen_within" metres (in police/, default 25) with a clear line to them,
 ##                      or a police vehicle that near; or somebody was in the thing (a car the
-##                      game was driving, a car another player was in)
+##                      game was driving, a car another player was in, at the wheel or riding)
 ##     "police_within": 40
 ##                      nothing unless an officer on foot, a unit's vehicle or a patrol among the traffic
 ##                      was within that many metres of the event's "from" (or "at"): they saw or heard it
@@ -61,6 +61,11 @@ extends Node
 ##                                    people each carries and who they are (a file in npcs/);
 ##                                    a line may add "every": seconds between new units at that level
 ##                                    (instead of reinforce_every), so a high level fills up sooner
+##         a line's "fire_at_once": 2 is how many of the police may fire at one player at once, on foot and from
+##                                    their vehicles together (each wanted player has their own count; none
+##                                    given: no limit). The others keep their guns on the player until a turn
+##                                    is free (fire_turn)
+##     "fire_turn": 3                 seconds a turn to fire lasts while somebody else waits for it
 ##     "shoot_level": 3               from this level they use their weapons on anyone they chase
 ##     "shoot_armed_level": 2         from this level, below shoot_level, only on someone with a weapon out (a
 ##                                    weapon in hand that is not "bare_hands", drawn); below both they only
@@ -255,6 +260,8 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--court-break="):
 			break_court = a.get_slice("=", 1)
+		if a.begins_with("--turns-break="):
+			break_turns = a.get_slice("=", 1)
 		if a.begins_with("--rungseven-break="):
 			break_top += a.get_slice("=", 1) + " "      # (both may be given at once)
 	var crimes: Dictionary = Mods.data("crimes")
@@ -400,6 +407,8 @@ func _seen_share() -> float:
 	return _seen
 
 
+## --parkedtheft-break=rider: a player riding in a car that is taken saw nothing, as before (tools/parkedtheft.gd must FAIL).
+var riders_blind := OS.get_cmdline_user_args().has("--parkedtheft-break=rider")
 ## Why this event is no crime ("" if it is one): the crime file's "owned" and "seen" (above).
 func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	# "unless": the name of a flag in the event that makes it some other crime (item 604: a blow
@@ -432,6 +441,15 @@ func not_a_crime(info: Dictionary, crime: Dictionary) -> String:
 	var doer: Node3D = main.players.get_node_or_null(str(by)) if main != null and main.get("players") != null else null
 	if doer == null:
 		return "no doer"
+	# Another player riding in the car as it is taken saw it, with nobody else about (walaby, 2027-01-01). The test
+	# above, of who is at the wheel, never finds them: when a theft is told the thief is at the wheel already.
+	# Only the first time a player takes it: friends who swap seats in it do not steal it from each other, whoever
+	# stays in the back. (So one sitting in a car another player has driven is no witness to a stranger taking it.)
+	if thing != null and thing.get("riders") is PackedInt32Array and str(crime.get("event", "")) in ["vehicle_stolen", "police_car_stolen"] and not riders_blind \
+			and (thing.get_meta("drove", []) as Array).all(func(d): return int(d) == by):
+		for peer: int in thing.riders:
+			if peer > 0 and peer != by and main.players.has_node(str(peer)) and not _down(main, peer):
+				return ""
 	var within := float(response.get("seen_within", 25.0)) * _seen_share()
 	var at: Vector3 = doer.global_position
 	for u in units:
@@ -532,6 +550,68 @@ func may_shoot(peer: int) -> bool:
 	if level >= int(response["shoot_level"]):
 		return true
 	return level >= int(response.get("shoot_armed_level", 99)) and weapon_out(peer)
+
+
+## Whether `o` (an officer on foot, or a unit's vehicle) about to fire at this player, in range and in a clear line,
+## may: the player's level says how many may at once ("fire_at_once"; none: no limit). A turn is given up as soon as
+## its holder cannot use it (_can_fire), and after "fire_turn" seconds it passes to another who asks. Each player
+## has their own count. Host only.
+## Made faults (tools/fire_turns.gd): --turns-break=off (no limit, as before), --turns-break=keep (a turn is never given up).
+var turns: Dictionary = {}         # peer id -> {the holder's instance id: when they got their turn}, the oldest first
+var _turns_looked: Dictionary = {} # peer id -> when the turns were last looked over
+var _asking: Dictionary = {}       # peer id -> {who asks for a turn: [when they last asked, when they last got one (-1: never)]}
+var break_turns := ""
+func fire_turn(o: Node3D, peer: int) -> bool:
+	var most := int(row_of(level_of(peer)).get("fire_at_once", 0))
+	if most <= 0 or break_turns == "off":
+		turns.erase(peer)
+		return true
+	var have: Dictionary = turns.get_or_add(peer, {})
+	while have.size() > most:          # (their level fell)
+		have.erase(have.keys()[0])
+	var id := o.get_instance_id()
+	if have.has(id):
+		return true
+	var now := _now()
+	if have.size() >= most and break_turns != "keep" and now - float(_turns_looked.get(peer, -1.0)) >= 0.1:      # (a ray each: not at every asking)
+		_turns_looked[peer] = now
+		for other in have.keys():
+			if not _can_fire(instance_from_id(other) as Node3D, peer):
+				have.erase(other)
+		if have.size() >= most and now - float(have.values()[0]) >= float(response.get("fire_turn", 3.0)):
+			have.erase(have.keys()[0])
+	# A free turn goes to whoever of those asking had theirs longest ago (they ask again within 0.2 s; a vehicle
+	# within 0.3 s). First come, the same few won it again and again.
+	var asking: Dictionary = _asking.get_or_add(peer, {})
+	var mine: Array = asking.get_or_add(id, [now, -1.0])
+	mine[0] = now
+	if have.size() >= most:
+		return false
+	for other in asking.keys():
+		if now - float(asking[other][0]) > 30.0:
+			asking.erase(other)
+		elif other != id and not have.has(other) and now - float(asking[other][0]) < 0.35 and float(asking[other][1]) < float(mine[1]) \
+				and _can_fire(instance_from_id(other) as Node3D, peer):      # (one shot down while they waited holds nobody up)
+			return false
+	mine[1] = now
+	have[id] = now
+	return true
+
+
+## Whether one who has a turn could fire at this player now (core/npc.gd could_fire; a vehicle: still a unit after
+## them with its crew aboard, them in a car, in range and in a clear line).
+func _can_fire(o: Node3D, peer: int) -> bool:
+	var p: Node3D = get_tree().current_scene.players.get_node_or_null(str(peer))
+	if p == null or o == null or o.is_queued_for_deletion():
+		return false
+	if o.has_method("could_fire"):
+		return o.could_fire(p)
+	var car := _car_of(p)
+	var far: float = Vector2(o.global_position.x - p.global_position.x, o.global_position.z - p.global_position.z).length()
+	if car == null or (car.linear_velocity.length() < 2.0 and far < 9.0) or float(o.health) / _full_health(o) < float(response["bail_at"]):
+		return false                       # (it pulls up and its crew get out: _drive)
+	return units.any(func(u): return is_instance_valid(u["node"]) and u["node"] == o and int(u["target"]) == peer and int(u["crew_in"]) > 0) \
+		and not o.wrecked and int(o.driver_id) == 0 and far < float(response["fire_range"]) and _clear_from(o, p)
 
 
 ## How much heat a second drains at this heat, out of sight: a level's worth in 1 / cool seconds.
@@ -656,6 +736,9 @@ func _forget(peer) -> void:
 	arrest.erase(peer)
 	lost.erase(peer)
 	ledger.erase(peer)
+	turns.erase(peer)
+	_turns_looked.erase(peer)
+	_asking.erase(peer)
 
 
 func _physics_process(delta: float) -> void:
@@ -1654,7 +1737,7 @@ func _drive(main: Node, delta: float) -> void:
 		if u["reverse"] > 0.0:           # backing out after getting stuck
 			u["reverse"] -= delta
 			v.in_throttle = -0.8
-			v.in_steer = -signf(angle)
+			v.in_steer = float(u.get("back_steer", -signf(angle)))
 			v.in_brake = 0.0
 			continue
 		# How fast a unit drives is the police's data ("chase", item 603): a speed for each level, a
@@ -1675,12 +1758,33 @@ func _drive(main: Node, delta: float) -> void:
 		if quarry_car == null:
 			want = minf(want, 2.0 + sqrt(2.0 * BRAKING * maxf(0.0, dist - float(response["dismount_at"]) - 3.0)))
 		v.in_steer = clampf(angle * 1.6, -1.0, 1.0)
+		if speed < 3.0 and _against(v, signf(angle)):
+			u["off_wall"] = 0.5
+			u["wall_side"] = signf(angle)
+		if float(u.get("off_wall", 0.0)) > 0.0:      # straight on, a little away from it, until clear of it
+			u["off_wall"] = float(u["off_wall"]) - delta
+			v.in_steer = -0.3 * float(u["wall_side"])
 		v.in_throttle = clampf((want - speed) * 0.6, 0.0, 1.0)
 		v.in_brake = 1.0 if speed > want + 2.0 else 0.0
 		u["stuck"] = u["stuck"] + delta if speed < 0.5 else 0.0
 		if u["stuck"] > 1.5:
 			u["stuck"] = 0.0
 			u["reverse"] = 1.2
+			u["back_steer"] = signf(angle) if _against(v, signf(angle)) else -signf(angle)      # (off what it is against)
+
+
+## Whether a unit is against something upright on the side it is turning to (+1 its left, -1 its right): a building's
+## corner it cut too close, most often. Turning on only presses it there, and it grinds back and forth in one place.
+## --unit-break=wedged: never seen, as before (tools/wedged_unit.gd must FAIL).
+var wedge_blind := OS.get_cmdline_user_args().has("--unit-break=wedged")
+func _against(v: Node3D, side: float) -> bool:
+	if wedge_blind or side == 0.0:
+		return false
+	var body := PhysicsServer3D.body_get_direct_state(v.get_rid())
+	for i in body.get_contact_count():
+		if (v.global_basis.inverse() * body.get_contact_local_normal(i)).x * side < -0.7:
+			return true
+	return false
 
 
 ## How fast a unit wants to go (item 603, tools/pursuit.gd): its level's chase speed on the
@@ -1707,21 +1811,23 @@ func _chase_speed(level: int) -> float:
 	return 10.0 + 2.0 * level
 
 
-## One shot from a vehicle at a player, if nothing is in the way. Returns true if it fired.
+## One shot from a vehicle at a player, if nothing is in the way and it has a turn to fire. Returns true if it fired.
 func shoot_from(main: Node, car: Node3D, p: Node3D) -> bool:
-	if main.combat.is_dead(p.peer_id):
+	if main.combat.is_dead(p.peer_id) or not _clear_from(car, p) or not fire_turn(car, p.peer_id):
 		return false
 	var from: Vector3 = car.global_position + Vector3.UP * 1.5
 	var aim: Vector3 = p.global_position + Vector3.UP * (0.6 if p.in_car else 1.0)
 	var exclude: Array = [car.get_rid()]
-	var q := PhysicsRayQueryParameters3D.create(from, aim)
-	q.exclude = exclude
-	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
-	if hit and hit.collider != p and hit.collider.get("driver_id") != p.peer_id and not (hit.collider.has_method("seat_of") and hit.collider.seat_of(p.peer_id) >= 0):
-		return false
 	main.combat.shoot(str(response["weapon"]), from, aim, 0, exclude, float(response["spread"]), float(response["damage"]))
 	stats["shots"] += 1
 	return true
+
+
+func _clear_from(car: Node3D, p: Node3D) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(car.global_position + Vector3.UP * 1.5, p.global_position + Vector3.UP * (0.6 if p.in_car else 1.0))
+	q.exclude = [car.get_rid()]
+	var hit := car.get_world_3d().direct_space_state.intersect_ray(q)
+	return not hit or hit.collider == p or hit.collider.get("driver_id") == p.peer_id or (hit.collider.has_method("seat_of") and hit.collider.seat_of(p.peer_id) >= 0)
 
 
 func _share_levels() -> void:

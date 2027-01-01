@@ -92863,6 +92863,529 @@ No version: nothing in the game changes.
 
 **Backlog.** Those five. A case with a low wall between the person and clear ground, and one with the trench. Falls at a kerb, a slope, a car's roof and a real hole in the city. The fairer hit area for people sitting down (`save/1227/mark-falls2`).
 
+## Windows 834 (2027-01-01 00:08): every parking bay at the Mega Mart has its lines
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1091.
+
+**What a player now has.** Every parking bay at the Mega Mart has its lines. 78 were meant and 40 were drawn: the row nearest the street had none, and the one behind it only some.
+
+**What changed.**
+- `tools/make_megacorp.py`: the ground draws at most 40 rectangles of paint a block (`core/square.gd`, MAX_PAINT), and every line was a rectangle of its own. Each run of bays is now one striped rectangle with its two end lines, 18 rectangles in all. `mods/base/blocks/mega_mart.tscn` is written again by it; the tower's file came out as it was.
+- `tools/megacorp.gd` counts the lines that are drawn, each at its place. It used to count the rectangles in the file, 60 or more, so it passed with half the lines missing. Stricter.
+- `tools/real_map.py`: a block with more than 40 rectangles of paint is now a fault. It was let through for the Mega Mart. Stricter.
+
+**Verified.**
+- The Megacorp blocks, all 78 lines in their places: MEGACORP: PASS (run c67b52d681)
+- The same check on the block as it was: MEGACORP: FAIL (1) (run 3731c86cdd, mega_mart.tscn as on main before this entry, 38 of 78 lines missing)
+- Every square of the real map, none with more paint than is drawn: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 294 s) (run 286fe9a711, on main 7831734a1)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 409f37ac63)
+- Looked at: pictures taken on the Windows PC (Direct3D 12) before, at 7831734a1, and after, at bb9ba5d19: from above and along the rows at 13:00 and 23:00, and from the street at 13:00 (branch `nam-123/mega-mart-pictures`). Before, the street-side row is bare. After, every row is lined from end to end, with the walk to the door left clear.
+
+**Not verified.** The check holds each line's middle to its place, not its length or width; those were looked at in the pictures. Nobody has parked in every bay.
+
+**Falls short.** At 23:00 the lines are dim away from the lamps.
+
+**Backlog.** `mods/base/blocks/mall.tscn`, on no map, has the same 38 lines missing: give `tools/make_mall.py` the same mend before it is used, and `tools/mall.gd` counts what is in the file, not what is drawn. The lot has no way in for cars through the sidewalk; that is the next piece, on a branch of its own.
+
+## Windows 853 (2027-01-01 00:23): the train check sees when somebody is missing from a train
+
+*Written by Claude, in a cloud session. A reviewer's note on pull request 20 led here (NAM-126).*
+
+No version: nothing in the game changes.
+
+**What changed.**
+- `tools/train_arrive.gd`: a rider who had been taken away was skipped and still counted, so a train with somebody missing could be called whole. Now that is a fault, and so is a rider with no figure. Stricter; nothing is looser.
+- `--trainarrive-break=gone` is a second made fault: one person is taken off each train just before it is looked at. `tools/sweep.json` names it.
+- The step beside a player, where a train is made whole at once on purpose, is told by itself.
+
+**Verified.**
+- The check with the mend: TRAINARRIVE: PASS (run 4cf4b0976d, on main d8abee409)
+- One person taken off each train: TRAINARRIVE: FAIL whole, beside (run 86b2ff370e, made fault --trainarrive-break=gone)
+- A train made whole in one step, as before Windows 828: TRAINARRIVE: FAIL pieces, shapes (run 67e16760ae, made fault --trainarrive-break=whole)
+- Two players: TRAINARRIVE: PASS (run 03a15985f1, on main d8abee409)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1f6ff67d4d)
+
+**Found by it.** Windows 828 left open what filled one step of 161.9 ms in the cloud. It was the train made whole beside the player, on purpose, which the check had counted with the rest. Told apart, the longest step of a far train's arrival was 10.4 ms in the cloud and the one beside the player 157.3 ms. The 44.1 ms on the Windows PC is probably the same step; it was not measured again there.
+
+**Looked at and left.** Riders wait in one line for all trains, so a player who comes within 120 m of a train just shown can find its people still behind another train's. Read in `core/trains.gd`: they are seated one a step, so the wait is a fraction of a second, and the player is still some 100 m off.
+
+**Not verified.** The mended check on the Windows PC.
+
+**Backlog.** A train that appears beside a player still costs one long step.
+
+## Windows 851 (2027-01-01 00:29): 77 squares built on purpose are in the record, and the land check can find a new fault again
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What was wrong.** The land check failed on main, so it could not show a new fault. Two landings of 2026-12-31 built on 77 squares and never wrote them into `tools/built_squares.json`. And its count of fence rows took in a box that only says how near the road the walls may come at Main Street's bridge (Windows 825), and called the country's own walls there wrong.
+
+**What changed.**
+- `tools/built_squares.json`: the 77 squares, each group with the landing it came from. The river arm's bridges at Oxgate, 5 squares, merge f6d9305a3. The outer south-west, merge 48c6beda0: converted prison housing 12, the unfinished theme park 35, Old Wyrlstone's farms and the two mile-road crossroads 23, two boat launches 2. No square was left that could not be traced.
+- `tools/land.gd`: **an old check changed.** The fence rows are counted in the boxes that plant something, not in a box that only keeps walls off a road. It asked for more than 200 pieces over the whole area; it now asks for the same number to a square as when it was written (200 over 921 squares), because towns are built over that area a piece at a time. Looser in the whole number, the same by the square.
+
+**Verified.**
+- The land check: LAND: PASS (13 verdicts) (run 3c36fec18e)
+- The same check on main as it was: LAND: FAIL : table; fencerows (run c11df41666, tools/land.gd and tools/built_squares.json as on main before this entry)
+- 150 wood squares built on with no reason written: LAND: FAIL : table (run 05f20859ef, made fault --land-break=lots)
+- The fence rows' key taken away: LAND: FAIL : fencerows (run 422d7c9588, made fault --land-break=fencerows)
+- The record against the map: BUILT_SQUARES: PASS (run de59d1e67e)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c8a1b1cd87)
+
+**Not verified.** How the 77 squares look and play. They have been on main since 2026-12-31; this only writes down that they were meant.
+
+**Backlog.** The stadium (Windows 848), Market Road (849) and the cereal works' boiler house (850), each with its own squares in the record.
+
+## Windows 847 (2027-01-01 00:51): a player riding in a car that is stolen is a witness
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1092.
+
+**What a player now has.** Steal a car with another player sitting in it and that player saw it, even with nobody else near: two stars, three for a police car. walaby chose this (2027-01-01: "Yes, they saw it").
+
+**What changed.**
+- `mods/base/scripts/police.gd`: whether anyone saw a car taken now asks the players riding in it. Not one who is dead. One who only stands near it is still no witness.
+- `core/vehicle.gd`: a car keeps a list of the players who have driven it. Only the first player to take it can be reported by a rider, so friends who take turns at the wheel do not report each other, whoever stays in the back.
+- `tools/parkedtheft.gd`: with a guest beside it, the guest rides and the host takes the car, the other way about, a police car, the two swapping seats, and the guest only standing by. Then a third player, a copy the check starts itself, rides in the back of a bus while the other two swap. New made fault, `--parkedtheft-break=rider`. Stricter; no old line is changed.
+- `tools/sweep.json`: that fault, and 330 s for the check, which is longer now.
+
+**Verified.**
+- Host, guest and a third player: PARKEDTHEFT: PASS (run 45ee0c6123, on main 1e7fdda47)
+- The same with riders not asked, as on main: PARKEDTHEFT: FAIL (4) (run bf7b86d831, made fault --parkedtheft-break=rider)
+- The same with a rule that looks only at whether the rider has driven, so the friend in the back reports every swap: PARKEDTHEFT: FAIL (1) (run 23b260df74, police.gd as at bf6bf199, the first try at this)
+- Arrests and the court, host and guest: COURT: PASS (run 9b93f6c11b, on main 1e7fdda47)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dcc98f4a77)
+
+**Not verified.** Windows. Nothing here shows in a picture but the stars. Three people in one car on three computers. The three-player part looks at the third's seat only at the end.
+
+**Falls short.** Once any player has driven a car, a player sitting in it is no witness to a stranger taking it. Anyone else near it still is. A car forgets who drove it when its part of the city is put away and comes back, so friends in it could get the two stars once more.
+
+**Known.** `parkedtheft` has an older line, a pedestrian watching a parked police car being taken, that fails now and then: 1 of 9 runs on main, and 2 or 3 of about 10 with this change, which does not touch what it tests. Its cause is not known.
+
+**Backlog.** The cause of that line. A passenger who takes the wheel of a boxed-in car (`nam-46` branch of its own) builds on this.
+
+## Windows 836 (2027-01-01 01:05): no grass on any bridge, and a full sidewalk behind a rail
+
+*Written by Claude, in a cloud session. walaby asked for it after driving over a bridge, and said yes to the look on 2027-01-01.*
+
+**Version.** 0.1.1093.
+
+**What a player now has.** Four bridges had a strip of grass on their curb: the west, the north-west, the east and the south. It is gone. The whole curb is a sidewalk, a metal crash rail stands along it beside the cars, and the lamp posts rise out of the wall at the bridge's side. walaby's rule is that no bridge has grass, and the check holds every bridge and ramp to it.
+
+**What changed.**
+- `core/ways.gd`: a deck has no grass, and a planted median is paved over on one. The sidewalk runs on past the deck to where the outer wall ends. A rail on a deck's curb gets solids that are fitted end to end along it, and slope down with the last 4 m of the rail.
+- `mods/base/ways/ways_look.json`: the rail and the lamps' new place, in the four looks with a verge: `avenue`, `avenue_suburb`, `boulevard`, `highway_strip`. Only `avenue_suburb` is on a bridge today.
+- `core/city.gd`: people on a bridge walk down the middle of what is left between the rail and the wall.
+- `tools/bridge_edges.gd` (new), `--bridgeedges`: every bridge and ramp is built and looked at for grass, for lamps outside the wall, and for a rail that is whole, drawn and solid. It has five made faults.
+- `tools/bridge_walk.gd`: the check's player stands at the road's edge, beside the rail. Where they stood is now behind it. Neither stricter nor looser.
+- `tools/bridges.gd`: on a deck with a rail on its curb the crashes are aimed at that rail, and it is the line a car may not cross. Stricter: that line is further in than the outer wall.
+- `tools/sweep.json` and `docs/testing_catalog.md` name the new check, and the far part of the north-west bridge.
+
+**Verified.**
+- Every bridge and ramp, no grass, lamps in the wall, a whole rail: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run 9f03fd44fc)
+- The grass put back, as it was: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run c6756c0ef5, made fault --bridgeedges-break=grass)
+- The lamps left where they were: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run d2c606af5b, made fault --bridgeedges-break=lamps)
+- No rail: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 7e9dbd033c, made fault --bridgeedges-break=barrier)
+- The rail's solids with gaps at the joints: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run a615f65167, made fault --bridgeedges-break=gaps)
+- The rail's solids upright where the rail turns down: BRIDGEEDGES: FAIL (34 bridges and ramps, 4 at fault) (run 08e61bc29e, made fault --bridgeedges-break=ends)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run 2cef45d9e1, with --fixed-fps 60)
+- A traffic car over each of the four bridges, and six cars sent into the rail of each, `--bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge`: BRIDGES: PASS (8 verdicts) (run 3a5e6d07e9, with --bridges-only=west_bridge,north_west_bridge,east_bridge,south_bridge)
+- The same on the far part of the north-west bridge: BRIDGES: PASS (2 verdicts) (run c933c3ad2d)
+- The rails of the other bridges: RAIL_LOOK: PASS (run 923d5955b1)
+- The roads on land with the same look: ARTERIAL: PASS (run 7a661a1e0a)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 24e381e714)
+- Looked at: pictures taken on the Windows PC (Direct3D 12), the west and south bridges before and after at 13:00 and 23:00 (at d8e30c918), and the west bridge's east end at 13:00 and 23:00 (at c90829547): branch `nam-9/bridge-sidewalks-pictures`, commits eb901a9a6 and 20b190573. No grass on a deck, the rail whole, the lamps in the wall, and at the end the sidewalk runs on as far as the wall does.
+
+**Run on another machine.**
+- The Windows PC (Direct3D 12), commit c90829547, run 91247accfd, host and guest on the west bridge for 709 s: 228 people were on the deck and none fell; the guest saw 96 and none fell. Nobody walked in the car lanes.
+
+**Measured once, with no check of its own.** In the cloud, a car was sent straight at the end of the rail at 20 m/s, at both ends of the four bridges, on both sides. With its middle on the rail it either stopped at the rail's tip or rode up the slope, about 1 m high, and came down on its wheels; at one end of the east bridge it was left standing tilted on the rail. With its middle 0.8 m nearer the road it passed. None went over the side.
+
+**Not verified.** Pictures of the north-west and east bridges, which wear the same look. Frame time on the four bridges. On Windows: a car straight into the rail's end, and the ends of the other three bridges. Flicker. What a guest sees of a car against the rail: the host decides it.
+
+**Known.**
+- The check lets a solid stand up to 0.20 m over the rail as drawn.
+- The tip of the rail is about 0.27 m high, and a car that meets it dead on can stop there at once.
+
+**Falls short.** The tip of the outer wall's rail sticks out a little past its last post.
+
+**Found, not mended.** A driver pulled out of their car on a bridge is put on the ground under it, not on the deck (`put_out_driver` in `core/vehicle.gd`). It was so before.
+
+**Backlog.** That driver. They will also have to get over the rail to the sidewalk, which nobody can do yet.
+
+## Windows 839 (2027-01-01 01:38): with no room to get out, a passenger takes the wheel, and nobody is stuck in a wreck
+
+*Written by Claude, in a cloud session. The change was begun on the Mac; it is checked, mended and brought here.*
+
+**Version.** 0.1.1094.
+
+**What a player now has.** A passenger in a car boxed in on every side, with nobody at the wheel, could neither get out nor drive clear. The use key now moves them over to the wheel. Somebody boxed in inside a wreck or a flooded car, which nobody can drive clear, is put out beside it where there is room; before, they stayed in it for good. And somebody the game itself puts out of a car no longer lands past a wall while there is room on their own side of it.
+
+**What changed.**
+- `core/player.gd`: the use key with no way out asks for the empty wheel and says "No room to get out"; "You move over to the wheel" is said when the host has agreed. While a guest waits they stay seated, and a yes counts however late it comes. A wreck or a flooded car counts as one you must leave. The look for room further off looks for walls too, and past one only when there is no room at all on this side; last of all straight up, over whatever is over the car.
+- `core/vehicle.gd`, `request_move_over`: the seat and the wheel change hands in one request, refused in a wreck or a flooded car. The saved work asked twice, and a guest who was refused the wheel had already lost the seat.
+- `tools/way_out.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: W10 to W20 and five made faults. Stricter. The saved W13 passed with its own fault put in, because the room past the wall was no nearer than the room on this side; the wall now stands closer.
+
+**Verified.**
+- The whole way out check, a host and a guest: WAYOUT: PASS (run 2128624102)
+- The same alone, without a guest: (run 54983523b9, with --wayout-solo)
+- Taking the wheel from a friend who has driven the car earns no stars, and taking one nobody has driven, with a friend in it, earns two: W19 and W20 of the first run, WAYOUT: PASS (run 2128624102)
+- The same check on the game before this change, W19 and W20 not written yet: WAYOUT: FAIL (7) (run 3f1d88a855, core/ as on main before this entry). The seven are W10, W11, W12, W13, W14, W17 and W18.
+- A guest on foot while they wait for the host: WAYOUT: FAIL (2) (run b53153ac2c, with --wayout-only=over, made fault --wayout-break=onfoot)
+- A yes after the first second not heard: WAYOUT: FAIL (1) (run dd2cbb89ac, with --wayout-only=over, made fault --wayout-break=late)
+- The seat given up before the wheel is got: WAYOUT: FAIL (2) (run 1ce2b12f93, with --wayout-only=over, made fault --wayout-break=twoasks)
+- A passenger only refused, as before: WAYOUT: FAIL (2) (run 71aeb5e742, made fault --wayout-break=stay --wayout-break=stay)
+- Walls not looked for further off: WAYOUT: FAIL (1), and wayout wants a guest: none was started (run 9654bfd0d7, with --wayout-only=ring, made fault --wayout-break=past)
+- Getting out of a flying helicopter, a passenger staying when the pilot leaves: AIRSEAT: PASS (run 3dbe23cf80)
+- The same on the road: AIRSEAT: PASS (run 9ae37e8e1d)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ff0c7834e9)
+
+**Not verified.** Windows. Two passengers who press the key at the same moment: the second is refused the wheel and keeps the seat by the same code W16 runs, but no check has two. A wreck in a real street: the walls are the check's own. W15 (a flooded car under a deck) passes on the old game too, so it proves nothing new; W18 is the flooded car's proof. W17 sets the host's late yes by hand. No case sends a request for a wrecked or flooded car and sees it refused.
+
+**Falls short.** Nobody is seen climbing across; the player is at the wheel at once. The look for room tries eight directions a metre apart, so it can miss a small pocket and then go past a wall. It does not ask for ground underfoot: from a bridge or a roof the place can be over the edge, up to 15 m off. A passenger boxed in in a police car whose crew got out is still stuck. In a car wrecked between the key and the answer, the key must be pressed again. In solid ground with nothing free round it, the way out of a wreck is onto the roof over it.
+
+**Found, not mended.** When a car is taken away with a guest in it, `core/lore.gd` and `core/drive_hud.gd` ask for its place once more and print an engine error. It was seen on the game before this change too. No harm to play was seen.
+
+**Backlog.** The three gaps above. Two passengers and one wheel. The line in `core/lore.gd` (a mend is saved on `save/1227/sherry-fixes`).
+
+## Windows 859 (2027-01-01 01:58): a police car against a wall gets clear of it
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1095.
+
+**What a player now has.** A police car that comes round a corner too close no longer grinds on the building beside it. It steers off the wall and comes on. At the street corner where it was seen, in the old town near (-33, -37), it took more than 8 seconds to get clear, and now takes about 2.
+
+**What was wrong.** The car turned toward its route with the corner of a building against that same side. Turning on only pressed it there. When it counted as stuck it backed up with the wheel the other way, which presses the same side, so it went back and forth in one place. In `wanted` a unit now and then never reached the player.
+
+**What changed.**
+- `mods/base/scripts/police.gd`: below 3 m/s, a unit that touches something upright on the side it is turning to steers a little away from it, until half a second after it last touched. One that is stuck all the same backs out with its nose coming off the wall.
+- `tools/wedged_unit.gd`: a new check, in the sweep. The street corner, in two headings, and the corner of a block on a pad, on the left and on the right. Made fault `--unit-break=wedged`.
+
+**Verified.**
+- The corner and the pad: WEDGED_UNIT: PASS (run 8595f9f485)
+- The same the old way, 7.9 to 8.7 s to get clear where 4 are allowed: WEDGED_UNIT: FAIL (4) (run 50dd6d7677, made fault --unit-break=wedged)
+- Chases by car: PURSUIT: PASS (run 0944690bb0, on main e4e638354)
+- The climb to six stars: WANTED: PASS (run ec862d3d69, on main e4e638354)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2bcee3f6d1)
+- Counted: twenty climbs up the wanted ladder were counted with this and with the police taking turns (Windows 846, the next entry, which also has the other police checks), each stopped once its first line was judged: a unit reached the player in time at every level in all 20. With the turns and without this mend, 5 of 17 failed; on main, 1 of 20.
+
+**Not verified.** Windows. Every corner of every town: two headings at one corner, and a block. A unit squeezed between two walls.
+
+**Known.** `pursuit` failed 1 of 4 runs here (run 33852a24df), on two lines about the helicopter, with no police car in either: its rotor shot off, it came down on something after 7.5 m and was wrecked before the 3 seconds were up, and it took a fifth of a second to find the player, and the heat fell 0.34 where 0.3 is allowed. It passed in the one run made on the game without this change. This change steers cars only.
+
+**Falls short.** All from a second reading of the code, none seen in play.
+- There is no limit to it: along a long wall, or between two walls, a car can touch, steer off and touch again. After a few tries it should take another way or let its crew out.
+- It steers off anything upright it touches, another car or the chased car among them, and does not look whether the other side is free.
+- Backing out with the nose coming off the wall is right for a wall beside the front. One beside the tail can still catch a long car.
+- The made fault takes both halves away together, so nothing proves the backing out alone.
+
+**Backlog.** Those four. The patrol car in a chase that the player is no part of (`mods/base/scripts/chases.gd`) backs out the old way, and traffic has a way of its own.
+
+## Windows 846 (2027-01-01 02:00): the police take turns shooting
+
+*Written by Claude, in a cloud session. It began on the Mac (`save/1227/sherry-fire-turns`); it is finished, checked and landed here.*
+
+**Version.** 0.1.1096.
+
+**What a player now has.** Only some of the police fire at you at once: two up to three stars, then 3 at four, 4 at five, 6 at six and 8 at seven. The rest keep their guns on you and wait for a turn. walaby chose this (2027-01-01: "Build up with the heat"). Four stars is now deadlier than three, which walaby also asked for: county deputies hit harder.
+
+**What changed.**
+- `mods/base/police/response.json`: `fire_at_once` for each level, and `fire_turn`, 3 s, how long a turn lasts while somebody else waits.
+- `mods/base/scripts/police.gd`: `fire_turn` hands out the turns. Officers on foot, shots from police vehicles and the metro's officers share one count for each wanted player. A turn goes back at once when its holder cannot fire: down, out of range, no clear line, or a vehicle that is pulling up or shot to pieces. A free one goes to whoever had theirs longest ago.
+- `core/npc.gd`: an officer asks for a turn before firing. `could_fire` and `is_officer` are new.
+- `mods/base/npcs/county_deputy.json`: `aim_damage` 0.135 to 0.25. Only the police's ladder at four stars uses this kind.
+- `tools/fire_turns.gd`: a new check, in the sweep three times: alone, in the street with the game sending its own police, and with a guest.
+
+Most of the police firing at one player at once, in the street:
+
+| Stars | Before | Now | Allowed |
+|---|---|---|---|
+| 2, a gun out | 4 | 2 | 2 |
+| 3 | 8 to 12 | 2 | 2 |
+| 4 | 12 | 3 | 3 |
+| 5 | 13 | 4 | 4 |
+| 6 | 21 | 6 | 6 |
+| 7 | 5 | 5 | 8 |
+
+How long a player lives standing still, full health to dead:
+
+| Stars | Before | Now | walaby's target |
+|---|---|---|---|
+| 3 | 2.4 s | 10.0 and 10.7 s | 12 s |
+| 4 | 4.4 s | 8.0 s (the middle of ten runs, 4.9 to 9.2 s) | 8 s |
+| 5 | 2.0 s | 7.2 s | 5 s |
+| 6 | 0.8 s | 3.4 s | 3 s |
+| 7 | 1.5 and 3.1 s | 3.1 and 3.8 s | 1.5 s |
+
+**Verified.**
+- The turns, on a test floor: FIRE_TURNS: PASS (run 9a5fc0cc6e, on main e4e638354)
+- In the street at four stars, the game sending its own police, never more than three firing at once: FIRE_TURNS: PASS (run 4b9ef1db09, on main e4e638354)
+- The same with no limit, as before this change: FIRE_TURNS: FAIL (1) (run 9521c9a352, made fault --turns-break=off)
+- With a guest, a second copy of the game with `--fire-turns-guest`, both players wanted, four officers after each: FIRE_TURNS: PASS (run c65b5f4295, with ..., on main e4e638354)
+- The other police checks: POLICE: PASS (run 0cd7f912de, on main e4e638354), ARREST: PASS (run f5d86e13ec, on main e4e638354)
+- The climb to six stars: WANTED: PASS (run d27407607f, on main e4e638354)
+- A police car against a wall gets clear: WEDGED_UNIT: PASS (run 5c465ec96a)
+- Standing still at four stars, 5.8 s in this run; the ten run from 4.9 s, with deputies 2 to 5 m from the player, to 9.2 s, with most 8 to 11 m off: HARMLADDER: FAIL (12) (run 29f5108f85, with --harmladder-only=4 --harmladder-secs=150, on main e4e638354). Red, and landed all the same: it is a part of the harm ladder, which is red on main, asked for level four alone
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6be48c822b)
+
+**Not verified.** Windows, and how it feels in play. Most lives in the table are one run each, so they are rough. No check covers a level that changes in the middle of a fight, a chase by car, or a vehicle that pulls up while it holds a turn.
+
+**Falls short.**
+- At seven stars only about five androids come, so the eight allowed holds nobody back.
+- The `harm_ladder` check is red on main and stays red. Five and seven stars are further from their targets than the 20% it allows.
+- Each wanted player has their own count: two wanted friends in one car at three stars can draw four shooters, two for each.
+
+**Known.**
+- Police cars wedged at a street corner more often with this change, 5 of 17 runs of `wanted` against 1 of 20 on main. Nothing in it steers a vehicle; why it was more often is not known. The mend is the entry before this one (Windows 859), and with both in, none wedged in 20 climbs up the ladder.
+- `policeguns` fails now and then: 1 of 6 runs on main and 1 of 3 with this change, where an officer had been knocked down.
+
+**Backlog.** Five and seven stars nearer their targets.
+
+## Windows 840 (2027-01-01 02:43): the spawn menu no longer sets a car past a low wall, or a helicopter on a rail
+
+*Written by Claude, in a cloud session. The change was begun on the Mac; it is checked and brought here.*
+
+**Version.** 0.1.1097.
+
+**What a player now has.** When there is no room where they aim, the menu finds the nearest clear ground round them. It looked for a wall with one line 1.2 m up, so a wall or a rail lower than that did not count, and the car could appear on the far side of it. Now anything higher than a person steps over counts. A helicopter asked for over a rail is no longer let down on top of it.
+
+**What changed.**
+- `core/vehicle.gd`: `find_near` looks along the way with a thin upright sheet, from just over the step height to 1.3 m, in place of the one line, measured from the ground under the player, so sitting in a car does not lift it over a wall. `find_spot` judges what an aircraft comes down on as it does for a car.
+- `core/main.gd`: the step height comes from `movement/on_foot.json`.
+- `tools/spawn_spot.gd`, `tools/guest_spot.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: cases with low walls and rails, two of them asked for by a guest, on foot and at the wheel. Made faults `--spawn-break=ray`, `=onrail` and `=seat`. Stricter.
+
+**Verified.**
+- One player, every case: SPAWNSPOT: PASS (run e9947973a6)
+- A host and a guest: GUESTSPOT: PASS (run d4ef3a7136)
+- One player, the game before this change: SPAWNSPOT: FAIL (run 2a2ca19813, core/ as on main before this entry)
+- A host and a guest, the game before this change: GUESTSPOT: FAIL (4) (run b20c729e19, core/ as on main before this entry). The four are in the two new cases, where the sedan stands past the wall on both copies.
+- The one line put back, one player: SPAWNSPOT: FAIL (run fcec1baf5c, made fault --spawn-break=ray)
+- The one line put back, a host and a guest: GUESTSPOT: FAIL (4) (run 37f77521dc, made fault --spawn-break=ray)
+- Measured from the seat, a host and a guest: GUESTSPOT: FAIL (2) (run 6f9bc714a3, made fault --spawn-break=seat)
+- What an aircraft comes down on not looked at: SPAWNSPOT: FAIL (run aaf8feb4ad, made fault --spawn-break=onrail)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 77c491a1fb)
+
+**Not verified.** Windows. A low wall in a real street: the walls are the checks' own. A helicopter over a rail asked for by a guest: only the host's own asking is checked, and the host decides both by the same code.
+
+**Falls short.** Aimed at plainly, a place beyond a low wall is still where the car goes: that is where they aimed. The sheet is thin, so a single narrow post beside the way does not count as a wall. A wall up to 5 cm higher than the step is let pass. A crest or a ledge more than about half a metre over the straight line counts as a wall, though a person could walk round it. The ground under a player is looked for 1.5 m down; from a higher seat the way is measured from the seat.
+
+**Put right.** In Windows 839 the second line under Verified (the way out check alone, run 54983523b9) lost its result. That run passed.
+
+**Backlog.** A guest's helicopter over a rail. From 839: the way out of a wreck in solid ground can be a roof nobody looked at; better to keep the seat and say there is no room.
+
+## Windows 841 (2027-01-01 02:43): for a second player, somebody's arms and legs stay with them when they have been moved
+
+*Written by Claude, in a cloud session. The change was begun on the Mac; it did not work as saved, and is mended and checked here.*
+
+**Version.** 0.1.1098.
+
+**What a player now has.** A guest is not told where far people go. When the guest came back near somebody who was lying loose and had been moved meanwhile, or who had walked on and then been knocked down, the body jumped to its right place and the head, arms and legs did not: they hung up to 28 m away, flew at 500 m/s, and took about half a second to come back. Now the limbs go with the body.
+
+**What changed.**
+- `core/net_body.gd`: the body is held still while it is put at its new place. It was swept there, and in that one step the joints felt the sweep and flung the limbs.
+- `core/limp.gd`, `follow_snap`: each limb is put where it was relative to the body. The saved work had this half alone, and the limbs still flew.
+- `tools/net_interest.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: N5, and made faults `--limp-break=left` and `=sweep` on the guest. Stricter. N3 no longer picks somebody riding a bus to stand still: the bus carried them on for the guest alone, and the check failed by chance, on main too.
+
+**Verified.**
+- A host and a guest, every case: NETINTEREST: PASS (run 861fbdf424) and once more NETINTEREST: PASS (run 20c320a262)
+- The game before this change: NETINTEREST: FAIL (1) (run d25f262985, core/ as in 0.1.1097). The one is N5.
+- The limbs left where they were: NETINTEREST: FAIL (1) (run 2cc1bedad6, made fault --limp-break=left)
+- The body swept to its place: NETINTEREST: FAIL (1) (run f10c6b8b77, made fault --limp-break=sweep)
+- Going limp and getting up on the host: LIMP: PASS (run a6867cde17)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 31b2066af8)
+
+**Not verified.** Windows. How it looks: the numbers are the limbs' own places, in a run with no window. Only people are covered; a guest's copy of another player who is down and far off was not tried.
+
+**Falls short.** Limbs put into a wall or a slope at the new place are left to the physics to push out. A jump of 3 m or less is still a glide, up to about 60 m/s in its first step, so limbs may whip a little.
+
+**Left out.** The saved work also dropped an old get-up blend when a powered stagger begins. No fault was shown for it, so it is not here.
+
+**Backlog.** The same placing for somebody lying loose from about half a metre. Show that blend's fault, or let it go.
+
+## Windows 856 (2027-01-01 02:50): the first rain of a session is ready before it falls
+
+*Written by Claude, in a cloud session (NAM-126).*
+
+**Version.** 0.1.1099.
+
+walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizzle began, and 23 pipelines built in that frame.
+
+**Why.** At the first wet ground the game rewrote the shader of all the ground and of all the buildings, laid the wet pass on the models' materials, and made the rain. The graphics card's driver had to build all of it before the next frame.
+
+**What changed.**
+- `core/wet_look.gd`: both shaders carry the wet before they are first drawn. With `oc_wet` 0 the wet's functions return at once. The walk over the whole scene that lays the wet pass takes 1.5 ms a frame until it is done; it was one step.
+- `core/weather_keeper.gd`: behind the title (or in the first seconds of a game begun without one) the wet passes lie on what wears them and the rain falls unseen. Both are put away when play begins.
+- `core/rain.gd`: `get_ready()`, the rain with an alpha of 0. Real rain ends it.
+- `core/weather_sound.gd`: the rain's, wind's and thunder's files are read one a frame from the start. They were read at the first drop.
+- `tools/first_rain.gd` is new: `--firstrain`. `tools/weather_look.gd` takes the walk to its end before it looks at the models; what it asks for is the same. The check leaves the real mouse alone, and a change to the keeper runs it (`tools/sweep.json`).
+
+**Verified.**
+- The first drizzle on the real map, without a window: FIRSTRAIN_READY: PASS (run 7eab578a9d). The keeper's longest step as it began was 122 ms before and 26 ms after, in the cloud.
+- Nothing readied, as before this entry: FIRSTRAIN_READY: FAIL S1, S2 (run 7b1b30fdd1, made fault --firstrain-break=unready)
+- The weather's looks: WEATHERLOOK: PASS (16 verdicts) (run 5589de78fd)
+- Rain on the buildings, the sheds and the gutters, and a new city after the title: RAINLOOK: PASS (run 135d8fd595)
+- Fog and storm: FOGSTORM: PASS (run d00076e66d)
+- The weather's sounds: WEATHERS: PASS (7 verdicts) (run d0ee68a597)
+- A guest who joins a storm, and a world read back in one: STORM: PASS (run 700b5a7f4a)
+- Leaving for the title and coming back: TITLE: PASS (run 706cd26148)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ff427003ce)
+- Looked at: a small scene with the game's own ground, buildings, wet layer, rain and keeper, drawn by software Vulkan in the cloud. The first drizzle's longest frame was 6,783 ms with 19 pipelines built before, and 41 ms with none after. Behind the title and in the dry, the two pictures are the same in every one of 172,800 values.
+- Joined with main 0.1.1098: FIRSTRAIN_READY: PASS (run 70e1cccb1a) and LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 94d94a2851)
+
+**Run on another machine.** The Windows PC, real map, in a window, Direct3D 12, 1920x1080, at f41d85d78, one run of each, the game's own shader store set aside before both:
+- Nothing readied: FIRSTRAIN: FAIL S1, S2, P1, P2 (run 65ad9930ba, made fault --firstrain-break=unready). The first drizzle's longest frame was 848.1 ms, with 38 pipelines built.
+- As it is now: FIRSTRAIN: PASS (run 8a22382722). The longest frame was 24.0 ms, with 1 built. Start to play took 137.0 s, against 140.0 s in the run before.
+
+**Red before and after.**
+- The keeper's cost in the weather's light: WEATHERS: FAIL (1 of 10) (run b97f172995). Red, and landed all the same: its average step is over the limit in the cloud; 487 us before this change and 444 us after
+- The looks' lessons: LOOKLESSONS: FAIL (1) (run 893f2b36a3). Red, and landed all the same: the map's north-west corner lies under water past its edge (L7); the same numbers without this change
+
+**Not verified.** The time the title takes: both Windows runs went straight into play. The cost of the longer shaders on a dry day: the middle frame was 16.7 ms in both, which is the screen's own pace and hides it. On that PC the longest frame without this was 0.8 s, not the 1.9 s of the report; the graphics driver's own store was left alone and may have kept part of it.
+
+**Falls short.** The title does more: what the first rain waited for is now waited for there. Some 16 ms of the first drizzle's step is the street lamps coming on under the cloud, as at any dusk.
+
+## Windows 854 (2027-01-01 03:32): the old highway gets wider lanes and a real shoulder
+
+*Written by Claude, in a cloud session. The lanes were built by Claude and reviewed and mended by Codex; this entry brings them onto the newest main. walaby reported the narrow lanes from play and chose these numbers from matched pictures (NAM-124).*
+
+**Version.** 0.1.1100.
+
+**What a player now has.** The old highway, about 13 km from the city out into the country, is wider: lanes of 4.25 m where they were 3.5 m, and a shoulder of 1.5 m where it was 0.3 m. That is 11.5 m of paved road against 7.6 m. Traffic and self drive keep to the middle of the new lanes, and the highway's bridge and its far view are as wide as the road. Every other road is as it was.
+
+**What changed.**
+- `core/ways.gd`: a way's record may carry `lane_width` and `shoulder`. Without them it is 3.5 m and its look's own shoulder. A zero or negative lane width or a negative shoulder in a mod's map is ignored with a warning.
+- `tools/make_region.py` gives both to `old_highway`, and `mods/base/maps/region.json` is written by it. No other way differs from main's.
+- `core/city.gd`, `core/square.gd`, `core/junctions.gd`, `core/far_view.gd`, `core/baked.gd` and `mods/base/scripts/ambient.gd` ask the way for its width where they used the one number for all.
+- `core/ways.gd` and `tools/bridge_edges.gd`: the new sidewalk rail and its check ask the way for its own shoulder too.
+- `core/square.gd`: hedges, field walls and scattered trees keep as far from this highway's paving as from any other country road's. They kept off the lanes only, so the wider shoulder came within 0.5 m of a hedge's middle, and its end stood over the paving.
+- `tools/highway_lane.gd` (new): the lanes, shoulder, paint, paving, traffic's line, far view and hedges, read from the running city. Six made faults. `tools/sweep.json` and `docs/testing_catalog.md` name it.
+- Old checks that measure a way now read its own width: `check_circle`, `check_earth`, `check_lines`, `check_ramps`, `check_section`, `check_town`, `check_ways`, `bridges`, `kerbs`, `station_lanes`, `tighten`, `ways`. The same for every other road, stricter for the old highway. None got looser. The highway's bridge, which the sweep did not drive over, has a row of its own there, `bridges_old_highway`.
+
+**Verified.**
+- The old highway's lanes, and every other way still at 3.5 m: HIGHWAY_LANE: PASS (0 failed) (run 1469c1c987)
+- The same seen by a guest who joined over the network, a plain host beside it: (run 95b4b5b1e6, on main 746116bfc). Its host judges nothing; the guest's own copy measured the same roads and its log ends with 0 failed
+- The highway's record without its new numbers, as on main: HIGHWAY_LANE: FAIL (22 failed) (run 1d45f3180c, made fault --highwaylane-break=nofield)
+- The edge lines gone: HIGHWAY_LANE: FAIL (1 failed) (run fecb2996c6, made fault --highwaylane-break=edge)
+- The middle line gone: HIGHWAY_LANE: FAIL (1 failed) (run 39aba63943, made fault --highwaylane-break=centre)
+- A stretch with nothing drawn: HIGHWAY_LANE: FAIL (2 failed) (run 88d02f5db7, made fault --highwaylane-break=bare)
+- A stretch with no paving: HIGHWAY_LANE: FAIL (1 failed) (run a84456daf7, made fault --highwaylane-break=surface)
+- The far view at the old width: HIGHWAY_LANE: FAIL (1 failed) (run 493a1b051a, made fault --highwaylane-break=fade)
+- The hedges where they stood before: HIGHWAY_LANE: FAIL (1 failed) (run 4ea8013124, core/square.gd as on main, hedges 0.50 m from the paving)
+- The open country's fields, hedges and woods: LAND: PASS (13 verdicts) (run ae0d3c1d5a, on main 746116bfc)
+- Every bridge and ramp, no grass, lamps in the wall, a whole rail: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run 5bf229b5db, on main 746116bfc)
+- A traffic car over the highway's bridge, and cars sent into its sides, `--bridges-only=old_highway`: BRIDGES: PASS (2 verdicts) (run 55b7756c4d, on main 746116bfc)
+- The same with no deck: BRIDGES: FAIL : old_highway; old_highway rails (run 03763cd377, made fault --bridges-no-deck)
+- The far view of the roads: FARWAYS: PASS (4 verdicts) (run 90f147efa4, on main 746116bfc)
+- Curbs: KERBS: PASS (run 3178d7d03c, on main 746116bfc)
+- The bridges' legs stand clear of the roads under them: PIERS: PASS (run 69902f6852, on main 746116bfc)
+- The roads of the real map: WAYS: PASS (11 verdicts) (run d71371a245, on main 746116bfc)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run 99f8b683ae, with --fixed-fps 60, on main 746116bfc)
+- The looks: WAYS_LOOK: PASS (35 kinds, 0 faults) (run 46d9a970fc, on main 746116bfc)
+- The ring: CIRCLE: PASS (run 3e6f0977e5, on main 746116bfc)
+- Room under the bridges: BRIDGE_CLEAR: PASS (run 33730aa9c8, on main 746116bfc)
+- The towns: TOWN: PASS (run b6dda23da7, on main 746116bfc)
+- The train lines: CHECK_LINES: PASS (3 lines on region.json, 0 failed) (run 793cf7ec60, on main 746116bfc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 00efc1d7c3)
+- Ramps: RAMPS: FAIL (run 924fb05e91, on main 746116bfc). Red, and landed all the same: 58 of 60 ramps are at fault on main too; that is the next piece of road work, NAM-128
+- The map's ways: WAYS: FAIL (run 296b8ce0ed, on main 746116bfc). Red, and landed all the same: the same one fault as on main, a street corner too near a motorway
+- Looked at: pictures from the Windows PC (Direct3D 12) at a5cc64c05, before and after, five places at 13:00 and 23:00, and a drive: branch `nam-124/highway-lanes-pictures`, commit 516ab9aec. The lines run on without jumps, the bridge's rails stand at the wider edge and nothing stands in the road. Two hedge ends touched the paving; that is mended above, after those pictures.
+
+**Known.**
+- `waytraffic` judges the luck of single cars and is red about one time in three, with or without this. Counted in the cloud, 60 runs each: 17 failed with the lanes (at a5cc64c05) and 19 on main (at f518fb4a8), of the same kinds. Its map has no way with the new numbers.
+- Where the two ramps meet the highway there are slivers of grass and a dark gap beside the ramp. They were there before, and go when that junction is rebuilt (NAM-128).
+
+**Not verified.** Windows pictures of the mended hedges, the two ramp places and a country crossing (the views are in `staging/nam-124/`). The last 3.6 km of the highway on Windows, a car driven by hand, frame time. The full sweep. The landing session also ran the lane check and a 10.6 km drive among traffic on the Windows PC (at a5cc64c05) and saw nothing wrong but the hedges; no run number for them reached this entry, so they are not counted here.
+
+**Backlog.** What makes `waytraffic` unsteady. The highway's worn surface, then its junctions, one at a time (NAM-128). Whether other fast country roads get wider lanes is walaby's, after driving this one.
+
+## Windows 855 (2027-01-01 03:57): townspeople fold their arms, talk with their hands, hold a phone and walk by recorded moves
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1101.
+
+**What a player now has.** People waiting about fold their arms. Two people talking use their hands by turns: one speaks while the other listens. Somebody on a call holds a phone to the ear, also while walking. Everybody walks with a heel-to-toe step. Linear NAM-14.
+
+**What changed.**
+- `core/moves.gd` is new. It lays a recorded move over the body `core/human_rig.gd` works out, keeps the feet on the ground, and lets go in the same frame when the person is hit, falls or is given something to hold.
+- Who does which is data: `"moves"` in `mods/base/figures/person.json`. A mod adds a move with a file and one line (`mods/base/animations/README.md`).
+- Nothing new is sent to guests. The move follows from the shared pose, each person's number and the city's clock.
+- The four moves are from Quaternius's Universal Animation Library 1 and 2, free editions, CC0 1.0. walaby agreed to this exception to the rule against downloaded packs, for these two only. `docs/credits.md` lists them.
+- `core/human_geometry.gd`: a sharply bent elbow ends round. It was a flat disc.
+- People whose forearm is thicker than 14.5 cm, such as the suit's, do not fold their arms. The arms went through each other. Nobody folds their arms round a stick or a bag.
+- `core/figure.gd`: somebody standing in a move is redrawn about 30 times a second from 5 m away, about 15 from 15 m and about 8 from 30 m. Anything that happens to them is drawn at once. Past 60 m nobody is in a move.
+- `tools/regard.gd`: the check is now set between two idle glances. It failed on and off when a glance fell inside its run. It measures the same things as before.
+- New: `tools/check_npc_anim_clips.gd`, in the sweep; `tools/street_moves.gd`, which needs a window; `tools/move_from_glb.py` and `tools/move_from_video.py`, which make a move from a file or a video; `tools/move_show.gd`, which films one.
+
+**Verified.**
+- Joints between two frames, feet on the ground, a guest in the same move as the host, a blow ends it, turns at talking, sleeves, how often they are redrawn: NPC_ANIM_CLIPS: PASS (86 checks, 0 wrong) (run df5f716d71)
+- Made faults in the same check: everybody redrawn in every frame, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run fa2280904f, made fault --break=rest); joints not worked out between two frames, NPC_ANIM_CLIPS: FAIL (86 checks, 5 wrong) (run a87e6d55b4, made fault --break=interp); joints turned further than allowed, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run e6cfab8abc, made fault --break=limit); feet pushed into the ground, NPC_ANIM_CLIPS: FAIL (86 checks, 2 wrong) (run 9b89ca503f, made fault --break=feet); a move that goes on after a blow, NPC_ANIM_CLIPS: FAIL (86 checks, 4 wrong) (run ea99f422b8, made fault --break=hold); a guest with a clock of its own, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run 5d5d73f442, made fault --break=clock)
+- The neighbours: LIMP: PASS (run 1d86f65a90, on main 04ee2b394), REGARD: PASS (run 115d45f0c5, on main 04ee2b394), BADDAYPOSE: PASS (run f415ea4e8c, on main 04ee2b394), ERRANDS: PASS (run 3b2e634d4d, on main 04ee2b394)
+- With a guest: LIMBMATCH: PASS (run 81b6b9b0be, on main 04ee2b394), SITPEOPLE: PASS (run df5874535b, on main 04ee2b394), BODYSHAPES: PASS (run ee303efe90, history: on main 04ee2b394, and since then: tools/ways.gd)
+- The glance that used to upset `regard`, put back: REGARD: FAIL (run 278115b2f9, made fault --regard-break=glance)
+- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run e70e0c7588)
+
+**Run on another machine.**
+- Windows PC, commit 1ad22fc43, `street_moves` in a window with the crowd (run 633bf27ddd): it ended well, all ten people in the moves that are theirs.
+- Windows PC, commit 1ad22fc43, `street_moves --crowd=0` nine times (run ecad96a92c, run 929d97e117, run 59bf620c8b, run 499bc2af2c, run 5c34f2d5e2, run 02d484c904, run 136ce2752d, run 8e5cc4c62d, run 2dc9b4e287): all nine ended the same way.
+- Windows PC, commit 1ad22fc43, `street_moves --break=pose` (run 947091d9c8): it stopped on the caller, who had been told nothing, as it should.
+- Windows PC, commit 1ad22fc43, `street_moves --break=turns` (run 84603dc451): it stopped on the listener, who never listened, as it should.
+- Windows PC, commit 1ad22fc43, `figure_cull` (run 40b9306e23): it ended well. Somebody out of view is left unposed and the time is given back.
+
+**Pictures.** On that same Windows run: branch `nam-14/street-moves-pictures`, `staging/saved/nam-14/street_moves/joined/`. The caller's phone is dark and seen edge-on between the hand and the hair, in front of a dark window, so it is easy to miss there. The city's callers hold the same one.
+
+**What it costs.** Nothing that shows. The Windows PC drew a crowd of 60 in 16.27 ms a frame with the moves and 16.18 ms without, over four rounds each, with another program busy. 46 to 48 of the 60 were worked out afresh in a frame with the moves and all 60 without, because people standing in a move are redrawn less often. That pays for the moves. For one person redrawn once they do cost more, on a cloud machine: 101 against 76 microseconds walking, 160 against 100 on the phone.
+
+**Not verified.**
+- Nobody is walked across the 15 m and 60 m lines by a check.
+- A guest's hands may skip once when the city's clock first reaches them.
+- A mod's walk with a broken foot point may give a script error and not a plain refusal.
+- `bad_day_poses` failed once in an earlier run beside three other checks, with no pose on two people. Why is not known. It has passed each time since.
+
+**Falls short.**
+- People standing in a move are redrawn about 12 to 15 times a second at 15 to 25 m, and 7 to 9 past 30 m. Somebody who looks closely may see it.
+- The phone is dark and hard to see from the front.
+- Talkers hold loose fists, and some gestures are small.
+- There is one talking move, one on the phone and one for waiting, so a crowd repeats itself.
+- Past 15 m a walker changes to the run's steps at once, at 2.4 m/s. Nearer, feet may slide a little between 2.2 and 2.6 m/s.
+
+**Backlog.** Open hands for talkers. A look at a wristwatch, made from a generated video, is ready as the next move.
+
+## Windows 865 (2027-01-01 03:04): in a wreck with solid ground all round, you keep your seat and are told there is no room
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1102.
+
+**What a player now has.** The use key in a wreck or a flooded car looks for room up to 15 m round it and 30 m over it. With nothing free anywhere, it put the player on the roof without looking, inside whatever was there, and that hurt them. Now they stay in the seat and hear "No room to get out", and can get out once there is room.
+
+**What changed.**
+- `core/player.gd`: the unlooked-at roof is kept only for somebody who is put out and cannot keep the seat, such as by the host's word. A passenger with no way out of a wreck or a flooded car no longer asks for its wheel, which the host never gave.
+- `tools/way_out.gd`: W21, and made fault `--wayout-break=roof`. Stricter. W2 failed once by chance in 120 steps: a police car somebody had driven is kept when its square is put away, and came back under the next test car. The test now takes it away, and fails if anything else stands in its yard. `--wayout-only=ends` runs those cases alone, in a minute.
+- `tools/wedged_unit.gd`: the crew count as arrived only by the player, and not out of a wreck. Stricter. Its heading names the map.
+- `tools/guest_spot.gd`: a sedan is measured at its real half length, 2.1 m. Stricter. `tools/net_interest.gd`: its two people start on the ground, not some metres over it.
+
+**Verified.**
+- Every way out, a host and a guest: WAYOUT: PASS (run 27d431902d)
+- The game before this change, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 41eb59571f, with --wayout-solo, core/ and mods/ as in 0.1.1098). Both are W21.
+- The roof put back, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 6062009c87, with --wayout-solo, made fault --wayout-break=roof)
+- The yard with the older car left in it: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run b2324f436d, with --wayout-only=ends --wayout-solo, the test before it cleared its yard), both the car left there. Cleared, it is in the first line
+- A police car against a wall: WEDGED_UNIT: PASS (run f48a28af6c)
+- The same with the older fault put in: WEDGED_UNIT: FAIL (4) (run 66ebd595f0, made fault --unit-break=wedged)
+- A guest asks for a car: GUESTSPOT: PASS (run a61f9d9da7)
+- A guest comes back near people: NETINTEREST: PASS (run c892b2beff)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f3549fd316)
+
+**Not verified.** Windows. The made faults and the older game were run on this change alone, before it joined 0.1.1101. W21 has the host at the wheel; a guest's own machine runs the same code. No check has a passenger in a wreck with no way out.
+
+**Falls short.** Somebody in a wreck that nothing ever frees stays in it. Putting the car menu's place on top of stairs 1.5 m high can count the stairs as a wall, and the car then goes to the nearest clear ground another way.
+
+**Backlog.** Somebody shut in a wreck for good could be moved to the nearest road by the host.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

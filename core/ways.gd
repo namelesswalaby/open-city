@@ -10,7 +10,9 @@ extends RefCounted
 ##   run      places in metres, x east and z south. A third number is the height of the road
 ##            there ([x, z, y]); with two numbers the road lies on the land.
 ##   closed   the last place joins the first
-##   lanes    all of them, both directions together; a lane is 3.5 m
+##   lanes    all of them, both directions together; a lane is 3.5 m, or the way's "lane_width"
+##   lane_width  (optional) metres a lane of this way alone is wide
+##   shoulder    (optional) metres of shoulder this way alone has each side, over its look's
 ##   median   metres between the two directions (0 if absent)
 ##   one_way  traffic goes in the order of the places only
 ##   speed    metres a second; rank: as for "main_roads" (1 if absent)
@@ -66,7 +68,7 @@ extends RefCounted
 
 const ROW := 1 << 20        # a made junction's key is (its number, ROW)
 const JOIN := 1.0           # places this close are one junction
-const LANE := 3.5
+const LANE := 3.5           # a lane's width where a way gives no "lane_width" of its own, and on the squares' streets
 const VERGE := 1.0          # a kind with no look (mods/*/ways/) is drawn this much wider than its lanes, each side; a look says its own (outside())
 const LEVEL := 3.0          # the land is level this far past the road's outer edge (its pavement, if it has one)...
 const BLEND := 8.0          # ...and is its own shape again this much further out
@@ -123,6 +125,9 @@ var keep_drawn := false              # build() keeps what it drew that is not ca
 var keep_piers := false              # build() keeps each pier column it stands in `piers_made` (tools/piers.gd reads it)
 var piers_left: Array = []           # ...and each bent it planned and could not stand: {at, own, name, why}
 var piers_made: Array = []           # each {at (its foot's middle, in the world, on the land), top, bottom, size: Vector2(across, along), side, along: Vector3, own, name, cap}
+var deck_grass := OS.get_cmdline_user_args().has("--bridgeedges-break=grass")      # true: a look's verge lies on its decks too, and tools/bridge_edges.gd must FAIL
+var deck_barrier_gaps := OS.get_cmdline_user_args().has("--bridgeedges-break=gaps")     # (a made fault: the kerb barriers' solids every 4 m of each stretch, holes at its joints, as first built)
+var deck_barrier_ends := OS.get_cmdline_user_args().has("--bridgeedges-break=ends")     # (a made fault: those solids kept upright to a bridge's end, over a rail turned down into the deck)
 var rail_bridges := not OS.get_cmdline_user_args().has("--railbridge-break=bare")   # false: a rail deck is the bare slab again, no piers or parapets (tools/rail_bridge.gd must FAIL; item 364)
 var piers_clear := not OS.get_cmdline_user_args().has("--piers-break=lanes")   # false: piers stand where the look puts them, roads below or not (tools/piers.gd must FAIL)
 var drawn: Array = []                # each {what ("kerb" or "line"), own, name, points: PackedVector3Array (in the world: a kerb piece's four corners and its middle, a dash's ends and middle)}
@@ -200,15 +205,27 @@ func setup(c: Node, defs) -> void:
 			faults.append("a way with no run of two places or more")
 			continue
 		var lanes := maxi(1, int(d.get("lanes", 2)))
+		var wide := LANE
+		if d.has("lane_width"):
+			if _valid_width(d["lane_width"]) and d["lane_width"] > 0:
+				wide = float(d["lane_width"])
+			else:
+				push_warning("Ways: %s has an invalid lane_width, using %s m." % [d.get("name", list.size()), LANE])
 		var median := maxf(0.0, float(d.get("median", 0.0)))
 		var parking := maxf(0.0, float(d.get("parking", 0.0)))    # (item 285: a lane of parking bays each side, outside the driving lanes)
 		var w := {
 			"index": list.size(), "name": str(d.get("name", "way %d" % list.size())), "kind": str(d.get("kind", "")),
 			"lanes": lanes, "median": median, "speed": maxf(1.0, float(d.get("speed", city.map.get("road_speed", 9.0)))),
 			"rank": maxi(1, int(d.get("rank", 1))), "one_way": bool(d.get("one_way", false)), "closed": bool(d.get("closed", false)),
-			"width": lanes * LANE + median + 2.0 * parking, "parking": parking, "keys": [], "segs": PackedInt32Array(),
+			"width": lanes * wide + median + 2.0 * parking, "parking": parking, "keys": [], "segs": PackedInt32Array(),
+			"lane_width": wide,
 			"look": d.get("look", ""),        # (item 282: a look of its own, over its district's: core/districts.gd look_name())
 		}
+		if d.has("shoulder"):
+			if _valid_width(d["shoulder"]) and d["shoulder"] >= 0:
+				w["shoulder"] = float(d["shoulder"])
+			else:
+				push_warning("Ways: %s has an invalid shoulder, using the look's default." % w["name"])
 		var keys: Array = []
 		var high: Array = []
 		for p in d["run"]:
@@ -262,7 +279,7 @@ func setup(c: Node, defs) -> void:
 			var in_cut: bool = cut_into_land and high[n] and high[n + 1] and cut_spans.any(func(c): return n >= int(c[0]) and n + 1 <= int(c[1]))
 			if in_cut:
 				cut_seg[id] = true
-			seg.append(PackedFloat32Array([pa.x, pa.y, pb.x, pb.y, NAN, NAN, w["width"] * 0.5 + outside(str(w["kind"])) + LEVEL, 1.0 if high[n] and high[n + 1] and not in_cut else 0.0, pow(OUTRANKS, mini(int(w["rank"]), 4) - 1),
+			seg.append(PackedFloat32Array([pa.x, pa.y, pb.x, pb.y, NAN, NAN, w["width"] * 0.5 + outside_of(w, str(w["kind"])) + LEVEL, 1.0 if high[n] and high[n + 1] and not in_cut else 0.0, pow(OUTRANKS, mini(int(w["rank"]), 4) - 1),
 					CUT_BANK if in_cut else BLEND]))
 			seg_keys.append([a, b])
 			seg_way.append(w["index"])
@@ -842,9 +859,25 @@ static func lanes_each_way(w: Dictionary) -> int:
 static func lane_offset(w: Dictionary, lane: int) -> float:
 	var each := lanes_each_way(w)
 	var n := clampi(lane, 0, each - 1)
+	var wide := lane_width(w)
 	if w["one_way"]:
-		return each * LANE * 0.5 - LANE * (n + 0.5)
-	return float(w["median"]) * 0.5 + LANE * (each - n - 0.5)
+		return each * wide * 0.5 - wide * (n + 0.5)
+	return float(w["median"]) * 0.5 + wide * (each - n - 0.5)
+
+
+static func _valid_width(value) -> bool:
+	return (value is int or value is float) and is_finite(float(value))
+
+
+## How wide a lane of this way is (a way's record or a strip of it): its own, or LANE.
+static func lane_width(w: Dictionary) -> float:
+	return float(w.get("lane_width", LANE))
+
+
+## Metres of shoulder this way has each side: its own where the map gives one, else its look's,
+## else `otherwise` (a look that says nothing, or no look).
+static func shoulder_of(w: Dictionary, look: Dictionary, otherwise := VERGE) -> float:
+	return float(w.get("shoulder", look.get("shoulder", otherwise)))
 
 
 ## How high the road is at a place along the stretch between two junctions: a deck's own
@@ -890,12 +923,43 @@ func deck_under(x: float, z: float) -> float:
 		var a := Vector2(s[0], s[1])
 		var d := Vector2(s[2], s[3]) - a
 		var w: Dictionary = list[seg_way[id]]
-		if p.distance_to(a + d * clampf((p - a).dot(d) / maxf(d.length_squared(), 0.0001), 0.0, 1.0)) > float(w["width"]) * 0.5 + outside(str(w["kind"])):
+		if p.distance_to(a + d * clampf((p - a).dot(d) / maxf(d.length_squared(), 0.0001), 0.0, 1.0)) > float(w["width"]) * 0.5 + outside_of(w, str(w["kind"])):
 			continue
 		var top := deck_top(id, x, z)
 		if is_nan(best) or top > best:
 			best = top
 	return best
+
+
+const SLOPE_LAP := 0.14             # metres a leaning piece of a barrier runs on under the upright one beside it: its height times its lean
+const SIDE_REACH := 20.0             # metres either way rail_carried looks for a road's middle line: more than half the widest road with its pavements
+
+
+## Is a place on the land where a deck's rail carries on beside the road (approach()), or within `more` metres of that along it?
+func rail_carried(x: float, z: float, more := 0.0) -> bool:
+	if not carry_rails:
+		return false
+	var p := Vector2(x, z)
+	var near := {}                   # (a footway may lie in the square beside the one its road's middle line crosses)
+	for o: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var q := p + o * SIDE_REACH
+		for id: int in in_cell.get(Vector2i(roundi(q.x / city.cell_size), roundi(q.y / city.cell_size)), PackedInt32Array()):
+			near[id] = true
+	for id: int in near:
+		if id >= seg.size() or seg[id][7] > 0.5:
+			continue
+		var span := approach(id)
+		if span.y <= span.x:
+			continue
+		var s := _ready_seg(id)
+		var a := Vector2(s[0], s[1])
+		var d := Vector2(s[2], s[3]) - a
+		var along := (p - a).dot(d.normalized())
+		if along < maxf(span.x - more, 0.0) or along > minf(span.y + more, d.length()):
+			continue
+		if absf((p - a).cross(d.normalized())) <= float(list[seg_way[id]]["width"]) * 0.5 + outside_of(list[seg_way[id]], str(list[seg_way[id]]["kind"])):
+			return true
+	return false
 
 
 ## Is the stretch between two junctions a deck?
@@ -988,8 +1052,8 @@ func paved_at(x: float, z: float) -> Dictionary:
 		var half: float = float(w["width"]) * 0.5
 		var kind := str(w["kind"])
 		var look := look_of(kind)
-		var shoulder := float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE
-		if off > half + outside(kind) or off >= best_d:
+		var shoulder := shoulder_of(w, look)
+		if off > half + outside_of(w, kind) or off >= best_d:
 			continue
 		best_d = off
 		best = {"kind": kind, "part": "road" if off <= half else ("shoulder" if off <= half + shoulder else "pavement")}
@@ -1191,8 +1255,10 @@ func strips(k: Vector2i) -> Array:
 		out.append({
 			"way": w["index"], "name": w["name"], "kind": w["kind"], "lanes": w["lanes"], "median": w["median"], "one_way": w["one_way"], "parking": w["parking"],
 			"speed": w["speed"], "rank": w["rank"], "width": w["width"], "deck": s[7] > 0.5, "cut": cut_seg.has(id), "levelled": s[6], "line": line, "across": across,
-			"ends": seg_keys[id], "t": [cut.x, cut.y], "look": w["look"],
+			"ends": seg_keys[id], "t": [cut.x, cut.y], "look": w["look"], "lane_width": w["lane_width"],
 		})
+		if w.has("shoulder"):
+			out[-1]["shoulder"] = w["shoulder"]
 	return out
 
 
@@ -1298,6 +1364,12 @@ func outside(kind: String) -> float:
 	if look.get("kerb") is Dictionary:
 		out += float(look["kerb"].get("width", 0.3)) + float(look["kerb"].get("pavement", 0.0))
 	return out
+
+
+## outside() for one way: its own shoulder, where it has one, in place of the look's.
+func outside_of(w: Dictionary, kind: String) -> float:
+	var look := look_of(kind)
+	return outside(kind) + shoulder_of(w, look) - shoulder_of({}, look)
 
 
 ## One square's ways as their kinds' looks say (or the plain strip, for a kind with none),
@@ -1446,7 +1518,8 @@ func _build_next(job: Dictionary) -> bool:
 	elif not (job["sweep_todo"] as Array).is_empty():
 		var a: Array = (job["sweep_todo"] as Array).pop_front()
 		if float(a[13]) < 0.0:
-			for xf in _along(a[0], a[1], a[3], a[4], a[5], a[6], a[7], a[8], a[9]):
+			var stand: Array = _barrier_solids(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[8], a[9], a[10], a[11], a[12]) if is_deck_barrier(a[1]) and not deck_barrier_gaps else _along(a[0], a[1], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+			for xf in stand:
 				(job["rail_solids"] as Array).append([str(a[1]["id"]), xf])
 		_sweep_rail(job, a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13])
 		return false             # ("at" stays until the rails are drawn)
@@ -1485,7 +1558,7 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var line: PackedVector3Array = p["line"]
 	var across: PackedVector3Array = p["across"]
 	var lanes_half: float = float(p["width"]) * 0.5
-	var paved: float = lanes_half + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
+	var paved: float = lanes_half + shoulder_of(p, look)
 	var kerb: Dictionary = look["kerb"] if look.get("kerb") is Dictionary else {}
 	var kerb_w := float(kerb.get("width", 0.3)) if not kerb.is_empty() else 0.0
 	var kerb_h := float(kerb.get("height", 0.15)) if not kerb.is_empty() else 0.0
@@ -1534,7 +1607,17 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var rag := float(look.get("ragged", 0.0))
 	pmesh["dir"] = Vector2(across[0].x, across[0].z)
 	# The paving, the ground between the carriageways, the kerbs and the pavements.
-	_ribbon(_patterned(mesh, pmesh, surface.get("pattern")), st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
+	var paving_mesh := _patterned(mesh, pmesh, surface.get("pattern"))
+	var first_vertex: int = paving_mesh["v"].size() if job.has("ribbons") else 0
+	_ribbon(paving_mesh, st, -paved, paved, 0.0, ground_col, d0, d1, rag, off)
+	# The highway check can request the actual triangles for selected stretches. The
+	# finder's nominal paving below still describes the boundary before the ragged edge.
+	var trace = null
+	if job.has("ribbons"):
+		var id: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
+		if job["ribbons"].has(id):
+			trace = {"span": [d0, d1], "stations": st, "surface": paving_mesh["v"].slice(first_vertex), "paint": []}
+			job["ribbons"][id].append(trace)
 	if keep_drawn:                   # (the paving as drawn, for the finder's "paving on paving")
 		var own_p: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
 		var ds: Array = [d0]
@@ -1560,7 +1643,10 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var inner0 := d0 if _slips.get(p["ends"][0], -1) == p["way"] else m0
 	var inner1 := d1 if _slips.get(p["ends"][1], -1) == p["way"] else m1
 	if median > 0.0 and look.has("median_color") and inner1 > inner0:
-		_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, Color.from_string(str(look["median_color"]), ground_col), inner0, inner1)
+		var median_col := Color.from_string(str(look["median_color"]), ground_col)
+		if deck and not deck_grass and not kerb.is_empty():      # (nor between the two directions: paved as its sidewalks are)
+			median_col = Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
+		_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, median_col, inner0, inner1)
 	var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
 	var roads_near := _carriageways_near(own, line, outer) if cut_junctions else {}
 	if not kerb.is_empty():
@@ -1582,6 +1668,10 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			var kerb_pat = {"kind": "blocks", "size": 0.9, "strength": 0.7} if profile == "rough" else null
 			var verge: Dictionary = look["verge"] if look.get("verge") is Dictionary else {}
 			var verge_w := clampf(float(verge.get("width", 0.0)), 0.0, maxf(0.0, outer - paved - kerb_w - 0.5))
+			if deck and not deck_grass:      # (no grass grows on a bridge, whatever its look says: the flags run from the kerb to the edge)
+				verge_w = 0.0
+			# (nor on the land beside a bridge as far as the bridge's wall runs on along it: from the deck that is the bridge still)
+			var walled := approach(own) if verge_w > 0.0 and not deck and not deck_grass and carry_rails and rail_specs(look).any(func(q) -> bool: return q is Dictionary and is_rail(q)) else Vector2.ZERO
 			var verge_col := Color.from_string(str(verge.get("color", "#5f7a3f")), Color.DARK_OLIVE_GREEN)
 			for sub: Array in runs:
 				var kerb_mesh := _patterned(mesh, pmesh, kerb_pat)    # (set again each run: the pavement's sets its own)
@@ -1590,10 +1680,12 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 				else:
 					_band(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
 					_band_wall(kerb_mesh, sub, s * paved, true, 0.0, kerb_col, -s)
-				if verge_w > 0.0:           # Part 4 (d): the verge, the first metres of the pavement past the kerb
-					_band(mesh, sub, s * (paved + kerb_w), s * (paved + kerb_w + verge_w), verge_col)
-				if outer > paved + kerb_w + verge_w:
-					_band(_patterned(mesh, pmesh, kerb.get("pavement_pattern")), sub, s * (paved + kerb_w + verge_w), s * outer, walk_col)
+				for part: Array in _split_run(sub, walled):
+					var green := 0.0 if part[1] else verge_w
+					if green > 0.0:         # Part 4 (d): the verge, the first metres of the pavement past the kerb
+						_band(mesh, part[0], s * (paved + kerb_w), s * (paved + kerb_w + green), verge_col)
+					if outer > paved + kerb_w + green:
+						_band(_patterned(mesh, pmesh, kerb.get("pavement_pattern")), part[0], s * (paved + kerb_w + green), s * outer, walk_col)
 				_band_wall(mesh, sub, s * outer, false, DECK_THICK if deck else 0.6, walk_col, s)
 				if keep_drawn:
 					_keep(sub, s, paved, outer, own, str(p["name"]), off)
@@ -1634,7 +1726,11 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 							_keep_line(st, c, from, to, p, off, "cutline")
 						to = from
 					if to > from:
+						if trace != null:
+							first_vertex = mesh["v"].size()
 						_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, from, to)
+						if trace != null:
+							trace["paint"].append({"span": [from, to], "vertices": mesh["v"].slice(first_vertex)})
 						if keep_drawn:
 							_keep_line(st, c, from, to, p, off)
 				s += period
@@ -1816,11 +1912,12 @@ func _finish_sweeps(job: Dictionary) -> void:
 		for s in def.get("solid", []):
 			var size: Array = s.get("size", [0.4, 1.0, 0.4])
 			var box := BoxShape3D.new()
-			box.size = Vector3(size[0], size[1], size[2])
+			var fit: float = (pair[1] as Transform3D).basis.x.length()      # (a fitted piece's length, as a share of its kind's: 1 for the rest)
+			box.size = Vector3(float(size[0]) * fit, size[1], size[2])
 			var pos: Array = s.get("pos", [0, float(size[1]) * 0.5, 0])
 			var cs := CollisionShape3D.new()
 			cs.shape = box
-			cs.transform = (pair[1] as Transform3D).orthonormalized() * Transform3D(Basis(), Vector3(pos[0], pos[1], pos[2]))
+			cs.transform = (pair[1] as Transform3D).orthonormalized() * Transform3D(Basis(), Vector3(float(pos[0]) * fit, pos[1], pos[2]))
 			body.add_child(cs)
 
 
@@ -2017,7 +2114,7 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 			if not posts.is_empty():
 				_sweep_posts(m, pts, posts, st, reach, s, paved, kerb_w, kerb_h, deck, off)
 			if keep_sweeps:
-				sweeps_made.append({"id": str(spec["id"]), "a": pts[0][0] + off, "b": pts[pts.size() - 1][0] + off,
+				sweeps_made.append({"row": pts.map(func(q: Array) -> Array: return [q[0] + off, q[2]]), "top": top, "id": str(spec["id"]), "a": pts[0][0] + off, "b": pts[pts.size() - 1][0] + off,
 					"drop_a": pts[0][2], "drop_b": pts[pts.size() - 1][2], "samples": pts.size(), "side": s, "name": str(p["name"])})
 
 
@@ -3130,6 +3227,7 @@ static func paint_lines(p: Dictionary, paint: Dictionary) -> Array:
 	var wide := float(paint.get("width", 0.15))
 	var inset := float(paint.get("inset", 0.0))
 	var out: Array = []
+	var lane := lane_width(p)
 	match str(paint.get("at", "")):
 		"outer":
 			out = [w * 0.5 - inset - wide * 0.5, -(w * 0.5 - inset - wide * 0.5)]
@@ -3139,11 +3237,11 @@ static func paint_lines(p: Dictionary, paint: Dictionary) -> Array:
 		"lanes":
 			if p["one_way"]:
 				for i in range(1, int(p["lanes"])):
-					out.append(-int(p["lanes"]) * LANE * 0.5 + i * LANE)
+					out.append(-int(p["lanes"]) * lane * 0.5 + i * lane)
 			else:
 				for i in range(1, lanes_each_way(p)):
-					out.append(m * 0.5 + i * LANE)
-					out.append(-(m * 0.5 + i * LANE))
+					out.append(m * 0.5 + i * lane)
+					out.append(-(m * 0.5 + i * lane))
 		"centre":
 			if m <= 0.0 and not p["one_way"]:
 				out = [0.0]
@@ -3252,6 +3350,28 @@ static func is_rail(spec: Dictionary) -> bool:
 	return str(spec.get("on", "both")) == "deck" and str(spec.get("where", "edge")) == "edge" and str(spec.get("sides", "both")) == "both"
 
 
+## Is this "pieces" entry a barrier on a deck's kerb, both sides? Its solids are _barrier_solids': whole where it is drawn whole.
+static func is_deck_barrier(spec: Dictionary) -> bool:
+	return str(spec.get("on", "both")) == "deck" and str(spec.get("where", "edge")) == "pavement" and str(spec.get("sides", "both")) == "both"
+
+
+## Metres past the kerb's back edge that are not for walking on a bridge and its approaches: to the far side of the lamps
+## standing there (the last of the land's stands right at a deck's end), or to the back of the barrier on a deck's kerb
+## ("pieces", "where": "pavement"). 0.4 where a look names neither.
+func deck_kerbside(look: Dictionary) -> float:
+	var most := -INF
+	for spec in look.get("lamps", []):
+		if spec is Dictionary and str(spec.get("where", "edge")) == "pavement":
+			most = maxf(most, float(spec.get("back", 0.0)) + 0.11)      # (a post's own half width)
+	for spec in look.get("pieces", []):
+		if spec is Dictionary and str(spec.get("on", "both")) != "land" and str(spec.get("where", "edge")) == "pavement":
+			for s: Dictionary in Mods.data("street").get(str(spec.get("id", "")), {}).get("solid", []):
+				var size: Array = s.get("size", [0.4, 1.0, 0.4])      # (_finish_sweeps' own defaults)
+				var at: Array = s.get("pos", [0, 0, 0])
+				most = maxf(most, float(spec.get("back", 0.0)) - float(at[2]) + float(size[2]) * 0.5)
+	return 0.4 if most == -INF else maxf(most, 0.0)
+
+
 ## A kind's "pieces", with the map's rail added if its look gives none for a deck's edge, or
 ## there is no look (the bridge rule, B8: a mod's new kind gets a railed bridge without
 ## knowing the rule). The map's "rail" names it; the engine's default is base:parapet.
@@ -3322,6 +3442,70 @@ func _fitted(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: f
 	return out
 
 
+# The solids of a barrier swept along a deck's kerb (is_deck_barrier), as _along's transforms, each as long as its part of the
+# run: laid end to end over the stretch, and where the run is turned down into the deck (_sweep_rail's "end": the last metres
+# before a bridge's own end) turned down with it, so nothing solid stands over the rail that is seen. Left out where the
+# run is. (Each is square to its own stretch, and every deck that wears one is straight from stretch to stretch. At a bend
+# the outer side's would open a wedge at the joint, about the bend's angle times the barrier's place from the middle: fit a piece into it
+# before a curved bridge gets one; tools/bridge_edges.gd walks the line of each stretch and would not see a wedge between two.)
+func _barrier_solids(p: Dictionary, spec: Dictionary, sweep: Dictionary, st: Array, paved: float, kerb_w: float, kerb_h: float, off: Vector3, near: Dictionary, own: int, span: Vector2, stretch_len: float) -> Array:
+	var out: Array = []
+	if kerb_w <= 0.0 or not p["deck"] or span.y - span.x < 0.05:
+		return out
+	var every := maxf(0.5, float(spec.get("every", 4.0)))
+	var reach := paved + kerb_w + float(spec.get("back", 0.0))
+	var end_len := maxf(0.0, float(sweep.get("end", 4.0))) if not deck_barrier_ends else 0.0
+	var top := 0.0
+	for q in sweep.get("profile", []):
+		top = maxf(top, float(q[1]))
+	var down := [false, false]       # which ends of this stretch are the run's own
+	for e in 2:
+		var other := _next_of_way(own, e) if own >= 0 else -1
+		var cut: bool = span.x > 0.001 if e == 0 else span.y < stretch_len - 0.001
+		down[e] = end_len > 0.0 and (cut or other < 0 or seg[other][7] < 0.5)
+	var long := span.y - span.x
+	var slope := minf(end_len, long * 0.5) if down[0] and down[1] else minf(end_len, long)
+	var drop := func(d: float) -> float:      # (as _sweep_rail's)
+		var e := minf(d - span.x if down[0] else INF, span.y - d if down[1] else INF)
+		return 0.0 if end_len <= 0.0 else (1.0 - clampf(e / end_len, 0.0, 1.0)) * (top + 0.05)
+	var cuts: Array = [span.x]
+	if down[0]:
+		cuts.append(span.x + slope)
+	if down[1]:
+		cuts.append(span.y - slope)
+	cuts.append(span.y)
+	var d0: float = st[0][2]
+	var d1: float = st[st.size() - 1][2]
+	for c in range(1, cuts.size()):
+		var n := ceili((cuts[c] - cuts[c - 1]) / every - 0.001)
+		for i in maxi(n, 0):
+			var step: float = (cuts[c] - cuts[c - 1]) / n
+			if step < 0.01:
+				continue
+			var from: float = cuts[c - 1] + i * step
+			var to := from + step
+			var d := (from + to) * 0.5
+			if d < d0 or d >= d1:
+				continue
+			for s: float in [-1.0, 1.0]:
+				var mid := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, true, off)
+				var at: Vector3 = mid[0] + off
+				if _on_another(own, at) or in_drawn_ground(at) or things_clear and not near.is_empty() and _near_carriageway(near, at, mid[1] * s):
+					continue
+				var a: Vector3 = _rail_at(st, from, reach, s, paved, kerb_w, kerb_h, true, off)[0] + Vector3.DOWN * drop.call(from)
+				var b: Vector3 = _rail_at(st, to, reach, s, paved, kerb_w, kerb_h, true, off)[0] + Vector3.DOWN * drop.call(to)
+				var dir := (b - a).normalized()
+				# (a piece leaning with the run leans its end faces too: run on a little under its upright neighbour, no wedge is left)
+				if drop.call(from) > drop.call(to) + 0.01:
+					b += dir * SLOPE_LAP
+				elif drop.call(to) > drop.call(from) + 0.01:
+					a -= dir * SLOPE_LAP
+				var face: Vector3 = -mid[1]
+				var x_axis := dir * signf(dir.dot(Vector3.UP.cross(face)))
+				out.append(Transform3D(Basis(x_axis * (a.distance_to(b) / every), face.cross(x_axis).normalized(), face), (a + b) * 0.5))
+	return out
+
+
 ## The bridge rule, B7: the part of a stretch on the land (metres along it, as Vector2(from,
 ## to)) over which a deck's rail carries on from a deck stretch of the same way at one of its
 ## ends: from that end for as long as the ground 3 m outside the road's outer edge is more
@@ -3339,7 +3523,7 @@ func approach(id: int) -> Vector2:
 	var length := a.distance_to(b)
 	var w: Dictionary = list[seg_way[id]]
 	var out := Vector2.ZERO
-	var reach: float = float(w["width"]) * 0.5 + outside(str(w["kind"]))
+	var reach: float = float(w["width"]) * 0.5 + outside_of(w, str(w["kind"]))
 	for end in 2:
 		var other := _next_of_way(id, end)
 		if other < 0 or seg[other][7] < 0.5:
@@ -3409,7 +3593,7 @@ func _on_another(own: int, at: Vector3) -> bool:
 				var ab := b - a
 				var t := clampf((Vector2(at.x, at.z) - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
 				var w: Dictionary = list[seg_way[id]]
-				if Vector2(at.x, at.z).distance_to(a + ab * t) < float(w["width"]) * 0.5 + outside(str(w["kind"])) + 0.3 and absf(lerpf(s[4], s[5], t) - at.y) < 3.0:
+				if Vector2(at.x, at.z).distance_to(a + ab * t) < float(w["width"]) * 0.5 + outside_of(w, str(w["kind"])) + 0.3 and absf(lerpf(s[4], s[5], t) - at.y) < 3.0:
 					return true
 	return false
 
@@ -3455,7 +3639,7 @@ func on_paving_of_another(own: int, at: Vector3) -> bool:
 				var t := clampf((Vector2(at.x, at.z) - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
 				var w: Dictionary = list[seg_way[id]]
 				var look := look_of(str(w["kind"]))
-				var paved: float = float(w["width"]) * 0.5 + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
+				var paved: float = float(w["width"]) * 0.5 + shoulder_of(w, look)
 				if Vector2(at.x, at.z).distance_to(a + ab * t) >= paved:
 					continue             # (item 39: the land's height only for a stretch near enough; worked out first, it was most of the circle's 300 ms)
 				var y: float = lerpf(s[4], s[5], t) if s[7] > 0.5 else city.height(a.lerp(b, t).x, a.lerp(b, t).y)
@@ -3606,7 +3790,7 @@ func meets(j: Vector2i) -> bool:
 ## (`look`: the look a stretch of it wears, look_name_at's; its kind's where none is given.)
 func paved_of(w: Dictionary, look_name := "") -> float:
 	var look := look_of(look_name if look_name != "" else str(w["kind"]))
-	return float(w["width"]) * 0.5 + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
+	return float(w["width"]) * 0.5 + shoulder_of(w, look)
 
 
 # How far a road's carriageway reaches from its middle line along one arm of a junction: the
@@ -4010,6 +4194,29 @@ func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float,
 			sub.append([at[0], at[1], d, kerb_h * clampf(f, 0.0, 1.0) * g, lerpf(-LIFT - RAMP_SUNK, kerb_h, g) if g < 1.0 else kerb_h * clampf(f, 0.0, 1.0)])
 		if sub.size() >= 2:
 			out.append(sub)
+	return out
+
+
+# A run (_kerb_runs) cut where it enters and leaves `span` (metres along the stretch): [its stations, whether within the span].
+func _split_run(sub: Array, span: Vector2) -> Array:
+	if span.y <= span.x or span.y <= sub[0][2] or span.x >= sub[sub.size() - 1][2]:
+		return [[sub, false]]
+	var row: Array = [sub[0]]
+	for n in range(1, sub.size()):
+		var a: Array = sub[n - 1]
+		var b: Array = sub[n]
+		for d: float in [span.x, span.y]:
+			if d > a[2] + 0.01 and d < b[2] - 0.01:
+				var f: float = (d - a[2]) / (b[2] - a[2])
+				row.append([a[0].lerp(b[0], f), a[1].lerp(b[1], f), d, lerpf(a[3], b[3], f), lerpf(a[4], b[4], f)])
+		row.append(b)
+	var out: Array = []
+	for n in range(1, row.size()):
+		var mid: float = (row[n - 1][2] + row[n][2]) * 0.5
+		var within := mid > span.x and mid < span.y
+		if out.is_empty() or out[-1][1] != within:
+			out.append([[row[n - 1]], within])
+		out[-1][0].append(row[n])
 	return out
 
 

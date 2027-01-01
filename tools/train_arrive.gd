@@ -14,6 +14,7 @@ extends Node
 ## at the same place, makes its own trains, and must make them a piece a step all the same (TRAINARRIVE guest: PASS or FAIL).
 ## Told, not judged: the milliseconds of the trains' step, as a player would feel them.
 ## Made fault: --trainarrive-break=whole makes every train in one step, as before: pieces and shapes FAIL.
+## Made fault: --trainarrive-break=gone takes one person off each train just before it is looked at: whole and beside FAIL.
 ## Ends with TRAINARRIVE: PASS or FAIL.
 
 const Figure := preload("res://core/figure.gd")
@@ -24,6 +25,7 @@ const FAR_OFF := 220.0
 const WHOLE_MS := 4000
 const MOST_MS := 300000
 
+var break_gone := "--trainarrive-break=gone" in OS.get_cmdline_user_args()
 var main: Node
 var trains: Node
 var failed: Array = []
@@ -70,9 +72,11 @@ func run(m: Node) -> void:
 	_say("pieces", most_far == 1, "the most pieces of far trains made in one step: %d" % most_far)
 	_say("shapes", spot == 0, "%d bodies worked out on the spot for their people" % spot)
 	_say("whole", not_whole.is_empty(), "%d trains looked at; wrong: %s" % [judged, not_whole])
+	_tell("the trains' step when it made something", steps)
+	steps.clear()                  # (the one beside a player is made whole at once, on purpose: told by itself)
 	await _beside()
 	watching = false
-	_tell("the trains' step when it made something", steps)
+	_tell("the same beside a player, where a train is made whole at once", steps)
 	for what: String in cost:
 		_tell("one " + what, cost[what])
 	print("TRAINARRIVE: %s" % ("PASS" if failed.is_empty() else "FAIL " + ", ".join(failed)))
@@ -203,10 +207,14 @@ func _wrong(key: String) -> String:
 		return "%d cars" % bodies.size()
 	var wanted: int = trains._rider_plans(line, int(key.get_slice("/", 1)), key, bodies).size()
 	var there: Array = trains.riders.get(key, [])
+	if break_gone and not there.is_empty() and is_instance_valid(there[0]):
+		there[0].queue_free()
 	if wanted == 0 or there.size() != wanted:
 		return "%d people of %d" % [there.size(), wanted]
 	for r in there:
-		if is_instance_valid(r) and not r.is_queued_for_deletion() and r.figure != null and r.figure.body_to_come():
+		if not is_instance_valid(r) or r.is_queued_for_deletion():
+			return "somebody of %d is gone" % wanted
+		if r.figure == null or r.figure.body_to_come():
 			return "somebody has no body"
 	return ""
 

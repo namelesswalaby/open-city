@@ -582,10 +582,10 @@ func draw(f, delta: float) -> void:
 	apply_pose(frames)
 
 func pos(key: String) -> Vector3:
-	return frames[Geometry.BONES.find(key)].origin
+	return frames[Geometry.AT[key]].origin
 
 func put(key: String, p: Vector3, b: Basis) -> void:
-	frames[Geometry.BONES.find(key)] = Transform3D(b, p)
+	frames[Geometry.AT[key]] = Transform3D(b, p)
 
 func turn(y: float, pitch := 0.0, roll := 0.0) -> Basis:
 	return Basis(Vector3.UP, y) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)

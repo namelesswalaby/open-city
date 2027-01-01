@@ -67,7 +67,8 @@ def judge(ways):
             continue
         m, order, leaves, d0, tan = found
         each = int(m.get("lanes", 6)) // 2
-        edge = float(m.get("median", 0.0)) / 2 + each * LANE
+        lane = float(m.get("lane_width", LANE))
+        edge = float(m.get("median", 0.0)) / 2 + each * lane
         t1 = d0 >= edge - 0.5
         step = unit((order[1][0] - order[0][0], order[1][1] - order[0][1]))
         ang = math.degrees(math.acos(max(-1.0, min(1.0, abs(step[0] * tan[0] + step[1] * tan[1])))))
@@ -76,7 +77,7 @@ def judge(ways):
         mrun = [(p[0], p[1]) for p in m["run"]]
         for a, b in zip(order, order[1:]):
             dd, _ = nearest_on(mrun, b)
-            if dd > edge + LANE + SHOULDER:
+            if dd > edge + lane + SHOULDER:
                 break
             along += math.dist(a, b)
         beside = along

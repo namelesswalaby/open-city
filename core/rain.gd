@@ -44,6 +44,8 @@ var _refill_wait := 0.0
 var refills := 0                   # times the box was filled again after a camera cut (for the checks)
 var beads: Array = []              # [GPUParticles3D, the vehicle it rides on or null], "car_splash_cars" of them
 var _bead_at := 0.0                # seconds since the cars were last shared out
+var _readying := false             # falling unseen, so that the driver builds all of it before it is needed (get_ready)
+var _unseen := 0.0                 # seconds more that what fell unseen stays unseen, after get_ready() has ended
 static var beads_break := false    # tests only (--looklessons-break=rain): no beads on cars, the road's splash everywhere
 
 ## Lit, not unshaded (P81): a streak's own colour is its EMISSION (the day's, or the night's dim one),
@@ -103,6 +105,34 @@ func _ready() -> void:
 		if str(id).get_slice(":", 1) == "rain":
 			data.merge(looks[id], true)
 	_build()
+
+
+## Falls with nothing of it to be seen while `on` (every part drawn, its alpha 0: the same pipelines as
+## the rain itself), so that the graphics card's driver builds them behind the title and not at the
+## first drop (Windows 856; core/weather_keeper.gd says when). Real rain ends it.
+func get_ready(on: bool) -> void:
+	if on == _readying:
+		return
+	_readying = on
+	if on:
+		_alphas(0.0)
+	else:
+		_unseen = streaks.lifetime + 0.5           # (the last of them are still in the air)
+	splashes.emitting = on                         # (a streak may meet nothing under the title's camera)
+	if not on:
+		for b: Array in beads:
+			(b[0] as GPUParticles3D).emitting = false
+
+
+func _alphas(share: float) -> void:
+	var parts: Array = [[streaks, "alpha", 0.32], [splashes, "alpha", 0.32]]
+	for b: Array in beads.slice(0, 1):             # (the beads share one material)
+		parts.append([b[0], "car", 0.45])
+	for p: Array in parts:
+		var own := _n("alpha", 0.32)
+		if p[1] == "car":
+			own = float(data.get("car_splash", {}).get("alpha", 0.45)) if data.get("car_splash") is Dictionary else 0.45
+		(((p[0] as GPUParticles3D).draw_pass_1 as Mesh).surface_get_material(0) as ShaderMaterial).set_shader_parameter("alpha", own * share)
 
 
 func _n(key: String, fallback: float) -> float:
@@ -328,6 +358,19 @@ func _process(delta: float) -> void:
 		set_meta("aimed_wind", wind)
 		_aim()
 	var cam := get_viewport().get_camera_3d()
+	if _unseen > 0.0:
+		_unseen -= delta
+		if _unseen <= 0.0 or rain > 0.0:
+			_unseen = 0.0
+			_alphas(1.0)
+	if _readying:
+		if rain > 0.0:
+			get_ready(false)
+			_unseen = 0.0
+			_alphas(1.0)
+		else:
+			_fall_unseen(cam)
+			return
 	if cam == null:
 		_place_beads(delta, global_position)
 		return
@@ -361,6 +404,19 @@ func _process(delta: float) -> void:
 		streaks.restart()
 		refills += 1
 		_refill_wait = _n("cut_refill_s", 1.0)
+
+
+## One frame of get_ready(): a few streaks, the splashes, the height field and one car's beads at the eye.
+func _fall_unseen(cam: Camera3D) -> void:
+	if cam:
+		global_position = cam.global_position
+	streaks.amount_ratio = 0.05
+	streaks.emitting = true
+	field.visible = true
+	if not beads.is_empty():
+		var e: GPUParticles3D = beads[0][0]
+		e.global_position = global_position - (cam.global_basis.z if cam else Vector3.ZERO) * 3.0
+		e.emitting = true
 
 
 ## For a check: the cars carrying beads now.

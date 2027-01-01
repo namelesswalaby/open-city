@@ -558,7 +558,8 @@ func _fencerows() -> void:
 			continue
 		kept.append([e, e["within"]])
 		for w in e["within"]:
-			boxes.append_array(w.get("squares", []))
+			if w.has("thing") or w.has("share"):      # (a box that only says how near a way its walls may come, as the one at Main Street's bridge, keeps the country's own walls)
+				boxes.append_array(w.get("squares", []))
 			if w.has("thing") and not things.has(str(w["thing"])):
 				things.append(str(w["thing"]))
 	if kept.is_empty() or things.is_empty():
@@ -606,7 +607,8 @@ func _fencerows() -> void:
 								wrong.append("%s an end on a way" % k)
 	for pair in kept:
 		(pair[0] as Dictionary)["within"] = pair[1]
-	_verdict("fencerows", inside > 200 and other == 0 and on_way == 0 and outside == 0,
+	# (at least as many to an open square as this asked for when it was written, 200 over 921: the town is built over the boxes a piece at a time)
+	_verdict("fencerows", squares_in > 0 and inside * 921 > 200 * squares_in and other == 0 and on_way == 0 and outside == 0,
 		"%d open squares in the boxes: %d pieces of %s, %d of another thing, %d ends on a way; %d of them on the squares sampled outside%s" % [
 			squares_in, inside, things, other, on_way, outside, (" WRONG: " + "; ".join(wrong)) if not wrong.is_empty() else ""])
 

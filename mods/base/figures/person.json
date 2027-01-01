@@ -83,14 +83,14 @@
   "motion": { "near": 32.0, "check_phone": 23.0, "regard": { "range": 6.0, "front": 0.5, "hold": [0.9, 3.6], "ease": 0.3, "limit": 1.0, "head": 0.7, "shoulders": 0.3 } },
   "moves": {
     "about": "recorded moves, mods/base/animations/README.md",
-    "ease": 0.5, "near": 60.0,
+    "ease": 0.5, "near": 60.0, "rest": [[5, 0.033], [15, 0.066], [30, 0.125]], "more": { "talking": 1.5 },
     "walk": { "move": "walk", "share": [0.6, 1.0], "until": 2.6 },
     "poses": {
       "phone": { "moves": ["phone_call"], "walking": true, "right_hand": true },
-      "talk": { "moves": ["talking"] },
-      "lean": { "moves": ["fold_arms"], "both_hands": true, "share": 0.6 }
+      "talk": { "moves": ["talking"], "bouts": [4.5, 3.0] },
+      "lean": { "moves": ["fold_arms"], "both_hands": true, "sleeve": 0.145, "share": 0.6 }
     },
-    "stand": { "moves": ["fold_arms"], "both_hands": true, "share": 0.35, "after": 3.0 },
+    "stand": { "moves": ["fold_arms"], "both_hands": true, "sleeve": 0.145, "share": 0.35, "after": 3.0 },
     "phone": { "hand": { "phone_call": "r" }, "ear": [0.135, 0.08, 0.05], "lean": 0.45, "wrist": [0.195, -0.045, 0.1] }
   },
   "swing": { "thigh_l": 0.55, "thigh_r": -0.55, "upper_arm_l": -0.45, "upper_arm_r": 0.45 },

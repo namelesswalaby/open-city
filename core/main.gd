@@ -484,7 +484,7 @@ func _ready() -> void:
 			Net.no_capture = true
 		elif arg == "--bigriver" or arg == "--opening":
 			Net.no_capture = true
-		elif arg == "--farwater":
+		elif arg == "--farwater" or arg.begins_with("--firstrain"):
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--lyingroad" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg.begins_with("--knock") or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -1313,6 +1313,10 @@ func _ready() -> void:
 			var heli_popin_tool: Node = load("res://tools/heli_popin.gd").new()
 			add_child(heli_popin_tool)
 			heli_popin_tool.run(self)
+		elif arg.begins_with("--firstrain") and not arg.begins_with("--firstrain-"):      # check: the first rain of a session builds nothing in the middle of play (tools/first_rain.gd), then quit
+			var first_rain: Node = load("res://tools/first_rain.gd").new()
+			add_child(first_rain)
+			first_rain.run(self)
 		elif arg == "--heliframes":      # development tool and check: the helicopter flown over the city, every frame's time logged and the spikes named (tools/heli_frames.gd; item 160; in a window), then quit
 			var heli_tool: Node = load("res://tools/heli_frames.gd").new()
 			add_child(heli_tool)
@@ -1350,6 +1354,10 @@ func _ready() -> void:
 			bridge_walk_tool.name = "BridgeWalkTool"
 			add_child(bridge_walk_tool)
 			bridge_walk_tool.run(self)
+		elif arg == "--bridgeedges":     # check: no grass on any bridge, its lamps in the parapet and a barrier on its kerb, on region.json (tools/bridge_edges.gd), then quit
+			var bridge_edges_tool: Node = load("res://tools/bridge_edges.gd").new()
+			add_child(bridge_edges_tool)
+			bridge_edges_tool.run(self)
 		elif arg == "--pavewalk":        # check: Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (tools/pave_walk.gd; item 249), then quit
 			var pave_walk_tool: Node = load("res://tools/pave_walk.gd").new()
 			add_child(pave_walk_tool)
@@ -2743,7 +2751,8 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 		if asker:
 			var spot = Vehicle.find_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
 			if spot == null:        # not where they aimed: the nearest clear ground round them, and they are told if it is not in front
-				spot = Vehicle.find_near(asker.get_world_3d().direct_space_state, def, xform, asker.global_position)
+				spot = Vehicle.find_near(asker.get_world_3d().direct_space_state, def, xform, asker.global_position,
+						float((Movement.conf().get("step", {}) as Dictionary).get("height", 0.5)))
 				if spot != null and not _spawn_quiet:
 					var way: Vector3 = xform.basis.inverse() * (spot.origin - asker.global_position)
 					if -way.z < 0.8 * Vector2(way.x, way.z).length():

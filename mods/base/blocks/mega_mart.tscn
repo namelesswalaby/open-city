@@ -120,389 +120,101 @@ script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
 [node name="Bay2" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.2, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay3" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay4" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay5" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.8, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay6" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay7" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay8" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.4, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay9" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay10" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay11" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay12" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay13" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 6.0)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay14" type="Node3D" parent="Paint"]
+[node name="Bay3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2, 0, 6.0)
+script = ExtResource("paint")
+size = Vector2(33.6, 5.4)
+stripes = 2.8
+stripe_width = 0.12
+
+[node name="Bay4" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, 6.0)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay15" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay16" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay17" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay18" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay19" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay20" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay21" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay22" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.4, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay23" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.2, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay24" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay25" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.8, 0, 6.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay26" type="Node3D" parent="Paint"]
+[node name="Bay5" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6, 0, 6.0)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay27" type="Node3D" parent="Paint"]
+[node name="Bay6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, 6.0)
+script = ExtResource("paint")
+size = Vector2(33.6, 5.4)
+stripes = 2.8
+stripe_width = 0.12
+
+[node name="Bay7" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.0, 0, 20.0)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay28" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.2, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay29" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay30" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay31" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.8, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay32" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay33" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay34" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.4, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay35" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay36" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay37" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay38" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay39" type="Node3D" parent="Paint"]
+[node name="Bay8" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 20.0)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay40" type="Node3D" parent="Paint"]
+[node name="Bay9" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(33.6, 5.4)
+stripes = 2.8
+stripe_width = 0.12
+
+[node name="Bay10" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, 20.0)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay41" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay42" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay43" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay44" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay45" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay46" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay47" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay48" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.4, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay49" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.2, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay50" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay51" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.8, 0, 20.0)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay52" type="Node3D" parent="Paint"]
+[node name="Bay11" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6, 0, 20.0)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay53" type="Node3D" parent="Paint"]
+[node name="Bay12" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(33.6, 5.4)
+stripes = 2.8
+stripe_width = 0.12
+
+[node name="Bay13" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.0, 0, 25.4)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay54" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.2, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay55" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay56" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay57" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.8, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay58" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.0, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay59" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay60" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.4, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay61" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay62" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay63" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay64" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay65" type="Node3D" parent="Paint"]
+[node name="Bay14" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 25.4)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay66" type="Node3D" parent="Paint"]
+[node name="Bay15" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.2, 0, 25.4)
+script = ExtResource("paint")
+size = Vector2(33.6, 5.4)
+stripes = 2.8
+stripe_width = 0.12
+
+[node name="Bay16" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, 25.4)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
 
-[node name="Bay67" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay68" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay69" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay70" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.2, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay71" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay72" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay73" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay74" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.4, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay75" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.2, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay76" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay77" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.8, 0, 25.4)
-script = ExtResource("paint")
-size = Vector2(0.12, 5.4)
-
-[node name="Bay78" type="Node3D" parent="Paint"]
+[node name="Bay17" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6, 0, 25.4)
 script = ExtResource("paint")
 size = Vector2(0.12, 5.4)
+
+[node name="Bay18" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, 25.4)
+script = ExtResource("paint")
+size = Vector2(33.6, 5.4)
+stripes = 2.8
+stripe_width = 0.12
 
 [node name="Vehicles" type="Node3D" parent="."]
 

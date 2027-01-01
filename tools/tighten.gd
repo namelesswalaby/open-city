@@ -269,7 +269,7 @@ func _piece(p: Dictionary, rails: PackedVector3Array) -> void:
 	var look: Dictionary = W.look_of(str(p["kind"]))
 	var kerb: Dictionary = look["kerb"] if look.get("kerb") is Dictionary else {}
 	var lanes_half: float = float(p["width"]) * 0.5
-	var paved: float = lanes_half + float(look.get("shoulder", W.VERGE)) if not look.is_empty() else lanes_half + W.VERGE
+	var paved: float = lanes_half + W.shoulder_of(p, look)
 	var kerb_w := float(kerb.get("width", 0.3)) if not kerb.is_empty() else 0.0
 	var kerb_h := float(kerb.get("height", 0.15)) if not kerb.is_empty() else 0.0
 	var outer: float = paved + (kerb_w + float(kerb.get("pavement", 0.0)) if not kerb.is_empty() else 0.0)
@@ -426,11 +426,16 @@ func _slot_counts() -> void:
 			var off: float = front - float(a["mouth"])
 			var u: Vector2 = a["dir"]
 			var right := Vector2(u.y, -u.x)
-			var nose: Vector2 = rec["at"] + u * front + right * minf(float(a["paved"]) - 0.5, maxf(0.35, float(a["median"]) * 0.5) + 1.75)
+			var old_off := minf(float(a["paved"]) - 0.5, maxf(0.35, float(a["median"]) * 0.5) + Ways.LANE * 0.5)
+			var nose: Vector2 = rec["at"] + u * front + right * old_off
+			var lane_nose := nose
+			if a["way"] >= 0:
+				lane_nose = rec["at"] + u * front + right * Ways.lane_offset(W.list[a["way"]], 0)
 			waiting_seen += 1
 			waiting_range = Vector2(minf(waiting_range.x, off), maxf(waiting_range.y, off))
-			if off < WAIT_LO or off > WAIT_HI or Geometry2D.is_point_in_polygon(nose, surface):
-				_count("waiting", Vector3(nose.x, 0.0, nose.y), "the junction at %s, the lane in from %s: a waiting car's front %.2f m outside the mouth%s" % [j, a["to"], off, ", inside the surface" if Geometry2D.is_point_in_polygon(nose, surface) else ""])
+			var inside := Geometry2D.is_point_in_polygon(nose, surface) or Geometry2D.is_point_in_polygon(lane_nose, surface)
+			if off < WAIT_LO or off > WAIT_HI or inside:
+				_count("waiting", Vector3(lane_nose.x, 0.0, lane_nose.y), "the junction at %s, the lane in from %s: a waiting car's front %.2f m outside the mouth%s" % [j, a["to"], off, ", inside the surface" if inside else ""])
 		if not built:
 			continue
 		for one: Dictionary in W.slot_lamps_of(rec):

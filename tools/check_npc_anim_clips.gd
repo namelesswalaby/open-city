@@ -1,7 +1,7 @@
 extends Node3D
 ## Recorded moves on real people (core/moves.gd), on a plain floor without the city (Linear NAM-14).
 ##     godot --headless --path . res://tools/check_npc_anim_clips.tscn
-##     [-- --break=interp | limit | feet | hold | clock]      each a made fault: must print FAIL
+##     [-- --break=interp | limit | feet | hold | clock | rest]      each a made fault: must print FAIL
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
 ##     ... -- --time                                  what a person costs to draw, with the moves and without
@@ -109,6 +109,9 @@ func run() -> void:
 	walking()
 	far_off()
 	poses(config)
+	bouts(config)
+	sleeves(config)
+	resting(config)
 	print("NPC_ANIM_CLIPS: %s (%d checks, %d wrong)" % ["PASS" if wrong.is_empty() else "FAIL", count, wrong.size()])
 	get_tree().quit(0 if wrong.is_empty() else 1)
 
@@ -225,6 +228,65 @@ func walking() -> void:
 	f.get_parent().free()
 
 
+## Two people talking take turns with their hands: each speaks for a while and listens for a while, and a guest sees the same.
+func bouts(config: Dictionary) -> void:
+	var row: Dictionary = config.poses.talk
+	var f := person(21, Vector3(0, 0, -9))
+	f.pose = "talk"
+	Moves.told = 900.0
+	var in_it := 0
+	var total := int((float(row.bouts[0]) + float(row.bouts[1])) / TICK)
+	for i in total:
+		Moves.told += TICK
+		live(f, TICK)
+		in_it += 1 if f.human.moves.weight > 0.5 else 0
+	Moves.told = NAN
+	var part := float(in_it) / total
+	check(part > 0.4 and part < 0.8, "talking, their hands are busy %.0f in 100 of the time" % (part * 100.0))
+	f.get_parent().free()
+
+
+## Nobody folds arms as thick as the suit's sleeves: they go through each other.
+func sleeves(config: Dictionary) -> void:
+	for thick in [0.12, 0.187]:
+		var m := Moves.new()
+		m.setup(config, "res://mods/base", picks(config, config.poses.lean, true), [], thick)
+		var f := person(3, Vector3(0, 0, -12))
+		f.pose = "lean"
+		check((m.wanted(f) != "") == (thick < 0.15), "a sleeve %.2f m thick: arms folded is wrong" % thick)
+		f.get_parent().free()
+
+
+## Standing in a move, a person is not drawn afresh in every frame; anything that happens to them is.
+func resting(config: Dictionary) -> void:
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.make_current()
+	cam.look_at_from_position(Vector3(0, 1.5, -20), Vector3(0, 1, 0))
+	var f := person(picks(config, config.poses.phone, true), Vector3.ZERO)
+	f.pose = "phone"
+	live(f, 1.5)
+	var drawn := func(frames: int) -> int:
+		var times := 0
+		for i in frames:
+			f._process(1.0 / 120.0)
+			times += 1 if f._unseen == 0.0 else 0
+		return times
+	var far_one: int = drawn.call(120)
+	check(far_one > 8 and far_one < 30, "on the phone 20 m off, they are drawn %d times in a second of 120 frames" % far_one)
+	cam.position.z = -3.0
+	check(drawn.call(30) == 30, "on the phone 3 m off, they are not drawn in every frame")
+	cam.position.z = -20.0
+	drawn.call(5)
+	f.get_parent().position.x += 0.05
+	check(drawn.call(1) == 1, "they walk off, and are not drawn")
+	drawn.call(120)
+	f.flinch(Vector3.BACK)
+	check(drawn.call(1) == 1, "they are struck, and are not drawn")
+	f.get_parent().free()
+	cam.free()
+
+
 func poses(config: Dictionary) -> void:
 	var n := 0
 	for pose in config.poses:
@@ -238,6 +300,8 @@ func poses(config: Dictionary) -> void:
 		live(twin, 0.5)
 		twin.human.clock += 1.3                                # (which first saw them at another time)
 		Moves.told = 400.0 + n
+		while row.has("bouts") and not (moves.speaks(row.bouts, Moves.told) and moves.speaks(row.bouts, Moves.told + 1.1)):
+			Moves.told += 0.1                                  # (their turn to speak)
 		var rest := hand(f, "_r")
 		var rest_l := hand(f, "_l")
 		f.pose = pose
@@ -311,7 +375,7 @@ func poses(config: Dictionary) -> void:
 			stick.pose = "lean"
 			live(stick, 1.5)
 			check(stick.human.moves.weight == 0.0, "arms folded round a walking stick")
-			stick.pose = "talk"
+			stick.pose = "talk"                                # (the clock unknown, they talk on)
 			live(stick, 1.5)
 			check(stick.human.moves.weight == 1.0 and hand(stick, "_r").y < 1.0, "talking, a walking stick is in the air")
 			stick.pose = ""
@@ -366,7 +430,41 @@ func cost() -> void:
 		print("NPC_ANIM_CLIPS cost, %s: %.0f microseconds a person a frame, %.0f without" % [state[0], spent[false] / per, spent[true] / per])
 		for f in crowd:
 			f.get_parent().free()
+	mixed()
 	get_tree().quit()
+
+
+## The crowd tools/street_moves.gd times on a screen: 60 people 5 to 11 m off, half of them walking, a quarter on the phone and a quarter
+## talking, at 75 frames a second. What it all costs a frame, and how many of them are worked out afresh in one.
+func mixed() -> void:
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.fov = 110.0
+	cam.make_current()
+	cam.look_at_from_position(Vector3(0, 1.7, -7.6), Vector3(0, 1, 0))
+	var crowd := []
+	for i in 60:
+		var f := person(500 + i * 13, Vector3(-5.0 + (i % 12) * 0.9, 0, -2.0 + (i / 12)))
+		f.pose = ["", "phone", "", "talk"][i % 4]
+		crowd.append(f)
+	var spent := {false: 0, true: 0}
+	var drawn := {false: 0, true: 0}
+	for turn in 8:
+		Moves.off = turn % 2 == 1
+		for k in 150:
+			if k == 75:
+				spent[Moves.off] -= Time.get_ticks_usec()
+			for i in 60:
+				if i % 2 == 0:
+					crowd[i].get_parent().position.x += 0.6 / 75.0 * (1 if turn % 4 < 2 else -1)
+				crowd[i]._process(1.0 / 75.0)
+			if k == 149:
+				spent[Moves.off] += Time.get_ticks_usec()
+			if k >= 75:
+				drawn[Moves.off] += crowd.filter(func(f): return f._unseen == 0.0).size()
+	Moves.off = false
+	for off in [false, true]:
+		print("NPC_ANIM_CLIPS cost, a crowd of 60 %s the moves: %.2f ms a frame, %.0f of them worked out afresh in it" % ["without" if off else "with", spent[off] / 300000.0, drawn[off] / 300.0])
 
 
 ## Everybody in a row, walkers on the spot, for a video.

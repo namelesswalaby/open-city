@@ -12,6 +12,7 @@ const SIDES := ["_l", "_r"]
 const ANKLE := 0.08
 const TOE := Vector3(0, -0.08, 0.19)          # from the ankle, as the rig rolls a shoe
 const HEEL := Vector3(0, -0.08, -0.08)
+const PHASES := 128              # a walk is worked out once at so many places in a stride, for everybody
 const ARM := [6, 13]              # where core/human_geometry.gd's BONES have upper_l and upper_r; the forearm and the hand follow
 const BONES := ["hips", "waist", "chest", "head", "upper_l", "fore_l", "hand_l", "upper_r", "fore_r", "hand_r",
 	"thigh_l", "shin_l", "shoe_l", "thigh_r", "shin_r", "shoe_r"]
@@ -23,17 +24,21 @@ static var kept := {}             # path -> the move, or {} where there is none 
 static var refused := {}          # path -> why
 static var off := "--moves-off" in OS.get_cmdline_user_args()      # the game without them, to see and time the difference
 static var told := NAN            # tests only: the city's clock, as told
+static var _now := NAN           # the city's clock this frame, looked up once for everybody
+static var _now_frame := -1
 static var broke := ""            # made faults, tests only (tools/check_npc_anim_clips.gd --break=)
 
 var name := ""                    # the move they are in ("" for none), still set while it fades out
 var weight := 0.0                 # 0 to 1: how far into it they are
 var time := 0.0                   # seconds since it began
+var _pose := ""                   # the pose they were last drawn in
 var still := 0.0                  # seconds they have stood with nothing to do
 var phone: MeshInstance3D
 var _config: Dictionary
 var _dir := ""
 var _own := 0.0                   # 0 to 1, their own, the same on every machine
 var _full := [false, false]
+var _sleeve := 0.0
 var _found := {}                  # a move's name -> the move
 var far := false                  # too far off for more than the held pose
 var _gait := {}
@@ -95,6 +100,51 @@ static func _unpack(raw: Dictionary) -> Dictionary:
 	out.arms = [[out.turns.upper_l, out.turns.fore_l, out.turns.hand_l], [out.turns.upper_r, out.turns.fore_r, out.turns.hand_r]]
 	for side in raw.get("feet", {}):
 		out.feet[side] = _points(raw.feet[side])
+	if not out.feet.is_empty():
+		_lay_out(out)
+	return out
+
+
+## A walk's turns at PHASES places in a stride, once, so that a crowd walking does not each work them out in every frame: nobody is
+## more than half of one of them (5 mm of the way) from where they should be. The feet and hips are still found in between.
+static func _lay_out(move: Dictionary) -> void:
+	var trunk := {"hips": [], "waist": [], "chest": [], "head": []}
+	var arms := [[[], [], []], [[], [], []]]           # left and right: upper arm, forearm, hand, as the chest has them
+	var shoes := {"_l": [], "_r": []}
+	for i in PHASES:
+		var at := place(move, move.length * i / PHASES)
+		for bone in trunk:
+			trunk[bone].append(turned(move, bone, at))
+		var chest: Basis = trunk.chest[i].inverse()
+		for side in 2:
+			for j in 3:
+				arms[side][j].append(chest * turned(move, ["upper", "fore", "hand"][j] + SIDES[side], at))
+			shoes[SIDES[side]].append(turned(move, "shoe" + SIDES[side], at))
+	move.trunk = trunk
+	move.arms_at = arms
+	move.shoes = shoes
+
+
+static func _nearest(phase: float) -> int:
+	return posmod(roundi(phase * PHASES), PHASES)
+
+
+## The same move with the arms going further about their mean, `more` times: one recorded for a small screen looks stiff on a street.
+static func _livelier(move: Dictionary, more: float) -> Dictionary:
+	var out := move.duplicate()
+	out.turns = move.turns.duplicate()
+	for bone in BONES.slice(4, 10):
+		var list: Array = move.turns[bone]
+		var mean := Quaternion(0, 0, 0, 0)
+		for q: Quaternion in list:
+			mean += q if q.dot(list[0]) > 0.0 else -q
+		mean = mean.normalized()
+		var wide: Array[Quaternion] = []
+		for q: Quaternion in list:
+			var off_mean := mean.inverse() * (q if q.dot(mean) > 0.0 else -q)
+			wide.append((mean * Quaternion(off_mean.get_axis().normalized(), off_mean.get_angle() * more) if off_mean.get_angle() > 0.001 else q).normalized())
+		out.turns[bone] = wide
+	out.arms = [[out.turns.upper_l, out.turns.fore_l, out.turns.hand_l], [out.turns.upper_r, out.turns.fore_r, out.turns.hand_r]]
 	return out
 
 
@@ -186,9 +236,11 @@ static func _arms_now(rig) -> Array[Basis]:
 
 ## `own`: the person's own number. Their share of the recorded walk, and which moves they have, come from it.
 ## `hands`: the boxes round their modelled hands, left and right. One much bigger than a hand has a bag or a stick in it.
-func setup(config: Dictionary, dir: String, own: int, hands: Array = []) -> void:
+## `sleeve`: how thick their forearm is, in metres, sleeve and all.
+func setup(config: Dictionary, dir: String, own: int, hands: Array = [], sleeve := 0.0) -> void:
 	for i in hands.size():
 		_full[i] = (hands[i] as AABB).size.length() > 0.42
+	_sleeve = sleeve
 	_config = config
 	_dir = dir
 	_own = float(posmod(own * 7919, 10007)) / 10007.0
@@ -208,7 +260,13 @@ func setup(config: Dictionary, dir: String, own: int, hands: Array = []) -> void
 
 func find(move_name: String) -> Dictionary:
 	if not _found.has(move_name):
-		_found[move_name] = read(_dir.path_join("animations/%s.json" % move_name))
+		var path := _dir.path_join("animations/%s.json" % move_name)
+		var more := float(_config.get("more", {}).get(move_name, 1.0))
+		var key := path if more == 1.0 else "%s|%.2f" % [path, more]
+		if not kept.has(key):
+			var plain := read(path)
+			kept[key] = _livelier(plain, more) if not plain.is_empty() else {}
+		_found[move_name] = kept[key]
 	return _found[move_name]
 
 
@@ -225,12 +283,11 @@ func share(own := true) -> float:
 
 ## One foot of the recorded walk at `phase` (0 to 1): the ankle over the ground, as far out to the side as the rig has it, and the shoe's turn.
 func step(rig, side: String, phase: float, ankle: Vector3, shoe: Basis, by: float) -> Transform3D:
-	var at := place(_gait, phase * _gait.length)
-	var p := along(_gait.feet[side], at)
-	var turn := turned(_gait, "shoe" + side, at)
+	var p := along(_gait.feet[side], place(_gait, phase * _gait.length))
+	var turn: Basis = _gait.shoes[side][_nearest(phase)]
 	# However the shoe is rolled, its lowest end is as far off the ground as the move has it: for any length of leg it never sinks.
 	var up: float = p.y * 0.83 * rig.leg - minf((turn * TOE).y, (turn * HEEL).y)
-	return Transform3D(shoe.slerp(turn, by), ankle.lerp(Vector3(ankle.x, up, p.z * 2.0 * rig.step_length), by))
+	return Transform3D(turn if by >= 1.0 else shoe.slerp(turn, by), ankle.lerp(Vector3(ankle.x, up, p.z * 2.0 * rig.step_length), by))
 
 
 ## The recorded walk's hips over the rig's own (`root`, a place).
@@ -240,11 +297,30 @@ func carry(rig, phase: float, root: Vector3, level: float, by: float) -> Vector3
 
 
 func trunk(bone: String, phase: float, was: Basis, by: float) -> Basis:
-	return was.slerp(turned(_gait, bone, place(_gait, phase * _gait.length)), by)
+	return was.slerp(_gait.trunk[bone][_nearest(phase)], by)
 
 
+## The walk's arms, `by` of the way from where the rig has hung them.
 func swing(rig, phase: float, by: float) -> void:
-	_arms(rig, _gait, place(_gait, phase * _gait.length), by, _arms_now(rig), _full)
+	var frames: Array[Transform3D] = rig.frames
+	var chest: Basis = frames[2].basis
+	var n := _nearest(phase)
+	for i in 2:
+		if _full[i]:
+			continue
+		var bone: int = ARM[i]
+		var lists: Array = _gait.arms_at[i]
+		var was_upper := frames[bone].basis
+		var was_fore := frames[bone + 1].basis
+		# (joint by joint, as _arms() does: the elbow's bend is as far along as the shoulder is)
+		var upper := was_upper.slerp(chest * lists[0][n], by)
+		var fore := upper * (was_upper.transposed() * was_fore).slerp((lists[0][n] as Basis).transposed() * lists[1][n], by)
+		var hand := fore * (was_fore.transposed() * frames[bone + 2].basis).slerp((lists[1][n] as Basis).transposed() * lists[2][n], by)
+		var shoulder := frames[bone].origin
+		var elbow := shoulder - upper.y * 0.31
+		frames[bone] = Transform3D(upper, shoulder)
+		frames[bone + 1] = Transform3D(fore, elbow)
+		frames[bone + 2] = Transform3D(hand, elbow - fore.y * 0.26)
 
 
 ## The move this person's pose (or standing about) asks for, or "".
@@ -256,6 +332,10 @@ func wanted(f) -> String:
 		return ""
 	if (_full[0] and bool(row.get("both_hands", false))) or (_full[1] and (bool(row.get("both_hands", false)) or bool(row.get("right_hand", false)))):
 		return ""
+	if _sleeve > float(row.get("sleeve", 9.0)):
+		return ""
+	if row.has("bouts") and not speaks(row.bouts, city_clock(f)):
+		return ""
 	if f.speed > 0.3 and not bool(row.get("walking", false)):
 		return ""
 	if f.pose == "" and (still < float(row.get("after", 3.0)) or f.get_parent() == null or not f.get_parent().is_in_group("npcs")):
@@ -263,6 +343,26 @@ func wanted(f) -> String:
 	var list: Array = row.get("moves", [])
 	var which := "" if list.is_empty() else str(list[int(_own * 9973.0) % list.size()])
 	return "" if which == "" or find(which).is_empty() else which          # (none, or refused: the held pose, as before)
+
+
+## Talk goes in turns: `bouts` seconds with the hands, then so many listening, each person at their own place in it by the city's clock.
+func speaks(bouts: Array, now: float) -> bool:
+	if is_nan(now) or broke == "turns":
+		return true
+	var turn := float(bouts[0]) + float(bouts[1])
+	return fposmod(now + _own * 977.0, turn) < float(bouts[0])
+
+
+## How long this person's drawing may wait for its next frame, in seconds: 0 is not at all. Somebody standing, wholly in their move,
+## is as good at 30 a second as at 140, and at fewer far off. Anything else that happens to them is drawn at once.
+func rest(f, gap: float) -> float:
+	if weight < 1.0 or f.pose != _pose or f.speed > 0.02 or broke == "rest" or off:
+		return 0.0
+	var wait := 0.0
+	for step_of: Array in _config.get("rest", []):
+		if gap >= float(step_of[0]) * float(step_of[0]):
+			wait = float(step_of[1])
+	return wait * (0.85 + 0.3 * fposmod(_own * 31.0, 1.0))         # (so that they do not all fall on the same frame)
 
 
 ## How far off the camera is, squared. Past "near" metres people keep the held pose, which costs less.
@@ -275,14 +375,19 @@ func seen_from(gap: float) -> void:
 static func city_clock(f) -> float:
 	if not is_nan(told):
 		return told
-	var main: Node = f.get_tree().current_scene
-	var trains = main.get("trains") if main != null else null
-	return trains.now() if trains != null and trains.clock_known() else NAN
+	var frame := Engine.get_process_frames()
+	if frame != _now_frame:
+		_now_frame = frame
+		var main: Node = f.get_tree().current_scene
+		var trains = main.get("trains") if main != null else null
+		_now = trains.now() if trains != null and trains.clock_known() else NAN
+	return _now
 
 
 ## Every frame: on toward the move they should be in, or out of it. `busy`: their hands are wanted for something else
 ## (an answer to the player, a look at a phone), so it lets go for a while.
 func follow(f, delta: float, busy: bool) -> void:
+	_pose = f.pose
 	still = still + delta if f.pose == "" and f.speed < 0.05 else 0.0
 	var want := "" if busy else wanted(f)
 	if want != "" and want != name and weight <= 0.0:
@@ -315,18 +420,30 @@ func lay(rig, moving: float, look: Basis, city := NAN) -> void:
 	# Each at their own place in it and their own pace, by the city's clock: the same on every machine.
 	var t := city if not is_nan(city) and broke != "clock" else float(rig.clock)
 	var at := place(move, t * (0.92 + 0.16 * _own) + _own * 60.0 if move.loop else time)
-	var were := _arms_now(rig)
+	var were: Array[Basis] = []
+	if by < 1.0 or _full[0] or _full[1]:
+		were = _arms_now(rig)
 	var whole := by * (1.0 - moving)
-	var f: Array = rig.frames
-	var root: Vector3 = f[0].origin
-	var sway: Vector3 = (along(move.hips, at) - move.mean) * 0.83 * rig.leg
-	root += Vector3(sway.x, minf(0.0, sway.y), sway.z) * whole
-	var hip: Basis = f[0].basis.orthonormalized().slerp(turned(move, "hips", at), whole)
-	var waist: Basis = f[1].basis.orthonormalized().slerp(turned(move, "waist", at), whole)
-	var chest: Basis = f[2].basis.orthonormalized().slerp(turned(move, "chest", at), whole)
-	var head: Basis = f[4].basis.orthonormalized().slerp((chest * turned(move, "chest", at).inverse() * turned(move, "head", at) * look).orthonormalized(), by)
-	rig.spine(root, hip, waist, chest, head, 0.0)
-	rig.legs(root, hip)
+	var f: Array[Transform3D] = rig.frames
+	var chest: Basis = f[2].basis
+	if whole > 0.0:
+		var root: Vector3 = f[0].origin
+		var sway: Vector3 = (along(move.hips, at) - move.mean) * 0.83 * rig.leg
+		root += Vector3(sway.x, minf(0.0, sway.y), sway.z) * whole
+		var hip := turned(move, "hips", at)
+		var waist := turned(move, "waist", at)
+		chest = turned(move, "chest", at)
+		if whole < 1.0:
+			hip = f[0].basis.orthonormalized().slerp(hip, whole)
+			waist = f[1].basis.orthonormalized().slerp(waist, whole)
+			chest = f[2].basis.orthonormalized().slerp(chest, whole)
+		rig.spine(root, hip, waist, chest, _head(f[4].basis, chest, move, at, look, by), 0.0)
+		rig.legs(root, hip)
+	else:                                        # (walking: the trunk and the legs are the walk's)
+		var head := _head(f[4].basis, chest, move, at, look, by)
+		var n := chest.slerp(head, 0.5)
+		f[3].basis = n
+		f[4] = Transform3D(head, f[3].origin + n * rig.Geometry.HEAD_OFFSET)
 	var arms: Array = _full
 	if arms[0] or arms[1]:                       # (the arm that carries hangs from the shoulder as it did)
 		for i in 2:
@@ -341,12 +458,17 @@ func lay(rig, moving: float, look: Basis, city := NAN) -> void:
 	_show_phone(rig, hand != "" and weight > 0.9, hand)          # (the hand is there by then)
 
 
+static func _head(was: Basis, chest: Basis, move: Dictionary, at: Vector2, look: Basis, by: float) -> Basis:
+	var to := (chest * turned(move, "chest", at).inverse() * turned(move, "head", at) * look).orthonormalized()
+	return to if by >= 1.0 else was.orthonormalized().slerp(to, by)
+
+
 ## The hand that holds the phone goes to this person's own ear, however wide their shoulders are.
 func _to_ear(rig, side: String, by: float) -> void:
 	var out := 1.0 if side == "_l" else -1.0
 	var wrist: Array = _config.phone.get("wrist", [0.195, -0.045, 0.1])
 	var ear: Vector3 = (rig.frames[4] as Transform3D).orthonormalized() * Vector3(out * wrist[0], wrist[1], wrist[2])
-	var palm: Basis = rig.frames[rig.Geometry.BONES.find("hand" + side)].basis
+	var palm: Basis = rig.frames[8 if side == "_l" else 15].basis
 	var shoulder: Vector3 = rig.pos("upper" + side)
 	rig.arm(0 if side == "_l" else 1, rig.pos("hand" + side).lerp(ear, by), palm, rig.pos("fore" + side) - shoulder)
 

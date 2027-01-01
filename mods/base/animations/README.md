@@ -27,6 +27,10 @@ Each file says the same of itself in `source` and `license`. A move whose maker 
 - `stand`: the same for somebody with nothing to do, once they have stood still for `after` seconds.
 - `walk`: the walk everybody has. `share`: how much of its trunk and arms is the recorded one, from the least to the most a person
   has; the rest is the walk `core/human_rig.gd` works out, so no two walk quite alike. `until`: the speed (metres a second) it is gone by.
+- `sleeve` (in a pose, or in `stand`): metres across the forearm; anyone with thicker sleeves does not do it, as folded arms would go through
+  each other. `bouts`: seconds in the move, then seconds out of it, over and over (talking, then listening).
+- `more`: a move, and how many times further its arms go about their middle place: 1.5 is livelier than it was recorded.
+- `rest`: metres from the camera, and seconds between two drawings of somebody standing in a move. Anything that happens to them is drawn at once.
 - `ease`: seconds into a move and out of it. `near`: metres from the camera; farther off people keep the held pose.
 - `phone`: for a move with a phone in it, the `hand` (`l` or `r`); where the phone is (`ear`) and the wrist (`wrist`), in metres
   out, up and forward from the head's joint; and how far the phone leans from ear to mouth (`lean`, radians).
