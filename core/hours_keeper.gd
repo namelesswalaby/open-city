@@ -236,11 +236,17 @@ func _keepers() -> void:
 			keepers.erase(bk)
 	if npc == "" or not Mods.defs.has(npc):
 		return
+	var bakers: Node = Hooks.get_node_or_null("base_bakers")
 	for bk in open_now:
 		if keepers.has(bk):
 			continue
 		var d: Dictionary = open_now[bk]
 		var at := behind_counter(d)
+		var baker: bool = bakers != null and bakers.serves(d)
+		if baker:
+			if not bakers.on_shift(bk):
+				continue
+			at = bakers.post(d)
 		var face := Vector3(d["door_at"].x, at.y, d["door_at"].z)
 		var xf := Transform3D(Basis(), at)
 		if face.distance_to(at) > 0.1:
@@ -250,6 +256,8 @@ func _keepers() -> void:
 		if n != null:
 			n.set_meta("keeper", bk)
 			n.set_meta("role", "keeper")
+			if baker:
+				bakers.staff(n, d)
 			stats["keepers_in"] += 1
 
 
