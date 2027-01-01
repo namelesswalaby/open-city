@@ -10,8 +10,8 @@ extends Node
 ## level, and closes it; and no sound plays outside the mixer: every sound player the code
 ## makes names a mixer bus (read from the scripts), and every one in the running game is
 ## on one; the mouse look speed changes how far a real mouse movement turns the view, by its slider too, and is
-## kept (made fault: --options-break=mouse). With a window it saves .test/options/menu.png
-## and game.png.
+## kept (made fault: --options-break=mouse). With a window it saves .test/options/menu.png,
+## game.png and game_large.png.
 ## Ends with OPTIONS: PASS or FAIL.
 
 const Options := preload("res://core/options.gd")
@@ -183,6 +183,12 @@ func run(m: Node) -> void:
 		await _wait(0.2)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/options/game.png"))
+		Options.set_text_size("large")      # (and with Large text, which leaves less room)
+		await _wait(0.3)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/options/game_large.png"))
+		Options.set_text_size("normal")
+		await _wait(0.2)
 	var game_ok: bool = panel._run_box.is_visible_in_tree() and not panel._sliders["master"].is_visible_in_tree()
 	panel.tabs.current_tab = 0
 	await _esc()

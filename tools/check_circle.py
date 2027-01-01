@@ -68,7 +68,7 @@ say(circle.get("parking", 0) >= 2.0, "a parking lane %.1f m wide each side" % ci
 say(park_n >= 10 and shop_n >= 10,     # (a bay never spans a bend of the 19-place run, so 11 a side fit between the eight joining ways)
  "bays on both sides: %d on the park side, %d on the shop side" % (park_n, shop_n))
 
-half_lanes = circle["lanes"] * LANE / 2 + circle.get("median", 0.0) / 2
+half_lanes = circle["lanes"] * circle.get("lane_width", LANE) / 2 + circle.get("median", 0.0) / 2
 half_width = half_lanes + circle.get("parking", 0.0)
 mid = (sum(p[0] for p in run) / len(run), sum(p[1] for p in run) / len(run))
 worst_in, worst_out, on_other = 99.0, -99.0, []
@@ -89,7 +89,7 @@ for b in bays:
         wr = [tuple(p[:2]) for p in w["run"]]
         if min(abs(c[0] - wr[0][0]) + abs(c[1] - wr[0][1]) for c in corners) > 400 and min(abs(x - p[0]) + abs(z - p[1]) for p in wr) > 400:
             continue
-        carriage = w.get("lanes", 2) * LANE / 2 + w.get("median", 0.0) / 2 + w.get("parking", 0.0)
+        carriage = w.get("lanes", 2) * w.get("lane_width", LANE) / 2 + w.get("median", 0.0) / 2 + w.get("parking", 0.0)
         hit = min(line_dist(c, wr, bool(w.get("closed"))) for c in corners)
         if hit < carriage:
             on_other.append("%s %.1f m from its middle (its carriageway %.1f)" % (w["name"], hit, carriage))

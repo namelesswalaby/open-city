@@ -260,7 +260,7 @@ static func start(use_file: bool) -> void:
 			var text := FileAccess.get_file_as_string(path)
 			if text != "" and not text.ends_with("\n") and OS.get_environment("OC_FILES_FAULT") != "options":     # (the game writes whole lines: one not whole was cut short)
 				print("FILES dropped: options.cfg: its end (the last line is not whole, so it was cut short): what was read is used, the shipped value for the rest")
-			elif not file.has_section_key("debug", "play_log") and Array(file.get_sections()).all(func(s): return s in ["volume", "hints", "howto", "pad", "controls", "hud", "look"]) and OS.get_environment("OC_FILES_FAULT") != "options":     # (save() writes it last: a file cut on a line's end has whole lines but not it; item 216's two settings moved tools/files.py's cut onto one)
+			elif not file.has_section_key("debug", "play_log") and Array(file.get_sections()).all(func(s): return s in ["volume", "hints", "howto", "mouse", "pad", "controls", "hud", "look"]) and OS.get_environment("OC_FILES_FAULT") != "options":     # (save() writes it last: a file cut on a line's end has whole lines but not it; item 216's two settings moved tools/files.py's cut onto one)
 				print("FILES dropped: options.cfg: its end (the last setting the game writes is not there, so it was cut short): what was read is used, the shipped value for the rest")
 			if not _wrong.is_empty() and OS.get_environment("OC_FILES_FAULT") != "options":
 				print("FILES dropped: options.cfg: %d setting(s) of a kind this game does not read, the shipped value used: %s" % [_wrong.size(), ", ".join(_wrong)])

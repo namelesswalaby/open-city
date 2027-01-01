@@ -2165,7 +2165,7 @@ func _use(must := false) -> void:
 		var side := 1.0
 		if riding >= 0:
 			side = -1.0 if vehicle.seats[riding].x < 0.0 else 1.0      # out of the door beside the seat
-		var spot := exit_spot(vehicle, side, must or vehicle.wrecked or vehicle.flooded)      # (one that will not drive again cannot be driven clear)
+		var spot := exit_spot(vehicle, side, must or vehicle.wrecked or vehicle.flooded, must)      # (one that will not drive again cannot be driven clear)
 		if spot == Vector3.INF:
 			_no_way_out()
 			return
@@ -2923,7 +2923,7 @@ func _under_ground_check(delta: float) -> void:
 ## bus's middle is inside the bus, and its solid killed whoever was put there. So how far out is taken from the
 ## solid shapes it has. Never under the ground there. Vector3.INF: there is no room anywhere round it; with
 ## `must` (the host has taken the seat, a blow, a drowning) it is then the nearest room further off.
-func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
+func exit_spot(v: Node3D, first_side: float = 1.0, must := false, at_last := false) -> Vector3:
 	var b: Basis = v.global_basis
 	var side := Vector3(b.x.x, 0, b.x.z) * signf(first_side)
 	var ahead := Vector3(b.z.x, 0, b.z.z)
@@ -2990,7 +2990,7 @@ func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
 			query.transform = Transform3D(Basis(), p + Vector3.UP * (0.95 + up))
 			if space.intersect_shape(query, 1).is_empty():
 				return p + Vector3.UP * (0.2 + up)
-	return v.global_position + Vector3.UP * (tall + 0.05) if must else Vector3.INF
+	return v.global_position + Vector3.UP * (tall + 0.05) if at_last else Vector3.INF      # (onto the roof, whatever is there: only for somebody who cannot keep the seat)
 
 
 ## Everything of a vehicle that can be bumped into, as one box in its own space, from the shapes it has.
@@ -3008,7 +3008,7 @@ func _solid_box(v: Node3D) -> AABB:
 func _no_way_out() -> void:
 	stop_to_leave = false
 	_thud()
-	var over: bool = riding >= 0 and vehicle.driver_id == 0 and not vehicle.autopilot \
+	var over: bool = riding >= 0 and not vehicle.wrecked and not vehicle.flooded and vehicle.driver_id == 0 and not vehicle.autopilot \
 			and (vehicle.home_place == "" or vehicle._home_wheel(peer_id))
 	if over:
 		_over = 5.0

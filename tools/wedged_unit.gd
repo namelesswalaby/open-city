@@ -4,7 +4,7 @@ extends Node
 ## W1 the street corner where it was seen, (-32, -37) in the old town, black SPI car, the player at the start place: in two
 ##    headings it is CLEAR_M from there within CLEAR_S, and its crew get out by the player within 12 s;
 ## W2 on a pad in the air, the corner of a block against its left side, then its right: the same, CLEAR_M within CLEAR_S.
-##     godot --headless --path . tools/wedged_unit.tscn -- --host
+##     godot --headless --path . tools/wedged_unit.tscn -- --host --map=base:city
 ## Ends with WEDGED_UNIT: PASS or FAIL. Made fault: --unit-break=wedged (as before).
 
 const CLEAR_M := 4.0
@@ -90,7 +90,7 @@ func _drive(at: Vector3, yaw: float, to: Vector3, to_the_end: bool) -> Array:
 		t += get_physics_process_delta_time()
 		if clear == INF and Vector2(v.global_position.x - at.x, v.global_position.z - at.z).length() > CLEAR_M:
 			clear = t
-		if out == INF and int(u["crew_in"]) < 4:
+		if out == INF and int(u["crew_in"]) < 4 and not v.wrecked and v.global_position.distance_to(to) < float(cops.response["dismount_at"]) + 2.0:      # (there, not put out of a wreck on the way)
 			out = t
 	for o in u["crew"]:
 		if is_instance_valid(o):

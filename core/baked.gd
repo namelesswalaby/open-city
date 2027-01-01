@@ -631,8 +631,11 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 				var look: Dictionary = w.look_of(str(way.get("kind", "")))
 				var found := {}
 				_models_in(city, look, str(city.map.get("mod_dir", Mods.dir_of("base"))), found)
-				_cache_way[wi] = [_sha([wi, way.get("name"), way.get("kind"), way.get("lanes"), way.get("median"), way.get("speed"), way.get("rank"),
-					way.get("one_way"), way.get("closed"), way.get("width"), _plain(look)]), found]
+				var said: Array = [wi, way.get("name"), way.get("kind"), way.get("lanes"), way.get("median"), way.get("speed"), way.get("rank"),
+					way.get("one_way"), way.get("closed"), way.get("width"), _plain(look)]
+				if way.has("shoulder"):
+					said.append(way["shoulder"])      # (a way's own shoulder; its lane width shows in "width")
+				_cache_way[wi] = [_sha(said), found]
 			ways.append(_cache_way[wi][0])
 			models.merge(_cache_way[wi][1])
 	# The tree models the square's own scatters plant (their size places each tree: Iteration 201).
