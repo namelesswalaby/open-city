@@ -441,7 +441,9 @@ func on_deck(p: Vector3) -> bool:
 ## DECK_LINE of it on a deck and wherever its parapet carries on along the land, where 0.9 m either way is into
 ## the lamp posts or the parapet.
 const DECK_LINE := 0.6
+var walk_line_points := 0      # places worked out so far (tools/put_walkers.gd)
 func walk_line(route: Array, aside: Vector3) -> Array:
+	walk_line_points += route.size()
 	return route.map(func(p: Vector3) -> Vector3: return p + aside * (DECK_LINE if on_deck(p) or (ways != null and ways.rail_carried(p.x, p.z, BRIDGE_WALK_STEP)) else 1.0))
 
 

@@ -1334,6 +1334,10 @@ func _ready() -> void:
 			var far_car_tool: Node = load("res://tools/far_car.gd").new()
 			add_child(far_car_tool)
 			far_car_tool.run(self)
+		elif arg == "--putwalkers":      # check: a place a walker is not put costs little, and the places are as ever (tools/put_walkers.gd; NAM-180), then quit
+			var put_walkers_tool: Node = load("res://tools/put_walkers.gd").new()
+			add_child(put_walkers_tool)
+			put_walkers_tool.run(self)
 		elif arg == "--faroff":          # check: the rule Distant crowd off saves what it says (tools/far_off.gd; P101), then quit
 			var far_off_tool: Node = load("res://tools/far_off.gd").new()
 			add_child(far_off_tool)
