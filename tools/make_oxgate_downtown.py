@@ -441,6 +441,11 @@ def court_square(at):
     return q
 
 
+def sign_spot(f):
+    """Where a row's signs stand: the middle of the side the row looks to, at the front of its shops."""
+    return {"n": (0, -LOT), "s": (0, LOT), "w": (-LOT, 0), "e": (LOT, 0)}[f]
+
+
 def lawn_square(at):
     """City hall or the post office, alone on its square: a lawn, walks where people cut across it, benches, old trees."""
     q = new()
@@ -543,7 +548,7 @@ def write(nm, q):
     for n, g, x, z, f in q["extras"]:
         o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, g), put(f, x, z), 'metadata/pad = false', '']
     for k, (g, f) in enumerate(q["signs"]):
-        o += ['[node name="Signs%d" parent="Buildings" instance=ExtResource("%s")]' % (k + 1, g), M.put(f, 0, LOT if f == "s" else -LOT), 'metadata/pad = false', '']
+        o += ['[node name="Signs%d" parent="Buildings" instance=ExtResource("%s")]' % (k + 1, g), M.put(f, *sign_spot(f)), 'metadata/pad = false', '']
     if q["bays"]:
         o += ['[node name="Bays" type="Node3D" parent="."]', '']
     for k, (g, x, z) in enumerate(q["bays"]):

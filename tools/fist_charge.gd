@@ -14,6 +14,9 @@ extends Node
 ##       blow made by itself on getting out
 ##   C8  after every blow nothing is left winding up on either machine, also when the other one lost the blow's message
 ##   C9  a full one the host refuses is over: the next click is a plain blow. Crouching does not drop the drawn-back arm
+##   C10 the window loses the keyboard while it is held: the charge ends with no blow
+##   C11 (the host strikes) a guest that hears of a tap late still shows the next charge, begun in the meantime
+##   C12 (a guest that does not show its own shots at once) a click the host refuses as too soon leaves nothing winding up
 ## Ends with FISTCHARGE: PASS or FAIL (n). --heavy-break=charge on the host (a blow held is no more than a
 ## tap) must FAIL C2 and C3.
 
@@ -126,6 +129,9 @@ func _striker(who: int) -> void:
 	_say(left.is_empty() and lost.all(func(s): return not s["winding"]), "C8 %s has struck: still winding up after a blow %s, after one whose message was lost %s" % [name_is, left, lost])
 	await _refused(who, name_is, full, top, str(c["pose"]))
 	await _into_a_car(who, name_is)
+	await _looks_away(who, name_is)
+	if guest != 0:
+		await _late_or_early(who)
 	# put away while held
 	var bin: RigidBody3D = main.spawn_entity({"id": "base:dumpster", "xform": Transform3D(Basis(), O + Vector3(0, 0.75, -2.3)), "transient": true})
 	await _wait(1.2)
@@ -159,7 +165,7 @@ func _refused(who: int, name_is: String, full: float, top: float, pose: String) 
 	combat._next_shot[who] = combat._now() + full + 0.2 - 1.1 + 0.8       # (too soon: let go 0.3 s or more before this)
 	await _wait(full + 0.5 - 1.1 + 0.15)
 	var refused := bin.linear_velocity.length() < 0.5
-	var over: bool = not combat.winding.has(who)
+	var over: bool = not combat.winding.has(who) and (await _both(who)).all(func(s): return not s["winding"])
 	await _wait(1.6)
 	_press.rpc_id(who, 0.0, false)
 	var fastest := 0.0
@@ -200,6 +206,57 @@ func _into_a_car(who: int, name_is: String) -> void:
 	await _wait(1.0)
 
 
+## The window loses the keyboard with the button still down (the release may never come).
+func _looks_away(who: int, name_is: String) -> void:
+	_press.rpc_id(who, 2.0, false)
+	await _wait(0.6)
+	var before := await _both(who)
+	var shots: float = combat._next_shot.get(who, 0.0)
+	_away.rpc_id(who)
+	await _wait(0.5)
+	var after := await _both(who)
+	await _wait(1.6)
+	_say(before.all(func(s): return s["winding"]) and after.all(func(s): return not s["winding"]) and combat._next_shot.get(who, 0.0) == shots,
+		"C10 %s looks away while it is held: before %s, after %s; a blow nobody asked for %s" % [name_is, before, after, combat._next_shot.get(who, 0.0) != shots])
+
+
+## The host strikes: the guest hears of its blow late. The guest strikes: the host refuses a click, and the guest shows only what it is told.
+func _late_or_early(who: int) -> void:
+	_line.rpc_id(guest, 3.0 if who == 1 else 0.0, who == 1)
+	await _wait(2.0)                     # (past the rest after a blow C10 should not have let it make)
+	if who == 1:
+		_press.rpc_id(who, 0.05, false)
+		await _until(func(): return combat._now() >= float(combat._next_shot.get(who, 0.0)) and not combat.winding.has(who), 3.0)
+		await _wait(0.2)
+		_press.rpc_id(who, 2.0, false)
+		await _wait(0.3)
+		var early := await _both(who)
+		await _wait(1.2)
+		var late := await _both(who)
+		_say((early + late).all(func(s): return s["winding"]) and late.all(func(s): return s["pose"] == early[0]["pose"]) and late[-1]["told"] > early[-1]["told"], "C11 a second charge is held when the guest hears of the tap before it: until then %s, after %s" % [early, late])
+		await _wait(2.5)
+	else:
+		combat._next_shot[who] = combat._now() + 0.5
+		_press.rpc_id(who, 0.05, false)
+		await _wait(1.2)
+		var after := await _both(who)
+		_say(after.all(func(s): return not s["winding"]), "C12 the guest clicks too soon and shows only what the host tells it: %s" % [after])
+	_line.rpc_id(guest, 0.0, true)
+	await _wait(1.0)
+
+
+@rpc("authority", "call_local", "reliable")
+func _away() -> void:
+	main.local_player().notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+
+
+## The guest's line: how late it hears (seconds, there and back), and whether it shows its own shots at once.
+@rpc("authority", "call_remote", "reliable")
+func _line(late: float, at_once: bool) -> void:
+	Net.lag = late
+	Net.predict = at_once
+
+
 ## What each machine shows of this player's blow being wound up: the host's, then the guest's.
 func _both(who: int) -> Array:
 	var out := [_look(who)]
@@ -209,13 +266,15 @@ func _both(who: int) -> Array:
 		await _until(func(): return _said != null, 5.0)
 		if _said != null:
 			out.append(_said)
+		else:
+			_say(false, "the guest did not say what it shows of player %d" % who)
 	return out
 
 
 func _look(who: int) -> Dictionary:
 	var p: Node = main.players.get_node_or_null(str(who))
 	var w: Array = combat.winding.get(who, [])
-	return {"winding": not w.is_empty(), "charge": snappedf(combat.charge_of(who), 0.01), "pose": str(p.figure.pose) if p and p.figure else "",
+	return {"winding": not w.is_empty(), "charge": snappedf(combat.charge_of(who), 0.01), "pose": str(p.figure.pose) if p and p.figure else "", "told": combat.stats["seen"],
 		"pitch": snappedf(w[2].pitch_scale, 0.01) if not w.is_empty() and is_instance_valid(w[2]) else 0.0}
 
 

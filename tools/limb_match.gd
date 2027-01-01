@@ -20,6 +20,7 @@ extends Node
 ##                                             (the line above) after "LIMBMATCH late: waiting" prints
 ## An android wears its own model, so its piece is that model's part; so does a person whose figure asks for no skin. Then six limbs off two people of one
 ## design at once: what that takes, the first time and the second.
+## --limbmatch-share=2, on the host: the second six painted people alone, and so on (the sweep runs every share).
 ## --limbmatch-dump=FOLDER writes every triangle, raw ends too, of the body and the piece after each cut there (host only).
 ## The last line is LIMBMATCH: PASS or LIMBMATCH: FAIL (n).
 
@@ -30,6 +31,7 @@ const COLOUR := 0.02
 const PLACE := 0.03
 const STUMP := 0.13
 
+const SHARE := 6                     # painted people in one run: each takes about 23 s with a guest
 var main: Node
 var combat: Node
 var failed := 0
@@ -77,6 +79,14 @@ func run(m: Node) -> void:
 		return
 	var stage := [["street 1", "base:pedestrian", 1001], ["street 2", "base:pedestrian", 1007], ["street 3", "base:pedestrian", 1012], ["street 4", "base:pedestrian", 1020],
 		["resident", "base:branches_resident", 1003], ["officer", "base:officer", 1004], ["android", "base:android_officer", 1005]]
+	var share := _share()
+	if share > 1:                      # (the first share takes the others too)
+		stage = []
+	var everybody := _painted()
+	stage.append_array(everybody.slice((share - 1) * SHARE, share * SHARE))
+	_say(not stage.is_empty(), "share %d: painted people %d to %d of %d" % [share, (share - 1) * SHARE + 1, mini(share * SHARE, everybody.size()), everybody.size()])
+	if share == 1:
+		_every_share_runs(everybody.size())
 	var i := 0
 	for loose in [false, true]:
 		for s in stage:
@@ -85,12 +95,19 @@ func run(m: Node) -> void:
 			if one == null or one.figure == null:
 				_say(false, "%s: is there" % s[0])
 				continue
+			if str(s[0]).begins_with("painted "):
+				_say("painted " + str(one.figure.painted.get("name", "")) == s[0], "%s: is in their own painted skin, not the old body" % s[0])
 			if one.figure.human != null and not loose:
 				print("LIMBMATCH %s wears design %d, build %s" % [s[0], one.figure.human.style, one.figure.size])
 			await _take_apart(s[0], one, 0, guest, loose)
+		if share > 1:
+			continue
 		await _take_apart("player", main.local_player(), 1, guest, loose)
 		if guest != 0:
 			await _take_apart("guest's player", main.players.get_node(str(guest)), guest, guest, loose)
+	if share > 1:
+		_finish(guest)
+		return
 	# Somebody whose figure asks for no such skin (a mod's own person) comes apart as they always did.
 	# (Taken out of the figure's data here alone, so this one is judged on the host only.)
 	var def: Dictionary = Mods.data("figures")["base:person"]
@@ -103,6 +120,34 @@ func run(m: Node) -> void:
 		await _take_apart("no new skin", plain, 0, 0, loose)
 	await _six(at)
 	_finish(guest)
+
+
+## Which share of the painted people this run takes apart: --limbmatch-share=2 is the second six. With no switch, the first.
+func _share() -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--limbmatch-share="):
+			return maxi(1, int(arg.get_slice("=", 1)))
+	return 1
+
+
+## The sweep holds a run for every share, or the newest people would be taken apart by nobody.
+func _every_share_runs(people: int) -> void:
+	var listed := FileAccess.get_file_as_string("res://tools/sweep.json")
+	for n in range(2, ceili(float(people) / SHARE) + 1):
+		_say(listed.contains("\"--limbmatch-share=%d\"" % n), "tools/sweep.json runs share %d" % n)
+
+
+## One of each painted person (human_rig.painted): the first pick whose street design they have taken.
+func _painted() -> Array:
+	var out := []
+	var conf: Dictionary = Mods.data("figures")["base:person"]["human_rig"]
+	var figure: GDScript = load("res://core/figure.gd")
+	for number in conf.get("painted", {}):
+		for pick in range(1001, 9000):
+			if "%02d" % (1 + figure.number_for(pick, "street body") % int(conf.count)) == number:
+				out.append(["painted " + str(conf.painted[number].name), "base:pedestrian", pick])
+				break
+	return out
 
 
 func _finish(guest: int) -> void:
@@ -421,7 +466,9 @@ func _drawn(root: Node) -> Array:
 			var index = a[Mesh.ARRAY_INDEX]
 			var n: int = index.size() if index != null and index.size() > 0 else v.size()
 			var mat = mi.get_active_material(s)
-			if bones != null and a[Mesh.ARRAY_BONES] != null:
+			if bones != null and a[Mesh.ARRAY_BONES] != null and index != null and index.size() > 0:
+				_drawn_soft(out, mi, bones, a)
+			elif bones != null and a[Mesh.ARRAY_BONES] != null:
 				var of: PackedInt32Array = a[Mesh.ARRAY_BONES]
 				var per := of.size() / v.size()
 				var place: Array = []
@@ -450,6 +497,41 @@ func _drawn(root: Node) -> Array:
 					if area > 1e-9:
 						out.append([part, p, q, area, c, false, r])
 	return out
+
+
+## The same for a smooth skin, each point tied to up to four bones (a painted person, core/painted_rig.gd): a triangle is
+## of the part its corners follow most, and its "colour" is where on the one image it is painted.
+func _drawn_soft(out: Array, mi: MeshInstance3D, bones: Skeleton3D, a: Array) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var of: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var by: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var place: Array = []
+	for b in bones.get_bone_count():
+		place.append(bones.global_transform * bones.get_bone_pose(b) * mi.skin.get_bind_pose(b))
+	var at := PackedVector3Array()
+	for i in v.size():
+		var p := Vector3.ZERO
+		for j in range(4 * i, 4 * i + 4):
+			if by[j] > 0.0:
+				p += (place[of[j]] as Transform3D) * v[i] * by[j]
+		at.append(p)
+	for i in range(0, index.size(), 3):
+		var share := {}
+		for c in 3:
+			for j in range(4 * index[i + c], 4 * index[i + c] + 4):
+				var bone := bones.get_bone_name(of[j])
+				var part: String = OF.get(bone, bone)
+				share[part] = float(share.get(part, 0.0)) + by[j]
+		var best: String = share.keys()[0]
+		for part in share:
+			if share[part] > share[best]:
+				best = part
+		var area := (at[index[i + 1]] - at[index[i]]).cross(at[index[i + 2]] - at[index[i]]).length() * 0.5
+		if area > 1e-9:
+			var m := (uv[index[i]] + uv[index[i + 1]] + uv[index[i + 2]]) / 3.0
+			out.append([best, at[index[i]], at[index[i + 1]], area, Vector3(m.x, m.y, 0), true, at[index[i + 2]]])
 
 
 func _dump(root: Node, file: String) -> void:

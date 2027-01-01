@@ -1,0 +1,44 @@
+{
+  "bytes": 204700,
+  "triangles_drawn": 470,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 948,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 33609,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 128531,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_market_signs_80_78n",
+  "file": "mods/base/models/oxgate_market_signs_80_78n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Elm Street, Water to First, 78n: the names over its shops, west to east: Canoes By the Hour, River Insurance, Sausage House, Pawn to King, Linoleum, Practice Pianos, Elm Street Fountain. Painted: art/lib/oc_painter_signs.py."
+}

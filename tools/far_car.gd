@@ -15,8 +15,14 @@ extends Node
 ##      --farcar-break=own (each car makes its own): FC7 must FAIL.
 ## FC8: a car that has lost a part for good while it wore its far mesh still goes back to its whole model, and to the
 ##      far mesh again. --farcar-break=gone (the part is not asked after first): FC8 must FAIL.
+## FC9 (Windows 873): no outside part of a car is cut at a distance (its figure's "near") where it is still CUT_PX across on a
+##      1080-line screen: a sedan's bumpers, cut at 110 m, came on 13 pixels wide on a car already there.
+##      --farcar-break=bumpers (this tool): the bumpers' cut read as 110 m again, as the files had it. FC9 must FAIL.
 ## Pictures: -- --host --farcar --farcar-look (in a window): every kind that has a far mesh stood in two rows and seen
 ##      from 63 m or more through a long lens, .test/farcar/far.png (as drawn) and whole.png (the parts, as from near).
+##      --farcar-look=bumpers (in a window, with --uncapped): twelve sedans and pickups with their lamps on, 130 m off, by day and
+##      at 23:00, with the bumpers cut at 110 m as before (before_*.png) and as the files have it now (after_*.png), each in the
+##      play camera's 70 degrees and through a long lens; the frame time and the draws of each are printed.
 ## Guest: host  -- --host --farcar=host  and  -- --join=127.0.0.1 --farcar. The guest runs FC1 to FC4 on its
 ## own copies; for FC5 the host hurts every standing car once the guest has been in HURT_AFTER seconds,
 ## and the guest's far mesh must go when the shared health arrives.
@@ -29,6 +35,7 @@ const FarCar := preload("res://core/far_car.gd")
 
 const HURT_AFTER := 25.0         # guest: seconds after it joins that the host hurts every standing car
 const SETTLE := 10.0             # FC1: seconds every standing sedan is given to take its far mesh
+const CUT_PX := 5.0              # FC9: a part smaller than this may go (at the play camera's 70 degrees)
 static var NO_HURT := "--farcar-break=nohurt" in OS.get_cmdline_user_args()
 
 var main: Node
@@ -47,6 +54,8 @@ func run(m: Node) -> void:
 	await _wait(4.0)
 	if "--farcar-look" in OS.get_cmdline_user_args():
 		await _look()
+	if "--farcar-look=bumpers" in OS.get_cmdline_user_args():
+		await _look_bumpers()
 		return
 	var cars: Array = []
 	for v in get_tree().get_nodes_in_group("vehicles"):
@@ -80,6 +89,7 @@ func run(m: Node) -> void:
 	print("FARCAR FC1: %d of %d standing cars far; their parts are %d surfaces, %.1f a car, drawn past %.0f m as one" % [on, cars.size(), surfaces, float(surfaces) / maxf(on, 1), FarCar.FROM])
 	if on < cars.size() or bad != "":
 		failed.append("FC1 %d of %d far %s" % [on, cars.size(), bad])
+	_cuts(cars)
 	var car = null
 	for v in cars:
 		if v.far_car.on:
@@ -179,6 +189,30 @@ func run(m: Node) -> void:
 	_end("")
 
 
+## FC9: each part's own cut (what its file says, kept by core/far_car.gd) against its size there. Parts cut nearer than
+## FROM are a cab's inside.
+func _cuts(cars: Array) -> void:
+	var kinds: Dictionary = {}
+	var biggest := 0.0
+	var which := "none"
+	for v in cars:
+		for e in v.far_car.parts:
+			var g: GeometryInstance3D = e[0]
+			var cut := float(e[1])
+			if "--farcar-break=bumpers" in OS.get_cmdline_user_args() and str(g.name).begins_with("bumper"):
+				cut = 110.0
+			if cut < FarCar.FROM:       # (0: never cut)
+				continue
+			var px := (g.global_transform * g.get_aabb()).size.length() / cut * 1080.0 / (2.0 * tan(deg_to_rad(35.0)))
+			if px > biggest:
+				biggest = px
+				which = "%s %s at %.0f m" % [v.def_id, g.name, cut]
+		kinds[v.def_id] = true
+	print("FARCAR FC9: %d kinds (%s); the biggest part when it is cut: %.1f pixels (%s)" % [kinds.size(), ", ".join(kinds.keys()), biggest, which])
+	if kinds.is_empty() or biggest >= CUT_PX:
+		failed.append("FC9 %s is cut while %.1f pixels across (under %.0f)" % [which, biggest, CUT_PX])
+
+
 func _look() -> void:
 	Rules.set_value("base:time_of_day", 13.0)
 	var base: Vector3 = main.local_player().global_position
@@ -206,6 +240,46 @@ func _look() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/farcar/%s.png" % how))
 	print("FARCAR look: %d kinds, %d far meshes made" % [stood.size(), FarCar.made])
+	_end("")
+
+
+func _look_bumpers() -> void:
+	var base: Vector3 = main.local_player().global_position
+	var bumpers: Array = []
+	for n in 12:
+		var id: String = ["base:sedan", "base:pickup"][n % 2]
+		var at := base + Vector3(-16.5 + 6.0 * (n % 6), 60.5 + 5.0 * (n / 6), -130.0)
+		var car: Node3D = main.spawn_entity({"id": id, "xform": Transform3D(Basis(Vector3.UP, 0.5), at), "color": ["#b03a2e", "#2e6da4", "#d8d2c0"][n % 3]})
+		car.set("freeze", true)
+		car.global_position = at
+		car.lights_on = true
+		car.far_car.spoilt = true      # (drawn whole, as a car with its lamps on is)
+		for part: String in ["bumper_f", "bumper_r"]:
+			bumpers.append(car.figure.parts[part])
+	var now: float = bumpers[0].visibility_range_end
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.current = true
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/farcar"))
+	for hour: float in [13.0, 23.0]:
+		Rules.set_value("base:time_of_day", hour)
+		for how in ["before", "after"]:
+			for b: GeometryInstance3D in bumpers:
+				b.visibility_range_end = 110.0 if how == "before" else now
+			for lens: float in [70.0, 14.0]:
+				cam.fov = lens
+				cam.look_at_from_position(base + Vector3(0, 66.0, 0), base + Vector3(0, 63.0, -130.0))
+				await _wait(3.0)
+				var draws := 0.0
+				var began := Time.get_ticks_usec()
+				var frames := 0
+				while Time.get_ticks_usec() - began < 2000000:
+					await get_tree().process_frame
+					frames += 1
+					draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+				print("FARCAR bumpers %s at %.0f:00, %.0f degrees: %.2f ms a frame, %.0f draws" % [how, hour, lens, (Time.get_ticks_usec() - began) / 1000.0 / frames, draws / frames])
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://.test/farcar/%s_%02.0f_%.0f.png" % [how, hour, lens]))
 	_end("")
 
 

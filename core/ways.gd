@@ -152,6 +152,7 @@ var sweeps_made: Array = []          # each {id, a, b (its ends, in the world: t
 var drop_way_ends := not _made("wayend")      # (item 80, second pass: a stretch's kerb comes down to the road where nothing kerbed carries it on, _bare_end; --tighten-make=wayend: it stops at full height, and must be found)
 var drop_bare_ends := not _made("kerbstop")   # (item 80: a junction's corner kerb comes down to a street with no pavement beside it; --tighten-make=kerbstop: it ends there in mid-air, and must be found)
 var no_ramps := _made("noramps")     # (--tighten-make=noramps: a town road's kerbs run on at full height past its crossings, for tools/oxgate_corners.gd to find)
+var corner_backs := _made("cornerback")   # (a corner's pavement shows its back again, as it did: tools/oxgate_downtown.gd must see it)
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
 var _junctions_in: Dictionary = {}   # square -> the drawn records whose place lies in it
 var _clip_from: Dictionary = {}      # a stretch (city._road_key) past an arm's first one -> [the key it is taken from, metres]: where the junction's ground reaches on into it
@@ -1804,9 +1805,10 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			# The bridge rule, B6 and B7: a deck's rails fitted end to end over the whole
 			# stretch, and carried on along an approach off the deck.
 			var rail_span := Vector2(0.0, stretch_len) if deck else Vector2.ZERO if not carry_rails else approach(edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1))
+			var lapped: bool = not rail_seams and is_zero_approx(float(spec.get("turn", 0.0))) and not Mods.data("street")[str(spec["id"])].has("breaks")      # (one that stands turned, or that breaks away piece by piece, keeps its own solids)
 			for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
-				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0, "bare": not rail_seams})
-			if not rail_seams:
+				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0, "bare": lapped})
+			if lapped:
 				_fitted_solids(job, p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span, stretch_len)
 			continue
 		var sweep = Mods.data("street")[str(spec["id"])].get("sweep")
@@ -2952,7 +2954,7 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 			for m in 3:
 				var q: Vector2 = walk[tri[n + m]]
 				v.append(Vector3(q.x, _jy(q) + h_at.call(q), q.y) - off)
-			_tri(mesh, v[0], v[1], v[2], walk_col)
+			_tri(mesh, v[0], v[1], v[2], walk_col, face_up and not corner_backs)      # (its back is drawn near black: a corner of sidewalk read as asphalt, Market Road, Windows 849)
 		for e in [[bj, back], [back, bi]]:
 			if (e[0] as Vector2).distance_to(e[1]) > 0.01:
 				var p0 := Vector3(e[0].x, _jy(e[0]), e[0].y) - off

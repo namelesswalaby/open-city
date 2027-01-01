@@ -689,7 +689,7 @@ func _deck() -> void:
 				back.append("%s at %s" % [way["name"], f.round()])
 				break
 	_say(back.is_empty(), "B7 the north mile road and the west road stop short of the river: %s" % (", ".join(back) if not back.is_empty() else "neither goes over it"))
-	await _deck_one("row_5_1", true, 7950.0, -8450.0, -8050.0, "Main Street, the one bridge")
+	await _deck_one("west_ox_bridge", true, 7950.0, -8450.0, -8050.0, "Main Street, the one bridge")
 
 
 ## One road's plain deck: `along_x` says which way it runs, `at` the line it runs on, a to b its two ends along it.

@@ -156,6 +156,9 @@ func run(m: Node) -> void:
 	var every: Array = talk.lines
 	var sayings: Array = every.filter(func(l): return str(l.get("text", "")).contains("Wyn's your uncle"))
 	var open_to := 0
+	var jobs := {"say_wyn_quarryman": ["Quarryman"], "say_wyn_where_from": ["Quarryman", "Hill farmer"], "say_wyn_mechanic": ["Mechanic"], "say_wyn_baker": ["Baker"],
+		"say_wyn_clerk": ["Clerk", "Council officer"], "say_wyn_welder": ["Welder", "Machinist"], "say_wyn_crossing": []}
+	var kept := jobs.keys().filter(func(id): return every.any(func(l): return str(l.get("id", "")) == id and l.get("job", []) == jobs[id]))
 	for l: Dictionary in sayings:
 		var fits := func(job: String) -> bool: return talk._weight(l, "person", "plain", job, "", 12.0, "clear", {}) > 0
 		if (l.get("job", ["Nurse"]) as Array).all(fits) and fits.call("Nurse") != l.has("job"):
@@ -165,7 +168,7 @@ func run(m: Node) -> void:
 	var heard: Dictionary = await _ask()
 	await _close()
 	talk.lines = every
-	_say(sayings.size() >= 5 and open_to == sayings.size() and str(heard.get("text", "")).contains("Wyn's your uncle"), "\"Wyn's your uncle\" is in %d lines, %d of them open to just the jobs they name, and somebody asked says it: %s" % [sayings.size(), open_to, heard.get("text", "")])
+	_say(kept.size() == jobs.size() and sayings.size() >= 5 and open_to == sayings.size() and str(heard.get("text", "")).contains("Wyn's your uncle"), "\"Wyn's your uncle\" is in %d lines, %d of them open to just the jobs they name, and all with their own jobs: %s; somebody asked says it: %s" % [sayings.size(), open_to, kept.size() == jobs.size(), heard.get("text", "")])
 
 	# closes
 	await _face(first, 1.6)

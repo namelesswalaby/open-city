@@ -186,12 +186,14 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 # next, settled on a smaller circle and drove onto the island. On a ring a car aims RING_LOOK along the
 # lane's own arc, moves on only once past a place, takes the exit it chose coming on, and dodges outward.
 const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead of itself
+const MERGE_FROM := 30.0        # metres before a junction past which two lanes are one, a car lets in whoever is ahead of it (NAM-174)
 const RING_DROP := 3.5          # m/s under its leader's pace a car overlapping it on a ring drops to, until there is room (item 774, run 8)
 const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
 ## `--bus-break=gap` (item 818): a bus ignores the traffic car in front, both the room to it and its look at it (tools/bus.gd --bus-lead, the sweep's `busside`, must FAIL)
 var bus_gap_break := OS.get_cmdline_user_args().has("--bus-break=gap")
 var turnin_break := OS.get_cmdline_user_args().has("--traffic-break=turnin")      # tests only (tools/bus.gd --bus-turn, item 830): a car at a give-way line turning into the road traffic is coming along takes no more room than one crossing it
+var merge_break := OS.get_cmdline_user_args().has("--traffic-break=merge")        # tests only (tools/four_lanes.gd, NAM-174): two cars out of two lanes into one see each other by the lane they came from, as before
 var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car; "faceoff" lets a ring's leaver stand for the car held at its arm's entering line; "limit" lets the line's patience send a car on with a leaver in its mouth; "abreast" lets two cars level on a ring both lead (no tie, the old overlap floor, the follower only held to the leader's pace)
 
 
@@ -1418,6 +1420,8 @@ func _drive(main: Node, delta: float) -> void:
 		var room := INF
 		var was_lead = c.get("lead") if c.get("lead_ring", false) else null     # (only a leader from a ring is carried onto the arm)
 		var lead_ring := false
+		var merging := false
+		var beside: Dictionary = {}   # a car level with this one on the one lane they share, that goes first: kept apart from the car ahead, or it would hide a stopped one
 		# On a ring a stretch is 7 m: the car ahead is as often on the next stretch, or just turning off by
 		# its exit, and the look along the nose misses it round the curve. There, any car on the ring's lane
 		# ahead along its arc (item 774).
@@ -1429,6 +1433,11 @@ func _drive(main: Node, delta: float) -> void:
 			var me_rel := Vector2(v.global_position.x, v.global_position.z) - ring_mid
 			ring_at = me_rel.angle()
 			ring_spin = 1.0 if me_rel.cross(Vector2(dir.x, dir.z)) >= 0.0 else -1.0
+		# Two lanes that become one over the junction ahead, straight on or round a corner (NAM-174: Water Street, past West Ox's bridge). A car keeps the number of the
+		# lane it came in, so two that left the lights side by side steered for the one line and neither saw the other. From MERGE_FROM
+		# on, unless the light is red for it, a car follows whoever is ahead of it in either lane and is not stopping there. At a red light the two still draw up side by side.
+		var merge_to: bool = not merge_break and dist < MERGE_FROM and c["next"] != c["a"] and not _one_lane(city, c["a"], c["b"], 0, 1) and _one_lane(city, c["b"], c["next"], 0, 1) \
+			and (_straight_on(city, c["a"], c["b"], c["next"]) or not _ring_place(city, c["b"])) and (city.light_for(c["a"], c["b"]) != "red" or c.get("over", false) or c.get("amber_go", false))
 		for o in cars:
 			if ring_mid != Vector2.INF and not is_same(o, c) and is_instance_valid(o["node"]) and o["back"] <= 0.0:
 				var o_rel := Vector2(o["node"].global_position.x, o["node"].global_position.z) - ring_mid
@@ -1469,29 +1478,73 @@ func _drive(main: Node, delta: float) -> void:
 						leader = o
 						lead_ring = true
 					continue
-			if is_same(o, c) or o["a"] != c["a"] or o["b"] != c["b"] or o["lane"] != c["lane"] or not is_instance_valid(o["node"]) or o["back"] > 0.0:
+			if is_same(o, c) or not is_instance_valid(o["node"]) or o["back"] > 0.0:
 				continue
-			var gap_to: float = ((o["node"].global_position - from) * Vector3(1, 0, 1)).dot(dir) - done - c["half"] - float(o["half"])
+			var merged := false
+			if o["a"] != c["a"] or o["b"] != c["b"]:
+				# (just over the junction this one is merging through, already on the one lane past it)
+				merged = merge_to and o["a"] == c["b"] and o["b"] == c["next"]
+				if not merged:
+					continue
+			elif o["lane"] != c["lane"]:
+				merged = (merge_to and o["next"] == c["next"] and o["line"] != "held" and not o.get("stopping", false)) or (not merge_break and _one_lane(city, c["a"], c["b"], o["lane"], c["lane"]))
+				if not merged:
+					continue
+			var halves: float = c["half"] + float(o["half"])
+			var on: float = ((o["node"].global_position - from) * Vector3(1, 0, 1)).dot(dir) - done      # how far ahead its middle is, along the road
+			if merged:
+				# Round a corner the two are on two roads at once: how far ahead it is, along the road they come by or the one they leave by, whichever is more.
+				var apart: Vector3 = (o["node"].global_position - v.global_position) * Vector3(1, 0, 1)
+				if o["a"] != c["a"]:
+					var onto: Vector3 = (city.corner_pos(c["next"]) - city.corner_pos(c["b"])) * Vector3(1, 0, 1)
+					on = maxf(on, apart.dot(onto.normalized()))
+				elif c.get("came") != null and o.get("came") == c["came"] and city.arms(c["a"]).has(c["came"]):
+					var off: float = apart.dot(((from - city.corner_pos(c["came"])) * Vector3(1, 0, 1)).normalized())
+					if absf(off) > absf(on):
+						on = off
+			var gap_to: float = on - halves
 			# The car it yielded to on the ring, still level with it out on the arm, stays its leader until it is clear
 			# (item 774, run 8: two cars drawn level just before their exit left the ring abreast and met on the arm).
 			var kept_lead: bool = is_same(o["node"], was_lead) and not rbt_break.has("abreast") and gap_to >= -c["half"] - float(o["half"])
+			if merged and absf(on) <= halves - 1.0:
+				# Level with each other on the one lane: one goes first and the other drops back, by the ring's rules (item 774, runs 8 to 10).
+				# One whose look is stopped by the other's body lets it go; otherwise who gave way last step still does; otherwise the
+				# one whose middle is ahead goes (or the one this was behind already). So never both, and a centimetre gained does not swap them.
+				var its_look: bool = is_same(_ring_seen(o, "q_by"), v)
+				var my_look: bool = is_same(_ring_seen(c, "q_by"), o["node"])
+				var first: bool = _ring_ahead(on, o["node"], v)
+				if its_look != my_look:
+					first = my_look
+				else:
+					var gave: bool = is_same(_ring_seen(c, "gives"), o["node"]) or is_same(_ring_seen(c, "lead"), o["node"])
+					if gave != (is_same(_ring_seen(o, "gives"), v) or is_same(_ring_seen(o, "lead"), v)):
+						first = gave
+				if first and (beside.is_empty() or o["node"].linear_velocity.length() < beside["node"].linear_velocity.length()):
+					beside = o
+				continue
 			if (gap_to > -1.0 or kept_lead) and gap_to < room:
 				room = gap_to
 				leader = o
 				lead_ring = kept_lead
+				merging = merged
 		if bus_gap_break and c.has("bus"):
 			leader = {}
+			beside = {}
 			room = INF
 		if not leader.is_empty() and room < 14.0 and leader["node"].linear_velocity.length() < 3.0:
 			queued = true                 # (standing or creeping behind it: waiting in a queue, not stuck)
 			thing = leader["node"] if thing == null else thing
+		if not beside.is_empty() and beside["node"].linear_velocity.length() < 3.0:
+			queued = true                 # (letting it go first: if neither ever moves, this one backs off in the end, as from any queue)
 		if int(c.get("seen_at", -1)) != Engine.get_physics_frames():     # (last step's, kept for the cars stepped after this one: _ring_seen)
 			c["seen_at"] = Engine.get_physics_frames()
 			c["was_lead"] = c.get("lead")
 			c["was_lead_ring"] = c.get("lead_ring", false)
 			c["was_q_by"] = c.get("q_by")
+			c["was_gives"] = c.get("gives")
 		c["lead"] = leader["node"] if not leader.is_empty() else null     # (the car it follows: tools/roundabout_traffic.gd's abreast cases, item 774, run 8)
 		c["lead_ring"] = lead_ring
+		c["gives"] = beside["node"] if not beside.is_empty() else null    # (the car beside it that it lets go first)
 		c["q_by"] = thing                 # (what it waits behind, and the room to it: tools/roundabout_traffic.gd's why lines)
 		c["q_room"] = room
 		# How fast for this road, this driver and this car; slowing in good time for the junction.
@@ -1593,9 +1646,13 @@ func _drive(main: Node, delta: float) -> void:
 			want = minf(want, sqrt(next_speed * next_speed + 2.0 * SLOWING * maxf(0.0, dist - 6.0)))
 		if absf(angle) >= 0.3:
 			want = minf(want, corner)
+		if not beside.is_empty():
+			want = minf(want, maxf(0.0, beside["node"].linear_velocity.length() - RING_DROP))
 		if room < INF:                    # no faster than leaves room to stop 2.5 m behind the car ahead
 			want = minf(want, leader["node"].linear_velocity.length() + sqrt(2.0 * SLOWING * maxf(0.0, room - 2.5)))
-			if room < 0.0 and lead_ring and not rbt_break.has("abreast"):
+			if room < 2.5 and merging:    # (nearer behind it than it would stop: fall back, the sooner the nearer, before the two are on the one line)
+				want = minf(want, maxf(0.0, leader["node"].linear_velocity.length() - RING_DROP * minf(1.0, 1.0 - room / 2.5)))
+			elif room < 0.0 and lead_ring and not rbt_break.has("abreast"):
 				# Overlapping the car ahead on a ring (drawn level with it): drop back, not just keep its pace, or the
 				# overlap lasts the whole way round (item 774, run 8).
 				# Its pace is read as a rate of turn (item 774, run 10): an inner follower at the outer leader's m/s turns
@@ -2717,6 +2774,11 @@ func _lane_off(city: Node, a: Vector2i, b: Vector2i, lane: int, t: float = 0.5) 
 		return city.ways.join_lane(a, b, t)
 	var w = city.way_of(a, b)
 	return city.LANE if w == null else city.ways.lane_offset(w, lane)
+
+
+## Do two lanes of the stretch from a to b lie on the same line? (a road with fewer lanes than a car's number puts it in its last one)
+func _one_lane(city: Node, a: Vector2i, b: Vector2i, one: int, other: int) -> bool:
+	return is_equal_approx(_lane_off(city, a, b, one), _lane_off(city, a, b, other))
 
 
 ## A junction's size for traffic coming in from `from`: (how far from its middle the line

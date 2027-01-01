@@ -1069,6 +1069,7 @@ var winding: Dictionary = {}         # peer id -> [weapon id, when it began, its
 var _wind_wish: Dictionary = {}      # host: peer id -> [weapon id, until when]: asked a moment too early (the weapon not in the hand yet, the last blow not over); it begins as soon as it may
 var _wind_ends: Dictionary = {}      # host: peer id -> [the charge's number, when]: a blow made; everyone is told it is over, for whoever lost the message of the blow itself
 var _wind_count := 0                 # host: every charge has a number, so that a late end never ends the next one (0: a guest's own, the host's word not here yet)
+var _blow: Array = [0, 0.0]          # host: the charge the shot being made now lets go (its number, 0 for none, and how far it was): told with the shot
 var lose_fired := false              # (a check: this machine hears of nobody's shots, as if the messages were lost. tools/fist_charge.gd)
 var charge_last: Dictionary = {}     # peer id -> how far the last blow of theirs was wound up (0 to 1), as this machine had it
 var fault_no_charge := "--heavy-break=charge" in OS.get_cmdline_user_args()      # (made fault: a blow held is no more than a tap. tools/heavy.gd must FAIL)
@@ -1341,17 +1342,14 @@ func _fire_here(weapon_id: String, aim: Vector3, number: int, move: String = "")
 	var from: Vector3 = p.global_position + Vector3.UP * p.shot_height()
 	if (aim - from).length() < 0.05:
 		return false
-	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var reach := float(def.get("range", 60.0))
 	var ends := PackedVector3Array()
 	if str(def.get("kind", "hitscan")) == "launcher":
 		ends.append(from + _launch_push(def, from, aim))       # (the shell is made where the shot is shown)
 	else:
 		for d: Vector3 in _spray(def, from, aim, (-float(def.get("spread", 0.0)) * (1.0 - p.steadiness()) + _hand_spread(def, multiplayer.get_unique_id())), number):
-			var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
-			q.exclude = [p.get_rid()]
-			var hit: Dictionary = space.intersect_ray(q)
-			ends.append(hit.position if not hit.is_empty() else from + d * reach)
+			var hit: Dictionary = ray(def, from, from + d * reach, [p.get_rid()])
+			ends.append(hit.position if hit.has("position") else from + d * reach)
 	stats["own_at_once"] += 1
 	last_own_shot = {"number": number, "from": from, "ends": ends, "steady": p.steadiness()}
 	_show_shot(weapon_id, from, ends, multiplayer.get_unique_id(), move)
@@ -1392,14 +1390,36 @@ func _spray(def: Dictionary, from: Vector3, aim: Vector3, extra_spread: float, n
 	return out
 
 
+## What a weapon's shot from `from` to `to` meets first. A bullet goes on through a shop's window (core/windows.gd):
+## "through" holds the places where it did. No "position": it met nothing. Every line a gun's shot is tried or made
+## along uses this, on every machine, so the crosshair, a guest's own shot and the host's agree.
+func ray(def: Dictionary, from: Vector3, to: Vector3, exclude: Array = []) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = exclude
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var hit: Dictionary = space.intersect_ray(q)
+	var panes = main.get("windows")
+	if panes == null or str(def.get("kind", "hitscan")) != "hitscan":
+		return hit
+	var through: Array = []
+	while not hit.is_empty() and through.size() < 8 and panes.lets_through(hit.position, hit.collider):
+		through.append(hit.position)
+		if (hit.position as Vector3).distance_to(to) <= 0.01:
+			hit = {}
+			break
+		q.from = hit.position + (to - from).normalized() * 0.01
+		hit = space.intersect_ray(q)
+	if not through.is_empty():
+		hit["through"] = through
+	return hit
+
+
 ## What a shot along `look` from `start` (on the line of the player's view) is aimed at: the
 ## ray's hit, with "at" its position, or with only "at", the point the weapon's range away
 ## when the ray meets nothing. (core/player.gd fires with it; tools/heavy.gd checks it.)
 func aim_along(def: Dictionary, start: Vector3, look: Vector3, exclude: Array = []) -> Dictionary:
 	var far := start + look.normalized() * maxf(20.0, float(def.get("range", 60.0)))
-	var q := PhysicsRayQueryParameters3D.create(start, far)
-	q.exclude = exclude
-	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+	var hit := ray(def, start, far, exclude)
 	hit["at"] = hit["position"] if hit.has("position") else far
 	return hit
 
@@ -1414,13 +1434,17 @@ func file_of(def: Dictionary, key: String) -> String:
 
 ## Host only. Returns true if the shot was allowed. A blow that was being wound up is over either way.
 func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
-	_wind_wish.erase(peer)
+	var wished := _wind_wish.erase(peer)
 	var wound_up := int(winding[peer][3]) if winding.has(peer) else 0
+	_blow = [wound_up, charge_of(peer, weapon_id)]
 	var made := _fire_for(peer, weapon_id, aim, number)
+	_blow = [0, 0.0]
 	if winding.has(peer):
 		_wind_over(peer)                     # (refused, or it showed nothing)
 	elif wound_up != 0:
 		_wind_ends[peer] = [wound_up, _now() + 0.4]      # (the blow's own message ends it; this is for whoever lost that, and comes after it)
+	elif wished and peer != 1 and peer in multiplayer.get_peers():
+		_wind_told.rpc_id(peer, peer, "", 0)      # (it never began here: what the guest shows of its own stops)
 	return made
 
 
@@ -1477,14 +1501,13 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 		if by != 0:
 			last_move[by] = ""
 		Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": 0, "from": from, "move": ""})
-		_fired.rpc(weapon_id, from, PackedVector3Array([from + way]), by, number, "")
+		_fired.rpc(weapon_id, from, PackedVector3Array([from + way]), by, number, "", _blow[0], _blow[1])
 		return 0
 	var reach := float(def.get("range", 60.0))
 	var more: Dictionary = def["charge"] if wound > 0.0 and def.get("charge") is Dictionary else {}
 	var amount := float(def.get("damage", 10.0)) * damage_scale * lerpf(1.0, float(more.get("damage", 1.0)), wound)
 	var push := float(def.get("push", 100.0)) * lerpf(1.0, float(more.get("push", 1.0)), wound)
 	var throw := float(def.get("throw", 0.0)) * lerpf(1.0, float(more.get("throw", 1.0)), wound)
-	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var ends := PackedVector3Array()
 	var hits := 0
 	var wounds: Dictionary = def["wounds"] if def.get("wounds") is Dictionary else {}
@@ -1497,10 +1520,10 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 		var keep := 1.0                                    # the share of its harm it still has
 		var end := from + d * reach
 		for passed in 4:                                   # (through one body into the next, a few at most)
-			var q := PhysicsRayQueryParameters3D.create(start, from + d * reach)
-			q.exclude = skip
-			var hit: Dictionary = space.intersect_ray(q)
-			if hit.is_empty():
+			var hit: Dictionary = ray(def, start, from + d * reach, skip)
+			for pane: Vector3 in hit.get("through", []):       # (a shop's window on the way: it breaks)
+				main.windows.shot(pane)
+			if not hit.has("position"):
 				end = from + d * reach
 				break
 			if passed == 0:
@@ -1569,7 +1592,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	if by != 0:
 		last_move[by] = move
 	Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": hits, "from": from, "move": move, "ends": ends, "number": number})
-	_fired.rpc(weapon_id, from, ends, by, number, move)
+	_fired.rpc(weapon_id, from, ends, by, number, move, _blow[0], _blow[1])
 	return hits
 
 
@@ -1666,23 +1689,23 @@ func _wounded(peer: int, entity: String, part: String, kind: String, at: Vector3
 ## The host's word that a shot was fired, on every machine. A guest that has already
 ## shown this shot of its own lets it go by.
 @rpc("authority", "call_local", "unreliable")
-func _fired(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, number: int = 0, move: String = "") -> void:
+func _fired(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, number: int = 0, move: String = "", ended: int = 0, wound: float = 0.0) -> void:
 	if lose_fired:
 		return
 	if Net.lag > 0.0 and not multiplayer.is_server():
-		_later.append([Time.get_ticks_msec() + Net.lag * 500.0, func(): _fired_now(weapon_id, from, ends, by, number, move)])
+		_later.append([Time.get_ticks_msec() + Net.lag * 500.0, func(): _fired_now(weapon_id, from, ends, by, number, move, ended, wound)])
 	else:
-		_fired_now(weapon_id, from, ends, by, number, move)
+		_fired_now(weapon_id, from, ends, by, number, move, ended, wound)
 
 
-func _fired_now(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int, number: int, move: String = "") -> void:
+func _fired_now(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int, number: int, move: String = "", ended: int = 0, wound: float = 0.0) -> void:
 	if number != 0 and _mine.has(number):
 		_mine.erase(number)
 		stats["own_echoes"] += 1
 		return
 	if by != 0 and by == multiplayer.get_unique_id() and not multiplayer.is_server():
 		stats["own_late"] += 1         # a shot of this guest's own that it only sees now (the old way, or one it wrongly thought would be refused)
-	_show_shot(weapon_id, from, ends, by, move)
+	_show_shot(weapon_id, from, ends, by, move, ended, wound)
 
 
 ## A busy frame can skip the extra light. The visible effect still plays.
@@ -1713,15 +1736,18 @@ func _flash(at: Vector3, reach: float, energy: float, tint: Color, seconds: floa
 	life.tween_callback(lamp.hide)
 
 
-## The flash, the tracer, the dust and the bang, on this machine.
-func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, move: String = "") -> void:
+## The flash, the tracer, the dust and the bang, on this machine. `ended`: the number of the charge this
+## blow let go and `wound` how far it was, as the host tells it (a late word of one blow leaves the next
+## charge alone); -1 for a guest's own, shown at once: whatever it was winding up.
+func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, move: String = "", ended: int = -1, wound: float = 0.0) -> void:
 	stats["seen"] += 1
 	if by != 0 and by == multiplayer.get_unique_id():
 		last_own_shown = Time.get_ticks_msec()
 	var def: Dictionary = weapons.get(weapon_id, {})
-	var wound := charge_of(by, weapon_id)
+	if ended < 0:
+		wound = charge_of(by, weapon_id)
 	charge_last[by] = wound
-	if winding.has(by):
+	if winding.has(by) and (ended < 0 or int(winding[by][3]) == ended):
 		_wind_shown(by, "")
 	var launcher := str(def.get("kind", "hitscan")) == "launcher"
 	if launcher and not ends.is_empty():

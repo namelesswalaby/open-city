@@ -281,10 +281,11 @@ var _routes_frame := -1           # the frame a block's routes were last placed 
 var _routes_in_frame := 0
 var _baking: Array = []          # blocks whose routes are being worked out on another thread: [mesh, cell, its waking, root id] (see _collect_routes)
 var _splinter_mats: Dictionary = {}  # colour -> the material a broken thing's splinters are drawn with
-var signal_step := 0             # where the lights are in their round, 0 to SIGNAL_ROUND - 1, in threes (green, amber, all red): a junction of two phases goes round it three times (0 green one way, 3 the other), one of three twice (0 the way's arms, 3 north-south, 6 east-west). The host counts; everyone is told.
-var signal_third := true         # a six-arm corner's way arms have a phase of their own (the --ways check turns it off once, to show that it fails)
+var signal_step := 0             # green, amber, all red for each turn. Two turns go round three times, three turns twice. The host counts and tells everyone.
+var signal_third := true         # the --ways check turns off the extra turn once to show that it fails
+var _signal_phases: Dictionary = {}   # a junction with lights -> {each arm traffic comes in along: its turn}
 var _signal_time := 0.0
-var _signal_mats: Array = []     # the lamps' materials, [red, amber, green] for each set: 0 the way that goes first, 1 the other way (two phases); 2 the way's arms, 3 north-south, 4 east-west (a six-arm corner)
+var _signal_mats: Array = []     # [red, amber, green] for each turn, two sets for a two-phase junction and three more for a three-phase junction
 const SIGNAL_ROUND := 18         # steps in the lights' whole round: three each for green, amber and all red, for six (two phases) and nine (three) at once
 var _signal_root: Node3D
 var _built_mask: Image           # one dot for each square of the extent: red where the real ground is built, green where a middle tile holds it (see FAR_COUNTRY_SHADER, core/middle.gd)
@@ -819,19 +820,60 @@ func light_for(a: Vector2i, b: Vector2i, step: int = -1) -> String:
 	return "green" if at == 0 else ("amber" if at == 1 else "red")
 
 
-## Which turn of the lights at b is the road from a's: 0 or 1 at a junction of two phases
-## (0 the way that goes first there); at a six-arm corner 0 for the way's arms, 1 for the
-## streets that run north-south, 2 for those that run east-west.
+# The lights' turns are worked out as soon as the roads and the lights are known. Here, not in
+# core/city_shape.gd: a change there makes every kept square on every player's machine stale.
+func _build_roads() -> void:
+	super()
+	_set_signal_phases()
+
+
+# Work out the turns once, when the roads are built. A place off the grid has
+# a number for a key, so use the line of the road to tell which way it runs.
+func _set_signal_phases() -> void:
+	_signal_phases.clear()
+	for j: Vector2i in signals:
+		var six := signal_ways.has(j)
+		var turns := {}
+		var directions := {}
+		for n: Vector2i in roads.get(j, []) + ways.into.get(j, []):      # (every road traffic can come in along, a ramp's named join too)
+			directions[n] = (corner_flat(n) - corner_flat(j)).normalized()
+		# Start with the arms nearest the grid lines. An arm can share a
+		# turn only if it lines up with every road already in that turn.
+		var order := directions.keys()
+		order.sort_custom(func(a, b):
+			var left: Vector2 = directions[a].abs()
+			var right: Vector2 = directions[b].abs()
+			return maxf(left.x, left.y) > maxf(right.x, right.y))
+		for n: Vector2i in order:
+			var d: Vector2 = directions[n]
+			var north_south := absf(d.y) >= absf(d.x)
+			if six:
+				turns[n] = 0 if is_way(n, j) else (1 if north_south else 2)
+				continue
+			var first := 0 if north_south != signals[j] else 1
+			var free := [true, true]
+			for other: Vector2i in turns:
+				if turns[other] < 2 and absf(d.dot(directions[other])) < 0.9:
+					free[turns[other]] = false
+			if free[first]:
+				turns[n] = first
+			elif free[1 - first]:
+				turns[n] = 1 - first
+			else:
+				turns[n] = 2
+				signal_ways[j] = true
+		_signal_phases[j] = turns
+
+
+## Which turn of the lights at b is the road from a's. At a six-arm corner
+## the way goes first. Elsewhere a road crossing both pairs goes last.
 func signal_phase(a: Vector2i, b: Vector2i) -> int:
-	var north_south := a.x == b.x
-	if signal_ways.has(b):
-		if is_way(a, b):
-			if signal_third:
-				return 0
-			var d := corner_pos(b) - corner_pos(a)
-			north_south = absf(d.z) >= absf(d.x)         # (without the third phase: the way's arm goes with the streets it is nearest in line with)
-		return 1 if north_south else 2
-	return 0 if north_south != signals[b] else 1
+	if signal_third or not signal_ways.has(b):
+		return _signal_phases[b].get(a, 0)
+	# The test puts the extra road back with the streets it is nearest in line with.
+	var d := corner_flat(b) - corner_flat(a)
+	var north_south := absf(d.y) >= absf(d.x)
+	return 1 if north_south else 2
 
 
 ## How long each part of the lights' round lasts, in seconds: [green, amber, all red].
@@ -4222,8 +4264,8 @@ func _stand_signals() -> void:
 
 ## What the lamps are showing on this machine, for the tests: one of "green", "amber",
 ## "red" for each of the two sets of lights (the roads that go first, then the others),
-## and, if there are six-arm corners, for each of their three (the way's arms,
-## north-south, east-west); "" for a set with no lamp lit, or more than one.
+## and, if there are three-phase corners, for each of their three turns.
+## "" for a set with no lamp lit, or more than one.
 func signals_shown() -> Array:
 	var out: Array = []
 	for group in (_signal_mats.size() if not signal_ways.is_empty() else 2):
