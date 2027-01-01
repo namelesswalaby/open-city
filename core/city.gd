@@ -3359,7 +3359,7 @@ func _lane_bands(k: Vector2i) -> Dictionary:
 
 ## Ends of two sidewalks can face each other just past a junction's drawn ground.
 ## Check the arm they face across without opening its lanes to walks along the road.
-func sidewalk_crossing(a: Vector3, b: Vector3):
+func sidewalk_crossing(a: Vector3, b: Vector3, speed_limit: float):
 	if ways == null or no_foot_between(a, b):
 		return null
 	var p := Vector2(a.x, a.z)
@@ -3379,6 +3379,9 @@ func sidewalk_crossing(a: Vector3, b: Vector3):
 			continue
 		for arm: Dictionary in rec["arms"]:
 			if arm["way"] < 0 or arm["outer"] <= arm["paved"]:
+				continue
+			var road: Dictionary = ways.list[arm["way"]]
+			if road["lanes"] != 2 or road["median"] > 0.0 or road["speed"] > speed_limit:
 				continue
 			var dir: Vector2 = arm["dir"]
 			var along_a := (p - at).dot(dir)
@@ -3406,7 +3409,7 @@ func _clear_sidewalk_crossing(p: Vector2, q: Vector2, k: Vector2i, way: int) -> 
 		for dz in range(-1, 2):
 			var square := k + Vector2i(dx, dz)
 			for st: Dictionary in ways.strips(square):
-				if st["way"] == way and not st["deck"] and not kinds.has(st["kind"]):
+				if st["way"] == way and not st["deck"] and not st["cut"] and not kinds.has(st["kind"]):
 					continue
 				var half: float = st["width"] * 0.5
 				if st["deck"]:

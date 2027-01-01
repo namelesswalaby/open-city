@@ -160,7 +160,7 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 				# opposite end when looking again for a way out of a small group.
 				if not way_crossings_on or only.is_empty() or cand[0] > c["join"] or not _ends.has(cand[1]) or not _ends.has(cand[2]):
 					continue
-				var junction = city.sidewalk_crossing(a, b)
+				var junction = city.sidewalk_crossing(a, b, float(c.get("sidewalk_crossing_speed", 11.0)))
 				if junction == null or not _wall_clear(city, a, b):
 					continue
 				way_crossings.append([cand[1], cand[2], junction])
