@@ -6,7 +6,7 @@ extends "res://tools/oxgate_freight_row.gd"
 ## --break=gone removes a building from the count.
 
 const PLAN := "res://tools/oxgate_station_quarter_routes.json"
-const SITES := [Vector2i(-74, 76), Vector2i(-73, 76), Vector2i(-74, 77), Vector2i(-73, 77), Vector2i(-74, 78)]
+const SITES := [Vector2i(-74, 76), Vector2i(-73, 76), Vector2i(-74, 77), Vector2i(-73, 77), Vector2i(-74, 78), Vector2i(-73, 78)]
 
 
 func _say(ok: bool, what: String) -> void:
@@ -26,7 +26,7 @@ func run() -> void:
 	var listed: Array = main.map.get("cells", [])
 	var plan = JSON.parse_string(FileAccess.get_file_as_string(PLAN)) if FileAccess.file_exists(PLAN) else null
 	var planned: Dictionary = plan.get("squares", {}) if plan is Dictionary else {}
-	_say(planned.size() == SITES.size(), "the routes cover all five squares")
+	_say(planned.size() == SITES.size(), "the routes cover all six squares")
 	for k: Vector2i in SITES:
 		var nm := "oxgate_station_%d_%d" % [-k.x, k.y]
 		var at: Array = planned.get(nm, [])

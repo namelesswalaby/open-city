@@ -14,7 +14,8 @@
 {"why": "NAM-93: Oxgate University's heating plant, fieldhouse and stadium, five squares north of Station Street", "built": 5, "opened": 0, "in_all": 1824},
 {"why": "NAM-93: Oxgate's library and Market Road, six squares between Third Street and the river", "built": 6, "opened": 0, "in_all": 1830},
 {"why": "NAM-93: Oxgate's cereal works, eight squares on Mill Street's east side", "built": 8, "opened": 0, "in_all": 1838},
-{"why": "NAM-93: the station quarter's five squares", "built": 5, "opened": 0, "in_all": 1843}
+{"why": "NAM-93: the station quarter's five squares", "built": 5, "opened": 0, "in_all": 1843},
+{"why": "NAM-93: the station quarter's sixth square, the railroad's strip", "built": 1, "opened": 0, "in_all": 1844}
 ],
 "built": [
 [-84, -11, -2],
@@ -256,8 +257,7 @@
 [77, -32, -26],
 [77, -21, -21],
 [78, -82, -82],
-[78, -80, -74],
-[78, -72, -67],
+[78, -80, -67],
 [78, -65, -56],
 [78, -39, -39],
 [78, -32, -26],
