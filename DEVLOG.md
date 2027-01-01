@@ -92957,10 +92957,10 @@ The version number is given when it lands.
 
 **Verified.**
 - On foot: OXGATE_STADIUM_GAME: PASS (run 0b82e2ce96). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
-- At the wheel: OXGATE_STADIUM_GAME: PASS (run a3f70a4314). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run 85fb5357fa). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ce8fb808cf)
 - The land check: LAND: PASS (13 verdicts) (run 6c4b0c6a7b)
-- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run 59774b5330)
+- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run c7494186bd)
 - The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
 - The ground under the stand on a slope: OXGATE_STADIUM_GAME: FAIL (1) (run 517e8983dc, with --only=small, made fault --break=slope)
 - A crossbar a ball goes through: OXGATE_STADIUM_GAME: FAIL (2) (run 47d2649d52, with --only=small, made fault --break=bar)
@@ -92970,7 +92970,7 @@ The version number is given when it lands.
 - A crate in the coal drive: OXGATE_STADIUM_GAME: FAIL (1) (run 44ff356058, made fault --break=lane)
 - The same check with main's map: OXGATE_STADIUM_GAME: FAIL (27) (run e6f0011a9a, mods/base/maps/region.json as on main before this entry, so none of the five squares is there)
 
-**Not verified.** No match is played and nobody sits in the stand. The field has no floodlights, so at 23:00 it is dark. No guest walked it: the squares hold nothing a guest sees differently. What they cost to draw on the Windows PC.
+**Not verified.** No match is played and nobody sits in the stand. The field has no floodlights, so at 23:00 it is dark. What they cost to draw on the Windows PC.
 
 **Backlog.** Market Road and its shops (849), the cereal works' boiler house (850), then the painted buildings that still stand plain.
 
