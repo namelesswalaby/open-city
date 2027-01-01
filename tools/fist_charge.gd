@@ -223,7 +223,7 @@ func _looks_away(who: int, name_is: String) -> void:
 ## The host strikes: the guest hears of its blow late. The guest strikes: the host refuses a click, and the guest shows only what it is told.
 func _late_or_early(who: int) -> void:
 	_line.rpc_id(guest, 3.0 if who == 1 else 0.0, who == 1)
-	await _wait(0.5)
+	await _wait(2.0)                     # (past the rest after a blow C10 should not have let it make)
 	if who == 1:
 		_press.rpc_id(who, 0.05, false)
 		await _until(func(): return combat._now() >= float(combat._next_shot.get(who, 0.0)) and not combat.winding.has(who), 3.0)
