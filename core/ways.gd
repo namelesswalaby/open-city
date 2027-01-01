@@ -1622,6 +1622,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			var verge_w := clampf(float(verge.get("width", 0.0)), 0.0, maxf(0.0, outer - paved - kerb_w - 0.5))
 			if deck and not deck_grass:      # (no grass grows on a bridge, whatever its look says: the flags run from the kerb to the edge)
 				verge_w = 0.0
+			# (nor on the land beside a bridge as far as the bridge's wall runs on along it: from the deck that is the bridge still)
+			var walled := approach(own) if verge_w > 0.0 and not deck and not deck_grass and carry_rails and rail_specs(look).any(func(q) -> bool: return q is Dictionary and is_rail(q)) else Vector2.ZERO
 			var verge_col := Color.from_string(str(verge.get("color", "#5f7a3f")), Color.DARK_OLIVE_GREEN)
 			for sub: Array in runs:
 				var kerb_mesh := _patterned(mesh, pmesh, kerb_pat)    # (set again each run: the pavement's sets its own)
@@ -1630,10 +1632,12 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 				else:
 					_band(kerb_mesh, sub, s * paved, s * (paved + kerb_w), kerb_col)
 					_band_wall(kerb_mesh, sub, s * paved, true, 0.0, kerb_col, -s)
-				if verge_w > 0.0:           # Part 4 (d): the verge, the first metres of the pavement past the kerb
-					_band(mesh, sub, s * (paved + kerb_w), s * (paved + kerb_w + verge_w), verge_col)
-				if outer > paved + kerb_w + verge_w:
-					_band(_patterned(mesh, pmesh, kerb.get("pavement_pattern")), sub, s * (paved + kerb_w + verge_w), s * outer, walk_col)
+				for part: Array in _split_run(sub, walled):
+					var green := 0.0 if part[1] else verge_w
+					if green > 0.0:         # Part 4 (d): the verge, the first metres of the pavement past the kerb
+						_band(mesh, part[0], s * (paved + kerb_w), s * (paved + kerb_w + green), verge_col)
+					if outer > paved + kerb_w + green:
+						_band(_patterned(mesh, pmesh, kerb.get("pavement_pattern")), part[0], s * (paved + kerb_w + green), s * outer, walk_col)
 				_band_wall(mesh, sub, s * outer, false, DECK_THICK if deck else 0.6, walk_col, s)
 				if keep_drawn:
 					_keep(sub, s, paved, outer, own, str(p["name"]), off)
@@ -4137,6 +4141,29 @@ func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float,
 			sub.append([at[0], at[1], d, kerb_h * clampf(f, 0.0, 1.0) * g, lerpf(-LIFT - RAMP_SUNK, kerb_h, g) if g < 1.0 else kerb_h * clampf(f, 0.0, 1.0)])
 		if sub.size() >= 2:
 			out.append(sub)
+	return out
+
+
+# A run (_kerb_runs) cut where it enters and leaves `span` (metres along the stretch): [its stations, whether within the span].
+func _split_run(sub: Array, span: Vector2) -> Array:
+	if span.y <= span.x or span.y <= sub[0][2] or span.x >= sub[sub.size() - 1][2]:
+		return [[sub, false]]
+	var row: Array = [sub[0]]
+	for n in range(1, sub.size()):
+		var a: Array = sub[n - 1]
+		var b: Array = sub[n]
+		for d: float in [span.x, span.y]:
+			if d > a[2] + 0.01 and d < b[2] - 0.01:
+				var f: float = (d - a[2]) / (b[2] - a[2])
+				row.append([a[0].lerp(b[0], f), a[1].lerp(b[1], f), d, lerpf(a[3], b[3], f), lerpf(a[4], b[4], f)])
+		row.append(b)
+	var out: Array = []
+	for n in range(1, row.size()):
+		var mid: float = (row[n - 1][2] + row[n][2]) * 0.5
+		var within := mid > span.x and mid < span.y
+		if out.is_empty() or out[-1][1] != within:
+			out.append([[row[n - 1]], within])
+		out[-1][0].append(row[n])
 	return out
 
 

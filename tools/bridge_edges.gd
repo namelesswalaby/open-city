@@ -11,6 +11,7 @@ extends Node
 ## Each square with a deck in it has its ways built as the game builds them (core/ways.gd build_begin, build_more) and
 ## what came out is looked at, over each deck stretch:
 ##   grass     no triangle drawn on the deck is green;
+##   beside    nor is any on the land beside a bridge, as far as its wall runs on along the road there (ways.approach);
 ##   lamps     on a deck with a sidewalk, no lamp stands between the kerb and the parapet;
 ##   barrier   on a deck whose look has a sidewalk and rails of its own, a barrier is drawn on the kerb all along both
 ##             sides, and a place every STEP m of its line lies in one of the solid boxes as built, across the joints of
@@ -58,13 +59,18 @@ func run(m: Node) -> void:
 	ways.keep_sweeps = true
 	ways.sweeps_made.clear()
 	var seen := {}               # a way's name -> {look, metres, green, lamps, bare}
+	var beside := {}             # a way's name -> Vector2(metres of road beside a wall carried on, triangles of grass there)
 	var suburb := Vector2i.ZERO  # a square with a deck of the grassy look, for the last part
 	var suburb_at := ""
 	for k: Vector2i in ways.in_cell:
 		var decks: Array = ways.strips(k).filter(func(p: Dictionary) -> bool: return p["deck"])
-		if decks.is_empty():
+		var walled: Array = ways.strips(k).filter(func(p: Dictionary) -> bool: return not p["deck"] and _walled(p).y > _walled(p).x)
+		if decks.is_empty() and walled.is_empty():
 			continue
 		var job := _built(k)
+		for p: Dictionary in walled:
+			var got := _beside(job, p, _walled(p))
+			beside[p["name"]] = (beside.get(p["name"], Vector2.ZERO) as Vector2) + got
 		for p: Dictionary in decks:
 			var look_name: String = city.districts.look_name(p) if city.districts != null else str(p["kind"])
 			var one := _look_at(job, p, ways.look_of(look_name))
@@ -120,7 +126,15 @@ func run(m: Node) -> void:
 			laid += 1
 	var looks_ok := laid > 0 and grassy.is_empty()
 	print("BRIDGEEDGES looks: %s: %d looks with a sidewalk laid on a bridge, grass on %s" % ["ok" if looks_ok else "FAIL", laid, grassy])
-	var good := fails == 0 and looks_ok and not seen.is_empty()
+	var walls := 0.0
+	var green_by: Array = []
+	for name: String in beside:
+		walls += beside[name].x
+		if beside[name].y > 0.0:
+			green_by.append("%s (%d triangles)" % [name, beside[name].y])
+	var beside_ok := walls > 0.0 and green_by.is_empty()
+	print("BRIDGEEDGES beside: %s: %.0f m of road on land with a bridge's wall along it, on %d ways; grass on %s" % ["ok" if beside_ok else "FAIL", walls, beside.size(), green_by])
+	var good := fails == 0 and looks_ok and beside_ok and not seen.is_empty()
 	print("BRIDGEEDGES: %s (%d bridges and ramps, %d at fault)" % ["PASS" if good else "FAIL", seen.size(), fails])
 	get_tree().quit(0 if good else 1)
 
@@ -138,6 +152,38 @@ func _built(k: Vector2i) -> Dictionary:
 func _drop(job: Dictionary) -> void:
 	if not job.is_empty():
 		job["root"].queue_free()
+
+
+## The metres along its stretch where a bridge's wall runs on beside a piece of road on land, or an empty span.
+func _walled(p: Dictionary) -> Vector2:
+	var look: Dictionary = ways.look_of(city.districts.look_name(p) if city.districts != null else str(p["kind"]))
+	if look.get("deck_rail", true) is bool and not look.get("deck_rail", true):
+		return Vector2.ZERO
+	return ways.approach(ways.edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1))
+
+
+## Vector2(metres of this piece beside the wall, triangles of grass drawn there).
+func _beside(job: Dictionary, p: Dictionary, span: Vector2) -> Vector2:
+	var a := Vector2(p["line"][0].x - job["off"].x, p["line"][0].z - job["off"].z)
+	var b := Vector2(p["line"][1].x - job["off"].x, p["line"][1].z - job["off"].z)
+	var whole: float = ways.flat(p["ends"][0]).distance_to(ways.flat(p["ends"][1]))
+	var from: float = float(p["t"][0]) * whole
+	var to: float = float(p["t"][1]) * whole
+	var d := (b - a).normalized()
+	var wide: float = float(p["width"]) * 0.5 + ways.outside(city.districts.look_name(p) if city.districts != null else str(p["kind"]))
+	var green := 0
+	for name in ["mesh", "pmesh"]:
+		var vs: PackedVector3Array = job[name]["v"]
+		var cs: PackedColorArray = job[name]["c"]
+		for i in range(0, vs.size() - 2, 3):
+			if not (cs[i].g > cs[i].r * 1.05 and cs[i].g > cs[i].b * 1.2):
+				continue
+			var mid := (vs[i] + vs[i + 1] + vs[i + 2]) / 3.0
+			var q := Vector2(mid.x, mid.z) - a
+			var along := from + q.dot(d)
+			if along > maxf(span.x, from) and along < minf(span.y, to) and absf(q.cross(d)) < wide:
+				green += 1
+	return Vector2(maxf(0.0, minf(span.y, to) - maxf(span.x, from)), green)
 
 
 ## What lies and stands on one deck piece of a built square.
