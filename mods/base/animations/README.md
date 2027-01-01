@@ -10,6 +10,11 @@ over the body's own standing and walking, so a mod adds a move with a file and o
 | `phone_call` | a call, the phone at the ear | Quaternius, Universal Animation Library 2 (Standard), `Idle_TalkingPhone_Loop` | CC0 1.0 |
 | `fold_arms` | standing with the arms folded | the same, `Idle_FoldArms_Loop` | CC0 1.0 |
 | `check_watch` | a look at the watch, done once | made for this game: a Gemini video of one of our own people, read by `tools/move_from_video.py` | MIT, as the game |
+| `wave` | a wave hello, done once | the same way; nobody does it yet | MIT, as the game |
+| `shrug` | a shrug, done once | the same way; nobody does it yet | MIT, as the game |
+| `point_way` | pointing the way with the right arm, done once | the same way; nobody does it yet | MIT, as the game |
+| `stretch` | a stretch, hands behind the head, done once | the same way; nobody does it yet | MIT, as the game |
+| `scratch_head` | a puzzled scratch of the head, done once | the same way; nobody does it yet | MIT, as the game |
 
 The two Quaternius libraries are the free editions: the files that were downloaded are named Standard, and a `License.txt`
 in each says CC0 1.0. The moves were read from `Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb` and

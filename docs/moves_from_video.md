@@ -23,6 +23,13 @@ How a picture of somebody in the game becomes something everybody in the game ca
    standing straight, so a lean read there is a mistake and is taken out. `--from` and `--to` cut it, in seconds (not with
    `--points`); leave out `--once` for something done over and over. It needs `pip install mediapipe opencv-python-headless` and
    Google's `pose_landmarker_heavy.task`.
+   **Without MediaPipe (how the five of 2027-01-01 were made, and better).** Ask for `"palm_l","palm_r"` in place of the hips, "not places but the
+   direction each palm faces, as [x,y,z] of length 10", and say in words what a flat picture hides ("both hands are behind the head, negative z").
+   Then `python tools/move_from_video.py stills --points joints.json --out mods/base/animations --name wave --source "..." --license MIT --once --stands`:
+   no film, the legs stand, and a wrist is held to what `core/moves.gd` allows. Put the stills where the arms turn back, not evenly.
+   Gemini's joints were right in kind for all five. Fitted by hand after: the elbow lower in the wave, the head turned less in pointing, the
+   elbows further back in the stretch and the scratch, so that the hands reach the head. The deeper model failed on both videos and joints that day;
+   the everyday one worked, an answer taking two to eight minutes, and now and then asked twice.
 4. **Look.** `tools/move_show.tscn -- --moves=mods/base/animations/check_watch.json:02,... --out=DIR` films it on anybody.
 5. **Use.** Name it in `"moves"` in `mods/base/figures/person.json` and in the table of `mods/base/animations/README.md`, then run
    `tools/check_npc_anim_clips.tscn`.
