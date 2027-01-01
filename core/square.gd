@@ -47,6 +47,8 @@ const KEEP_OFF_WAY := 0.5       # J6: a block's things stand this far outside a 
 const SCATTER_DOOR := 3.0        # ...and this much ground outside a door is kept clear of them
 const STEP := 2.0                # size of one square of the ground mesh
 const MAX_PAINT := 40
+const MAX_DRIVEWAYS := 8         # ways in for cars a block can have (its "driveways", core/blocks/driveway.gd)
+const DRIVEWAY_FLARE := 2.0      # a driveway's corners open out this much each side, over the last this far to the road
 const WIRE_PIECES := 6           # a wire between two poles hangs in this many straight pieces
 var map: Dictionary = {}
 var cell_size := 100.0
@@ -1805,7 +1807,30 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	m["rects"] = (rects)
 	m["rect_cols"] = (colours)
 	m["rect_lines"] = (lines)
+	# Its ways in for cars (left out where it has none: the shader's own count is 0).
+	var mouths := PackedVector4Array()
+	for d: Dictionary in block.get("driveways", []):
+		if mouths.size() >= MAX_DRIVEWAYS:
+			push_warning("City: block '%s' has more than %d driveways; the rest are skipped." % [cell_at(k)["block_id"], MAX_DRIVEWAYS])
+			break
+		mouths.append(Vector4(d["pos"][0], d["pos"][2], float(d["width"]) * 0.5, DRIVEWAY_FLARE))
+	if not mouths.is_empty():
+		m["driveway_count"] = mouths.size()
+		mouths.resize(MAX_DRIVEWAYS)
+		m["driveways"] = mouths
 	return m
+
+
+## Is a place on square k's pavement (from its middle) in one of its block's driveways, or within `room` of one?
+## The ring's lamp posts and the street mix keep out of them.
+func in_driveway(k: Vector2i, x: float, z: float, room := 0.6) -> bool:
+	for d: Dictionary in cell_at(k)["block"].get("driveways", []):
+		var at := Vector2(d["pos"][0], d["pos"][2])
+		var out := Vector2(signf(at.x), 0.0) if absf(at.x) > absf(at.y) else Vector2(0.0, signf(at.y))
+		var p := Vector2(x, z)
+		if p.dot(out) > LOT - room and absf((p - at).dot(Vector2(-out.y, out.x))) < float(d["width"]) * 0.5 + DRIVEWAY_FLARE + room:
+			return true
+	return false
 
 
 func _rgb(c) -> Color:
@@ -1835,6 +1860,8 @@ uniform float water_y = 0.0;
 uniform int rect_count = 0;
 uniform vec4 rects[40];
 uniform vec4 rect_cols[40] : source_color;
+uniform int driveway_count = 0;
+uniform vec4 driveways[8];     // a way in for cars: its place on the kerb (x, z), half its width, how far its corners open out
 uniform vec4 rect_lines[40];   // a slab's stripes: (period, line width, 1 along x / 0 along z, -); period 0 is a plain slab
 varying vec3 lp;
 
@@ -1873,6 +1900,18 @@ void fragment() {
 		}
 		if (m > half_size - road_half - 0.3) {
 			col = min(pavement * 1.22, vec3(1.0));        // the kerb stone
+		}
+		// A driveway: the lot's ground runs out through the pavement and the kerb, its corners opening to
+		// the road, with a kerb stone down each side.
+		for (int i = 0; i < driveway_count; i++) {
+			vec4 d = driveways[i];
+			bool side_on = abs(d.x) > abs(d.y);
+			float outward = side_on ? p.x * sign(d.x) : p.y * sign(d.y);
+			float beside = abs(side_on ? p.y - d.y : p.x - d.x);
+			float reach = d.z + d.w * clamp((outward - (half_size - road_half - d.w)) / d.w, 0.0, 1.0);
+			if (outward >= lot_half && beside < reach + 0.3) {
+				col = beside < reach ? lot : min(pavement * 1.22, vec3(1.0));
+			}
 		}
 	}
 	// Beach: land near the waterline turns to sand, and darkens with depth below it.
@@ -2004,8 +2043,8 @@ func lamp_spots(k: Vector2i) -> Array:
 		var r := cell_size * 0.5 - ROAD_HALF - 0.4
 		var out := _lamps_out(k, block)
 		for p in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
-			if out.has(p):
-				continue                         # the block's "lamps_out" (item 839)
+			if out.has(p) or in_driveway(k, p.x * r, p.y * r):
+				continue                         # the block's "lamps_out" (item 839), or a way in for cars
 			if kept_off_way(k, p.x * r, p.y * r):
 				continue                         # J6
 			if keep_off_ways and ways != null and ways.thing_on_paving(Vector3(o.x + p.x * r, height(o.x + p.x * r, o.z + p.y * r), o.z + p.y * r)):
@@ -2165,8 +2204,8 @@ func street_things(k: Vector2i) -> Array:
 					break
 			var def: Dictionary = kinds[id]
 			var at := n * (kerb - (BACK_LINE if str(def.get("line", "kerb")) == "back" else KERB_LINE)) + Vector2(-n.y, n.x) * along
-			if kept_off_way(k, at.x, at.y):
-				continue                         # J6: nothing of the block's within a way's outer edge and half a metre
+			if kept_off_way(k, at.x, at.y) or in_driveway(k, at.x, at.y):
+				continue                         # J6: nothing of the block's within a way's outer edge and half a metre; nor across a way in for cars
 			var face := n
 			match str(def.get("faces", "road")):
 				"pavement":

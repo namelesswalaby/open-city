@@ -15,6 +15,7 @@ extends Node3D
 ##   - a Node3D with the script spawn.gd: a thing of the game's (a car, a desk, a pane of
 ##     glass) that the host puts there when the block comes to life;
 ##   - lamp.gd: a lamp post in the lot;  paint.gd: a rectangle of paint on the ground;
+##     driveway.gd: a way in for cars, through the pavement and the kerb;
 ##   - a Path3D named after what walks it ("pavement").
 ##   - a dry box (item 354, core/dry.gd): a node with the metadata "dry" is a sealed volume, never
 ##     water even below the sea or a river (a basement, a station's box, a tunnel's bore), and a body
