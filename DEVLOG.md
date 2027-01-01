@@ -93052,6 +93052,40 @@ No version: nothing in the game changes.
 
 **Backlog.** The three gaps above. Two passengers and one wheel. The line in `core/lore.gd` (a mend is saved on `save/1227/sherry-fixes`).
 
+## Windows 859 (2027-01-01 01:58): a police car against a wall gets clear of it
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1095.
+
+**What a player now has.** A police car that comes round a corner too close no longer grinds on the building beside it. It steers off the wall and comes on. At the street corner where it was seen, in the old town near (-33, -37), it took more than 8 seconds to get clear, and now takes about 2.
+
+**What was wrong.** The car turned toward its route with the corner of a building against that same side. Turning on only pressed it there. When it counted as stuck it backed up with the wheel the other way, which presses the same side, so it went back and forth in one place. In `wanted` a unit now and then never reached the player.
+
+**What changed.**
+- `mods/base/scripts/police.gd`: below 3 m/s, a unit that touches something upright on the side it is turning to steers a little away from it, until half a second after it last touched. One that is stuck all the same backs out with its nose coming off the wall.
+- `tools/wedged_unit.gd`: a new check, in the sweep. The street corner, in two headings, and the corner of a block on a pad, on the left and on the right. Made fault `--unit-break=wedged`.
+
+**Verified.**
+- The corner and the pad: WEDGED_UNIT: PASS (run 8595f9f485)
+- The same the old way, 7.9 to 8.7 s to get clear where 4 are allowed: WEDGED_UNIT: FAIL (4) (run 50dd6d7677, made fault --unit-break=wedged)
+- Chases by car: PURSUIT: PASS (run 0944690bb0, on main e4e638354)
+- The climb to six stars: WANTED: PASS (run ec862d3d69, on main e4e638354)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2bcee3f6d1)
+- Counted: twenty climbs up the wanted ladder were counted with this and with the police taking turns (Windows 846, the next entry, which also has the other police checks), each stopped once its first line was judged: a unit reached the player in time at every level in all 20. With the turns and without this mend, 5 of 17 failed; on main, 1 of 20.
+
+**Not verified.** Windows. Every corner of every town: two headings at one corner, and a block. A unit squeezed between two walls.
+
+**Known.** `pursuit` failed 1 of 4 runs here (run 33852a24df), on two lines about the helicopter, with no police car in either: its rotor shot off, it came down on something after 7.5 m and was wrecked before the 3 seconds were up, and it took a fifth of a second to find the player, and the heat fell 0.34 where 0.3 is allowed. It passed in the one run made on the game without this change. This change steers cars only.
+
+**Falls short.** All from a second reading of the code, none seen in play.
+- There is no limit to it: along a long wall, or between two walls, a car can touch, steer off and touch again. After a few tries it should take another way or let its crew out.
+- It steers off anything upright it touches, another car or the chased car among them, and does not look whether the other side is free.
+- Backing out with the nose coming off the wall is right for a wall beside the front. One beside the tail can still catch a long car.
+- The made fault takes both halves away together, so nothing proves the backing out alone.
+
+**Backlog.** Those four. The patrol car in a chase that the player is no part of (`mods/base/scripts/chases.gd`) backs out the old way, and traffic has a way of its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
