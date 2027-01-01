@@ -74,7 +74,7 @@ THE FILE (what is the same as city.json means the same):
       - The circle's middle line is 62 m from the centre, not 60, with 19 places: at 60 m
         no number of places is both 20 m apart and 20 degrees or less a bend with room to spare.
 """
-import json, math, os, random, re
+import bisect, json, math, os, random, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT = os.path.join(HERE, "..", "art", "map", "layout.json")
@@ -3376,9 +3376,20 @@ def build():
             shelf = [clipped((ring_c[0] + (EAST_END_SHELF + EAST_END_FACE) * math.cos(a), ring_c[1] + (EAST_END_SHELF + EAST_END_FACE) * math.sin(a)))
                      for a in [2 * math.pi * n / 24 for n in range(24)]]
             levels = [{"y": top, "how": "fill", "line": [[round(q[0], 1), round(q[1], 1)] for q in shelf]}]
-            line = pts if exit_ else list(reversed(pts))            # from the motorway to the ring
-            lh = prof if exit_ else list(reversed(prof))
-            i_g = line.index(g)
+            # Cut the fill from the same line and profile as the road.
+            ramp = made[-1]
+            ramp_shape(ramp, lambda p: game_land(H, p))
+            line = []
+            for i, q in enumerate(run_):
+                if i == pts.index(g):
+                    i_g = len(line)
+                line.append([*q[:2], ramp["grade"][i]])
+                if i < len(ramp["shape"]):
+                    line.extend(ramp["shape"][i])
+            if not exit_:
+                line.reverse()
+                i_g = len(line) - 1 - i_g
+            lh = [q[2] for q in line]
             samples = []                                            # every 10 m from the gore to the ring: (s, d, height, along)
             a_run = 0.0
             for n in range(i_g, len(line) - 1):
@@ -4010,6 +4021,152 @@ def check_walabys_site(cells):
             raise ValueError(f"Cell ({x}, {z}) is reserved for Walaby's Road Stop at Exit 204")
 
 
+
+def ramp_spline(run):
+    """Natural cubic by distance. Zero curvature at the mouths, a common tangent
+    and curvature either side of every survey place, including the old fillets."""
+    lengths = [dist(a, b) for a, b in zip(run, run[1:])]
+    # Solve for the second derivatives of both coordinates together.
+    upper, rhs = [0.0], [(0., 0.)]
+    for i in range(1, len(run) - 1):
+        a, b = lengths[i - 1:i + 1]
+        den = 2 * (a + b) - a * upper[-1]
+        turn = sub(mul(sub(run[i+1], run[i]), 1/b), mul(sub(run[i], run[i-1]), 1/a))
+        upper.append(b / den)
+        rhs.append(mul(sub(mul(turn, 6), mul(rhs[-1], a)), 1 / den))
+    rhs.append((0., 0.))
+    for i in reversed(range(1, len(run) - 1)):
+        rhs[i] = sub(rhs[i], mul(rhs[i+1], upper[i]))
+
+    def position(i, t):
+        u = 1 - t
+        base = add(mul(run[i], u), mul(run[i+1], t))
+        bend = add(mul(rhs[i], u**3 - u), mul(rhs[i+1], t**3 - t))
+        return add(base, mul(bend, lengths[i]**2 / 6))
+
+    return position
+
+
+def ramp_shape(w, land, lines=()):
+    """Keep the junctions and the original span numbers. The extra samples
+    belong to one span each and never take part in the junction search."""
+    run = w["run"]
+    # A survey place within a metre of a square corner uses that corner
+    # in the game. Fit through its actual position and pin its height.
+    fixed = []
+    for i, p in enumerate(run[1:-1], 1):
+        corner = [(round(x/CELL + .5)-.5)*CELL for x in p[:2]]
+        if dist(p, corner) <= 1:
+            p[:2] = corner
+            fixed.append(i)
+    point = ramp_spline(run)
+    # Measure along the curve, then ease the grades over a moving window.
+    # Pin the mouths and keep the long, level crest of the downtown deck.
+    lengths = []
+    for i in range(len(run) - 1):
+        points = [point(i, j / 32) for j in range(33)]
+        lengths.append(sum(dist(a, b) for a, b in zip(points, points[1:])))
+    stations = [0.]
+    for length in lengths:
+        stations.append(stations[-1] + length)
+    heights = [p[2] if len(p) == 3 else land(p) for p in run]
+    # The railway passes under two ramps in the Ditch and over two at
+    # the quarry. Hold the old clearance, spreading any extra climb back
+    # into the approach instead of clipping it off at the crossing.
+    for line in lines:
+        for i, (a, b) in enumerate(zip(run, run[1:])):
+            for c, d in zip(line["run"], line["run"][1:]):
+                hit = meet(a, b, c, d)
+                if hit is None:
+                    continue
+                t, u = hit
+                road = heights[i] + (heights[i+1] - heights[i]) * t
+                rail = c[2] + (d[2] - c[2]) * u
+                if road > rail:
+                    for n in (i, i+1):
+                        if 0 < n < len(run)-1:
+                            heights[n] = max(heights[n], road + .1)
+                else:
+                    for n in (i, i+1):
+                        if 0 < n < len(run)-1:
+                            heights[n] = min(heights[n], road - .1)
+
+    # Start the climb early enough to follow the design grade, even
+    # when the ground between two of the old places is steeper.
+    for i in reversed(range(1, len(run)-1)):
+        if len(run[i]) == 2:
+            limit = lengths[i] * .049
+            heights[i] = max(heights[i+1] - limit, min(heights[i+1] + limit, heights[i]))
+    for i in range(1, len(run)-1):
+        if len(run[i]) == 2:
+            limit = lengths[i-1] * .049
+            heights[i] = max(heights[i-1] - limit, min(heights[i-1] + limit, heights[i]))
+
+    def height(s):
+        i = max(0, min(len(lengths)-1, bisect.bisect_right(stations, s)-1))
+        return heights[i] + (heights[i+1] - heights[i]) * (s - stations[i]) / lengths[i]
+
+    def grade(s):
+        half = min(20., s, stations[-1] - s)
+        if half < 1e-7:
+            return height(s)
+        cuts = [s-half] + [d for d in stations if s-half < d < s+half] + [s+half]
+        return sum((height(a) + height(b)) * (b-a) for a, b in zip(cuts, cuts[1:])) / (4*half)
+
+    for i in fixed:
+        for _ in range(4):
+            heights[i] += land(run[i]) - grade(stations[i])
+
+    def sample(i, t):
+        x, z = point(i, t)
+        return [round(x, 5), round(z, 5), round(grade(stations[i] + t * lengths[i]), 6)]
+
+    # Refine the two chords at a sharp joint together, including joints
+    # between spans. This also catches a change of grade on a straight.
+    samples = [(i, 0., sample(i, 0.)) for i in range(len(lengths))]
+    samples.append((len(lengths), 0., sample(len(lengths)-1, 1.)))
+    for _ in range(12):
+        split = set()
+        for i in range(1, len(samples)-1):
+            a, b, c = (q[2] for q in samples[i-1:i+2])
+            u, v = sub(b, a), sub(c, b)
+            bend = abs(math.atan2(u[0]*v[1] - u[1]*v[0], dot(u,v)))
+            step = abs((c[2]-b[2])/dist(b,c) - (b[2]-a[2])/dist(a,b))
+            if bend > math.radians(1.18) or step > .0039:
+                split.update((i-1, i))
+            elif bend > .00035:
+                for n, length in ((i-1, dist(a,b)), (i, dist(b,c))):
+                    if length > 36:
+                        split.add(n)
+        if not split:
+            break
+        for n in sorted(split, reverse=True):
+            i, t, a = samples[n]
+            j, u, b = samples[n+1]
+            mid = (t + (u if i == j else 1.)) / 2
+            samples.insert(n+1, (i, mid, sample(i, mid)))
+    else:
+        raise ValueError("could not grade " + w["name"])
+    shape = [[] for _ in lengths]
+    for i, t, p in samples:
+        if t:
+            shape[i].append(p)
+    w["shape"] = shape
+    w["grade"] = [round(grade(s), 6) for s in stations]
+    for p, y in zip(run, w["grade"]):
+        if len(p) == 3:
+            p[2] = y
+
+
+def curve_ramps(m):
+    h = m["heights"]
+    ox, oz = h["origin"]
+    grid = {(ox+i, oz+j): y for j, row in enumerate(h["rows"]) for i, y in enumerate(row)}
+    for w in m["ways"]:
+        if w["kind"] == "ramp" and "shape" not in w:
+            ramp_shape(w, lambda p: game_land(grid, p), m["lines"])
+
+
 def write():
     global OUT
     if not RING_1968:
@@ -4023,6 +4180,7 @@ def write():
         w["cut"] = [[len(w["run"]) - 2, len(w["run"]) - 1]]     # added places before it, so its number is taken again here
     downtown_bridges.apply(m)
     notes["curves"] = country_curves.apply(m)       # (after everything that is laid by a country road's name or its corners)
+    curve_ramps(m)
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
     lines = ["{"]
     for key, v in m.items():

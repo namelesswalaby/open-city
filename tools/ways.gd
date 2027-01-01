@@ -552,7 +552,7 @@ func _given_off(defs, by_name: Dictionary) -> Array:
 	for d in (defs if defs is Array else []):
 		if not d is Dictionary or not d.get("run") is Array or not by_name.has(str(d.get("name", ""))):
 			continue
-		var keys: Array = by_name[str(d["name"])]["keys"]
+		var keys: Array = by_name[str(d["name"])]["places"]
 		for i in mini(d["run"].size(), keys.size()):
 			var p = d["run"][i]
 			if p is Array and p.size() >= 3:
@@ -595,20 +595,24 @@ func _any_map(ways: RefCounted) -> void:
 		if not d is Dictionary or not d.get("run") is Array:
 			continue
 		var w = by_name.get(str(d.get("name", "way %d" % n)))
-		if w == null or w["keys"].size() < d["run"].size():
+		if w == null or w["places"].size() < d["run"].size():
 			unmatched += 1
 			continue
 		for i in d["run"].size():
 			var p = d["run"][i]
 			if not p is Array or p.size() < 2:
 				continue
-			var key: Vector2i = w["keys"][i]
+			var key: Vector2i = w["places"][i]
 			var at: Vector3 = city.corner_pos(key)
+			if not w["keys"].has(key):
+				unmatched += 1
 			var off := Vector2(at.x, at.z).distance_to(Vector2(float(p[0]), float(p[1])))
 			var high := 0.0
 			off = maxf(0.0, off - Ways.JOIN)     # (a place within Ways.JOIN of a corner of the squares or of another run's place is that junction)
 			if p.size() >= 3:            # a place with a height of its own is at it, corner or not (item 12: within Ways.HEIGHT_JOIN, as two runs' heights may differ)
 				high = maxf(0.0, absf(at.y - float(p[2])) - Ways.HEIGHT_JOIN)
+			elif d.has("grade") and i > 0 and i < d["run"].size() - 1:
+				high = absf(at.y - float(d["grade"][i]))
 			elif key.y == Ways.ROW:      # (a corner of the squares is at the squares' own height)
 				high = absf(at.y - (float(ways.given[key]) if ways.given.has(key) else (city.base_height(at.x, at.z) if ways._on_tracks(key) else city.graded_height(at.x, at.z))))
 			places += 1

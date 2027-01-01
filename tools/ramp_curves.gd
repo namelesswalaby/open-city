@@ -39,6 +39,9 @@ func _run() -> void:
 		var step := 0.0
 		var previous := Vector2.ZERO
 		var grade := 0.0
+		var straight := 0.0
+		var turning := 0.0
+		var steepest := 0.0
 		for id in w.segs:
 			var keys: Array = ways.seg_keys[id]
 			if not city.roads[keys[0]].has(keys[1]) or ways.way_of(keys[0], keys[1]) != w:
@@ -54,12 +57,24 @@ func _run() -> void:
 			var slope := 100.0 * (s[5] - s[4]) / length
 			if previous != Vector2.ZERO:
 				joints += 1
-				turn = maxf(turn, absf(rad_to_deg(previous.angle_to(span))))
+				var bend := absf(rad_to_deg(previous.angle_to(span)))
+				turn = maxf(turn, bend)
+				# Count a straight across sample boundaries. A nose before
+				# the first bend or beyond the last bend is a lead, not a turn.
+				if bend > 0.02:
+					if turning > 0.15 and bend > 0.15 and straight > 40.0:
+						print("RAMP_CURVES: %s straight %.2f m inside turn" % [w.name, straight])
+						failed = true
+					turning = bend
+					straight = 0.0
 				step = maxf(step, absf(slope - grade))
+			straight += length
+			steepest = maxf(steepest, absf(slope))
 			previous = span
 			grade = slope
 		print("RAMP %s %d %.2f %.2f %.4f %.4f" % [w.name, w.keys.size(), shortest, longest, turn, step])
-		if turn > 1.5 or step > 0.5:
+		if turn > 1.5 or step > 0.5 or steepest > 5.0:
+			print("RAMP_CURVES: %s max grade %.4f%%" % [w.name, steepest])
 			failed = true
 	city.free()
 	print("RAMP_CURVES: %d ramps, %d joints" % [count, joints])

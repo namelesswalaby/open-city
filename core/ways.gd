@@ -277,10 +277,12 @@ func setup(c: Node, defs) -> void:
 		var cut_spans: Array = run[2]
 		var d: Dictionary = run[3]
 		var keys: Array = w["keys"]
+		w["places"] = keys
 		var spans: Array = []
 		if w["kind"] == "ramp" and not w["closed"] and keys.size() > 2 and not "--break=straight" in OS.get_cmdline_user_args():
-			spans = _round_ramp(w, high, shared)
+			spans = _ramp_shape(w, d, shared) if d.has("shape") else _round_ramp(w, high, shared)
 			keys = w["keys"]
+			w["spans"] = spans
 		var no_cars: bool = not bool(d.get("traffic", true)) and not OS.get_cmdline_user_args().has("--notraffic-old")
 		w["traffic"] = not no_cars      # (item 837, run 2: core/far_crowd.gd leaves such a way out of its far lanes)
 		for n in keys.size() - 1:
@@ -332,6 +334,39 @@ func setup(c: Node, defs) -> void:
 						in_cell[k].append(id)
 	_link_joins(named)
 	_lay_lines(city.map.get("lines", []))
+
+
+# A shaped ramp has one list of intermediate [x,z,y] samples per surveyed
+# stretch. Only its places may join another way. The grade is also used on
+# land, where a place with a design height need not be a bridge.
+func _ramp_shape(w: Dictionary, d: Dictionary, shared: Dictionary) -> Array:
+	var keys: Array = w["places"]
+	var shape: Array = d["shape"]
+	var grade: Array = d["grade"]
+	if shape.size() != keys.size() - 1 or grade.size() != keys.size():
+		faults.append("%s: wrong number of ramp spans or heights" % w["name"])
+		return []
+	var path: Array = [keys[0]]
+	var stations: Array = [0.0]
+	var spans: Array = []
+	for i in keys.size() - 1:
+		var end: Vector2i = keys[i + 1]
+		for q: Array in shape[i]:
+			var key := Vector2i(place.size(), ROW)
+			place[key] = Vector3(q[0], q[2], q[1])
+			given[key] = q[2]
+			path.append(key)
+		if i + 1 < keys.size() - 1 and shared[end] == 1 and end.y == ROW and not city.roads.has(end):
+			given[end] = grade[i + 1]
+		path.append(end)
+		while spans.size() < path.size() - 1:
+			var n := spans.size()
+			stations.append(float(stations[-1]) + flat(path[n]).distance_to(flat(path[n + 1])))
+			spans.append(i)
+	w["keys"] = path
+	w["stations"] = stations
+	w["shaped"] = true
+	return spans
 
 
 # Round an isolated corner with a quadratic tangent to both chords. Keep a straight
@@ -993,7 +1028,7 @@ static func shoulder_of(w: Dictionary, look: Dictionary, otherwise := VERGE) -> 
 ## anywhere else (which the way has already shaped to the road).
 func height_on(a: Vector2i, b: Vector2i, x: float, z: float) -> float:
 	var id: int = edges.get(city._road_key(a, b), -1)
-	if id < 0 or seg[id][7] < 0.5:
+	if id < 0 or (seg[id][7] < 0.5 and not list[seg_way[id]].has("shaped")):
 		return city.height(x, z)
 	var s := _ready_seg(id)
 	var d := Vector2(s[2] - s[0], s[3] - s[1])
@@ -1539,6 +1574,7 @@ func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
 		"decks": null, "walls": null,
 		"things": [],
 		"rail_solids": [],          # [street kind, xform, which of its ends run on into the next piece]: a swept rail's solids, its pieces' boxes without their models (item 236)
+		"ramp_spans": {},
 		"sweep_todo": [],           # each a swept rail still to draw, _sweep_rail's arguments: one a part, after the stretches (item 205)
 		"rmesh": {},                # "metal|rough" -> {v, c, n}: the swept rails, one mesh a finish (WayRails)
 		"kerb_grind": [],          # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
@@ -1669,6 +1705,45 @@ func _build_next(job: Dictionary) -> bool:
 	return false
 
 
+# A curve may put a dozen short edges into one surveyed stretch. Find the
+# neighbours once and sweep each side once, keeping every bend as a station.
+func _ramp_span(job: Dictionary, own: int, outer: float) -> Dictionary:
+	var w: Dictionary = list[seg_way[own]]
+	var n: int = w["spans"][seg_at[own]]
+	var key := Vector2i(w["index"], n)
+	var cache: Dictionary = job["ramp_spans"]
+	if not cache.has(key):
+		var places: Array = w["places"]
+		var ends := PackedVector3Array([city.corner_pos(places[n]), city.corner_pos(places[n + 1])])
+		var roads := _carriageways_near(own, ends, outer)
+		roads["ramp"] = true
+		cache[key] = {"roads": roads, "sweeps": {}}
+	return cache[key]
+
+
+func _queue_ramp_sweep(job: Dictionary, group: Dictionary, args: Array) -> void:
+	var own: int = args[10]
+	var side: float = args[13]
+	var sweeps: Dictionary = group["sweeps"]
+	var previous: Array = sweeps.get(side, [])
+	var st: Array = args[3]
+	if not previous.is_empty() and previous[1] == args[1] and previous[0]["last_id"] == own - 1:
+		var row: Array = previous[3]
+		var shift: float = previous[12]
+		if absf(float(row[-1][2]) - shift) < 0.001 and absf(float(st[0][2])) < 0.001:
+			for n in range(1, st.size()):
+				row.append([st[n][0], st[n][1], shift + st[n][2], true])
+			previous[11].y = shift + args[11].y
+			previous[12] = shift + args[12]
+			previous[0]["last_id"] = own
+			return
+	args[0] = args[0].duplicate()
+	args[3] = st.duplicate()
+	args[0]["last_id"] = own
+	sweeps[side] = args
+	job["sweep_todo"].append(args)
+
+
 ## One stretch of a square's ways, into the job (build_more).
 func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var root: Node3D = job["root"]
@@ -1699,7 +1774,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var stretch_len := a_end.distance_to(b_end)
 	var t0: float = p["t"][0]
 	var t1: float = p["t"][1]
-	var steps := 1 if deck else maxi(1, ceili(line[0].distance_to(line[1]) / STRIP_STEP))
+	var graded: bool = list[p["way"]].has("shaped")
+	var steps := 1 if deck or graded else maxi(1, ceili(line[0].distance_to(line[1]) / STRIP_STEP))
 	# N5: a stretch is drawn from one junction's join to the other's, never nearer a place,
 	# and square across itself at a join (not leaning with its way's mitre at the place), so
 	# that its end is the junction's join to the millimetre.
@@ -1718,13 +1794,15 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 		var t := float(n) / steps
 		var mid := line[0].lerp(line[1], t)
 		var side := side_a.lerp(side_b, (lerpf(t0, t1, t) * stretch_len - side_lo) / maxf(0.0001, side_hi - side_lo))
-		if not deck:
+		if not deck and not graded:
 			var l := mid - side * outer
 			var r := mid + side * outer
 			mid.y = maxf(city.height(mid.x, mid.z), maxf(city.height(l.x, l.z), city.height(r.x, r.z))) + LIFT
 		else:
-			mid.y += deck_lift
+			mid.y += deck_lift if deck else LIFT
 		st.append([mid - off, side, lerpf(t0, t1, t) * stretch_len])
+		if graded:
+			st[-1].append(true)
 	var d0: float = st[0][2]
 	var d1: float = st[st.size() - 1][2]
 	d0 = maxf(d0, span_d.x)
@@ -1775,7 +1853,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			median_col = Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
 		_ribbon(mesh, st, -median * 0.5, median * 0.5, 0.01, median_col, inner0, inner1)
 	var own: int = edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1)
-	var roads_near := _carriageways_near(own, line, outer) if cut_junctions else {}
+	var group := _ramp_span(job, own, outer) if graded else {}
+	var roads_near: Dictionary = group["roads"] if graded else (_carriageways_near(own, line, outer) if cut_junctions else {})
 	if not kerb.is_empty():
 		var kerb_col := Color.from_string(str(kerb.get("color", "#a19e95")), Color.GRAY)
 		var walk_col := Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
@@ -1944,7 +2023,11 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 				if _at_roundabout(p["ends"][1]):
 					rail_d.y = minf(rail_d.y, stretch_len - clear)
 			for side: float in [-1.0, 1.0]:
-				(job["sweep_todo"] as Array).append([p, spec, sweep, st, paved, kerb_w, kerb_h, outer, off, roads_near, own, rail_d, stretch_len, side])
+				var args := [p, spec, sweep, st, paved, kerb_w, kerb_h, outer, off, roads_near, own, rail_d, stretch_len, side]
+				if graded:
+					_queue_ramp_sweep(job, group, args)
+				else:
+					job["sweep_todo"].append(args)
 			continue
 		for xf in _along(p, spec, st, paved, kerb_w, kerb_h, outer, off, roads_near):
 			things.append({"id": str(spec["id"]), "xform": xf, "tint": 0})
@@ -2105,7 +2188,7 @@ func _rail_at(st: Array, d: float, reach: float, s: float, paved: float, kerb_w:
 	if kerb_w > 0.0 and reach > paved:
 		pos.y = mid.y + kerb_h
 	elif not deck and reach > paved:
-		pos.y = city.height(pos.x + off.x, pos.z + off.z) - off.y
+		pos.y = mid.y - LIFT if st[0].size() > 3 and st[0][3] else city.height(pos.x + off.x, pos.z + off.z) - off.y
 	var away := Vector3(side.x, 0.0, side.z).normalized() * s
 	return [pos, away]
 
@@ -2167,7 +2250,8 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 	var open_end := [not cut_lo, not cut_hi]
 	for e in 2:
 		if open_end[e]:
-			var other := _next_of_way(own, e) if own >= 0 else -1
+			var last: int = p.get("last_id", own) if e == 1 else own
+			var other := _next_of_way(last, e) if last >= 0 else -1
 			open_end[e] = other >= 0 and (on == "both" or (seg[other][7] > 0.5) == (on == "deck"))
 	var step := maxf(0.25, float(sweep.get("step", 2.0)))
 	var end_len := maxf(0.0, float(sweep.get("end", 4.0)))
@@ -2185,6 +2269,10 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 		ds.append(dd)
 		dd += step
 	ds.append(hi)
+	if p.has("last_id"):
+		for station: Array in st:
+			if station[2] > lo and station[2] < hi and not ds.has(station[2]):
+				ds.append(station[2])
 	for edge: float in [d0, d1]:
 		if not ds.has(edge):
 			ds.append(edge)
@@ -2214,13 +2302,15 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 		var w_lo := d0 - end_len - step
 		var w_hi := d1 + end_len + step
 		var kept: Array = []
+		var samples := {}
 		for d: float in ds:
 			if d < w_lo or d > w_hi:
 				kept.append(true)
 				continue
 			var ra := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
+			samples[d] = ra
 			var w: Vector3 = ra[0] + off
-			var ok := not _on_another(own, w)
+			var ok := not _on_another(own, w, near)
 			if ok and where != "median" and in_drawn_ground(w):
 				ok = false
 			if ok and where != "median" and things_clear and not near.is_empty() and _near_carriageway(near, w, ra[1] * s):
@@ -2260,7 +2350,7 @@ func _sweep_rail(job: Dictionary, p: Dictionary, spec: Dictionary, sweep: Dictio
 				row.append(to)
 			var pts: Array = []
 			for d: float in row:
-				var ra := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
+				var ra: Array = samples[d] if samples.has(d) else _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
 				var e := INF
 				if down_a:
 					e = minf(e, d - ra_d)
@@ -2355,7 +2445,11 @@ func _sweep_posts(m: Dictionary, pts: Array, posts: Dictionary, st: Array, reach
 		var drop := lerpf(float(pts[j - 1][2]), float(pts[j][2]), f)
 		var h := height - drop
 		if h > 0.15:
-			var ra := _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
+			var ra: Array
+			if st[0].size() > 3 and st[0][3]:
+				ra = [pts[j - 1][0].lerp(pts[j][0], f), pts[j - 1][1].lerp(pts[j][1], f).normalized()]
+			else:
+				ra = _rail_at(st, d, reach, s, paved, kerb_w, kerb_h, deck, off)
 			var away: Vector3 = ra[1]
 			var along := away.cross(Vector3.UP).normalized()
 			var c: Vector3 = ra[0] + away * behind
@@ -2493,7 +2587,6 @@ func _piers(p: Dictionary, spec: Dictionary, st: Array, outer: float, off: Vecto
 	var side2 := Vector2(-dir.y, dir.x)
 	var along3 := Vector3(dir.x, 0.0, dir.y)
 	var side3 := Vector3(side2.x, 0.0, side2.y)
-	var near: Dictionary = _carriageways_near(id, p["line"], outer)
 	var way: Dictionary = list[seg_way[id]]
 	for i in range(1, n + (1 if joint else 0)):
 		var nominal := i * step
@@ -2509,6 +2602,7 @@ func _piers(p: Dictionary, spec: Dictionary, st: Array, outer: float, off: Vecto
 					piers_left.append({"at": Vector3(b.x, city.height(b.x, b.y), b.y), "own": id,
 						"name": str(p["name"]), "why": "between scheduled supports on the curve"})
 				continue
+		var near: Dictionary = _carriageways_near(id, p["line"], outer)
 		var tries: Array = [0.0]
 		var o := 2.0
 		while o <= reach + 0.001:
@@ -3532,7 +3626,7 @@ func _along(p: Dictionary, spec: Dictionary, st: Array, paved: float, kerb_w: fl
 				pos.y = mid.y + kerb_h
 			elif not p["deck"] and reach > paved:
 				pos.y = city.height(pos.x + off.x, pos.z + off.z) - off.y
-			if _on_another(own, pos + off):
+			if _on_another(own, pos + off, near):
 				d += every
 				continue                 # (where another road meets or crosses it at this height, it is left out)
 			if where != "median" and in_drawn_ground(pos + off):
@@ -3885,7 +3979,16 @@ func _next_of_way(id: int, end: int) -> int:
 
 # Whether a place lies on another way's paving or pavement, within 3 m of its height: any
 # stretch near it but `own` and the stretches of the same way that touch `own`.
-func _on_another(own: int, at: Vector3) -> bool:
+func _on_another(own: int, at: Vector3, near: Dictionary = {}) -> bool:
+	if near.has("ramp"):
+		var p := Vector2(at.x, at.z)
+		for road: Array in near.get("ways", []):
+			var a: Vector2 = road[0]
+			var ab: Vector2 = road[1] - a
+			var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			if p.distance_to(a + ab * t) < road[7] and absf(lerpf(road[4], road[5], t) - at.y) < 3.0:
+				return true
+		return false
 	var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.z / city.cell_size))
 	var keys: Array = seg_keys[own] if own >= 0 else []
 	for dx in [-1, 0, 1]:
@@ -4244,7 +4347,7 @@ func _carriageways_near(own: int, line: PackedVector3Array, outer: float) -> Dic
 				var s := _ready_seg(id)
 				if maxf(s[0], s[2]) < lo.x or minf(s[0], s[2]) > hi.x or maxf(s[1], s[3]) < lo.y or minf(s[1], s[3]) > hi.y:
 					continue
-				ways_near.append([Vector2(s[0], s[1]), Vector2(s[2], s[3]), paved_of(list[seg_way[id]]), s[7] > 0.5, s[4], s[5], float(list[seg_way[id]]["width"]) * 0.5])
+				ways_near.append([Vector2(s[0], s[1]), Vector2(s[2], s[3]), paved_of(list[seg_way[id]]), s[7] > 0.5, s[4], s[5], float(list[seg_way[id]]["width"]) * 0.5, float(list[seg_way[id]]["width"]) * 0.5 + outside_of(list[seg_way[id]], str(list[seg_way[id]]["kind"])) + 0.3])
 	var streets: Array = []
 	var corners: Array = []
 	var done: Dictionary = {}
