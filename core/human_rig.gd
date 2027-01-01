@@ -5,6 +5,7 @@ extends Skeleton3D
 const Geometry := preload("res://core/human_geometry.gd")
 const Kinds := preload("res://core/kinds.gd")
 const Look := preload("res://core/look.gd")
+const Moves := preload("res://core/moves.gd")
 const PHASES := 48
 const SIDES := ["_l", "_r"]
 const BONE_COUNT := 19
@@ -37,6 +38,8 @@ var was_down := false
 var last_down := Transform3D.IDENTITY
 var rise_from: Array[Transform3D] = []
 var rise_time := 0.0
+var moves := Moves.new()          # the recorded moves laid over what is worked out here (core/moves.gd)
+var pace := 0.0                   # metres a second, for the walk
 ## Which part of the figure each bone belongs to, and goes with.
 const PART_OF := {"hips": "hips", "waist": "torso", "chest": "torso", "collar_l": "torso", "collar_r": "torso",
 	"neck": "head", "head": "head",
@@ -478,6 +481,7 @@ func draw(f, delta: float) -> void:
 		else:
 			was_down = false
 	if pieces or f.limp:
+		moves.drop()
 		f.animate(delta)
 		if not pieces:
 			if distant:
@@ -503,6 +507,9 @@ func draw(f, delta: float) -> void:
 	var gap: float = f.global_position.distance_squared_to(camera.global_position) if camera else 0.0
 	var seated: bool = f.pose == "sit"
 	var acting: bool = (f.pose != "" and not seated and f.pose != "talk") or f.under != "" or f._flinch_t >= 0.0 or is_instance_valid(f.held)
+	# A pose somebody has a recorded move for is drawn standing or walking, with the move laid over it.
+	moves.seen_from(gap)
+	var recorded: bool = acting and sitting == 0.0 and moves.wanted(f) != ""
 	var legacy: bool = acting or seated or not f._pose_now.is_empty()
 	if legacy:
 		f.animate(delta)
@@ -512,6 +519,7 @@ func draw(f, delta: float) -> void:
 			f.motion.clear(false)
 	distance = fposmod(distance + f.step_metres / scale.y, 2.0 * step_length)
 	var moving := smoothstep(0.05, 1.0, f.speed)
+	pace = f.speed
 	var boundary := cutoff - 0.45 if distant else cutoff
 	var simple: bool = gap > boundary * boundary and rise_from.is_empty() and moving > 0.99 and not acting and f.pose == "" and sitting == 0.0 and not is_instance_valid(f.held)
 	if not legacy and f.motion != null:
@@ -524,18 +532,22 @@ func draw(f, delta: float) -> void:
 		surface.mesh = design.far if simple else design.near
 		last_phase = -1
 	if simple:
-		# One table of transforms per design, independent of how many wear it.
-		var phase := posmod(roundi(distance * PHASES / (step_length * 2.0)), PHASES)
+		moves.drop()
+		# One table of transforms per design, independent of how many wear it. Who runs has the second half of it.
+		var runs: bool = moves.gait(f.speed) < 0.5
+		var phase := posmod(roundi(distance * PHASES / (step_length * 2.0)), PHASES) + (PHASES if runs else 0)
 		if last_phase != phase:
 			if not design.has("phases"):
 				design.phases = {}
 			if not design.phases.has(phase):
+				pace = 99.0 if runs else 0.0      # (which walk: past the recorded one's fastest, or well inside it)
 				walk(float(phase) / PHASES, 1.0, false, false)
 				design.phases[phase] = frames.duplicate()
 			apply_pose(design.phases[phase])
 			last_phase = phase
 		return
-	if acting or global_basis.y.normalized().y < 0.75:
+	if (acting and not recorded) or global_basis.y.normalized().y < 0.75:
+		moves.drop()
 		if sitting > 0:
 			surface.set_instance_shader_parameter("seat_plane", -5.0)
 		sitting = 0.0
@@ -545,23 +557,30 @@ func draw(f, delta: float) -> void:
 			seat_motion(seated, delta, f.carrier())
 		else:
 			walk(distance / (2.0 * step_length), moving, gap < 900.0)
+		var answering: bool = f.motion != null and Time.get_ticks_msec() - f.motion.reply_at < 3600
 		if f.motion != null and f.motion.applied:
 			# Keep the established attention, conversation and phone motions.
 			if f.parts.has("head"):
 				frames[4].basis = frames[4].basis * f.parts.head.basis
 			if f.motion.checking > 0.001:
 				copy_arms(f, true)
-			elif f.pose == "talk" or Time.get_ticks_msec() - f.motion.reply_at < 3600:
+			elif (f.pose == "talk" and moves.weight < 1.0) or answering:
 				copy_arms(f)
+		if sitting > 0.0 or seated:
+			moves.drop()
+		else:
+			moves.follow(f, delta, (answering and f.pose != "phone") or (f.motion != null and f.motion.checking > 0.001))
+			moves.lay(self, moving, f.parts.head.basis.orthonormalized() if f.motion != null and f.motion.applied and f.pose != "phone" and f.parts.has("head") else Basis.IDENTITY,
+				Moves.city_clock(f) if moves.weight > 0.0 else NAN)
 	if not rise_from.is_empty():
 		rising(delta)
 	apply_pose(frames)
 
 func pos(key: String) -> Vector3:
-	return frames[Geometry.BONES.find(key)].origin
+	return frames[Geometry.AT[key]].origin
 
 func put(key: String, p: Vector3, b: Basis) -> void:
-	frames[Geometry.BONES.find(key)] = Transform3D(b, p)
+	frames[Geometry.AT[key]] = Transform3D(b, p)
 
 func turn(y: float, pitch := 0.0, roll := 0.0) -> Basis:
 	return Basis(Vector3.UP, y) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, roll)
@@ -640,6 +659,7 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 	var lateral := lerpf(shift * 0.043, -0.0247 * gait, moving)
 	var hip := turn(0.15 * twist + 0.034 * shift * (1.0 - moving), 0.014, 0.8 * lateral + 0.052 * gait)
 	var level := 0.0
+	var by: float = moves.gait(pace) * moving
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
 		var swing := k % 2 == i
@@ -651,11 +671,21 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		var height := lift * lift * (0.0983 - 0.0243 * u) * moving
 		height += maxf(0, maxf(0.1934 * sin(pitch), -0.0824 * sin(pitch)) + 0.08 * cos(pitch) - 0.08)
 		var ankle := Vector3(s * lerpf(0.145, 0.0983, moving) * design.hips, 0.08 + height, lerpf(0.034 * s, gap, moving))
+		if by > 0.0:
+			var stepped: Transform3D = moves.step(self, SIDES[i], phase, ankle, shoe, by)
+			ankle = stepped.origin
+			shoe = stepped.basis
 		var h := ground(ankle + shoe * Vector3(0, -0.08, 0.05), false) if terrain else 0.0
 		ankle.y += h
 		level += 0.5 * h
 		put("shoe" + SIDES[i], ankle, shoe)
 	var y := 0.8978 + 0.83 * (leg - 1.0) + 0.0022 * breathe * (1.0 - moving) - moving * 0.0543 + 0.0465 * gait * gait + level
+	if by > 0.0:
+		var carried: Vector3 = moves.carry(self, phase, Vector3(lateral, y, 0), level, by)
+		lateral = carried.x
+		y = carried.y
+		by *= moves.share(individual)
+		hip = moves.trunk("hips", phase, hip, by)
 	for i in 2:
 		var s := 1.0 if i == 0 else -1.0
 		var v := Vector3(lateral, 0, 0) + hip * Vector3(0.09 * s * design.hips, 0, 0) - pos("shoe" + SIDES[i])
@@ -664,6 +694,10 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 	var waist := turn(0.018 * shift * (1.0 - moving), 0.035 + 0.5 * lean + 0.032 * moving, -0.5 * lateral)
 	var chest := turn(-0.123 * twist + 0.053 * shift * (1.0 - moving), 0.056 + lean + 0.013 * breathe + 0.038 * moving, -0.8 * lateral - 0.049 * gait)
 	var head := turn(0.053 * sin(0.77 * t + style), 0.071 + 0.026 * moving + 0.028 * breathe, 0.02 * shift - 0.011 * gait)
+	if by > 0.0:
+		waist = moves.trunk("waist", phase, waist, by)
+		chest = moves.trunk("chest", phase, chest, by)
+		head = moves.trunk("head", phase, head, by)
 	spine(root, hip, waist, chest, head, breathe)
 	legs(root, hip)
 	for i in 2:
@@ -672,6 +706,8 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		var spread: float = 0.0617 + design.clearance + 0.0041 * breathe + maxf(0, design.hips - design.span) * 0.17
 		var hand := pos("upper" + SIDES[i]) + Vector3(s * spread, -0.5549 * cos(swing), 0.02 + 0.5215 * sin(swing))
 		arm(i, hand, turn(s * 0.18, -0.81 * swing - 0.078, -s * 0.139), Vector3(s * 0.55, -0.42, -1))
+	if by > 0.0:
+		moves.swing(self, phase, by)
 
 func seat_motion(on: bool, delta: float, carrier: Node3D) -> void:
 	# The game moves the standing origin to the seat top minus drop. During

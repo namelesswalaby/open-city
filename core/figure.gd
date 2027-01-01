@@ -188,6 +188,8 @@ func _rig() -> GDScript:
 func _put_on(how: Dictionary) -> void:
 	human = _rig().new()
 	if human.install(self, def.human_rig, how.street, how.fixed):
+		human.moves.setup(def.get("moves", {}), mod_dir, pick, [human.design.bounds.get("hand_l", AABB()), human.design.bounds.get("hand_r", AABB())],
+			(human.design.bounds.get("fore_l", AABB()) as AABB).size.x)
 		add_child(human)
 	else:
 		human.free()
@@ -267,6 +269,9 @@ func _process(delta: float) -> void:
 		if _out_of_view():
 			_unseen += delta              # (perf/overnight: no limbs worked out for nobody to see; the time is kept)
 			return
+		if _resting(delta):
+			_unseen += delta              # (core/moves.gd rest(): standing in a recorded move, so many pictures a second do)
+			return
 		human.draw(self, delta + _unseen)
 		_unseen = 0.0
 	else:
@@ -282,6 +287,16 @@ static var cull_off := OS.get_cmdline_user_args().has("--figure-cull-off")
 static var _planes: Array = []
 static var _planes_frame := -1
 var _unseen := 0.0
+
+
+func _resting(delta: float) -> bool:
+	if human.moves.weight < 1.0 or limp or pulped or under != "" or _flinch_t >= 0.0 or is_instance_valid(held) or not lost.is_empty() or not opened.is_empty() or not broken.is_empty() or human.was_down:
+		return false
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or (motion != null and (motion.checking > 0.0 or Time.get_ticks_msec() - motion.reply_at < 3600)):
+		return false
+	# (walking off is seen by where they are, since their speed is worked out as they are drawn)
+	return _unseen + delta < human.moves.rest(self, cam.global_position.distance_squared_to(global_position)) and _last.distance_squared_to(global_position) < 0.0001
 
 
 func _out_of_view() -> bool:
