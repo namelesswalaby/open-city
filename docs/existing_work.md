@@ -76,7 +76,7 @@ Write a thing where its reader can open it. Point to it by its number or path; d
 | 126 made sounds: doors, footsteps, impacts, engines, trains, weather | `mods/base/sounds/`, credited in `recordings.json` | In the game since Windows 821. walaby has not judged them by ear. Linear NAM-102 still says parked |
 | A park disc game | branch `save/1227/paul-disc-game` | Unfinished |
 | walaby's own ideas | `docs/org/ideas.md` | Ideas |
-| What walaby decided since 2027-01-01, by number | `docs/decisions.md` | A daily copy |
+| What walaby decided since 2027-01-01, by number | `docs/decisions.md`; a few are only in `DEVLOG.md`, so search both | A daily copy |
 | What walaby decided before that | the decision log in `DEVLOG.md` | The record |
 
 ## Out of date: do not build from these

@@ -23,6 +23,7 @@
 - **R8** Bridge rail ends stay sloped. No steel post.
 - **R9** A road that only changes direction, with no other road joining, curves. Never a hard 90 degree corner.
 - **R10** The countryside has too much unlikely symmetry. Break it up.
+- **R11** No grass on any bridge. Lamp posts at the side, a barrier, and the whole curb is sidewalk.
 
 ## P: townspeople
 
@@ -45,9 +46,9 @@
 
 ## G: police, damage and rules of play
 
-- **G1** Cops firing at once rises with the wanted level: 2, 3, 4, 6, 8.
+- **G1** Cops firing at once rises with the wanted level: 2 up to three stars, then 3 at four, 4 at five, 6 at six, 8 at seven.
 - **G2** A player riding in a stolen car counts as a witness.
 - **G3** Four wanted stars are deadlier than three.
 - **G4** Things break apart more, but there is no full destruction. Videos must not suggest it.
 - **G5** Our pick, walaby may change it: the sheriff comes at four stars.
-- **G6** (2026-12-15) The train at The Branches goes down and back. No loop.
+- **G6** (2026-12-15) The train at The Branches goes down and back. No loop. Which stations it serves, and in what order, is still open.
