@@ -94173,7 +94173,7 @@ walaby's choice, as it was: we pick one set and put it in, and walaby says what 
 ## Windows 895 (2027-01-01 10:56): the far heat waves are off
 
 *Written by Claude, in a cloud session.* The change was built by ChatGPT (Codex) from a brief, and checked here.
-**Version.** 0.1.1123.
+**Version.** 0.1.1124.
 
 **What a player now sees.** On a clear hot afternoon the far end of a street stands still. It used to ripple. walaby, 2026-12-16: "it doesnt make sense. maybe we just disable that effect completely for now."
 
@@ -94184,7 +94184,7 @@ walaby's choice, as it was: we pick one set and put it in, and walaby says what 
 **Verified.**
 - The looks check: LOOKLESSONS: PASS (run 01144b8d0f, on main a98b27232)
 - The same check with the old setting: LOOKLESSONS: FAIL (1) (run d90ae1f25a, the shimmer was on: L10a)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f6f94076bc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f6f94076bc, on main 79e7f556b)
 
 **Run on another machine.** The Windows PC, commit 13a54a0c7, run 515977ce75, `--host --looklessons` in a window at 1920x1080: it ended with all 15 checks met and no script error. Looked at there: one long street at 14:30 in clear weather. The far lamp posts are bent on main and straight with this change, and nothing else differs (3019e66ad on `nam-148/windows-pictures`).
 
