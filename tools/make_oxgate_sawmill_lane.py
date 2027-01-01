@@ -22,7 +22,7 @@ ENTRIES = [
     ((0, 9), (0, 3.5), -17, "gravel"),
     ((-1, 6.5), (-1, 1.2), 16, "drive"),
     ((0, 8), (0, 3), 12, "gravel"),
-    ((3.6, -2), (0.8, 5.4), -12, "gravel"),
+    ((7.5, 4.9), (0.8, 5.4), -12, "gravel"),
     ((3.25, 7.5), (3.25, 2.6), -16, "drive"),
     ((0, 11), (0, 5), -15, "gravel"),
 ]
@@ -128,11 +128,11 @@ def build():
         entry, inside, offset, finish = ENTRIES[i]
         step = at(*entry)
         # Give the hoist and its drip tray a wide berth on the way to the side deck.
-        approach = [at(7.5, 12), at(7.5, -2), step] if i == 3 else [toward(step, closest(step, road), 6), step]
+        approach = [at(7.5, 12), step] if i == 3 else [toward(step, closest(step, road), 6), step]
         kerb = closest(approach[0], road)
         walk = [toward(kerb, approach[0], 8.2)] + approach
         if i == 3:
-            walk += [at(3.6, 5.25), at(1.4, 5.25)]
+            walk += [at(3.6, 4.9), at(3.6, 5.25), at(1.4, 5.25)]
         walk.append(at(*inside))
         path = [toward(kerb, approach[0], 6.1)] + approach
         sheet.strip("walk", path, 1.9)
