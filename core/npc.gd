@@ -468,8 +468,10 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 		var designs := int(rig.get("count", 0))
 		if designs > 0:
 			var style := Figure.street_style(pick, designs)
-			if style in def.get("older_styles", []):
-				walk_speed *= float(def.get("older_pace", 1.0))
+			for older in def.get("older_styles", []):
+				if style == int(older):
+					walk_speed *= float(def.get("older_pace", 1.0))
+					break
 	health = float(def.get("health", 100.0))
 	full_health = health
 	robot = Robot.of(def)
