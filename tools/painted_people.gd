@@ -9,7 +9,10 @@ extends Node3D
 ##   P2  each is drawn on the nineteen bones with one image, in no more triangles than NEAR and FAR
 ##   P3  each stands on the floor, as tall as a grown person, with every part a body is hit and cut by
 ##   P4  after the game's own warm-up, putting each one down reads no model and works out no skin there and then
+##   P7  their fingers close round a gun's grip, and the left hand lies under the front of a long gun; one who loses that arm keeps the gun
+##   --painted-people-break=hands (what they hold lies in an open hand, as it did) must FAIL P7
 ##   --painted-people-break=cold (no warm-up), =small (each at eight tenths), =none (the cast is ignored): each must FAIL
+## --painted-hands with --painted-shots: the first of --painted-only with each weapon and an umbrella, whole and close to each hand.
 ## Pictures, in a window: --painted-shots (and --painted-street before the shop fronts of Main), and --painted-only=03,16 for some of them; --painted-old puts the design each
 ## replaced at their side. They go to .test/painted_people/. Ends PAINTED_PEOPLE: PASS or FAIL (n).
 const Figure := preload("res://core/figure.gd")
@@ -62,6 +65,7 @@ func put(pick: int, at: Vector3, old := false) -> Figure:
 func _ready() -> void:
 	broken = arg("painted-people-break")
 	PaintedRig.trust_all = broken == "trust"
+	PaintedRig.open_hands = broken == "hands"
 	var conf: Dictionary = Mods.data("figures")["base:person"]["human_rig"]
 	cast = conf.get("painted", {})
 	count = int(conf.count)
@@ -80,6 +84,7 @@ func _ready() -> void:
 		await shots()
 	else:
 		await check(conf)
+		await grips()
 	Bodies.finish()
 	if not cam.is_inside_tree():
 		cam.free()
@@ -239,6 +244,95 @@ func street(people: Array) -> void:
 	cam.fov = fov
 
 
+## A weapon in somebody's hands as the game puts it there (core/npc.gd, _show_drawn).
+func arm_with(f: Figure, weapon: String) -> void:
+	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/weapons/%s.json" % weapon))
+	var thing: Node3D = Mods.model("res://mods/base/" + str(file.model))
+	Look.convert(thing, {}, true)
+	thing.set_meta("hands", file.get("hands", {}))
+	var turn: Variant = null
+	if file.has("held_turn"):
+		turn = Basis.from_euler(Vector3(file.held_turn[0], file.held_turn[1], file.held_turn[2]) * (PI / 180.0))
+	f.hold(thing, turn)
+	f.pose = str(file.get("pose", "aim"))
+
+
+## How far the ends of a hand's fingers (the thumb too) are from a line in the gun's own space, the furthest of them, in metres.
+func fingers_from(rig, side: String, gun: Transform3D, on: Vector3, way: Vector3) -> float:
+	var at: Array = rig.design.closed["left" if side == "_l" else "right"]
+	var points: PackedVector3Array = rig.surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var bone: Transform3D = rig.global_transform * rig.get_bone_global_pose(rig.find_bone("hand" + side)) * (rig.design.rest["hand" + side] as Transform3D).affine_inverse()
+	var far := 0.0
+	for i in at:
+		var p: Vector3 = gun.affine_inverse() * (bone * points[i]) - on
+		far = maxf(far, p.slide(way.normalized()).length())
+	return far
+
+
+## P7: everybody with each gun in turn.
+func grips() -> void:
+	var people := {}
+	for number in cast:
+		people[number] = put(pick_for(number), Vector3(people.size() * 1.5, 0, 30))
+		if not people[number].human is PaintedRig or not people[number].human.design.has("closed"):
+			say(false, "P7 %s has no closed hands" % number)
+			people.erase(number)
+	for weapon in ["pistol", "shotgun", "smg", "grenade_launcher"]:
+		var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/weapons/%s.json" % weapon)).get("hands", {})
+		for number in people:
+			arm_with(people[number], weapon)
+		for i in 60:
+			await get_tree().process_frame
+		var worst := [0.0, "", 0.0, "", 0.0, ""]       # the right fingers from the grip, the left palm from the front, the left fingers from it
+		for number in people:
+			var rig = people[number].human
+			var gun: Transform3D = people[number].held.global_transform
+			var grip := Vector3(spec.grip[0], spec.grip[1], spec.grip[2])
+			var lean := deg_to_rad(float(spec.lean))
+			var got := [fingers_from(rig, "_r", gun, grip, Vector3(0, cos(lean), sin(lean))), 0.0, 0.0]
+			if spec.has("front"):
+				var front := Vector3(spec.front[0], spec.front[1], spec.front[2])
+				var h: Array = rig.design.closed.holds[spec.get("front_hold", "fore")].at
+				var palm: Vector3 = gun.affine_inverse() * (rig.global_transform * rig.get_bone_global_pose(rig.find_bone("hand_l")) * Vector3(h[0], h[1], h[2])) - front
+				got[1] = Vector3(palm.x, palm.y, maxf(0.0, maxf(palm.z, -float(spec.along) - palm.z))).length()
+				got[2] = fingers_from(rig, "_l", gun, front + Vector3(0, 0.03, 0), Vector3.BACK)
+			for k in 3:
+				if got[k] >= worst[2 * k]:
+					worst[2 * k] = got[k]
+					worst[2 * k + 1] = number
+		say(worst[0] < 0.10, "P7 %s: the right fingers go round its grip, the furthest point %.3f m from the middle of it (%s)" % [weapon, worst[0], worst[1]])
+		if spec.has("front"):
+			say(worst[2] < 0.01 and worst[4] < 0.11, "P7 %s: the left palm is %.3f m from the underside of its front (%s), the fingers within %.3f m (%s)" % [weapon, worst[2], worst[3], worst[4], worst[5]])
+	for number in people:
+		var f: Figure = people[number]
+		var before: int = f.human.surface.mesh.surface_get_array_index_len(0)
+		f.sever("forearm_l", true)
+		for i in 2:
+			await get_tree().process_frame
+		say(is_instance_valid(f.held) and f.human.surface.mesh.surface_get_array_index_len(0) < before and (broken == "hands" or f.human.gripped[1] == "trigger"), "P7 %s loses the left arm and keeps the gun in the right" % number)
+		f.hold(null)
+		f.queue_free()
+	for i in 4:
+		await get_tree().process_frame
+
+
+func hands(number: String) -> void:
+	var f := put(pick_for(number), Vector3.ZERO)
+	for weapon in ["pistol", "shotgun", "smg", "grenade_launcher", "bat", "knife", "umbrella"]:
+		if weapon == "umbrella":
+			Umbrella.give(f, 3)
+		else:
+			arm_with(f, weapon)
+		await frames(50)
+		var rig = f.human
+		for view in [["all", Vector3(-1.9, 1.5, 2.3), Vector3(0, 1.1, 0.1), 32.0], ["front", Vector3(-0.5, 1.5, 2.9), Vector3(0, 1.2, 0.1), 22.0], ["back", Vector3(-2.0, 1.6, -1.6), Vector3(0, 1.2, 0.1), 24.0], ["left", Vector3(0.9, 0.15, 0.75), "hand_l", 22.0], ["right", Vector3(-0.9, 0.15, 0.55), "hand_r", 22.0], ["under", Vector3(-0.75, -0.35, 0.75), "hand_l", 22.0]]:
+			var at: Vector3 = view[2] if view[2] is Vector3 else (rig.global_transform * rig.get_bone_global_pose(rig.find_bone(view[2]))).origin
+			cam.fov = view[3]
+			cam.look_at_from_position(view[1] if view[2] is Vector3 else at + view[1], at)
+			await shot("hands_%s_%s" % [weapon, view[0]], 3)
+	f.queue_free()
+
+
 func shots() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var sun := DirectionalLight3D.new()
@@ -271,6 +365,9 @@ func shots() -> void:
 			if "--painted-old" in OS.get_cmdline_user_args():
 				row.append([number, true])
 			row.append([number, false])
+	if "--painted-hands" in OS.get_cmdline_user_args():
+		await hands(only[0] if not only.is_empty() else str(cast.keys()[0]))
+		return
 	var gap := 0.95
 	var people := []
 	for i in row.size():
@@ -294,11 +391,7 @@ func shots() -> void:
 	# what they hold: a gun aimed, an umbrella up, a phone at the ear (--painted-old shows how the body before held it)
 	var each := 2 if "--painted-old" in OS.get_cmdline_user_args() else 1
 	for i in people.size():
-		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/weapons/%s.json" % ["pistol", "shotgun", "smg"][(i / each) % 3]))
-		var gun: Node3D = Mods.model("res://mods/base/" + str(file.model)).duplicate()
-		Look.convert(gun, {}, true)
-		people[i].hold(gun)
-		people[i].pose = str(file.get("pose", "aim"))
+		arm_with(people[i], ["pistol", "shotgun", "smg"][(i / each) % 3])
 		people[i].rotation.y = -0.9
 	await shot("held_gun", 40)
 	for i in people.size():

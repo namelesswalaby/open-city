@@ -271,6 +271,27 @@ def rounded(b, isles, bend=.75):
     return out
 
 
+def closed(b, r, near):
+    """The hands closed on what they hold (b.closed, by art/town_woman.py hand()): for each hold, the left fingers' corners and their normals.
+    The right hand's are the same, turned over. Only the near model has them: nobody with something in hand is drawn by the far one."""
+    place = {(int(i), round(float(u), 3), round(float(v), 3)): k for k, (i, (u, v)) in enumerate(zip(near["of"], near["uv"]))}
+    left = {i for i in next(iter(b.closed.values())) if i in b.twin and b.twin[i] != i}
+    at = [(k, place[(b.twin[i], u, v)]) for (i, u, v), k in place.items() if i in left]
+    under = b.turned()
+    under = np.concatenate([under, np.zeros(len(r.P) - len(under), bool)])
+    out = {"left": [a for a, _ in at], "right": [a for _, a in at], "holds": {}}
+    of = near["of"][[a for a, _ in at]]
+    hang = r.P
+    for name, points in b.closed.items():
+        r.P = hang.copy()
+        for i, p in points.items():
+            r.P[i] = p
+        out["holds"][name] = {"at": b.holds[name], "points": [round(float(x), 5) for x in r.P[of].reshape(-1)],
+                              "normals": [round(float(x), 4) for x in r.normals(under)[of].reshape(-1)]}
+    r.P = hang
+    return out
+
+
 def finish(b, tw):
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -288,7 +309,7 @@ def finish(b, tw):
     skin = {"what": "A painted person's smooth skin (art/%s.py): points tied to up to four bones, for core/painted_rig.gd." % name,
             "bones": BONES, "rest": rest.record(), "image_size": [b.W, b.H],
             "body": {"leg": rest.leg, "hips": rest.hips, "span": rest.span, "slope": rest.slope, "lean": tw.LEAN, "clearance": tw.CLEARANCE, "stance": tw.STANCE},
-            "bounds": bounds(b, rest), "near": record(near, b.W, b.H), "far": record(far, b.W, b.H)}
+            "bounds": bounds(b, rest), "closed": closed(b, r, near), "near": record(near, b.W, b.H), "far": record(far, b.W, b.H)}
     out = os.path.join(ROOT, "mods", "base", "models", "people_painted", name + ".json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as f:

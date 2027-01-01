@@ -955,6 +955,7 @@ func _show_drawn() -> void:
 		model.add_child(box)
 	model.name = "Held"
 	model.set_meta("pose", str(def.get("pose", "aim")))
+	model.set_meta("hands", def.get("hands", {}))
 	var follow: Variant = null
 	if def.has("held_turn"):
 		follow = Basis.from_euler(_v3(def["held_turn"], Vector3.ZERO) * (PI / 180.0))
