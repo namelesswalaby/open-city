@@ -29,6 +29,7 @@ extends Node
 const PARAPET := 0.6             # the parapet's inner face lies at most this far in from the deck's edge
 const BACK := -0.2                # a barrier's middle from the kerb's back edge (ways_look.json)
 const STEP := 0.02               # metres between the places asked along a barrier
+const LAPPED := [12, 16]            # the points of a rail piece lapped at one end, and at both
 const HOLE_MOST := 0.12          # the longest part of a barrier that may be drawn and not solid, or not drawn
 const OVER_MOST := 0.2           # a solid may stand this far over the top of the rail as drawn: the box is 0.07 taller than the rail, and the rail, drawn from a place every 2 m, cuts the corner where it turns down by up to 0.09
 const PAST_MOST := 0.3           # a solid may go on this far past a deck's end
@@ -282,10 +283,25 @@ func _keep_boxes(job: Dictionary) -> void:
 	if body == null:
 		return
 	for cs: Node in body.get_children():
-		if not (cs is CollisionShape3D and cs.shape is BoxShape3D):
+		if not (cs is CollisionShape3D):
 			continue
-		var xf: Transform3D = (body.get_parent() as Node3D).transform * (body as Node3D).transform * (cs as Node3D).transform
-		var half: Vector3 = (cs.shape as BoxShape3D).size * 0.5
+		var half := Vector3.ZERO
+		var mid := Vector3.ZERO      # (a piece lapped at one end is longer that way)
+		if cs.shape is BoxShape3D:
+			half = (cs.shape as BoxShape3D).size * 0.5
+		elif cs.shape is ConvexPolygonShape3D and (cs.shape as ConvexPolygonShape3D).points.size() in LAPPED:      # (a piece of a deck's rail that runs on into the next: core/ways.gd _lapped)
+			var lo := Vector3.INF
+			var hi := -Vector3.INF
+			for v: Vector3 in (cs.shape as ConvexPolygonShape3D).points:
+				lo = lo.min(v)
+				hi = hi.max(v)
+			half = (hi - lo) * 0.5
+			mid = (hi + lo) * 0.5
+			if half.y > 0.5 or half.z > 0.3:      # (something else: a kerb)
+				continue
+		else:
+			continue
+		var xf: Transform3D = (body.get_parent() as Node3D).transform * (body as Node3D).transform * (cs as Node3D).transform * Transform3D(Basis(), mid)
 		var box := [xf.affine_inverse(), half]
 		var far := half.length()
 		for x in range(floori((xf.origin.x - far) / 10.0), floori((xf.origin.x + far) / 10.0) + 1):

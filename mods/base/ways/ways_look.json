@@ -71,7 +71,7 @@
     "pieces": [
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" },
       { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "pavement", "on": "deck", "back": -0.2, "sides": "both",
-        "end": 0, "end_post": {"size": [0.34, 0.5], "height": 1.05, "sink": 0.1, "color": "#8d9295"},
+        "end": 0, "end_post": {"size": [0.3, 0.5], "height": 1.05, "sink": 0.1, "color": "#8d9295"},
         "_note": "on a bridge a barrier stands on the kerb, between the cars and the people walking" }
     ],
     "lamps": [
@@ -104,7 +104,7 @@
     "pieces": [
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" },
       { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "pavement", "on": "deck", "back": -0.2, "sides": "both",
-        "end": 0, "end_post": {"size": [0.34, 0.5], "height": 1.05, "sink": 0.1, "color": "#8d9295"},
+        "end": 0, "end_post": {"size": [0.3, 0.5], "height": 1.05, "sink": 0.1, "color": "#8d9295"},
         "_note": "on a bridge a barrier stands on the kerb, between the cars and the people walking" }
     ],
     "verge": {"width": 1.4, "color": "#66793f"},
@@ -642,7 +642,7 @@
     "pieces": [
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" },
       { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "pavement", "on": "deck", "back": -0.2, "sides": "both",
-        "end": 0, "end_post": {"size": [0.34, 0.5], "height": 1.05, "sink": 0.1, "color": "#8d9295"},
+        "end": 0, "end_post": {"size": [0.3, 0.5], "height": 1.05, "sink": 0.1, "color": "#8d9295"},
         "_note": "on a bridge a barrier stands on the kerb, between the cars and the people walking" }
     ],
     "lamps": [
@@ -674,7 +674,7 @@
     "pieces": [
       { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" },
       { "id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "pavement", "on": "deck", "back": -0.2, "sides": "both",
-        "end": 0, "end_post": {"size": [0.34, 0.5], "height": 1.05, "sink": 0.1, "color": "#8d9295"},
+        "end": 0, "end_post": {"size": [0.3, 0.5], "height": 1.05, "sink": 0.1, "color": "#8d9295"},
         "_note": "on a bridge a barrier stands on the kerb, between the cars and the people walking" }
     ],
     "lamps": [
