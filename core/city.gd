@@ -1227,7 +1227,7 @@ func _footways(k: Vector2i, o: Vector3) -> Array:
 					look = ways.look_of(str(w.get("kind", "")))
 				var kerb = look.get("kerb")
 				if kerb is Dictionary and float(kerb.get("pavement", 0.0)) > 0.0:
-					var to_kerb: float = way_half + float(look.get("shoulder", 0.0)) + float(kerb.get("width", 0.3))
+					var to_kerb: float = way_half + ways.shoulder_of(w, look, 0.0) + float(kerb.get("width", 0.3))
 					lie = Vector2(to_kerb + float(kerb["pavement"]) * 0.5, to_kerb + 0.2)
 			near_strips.append([fa, corner_flat(n), way_half, walked, lie])
 	for st: Array in near_strips:
@@ -1374,7 +1374,7 @@ func bridge_walks() -> Array:
 		# the flags' middle, kept far enough in that a walker's own line, 0.9 m either way, stays on them. On a deck
 		# there is less room: its lamp posts stand 0.4 m in from the kerb and its parapet's inner face 0.53 m in from
 		# the edge, so there it lies midway between the two, and a walker's own line is narrower: walk_line())
-		var inner: float = float(w["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(kerb.get("width", 0.3))
+		var inner: float = float(w["width"]) * 0.5 + ways.shoulder_of(w, look, 0.0) + float(kerb.get("width", 0.3))
 		var outer: float = inner + float(kerb["pavement"])
 		var verge := 0.0
 		if look.get("verge") is Dictionary:

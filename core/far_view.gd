@@ -352,7 +352,6 @@ uniform sampler2D built : filter_nearest, repeat_disable;
 uniform vec4 box;
 uniform float min_px = 1.0;
 uniform float screen_h = 1080.0;
-uniform float lane = 3.5;               // a lane's width (Ways.LANE): paint keeps its floor while a lane is 2 pixels or more
 varying vec2 place;
 varying vec3 surf;
 varying float paint_k;
@@ -361,7 +360,7 @@ void vertex() {
 	place = (wp.xz - box.xy) * box.zw;
 	surf = CUSTOM0.rgb;
 	paint_k = 1.0;
-	// Item 348: a strip of paint (UV2.y its width in metres, UV2.x its side, -1 or 1; UV the ribbon's
+	// Item 348: a strip of paint (UV2.y its width in metres, UV2.x the signed lane width; UV the ribbon's
 	// across, flat) thinner than min_px on the screen lit a pixel here and there and none between: far
 	// off the lines sparkled white and the road read pale. Such a strip is widened to min_px and its
 	// paint thinned by as much, so a pixel shows the share of it that is paint, as the eye would.
@@ -375,12 +374,12 @@ void vertex() {
 		float high = VIEWPORT_SIZE.y > 1.0 ? VIEWPORT_SIZE.y : screen_h;
 		float pixel = 2.0 * dist / (abs(PROJECTION_MATRIX[1][1]) * high);
 		float f = clamp(min_px * pixel / seen, 1.0, 400.0);
-		VERTEX += across * (UV2.x * UV2.y * 0.5 * (f - 1.0));
+		VERTEX += across * (sign(UV2.x) * UV2.y * 0.5 * (f - 1.0));
 		// Item 386 (walaby: the far motorway "a slab, not a road", with no lane lines): thinned by f alone, a
 		// 0.2 m line is 7 % paint at a kilometre and the lines are gone. A strip keeps at least its floor
 		// (CUSTOM0.a, from the look's far_floor) while its lanes still stand apart on the screen (a lane 2
 		// pixels wide or more), fading to nothing by 1 pixel, where lines would run together into a pale band.
-		float lane_px = lane * sqrt(max(0.02, 1.0 - c * c)) / pixel;
+		float lane_px = abs(UV2.x) * sqrt(max(0.02, 1.0 - c * c)) / pixel;
 		paint_k = max(1.0 / f, CUSTOM0.a * smoothstep(1.0, 2.0, lane_px));
 	}
 }
@@ -465,13 +464,12 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	mat.set_shader_parameter("built", tex)
-	mat.set_shader_parameter("lane", Ways.LANE)
 	mat.set_shader_parameter("box", Vector4((lo.x - 0.5) * size, (lo.y - 0.5) * size, 1.0 / (mask.get_width() * size), 1.0 / (mask.get_height() * size)))
 	var plain := Color.from_string(str(city.map.get("way_color", city.map.get("road_color", "#3a3a3d"))), Color.DIM_GRAY)
 	var verts := PackedVector3Array()
 	var colours := PackedColorArray()
 	var indices := PackedInt32Array()
-	# (item 348) per vertex: the surface under it, the strip's across, and its side and width. Plain arrays,
+	# (item 348) per vertex: the surface under it, the strip's across, signed lane width and strip width. Plain arrays,
 	# packed at the end: a packed array held in a dictionary is copied by append(), and the copy thrown away.
 	var extra := {"surf": [], "uv": [], "uv2": []}
 	var cache: Dictionary = {}
@@ -479,7 +477,7 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 		var s: PackedFloat32Array = ways._ready_seg(id)
 		var w: Dictionary = ways.list[ways.seg_way[id]]
 		var look: Dictionary = ways.look_of(str(w["kind"]))
-		var half: float = float(w["width"]) * 0.5 + (float(look.get("shoulder", ways.VERGE)) if not look.is_empty() else ways.VERGE)
+		var half: float = float(w["width"]) * 0.5 + Ways.shoulder_of(w, look)
 		var surface: Dictionary = look["surface"] if look.get("surface") is Dictionary else {}
 		var col := Color.from_string(str(surface.get("color", "")), plain).srgb_to_linear()
 		var deck: bool = s[7] > 0.5
@@ -520,8 +518,9 @@ static func build_ways(city: Node3D, parent: Node3D) -> Dictionary:
 		# in its colour mixed with the road's by the share of it that is paint: from as far as
 		# the far ways are seen, a pixel holds several dashes, and that is what the near view's
 		# dashes come to there.
+		var lane := Ways.lane_width(w)
 		for strip: Array in _ways_strips(w, look, col, half):
-			_ways_strip(rows, half, strip, verts, colours, indices, extra, col)
+			_ways_strip(rows, half, strip, verts, colours, indices, extra, col, lane)
 	var normals := PackedVector3Array()
 	normals.resize(verts.size())
 	normals.fill(Vector3.UP)
@@ -596,7 +595,7 @@ static func _ways_strips(w: Dictionary, look: Dictionary, surface: Color, half: 
 
 ## One strip along a ribbon's stations, its height read off the ribbon's own three points
 ## across (so it lies on the ribbon, however the far land tilts it), lifted by strip[3].
-static func _ways_strip(rows: Array, half: float, strip: Array, verts: PackedVector3Array, colours: PackedColorArray, indices: PackedInt32Array, extra: Dictionary = {}, surface: Color = Color.BLACK) -> void:
+static func _ways_strip(rows: Array, half: float, strip: Array, verts: PackedVector3Array, colours: PackedColorArray, indices: PackedInt32Array, extra: Dictionary = {}, surface: Color = Color.BLACK, lane: float = Ways.LANE) -> void:
 	var first := verts.size()
 	var wide := absf(float(strip[1]) - float(strip[0]))
 	for row: Array in rows:
@@ -611,7 +610,7 @@ static func _ways_strip(rows: Array, half: float, strip: Array, verts: PackedVec
 			if not extra.is_empty():
 				extra["surf"].append_array([surface.r, surface.g, surface.b, float(strip[4]) if strip.size() > 4 else 0.0])
 				extra["uv"].append(across)
-				extra["uv2"].append(Vector2(-1.0 if n == 0 else 1.0, wide))
+				extra["uv2"].append(Vector2(-lane if n == 0 else lane, wide))
 	for n in rows.size() - 1:
 		var q := first + n * 2
 		indices.append_array([q, q + 1, q + 3, q, q + 3, q + 2])
@@ -622,13 +621,14 @@ static func lane_middles(w: Dictionary) -> Array:
 	var out: Array = []
 	var m := float(w["median"])
 	var lanes := int(w.get("lanes", 2))
+	var lane := Ways.lane_width(w)
 	if w.get("one_way", false):
 		for i in lanes:
-			out.append(-lanes * Ways.LANE * 0.5 + (i + 0.5) * Ways.LANE)
+			out.append(-lanes * lane * 0.5 + (i + 0.5) * lane)
 	else:
 		for i in Ways.lanes_each_way(w):
-			out.append(m * 0.5 + (i + 0.5) * Ways.LANE)
-			out.append(-(m * 0.5 + (i + 0.5) * Ways.LANE))
+			out.append(m * 0.5 + (i + 0.5) * lane)
+			out.append(-(m * 0.5 + (i + 0.5) * lane))
 	return out
 
 
