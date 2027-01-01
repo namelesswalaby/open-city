@@ -25,6 +25,11 @@ over the body's own standing and walking, so a mod adds a move with a file and o
 | `hands_on_hips` | waiting, hands on the hips, done once; nobody does it yet | the same way | MIT, as the game |
 | `tie_shoe` | down on one knee to tie a shoe, done once; nobody does it yet | the same way | MIT, as the game |
 | `sit_down` | sitting down on a seat 45 cm high and standing up again, done once; nobody does it yet | the same way | MIT, as the game |
+| `sit_back` | sitting leaned back, hands in the lap, over and over; nobody does it yet | made for this game, keys set by hand | MIT, as the game |
+| `sit_forward` | sitting with the elbows on the knees, over and over; nobody does it yet | made for this game, keys set by hand | MIT, as the game |
+| `sit_crossed` | sitting with one leg over the other, over and over; nobody does it yet | made for this game, keys set by hand | MIT, as the game |
+| `sit_arm_over` | sitting with an arm along the back of the seat, over and over; nobody does it yet | made for this game, keys set by hand | MIT, as the game |
+| `sit_upright` | sitting upright, hands on the thighs: the rare one, over and over; nobody does it yet | made for this game, keys set by hand | MIT, as the game |
 
 The two Quaternius libraries are the free editions: the files that were downloaded are named Standard, and a `License.txt`
 in each says CC0 1.0. The moves were read from `Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb` and

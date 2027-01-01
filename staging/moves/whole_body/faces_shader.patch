@@ -1,0 +1,60 @@
+diff --git a/core/painted_rig.gd b/core/painted_rig.gd
+index 9a4580999..a20b64b0b 100644
+--- a/core/painted_rig.gd
++++ b/core/painted_rig.gd
+@@ -16,6 +16,7 @@ shader_type spatial;
+ render_mode cull_disabled;
+ uniform sampler2D image : source_color, filter_linear_mipmap, repeat_disable;
+ instance uniform float seat_plane = -5.0;
++instance uniform vec4 feel = vec4(0.0);     // smile, mouth open, brows up (down and in below 0), eyes narrowed
+ void vertex(){
+ 	// COLOR.r: how much of the point rests on a seat (hips and thighs). COLOR.g, how much is head, is for a driver seen from
+ 	// their own seat; no painted person drives yet, and dropping points by it here would cost every one of them time.
+@@ -25,7 +26,46 @@ void vertex(){
+ 	//@snap
+ }
+ void fragment(){
+-	ALBEDO = texture(image, UV).rgb;
++	vec2 at = UV;
++	vec3 inside = vec3(0.0);
++	float gap = 0.0;
++	// The face's corner of the image is laid out alike on everybody (art/town_woman.py): metres across and up from the head's joint.
++	vec2 f = vec2((UV.x - 0.7969) / 1.74, 0.052 + (0.2227 - UV.y) / 1.195);
++	if (dot(feel, feel) > 0.0001 && abs(f.x) < 0.066 && f.y > 0.006 && f.y < 0.185) {
++		float x = abs(f.x);
++		vec2 s = f;
++		float line = 0.0515;
++		float wide = 0.0232 * (1.0 + 0.20 * feel.x + 0.10 * feel.y * max(feel.x, 0.0) - 0.04 * feel.y * (1.0 - max(feel.x, 0.0)));
++		// the corners go up or down, and out
++		float corner = exp(-pow((x - wide) / 0.0125, 2.0) - pow((f.y - line) / 0.016, 2.0));
++		float bend = 0.0075 * feel.x * smoothstep(0.004, wide, x);
++		s.y -= bend * exp(-pow((f.y - line) / 0.017, 2.0)) * (1.0 - smoothstep(wide, wide + 0.022, x));
++		float mouth = exp(-pow((f.y - line) / 0.014, 2.0)) * (1.0 - smoothstep(wide, wide + 0.02, x));
++		s.x *= mix(1.0, 0.0232 / wide, mouth);
++		// the jaw drops: what is under the line of the lips goes down with it
++		float across = clamp(1.0 - pow(x / (wide * 0.93), 2.0), 0.0, 1.0);
++		float top = line + bend + 0.0016 * feel.y * across;
++		float drop = 0.026 * feel.y * pow(across, 0.6);
++		float low = top - drop;
++		s.y -= 0.0016 * feel.y * across * step(top, f.y) * exp(-(f.y - top) / 0.008);
++		if (f.y < low) {
++			s.y += drop * exp(-(low - f.y) / 0.020);
++		}
++		float soft = fwidth(f.y) + 0.0002;
++		gap = smoothstep(0.0, soft, top - f.y) * smoothstep(0.0, soft, f.y - low) * step(0.0015, drop);
++		float teeth = smoothstep(0.0, soft, 0.0048 - (top - f.y)) * smoothstep(0.0, 0.004, wide * 0.8 - x);
++		float tongue = smoothstep(0.0, 0.003, 0.007 - (f.y - low)) * smoothstep(0.0, 0.004, wide * 0.55 - x);
++		inside = mix(mix(vec3(0.045, 0.008, 0.008), vec3(0.30, 0.07, 0.07), tongue), vec3(0.62, 0.58, 0.50), teeth * step(0.006, drop));
++		// the eyes narrow towards their middle, cheeks pushing from under
++		float eye = exp(-pow((x - 0.0335) / 0.024, 4.0) - pow((f.y - 0.114) / 0.0125, 4.0));
++		s.y += (f.y - 0.1135) * 1.15 * feel.w * eye;
++		// the brows
++		float brow = exp(-pow((f.y - 0.139) / 0.0125, 2.0)) * smoothstep(0.056, 0.046, x);
++		float inner = 1.0 - smoothstep(0.008, 0.042, x);
++		s.y -= brow * (feel.z > 0.0 ? 0.0085 * feel.z * (0.75 + 0.35 * inner) : feel.z * (0.0095 * inner - 0.0020));
++		at = vec2(s.x * 1.74 + 0.7969, 0.2227 - (s.y - 0.052) * 1.195);
++	}
++	ALBEDO = mix(textureGrad(image, at, dFdx(UV), dFdy(UV)).rgb, inside, gap);
+ 	ROUGHNESS = 0.91;
+ }
+ """

@@ -168,7 +168,7 @@ def read_points(path, film, times):
 
 def read_stills(path):
     """The same, where the joints came with the way each palm faces ("palm_l", "palm_r"): no film is needed then. The legs stand, unless
-    hips, knees and ankles came too (a kneel, a seat): then "planted" ("l" or "r") names the foot that never leaves its place."""
+    hips, knees and ankles came too (a kneel, a seat): then "planted" ("l" or "r") names the foot that never leaves its place, and "free" one that is off the ground."""
     with open(path) as f:
         given = json.load(f)
     at = {name: i + 1 for i, name in enumerate(given["order"])}
@@ -198,6 +198,9 @@ def read_stills(path):
                 # A heel that lifts tips the shoe onto its toes: 8 cm up is flat, 14 cm more is on the toes.
                 tip = math.radians(70) * max(0.0, min(1.0, (f[ANKLE + i][1] - 0.08) / 0.14))
                 f[HEEL + i] = f[ANKLE + i]; f[TOE + i] = add(f[ANKLE + i], [0.0, -0.2 * math.sin(tip), 0.2 * math.cos(tip)])
+                if side[1:] in given.get("free", ""):        # a foot off the ground goes on square from its shin
+                    shin = unit(sub(f[ANKLE + i], f[KNEE + i])); toes = unit(sub([0.0, 0.0, 1.0], [c * shin[2] for c in shin]))
+                    f[TOE + i] = [a + 0.2 * b for a, b in zip(f[ANKLE + i], toes)]
         out.append(f)
     return out, times, given.get("planted", "")
 
