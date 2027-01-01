@@ -92796,6 +92796,36 @@ No version: nothing in the game changes.
 
 **Backlog.** Two real blasts on a soldier with a soldier's health. The throw measured from where the car stood at the burst, not from where it lands. The car fire check's count of parts, which should not hang on chance.
 
+## Windows 839 (2027-01-01 00:05): with no room to get out, a passenger takes the wheel, and nobody is stuck in a wreck
+
+*Written by Claude, in a cloud session. The change was begun on the Mac; it is checked, mended and brought here.*
+
+**What a player now has.** A passenger in a car boxed in on every side, with nobody at the wheel, could neither get out nor drive clear. The use key now moves them over to the wheel. Somebody boxed in inside a wreck or a flooded car, which nobody can drive clear, is put out beside it where there is room; before, they stayed in it for good. And somebody the game itself puts out of a car no longer lands past a wall while there is room on their own side of it.
+
+**What changed.**
+- `core/player.gd`: the use key with no way out moves a passenger over when the wheel is empty, and says so. A wreck or a flooded car counts as one you must leave. The look for room further off looks for walls too, and past one only when there is no room at all on this side; last of all straight up, over whatever is over the car.
+- `core/vehicle.gd`, `request_move_over`: the seat and the wheel change hands in one request. The saved work asked twice, and a guest who was refused the wheel had already lost the seat.
+- `tools/way_out.gd`, `tools/sweep.json`, `docs/testing_catalog.md`: W10 to W16 and three made faults, `stay`, `past` and `twoasks`. Stricter. The saved W13 passed with its own fault put in, because the room past the wall was no nearer than the room on this side; the wall now stands closer.
+
+**Verified.**
+- The whole way out check, a host and a guest: WAYOUT: PASS (run 0c6f4faeb1)
+- The same on the game before this change, with W13 and W16 as they were saved or not yet written: WAYOUT: FAIL (4) (run 71a6e4338f, core/player.gd and core/vehicle.gd as on main before this entry). W10, W11, W12 and W14 were the four.
+- Put out past a wall, W13 alone, on the game before this change: WAYOUT: FAIL (1), and wayout wants a guest: none was started (run aa81ce8caf, with --wayout-only=ring, core/player.gd and core/vehicle.gd as on main before this entry)
+- A passenger only refused, as before: WAYOUT: FAIL (2) (run 71aeb5e742, made fault --wayout-break=stay --wayout-break=stay)
+- Walls not looked for further off: WAYOUT: FAIL (1), and wayout wants a guest: none was started (run 9654bfd0d7, with --wayout-only=ring, made fault --wayout-break=past)
+- The seat given up before the wheel is got, on the guest: WAYOUT: FAIL (1) (run 6ccc6b3bf6, made fault --wayout-break=twoasks)
+- Getting out of a flying helicopter, a passenger staying when the pilot leaves: AIRSEAT: PASS (run 0e0903a3bc)
+- The same on the road: AIRSEAT: PASS (run 10d5183f1a)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 83c8ec4284)
+
+**Not verified.** Windows. Two passengers who press the key at the same moment: the second is refused the wheel and keeps the seat by the same code W16 runs, but no check has two. A wreck in a real street: the walls are the check's own.
+
+**Falls short.** Nobody is seen climbing across; the player is at the wheel at once. In solid ground with nothing free round it, the way out of a wreck is onto the roof over it.
+
+**Found, not mended.** A guest's log held one engine line at the start of some runs: `core/lore.gd` asked where the player was before the player was in the world. It does no harm that was seen. Those files are not touched here.
+
+**Backlog.** Two passengers and one wheel. The `core/lore.gd` line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
