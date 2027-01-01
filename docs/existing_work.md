@@ -62,7 +62,7 @@ One index of the design, writing, research, art and decisions this project alrea
 | How a detective city and a survival map game work | `reply_study_detective_city.md`, `reply_study_survival_map.md` | Research |
 | The HUD and person card | `staging/hud_and_npc_inspector_spec.md` | Approved target |
 | 126 made sounds: doors, footsteps, impacts, engines, trains, weather | `mods/base/sounds/`, credited in `recordings.json` | In the game since Windows 821. walaby has not judged them by ear. Linear NAM-102 still says parked |
-| 27 synthesised sounds for NAM-102 | `tools/make_codex_foley.py`, the `synthesised` list in `mods/base/sounds/recordings.json` | Draft for comparison by ear |
+| 18 synthesised sounds for NAM-102 | `tools/make_codex_foley.py`, the `synthesised` list in `mods/base/sounds/recordings.json` | Picked with 9 mixes from `tools/make_foley_mixes.py`. All 27 of each set, playing in turn, are on branch `nam-102/both-foley` |
 | A park disc game | branch `save/1227/paul-disc-game` | Unfinished |
 | walaby's own ideas | `docs/org/ideas.md` | Ideas |
 | What walaby decided, and when | the decision log in `DEVLOG.md` | The record |
