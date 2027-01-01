@@ -19,12 +19,12 @@
   },
   "far": {
     "triangles": 1301,
-    "corners": 938
+    "corners": 935
   },
   "parts": {
     "triangles": 4204,
-    "bytes": 826756
+    "bytes": 820632
   },
-  "skin_bytes": 630551,
+  "skin_bytes": 630509,
   "notes": "One sport worker, modelled and painted by art/town_sport.py: a smooth skin on the game's nineteen bones, one image."
 }

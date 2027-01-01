@@ -333,6 +333,8 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
     K.ROWS = [hem] + [hem + (1.280 - hem) * k for k in (.112, .238, .378, .519, .660, .788, .898, 1.0)] + [1.330, 1.385, 1.430]
     K.HOLE = 9
     K.NECK, K.DIP = (((.188, .080, -.106, 0), (.128, .068, -.101, 0), (.075, .052, -.093, .007)), .022) if male else (((.154, .068, -.098, 0), (.110, .060, -.094, 0), (.068, .046, -.086, .006)), .026)
+    slight = 1 - 1.8 * max(0, .99 - deep * (1 if male else 1.06) - top.get("loose", 0))      # on a shallow chest these rings start nearer the neck, or they stand out as a ledge
+    K.NECK = tuple((rx, zf * slight, zb, sink) for rx, zf, zb, sink in K.NECK)
     if (top.get("kind") == "shirt" and top.get("tie")) or top.get("kind") in ("track", "college", "utility", "fishing"):
         K.DIP = 0
     K.LAID, K.HANG, K.ARMPIT = top.get("laid", .007), .13, .003
@@ -495,7 +497,7 @@ def paint_top(c, P, N, isle, iu, iv, top, bare):
         gap = np.where(front & (y > f), np.maximum(gap, np.clip((y - f) * widen, 0, wide) - ax), gap)
     gap = np.where(y > 1.18, gap, -1.0)
     if kind == "shirt" and top.get("tie"):
-        gap = np.minimum(gap, y - 1.487)
+        gap = np.minimum(gap, y - 1.530)
     inside = np.clip(gap / .0015 + .5, 0, 1)
     under = top.get("under")                                             # what is worn beneath, seen in the opening
     if under:
@@ -530,7 +532,7 @@ def paint_top(c, P, N, isle, iu, iv, top, bare):
         c.times(1 + .07 * collar)
         c.lay(collar * band(edge, .019, .022, .001), dark, .8)
         point = front * off * band(ax, .018, .073, .001) * band(y, 1.355 + 1.5 * (ax - .018), 1.45, .001)
-        c.lay(point, dark, .28)
+        c.lay(point, dark, .28 if not top.get("tie") else 0)          # (a collar shut by a tie lies flat)
         c.lay(front * off * band(ax, .014, .016, .001), dark, .65)
         if kind == "shirt":
             for height in (1.32, 1.24, 1.16, 1.08, 1.0, .92):
@@ -538,11 +540,15 @@ def paint_top(c, P, N, isle, iu, iv, top, bare):
             pocket(c, front, x - .091, y, 1.205, 1.305, .040, dark, thread)
             if top.get("tie"):
                 tie, stripe = top["tie"]
-                width = np.interp(y, [1.025, 1.068, 1.355, 1.434, 1.487], [0, .041, .015, .012, .023])
-                on = front * band(y, 1.025, 1.487, .001) * band(ax - width, -1, 0, .001)
+                width = np.interp(y, [1.025, 1.068, 1.400, 1.476, 1.512], [0, .041, .015, .012, .019])
+                on = front * band(y, 1.025, 1.530, .001) * band(ax - width, -1, 0, .001)
                 c.lay(on, tie)
-                c.lay(on * (y < 1.434) * band(np.mod(y - .55 * x, .046), 0, .004, .001), stripe)
-                c.lay(on * band(y, 1.431, 1.435, .001), shade(tie, .54))
+                c.lay(on * (y < 1.476) * band(np.mod(y - .55 * x, .046), 0, .004, .001), stripe)
+                c.lay(on * band(y, 1.473, 1.477, .001), shade(tie, .54))
+                flat = np.stack([ax, y, 0 * y], 1)                        # the collar's two points, either side of the knot
+                leaf = [V(.020, 1.520, 0), V(.047, 1.450, 0), V(.078, 1.500, 0)]
+                c.lay(front * lines(flat, leaf, .0016, .0008), dark, .85)
+                c.lay(front * lines(flat - V(.002, -.004, 0), leaf, .0040, .0030), dark, .20)
         else:
             c.lay(front * off * band(ax, 0, .006, .001), dark)
             c.lay(front * off * band(ax, 0, .002, .001), thread, .6)

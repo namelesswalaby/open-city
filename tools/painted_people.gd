@@ -142,9 +142,35 @@ func check(conf: Dictionary) -> void:
 		if is_instance_valid(rig):
 			for b in 19:
 				big = maxf(big, absf(rig.get_bone_pose(b).basis.determinant()))
-		say(f.parts.is_empty() and big < 0.001, "P6 %s: blown apart, %d parts left on, the largest bone still drawn at %.3f" % [who, f.parts.size(), big])
+		var skin := drawn(rig) if is_instance_valid(rig) else 0.0
+		say(f.parts.is_empty() and big < 0.001 and skin < 0.0001, "P6 %s: blown apart, %d parts left on, the largest bone still drawn at %.3f, %.0f square cm of skin still drawn" % [who, f.parts.size(), big, skin * 10000.0])
 		f.free()
 	damaged(conf)
+
+
+## How much skin is drawn, in square metres: every triangle of the surface where its bones put it. (Bones drawn as nothing are not
+## enough: a triangle between two of them is stretched from joint to joint.)
+func drawn(rig: Node3D) -> float:
+	if not rig.surface.visible or rig.surface.mesh == null or rig.surface.mesh.get_surface_count() == 0:
+		return 0.0
+	var a: Array = rig.surface.mesh.surface_get_arrays(0)
+	var bones = a[Mesh.ARRAY_BONES]
+	var weights = a[Mesh.ARRAY_WEIGHTS]
+	var each: int = bones.size() / a[Mesh.ARRAY_VERTEX].size()
+	var to := []
+	for i in rig.surface.skin.get_bind_count():
+		to.append(rig.get_bone_global_pose(i) * rig.surface.skin.get_bind_pose(i))
+	var at := PackedVector3Array()
+	for v in a[Mesh.ARRAY_VERTEX].size():
+		var p := Vector3.ZERO
+		for k in each:
+			p += (to[bones[v * each + k]] * a[Mesh.ARRAY_VERTEX][v]) * weights[v * each + k]
+		at.append(p)
+	var sum := 0.0
+	var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for t in range(0, index.size(), 3):
+		sum += (at[index[t + 1]] - at[index[t]]).cross(at[index[t + 2]] - at[index[t]]).length() * 0.5
+	return sum
 
 
 ## P5: a skin that is missing or damaged is read once, and that design keeps its old body.
@@ -308,3 +334,13 @@ func shots() -> void:
 			var h: Vector3 = people[i].human.global_transform * people[i].human.get_bone_pose(4).origin + Vector3.UP * 0.07
 			cam.look_at_from_position(h + Vector3(0.05, 0.03, 1.15), h)
 			await shot("face_" + str(cast[row[i][0]].name))
+	# the moment after a grenade at the feet of the first of them, then a second later: pieces, and nobody standing
+	cam.fov = 45.0
+	var spot: Vector3 = people[0].global_position
+	for p in people:
+		p.visible = p == people[0]
+	people[0].pulp(spot + Vector3(0, 0.2, 0.6), 5.0, false)
+	cam.look_at_from_position(spot + Vector3(0.6, 1.5, 3.6), spot + Vector3.UP * 0.8)
+	await shot("grenade", 3)
+	await frames(45)
+	await shot("grenade_after", 1)
