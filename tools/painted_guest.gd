@@ -6,13 +6,13 @@ extends Node
 ## With a window the guest takes pictures into .test/painted_guest/. Lines, each from both copies:
 ##   G1  every painted person is there, drawn by the painted skin of its own design
 ##   G2  their heads are as high as they should be
-##   G3  who was given a gun holds it: it lies in the right hand
+##   G3  who was given a gun holds it: its grip lies in the palm of the closed right hand
 ## --no-painted on the guest must FAIL (G1). --painted-guest-break=gun on the guest moves the guns 20 cm off: must FAIL (G3).
 
 const Figure := preload("res://core/figure.gd")
 const PaintedRig := preload("res://core/painted_rig.gd")
 const OUT := "res://.test/painted_guest"
-const IN_HAND := 0.14          # metres from the wrist to the gun's own zero, in the palm
+const IN_HAND := 0.03          # metres from the middle of what the closed fingers hold to the middle of the gun's grip
 
 var main: Node
 var fails := 0
@@ -120,8 +120,10 @@ func look() -> void:
 			if is_instance_valid(thing):
 				if "--painted-guest-break=gun" in OS.get_cmdline_user_args():
 					thing.position += Vector3(0, 0, 0.2)
-				at = (rig.global_transform * rig.get_bone_global_pose(rig.find_bone("hand_r")).origin).distance_to(thing.global_position)
-			say(at < IN_HAND, "G3 %s holds %s %.2f m from the wrist" % [who.name, p.drawn, at])
+				var grip: Array = thing.get_meta("hands", {}).get("grip", [9, 9, 9])
+				if rig.gripped[1] != "":
+					at = (rig.global_transform * rig.get_bone_global_pose(rig.find_bone("hand_r")) * rig.hold_at(1)).distance_to(thing.global_transform * Vector3(grip[0], grip[1], grip[2]))
+			say(at < IN_HAND, "G3 %s holds %s, its grip %.3f m from the middle of the closed hand" % [who.name, p.drawn, at])
 	for pick in left:
 		say(false, "G1 %s is not there" % want[pick].name)
 	say(held > 0, "G3 %d of them hold a gun" % held)
