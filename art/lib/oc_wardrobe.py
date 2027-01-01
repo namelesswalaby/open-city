@@ -115,8 +115,9 @@ KNOWN = {
 }
 
 
-def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=None, hair=None, top=None, low=None, shoes=None, hands=None):
-    """Sets the kit up as this person. Each of the last arguments is a dict; what is left out is the plain one."""
+def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=None, hair=None, top=None, low=None, shoes=None, hands=None,
+          hard_hat=None, frames=None):
+    """Dress one person. Hard_hat and frames take colours for a separate shell and real rims."""
     body, face, hair, top, low, shoes = dict(body or {}), dict(face or {}), dict(hair or {}), dict(top or {}), dict(low or {}), dict(shoes or {})
     for part, told in dict(body=body, face=face, hair=hair, top=top, low=low, shoes=shoes).items():
         unknown = sorted(set(told) - set(KNOWN[part].split()))
@@ -215,6 +216,11 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
 
     # ---- hair and hats
     style, hat = hair.get("style", "man" if male else "bob"), hair.get("hat")
+    if hard_hat and hat:
+        raise ValueError("Choose either a hard hat or a hair hat")
+    if hard_hat and style != "bob":
+        # Keep the crown inside the shell even on a full cut.
+        hair["full"] = min(1.0, hair.get("full", 1.0))
     colour, light = hair.get("colour", "#33201a"), hair.get("light", None)
     light = light or shade(colour, 1.7, 1.6, 1.5)
     K.HAIR_C, K.HAIR_LIGHT = colour, light
@@ -390,12 +396,116 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
     K.paint_nape = (lambda c, x, hy, fwd: nape(c, x, hy, fwd, male and not hat))
     if face.get("white_beard"):
         K.paint_face = lambda c, P, N, iu, iv: white_beard(HERS["paint_face"](c, P, N, iu, iv), P, face["white_beard"])
-    if face.get("glasses"):
+    if face.get("glasses") and not frames:
         PAINT_FACE = HERS["paint_face"]
         K.paint_face = lambda c, P, N, iu, iv: spectacles(PAINT_FACE(c, P, N, iu, iv), P, face["glasses"])
+    if hard_hat or frames:
+        headwear(K, hard_hat, frames)
     K.jacket_creases = man.shirt_creases if bare is None else (lambda: man.shirt_creases()[:-9])      # (the last nine are a long sleeve's)
     K.jeans_creases = man.trouser_creases if low.get("kind", "jeans") != "jeans" or male else HERS["jeans_creases"]
     return K
+
+
+def headwear(K, hard_hat, frames):
+    """Use the free space beside the ears and cut patch on the same painted sheet."""
+    grow, paint = K.hair, K.paint_other
+
+    def wear(b):
+        grow(b)
+        if hard_hat:
+            helmet(b, K.J)
+        if frames:
+            glasses(b, K.J, K.HEAD.v[:, 0].max())
+
+    def paint_wear(isle, P, N, iu, iv):
+        if isle == "helmet":
+            c = ob.Coat(len(P), hard_hat)
+            c.times(1 + .035 * ob.noise(P, .009, 32))
+            c.lay(band(iv, .55, .60, .006), shade(hard_hat, .79))
+            c.lay(band(iv, .68, .86, .006), shade(hard_hat, .53))
+            c.lay(iv > .86, "#353335")
+            return c
+        if isle == "frames":
+            c = ob.Coat(len(P), frames)
+            c.lay(N[:, 1].clip(0, 1), "#becbd1", .22)
+            return c
+        return paint(isle, P, N, iu, iv)
+
+    K.hair, K.paint_other = wear, paint_wear
+
+
+def helmet(b, joint):
+    """A moulded shell, rolled lip and dark suspension band, from the crown down."""
+    b.island("helmet", 398, 402, 110, 44)
+    start = len(b.tris)
+    count = 16
+    a = np.arange(count) * (2 * math.pi / count)
+    side, front = np.sin(a), np.cos(a)
+    peak = np.maximum(front, 0) ** 3
+    # Height, half width, half depth, extra peak length, row on the sheet.
+    profile = [
+        (.273, .050, .061, 0, .12),
+        (.247, .081, .098, 0, .27),
+        (.209, .098, .119, 0, .42),
+        (.175, .104, .126, 0, .55),
+        (.170, .105, .127, 0, .60),
+        (.162, .117, .137, .035, .68),
+        (.158, .117, .137, .035, .73),
+        (.165, .092, .113, 0, .86),
+        (.151, .092, .113, 0, .98),
+    ]
+    grid = []
+    for y, width, depth, length, v in profile:
+        points = np.stack([width * side, y - length * .3 * peak, depth * front + length * peak - .014], 1)
+        grid.append(b.add(joint + points, [{"head": 1.0}] * count, "helmet"))
+    u = np.arange(count + 1) / count
+    b.sheet(grid, [u] * len(grid), [[row[-1]] * len(u) for row in profile], "helmet", closed=True)
+    crown = b.add([joint + V(0, .283, -.014)], [{"head": 1.0}], "helmet")[0]
+    for i in range(count):
+        b.tri([crown, grid[0][i], grid[0][(i + 1) % count]],
+              [((u[i] + u[i + 1]) / 2, .02), (u[i], .12), (u[i + 1], .12)], "helmet")
+    b.orient(start)
+
+
+def glasses(b, joint, width):
+    """Rounded rectangular rims with a bevel, an arched bridge and hooked temples."""
+    b.island("frames", 350, 456, 40, 50)
+    first, start = len(b.p), len(b.tris)
+    a = np.arange(16) * (math.pi / 8)
+    x, y = np.cos(a), np.sin(a)
+    x, y = np.sign(x) * np.abs(x) ** .6, np.sign(y) * np.abs(y) ** .6
+    rim = []
+    for inset, depth in ((0, -.002), (0, .002), (.0035, .002), (.0035, -.002)):
+        px = .035 + (.026 - inset) * x
+        py = .1165 + (.018 - inset) * y
+        pz = .101 - 4.6 * px ** 2 + depth
+        rim.append(b.add(joint + np.stack([px, py, pz], 1), [{"head": 1.0}] * len(a), "frames"))
+    u = np.arange(len(a) + 1) / len(a)
+    b.sheet(rim + [rim[0]], [u] * 5, [[v] * len(u) for v in np.linspace(.02, .59, 5)], "frames", closed=True)
+    # The temples turn out past the cheekbones, then curl down behind each ear.
+    arm = [(.059, .121, .084), (width + .004, .122, .056), (width + .011, .122, .018),
+           (width + .013, .119, -.020), (width + .013, .093, -.044)]
+    frame_bar(b, joint, arm, V(.002, 0, 0), .62, .84)
+    b.orient(start)
+    b.mirror(first, start)
+    bridge = [(-.012, .119, .099), (0, .122, .102), (.012, .119, .099)]
+    frame_bar(b, joint, bridge, V(0, 0, .0016), .86, .98)
+
+
+def frame_bar(b, joint, path, half, low, high):
+    """Four sides around a bent wire, with its ends closed."""
+    start = len(b.tris)
+    grid = []
+    for p in path:
+        points = [joint + p + half * s + V(0, .0017 * t, 0) for s, t in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+        grid.append(b.add(points, [{"head": 1.0}] * 4, "frames"))
+    u = np.linspace(.02, .98, len(path))
+    sides = np.array(grid).T
+    b.sheet([*sides, sides[0]], [u] * 5, [[v] * len(path) for v in np.linspace(low, high, 5)], "frames")
+    for end, x in ((grid[0], .02), (grid[-1], .98)):
+        for i in (1, 2):
+            b.tri([end[0], end[i], end[i + 1]], [(x, low), (x, high), (x, low)], "frames")
+    b.orient(start)
 
 
 def long_hair(b, start, first_tri, angles, ends):
@@ -533,7 +643,8 @@ def paint_top(c, P, N, isle, iu, iv, top, bare):
         c.times(1 + .07 * collar)
         c.lay(collar * band(edge, .019, .022, .001), dark, .8)
         point = front * off * band(ax, .018, .073, .001) * band(y, 1.355 + 1.5 * (ax - .018), 1.45, .001)
-        c.lay(point, dark, .28 if not top.get("tie") else 0)          # (a collar shut by a tie lies flat)
+        if not top.get("tie") and not (kind == "shirt" and foot):
+            c.lay(point, dark, .28)
         c.lay(front * off * band(ax, .014, .016, .001), dark, .65)
         if kind == "shirt":
             for height in (1.32, 1.24, 1.16, 1.08, 1.0, .92):
