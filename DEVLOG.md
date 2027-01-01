@@ -92672,6 +92672,31 @@ Both corners still get checked for changes to the ground.
 
 **Backlog.** The people on the west bridge (NAM-9), then the bus shelter at Oxgate Motors (NAM-46).
 
+## Windows 829 (2026-12-31 22:36): the load check builds every square of the real map
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What it is for.** The load check on GitHub built the old test town, and the real map only along two lines. A town that loads without a word and is empty passed it. Now every square of the map the player plays is built before anything lands.
+
+**What changed.**
+- `tools/real_map.py` and `tools/real_map.gd` (new): every square `base:region` lists or a road crosses is built by the loader's own steps, with every piece of its block. Every script in `core/`, `mods/` and `tools/`, every data file, and one of each kind of thing the squares hold is loaded. What each block holds is held against `tools/real_map.json`: a block gone, or with less than half its pieces left, is a fault. Something taken away on purpose is landed with `--write`.
+- `--faults` makes ten faults in the files of a copy of the project, and passes only when each is named and the good square beside them is not.
+- `.github/workflows/load-check.yml`: the real map is checked on a second machine beside the first. A merge waits for `load-check`, which now needs both. The older steps are as they were. Stricter; nothing is looser.
+- `tools/sweep.json` and `docs/testing_catalog.md` name the two checks.
+
+**Verified.**
+- Every square of the real map: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 275 s) (run ad4047c604)
+- Ten faults made in a copy, each one named: REALMAP_FAULTS: PASS (10 of 10 made faults found) (run fe628e77f3)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c1ebf34fec)
+
+**Found by it, not mended.** The Mega Mart's block lists 78 painted parking bays and the ground draws 40 (`core/square.gd`, MAX_PAINT), so 38 are never seen. The check says so and does not fail on it, because it judges no look.
+
+**Not verified.** How anything looks or sounds, whether you can walk or drive it, a guest's side, and faults that only come with play. A block that loses less than half of its pieces is not noticed.
+
+**Backlog.** The Mega Mart's missing bays.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
