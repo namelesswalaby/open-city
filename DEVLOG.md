@@ -92767,6 +92767,35 @@ No version: nothing in the game changes.
 
 **Backlog.** walaby confirms the Stanehollow specification before anybody builds from it.
 
+## Windows 832 (2026-12-31 23:01): the next blast throws somebody already on the ground
+
+*Written by Claude, in a cloud session. The change was made on the Mac; it is checked and landed here.*
+
+**Version.** 0.1.1088.
+
+**What a player now has.** Somebody tough enough to survive a second explosion while they are crawling is now thrown by it. Before, they stayed put. It shows on soldiers and federal agents. An ordinary pedestrian that badly hurt dies of a burst that near, and the dead were thrown already.
+
+**What changed.**
+- `core/npc.gd`: every blast that catches a person holds their crawl off for a moment, not only the one that floors them. The crawl had set its own slow speed over the throw.
+- `tools/carfire.gd`: `--carfire=twice` bursts a car beside somebody on their feet and beside somebody down for 2 seconds, three times each. The whole check now measures the throw from where the person lay just before the burst, and only away from the car, so a crawl no longer counts as a throw: stricter.
+- `tools/sweep.json` and `docs/testing_catalog.md` name it.
+
+**Verified.**
+- Somebody on their feet and somebody already down are both thrown, `--carfire=twice`: CARFIRE (twice only): PASS (run cdba317931)
+- The same on the game before this change: carfire_twice: FAIL (run b9b93d7bb3, core/npc.gd as on main before this entry)
+- Only the blast that floors them counts, as before: carfire_twice: FAIL (run 0c9ed1b0e2, made fault --carfire-break=once)
+- The harm of the blast without its push: carfire_twice: FAIL (run 87bf6908b4, made fault --carfire-break=nothrow)
+- The whole car fire check: CARFIRE: PASS (run 2ef10dd24a)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e2b20c7ed4)
+
+**Found, not mended.** The whole car fire check failed once in three runs here (run a23c532f82): the burst took 3 parts off the car, and the check wants 4. Which parts come off is drawn by chance. By the numbers in `core/vehicle.gd`, fewer than 4 come off in about 3 bursts of 100, so the check can fail with nothing wrong. This change does not touch that code. Two runs of main passed.
+
+**Not verified.** What a guest sees: the host decides the throw and a guest is shown the place. Windows. Bodies and players: only walking people crawl this way.
+
+**Falls short.** The check gives its person 1,000 health, puts them down by hand and does not ask whether they were crawling. A blast that does no harm at all, as with damage switched off, still leaves a crawler where they lie.
+
+**Backlog.** Two real blasts on a soldier with a soldier's health. The throw measured from where the car stood at the burst, not from where it lands. The car fire check's count of parts, which should not hang on chance.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
