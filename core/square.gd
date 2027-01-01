@@ -1959,7 +1959,8 @@ void fragment() {
 		vec3 seen = OUTPUT_IS_SRGB ? col : pow(col, vec3(1.0 / 2.2));             // as the map's files write a color: what a thing is must not hang on the renderer
 		float bright = max(max(seen.r, seen.g), seen.b);
 		float grey = bright - min(min(seen.r, seen.g), seen.b);
-		if (street || (m < lot_half && beach < 0.5 && bright < 0.4 && grey < 0.04)) {            // a street, or a lot laid in asphalt
+		vec3 unworn = col;
+		if (street || (m < lot_half && bright < 0.4 && grey < 0.04)) {            // a street, or a lot laid in asphalt
 			col *= (1.0 + (wear.r - 0.5) * 2.4) * (1.0 + slow * 1.5) * (1.0 + (wear.b - 0.5) * 2.0);
 			if (street) {
 				// A hole dug and filled again, darker with a tarred edge, in about half the 12 m pieces of street.
@@ -1979,13 +1980,16 @@ void fragment() {
 			if (street && bright > 0.58) {
 				col = mix(asphalt, col, smoothstep(0.36, 0.47, wear.r + slow * 0.6));  // the paint is worn through in places
 			}
-		} else if (ring > 0.5 && beach < 0.5 && m >= lot_half && m < half_size - road_half) {
+		} else if (ring > 0.5 && m >= lot_half && m < half_size - road_half) {
 			float one = mix(fract(sin(dot(mod(floor(q / 2.0), 512.0), vec2(12.9898, 78.233))) * 43758.5453), 0.5, blur);   // every slab was poured on its own day
 			col *= (0.80 + 0.14 * one) * vec3(1.0, 0.985, 0.95);
 			col *= (1.0 + (wear.g - 0.5) * 2.6) * (1.0 + slow * 2.0) * (1.0 + (wear.b - 0.5) * (one > 0.6 ? 1.3 : 0.0));
 			col *= mix(0.72, 1.0, smoothstep(0.0, 0.9, m - lot_half));                  // dirt along the foot of the walls
-		} else if (m < lot_half && beach < 0.5 && bright < 0.65 && grey < 0.055) {                      // a lot laid in concrete: the same, with no slabs
+		} else if (m < lot_half && bright < 0.65 && grey < 0.055) {                      // a lot laid in concrete: the same, with no slabs
 			col *= (1.0 + (wear.g - 0.5) * 2.2) * (1.0 + slow * 1.6) * (1.0 + (wear.b - 0.5) * 1.2);
+		}
+		if (!street) {
+			col = mix(col, unworn, beach);                                              // sand lies over it, as much of it as there is
 		}
 	}
 	col *= mix(1.0, 0.5, clamp((water_y - world_y) / 4.0, 0.0, 1.0));
