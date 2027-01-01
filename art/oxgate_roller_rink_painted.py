@@ -441,6 +441,9 @@ def model(t, p, st, far):
     t.face("east", -5.35, -2.05, 1.51, 2.75, -8.60, p["booth_glass"], whole=True)
     for z in (-5.48, -1.92):
         t.box((-8.60, 2.12, z), (0.10, 1.24, 0.10), p["chrome"], sides="SNEW")
+    # The booth ends above the sill are solid up to the roof.
+    for way, z in (("north", -5.54), ("south", -1.86)):
+        t.face(way, -10.46, -8.54, 1.51, 2.73, z, p["booth"], whole=True, ground=False)
     t.box((-9.50, 2.80, -3.70), (1.92, 0.14, 3.68), p["terra"], sides="SNEUD")
     # the foyer
     t.wall("north", zf, x0, x1, FLOOR, 5.92, p["yfront"], DOOR, Y0=FLOOR)

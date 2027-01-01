@@ -229,7 +229,12 @@ def shed(t, p, far, cx, cz, sw, n):
         a, b = (x, 0, z0), (x, 0, z1)
         c, d = (x, hf, z1), (x, hb, z0)
         pts = [a, b, c, d] if way == "west" else [b, a, d, c]
-        sh.shape(t, p["wall"], pts, [(0 if i in (0, 3) else 9.6, q[1]) for i, q in enumerate(pts)])
+        uv = [(0 if i in (0, 3) else 9.6, q[1]) for i, q in enumerate(pts)]
+        sh.shape(t, p["wall"], pts, uv)
+        if not far:
+            # The open front lets you see the other side of each sloping end.
+            inner = x + OT if way == "west" else x - OT
+            sh.shape(t, p["wall"], [(inner, y, z) for _, y, z in reversed(pts)], uv[::-1])
     a, b = x0 - 0.4, x1 + 0.4
     wide = b - a
     for k in range(1 if far else int(math.ceil(wide / 11.0))):
