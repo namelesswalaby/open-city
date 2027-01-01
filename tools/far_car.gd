@@ -13,6 +13,9 @@ extends Node
 ##      aboard bring the whole car back. --farcar-break=parked (core/far_car.gd): FC6 must FAIL.
 ## FC7: every kind of car, van and truck there has a far mesh, and cars of one kind and paint share one.
 ##      --farcar-break=own (each car makes its own): FC7 must FAIL.
+## FC8 (Windows 873): no outside part of a car is cut at a distance (its figure's "near") where it is still CUT_PX across on a
+##      1080-line screen: a sedan's bumpers, cut at 110 m, came on 13 pixels wide on a car already there.
+##      --farcar-break=bumpers (this tool): the bumpers' cut read as 110 m again, as the files had it. FC8 must FAIL.
 ## Pictures: -- --host --farcar --farcar-look (in a window): every kind that has a far mesh stood in two rows and seen
 ##      from 63 m or more through a long lens, .test/farcar/far.png (as drawn) and whole.png (the parts, as from near).
 ## Guest: host  -- --host --farcar=host  and  -- --join=127.0.0.1 --farcar. The guest runs FC1 to FC4 on its
@@ -27,6 +30,7 @@ const FarCar := preload("res://core/far_car.gd")
 
 const HURT_AFTER := 25.0         # guest: seconds after it joins that the host hurts every standing car
 const SETTLE := 10.0             # FC1: seconds every standing sedan is given to take its far mesh
+const CUT_PX := 5.0              # FC8: a part smaller than this may go (at the play camera's 70 degrees)
 static var NO_HURT := "--farcar-break=nohurt" in OS.get_cmdline_user_args()
 
 var main: Node
@@ -78,6 +82,7 @@ func run(m: Node) -> void:
 	print("FARCAR FC1: %d of %d standing cars far; their parts are %d surfaces, %.1f a car, drawn past %.0f m as one" % [on, cars.size(), surfaces, float(surfaces) / maxf(on, 1), FarCar.FROM])
 	if on < cars.size() or bad != "":
 		failed.append("FC1 %d of %d far %s" % [on, cars.size(), bad])
+	_cuts(cars)
 	var car = null
 	for v in cars:
 		if v.far_car.on:
@@ -154,6 +159,30 @@ func run(m: Node) -> void:
 	await _wait(2.0)
 	_expect("FC5 still hurt later", car, false)
 	_end("")
+
+
+## FC8: each part's own cut (what its file says, kept by core/far_car.gd) against its size there. Parts cut nearer than
+## FROM are a cab's inside.
+func _cuts(cars: Array) -> void:
+	var kinds: Dictionary = {}
+	var biggest := 0.0
+	var which := "none"
+	for v in cars:
+		for e in v.far_car.parts:
+			var g: GeometryInstance3D = e[0]
+			var cut := float(e[1])
+			if "--farcar-break=bumpers" in OS.get_cmdline_user_args() and str(g.name).begins_with("bumper"):
+				cut = 110.0
+			if cut < FarCar.FROM:       # (0: never cut)
+				continue
+			var px := (g.global_transform * g.get_aabb()).size.length() / cut * 1080.0 / (2.0 * tan(deg_to_rad(35.0)))
+			if px > biggest:
+				biggest = px
+				which = "%s %s at %.0f m" % [v.def_id, g.name, cut]
+		kinds[v.def_id] = true
+	print("FARCAR FC8: %d kinds (%s); the biggest part when it is cut: %.1f pixels (%s)" % [kinds.size(), ", ".join(kinds.keys()), biggest, which])
+	if kinds.is_empty() or biggest >= CUT_PX:
+		failed.append("FC8 %s is cut while %.1f pixels across (under %.0f)" % [which, biggest, CUT_PX])
 
 
 func _look() -> void:

@@ -93417,6 +93417,38 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** None new.
 
+## Windows 873 (2027-01-01 05:05): sedans and pickups keep their bumpers from far off, and the helicopter check tells a car from a bumper
+
+*Written by Claude, in a cloud session, for the cars that seemed to pop in at about 108 m (NAM-126).*
+
+**Version.** 0.1.1106.
+
+**What was wrong.** The helicopter check said cars appear at about 108 m. They do not. A sedan's and a pickup's own files drew their bumpers only nearer than 110 m, and every other car's are drawn at any distance. So a bar about 14 pixels wide came on at each end of a car that was already there. By day a parked car is one plain mesh with its bumpers from far off, so it showed only for a second or two after its square woke. At night a car with its lamps on has no such mesh, and its bumpers came on every time.
+
+**What changed.**
+- `mods/base/figures/sedan.json` and `pickup.json`: the bumpers are drawn to 400 m, as the lamps and the glass are.
+- `tools/far_car.gd`, new FC8: no outside part of a standing car may be cut where it is still 5 pixels across on a 1080-line screen. Its made fault is `--farcar-break=bumpers`.
+- `tools/heli_popin.gd` tells apart a whole car ("car"), a piece of one ("car part"), and a car put on or taken off where something solid hides it ("car behind something", told and not counted). A car going from its parts to its far mesh in one look is a swap, not a pop.
+- It gives the game a 16:9 screen when there is no window. The screen nobody sees is square, and the traffic goes by each player's view, so cars at the sides of the tool's wide look were taken away in plain sight of it.
+- Its rows in `tools/sweep.json` make the far meshes a window makes (`--farcar-make`).
+- The helicopter check got looser by the swaps and the hidden cars, and nearer to what a window draws by the far meshes. Its limit is the same, 100 a minute. `farcar` got stricter by FC8.
+
+**Verified.**
+- A car, its far mesh and its parts: FARCAR: PASS (run 382d49d374)
+- The old cut put back: FARCAR: FAIL (1): FC8 base:van bumper_f at 110 m is cut while 14.3 pixels across (under 5) (run 76100dd819, made fault --farcar-break=bumpers)
+- The far mesh kept whatever happens: FARCAR: FAIL (9): FC2 lights on; FC3 at the wheel; FC4 moving; FC6 the same with its lamps on; FC6 the same with a siren; FC6 the same with a player aboard; FC5 no real hurt: health 147 of 300, spoilt false; FC5 hurt; FC5 still hurt later (run 7fd943fb35, made fault --farcar-break=keep)
+- The helicopter, two routes and two heights: HELIPOPIN: PASS (run 109cdc13d0, on main eb6b9a008)
+- The helicopter, every route and height: HELIPOPIN: PASS (run 0f58fd4c78, on main eb6b9a008)
+- Squares shown at once, as before they faded: HELIPOPIN: FAIL (1) (run 81a40f48e7, made fault --square-fade-old)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9cd3df088f)
+- Counted: FC8 on the car files as main has them, 14.2 pixels (at most 5); on these, 3.9.
+- Counted: the middle route at 40 m, 10 s each, pieces of cars coming on a minute: by day 138 before, 24 after; at 23:00, 144 before, 18 after.
+- Counted: the cost, on Oxgate's Main Street at 23:00 with 65 sedans and pickups within 300 m: 1,739 draws before, 1,739 after. Past 60 m all of them were one mesh there.
+
+**Not verified.** No picture was taken, and nothing ran on the Windows PC. Where many cars drive lit past 110 m it is two draws more for each, by reading, not measured. No guest flew. FC8 sees the kinds that stand where the check looks: sedan, pickup, van and police car.
+
+**Left.** In the whole check four changes of a whole car were seen in plain sight: two at 54 to 58 m, probably the swap to the far mesh falling in two looks, and two cars coming on over 330 m off, 12 to 14 pixels across. Not looked into. Shop signs come on at about 114 m, and the far view's boxes change at about 650 to 750 m.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
