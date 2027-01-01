@@ -66,6 +66,10 @@ func _run() -> void:
 			only = Array(arg.get_slice("=", 1).split(","))
 		elif arg.begins_with("--scrape-tries="):
 			tries = int(arg.get_slice("=", 1))
+	for name: String in only:
+		if not PLACES.any(func(p: Array): return p[0] == name):
+			print("RAIL_SCRAPE: --scrape-only names %s, which is no place of this check" % name)
+			failed.append("no place " + name)
 	city.ways.keep_sweeps = true
 	if city.bake:
 		print("RAIL_SCRAPE needs --bake=off")
@@ -149,8 +153,8 @@ func _place(place: Array) -> void:
 						faults += 1
 						said.append("side %d %s %.0f m/s try %d: %s" % [int(side), "on" if dir > 0.0 else "back", speed, n, r[0]])
 					print("RAIL_SCRAPE %s side %d %s %.0f m/s try %d: %s (%s)" % [place[0], int(side), "on" if dir > 0.0 else "back", speed, n, "slid on" if r[0] == "" else "CAUGHT " + r[0], r[1]])
-	var ok := faults == 0 and ran > 0
-	print("RAIL_SCRAPE %s: %s. %d of %d cars caught%s" % [place[0], "ok" if ok else "FAILED", faults, ran, "" if said.is_empty() else ": " + "; ".join(said)])
+	var ok := faults == 0 and ran > 0 and short == 0
+	print("RAIL_SCRAPE %s: %s. %d of %d cars caught%s" % [place[0], "ok" if ok else ("FAILED, %d of its sides not there" % short if short > 0 else "FAILED"), faults, ran, "" if said.is_empty() else ": " + "; ".join(said)])
 	if not ok:
 		failed.append(place[0])
 
@@ -214,7 +218,7 @@ func _car(rail: Array, mid: float, side: float, dir: float, speed: float, start:
 				var it: Object = st.get_contact_collider_object(c)
 				print("RAIL_SCRAPE      touches %s shape %d at %s, out of it %s, push %s" % [it.name if it != null else &"?", st.get_contact_collider_shape(c), st.get_contact_collider_position(c).snappedf(0.01), st.get_contact_local_normal(c).snappedf(0.01), st.get_contact_impulse(c).snappedf(1.0)])
 		past.append(node.linear_velocity.length())
-		if past.size() > 6:
+		if past.size() > 7:               # (six steps of a sixtieth: a tenth of a second)
 			past.pop_front()
 		if touched >= 0.0 and clock - touched > SETTLE:
 			worst = maxf(worst, past[0] - past[-1])
