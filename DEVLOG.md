@@ -92693,11 +92693,39 @@ Both corners still get checked for changes to the ground.
 - On the Windows PC, the walk with a guest, this change in: BRIDGEWALK: PASS and BRIDGEWALK guest: PASS, 0 of 293 people fell for the host and 0 of 87 for the guest (run 2154d5dd31, kept on that machine)
 - Windows pictures (D3D12) by day and at 23:00, before and after, near the east end: people on both footways, on the deck, none in a post, the parapet, the road or the water. Branch `nam-9/west-bridge-pictures`, `staging/saved/nam-9/west_bridge/`
 
-**Not verified.** On Windows: the walk on the game before this change. The pictures before it show nobody falling either: a fall is rare and quick, so the walk is the proof: at the old rate (2 of 228) the 564 people counted by the two hosts would show no fall less than one time in a hundred.
+**Not verified.** On Windows: the walk on the game before this change. The pictures before it show nobody falling either: a fall is rare and quick, so the walk is the evidence. If people fell independently at the old rate (2 of 228, itself from two falls), the 564 people counted by the two hosts would show none about one time in a hundred and fifty.
 
 **Falls short.** A walker on a deck that unloads, with a short View distance and a fast player, can still drop. The footway is narrow, so some people walk with a foot on the grass beside it. At the far end of their line a walker overlaps a right-hand lamp post by about 1 cm (the posts stand 0.5 m in, the line allows for 0.4 m). Nobody is put on this bridge while the player is in the middle of it, as before.
 
 **Backlog.** The bus shelter at Oxgate Motors (NAM-46). Found in review, by reading only: the narrower line stops where the deck does, but the parapet runs on past it, as before; `_deck_there` can take the bank under a deck for the deck; a companion can be put past the edge when their leader stands right on a place of the route; the fall count misses somebody thrown more than 12 m from the middle.
+
+## Windows 827 (2026-12-31 21:14): the bus shelter stands clear of the way out of Oxgate Motors
+
+*Written by Claude, in a cloud session. The shelter was moved on the Mac (NAM-46); the drive that shows it is new.*
+
+**Version.** 0.1.1087.
+
+**What a player now has.** A car can leave Oxgate Motors' lot southward onto the highway. The bus shelter's bench stood across that way, and a car stopped against it.
+
+**What changed.**
+- `tools/make_oxgate_crossroads.py`: the shelter stands 5.4 m further south. The other street things round the lot stand where they stood. `mods/base/blocks/oxgate_strip_3w.tscn` is written again by it.
+- `tools/oxgate_trip.gd`: `--oxgate-trip-exit` drives that way out; `--oxgate-trip-break=bench` is the made fault. `tools/sweep.json` and `docs/testing_catalog.md` name it.
+
+**Verified.**
+- The drive out, `--oxgate-trip-exit`: OXGATE_TRIP: PASS (run e12da1f1dd)
+- The same drive on the game before this change: OXGATE_TRIP: FAIL (1) (run abd070cbfb, oxgate_strip_3w.tscn as on main before this entry)
+- The same drive with a bench put back: OXGATE_TRIP: FAIL (1) (run 111f07718e, made fault --oxgate-trip-break=bench)
+- What a driver sees along the strip: OXGATE_SIGHTLINES: PASS (run 246c452670)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 30aef8c7ab)
+- Counted: the 14 other street things round the lot stand within 1 cm of where they stood. Some bins changed colour.
+
+**Run on another machine.**
+- The Windows PC (Direct3D 12), commit 84cd8b49b, run a88bdd2606: the same drive out was driven to its end, with the hardest knock 0.21 m/s, at the parking place.
+- The Windows PC, commits 0c6ff3673 and 84cd8b49b: pictures before and after from four places, at 13:00 and 23:00 (branch `nam-46/motors-shelter-pictures`). The way out is clear, and the shelter stands on the pavement, clear of the road, the lot and the bin.
+
+**Not verified.** A car leaving the southern bays on a slant. A guest's drive: the shelter is the same scene for host and guest.
+
+**Backlog.** The shelter has no light of its own and is hard to see at 23:00, as before. Nothing marks the way out: the kerb runs straight across it, as before.
 
 ## Windows 829 (2026-12-31 22:36): the load check builds every square of the real map
 
@@ -92723,6 +92751,21 @@ No version: nothing in the game changes.
 **Not verified.** How anything looks or sounds, whether you can walk or drive it, a guest's side, and faults that only come with play. A block that loses less than half of its pieces is not noticed.
 
 **Backlog.** The Mega Mart's missing bays.
+
+## Windows 830 (2026-12-31 22:52): one page that says what already exists
+
+*Written by Claude, in a cloud session. No game file changed, so the version stays as it is.*
+
+**What changed.**
+- `docs/existing_work.md`: one index of the designs, writing, research, models and decisions the project already has, where each is, who made it, and whether it is in the game, approved, a draft or old. It says how to keep itself true.
+- `CONTRIBUTING.md` points to it at the top.
+- Eight pages that were on no GitHub branch are saved word for word: `docs/towns/stanehollow_spec.md`, `staging/gemini/design_stanehollow_vet.md`, and in `staging/gemini_desktop/` the second brand round, 48 more lines, two game studies, the county and credit note, and the shops under The Branches.
+
+**Verified.** Every path the index names is on `main` or on the branch it gives. The eight pages were compared by path with the tips of all 483 GitHub branches.
+
+**Not verified.** That the Stanehollow specification is approved: the page says so, and this log has no line of it. The long agent conversation logs were not read in full.
+
+**Backlog.** walaby confirms the Stanehollow specification before anybody builds from it.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
