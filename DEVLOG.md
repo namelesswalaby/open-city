@@ -92939,6 +92939,35 @@ No version: nothing in the game changes.
 
 **Backlog.** The stadium (Windows 848), Market Road (849) and the cereal works' boiler house (850), each with its own squares in the record.
 
+## Windows 847 (2027-01-01 00:51): a player riding in a car that is stolen is a witness
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1092.
+
+**What a player now has.** Steal a car with another player sitting in it and that player saw it, even with nobody else near: two stars, three for a police car. walaby chose this (2027-01-01: "Yes, they saw it").
+
+**What changed.**
+- `mods/base/scripts/police.gd`: whether anyone saw a car taken now asks the players riding in it. Not one who is dead. One who only stands near it is still no witness.
+- `core/vehicle.gd`: a car keeps a list of the players who have driven it. Only the first player to take it can be reported by a rider, so friends who take turns at the wheel do not report each other, whoever stays in the back.
+- `tools/parkedtheft.gd`: with a guest beside it, the guest rides and the host takes the car, the other way about, a police car, the two swapping seats, and the guest only standing by. Then a third player, a copy the check starts itself, rides in the back of a bus while the other two swap. New made fault, `--parkedtheft-break=rider`. Stricter; no old line is changed.
+- `tools/sweep.json`: that fault, and 330 s for the check, which is longer now.
+
+**Verified.**
+- Host, guest and a third player: PARKEDTHEFT: PASS (run 45ee0c6123, on main 1e7fdda47)
+- The same with riders not asked, as on main: PARKEDTHEFT: FAIL (4) (run bf7b86d831, made fault --parkedtheft-break=rider)
+- The same with a rule that looks only at whether the rider has driven, so the friend in the back reports every swap: PARKEDTHEFT: FAIL (1) (run 23b260df74, police.gd as at bf6bf199, the first try at this)
+- Arrests and the court, host and guest: COURT: PASS (run 9b93f6c11b, on main 1e7fdda47)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run dcc98f4a77)
+
+**Not verified.** Windows. Nothing here shows in a picture but the stars. Three people in one car on three computers. The three-player part looks at the third's seat only at the end.
+
+**Falls short.** Once any player has driven a car, a player sitting in it is no witness to a stranger taking it. Anyone else near it still is. A car forgets who drove it when its part of the city is put away and comes back, so friends in it could get the two stars once more.
+
+**Known.** `parkedtheft` has an older line, a pedestrian watching a parked police car being taken, that fails now and then: 1 of 9 runs on main, and 2 or 3 of about 10 with this change, which does not touch what it tests. Its cause is not known.
+
+**Backlog.** The cause of that line. A passenger who takes the wheel of a boxed-in car (`nam-46` branch of its own) builds on this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
