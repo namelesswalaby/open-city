@@ -11,6 +11,8 @@ extends Node
 
 const WalkNet := preload("res://core/walk_net.gd")
 const SMALL := 3
+const MILL := Vector2(-7450, 7230)
+const ALLOWED := {"base:region": [MILL], "base:city": []}
 
 
 func run(main: Node) -> void:
@@ -34,6 +36,8 @@ func run(main: Node) -> void:
 	var again := Time.get_ticks_msec()
 	WalkNet.new().build(city, loops)      # (built again: what the crossings remembered save, as when the game builds it again)
 	print("WALKNET built in %d ms, again in %d ms" % [first_ms, Time.get_ticks_msec() - again])
+	var wanted: Array = ALLOWED.get(main.map_id, []).duplicate()
+	var bad := false
 	for crossing: Array in net.way_crossings:
 		var roads := {}
 		for n: Vector2i in city.arms(crossing[2]):
@@ -41,6 +45,23 @@ func run(main: Node) -> void:
 			if w != null:
 				roads["%s (%s)" % [w["name"], w["kind"]]] = true
 		print("WALKNET crossing %s to %s at %s: %s" % [net.points[crossing[0]], net.points[crossing[1]], city.corner_flat(crossing[2]), ", ".join(roads.keys())])
+		var at: Vector2 = city.corner_flat(crossing[2])
+		if not wanted.has(at):
+			print("WALKNET FAIL unexpected crossing at ", at)
+			bad = true
+			continue
+		wanted.erase(at)
+		if OS.get_cmdline_user_args().has("--walknet-wide"):
+			# Keep the link across Mill Street as if it had been built over four lanes.
+			for n in city.arms(crossing[2]):
+				var road = city.way_of(crossing[2], n)
+				if road != null and road["name"] == "mill_street":
+					road["lanes"] = 4
+		if not _check_mill(city, net, crossing):
+			bad = true
+	for at in wanted:
+		print("WALKNET FAIL missing crossing at ", at)
+		bad = true
 	var groups: Array = net.groups()
 	var alone: Array = WalkNet.conf().get("alone", [])
 	var small := 0
@@ -78,8 +99,46 @@ func run(main: Node) -> void:
 			cs[city.cell_of(net.points[i])] = true
 		biggest = cs.size()
 	print("WALKNET biggest group %d blocks; %d small groups" % [biggest, small])
-	print("WALKNET: %s" % ("PASS" if small == 0 and not groups.is_empty() else "FAIL"))
+	print("WALKNET: %s" % ("PASS" if not bad and small == 0 and not groups.is_empty() else "FAIL"))
 	get_tree().quit(0)
+
+
+## Check the actual link across Mill Street, including the case where the same
+## two sidewalk ends face each other across a wider or faster road.
+func _check_mill(city: Node, net, crossing: Array) -> bool:
+	var a: Vector3 = net.points[crossing[0]]
+	var b: Vector3 = net.points[crossing[1]]
+	var mid := a.lerp(b, 0.5)
+	if absf(mid.x - MILL.x) > 0.1 or absf(mid.z - 7251.0) > 0.1 or absf(a.x - b.x) < 17.0 or not net.adj[crossing[0]].has(crossing[1]) or not net.adj[crossing[1]].has(crossing[0]):
+		print("WALKNET FAIL wrong link at Mill Street")
+		return false
+	for n in city.arms(crossing[2]):
+		var road = city.way_of(crossing[2], n)
+		if road == null or road["name"] != "mill_street":
+			continue
+		if road["lanes"] != 2 or road["median"] > 0.0 or road["speed"] > float(WalkNet.conf()["sidewalk_crossing_speed"]):
+			print("WALKNET FAIL crossing over ", road["lanes"], " lanes at Mill Street")
+			return false
+		var limit := float(WalkNet.conf()["sidewalk_crossing_speed"])
+		var ok := true
+		for change in [["lanes", 4], ["median", 1.0], ["speed", limit + 1.0]]:
+			var old = road[change[0]]
+			road[change[0]] = change[1]
+			var opened = city.sidewalk_crossing(a, b, limit)
+			road[change[0]] = old
+			if opened != null:
+				print("WALKNET FAIL Mill Street crossing with ", change[0], " ", change[1])
+				ok = false
+		var stretch: int = city.ways.edges[city._road_key(crossing[2], n)]
+		city.ways.cut_seg[stretch] = true
+		var opened = city.sidewalk_crossing(a, b, limit)
+		city.ways.cut_seg.erase(stretch)
+		if opened != null:
+			print("WALKNET FAIL Mill Street crossing over a cut")
+			ok = false
+		return ok
+	print("WALKNET FAIL no Mill Street arm")
+	return false
 
 
 ## Why a small group joins nothing: its point nearest another group's, how far, and what stopped the join.
