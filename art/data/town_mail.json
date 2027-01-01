@@ -19,12 +19,12 @@
   },
   "far": {
     "triangles": 1330,
-    "corners": 962
+    "corners": 961
   },
   "parts": {
     "triangles": 4278,
-    "bytes": 803140
+    "bytes": 803048
   },
-  "skin_bytes": 651034,
+  "skin_bytes": 650763,
   "notes": "One mail worker, modelled and painted by art/town_mail.py: a smooth skin on the game's nineteen bones, one image."
 }

@@ -13,7 +13,7 @@ kit = oc_wardrobe.dress(
     face=dict(wide=.96, jaw=-.065, cheeks=.94, flesh=.91, chin=1.16, nose=.93, mouth=1.31, eyes="brown", open=.0057, blush=.72),
     hair=dict(style="man", colour="#161415", light="#3a3031", curly=.012, full=1.09),
     top=dict(kind="blazer", colour="#37373b", open=(1.125, .39, .072), under="#719fc9", under_shirt=True, under_foot=1.368, hem=.855, loose=.035, button="#191b20"),
-    low=dict(kind="plain", colour="#b29c7e", crease=True, cut=.030),
+    low=dict(kind="plain", colour="#b29c7e", crease=True, cut=.003, hem_room=.025),
     shoes=dict(kind="dress", colour="#30272c", sole="#191820", toe="#493b42", welt="#2b2423"))
 kit.WHO, kit.READS = WHO, READS
 

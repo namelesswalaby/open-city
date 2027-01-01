@@ -15,16 +15,16 @@
   ],
   "near": {
     "triangles": 7428,
-    "corners": 4365
+    "corners": 4346
   },
   "far": {
     "triangles": 1280,
-    "corners": 934
+    "corners": 920
   },
   "parts": {
     "triangles": 4090,
-    "bytes": 963984
+    "bytes": 946500
   },
-  "skin_bytes": 618550,
+  "skin_bytes": 615149,
   "notes": "One mechanic worker, modelled and painted by art/town_mechanic.py: a smooth skin on the game's nineteen bones, one image."
 }
