@@ -93019,6 +93019,7 @@ The version number is given when it lands.
 - `tools/make_oxgate_cereal.py`: the eight squares, from the signed drawing, every building a painted one already made.
 - `tools/oxgate_cereal.gd`: the check knows the new squares. New: it counts lit lamp posts along Mill Street and Oat Street at 23:00 (W8), and needs the gate's arm.
 - Mended after the first Windows pictures: the game's own ring of sidewalk ran through the staff's and the dealer's lots, with bays painted over it and cars parked on it; it is off there, and the sidewalks are the streets' own. The boiler house's arched windows light to the top. The works' name is on its long sign and on the gate's board. Two lamps stand at the works gate, and the walk from it reaches the road.
+- A second reader's points, mended: the lamp check asks for every post its squares were written with, where one on each square was enough, and the maker lets no more than 90 m pass between two; the church must itself stand on its lot. All three are stricter.
 - New in the check: no ring of sidewalk runs through the boiler house's lots (W9).
 - **An old check changed, and is looser.** A drawn lot counted as built with a quarter of it under a roof, and grain silos with 15%. The church's lot now counts at 15% too (it is 21%): the rest of it is churchyard.
 
@@ -93029,6 +93030,9 @@ The version number is given when it lands.
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 926ad192e0)
 - The land check: LAND: PASS (13 verdicts) (run e2a7c0feec)
 - The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run RINGID, with --piece=boilers, made fault --break=ring)
+- One street lamp out: OXGATE_CEREAL_WALK: FAIL (ONELAMPN) (run ONELAMP, with --piece=boilers, made fault --break=onelamp)
+- Every second lamp left out: OXGATE_CEREAL: FAIL (no more than 90 m between lamps along Mill Street) (run HALFLAMP, made fault --break=halflamps)
+- The church gone: OXGATE_CEREAL: FAIL (the church stands on its lot) (run NOCHURCH, made fault --break=nochurch)
 - The gate's arm down: OXGATE_CEREAL_WALK: FAIL (1) (run de9c5f5c76, made fault --break=arm)
 - The street lamps out: OXGATE_CEREAL_WALK: FAIL (6) (run 668b2d9500, made fault --break=lamps)
 - A post on the sidewalk: OXGATE_CEREAL_WALK: FAIL (1) (run f3ba85ac5e, made fault --break=walk)
