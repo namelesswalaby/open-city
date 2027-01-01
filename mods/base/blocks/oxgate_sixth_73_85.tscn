@@ -29,6 +29,12 @@ script = ExtResource("paint")
 size = Vector2(14, 2.9)
 color = Color(0.52, 0.5, 0.44, 1)
 
+[node name="GateTrack" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.7, 0, 48.55)
+script = ExtResource("paint")
+size = Vector2(2.6, 2.9)
+color = Color(0.45, 0.43, 0.38, 1)
+
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="CokeWorks" parent="Buildings" instance=ExtResource("oxgate_coke_site_painted")]
@@ -41,13 +47,9 @@ metadata/about = "The ovens are gone. The survey crew checks the wells behind th
 [node name="Lamps" type="Node3D" parent="."]
 
 [node name="Lamp1" type="Node3D" parent="Lamps"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, -47.67)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, -32)
 script = ExtResource("lamp")
 
 [node name="Lamp2" type="Node3D" parent="Lamps"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, 0.0)
-script = ExtResource("lamp")
-
-[node name="Lamp3" type="Node3D" parent="Lamps"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, 47.67)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, 15)
 script = ExtResource("lamp")

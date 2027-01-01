@@ -7,6 +7,8 @@ extends "res://tools/oxgate_downtown.gd"
 const SIXTH_ROUTES := "res://tools/oxgate_sixth_street_routes.json"
 const CAR := "sedan"
 const PART := 0.25
+const SIDES := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
+const WALK := Color("8d8d88")
 
 
 func _say(ok: bool, what: String) -> void:
@@ -94,6 +96,8 @@ func _walk_all(plan: Dictionary) -> void:
 		if root == null:
 			_say(false, "F0 %s was not built" % nm)
 			continue
+		main.apply_light(23.0)
+		_check_streets(k, root)
 		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
 		var holds: int = scene.get_meta("holds", 0)
 		var model := {}                               # building -> its model, from the square's own scene: a square put back from the kept city has no file names (core/baked.gd)
@@ -153,6 +157,44 @@ func _walk_all(plan: Dictionary) -> void:
 			_say(met.is_empty(), "F2 %s: a car's box goes along %d lanes and aisles%s" % [nm, lines, "" if met.is_empty() else "; in it %s" % "; ".join(met.slice(0, 3))])
 	_say(walked == plan["people"].size(), "walked %d of %d approaches" % [walked, plan["people"].size()])
 	me.set_physics_process(true)
+
+
+## The ground shader takes the last slab over a point, then paints the road.
+## At 50 m reach a manual pavement must cover the full strip back to the kerb.
+func _check_streets(k: Vector2i, root: Node3D) -> void:
+	var city: Node = main.city
+	var block: Dictionary = city.cells[k]["block"]
+	var look: Dictionary = city._ground_look(k, block)
+	var lights := root.find_children("*", "OmniLight3D", true, false)
+	for side in 4:
+		if not city._side_has_road(k, side):
+			continue
+		var outward: Vector2 = SIDES[side]
+		var across := Vector2(-outward.y, outward.x)
+		var gap := false
+		for metre in range(-43, 43):
+			var point := outward * 41.0 + across * (metre + 0.5)
+			var paved: bool = look["ring"] > 0.5 and look["lot_half"] <= 39.0
+			if look["lot_half"] > 41.0:
+				for i in int(look["rect_count"]):
+					var r: Vector4 = look["rects"][i]
+					if absf(point.x - r.x) < r.z and absf(point.y - r.y) < r.w:
+						var colour: Color = look["rect_cols"][i]
+						paved = colour.is_equal_approx(WALK)
+			if broke == "gap" and k == Vector2i(-73, 81) and side == 2 and metre == 0:
+				paved = false
+			if not paved:
+				gap = true
+				break
+		var lit := 0
+		for light: OmniLight3D in lights:
+			var pos := Vector2(light.position.x, light.position.z)
+			if light.is_in_group("street_lights") and light.is_visible_in_tree() and light.light_energy > 0 and pos.dot(outward) >= 38.0:
+				lit += 1
+		if broke == "dark" and k == Vector2i(-73, 81) and side == 2:
+			lit = 0
+		_say(not gap, "F6 %s side %d: %s" % [k, side, "sidewalk gap" if gap else "continuous sidewalk"])
+		_say(lit > 0, "F7 %s side %d: %d lit lamps at 23:00" % [k, side, lit])
 
 
 func _walk_door(name: String, body: CapsuleShape3D, start: Vector2, end: Vector2) -> void:

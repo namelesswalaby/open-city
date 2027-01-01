@@ -31,6 +31,8 @@ W.MODEL.update({
 })
 W.BAYS = "kit_bay_row_single_12_painted"
 RACK = "kit_bike_rack_painted"
+POST = "oxgate_campus_bollard_painted"
+TABLE = "oxgate_picnic_table_painted"
 W.RAIL = [quarter.F.RAIL]
 W.ROUTES = {}
 
@@ -45,7 +47,7 @@ class Windows:
 
     def buildings(self, text):
         return [b for b in self.painter.buildings(text)
-                if b[1] not in (W.MODEL["site"][0], RACK, W.BAYS)]
+                if b[1] not in (W.MODEL["site"][0], RACK, W.BAYS, POST, TABLE)]
 
 
 W.oxgate_painted = Windows(W.oxgate_painted)
@@ -59,34 +61,52 @@ ARENA = {
     "buildings": [("Arena", "arena", -7306, 8100, "n",
                    "The city rents the floor for games and dances. Beepis pays for the name over the doors.")],
     "paint": [
-        ("Entry", -7330, 8057, -7282, 8064, W.CONCRETE),
+        ("RailVerge", -7439, 8057, -7402, 8143, W.WEEDS),
+        ("Entry", -7330, 8061, -7282, 8064, W.CONCRETE),
         ("WestDoor", -7358, 8071, -7350, 8077, M.WALK),
         ("EastDoor", -7263, 8071, -7261, 8077, M.WALK),
         ("WestWalk", -7362, 8057, -7358, 8143, M.WALK),
         ("CyclePad", -7358, 8080, -7353, 8098, W.CONCRETE),
-        ("Loading", -7332, 8138, -7280, 8143, W.CONCRETE),
-        ("WalnutWalk", -7343, 8157, -7261, 8161, M.WALK),
+        ("Loading", -7332, 8138, -7280, 8139, W.CONCRETE),
         ("Parking", *PARKING, M.ASPHALT),
-        ("WestMouth", -7341, 8157, -7329, 8161, M.ASPHALT),
-        ("EastMouth", -7284, 8157, -7272, 8161, M.ASPHALT),
-        ("LotWalk", -7352, 8157, -7348, 8239, M.WALK),
+        ("LotWalk", -7352, 8161, -7348, 8239, M.WALK),
         ("SouthWalk", -7348, 8235, -7261, 8239, M.WALK),
-        ("CourtTurn", -7364, 8050, -7350, 8057, M.ASPHALT),
-        ("WalnutTurn", -7364, 8144, -7350, 8157, M.ASPHALT),
+        ("CourtTurn", -7376, 8050, -7350, 8071, M.ASPHALT),
+        ("CourtApron", -7376, 8071, -7363, 8081, M.ASPHALT),
+        ("CourtKerb", -7379, 8050, -7376, 8084, M.WALK),
+        ("CourtBack", -7376, 8081, -7363, 8084, M.WALK),
+        ("WalnutTurn", -7379, 8137, -7350, 8161, M.ASPHALT),
+        ("WalnutEntry", -7379, 8161, -7354, 8175.3, M.ASPHALT),
+        ("WalnutKerb", -7382, 8137, -7379, 8161, M.WALK),
+        ("WalnutBack", -7379, 8134, -7350, 8137, M.WALK),
+        ("CycleCourt", -7358, 8101, -7353, 8127, W.CONCRETE),
+        ("Lunch", -7376, 8091, -7366, 8105, W.GRAVEL),
+        ("CourtWalk", -7343, 8057, -7257, 8061, M.WALK),
+        ("WalnutNorth", -7343, 8139, -7257, 8143, M.WALK),
+        ("WalnutSouth", -7343, 8157, -7257, 8161, M.WALK),
+        ("MillWalk", -7443, 8057, -7439, 8143, M.WALK),
     ],
     "props": [(RACK, -7356, z, "e") for z in (8083, 8089, 8095)]
+             + [(TABLE, -7371, z, "e") for z in (8095, 8101)]
+             + [(POST, -7376.6, z, "s") for z in (8054, 8059, 8064, 8069, 8075)]
+             + [(POST, -7379.6, z, "s") for z in (8141, 8146, 8151, 8156)]
              + [(W.BAYS, x, z, "s") for x in (-7305, -7368)
                 for z in (8178, 8183.4, 8201, 8206.4, 8224)],
     "cars": [("sedan", -7317.15, 8178, "s", 1), ("pickup", -7298.25, 8183.4, "n", 5),
              ("van", -7306.35, 8201, "s", 2), ("sedan", -7292.85, 8224, "n", 0),
-             ("sedan", -7374.75, 8206.4, "n", 3), ("pickup", -7361.25, 8178, "s", 4)],
-    "lamps": [(-7333, 8060), (-7278, 8060),
+             ("sedan", -7374.75, 8206.4, "n", 3), ("pickup", -7361.25, 8178, "s", 4),
+             ("sedan", -7311.75, 8183.4, "n", 4), ("sedan", -7303.65, 8224, "n", 3),
+             ("sedan", -7380.15, 8183.4, "n", 1), ("van", -7366.65, 8201, "s", 2),
+             ("pickup", -7377.45, 8224, "n", 0), ("sedan", -7355.85, 8224, "n", 5)],
+    "lamps": [(-7378, 8078), (-7381, 8142),
               (-7364, 8085), (-7364, 8135), (-7345, 8178), (-7285, 8204),
               (-7345, 8226), (-7372, 8232), (-7384, 8193)],
-    "trees": [(-7379, 8070, 10),
-              (-7371, 8100, 8), (-7381, 8115, 11), (-7370, 8138, 7),
-              (-7393, 8173, 9), (-7402, 8205, 10), (-7392, 8229, 8)],
-    "brush": [],
+    "trees": [(-7383, 8080, 7), (-7382, 8092, 6),
+              (-7366, 8110, 7), (-7381, 8115, 11), (-7388, 8132, 7),
+              (-7393, 8173, 9), (-7402, 8205, 10), (-7392, 8229, 8),
+              (-7390, 8188, 6), (-7401, 8165, 8), (-7389, 8219, 6)],
+    "brush": [(-7390, 8111, -7386, 8121, 3), (-7395, 8130, -7392, 8138, 2),
+              (-7403, 8186, -7397, 8197, 3), (-7401, 8212, -7394, 8224, 3)],
     "drives": [[(-7340, z), (-7260, z)] for z in (8052, 8152)],
 }
 SITE = {
@@ -100,11 +120,16 @@ SITE = {
         ("SouthCinders", -7426, 8553, -7280, 8615, W.WEEDS),
         ("GateApron", -7364, 8547.1, -7336, 8575, W.GRAVEL),
         ("SurveyDrive", -7336, 8558, -7261, 8571, W.GRAVEL),
-        ("SurveyMouth", -7261, 8556, -7257, 8573, W.GRAVEL),
+        ("RutsA", -7336, 8562.4, -7261, 8562.95, "Color(0.35, 0.33, 0.28, 1)"),
+        ("RutsB", -7336, 8565.2, -7261, 8565.75, "Color(0.35, 0.33, 0.28, 1)"),
+        ("GravelEdge", -7334, 8571, -7286, 8572.4, W.WEEDS),
+        ("GateTrack", -7352.6, 8547.1, -7347.4, 8565, "Color(0.45, 0.43, 0.38, 1)"),
+        ("GateStripe", -7353.3, 8550, -7346.7, 8550.25, M.LINE),
         ("Shoulder", -7379, 8575, -7326, 8582, W.GRAVEL),
-        ("Plinth", -7389, 8606, -7367, 8616, W.CONCRETE),
+        ("SurveyBay", -7389, 8606, -7367, 8616, W.GRAVEL),
     ],
-    "props": [], "cars": [],
+    "props": [(POST, x, z, "s") for x in (-7355, -7345) for z in (8550, 8555)],
+    "cars": [("pickup", -7331, 8554, "w", 3)],
     "lamps": [(-7360, 8555), (-7330, 8576), (-7270, 8553)],
     "trees": [(-7390, 8371, 9), (-7381, 8377, 6), (-7362, 8380, 8),
               (-7318, 8375, 10), (-7296, 8394, 8), (-7282, 8418, 7),
@@ -112,11 +137,40 @@ SITE = {
               (-7284, 8595, 8), (-7296, 8613, 10), (-7307, 8601, 7),
               (-7374, 8628, 6), (-7400, 8617, 10), (-7421, 8595, 8),
               (-7406, 8571, 6), (-7394, 8587, 9), (-7311, 8632, 7)],
-    "brush": [], "drives": [[(-7260, 8564), (-7330, 8564)]],
+    "brush": [(-7402, 8386, -7385, 8403, 6), (-7320, 8405, -7305, 8424, 4),
+              (-7395, 8596, -7388, 8605, 3), (-7334, 8585, -7319, 8603, 4),
+              (-7294, 8578, -7275, 8587, 3)],
+    "drives": [[(-7260, 8564), (-7330, 8564)]],
 }
 # Sixth already has its east pavement. Leave both junctions clear on the west.
-street_lamps = W.street_lamps
-W.street_lamps = lambda p: [q for q in street_lamps(p) if all(abs(q[1] - z) > 12 for z in (8050, 8150, 8250, 8350, 8650))]
+def street_lamps(piece):
+    rows = (8076, 8114, 8175, 8219) if piece is ARENA else (8373, 8414, 8468, 8515, 8579, 8622)
+    lamps = [(-7257.4, z, "e") for z in rows]
+    if piece is ARENA:
+        lamps.extend([(-7442.6, 8074, "w"), (-7442.6, 8122, "w")])
+        lamps.extend((x, 8057.4, "n") for x in (-7334, -7302, -7276))
+        lamps.extend((x, 8142.6, "s") for x in (-7338, -7305, -7270))
+        lamps.extend((x, 8157.4, "n") for x in (-7342, -7305, -7268))
+    return lamps
+
+
+W.street_lamps = street_lamps
+ARENA["foot"] = {
+    (-74, 81): [(-41, -49), (-41, 49)],
+    (-73, 81): [(-49, -41), (41, -41), (41, 41), (-49, 41)],
+    (-73, 82): [(-49, -41), (41, -41), (41, 49)],
+}
+base_walk = W.walk
+
+
+def walk(piece, i, j):
+    if piece is ARENA and (i, j) in piece["foot"]:
+        points = piece["foot"][i, j]
+        return [[x, 0, z] for x, z in points + points[-2:0:-1]]
+    return base_walk(piece, i, j)
+
+
+W.walk = walk
 W.PIECES, W.ON, W.BUILT, W.FAULT_IN = {30: ARENA, 31: SITE}, [30, 31], (30, 31), 30
 SQUARES = W.squares()
 cells, roads = W.cells, W.roads
@@ -182,6 +236,17 @@ def check():
             if any((int((x + 50) // 100), int((z + 50) // 100)) not in [at for at, _ in SQUARES.values()]
                    for x in (x0, x1 - .01) for z in (z0, z1 - .01)):
                 errors.append(name + " outside the squares")
+    # Markings are twelve 2.7 m spaces. A car must be on a centre, even
+    # when its row is at the far end of the parking lot.
+    bays = {(round(x - 14.85 + index * 2.7, 2), z)
+            for model, x, z, _ in ARENA["props"] if model == W.BAYS
+            for index in range(12)}
+    for _, x, z, _, _ in ARENA["cars"]:
+        if (x, z) not in bays:
+            errors.append("off a parking bay at %s" % ((x, z),))
+    for nm, (at, _) in SQUARES.items():
+        if at[1] == 82 and len(W.square(nm)["cars"]) != W.CARS_MOST:
+            errors.append(nm + " has unfilled parking")
     if any(not any(a <= x <= c and b <= z <= d for a, b, c, d in PAVING)
            for line in CARS.values() for x, z in line):
         errors.append("car off the street")
