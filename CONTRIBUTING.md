@@ -582,3 +582,5 @@ backlog. Things a newcomer will meet early:
   and people in its way; `--spare-break=ram` must FAIL. `--spare-street=170` and `--spare-chases=170` only count, in real traffic.
 - `tools/fire_turns.gd` (scene `tools/fire_turns.tscn`): only so many of the police fire at one player at once, on a pad,
   in the street (`--fire-turns-street=4`) and with a guest; `--turns-break=off` and `--turns-break=keep` must FAIL.
+- `tools/check_west_ox_strip.py` reads the West Ox shops' files: a clear doorway, a way round the counter, the triangle limits.
+- `tools/check_west_ox_strip.gd` (scene `tools/check_west_ox_strip.tscn`): a person walks in and round the counter. `--wall` must make both FAIL.

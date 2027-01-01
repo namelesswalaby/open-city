@@ -1,0 +1,35 @@
+{
+  "bytes": 353840,
+  "triangles_drawn": 776,
+  "surfaces_drawn": 2,
+  "triangles_solid": 436,
+  "vertices_drawn": 1556,
+  "images": [
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 260412,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_strip_hall",
+  "file": "mods/base/models/west_ox_strip_hall.glb",
+  "blender": "5.3.0",
+  "notes": "Bend Church Hall. Open 2.6 m porch entrance, pews and fish fry tickets. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as west_ox_strip_hall."
+}

@@ -1,0 +1,35 @@
+{
+  "bytes": 145016,
+  "triangles_drawn": 272,
+  "surfaces_drawn": 1,
+  "triangles_solid": 298,
+  "vertices_drawn": 608,
+  "images": [
+    {
+      "size": [
+        1024,
+        320
+      ],
+      "png_bytes": 100800,
+      "video_memory_rgba8_kb": 1707,
+      "video_memory_bc1_kb": 213
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_strip_tower",
+  "file": "mods/base/models/west_ox_strip_tower.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox riveted water tank on four braced legs. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as west_ox_strip_tower."
+}

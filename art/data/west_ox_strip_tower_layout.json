@@ -1,0 +1,6 @@
+{"size": [1024, 320], "pieces": [
+{"name": "red lead", "rect": [8, 224, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "footings", "rect": [72, 224, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "verdigris", "rect": [136, 224, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "riveted tank", "rect": [8, 8, 968, 198], "wrap": false, "metres": [22, 4.5]}
+]}

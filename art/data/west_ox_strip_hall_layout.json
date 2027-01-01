@@ -1,0 +1,16 @@
+{"size": [1024, 960], "pieces": [
+{"name": "oak", "rect": [960, 840, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "chalk", "rect": [136, 888, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "iron", "rect": [72, 888, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "green", "rect": [8, 888, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "front", "rect": [376, 8, 464, 162], "wrap": false, "metres": [16, 5.6]},
+{"name": "side", "rect": [376, 192, 638, 162], "wrap": false, "metres": [22, 5.6]},
+{"name": "rear", "rect": [536, 656, 464, 162], "wrap": false, "metres": [16, 5.6]},
+{"name": "gable", "rect": [552, 376, 464, 116], "wrap": false, "metres": [16, 4]},
+{"name": "slate shingles", "rect": [8, 520, 506, 209], "wrap": false, "metres": [23, 9.5]},
+{"name": "hall board", "rect": [376, 840, 567, 81], "wrap": false, "metres": [7, 1]},
+{"name": "supper notice", "rect": [376, 376, 154, 121], "wrap": false, "metres": [1.4, 1.1]},
+{"name": "worn maple", "rect": [8, 8, 352, 484], "wrap": false, "metres": [16, 22]},
+{"name": "end", "rect": [8, 752, 352, 119], "wrap": false, "metres": [16, 5.4]},
+{"name": "inner", "rect": [536, 520, 471, 119], "wrap": false, "metres": [21.4, 5.4]}
+]}

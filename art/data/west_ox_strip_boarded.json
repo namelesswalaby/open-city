@@ -1,0 +1,35 @@
+{
+  "bytes": 173660,
+  "triangles_drawn": 94,
+  "surfaces_drawn": 1,
+  "triangles_solid": 12,
+  "vertices_drawn": 188,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 162813,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "west_ox_strip_boarded",
+  "file": "mods/base/models/west_ox_strip_boarded.glb",
+  "blender": "5.3.0",
+  "notes": "West Ox storefront, RINSE ROW WASH One role, `painted`, in its own colours: not for a block to tint. Same solid shape as west_ox_strip_boarded."
+}
