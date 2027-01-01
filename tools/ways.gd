@@ -195,7 +195,7 @@ func run(m: Node) -> void:
 	for n in RING_PLACES:
 		var p: Vector3 = city.corner_pos(ring_keys[n])
 		worst_place = maxf(worst_place, Vector2(p.x, p.z).distance_to(ring_place(n)))
-		worst_height = maxf(worst_height, absf(p.y - city.base_height(p.x, p.z)))
+		worst_height = maxf(worst_height, absf(p.y - city.graded_height(p.x, p.z)))
 	var deck_top: float = city.corner_pos(avenue_keys[8]).y
 	var over := avenue_place(846.0)
 	var given_off := _given_off(main.map.get("ways", []), by_name)
@@ -610,7 +610,7 @@ func _any_map(ways: RefCounted) -> void:
 			if p.size() >= 3:            # a place with a height of its own is at it, corner or not (item 12: within Ways.HEIGHT_JOIN, as two runs' heights may differ)
 				high = maxf(0.0, absf(at.y - float(p[2])) - Ways.HEIGHT_JOIN)
 			elif key.y == Ways.ROW:      # (a corner of the squares is at the squares' own height)
-				high = absf(at.y - (float(ways.given[key]) if ways.given.has(key) else city.base_height(at.x, at.z)))
+				high = absf(at.y - (float(ways.given[key]) if ways.given.has(key) else (city.base_height(at.x, at.z) if ways._on_tracks(key) else city.graded_height(at.x, at.z))))
 			places += 1
 			if off > worst_place or high > worst_height:
 				worst_where = "%s place %d" % [w["name"], i]
@@ -1177,6 +1177,9 @@ class Stub extends Node:
 
 	func corner_height(n: Vector2i) -> float:
 		return _h.get(n, _low)
+
+	func graded_height(x: float, z: float) -> float:
+		return base_height(x, z)      # (no roll here to leave out)
 
 	func base_height(x: float, z: float) -> float:
 		var fi := x / cell_size + 0.5

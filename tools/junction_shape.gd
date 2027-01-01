@@ -568,6 +568,9 @@ class Stub extends Node:
 	func corner_height(_n: Vector2i) -> float:
 		return 0.0
 
+	func graded_height(_x: float, _z: float) -> float:
+		return 0.0
+
 	func base_height(_x: float, _z: float) -> float:
 		return 0.0
 
