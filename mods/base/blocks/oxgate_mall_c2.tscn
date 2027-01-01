@@ -57,6 +57,32 @@ color = Color(0.36, 0.42, 0.27, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="RoomLightWingEastIn" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0, 6.0, 45.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 2.0
+omni_range = 17.0
+
+[node name="RoomLightWingEastOut" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 6.0, 45.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 2.0
+omni_range = 17.0
+
+[node name="RoomLightCourtEast" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.0, 6.5, 45.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 2.0
+omni_range = 19.0
+
+[node name="RoomLightStoreEastNorth" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 4.6, 21.0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 2.0
+omni_range = 24.0
+
 [node name="Vehicles" type="Node3D" parent="."]
 
 [node name="Car1" type="Node3D" parent="Vehicles"]

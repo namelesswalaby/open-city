@@ -183,8 +183,7 @@ PIECES[24] = {
     "drives": LONG(7145) + [[(-7976.5, 7143), (-7976.5, 7111.5)], [(-7976.5, 7111.4), (-8014, 7111.4)], [(-7452, 7088), (-7500, 7088)]]}
 # The yard road, Water Street to Market Road, and the pavement along the mills' north doors: piece 19 lays them, and piece 22 has them when it takes the squares over.
 YARD = [("YardRoad", -8045.5, 7236.9, -7462, 7243.1, M.ASPHALT), ("YardCorner", -7850, 7243.1, -7846, 7247.1, M.ASPHALT), ("EastLaneTop", -7860.5, 7243.1, -7850, 7250, M.ASPHALT),
-        ("MillWalk", -7830, 7243.9, -7550, 7249.6, CONCRETE), ("MillWalkEast", -7550, 7244.6, -7470, 7247.6, M.WALK),
-        ("MillWalkEnd", -7470, 7244.6, -7469.2, 7246.6, M.WALK), ("MillWalkTip", -7469.2, 7244.6, -7468.3, 7245.6, M.WALK)]   # (stepped, to the edge of a road that passes slantwise)
+        ("MillWalk", -7830, 7243.9, -7550, 7249.6, CONCRETE), ("MillWalkEast", -7550, 7244.6, -7466.5, 7247.6, M.WALK)]   # (its end lies under the edge of Market Road, which passes slantwise over it, as the yard road's does)
 YARD_PATHS = [[(-7470, 7246.1), (-7551, 7246.1)], [(-7551, 7246.1), (-7650, 7246.1)], [(-7650, 7246.1), (-7750, 7246.1)], [(-7750, 7246.1), (-7826, 7246.1)]]
 YARD_FOOT = {(-78, 72): [(-28, 46.5), (49, 46.5)], (-77, 72): [(-49, 46.5), (49, 46.5)], (-76, 72): [(-49, 46.5), (49, 46.5)], (-75, 72): [(-49, 46.1), (-24, 46.1)]}
 PIECES[22]["paint"] = YARD + PIECES[22]["paint"][1:]
@@ -220,7 +219,7 @@ PIECES[20] = {
     "props": [(ROWS, x, z, "s") for x in (-7368.5, -7331.5) for z in (7258, 7276, 7294, 7312, 7330)]
     + [(ROWS, x, z, "s") for x in (-7368.5, -7331.5) for z in (7186, 7204, 7222)]
     + [(ROWS, -7331.5, 7356, "s"), (BAYS, -7419.0, 7304.2, "s"), (BAYS, -7419.0, 7361.4, "s"),
-       (SHORT, -7417.5, 7319, "s"), (SHORT, -7424, 7345, "s"), ("kit_bus_stop_post", -7437.9, 7096.0, "w")],
+       (SHORT, -7417.5, 7319, "s"), (SHORT, -7424, 7345, "s"), ("kit_bus_stop_post_painted", -7437.9, 7096.0, "w")],
     "cars": [# The dealer's short rows flank the office drive. Its last rank is across the square line.
              ("sedan", -7431.15, 7304.4, "s", 1), ("pickup", -7425.75, 7304.4, "s", 4),
              ("sedan", -7413.45, 7321.6, "s", 2), ("van", -7425.35, 7342.4, "n", 3),
@@ -758,7 +757,7 @@ def check():
                 n, len(cost), len(P["buildings"]), P.get("homes", 0), sum(FLAT.get(p[0], 0) for p in P["props"]), len(P["cars"]),
                 sum(c[0][0] for c in cost), sum(c[0][1] for c in cost), sum(c[1][0] for c in cost), sum(c[1][1] for c in cost)))
     if not bad:                                             # as the scenes are on disk: every painting's windows light at night, near and far
-        placed = {b[1] for nm in squares() for b in oxgate_painted.buildings(oxgate_painted.read(nm)) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row", "glass_warehouse", "oxgate_silo", "_empty", "oxgate_picnic_table"))}
+        placed = {b[1] for nm in squares() for b in oxgate_painted.buildings(oxgate_painted.read(nm)) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row", "glass_warehouse", "oxgate_silo", "_empty", "oxgate_picnic_table", "kit_bus_stop_post"))}
         listed = json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"]
         dark = sorted(g for p in placed for g in (p, p + "_far") if not listed.get(g, {}).get("lit", {}).get("windows"))
         ok("every painting's windows are listed", not dark, "%d paintings, near and far" % len(placed) if not dark else "%s: run tools/make_painted_json.py --add" % dark)

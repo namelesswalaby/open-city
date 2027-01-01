@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bus_stop_post.glb" id="kit_bus_stop_post"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bus_stop_post_painted.glb" id="kit_bus_stop_post_painted"]
 
 [node name="oxgate_boilers_74_71" type="Node3D"]
 script = ExtResource("block")
@@ -20,7 +20,7 @@ metadata/paths = [[[-41, -40], [-41, 0]], [[-41, -41], [49, -41]]]
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Prop1" parent="Buildings" instance=ExtResource("kit_bus_stop_post")]
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_bus_stop_post_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -37.9, 0, -4.0)
 metadata/pad = false
 

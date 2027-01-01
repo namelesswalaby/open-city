@@ -93857,6 +93857,64 @@ No version: nothing in the game changes.
 
 **Backlog.** The painted buildings for plain ones (858), then Sixth Street with the arena, the station quarter and the glass works' gate.
 
+## Windows 858 (2027-01-01 07:39): six buildings in Oxgate wear their finished paintings
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1116.
+
+**What you can see.** Beepis's head office, the movie palace, the signal tower, the mall, the tractor dealer out on the highway and the eight bus stops on Main stood in Oxgate as plain colored boxes, although painters had finished each of them on a branch. Now they look like the painted shops round them: brick, stone, stained signs, rust on the roof. Same places, same doors, same rooms. At night their own windows light, and the mall's store boards, doors and shop windows are all lit, as an open mall's are.
+
+**What changed.**
+- Six painted models with their scripts and far versions, brought over from `oxgate/town` and built again from their scripts on today's solid shapes. The movie palace's, the head office's and the mall's were older than the solid roofs and sign they have now.
+- The tractor dealer's roof was three flat slabs, one on the other. It is drawn as one low gable, never more than 0.4 m off what you stand on. Three stacks of parts behind the shop that you could walk through are gone.
+- `tools/make_oxgate_main.py`, `_edge.py` and `_hospital.py` place them.
+- **Rules that changed.** The mall may be drawn 0.33 m taller than the plain one, for the ridge of its middle skylight, and the bus stop needs no far version (60 triangles): both looser, each for that model alone (`tools/oxgate_painted.py`). The mall's night check knows a painted mall and asks for its seven kinds of light in its own list, all lit; without them it fails as it did before.
+- New: `python3 tools/oxgate_painted.py --plain`. It fails when a plain model of these six stands anywhere in Oxgate, so that a maker run later cannot bring one back.
+- Mended after the first Windows pictures: at 23:00 the dealer's show windows were dark and nearly all of the head office's upstairs. The dealer's now light every night, and 27 of the head office's 40 windows upstairs can, by the same draw of lots every other building has. The palace's faded wall ad was a patch nobody could read; it says what it sells. The two sides of its marquee say what is on.
+- New: `python3 tools/oxgate_painted.py --lit` works out how many windows are alight in those two where they stand.
+- Mended after a second reader went through the files. You stood 24 cm above the movie palace's drawn roof and sank 16 cm into the mall's: both roofs, their edges, ridges, ledges and the marquee's two rims are now drawn where the solid is. The mall's 20 shops inside were dark at night; their glass and boards, the food stalls' boards and the ceiling lamps light every night. From two blocks off the mall's department stores had a blank wall for an entrance; the far version now has the doors, the board and the windows.
+- **Checks that changed, all stricter.** `tools/check_roof_solids.py` holds the painted palace, mall, head office and tractor dealer to its rules (it judged the plain ones by name). The dealer's sloped roof is on its list of things to mend: it is up to 0.3 m off the three solid steps, and 1.1 m in the last half metre at the east end. The mall's night check asks for 11 lights outside (it asked for 7) and 30 inside. `--lit` refuses an empty list and asks that the mall's far version has every outside light. One looser, for the mall alone: four lights at the back of its porches may see little sky and still count as outside (`tools/make_painted_json.py`).
+- **Mended after the second Windows pictures**, in the squares round these six as well:
+  - A brown block lay over the middle of Third and Depot: the country road's last stretch runs on through the junction, whose ground is the town's gray. That one stretch wears the town's gray now (a new look, `country_mouth`), and the brown begins at the next bend, 84 m out.
+  - The walk from the mills to the works gate ended in two steps with grass beside them. It runs under the edge of Market Road and ends where the road does.
+  - People stood packed at the corner of the heating plant's coal yard. Each side of a round gets as many people as any other, and one side was 8 m. They now walk right round the plant, and no side of a stadium round is under 30 m. The tightest knot there, in the running game: 14 to 18 people within 8 m before, 7 to 10 after.
+  - A strip of daylight ran along the foot of the seats under the grandstand. The underside of the seats comes down to the floor.
+  - The mall's shop windows were lit at night and its hall was dark. Twelve real lamps burn inside, in the two wings, the court, the two entries and both department stores, day and night, while somebody is near.
+- Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,832 in 18.
+
+**Verified.**
+- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run 08b29b3a87)
+- The dealer's, the head office's and the mall's windows at 23:00: OXGATE_LIT: PASS (run 30020c73b5)
+- The same with the lists of windows as they were: OXGATE_LIT: FAIL, oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted (run 5e3ba231c6, mods/base/painted.json as it was)
+- The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
+- Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run 76e83316f8, with --blocks=1,8,10,13)
+- A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)
+- As a second player, on a host with nobody out: OXGATE_MAIN_WALK: PASS (run 0ce1ff3f58, with --blocks=10,13)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5ea5c172f1)
+- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 25c618b587)
+- The mall's night lights taken away: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: dark) (run 17ec758fb9, made fault --break=dark)
+- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run 697e480558)
+- Every roof on the list stands where it is drawn: ROOF_SOLIDS: PASS (59 models, 333 pieces) (run 3dcd96e58d)
+- The same with the palace and the mall as they were: ROOF_SOLIDS: FAIL (19) (59 models, 333 pieces) (run c17cd4c911, their models as they were)
+- The mall's lights with its list as it was: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (run 765ff2c011, mods/base/painted.json as it was)
+- The mall with its old far version: OXGATE_LIT: FAIL , oxgate_mall_painted (run 3e3f28d569, mods/base/models/oxgate_mall_painted_far.glb as it was)
+- Empty lists of windows: OXGATE_LIT: FAIL , oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted; oxgate_mall_painted (run 86169c8870, made fault --break=empty)
+- After the second pictures, the gray at Third and Depot: OXGATE_MARKET: PASS (6 squares) (run 2d228424ba), and with the stretch brown again: OXGATE_MARKET: FAIL (no brown road over the middle of a gray junction) (run 3910dc956e, made fault --break=brown)
+- The heating plant's round: OXGATE_STADIUM: PASS (5 squares) (run 71296bd90e), and with its 8 m end again: OXGATE_STADIUM: FAIL (no short end for walkers to pack on) (run 49fa82acc8, made fault --break=knot)
+- The mall with no lamps inside: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: halls) (run 3502079ab8, made fault --break=halls)
+- The works' walks and yards: OXGATE_CEREAL: PASS (30 squares) (run 49dc93595e)
+- The looks of the roads: WAYS_LOOK: PASS (37 kinds, 0 faults) (run 28e13f2762)
+- Market Road walked and driven: OXGATE_DOWNTOWN_WALK: PASS (run bad46128f8, with --piece=market)
+- The stadium walked: OXGATE_STADIUM_GAME: PASS (run 3c65db4c73, with --only=walk), and as a second player: OXGATE_STADIUM_GAME: PASS (run b1d181fed6, with --only=walk, before this was joined with the four builds below it)
+- The boiler house walked, and the works' trucks: OXGATE_CEREAL_WALK: PASS (run 80110b7543, with --piece=boilers) and OXGATE_CEREAL_WALK: PASS (run d8d55d2f17, with --piece=trucks, before this was joined with the four builds below it)
+- The land: LAND: PASS (13 verdicts) (run b4311d2443)
+- Read once in the running game, before and after: the road over the junction's middle was #4a4943 and is #3a3a3d; lamps burning inside the mall were 0 and are 12.
+
+**Not verified.** The strip under the grandstand and the walk's end at the works gate have no check of their own; they are judged on the pictures. Nobody walked through the mall or the dealer in this run; their solid shapes are the plain ones', triangle for triangle. The gain in frames on the Windows PC.
+
+**Backlog.** Plain models with a finished painting still standing in Oxgate: the park shelter, the drive-in, six mailbox clusters, three yard sales.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

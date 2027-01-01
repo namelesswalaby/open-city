@@ -15,7 +15,9 @@
 {"why": "NAM-93: Oxgate's library and Market Road, six squares between Third Street and the river", "built": 6, "opened": 0, "in_all": 1830},
 {"why": "NAM-93: Oxgate's cereal works, eight squares on Mill Street's east side", "built": 8, "opened": 0, "in_all": 1838},
 {"why": "NAM-93: the boiler house on top of the mended stadium and Market Road", "built": 0, "opened": 0, "in_all": 1838},
-{"why": "NAM-93: the boiler house on top of Market Road, in the record", "built": 0, "opened": 0, "in_all": 1838}
+{"why": "NAM-93: the boiler house on top of Market Road, in the record", "built": 0, "opened": 0, "in_all": 1838},
+{"why": "NAM-97: the painted six on top of the boiler house, in the record", "built": 0, "opened": 0, "in_all": 1838},
+{"why": "NAM-97: what the second Windows pictures showed: the gray at Third and Depot, the walk to the works gate, the round at the heating plant, lamps in the mall", "built": 0, "opened": 0, "in_all": 1838}
 ],
 "built": [
 [-84, -11, -2],
