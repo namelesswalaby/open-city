@@ -17,7 +17,8 @@
 {"why": "NAM-93: the boiler house on top of the mended stadium and Market Road", "built": 0, "opened": 0, "in_all": 1838},
 {"why": "NAM-93: the boiler house on top of Market Road, in the record", "built": 0, "opened": 0, "in_all": 1838},
 {"why": "NAM-97: the painted six on top of the boiler house, in the record", "built": 0, "opened": 0, "in_all": 1838},
-{"why": "NAM-97: what the second Windows pictures showed: the gray at Third and Depot, the walk to the works gate, the round at the heating plant, lamps in the mall", "built": 0, "opened": 0, "in_all": 1838}
+{"why": "NAM-97: what the second Windows pictures showed: the gray at Third and Depot, the walk to the works gate, the round at the heating plant, lamps in the mall", "built": 0, "opened": 0, "in_all": 1838},
+{"why": "NAM-93: NAM-184 adds the six homes and drives of Sawmill Lane", "built": 12, "opened": 0, "in_all": 1850}
 ],
 "built": [
 [-84, -11, -2],
@@ -169,6 +170,12 @@
 [28, -51, -47],
 [29, -51, -47],
 [30, -51, -47],
+[33, -72, -71],
+[34, -72, -71],
+[35, -72, -71],
+[36, -72, -71],
+[37, -72, -71],
+[38, -72, -71],
 [38, -11, -11],
 [43, -65, -65],
 [46, 60, 60],

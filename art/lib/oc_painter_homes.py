@@ -1033,6 +1033,35 @@ SIDE = {"S": "front", "N": "back", "E": "left", "W": "right"}
 
 
 # ================================================================ the step from boxes to a painted house
+def far_windows(hits, x, y):
+    """Pack the covered pixels into rectangles without bridging gaps in the glass."""
+    height, width = hits.shape
+    samples = hits.reshape(height // 2, 2, width // 2, 2)
+    pixels = np.zeros((height // 2, width // 2), dtype=np.int32)
+    for number in np.unique(hits):
+        if number:
+            pixels[(samples == number).sum(axis=(1, 3)) >= 2] = number
+
+    windows = []
+    previous = {}
+    for row, line in enumerate(pixels, y):
+        spans = {}
+        edges = np.flatnonzero(np.diff(np.pad(line, 1)))
+        for left, right in zip(edges, edges[1:]):
+            if not line[left]:
+                continue
+            key = (x + int(left), x + int(right), int(line[left]))
+            if key in previous:
+                rect = previous[key]
+                rect[3] = row + 1
+            else:
+                rect = [key[0], row, key[1], row + 1, key[2]]
+                windows.append(rect)
+            spans[key] = rect
+        previous = spans
+    return windows
+
+
 class Painting:
     """Mixed into a house builder (oc_home.Home): roles become paints when the shape is finished."""
 
@@ -1748,6 +1777,8 @@ class Painting:
 
     @staticmethod
     def _photo(mid, wide, shots, folder, name, size=(800, 600)):
+        if os.environ.get("OC_SKIP_PREVIEWS") == "1":
+            return
         import mathutils
         sc = bpy.context.scene
         sc.render.resolution_x, sc.render.resolution_y = size
@@ -1803,6 +1834,16 @@ class Painting:
         def srgb(c):
             return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
         small, S = self.sheet.small(), self.far_size
+        # Sawmill Lane's far sheet is a new view of the house. Follow the same rays
+        # as the paint so that each visible window keeps its number across the fade.
+        lane = self.name.startswith("oxgate_sawmill_")
+        if lane:
+            with open(self.png.replace("_sheet.png", "_lit.json"), encoding="utf-8") as f:
+                near = json.load(f)["models"][self.name]["lit"]
+            numbers = np.zeros((self.size, self.size), dtype=np.int32)
+            for number, (x0, y0, x1, y1) in enumerate(near["windows"], 1):
+                numbers[y0:y1, x0:x1] = number
+            windows = []
         colour = self.colours[self.tint] if self.tint and self.far_tint else None
         tint = lin(rgb(self.colours[self.tint])) if self.tint else np.ones(3)
         me = outside.data
@@ -1849,6 +1890,8 @@ class Painting:
             x, y, w, hh = at[i]
             o, back = n * (p[0] @ n), -Vector(bl(tuple(n)))
             got, miss = np.zeros((hh * 2, w * 2, 3), np.float32), np.zeros((hh * 2, w * 2), bool)
+            if lane:
+                hits = np.zeros(miss.shape, dtype=np.int32)
             for b in range(hh * 2):
                 for a in range(w * 2):
                     s = o + u * (l[0] + (a + 0.5) / w / 2 * (h[0] - l[0])) + v * (h[1] - (b + 0.5) / hh / 2 * (h[1] - l[1])) + n * 0.45
@@ -1863,8 +1906,14 @@ class Painting:
                     k1, k2 = (d11 * d20 - d01 * d21) / den, (d00 * d21 - d01 * d20) / den
                     k = np.array((1 - k1 - k2, k1, k2))
                     st = k @ uv[hit[2]]
-                    c = lin(small[min(self.size - 1, max(0, int((1 - st[1]) * self.size))), min(self.size - 1, max(0, int(st[0] * self.size)))]) * lin(k @ col[hit[2]])
+                    row = min(self.size - 1, max(0, int((1 - st[1]) * self.size)))
+                    col_index = min(self.size - 1, max(0, int(st[0] * self.size)))
+                    c = lin(small[row, col_index]) * lin(k @ col[hit[2]])
+                    if lane:
+                        hits[b, a] = numbers[row, col_index]
                     got[b, a] = (c if wall[hit[2]] else c / np.maximum(tint, 0.05)) if colour else c * tint if wall[hit[2]] else c
+            if lane:
+                windows.extend(far_windows(hits, x, y))
             if miss.any():
                 got[miss] = np.median(got[~miss], axis=0) * 0.25 if (~miss).any() else 0.05
             got = np.clip(got, 0, 1).reshape(hh, 2, w, 2, 3).mean(axis=(1, 3))
@@ -1888,6 +1937,11 @@ class Painting:
         for ob in keep_:
             bpy.context.scene.collection.objects.unlink(ob)
         name = self.name + "_far"
+        if lane:
+            from oc_painter_main import write_lit
+            if not windows:
+                raise ValueError("No windows found on " + name)
+            write_lit(name, (S, S), windows)
         o = self._mesh(name, verts, faces, uvs, np.ones((len(uvs), 3)), [0] * len(faces), [op.painted_material("wall" if colour else "painted", bpy.data.images.load(png), colour)])
         rec = op.export_painted(name, oc.ROOT, "What %s is far away: its outline, one surface, a %d px image taken off the house itself. No solid shape." % (self.name, S))
         self._record(rec)
