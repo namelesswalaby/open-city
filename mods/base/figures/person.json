@@ -13,7 +13,7 @@
       "14": {"name": "town_grandfather", "tall": 0.96},
       "16": {"name": "town_woman", "tall": 0.94},
       "23": {"name": "town_cook", "tall": 0.97},
-      "24": {"name": "town_older_woman", "tall": 0.905}
+      "24": {"name": "town_older_woman", "tall": 0.905, "carries": {"gun": "base:shotgun", "share": 0.33}, "says": {"draws": {"sound": "sounds/voice/older_woman_draws.wav", "gap": 30}}}
     },
     "keep_shapes": 120, "keep_shapes_about": "how many worked out bodies are kept for the next person of the same shape: about 1.1 MB on the card each, so 120 are 135 MB; the longest unused goes first, never one being worn",
     "builds": {
