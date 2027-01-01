@@ -48,6 +48,9 @@ func _run() -> void:
 	if "--parking-guest" in args:
 		while main.multiplayer.get_peers().is_empty():
 			await physics_frame
+		var peer: int = main.multiplayer.get_peers()[0]
+		var player: Node = main.players.get_node(str(peer))
+		player.teleport.rpc_id(peer, main.ground(CENTER + Vector3(1000, 1, 0)))
 	var rules := root.get_node("Rules")
 	rules.set_value("base:police", 0)
 	if "--parking-measure" not in args:
@@ -63,10 +66,6 @@ func _run() -> void:
 		_finish(problem)
 		return
 	var saved := _snapshot(first)
-	if "--parking-guest" in args:
-		net.share("parking_check", saved)
-		while not main.multiplayer.get_peers().is_empty():
-			await physics_frame
 	await _visit(CENTER + Vector3(1000, 0, 0), false)
 	if not _cars().is_empty():
 		_finish("cars left after the squares slept")
@@ -76,6 +75,20 @@ func _run() -> void:
 	if _snapshot(second) != saved or not _check(second).is_empty():
 		_finish("the cars changed on return")
 		return
+	if "--parking-guest" in args:
+		var guest: Node = main.players.get_node(str(main.multiplayer.get_peers()[0]))
+		var target: Node3D = second[0]
+		var guest_bay: int = target.get_meta("data").bay
+		guest.teleport.rpc_id(guest.name.to_int(), target.to_global(Vector3(1.3, 0.2, 0)))
+		net.share("parking_target", guest_bay)
+		net.share("parking_check", saved)
+		while not main.multiplayer.get_peers().is_empty():
+			await physics_frame
+		if target.get_meta("data").get("transient", false):
+			_finish("guest did not take bay %d" % guest_bay)
+			return
+		saved.erase(guest_bay)
+		second.erase(target)
 	await _drive(second, saved)
 
 
@@ -178,9 +191,28 @@ func _guest() -> void:
 				matched = false
 		if matched:
 			print("PARKING guest matched ", cars.size(), " cars")
-			_finish()
+			await _guest_take(cars)
 			return
 	_finish("guest saw different cars")
+
+
+func _guest_take(cars: Array) -> void:
+	for car in cars:
+		if car.get_meta("data").bay != net.shared.parking_target:
+			continue
+		me._get_in(car, false)
+		for step in 180:
+			await physics_frame
+			if car.driver_id == main.multiplayer.get_unique_id():
+				car.request_exit.rpc_id(1)
+				for tick in 180:
+					await physics_frame
+					if car.driver_id == 0:
+						print("PARKING guest took bay ", net.shared.parking_target)
+						_finish()
+						return
+				break
+	_finish("guest could not get in and out")
 
 
 func _drive(cars: Array, saved: Dictionary) -> void:
@@ -216,6 +248,93 @@ func _drive(cars: Array, saved: Dictionary) -> void:
 		_finish("taken car lost or bay refilled")
 		return
 	print("PARKING drove from bay ", index, " distance=", car.global_position.distance_to(start))
+	var stayed: Node3D = _cars()[0]
+	var still: int = stayed.get_meta("data").bay
+	var height := stayed.global_position.y
+	me.global_position = stayed.to_global(Vector3(1.3, 0.2, 0))
+	me._get_in(stayed, false)
+	for step in 30:
+		await physics_frame
+	if stayed.driver_id != 1:
+		_finish("could not get in at bay %d" % still)
+		return
+	stayed.request_exit()
+	for step in 120:
+		await physics_frame
+	if stayed.driver_id != 0:
+		_finish("could not get out at bay %d" % still)
+		return
+	await _visit(CENTER + Vector3(1000, 0, 0), false)
+	await _visit(CENTER, true)
+	var problem := _one_at(still, height)
+	if not problem.is_empty():
+		_finish(problem)
+		return
+	if "--parking-guest" in args:
+		var guest_bay: int = net.shared.parking_target
+		var guest_at: Array = way.bays[guest_bay]
+		problem = _one_at(guest_bay, city.surface(guest_at[0], guest_at[1]))
+		if not problem.is_empty():
+			_finish(problem)
+			return
+	if not _at_bay(index).is_empty():
+		_finish("driven-off bay %d filled on return" % index)
+		return
+	print("PARKING bay ", still, " kept one car at ", height, " m, bay ", index, " empty")
+	await _new_day()
+
+
+func _at_bay(index: int) -> Array:
+	var bay: Array = way.bays[index]
+	var center := Vector2(bay[0], bay[1])
+	var forward := Vector2(sin(deg_to_rad(bay[2])), cos(deg_to_rad(bay[2])))
+	var side := forward.orthogonal() * float(way.parking) * 0.5
+	var end := forward * 3.0
+	var marks := PackedVector2Array([center - end - side, center + end - side,
+		center + end + side, center - end + side])
+	var found := []
+	for car in get_nodes_in_group("vehicles"):
+		if not car.is_queued_for_deletion() and _gap(marks, _footprint(car)) == 0.0:
+			found.append(car)
+	return found
+
+
+func _one_at(index: int, height: float) -> String:
+	var found := _at_bay(index)
+	var heights := found.map(func(car): return car.global_position.y)
+	if found.size() != 1 or absf(heights[0] - height) > 0.1 or found[0].get_meta("data").get("transient", false):
+		return "bay %d expected one kept car at %.2f m, got %d at %s" % [index, height, found.size(), heights]
+	return ""
+
+
+func _new_day() -> void:
+	var index := 0
+	while index < way.bays.size() and not _at_bay(index).is_empty():
+		index += 1
+	if index == way.bays.size():
+		_finish("no empty bay for my car")
+		return
+	var bay: Array = way.bays[index]
+	var at := Vector3(bay[0], city.surface(bay[0], bay[1]), bay[1])
+	var pose := Transform3D(Basis(Vector3.UP, deg_to_rad(bay[2])), at)
+	var own: Node3D = main.spawn_entity({"id": "base:sedan", "xform": pose})
+	own.sleeping = true
+	await _visit(CENTER + Vector3(1000, 0, 0), false)
+	main.add_days(1)
+	await _visit(CENTER, true)
+	var problem := _one_at(index, at.y)
+	if not problem.is_empty():
+		_finish(problem)
+		return
+	print("PARKING day ", net.shared.day, " kept one car at bay ", index, " at ", at.y, " m")
+	# Make sure the new day's plan really calls for a car here.
+	_at_bay(index)[0].queue_free()
+	await _visit(CENTER + Vector3(1000, 0, 0), false)
+	await _visit(CENTER, true)
+	if not _snapshot(_cars()).has(index):
+		_finish("day %d did not select bay %d" % [net.shared.day, index])
+		return
+	print("PARKING day ", net.shared.day, " filled bay ", index, " once clear")
 	_finish()
 
 
