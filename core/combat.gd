@@ -275,6 +275,8 @@ func setup(m: Node) -> void:
 		_asked.erase(info.id)
 		_next_shot.erase(info.id)
 		winding.erase(info.id)
+		_wind_wish.erase(info.id)
+		_wind_ends.erase(info.id)
 		charge_last.erase(info.id)
 		_fall_of.erase(info.id)          # (kept for every guest who had left, until P46's churn found it)
 		_last_hurt.erase(info.id)        # (the same, found by churn again: item 409)
@@ -1063,7 +1065,11 @@ func _share() -> void:
 
 # --- winding up a blow ("charge" at the top of this file) ---
 
-var winding: Dictionary = {}         # peer id -> [weapon id, when it began, its sound or null]: who is winding up a blow, as this machine has it (the host's is the one that counts)
+var winding: Dictionary = {}         # peer id -> [weapon id, when it began, its sound or null, its number]: who is winding up a blow, as this machine has it (the host's is the one that counts)
+var _wind_wish: Dictionary = {}      # host: peer id -> [weapon id, until when]: asked a moment too early (the weapon not in the hand yet, the last blow not over); it begins as soon as it may
+var _wind_ends: Dictionary = {}      # host: peer id -> [the charge's number, when]: a blow made; everyone is told it is over, for whoever lost the message of the blow itself
+var _wind_count := 0                 # host: every charge has a number, so that a late end never ends the next one (0: a guest's own, the host's word not here yet)
+var lose_fired := false              # (a check: this machine hears of nobody's shots, as if the messages were lost. tools/fist_charge.gd)
 var charge_last: Dictionary = {}     # peer id -> how far the last blow of theirs was wound up (0 to 1), as this machine had it
 var fault_no_charge := "--heavy-break=charge" in OS.get_cmdline_user_args()      # (made fault: a blow held is no more than a tap. tools/heavy.gd must FAIL)
 
@@ -1105,12 +1111,28 @@ func request_wind(weapon_id: String) -> void:
 ## Host: somebody begins, or stops. Only with that weapon in hand, and able to strike with it.
 func _wind(peer: int, weapon_id: String) -> void:
 	if weapon_id == "":
-		if winding.has(peer):
-			_wind_told.rpc(peer, "")
+		_wind_wish.erase(peer)
+		_wind_over(peer)
 		return
-	if weapon_id.length() > 128 or winding.has(peer) or charge_def(weapon_id).is_empty() or not _may_wind(peer, weapon_id):
+	if weapon_id.length() > 128 or winding.has(peer) or charge_def(weapon_id).is_empty():
 		return
-	_wind_told.rpc(peer, weapon_id)
+	if _may_wind(peer, weapon_id) and _now() >= float(_next_shot.get(peer, 0.0)):
+		_wind_wish.erase(peer)
+		_wind_count += 1
+		_wind_told.rpc(peer, weapon_id, _wind_count)
+	elif not _wind_wish.has(peer):
+		_wind_wish[peer] = [weapon_id, _now() + 0.6]
+
+
+## Host: whatever this player was winding up is over, on every machine.
+func _wind_over(peer: int) -> void:
+	if winding.has(peer):
+		_wind_told.rpc(peer, "", int(winding[peer][3]))
+
+
+## Is this machine's own player's charge gone, with the button still down: the host stopped it, or never let it begin?
+func wind_lost(peer: int) -> bool:
+	return not winding.has(peer) and not _wind_wish.has(peer)
 
 
 func _may_wind(peer: int, weapon_id: String) -> bool:
@@ -1119,20 +1141,25 @@ func _may_wind(peer: int, weapon_id: String) -> bool:
 
 
 @rpc("authority", "call_local", "reliable")
-func _wind_told(peer: int, weapon_id: String) -> void:
-	if peer == multiplayer.get_unique_id() and not multiplayer.is_server():
-		return                     # (a guest has shown its own already)
-	_wind_shown(peer, weapon_id)
+func _wind_told(peer: int, weapon_id: String, number: int) -> void:
+	if weapon_id == "":
+		if winding.has(peer) and int(winding[peer][3]) == number:
+			_wind_shown(peer, "")
+	elif peer == multiplayer.get_unique_id() and not multiplayer.is_server():
+		if winding.has(peer) and int(winding[peer][3]) == 0:
+			winding[peer][3] = number      # (a guest has shown its own already: only which one it is)
+	else:
+		_wind_shown(peer, weapon_id, number)
 
 
-func _wind_shown(peer: int, weapon_id: String) -> void:
+func _wind_shown(peer: int, weapon_id: String, number: int = 0) -> void:
 	var was: Array = winding.get(peer, [])
 	if not was.is_empty() and is_instance_valid(was[2]):
 		was[2].queue_free()
 	winding.erase(peer)
 	if weapon_id == "":
 		return
-	winding[peer] = [weapon_id, _now(), null]
+	winding[peer] = [weapon_id, _now(), null, number]
 	var p: Node = main.players.get_node_or_null(str(peer))
 	var stream: AudioStream = Mods.sound(file_of(charge_def(weapon_id).merged({"mod_dir": weapons[weapon_id].get("mod_dir", "")}), "sound"))
 	if p == null or stream == null:
@@ -1167,9 +1194,21 @@ func _wind_sound(peer: int) -> void:
 
 ## Every frame, every machine: the sounds climb, and whoever can no longer strike is winding nothing up.
 func _wind_step() -> void:
+	for peer in _wind_wish.keys():
+		var wish: Array = _wind_wish[peer]
+		if _now() > float(wish[1]):
+			_wind_wish.erase(peer)
+			if peer != 1 and peer in multiplayer.get_peers():
+				_wind_told.rpc_id(peer, peer, "", 0)      # (no: what it shows of its own stops)
+		else:
+			_wind(peer, str(wish[0]))
+	for peer in _wind_ends.keys():
+		if _now() >= float(_wind_ends[peer][1]):
+			_wind_told.rpc(peer, "", int(_wind_ends[peer][0]))
+			_wind_ends.erase(peer)
 	for peer in winding.keys():
 		if multiplayer.is_server() and not _may_wind(peer, str(winding[peer][0])):
-			_wind_told.rpc(peer, "")
+			_wind_over(peer)
 		elif main.players.get_node_or_null(str(peer)) == null:
 			_wind_shown(peer, "")
 		else:
@@ -1284,6 +1323,7 @@ func request_fire(weapon_id: String, aim: Vector3, number: int = 0) -> void:
 		return
 	if not armed_of(Net.sender()) and not Player.HANDS_OLD:          # free hands: the host does not take the shot (item 178)
 		hands_stats["refused"] += 1
+		_wind(Net.sender(), "")
 		return
 	fire(Net.sender(), weapon_id, aim, number)
 
@@ -1372,8 +1412,19 @@ func file_of(def: Dictionary, key: String) -> String:
 	return Mods.model_path(str(def.get("mod_dir", "")), given) if given != "" else ""
 
 
-## Host only. Returns true if the shot was allowed.
+## Host only. Returns true if the shot was allowed. A blow that was being wound up is over either way.
 func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
+	_wind_wish.erase(peer)
+	var wound_up := int(winding[peer][3]) if winding.has(peer) else 0
+	var made := _fire_for(peer, weapon_id, aim, number)
+	if winding.has(peer):
+		_wind_over(peer)                     # (refused, or it showed nothing)
+	elif wound_up != 0:
+		_wind_ends[peer] = [wound_up, _now() + 0.4]      # (the blow's own message ends it; this is for whoever lost that, and comes after it)
+	return made
+
+
+func _fire_for(peer: int, weapon_id: String, aim: Vector3, number: int) -> bool:
 	var def: Dictionary = weapons.get(weapon_id, {})
 	if def.is_empty() or not bool(Rules.get_value("base:weapons", true)):
 		return false
@@ -1616,6 +1667,8 @@ func _wounded(peer: int, entity: String, part: String, kind: String, at: Vector3
 ## shown this shot of its own lets it go by.
 @rpc("authority", "call_local", "unreliable")
 func _fired(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, number: int = 0, move: String = "") -> void:
+	if lose_fired:
+		return
 	if Net.lag > 0.0 and not multiplayer.is_server():
 		_later.append([Time.get_ticks_msec() + Net.lag * 500.0, func(): _fired_now(weapon_id, from, ends, by, number, move)])
 	else:
@@ -2319,7 +2372,7 @@ func _health_hud(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if not winding.is_empty():
+	if not winding.is_empty() or not _wind_wish.is_empty() or not _wind_ends.is_empty():
 		_wind_step()
 	var at := Time.get_ticks_msec()
 	while not _later.is_empty() and at >= float(_later[0][0]):

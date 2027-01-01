@@ -10,6 +10,10 @@ extends Node
 ##   C4  while it is held both machines show it building, the body's arm drawn back, and a sound rising in pitch
 ##   C5  the weapon put away while it is held: no blow, and nothing left winding up on either machine
 ##   C6  a click shorter than a step is still a blow
+##   C7  a car got into while it is held, the button still down: nothing left winding up on either machine, and no
+##       blow made by itself on getting out
+##   C8  after every blow nothing is left winding up on either machine, also when the other one lost the blow's message
+##   C9  a full one the host refuses is over: the next click is a plain blow. Crouching does not drop the drawn-back arm
 ## Ends with FISTCHARGE: PASS or FAIL (n). --heavy-break=charge on the host (a blow held is no more than a
 ## tap) must FAIL C2 and C3.
 
@@ -70,6 +74,7 @@ func _striker(who: int) -> void:
 	_place.rpc_id(who, O + Vector3(0, 0.1, 0))
 	await _wait(1.5)
 	var blows: Dictionary = {}
+	var left: Array = []
 	for hold: float in [0.05, full * 0.55, full + 0.3, 0.0]:
 		var bin: RigidBody3D = main.spawn_entity({"id": "base:dumpster", "xform": Transform3D(Basis(), O + Vector3(0, 0.75, -2.3)), "transient": true})
 		await _wait(1.2)
@@ -89,6 +94,7 @@ func _striker(who: int) -> void:
 			if fastest < 1.0:                # (as it leaves: what it does when it lands is its own affair)
 				await get_tree().physics_frame
 				fastest = bin.linear_velocity.length()
+		left.append_array((await _both(who)).filter(func(s): return s["winding"]))
 		await _wait(1.5)
 		blows[hold] = [fastest, from.distance_to(bin.global_position)]
 		if not seen.is_empty():
@@ -109,6 +115,17 @@ func _striker(who: int) -> void:
 	_say(all[0] >= tap[0] * 1.5 and all[1] >= tap[1] * 2.0, "C2 %s holds until it is full: %s, against a tap's %s" % [name_is, tell.call(all), tell.call(tap)])
 	_say(half[0] > tap[0] * 1.1 and half[0] < all[0] * 0.95, "C3 %s holds half the time: %s" % [name_is, tell.call(half)])
 	_say(quick[0] > top * 0.5 and quick[0] <= top * 1.1, "C6 %s clicks, down and up in one step: %s" % [name_is, tell.call(quick)])
+	# the other machine loses the message of the blow
+	if guest != 0:
+		_lose.rpc(who)
+	_press.rpc_id(who, 0.6, false)
+	await _wait(1.6)
+	var lost := await _both(who)
+	if guest != 0:
+		_lose.rpc(0)
+	_say(left.is_empty() and lost.all(func(s): return not s["winding"]), "C8 %s has struck: still winding up after a blow %s, after one whose message was lost %s" % [name_is, left, lost])
+	await _refused(who, name_is, full, top, str(c["pose"]))
+	await _into_a_car(who, name_is)
 	# put away while held
 	var bin: RigidBody3D = main.spawn_entity({"id": "base:dumpster", "xform": Transform3D(Basis(), O + Vector3(0, 0.75, -2.3)), "transient": true})
 	await _wait(1.2)
@@ -125,6 +142,62 @@ func _striker(who: int) -> void:
 	bin.queue_free()
 	_place.rpc_id(who, O + Vector3(8, 0.1, 4))
 	await _wait(0.5)
+
+
+## A full one that the host refuses, and a click after it.
+func _refused(who: int, name_is: String, full: float, top: float, pose: String) -> void:
+	await _wait(1.0)
+	var bin: RigidBody3D = main.spawn_entity({"id": "base:dumpster", "xform": Transform3D(Basis(), O + Vector3(0, 0.75, -2.3)), "transient": true})
+	await _wait(1.0)
+	_press.rpc_id(who, full + 0.5, false)
+	await _wait(0.4)
+	_crouch.rpc_id(who)
+	await _wait(0.4)
+	var low := await _both(who)
+	_crouch.rpc_id(who)
+	await _wait(0.3)
+	combat._next_shot[who] = combat._now() + full + 0.2 - 1.1 + 0.8       # (too soon: let go 0.3 s or more before this)
+	await _wait(full + 0.5 - 1.1 + 0.15)
+	var refused := bin.linear_velocity.length() < 0.5
+	var over: bool = not combat.winding.has(who)
+	await _wait(1.6)
+	_press.rpc_id(who, 0.0, false)
+	var fastest := 0.0
+	for i in 40:
+		await get_tree().physics_frame
+		if fastest < 1.0:
+			await get_tree().physics_frame
+			fastest = bin.linear_velocity.length()
+	_say(refused and over and low.all(func(s): return s["pose"] == pose and s["winding"]) and fastest > top * 0.5 and fastest <= top * 1.1,
+		"C9 a full one of %s refused by the host (%s): over %s; the next click %.1f m/s; crouched while it was held: %s" % [name_is, refused, over, fastest, low])
+	bin.queue_free()
+	await _wait(1.2)
+
+
+## Into a car with the button still down, and out again.
+func _into_a_car(who: int, name_is: String) -> void:
+	var me: Node3D = main.players.get_node(str(who))
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), O + Vector3(2.6, 0.5, 0)), "transient": true})
+	await _wait(1.0)
+	_press.rpc_id(who, 2.6, false)
+	await _wait(0.5)
+	var before: Array = await _both(who)
+	_use.rpc_id(who)
+	await _until(func(): return me.in_car, 4.0)
+	var seated: bool = me.in_car
+	await _wait(0.5)
+	var during := await _both(who)
+	await _wait(1.8)
+	var shots: float = combat._next_shot.get(who, 0.0)
+	_use.rpc_id(who)
+	await _until(func(): return not me.in_car, 4.0)
+	await _wait(1.2)
+	var after := await _both(who)
+	_say(before.all(func(s): return s["winding"]) and seated and not me.in_car and during.all(func(s): return not s["winding"]) and after.all(func(s): return not s["winding"]) and combat._next_shot.get(who, 0.0) == shots,
+		"C7 %s gets into a car while it is held (in it %s, out again %s): %s, in the seat %s, after %s; a blow nobody asked for %s" % [name_is, seated, not me.in_car, before, during, after, combat._next_shot.get(who, 0.0) != shots])
+	car.queue_free()
+	_place.rpc_id(who, O + Vector3(0, 0.1, 0))
+	await _wait(1.0)
 
 
 ## What each machine shows of this player's blow being wound up: the host's, then the guest's.
@@ -190,6 +263,25 @@ func _press(hold: float, put_away: bool) -> void:
 			me.weapon = ""
 		await _wait(hold * 0.5)
 	_button(false)
+
+
+@rpc("authority", "call_local", "reliable")
+func _use() -> void:
+	main.local_player()._use()
+
+
+@rpc("authority", "call_local", "reliable")
+func _crouch() -> void:
+	Input.action_press("crouch")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release("crouch")
+
+
+## Whoever is not striking hears of no blows (0: everybody hears again).
+@rpc("authority", "call_local", "reliable")
+func _lose(striker: int) -> void:
+	combat.lose_fired = striker != 0 and striker != multiplayer.get_unique_id() and not multiplayer.is_server()
 
 
 func _button(down: bool) -> void:

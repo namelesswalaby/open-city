@@ -131,7 +131,7 @@ func situations() -> Dictionary:
 		out["carrying"] = true
 	elif me.weapon != "":
 		out["armed"] = true
-		if not main.combat.charge_def(me.weapon).is_empty():
+		if me.armed() and not main.combat.charge_def(me.weapon).is_empty():
 			out["winds_up"] = true               # (a blow that is held and let go: the power fist)
 	else:
 		# Empty hands: the fists up (in combat, or the rule base:hands_mode off) punch with a click; free
