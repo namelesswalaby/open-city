@@ -92666,7 +92666,9 @@ Both corners still get checked for changes to the ground.
 - The same walk with the wall put back: GORGE: FAIL (1 failed, 1 of 1 verdicts) (run 5c7e7f0693, made fault --gorge-wall-back)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 69f117bc85) It runs on the old test town and says nothing about this square.
 
-**Not verified.** Windows pictures by day and at 23:00, which walaby wants before this lands. A guest's walk. Walking it by hand.
+**Seen on Windows.** Direct3D 12, 1920x1080, from the footway and from above, at 13:00 and 23:00, before (54f095325) and after (023faeade): the wall crosses the whole footway before and is gone after; the rest of it stands in the field. No gap, floating thing or missing ground. The pictures are on `nam-46/bridge-footway-pictures`, in `staging/saved/nam-46/bridge_footway/`.
+
+**Not verified.** A guest's walk. Walking it by hand.
 
 **Backlog.** The people on the west bridge (NAM-9), then the bus shelter at Oxgate Motors (NAM-46).
 
