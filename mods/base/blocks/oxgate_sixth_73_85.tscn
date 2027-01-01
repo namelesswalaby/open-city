@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_coke_site_painted.glb" id="oxgate_coke_site_painted"]
+
+[node name="oxgate_sixth_73_85" type="Node3D"]
+script = ExtResource("block")
+title = "The old coke works, Oxgate"
+ground_color = Color(0.34, 0.36, 0.24, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [], "paths": {"pavement": [[41, 0, -49], [41, 0, 49]]}}
+metadata/_about = "Sixth Street, Oxgate. Written by tools/make_oxgate_sixth_street.py: do not edit by hand."
+metadata/holds = 1
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementE" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4, 100)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="GateApron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.0, 0, 48.55)
+script = ExtResource("paint")
+size = Vector2(14, 2.9)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="GateTrack" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.7, 0, 48.55)
+script = ExtResource("paint")
+size = Vector2(2.6, 2.9)
+color = Color(0.45, 0.43, 0.38, 1)
+
+[node name="SixthEdgeNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.85, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(0.3, 100)
+color = Color(0.675, 0.675, 0.65, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="CokeWorks" parent="Buildings" instance=ExtResource("oxgate_coke_site_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, 0)
+metadata/pad = "cokeworks"
+metadata/height = 9
+metadata/walk_in = false
+metadata/about = "The ovens are gone. The survey crew checks the wells behind the locked gate."
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, -32)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, 15)
+script = ExtResource("lamp")
