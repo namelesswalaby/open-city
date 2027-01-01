@@ -98,7 +98,7 @@ BIG = {
     A: [("Warehouse", "oxgate_river_warehouse", -19.0, -25.05, "n", {"pad": "shops", "height": 20.2, "walk_in": False, "about": "The river warehouse, older than the railroad"}),
         ("Boatyard", "oxgate_boatyard_store", 20.0, -25.05, "n", {"pad": "shops", "height": 16.9, "walk_in": True, "front": 11.8, "deep": 3.0, "wide": 34.0, "about": "The boatyard's store"}),
         ("Church", "oxgate_church_portico", -26.5, 25.05, "s", {"pad": "shops", "height": 11.0, "walk_in": True, "stairs": True, "front": 13.65, "deep": 9.0, "wide": 8.0, "about": "Grace Chapel on Elm"})],
-    E: [("Library", "oxgate_library_painted", -.8, 21.05, "s", {"pad": "shops", "height": 11.1, "about": "The public library"})],
+    E: [("Library", "oxgate_library_painted", -.8, 21.05, "s", {"pad": "shops", "height": 11.1, "walk_in": True, "about": "The public library"})],
 }
 # The words on their blank boards, as tools/make_oxgate_county.py has them: model -> (the building, [(x, y, z out from its middle, how wide, how tall, style, face, tint, the words, a second line)]).
 BOARDS = {"oxgate_boatyard_boards": ("Boatyard", [(0, 5.08, 11.96, 15.0, .9, "painted", "slab", "navy", "Boatyard Marine Supply", "")])}

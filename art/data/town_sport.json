@@ -1,0 +1,30 @@
+{
+  "model": "town_sport",
+  "file": "mods/base/models/town_sport.glb",
+  "skin": "mods/base/models/people_painted/town_sport.json",
+  "reads": "man",
+  "head": [
+    0.145,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7654,
+    "corners": 4460
+  },
+  "far": {
+    "triangles": 1301,
+    "corners": 935
+  },
+  "parts": {
+    "triangles": 4204,
+    "bytes": 820632
+  },
+  "skin_bytes": 654879,
+  "notes": "One sport worker, modelled and painted by art/town_sport.py: a smooth skin on the game's nineteen bones, one image."
+}

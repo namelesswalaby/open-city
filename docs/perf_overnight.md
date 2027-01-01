@@ -2,7 +2,7 @@
 
 *Written by Claude, on the PC, overnight 2026-12-17 to 18. Every change is its own commit on `perf/overnight`; nothing is on `main`.*
 
-walaby, 2026-12-17, evening: "my buddy who has a degree in some kind of code related field ... said that we can make
+walaby, 2026-12-17, evening: the question was whether we can "make
 this game at least 10x faster without cutting a single feature. want to give it a shot overnight in a separate branch?"
 
 ## The result

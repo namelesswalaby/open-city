@@ -1,0 +1,30 @@
+{
+  "model": "town_mail",
+  "file": "mods/base/models/town_mail.glb",
+  "skin": "mods/base/models/people_painted/town_mail.json",
+  "reads": "woman",
+  "head": [
+    0.1483,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7904,
+    "corners": 4601
+  },
+  "far": {
+    "triangles": 1328,
+    "corners": 960
+  },
+  "parts": {
+    "triangles": 4278,
+    "bytes": 805528
+  },
+  "skin_bytes": 674871,
+  "notes": "One mail worker, modelled and painted by art/town_mail.py: a smooth skin on the game's nineteen bones, one image."
+}

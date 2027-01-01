@@ -169,6 +169,7 @@ metadata/about = "Lunch Pails"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0, 21.05)
 metadata/pad = "shops"
 metadata/height = 11.1
+metadata/walk_in = true
 metadata/about = "The public library"
 
 [node name="Signs1" parent="Buildings" instance=ExtResource("oxgate_market_signs_79_78n")]

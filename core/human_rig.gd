@@ -26,6 +26,8 @@ var train: Node3D
 var last_phase := -1
 var seat_drop := 0.82
 var seat_time := 0.35
+var stood := 0.0                  # seconds on their feet, as drawn: somebody first seen on a seat does not sit down on it
+var going_down := {}              # the move they are sitting down in
 var seat_anchor := Vector3.ZERO
 var seat_yaw := 0.0
 var floor_body: CollisionObject3D
@@ -37,6 +39,11 @@ var fall_from: Array[Basis] = []
 var was_down := false
 var last_down := Transform3D.IDENTITY
 var rise_from: Array[Transform3D] = []
+var _carried: Node3D               # what was held by the risen hand in the last frame, and not by the arm it hangs on
+var _carried_home: Transform3D     # its own place on that arm
+var _lay_in_hand: Variant = null   # where it lay in the right hand while they were down
+var _lay: Node3D                   # and which thing that was
+static var stays_on_arm := false   # checks: what is held hangs on the standing arm while they get up, as it did before 2027-01-01
 var rise_time := 0.0
 var moves := Moves.new()          # the recorded moves laid over what is worked out here (core/moves.gd)
 var pace := 0.0                   # metres a second, for the walk
@@ -272,6 +279,7 @@ func joint_of(part_name: String) -> Transform3D:
 ## skin (human_geometry.gd, limb_meshes), in the same clothes, in the pose it was cut in (else null).
 ## The old model's own mesh, `part`, stays hidden in the piece (a hole, a gun in the hand hang from it).
 func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3D:
+	put_back()
 	for node in original.keys():
 		if is_instance_valid(node) and (node == part or part.is_ancestor_of(node)):
 			_set_layers(node, original[node] if blocks_again else 0)
@@ -465,7 +473,31 @@ func rising(delta: float) -> void:
 		arm(i, target, start.basis.orthonormalized().slerp(frames[palm].basis, tuck), Vector3(0.66 * s, -0.32, -1))
 	legs(root, hip)
 
+# The hand comes up with the risen body, while the arm a held thing hangs on
+# already stands: until they are up, the thing goes where the hand is.
+func get_up(f, delta: float) -> void:
+	var held: Node3D = f.held if is_instance_valid(f.held) and f.held.is_inside_tree() else null
+	var at := in_right_hand(held) if held != null else Transform3D.IDENTITY
+	rising(delta)
+	if held == null or rise_from.is_empty() or stays_on_arm:
+		return
+	if _lay_in_hand is Transform3D and is_instance_valid(_lay) and _lay == held:
+		at = _lay_in_hand.interpolate_with(at, smoothstep(0, 0.57, rise_time / 0.64))
+	_carried = held
+	_carried_home = held.transform
+	held.global_transform = global_transform * frames[Geometry.AT.hand_r] * at
+
+func in_right_hand(held: Node3D) -> Transform3D:
+	return (global_transform * frames[Geometry.AT.hand_r]).affine_inverse() * held.global_transform
+
+# Back to its own place on the arm: before each frame, and before that arm comes off.
+func put_back() -> void:
+	if is_instance_valid(_carried) and _carried.get_parent() != null:
+		_carried.transform = _carried_home
+	_carried = null
+
 func draw(f, delta: float) -> void:
+	put_back()
 	if lifting:
 		position = Vector3.ZERO
 		rotation = Vector3.ZERO
@@ -502,10 +534,12 @@ func draw(f, delta: float) -> void:
 			ragdoll(f)
 			if global_basis.y.normalized().y < 0.62 and f.lost.is_empty():
 				last_down = global_transform
+				_lay_in_hand = in_right_hand(f.held) if is_instance_valid(f.held) and f.held.is_inside_tree() else null
+				_lay = f.held if _lay_in_hand != null else null
 				was_down = true
 				rise_from.clear()
 			elif not rise_from.is_empty():
-				rising(delta)
+				get_up(f, delta)
 			apply_pose(frames)
 		return
 	was_down = false
@@ -561,8 +595,9 @@ func draw(f, delta: float) -> void:
 		copy_action(f)
 	else:
 		if seated or sitting > 0.0:
-			seat_motion(seated, delta, f.carrier())
+			seat_motion(seated, delta, f.carrier(), f.get_parent() != null and f.get_parent().is_in_group("npcs"))
 		else:
+			stood += delta
 			walk(distance / (2.0 * step_length), moving, gap < 900.0)
 		var answering: bool = f.motion != null and Time.get_ticks_msec() - f.motion.reply_at < 3600
 		if f.motion != null and f.motion.applied:
@@ -574,13 +609,17 @@ func draw(f, delta: float) -> void:
 			elif (f.pose == "talk" and moves.weight < 1.0) or answering:
 				copy_arms(f)
 		if sitting > 0.0 or seated:
-			moves.drop()
+			var wanted_hands: bool = answering or (f.motion != null and f.motion.checking > 0.001)
+			moves.sit(self, f, delta, seated and sitting >= 1.0, wanted_hands, is_instance_valid(train) and seated, f.parts.head.basis.orthonormalized() if f.motion != null and f.motion.applied and f.parts.has("head") else Basis.IDENTITY)
 		else:
+			if moves._seated:
+				moves.drop()
+			moves.level = absf(pos("shoe_l").y - pos("shoe_r").y) < 0.03
 			moves.follow(f, delta, (answering and f.pose != "phone") or (f.motion != null and f.motion.checking > 0.001))
 			moves.lay(self, moving, f.parts.head.basis.orthonormalized() if f.motion != null and f.motion.applied and f.pose != "phone" and f.parts.has("head") else Basis.IDENTITY,
 				Moves.city_clock(f) if moves.weight > 0.0 else NAN)
 	if not rise_from.is_empty():
-		rising(delta)
+		get_up(f, delta)
 	apply_pose(frames)
 
 ## The skin drawn near by. (A painted person's hands close on what they hold: core/painted_rig.gd.)
@@ -593,6 +632,10 @@ func closed(_left: String, _right: String) -> void:
 
 ## What the figure holds has changed (core/figure.gd, hold()).
 func holding(_f) -> void:
+	pass
+
+## The face: smile, mouth open, brows up, eyes narrowed. Only a painted person's moves (core/painted_rig.gd).
+func feel(_how: Vector4) -> void:
 	pass
 
 func pos(key: String) -> Vector3:
@@ -728,7 +771,7 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 	if by > 0.0:
 		moves.swing(self, phase, by)
 
-func seat_motion(on: bool, delta: float, carrier: Node3D) -> void:
+func seat_motion(on: bool, delta: float, carrier: Node3D, unhurried := false) -> void:
 	# The game moves the standing origin to the seat top minus drop. During
 	# entry it is still moving. On exit it snaps to the nearest free spot.
 	# Blend the visible pelvis out from the old seat in the new local space.
@@ -739,8 +782,14 @@ func seat_motion(on: bool, delta: float, carrier: Node3D) -> void:
 		if train:
 			seat_anchor = train.to_local(seat_anchor)
 			seat_yaw -= train.global_rotation.y
-	sitting = move_toward(sitting, 1.0 if on else 0.0, delta / seat_time)
-	var u := smoothstep(0, 1, sitting)
+	# Somebody of the city's who was on their feet sits down as people do, feet first (core/moves.gd, get_down()).
+	if sitting == 0.0:
+		going_down = moves.gets_down() if on and unhurried and carrier == null and stood > 1.0 else {}
+	if not on or sitting >= 1.0:
+		going_down = {}
+	stood = 0.0
+	sitting = move_toward(sitting, 1.0 if on else 0.0, delta / (seat_time if going_down.is_empty() else maxf(0.1, float(going_down.to) - float(going_down.from))))
+	var u := smoothstep(0, 1, sitting) if going_down.is_empty() else 1.0
 	var effort := sin(u * PI)
 	# Let the actor resume control immediately. Visually turn towards the
 	# new heading only once the legs have cleared the front edge.
@@ -785,6 +834,8 @@ func seat_motion(on: bool, delta: float, carrier: Node3D) -> void:
 		var knee := pos("shin" + SIDES[i]) + Vector3(0.02 * s, 0.107, -0.035)
 		var hand := rest.lerp(lap.lerp(knee, effort), smoothstep(0.02, 0.76, u))
 		arm(i, hand, turn(-s * 0.41 * u, -0.16 - u, -s * (0.13 + 0.35 * u)), chest * Vector3(s * 0.8, -0.61, -1.21))
+	if not going_down.is_empty():
+		moves.get_down(self, going_down, sitting)
 
 func part_transform(f, key: String) -> Transform3D:
 	return global_transform.affine_inverse() * f.parts[key].global_transform

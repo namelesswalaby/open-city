@@ -39,6 +39,8 @@ func run(m: Node) -> void:
 	_say(all.size() >= 12 and odd.is_empty() and longest <= 120, "%d hints in the files, each for a situation the game knows, each with words and a number of times (odd ones: %s); the longest is %d letters, one line" % [all.size(), odd, longest])
 	_say(not main.help.visible and not Options.keep and Options.hints_seen.is_empty(), "the list of every control is not on the screen, and a test run starts with no hint seen and writes nothing")
 
+	_check_weld(all)
+
 	# --- nothing at first, then the first one ---
 	hints.begin()
 	var me: Node3D = main.local_player()
@@ -279,6 +281,16 @@ func _f1() -> void:
 		e.pressed = down
 		Input.parse_input_event(e)
 		await _wait(0.12)
+
+
+func _check_weld(all: Dictionary) -> void:
+	var weld: Dictionary = all.get("base:weld", {})
+	var keys := str(weld.get("text", "")).to_lower()
+	var pad := str(weld.get("pad", "")).to_lower()
+	var steps := "on one thing, then on another: welds them"
+	_say(keys.begins_with("[f]  " + steps) and pad.begins_with("{right}  " + steps)
+		and not keys.contains("touches") and not pad.contains("touches") and not pad.contains("{down}"),
+		"base:weld says to press once on each of two things, with no mention of touching or D-pad down")
 
 
 func _say(ok: bool, what: String) -> void:

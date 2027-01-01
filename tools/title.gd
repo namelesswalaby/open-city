@@ -16,7 +16,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 15, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 26, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
 
 
 func run(m: String) -> void:
@@ -141,9 +141,13 @@ func _refused() -> void:
 
 
 func _click(control: Control, twice := false) -> void:
+	await _click_at(control.get_global_rect().get_center(), twice)
+
+
+func _click_at(point: Vector2, twice: bool) -> void:
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.position = control.get_global_rect().get_center()
+		event.position = point
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = down
 		event.double_click = twice and down
@@ -308,7 +312,53 @@ func _check_tour() -> void:
 
 ## The Start menu by the mouse, as a player finds it: one click, everything in it, and away again.
 ## `--title-break=start` leaves its button wanting a double-click, as it did until 2026-12-27: must FAIL.
-func _start_menu(desk) -> void:
+const APPS := ["servers", "game", "mods", "radio", "court"]
+
+
+func _item(desk, id: String) -> Button:
+	return desk.menu.find_child("Start" + id.capitalize(), true, false)
+
+
+func _inside(desk, id: String) -> bool:
+	var win: Control = desk.windows[id]
+	return desk.active == id and win.visible and not desk.menu.visible and _held() != null and win.is_ancestor_of(_held()) \
+			and desk.tasks.has(id) and desk.tasks[id].text == _item(desk, id).text
+
+
+func _back_on_start(desk, id: String) -> bool:
+	return desk.active == "" and not desk.windows[id].visible and not desk.tasks.has(id) and _held() == desk.shortcuts.start
+
+
+func _key(key: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.pressed = down
+		get_viewport().push_input(event, true)
+	await _wait(0.1)
+
+
+func _choose(desk, id: String, pad: bool) -> void:
+	var item := _item(desk, id)
+	if pad:
+		await _tap("a")
+	else:
+		await _key(KEY_ENTER)
+	for i in APPS.size() + 1:
+		if _held() == item:
+			break
+		if pad:
+			await _tap("down")
+		else:
+			await _key(KEY_DOWN)
+	if _held() == item:
+		if pad:
+			await _tap("a")
+		else:
+			await _key(KEY_ENTER)
+
+
+func _start_menu(desk) -> bool:
 	var main: Node = get_tree().current_scene
 	var start: Button = desk.shortcuts.start
 	if "--title-break=start" in OS.get_cmdline_user_args():
@@ -320,103 +370,220 @@ func _start_menu(desk) -> void:
 	_say(desk.menu.visible and start.button_pressed and desk.tasks.is_empty() and absf(box.end.y - desk.bar.get_global_rect().position.y) < 2.0 \
 			and desk.get_global_rect().encloses(box), "one click on Start raises its menu from the taskbar, with no task (menu %s, up %s, button down %s, tasks %s, bar at %.0f, desktop %s)" % [box, desk.menu.visible, start.button_pressed, desk.tasks.keys(), desk.bar.get_global_rect().position.y, desk.get_global_rect()])
 	if not desk.menu.visible:
-		return
+		return false
 	await _picture("start_menu")
+	if DisplayServer.get_name() == "headless":
+		# The headless driver ignores --resolution. Resize the root as tools/fit.gd does.
+		var window := get_window()
+		var original := window.size
+		var sizes := [Vector2i(1280, 720), Vector2i(640, 360)]
+		if window.min_size != Vector2i.ZERO:
+			sizes.append(window.min_size)
+		var fits := true
+		for target in sizes + [original]:
+			window.size = target
+			for frame in 3:
+				await get_tree().process_frame
+			var screen: Rect2 = desk.get_global_rect()
+			box = desk.menu.get_global_rect()
+			print("TITLE window ", window.size, " desktop ", screen, " menu ", box)
+			fits = fits and window.size == target and screen.encloses(box) \
+					and absf(box.end.y - desk.bar.get_global_rect().position.y) < 2.0
+		_say(fits, "the Start menu fits above the taskbar at each window size")
+	else:
+		_say(desk.get_global_rect().encloses(box), "the Start menu fits in the window")
 	var items: Array = desk.menu.find_children("Start*", "Button", true, false)
 	var wanted: Array = desk.config.start_menu.filter(func(e): return e is Dictionary).map(func(e): return e.label)
-	_say(items.map(func(b): return b.text) == wanted and wanted.size() >= 8 and items.all(func(b): return b.icon != null), "it holds %s, each with its picture" % ", ".join(wanted))
+	_say(items.map(func(b): return b.text) == wanted and wanted.size() >= 9 and items.all(func(b): return b.icon != null), "it holds %s, each with its picture" % ", ".join(wanted))
+	var pictures := {}
+	var shared := []
+	if "--title-break=shared" in OS.get_cmdline_user_args():
+		_item(desk, "game").icon = _item(desk, "solo").icon
+	for item in items:
+		if item.icon == null:
+			continue
+		var pixels: PackedByteArray = item.icon.get_image().get_data()
+		if pictures.has(pixels):
+			shared.append("%s and %s" % [pictures[pixels], item.text])
+		pictures[pixels] = item.text
+	_say(shared.is_empty(), "each Start entry has its own picture (shared: %s)" % ", ".join(shared))
 	await _click(start)
 	var shut: bool = not desk.menu.visible and not start.button_pressed
+	# A click outside the menu must still reach the task under it.
+	desk.open_app("game")
+	desk.minimize("game")
 	await _click(start)
 	var again: bool = desk.menu.visible
-	# (the top icon: in a low window the menu stands over the lower ones)
-	var clear: bool = not desk.menu.get_global_rect().intersects(desk.shortcuts.game.get_global_rect())
-	await _click(desk.shortcuts.game)
-	_say(shut and again and clear and not desk.menu.visible and desk.shortcuts.game.has_focus(), "Start again puts it away; so does a click elsewhere, which still does what it was for")
+	var task: Button = desk.tasks.game
+	var clear: bool = not desk.menu.get_global_rect().intersects(task.get_global_rect())
+	await _click(task)
+	_say(shut and again and clear and not desk.menu.visible and desk.active == "game" and desk.windows.game.visible, "Start again puts it away; so does a click on a task, which still restores its window")
+	desk.close_app("game")
 	var opens: Array = []
-	for id in ["servers", "mods", "radio", "court"]:
+	for id in APPS:
 		await _click(start)
-		await _click(desk.menu.find_child("Start" + id.capitalize(), true, false))
-		if desk.active == id and desk.windows[id].visible and not desk.menu.visible:
+		var item := _item(desk, id)
+		if id == "radio" and "--title-break=click" in OS.get_cmdline_user_args():
+			# Require a double-click here alone, then restore the normal handler for the keys.
+			var action: Callable = item.pressed.get_connections()[0].callable
+			var twice := func(event: InputEvent):
+				if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+					action.call()
+			item.pressed.disconnect(action)
+			item.gui_input.connect(twice)
+			desk.set_process_input(false)
+			await _click(item)
+			desk.set_process_input(true)
+			item.gui_input.disconnect(twice)
+			item.pressed.connect(action)
+		else:
+			await _click(item)
+		var inside := _inside(desk, id)
+		await _tap("b")
+		if inside and _back_on_start(desk, id):
 			opens.append(id)
-			desk.close_app(id)
 	await _click(start)
 	await _click(desk.menu.find_child("StartOptions", true, false))
-	if main.options_panel.visible:
+	if main.options_panel.visible and not desk.menu.visible:
 		opens.append("options")
 		main.options_panel.hide()
 	await _click(start)
 	await _click(desk.menu.find_child("StartHelp", true, false))
-	if main.howto.visible_now():
+	if main.howto.visible_now() and not desk.menu.visible:
 		opens.append("help")
 		main.howto.hide_card()
-	_say(opens.size() == 6, "one click opens each of its six windows (%s)" % ", ".join(opens))
-	var solo: Button = desk.menu.find_child("StartSolo", true, false)
-	var quit: Button = desk.menu.find_child("StartQuit", true, false)
-	_say(solo.pressed.get_connections().size() == 1 and quit.pressed.get_connections().size() == 1, "Single player and Shut Down are wired; neither is pressed here")
+	_say(opens.size() == 7, "one click opens each of its seven windows, the five tasks focused inside and back on Start after B (%s)" % ", ".join(opens))
+	# Run the menu handler and catch the request that would end the test.
+	var quit := _item(desk, "quit")
+	var presses := []
+	desk._shut_down = func(): presses.append(true)
+	await _click(start)
+	await _click(quit)
+	_say(presses.size() == 1 and not desk.menu.visible, "one click presses Shut Down once (quit intercepted)")
+	return true
 
 
 func _desktop() -> void:
 	if DisplayServer.get_name() != "headless":
 		await _wait(7.0)
 	var desk = get_tree().current_scene.start_menu
-	_say(desk.active == "" and desk.tabs.get_child_count() == 0 and desk.shortcuts.game.has_focus()
-			and desk.windows.values().all(func(w): return not w.visible), "boots with only shortcuts and the taskbar")
-	var bounds: Array[Rect2] = []
-	var distinct := {}
-	var fits := true
-	for entry: Dictionary in desk.config.icons:
-		var button: Button = desk.shortcuts[entry.id]
-		button.grab_focus()
-		await get_tree().process_frame
-		var art := button.get_child(0) as TextureRect
-		var caption: Label = button.get_node("ShortcutLabel")
-		if entry.id == "mods" and "--title-break=icons" in OS.get_cmdline_user_args():
-			art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		var box := button.get_global_rect()
-		var text := caption.get_global_rect()
-		fits = fits and art.texture != null and art.texture.get_size() == Vector2(32, 32) and art.size == Vector2(64, 64) \
-			and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and not distinct.has(entry.icon) \
-			and box.encloses(text) and box.encloses(art.get_global_rect()) and not text.intersects(art.get_global_rect()) \
-			and caption.size.x >= caption.get_combined_minimum_size().x and caption.size.y >= caption.get_combined_minimum_size().y \
-			and desk.area.get_global_rect().encloses(box) and not bounds.any(func(r): return r.intersects(box))
-		distinct[entry.icon] = true
-		bounds.append(box)
-		print("TITLE shortcut ", entry.id, " ", box, " label ", text, " art ", art.get_global_rect())
-	desk.shortcuts.game.grab_focus()
-	_say(fits and bounds.size() == 5, "five distinct nearest-filtered shortcuts and labels fit above the taskbar")
+	print("TITLE save folder before: ", desk.save_dir_before)
+	print("TITLE save folder after: ", desk.save_dir_after)
+	_say(desk.save_dir_before == desk.save_dir_after and desk.save_dir_after == OS.get_user_data_dir()
+			and ProjectSettings.get_setting("application/config/name") == "Open City", "save folder stays with the original project name")
+	if "--title-break=name" in OS.get_cmdline_user_args():
+		_item(desk, "game").text = "Open City"
+	_say(desk.config.icons.is_empty() and desk.column.get_child_count() == 0 and desk.shortcuts.size() == 1 and desk.shortcuts.has("start"),
+			"no desktop icons at boot (shortcuts: %s)" % [desk.shortcuts.keys()])
+	_say(desk.active == "" and desk.tabs.get_child_count() == 0 and desk.shortcuts.start.has_focus()
+			and desk.windows.values().all(func(w): return not w.visible), "boots with only the taskbar and the focus on Start")
 	await _picture("desktop")
-	# The radio icon opens the guide to every station; a station's name or number on it must be one a player can tune to.
-	var label := str(desk.shortcuts.radio.get_node("ShortcutLabel").text).strip_edges()
+	if not await _start_menu(desk):
+		return
+	var label: String = _item(desk, "radio").text.strip_edges()
 	if "--title-break=dial" in OS.get_cmdline_user_args():
-		label = "Claude Radio 103.5"
+		label = "Off the dial 103.5"
 	var on_dial: Array = get_tree().current_scene.radio.stations.values().map(func(s): return "%.1f" % float(s["dial"]))
 	var numbers := RegEx.create_from_string("[0-9]+[.][0-9]+").search_all(label).map(func(n): return n.get_string())
-	_say(label != "" and not label.to_lower().contains("claude") and numbers.all(func(n): return n in on_dial), "the radio icon's label (%s) names no station that is off the dial (%s)" % [label, ", ".join(on_dial)])
-	await _click(desk.shortcuts.game)
-	_say(desk.active == "" and desk.tasks.is_empty(), "one click selects without launching")
-	await _click(desk.shortcuts.game, true)
-	_say(desk.active == "game" and desk.tabs.get_child_count() == 1 and desk.windows.game.visible, "double-click opens only Open City")
+	_say(label != "" and not label.to_lower().contains("claude") and numbers.all(func(n): return n in on_dial), "the radio menu label (%s) names no station that is off the dial (%s)" % [label, ", ".join(on_dial)])
+	var opened: Array = []
+	var returned: Array = []
+	desk.shortcuts.start.grab_focus()
+	for id in APPS:
+		await _choose(desk, id, false)
+		if _inside(desk, id):
+			opened.append(id)
+		await _tap("b")
+		if _back_on_start(desk, id):
+			returned.append(id)
+	_say(opened == APPS, "Enter and Down open all five windows focused inside (%s)" % [opened])
+	_say(returned == APPS, "B closes each window back onto Start (%s)" % [returned])
+	await _click(desk.shortcuts.start)
+	await _click(_item(desk, "game"))
+	_say(_inside(desk, "game") and desk.tabs.get_child_count() == 1, "one click opens only open-city")
 	if desk.active != "game":
 		return
+	var words := _all_text(desk.windows.game).split("\n")
+	var caption: String = _item(desk, "game").text
+	_say(caption == "open-city" and desk.tasks.game.text == caption and caption in words
+			and caption + " " + desk.main.version_text() + "  -  Sandbox Client" in words
+			and desk._strip_title() == caption + " OS 98" and get_window().title == caption,
+			"open-city on Start, the task, the game heading, the version bar and the window (Start: %s)" % caption)
 	await _picture("game")
 	await _click(desk.windows.game.find_child("Minimize", true, false))
 	_say(desk.active == "" and not desk.windows.game.visible and desk.tasks.size() == 1, "minimize leaves a task")
 	await _click(desk.tasks.game)
 	_say(desk.active == "game" and desk.windows.game.visible, "task restores the window")
 	await _click(desk.windows.game.find_child("Close", true, false))
-	_say(desk.active == "" and desk.tabs.get_child_count() == 0, "close removes the task")
-	var opened := 0
-	for id in ["mods", "servers", "court", "radio"]:
-		await _click(desk.shortcuts[id], true)
-		if desk.active == id and desk.windows[id].visible and desk.tasks.size() == 1:
-			opened += 1
-			desk.close_app(id)
-	_say(opened == 4, "%d other shortcuts opened their windows" % opened)
-	await _start_menu(desk)
+	_say(desk.active == "" and desk.tabs.get_child_count() == 0 and desk.shortcuts.start.has_focus(), "close removes the task and returns to Start")
 	desk.open_app("game")
 	desk.open_app("servers")
 	_say(desk.tasks.size() == 2 and not desk.windows.game.visible and desk.windows.servers.visible, "two applications keep two tasks")
+	desk.close_app("servers")
+	desk.close_app("game")
+	await _mod_shortcut(desk)
+	await _last_clicks(desk)
+
+
+func _last_clicks(desk) -> void:
+	var main: Node = get_tree().current_scene
+	desk.shortcuts.start.grab_focus()
+	await _choose(desk, "servers", false)
+	var inside := _inside(desk, "servers")
+	await _key(KEY_ESCAPE)
+	_say(inside and _back_on_start(desk, "servers"), "Escape closes Multiplayer and returns to Start")
+	if desk.tasks.has("servers"):
+		desk.close_app("servers")
+	if "--title-break=repeat" in OS.get_cmdline_user_args():
+		desk.set_process_input(false)
+	var start: Button = desk.shortcuts.start
+	await _click(start)
+	await _click(start, true)
+	var up: bool = desk.menu.visible
+	if not up:
+		await _click(start)
+	var help := _item(desk, "help")
+	var point := help.get_global_rect().get_center()
+	await _click(help)
+	await _click_at(point, true)
+	var card: bool = main.howto.visible_now()
+	_say(up and card, "a quick second click leaves Start and How to play open (Start %s, card %s)" % [up, card])
+	main.howto.hide_card()
+	desk.close_start(true)
+	await _click(start)
+	var solo := _item(desk, "solo")
+	point = solo.get_global_rect().get_center()
+	await _click(solo)
+	_say(main.in_game and Net.solo and not desk.menu.visible and not desk.visible and main.local_player() != null,
+			"one click on Single player starts an offline game and closes Start")
+	await _click_at(point, true)
+	_say(main.in_game and main.players.get_child_count() == 1, "a quick second click leaves one player in the game")
+
+
+func _mod_shortcut(desk) -> void:
+	# A later mod replaces the whole list. Exercise the same builder after the bare desktop checks.
+	var entry := {"id": "mods", "label": "My mods", "icon": "ui/icons/mod_folder.png", "order": 10}
+	desk.config.merge({"icons": [entry]}, true)
+	desk._add_shortcuts(Mods.dir_of("base"))
+	await get_tree().process_frame
+	var button: Button = desk.shortcuts.mods
+	var art := button.get_child(0) as TextureRect
+	var caption: Label = button.get_node("ShortcutLabel")
+	if "--title-break=icons" in OS.get_cmdline_user_args():
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var box := button.get_global_rect()
+	var bounds := caption.get_global_rect()
+	_say(desk.column.get_child_count() == 1 and art.texture != null and art.texture.get_size() == Vector2(32, 32) and art.size == Vector2(64, 64) \
+			and art.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST and box.encloses(bounds) and box.encloses(art.get_global_rect()) \
+			and not bounds.intersects(art.get_global_rect()) and caption.size.x >= caption.get_combined_minimum_size().x \
+			and caption.size.y >= caption.get_combined_minimum_size().y and desk.area.get_global_rect().encloses(box),
+			"one mod shortcut fits above the taskbar with its nearest-filtered picture and label")
+	await _click(button)
+	_say(button.has_focus() and desk.active == "" and desk.tasks.is_empty(), "one click selects the mod shortcut without launching")
+	await _click(button, true)
+	var opened := _inside(desk, "mods")
+	await _tap("b")
+	_say(opened and button.has_focus() and desk.tasks.is_empty(), "double-click opens the mod folder and B returns to the shortcut")
 
 
 ## Q3: the title and its menus by a controller alone. Pad events only, sent as a pad sends them; the walk over a
@@ -512,21 +679,23 @@ func _pad() -> void:
 	var first := _held()
 	desk.open_app("game")
 	desk.minimize("game")
-	desk.shortcuts.game.grab_focus()
+	desk.shortcuts.start.grab_focus()
 	await _wait(0.2)
 	var bad: Array = _walk(desk.shortcuts.values() + desk.tasks.values())
-	_say(first == desk.shortcuts.game and bad[0].is_empty() and bad[1].is_empty(), "P1 starts on %s; the d-pad reaches the %d shortcuts and the task (not reached: %s)" % [_name_of(first), desk.shortcuts.size(), bad[0] + bad[1]])
+	_say(first == desk.shortcuts.start and bad[0].is_empty() and bad[1].is_empty(), "P1 starts on %s; the d-pad reaches the %d desktop buttons and the task (not reached: %s)" % [_name_of(first), desk.shortcuts.size(), bad[0] + bad[1]])
 	desk.open_app("game")
 	desk.close_app("game")
-	# P2, P3, P4: each window by its shortcut.
+	# P2, P3, P4: Start itself, then each window by its menu line.
 	var outside: Array = []
 	var missed: Array = []
 	var lost: Array = []
-	for id in desk.shortcuts:
+	for id in ["start"] + APPS:
 		var win: Control = desk.windows[id]
-		await _hold(desk.shortcuts[id])
-		await _tap("a")
-		if not (win.visible if id == "start" else desk.active == id) or _held() == null or not win.is_ancestor_of(_held()):
+		if id == "start":
+			await _tap("a")
+		else:
+			await _choose(desk, id, true)
+		if not (win.visible and _held() != null and win.is_ancestor_of(_held()) if id == "start" else _inside(desk, id)):
 			outside.append("%s: on %s" % [id, _name_of(_held())])
 		var stops := _stops(win)
 		if not stops.is_empty() and _held() != null and win.is_ancestor_of(_held()):
@@ -537,11 +706,12 @@ func _pad() -> void:
 				missed.append("%s: %s not left" % [id, what])
 		print("TITLE pad %s: %d stops" % [id, stops.size()])
 		await _tap("b")
-		if desk.active != "" or win.visible or desk.tasks.has(id) or _held() != desk.shortcuts[id]:
+		if desk.active != "" or win.visible or desk.tasks.has(id) or _held() != desk.shortcuts.start:
 			lost.append("%s: '%s' open, on %s" % [id, desk.active, _name_of(_held())])
 			if desk.active != "":
 				desk.close_app(desk.active)
-	_say(outside.is_empty(), "P2 A opens each of the %d windows with the focus inside (not: %s)" % [desk.shortcuts.size(), outside])
+			desk.shortcuts.start.grab_focus()
+	_say(outside.is_empty(), "P2 A opens Start and all five windows with the focus inside (not: %s)" % [outside])
 	# A field being typed in (a click does that) must let the d-pad out too.
 	desk.open_app("servers")
 	for field: LineEdit in [main.port_box.get_line_edit(), main.address]:
@@ -554,8 +724,8 @@ func _pad() -> void:
 	desk.close_app("servers")
 	_say(missed.is_empty(), "P3 the d-pad reaches every button and leaves every box (not: %s)" % [missed])
 	# The radio's list of stations: B closes the list, then the window.
-	desk.shortcuts.radio.grab_focus()
-	await _tap("a")
+	desk.shortcuts.start.grab_focus()
+	await _choose(desk, "radio", true)
 	var pick: OptionButton = desk.windows.radio.find_children("*", "OptionButton", true, false)[0]
 	pick.grab_focus()
 	var station := pick.selected
@@ -651,22 +821,24 @@ func _pad() -> void:
 		desk.close_app(id)
 	_say(nothing.is_empty(), "P6 with nothing focused the first press focuses something (not: %s)" % [nothing])
 	# P7: from the desktop into the game.
-	desk.shortcuts.game.grab_focus()
-	await _tap("a")
+	desk.shortcuts.start.grab_focus()
+	await _choose(desk, "game", true)
 	var early: bool = main.in_game
 	await _tap("a")
 	await _wait(4.0)
-	_say(not early and main.in_game and Net.solo and main.local_player() != null, "P7 A on the shortcut, then A on Single player: in the game (%s), alone (%s)" % [main.in_game, Net.solo])
+	_say(not early and main.in_game and Net.solo and main.local_player() != null, "P7 Start, open-city, then A on Single player: in the game (%s), alone (%s)" % [main.in_game, Net.solo])
 
 
 ## Q3, the guest: from the desktop to another copy's game by the pad alone, the address already in its box.
-## This copy starts the host itself (headless, the same port), and it leaves when its guest has.
+## With --title-external-host, start the host separately on the same port.
 ## `--title-break=address`: the address box is empty: must FAIL.
 func _pad_join() -> void:
 	var main: Node = get_tree().current_scene
 	var desk = main.start_menu
 	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--host", "--host-until-alone", "--port=%d" % main._port()]
-	var host := OS.create_process(OS.get_executable_path(), args)
+	var host := -1
+	if "--title-external-host" not in OS.get_cmdline_user_args():
+		host = OS.create_process(OS.get_executable_path(), args)
 	if "--title-break=address" in OS.get_cmdline_user_args():
 		main.address.text = ""
 	await _tap("a")
@@ -759,12 +931,13 @@ func _solo() -> void:
 	release.pressed = false
 	get_viewport().push_input(release, true)
 	var buttons: Array = []
-	for c in main.start_menu.find_child("Menu", true, false).get_children():      # (the title's buttons, in their window: Windows 63)
+	# (Enter on Start raises the Start menu, whose first line is the quickest way in: there are no shortcuts now)
+	for c in get_tree().root.find_child("StartSolo", true, false).get_parent().get_children():
 		if c is Button:
 			buttons.append(c)
 	var first: Button = buttons[0] if not buttons.is_empty() else null
 	await _wait(0.2)
-	_say(first != null and first.text == "Single player" and buttons.size() >= 3 and buttons[1].text == "Multiplayer" and first.has_focus(),
+	_say(first != null and first.text == "Single player" and buttons.size() >= 3 and buttons[1].text == "Multiplayer" and first.has_focus() and first.is_visible_in_tree(),
 		"the title's first button is '%s' (then '%s'), and it has the focus" % [first.text if first else "none", buttons[1].text if buttons.size() > 1 else "none"])
 	var blocker := ENetMultiplayerPeer.new()
 	var blocked: bool = blocker.create_server(main._port(), 2) == OK

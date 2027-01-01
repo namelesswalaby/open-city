@@ -383,7 +383,8 @@ if RING_1968:
                 kind = "crossing"
             WALABYS_CELLS.append({"at": [x, z], "block": "base:walabys_" + kind})
 
-HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},
+HAND_CELLS = [{"at": [-64, -67], "block": "base:mill_falls"},      # (stays first: the map's mark for the mill reads this line)
+              {"at": [9, -3], "block": "base:eastfield_row"},      # the shops beside the Mega Mart, painted: tools/make_eastfield_row.py (a sample for the older city)
               # The Wend ferry's landings (item 242), on squares of open water: tools/make_ferry.py writes the blocks
               # and the route, and holds these squares in its LANDINGS (change both together).
               {"at": [-22, -26], "block": "base:ferry_coldacre"}, {"at": [-9, -3], "block": "base:ferry_yards"},
@@ -438,10 +439,21 @@ HOUSEBOAT = {"id": "wend_houseboat", "vehicle": "base:houseboat", "river": "main
 # The Circle's parking bays (the PC's item 285), written on the circle way as "bays" for the Mac's
 # item 286 (cars parked in them): [x, z, heading in degrees (0 south, 90 east: the way's direction),
 # "park" or "shop"]. They match the marks core/ways.gd paints ("bays" in mods/base/ways/ways_look.json,
-# a mark every BAY_LONG m from each stretch's start, a stretch running from one joining way to the
-# next), and stop BAY_CLEAR m (plus the arm's paved half) short of each joining way's middle.
+# a mark every BAY_LONG m from each point of the run, which starts them afresh), and stop
+# BAY_CLEAR m (plus the arm's paved half) short of each joining way's middle.
 BAY_LONG = 6.0
 BAY_CLEAR = 4.0
+
+
+def off_run(q, run):
+    """Metres from q to the nearest piece of a closed run."""
+    best = math.inf
+    for n, a in enumerate(run):
+        b = run[(n + 1) % len(run)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / max(dx * dx + dz * dz, 1e-9)))
+        best = min(best, math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dz * t))
+    return best
 
 
 def circle_bays(out_ways, mid):
@@ -468,21 +480,26 @@ def circle_bays(out_ways, mid):
         lens = [math.hypot(pts[n + 1][0] - pts[n][0], pts[n + 1][1] - pts[n][1]) for n in range(len(pts) - 1)]
         total = sum(lens)
         lo, hi = arms[a] + BAY_CLEAR, total - arms[b] - BAY_CLEAR
-        s = BAY_LONG * 0.5 + 0.06
-        while s < total:
-            d, n = s, 0
-            while n < len(lens) - 1 and d > lens[n]:
-                d -= lens[n]
-                n += 1
-            # (a bay lies on one straight piece of the run: across a bend it would lean into the lanes)
-            if s - BAY_LONG / 2 >= lo and s + BAY_LONG / 2 <= hi and d >= BAY_LONG / 2 and d + BAY_LONG / 2 <= lens[n]:
-                ux, uz = (pts[n + 1][0] - pts[n][0]) / lens[n], (pts[n + 1][1] - pts[n][1]) / lens[n]
-                x, z = pts[n][0] + ux * d, pts[n][1] + uz * d
-                for side in (1, -1):
-                    bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
-                    out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
-                    bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
-            s += BAY_LONG
+        gone = 0.0              # metres from the joining road to the start of this straight piece
+        for n, long in enumerate(lens):
+            # The game starts its bay marks afresh at every point of the run (core/ways.gd, a stretch's own
+            # metres), so the bays are counted from there too; and one never lies across a bend.
+            d = BAY_LONG * 0.5 + 0.06
+            while d + BAY_LONG / 2 <= long:
+                if gone + d - BAY_LONG / 2 >= lo and gone + d + BAY_LONG / 2 <= hi:
+                    ux, uz = (pts[n + 1][0] - pts[n][0]) / long, (pts[n + 1][1] - pts[n][1]) / long
+                    x, z = pts[n][0] + ux * d, pts[n][1] + uz * d
+                    for side in (1, -1):
+                        bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
+                        out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
+                        # (on the inside of a bend a bay's end can reach into the next piece's lanes: none there)
+                        ends = [(bx + ux * e * BAY_LONG / 2 - uz * c * circle["parking"] / 2, bz + uz * e * BAY_LONG / 2 + ux * c * circle["parking"] / 2)
+                                for e in (1, -1) for c in (1, -1)]
+                        if min(off_run(q, run) for q in ends) < half_lanes - 0.05:
+                            continue
+                        bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
+                d += BAY_LONG
+            gone += long
     circle["bays"] = bays
 
 
@@ -746,6 +763,7 @@ PLAT_SLIP_RADIUS = 100.0    # ...and turns from the edge road onto it on one arc
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
 OWN_JUNCTIONS = {("col_-4_2", "east_west")}   # one more diamond (the way over, the way under): the robot works' own slips (item 320, tools/make_mrmc.py)
 NO_JUNCTIONS = {("col_-5_1", "east_west")}    # a diamond line's crossing left with none: the prison is reached from the robot works' junction instead (item 350, tools/make_prison.py ROAD)
+CIRCLE_WEST = 173.1         # where the west axis meets the circle (degrees from east, against the clock)
 CIRCLE_PARKING = 2.4        # metres of parking bays each side of the circle's two lanes, park side and shop side (item 285; core/ways.gd "parking")
 PLAT_DIAGONAL = 5           # corners an avenue runs through after leaving the circle
 GREENS = {"V": "base:avenue_square", "W": "base:circle_green", "N": "base:circle_monument"}     # block scenes by tools/make_green_blocks.py
@@ -2016,7 +2034,15 @@ def build():
     circle_mid = (cx, cz)                                         # (cx and cz are used again below, for the towns)
     places = 19
     radius = 62.0
-    round_pts = [(round(cx + radius * math.cos(-2 * math.pi * n / places), 1), round(cz + radius * math.sin(-2 * math.pi * n / places), 1)) for n in range(places)]
+    # Nineteen even places leave none nearer due west than 10.2 m, and the west axis ran to it past the corner of the
+    # Circle's shop front, 2 m from the corner to the road's middle line. So the ninth place stands nearer due west, those
+    # between it and the sixth and the eighteenth spread evenly, and the rest as they were.
+    even = 360.0 / places
+    round_at = [n * even for n in range(places)]
+    for n in range(6, 17):
+        round_at[n] = (5 * even + (n - 5) * (CIRCLE_WEST - 5 * even) / 4 if n <= 9 else
+                       CIRCLE_WEST + (n - 9) * (17 * even - CIRCLE_WEST) / 8)
+    round_pts = [(round(cx + radius * math.cos(math.radians(-a)), 1), round(cz + radius * math.sin(math.radians(-a)), 1)) for a in round_at]
     circle = way("circle", Curve(round_pts, True), {"kind": "avenue", "closed": True, "lanes": 2, "parking": CIRCLE_PARKING, "one_way": True, "speed": 8, "rank": 2}, 9)
     for n in range(places):
         station(circle, circle["curve"].s[n], round_pts[n])
