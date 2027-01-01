@@ -18,6 +18,7 @@ Each file says the same of itself in `source` and `license`. A move whose maker 
 
 - `poses`: a shared pose's name, and the moves (`moves`, each person keeps one) those in it do. `share`: how many of them, 0 to 1;
   the rest keep the held pose. `walking`: also while they walk, with the arms and head alone.
+  `both_hands`, `right_hand`: not for somebody with a bag or a stick in that hand; in any other move the arm that carries hangs.
 - `stand`: the same for somebody with nothing to do, once they have stood still for `after` seconds.
 - `walk`: the walk everybody has. `share`: how much of its trunk and arms is the recorded one, from the least to the most a person
   has; the rest is the walk `core/human_rig.gd` works out, so no two walk quite alike. `until`: the speed (metres a second) it is gone by.

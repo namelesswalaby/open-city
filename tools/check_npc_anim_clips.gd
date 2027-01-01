@@ -4,6 +4,7 @@ extends Node3D
 ##     [-- --break=interp | limit | feet | hold]      each a made fault: must print FAIL
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
+##     ... -- --time                                  what a person costs to draw, with the moves and without
 ## Ends NPC_ANIM_CLIPS: PASS, or FAIL with what was wrong.
 const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
@@ -58,6 +59,12 @@ func picks(config: Dictionary, row: Dictionary, has: bool) -> int:
 	return -1
 
 
+func picks_one(config: Dictionary, n: int) -> float:
+	var m := Moves.new()
+	m.setup(config, "res://mods/base", n)
+	return m._own
+
+
 func live(f: Figure, seconds: float, walk := 0.0) -> void:
 	for i in int(round(seconds / TICK)):
 		f.get_parent().position.z += walk * TICK
@@ -81,6 +88,9 @@ func run() -> void:
 	await get_tree().physics_frame
 	if arg("show") != "":
 		await film()
+		return
+	if "--time" in OS.get_cmdline_user_args():
+		cost()
 		return
 	Moves.broke = arg("break")
 	var config: Dictionary = Mods.data("figures").get("base:person", {}).get("moves", {})
@@ -230,6 +240,18 @@ func poses(config: Dictionary) -> void:
 	check(idle.human.moves.weight == 0.0, "everybody stands the same way")
 	idle.get_parent().remove_from_group("npcs")
 	idle.get_parent().free()
+	# Somebody with a stick does not fold their arms round it.
+	for m in range(1, 3000):
+		if [26, 27].has(1 + Figure.number_for(m, "street body") % 45) and picks_one(config, m) < float(config.poses.lean.share):
+			var stick := person(m, Vector3(-6, 0, 0))
+			stick.pose = "lean"
+			live(stick, 1.5)
+			check(stick.human.moves.weight == 0.0, "arms folded round a walking stick")
+			stick.pose = "talk"
+			live(stick, 1.5)
+			check(stick.human.moves.weight == 1.0 and hand(stick, "_r").y < 1.0, "talking, a walking stick is in the air")
+			stick.get_parent().free()
+			break
 	# One that is not a loop ends by itself.
 	var once := person(1, Vector3(-3, 0, 6))
 	var move: Dictionary = Moves.read(DIR + "fold_arms.json").duplicate()
@@ -242,6 +264,32 @@ func poses(config: Dictionary) -> void:
 	live(once, 2.5)
 	check(once.human.moves.weight == 0.0, "a move done once does not end")
 	once.get_parent().free()
+
+
+## What a person costs to draw a frame, with the recorded moves and without: forty people each way, turn about.
+func cost() -> void:
+	var config: Dictionary = Mods.data("figures").get("base:person", {}).get("moves", {})
+	for state in [["walking", "", 1.3], ["standing", "", 0.0], ["on the phone", "phone", 0.0], ["talking", "talk", 0.0], ["leaning", "lean", 0.0]]:
+		var crowd := []
+		for i in 40:
+			var f := person(500 + i * 13, Vector3(i % 8, 0, i / 8 * 2.0))
+			f.pose = state[1]
+			crowd.append(f)
+		var spent := {false: 0, true: 0}
+		for turn in 12:
+			Moves.off = turn % 2 == 1
+			for f in crowd:
+				live(f, 4.0 if turn < 2 else 0.6, state[2])          # settled in, not counted
+			var t := Time.get_ticks_usec()
+			for f in crowd:
+				live(f, 0.5, state[2])
+			spent[Moves.off] += Time.get_ticks_usec() - t
+		Moves.off = false
+		var per := 6.0 * 40.0 * 15.0
+		print("NPC_ANIM_CLIPS cost, %s: %.0f microseconds a person a frame, %.0f without" % [state[0], spent[false] / per, spent[true] / per])
+		for f in crowd:
+			f.get_parent().free()
+	get_tree().quit()
 
 
 ## Everybody in a row, walkers on the spot, for a video.

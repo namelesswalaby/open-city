@@ -188,7 +188,7 @@ func _rig() -> GDScript:
 func _put_on(how: Dictionary) -> void:
 	human = _rig().new()
 	if human.install(self, def.human_rig, how.street, how.fixed):
-		human.moves.setup(def.get("moves", {}), mod_dir, pick)
+		human.moves.setup(def.get("moves", {}), mod_dir, pick, [human.design.bounds.get("hand_l", AABB()), human.design.bounds.get("hand_r", AABB())])
 		add_child(human)
 	else:
 		human.free()

@@ -68,11 +68,11 @@
     "ease": 0.5,
     "walk": { "move": "walk", "share": [0.6, 1.0], "until": 2.6 },
     "poses": {
-      "phone": { "moves": ["phone_call"], "walking": true },
+      "phone": { "moves": ["phone_call"], "walking": true, "right_hand": true },
       "talk": { "moves": ["talking"] },
-      "lean": { "moves": ["fold_arms"], "share": 0.6 }
+      "lean": { "moves": ["fold_arms"], "both_hands": true, "share": 0.6 }
     },
-    "stand": { "moves": ["fold_arms"], "share": 0.35, "after": 3.0 },
+    "stand": { "moves": ["fold_arms"], "both_hands": true, "share": 0.35, "after": 3.0 },
     "phone": { "hand": { "phone_call": "r" }, "ear": [0.135, 0.08, 0.05], "lean": 0.45, "wrist": [0.195, -0.045, 0.1] }
   },
   "swing": { "thigh_l": 0.55, "thigh_r": -0.55, "upper_arm_l": -0.45, "upper_arm_r": 0.45 },

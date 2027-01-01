@@ -12,6 +12,7 @@ const SIDES := ["_l", "_r"]
 const ANKLE := 0.08
 const TOE := Vector3(0, -0.08, 0.19)          # from the ankle, as the rig rolls a shoe
 const HEEL := Vector3(0, -0.08, -0.08)
+const ARM := [6, 13]              # where core/human_geometry.gd's BONES have upper_l and upper_r; the forearm and the hand follow
 const BONES := ["hips", "waist", "chest", "head", "upper_l", "fore_l", "hand_l", "upper_r", "fore_r", "hand_r",
 	"thigh_l", "shin_l", "shoe_l", "thigh_r", "shin_r", "shoe_r"]
 ## The furthest a bone may turn from the one it hangs on, in degrees. A move past one is refused by name.
@@ -31,6 +32,7 @@ var phone: MeshInstance3D
 var _config: Dictionary
 var _dir := ""
 var _own := 0.0                   # 0 to 1, their own, the same on every machine
+var _full := [false, false]
 var _gait := {}
 var _gait_share := 0.0
 var _gait_far := 0.0
@@ -83,6 +85,7 @@ static func _unpack(raw: Dictionary) -> Dictionary:
 		for q in raw.turns[bone]:
 			list.append(_quat(q))
 		out.turns[bone] = list
+	out.arms = [[out.turns.upper_l, out.turns.fore_l, out.turns.hand_l], [out.turns.upper_r, out.turns.fore_r, out.turns.hand_r]]
 	for side in raw.get("feet", {}):
 		out.feet[side] = _points(raw.feet[side])
 	return out
@@ -134,44 +137,51 @@ static func pose(rig, move: Dictionary, at_time: float) -> void:
 
 ## The arms, from wherever rig.spine() put the shoulders, `by` of the way from where they are (0 to 1) to the move's.
 ## The move's arms turn with the chest, so a chest that is not turned as the recorded one was still has its hands right.
-static func _arms(rig, move: Dictionary, at: Vector2, by: float, were: Array = []) -> void:
-	var chest: Basis = rig.frames[2].basis * turned(move, "chest", at).inverse()
+## `were`: how the arms are turned now, from _arms_now(); none is the move's alone. This is most of what a move costs, for
+## everybody near in every frame: hence the places of the bones by number. `full`: left and right, an arm to leave alone.
+static func _arms(rig, move: Dictionary, at: Vector2, by: float, were: Array[Basis] = [], full: Array = [false, false]) -> void:
+	var frames: Array[Transform3D] = rig.frames
+	var chest: Basis = frames[2].basis * turned(move, "chest", at).inverse()
+	var k := int(at.x)
+	var blend := by < 1.0 and not were.is_empty()
 	for i in 2:
-		var side: String = SIDES[i]
-		var shoulder: Vector3 = rig.pos("upper" + side)
-		# Joint by joint down the arm, as an elbow bends: two far apart turns in the open could go round either way.
-		var turns: Array[Basis] = []
-		var on: Basis = Basis.IDENTITY
-		var on_move := Basis.IDENTITY
-		var on_was := Basis.IDENTITY
+		if full[i]:
+			continue
+		var bone: int = ARM[i]
+		var lists: Array = move.arms[i]
+		var shoulder := frames[bone].origin
+		var upper := chest * Basis((lists[0][k] as Quaternion).slerp(lists[0][k + 1], at.y))
+		var fore := chest * Basis((lists[1][k] as Quaternion).slerp(lists[1][k + 1], at.y))
+		var hand := chest * Basis((lists[2][k] as Quaternion).slerp(lists[2][k + 1], at.y))
+		if blend:
+			# Joint by joint down the arm, as an elbow bends: two far apart turns in the open could go round either way.
+			var j := i * 3
+			var in_fore := (were[j].transposed() * were[j + 1]).slerp(upper.transposed() * fore, by)
+			var in_hand := (were[j + 1].transposed() * were[j + 2]).slerp(fore.transposed() * hand, by)
+			upper = were[j].slerp(upper, by)
+			fore = upper * in_fore
+			hand = fore * in_hand
+		var elbow := shoulder - upper.y * 0.31
+		frames[bone] = Transform3D(upper, shoulder)
+		frames[bone + 1] = Transform3D(fore, elbow)
+		frames[bone + 2] = Transform3D(hand, elbow - fore.y * 0.26)
+
+
+static func _arms_now(rig) -> Array[Basis]:
+	var out: Array[Basis] = []
+	for bone in ARM:
 		for j in 3:
-			var to := (chest * turned(move, ["upper", "fore", "hand"][j] + side, at)).orthonormalized()
-			if by >= 1.0 or were.is_empty():
-				turns.append(to)
-				continue
-			var was: Basis = were[i * 3 + j]
-			on = (on * (on_was.inverse() * was).slerp(on_move.inverse() * to, by)).orthonormalized()
-			on_move = to
-			on_was = was
-			turns.append(on)
-		var elbow: Vector3 = shoulder + turns[0] * Vector3.DOWN * 0.31
-		rig.put("upper" + side, shoulder, turns[0])
-		rig.put("fore" + side, elbow, turns[1])
-		rig.put("hand" + side, elbow + turns[1] * Vector3.DOWN * 0.26, turns[2])
-
-
-static func _arms_now(rig) -> Array:
-	var out := []
-	for side in SIDES:
-		for bone in ["upper", "fore", "hand"]:
-			out.append(rig.frames[rig.Geometry.BONES.find(bone + side)].basis.orthonormalized())
+			out.append((rig.frames[bone + j] as Transform3D).basis.orthonormalized())
 	return out
 
 
 ## --- One person's ------------------------------------------------------------------------------
 
 ## `own`: the person's own number. Their share of the recorded walk, and which moves they have, come from it.
-func setup(config: Dictionary, dir: String, own: int) -> void:
+## `hands`: the boxes round their modelled hands, left and right. One much bigger than a hand has a bag or a stick in it.
+func setup(config: Dictionary, dir: String, own: int, hands: Array = []) -> void:
+	for i in hands.size():
+		_full[i] = (hands[i] as AABB).size.length() > 0.42
 	_config = config
 	_dir = dir
 	_own = float(posmod(own * 7919, 10007)) / 10007.0
@@ -230,6 +240,8 @@ func wanted(f) -> String:
 	var row: Dictionary = _config.get("poses", {}).get(f.pose, {}) if f.pose != "" else _config.get("stand", {})
 	if row.is_empty() or _own >= float(row.get("share", 1.0)):
 		return ""
+	if (_full[0] and bool(row.get("both_hands", false))) or (_full[1] and (bool(row.get("both_hands", false)) or bool(row.get("right_hand", false)))):
+		return ""
 	if f.speed > 0.3 and not bool(row.get("walking", false)):
 		return ""
 	if f.pose == "" and (still < float(row.get("after", 3.0)) or f.get_parent() == null or not f.get_parent().is_in_group("npcs")):
@@ -284,7 +296,14 @@ func lay(rig, moving: float, look: Basis) -> void:
 	var head: Basis = f[4].basis.orthonormalized().slerp((chest * turned(move, "chest", at).inverse() * turned(move, "head", at) * look).orthonormalized(), by)
 	rig.spine(root, hip, waist, chest, head, 0.0)
 	rig.legs(root, hip)
-	_arms(rig, move, at, by, were)
+	var arms: Array = _full
+	if arms[0] or arms[1]:                       # (the arm that carries hangs from the shoulder as it did)
+		for i in 2:
+			if arms[i]:
+				var s := 1.0 if i == 0 else -1.0
+				var shoulder: Vector3 = f[ARM[i]].origin
+				rig.arm(i, shoulder + Vector3(s * 0.08, -0.55, 0.03), were[i * 3 + 2], Vector3(s * 0.55, -0.42, -1))
+	_arms(rig, move, at, by, were, arms)
 	var hand := str(_config.get("phone", {}).get("hand", {}).get(name, ""))
 	if hand != "":
 		_to_ear(rig, "_" + hand, by)
