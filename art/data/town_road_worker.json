@@ -1,0 +1,25 @@
+{
+  "model": "town_road_worker",
+  "file": "mods/base/models/town_road_worker.glb",
+  "skin": "mods/base/models/people_painted/town_road_worker.json",
+  "reads": "man",
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7908,
+    "corners": 4621
+  },
+  "far": {
+    "triangles": 1332,
+    "corners": 960
+  },
+  "parts": {
+    "triangles": 4286,
+    "bytes": 962336
+  },
+  "skin_bytes": 651767,
+  "notes": "One road mender, modelled and painted by art/town_road_worker.py: a smooth skin on the game's nineteen bones, one image."
+}
