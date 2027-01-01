@@ -712,6 +712,8 @@ func hold(thing: Node3D, turn: Variant = null) -> bool:
 		held.queue_free()
 	held = null
 	if thing == null:
+		if human != null:
+			human.holding(self)
 		return true
 	var part: Node3D = parts.get(str(def.get("holds", "")))
 	if part == null:
@@ -721,6 +723,8 @@ func hold(thing: Node3D, turn: Variant = null) -> bool:
 	thing.position = hand()
 	held_follows = turn is Basis
 	thing.basis = turn if turn is Basis else Basis(Vector3.RIGHT, PI * 0.5)       # (a gun: along the hanging arm until a pose raises it)
+	if human != null:
+		human.holding(self)
 	return true
 
 

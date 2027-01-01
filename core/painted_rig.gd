@@ -35,6 +35,15 @@ static var sound := {}          # a skin's file -> could it be read? asked once 
 static var trust_all := false   # made fault (tools/painted_people.gd, --painted-people-break=trust): every skin is taken for whole, every trunk for there
 const LEFT_KEPT := 12           # how many ways of having lost limbs are kept ready for the next to lose the same
 const PALM := 0.065             # metres from the wrist to the middle of the palm, where a held thing lies
+static var open_hands := false  # made fault (--painted-people-break=hands): what they hold lies in an open hand, as it did before they closed
+const ELBOW := Vector3(0.45, -1, -0.1)   # which way the left elbow points under a long gun (the right one the other way)
+const ACROSS := 0.70            # radians the fingers under a gun's front point forward of straight across it
+const TUCK := 0.10              # metres a long gun is drawn back with that turn, its butt to the shoulder that went back
+const BLADE := 0.75             # radians the chest turns behind a long gun, the left shoulder forward: without it the front hand comes short
+const REACH := 0.555            # metres from the shoulder the front hand goes out to
+var asked := ["", ""]           # the hold a move has asked of the left hand and the right (closed())
+var gripped := ["", ""]         # the hold what is in their hands asks for: it goes before a move's
+var open_near: Mesh             # the skin their closed hands were made from, while they wear it (core/bodies.gd counts who wears one)
 var stance := Vector2(0.145, 0.0983)     # metres from the middle to each ankle: standing, walking
 
 
@@ -81,7 +90,17 @@ static func _whole(d) -> bool:
 			return false
 		if m.triangles.is_empty() or m.triangles.size() % 3 != 0 or m.triangles.max() >= n or m.triangles.min() < 0 or m.bones.max() >= Geometry.BONES.size() or m.bones.min() < 0:
 			return false
-	return true
+	return not d.has("closed") or _whole_hands(d.closed, int(d.near.points.size() / 3))
+
+
+## Are the hands closed on what they hold written for every corner they name?
+static func _whole_hands(c, corners: int) -> bool:
+	if not c is Dictionary or not c.get("left") is Array or not c.get("right") is Array or not c.get("holds") is Dictionary or c.left.size() != c.right.size():
+		return false
+	for side in [c.left, c.right]:
+		if side.is_empty() or side.max() >= corners or side.min() < 0:
+			return false
+	return c.holds.values().all(func(h): return h is Dictionary and h.has_all(["at", "points", "normals"]) and h.at.size() == 3 and h.points.size() == 3 * c.left.size() and h.normals.size() == 3 * c.left.size())
 
 
 ## The work itself, on whichever thread: it reads the file and writes job.out (core/bodies.gd).
@@ -93,7 +112,7 @@ static func _work_out(job: Dictionary) -> void:
 	var near := arrays_of(d.near)
 	var far := arrays_of(d.far)
 	var parts := {"near": sorted(near), "far": sorted(far)}
-	var out := {"near": near, "far": far, "parts": parts, "limb_arrays": limbs_of(near, parts.near), "bounds": {}, "rest": {},
+	var out := {"near": near, "far": far, "near_arrays": near, "closed": d.get("closed", {}), "parts": parts, "limb_arrays": limbs_of(near, parts.near), "bounds": {}, "rest": {},
 		"hips": float(body.hips), "span": float(body.span), "slope": float(body.slope), "leg": float(body.leg), "lean": float(body.lean),
 		"clearance": float(body.clearance), "stance": Vector2(float(body.stance[0]), float(body.stance[1]))}
 	for key in d.bounds:
@@ -218,6 +237,8 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 			array[Mesh.ARRAY_INDEX] = index
 			pair[level] = ArrayMesh.new()
 			pair[level].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, array)
+			if level == "near":
+				pair.near_arrays = array
 		whole.left[name_of] = pair
 	var trunk := ["hips", "waist", "chest"].any(func(bone): return not gone.has(Geometry.BONES.find(bone)))
 	design = whole.duplicate()           # (this one's own from now on; the shared one stays whole)
@@ -225,7 +246,10 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 	# Blown apart, there is none: the skin of the trunk is shared between its bones, and would hang from joint to joint as a sheet.
 	design.near = whole.left[name_of].near if trunk or trust_all else null
 	design.far = whole.left[name_of].far if trunk or trust_all else null
-	surface.mesh = design.far if distant else design.near
+	design.near_arrays = whole.left[name_of].near_arrays
+	if gone.has(Geometry.BONES.find("hand_r")):       # (what it held went with it)
+		gripped = ["", ""]
+	surface.mesh = design.far if distant else near_mesh()
 	var now: Array = []
 	for i in BONE_COUNT:
 		now.append(get_bone_pose(i))
@@ -324,3 +348,122 @@ func walk(phase: float, moving: float, terrain: bool, individual := true) -> voi
 		frames[Geometry.BONES.find("shoe" + SIDES[i])] = shoe
 	var hips: Transform3D = frames[Geometry.BONES.find("hips")]
 	legs(hips.origin, hips.basis)
+
+
+## The hands a move wants: "fist", "phone" and the rest of the holds written in the skin's file (art/town_woman.py, HOLDS), "" for a hand
+## hanging open. What is in the hands goes before it: a gun stays gripped whatever a move asks.
+func closed(left: String, right: String) -> void:
+	if asked[0] != left or asked[1] != right:
+		asked = [left, right]
+		_dress_hands()
+
+
+## Something was put in the hand, or taken out of it. A weapon's file says how it is held ("hands", mods/base/weapons/README.md); what
+## follows the arm (a bat, an umbrella) is held in a fist.
+func holding(f) -> void:
+	gripped = ["", ""]
+	if is_instance_valid(f.held):
+		var spec: Dictionary = f.held.get_meta("hands", {})
+		gripped[1] = "fist" if f.held_follows else "trigger"
+		if spec.get("front") is Array and not f.held_follows:
+			gripped[0] = str(spec.get("front_hold", "fore"))
+	_dress_hands()
+
+
+func _dress_hands() -> void:
+	if not distant and not design.is_empty():
+		surface.mesh = near_mesh()
+
+
+## The near skin with the hands closed as they are now. Each way of closing them is made once for a design and kept with its mesh.
+func near_mesh() -> Mesh:
+	var left: String = gripped[0] if gripped[0] != "" else asked[0]
+	var right: String = gripped[1] if gripped[1] != "" else asked[1]
+	var holds: Dictionary = design.get("closed", {}).get("holds", {})
+	if not holds.has(left):
+		left = ""
+	if not holds.has(right):
+		right = ""
+	open_near = null
+	if design.near == null or open_hands or (left == "" and right == ""):
+		return design.near
+	var kept := "hands_%s_%s" % [left, right]
+	if not design.near.has_meta(kept):
+		var arrays: Array = design.near_arrays.duplicate()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		for side in [["left", left, 1.0], ["right", right, -1.0]]:       # (written for the left hand: the right is the same turned over)
+			if side[1] == "":
+				continue
+			var at: Array = design.closed[side[0]]
+			var p: Array = holds[side[1]].points
+			var n: Array = holds[side[1]].normals
+			for i in at.size():
+				points[at[i]] = Vector3(side[2] * p[3 * i], p[3 * i + 1], p[3 * i + 2])
+				normals[at[i]] = Vector3(side[2] * n[3 * i], n[3 * i + 1], n[3 * i + 2])
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		design.near.set_meta(kept, mesh)
+	open_near = design.near
+	return design.near.get_meta(kept)
+
+
+## Where the middle of what a hand holds lies, in that hand's own space.
+func hold_at(i: int) -> Vector3:
+	var h: Dictionary = design.get("closed", {}).get("holds", {}).get(gripped[i], {})
+	return Vector3(h.at[0] * (1.0 if i == 0 else -1.0), h.at[1], h.at[2]) if not h.is_empty() else Vector3.INF
+
+
+## The arms as the pose has them, and then the hands on what they hold: the thing stays where it was, and the wrists come to it.
+func copy_action(f) -> void:
+	super(f)
+	if not is_instance_valid(f.held) or open_hands or not f.parts.has("forearm_r"):
+		return
+	var palm := hold_at(1)
+	if palm == Vector3.INF:
+		return
+	if f.held_follows:                     # (it turns with the arm: it is moved into the fist)
+		f.held.global_position = global_transform * (frames[Geometry.AT.hand_r] * palm)
+		return
+	var spec: Dictionary = f.held.get_meta("hands", {})
+	if not spec.get("grip") is Array:
+		return
+	if gripped[0] != "" and f.parts.has("forearm_l"):
+		var reached := smoothstep(0.0, 1.0, f.pose_reached("upper_arm_l"))
+		var turned := Basis(Vector3.UP, -BLADE * reached)
+		f.held.position = f.hand()
+		f.held.global_position -= f.held.global_basis.z.normalized() * TUCK * reached
+		var chest: Basis = turned * frames[Geometry.AT.chest].basis
+		spine(pos("hips"), frames[Geometry.AT.hips].basis, frames[Geometry.AT.waist].basis.slerp(chest, 0.5), chest, frames[Geometry.AT.head].basis, 0)
+		# (the arms hang from the shoulders where those are now)
+		for side in SIDES:
+			if f.parts.has("forearm" + side):
+				var hand_now: Transform3D = frames[Geometry.AT["hand" + side]]
+				arm(SIDES.find(side), hand_now.origin, hand_now.basis, pos("fore" + side) - pos("upper" + side))
+	var thing: Transform3D = global_transform.affine_inverse() * f.held.global_transform
+	var level := thing.basis.orthonormalized()
+	var grip := Vector3(spec.grip[0], spec.grip[1], spec.grip[2])
+	# The gun upright in the right hand: the fingers go round the grip from behind it, which leans as the file says.
+	to_thing(1, thing * grip, level * Basis(Vector3.RIGHT, -PI * 0.5 + deg_to_rad(float(spec.get("lean", 0.0)))), palm, pos("fore_r") - pos("upper_r") if gripped[0] == "" else ELBOW * Vector3(-1, 1, 1), f.pose_reached("upper_arm_r"))
+	palm = hold_at(0)
+	if palm == Vector3.INF or not f.parts.has("forearm_l"):
+		return
+	# And its front lying in the left: palm up under it, the fingers up its far side. As far forward as the file says, or as the arm reaches.
+	var front := Vector3(spec.front[0], spec.front[1], spec.front[2])
+	var hand := level * Basis(Vector3.UP, ACROSS) * Basis(Vector3.DOWN, Vector3.RIGHT, Vector3.BACK)
+	var along := float(spec.get("along", 0.0))
+	var shoulder := pos("upper_l")
+	for step in 5:
+		var at: Vector3 = thing * (front + Vector3(0, 0, -along * step / 4.0))
+		if step == 4 or (at - hand * palm).distance_to(shoulder) < REACH:
+			to_thing(0, at, hand, palm, ELBOW, f.pose_reached("upper_arm_l"))
+			return
+
+
+## A hand brought to what it holds: the middle of its hold (`palm`) at `at`, turned as `hand`, by as much as the pose is reached.
+func to_thing(i: int, at: Vector3, hand: Basis, palm: Vector3, pole: Vector3, reached: float) -> void:
+	var was: Transform3D = frames[Geometry.AT["hand" + SIDES[i]]]
+	var k := smoothstep(0.0, 1.0, reached)
+	arm(i, was.origin.lerp(at - hand * palm, k), was.basis.orthonormalized().slerp(hand, k), (pos("fore" + SIDES[i]) - pos("upper" + SIDES[i])).lerp(pole, k))

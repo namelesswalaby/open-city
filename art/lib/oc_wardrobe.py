@@ -918,8 +918,8 @@ def paint_short(c, P, N, iu, iv, hair, cut):
         c.lay(mesh * (holes > .32), hair["mesh"], .75)
         c.lay(band(iv, .443, .662, .002), col)
     elif hat == "visor":
-        c.lay(band(iv, .443, .662, .002), hair["hat_colour"])
-        c.lay(band(iv, .451, .464, .002), shade(hair["hat_colour"], .85))
+        c.lay(band(h[:, 1], .1605, .1885, .0012), hair["hat_colour"])   # by height, not by the sheet's rows, whose edge is stepped
+        c.lay(band(h[:, 1], .1865, .1875, .0006), shade(hair["hat_colour"], .85))
     elif hat:
         col = hair["hat_colour"]
         line = np.interp(a, [0, 60, 180], [.1595, .150, .138])
