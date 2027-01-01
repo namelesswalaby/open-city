@@ -12,7 +12,7 @@ extends Node
 
 const Options := preload("res://core/options.gd")
 const Hints := preload("res://core/hints.gd")
-const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_helicopter", "in_aeroplane", "in_water", "near_loose", "carrying", "armed", "winds_up", "bare_hands", "free_hands", "wanted", "looking_at_person", "fog", "near_hold"]
+const KNOWN := ["always", "on_foot", "near_car", "in_car", "has_siren", "in_aircraft", "in_helicopter", "in_aeroplane", "in_water", "near_loose", "carrying", "armed", "winds_up", "bare_hands", "free_hands", "wanted", "wanted_high", "looking_at_person", "fog", "near_hold"]
 
 var main: Node
 var hints: Control                # main.hints (core/hints.gd)
@@ -23,6 +23,10 @@ var dir := ""
 func run(m: Node) -> void:
 	main = m
 	hints = main.hints
+	if OS.get_cmdline_user_args().has("--hints-pair"):
+		await _pair()
+		_finish()
+		return
 	if DisplayServer.get_name() != "headless":
 		dir = ProjectSettings.globalize_path("res://.test/hints")
 		DirAccess.make_dir_recursive_absolute(dir)
@@ -250,8 +254,73 @@ func run(m: Node) -> void:
 	await _picture("4_f1")
 	await _f1()
 	_say(listed and not main.help.visible and main.help.text.contains("F1"), "F1 shows every control, F1 again puts the list away")
+	await _wanted()
+	_finish()
+
+
+func _finish() -> void:
 	print("HINTS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+func _wanted() -> void:
+	# After the options reset, four stars use the first ordinary showing, one star the second.
+	await _stars(4)
+	_say(not hints.situations().has("wanted_high") and hints.showing == "base:wanted", "four stars: only the ordinary wanted hint")
+	await _stars(5)
+	var holds: Dictionary = hints.situations()
+	_say(holds.has("wanted_high") and not holds.has("wanted") and hints.showing == "base:wanted_high" and hints.text == Mods.data("hints").get("base:wanted_high", {}).get("text", ""),
+		"five stars: the high warning alone ('%s')" % hints.showing)
+	await _stars(7)
+	holds = hints.situations()
+	_say(not holds.has("wanted_high") and not holds.has("wanted") and hints.showing not in ["base:wanted", "base:wanted_high"], "seven stars: neither wanted hint")
+	await _stars(0)
+	await _stars(1)
+	_say(hints.showing == "base:wanted" and Options.hints_seen.get("base:wanted") == 2, "after losing the stars the ordinary hint comes again at one")
+	await _stars(3)
+	await _stars(6)
+	_say(hints.showing == "base:wanted_high" and not hints.situations().has("wanted") and Options.hints_seen.get("base:wanted_high") == 2, "straight from three to six: the second high warning")
+	await _stars(0)
+	await _stars(5)
+	_say(hints.showing != "base:wanted_high" and Options.hints_seen.get("base:wanted_high") == 2, "the high warning stops after two showings")
+	await _stars(0)
+
+
+func _stars(level: int) -> void:
+	Net.share("heat", {multiplayer.get_unique_id(): level} if level else {})
+	hints._until = 0.0
+	await _wait(0.4)
+	if level:
+		hints._quiet_until = 0.0
+		await _wait(0.5)
+
+
+# Both machines read the same heat table. Only the guest has five stars.
+func _pair() -> void:
+	var host := multiplayer.is_server()
+	for step in 60:
+		if main.in_game and main.local_player() != null and main.players.get_child_count() == 2:
+			break
+		await _wait(0.5)
+	if main.players.get_child_count() != 2 or main.local_player() == null:
+		_say(false, "the host and guest joined")
+		return
+	var guest: int = multiplayer.get_peers()[0] if host else multiplayer.get_unique_id()
+	if host:
+		Net.share("heat", {guest: 5})
+	for step in 20:
+		if Net.shared.get("heat", {}).get(guest) == 5:
+			break
+		await _wait(0.5)
+	hints._until = 0.0
+	await _wait(0.5)
+	hints._quiet_until = 0.0
+	await _until_showing(3.0)
+	var high: bool = hints.situations().has("wanted_high")
+	_say(Net.shared.get("heat", {}).get(guest) == 5 and high == (not host) and (hints.showing == "base:wanted_high") == (not host) and not hints.situations().has("wanted"),
+		"guest at five stars, %s showing '%s'" % ["host" if host else "guest", hints.showing])
+	if host:
+		await _wait(5.0)
 
 
 func _until_showing(most: float) -> void:

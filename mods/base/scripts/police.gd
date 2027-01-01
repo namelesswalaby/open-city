@@ -2102,9 +2102,13 @@ func _on_shared(key: String, value) -> void:
 			if words != "" and _own_lost:
 				words += "  " + str(response.get("lost_words", ""))
 			main.status_line("wanted", words, Color(1.0, 0.72, 0.5) if _own_lost else Color(1.0, 0.45, 0.38))       # (in the panel at the top left)
+			var flags: Dictionary = preload("res://core/hints.gd").flags
+			var can_cool := _own_level < int(response.get("never_cools_from", 99))
+			flags["wanted_high"] = (can_cool and response.has("warn_from")
+				and _own_level >= int(response["warn_from"])
+				and not OS.get_cmdline_user_args().has("--hints-break=high"))
 			# The ordinary hint promises both escape by hiding and arrest on contact.
-			preload("res://core/hints.gd").flags["wanted"] = (_own_level > 0
-				and _own_level < int(response.get("never_cools_from", 99))
+			flags["wanted"] = (_own_level > 0 and can_cool and not flags["wanted_high"]
 				and _own_level < int(response.get("no_arrest_from", 99)))
 		"arrest":
 			var part := int(value.get(own, 0))
