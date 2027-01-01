@@ -1,0 +1,22 @@
+oxgate (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  freezes (frames of 100 ms or more)                 0.0       1.0       1.0
+  the longest frame after the start, ms             73.1     111.2     159.6
+  time in frames of 50 ms or more, ms             1065.7     387.2    1898.6
+  frames over 33.3 ms                              172.0     109.0     263.0
+  middle frame, ms                                   8.7       8.5      10.5
+  99th of 100 frames, ms                            33.5      30.4      43.9
+  the card's frame, ms                               3.4       3.4       4.6
+  game memory, MB                                 2133.0    2126.0    2502.9
+  card memory, MB                                 6422.0    6405.0    7485.3
+  before: the longest frame, the start counted, 369.5 ms
+  before: 370 ms at 0 s (the start, not counted)
+  after: the longest frame, the start counted, 366.9 ms
+  after: 111 ms at 63 s, x -6210 z 7950, base:oxgate_edge
+  after: 105 ms at 0 s (the start, not counted)
+  after: 367 ms at 0 s (the start, not counted)
+NEW FREEZE: oxgate, 105 ms at 0 s, x -4301 z 7950, base:oxgate_town
+NEW FREEZE: oxgate, 111 ms at 63 s, x -6210 z 7950, base:oxgate_edge
+(one earlier run only: how far that build wanders from itself is not known)
+DRIVECOMPARE: PASS WITH NEW FREEZES: 2, named above
+exit code 3

@@ -1,0 +1,4 @@
+DRIVECOMPARE made: --resolution 1920x1080 --host --longdrive --uncapped --map=base:region --secs=180 --longdrive-route=-4300,7950;-9650,7950 --longdrive-speed=30
+DRIVECOMPARE extra: 
+DRIVECOMPARE build: 76eb49fde4
+DRIVECOMPARE before: processor 25.6%, disk 0.5%, another copy of Godot or Blender running
