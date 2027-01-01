@@ -93033,6 +93033,7 @@ The version number is given when it lands.
 - On foot and at the wheel, in the real game: OXGATE_CEREAL_WALK: PASS (run 89917a70a5)
 - The army truck on the works' streets and yard: OXGATE_CEREAL_WALK: PASS (run 7d1c0c8f42)
 - The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run acd811fafb)
+- As a second player, on a host with nobody out: OXGATE_CEREAL_WALK: PASS (run 4d1920c0c4, with --piece=boilers)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 67ff096bbb)
 - The land check: LAND: PASS (13 verdicts) (run a8fdd9bae7)
 - The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run e566b46261, with --piece=boilers, made fault --break=ring)
