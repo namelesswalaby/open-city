@@ -9,10 +9,12 @@ extends "res://tools/oxgate_freight_row.gd"
 ##   F4 the player goes with the keys from the sidewalk under the grandstand, up a rear stair to the top, along it and down
 ##      an aisle between the seats;
 ##   F5 every painted building's windows are ready to light at night, close by and in its far version.
+##   F6 the ground under the grandstand is level from end to end: no grass over its floor, and no gap under it;
+##   F7 a ball meets the goalpost's crossbar.
 ##     godot --headless --path . tools/oxgate_stadium.tscn -- --solo --map=base:region
 ## Ends with OXGATE_STADIUM_GAME: PASS or FAIL. To see it fail: --break=post (a post on the sidewalk, F1), --break=lane (a crate in
 ## the coal drive, F2 and F3), --break=gone (a building read as missing, F0), --break=stair (a box across the rear stair, F4).
-## --only=walk or --only=drive for half of it.
+## --only=walk or --only=drive for half of it; --only=small for F6 and F7 (--break=slope, --break=bar must fail).
 
 const WAYS := "res://tools/oxgate_stadium_routes.json"
 const AISLE := -7011.03          # the middle of the stair aisle climbed, and of the one come down, 22.37 m east of it
@@ -36,13 +38,15 @@ func run() -> void:
 		Rules.set_value(r, 0)
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WAYS))
 	if only_part != "drive":
+		await _small()
+	if only_part != "drive" and only_part != "small":
 		if broke == "post":
 			_block(Transform3D(Basis.IDENTITY, _land(-7000, 7641) + Vector3.UP), Vector3(0.3, 2, 0.3))
 		if broke == "lane":
 			_block(Transform3D(Basis.IDENTITY, _land(-7169, 7620) + Vector3.UP * 0.5), Vector3(1, 1, 1))
 		await _walk_all(plan)
 		await _stand()
-	if only_part != "walk":
+	if only_part != "walk" and only_part != "small":
 		for nm: String in plan["trucks"]:
 			if broke == "lane" and only_part == "drive":
 				_block(Transform3D(Basis.IDENTITY, _land(-7169, 7620) + Vector3.UP), Vector3(3, 2, 1))
@@ -59,6 +63,38 @@ func run() -> void:
 
 
 ## The player, by the walking key, up the grandstand from Station Street and down between its seats.
+func _small() -> void:
+	var me: Node3D = main.local_player()
+	var middle := Vector3(-6950, 0, 7600)
+	var city: Node = main.city
+	var waited := 0.0
+	var squares := [Vector2i(-70, 76), Vector2i(-69, 76)]
+	while waited < 90.0 and not squares.all(func(k): return city.is_loaded(k) and city.cells[k].get("root") != null):
+		me.global_position = main.ground(middle) + Vector3.UP * 30.0
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	await get_tree().create_timer(1.0).timeout
+	var found: Array = (city.cells[squares[1]]["root"] as Node).find_children("Grandstand*", "Node3D", true, false)
+	if found.is_empty():
+		_say(false, "F6 no grandstand")
+		return
+	var stand: Node3D = found[0]
+	var low := INF
+	var high := -INF
+	for x in range(-7036, -6862, 3):
+		for z: float in [7630.0, 7633.0, 7636.0]:
+			var d: float = city.surface(x, z) + (0.12 * (x + 6950) / 87.0 if broke == "slope" else 0.0) - stand.global_position.y
+			low = minf(low, d)
+			high = maxf(high, d)
+	# (its floor is drawn 7 cm above its foot)
+	_say(high < 0.06 and low > -0.1, "F6 the ground under the grandstand is %.2f to %.2f m from its foot; its floor is 0.07 m up" % [low, high])
+	var space := me.get_world_3d().direct_space_state
+	for x: float in [-7004.85, -6895.15]:
+		var bar: Vector3 = main.ground(Vector3(x, 0, 7588.4)) + Vector3.UP * 3.05
+		var q := PhysicsRayQueryParameters3D.create(bar + Vector3(4, 0, 1.5), bar + Vector3(-4, 0, 1.5))
+		_say(not space.intersect_ray(q).is_empty() and broke != "bar", "F7 the goalpost at %.0f: a ball meets its crossbar" % x)
+
+
 func _stand() -> void:
 	var me: Node3D = main.local_player()
 	var way := [Vector2(AISLE, 7641), Vector2(AISLE, BACK), Vector2(AISLE + 8.7, BACK), Vector2(AISLE + 22.37, BACK), Vector2(AISLE + 22.37, 7628.8)]

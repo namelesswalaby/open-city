@@ -10,7 +10,7 @@ extends "res://tools/oxgate_downtown.gd"
 ##      tools/make_oxgate_cereal.py: its wheels on the paving, meeting nothing solid, unhurt;
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version.
 ##   W9 no ring of sidewalk runs through the boiler house's lots, with bays painted over it and cars parked on it (--break=ring: it must fail).
-##   W8 Mill Street and Oat Street have working posts at 23:00 beside each boiler square they serve.
+##   W8 Mill Street and Oat Street have every lamp post their squares were written with, lit at 23:00 (--break=lamps, --break=onelamp).
 ##      --break=lamps reads the street lights as out.
 ##     godot --headless --path . tools/oxgate_cereal.tscn -- --solo --map=base:region      (--piece=glass, packing, cereal, mill, mills or boilers for one of them; --piece=trucks: only W7)
 ## Ends with OXGATE_CEREAL_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a door, W1), --break=path (a box
@@ -21,7 +21,7 @@ const ROUTES := "res://tools/oxgate_cereal_routes.json"
 const TRUCK := "army_truck"
 
 
-func _street_lights(root: Node3D, k: Vector2i) -> void:
+func _street_lights(root: Node3D, k: Vector2i, written: Array) -> void:
 	var lamps := root.get_node_or_null("Lamps")
 	var posts: Array[Vector3] = []
 	var lights: Array[Vector3] = []
@@ -42,7 +42,12 @@ func _street_lights(root: Node3D, k: Vector2i) -> void:
 				continue
 			if lights.any(func(l: Vector3): return l.y > p.y and Vector2(l.x, l.z).distance_to(Vector2(p.x, p.z)) < 3.0):
 				count += 1
-		_say(count > 0, "W8 %s beside %s at 23:00: %d lit posts" % [street, k, count])
+		var due := 0
+		for at: Vector3 in written:
+			var off := k.x * 100.0 + at.x + 7450.0 if mill else k.y * 100.0 + at.z - 7050.0
+			due += int(off >= 7.0 and off <= 14.0)
+		count -= int(broke == "onelamp")
+		_say(count > 0 and count == due, "W8 %s beside %s at 23:00: %d lit posts of the %d it was written with" % [street, k, count, due])
 
 
 func _say(ok: bool, what: String) -> void:
@@ -236,7 +241,10 @@ func run() -> void:
 			continue
 		if nm.begins_with("oxgate_boilers_"):
 			main.apply_light(23.0)
-			_street_lights(root, k)
+			var as_written: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
+			var spots: Array = [] if as_written.get_node_or_null("Lamps") == null else as_written.get_node("Lamps").get_children().map(func(l): return (l as Node3D).position)
+			as_written.free()
+			_street_lights(root, k, spots)
 			var ring: bool = city.cells[k]["block"].get("pavement_ring", true) or broke == "ring"
 			_say(not ring, "W9 %s: the game's own ring of sidewalk, 39 to 43 m from the middle, %s" % [nm, "runs through its lots" if ring else "is off"])
 		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()

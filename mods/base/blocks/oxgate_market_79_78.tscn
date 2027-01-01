@@ -176,7 +176,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -39.0)
 metadata/pad = false
 
 [node name="Signs2" parent="Buildings" instance=ExtResource("oxgate_market_signs_79_78w")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -39.0)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -39.0, 0, 0)
 metadata/pad = false
 
 [node name="Signs3" parent="Buildings" instance=ExtResource("oxgate_market_signs_79_78s")]
@@ -184,7 +184,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 39.0)
 metadata/pad = false
 
 [node name="Signs4" parent="Buildings" instance=ExtResource("oxgate_market_signs_79_78e")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, -39.0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39.0, 0, 0)
 metadata/pad = false
 
 [node name="Vehicles" type="Node3D" parent="."]
