@@ -93417,6 +93417,29 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** None new.
 
+## Windows 869 (2027-01-01 05:21): people say "Wyn's your uncle"
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1104.
+
+**What a player now has.** walaby, 2026-12-23: "idk wyn's your uncle rolls off the tongue better". Talk to people and some end an explanation with it: a quarryman, a mechanic, a baker, a clerk or somebody from the council, a welder or a machinist, and now and then anybody, on how to cross a road here. A quarryman or a hill farmer may say where it comes from: Wyn Merrock, who had Stanehollow's whole quarry to himself.
+
+**What changed.**
+- `mods/base/talk/sayings.json`, new: seven lines.
+- `tools/talk.gd`: the saying is in the game, open to the jobs each line names and to no other, and said by somebody asked. Stricter. Two faults of its own mended, both found here: a bus could run the tester over between two questions, so the buses are off; and a witness who spoke of the crime in a newer line was not counted, and has 12 answers to do it in, not 6. That one is looser: about one run in 25 failed by chance before.
+
+**Verified.**
+- Talking, a host and a guest: TALK: PASS (run cc9c7d05a3)
+- The same with the seven lines taken out: TALK: FAIL (1) (run 367d4a4349, talk/sayings.json taken out), the saying's own line
+- Nobody answering: TALK: FAIL (8) (run 6577760d50, made fault --talk-break=off)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e5a113c932)
+
+**Not verified.** Windows. That each of the six jobs' lines has been heard from somebody with that job: the check asks which jobs each is open to.
+
+**Falls short.** Nobody says it unasked.
+
+**Backlog.** None new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
