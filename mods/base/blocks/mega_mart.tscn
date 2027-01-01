@@ -18,7 +18,7 @@ title = "Mega Mart"
 ground_color = Color(0.25, 0.25, 0.26, 1)
 street_fill = 0.2
 street_kinds = {"base:sign": 1, "base:trolley_bay": 1, "base:bin": 1}
-more = {"street_things": [["base:hedge", 37.0, -38.4, 0], ["base:hedge", 42.0, -38.4, 0], ["base:hedge", 47.0, -38.4, 0], ["base:hedge", 42.3, -3.2, 90], ["base:hedge", 42.3, 3.6, 90], ["base:hedge", 42.3, 22.0, 90], ["base:hedge", 42.3, 27.0, 90], ["base:hedge", 42.3, 32.0, 90]]}
+more = {"street_things": [["base:hedge", 37.0, -38.4, 0], ["base:hedge", 42.0, -38.4, 0], ["base:hedge", 47.0, -38.4, 0], ["base:hedge", 42.3, -3.2, 90], ["base:hedge", 42.3, 3.6, 90], ["base:hedge", 42.3, 24.0, 90], ["base:hedge", 42.3, 29.0, 90], ["base:hedge", 42.3, 34.0, 90]]}
 
 [node name="Buildings" type="Node3D" parent="."]
 

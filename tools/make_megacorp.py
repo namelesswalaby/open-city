@@ -57,7 +57,7 @@ DRIVEWAYS = [("East", 43.0, 13.0, 8.0, True), ("Yard", 43.0, -22.0, 28.0, False)
 # The road's far end: a gate for the trucks (5.2 m), and the hedges along the store's edge, 5 m each: (x, z, turned a quarter).
 # The gaps, by the store's back corner and the gate's east post, are for people on foot and too narrow for a car at the gate.
 TRUCK_GATE = (52.5, 0, -38.4)
-HEDGES = [(37.0, -38.4, 0), (42.0, -38.4, 0), (47.0, -38.4, 0), (42.3, -3.2, 1), (42.3, 3.6, 1), (42.3, 22.0, 1), (42.3, 27.0, 1), (42.3, 32.0, 1)]
+HEDGES = [(37.0, -38.4, 0), (42.0, -38.4, 0), (47.0, -38.4, 0), (42.3, -3.2, 1), (42.3, 3.6, 1), (42.3, 24.0, 1), (42.3, 29.0, 1), (42.3, 34.0, 1)]
 WALK = (-3.0, 3.0)                                      # the walk from the street to the door, left clear
 MART_LAMPS = [(-40.5, 6), (-40.5, 22), (40.5, 6), (40.5, 22), (-18, 33), (18, 33)]
 MART_CARS = [  # (row index, bay number counted from the west, kind, colour)
