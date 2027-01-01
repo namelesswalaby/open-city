@@ -832,6 +832,7 @@ func _physics_process(delta: float) -> void:
 		vehicle = null
 		in_car = false
 		riding = -1
+		_over = 0.0
 		velocity = Vector3.ZERO
 		_update_camera()
 	if riding >= 0 and vehicle != null and is_instance_valid(vehicle):
@@ -850,6 +851,7 @@ func _physics_process(delta: float) -> void:
 			vehicle = null
 			in_car = false
 			riding = -1
+			_over = 0.0
 			_update_camera()
 		elif riding >= 0 and vehicle.seat_of(peer_id) != riding and _over <= 0.0:
 			_use(true)                  # the host has taken us out of the seat
