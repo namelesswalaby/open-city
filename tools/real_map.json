@@ -6,7 +6,7 @@
  "roads": 72,
  "waters": 5,
  "ways": 193,
- "ways_km": 496.7,
+ "ways_km": 496.8,
  "blocks": {
   "base:avenue_square": [16, 0, 0, 0],
   "base:bank": [1, 30, 0, 4],
