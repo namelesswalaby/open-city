@@ -439,7 +439,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--kept` (`kept`; `tools/kept.gd`): Kept thoughts (docs/people.md section 13, part C, item 456).
 - `--keptback` (`keptback`; `tools/kept_back.gd`): A square built, left and come back to is read from the kept city, not built again (item 380).
 - `--kerbknocks` (`kerbknocks`; `tools/kerb_knocks.gd`): Every car over 104 kerb edges at 30 km/h and into a post at 50 km/h (item 228).
-- `--kerbstep` (`kerbstep`, `kerbstep_plot`; `tools/kerb_step.gd`): A walker sent across a road at a crossing gets up the far kerb, no twitch at its foot (item 388).
+- `--kerbstep` (`kerbstep`, `kerbstep_plot`; `tools/kerb_step.gd`): A walker sent across a road at a crossing gets up the far kerb, no twitch at its foot (item 388). Use `--map=base:region --kerbstep-at=-7459,7251` for Mill Street. The check counts the driving lanes under a sidewalk crossing too.
 - `--lagrec` (`lagrec`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
 - `--lagrecaboard` (`lagrec_aboard`; `tools/lag_recorder.gd`): Check: the lag recorder (core/lag_recorder.gd).
 - `--livery` (`livery`; `tools/livery.gd`): A company's livery on a van, the same on a guest (see tools/livery.gd; item 278).
