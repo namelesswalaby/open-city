@@ -565,6 +565,12 @@ func _ready() -> void:
 			weather_look_tool.name = "WeatherLookCheck"
 			add_child(weather_look_tool)
 			weather_look_tool.run(self)
+		elif arg == "--wornstreets":     # check: the squares' streets and sidewalks are worn (tools/worn_streets.gd; a window draws them too), then quit
+			Net.no_capture = true
+			var worn_tool: Node = load("res://tools/worn_streets.gd").new()
+			worn_tool.name = "WornStreetsCheck"
+			add_child(worn_tool)
+			worn_tool.run(self)
 		elif arg.begins_with("--travel"):    # development tool: drive a long route across the island, then quit
 			var trip: Node = load("res://tools/travel.gd").new()
 			add_child(trip)

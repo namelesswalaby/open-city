@@ -4,6 +4,18 @@ One index of the design, writing, research, art and decisions this project alrea
 
 **How to read the last column.** *In the game*: a player can meet it. *Approved*: walaby agreed, not built. *Draft*: written, nobody has agreed. *Old*: something newer wins.
 
+## Where each kind of thing lives
+
+| Kind of thing | Its one home |
+|---|---|
+| The game, its designs, and this list | This repository |
+| Jobs, bugs and briefs | Linear cards |
+| What walaby decided | The project's own notes. `docs/decisions.md` is a daily copy for reading |
+| What is going on now | `NOW.md` |
+| Backups and old files | Storage only: never build from them |
+
+Write a thing where its reader can open it. Point to it by its number or path; don't copy it. Use the same area names everywhere: Oxgate, West Ox, Roads, People, Looks, Play, Landing.
+
 ## The short of it
 
 - **Gemini's people and lines are almost all unused.** Of 986 lines it wrote for the townspeople, none is in the game word for word. Claude checked most of them and wrote down what to fix (the `_checked.md` beside each reply).
@@ -62,14 +74,17 @@ One index of the design, writing, research, art and decisions this project alrea
 | How a detective city and a survival map game work | `reply_study_detective_city.md`, `reply_study_survival_map.md` | Research |
 | The HUD and person card | `staging/hud_and_npc_inspector_spec.md` | Approved target |
 | 126 made sounds: doors, footsteps, impacts, engines, trains, weather | `mods/base/sounds/`, credited in `recordings.json` | In the game since Windows 821. walaby has not judged them by ear. Linear NAM-102 still says parked |
+| 18 synthesised sounds for NAM-102 | `tools/make_codex_foley.py`, the `synthesised` list in `mods/base/sounds/recordings.json` | Picked with 9 mixes from `tools/make_foley_mixes.py`. All 27 of each set, playing in turn, are on branch `nam-102/both-foley` |
 | A park disc game | branch `save/1227/paul-disc-game` | Unfinished |
 | walaby's own ideas | `docs/org/ideas.md` | Ideas |
-| What walaby decided, and when | the decision log in `DEVLOG.md` | The record |
+| What walaby decided since 2027-01-01, by number | `docs/decisions.md`; a few are only in `DEVLOG.md`, so search both | A daily copy |
+| What walaby decided before that | the decision log in `DEVLOG.md` | The record |
 
 ## Out of date: do not build from these
 
 - The planning PDFs of December 13 and 16 in Drive (county drafts, airport, perimeter). The pages above came later.
 - The December 20 to 26 week plan, `docs/org/milestone.md` and every January 1 release list.
+- `STATUS.md`: written by a tool that is off; last run 2026-12-20.
 - Old whole copies of the game on the Windows PC (0.716, 0.1.726, 0.1.744).
 
 ## Keeping this true

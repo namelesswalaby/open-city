@@ -21,6 +21,13 @@ The number is the design it replaces, and must be one of the same sex (`reads` i
 the old model's. A mod that has its own `figures/person.json` adds its own there the same way, with its skin in its own
 `models/people_painted/`. If a skin is missing or damaged, that design keeps its old body and the log says so once.
 
+A gun of their own goes on the same row: `"carries": {"gun": "base:shotgun", "share": 0.33}` gives it to that share of them,
+in place of what anybody else would carry; the rest are armed as often as anyone. Spawn data that settles it wins.
+
+A spoken line goes on the same row: `"says": {"draws": {"sound": "sounds/voice/older_woman_draws.wav", "gap": 30}}` is said
+when they take out a gun, and not again by that person for `gap` seconds. `gain_db`, `loudness` and `far` may be given too.
+Every player near them hears it. The older woman's was made by `tools/make_person_lines.py`; any recording may replace it.
+
 - `core/painted_rig.gd` draws it. It moves on the same nineteen bones as everybody else, so any move made for one works on both.
 - All of them are read while the game loads (`Figure.warm()`), so nobody's first appearance stops the game.
 - A cut limb is cut from the painted skin itself.

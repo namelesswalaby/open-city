@@ -54,7 +54,7 @@ it already wrote down. Say "pull". Sort your own ideas into jobs.
 
 Agreeing the plan also agrees five small changes to the rules in `CLAUDE.md`. They are listed in section 9.
 
-**Money.** Nothing here needs the extra $100. Most steps are scripts on the Mac. The build is about
+**Money.** Nothing here needs extra money. Most steps are scripts on the Mac. The build is about
 fifteen small items, roughly one normal day's spend, spread over a week.
 
 ## 2. The diagnosis
