@@ -8,6 +8,7 @@ extends "res://tools/oxgate_main.gd"
 ##   W4 a pickup drives the length of each alley, its turns too, and in and out of each parking lot.
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version (mods/base/painted.json).
 ##   W7 a person walks every line a square lists ("walks"): in off the street to the far end of a big room.
+##   W10 a person walks every line a square lists as climbed ("climbs"): up steps or a ramp and in at a door that is not on the street's side.
 ##   W9 the place's name on the screen: Oxgate University on the campus, Oxgate downtown (mods/base/lore/city.json).
 ##   W8 a person walks in at each gate of the park, and nowhere through its fence between them.
 ##   W6 a pickup drives every line a square lists ("drives"): in at a garage door, a yard's gate, a fire house's bays.
@@ -17,7 +18,7 @@ extends "res://tools/oxgate_main.gd"
 
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
-const CIVIC := ["Church", "County", "Police", "Fire", "OldMain", "President", "Chapel", "Union", "Agronomy", "Rhetoric", "Prairie", "Dining", "CityHall", "PostOffice", "Arena"]      # one of each at most to a square, walked into as the churches are
+const CIVIC := ["Church", "County", "Police", "Fire", "OldMain", "President", "Chapel", "Union", "Agronomy", "Rhetoric", "Prairie", "Dining", "CityHall", "PostOffice", "Arena", "Boatyard"]      # one of each at most to a square, walked into as the churches are
 
 ## Painted, with nothing to light (tools/make_painted_json.py's DARK).
 const NO_WINDOWS := ["vacant", "bay_row", "alley_garage", "kit_iron_", "kit_shed_", "raised_bed", "compost_bins", "_boards_painted", "campus_bollard", "kit_backyard_", "kit_mailbox_", "bike_rack"]
@@ -70,7 +71,7 @@ func run() -> void:
 	var city: Node = main.city
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
-		for of: String in ["big", "porch", "court", "hall", "county", "campus", "arena"]:
+		for of: String in ["big", "porch", "court", "hall", "county", "campus", "arena", "market"]:
 			if nm.begins_with("oxgate_%s_" % of) and piece in ["", of]:
 				squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
@@ -94,6 +95,7 @@ func run() -> void:
 		var gates: Array = scene.get_meta("gates", [])
 		var drives: Array = scene.get_meta("drives", [])
 		var walks: Array = scene.get_meta("walks", [])
+		var climbs: Array = scene.get_meta("climbs", [])
 		var ends: Array = scene.get_meta("ends", [])            # corners where the plan has a street stop, [x, z] of the junction
 		var lanes: Array = scene.find_children("Lot*", "Node3D", true, false).filter(func(n): return n.name.begins_with("LotIn") or n.name.begins_with("LotOut")).map(func(n): return (n as Node3D).position)
 		scene.free()
@@ -191,7 +193,10 @@ func run() -> void:
 			var side := signf(b.global_transform.basis.z.z)          # (its front looks north or south: the pavement is 41 m from the middle)
 			var door: Vector3 = b.global_transform * Vector3(w[0], 0, front + 0.6)
 			var from := Vector3(door.x, 0, middle.z + side * 41.0)
-			var parts := maxi(1, ceili(absf(from.z - door.z)))
+			var looks := b.global_transform.basis.z
+			if absf(looks.x) > absf(looks.z):                        # (or east or west)
+				from = Vector3(middle.x + signf(looks.x) * 41.0, 0, door.z)
+			var parts := maxi(1, ceili(from.distance_to(Vector3(door.x, 0, door.z))))
 			for i in parts:
 				var p := from.lerp(Vector3(door.x, 0, door.z), float(i) / parts)
 				var q := from.lerp(Vector3(door.x, 0, door.z), float(i + 1) / parts)
@@ -246,6 +251,14 @@ func run() -> void:
 			if from.distance_to(to) < 4.0:
 				met.append("nothing: the line is %.1f m long, and nobody walks it" % from.distance_to(to))
 			_say(met.is_empty(), "W7 %s: a person walks from %s to %s, %.0f m%s" % [nm, walks[n][0], walks[n][-1], from.distance_to(to), "" if met.is_empty() else ": in the way, %s" % "; ".join(met.slice(0, 3))])
+		for n in climbs.size():
+			if broke == "bar" and n == 0:
+				var at := Vector3(climbs[0][0][0], 0, climbs[0][0][1]).lerp(Vector3(climbs[0][1][0], 0, climbs[0][1][1]), 0.5)
+				_block(Transform3D(Basis.IDENTITY, main.ground(middle + at) + Vector3.UP), Vector3(6, 3, 6))
+				await get_tree().physics_frame
+				await get_tree().physics_frame
+			var got := _climb(middle, climbs[n])
+			_say(got[0] == "" and got[1] > 4.0, "W10 %s: a person walks %.0f m from %s to %s, ending %.1f m up%s" % [nm, got[1], climbs[n][0], climbs[n][-1], got[2], "" if got[0] == "" else ": stopped by %s" % got[0]])
 		var held: Array = []
 		for i in gates.size():
 			var a: Vector3 = main.ground(middle + Vector3(gates[i][0], 0, gates[i][1])) + Vector3.UP * 1.2
@@ -272,6 +285,35 @@ func run() -> void:
 		waited += 1
 		quiet = quiet + 1 if city._to_build.size() + city._to_wake.size() + city._heights_jobs.size() + city._to_free.size() == 0 else 0
 	main.quit_quietly(0 if failed == 0 else 1)
+
+
+## A person along a line of places (metres from a square's middle), a tenth of a metre at a time, the floor felt for under every step
+## from the ground's own height on: [what stopped them, or "", how far they got, how high over where they began].
+func _climb(middle: Vector3, line: Array) -> Array:
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.4                                           # (its feet STEP up, its head at 1.7 m)
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var last: Vector3 = main.ground(middle + Vector3(line[0][0], 0, line[0][1]))
+	last.y = _floor(last)
+	var began := last.y
+	var gone := 0.0
+	for n in line.size() - 1:
+		var a := middle + Vector3(line[n][0], 0, line[n][1])
+		var b := middle + Vector3(line[n + 1][0], 0, line[n + 1][1])
+		var parts := roundi(a.distance_to(b) / 0.1)
+		for i in range(1, parts + 1):
+			var p := a.lerp(b, float(i) / parts)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, last.y + 0.6, p.z), Vector3(p.x, last.y - 0.6, p.z), FIXED))
+			if hit.is_empty() or absf(hit["position"].y - last.y) > STEP:
+				return ["a step of %s at (%.1f, %.1f)" % ["more than 0.6 m" if hit.is_empty() else "%.2f m" % (hit["position"].y - last.y), p.x - middle.x, p.z - middle.z], gone, last.y - began]
+			p.y = hit["position"].y
+			var up := Vector3.UP * (maxf(p.y, last.y) - last.y + STEP + 0.7)
+			if _goes(body, Basis.IDENTITY, last + up, Vector3(p.x, last.y, p.z) + up) < 1.0:
+				return [_met(body, Vector3(p.x, last.y, p.z) + up) + ", at (%.1f, %.1f)" % [p.x - middle.x, p.z - middle.z], gone, last.y - began]
+			gone += 0.1
+			last = p
+	return ["", gone, last.y - began]
 
 
 ## The way in up a flight of steps: [its middle, its width, its highest step], a person going straight in at each x every
