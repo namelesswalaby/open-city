@@ -686,7 +686,7 @@ func say(moment: String) -> bool:
 		return false
 	_said_at[moment] = now
 	lines_said += 1
-	if DisplayServer.get_name() == "headless":
+	if not drawn_here:
 		return true
 	hush()
 	var own: Dictionary = def.get("voice", {})
@@ -706,6 +706,7 @@ func say(moment: String) -> bool:
 ## Cut off what they are saying (the dead say nothing).
 func hush() -> void:
 	if is_instance_valid(_saying):
+		_saying.stop()
 		_saying.queue_free()
 	_saying = null
 

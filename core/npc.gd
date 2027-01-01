@@ -106,7 +106,7 @@ var roll_brake := 6.0          # how hard a body that is down resists rolling, i
 var topple := 1.5              # how fast somebody going loose on their feet starts to tip over (rad/s; "topple"): straight up, a body would balance
 static var stagger_untold := OS.get_cmdline_user_args().has("--npc-break=untold")      # (both machines: what is shared must match)
 const SLIDE_OUT := 5.0         # m/s2
-static var _break := ""        # made faults for tools/shove_fall.gd and tools/fall_cases.gd: --npc-break=brake | lift | roll | balance | yaw | hurry | prop | room | loose | edge | seat | untold
+static var _break := ""        # made faults for tools/shove_fall.gd and tools/fall_cases.gd: --npc-break=brake | lift | roll | balance | yaw | hurry | prop | room | loose | edge | seat | untold | chatter
 var grab_standing := false    # empty hands pick this person up even on their feet, instead of punching them
 var fighter := false          # one of those who hit back (host only)
 var fights_with := ""
@@ -847,11 +847,11 @@ func _process(delta: float) -> void:
 			# (down under a roof, a deck or the land: W10, asked only of those who would carry one; WS8)
 			_show_umbrella(up and Weather.open_at(global_position + Vector3.UP * 0.9, [get_rid()]) > 0.5)
 	if drawn != _drawn_shown:
-		if _drawn_shown == "" and figure and not dead:
+		if _drawn_shown == "" and figure and not dead and not limp:
 			figure.say("draws")        # (a line of their own, if they have one: on every machine, as the gun is)
 		_drawn_shown = drawn           # (before the pose is chosen: it is the gun's)
 		_show_drawn()
-	if dead and figure:
+	if (dead or limp) and figure and _break != "chatter":      # (`dead` is the host's alone; a guest knows them by `limp`)
 		figure.hush()
 	if figure:
 		# Fists up while in a fight, and a swing each time a blow is thrown.
@@ -937,9 +937,11 @@ func _show_umbrella(on: bool) -> void:
 
 
 ## The gun this person carries because of who they are ("carries" on a painted person's row in their figure's
-## human_rig.painted: {"gun", "share" of them who have it}), or "". Spawn data that settles who is armed or fights wins.
+## human_rig.painted: {"gun", "share" of them who have it}), or "". Spawn data that settles who is armed or fights wins,
+## and somebody with pieces of their own (an outfit's hat) is drawn as another person, so has none: see setup().
 static func own_gun(def: Dictionary, data: Dictionary, who: int) -> String:
-	if not bool(def.get("street_looks", false)) or not bool(data.get("armed", not data.has("fighter"))):
+	var pieces: Variant = data.get("pieces", {})
+	if not bool(def.get("street_looks", false)) or bool(def.get("own_clothes", false)) or (pieces is Dictionary and not pieces.is_empty()) or not bool(data.get("armed", not data.has("fighter"))):
 		return ""
 	var rig: Dictionary = Mods.data("figures").get(str(def.get("figure", "")), {}).get("human_rig", {})
 	var one := Figure.painted_for(rig, who)
