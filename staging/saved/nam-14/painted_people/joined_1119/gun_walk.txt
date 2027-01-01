@@ -1,0 +1,7 @@
+LOOSE 03_shotgun walked 5.34 m, holds 'base:shotgun', rig painted_rig.gd
+LOOSE 03_shotgun walking: 176 frames, 0 with no gun measured, grip at most 0.000 m from the middle of the closed hand
+LOOSE 24_smg walked 4.99 m, holds 'base:smg', rig painted_rig.gd
+LOOSE 24_smg walking: 176 frames, 0 with no gun measured, grip at most 0.000 m from the middle of the closed hand
+LOOSE 31_shotgun walked 4.73 m, holds 'base:shotgun', rig human_rig.gd
+LOOSE 31_shotgun walking: 176 frames, 176 with no gun measured, grip at most 0.000 m from the middle of the closed hand
+LOOSE GUN: DONE
