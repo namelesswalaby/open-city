@@ -229,6 +229,9 @@ def heartbeat(seconds, seed, peak_db=-3.0):
 def save(name, data):
     if ONLY and name not in ONLY:
         return
+    if name in S.synthesised():
+        print("kept", name, "(made by", S.synthesised()[name] + ")")
+        return
     if "mods/base/sounds/" + name in RECORDED:
         print("kept", name, "(a recording: mods/base/sounds/recordings.json)")
         return

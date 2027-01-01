@@ -28,6 +28,9 @@ TAU = 2.0 * math.pi
 
 
 def save(name, samples, peak):
+    if name in S.synthesised():
+        print("kept", name, "(made by", S.synthesised()[name] + ")")
+        return
     if "mods/base/sounds/" + name in RECORDED:
         print("%-12s kept (a recording: mods/base/sounds/recordings.json)" % name)
         return

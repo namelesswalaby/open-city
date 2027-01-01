@@ -94111,6 +94111,36 @@ Notes and one tool: the game's version is unchanged.
 
 **Backlog.** Highways, country roads and Oxgate's roads are drawn elsewhere (`core/ways.gd`) and are still clean. The Mega Mart's own road needs the same wear once it is in.
 
+## Windows 894 (2027-01-01 10:41): the last borrowed sounds are replaced by our own
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1122.
+
+**What changed.** 27 sounds were cut from Pixabay recordings. Pixabay does not let its sounds be passed on as files on their own, so they did not fit a game that is given away under MIT and may be sold later. All 27 are now the project's own, under the same names, so no data file or script changes.
+
+walaby's choice, as it was: we pick one set and put it in, and walaby says what sounds bad while playing. Whatever is called bad is replaced, one at a time.
+
+**New to the ear, so worth listening for:**
+- Kept by walaby after listening: a light and a middling car crash (`crash_1`, `crash_2`), breaking glass, footsteps on pavement. Mixed from the game's own foley by `tools/make_foley_mixes.py`.
+- Not heard by walaby yet: the cry when someone is hurt, the heartbeat when nearly dead, the heaviest car crash (`crash_3`), a punch, a splash, one of the four grass steps, footsteps on stone and on tiles. Made from nothing by Codex's `tools/make_codex_foley.py`.
+
+**To put one back or swap it.** One file is one sound: `git checkout <commit> -- mods/base/sounds/<name>.wav` brings back any earlier version. Do not bring back one from before this entry, because those are Pixabay's. A second take of every sound is on the branch `nam-102/both-foley`. The tool that owns a file writes it again by name, and `recordings.json` or the tool's own list says which tool that is.
+
+**Verified.**
+- The game loads: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3c930886a0)
+- Every sound file has a maker and a credit: SOUND_FILES: PASS (run 0f3640662d)
+- Every sound decodes, and its level and ends are in order: SOUNDS: PASS (369 files, 388 named, 0 faults) (run 3c7da9cedf)
+- The 18 made from nothing come out of the tool byte for byte as they are in the game: FOLEY: PASS (18 takes) (run e4ed7ea4c0)
+- The same with its switch: FOLEY: FAIL (18 takes) (run bd543df046, made fault --break)
+- Counted: files cut from outside recordings in `recordings.json`, 27 before and 0 after.
+
+**Not verified.** How they sound: walaby judges that in play. The game has not been run on Windows with them.
+
+**Falls short.** The cry is one synthesised voice for everybody, set higher or lower for each person. A recorded one would be better.
+
+**Backlog.** `CLAUDE.md` still names Pixabay as an allowed source; only walaby can change that page.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
