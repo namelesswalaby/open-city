@@ -93691,12 +93691,12 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 - The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
 
 **Verified.**
-- On foot: OXGATE_STADIUM_GAME: PASS (run 0b82e2ce96). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
-- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run 7ccfe20fa2, with --only=walk)
-- At the wheel: OXGATE_STADIUM_GAME: PASS (run 85fb5357fa). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ce8fb808cf)
-- The land check: LAND: PASS (13 verdicts) (run 6c4b0c6a7b)
-- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run c7494186bd)
+- On foot: OXGATE_STADIUM_GAME: PASS (run cf7cc8f4fa, with --only=walk). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run 71e4a0ac3d, with --only=walk)
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run 535f96f650, with --only=drive). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9111978c06)
+- The land check: LAND: PASS (13 verdicts) (run e8df678287)
+- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run fc14fc075a)
 - The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
 - The ground under the stand on a slope: OXGATE_STADIUM_GAME: FAIL (1) (run 517e8983dc, with --only=small, made fault --break=slope)
 - A crossbar a ball goes through: OXGATE_STADIUM_GAME: FAIL (2) (run 47d2649d52, with --only=small, made fault --break=bar)
