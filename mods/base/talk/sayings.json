@@ -1,0 +1,12 @@
+{
+  "about": "Port Accord's own sayings. \"Wyn's your uncle\": and there you have it, job done. It comes from Stanehollow, where Wyn Merrock had the whole quarry to himself (lore/city.md, The Merrocks): with him for an uncle, the rest was easy. walaby, 2026-12-23.",
+  "lines": [
+    { "id": "say_wyn_quarryman", "job": ["Quarryman"], "text": "Drill it, set your feathers, tap along the line, and Wyn's your uncle. Splits like a biscuit." },
+    { "id": "say_wyn_where_from", "job": ["Quarryman", "Hill farmer"], "text": "Old Wyn Merrock had the whole quarry to himself. If Wyn was your uncle, you had a job by Monday. That's all the saying ever meant." },
+    { "id": "say_wyn_mechanic", "job": ["Mechanic"], "text": "New belt, bit of grease, and Wyn's your uncle. Runs like the day it was stolen." },
+    { "id": "say_wyn_baker", "job": ["Baker"], "text": "Flour, water, salt, up at four, and Wyn's your uncle. It's the up at four that gets people." },
+    { "id": "say_wyn_clerk", "job": ["Clerk", "Council officer"], "text": "You fill in the form, then the form to say you've filled in the form, and Wyn's your uncle. Six weeks." },
+    { "id": "say_wyn_welder", "job": ["Welder", "Machinist"], "text": "Clean it, clamp it, run a bead down the seam, and Wyn's your uncle. Don't look at it, though." },
+    { "id": "say_wyn_crossing", "text": "Look left, look right, run like your coat's on fire, and Wyn's your uncle. That's how you cross a road here." }
+  ]
+}
