@@ -109,7 +109,10 @@ def turned_front(track):
     return [[[c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]] for p in f] for f in track]
 
 
-def joints(f):
+def joints(f, rolls=None):
+    """One picture's turns. `rolls`: each wrist's roll in the picture before, kept here from one to the next: a wrist at the far end of its roll
+    goes on from there, and does not spring to the other end."""
+    rolls = {} if rolls is None else rolls
     hip, neck = mid(f[HIP], f[HIP + 1]), mid(f[SHOULDER], f[SHOULDER + 1])
     back = sub(neck, hip)
     q = {"chest": basis(sub(f[SHOULDER], f[SHOULDER + 1]), back)}
@@ -127,7 +130,11 @@ def joints(f):
         hand = slerp(fore, hang(fore, sub(mid(f[PINKY + i], f[INDEX + i]), f[WRIST + i])), 0.5)
         # How the wrist is rolled: the first finger's side of a hand that hangs is ahead (+Z). The forearm takes half of it.
         over = rot(inv(hand), sub(f[INDEX + i], f[PINKY + i]))
-        roll = max(-2.4, min(2.4, math.atan2(over[0], over[2])))
+        roll = math.atan2(over[0], over[2])
+        if side in rolls:
+            roll += math.tau * round((rolls[side] - roll) / math.tau)
+        rolls[side] = roll
+        roll = max(-2.4, min(2.4, roll))
         q["fore" + side] = mul(fore, [0.0, math.sin(roll / 4), 0.0, math.cos(roll / 4)])
         q["hand" + side] = mul(hand, [0.0, math.sin(roll / 2), 0.0, math.cos(roll / 2)])
         q["thigh" + side] = hang(q["hips"], sub(f[KNEE + i], f[HIP + i]))
@@ -230,7 +237,8 @@ def upright(frames, bows, sinks):
 
 
 def convert(track, times, loop, stands=False, sinks=True):
-    frames, bows = zip(*[joints(f) for f in turned_front(evened(track, times, 0.07))])
+    rolls = {}
+    frames, bows = zip(*[joints(f, rolls=rolls) for f in turned_front(evened(track, times, 0.07))])
     if stands:
         upright(frames, bows, sinks)
     for a, b in zip(frames, frames[1:]):
