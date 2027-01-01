@@ -260,7 +260,7 @@ func _square(k: Vector2i) -> void:
 				if made.has("strip") and absf(cs.shape.size.y - 1.2) < 0.01:
 					continue             # (--tighten-make=strip: every parapet, 1.2 m high, taken away)
 				rails.append((root.transform * body.transform * cs.transform).origin + Vector3.UP * cs.shape.size.y * 0.5)
-			elif cs is CollisionShape3D and cs.shape is ConvexPolygonShape3D:      # (a piece that runs on into its neighbours: core/ways.gd _lapped)
+			elif cs is CollisionShape3D and cs.shape is ConvexPolygonShape3D and not cs.name.begins_with("Kerb"):      # (not the road's kerbs, which lie in the same body; a piece that runs on into its neighbours: core/ways.gd _lapped)
 				var top := 0.0
 				for q: Vector3 in cs.shape.points:
 					top = maxf(top, q.y)
