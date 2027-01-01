@@ -128,6 +128,8 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	clock = (f.pick % 101) * 0.237
 	build_skin(Geometry.material(f.roles, wardrobe, fixed))
 	for node in f._model.find_children("*", "MeshInstance3D", true, false):
+		if is_instance_valid(f.held) and (node == f.held or f.held.is_ancestor_of(node)):
+			continue                       # (this body came after the gun in its hand, which stays in sight)
 		original[node] = node.layers
 		_set_layers(node, 0)
 	fit_limp(f)
@@ -490,7 +492,7 @@ func draw(f, delta: float) -> void:
 		f.animate(delta)
 		if not pieces:
 			if distant:
-				surface.mesh = design.near
+				surface.mesh = near_mesh()
 				distant = false
 			if sitting > 0.0:
 				surface.set_instance_shader_parameter("seat_plane", -5.0)
@@ -534,7 +536,7 @@ func draw(f, delta: float) -> void:
 			f.motion.draw(f, delta, false)
 	if simple != distant:
 		distant = simple
-		surface.mesh = design.far if simple else design.near
+		surface.mesh = design.far if simple else near_mesh()
 		last_phase = -1
 	if simple:
 		moves.drop()
@@ -580,6 +582,18 @@ func draw(f, delta: float) -> void:
 	if not rise_from.is_empty():
 		rising(delta)
 	apply_pose(frames)
+
+## The skin drawn near by. (A painted person's hands close on what they hold: core/painted_rig.gd.)
+func near_mesh() -> Mesh:
+	return design.near
+
+## Close the hands: the name of a hold for the left and for the right, "" for a hand hanging open. Only a painted person has any.
+func closed(_left: String, _right: String) -> void:
+	pass
+
+## What the figure holds has changed (core/figure.gd, hold()).
+func holding(_f) -> void:
+	pass
 
 func pos(key: String) -> Vector3:
 	return frames[Geometry.AT[key]].origin

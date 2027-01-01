@@ -232,6 +232,8 @@ func _put_on(how: Dictionary) -> void:
 		human.moves.setup(def.get("moves", {}), mod_dir, pick, [human.design.bounds.get("hand_l", AABB()), human.design.bounds.get("hand_r", AABB())],
 			(human.design.bounds.get("fore_l", AABB()) as AABB).size.x)
 		add_child(human)
+		if is_instance_valid(held):
+			human.holding(self)
 	else:
 		human.free()
 		human = null
@@ -712,6 +714,8 @@ func hold(thing: Node3D, turn: Variant = null) -> bool:
 		held.queue_free()
 	held = null
 	if thing == null:
+		if _coming.is_empty() and human != null:         # (a body still being worked out is told when it comes: _put_on())
+			human.holding(self)
 		return true
 	var part: Node3D = parts.get(str(def.get("holds", "")))
 	if part == null:
@@ -721,6 +725,8 @@ func hold(thing: Node3D, turn: Variant = null) -> bool:
 	thing.position = hand()
 	held_follows = turn is Basis
 	thing.basis = turn if turn is Basis else Basis(Vector3.RIGHT, PI * 0.5)       # (a gun: along the hanging arm until a pose raises it)
+	if _coming.is_empty() and human != null:
+		human.holding(self)
 	return true
 
 

@@ -23,8 +23,8 @@
   },
   "parts": {
     "triangles": 4178,
-    "bytes": 1262552
+    "bytes": 1262540
   },
-  "skin_bytes": 631100,
+  "skin_bytes": 655490,
   "notes": "One fleece worker, modelled and painted by art/town_fleece.py: a smooth skin on the game's nineteen bones, one image."
 }

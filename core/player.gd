@@ -3347,6 +3347,7 @@ func _weapon_model(def: Dictionary) -> Node3D:
 		model.add_child(box)
 		_muzzle = Vector3(0, size.y * 0.25, size.z - 0.06)
 	model.name = "Held"
+	model.set_meta("hands", def.get("hands", {}))
 	return model
 
 

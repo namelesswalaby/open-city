@@ -167,6 +167,16 @@ PALM = [(.038, .0190, .0215, 0, -.002), (-.018, .0190, .0290, 0, .000), (-.050, 
 FINGERS = ((.0290, .072, .0092, .05), (.0098, .080, .0095, .01), (-.0095, .075, .0092, -.02), (-.0275, .059, .0082, -.06))      # where, how long, how thick, how splayed
 TIP = (1.05, 1, .92, .66)                                             # how a finger tapers, knuckle to end
 THUMB = ((-.007, -.026, .019), (.028, .025, .019), (.0130, .0115, .0100, .0065))
+# What a hand closes on (core/painted_rig.gd wears them): how far each finger bends at its three joints, the first finger where it has its
+# own, which way the thumb goes and bends, and about what. "at": where the middle of the thing held lies, in the hand's own space; for
+# "fore" and "wide", which lie under a gun's front, where it touches the palm.
+HOLDS = {
+    "fist": {"fingers": (-45, -58, -50), "thumb": ((-.95, -.12, .30), (0, 24, 45), (0, 0, 1)), "at": (-.038, -.069, 0)},                        # a bat, a knife, an umbrella
+    "trigger": {"fingers": (-45, -58, -50), "first": (-26, -34, -22), "thumb": ((-.95, -.12, .30), (0, 24, 45), (0, 0, 1)), "at": (-.038, -.069, 0)},      # a gun's grip
+    "fore": {"fingers": (-42, -50, -36), "thumb": ((-.52, -.38, .76), (4, 8, 8), (0, 0, 1)), "at": (-.018, -.073, 0)},                          # a slim fore-end
+    "wide": {"fingers": (-46, -32, -24), "thumb": ((-.36, -.36, .86), (4, 6, 6), (0, 0, 1)), "at": (-.016, -.058, 0)},                          # a thick one
+    "phone": {"fingers": (-58, -52, -32), "thumb": ((-.66, 0, .75), (5, 25, 25), (0, 0, 1)), "at": (-.026, -.060, 0)},                           # about 8 cm wide and 1.4 thick
+}
 #        z     half width  top   sole of it
 SHOE = [(-.053, .020, .080, .004), (-.043, .031, .115, .000), (-.012, .034, .130, .000), (.030, .035, .112, .012), (.070, .040, .083, .010),
         (.115, .045, .062, .001), (.155, .042, .048, .000), (.184, .028, .037, .003), (.196, .012, .026, .008)]
@@ -444,8 +454,8 @@ def hand(b, wrist=None):
     for i in range(around_):
         b.tri([grid[-1][i], grid[-1][(i + 1) % around_], m], [(i / around_, .54), ((i + 1) / around_, .54), ((i + .5) / around_, .56)], "hand")
 
-    def finger(base, way, bends, lengths, radii, col, uv0, uv1):
-        """A finger: from base, along way, bending towards the palm at each joint."""
+    def rings(base, way, bends, lengths, radii, col):
+        """A finger: from base, along way, bending towards the palm at each joint. The four corners round each joint."""
         p, d = V(*base), unit(V(*way))
         rows = [(p.copy(), d.copy(), radii[0])]
         for a, ln, r in zip(bends, lengths, radii[1:]):
@@ -454,11 +464,21 @@ def hand(b, wrist=None):
             d = d * c + np.cross(axis, d) * s + axis * (axis @ d) * (1 - c)
             p = p + d * ln
             rows.append((p.copy(), d.copy(), r))
-        g = []
+        out = []
         for q, dd, r in rows:
             e1 = unit(V(*col) - dd * (V(*col) @ dd))
             e2 = np.cross(dd, e1)
-            g.append(b.add([put(q + e1 * r * cx + e2 * r * cy) for cx, cy in ((-.95, -.8), (.95, -.8), (.95, .8), (-.95, .8))], [{"hand_l": 1.0}] * 4, "hand"))
+            out.append([put(q + e1 * r * cx + e2 * r * cy) for cx, cy in ((-.95, -.8), (.95, -.8), (.95, .8), (-.95, .8))])
+        return out
+
+    b.closed = {k: {} for k in HOLDS}                                  # a hold -> where the fingers' points are in it (the right hand's are added by twins())
+
+    def finger(base, way, bends, lengths, radii, col, uv0, uv1, closed):
+        """One finger as it hangs, and where it goes in each hold (closed: a hold -> its own way, bends and axis)."""
+        g = [b.add(ring, [{"hand_l": 1.0}] * 4, "hand") for ring in rings(base, way, bends, lengths, radii, col)]
+        for k, (way2, bends2, col2) in closed.items():
+            for ids, ring in zip(g, rings(base, way2, bends2, lengths, radii, col2)):
+                b.closed[k].update(zip(ids, ring))
         vv = np.linspace(0, 1, len(g))
         uu = uv0[0] + (uv1[0] - uv0[0]) * np.arange(5) / 4
         b.sheet(g, [uu] * len(g), [[uv0[1] + (uv1[1] - uv0[1]) * k] * 5 for k in vv], "hand", closed=True)
@@ -468,9 +488,17 @@ def hand(b, wrist=None):
     for i, (z, ln, r, lean) in enumerate(FINGERS):
         k = i * 4.0
         finger((-.002, -.090 - (.004 if i in (1, 2) else 0), z), (0, -1, lean), (-24 - k, -36 - k, -28), (ln * .44, ln * .32, ln * .24), (r * TIP[0], r, r * TIP[2], r * TIP[3]),
-               (0, 0, 1), (i / 5, .58), (i / 5 + .19, 1.0))
-    finger(THUMB[0], (-.34, -.80, .46), (-4, -8, -10), THUMB[1], THUMB[2], (.62, 0, .55), (.80, .58), (.99, 1.0))
+               (0, 0, 1), (i / 5, .58), (i / 5 + .19, 1.0), {n: ((0, -1, lean * .5), h["first" if i == 0 and "first" in h else "fingers"], (0, 0, 1)) for n, h in HOLDS.items()})
+    finger(THUMB[0], (-.34, -.80, .46), (-4, -8, -10), THUMB[1], THUMB[2], (.62, 0, .55), (.80, .58), (.99, 1.0), {n: h["thumb"] for n, h in HOLDS.items()})
+    b.holds = {n: [round(float(x), 4) for x in B.T @ (put(h["at"]) - W)] for n, h in HOLDS.items()}
     return first_p, first_t
+
+
+def twins(b, twin):
+    """The left hand's holds, for the right hand."""
+    b.twin = twin
+    for at in b.closed.values():
+        at.update({twin[i]: p * V(-1, 1, 1) for i, p in list(at.items())})
 
 
 FACE_C = [0, 7.5, 14, 23, 33, 45, 60, 80, 104, 130, 156, 180]
@@ -639,6 +667,8 @@ def build():
     b.orient(t1)
     # the right sleeve: the left one's mirror, sewn to the right hole
     twin = b.mirror(p1, t1)
+    if BARE:
+        twins(b, twin)
     loop = {ids[r][c]: ids[r][20 - c] for r in range(HOLE, HOLE + 4) for c in (4, 5, 6) if ids[r][c] is not None}
     for j in range(t1, len(b.tris)):
         if any(i in loop for i in b.tris[j]) and b.p[max(b.tris[j])][0] < 0:
@@ -647,7 +677,7 @@ def build():
     if not BARE:
         p2, t2 = hand(b)
         b.orient(t2)
-        b.mirror(p2, t2)
+        twins(b, b.mirror(p2, t2))
     face(b)
     hair(b)
     return b
