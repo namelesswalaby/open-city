@@ -1,11 +1,17 @@
 extends "res://tools/oxgate_freight_row.gd"
 ## Walk the actual sidewalks and shop floors on both peers. The host also drives a pickup.
 ## --west-ox-faults repeats the sweeps with each obstruction in turn.
-## --break=post, --break=door, --break=room and --break=lot put a solid in the way of the same sweeps.
+## --break=post, door, room and lot put a solid in the way of the same sweeps.
+## --break=dark hides the window masks. --break=paint removes a crossing from the check.
+## --west-ox-frames times two stationary views after the loader settles.
 
 const Daylight := preload("res://core/daylight.gd")
 @export var corner: Vector2
 @export var block: Vector2
+@export var east: Vector2
+@export var east_doors: Dictionary
+@export var east_turn: Vector2
+@export var east_radius: float
 @export var doors: Dictionary
 @export var approaches: Dictionary
 @export var lanes: Array[float]
@@ -90,6 +96,7 @@ func _obstruction(at: Transform3D, size: Vector3) -> void:
 
 
 func _shops() -> void:
+	var entries := east_doors if block == east else doors
 	var found := {}
 	for node: Node3D in get_tree().get_nodes_in_group("scene_pieces"):
 		var model := node.scene_file_path.get_file().get_basename()
@@ -102,15 +109,28 @@ func _shops() -> void:
 		for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			var bounds: AABB = mesh.global_transform * mesh.get_aabb()
 			_say(bounds.end.z < block.y - 11 or bounds.position.z > block.y + 11, model + " clear of road and sidewalk")
-		if not doors.has(model):
+		if entries.has(model) and model != "west_ox_homes_laundromat":
+			var lit := false
+			for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+				var mat := mesh.get_surface_override_material(0) as ShaderMaterial
+				if mat != null and mat.get_shader_parameter("lit_mask") != null:
+					lit = true
+			if broke == "dark":
+				lit = false
+			_say(lit and NightGlass.painted(model + "_far").has("lit"), model + " painted windows")
+		if not entries.has(model):
 			continue
-		var entry: Vector2 = doors[model]
+		var entry: Vector2 = entries[model]
 		var door: Vector3 = node.to_global(Vector3(entry.x, 0, entry.y))
-		if broke == "door" and model == "west_ox_shops_diner":
+		if broke == "door" and model in ["west_ox_shops_diner", "west_ox_strip_hall"]:
 			_obstruction(Transform3D(Basis.IDENTITY, door + Vector3.UP), Vector3(2, 2, 0.2))
 			await get_tree().physics_frame
 		var inside: Vector3 = node.to_global(Vector3(entry.x, 0, entry.y - 1.6))
 		var outside := Vector2(door.x, block.y + signf(door.z - block.y) * 9)
+		if model in ["west_ox_shotgun_house", "west_ox_doublewide"]:
+			_walk(model + " in", outside, Vector2(inside.x, inside.z))
+			_walk(model + " out", Vector2(inside.x, inside.z), outside)
+			continue
 		var path: Vector2 = block + walks[model]
 		var corner_at := Vector2(path.x, outside.y)
 		var distance := path.distance_to(corner_at) + corner_at.distance_to(outside) + outside.distance_to(Vector2(door.x, door.z))
@@ -120,12 +140,14 @@ func _shops() -> void:
 		var landing := BoxShape3D.new()
 		landing.size = Vector3(1.2, 1.6, 1.6)
 		var front: Vector3 = node.to_global(Vector3(entry.x, 1.05, entry.y + 1.0))
-		if broke == "room" and model == "west_ox_strip_market":
+		if broke == "room" and model in ["west_ox_strip_market", "west_ox_strip_hall"]:
 			_obstruction(Transform3D(Basis.IDENTITY, front), Vector3(1.4, 2, 1.4))
 			await get_tree().physics_frame
 		_say(_goes(landing, Basis.IDENTITY, front, front) == 1.0, model + " door clear")
 		_walk(model + " in", outside, Vector2(inside.x, inside.z))
 		_walk(model + " out", Vector2(inside.x, inside.z), outside)
+		if model in ["west_ox_strip_market", "west_ox_strip_hall"] and broke.is_empty():
+			await _walk_player(model, outside, Vector2(inside.x, inside.z))
 		if model == "west_ox_strip_market":
 			var outside_floor := _floor(door + node.basis.z * 0.3)
 			var inside_floor := _floor(door - node.basis.z * 0.3)
@@ -133,13 +155,47 @@ func _shops() -> void:
 			print("WEST_OX_MAIN market floor: outside %.3f, inside %.3f, model %.3f" % [outside_floor, inside_floor, door.y])
 			_say(absf(step - 0.025) < 0.015, "market step %.3f m" % step)
 			_light(node)
-	_say(doors.keys().all(func(name): return found.get(name) == 1) and found.get("west_ox_strip_boarded") == 1 and found.get("west_ox_street_pole_a") == 2 and found.get("west_ox_street_sodium") == 1, "block models %s" % found)
+	var required := {}
+	for name in entries:
+		required[name] = 1
+	if block == east:
+		required["west_ox_corrugated_leanto"] = 1
+	else:
+		required["west_ox_strip_boarded"] = 1
+		required["west_ox_street_pole_a"] = 2
+		required["west_ox_street_sodium"] = 1
+	_say(required.keys().all(func(name): return found.get(name) == required[name]), "block models %s" % found)
 	for x in range(-45, 46, 5):
 		for z in range(-45, 46, 5):
 			var p := block + Vector2(x, z)
 			if not is_finite(_floor(_land(p.x, p.y))):
 				_say(false, "ground hole at %s" % p)
 
+
+
+# Use the player's own step and movement, starting on the sidewalk.
+func _walk_player(label: String, outside: Vector2, inside: Vector2) -> void:
+	var me: Node3D = main.local_player()
+	me.global_position = _land(outside.x, outside.y) + Vector3.UP * 0.3
+	me.velocity = Vector3.ZERO
+	me.set_physics_process(true)
+	await get_tree().create_timer(0.7).timeout
+	for destination: Vector2 in [inside, outside]:
+		var direction := destination - Vector2(me.global_position.x, me.global_position.z)
+		me.global_basis = Basis.looking_at(Vector3(direction.x, 0, direction.y).normalized())
+		Input.action_press("move_fwd")
+		var reached := false
+		for frame in 360:
+			await get_tree().physics_frame
+			if Vector2(me.global_position.x, me.global_position.z).distance_to(destination) < 0.35:
+				reached = true
+				break
+		Input.action_release("move_fwd")
+		_say(reached, "%s player %s at %s" % [label, "in" if destination == inside else "out", me.global_position])
+		if not reached:
+			break
+		await get_tree().create_timer(0.3).timeout
+	me.set_physics_process(false)
 
 
 func _light(shop: Node3D) -> void:
@@ -177,16 +233,18 @@ func _pickup(label: String, start: Vector2, finish: Vector2, back: bool, turn :=
 	var health: float = car.health
 	var route := PackedVector2Array()
 	if turn:
-		var center := block + turn_center
-		var entry := center - Vector2(0, turn_radius)
+		var center := block + (east_turn if block == east else turn_center)
+		var radius := east_radius if block == east else turn_radius
+		var direction_x := signf(start.x - center.x)
+		var entry := center - Vector2(0, radius)
 		var lead := ceili(start.distance_to(entry))
 		for i in lead:
 			route.append(start.move_toward(entry, i))
 		for i in 33:
-			route.append(center + Vector2(-sin(PI * i / 32), -cos(PI * i / 32)) * turn_radius)
+			route.append(center + Vector2(-direction_x * sin(PI * i / 32), -cos(PI * i / 32)) * radius)
 		for i in range(1, lead):
-			route.append(center + Vector2(i, turn_radius))
-		route.append(Vector2(start.x, center.y + turn_radius))
+			route.append(center + Vector2(direction_x * i, radius))
+		route.append(Vector2(start.x, center.y + radius))
 	var near := 0
 	var worst := 0.0
 	var arrived := false
@@ -204,7 +262,7 @@ func _pickup(label: String, start: Vector2, finish: Vector2, back: bool, turn :=
 				var closest := Geometry2D.get_closest_point_to_segment(here, before, after)
 				worst = maxf(worst, here.distance_to(closest))
 				if near >= route.size() - 2:
-					arrived = car.global_basis.z.x > 0.8 and car.linear_velocity.x > 0
+					arrived = car.global_basis.z.x * direction.x < -0.8 and car.linear_velocity.x * direction.x < 0
 					break
 				if worst > 2.0 or car.health < health:
 					print("WEST_OX_MAIN turn at ", here - block, " aiming along ", route[near] - block, " heading ", car.global_basis.z)
@@ -250,12 +308,15 @@ func _street_lights() -> void:
 
 
 func _parking() -> void:
-	for name: String in approaches:
-		var route: Array = approaches[name]
+	var routes := approaches
+	if block == east:
+		routes = {"hall": [Vector2(-50, east_turn.y - east_radius), east_turn - Vector2(0, east_radius)]}
+	for name: String in routes:
+		var route: Array = routes[name]
 		var start: Vector2 = block + route[0]
 		var finish: Vector2 = block + route[1]
-		if broke == "lot" and name == "market":
-			_obstruction(Transform3D(Basis.IDENTITY, _land(start.x - 10, start.y) + Vector3.UP), Vector3(1, 2, 5))
+		if broke == "lot" and name in ["market", "hall"]:
+			_obstruction(Transform3D(Basis.IDENTITY, _land(start.x + signf(finish.x - start.x) * 10, start.y) + Vector3.UP), Vector3(1, 2, 5))
 			await get_tree().physics_frame
 		var box := BoxShape3D.new()
 		box.size = Vector3(2, 1.6, 4.9)
@@ -264,12 +325,13 @@ func _parking() -> void:
 		var b := _land(finish.x, finish.y) + Vector3.UP * 1.15
 		_say(_goes(box, basis, a, b) == 1.0, name + " access clear")
 		if multiplayer.is_server() and broke.is_empty():
-			if name == "market":
-				await _pickup("market turn and forward exit", start, finish, false, true)
+			if name in ["market", "hall"]:
+				await _pickup(name + " turn and forward exit", start, finish, false, true)
 			else:
 				await _pickup(name + " in and out", start, finish, true)
 	if multiplayer.is_server() and broke.is_empty():
-		await _pickup("garage bay in and out", block + garage_start, block + garage, true)
+		if block != east:
+			await _pickup("garage bay in and out", block + garage_start, block + garage, true)
 		for offset in lanes:
 			var mid := block + Vector2(0, offset)
 			var along := Vector2(signf(offset) * 32, 0)
@@ -279,7 +341,10 @@ func _parking() -> void:
 # Run each obstruction against the same live block. Remove it before the next one.
 func _faults() -> void:
 	var old := failed
-	for fault in ["post", "door", "room", "lot"]:
+	var faults := ["post", "door", "room", "lot", "dark"]
+	if block == east:
+		faults.append("paint")
+	for fault in faults:
 		broke = fault
 		failed = 0
 		var before := main.get_children()
@@ -289,6 +354,8 @@ func _faults() -> void:
 			_walk("sidewalk", block + Vector2(-32, -9), block + Vector2(32, -9), true)
 		elif fault == "lot":
 			await _parking()
+		elif fault == "paint":
+			_join()
 		else:
 			await _shops()
 		print("WEST_OX_MAIN: %s (%s)" % ["FAIL" if failed else "PASS", fault])
@@ -301,6 +368,41 @@ func _faults() -> void:
 		await get_tree().physics_frame
 	failed = old
 	broke = ""
+
+
+func _join() -> void:
+	var seam := east - Vector2(50, 0)
+	for side in [-1, 1]:
+		var mid := seam + Vector2(0, side * 9)
+		_walk("crossing %d" % side, mid - Vector2(18, 0), mid + Vector2(18, 0))
+	var ways: RefCounted = main.city.ways
+	var stripes := {}
+	var yellow := {}
+	var kerbs := {}
+	for piece: Dictionary in ways.drawn:
+		if piece.what == "crossing" and ways.flat(piece.key).distance_to(seam) < 1:
+			if broke != "paint" or piece.arm != 0:
+				stripes[piece.arm] = true
+		if piece.what == "kerb" and piece.name == "west_ox_main" and piece.has("points"):
+			for point: Vector3 in piece.points:
+				if absf(point.x - seam.x) < 25 and absf(point.z - seam.y) > 6:
+					kerbs[Vector2(signf(point.x - seam.x), signf(point.z - seam.y))] = true
+		if piece.what == "line" and piece.name == "west_ox_main" and piece.has("points"):
+			for point: Vector3 in piece.points:
+				if absf(point.x - seam.x) < 25 and absf(absf(point.z - seam.y) - 0.2) < 0.02:
+					yellow[signf(point.x - seam.x)] = true
+	_say(stripes.size() == 4 and yellow.size() == 2 and kerbs.size() == 4,
+		"join crossings %d yellow approaches %d kerbs %d" % [stripes.size(), yellow.size(), kerbs.size()])
+
+
+func _frames(pos: Vector2) -> void:
+	var samples: Array[float] = []
+	for i in 150:
+		var start := Time.get_ticks_usec()
+		await get_tree().process_frame
+		if i >= 30:
+			samples.append((Time.get_ticks_usec() - start) / 1000.0)
+	print("WEST_OX_MAIN frames %s: 120 mean %.2f ms worst %.2f ms" % [pos, samples.reduce(func(a, b): return a + b) / 120.0, samples.max()])
 
 
 func run() -> void:
@@ -319,8 +421,26 @@ func run() -> void:
 			await get_tree().create_timer(0.5).timeout
 		_say(not multiplayer.get_peers().is_empty(), "guest joined")
 	main.local_player().set_physics_process(false)
+	if "--west-ox-frames" in OS.get_cmdline_user_args():
+		for pos: Vector2 in [block, east - Vector2(50, 0)]:
+			if await _visit(pos):
+				await _frames(pos)
+			else:
+				_say(false, "frame site did not load")
+		print("WEST_OX_MAIN frames: %s" % ("PASS" if failed == 0 else "FAIL"))
+		main.quit_quietly(0 if failed == 0 else 1)
+		return
 	await _corner()
-	if await _visit(block):
+	var west := block
+	for center: Vector2 in [west, east]:
+		block = center
+		main.city.ways.keep_drawn = true
+		if not await _visit(block):
+			_say(false, "block did not load")
+			continue
+		if block == east:
+			_join()
+		main.city.ways.keep_drawn = false
 		if broke == "post":
 			_obstruction(Transform3D(Basis.IDENTITY, main.ground(Vector3(block.x, 0, block.y - 9)) + Vector3.UP), Vector3(0.4, 2, 0.4))
 			await get_tree().physics_frame
@@ -334,7 +454,6 @@ func run() -> void:
 		await _parking()
 		if "--west-ox-faults" in OS.get_cmdline_user_args():
 			await _faults()
-	else:
-		_say(false, "block did not load")
+		main.local_player().set_physics_process(false)
 	print("WEST_OX_MAIN%s: %s" % [" guest" if guest else "", "PASS" if failed == 0 else "FAIL (%d)" % failed])
 	main.quit_quietly(0 if failed == 0 else 1)
