@@ -195,7 +195,7 @@ Numbered as in the drawing:
 
 `art/map/plan_oxgate_crossroads.svg`, drawn by `python tools/make_town_plan.py oxgate_crossroads` from `tools/plan_oxgate_crossroads.py`; `python tools/plan_oxgate_crossroads.py` runs its checks. Its numbers, 1 to 14, are its own. It covers Eleventh to Seventeenth Street, from the second railroad down to Maple Street.
 
-- **The highway** is four lanes with a raised median, 40 m from building line to building line. **Three signals, 300 m apart**: Station Street, Main (the crossroads) and the mall's drive. Every other side street meets it right-in, right-out, with no gap in the median. People cross at the signals, with a refuge in the median.
+- **The highway** is four lanes, 40 m from building line to building line, **with no raised median**: walaby, 2026-12-21, "the main thoroughfares should probably not have medians so people can turn left and right", with one boulevard on a scenic way through town. The drawing still shows a median; its 5 m is a turning lane. **Three signals, 300 m apart**: Station Street, Main (the crossroads) and the mall's drive. Every other side street meets it without a signal, and you can turn left or right at it. People cross at the signals.
 - **The strip**: eighteen pads, nine a side, a business on each (gas stations on two corners of the crossroads, a motel, fast food, a car dealer, a diner, two short strip malls, a car wash, used cars), each with its forecourt to the highway and no two set back the same (15 to 30 m). **A pad within 60 m of a signal has no driveway on the highway**: it is entered from its side street or the back street. The other rows share one driveway each, six in all. Every pad also opens on the back street behind it (Twelfth or Thirteenth).
 - **Flats behind the strip** on Eleventh and Twelfth Streets, three storeys; Main's shops west of Twelfth at the kit shop fronts' widths.
 - **The hospital**, north-east of the crossroads: five storeys, the wing with Beepis's name on it, car parks toward University Avenue. **Its emergency entrance is on Station Street, behind it**: an ambulance leaves the highway at Station Street's signal, 325 m from the door, and never meets Main's queue. Medical offices across Station Street; a clinic and a nursing home east of Sixteenth.
@@ -215,7 +215,7 @@ walaby, shown the sixth drawing: "we're getting sidewalks in these right?" They 
 
 | Street | Building to building | Roadway | Pavement, each side | Verge, each side |
 |---|---|---|---|---|
-| The highway | 40 m | 27 m: four 3.5 m lanes, a 5 m median, two 4 m shoulders | 2.5 m | 4 m |
+| The highway | 40 m | 27 m: four 3.5 m lanes, a 5 m turning lane between them, two 4 m shoulders | 2.5 m | 4 m |
 | Main Street, Water Street, every other street, Viaduct Street | 22 m | 14 m: two lanes, parking both sides | 4 m | none |
 | Market Road, a country road through town | 18 m | 11 m | 2 m | 1.5 m |
 

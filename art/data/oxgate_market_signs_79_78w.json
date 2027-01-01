@@ -1,0 +1,44 @@
+{
+  "bytes": 89756,
+  "triangles_drawn": 54,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 108,
+  "images": [
+    {
+      "size": [
+        256,
+        64
+      ],
+      "png_bytes": 6059,
+      "video_memory_rgba8_kb": 85,
+      "video_memory_bc1_kb": 11
+    },
+    {
+      "size": [
+        1024,
+        256
+      ],
+      "png_bytes": 77251,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_market_signs_79_78w",
+  "file": "mods/base/models/oxgate_market_signs_79_78w.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, First Street, 78w: the names over its shops, west to east: Fresh Eggs. Painted: art/lib/oc_painter_signs.py."
+}
