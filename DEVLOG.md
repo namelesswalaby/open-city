@@ -93028,7 +93028,7 @@ The version number is given when it lands.
 - The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run 9a3c5980d7)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 926ad192e0)
 - The land check: LAND: PASS (13 verdicts) (run e2a7c0feec)
-- The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run RINGID, with --piece=boilers, made fault --break=ring)
+- The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run b80ef81d46, with --piece=boilers, made fault --break=ring)
 - The gate's arm down: OXGATE_CEREAL_WALK: FAIL (1) (run de9c5f5c76, made fault --break=arm)
 - The street lamps out: OXGATE_CEREAL_WALK: FAIL (6) (run 668b2d9500, made fault --break=lamps)
 - A post on the sidewalk: OXGATE_CEREAL_WALK: FAIL (1) (run f3ba85ac5e, made fault --break=walk)
@@ -93058,16 +93058,16 @@ The version number is given when it lands.
 - Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,624 in 18.
 
 **Verified.**
-- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run 8c14b8d1fa)
-- The dealer's and the head office's windows at 23:00: OXGATE_LIT: PASS (run LITID)
-- The same with the lists of windows as they were: OXGATE_LIT: FAIL, oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted (run LITOLD)
+- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run eb678073e6)
+- The dealer's and the head office's windows at 23:00: OXGATE_LIT: PASS (run 1650e9f867)
+- The same with the lists of windows as they were: OXGATE_LIT: FAIL, oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted (run 5e3ba231c6, mods/base/painted.json as it was)
 - The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
 - Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run fa291ff159, with --blocks=1,8,10,13)
 - A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0918b25580)
-- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 929ee0abaf)
+- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 5b92f93178)
 - The mall's night lights taken away: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: dark) (run 17ec758fb9, made fault --break=dark)
-- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run 678b883adb)
+- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run 40e0945861)
 
 **Not verified.** Nobody walked through the mall or the dealer in this run; their solid shapes are the plain ones', triangle for triangle. The gain in frames on the Windows PC.
 
