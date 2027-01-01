@@ -204,6 +204,11 @@ def compare(before, after, blind=False, legs=None):
     return 3 if new else 0
 
 
+def heavy(name):
+    """Is this program a copy of the game or of Blender? (Not the small helpers that stand by for either: "blender-mcp".)"""
+    return bool(re.match(r"(blender|godot(?!.*mcp).*)(\.exe)?$", name.strip(), re.I))
+
+
 def around(project):
     """What the computer was doing just before the run, and which build it is."""
     def say(cmd):
@@ -215,9 +220,9 @@ def around(project):
     changed = len([1 for line in say(["git", "-C", project, "status", "--porcelain", "-uno"]).splitlines() if line])
     if os.name == "nt":
         got = say(["powershell", "-NoProfile", "-Command", "$c=Get-Counter '\\Processor(_Total)\\% Processor Time','\\PhysicalDisk(_Total)\\% Disk Time' -SampleInterval 3; "
-                   "$c.CounterSamples | ForEach-Object { [math]::Round($_.CookedValue,1).ToString([cultureinfo]::InvariantCulture) }; @(Get-Process godot*,blender* -ErrorAction SilentlyContinue).Count"]).split()
-        load = "processor %s%%, disk %s%%" % tuple(got[:2]) if len(got) == 3 else "not measured"
-        others = int(got[2]) if len(got) == 3 else 0
+                   "$c.CounterSamples | ForEach-Object { [math]::Round($_.CookedValue,1).ToString([cultureinfo]::InvariantCulture) }; Get-Process godot*,blender* -ErrorAction SilentlyContinue | ForEach-Object { $_.ProcessName }"]).splitlines()
+        load = "processor %s%%, disk %s%%" % tuple(got[:2]) if len(got) >= 2 else "not measured"
+        names = got[2:]
     else:
         idle = []
         if os.path.exists("/proc/stat"):
@@ -229,9 +234,9 @@ def around(project):
         else:
             used = 100.0 * os.getloadavg()[0] / (os.cpu_count() or 1)
         load = "processor %.1f%%, disk not measured" % used
-        others = len([1 for line in say(["ps", "-eo", "comm"]).splitlines() if os.path.basename(line.strip()).lower().startswith(("godot", "blender"))])
+        names = [os.path.basename(line.strip()) for line in say(["ps", "-eo", "comm"]).splitlines()]
     return "DRIVECOMPARE build: %s%s\nDRIVECOMPARE before: %s%s\n" % (commit, " with %d changed files" % changed if changed else "", load,
-                                                                      OTHER if others else "")
+                                                                      OTHER if any(heavy(n) for n in names) else "")
 
 
 def run(argv):
@@ -366,7 +371,11 @@ def selftest(blind):
             got = compare(base, os.path.join(top, "nowhere"), blind)
         if got != 2:
             wrong.append("a missing folder was judged")
-    print("DRIVECOMPARE_SELFTEST: " + ("FAIL: " + "; ".join(wrong) if wrong else "PASS (%d cases)" % (len(want) + 10)))
+    names = {"blender": True, "Blender": True, "Godot_v4.7.2-stable_win64": True, "Godot_v4.7.2-stable_win64_console": True, "godot": True, "blender-mcp": False, "godot-mcp": False, "bash": False}
+    off = [n for n, want_ in names.items() if heavy(n) != want_]
+    if off:
+        wrong.append("taken for the wrong kind of program: " + ", ".join(off))
+    print("DRIVECOMPARE_SELFTEST: " + ("FAIL: " + "; ".join(wrong) if wrong else "PASS (%d cases)" % (len(want) + 11)))
     return 1 if wrong else 0
 
 
