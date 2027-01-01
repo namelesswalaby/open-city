@@ -493,7 +493,7 @@ func _ready() -> void:
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
 			_radio_volume_db = float(arg.get_slice("=", 1))
-		elif arg == "--aboard" or arg == "--aboardleave" or arg == "--stillguest" or arg == "--trainthrough" or arg == "--metropolice" or arg == "--trainwalk" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople" or arg == "--trainseats" or arg == "--trackclear" or arg == "--trainarrive" or arg == "--metroriders" or arg == "--staffline":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
+		elif arg == "--aboard" or arg == "--aboardleave" or arg == "--stillguest" or arg == "--trainthrough" or arg == "--metropolice" or arg == "--trainwalk" or arg == "--bus" or arg == "--trains" or arg == "--metro-sound" or arg == "--metro-voice" or arg == "--meets" or arg == "--metropeople" or arg == "--trainseats" or arg == "--trackclear" or arg.begins_with("--trainarrive") or arg == "--metroriders" or arg == "--staffline":              # (the aboard check, tools/aboard.gd: leave the real mouse alone)
 			Net.no_capture = true
 		elif arg == "--no-predict":          # a guest's own car the old way: moved only by the host (for comparing)
 			Net.predict = false
@@ -1043,7 +1043,7 @@ func _ready() -> void:
 			var tc_tool: Node = load("res://tools/track_clear.gd").new()
 			add_child(tc_tool)
 			tc_tool.run(self)
-		elif arg == "--trainarrive":     # check: a train that comes within reach is made a piece a step, and whole at once beside a player (tools/train_arrive.gd; with --draw-bodies), then quit
+		elif arg == "--trainarrive" or arg == "--trainarrive=guest":     # check: a train that comes within reach is made a piece a step, and whole at once beside a player (tools/train_arrive.gd; with --draw-bodies), then quit
 			var ta_tool: Node = load("res://tools/train_arrive.gd").new()
 			add_child(ta_tool)
 			ta_tool.run(self)

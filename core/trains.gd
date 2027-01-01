@@ -53,7 +53,7 @@ var lines = null                    # core/lines.gd (the city's ways read it)
 var circuits: Dictionary = {}
 var shown: Dictionary = {}          # "line/n" -> [car bodies]
 ## A train met far off is made a piece a step: its cars, then its people one by one. Until its last car is there it is
-## in _coming and not in `shown`, so nothing else meets half a train.
+## in _coming and not in `shown`, so nothing that goes by `shown` meets half a train.
 var _coming: Dictionary = {}        # "line/n" -> [the car bodies made so far]
 var _to_seat: Array = []            # people still to be put aboard, the first first: [key, body, spawn data, seat name ("" stands)]
 var _piece_step := -1               # the physics step that made the last piece
@@ -1298,8 +1298,12 @@ func _bring(line: String, n: int, key: String, at: Dictionary, place: Vector3) -
 	return true
 
 
-## Metres from a place to the nearest player in the game: a guest may stand beside a train that is far from the host.
+## Metres from a place to the nearest player this machine makes trains for: on a guest its own player alone (the others' trains
+## are theirs to make), on the host every player, since the people it puts aboard are seen by all.
 func _from_players(place: Vector3) -> float:
+	if not multiplayer.is_server():
+		var me: Node3D = main.local_player()
+		return me.global_position.distance_to(place) if me != null else INF
 	var best := INF
 	for p: Node in main.players.get_children():
 		if p is Node3D and p.is_inside_tree():

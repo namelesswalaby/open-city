@@ -9,6 +9,9 @@ extends Node
 ##   shapes    none of those trains' people has their drawn body worked out on the spot (core/bodies.gd)
 ##   whole     every train that came has all its cars, and WHOLE_MS later all its people, each with a body
 ##   beside    a player set down beside a train that is not there yet has it whole, people and all, in that step
+## With a guest: -- --host --trainarrive=guest ... and, beside it, -- --join=127.0.0.1 --trainarrive=guest ...
+## The host stands BESIDE metres from the track, where trains are made whole for it; the guest, FAR_OFF metres from the track
+## at the same place, makes its own trains, and must make them a piece a step all the same (TRAINARRIVE guest: PASS or FAIL).
 ## Told, not judged: the milliseconds of the trains' step, as a player would feel them.
 ## Made fault: --trainarrive-break=whole makes every train in one step, as before: pieces and shapes FAIL.
 ## Ends with TRAINARRIVE: PASS or FAIL.
@@ -16,6 +19,8 @@ extends Node
 const Figure := preload("res://core/figure.gd")
 const WANTED := 12
 const OFF := 200.0
+const BESIDE := 20.0
+const FAR_OFF := 220.0
 const WHOLE_MS := 4000
 const MOST_MS := 300000
 
@@ -29,6 +34,7 @@ var came := {}                 # "line/n" -> ms it was first shown
 var judged := 0
 var not_whole: Array = []
 var most_far := 0              # the most pieces of far trains in one step
+var most_any := 0              # the most pieces of any trains in one step
 var spot := 0                  # bodies worked out on the spot for the people of far trains
 var steps: Array = []          # ms of the trains' step, when it made something
 var cost := {"car": [], "rider": []}
@@ -40,11 +46,18 @@ func run(m: Node) -> void:
 	process_physics_priority = trains.process_physics_priority + 1       # (straight after the trains)
 	while not main.in_game or main.local_player() == null or trains.circuits.is_empty():
 		await get_tree().physics_frame
-	if not Figure.drawn_here:
+	var with_guest := "--trainarrive=guest" in OS.get_cmdline_user_args()
+	if not Figure.drawn_here and not with_guest:
 		_say("bodies", false, "no body is made on this machine: --draw-bodies is missing")
 	trains.made_log = []
 	get_tree().physics_frame.connect(func() -> void:
 		began = Time.get_ticks_usec())
+	if with_guest:
+		if multiplayer.is_server():
+			await _lead()
+		else:
+			await _follow()
+		return
 	watching = true
 	var t0 := Time.get_ticks_msec()
 	var spots := _open_spots()
@@ -86,7 +99,7 @@ func _wait(ms: int) -> void:
 
 
 ## Places beside each ride's open track, far enough apart that each has trains of its own.
-func _open_spots() -> Array:
+func _open_spots(off: float = OFF) -> Array:
 	var out: Array = []
 	for ride: String in trains.circuits:
 		var length := float(trains.circuits[ride]["length"])
@@ -96,7 +109,7 @@ func _open_spots() -> Array:
 				var p: Vector3 = trains.lines.place_at(ride, x)
 				var q: Vector3 = trains.lines.place_at(ride, x + 1.0)
 				var f := Vector2(q.x - p.x, q.z - p.z).normalized()
-				out.append(p + Vector3(-f.y, 0.0, f.x) * OFF)
+				out.append(p + Vector3(-f.y, 0.0, f.x) * off)
 			x += 1100.0
 	return out
 
@@ -118,6 +131,7 @@ func _physics_process(_delta: float) -> void:
 	for r: Array in rows:
 		cost[r[2]].append(float(r[3]) / 1000.0)
 	most_far = maxi(most_far, far.size())
+	most_any = maxi(most_any, rows.size())
 	for r: Array in far:
 		spot += int(r[5])
 	for key: String in trains.shown:
@@ -132,6 +146,53 @@ func _physics_process(_delta: float) -> void:
 			var why := _wrong(key)
 			if why != "":
 				not_whole.append("%s: %s" % [key, why])
+
+
+## The host of the guest's half: beside the track, place after place, while the guest is in.
+func _lead() -> void:
+	var t0 := Time.get_ticks_msec()
+	while multiplayer.get_peers().is_empty() and Time.get_ticks_msec() - t0 < 200000:
+		await _wait(200)
+	var with_guest := not multiplayer.get_peers().is_empty()
+	var spots := _open_spots(BESIDE)
+	var i := 0
+	while not multiplayer.get_peers().is_empty() and Time.get_ticks_msec() - t0 < MOST_MS:
+		_stand(spots[i % spots.size()])
+		i += 1
+		await _wait(6000)
+	print("TRAINARRIVE: %s" % ("PASS" if with_guest and i > 2 and multiplayer.get_peers().is_empty() else "FAIL (the guest was not in, or never done)"))
+	main.quit_quietly()
+
+
+## The guest's half: FAR_OFF from the track where the host stands beside it, until WANTED trains are made here.
+func _follow() -> void:
+	var host: Node3D = null
+	var near := _open_spots(BESIDE)
+	var mine := _open_spots(FAR_OFF)
+	var t0 := Time.get_ticks_msec()
+	watching = true
+	var by_host := 0
+	var seen := {}
+	while Time.get_ticks_msec() - t0 < MOST_MS and by_host < WANTED:
+		await get_tree().physics_frame
+		host = main.players.get_node_or_null("1")
+		if host == null:
+			continue
+		for i in near.size():
+			if Vector2(host.global_position.x - near[i].x, host.global_position.z - near[i].z).length() < 5.0:
+				_stand(mine[i])
+		for key: String in trains.shown:
+			if not seen.has(key) and (trains.shown[key][0] as Node3D).global_position.distance_to(host.global_position) < trains.NEAR_PLAYER:
+				by_host += 1
+				seen[key] = true
+		for key: String in seen.keys():
+			if not trains.shown.has(key):
+				seen.erase(key)
+	watching = false
+	print("TRAINARRIVE guest: %d trains came within %.0f m of the host; the most pieces made here in one step: %d" % [by_host, trains.NEAR_PLAYER, most_any])
+	_tell("the trains' step when it made something, on the guest", steps)
+	print("TRAINARRIVE guest: %s" % ("PASS" if by_host >= 2 and most_any == 1 else "FAIL"))
+	main.quit_quietly()
 
 
 ## What a train that should be whole wants ("" for nothing).
