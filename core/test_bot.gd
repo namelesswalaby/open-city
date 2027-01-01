@@ -125,7 +125,7 @@ func run(m: Node) -> void:
 		var wears: Dictionary = main._person_colours(person)
 		var lay_limp: bool = person != null and person.limp
 		var landed: float = person.global_position.distance_to(driven.global_position) if person else -1.0
-		put_out = {"person": person, "car_at": driven.global_position, "took": took, "wears": wears, "wore": was_at_wheel, "limp": lay_limp, "landed": landed,
+		put_out = {"person": person, "car_at": driven.global_position, "took": took, "wears": wears, "wore": was_at_wheel, "same": main._same_driver(person, driven, wears, was_at_wheel), "limp": lay_limp, "landed": landed,
 			"at_wheel": driven.driver_id == me and body.in_car and driven.driver_seen()["who"] == me}
 		# Who was that? Asked of the host now, while the driver lies beside the car: the
 		# host answers only for somebody within 60 m of the one asking, and by the end of
@@ -323,7 +323,7 @@ func run(m: Node) -> void:
 		var got_up: bool = person != null and is_instance_valid(person) and not person.limp
 		var ran: float = person.global_position.distance_to(put_out["car_at"]) if person != null and is_instance_valid(person) else -1.0
 		var wears: Dictionary = put_out["wears"]
-		var same: bool = wears.size() == 3 and ["shirt", "skin", "hair"].all(func(r): return wears[r] == put_out["wore"].get(r))
+		var same: bool = put_out["same"]
 		var taken_fine: bool = put_out["at_wheel"] and person != null and same and put_out["limp"] and put_out["landed"] < 4.0 and got_up and ran > 6.0
 		print("CHECK ", "ok" if taken_fine else "FAIL", ": a guest takes a car the game is driving (at the wheel after ", snappedf(put_out["took"], 0.01), " s, seen there ", put_out["at_wheel"],
 			") and sees its driver on the road: wearing ", wears, " where the driver wore ", put_out["wore"], ", limp ", put_out["limp"], " ", snappedf(put_out["landed"], 0.1),
