@@ -5,6 +5,7 @@
     "mods/base/street/sign.json": ["signs"], "mods/base/models/*sign.glb": ["signs"], "mods/base/models/*signs.glb": ["signs"], "art/*sign.py": ["signs"], "art/*signs.py": ["signs"],
     "core/title*.gd": ["titlerefused", "titlekept", "orbit", "desktop", "titlepad", "titlepad_join"],
     "core/howto.gd": ["titlepad"],
+    "core/weather_keeper.gd": ["firstrain"],
     "tools/make_oxgate_bigriver.py": ["oxgate_bigriver", "oxgate_bigriver_game", "bridge_opening"], "tools/oxgate_bigriver.gd": ["oxgate_bigriver", "oxgate_bigriver_game"], "tools/sweep.json": ["sweep_selftest", "sweepaudit_selftest", "sweep_order", "sweep_program", "sweep_match"]},
   "checks": [
     {"name": "load", "core": true, "args": ["--host", "--dump=8"], "pass": "^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ", "count": 1, "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
@@ -407,6 +408,7 @@
     {"name": "closeten", "args": ["--host", "--closeten"], "pass": "^CLOSETEN: PASS", "secs": 90, "weight": 1, "break": ["--closeten-break=eyes", "--closeten-break=hands", "--closeten-break=seams"]},
     {"name": "looklessons", "args": ["--host", "--looklessons"], "pass": "^LOOKLESSONS: PASS", "secs": 120, "weight": 1, "break": ["--looklessons-break=sun", "--looklessons-break=glint"]},
     {"name": "looklessons_air", "args": ["--host", "--map=base:region", "--looklessons", "--looklessons-air"], "pass": "^LOOKLESSONS: PASS", "secs": 180, "weight": 1, "break": ["--looklessons-break=air"]},
+    {"name": "firstrain", "args": ["--host", "--map=base:region", "--firstrain"], "pass": "^FIRSTRAIN_READY: PASS", "fail": "FIRSTRAIN S. FAILED|SCRIPT ERROR|Parse Error", "secs": 170, "weight": 1, "break": ["--firstrain-break=unready"]},
     {"name": "fogstorm", "args": ["--host", "--fogstorm"], "pass": "^FOGSTORM: PASS", "secs": 90, "weight": 1, "break": ["--fogstorm-break=cone"]},
     {"name": "ridecheck", "args": ["--host", "--map=base:region", "--ridecheck"], "pass": "^RIDECHECK: PASS", "secs": 120, "weight": 1, "break": ["--ridecheck-break=under", "--ridecheck-break=night"]},
     {"name": "rainlook", "args": ["--host", "--map=base:region", "--rainlook", "--weather=rain"], "pass": "^RAINLOOK: PASS", "secs": 120, "weight": 1, "break": ["--rainlook-break=walls", "--rainlook-break=title"]},
