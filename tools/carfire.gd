@@ -53,6 +53,26 @@ func run(m: Node) -> void:
 		print("CARFIRE (hose only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 		get_tree().quit()
 		return
+	if only == "twiceguest":
+		await _twice_guest()
+		print("CARFIRE guest: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+		get_tree().quit()
+		return
+	if only == "twice":
+		await _make_stage()
+		if OS.get_cmdline_user_args().has("--carfire-guest"):
+			var waited := 0.0
+			while main.players.get_child_count() < 2 and waited < 120.0:
+				await _wait(0.5)
+				waited += 0.5
+			_say(main.players.get_child_count() >= 2, "a guest joined after %.0f s" % waited)
+			await _wait(6.0)                  # (the guest builds its own floor and walks onto it)
+		await _twice_part()
+		if OS.get_cmdline_user_args().has("--carfire-guest"):
+			await _wait(8.0)                  # (the guest counts, and says its own verdict, before the host goes)
+		print("CARFIRE (twice only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+		get_tree().quit()
+		return
 	if only == "flame":
 		await _make_stage()
 		await _flame_part()
@@ -176,7 +196,8 @@ func run(m: Node) -> void:
 		await _wait(1.6)
 		await _picture("1_alight")
 	var early: int = combat.blasts["count"]
-	var took: float = (1.6 if dir != "" else 0.0) + await _until_burnt(car, 12.0)
+	var took: float = (1.6 if dir != "" else 0.0) + await _until_burnt(car, 12.0, near)
+	near_at = _before                     # (where it lay just before the burst, not when the car was lit)
 	_say(early == bursts and absf(took - burn_time) < 0.3 and int(combat.blasts["count"]) == bursts + 1 and int(combat.blasts["seen"]) == seen + 1 and int(Hooks.counts.get("vehicle_exploded", 0)) == events + 1 and car.fire == 2,
 		"it bursts when its %.0f s are up and not before: after %.2f s, one burst, shown here, event vehicle_exploded" % [burn_time, took])
 	if dir != "":
@@ -191,8 +212,8 @@ func run(m: Node) -> void:
 	var glass_left: Array = car.figure.parts.keys().filter(func(part): return car.figure.is_glass(part))
 	_say(peak - rest_y > 0.25 and peak - rest_y < 3.0 and gone.size() >= 4 and glass_left.is_empty() and gone.has("windscreen") and car.figure.parts.size() < parts_before - 3 and car.marks != "" and (dir == "" or car._wreck_shown),
 		"the burst throws the car %.2f m up, takes %d of its %d parts off (%s), leaves no glass, marks the rest ('%s'), and it is burnt out" % [peak - rest_y, gone.size(), parts_before, car.lost, car.marks])
-	_say(near.health < 900.0 and near.global_position.distance_to(near_at) > 1.0 and is_equal_approx(far.health, 1000.0) and not far.limp,
-		"someone lying 3.6 m from it is hurt (%.0f) and thrown %.1f m; someone 17 m off is untouched (%.0f)" % [1000.0 - near.health, near.global_position.distance_to(near_at), 1000.0 - far.health])
+	_say(near.health < 900.0 and _outward(near, car, near_at) > 1.0 and is_equal_approx(far.health, 1000.0) and not far.limp,
+		"someone lying 3.6 m from it is hurt (%.0f) and thrown %.1f m; someone 17 m off is untouched (%.0f)" % [1000.0 - near.health, _outward(near, car, near_at), 1000.0 - far.health])
 	var ran: float = runner.global_position.distance_to(car.global_position)
 	_say(ran > 9.0 and 1000.0 - runner.health < 30.0, "someone 5 m off who can run ran when it caught: %.1f m away when it burst, harm %.0f" % [ran, 1000.0 - runner.health])
 	var stood_off: float = stander.global_position.distance_to(car.global_position)
@@ -417,9 +438,13 @@ func ran_short(driver, car) -> bool:
 
 
 ## Wait for a burning car to be burnt out. Returns the seconds it took (`most` if it never was).
-func _until_burnt(car: Node3D, most: float) -> float:
+var _before := Vector3.ZERO           # where `beside` was in the last step before the burst
+
+func _until_burnt(car: Node3D, most: float, beside: Node3D = null) -> float:
 	var took := 0.0
 	while is_instance_valid(car) and car.fire != 2 and took < most:
+		if beside != null:
+			_before = beside.global_position
 		await get_tree().physics_frame
 		took += 1.0 / Engine.physics_ticks_per_second
 	return took
@@ -429,6 +454,77 @@ func _car(at: Vector3) -> Node3D:
 	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), _on(at, 0.6)), "transient": true})
 	await _wait(1.2)
 	return car
+
+
+## How far somebody has gone from `at`, away from a car, over the ground.
+func _outward(who: Node3D, car: Node3D, at: Vector3) -> float:
+	var out := at - car.global_position
+	out.y = 0.0
+	return (who.global_position - at).dot(out.normalized())
+
+
+## A car's burst 3.6 m from somebody it floors, and from somebody a blow had already put down for 2 seconds: both are
+## thrown. Their speed away from the car in the steps just after it, and how far they have gone a second later, from
+## where they were the step before. --carfire-break=once (core/npc.gd: only the blast that floors them holds the crawl
+## off) and --carfire-break=nothrow (the harm of it without the push): FAIL.
+func _twice_part() -> void:
+	for secs in [0.0, 2.0]:
+		for go in 3:
+			var car: Node3D = await _car(Vector3(0, 0, -40))
+			var who: Node3D = await _someone(_on(Vector3(3.6, 0, -40), 0.95), false)
+			if secs > 0.0:
+				who._go_down(0)
+				await _wait(secs)
+				who.global_position = _on(Vector3(3.6, 0, -40), who.global_position.y - _on(Vector3.ZERO, 0.0).y)
+				who.linear_velocity = Vector3.ZERO
+				await get_tree().physics_frame
+			var was_down: bool = who.downed
+			var at: Vector3 = who.global_position
+			var out := at - car.global_position
+			out.y = 0.0
+			out = out.normalized()
+			car._burst()
+			if OS.get_cmdline_user_args().has("--carfire-break=nothrow"):
+				who.linear_velocity = Vector3.ZERO
+			var speeds: Array = []
+			for i in 12:
+				await get_tree().physics_frame
+				speeds.append(snappedf(who.linear_velocity.dot(out), 0.1))
+			await _wait(0.8)
+			var gone := _outward(who, car, at)
+			_say(was_down == (secs > 0.0) and who.downed and who.health < 1000.0 and float(speeds.max()) > 3.0 and float(speeds[6]) > 2.0 and gone > 1.5,
+				"a car bursts 3.6 m from somebody %s: away from it at %s m/s in the steps after, %.1f m gone in a second (harm %.0f, down %s)" % ["down for 2 s" if secs > 0.0 else "on their feet", speeds, gone, 1000.0 - who.health, who.downed])
+			for thing in [car, who]:
+				thing.queue_free()
+			await _wait(0.3)
+
+
+## The same, as a guest sees it (--join=127.0.0.1 --carfire=twiceguest, the host with --carfire=twice --carfire-guest):
+## how far its own copy of each of the six goes over the ground. A crawl is under half a metre in that time.
+func _twice_guest() -> void:
+	await _make_stage()
+	me.global_position = _on(Vector3(5, 0, 30), 0.05)
+	var from: Dictionary = {}
+	var most: Dictionary = {}
+	var quiet := 0.0
+	var all := 0.0
+	while all < 150.0 and not (from.size() >= 6 and quiet > 4.0):
+		await get_tree().physics_frame
+		var step := 1.0 / Engine.physics_ticks_per_second
+		all += step
+		quiet += step
+		for n in get_tree().get_nodes_in_group("npcs"):
+			if n.global_position.distance_to(_on(Vector3(0, 0, -40), 0.0)) > 25.0:
+				continue
+			quiet = 0.0
+			var flat := Vector2(n.global_position.x, n.global_position.z)
+			var id := n.get_instance_id()           # (each has the name of the one before)
+			if not from.has(id):
+				from[id] = flat
+				most[id] = 0.0
+			most[id] = maxf(most[id], flat.distance_to(from[id]))
+	var far: Array = most.values().map(func(v): return snappedf(v, 0.1))
+	_say(far.size() == 6 and far.all(func(v): return v > 1.5), "a guest sees all six thrown, the three on their feet and the three down for 2 s: %s m" % [far])
 
 
 ## A point on the stage: over (or under) `v`, `up` metres above the floor.

@@ -6,7 +6,7 @@ extends Node
 ## Reads each block scene the city's way (core/block_scene.gd), stands its pieces high over the
 ## city on a patch of ground of its own, and checks that:
 ##   K1 the scenes are read: Mega Mart with its store (walk-in), pylon, billboard and two vans,
-##      lot lamps, painted bays, parked cars and trolleys; the tower (walk-in) with its stone
+##      lot lamps, every line of its 72 parking bays drawn, parked cars and trolleys; the tower (walk-in) with its stone
 ##      sign, billboard, van, lamps and benches; every thing installed; the brand's file names
 ##      Megacorp and Mega Mart; the game's map (region.json) puts each block on one square;
 ##   K2 the marks glow: the store's sign, the pylon, the tower's crown and the stone sign;
@@ -24,6 +24,7 @@ extends Node
 ## .test/megacorp/.
 
 const BlockScene := preload("res://core/block_scene.gd")
+const Square := preload("res://core/square.gd")
 const MART := "res://mods/base/blocks/mega_mart.tscn"
 const TOWER := "res://mods/base/blocks/megacorp_tower.tscn"
 const BRAND := "res://mods/base/brands/megacorp.json"
@@ -36,6 +37,9 @@ const STORE_BOLLARDS_Z := 1.0
 const STORE_BACK_Z := -39.7
 const TOWER_FRONT_Z := 3.85
 const DESK_Z := 5.5 - 10.0
+const BAY := 2.8
+const BAY_ROWS := [6.0, 20.0, 25.4]
+const BAY_RUNS := [-38.0, 3.0]       # the first line of each run of twelve bays, either side of the walk to the door
 
 var main: Node
 var failed := 0
@@ -70,9 +74,18 @@ func run(m: Node) -> void:
 	var mt := _things(mart)
 	var tt := _things(tower)
 	var cars := int(mt.get("base:sedan", 0)) + int(mt.get("base:pickup", 0)) + int(mt.get("base:van", 0))
-	_say(mart.get("lamps", []).size() >= 6 and mart.get("paint", []).size() >= 60 and cars >= 6 and int(mt.get("base:shopping_trolley", 0)) >= 4
+	_say(mart.get("lamps", []).size() >= 6 and cars >= 6 and int(mt.get("base:shopping_trolley", 0)) >= 4
 		and tower.get("lamps", []).size() >= 4 and int(tt.get("base:bench", 0)) >= 3 and int(tt.get("base:sedan", 0)) >= 2,
-		"K1 as data: Mega Mart %d lamps, %d painted lines, %d cars, things %s; the tower %d lamps, things %s" % [mart.get("lamps", []).size(), mart.get("paint", []).size(), cars, mt, tower.get("lamps", []).size(), tt])
+		"K1 as data: Mega Mart %d lamps, %d cars, things %s; the tower %d lamps, things %s" % [mart.get("lamps", []).size(), cars, mt, tower.get("lamps", []).size(), tt])
+	var drawn := _lines_drawn(mart)
+	var left_out: Array = []
+	for z: float in BAY_ROWS:
+		for west: float in BAY_RUNS:
+			for i in 13:
+				var at := Vector2(west + i * BAY, z)
+				if not drawn.any(func(l): return at.distance_to(l) < 0.02):
+					left_out.append(at)
+	_say(left_out.is_empty() and drawn.size() == 78, "K1 the ground draws %d lines of the car park's 78, %d of them missing%s" % [drawn.size(), left_out.size(), "" if left_out.is_empty() else ", the first at %s" % left_out[0]])
 	for block in [mart, tower]:
 		for e in block.get("entities", []):
 			var id := str(e["id"])
@@ -211,6 +224,25 @@ func _things(block: Dictionary) -> Dictionary:
 	var out := {}
 	for e in block.get("entities", []):
 		out[str(e.get("id", ""))] = int(out.get(str(e.get("id", "")), 0)) + 1
+	return out
+
+
+## The middle of every whole line of bay paint the ground draws: of the first MAX_PAINT rectangles, each that is one, and each
+## stripe of one that is striped (as the ground's shader lays them, core/square.gd), less a stripe its rectangle's edge cuts in half.
+func _lines_drawn(block: Dictionary) -> Array:
+	var out: Array = []
+	for slab: Dictionary in block.get("paint", []).slice(0, Square.MAX_PAINT):
+		var x := float(slab["pos"][0])
+		var z := float(slab["pos"][2])
+		var wide := float(slab["size"][0])
+		if not slab.has("stripes"):
+			out.append(Vector2(x, z))
+			continue
+		var step := float(slab["stripes"][0])
+		var half := float(slab["stripes"][1]) * 0.5
+		for i in int(wide / step) + 1:
+			if i * step >= half and i * step <= wide - half:
+				out.append(Vector2(x - wide * 0.5 + i * step, z))
 	return out
 
 

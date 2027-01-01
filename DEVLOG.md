@@ -92693,11 +92693,227 @@ Both corners still get checked for changes to the ground.
 - On the Windows PC, the walk with a guest, this change in: BRIDGEWALK: PASS and BRIDGEWALK guest: PASS, 0 of 293 people fell for the host and 0 of 87 for the guest (run 2154d5dd31, kept on that machine)
 - Windows pictures (D3D12) by day and at 23:00, before and after, near the east end: people on both footways, on the deck, none in a post, the parapet, the road or the water. Branch `nam-9/west-bridge-pictures`, `staging/saved/nam-9/west_bridge/`
 
-**Not verified.** On Windows: the walk on the game before this change. The pictures before it show nobody falling either: a fall is rare and quick, so the walk is the proof: at the old rate (2 of 228) the 564 people counted by the two hosts would show no fall less than one time in a hundred.
+**Not verified.** On Windows: the walk on the game before this change. The pictures before it show nobody falling either: a fall is rare and quick, so the walk is the evidence. If people fell independently at the old rate (2 of 228, itself from two falls), the 564 people counted by the two hosts would show none about one time in a hundred and fifty.
 
 **Falls short.** A walker on a deck that unloads, with a short View distance and a fast player, can still drop. The footway is narrow, so some people walk with a foot on the grass beside it. At the far end of their line a walker overlaps a right-hand lamp post by about 1 cm (the posts stand 0.5 m in, the line allows for 0.4 m). Nobody is put on this bridge while the player is in the middle of it, as before.
 
 **Backlog.** The bus shelter at Oxgate Motors (NAM-46). Found in review, by reading only: the narrower line stops where the deck does, but the parapet runs on past it, as before; `_deck_there` can take the bank under a deck for the deck; a companion can be put past the edge when their leader stands right on a place of the route; the fall count misses somebody thrown more than 12 m from the middle.
+
+## Windows 827 (2026-12-31 21:14): the bus shelter stands clear of the way out of Oxgate Motors
+
+*Written by Claude, in a cloud session. The shelter was moved on the Mac (NAM-46); the drive that shows it is new.*
+
+**Version.** 0.1.1087.
+
+**What a player now has.** A car can leave Oxgate Motors' lot southward onto the highway. The bus shelter's bench stood across that way, and a car stopped against it.
+
+**What changed.**
+- `tools/make_oxgate_crossroads.py`: the shelter stands 5.4 m further south. The other street things round the lot stand where they stood. `mods/base/blocks/oxgate_strip_3w.tscn` is written again by it.
+- `tools/oxgate_trip.gd`: `--oxgate-trip-exit` drives that way out; `--oxgate-trip-break=bench` is the made fault. `tools/sweep.json` and `docs/testing_catalog.md` name it.
+
+**Verified.**
+- The drive out, `--oxgate-trip-exit`: OXGATE_TRIP: PASS (run e12da1f1dd)
+- The same drive on the game before this change: OXGATE_TRIP: FAIL (1) (run abd070cbfb, oxgate_strip_3w.tscn as on main before this entry)
+- The same drive with a bench put back: OXGATE_TRIP: FAIL (1) (run 111f07718e, made fault --oxgate-trip-break=bench)
+- What a driver sees along the strip: OXGATE_SIGHTLINES: PASS (run 246c452670)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 30aef8c7ab)
+- Counted: the 14 other street things round the lot stand within 1 cm of where they stood. Some bins changed colour.
+
+**Run on another machine.**
+- The Windows PC (Direct3D 12), commit 84cd8b49b, run a88bdd2606: the same drive out was driven to its end, with the hardest knock 0.21 m/s, at the parking place.
+- The Windows PC, commits 0c6ff3673 and 84cd8b49b: pictures before and after from four places, at 13:00 and 23:00 (branch `nam-46/motors-shelter-pictures`). The way out is clear, and the shelter stands on the pavement, clear of the road, the lot and the bin.
+
+**Not verified.** A car leaving the southern bays on a slant. A guest's drive: the shelter is the same scene for host and guest.
+
+**Backlog.** The shelter has no light of its own and is hard to see at 23:00, as before. Nothing marks the way out: the kerb runs straight across it, as before.
+
+## Windows 829 (2026-12-31 22:36): the load check builds every square of the real map
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What it is for.** The load check on GitHub built the old test town, and the real map only along two lines. A town that loads without a word and is empty passed it. Now every square of the map the player plays is built before anything lands.
+
+**What changed.**
+- `tools/real_map.py` and `tools/real_map.gd` (new): every square `base:region` lists or a road crosses is built by the loader's own steps, with every piece of its block. Every script in `core/`, `mods/` and `tools/`, every data file, and one of each kind of thing the squares hold is loaded. What each block holds is held against `tools/real_map.json`: a block gone, or with less than half its pieces left, is a fault. Something taken away on purpose is landed with `--write`.
+- `--faults` makes ten faults in the files of a copy of the project, and passes only when each is named and the good square beside them is not.
+- `.github/workflows/load-check.yml`: the real map is checked on a second machine beside the first. A merge waits for `load-check`, which now needs both. The older steps are as they were. Stricter; nothing is looser.
+- `tools/sweep.json` and `docs/testing_catalog.md` name the two checks.
+
+**Verified.**
+- Every square of the real map: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 275 s) (run ad4047c604)
+- Ten faults made in a copy, each one named: REALMAP_FAULTS: PASS (10 of 10 made faults found) (run fe628e77f3)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c1ebf34fec)
+
+**Found by it, not mended.** The Mega Mart's block lists 78 painted parking bays and the ground draws 40 (`core/square.gd`, MAX_PAINT), so 38 are never seen. The check says so and does not fail on it, because it judges no look.
+
+**Not verified.** How anything looks or sounds, whether you can walk or drive it, a guest's side, and faults that only come with play. A block that loses less than half of its pieces is not noticed.
+
+**Backlog.** The Mega Mart's missing bays.
+
+## Windows 830 (2026-12-31 22:52): one page that says what already exists
+
+*Written by Claude, in a cloud session. No game file changed, so the version stays as it is.*
+
+**What changed.**
+- `docs/existing_work.md`: one index of the designs, writing, research, models and decisions the project already has, where each is, who made it, and whether it is in the game, approved, a draft or old. It says how to keep itself true.
+- `CONTRIBUTING.md` points to it at the top.
+- Eight pages that were on no GitHub branch are saved word for word: `docs/towns/stanehollow_spec.md`, `staging/gemini/design_stanehollow_vet.md`, and in `staging/gemini_desktop/` the second brand round, 48 more lines, two game studies, the county and credit note, and the shops under The Branches.
+
+**Verified.** Every path the index names is on `main` or on the branch it gives. The eight pages were compared by path with the tips of all 483 GitHub branches.
+
+**Not verified.** That the Stanehollow specification is approved: the page says so, and this log has no line of it. The long agent conversation logs were not read in full.
+
+**Backlog.** walaby confirms the Stanehollow specification before anybody builds from it.
+
+## Windows 832 (2026-12-31 23:01): the next blast throws somebody already on the ground
+
+*Written by Claude, in a cloud session. The change was made on the Mac; it is checked and landed here.*
+
+**Version.** 0.1.1088.
+
+**What a player now has.** Somebody tough enough to survive a second explosion while they are crawling is now thrown by it. Before, they stayed put. It shows on soldiers and federal agents. An ordinary pedestrian that badly hurt dies of a burst that near, and the dead were thrown already.
+
+**What changed.**
+- `core/npc.gd`: every blast that catches a person holds their crawl off for a moment, not only the one that floors them. The crawl had set its own slow speed over the throw.
+- `tools/carfire.gd`: `--carfire=twice` bursts a car beside somebody on their feet and beside somebody down for 2 seconds, three times each. The whole check now measures the throw from where the person lay just before the burst, and only away from the car, so a crawl no longer counts as a throw: stricter.
+- `tools/sweep.json` and `docs/testing_catalog.md` name it.
+
+**Verified.**
+- Somebody on their feet and somebody already down are both thrown, `--carfire=twice`: CARFIRE (twice only): PASS (run cdba317931)
+- The same on the game before this change: carfire_twice: FAIL (run b9b93d7bb3, core/npc.gd as on main before this entry)
+- Only the blast that floors them counts, as before: carfire_twice: FAIL (run 0c9ed1b0e2, made fault --carfire-break=once)
+- The harm of the blast without its push: carfire_twice: FAIL (run 87bf6908b4, made fault --carfire-break=nothrow)
+- The whole car fire check: CARFIRE: PASS (run 2ef10dd24a)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e2b20c7ed4)
+
+**Found, not mended.** The whole car fire check failed once in three runs here (run a23c532f82): the burst took 3 parts off the car, and the check wants 4. Which parts come off is drawn by chance. By the numbers in `core/vehicle.gd`, fewer than 4 come off in about 3 bursts of 100, so the check can fail with nothing wrong. This change does not touch that code. Two runs of main passed.
+
+**Not verified.** What a guest sees: the host decides the throw and a guest is shown the place. Windows. Bodies and players: only walking people crawl this way.
+
+**Falls short.** The check gives its person 1,000 health, puts them down by hand and does not ask whether they were crawling. A blast that does no harm at all, as with damage switched off, still leaves a crawler where they lie.
+
+**Backlog.** Two real blasts on a soldier with a soldier's health. The throw measured from where the car stood at the burst, not from where it lands. The car fire check's count of parts, which should not hang on chance.
+
+## Windows 828 (2026-12-31 23:38): a metro train that arrives no longer stops the game while it is made
+
+*Written by Claude, in a cloud session. walaby's 0.1.1084 lag report led here (NAM-126).*
+
+**Version.** 0.1.1089.
+
+**What a player now has.** Driving near a metro line, the game no longer freezes for a moment each time a train comes within reach. In that report, freezes of 86 to 188 ms stood at seven of the eight times the trains' clock says one arrived.
+
+**What changed.**
+- `core/trains.gd`: a train that comes within reach was made whole in one physics step, three cars and nine people. Far off, it is now made one car or one person a step, and is kept out of `shown` until its last car stands. Its people's bodies are worked out on another thread. Near a player it is still made whole at once: on the host within 120 m of any player, on a guest, whose program makes only the cars, within 120 m of their own.
+- `core/npc.gd`: a rider is put down in their seat. A guest could otherwise see one in the aisle for a moment.
+- `tools/train_arrive.gd` (new): `--trainarrive`, and `--trainarrive=guest` with two players. `--trainarrive-break=whole` is the made fault, the old behaviour.
+- `tools/trains.gd`: it waits for a train that is being made before it looks, which is a little looser. It takes the guest's place and the time at the same instant, and says why a look was over the limit. The limits are as they were.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1c190d2b05)
+- A far train is made a piece a step, 1 piece at most: TRAINARRIVE: PASS (run 7b179a46ae)
+- The old behaviour, 24 pieces in one step: TRAINARRIVE: FAIL pieces, shapes (run 42a1039e93, made fault --trainarrive-break=whole)
+- A guest far from a train that the host stands beside: TRAINARRIVE: PASS (run 752a8768e6)
+- The same guest with the old behaviour, 6 pieces in one step: TRAINARRIVE guest: FAIL (run e162268205, made fault --trainarrive-break=whole)
+- The trains' places and times, host and guest: TRAINS: PASS (run ae12c0a204)
+- Riders in their seats, host and guest: TRAINSEATS: PASS (run 0a74f8e885)
+
+**Run on another machine.**
+- The Windows PC (Direct3D 12, RTX 3060), commit bf220f2bd, whose `core/` and `mods/` differ from these only by the second blast. Old behaviour, run d54512331b: the trains' step when it made something took 170.4 ms in the middle and 314.9 ms at the longest. New, run 3b5aaa5789: 3.0 ms in the middle and 44.1 ms at the longest. One run each, and the longest step moves from run to run.
+
+**Not verified.** The two-player check judges the cars only: it runs without drawn bodies, and it counts trains seen near the host, not trains made while near it. A drive through the city with the recorder on, to see the freezes gone from a report. Nothing here mends the freezes that had no train near.
+
+**Known.**
+- The longest step is not settled. In the cloud run above one step took 161.9 ms with three copies of the game running side by side, though no single car took over 11 ms and no rider over 32 ms. What filled it is not known.
+- A train that appears beside a player, after a jump or at a start there, still costs one long step.
+- With any player beside an arriving train, a guest far off still works out its riders' bodies on the spot, up to nine at once, about 20 ms for each new shape. No worse than before. Whether they are built there is decided by the host from the nearest of all players.
+- A guest who rides far from the host gets a train with nobody in it, as before.
+- Two older checks fail now and then in the cloud, with the old code too. `trains`: 4 of 10 runs on the old code and 5 of 20 on the new: two with a train 68 m out because the guest heard of a delay late or the check misdated a look, one where the check did not wait for a train being made, one with the trains 0.6 m out (0.5 allowed; the old code did the same by 5 m and more), and one whose log was not kept. `metropeople`, on the riders' places: 2 of 3 on the old code and 1 of 3 on the new, just before main was merged in. Its cause is not known.
+
+**Backlog.** Let each guest decide for itself whether a rider's body can wait. People aboard for a guest who is far from the host. The cause of `metropeople`'s drift of the riders on the host. The first rain's freeze in the same report.
+
+## Windows 833 (2026-12-31 23:41): somebody who falls across a gap gets up on firm ground
+
+*Written by Claude, in a cloud session. The change was made on the Mac; it is checked, added to and landed here.*
+
+**Version.** 0.1.1090.
+
+**What a player now has.** Somebody who falls across a hole, or beside a step, gets up with their feet on the ground next to it. Before, they stood up on nothing over the hole, or 0.25 m above the lower floor, and dropped. A player meets it rarely: at the edge of a platform, a stairwell, a dock or a roof.
+
+**What changed.**
+- `core/npc.gd`: where a person stands up is worked out from the ground under that place, not from where they lay. No ground under it, or a drop of more than a step, and they look for another place beside them, with ground under both sides of their feet. After three tries with no room they look 1.0 and 1.25 m away as well as 0.75 m.
+- `core/npc.gd`: on steep stairs somebody could get up 0.1 m over the step they lay on, resting on the edge of the next. It happened on the game before this change too, to 1 of 15 people. Nobody did in 30 falls after the mend.
+- `tools/fall_cases.gd`: three new cases, `gap`, `step` and `wide` (a hole 1.4 m across), and two made faults, `--npc-break=float` and `--npc-break=near`.
+- `tools/carfire.gd`: `--carfire=twiceguest` is the guest's half of the second blast's check (Windows 832), which was landed without it. `core/main.gd`: a made fault's switch, `--carfire-break=`, no longer starts a second car fire test beside the first.
+- `tools/sweep.json` and `docs/testing_catalog.md` name them.
+
+**Verified.**
+- A gap and a step on the game before this change: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 966dcc2ab8, core/npc.gd as before this entry)
+- Standing up where they lay, as before: FALL_CASES: FAIL (2) (rule off, 10 verdicts) (run 30efc1e440, made fault --npc-break=float)
+- The wide hole when they never look further than 0.75 m: FALL_CASES: FAIL (1) (rule off, 15 verdicts) (run f322624873, made fault --npc-break=near)
+- Every way of falling, the three new cases among them, with the active ragdoll off and on, and each made fault: FALL_CASES: PASS (rule off, then on, 536 verdicts) (run 1968e86946)
+- What a guest sees of the second blast, all six people thrown: CARFIRE (twice only): PASS: PASS (run e1f21bc9c2)
+- The same with only the blast that floors them counted: carfire_twice_guest: FAIL (run 2d35a24697, made fault --carfire-break=once)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run bfe30ee708)
+
+**Not verified.** Windows, and a fall at a real hole, platform or dock in the city: the cases are built on a test floor. What a guest sees of somebody getting up: the host decides where they stand.
+
+**Falls short.** On a narrow lower floor between a raised strip and a wall somebody can still stay down, where none of the places they try fits. Somebody can rise right at the lip of an edge. On a car's bonnet they can stay down until the car moves. A narrow trench (about 0.5 m wide, 0.4 to 1.3 m deep) still leaves them lying, as before. The way to a new place is looked along as one thin line, so after three tries with no room somebody can, rarely, be moved over a barrier lower than about 0.6 m, through a gap in a railing, or past a car.
+
+**Backlog.** Those five. A case with a low wall between the person and clear ground, and one with the trench. Falls at a kerb, a slope, a car's roof and a real hole in the city. The fairer hit area for people sitting down (`save/1227/mark-falls2`).
+
+## Windows 834 (2027-01-01 00:08): every parking bay at the Mega Mart has its lines
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1091.
+
+**What a player now has.** Every parking bay at the Mega Mart has its lines. 78 were meant and 40 were drawn: the row nearest the street had none, and the one behind it only some.
+
+**What changed.**
+- `tools/make_megacorp.py`: the ground draws at most 40 rectangles of paint a block (`core/square.gd`, MAX_PAINT), and every line was a rectangle of its own. Each run of bays is now one striped rectangle with its two end lines, 18 rectangles in all. `mods/base/blocks/mega_mart.tscn` is written again by it; the tower's file came out as it was.
+- `tools/megacorp.gd` counts the lines that are drawn, each at its place. It used to count the rectangles in the file, 60 or more, so it passed with half the lines missing. Stricter.
+- `tools/real_map.py`: a block with more than 40 rectangles of paint is now a fault. It was let through for the Mega Mart. Stricter.
+
+**Verified.**
+- The Megacorp blocks, all 78 lines in their places: MEGACORP: PASS (run c67b52d681)
+- The same check on the block as it was: MEGACORP: FAIL (1) (run 3731c86cdd, mega_mart.tscn as on main before this entry, 38 of 78 lines missing)
+- Every square of the real map, none with more paint than is drawn: REALMAP: PASS (6422 squares built, 1021 blocks, 641 data files, 0 faults, 294 s) (run 286fe9a711, on main 7831734a1)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 409f37ac63)
+- Looked at: pictures taken on the Windows PC (Direct3D 12) before, at 7831734a1, and after, at bb9ba5d19: from above and along the rows at 13:00 and 23:00, and from the street at 13:00 (branch `nam-123/mega-mart-pictures`). Before, the street-side row is bare. After, every row is lined from end to end, with the walk to the door left clear.
+
+**Not verified.** The check holds each line's middle to its place, not its length or width; those were looked at in the pictures. Nobody has parked in every bay.
+
+**Falls short.** At 23:00 the lines are dim away from the lamps.
+
+**Backlog.** `mods/base/blocks/mall.tscn`, on no map, has the same 38 lines missing: give `tools/make_mall.py` the same mend before it is used, and `tools/mall.gd` counts what is in the file, not what is drawn. The lot has no way in for cars through the sidewalk; that is the next piece, on a branch of its own.
+
+## Windows 853 (2027-01-01 00:23): the train check sees when somebody is missing from a train
+
+*Written by Claude, in a cloud session. A reviewer's note on pull request 20 led here (NAM-126).*
+
+No version: nothing in the game changes.
+
+**What changed.**
+- `tools/train_arrive.gd`: a rider who had been taken away was skipped and still counted, so a train with somebody missing could be called whole. Now that is a fault, and so is a rider with no figure. Stricter; nothing is looser.
+- `--trainarrive-break=gone` is a second made fault: one person is taken off each train just before it is looked at. `tools/sweep.json` names it.
+- The step beside a player, where a train is made whole at once on purpose, is told by itself.
+
+**Verified.**
+- The check with the mend: TRAINARRIVE: PASS (run 4cf4b0976d, on main d8abee409)
+- One person taken off each train: TRAINARRIVE: FAIL whole, beside (run 86b2ff370e, made fault --trainarrive-break=gone)
+- A train made whole in one step, as before Windows 828: TRAINARRIVE: FAIL pieces, shapes (run 67e16760ae, made fault --trainarrive-break=whole)
+- Two players: TRAINARRIVE: PASS (run 03a15985f1, on main d8abee409)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1f6ff67d4d)
+
+**Found by it.** Windows 828 left open what filled one step of 161.9 ms in the cloud. It was the train made whole beside the player, on purpose, which the check had counted with the rest. Told apart, the longest step of a far train's arrival was 10.4 ms in the cloud and the one beside the player 157.3 ms. The 44.1 ms on the Windows PC is probably the same step; it was not measured again there.
+
+**Looked at and left.** Riders wait in one line for all trains, so a player who comes within 120 m of a train just shown can find its people still behind another train's. Read in `core/trains.gd`: they are seated one a step, so the wait is a fraction of a second, and the player is still some 100 m off.
+
+**Not verified.** The mended check on the Windows PC.
+
+**Backlog.** A train that appears beside a player still costs one long step.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
