@@ -101,6 +101,12 @@ func start(pose: Dictionary = {}, impact := 0.0) -> void:
 	_begin_brace()
 	_contact = figure.def.get("brace", {})
 	_shown.clear()
+	if core is RigidBody3D and not multiplayer.is_server() and figure.human != null:
+		# The guest may receive the turn and the word "limp" together.
+		# Start from the last skin, before the joints are made standing.
+		var rig: Node3D = figure.human
+		for key in rig.design.bounds:
+			_shown[key] = rig.global_transform * rig.frames[rig.find_bone(key)]
 	_getting_up = 0.0
 	_settled = false
 	_travel = Vector3.ZERO
@@ -406,7 +412,19 @@ func check_contact(_delta: float) -> void:
 			var old: Transform3D = _shown[key]
 			var centre: Vector3 = rig.design.bounds[key].get_center()
 			var move := (pose * centre).distance_to(old * centre)
-			var travel := float(_contact["speed"]) * _delta
+			var speed := float(_contact["speed"])
+			if core is RigidBody3D and not multiplayer.is_server():
+				speed = float(_contact["guest_speed"])
+			var travel := speed * _delta
+			if core is RigidBody3D and not multiplayer.is_server():
+				# A delayed packet can include a whole turn. Limit both the
+				# joint and its far end, even after a long frame.
+				travel = minf(travel, float(_contact["guest_step"]))
+				move = maxf(move, pose.origin.distance_to(old.origin))
+				var box: AABB = rig.design.bounds[key]
+				for i in 8:
+					var corner := box.get_endpoint(i)
+					move = maxf(move, (pose * corner).distance_to(old * corner))
 			if move > travel:
 				pose = old.interpolate_with(pose, travel / move)
 				rig.frames[index] = world.affine_inverse() * pose

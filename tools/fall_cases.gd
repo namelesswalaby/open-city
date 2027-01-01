@@ -891,6 +891,25 @@ func _judge() -> void:
 const PEOPLE := 4                    # all given the same shove in one step
 var _track := {}                     # name -> [[unix s, position, up.y, loose, staggering]]
 var _guest_track := {}
+var _drawn := {}
+var _moves := {}
+
+
+func _process(_delta: float) -> void:
+	for w in _drawn:
+		var n = main.entities.get_node_or_null(NodePath(str(w)))
+		if n == null or not n.figure or not n.figure.human:
+			continue
+		var rig: Node3D = n.figure.human
+		if OS.get_cmdline_user_args().has("--fall-break=jump") and n._limp.active:
+			var head: int = rig.find_bone("head")
+			rig.frames[head].origin.y += 0.6
+			rig.apply_pose(rig.frames)
+		for key in rig.design.bounds:
+			var point: Vector3 = rig.global_transform * rig.frames[rig.find_bone(key)].origin
+			if _drawn[w].has(key):
+				_moves[w] = maxf(_moves[w], point.distance_to(_drawn[w][key]))
+			_drawn[w][key] = point
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -1009,6 +1028,9 @@ func _judge_guest(who: String, mine: Array, theirs: Array) -> void:
 	var h := _marks(mine)
 	var g := _marks(theirs)
 	_say(off <= GUEST_M, "G1 %s: the guest's body at most %.2f m from where the host's had been in the last %.1f s (%.1f s in)" % [who, off, GUEST_LAG, off_at])
+	if OS.get_cmdline_user_args().has("--draw-bodies"):
+		var jump := float(theirs[0][5]) if theirs[0].size() > 5 else INF
+		_say(jump < 0.2, "G5 %s: guest's largest move in one frame %.3f m" % [who, jump])
 	var late := [0, 2, 1].map(func(k): return g[k] - h[k] if g[k] > 0.0 and h[k] > 0.0 else INF)
 	_say(late.all(func(x): return absf(x) <= GUEST_LAG), "G2 %s: going %.2f s, loose %.2f s and up %.2f s after the host (on the host %.2f s from first to last, %.2f s of it staggering, at most %.0f degrees over; the guest's longest wait between readings %.2f s)" % [who, late[0], late[1], late[2], h[1] - h[0], h[2] - h[0], mine.map(func(r): return _lean(r[2])).max(), gap])
 	var stood := [_stood(mine), _stood(theirs)]
@@ -1024,8 +1046,12 @@ func _guest() -> void:
 		await get_tree().process_frame
 	var who: Array = Net.shared["fallcases"]["who"]
 	var t := {}
+	process_priority = 3
 	for w in who:
 		t[w] = []
+		if OS.get_cmdline_user_args().has("--draw-bodies"):
+			_drawn[w] = {}
+			_moves[w] = 0.0
 	while not (Net.shared.get("fallcases", {}) as Dictionary).has("done"):
 		for w in who:
 			var n = main.entities.get_node_or_null(NodePath(str(w)))
@@ -1038,6 +1064,8 @@ func _guest() -> void:
 		for i in range(0, t[w].size(), 3):
 			few.append(t[w][i])
 		t[w] = few
+		if _drawn.has(w) and not _drawn[w].is_empty() and not few.is_empty():
+			few[0].append(_moves[w])
 	guest_track.rpc_id(1, t)
 	await _wait(2.0)
 	get_tree().quit()

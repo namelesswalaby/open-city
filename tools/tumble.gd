@@ -166,12 +166,28 @@ func _ten(who: int) -> void:
 		_read.rpc_id(guest)
 		await _until(func(): return seen.has("guest"), 5.0)
 		var report: Dictionary = seen.get("guest", {})
+		if measure and report.has("pose"):
+			var off: float = report.at.distance_to(seen.at)
+			_say(off < 0.3 and report.pose < 0.2, "T2 %s guest place %.3f m, largest move %.3f m" % [name_is, off, report.pose])
 		_say(report.get("down", false) and report.get("up", false) and report.time <= 4.0 and (who != guest or report.landed == 1),
 			"T2 %s 10 m, guest saw: %s" % [name_is, report])
 
 
 ## Read the skin's bones after the figure has drawn them, in world space.
 func _process(delta: float) -> void:
+	if measure and not multiplayer.is_server() and not seen.is_empty() and seen.down and not seen.up:
+		var actor: Node3D = main.players.get_node_or_null(str(seen.who))
+		if actor and actor.figure and actor.figure.human:
+			var drawn: Node3D = actor.figure.human
+			if OS.get_cmdline_user_args().has("--tumble-break=jump") and actor._limp.active:
+				var head: int = drawn.find_bone("head")
+				drawn.frames[head].origin.y += 0.6
+				drawn.apply_pose(drawn.frames)
+			for key in drawn.design.bounds:
+				var point: Vector3 = drawn.global_transform * drawn.frames[drawn.find_bone(key)].origin
+				if previous.has(key):
+					seen.pose = maxf(seen.pose, point.distance_to(previous[key]))
+				previous[key] = point
 	if not measure or not measuring or guest or not multiplayer.is_server() or seen.is_empty() or not seen.down:
 		return
 	var rig: Node3D = me.figure.human
@@ -239,6 +255,7 @@ func _physics_process(delta: float) -> void:
 	if p.stance == "bail" and p._limp.active and not p._limp.bodies.is_empty():
 		seen.down = true
 	if seen.down:
+		seen.at = p.global_position
 		seen.time += delta
 		seen.up = p.stance == "" and not p._limp.active and not p.dead and p._bail_tip == 0.0
 	if camera and shots < 6:
@@ -255,7 +272,8 @@ func _picture(number: int) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _watch(who: int) -> void:
-	seen = {"who": who, "down": false, "up": false, "time": 0.0}
+	seen = {"who": who, "down": false, "up": false, "time": 0.0, "pose": 0.0, "at": Vector3.ZERO}
+	previous.clear()
 	landed = 0
 
 
