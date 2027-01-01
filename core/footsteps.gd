@@ -205,6 +205,11 @@ static func ground_at(main: Node, x: float, z: float) -> String:
 		return str(c.get("country", "grass"))
 	# The grid's own streets, as the ground's shader draws them (core/square.gd, GROUND_SHADER).
 	var block: Dictionary = cell.get("block", {})
+	var store: String = city.store_road_under(k, x - k.x * city.cell_size, z - k.y * city.cell_size)
+	if store == "road" or store == "pavement":
+		return str(c.get("ways", {}).get("default", {}).get(store, "asphalt" if store == "road" else "pavement"))
+	if store == "grass":
+		return colour_surface(Color.from_string(str(block.get("verge_color", city.map.get("verge_color", "#5f6e48"))), Color.GRAY))
 	var half: float = city.cell_size * 0.5
 	var road_half: float = city.ROAD_HALF
 	var lx: float = x - k.x * city.cell_size

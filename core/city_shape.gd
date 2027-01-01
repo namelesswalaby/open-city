@@ -368,6 +368,7 @@ func _build_roads() -> void:
 				_add_road(at, next)
 				_ranks[_road_key(at, next)] = {"rank": rank, "speed": speed}
 				at = next
+	_take_store_roads()
 	# The map's "earthworks": the land cut, filled or set over an area (core/earthworks.gd), read
 	# before the ways, which take their heights from the shaped land (its rule 5).
 	earth = Earthworks.new()
@@ -448,6 +449,11 @@ func _build_roads() -> void:
 				back += 1.0                      # (where a way crosses, a post by the stop line would stand in its lanes: back along the arm until it is clear)
 				spot = mid - going * back + going.cross(Vector3.UP) * aside
 			signal_posts.append([j, n, spot, going])
+		# A store's road comes in at the lights too. No traffic is listed along it, but whoever drives out of the lot sees a light.
+		for sr: Dictionary in store_roads:
+			if sr["from"] == j:
+				var along := ((corner_pos(j) - corner_pos(sr["to"])) * Vector3(1, 0, 1)).normalized()
+				signal_posts.append([j, sr["to"], mid - along * (STOP_LINE_AT + 0.4) + along.cross(Vector3.UP) * (STORE_ROAD_HALF + 1.0), along])
 	ways.junction_records()                  # the junctions' records, which the ways are drawn from (core/junctions.gd; needs the lights above)
 	# N9: at a junction the ways draw, its lights stand in its "signal" slots, not where the search
 	# above put them: level with the middle of the waiting line, 0.65 m behind the kerb's face,
@@ -473,6 +479,25 @@ func _build_roads() -> void:
 	_seg_mid.clear()
 	_seg_grid.clear()
 	_lines.clear()
+
+
+## The map's "store_roads": streets given over to the store beside them, [{"from": [x, z], "to": [x, z], "lot": [x, z]}].
+## "from" is the junction the store's road is driven in from, "to" the one where it used to come out (a truck gate stands
+## there now, in the store's own block), "lot" the store's square. The stretch is no street any more: no traffic, no bus and no
+## route is listed along it, and the ground draws a narrower road in its place (core/square.gd, GROUND_SHADER).
+func _take_store_roads() -> void:
+	store_roads.clear()
+	for e: Dictionary in map.get("store_roads", []):
+		var a := Vector2i(int(e["from"][0]), int(e["from"][1]))
+		var b := Vector2i(int(e["to"][0]), int(e["to"][1]))
+		var lot := Vector2i(int(e["lot"][0]), int(e["lot"][1]))
+		if absi(a.x - b.x) + absi(a.y - b.y) != 1 or not roads.get(a, []).has(b) or not cells_beside(a, b).has(lot):
+			push_warning("City: no street from %s to %s beside square %s to make a store's road of; skipped." % [a, b, lot])
+			continue
+		roads[a].erase(b)
+		roads[b].erase(a)
+		_ranks.erase(_road_key(a, b))
+		store_roads.append({"from": a, "to": b, "lot": lot})
 
 
 ## The shape of a cell's land is the longest piece of building it, so the piece-by-piece

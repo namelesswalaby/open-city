@@ -411,12 +411,12 @@ func _ring_shape(k: Vector2i) -> PackedVector3Array:
 		return _shapes[key]
 	var r: float = city.cell_size * 0.5 - city.ROAD_HALF - 2.0      # the line the real people walk (city.pavement_loops)
 	var o: Vector3 = city.origin(k)
-	var corners := [Vector3(-r, 0, -r), Vector3(r, 0, -r), Vector3(r, 0, r), Vector3(-r, 0, r)]
+	var corners: Array = city.ring_corners(k, r)
 	var per_side := int(round(2.0 * r / WALK_STEP))
 	var pts := PackedVector3Array()
-	for side in 4:
+	for side in corners.size():
 		for i in per_side:
-			var p: Vector3 = corners[side].lerp(corners[(side + 1) % 4], float(i) / per_side)
+			var p: Vector3 = corners[side].lerp(corners[(side + 1) % corners.size()], float(i) / per_side)
 			pts.append(Vector3(o.x + p.x, city.height(o.x + p.x, o.z + p.z), o.z + p.z))
 	_shapes[key] = pts
 	return pts
