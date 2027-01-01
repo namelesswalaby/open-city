@@ -93053,10 +93053,14 @@ The version number is given when it lands.
 - `tools/make_oxgate_main.py`, `_edge.py` and `_hospital.py` place them.
 - **Rules that changed.** The mall may be drawn 0.33 m taller than the plain one, for the ridge of its middle skylight, and the bus stop needs no far version (60 triangles): both looser, each for that model alone (`tools/oxgate_painted.py`). The mall's night check knows a painted mall and asks for its seven kinds of light in its own list, all lit; without them it fails as it did before.
 - New: `python3 tools/oxgate_painted.py --plain`. It fails when a plain model of these six stands anywhere in Oxgate, so that a maker run later cannot bring one back.
+- Mended after the first Windows pictures: at 23:00 the dealer's show windows were dark and nearly all of the head office's upstairs. The dealer's now light every night, and 27 of the head office's 40 windows upstairs can, by the same draw of lots every other building has. The palace's faded wall ad was a patch nobody could read; it says what it sells. The two sides of its marquee say what is on.
+- New: `python3 tools/oxgate_painted.py --lit` works out how many windows are alight in those two where they stand.
 - Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,624 in 18.
 
 **Verified.**
 - No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run 8c14b8d1fa)
+- The dealer's and the head office's windows at 23:00: OXGATE_LIT: PASS (run LITID)
+- The same with the lists of windows as they were: OXGATE_LIT: FAIL, oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted (run LITOLD)
 - The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
 - Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run fa291ff159, with --blocks=1,8,10,13)
 - A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)

@@ -1,8 +1,8 @@
 """Oxgate's movie palace on Main Street, painted: the terracotta, marquee bulbs, posters and brickwork are pictures.
 
 Run with:  python3 art/build.py oxgate_movie_palace_painted
-Today's shape and solid (art/oxgate_movie_palace.py), on art/lib/oc_trade.py. The marquee and the blade stay blank for
-the game's lettering. The usher's coat is on its hook, the popper is full and somebody has left a ticket roll in the booth.
+Today's shape and solid (art/oxgate_movie_palace.py), on art/lib/oc_trade.py. The marquee's front and the blade stay blank for
+the game's lettering; its two sides say what is on. The usher's coat is on its hook, the popper is full and somebody has left a ticket roll in the booth.
 """
 import math
 import os
@@ -283,6 +283,9 @@ def paint(s, st):
         r.light(r.box(0.36, 0.44, long - 0.36, 1.68), "#fff4d0", 0.22)
         for y in (0.75, 1.06, 1.37):
             r.shade(r.box(0.36, y, long - 0.36, y + 0.025), "#8a8270", 0.5)        # the letter tracks, empty
+        if name == "marq side":                              # (what is on; the front's board carries the house's own name, in the game's lettering)
+            for word, y, tall in (("LAST FERRY", 1.12, 0.38), ("SHOWS 2 7 9", 0.58, 0.34)):
+                r.letters(word, long / 2, y, tall, "#2a2422", thick=0.2, thin=0.15, gap=0.28, serif=False)
         op.glows(r, 0.36, 0.44, long - 0.36, 1.68)
         bulbs(r, 0.0, long, 0.14, 0.34, 0.07)
         bulbs(r, 0.0, long, 2.01, 0.34, 0.07)
