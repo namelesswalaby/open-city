@@ -502,7 +502,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--trainthrough` (`trainthrough`; `tools/train_through.gd`): Check: from car to car of a real moving train, on its real track (item 224).
 - `--traintrack` (`train_track`; `tools/train_track.gd`): Every metro car's bogies on its drawn track over a whole circuit, a train at a platform square to it, no swing or snap (item 223).
 - `--traits` (`traits`, `traits_guest`; `tools/traits.gd`): A person's traits (docs/people.md section 13, part A; =guest).
-- `--walknet` (`walknet`, `walknet_region`; `tools/walk_net.gd`): Item 292, do the walkers' pavements join up? the whole map's network counted into groups.
+- `--walknet` (`walknet`, `walknet_region`; `tools/walk_net.gd`) counts the whole map's walking network into groups and lists crossings between sidewalk ends at way junctions. `--walknet-break` must FAIL with the joins cut short. On `--map=base:region`, `--walknet-no-ways` must FAIL with the two boiler house blocks cut off at Mill Street.
 - `--walkto` (`walkto`; `tools/walkto.gd`): A pick on the map is a waypoint to walk to, never a teleport (item 232; tools/walkto.gd).
 - `--waterlook` (`waterlook`; `tools/water_look.gd`): The water's own shader on every sheet, a ring for a splash and behind a boat under way, the waver under water. `--water-plain`, `--waterlook-break=ring`, `=nine` and `=wake` must each FAIL; `--water-plain` alone is the flat colour as it was, to set a picture beside (`tools/water_look_views.json`, `tools/water_look_rain_views.json`).
 - `--waternight` (`waternight`; `tools/water_night.gd`): Water is dark at night, its colour going with the day (item 365).

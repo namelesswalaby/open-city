@@ -14,6 +14,9 @@ var loop_first := PackedInt32Array()   # loop -> its first point (and one more: 
 var adj: Array = []                    # point -> PackedInt32Array of neighbours
 var loops_n := 0
 var crossings := 0                     # joins made between loops (for the check)
+var _ends := {}                        # ends of open sidewalks, where a crossing can start
+var way_crossings: Array = []          # [point, point, junction] for the whole-map check
+var way_crossings_on := not OS.get_cmdline_user_args().has("--walknet-no-ways")
 var _grid := {}                        # Vector2i -> PackedInt32Array, buckets of `join` metres
 var _bucket := 26.0
 var done := false                      # the build finished (a spread build is not, until its last slice)
@@ -67,6 +70,9 @@ func build(city: Node, loops: Array, budget_usec: int = 0) -> void:
 			for k in range(1, cuts):
 				_add(p.lerp(q, float(k) / cuts), li)
 		var made := points.size() - first
+		if n == 2:
+			_ends[first] = true
+			_ends[first + made - 1] = true
 		for i in made:
 			if made == 1:
 				break
@@ -150,7 +156,14 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 				continue
 			tries += 1
 			if city != null and not _can_cross(city, a, b, lane_most):
-				continue
+				# A short sidewalk may end just beyond the junction's ground. Try its
+				# opposite end when looking again for a way out of a small group.
+				if not way_crossings_on or only.is_empty() or cand[0] > c["join"] or not _ends.has(cand[1]) or not _ends.has(cand[2]):
+					continue
+				var junction = city.sidewalk_crossing(a, b)
+				if junction == null or not _wall_clear(city, a, b):
+					continue
+				way_crossings.append([cand[1], cand[2], junction])
 			_link(cand[1], cand[2])
 			made.append(a)
 			crossings += 1
@@ -181,15 +194,20 @@ static func _can_cross(city: Node, a: Vector3, b: Vector3, lane_most: float) -> 
 		got = not city.no_foot_between(a, b) and not city.lanes_between(a, b, lane_most)
 		# (and no wall or fence across it, where the blocks are built: a join through a building had
 		# people pressed against it, the walkabout's "stuck". The whole-map check has no blocks built.)
-		if got and walls and city.is_inside_tree():
-			var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.2, b + Vector3.UP * 1.2, 1)
-			var hit: Dictionary = city.get_world_3d().direct_space_state.intersect_ray(q)
-			if not hit.is_empty() and hit.collider is StaticBody3D:
-				got = false
+		if got:
+			got = _wall_clear(city, a, b)
 		if _crossable.size() > 200000:
 			_crossable.clear()
 		_crossable[key] = got
 	return got
+
+
+static func _wall_clear(city: Node, a: Vector3, b: Vector3) -> bool:
+	if not walls or not city.is_inside_tree():
+		return true
+	var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.2, b + Vector3.UP * 1.2, 1)
+	var hit: Dictionary = city.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or not hit.collider is StaticBody3D
 
 
 func _link(a: int, b: int) -> void:

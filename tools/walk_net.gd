@@ -6,6 +6,7 @@ extends Node
 ## older game's walkers kept inside the patch of path that joined up; this is that, looked for.
 ##     -- --host --walknet [--map=base:region]          the count; WALKNET: PASS or FAIL
 ##     -- --host --walknet --walknet-break              no crossings at all: every block alone (must FAIL)
+##     -- --host --walknet --map=base:region --walknet-no-ways  the sidewalk ends cannot join (must FAIL)
 ## PASS: no small group, apart from blocks nobody can walk to (listed in errands.json "alone").
 
 const WalkNet := preload("res://core/walk_net.gd")
@@ -33,6 +34,13 @@ func run(main: Node) -> void:
 	var again := Time.get_ticks_msec()
 	WalkNet.new().build(city, loops)      # (built again: what the crossings remembered save, as when the game builds it again)
 	print("WALKNET built in %d ms, again in %d ms" % [first_ms, Time.get_ticks_msec() - again])
+	for crossing: Array in net.way_crossings:
+		var roads := {}
+		for n: Vector2i in city.arms(crossing[2]):
+			var w = city.way_of(crossing[2], n)
+			if w != null:
+				roads["%s (%s)" % [w["name"], w["kind"]]] = true
+		print("WALKNET crossing %s to %s at %s: %s" % [net.points[crossing[0]], net.points[crossing[1]], city.corner_flat(crossing[2]), ", ".join(roads.keys())])
 	var groups: Array = net.groups()
 	var alone: Array = WalkNet.conf().get("alone", [])
 	var small := 0
