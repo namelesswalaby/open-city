@@ -94619,6 +94619,34 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** Ways into the lots of the retail parks, filling stations, the Oxgate strip and Oxgate Motors, and then traffic that pulls in.
 
+## Windows 884 (2027-01-01 15:59): country roads turn in curves, and no longer go up and down
+
+*Written by Claude, in a cloud session.* Made by Claude; joined first on a Mac.
+
+**Version.** 0.1.1137.
+
+**What a player sees.** Where a country road only changes direction, it does it in a curve and no longer in a square corner. Fourteen corners are curves now. Two stay square for want of room: one by the way down to the lake, one at a cutting. Built roads no longer go up and down with the country's small humps, as the road to Walaby's did, 2 m every 29 m. The dark strips of asphalt beside country roads are gone.
+
+**What changed.**
+- `tools/country_curves.py`, run last by `tools/make_region.py`: an arc of 200 m where there is room, less where there is not, and one tight bend, `bend_-3350_1550`, with a speed of its own. The map was made again on 0.1.1136 by its maker.
+- `core/square.gd`, `core/ways.gd`: a made road takes its heights from the land without its roll. Dirt tracks and trails keep the roll on purpose. A square paints no street under a country road with open country on both sides of it.
+- `tools/way_smooth.gd` is new and in the sweep. `tools/check_ways.py` asks that no corner with room for a curve is left square: stricter. `tools/ways.gd` and `tools/junction_shape.gd` expect a made place at the land's height without the roll, neither stricter nor looser.
+- Every square of the map that a player's machine has kept is built once more after the update.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e3ef63423a)
+- No built road on the land goes up and down over and over: WAY_SMOOTH: PASS (run e2dd0da4e1, history: on main c18451a49, and since then: core/baked.gd), and with the roads on the rolled land as before: WAY_SMOOTH: FAIL (57) (run d2d260ee06, made fault --smooth-break)
+- The roads of the real map, in the game: WAYS: PASS (11 verdicts) (run ccccc11a56)
+- The roads' written rules: WAYS: FAIL (run ab8f7275b4, history: on main c18451a49, and since then: core/baked.gd). Red, and landed all the same: two street corners by the motorway, [4, -6] and [4, -5], stand too near it, and they do on main as well; the new rule about curves holds
+
+**Run on another machine.**
+- On Mark, at 59ebc6869 (the curves on 0.1.1135): East End ended clean (run eafe103e3a), and so did the four-lane bridge with a host and a guest (run cdb7eed370).
+- On Mark, at e2dc79a72: all 6430 squares of the real map built with no fault (run d2e67a9ff3).
+
+**Not verified.** Windows. In four drives with a guest, the guest's car was put right by the host more often on a new curve than on the old corner: 5, 17, 14 and 33 times against 3, 15, 6 and 15, with about the same average error, on a busy Mac. Whether a guest feels it was not looked at. `--ways` on the old town ends well but prints one script error 16 times, about a `districts` the check's stand-in city lacks; main prints the same.
+
+**Backlog.** The guest's car on the curves, on a quiet machine. The two square corners.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
