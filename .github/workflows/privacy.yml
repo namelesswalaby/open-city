@@ -2,12 +2,14 @@
 # It reads the words of every pull request, issue and comment, and a pull request's commits, as they arrive, and once a day
 # everything that went public the day before, reviews too. Red means something private may be public. The log is public, so it
 # holds only a count: for the rest, run `python3 tools/privacy.py public 26` on a machine of walaby's.
-# "pull_request_target" runs main's copy of this file and of the tool: a pull request's own code is read, never run.
+# The tool is always main's copy: a pull request's own code is read, never run. One from a stranger's copy of the repository is given no
+# private words by GitHub, so it gets the general rules alone. (GitHub stops "pull_request_target" in public repositories since 2026-12-02.)
+# One that clashes with main is not run by GitHub until the clash is mended; the daily look reads it all the same.
 # The private words themselves are the repository secret PRIVATE_WORDS, one a line. Never write them in a file here.
 name: Privacy
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
   issues:
     types: [opened, edited]
@@ -40,7 +42,7 @@ jobs:
           git config remote.origin.partialclonefilter blob:none
           case "$GITHUB_EVENT_NAME" in
             schedule|workflow_dispatch) git fetch -q --filter=blob:none --shallow-since="8 days ago" origin "+refs/heads/*:refs/remotes/origin/*" ;;
-            pull_request_target) git fetch -q --filter=blob:none origin main:refs/remotes/origin/main "+refs/pull/${{ github.event.number }}/head:refs/remotes/pr" ;;
+            pull_request) git fetch -q --filter=blob:none origin main:refs/remotes/origin/main "+refs/pull/${{ github.event.number }}/head:refs/remotes/pr" ;;
             *) git fetch -q --filter=blob:none --depth=1 origin main:refs/remotes/origin/main ;;
           esac
           git show origin/main:tools/privacy.py > "$RUNNER_TEMP/privacy.py"
