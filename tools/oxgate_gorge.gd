@@ -23,6 +23,8 @@ extends Node
 ##     ... --gorge-no-beams     a made fault: the bridge's cross beams drawn and not solid, as they were before Iteration 1155: G22 must FAIL
 ##     ... --gorge-only=ramp    G24 to G26 alone (the park's boat ramp: cars down it and out again, a boat up to it)
 ##     ... --gorge-short-foot   a made fault: the ground past the boat ramp's foot as it was before 2026-12-24, a step and a drop: G25 must FAIL
+##     ... --gorge-only=footway G27 alone (Main Street's bridge walked along both footways, 10 m on past the west end, and back)
+##     ... --gorge-wall-back    a made fault: the field's wall across the north footway's west end, as until 2026-12-24: G27 must FAIL
 ##     ... --gorge-high-raft    a made fault: the raft lifted 1.2 m, its deck out of a swimmer's reach: G21 must FAIL
 ##     ... --gorge-no-dock      a made fault: the park's dock and the raft taken away before G18 and G21 (must FAIL)
 ##     ... --gorge-bar          a made fault: 6 m of ground across the mouth at z 10155, which G12 and G16 must FAIL
@@ -179,6 +181,12 @@ func run(m: Node) -> void:
 		return
 	if only == "ramp":
 		await _ramp()
+		_end()
+		return
+	if only == "footway":
+		if args.has("--gorge-wall-back"):
+			_wall_back()
+		await _footways()
 		_end()
 		return
 	if only == "south":
@@ -967,6 +975,75 @@ func _ramp() -> void:
 	_say(me.vehicle == null and ashore >= 0.0, "G26 a motorboat brought up to the ramp from the river: it lay at (%.1f, %.1f), %.0f s after; its driver got out and %s" % [lay.x, lay.z, t,
 		"was up the ramp on their feet after %.1f s" % ashore if ashore >= 0.0 else "was NOT up it after 45 s, at %s, '%s'" % [me.global_position.snapped(Vector3.ONE * 0.1), me.stance]])
 	v.queue_free()
+
+
+# G27: a walker along each footway of Main Street's bridge, from Water Street to 10 m past its west end and back, holding one way and never steered. One who gets
+# nowhere for 5 s has been stopped. Then, judging nothing, the lengths of field wall by the west end.
+const WALK_OFF := 9.15           # a footway's middle, off the road's
+const WALK_FROM := -8056.0
+const WALK_TO := -8460.0
+const STRAY := 1.0
+
+func _footways() -> void:
+	var told: Array = []
+	var good := 0
+	for side: float in [-1.0, 1.0]:
+		var z := MAIN + side * WALK_OFF
+		for way: float in [-1.0, 1.0]:
+			var from := WALK_FROM if way < 0.0 else WALK_TO
+			var to := WALK_TO if way < 0.0 else WALK_FROM
+			await _put(Vector3(from, 32.0, z), Vector3(way, 0, 0))
+			await _built(20.0)
+			await _wait(2.0)
+			var set_down: bool = me.is_on_floor()
+			Input.action_press("move_fwd")
+			var t := 0.0
+			var last: float = me.global_position.x
+			var still := 0.0
+			var stray := 0.0
+			var low := INF
+			while t < 400.0 and still < 5.0 and (to - me.global_position.x) * way > 0.0:
+				await get_tree().physics_frame
+				t += 1.0 / 60.0
+				still += 1.0 / 60.0
+				if absf(me.global_position.x - last) > 0.5:
+					last = me.global_position.x
+					still = 0.0
+				stray = maxf(stray, absf(me.global_position.z - z))
+				low = minf(low, me.global_position.y)
+			Input.action_release("move_fwd")
+			var there: bool = (to - me.global_position.x) * way <= 0.0
+			var ok: bool = set_down and there and stray <= STRAY and low > 25.0
+			good += int(ok)
+			told.append("the %s one, %s: %s at x %.1f after %.0f s, never more than %.2f m off its middle, never under %.1f m" % ["north" if side < 0.0 else "south",
+				"west" if way < 0.0 else "back east", "there" if there else "STOPPED", me.global_position.x, t, stray, low])
+	_say(good == 4, "G27 a walker along Main Street's bridge's footways, Water Street to 10 m past the west end and back: %s" % "; ".join(told))
+	_walls_there()
+
+
+# The square whose field walls the map leaves out ("within" of the dry wall's entry in tools/make_region.py's COUNTRY_RULES).
+const WALL_SQUARE := Vector2i(-84, 79)
+
+## The made fault: that square's walls put back, in the map as this copy holds it, before the square is built.
+func _wall_back() -> void:
+	var n := 0
+	for e: Dictionary in city.cell_at(WALL_SQUARE)["block"].get("scatter", []):
+		for w: Dictionary in e.get("within", []):
+			if w.get("squares", []) == [[-84.0, 79.0, -84.0, 79.0]]:
+				w["squares"] = []
+				n += 1
+	print("GORGE note: a made fault, the field walls of square %s put back (%d entries)" % [WALL_SQUARE, n])
+
+
+## Judging nothing: the lengths of wall that stand on that square's west and north lines.
+func _walls_there() -> void:
+	var there: Array = []
+	for e: Dictionary in city.cell_at(WALL_SQUARE)["block"].get("scatter", []):
+		if str(e.get("kind", "tree")) == "hedge":
+			for p: Dictionary in city._hedge_pieces(WALL_SQUARE, e, Mods.data("street")):
+				var at: Vector3 = (p["xform"] as Transform3D).origin + city.origin(WALL_SQUARE)
+				there.append("%s (%.0f, %.0f)" % [p["id"], at.x, at.z])
+	print("GORGE note: %d lengths of wall on square %s's lines: %s" % [there.size(), WALL_SQUARE, ", ".join(there)])
 
 
 func _get_in(v: Node3D) -> bool:

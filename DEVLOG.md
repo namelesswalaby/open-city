@@ -92649,6 +92649,29 @@ The E5 earth check reuses polygon edges and bounds and tests only overlapping wa
 only the two river-facing corners of `base:sw_l_16_75`, `[-15,75]` and `[-15,76]`, to lie underwater.
 Both corners still get checked for changes to the ground.
 
+## Windows 825 (2026-12-31 20:54): no field wall across the footway at the west end of Main Street's bridge
+
+*Written by Claude, in a cloud session. The fix and its check were made on the PC (NAM-46).*
+
+**Version.** 0.1.1085.
+
+**What a player now has.** The north footway of Main Street's bridge in Oxgate can be walked past its west end. A field wall stood across it.
+
+**What changed.**
+- `tools/make_region.py`: in the one square at the bridge's west end, field walls keep 10 m off the road's lanes. Two lengths of wall go. `mods/base/maps/region.json` is written again by it.
+- `tools/oxgate_gorge.gd`: G27, `--gorge-only=footway`, walks both footways of the bridge, both ways. `--gorge-wall-back` is the made fault. `tools/sweep.json` gains its row, `gorge_footway`, host alone as `gorge_ramp` is; `docs/testing_catalog.md` names it. Nothing old is looser.
+
+**Verified.**
+- Both footways walked from Water Street to 10 m past the west end and back, host alone, `--gorge-only=footway`: GORGE: PASS , the host's half alone: 1 verdicts, the guest's (G6) not run (run c1d13af3c5)
+- The same walk with the wall put back: GORGE: FAIL (1 failed, 1 of 1 verdicts) (run 5c7e7f0693, made fault --gorge-wall-back)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 69f117bc85) It runs on the old test town and says nothing about this square.
+
+**Seen on Windows.** Direct3D 12, 1920x1080, from the footway and from above, at 13:00 and 23:00, before (54f095325) and after (023faeade): the wall crosses the whole footway before and is gone after; the rest of it stands in the field. No gap, floating thing or missing ground. The pictures are on `nam-46/bridge-footway-pictures`, in `staging/saved/nam-46/bridge_footway/`.
+
+**Not verified.** A guest's walk. Walking it by hand.
+
+**Backlog.** The people on the west bridge (NAM-9), then the bus shelter at Oxgate Motors (NAM-46).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
