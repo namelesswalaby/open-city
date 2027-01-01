@@ -355,6 +355,11 @@ func _paint() -> void:
 			_fill(minf(a.x, b.x) - half, minf(a.z, b.z) - half, maxf(a.x, b.x) + half, maxf(a.z, b.z) + half, c)
 			if pass_n > 0:
 				stats["main_roads" if kind == "main_road" else "roads"] += 1
+	# A store's own road: a street's colour, half as wide, from the street it is driven in from to its far gate.
+	for sr: Dictionary in city.store_roads:
+		var a: Vector2 = city.corner_flat(sr["from"])
+		var b: Vector2 = city.corner_flat(sr["to"])
+		_stroke(a, b - (b - a).normalized() * (city.cell_size * 0.5 - city.LOT), city.STORE_ROAD_HALF * 0.7, road_colour("road"))
 	# Buildings on top. Fences, walls and other thin or low things are left off.
 	var one_colour := str(style["buildings"])
 	for k: Vector2i in city.cells:

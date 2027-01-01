@@ -222,7 +222,7 @@ static func _land_arrays(city: Node3D, k: Vector2i) -> Array:
 	var sand := Color.from_string(str(map.get("sand_color", "#b9ad86")), Color.KHAKI)
 	var streets: Array = []
 	for side in 4:
-		streets.append(city._side_has_road(k, side))
+		streets.append(city._side_has_road(k, side) or city.store_road_by(k).get("side", -1) == side)
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colours := PackedColorArray()

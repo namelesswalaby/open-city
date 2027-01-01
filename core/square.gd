@@ -48,6 +48,9 @@ const SCATTER_DOOR := 3.0        # ...and this much ground outside a door is kep
 const STEP := 2.0                # size of one square of the ground mesh
 const MAX_PAINT := 40
 const MAX_FLOORS := 16           # buildings of one block with a way in, whose floors the streets' wear leaves alone (GROUND_SHADER, "floors")
+const MAX_DRIVEWAYS := 8         # ways in for cars a block can have (its "driveways", core/blocks/driveway.gd)
+const STORE_ROAD_HALF := 5.5      # half the width of a store's own road where it meets the street: a lane in and two out (GROUND_SHADER draws it)
+const DRIVEWAY_FLARE := 2.0      # a driveway's corners open out this much each side, over the last this far to the road
 const WIRE_PIECES := 6           # a wire between two poles hangs in this many straight pieces
 var map: Dictionary = {}
 var cell_size := 100.0
@@ -129,6 +132,7 @@ const WORN_IMAGE := "res://mods/base/textures/ground_worn.png"   # the wear of t
 var _ground_indices := PackedInt32Array()
 var hole_off := OS.get_cmdline_user_args().has("--lines-break=hole")   # made fault: the metro's holes (M5) not cut, the ground left whole (tools/lines.gd's "mouth" and "the way down" must FAIL)
 var _ranks: Dictionary = {}      # a stretch of road (see _road_key) -> {"rank", "speed"}, for the map's main roads
+var store_roads: Array = []      # streets given over to a store: {"from", "to", "lot"} (core/city_shape.gd, _take_store_roads)
 var signal_posts: Array = []     # every traffic light post: [junction, the junction its road comes from, where it stands (y 0), the way its traffic is going]
 var signals: Dictionary = {}     # a junction with traffic lights -> true if east-west goes first there (so not every light in town changes as one)
 var _lines: Dictionary = {}      # a lane into a junction (Vector4i: from x, y, into x, y) -> [what is painted across it, has it the right of way]
@@ -432,7 +436,18 @@ func base_height(x: float, z: float) -> float:
 	return _block_height(k, x - k.x * cell_size, z - k.y * cell_size)
 
 
-func _block_height(k: Vector2i, u: float, v: float) -> float:
+## The same land without the open country's roll: what a road is graded to. A way took its places' heights from the
+## rolled land, so a road across a square's middle went up and down 2 m from place to place (walaby, 2027-01-01, of the
+## road to Walaby's: "on a really bumpy road"). tools/way_smooth.gd; its --smooth-break is the old road.
+func graded_height(x: float, z: float) -> float:
+	var k := Vector2i(roundi(x / cell_size), roundi(z / cell_size))
+	return _block_height(k, x - k.x * cell_size, z - k.y * cell_size, fault_rolling_ways)
+
+
+var fault_rolling_ways: bool = "--smooth-break" in OS.get_cmdline_user_args()
+
+
+func _block_height(k: Vector2i, u: float, v: float, rolls := true) -> float:
 	var plan: Array = []
 	if earth != null and earth.touch.has(k):     # the earthworks after the blocks, before the ways (core/earthworks.gd)
 		plan = earth.plan(k)
@@ -447,17 +462,24 @@ func _block_height(k: Vector2i, u: float, v: float) -> float:
 	if cell != null and not cell["level"] and not cell.has("pads") and maxf(absf(u), absf(v)) < PAD_EDGE_END:
 		_make_pads(k)
 	if plan.is_empty():
-		return _block_of(cell_size, u, v, cell, _land(k, u, v))
+		return _block_of(cell_size, u, v, cell, _land(k, u, v) if rolls else _plain_land(k, u, v))
 	var x := k.x * cell_size + u
 	var z := k.y * cell_size + v
 	var tb: float = Earthworks.bare_t(plan, x, z)
 	var h: float
-	if tb > 0.0 and cell != null and cell["rough"] > 0.0:      # rule 6: no roll inside a bare earthwork's first line
-		var plain := _block_of(cell_size, u, v, cell, _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), null, water_of(k), _noise, _lake_banks.get(k)))
+	if not rolls:
+		h = _block_of(cell_size, u, v, cell, _plain_land(k, u, v))
+	elif tb > 0.0 and cell != null and cell["rough"] > 0.0:      # rule 6: no roll inside a bare earthwork's first line
+		var plain := _block_of(cell_size, u, v, cell, _plain_land(k, u, v))
 		h = plain if tb >= 1.0 else lerpf(_block_of(cell_size, u, v, cell, _land(k, u, v)), plain, tb)
 	else:
 		h = _block_of(cell_size, u, v, cell, _land(k, u, v))
 	return Earthworks.shape_from(plan, x, z, h)
+
+
+# _land with no roll.
+func _plain_land(k: Vector2i, u: float, v: float) -> float:
+	return _land_of(cell_size, k, u, v, corner_height(k), corner_height(k + Vector2i(1, 0)), corner_height(k + Vector2i(0, 1)), corner_height(k + Vector2i(1, 1)), null, water_of(k), _noise, _lake_banks.get(k))
 
 
 # --- the shape of the land as arithmetic alone (item 23) ---
@@ -917,6 +939,38 @@ func _side_ends(k: Vector2i, side: int) -> Array:
 func _side_has_road(k: Vector2i, side: int) -> bool:
 	var ends := _side_ends(k, side)
 	return roads.has(ends[0]) and roads[ends[0]].has(ends[1])
+
+
+## Does a square paint a street's asphalt along this side? Not under a country road with open country on both sides of it:
+## the road lays its own paving and is narrower than a street, so the street's asphalt stood 3 m out beside it and
+## stopped short wherever the road left the squares' lines for a curve. Beside a town's square it stays, on both sides.
+func _side_painted(k: Vector2i, side: int) -> bool:
+	if not _side_has_road(k, side):
+		return false
+	var ends := _side_ends(k, side)
+	return not (_country_road(ends[0], ends[1]) and is_open_country(k) and is_open_country(k + [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)][side]))
+
+
+func _country_road(a: Vector2i, b: Vector2i) -> bool:
+	var w = ways.way_of(a, b) if ways != null else null
+	return w != null and w["kind"] == "country"
+
+
+## Does a square paint a crossing's asphalt at this corner? Not in open country where a country road only runs on, bends
+## or ends: the road paves that itself.
+func _corner_painted(n: Vector2i) -> bool:
+	if not roads.has(n):
+		return false
+	var ends: Array = arms(n)
+	if ends.is_empty() or ends.size() > 2:
+		return true
+	for e: Vector2i in ends:
+		if not _country_road(n, e):
+			return true
+	for c in [n, n - Vector2i(1, 0), n - Vector2i(0, 1), n - Vector2i(1, 1)]:
+		if not is_open_country(c):
+			return true
+	return false
 
 
 ## A block's data with every building and thing stood on the ground where it is. (A
@@ -1770,7 +1824,7 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	m["water_y"] = (water_of(k))
 	var sides := Vector4()
 	for side in 4:
-		sides[side] = 1.0 if _side_has_road(k, side) else 0.0
+		sides[side] = 1.0 if _side_painted(k, side) else 0.0
 	m["sides"] = (sides)
 	var marked := Vector4()
 	var beside := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
@@ -1793,7 +1847,7 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	var corners := Vector4()
 	var which := [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]
 	for c in 4:
-		corners[c] = 1.0 if roads.has(which[c]) else 0.0
+		corners[c] = 1.0 if _corner_painted(which[c]) else 0.0
 	m["junctions"] = (corners)
 	var owned := Vector4()
 	if ways != null and ways.junctions != null and ways.junction_paint:
@@ -1832,7 +1886,73 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	m["floor_count"] = (floors.size())
 	floors.resize(MAX_FLOORS)
 	m["floors"] = (floors)
+	# A store's own road along one of its sides (left out where there is none).
+	var own := store_road_by(k)
+	if not own.is_empty():
+		m["store_at"] = Vector4(own["at"].x, own["at"].y, own["dir"].x, own["dir"].y)
+		m["store_out"] = Vector4(own["out"].x, own["out"].y, 1.0, 0.0)
+	# Its ways in for cars (left out where it has none: the shader's own count is 0).
+	var mouths := PackedVector4Array()
+	for d: Dictionary in block.get("driveways", []):
+		if mouths.size() >= MAX_DRIVEWAYS:
+			push_warning("City: block '%s' has more than %d driveways; the rest are skipped." % [cell_at(k)["block_id"], MAX_DRIVEWAYS])
+			break
+		mouths.append(Vector4(d["pos"][0], d["pos"][2], float(d["width"]) * 0.5, DRIVEWAY_FLARE))
+	if not mouths.is_empty():
+		m["driveway_count"] = mouths.size()
+		mouths.resize(MAX_DRIVEWAYS)
+		m["driveways"] = mouths
 	return m
+
+
+## The store's road along one of square k's sides, or {}: "at" the junction it is driven in from, "dir" the way in along it, "out"
+## the way across it from the lot, all from the square's middle; "side" the side it lies on; "lot" whether k is the store's own.
+func store_road_by(k: Vector2i) -> Dictionary:
+	for sr: Dictionary in store_roads:
+		for side in 4:
+			var ends := _side_ends(k, side)
+			if ends.has(sr["from"]) and ends.has(sr["to"]):
+				var mine: bool = sr["lot"] == k
+				var face := [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)][side] as Vector2
+				return {"at": (Vector2(sr["from"] - k) - Vector2(0.5, 0.5)) * cell_size, "dir": Vector2(sr["to"] - sr["from"]), "out": face if mine else -face, "side": side, "lot": mine}
+	return {}
+
+
+## What is underfoot on a store's road or the grass beside it, as the shader draws them: "road", "grass" or "pavement"; "" off it.
+func store_road_under(k: Vector2i, x: float, z: float) -> String:
+	var own := store_road_by(k)
+	if own.is_empty():
+		return ""
+	var p: Vector2 = Vector2(x, z) - own["at"]
+	var s: float = p.dot(own["dir"])
+	var t: float = p.dot(own["out"])
+	if s < ROAD_HALF or s > cell_size - ROAD_HALF or t > ROAD_HALF or t < LOT - cell_size * 0.5:
+		return ""
+	if t < -ROAD_HALF and (s < cell_size * 0.5 - LOT or s > cell_size * 0.5 + LOT):
+		return ""
+	if s > cell_size * 0.5 + LOT:
+		return "pavement"
+	var near := -STORE_ROAD_HALF + 2.1 * clampf((s - 41.5) / 10.5, 0.0, 1.0) + 2.2 * clampf((s - 80.0) / 9.0, 0.0, 1.0)
+	if t > near and t < STORE_ROAD_HALF:
+		return "road"
+	if t < 0.0 and own["lot"]:
+		for d: Dictionary in cell_at(k)["block"].get("driveways", []):
+			var at := Vector2(d["pos"][0], d["pos"][2])
+			if at.dot(own["out"]) > LOT and absf((Vector2(x, z) - at).dot(own["dir"])) < float(d["width"]) * 0.5 + DRIVEWAY_FLARE:
+				return "road"
+	return "pavement" if s < cell_size * 0.5 - LOT else "grass"
+
+
+## Is a place on square k's pavement (from its middle) in one of its block's driveways, or within `room` of one?
+## The ring's lamp posts and the street mix keep out of them.
+func in_driveway(k: Vector2i, x: float, z: float, room := 0.6) -> bool:
+	for d: Dictionary in cell_at(k)["block"].get("driveways", []):
+		var at := Vector2(d["pos"][0], d["pos"][2])
+		var out := Vector2(signf(at.x), 0.0) if absf(at.x) > absf(at.y) else Vector2(0.0, signf(at.y))
+		var p := Vector2(x, z)
+		if p.dot(out) > LOT - room and absf((p - at).dot(Vector2(-out.y, out.x))) < float(d["width"]) * 0.5 + DRIVEWAY_FLARE + room:
+			return true
+	return false
 
 
 func _rgb(c) -> Color:
@@ -1862,6 +1982,10 @@ uniform float water_y = 0.0;
 uniform int rect_count = 0;
 uniform vec4 rects[40];
 uniform vec4 rect_cols[40] : source_color;
+uniform vec4 store_at = vec4(0.0);      // a store's own road along one side: the junction it is driven in from (x, z), and the way in along it
+uniform vec4 store_out = vec4(0.0);     // ...the way across it, from the lot; and 1 if there is one
+uniform int driveway_count = 0;
+uniform vec4 driveways[8];     // a way in for cars: its place on the kerb (x, z), half its width, how far its corners open out
 uniform sampler2D worn_image : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 worn = vec4(0.0);  // the streets' wear: the square's middle on the map (x, z), 1 worn or 0 clean
 uniform vec4 rect_lines[40];   // a slab's stripes: (period, line width, 1 along x / 0 along z, feather); period 0 is a plain slab
@@ -1879,6 +2003,8 @@ void fragment() {
 	float m = max(abs(p.x), abs(p.y));
 	float world_y = lp.y + pad_y;
 	vec3 col = verge;
+	int laid = 0;          // what a store's road or a driveway laid here, for the wear: 1 street, 2 pavement or kerb, 3 the lot's own ground, 4 grass
+	float kerb_off = 99.0; // ...and how far the store's road is from its kerb here
 	if (m < lot_half) {
 		col = lot;
 		for (int i = 0; i < rect_count; i++) {
@@ -1911,6 +2037,27 @@ void fragment() {
 		}
 		if (m > half_size - road_half - 0.3) {
 			col = min(pavement * 1.22, vec3(1.0));        // the kerb stone
+		}
+		// Beside a store's own road its lot has grass, not a pavement.
+		if (store_out.z > 0.5) {
+			float along = dot(p - store_at.xy, store_at.zw);
+			if (dot(p - store_at.xy, store_out.xy) < 0.0 && dot(p, store_out.xy) > lot_half && along > half_size - lot_half && along < half_size + lot_half) {
+				col = verge;
+				laid = 4;
+			}
+		}
+		// A driveway: the lot's ground runs out through the pavement and the kerb, its corners opening to
+		// the road, with a kerb stone down each side.
+		for (int i = 0; i < driveway_count; i++) {
+			vec4 d = driveways[i];
+			bool side_on = abs(d.x) > abs(d.y);
+			float outward = side_on ? p.x * sign(d.x) : p.y * sign(d.y);
+			float beside = abs(side_on ? p.y - d.y : p.x - d.x);
+			float reach = d.z + d.w * clamp((outward - (half_size - road_half - d.w)) / d.w, 0.0, 1.0);
+			if (outward >= lot_half && beside < reach + 0.3) {
+				col = beside < reach ? lot : min(pavement * 1.22, vec3(1.0));
+				laid = beside < reach ? 3 : 2;
+			}
 		}
 	}
 	// Beach: land near the waterline turns to sand, and darkens with depth below it.
@@ -1969,6 +2116,80 @@ void fragment() {
 			}
 		}
 	}
+	// A store's own road, where a street was given over to it (core/city_shape.gd, _take_store_roads). Measured along
+	// it from the junction it is driven in from, and across it from its middle, + away from the lot. At the far end the cross
+	// street's pavement and kerb run straight on, with a flat drive over them for the store's trucks.
+	if (store_out.z > 0.5 && !corner) {
+		float s = dot(p - store_at.xy, store_at.zw);
+		float t = dot(p - store_at.xy, store_out.xy);
+		float end = half_size * 2.0 - road_half;
+		float walk = half_size - lot_half;          // where the cross street's pavement ends, from the junction
+		if (abs(t) < road_half && s > road_half && s < end) {
+			vec3 kerb = min(pavement * 1.22, vec3(1.0));
+			vec2 slab = fract(p / 2.0);
+			vec3 paved = pavement * (min(slab.x, slab.y) < 0.035 ? 0.9 : 1.0);
+			float flare = 1.5 * clamp((walk - s) / (walk - road_half), 0.0, 1.0);
+			float near = -5.5 + 2.1 * clamp((s - 41.5) / 10.5, 0.0, 1.0) + 2.2 * clamp((s - 80.0) / 9.0, 0.0, 1.0) - flare;
+			float far = 5.5 + flare;
+			if (s > half_size + lot_half) {
+				col = s > end - 0.3 ? kerb : paved;
+				laid = 2;
+				if (t > -1.6 && t < 5.5) {
+					col *= 0.86;
+				}
+			} else if (t > near && t < far) {
+				col = asphalt;
+				laid = 1;
+				kerb_off = min(t - near, far - t);
+				float left = t + 0.25;                 // the lane out to the left is the middle one
+				float right = t + 3.75;
+				if (s > 7.7 && s < 10.3) {
+					if (fract((t + road_half) / 1.4 + 0.25) < 0.5) {
+						col = vec3(0.80);
+					}
+				} else if (s > 11.3 && s < 34.0) {
+					// The yellow line between the way in and the ways out, the white one between the two lanes out, their stop
+					// lines (the left one 3 m back: a truck turning in swings over there) and their arrows.
+					if (abs(t - 1.5) < 0.07) {
+						col = line;
+					}
+					if (abs(t + 2.0) < 0.06 && s < 31.0) {
+						col = vec3(0.80);
+					}
+					if ((t < -2.1 && t > -5.2 && s < 11.75) || (t > -1.9 && t < 1.4 && s > 14.3 && s < 14.75)) {
+						col = vec3(0.80);
+					}
+					for (int i = 0; i < 2; i++) {
+						float across = i == 0 ? left : -right;       // + to the side the arrow turns
+						float from = s - 19.0;
+						bool shaft = abs(across) < 0.09 && from > 0.0 && from < 2.6;
+						bool arm = abs(from) < 0.09 && across > -0.09 && across < 0.6;
+						bool head = across >= 0.6 && across < 1.15 && abs(from) < (1.15 - across) * 0.75;
+						if (shaft || arm || head) {
+							col = vec3(0.80);
+						}
+					}
+				}
+			} else if (t > near - 0.3 && t < far + 0.3) {
+				col = kerb;
+				laid = 2;
+			} else {
+				col = s < walk ? paved : verge;
+				laid = s < walk ? 2 : 4;
+			}
+			// The lot's ways in cross the grass to the road.
+			if (t < near) {
+				for (int i = 0; i < driveway_count; i++) {
+					vec4 d = driveways[i];
+					float beside = abs(dot(p - d.xy, store_at.zw));
+					if (dot(d.xy, store_out.xy) > lot_half && beside < d.z + d.w + 0.3) {
+						col = beside < d.z + d.w ? lot : kerb;
+						laid = beside < d.z + d.w ? 3 : 2;
+					}
+				}
+			}
+		}
+	}
 	if (worn.z > 0.5) {
 		// Wear (art/ground_worn.py): r asphalt, g concrete, b cracks and tar. The picture is 8 m across; a second,
 		// slow look at it makes the patches and keeps the repeat from showing. Grass, sand and coloured slabs stay as they are.
@@ -1976,11 +2197,12 @@ void fragment() {
 		vec3 wear = texture(worn_image, q / 8.0).rgb;
 		float slow = texture(worn_image, q.yx / 61.0 + 0.37).r + texture(worn_image, q / 37.0).g - 1.0;
 		float blur = smoothstep(0.3, 1.2, max(fwidth(q.x), fwidth(q.y)));          // one slab is under a pixel far off: no shimmer
-		bool street = corner ? junction > 0.5 : (on_x || on_z);
+		bool street = laid == 1 || (laid == 0 && (corner ? junction > 0.5 : (on_x || on_z)));
+		bool in_lot = laid == 3 || (laid == 0 && m < lot_half);
 		vec3 seen = OUTPUT_IS_SRGB ? col : pow(col, vec3(1.0 / 2.2));             // as the map's files write a color: what a thing is must not hang on the renderer
 		float bright = max(max(seen.r, seen.g), seen.b);
 		float grey = bright - min(min(seen.r, seen.g), seen.b);
-		bool tarred = !street && m < lot_half && bright < 0.4 && grey < 0.04;     // a lot laid in asphalt...
+		bool tarred = in_lot && bright < 0.4 && grey < 0.04;     // a lot laid in asphalt...
 		for (int i = 0; tarred && i < floor_count; i++) {
 			tarred = abs(p.x - floors[i].x) > floors[i].z || abs(p.y - floors[i].y) > floors[i].w;   // ...out of doors
 		}
@@ -2000,12 +2222,12 @@ void fragment() {
 				float off = half_size - m;             // metres from the road's middle: two paler wheel tracks a lane, oil between them, dirt at the curb
 				float tracks = corner ? smoothstep(4.0, 7.0, half_size - min(abs(p.x), abs(p.y))) : 1.0;   // they fade out across a junction
 				col *= 1.0 + tracks * (0.10 * (exp(-pow((off - 2.3) / 0.45, 2.0)) + exp(-pow((off - 4.1) / 0.45, 2.0))) - 0.12 * exp(-pow((off - 3.2) / 0.40, 2.0)));
-				col *= mix(0.62, 1.0, smoothstep(0.0, 0.7, road_half - off));
+				col *= mix(0.62, 1.0, smoothstep(0.0, 0.7, laid == 1 ? kerb_off : road_half - off));
 			}
 			if (street && bright > 0.58) {
 				col = mix(asphalt, col, smoothstep(0.36, 0.47, wear.r + slow * 0.6));  // the paint is worn through in places
 			}
-		} else if (ring > 0.5 && m >= lot_half && m < half_size - road_half) {
+		} else if ((laid == 2 || (laid == 0 && ring > 0.5 && m >= lot_half && m < half_size - road_half))) {
 			float one = mix(fract(sin(dot(mod(floor(q / 2.0), 512.0), vec2(12.9898, 78.233))) * 43758.5453), 0.5, blur);   // every slab was poured on its own day
 			col *= (0.80 + 0.14 * one) * vec3(1.0, 0.985, 0.95);
 			col *= (1.0 + (wear.g - 0.5) * 2.6) * (1.0 + slow * 2.0) * (1.0 + (wear.b - 0.5) * (one > 0.6 ? 1.3 : 0.0));
@@ -2089,8 +2311,8 @@ func lamp_spots(k: Vector2i) -> Array:
 		var r := cell_size * 0.5 - ROAD_HALF - 0.4
 		var out := _lamps_out(k, block)
 		for p in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
-			if out.has(p):
-				continue                         # the block's "lamps_out" (item 839)
+			if out.has(p) or in_driveway(k, p.x * r, p.y * r):
+				continue                         # the block's "lamps_out" (item 839), or a way in for cars
 			if kept_off_way(k, p.x * r, p.y * r):
 				continue                         # J6
 			if keep_off_ways and ways != null and ways.thing_on_paving(Vector3(o.x + p.x * r, height(o.x + p.x * r, o.z + p.y * r), o.z + p.y * r)):
@@ -2250,8 +2472,8 @@ func street_things(k: Vector2i) -> Array:
 					break
 			var def: Dictionary = kinds[id]
 			var at := n * (kerb - (BACK_LINE if str(def.get("line", "kerb")) == "back" else KERB_LINE)) + Vector2(-n.y, n.x) * along
-			if kept_off_way(k, at.x, at.y):
-				continue                         # J6: nothing of the block's within a way's outer edge and half a metre
+			if kept_off_way(k, at.x, at.y) or in_driveway(k, at.x, at.y):
+				continue                         # J6: nothing of the block's within a way's outer edge and half a metre; nor across a way in for cars
 			var face := n
 			match str(def.get("faces", "road")):
 				"pavement":

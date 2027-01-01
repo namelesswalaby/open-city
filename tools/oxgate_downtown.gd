@@ -96,7 +96,7 @@ func run() -> void:
 			if nm.begins_with("oxgate_%s_" % of) and piece in ["", of]:
 				squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
-	if piece == "market":
+	if piece in ["", "market"]:
 		_facing(city)
 	var first := true
 	for nm: String in squares:

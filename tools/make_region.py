@@ -122,6 +122,7 @@ import make_sw_site1  # noqa: E402  (the outer south-west's converted-housing qu
 import make_sw_site2  # noqa: E402  (the unfinished theme park, a yard to drive in: docs/towns/sw_spec.md)
 import make_sw_launches  # noqa: E402  (the two South Wend boat launches: docs/towns/sw_spec.md)
 import make_sw_rural  # noqa: E402  (Old Wyrlstone's open ground and the two south-west crossroads: docs/towns/sw_spec.md)
+import country_curves  # noqa: E402  (the country roads' square corners turned into curves, last of all)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -439,10 +440,21 @@ HOUSEBOAT = {"id": "wend_houseboat", "vehicle": "base:houseboat", "river": "main
 # The Circle's parking bays (the PC's item 285), written on the circle way as "bays" for the Mac's
 # item 286 (cars parked in them): [x, z, heading in degrees (0 south, 90 east: the way's direction),
 # "park" or "shop"]. They match the marks core/ways.gd paints ("bays" in mods/base/ways/ways_look.json,
-# a mark every BAY_LONG m from each stretch's start, a stretch running from one joining way to the
-# next), and stop BAY_CLEAR m (plus the arm's paved half) short of each joining way's middle.
+# a mark every BAY_LONG m from each point of the run, which starts them afresh), and stop
+# BAY_CLEAR m (plus the arm's paved half) short of each joining way's middle.
 BAY_LONG = 6.0
 BAY_CLEAR = 4.0
+
+
+def off_run(q, run):
+    """Metres from q to the nearest piece of a closed run."""
+    best = math.inf
+    for n, a in enumerate(run):
+        b = run[(n + 1) % len(run)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / max(dx * dx + dz * dz, 1e-9)))
+        best = min(best, math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dz * t))
+    return best
 
 
 def circle_bays(out_ways, mid):
@@ -469,21 +481,26 @@ def circle_bays(out_ways, mid):
         lens = [math.hypot(pts[n + 1][0] - pts[n][0], pts[n + 1][1] - pts[n][1]) for n in range(len(pts) - 1)]
         total = sum(lens)
         lo, hi = arms[a] + BAY_CLEAR, total - arms[b] - BAY_CLEAR
-        s = BAY_LONG * 0.5 + 0.06
-        while s < total:
-            d, n = s, 0
-            while n < len(lens) - 1 and d > lens[n]:
-                d -= lens[n]
-                n += 1
-            # (a bay lies on one straight piece of the run: across a bend it would lean into the lanes)
-            if s - BAY_LONG / 2 >= lo and s + BAY_LONG / 2 <= hi and d >= BAY_LONG / 2 and d + BAY_LONG / 2 <= lens[n]:
-                ux, uz = (pts[n + 1][0] - pts[n][0]) / lens[n], (pts[n + 1][1] - pts[n][1]) / lens[n]
-                x, z = pts[n][0] + ux * d, pts[n][1] + uz * d
-                for side in (1, -1):
-                    bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
-                    out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
-                    bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
-            s += BAY_LONG
+        gone = 0.0              # metres from the joining road to the start of this straight piece
+        for n, long in enumerate(lens):
+            # The game starts its bay marks afresh at every point of the run (core/ways.gd, a stretch's own
+            # metres), so the bays are counted from there too; and one never lies across a bend.
+            d = BAY_LONG * 0.5 + 0.06
+            while d + BAY_LONG / 2 <= long:
+                if gone + d - BAY_LONG / 2 >= lo and gone + d + BAY_LONG / 2 <= hi:
+                    ux, uz = (pts[n + 1][0] - pts[n][0]) / long, (pts[n + 1][1] - pts[n][1]) / long
+                    x, z = pts[n][0] + ux * d, pts[n][1] + uz * d
+                    for side in (1, -1):
+                        bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
+                        out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
+                        # (on the inside of a bend a bay's end can reach into the next piece's lanes: none there)
+                        ends = [(bx + ux * e * BAY_LONG / 2 - uz * c * circle["parking"] / 2, bz + uz * e * BAY_LONG / 2 + ux * c * circle["parking"] / 2)
+                                for e in (1, -1) for c in (1, -1)]
+                        if min(off_run(q, run) for q in ends) < half_lanes - 0.05:
+                            continue
+                        bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
+                d += BAY_LONG
+            gone += long
     circle["bays"] = bays
 
 
@@ -747,6 +764,7 @@ PLAT_SLIP_RADIUS = 100.0    # ...and turns from the edge road onto it on one arc
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
 OWN_JUNCTIONS = {("col_-4_2", "east_west")}   # one more diamond (the way over, the way under): the robot works' own slips (item 320, tools/make_mrmc.py)
 NO_JUNCTIONS = {("col_-5_1", "east_west")}    # a diamond line's crossing left with none: the prison is reached from the robot works' junction instead (item 350, tools/make_prison.py ROAD)
+CIRCLE_WEST = 173.1         # where the west axis meets the circle (degrees from east, against the clock)
 CIRCLE_PARKING = 2.4        # metres of parking bays each side of the circle's two lanes, park side and shop side (item 285; core/ways.gd "parking")
 PLAT_DIAGONAL = 5           # corners an avenue runs through after leaving the circle
 GREENS = {"V": "base:avenue_square", "W": "base:circle_green", "N": "base:circle_monument"}     # block scenes by tools/make_green_blocks.py
@@ -830,6 +848,10 @@ EAST = {                    # the east side, over the east bridge (DEVLOG, Windo
         {"run": [[11, -9], [11, 0]], "speed": 11},                               # a cross road
     ],
 }
+
+# Streets given over to the store beside them (core/city_shape.gd, _take_store_roads): driven in from "from", a stoplight's corner,
+# and shut at "to" but for the store's trucks. Mega Mart's is the street on its south side.
+STORE_ROADS = [{"from": [8, -2], "to": [9, -2], "lot": [8, -3]}]
 SOUTH = {                   # the south side, over the south bridge (DEVLOG, Windows 21)
     # Squares [-6..2, 5..9]. Its north edge (z = 450) is 250 m from the cutting's motorway and 90 m
     # from the half diamond; its east edge (x = 250) 140 m from the north-south motorway; its west
@@ -2017,7 +2039,15 @@ def build():
     circle_mid = (cx, cz)                                         # (cx and cz are used again below, for the towns)
     places = 19
     radius = 62.0
-    round_pts = [(round(cx + radius * math.cos(-2 * math.pi * n / places), 1), round(cz + radius * math.sin(-2 * math.pi * n / places), 1)) for n in range(places)]
+    # Nineteen even places leave none nearer due west than 10.2 m, and the west axis ran to it past the corner of the
+    # Circle's shop front, 2 m from the corner to the road's middle line. So the ninth place stands nearer due west, those
+    # between it and the sixth and the eighteenth spread evenly, and the rest as they were.
+    even = 360.0 / places
+    round_at = [n * even for n in range(places)]
+    for n in range(6, 17):
+        round_at[n] = (5 * even + (n - 5) * (CIRCLE_WEST - 5 * even) / 4 if n <= 9 else
+                       CIRCLE_WEST + (n - 9) * (17 * even - CIRCLE_WEST) / 8)
+    round_pts = [(round(cx + radius * math.cos(math.radians(-a)), 1), round(cz + radius * math.sin(math.radians(-a)), 1)) for a in round_at]
     circle = way("circle", Curve(round_pts, True), {"kind": "avenue", "closed": True, "lanes": 2, "parking": CIRCLE_PARKING, "one_way": True, "speed": 8, "rank": 2}, 9)
     for n in range(places):
         station(circle, circle["curve"].s[n], round_pts[n])
@@ -3560,13 +3590,14 @@ def build():
                                      "leaves": ["#1e3c32", "#294835", "#31563e", "#395d44"]}]}],
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
         "street_mix": {"fill": 0.5},
-        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5, "also": make_oxgate_main.signals() + make_oxgate_east.signals(),
+        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5, "also": make_oxgate_main.signals() + make_oxgate_east.signals() + [r["from"] for r in STORE_ROADS],
                            # item 282: the wide roads and the motorway's feeders wear mast arms over their lanes
                            "masts": [{"kinds": ["avenue"], "min_width": 12, "model": "base:models/traffic_light_mast.glb"},
                                      {"kinds": ["avenue", "ramp"], "model": "base:models/traffic_light_mast_short.glb"}]},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads() + make_oxgate_campus.roads() + make_oxgate_works_west.roads() + make_oxgate_cereal.roads() + make_oxgate_freight_row.roads() + make_oxgate_south.roads() + make_oxgate_quad.roads() + make_oxgate_streets.roads() + make_oxgate_north.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"] + make_sw_site1.main_roads(),
+        "store_roads": STORE_ROADS,
         "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks(river_road["run"], land) if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + (make_oxgate_bigriver.earthworks(H, out_rivers) if bigriver else []) + (make_oxgate_river.north_shore() + make_oxgate_park.earthworks() if river else []) + make_oxgate_college.earthworks() + make_oxgate_highway.earthworks() + make_oxgate_south.earthworks(),
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
@@ -3983,6 +4014,7 @@ def write():
     if RING_1968:
         check_walabys_site(m["cells"])
         make_west_ox.apply(m)       # (last, on the finished map: it takes three of the map's own bridges out of the west)
+    notes["curves"] = country_curves.apply(m)       # (after everything that is laid by a country road's name or its corners)
     one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
     lines = ["{"]
     for key, v in m.items():
@@ -4011,6 +4043,7 @@ def write():
     if notes["lost"]:
         print("left out, nothing leads to them: " + ", ".join(notes["lost"]))
     print("levee corners raised: %d" % notes["levees"])
+    print("the country roads' square corners:\n  " + "\n  ".join(notes["curves"]))
     dl = notes["ditch_line"]
     print("the Ditch Line: %d m, %d places, under from %d to %d m along it, least cover %.2f m, floor at least %.2f m over the water" % (
         dl["length"], dl["places"], dl["under"][0], dl["under"][1], dl["least_cover"], dl["least_over_water"]))

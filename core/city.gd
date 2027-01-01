@@ -33,6 +33,9 @@ extends "res://core/city_shape.gd"
 ## A road that lies anywhere (a ring, a curve, a diagonal, a bridge) is a "way": a run of
 ## places in metres with its lanes, speed and rank. core/ways.gd says how they are written
 ## and what the city makes of them; way_strips() hands their shape to whatever draws them.
+## A street can be given over to the store beside it with "store_roads": [ { "from": [8, -2], "to": [9, -2], "lot": [8, -3] } ]:
+## a narrower road of the store's own, driven in from the junction "from" and shut at "to" (_take_store_roads).
+##
 ## Some roads matter more than others. "main_roads" lists them the same way, each with an
 ## optional "speed" (metres a second, instead of what the blocks beside it say) and "rank"
 ## (1 unless you say; a higher rank beats a lower one):
@@ -837,6 +840,11 @@ func _set_signal_phases() -> void:
 		var directions := {}
 		for n: Vector2i in roads.get(j, []) + ways.into.get(j, []):      # (every road traffic can come in along, a ramp's named join too)
 			directions[n] = (corner_flat(n) - corner_flat(j)).normalized()
+		# A store's exit has a light even though town traffic can't use the road.
+		for sr: Dictionary in store_roads:
+			if sr["from"] == j:
+				var exit: Vector2i = sr["to"]
+				directions[exit] = (corner_flat(exit) - corner_flat(j)).normalized()
 		# Start with the arms nearest the grid lines. An arm can share a
 		# turn only if it lines up with every road already in that turn.
 		var order := directions.keys()
@@ -1334,12 +1342,24 @@ static func _clip_box(a: Vector2, b: Vector2, h: float) -> Vector2:
 
 ## A block's pavement loops, less any that cross a way nobody walks on (no_foot): a loop is
 ## walked round and round, so one that crosses a motorway is not walked at all.
+## The corners a walk round block k's pavement turns at, from its middle. Beside a store's own road its lot has no pavement, so there
+## the walk goes round the other three sides and back the same way.
+func ring_corners(k: Vector2i, r: float) -> Array:
+	var at := [Vector3(-r, 0, -r), Vector3(r, 0, -r), Vector3(r, 0, r), Vector3(-r, 0, r)]
+	var own := store_road_by(k)
+	if own.is_empty() or not own["lot"]:
+		return at
+	var first: int = [0, 2, 1, 3][own["side"]]          # the corner after the bare side, going round
+	var three: Array = range(4).map(func(i): return at[(first + i) % 4])
+	return three + [three[2], three[1]]
+
+
 func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
 	var out: Array = []
 	var o := origin(k)
 	if cell["block"].get("pavement_ring", true):
 		var ring: Array = []
-		for p in [Vector3(-r, 0, -r), Vector3(r, 0, -r), Vector3(r, 0, r), Vector3(-r, 0, r)]:
+		for p: Vector3 in ring_corners(k, r):
 			ring.append(ground(Vector3(o.x + p.x, 0, o.z + p.z)))
 		out.append(ring)
 	var own: Array = cell["block"].get("paths", {}).get("pavement", [])
@@ -1403,6 +1423,24 @@ func bridge_walks() -> Array:
 		var keys: Array = w["keys"]
 		if not names.has(str(w["name"])) or keys.size() < 2:
 			continue
+		# A named continuation can carry the same pavement past the end of the deck's way.
+		# Follow the approach to the first junction with a block's pavement.
+		for approach: Dictionary in ways.list:
+			if approach["continues"] != w["name"]:
+				continue
+			var path: Array = approach["keys"]
+			if path.size() < 2 or path[0] != keys[0]:
+				continue
+			keys = keys.duplicate()
+			for i in range(1, path.size()):
+				keys.push_front(path[i])
+				var corner: Vector2i = path[i]
+				if corner.y == Ways.ROW:
+					continue
+				var around := [corner, corner + Vector2i.LEFT, corner + Vector2i.UP, corner + Vector2i(-1, -1)]
+				if around.any(func(k: Vector2i) -> bool: return cells.has(k) and cells[k]["block"].get("pavement_ring", true)):
+					break
+			break
 		var decked := false
 		for n in keys.size() - 1:
 			decked = decked or ways.is_deck(keys[n], keys[n + 1])

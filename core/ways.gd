@@ -791,13 +791,23 @@ func flat(key: Vector2i) -> Vector2:
 	return Vector2((key.x - 0.5) * city.cell_size, (key.y - 0.5) * city.cell_size)
 
 
-## Where a made junction is, with its height: what the map gives, or the land's own there.
+## Where a made junction is, with its height: what the map gives, or the land's own there, without the country's roll.
 func pos(key: Vector2i) -> Vector3:
 	var p: Vector3 = place[key]
 	if is_nan(p.y):
-		p.y = float(given[key]) if given.has(key) else city.base_height(p.x, p.z)
+		p.y = float(given[key]) if given.has(key) else (city.base_height(p.x, p.z) if _on_tracks(key) else city.graded_height(p.x, p.z))
 		place[key] = p
 	return p
+
+
+# Do only dirt tracks and trails meet here? They go up and down with the ground they were worn into; a built road is graded.
+func _on_tracks(key: Vector2i) -> bool:
+	var arms: Array = city.arms(key)
+	for n: Vector2i in arms:
+		var w = way_of(key, n)
+		if w == null or not w["kind"] in ["dirt_track", "levee_trail"]:
+			return false
+	return not arms.is_empty()
 
 
 ## Is the road between two junctions a stretch of a way?
@@ -1806,9 +1816,10 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			# The bridge rule, B6 and B7: a deck's rails fitted end to end over the whole
 			# stretch, and carried on along an approach off the deck.
 			var rail_span := Vector2(0.0, stretch_len) if deck else Vector2.ZERO if not carry_rails else approach(edges.get(city._road_key(p["ends"][0], p["ends"][1]), -1))
+			var lapped: bool = not rail_seams and is_zero_approx(float(spec.get("turn", 0.0))) and not Mods.data("street")[str(spec["id"])].has("breaks")      # (one that stands turned, or that breaks away piece by piece, keeps its own solids)
 			for xf in _fitted(p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span):
-				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0, "bare": not rail_seams})
-			if not rail_seams:
+				things.append({"id": str(spec["id"]), "xform": xf, "tint": 0, "bare": lapped})
+			if lapped:
 				_fitted_solids(job, p, spec, st, paved, kerb_w, kerb_h, outer, off, rail_span, stretch_len)
 			continue
 		var sweep = Mods.data("street")[str(spec["id"])].get("sweep")

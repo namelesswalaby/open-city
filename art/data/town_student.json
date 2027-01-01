@@ -18,13 +18,13 @@
     "corners": 4456
   },
   "far": {
-    "triangles": 1299,
+    "triangles": 1297,
     "corners": 931
   },
   "parts": {
     "triangles": 4187,
-    "bytes": 900488
+    "bytes": 900612
   },
-  "skin_bytes": 654678,
+  "skin_bytes": 654721,
   "notes": "One student, modelled and painted by art/town_student.py: a smooth skin on the game's nineteen bones, one image."
 }

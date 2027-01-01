@@ -1,0 +1,30 @@
+{
+  "model": "town_grocery",
+  "file": "mods/base/models/town_grocery.glb",
+  "skin": "mods/base/models/people_painted/town_grocery.json",
+  "reads": "woman",
+  "head": [
+    0.1501,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7540,
+    "corners": 4399
+  },
+  "far": {
+    "triangles": 1300,
+    "corners": 944
+  },
+  "parts": {
+    "triangles": 4209,
+    "bytes": 811604
+  },
+  "skin_bytes": 648446,
+  "notes": "One grocery worker, modelled and painted by art/town_grocery.py: a smooth skin on the game's nineteen bones, one image."
+}

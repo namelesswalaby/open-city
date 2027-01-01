@@ -1,9 +1,9 @@
 {
-  "bytes": 342868,
-  "triangles_drawn": 452,
+  "bytes": 356344,
+  "triangles_drawn": 458,
   "surfaces_drawn": 2,
-  "triangles_solid": 456,
-  "vertices_drawn": 904,
+  "triangles_solid": 696,
+  "vertices_drawn": 916,
   "images": [
     {
       "size": [
@@ -31,5 +31,5 @@
   "model": "oxgate_implement_dealer_painted",
   "file": "mods/base/models/oxgate_implement_dealer_painted.glb",
   "blender": "5.3.1",
-  "notes": "Oxgate's farm machinery dealer, painted: a 30 x 20 m ribbed steel shed with two tall service doors open on the workshop, its tool boards, parts racks and bench, the glazed showroom with its parts counter, and a blank roof sign on struts. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_implement_dealer."
+  "notes": "Oxgate's farm machinery dealer, painted: a 30 x 20 m ribbed steel shed with two tall service doors open on the workshop, its tool boards, parts racks and bench, the glazed showroom with its parts counter, and a blank roof sign on struts. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_implement_dealer, and 20 boxes for what is added."
 }

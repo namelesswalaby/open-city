@@ -27,6 +27,9 @@ func run(main: Node) -> void:
 		for loop: Array in city._foot_loops(k, cell, r):
 			if loop.size() >= 2:
 				loops.append(loop)
+	# Include the same bridge pavements as the live network, with both ends in reach.
+	for bridge: Array in city.bridge_walks():
+		loops.append(bridge[1])
 	var net := WalkNet.new()
 	net.build(city, loops)
 	var first_ms := Time.get_ticks_msec() - began
