@@ -266,7 +266,7 @@ func _report() -> void:
 	for l: Array in long_ones:
 		var at: Vector3 = l[2]
 		var named: String = main.lag_recorder.district_at(city, at)
-		print("LONGDRIVE where: %.1f ms at %.0f s, x %.0f z %.0f, %s" % [l[0], l[1], at.x, at.z, named if named != "" else "open country"])
+		print("LONGDRIVE where: %.1f ms at %.2f s, x %.0f z %.0f, %s" % [l[0], l[1], at.x, at.z, named if named != "" else "open country"])
 	print("LONGDRIVE parts (worst frame ms at s, frames over %.0f ms of %d):" % [CEILING, frames_seen])
 	for p in parts:
 		var w: Array = parts[p]

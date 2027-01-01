@@ -234,7 +234,8 @@ func _run(name: String, up: float, speed: float, secs: float) -> String:
 		if not _judging and _clock >= SETTLE:
 			_judging = true
 			city.appear_log.clear()
-			_look(true)          # (every piece's state as judging begins, noting nothing: those made while settling are not pops)
+			if not watch:
+				_look(true)      # (every piece's state as judging begins, noting nothing: those made while settling are not pops)
 			_next_look = _clock + LOOK
 	_moving = false
 	_judging = false
