@@ -391,6 +391,9 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/train_roar.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/train_squeal.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/truck_diesel.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
+- `mods/base/sounds/trees/pine_snap_1.wav`: `tools/make_tree_snap_sounds.py`; synthesised
+- `mods/base/sounds/trees/pine_snap_2.wav`: `tools/make_tree_snap_sounds.py`; synthesised
+- `mods/base/sounds/trees/pine_snap_3.wav`: `tools/make_tree_snap_sounds.py`; synthesised
 - `mods/base/sounds/tyres_wet.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/vtol_ducted.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own
 - `mods/base/sounds/weapons/casing_1.wav`: a recording, not made by a script: cut from "Open City foley set of 2026-12-26" by Astra (OpenAI Sound), at walaby's request, the project's own

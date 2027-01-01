@@ -235,6 +235,10 @@ var fault_keptback := OS.get_cmdline_user_args().has("--keptback-break")   # mad
 var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle")   # made fault (item 420): the idle bake's squares tallied with the loader's, as before (tools/kept_back.gd --keptback-stale must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var broken_kinds: Dictionary = {}   # host: what each thing in broken_things was and the day it broke, {"cx,cz,n": {"id", "day"}} (kept in the world file, core/main.gd _keep_world; what machines share stays key to true)
+var broken_trees: Dictionary = {}
+var _tree_falls: Dictionary = {}
+var _trees_synced := false
+var fault_tree_return := "--knock-break=tree-return" in OS.get_cmdline_user_args()
 var knock: Node = null           # a car knocks a street thing loose (core/knock.gd)
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var square_file_log = null       # an Array while a tool measures (tools/ahead.gd --ahead-file): each square's file, [square, reading ms, stamp ms] (item 537)
@@ -362,6 +366,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	if not Net.shared_changed.is_connected(_on_shared):
 		Net.shared_changed.connect(_on_shared)
 	_on_shared("signals", Net.shared.get("signals", 0))
+	_on_shared("broken_trees", Net.shared.get("broken_trees", {}))
 	refresh(true)
 	if bake:                               # the kept city baked on the title screen and when idle (core/bake_ahead.gd)
 		bake_ahead = BakeAhead.new()
@@ -379,6 +384,65 @@ func _on_shared(key: String, value) -> void:
 			if not broken_things.has(k):
 				broken_things[k] = true
 				_take_out(k)
+	elif key == "broken_trees" and value is Dictionary:
+		var live := multiplayer.is_server() or _trees_synced
+		if not multiplayer.is_server():
+			_trees_synced = true
+		live = live and main != null and main.get("in_game") and main.local_player() != null
+		for id: String in value:
+			if broken_trees.has(id):
+				continue
+			var fall: Dictionary = value[id]
+			broken_trees[id] = fall
+			var k: Vector2i = fall["square"]
+			if not _tree_falls.has(k):
+				_tree_falls[k] = {}
+			_tree_falls[k][id] = fall
+			var cell = cell_at(k)
+			if cell != null and knock != null:
+				var root: Node3D = cell["root"]
+				if root == null:
+					root = cell.get("building", {}).get("root")
+				if root != null:
+					knock.fell(root, id, fall, live and root == cell["root"] and root.is_visible_in_tree())
+			if far.has(k):
+				_tree_box(far[k], fall)
+				var group: Array = far_groups.get(FarView.group_of(k), [])
+				if not group.is_empty():
+					_tree_box(group[1], fall)
+			_middle_tree(k, fall)
+
+
+func restore_trees(k: Vector2i, root: Node3D) -> void:
+	if knock != null and _tree_falls.has(k):
+		for id: String in _tree_falls[k]:
+			knock.fell(root, id, broken_trees[id], false)
+
+
+func _middle_tree(k: Vector2i, fall: Dictionary) -> void:
+	var tile: Array = middle.get("tiles", {}).get(Middle.tile_of(k), [])
+	if not tile.is_empty():
+		_tree_box(tile[0], fall)
+
+
+# The same leaf box occurs in the cell, its whole group and a newly read middle tile.
+func _tree_box(node: Node3D, fall: Dictionary) -> void:
+	var batch := node.get_node_or_null("Boxes") as MultiMeshInstance3D
+	if batch == null:
+		return
+	var mm := batch.multimesh
+	var at: Vector3 = fall["at"]
+	var h: float = fall["height"]
+	var crown := at + Vector3.UP * (h * 0.66)
+	for i in mm.instance_count:
+		var xf := mm.get_instance_transform(i)
+		if xf.origin.distance_to(crown) > 0.01 or not is_equal_approx(xf.basis.y.length(), h * 0.64):
+			continue
+		var w: float = fall["width"]
+		var cut: float = fall["cut"]
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(w, cut, w)), at + Vector3.UP * (cut * 0.5)))
+		mm.set_instance_color(i, fall["bark"])
+		return
 
 
 func _physics_process(delta: float) -> void:
@@ -2006,6 +2070,8 @@ func _take_kept(k: Vector2i) -> bool:
 	for key: String in broken_things:         # (broken by somebody else while this machine kept the square in memory)
 		if key.begins_with(mine):
 			_take_out(key, true)
+	if not fault_tree_return:
+		restore_trees(k, root)
 	_piece_took("putting back", k, began)
 	stats["from_memory"] = int(stats.get("from_memory", 0)) + 1
 	_note_job("put back %s from memory" % k)
@@ -2373,6 +2439,7 @@ func _build_step(k: Vector2i, at_once: bool = false) -> bool:
 					else:
 						b["trees_keep"] = true
 						more = true
+				restore_trees(k, root)
 		"lines":                     # the metro's box (M6): never read into the kept file, built after it either way
 			if ways != null and ways.lines != null and not lines_box_off:
 				var made: Dictionary = ways.lines.build_box(k, root, root.position, cell_size)
@@ -2470,6 +2537,8 @@ func middle_cover(k: Vector2i, on: bool) -> void:
 		if log_appear and not mid_on.has(k) and not _near_in.has(k):
 			appear_log.append(["middle", k, false, far.has(k) and far[k].visible])
 		mid_on[k] = true
+		for fall: Dictionary in _tree_falls.get(k, {}).values():
+			_middle_tree(k, fall)
 	else:
 		mid_on.erase(k)
 	_far_apply(k)
@@ -2785,7 +2854,10 @@ func _buildings_from_file(k: Vector2i, root: Node3D, data, b: Dictionary, began:
 ## The trees' piece put back from the square's file (the kept city, step 4, Iteration 201).
 func _trees_from_file(k: Vector2i, root: Node3D, data) -> void:
 	var a := Time.get_ticks_usec()
-	Baked.put_trees(self, k, data, root)
+	var bodies := Baked.put_trees(self, k, data, root)
+	if not bodies.is_empty():
+		link_kept_trees(k, root, bodies, data.trees, cell_at(k)["block"].get("scatter", []))
+		restore_trees(k, root)
 	bake_stats["trees_read"] = int(bake_stats.get("trees_read", 0)) + 1
 	bake_stats["trees_ms"] = float(bake_stats.get("trees_ms", 0.0)) + (Time.get_ticks_usec() - a) / 1000.0
 

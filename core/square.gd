@@ -1057,7 +1057,9 @@ func _square_has_hole(k: Vector2i) -> bool:
 ##                  "anywhere": true,                                      (see below; leave it out)
 ##                  "models": ["models/tree_oak.glb", ...] } ]              (see _plant_trees)
 func _scatter(k: Vector2i, root: Node3D) -> void:
-	for s in cell_at(k)["block"].get("scatter", []):
+	var entries: Array = cell_at(k)["block"].get("scatter", [])
+	for entry in entries.size():
+		var s: Dictionary = entries[entry]
 		var kind := str(s.get("kind", "tree"))
 		if kind == "thing" or kind == "hedge":
 			continue                             # street things: stood with the rest of them (see _scattered_things)
@@ -1066,7 +1068,7 @@ func _scatter(k: Vector2i, root: Node3D) -> void:
 		if kind != "tree":
 			push_warning("City: scatter kind '%s' is not known." % s.get("kind"))
 			continue
-		_plant_trees(k, root, scatter_spots(k, s), s)
+		_plant_trees(k, root, scatter_spots(k, s), s, entry)
 
 
 ## Where one "scatter" entry puts its things in one cell: [[foot, height, turn], ...], with
@@ -1306,7 +1308,7 @@ func tree_tint(kinds: Array, n: int) -> Color:
 var plant_old_order := false
 
 
-func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> void:
+func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary, entry := 0) -> void:
 	if spots.is_empty():
 		return
 	var body := StaticBody3D.new()
@@ -1314,6 +1316,8 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 	while root.has_node("Trees" if group_no == 1 else "Trees%d" % group_no):
 		group_no += 1
 	body.name = "Trees" if group_no == 1 else "Trees%d" % group_no
+	if entry != 0:
+		body.set_meta("tree_entry", entry)
 	if plant_old_order:
 		root.add_child(body)             # only tools/forest_plant.gd --plant-break: the old order, which must fail
 	var kinds := tree_kinds(k, s)
@@ -1321,6 +1325,8 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 	for kind in kinds:
 		batches.append([[], []])
 	var plain: Array = []                # trees whose model is missing
+	var candidates: Array = []
+	var rules := tree_rules()
 	for n in spots.size():
 		var foot: Vector3 = spots[n][0]
 		var h: float = spots[n][1]
@@ -1332,7 +1338,13 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 			continue
 		var grow: float = h / mesh.get_aabb().end.y
 		var wide: float = grow * kind["width"] * (0.86 + 0.28 * fposmod(sin(n * 12.9898 + h) * 43758.5453, 1.0))
-		batches[n % kinds.size()][0].append(Transform3D(Basis(Vector3.UP, spots[n][2]).scaled(Vector3(wide, grow, wide)), foot))
+		var group := n % kinds.size()
+		var xf := Transform3D(Basis(Vector3.UP, spots[n][2]).scaled(Vector3(wide, grow, wide)), foot)
+		if rules.has(kind["path"]):
+			var rule: Dictionary = rules[kind["path"]]
+			if _small_tree(rule, h, wide):
+				candidates.append([n, group, batches[group][0].size(), xf, rule])
+		batches[group][0].append(xf)
 		batches[n % kinds.size()][1].append(tree_tint(kinds, n))
 	for i in kinds.size():
 		if batches[i][0].is_empty():
@@ -1340,10 +1352,111 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 		var mmi := Batch.many(flat_model(kinds[i]["path"], TREE_FLAT), batches[i][0], batches[i][1])
 		mmi.name = "Kind%d" % i
 		body.add_child(mmi)
+	for item: Array in candidates:
+		var n: int = item[0]
+		var group: int = item[1]
+		var slot: int = item[2]
+		var batch: MultiMeshInstance3D = body.get_node("Kind%d" % group)
+		_link_tree(k, root, body.get_child(n), batch, slot, item[3], batches[group][1][slot], item[4], entry, n)
 	if not plain.is_empty():
 		_plain_trees(body, plain, s)
 	if not plant_old_order:
 		root.add_child(body)             # last: a body that goes in whole costs 10 ms a tile, trunk by trunk in the world 60 (item 840)
+
+
+var _tree_rules: Dictionary = {}
+var _tree_rules_loaded := false
+
+
+func tree_rules() -> Dictionary:
+	if not _tree_rules_loaded:
+		_tree_rules_loaded = true
+		var files: Dictionary = Mods.data("knocked")
+		for id: String in files:
+			var dir: String = Mods.dir_of(id.get_slice(":", 0))
+			for rule: Dictionary in files[id].get("trees", []):
+				var path := model_path(rule["model"], dir)
+				_tree_rules[path] = rule.merged({"dir": dir})
+	return _tree_rules
+
+
+func _small_tree(rule: Dictionary, height_m: float, wide: float) -> bool:
+	var limit := float(rule["max_height_m"])
+	return (height_m <= limit or is_equal_approx(height_m, limit)) and wide * float(rule["ring_width_m"]) <= float(rule["max_width_m"])
+
+
+func _link_tree(k: Vector2i, root: Node3D, box: CollisionShape3D, batch: MultiMeshInstance3D,
+		slot: int, xf: Transform3D, tint: Color, rule: Dictionary, entry: int, n: int) -> void:
+	var key := "%d,%d,%d,%d" % [k.x, k.y, entry, n]
+	var links: Dictionary = root.get_meta("tree_links", {})
+	links[key] = {"box": box, "batch": batch, "slot": slot, "xf": xf, "tint": tint, "rule": rule}
+	root.set_meta("tree_links", links)
+	var keys: Dictionary = root.get_meta("tree_keys", {})
+	keys[box.get_instance_id()] = key
+	root.set_meta("tree_keys", keys)
+
+
+## A kept body has its original boxes and Kind batches. Only the file's buffer
+## gives the places reliably in a headless run.
+func link_kept_trees(k: Vector2i, root: Node3D, bodies: Array, records: Array, entries: Array) -> void:
+	var rules := tree_rules()
+	for body: StaticBody3D in bodies:
+		var entry: int = body.get_meta("tree_entry", 0)
+		if entry >= entries.size():
+			continue
+		var kinds := tree_kinds(k, entries[entry])
+		if not kinds.any(func(kind: Dictionary): return rules.has(kind["path"])):
+			continue
+		var boxes := {}
+		var copies := {}
+		for child in body.get_children():
+			if child is CollisionShape3D:
+				var foot := Vector2(child.position.x, child.position.z)
+				boxes[foot] = null if boxes.has(foot) else child
+		for rec: Dictionary in records:
+			if rec["kind"] != "MultiMeshInstance3D" or records[int(rec["parent"])]["name"] != body.name:
+				continue
+			if not str(rec["name"]).begins_with("Kind"):
+				continue
+			var group := int(str(rec["name"]).substr(4))
+			if group >= kinds.size():
+				continue
+			var batch := body.get_node_or_null(rec["name"]) as MultiMeshInstance3D
+			var buf: PackedFloat32Array = rec["buffer"]
+			if batch == null or buf.size() != batch.multimesh.instance_count * 16:
+				continue
+			for slot in batch.multimesh.instance_count:
+				var i := slot * 16
+				var foot := Vector2(buf[i + 3], buf[i + 11])
+				copies[foot] = null if copies.has(foot) else [batch, slot, group, buf]
+		for foot: Vector2 in copies:
+			var copy = copies[foot]
+			var box: CollisionShape3D = boxes.get(foot)
+			if copy == null or box == null or not box.shape is BoxShape3D:
+				continue
+			var group: int = copy[2]
+			var path: String = kinds[group]["path"]
+			if not rules.has(path):
+				continue
+			var batch: MultiMeshInstance3D = copy[0]
+			var mesh := flat_model(path, TREE_FLAT)
+			if mesh == null or batch.multimesh.mesh != mesh:
+				continue
+			var slot: int = copy[1]
+			var buf: PackedFloat32Array = copy[3]
+			var i := slot * 16
+			var at := Vector3(foot.x, buf[i + 7], foot.y)
+			var size: Vector3 = (box.shape as BoxShape3D).size
+			if not (box.position - Vector3.UP * (size.y * 0.5 - 0.6)).is_equal_approx(at):
+				continue
+			var basis := Basis(Vector3(buf[i], buf[i + 4], buf[i + 8]), Vector3(buf[i + 1], buf[i + 5], buf[i + 9]),
+				Vector3(buf[i + 2], buf[i + 6], buf[i + 10]))
+			var h := basis.y.length() * mesh.get_aabb().end.y
+			var rule: Dictionary = rules[path]
+			if not is_equal_approx(size.y, h * 0.42 + 0.6) or not _small_tree(rule, h, basis.x.length()):
+				continue
+			var tint := Color(buf[i + 12], buf[i + 13], buf[i + 14], buf[i + 15]).linear_to_srgb()
+			_link_tree(k, root, box, batch, slot, Transform3D(basis, at), tint, rule, entry, slot * kinds.size() + group)
 
 
 ## The part of a tree you can walk into.

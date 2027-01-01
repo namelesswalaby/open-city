@@ -23,6 +23,8 @@ extends Node
 ## on the guest --knock-break=guest (its own car waits for the host's word against the post: K9).
 ## Ends with KNOCK: PASS or FAIL (the guest: KNOCK guest: PASS or FAIL).
 
+const Baked := preload("res://core/baked.gd")
+const Batch := preload("res://core/batch.gd")
 const Knock := preload("res://core/knock.gd")
 const Kinds := preload("res://core/kinds.gd")
 
@@ -67,6 +69,11 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	await _wait(1.0)
+	if "--knock-trees" in OS.get_cmdline_user_args():
+		who = "KNOCK TREES"
+		await _trees()
+		_end()
+		return
 	var rec: Dictionary = Kinds.of("street/" + kind)
 	var twin_def: Dictionary = Mods.defs.get(kind + Knock.LOOSE, {})
 	_say(Knock.kinds().has(kind) and float(rec.get("loose_at", 0.0)) > 0.5 and is_equal_approx(float(twin_def.get("mass", -1.0)), float(rec["mass"])),
@@ -769,3 +776,280 @@ func _end() -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+
+# A flat strip high above the map, with its own square number and no traffic.
+const STRIP := Vector2i(201, 0)
+const PINE := "base:models/tree_pine.glb"
+var strip_at: Vector3
+var strip: Node3D
+var scatter := {"models": [PINE], "leaves": ["#3a5238", "#44583a"]}
+
+
+func _trees() -> void:
+	Batch.keep_places = true
+	strip_at = me.global_position + Vector3.UP * 200.0
+	var floor_body := StaticBody3D.new()
+	var floor_box := CollisionShape3D.new()
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = Vector3(60, 1, 240)
+	floor_box.shape = floor_shape
+	floor_body.add_child(floor_box)
+	floor_body.position = strip_at - Vector3.UP * 0.5
+	main.world.add_child(floor_body)
+	city.cells[STRIP] = {"block_id": "strip", "block": {"scatter": [scatter]}, "pad": strip_at.y,
+		"root": null, "live": false, "stash": [], "visited": false}
+	if "--knock-tree-cost" in OS.get_cmdline_user_args():
+		await _pine_line()
+	else:
+		await _pine_pair()
+	city.cells.erase(STRIP)
+	if is_instance_valid(strip):
+		strip.queue_free()
+	floor_body.queue_free()
+
+
+func _new_strip() -> void:
+	strip = Node3D.new()
+	strip.position = strip_at
+	main.world.add_child(strip)
+	city.cells[STRIP]["root"] = strip
+
+
+func _pine_pair() -> void:
+	_new_strip()
+	var spots := [[Vector3.ZERO, 4.0, 0.4], [Vector3(3, 0, 0), 4.0, 0.9],
+		[Vector3(-8, 0, 0), 4.0, 0.0], [Vector3(8, 0, 0), 10.0, 0.0]]
+	city._plant_trees(STRIP, strip, spots, scatter)
+	var body := strip.get_node("Trees") as StaticBody3D
+	var batch := body.get_node_or_null("Kind0") as MultiMeshInstance3D
+	if not _say(batch != null and batch.multimesh.instance_count == 4, "four pines in one batch"):
+		return
+	var original: PackedFloat32Array = batch.get_meta("places")
+	var data = Baked.read_street(city, STRIP, strip, [])
+	if not _say(not data is String and Baked.read_trees(city, STRIP, strip, [body], data) == "", "original trees ready to keep"):
+		return
+	var result := await _pine_drive(0, 10.0)
+	var key := "%d,%d,0,0" % [STRIP.x, STRIP.y]
+	var falls: Dictionary = Net.shared.get("broken_trees", {})
+	if not _say(falls.size() == 1 and falls.has(key), "4 m at 10 m/s leaves one shared break, got %d" % falls.size()):
+		return
+	if not _say((body.get_child(0) as CollisionShape3D).disabled, "hit box disabled"):
+		return
+	_say(result["cross"] > 9.0 and result["hurt"] == 0.0, "crossed at %.2f m/s, harm %.1f" % [result["cross"], result["hurt"]])
+	if not _say(_down(key, original, 0, 1), "one hidden slot and one stump, neighbor intact"):
+		return
+	var tops: Array = city.knock.tops
+	var forward := false
+	if tops.size() == 1:
+		var top: MultiMeshInstance3D = tops[0]
+		var pose := _tree_pose(top, 0)
+		forward = pose.basis.y.z > 0.0 and falls[key]["way"].dot(Vector3.BACK) > 0.99
+	_say(forward, "top tips forward")
+	await _wait(3.0)
+	_say(tops.is_empty(), "no falling tops after three seconds")
+	city._keep(strip, STRIP)
+	city.cells[STRIP]["root"] = null
+	var kept_key := "%d,%d,0,1" % [STRIP.x, STRIP.y]
+	var fall: Dictionary = falls[key].duplicate()
+	fall["at"] = strip_at + Vector3(3, 0, 0)
+	var heard: int = city.knock.told.get("heard", 0)
+	Net.share_add("broken_trees", kept_key, fall)
+	var returned: bool = city._take_kept(STRIP)
+	city._up.erase(STRIP)
+	city._near_in.erase(STRIP)
+	await get_tree().physics_frame
+	_say(returned and _down(key, original, 0, 2) and _down(kept_key, original, 1, 2)
+		and tops.is_empty() and city.knock.told.get("heard", 0) == heard, "both stumps back from memory, no replay")
+	var path := "user://knock_trees_%d.res" % OS.get_process_id()
+	if not _say(Baked.save(data, path) == OK, "wrote the original trees"):
+		return
+	var kept = Baked.load_file(path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if not _say(kept != null, "read the kept file"):
+		return
+	strip.queue_free()
+	await get_tree().physics_frame
+	_new_strip()
+	city._trees_from_file(STRIP, strip, kept)
+	await get_tree().physics_frame
+	if not _say(_down(key, original, 0, 2) and _down(kept_key, original, 1, 2)
+		and tops.is_empty() and city.knock.told.get("heard", 0) == heard, "both stumps back from the kept file, no replay"):
+		return
+	result = await _pine_drive(0, 10.0)
+	_say(result["cross"] > 9.0 and falls.size() == 2, "drove through again")
+	for lane in [-8, 8]:
+		var slow: bool = lane < 0
+		result = await _pine_drive(lane, 2.0 if slow else 10.0)
+		var index := 2 if slow else 3
+		var box: CollisionShape3D = strip.get_node("Trees").get_child(index)
+		_say(result["nose"] > -0.6 and result["nose"] < 0.0 and result["speed"] < 0.6 and not box.disabled
+			and _standing_slot(index, original) and falls.size() == 2,
+			"%s stops the sedan, nose %.2f m from the foot, speed %.2f m/s" % ["4 m at 2 m/s" if slow else "10 m at 10 m/s", -result["nose"], result["speed"]])
+
+
+func _tree_pose(batch: MultiMeshInstance3D, slot: int) -> Transform3D:
+	var mm := batch.multimesh
+	if DisplayServer.get_name() == "headless" and mm.buffer.is_empty():
+		return batch.get_meta("tree_poses", {}).get(slot, Transform3D.IDENTITY)
+	return mm.get_instance_transform(slot)
+
+
+func _standing_slot(slot: int, original: PackedFloat32Array) -> bool:
+	var batch: MultiMeshInstance3D = strip.get_node("Trees/Kind0")
+	var places: PackedFloat32Array = batch.get_meta("places", PackedFloat32Array())
+	var i := slot * 16
+	if places.slice(i, i + 16) != original.slice(i, i + 16):
+		return false
+	var mm := batch.multimesh
+	if DisplayServer.get_name() == "headless" and mm.buffer.is_empty():
+		return not batch.get_meta("tree_poses", {}).has(slot)
+	var xf := mm.get_instance_transform(slot)
+	var tint := Color(original[i + 12], original[i + 13], original[i + 14], original[i + 15])
+	var basis := Basis(Vector3(original[i], original[i + 4], original[i + 8]),
+		Vector3(original[i + 1], original[i + 5], original[i + 9]), Vector3(original[i + 2], original[i + 6], original[i + 10]))
+	var at := Vector3(original[i + 3], original[i + 7], original[i + 11])
+	return xf.is_equal_approx(Transform3D(basis, at)) and mm.get_instance_custom_data(slot).is_equal_approx(tint)
+
+
+func _down(key: String, original: PackedFloat32Array, slot: int, count: int) -> bool:
+	var links: Dictionary = strip.get_meta("tree_links", {})
+	if not links.has(key) or not links[key]["box"].disabled or links[key]["slot"] != slot:
+		return false
+	var batch: MultiMeshInstance3D = links[key]["batch"]
+	var xf := _tree_pose(batch, slot)
+	var stump := strip.get_node_or_null("Stumps") as MultiMeshInstance3D
+	if stump == null or stump.multimesh.instance_count != count or xf.basis != Basis().scaled(Vector3.ZERO):
+		return false
+	var height_m: float = stump.multimesh.mesh.get_aabb().end.y * links[key]["xf"].basis.y.length()
+	if count == 1 and (strip.get_node("Trees").get_child(1).disabled or not _standing_slot(1, original)):
+		return false
+	return is_equal_approx(height_m, 0.24)
+
+
+func _pine_drive(lane: int, speed: float) -> Dictionary:
+	var at := strip_at + Vector3(lane, 0.6, -2.8)
+	var car: RigidBody3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), at), "transient": true})
+	await _wait(1.0)
+	var health: float = car.health
+	var asked: int = city.knock.told["asked"]
+	car.sleeping = false
+	car.linear_velocity = Vector3.BACK * speed
+	car.set("_last_vel", car.linear_velocity)
+	var nose := -INF
+	var cross := 0.0
+	for i in 90:
+		if speed == 2.0 and city.knock.told["asked"] == asked and nose < -0.2:
+			car.linear_velocity = Vector3(0, car.linear_velocity.y, speed)
+		await get_tree().physics_frame
+		var past := car.global_position.z - strip_at.z
+		nose = maxf(nose, past + car.body_size.z * 0.5)
+		if past > 0.0:
+			cross = car.linear_velocity.z
+			break
+	var result := {"nose": nose, "cross": cross, "speed": car.linear_velocity.length(), "hurt": health - float(car.health)}
+	car.queue_free()
+	await _wait(0.2)
+	return result
+
+
+func _pine_line() -> void:
+	_new_strip()
+	var spots := []
+	for i in 50:
+		spots.append([Vector3(0, 0, (i - 25) * 3.048), 4.0, 0.0])
+	city._plant_trees(STRIP, strip, spots, scatter)
+	if not _say(strip.has_node("Trees/Kind0") and city.has_method("tree_rules")
+		and city.tree_rules().has(city.model_path(PINE, Mods.dir_of("base"))), "pine model and break rule"):
+		return
+	var clear_off := await _line_drive(spots, 4.0, true)
+	var clear_on := await _line_drive(spots, 4.0, false)
+	var hit := await _line_drive(spots, 0.0, false)
+	var bodies := strip.find_children("*", "PhysicsBody3D", true, false).size()
+	var limit: int = city.tree_rules()[city.model_path(PINE, Mods.dir_of("base"))]["max_falling"]
+	await _wait(3.0)
+	var left: int = city.knock.tops.size()
+	var stump := strip.get_node_or_null("Stumps") as MultiMeshInstance3D
+	var stumps := stump.multimesh.instance_count if stump != null else 0
+	var back := await _line_drive(spots, 0.0, false, true)
+	strip.queue_free()
+	await get_tree().physics_frame
+	var unloaded := not is_instance_valid(strip)
+	city.cells[STRIP]["root"] = null
+	var bytes := 0
+	var falls: Dictionary = Net.shared.get("broken_trees", {})
+	for key: String in falls:
+		bytes += var_to_bytes([key, falls[key]]).size()
+	print(("KNOCK TREES line hits=%d entry=%.2f exit=%.2f stops=%d tops=%d limit=%d bodies=%d draws=%d " +
+		"physics_ms=%.3f frame_gap_ms=%.3f clear_off_ms=%.3f clear_on_ms=%.3f swap_ms=%.3f " +
+		"stumps=%d tops_left=%d return_ms=%.3f unloaded=%s payload_bytes=%d hit_speeds=%s") %
+		[hit.hits, hit.entry, hit.exit, hit.stops, hit.peak, limit, bodies, hit.draws, hit.worst, hit.gap,
+		clear_off.worst, clear_on.worst, city.knock.told["swap_ms_most"], stumps, left, back.worst, unloaded, bytes, hit.speeds])
+	_say(clear_off.exit > 0.0 and clear_on.exit > 0.0 and clear_off.hits == 0 and clear_on.hits == 0,
+		"both clear runs finished with no hits")
+	_say(hit.hits == 50 and hit.exit > 0.0 and hit.peak > 0 and hit.peak <= limit and bodies == 1
+		and hit.draws <= limit + 2 and stumps == 50 and left == 0 and back.exit > 0.0 and back.hits == 0
+		and unloaded, "50 pines at full throttle, clear return and unload")
+
+
+func _line_drive(spots: Array, lane: float, off: bool, reverse := false) -> Dictionary:
+	var flag := Knock.broke
+	if off:
+		Knock.broke = "rule"
+	var way := Vector3.FORWARD if reverse else Vector3.BACK
+	var first: Vector3 = spots.back()[0] if reverse else spots[0][0]
+	var last: Vector3 = spots[0][0] if reverse else spots.back()[0]
+	var start := strip_at + first + Vector3(lane, 0.6, 0) - way * 12.0
+	var turn := Basis(Vector3.UP, PI if reverse else 0.0)
+	var car: RigidBody3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(turn, start), "transient": true})
+	await _wait(1.0)
+	car.set("autopilot", true)
+	car.set("in_throttle", 1.0)
+	car.sleeping = false
+	car.linear_velocity = way * 25.0
+	var peak := 0
+	var draws := 0
+	var standing: int = strip.get_node("Trees").find_children("*", "MultiMeshInstance3D", false, false).size()
+	var worst := 0.0
+	var entry := 0.0
+	var exit := 0.0
+	var hits := 0
+	var stops := 0
+	var speeds := []
+	var before: int = Net.shared.get("broken_trees", {}).size()
+	var frame := Engine.get_process_frames()
+	var stamp := Time.get_ticks_usec()
+	var gap := 0.0
+	for i in 900:
+		await get_tree().physics_frame
+		if Engine.get_process_frames() != frame:
+			var now := Time.get_ticks_usec()
+			gap = maxf(gap, (now - stamp) / 1000.0)
+			stamp = now
+			frame = Engine.get_process_frames()
+		var live: int = city.knock.tops.size()
+		peak = maxi(peak, live)
+		var drawn := 0
+		for child in strip.get_children():
+			if child is MultiMeshInstance3D and child.visible:
+				drawn += 1
+		draws = maxi(draws, drawn + standing)
+		worst = maxf(worst, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
+		var count: int = Net.shared.get("broken_trees", {}).size() - before
+		var speed := car.linear_velocity.dot(way)
+		if count > hits:
+			if hits == 0:
+				entry = speed
+			speeds.append(snappedf(speed, 0.01))
+			hits = count
+		if (car.global_position - strip_at - last).dot(way) > 0.0:
+			exit = speed
+			break
+		if speed < 0.6:
+			stops += 1
+			break
+	car.queue_free()
+	Knock.broke = flag
+	await _wait(0.2)
+	return {"hits": hits, "entry": entry, "exit": exit, "stops": stops, "peak": peak, "draws": draws,
+		"worst": worst, "gap": gap, "speeds": speeds}

@@ -9,6 +9,7 @@ extends Node
 ## car touched is read from where the box stands, against the square's own list (city.street_things),
 ## so nothing new is kept in a square's file and no kept square goes stale.
 
+const Batch := preload("res://core/batch.gd")
 const Kinds := preload("res://core/kinds.gd")
 const LOOSE := "_knocked"            # the loose twin's id: "base:sign_knocked"
 const NEAR := 0.06                   # m: a box is a thing's when it stands this close to where the list puts it
@@ -25,6 +26,13 @@ func setup(m: Node, c: Node) -> void:
 	main = m
 	city = c
 	main.entities.child_entered_tree.connect(_hear)
+	# Net sends even an empty table on joining, before any live additions.
+	if not Net.shared.has("broken_trees"):
+		Net.shared["broken_trees"] = {}
+	for k: Vector2i in city._tree_falls:
+		var cell = city.cell_at(k)
+		if cell != null and cell["root"] != null:
+			city.restore_trees(k, cell["root"])
 
 
 ## Host: hear every touch of every car, shape by shape (a car's own body_entered names only the body, and a
@@ -58,7 +66,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	for key: String in _let.keys():
 		if Time.get_ticks_msec() > int(_let[key][1]):
-			if is_instance_valid(_let[key][0]) and not city.broken_things.has(key):
+			if is_instance_valid(_let[key][0]) and not city.broken_things.has(key) and not city.broken_trees.has(key):
 				_let[key][0].disabled = false
 			_let.erase(key)
 	var me = main.local_player()
@@ -79,7 +87,14 @@ func _physics_process(_delta: float) -> void:
 
 
 func _own_met(_rid: RID, other: Node, shape: int, _ours: int) -> void:
-	if other == null or not other is StaticBody3D or not String(other.name).begins_with("Street"):
+	if not other is StaticBody3D:
+		return
+	if String(other.name).begins_with("Trees"):
+		var speed = _tree_hit(_own, other, shape, _own_vel, true)
+		if speed != null:
+			_own.linear_velocity = speed
+		return
+	if not String(other.name).begins_with("Street"):
 		return
 	var t := thing_of(other, shape)
 	if t.is_empty() or not comes_loose(t[1]) or _own_vel.length() < float(Kinds.of("street/" + t[1]).get("loose_at", INF)):
@@ -97,9 +112,13 @@ static func keeps(car: RigidBody3D, id: String, vel: Vector3) -> Vector3:
 
 
 func _met(car: Node, other: Node, shape: int) -> void:
-	if other == null or not other is StaticBody3D or not String(other.name).begins_with("Street"):
+	if not other is StaticBody3D:
 		return
-	var kept = touched(car, other, shape, car._last_vel, int(car.driver_id))
+	var kept
+	if String(other.name).begins_with("Trees"):
+		kept = _tree_hit(car, other, shape, car._last_vel, false)
+	elif String(other.name).begins_with("Street"):
+		kept = touched(car, other, shape, car._last_vel, int(car.driver_id))
 	if kept == null:
 		return
 	# As a broken fence leaves it (core/vehicle.gd, _on_touched): it drives on, and this was no crash.
@@ -292,8 +311,11 @@ func _sound(id: String, at: Vector3) -> void:
 		return
 	var path := str(mat.get("mod_dir", Mods.dir_of("base"))).path_join(file)
 	var stream: AudioStream = Mods.sound(path) if FileAccess.file_exists(path) or ResourceLoader.exists(path) else null
-	if stream == null:
-		return
+	if stream != null:
+		_play_sound(stream, at)
+
+
+func _play_sound(stream: AudioStream, at: Vector3) -> void:
 	told["heard"] = int(told.get("heard", 0)) + 1
 	var heard: Dictionary = {}
 	for key: String in Mods.data("knocked"):
@@ -352,3 +374,210 @@ func take_out(key: String, _quiet := false) -> void:
 		if copies.multimesh.get_instance_transform(i).origin.distance_to(xf.origin) < NEAR:
 			copies.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), xf.origin))
 			return
+
+
+var _halves: Dictionary = {}
+var tops: Array = []
+var _last_take := ""
+
+
+func _tree_hit(car: RigidBody3D, body: StaticBody3D, shape: int, vel: Vector3, guest: bool):
+	if shape < 0 or broke == "rule":
+		return null
+	var root := body.get_parent() as Node3D
+	if root == null or not root.has_meta("tree_keys"):
+		return null
+	var box := body.shape_owner_get_owner(body.shape_find_owner(shape)) as CollisionShape3D
+	if box == null:
+		return null
+	var key: String = root.get_meta("tree_keys").get(box.get_instance_id(), "")
+	if key == "" or city.broken_trees.has(key) or _let.has(key):
+		return null
+	var tree: Dictionary = root.get_meta("tree_links")[key]
+	var rule: Dictionary = tree["rule"]
+	if car.get("def_id") != rule["vehicle"]:
+		return null
+	told["asked"] += 1
+	var way := Vector3(vel.x, 0, vel.z).normalized()
+	if vel.length() < float(rule["loose_at"]) or way == Vector3.ZERO:
+		return null
+	var began := Time.get_ticks_usec()
+	var mesh: ArrayMesh = tree["batch"].multimesh.mesh
+	var parts := _split(mesh, float(rule["cut_height_m"]))
+	if parts.is_empty():
+		return null
+	var kept := vel * (car.mass / (car.mass + float(rule["mass"])))
+	if guest:
+		box.set_deferred("disabled", true)
+		_let[key] = [box, Time.get_ticks_msec() + int(AGREE * 1000.0)]
+		return kept
+	var xf: Transform3D = tree["xf"]
+	var at := root.global_transform * xf.origin
+	var fall := {"square": Vector2i(int(key.get_slice(",", 0)), int(key.get_slice(",", 1))),
+		"at": at, "way": way, "height": xf.basis.y.length() * mesh.get_aabb().end.y,
+		"width": xf.basis.x.length() * float(rule["ring_width_m"]),
+		"cut": xf.basis.y.length() * float(rule["cut_height_m"]), "bark": parts[2]}
+	Net.share_add("broken_trees", key, fall)
+	told["swap_ms_most"] = maxf(told["swap_ms_most"], (Time.get_ticks_usec() - began) / 1000.0)
+	Hooks.emit("tree_felled", {"key": key, "at": at, "way": way, "model": rule["model"], "by": car.get("driver_id")})
+	return kept
+
+
+func fell(root: Node3D, key: String, fall: Dictionary, live: bool) -> void:
+	var tree: Dictionary = root.get_meta("tree_links", {}).get(key, {})
+	if tree.is_empty() or tree.get("down", false):
+		return
+	var rule: Dictionary = tree["rule"]
+	var mm: MultiMesh = tree["batch"].multimesh
+	var parts := _split(mm.mesh, float(rule["cut_height_m"]))
+	if parts.is_empty():
+		return
+	tree["down"] = true
+	_let.erase(key)
+	if broke != "tree-box":
+		tree["box"].set_deferred("disabled", true)
+	var xf: Transform3D = tree["xf"]
+	var hidden := Transform3D(Basis().scaled(Vector3.ZERO), xf.origin)
+	_tree_pose(tree["batch"], tree["slot"], hidden)
+	_stump(root, parts[0], xf)
+	if live:
+		_tip(root, parts[1], xf, tree["tint"], fall["way"], rule)
+		_tree_sound(rule, fall["at"])
+
+
+func _stump(root: Node3D, mesh: ArrayMesh, xf: Transform3D) -> void:
+	var batches: Dictionary = root.get_meta("stumps", {})
+	if not batches.has(mesh):
+		var batch := Batch.many(mesh, [])
+		batch.name = "Stumps"
+		root.add_child(batch)
+		batches[mesh] = [batch, []]
+		root.set_meta("stumps", batches)
+	var row: Array = batches[mesh]
+	row[1].append(xf)
+	var mm: MultiMesh = row[0].multimesh
+	mm.instance_count = row[1].size()
+	for i in mm.instance_count:
+		mm.set_instance_transform(i, row[1][i])
+
+
+func _tip(root: Node3D, mesh: ArrayMesh, xf: Transform3D, tint: Color, way: Vector3, rule: Dictionary) -> void:
+	while tops.size() >= maxi(1, int(rule["max_falling"])):
+		_finish_top(tops.front())
+	var top := Batch.many(mesh, [xf], [tint])
+	top.name = "FallingTree"
+	root.add_child(top)
+	tops.append(top)
+	top.tree_exiting.connect(_forget_top.bind(top))
+	var pivot := xf * (Vector3.UP * float(rule["cut_height_m"]))
+	var axis := Vector3.UP.cross(way)
+	var fall_s: float = rule["fall_s"]
+	var tween := top.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_method(_turn.bind(top, xf, pivot, axis), 0.0, PI * 0.5, fall_s)
+	tween.tween_property(top, "transparency", 1.0, float(rule["life_s"]) - fall_s)
+	tween.tween_callback(_finish_top.bind(top))
+
+
+func _turn(angle: float, top: MultiMeshInstance3D, xf: Transform3D, pivot: Vector3, axis: Vector3) -> void:
+	var turn := Basis(axis, angle)
+	var pose := Transform3D(turn * xf.basis, pivot + turn * (xf.origin - pivot))
+	_tree_pose(top, 0, pose)
+
+
+func _tree_pose(batch: MultiMeshInstance3D, slot: int, pose: Transform3D) -> void:
+	batch.multimesh.set_instance_transform(slot, pose)
+	if DisplayServer.get_name() == "headless" and "--knock-trees" in OS.get_cmdline_user_args():
+		var poses: Dictionary = batch.get_meta("tree_poses", {})
+		poses[slot] = pose
+		batch.set_meta("tree_poses", poses)
+
+
+func _forget_top(top: Node3D) -> void:
+	tops.erase(top)
+	if not top.is_queued_for_deletion():
+		top.queue_free()
+
+
+func _finish_top(top: Node3D) -> void:
+	tops.erase(top)
+	if is_instance_valid(top):
+		top.hide()
+		top.queue_free()
+
+
+func _tree_sound(rule: Dictionary, at: Vector3) -> void:
+	var takes: Array = rule["sound"].duplicate()
+	takes.erase(_last_take)
+	takes.shuffle()
+	takes.append(rule["fallback"])
+	if _last_take in rule["sound"]:
+		takes.append(_last_take)
+	for file: String in takes:
+		var path: String = rule["dir"].path_join(file)
+		if FileAccess.file_exists(path):
+			var stream: AudioStream = Mods.sound(path)
+			if stream != null:
+				_last_take = file
+				_play_sound(stream, at)
+				return
+
+
+# The flattened model has a ring at the cut. Copy its triangles and close both open ends.
+func _split(mesh: ArrayMesh, cut: float) -> Array:
+	if _halves.has(mesh):
+		return _halves[mesh]
+	var src := mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = src[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = src[Mesh.ARRAY_NORMAL]
+	var colors: PackedColorArray = src[Mesh.ARRAY_COLOR]
+	var indices: PackedInt32Array = src[Mesh.ARRAY_INDEX]
+	var halves := [[[], [], []], [[], [], []]]
+	var ring: Array = []
+	var bark := Color.WHITE
+	for i in range(0, indices.size(), 3):
+		var side := -1
+		for j in 3:
+			var index := indices[i + j]
+			var v := verts[index]
+			if is_equal_approx(v.y, cut):
+				if not ring.has(v):
+					ring.append(v)
+				bark = colors[index]
+			else:
+				var half := 0 if v.y < cut else 1
+				if side != -1 and side != half:
+					return []
+				side = half
+		if side < 0:
+			continue
+		for j in 3:
+			var index := indices[i + j]
+			halves[side][0].append(verts[index])
+			halves[side][1].append(normals[index])
+			halves[side][2].append(colors[index])
+	if ring.size() < 3:
+		return []
+	ring.sort_custom(func(a: Vector3, b: Vector3): return atan2(a.z, a.x) < atan2(b.z, b.x))
+	var out := []
+	for side in 2:
+		var data: Array = halves[side]
+		if data[0].is_empty():
+			return []
+		var normal := Vector3.UP if side == 0 else Vector3.DOWN
+		for i in ring.size():
+			data[0].append_array([Vector3.UP * cut, ring[i], ring[(i + 1) % ring.size()]])
+			data[1].append_array([normal, normal, normal])
+			data[2].append_array([bark, bark, bark])
+		ring.reverse()
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array(data[0])
+		arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array(data[1])
+		arrays[Mesh.ARRAY_COLOR] = PackedColorArray(data[2])
+		var part := ArrayMesh.new()
+		part.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		part.surface_set_material(0, mesh.surface_get_material(0))
+		out.append(part)
+	out.append(Color(bark.r, bark.g, bark.b))
+	_halves[mesh] = out
+	return out

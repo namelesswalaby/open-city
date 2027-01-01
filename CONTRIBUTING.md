@@ -450,6 +450,8 @@ its `"facades"` (those its block also offers; none shared, the block's own), its
 building that names its own `"facade"` or says `"keep": true`, a scene's pieces, and a block
 that says `"dress": false` keep what they have. Check it with `python3 tools/dress.py`.
 
+Run `python3 tools/make_tree_snap_sounds.py` to make three young pine breaks in `mods/base/sounds/trees/`.
+
 ### Add or change a model
 
 Models are built by Python scripts that run Blender with no window; nothing here is

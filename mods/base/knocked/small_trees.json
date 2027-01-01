@@ -1,0 +1,21 @@
+{
+  "trees": [{
+    "model": "base:models/tree_pine.glb",
+    "vehicle": "base:sedan",
+    "max_height_m": 4.0,
+    "max_width_m": 0.21,
+    "ring_width_m": 0.34,
+    "cut_height_m": 0.60,
+    "loose_at": 6.0,
+    "mass": 20.0,
+    "fall_s": 0.7,
+    "life_s": 3.0,
+    "max_falling": 8,
+    "sound": [
+      "sounds/trees/pine_snap_1.wav",
+      "sounds/trees/pine_snap_2.wav",
+      "sounds/trees/pine_snap_3.wav"
+    ],
+    "fallback": "sounds/impacts/impact_wood_1.wav"
+  }]
+}
