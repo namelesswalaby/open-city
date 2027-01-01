@@ -1,0 +1,12 @@
+STREET_MOVES: the one talking: talking
+STREET_MOVES: the one listening: no recorded move
+STREET_MOVES: the one on the phone: phone_call
+STREET_MOVES: the one leaning: fold_arms
+STREET_MOVES: the one waiting: fold_arms
+STREET_MOVES: the one in thick sleeves: no recorded move
+STREET_MOVES: the one with a watch: check_watch
+STREET_MOVES: the first walker: no recorded move
+STREET_MOVES: the walker on the phone: phone_call
+STREET_MOVES: the third walker: no recorded move
+STREET_MOVES: the fourth walker: no recorded move
+STREET_MOVES: PASS
