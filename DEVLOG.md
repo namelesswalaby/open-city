@@ -94170,6 +94170,26 @@ walaby's choice, as it was: we pick one set and put it in, and walaby says what 
 
 **Backlog.** NAM-192. Lines for other painted people.
 
+## Windows 895 (2027-01-01 10:56): the far heat waves are off
+
+*Written by Claude, in a cloud session.* The change was built by ChatGPT (Codex) from a brief, and checked here.
+**Version.** 0.1.1123.
+
+**What a player now sees.** On a clear hot afternoon the far end of a street stands still. It used to ripple. walaby, 2026-12-16: "it doesnt make sense. maybe we just disable that effect completely for now."
+
+**What changed.**
+- `mods/base/looks/sky.json`: the shimmer's `strength` is 0 (was 1). At 0 the effect is hidden and costs nothing. A mod can turn it back on with that one number.
+- `tools/look_lessons.gd`: L10 is now two checks. L10a wants the base game's shimmer off and hidden after six seconds at 14:30 in clear weather. L10b puts the strength at 1 and wants it to show, and to stay away under cloud, in fog, in rain, in the morning and at night. Stricter: the old one only asked that it showed.
+
+**Verified.**
+- The looks check: LOOKLESSONS: PASS (run 01144b8d0f)
+- The same check with the old setting: LOOKLESSONS: FAIL (1) (run d90ae1f25a, the shimmer was on: L10a)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run b21233231f)
+
+**Not verified.** Windows: its run was still being made when this was written. The same check on the region map (`--map=base:region --looklessons-air`) fails its L7, far air, on the builder's Mac, with the old setting as well as the new one. Nothing here touches it.
+
+**Backlog.** L7 on the region map.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
