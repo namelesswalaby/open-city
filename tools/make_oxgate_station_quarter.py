@@ -19,7 +19,7 @@ W = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(W)
 M = W.M
 BREAK = W.BREAK
-if BREAK in ("post", "lane"):
+if BREAK in ("post", "lane", "lamps", "walk"):
     W.BREAK = "own"  # A made fault must never write a scene.
 W.MODEL.update({
     "hotel": ("oxgate_hotel", 35.05, 15, None, 20, 5),
@@ -55,54 +55,73 @@ BUILDINGS = [
 ]
 A, C, L = M.ASPHALT, W.CONCRETE, M.WALK
 PAINT = [
-    ("StationWalk", -7425, 7639, -7331, 7643, L),
+    ("StationWalk", -7439, 7639, -7330, 7643, L),
+    ("StationCourt", -7439, 7628, -7426, 7639, C),
+    ("EastCourt", -7330, 7628, -7316, 7639, C),
+    ("PlatformGravel", -7437, 7587, -7319, 7594, W.GRAVEL),
+    ("EastGarden", -7316, 7618, -7261, 7623, W.GRAVEL),
+    ("EastFoot", -7316, 7635, -7261, 7639, L),
     ("Forecourt", -7405, 7636, -7350, 7639, C),
     ("WestBaggage", -7426, 7628, -7420, 7639, C),
     ("EastBaggage", -7336, 7628, -7330, 7639, C),
     ("PlatformApron", -7421, 7594, -7335, 7599.5, C),
     ("WestPath", -7426, 7594, -7421, 7628, L),
     ("EastPath", -7335, 7594, -7330, 7628, L),
-    ("HotelWalk", -7439, 7657, -7334, 7661, L),
+    ("HotelWalk", -7439, 7657, -7330, 7661, L),
+    ("HotelGarden", -7326, 7661, -7261, 7667, W.GRAVEL),
+    ("SixthWalk", -7274, 7667, -7261, 7739, C),
+    ("HotelEast", -7337, 7727, -7274, 7737, L),
     ("HotelTerrace", -7426, 7661, -7382, 7685, C),
     ("HotelDoor", -7408, 7661, -7400, 7685, L),
     ("HotelWalkEast", -7383, 7661, -7379, 7685, L),
     ("HotelSide", -7383, 7685, -7379, 7719, L),
     ("HotelBack", -7425, 7715, -7383, 7719, C),
-    ("HotelLot", -7378, 7670, -7337, 7738, A),
+    ("HotelLot", -7378, 7670, -7329, 7738, A),
+    ("HotelEdge", -7378, 7661, -7337, 7670, C),
     ("HotelFoot", -7379, 7715, -7376, 7724, L),
     ("HotelParkingWalk", -7376, 7722, -7365, 7725, L),
     ("MillEntry", -7443, 7727, -7378, 7737, A),
+    ("YardTurn", -7376, 7737, -7366, 7745, A),
     ("PressLane", -7376, 7738, -7366, 7828, A),
     ("PressYard", -7428, 7745, -7376, 7761, A),
+    ("PressApron", -7439, 7761, -7428, 7766, C),
     ("NorthRoller", -7422, 7761, -7416, 7763, C),
     ("MillRoller", -7443, 7772, -7437, 7780, C),
     ("PressLot", -7397, 7761, -7376, 7828, A),
     ("PressWalk", -7399, 7761, -7397, 7839, L),
     ("CherryWalk", -7439, 7839, -7358, 7843, L),
+    ("NewsTerrace", -7439, 7837, -7399, 7839, C),
     ("NewsStep", -7433, 7837, -7427, 7839, C),
     ("NewsFront", -7399, 7828, -7360, 7839, C),
-    ("MillWalk", -7443, 7661, -7439, 7839, L),
     ("ServicePath", -7439, 7716, -7425, 7719, L),
 ]
 # The bays are paint, with one stripe every 2.7 m. Keep the two aisles open.
-for name, x, z in [("HotelNorth", -7356, 7673), ("HotelSouth", -7356, 7721),
-                   ("PressNorth", -7386, 7770), ("PressSouth", -7386, 7818)]:
-    PAINT.extend([(name, x - 8.1, z - 2.7, x + 8.1, z + 2.7, M.LINE),
-                  (name + "Edge", x - 8.1, z - 2.7, x + 8.1, z - 2.58, M.LINE)])
-CARS = [
-    ("sedan", -7358.7, 7673, "n", 1), ("sedan", -7353.3, 7673, "n", 3),
-    ("pickup", -7356, 7721, "s", 5), ("sedan", -7388.7, 7770, "n", 0),
-    ("sedan", -7383.3, 7818, "s", 4),
-]
+CARS = []
+BAYS = {}
+for name, x, z, facing in [
+        ("HotelNorth", -7364.8, 7673, "n"), ("HotelSouth", -7364.8, 7718, "s"),
+        ("HotelEastNorth", -7334.8, 7673, "n"), ("HotelEastSouth", -7334.8, 7718, "s"),
+        ("PressNorth", -7386, 7770, "n"), ("PressSouth", -7386, 7818, "s")]:
+    BAYS[name] = x, z
+    PAINT.extend([(name, x - 4.05, z - 2.7, x + 4.05, z + 2.7, M.LINE),
+                  (name + "Edge", x - 4.05, z - 2.7, x + 4.05, z - 2.58, M.LINE)])
+    for offset in (-2.7, 0, 2.7):
+        CARS.append(("sedan", round(x + offset, 2), z, facing, (len(CARS) * 5 + 1) % 6))
 TREES = [
     (-7432, 7575, 10), (-7416, 7582, 8), (-7389, 7570, 11), (-7370, 7583, 7),
     (-7346, 7572, 9), (-7330, 7585, 8), (-7321, 7610, 7), (-7320, 7632, 8),
     (-7433, 7691, 7), (-7431, 7704, 8), (-7375, 7665, 6), (-7342, 7665, 6),
-    (-7325, 7681, 8), (-7328, 7701, 9), (-7330, 7731, 7), (-7347, 7742, 6),
+    (-7325, 7681, 8), (-7328, 7701, 9), (-7347, 7742, 6),
+    (-7310, 7574, 10), (-7293, 7584, 8), (-7259, 7570, 9), (-7265, 7592, 8),
+    (-7302, 7608, 9), (-7294, 7613, 10), (-7265, 7629, 7),
+    (-7284, 7685, 8), (-7283, 7699, 9), (-7319, 7710, 7), (-7290, 7720, 8),
     (-7358, 7776, 7), (-7357, 7795, 7), (-7357, 7810, 6), (-7356, 7835, 5),
 ]
 LAMPS = [(-7427, 7637), (-7329, 7637), (-7425, 7596), (-7331, 7596),
-         (-7423, 7664), (-7384, 7664), (-7375, 7705), (-7340, 7696),
+         (-7438, 7570), (-7438, 7618), (-7438, 7679), (-7442.6, 7712),
+         (-7442.6, 7789), (-7442.6, 7829), (-7423, 7664), (-7384, 7664),
+         (-7331, 7662), (-7282, 7662), (-7257.4, 7679), (-7257.4, 7722),
+         (-7375, 7705), (-7340, 7696), (-7339, 7724), (-7325, 7734),
          (-7426, 7742), (-7392, 7742), (-7362, 7771), (-7362, 7819), (-7394, 7835)]
 PROPS = [("kit_bike_rack", -7424, 7623, "e"), ("kit_bike_rack", -7392, 7666, "n"),
          ("kit_bike_rack", -7394, 7833, "s")]
@@ -112,7 +131,10 @@ P = dict(title="The station quarter, Oxgate", key="station", cols=(-74, -73), ro
          at=[(-74, 76), (-73, 76), (-74, 77), (-73, 77), (-74, 78)],
          ground=M.GRASS, streets=[], walks={}, lots=(D, ("hotel", "paper", "station")),
          buildings=BUILDINGS, paint=PAINT, props=PROPS, cars=CARS, lamps=LAMPS, trees=TREES,
-         brush=[], drives=DRIVES, foot={
+         brush=[(-7310, 7595, -7293, 7600, 4), (-7282, 7624, -7271, 7631, 3),
+                (-7315, 7690, -7304, 7696, 3), (-7293, 7704, -7281, 7710, 3),
+                (-7421, 7577, -7409, 7584, 3), (-7379, 7576, -7374, 7583, 2)],
+         drives=DRIVES, foot={
              (-74, 76): [(-25, 41), (49, 41)], (-73, 76): [(-49, 41), (-31, 41)],
              (-74, 77): [(-39, -41), (49, -41)], (-73, 77): [(-49, -41), (-34, -41)],
              (-74, 78): [(-39, 41), (42, 41)]})
@@ -152,6 +174,14 @@ DRIVE = [[-7475, 7651.75], [-7332, 7651.75]]
 PAVING = [[-7479, 7643, -7330, 7657]]
 
 
+def street_settings(at):
+    # The station spans the seam at the east end, where only the Depot
+    # way runs. Its own kerbs supply the pavement there.
+    if at == (-73, 76):
+        return {"pavement_ring": False, "paint_reach": 50}
+    return {"street_mix": False, "lamps_out": ["n", "ne", "e", "se", "s", "sw", "w", "nw"]}
+
+
 def check():
     region = json.loads((HERE.parent / "mods/base/maps/region.json").read_text())
     errors = []
@@ -167,7 +197,26 @@ def check():
             and any(w["name"] == "mill_street" and w["run"][-1] == DEPOT["run"][0] for w in region["ways"]),
             "Depot joins Mill and ends at the forecourt")
     require(BASE in region["earthworks"], "the station has one level across the seam")
+    # A pole at the back of the pavement has to clear both the way and
+    # the street furniture keep-out. The game check counts its live light.
+    posts = [] if BREAK == "lamps" else LAMPS
+    for name, axis, edge, lo, hi in [
+            ("Mill north", 0, -7450, 7550, 7650), ("Mill hotel", 0, -7450, 7650, 7750),
+            ("Mill press", 0, -7450, 7750, 7850), ("Sixth", 0, -7250, 7650, 7750),
+            ("Depot north west", 1, 7650, -7450, -7350), ("Depot north east", 1, 7650, -7350, -7328),
+            ("Depot south west", 1, 7650, -7450, -7350), ("Depot south east", 1, 7650, -7350, -7330)]:
+        sign = -1 if name.startswith("Depot north") or name == "Sixth" else 1
+        require(any(lo < p[1 - axis] < hi and 7 <= sign * (p[axis] - edge) <= 15 for p in posts),
+                name + " has a frontage lamp")
     sites = {at for at, _ in SQUARES.values()}
+
+    for at in sorted(sites - {(-73, 76)}):
+        settings = street_settings(at)
+        if BREAK == "walk" and at == (-74, 78):
+            settings["paint_reach"] = 50
+        require(settings.get("pavement_ring", True) and settings.get("paint_reach", 39) <= 39,
+                "%s has its grid sidewalk" % (at,))
+
     def site(x, z):
         return math.floor((x + 50) / 100), math.floor((z + 50) / 100)
 
@@ -202,10 +251,11 @@ def check():
         path = Path(W.OUT) / (nm + ".tscn")
         scene = path.read_text().replace("A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py",
                                         "Oxgate's station quarter (tools/plan_oxgate_downtown.py). Written by tools/make_oxgate_station_quarter.py")
-        for name, *_ in PAINT:
-            if name in ("HotelNorth", "HotelSouth", "PressNorth", "PressSouth"):
-                marker = '[node name="%s" type="Node3D" parent="Paint"]' % name
-                scene = scene.replace(marker, marker + "\nstripes = 2.7")
+        settings = street_settings(SQUARES[nm][0])
+        scene = scene.replace('"pavement_ring": false, "paint_reach": 50, ', json.dumps(settings)[1:-1] + ", ")
+        for name in BAYS:
+            marker = '[node name="%s" type="Node3D" parent="Paint"]' % name
+            scene = scene.replace(marker, marker + "\nstripes = 2.7")
         if any(g + ".glb" in scene for g in models):
             return False
         path.write_text(scene)

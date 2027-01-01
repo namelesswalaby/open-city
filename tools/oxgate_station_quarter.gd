@@ -4,6 +4,7 @@ extends "res://tools/oxgate_freight_row.gd"
 ## through the Mill Street junction to the end of Depot Street.
 ## --break=post puts a post at the hotel. --break=lane blocks Depot.
 ## --break=gone removes a building from the count.
+## --break=lamps puts out the lot lights. --break=walk removes a pavement ring.
 
 const PLAN := "res://tools/oxgate_station_quarter_routes.json"
 const SITES := [Vector2i(-74, 76), Vector2i(-73, 76), Vector2i(-74, 77), Vector2i(-73, 77), Vector2i(-74, 78)]
@@ -50,6 +51,7 @@ func run() -> void:
 		if broke == "lane":
 			_block(Transform3D(Basis.IDENTITY, _land(-7400, 7650) + Vector3.UP), Vector3(1, 2, 8))
 		await _walk_all(plan)
+		await _frontages(city)
 		# The walker is held 40 m up during the sweeps. Set him down before
 		# physics takes over, including when a made fault stops the drive.
 		var me: Node3D = main.local_player()
@@ -64,6 +66,62 @@ func run() -> void:
 		waited += 1
 		quiet = quiet + 1 if city._to_build.size() + city._to_wake.size() + city._heights_jobs.size() + city._to_free.size() == 0 else 0
 	await main.quit_quietly(0 if failed == 0 else 1)
+
+
+## The grid draws its pavement between 39 and 43 m from the square's centre.
+## Depot and northern Mill have their own kerbs. Check the actual live lights,
+## one square at a time, within the distance at which they cast light.
+func _frontages(city: Node) -> void:
+	Rules.set_value("base:time_of_day", 23.0)
+	main.apply_light(23.0)
+	var me: Node3D = main.local_player()
+	for k: Vector2i in SITES:
+		var cell: Dictionary = city.cells[k]
+		var block: Dictionary = cell["block"]
+		var mid := Vector2(k) * 100.0
+		me.global_position = _land(mid.x, mid.y) + Vector3.UP * 40
+		me.set_physics_process(false)
+		city.refresh(true)
+		await get_tree().physics_frame
+		var surface: Dictionary = city._ground_look(k, block)
+		if broke == "walk" and k == Vector2i(-74, 78):
+			surface["lot_half"] = 50.0
+		var ring: bool = surface["ring"] > 0.5 and surface["lot_half"] <= 39.0
+		var lights: Array[Vector2] = []
+		var root: Node = cell["root"]
+		if root != null:
+			for light in root.find_children("*", "OmniLight3D", true, false):
+				if light.get_parent().name != "Lamps":
+					continue
+				if broke == "lamps":
+					light.light_energy = 0
+				if light.is_visible_in_tree() and light.light_energy > 0 and light.omni_range > 0:
+					lights.append(Vector2(light.global_position.x, light.global_position.z) - mid)
+		_say(city.lamps_lit and lights.size() == block.get("lamps", []).size() and not lights.is_empty(),
+			"F6 %s at 23:00, %d of %d lamps lit" % [k, lights.size(), block.get("lamps", []).size()])
+		for side in 4:
+			if not city._side_has_road(k, side):
+				continue
+			var edge: Vector2 = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN][side]
+			_say(ring, "F7 %s grid sidewalk %s" % [k, edge])
+			_say(lights.any(func(p): return p.dot(edge) >= 35 and p.dot(edge) <= 43),
+				"F6 %s grid frontage %s" % [k, edge])
+		if k.y <= 77:
+			var sign_z := 1 if k.y == 76 else -1
+			_say(lights.any(func(p): return p.y * sign_z >= 35 and p.y * sign_z <= 43), "F6 %s Depot frontage" % k)
+			# The way's raised pavement runs from the junction to the end.
+			# Sample the solid at the middle of its four-metre band.
+			var gaps := []
+			var start := -7425 if k.x == -74 else -7350
+			var stop := -7350 if k.x == -74 else -7333
+			for x in range(start, stop):
+				var foot := _land(x, 7650 - sign_z * 9)
+				if _near_floor(foot.x, foot.z, foot.y) < foot.y + 0.1:
+					gaps.append(x)
+			_say(gaps.is_empty(), "F7 %s Depot pavement, %d missing metres %s" % [k, gaps.size(), gaps.slice(0, 3)])
+		if k == Vector2i(-74, 76):
+			_say(lights.any(func(p): return p.x <= -35), "F6 Mill north of Depot")
+	me.set_physics_process(true)
 
 
 func _sedan(way: Array) -> void:

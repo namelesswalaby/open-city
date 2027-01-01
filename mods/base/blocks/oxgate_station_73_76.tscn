@@ -9,7 +9,7 @@
 script = ExtResource("block")
 title = "The station quarter, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-46.1, -28.1, -45.9, -27.9], "gap": 0.5, "seed": 3140, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-30.1, -15.1, -29.9, -14.9], "gap": 0.5, "seed": 3141, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-21.1, 9.9, -20.9, 10.1], "gap": 0.5, "seed": 3142, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-20.1, 31.9, -19.9, 32.1], "gap": 0.5, "seed": 3143, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [-31, 0, 41]]}}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-46.1, -28.1, -45.9, -27.9], "gap": 0.5, "seed": 3140, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-30.1, -15.1, -29.9, -14.9], "gap": 0.5, "seed": 3141, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-21.1, 9.9, -20.9, 10.1], "gap": 0.5, "seed": 3142, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-20.1, 31.9, -19.9, 32.1], "gap": 0.5, "seed": 3143, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-10.1, -26.1, -9.9, -25.9], "gap": 0.5, "seed": 3144, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [6.9, -16.1, 7.1, -15.9], "gap": 0.5, "seed": 3145, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [40.9, -30.1, 41.1, -29.9], "gap": 0.5, "seed": 3146, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [34.9, -8.1, 35.1, -7.9], "gap": 0.5, "seed": 3147, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-2.1, 7.9, -1.9, 8.1], "gap": 0.5, "seed": 3148, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [5.9, 12.9, 6.1, 13.1], "gap": 0.5, "seed": 3149, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [34.9, 28.9, 35.1, 29.1], "gap": 0.5, "seed": 3150, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 4, "area": [-10, -5, 7, 0], "gap": 2.6, "seed": 3910, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 3, "area": [18, 24, 29, 31], "gap": 2.6, "seed": 3911, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [-31, 0, 41]]}}
 metadata/_about = "Oxgate's station quarter (tools/plan_oxgate_downtown.py). Written by tools/make_oxgate_station_quarter.py: do not edit by hand."
 metadata/holds = 0
 metadata/drives = []
@@ -17,9 +17,33 @@ metadata/drives = []
 [node name="Paint" type="Node3D" parent="."]
 
 [node name="StationWalk" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.5, 0, 41.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, 41.0)
 script = ExtResource("paint")
-size = Vector2(19, 4)
+size = Vector2(20, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="EastCourt" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.0, 0, 33.5)
+script = ExtResource("paint")
+size = Vector2(14, 11)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="PlatformGravel" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 0, -9.5)
+script = ExtResource("paint")
+size = Vector2(31, 7)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="EastGarden" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 20.5)
+script = ExtResource("paint")
+size = Vector2(55, 5)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="EastFoot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 37.0)
+script = ExtResource("paint")
+size = Vector2(55, 4)
 color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="EastBaggage" type="Node3D" parent="Paint"]
