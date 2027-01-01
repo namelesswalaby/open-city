@@ -294,7 +294,7 @@
     {"name": "walkabout_rain", "args": ["--host", "--walkabout", "--weather=rain"], "pass": "^WALKABOUT: PASS", "break": ["--rule=base:pedestrians=0"]},
     {"name": "crowd_cap", "args": ["--host", "--walkabout=crowd", "--crowd-steps=top"], "guest": ["--walkabout=guest"], "pass": "^CROWD_CAP: PASS", "fail": "ERROR|Parse Error", "secs": 240, "weight": 2, "alone": true, "break": ["--crowd-top=450"]},
     {"name": "hurtcost", "args": ["--host", "--hurtcost"], "pass": "^HURTCOST: PASS", "alone": true},
-    {"name": "options", "args": ["--host", "--options"], "pass": "^OPTIONS: PASS"},
+    {"name": "options", "args": ["--host", "--options"], "pass": "^OPTIONS: PASS", "break": ["--options-break=mouse"]},
     {"name": "ruleshelp", "args": ["--host", "--ruleshelp"], "pass": "^RULES_HELP: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--ruleshelp-break"]},
     {"name": "textsize", "args": ["--host", "--textsize"], "pass": "^TEXTSIZE: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--textsize-break=scale", "--textsize-break=small"]},
     {"name": "words", "args": ["--words"], "pass": "^WORDS: PASS"},

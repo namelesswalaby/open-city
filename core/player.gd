@@ -78,7 +78,7 @@ const Seats := preload("res://core/seats.gd")
 const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
 
 const REACH := 8.0
-const LOOK := 0.0025
+const LOOK := 0.0025               # radians a screen pixel of mouse movement turns the view, times the options' mouse look speed
 
 var peer_id := 1
 var in_car := false            # shared with everyone
@@ -471,11 +471,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		# screen_relative is in real screen pixels, so look speed does not change with window size.
 		if vehicle != null or board != null:           # in a car (or on a board) the mouse looks around; the view drifts back behind
-			car_look = wrapf(car_look - event.screen_relative.x * LOOK, -PI, PI)
+			car_look = wrapf(car_look - event.screen_relative.x * look_per_unit(), -PI, PI)
 			_look_idle = 0.0
 		else:
-			rotate_y(-event.screen_relative.x * LOOK)
-		pitch = clampf(pitch - event.screen_relative.y * LOOK, -1.4, 1.2)
+			rotate_y(-event.screen_relative.x * look_per_unit())
+		pitch = clampf(pitch - event.screen_relative.y * look_per_unit(), -1.4, 1.2)
 		pivot.rotation.x = pitch
 	elif event is InputEventMouseButton:
 		match event.button_index:
@@ -2200,6 +2200,11 @@ func use_pick() -> Array:
 		return ["", null]
 	var w: Dictionary = _main.offers.look(self)
 	return ["", null] if w.is_empty() else [str(w["verb"]), w["thing"]]
+
+
+## How far one screen pixel of mouse movement turns the view, in radians.
+static func look_per_unit() -> float:
+	return LOOK * (1.0 if OS.get_cmdline_user_args().has("--options-break=mouse") else Options.mouse_look)      # (made fault: the slider does nothing)
 
 
 # --- Sitting (core/seats.gd; docs/objects.md, section 5) ---

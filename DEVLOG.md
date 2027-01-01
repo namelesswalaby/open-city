@@ -93386,6 +93386,37 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** Somebody shut in a wreck for good could be moved to the nearest road by the host.
 
+## Windows 867 (2027-01-01 03:59): a mouse look speed slider, and the options' Game tab fits the screen
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1103.
+
+**What a player now has.** Options, Game tab: "Look speed" under MOUSE, from a quarter to two and a half times. It turns the view on foot, in a vehicle and in photo mode, and it is remembered. Left alone, the mouse feels as it always has. The Game tab was wider and taller than the screen at every window size: part of the pad's settings and the buttons under them could not be seen. Now all of it is on the screen.
+
+**What changed.**
+- `core/options.gd`: `mouse_look`, kept as `mouse/look`, put back by "As shipped". The mouse and the pad stand in the left column, under the hints, and their sliders are 200 wide, not 280.
+- `core/player.gd`, `core/photo_mode.gd`: the mouse turns the view by it.
+- `core/main.gd`: the options are kept whole in the middle of the screen (`core/ui.gd` keep_fitted), as the how-to card is.
+- `tools/options.gd`: a real mouse movement, at three speeds and by the slider; kept and read back; made fault `--options-break=mouse`. With a window it saves a picture of the Game tab. Stricter.
+- `tools/fit.gd`: the Game tab too. Stricter. `tools/remap.gd`: two more keys on its list, which was one short of the game's 88 actions and failed on main too.
+
+**Verified.**
+- The slider: OPTIONS: PASS (run 7497d62113)
+- The slider doing nothing: OPTIONS: FAIL (2) (run 00fa5a4cb7, made fault --options-break=mouse)
+- The game before this change: OPTIONS: FAIL (3) (run 966d1a9a9b, core/ as in 0.1.1099)
+- Every card at eight window sizes: FIT: PASS (11 verdicts, 0 failed) (run 711a64882f)
+- The same on the game before this change: FIT: FAIL (11 verdicts, 1 failed) (run 9ba407969c, core/ and mods/ as in 0.1.1098). The Game tab was 1234 by 873 on a screen of 1152 by 648; it is now 1137 by 624 at most.
+- A pad alone, through the options and the game: PADPLAY: PASS (9 steps, 31 verdicts, 0 failed, 131 s) (run 52b90baded)
+- The key settings: REMAP: PASS (run 341fe53950). Before its list of keys was mended, on the same game: REMAP: FAIL (2) (run f33efb6360, 88 actions and 87 keys)
+- Photo mode: PHOTO: PASS (10 verdicts, 0 failed) (run a6d649d417). Text sizes: TEXTSIZE: PASS (run 8b6bd08eed). The words: WORDS: PASS (run a5e8c30649)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f7585eb0b1)
+
+**Not verified.** Windows: the pictures of the Game tab are owed there, at Normal and at Large text. Here, in a window of 1280 by 720, both were looked at and all of it was on the screen. Larger text has not been looked at. Options files cut short, junk, empty or from a later game were tried on this change alone, and the game came up and said so each time. The made fault and the older game were run on this change alone too.
+
+**Falls short.** One speed for both directions, and none of its own while aiming.
+
+**Backlog.** None new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

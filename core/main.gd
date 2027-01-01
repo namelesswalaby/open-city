@@ -430,11 +430,12 @@ func _ready() -> void:
 	var options_layer := CanvasLayer.new()
 	options_layer.layer = 5
 	add_child(options_layer)
-	var options_middle := CenterContainer.new()       # keeps the panel in the middle of the screen whatever its size
+	var options_middle := Control.new()       # (the panel is kept whole in the middle of it: core/ui.gd keep_fitted)
 	options_middle.set_anchors_preset(Control.PRESET_FULL_RECT)
 	options_middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	options_layer.add_child(options_middle)
 	options_middle.add_child(options_panel)
+	Ui.keep_fitted(options_panel)
 	Rules.changed.connect(_apply_rule)
 	Modes.announced.connect(toast)
 	Mods.checked.connect(_on_mod_check)
