@@ -5,7 +5,8 @@
 {"why": "NAM-90: the map as it stood on main at 5f3bccc48, when the record was begun", "built": 1704, "opened": 0, "in_all": 1704},
 {"why": "NAM-93: Oxgate's freight row, six squares north of Depot Street", "built": 6, "opened": 0, "in_all": 1710},
 {"why": "NAM-93: Station Street East, its homes and the East Side Clinic", "built": 10, "opened": 0, "in_all": 1720},
-{"why": "NAM-93: Pond Lane and Pond School, Oxgate", "built": 22, "opened": 0, "in_all": 1742}
+{"why": "NAM-93: Pond Lane and Pond School, Oxgate", "built": 22, "opened": 0, "in_all": 1742},
+{"why": "NAM-93: Oxgate power substation and Viaduct Street west of Sixth", "built": 2, "opened": 0, "in_all": 1744}
 ],
 "built": [
 [-84, -11, -2],
@@ -261,7 +262,7 @@
 [86, -65, -65],
 [86, -58, -55],
 [87, -80, -79],
-[87, -72, -65],
+[87, -74, -65],
 [87, -58, -55],
 [88, -80, -77],
 [88, -74, -64],
