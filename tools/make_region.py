@@ -745,7 +745,9 @@ def roundabout_run(centre, digits=1):
         run.append(list(hard[k]))
         for j in range(1, parts):
             a = a0 + turn * j / parts
-            run.append([round(cx + ROUNDABOUT_R * math.cos(a), digits), round(cz + ROUNDABOUT_R * math.sin(a), digits)])
+            # To 0.1 m whatever `digits` is: the Road Stop's west ring has one 2 cm off a square's edge (x 250), which left a
+            # stretch too short to keep its width.
+            run.append([round(cx + ROUNDABOUT_R * math.cos(a), 1), round(cz + ROUNDABOUT_R * math.sin(a), 1)])
     return run
 SLIP_MOUTHS_LIT = ("north_south_to_east_west_", "east_west_to_north_south_", "plat_to_north_south_", "north_south_to_plat_")   # item 638: the interchanges whose slip mouths face up (below)
 PLAT_SLIP_RADIUS = 100.0    # ...and turns from the edge road onto it on one arc of this radius
