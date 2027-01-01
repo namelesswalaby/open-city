@@ -92758,7 +92758,7 @@ No version: nothing in the game changes.
 
 **Version.** 0.1.1088.
 
-**What a player now has.** A second explosion throws somebody who is already down. Before, a person who had been on the ground for 2 seconds did not move at all when a car burst 3.6 m from them.
+**What a player now has.** Somebody tough enough to survive a second explosion while they are crawling is now thrown by it. Before, they stayed put. It shows on soldiers and federal agents. An ordinary pedestrian that badly hurt dies of a burst that near, and the dead were thrown already.
 
 **What changed.**
 - `core/npc.gd`: every blast that catches a person holds their crawl off for a moment, not only the one that floors them. The crawl had set its own slow speed over the throw.
@@ -92777,7 +92777,9 @@ No version: nothing in the game changes.
 
 **Not verified.** What a guest sees: the host decides the throw and a guest is shown the place. Windows. Bodies and players: only walking people crawl this way.
 
-**Backlog.** The car fire check's count of parts, which should not hang on chance.
+**Falls short.** The check gives its person 1,000 health, puts them down by hand and does not ask whether they were crawling. A blast that does no harm at all, as with damage switched off, still leaves a crawler where they lie.
+
+**Backlog.** Two real blasts on a soldier with a soldier's health. The throw measured from where the car stood at the burst, not from where it lands. The car fire check's count of parts, which should not hang on chance.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
