@@ -229,6 +229,7 @@ func _things(block: Dictionary) -> Dictionary:
 
 ## The middle of every whole line of bay paint the ground draws: of the first MAX_PAINT rectangles, each that is one, and each
 ## stripe of one that is striped (as the ground's shader lays them, core/square.gd), less a stripe its rectangle's edge cuts in half.
+## (A driveway's lines are paint too, and no bay's: tools/driveways.gd.)
 func _lines_drawn(block: Dictionary) -> Array:
 	var out: Array = []
 	for slab: Dictionary in block.get("paint", []).slice(0, Square.MAX_PAINT):
@@ -236,7 +237,8 @@ func _lines_drawn(block: Dictionary) -> Array:
 		var z := float(slab["pos"][2])
 		var wide := float(slab["size"][0])
 		if not slab.has("stripes"):
-			out.append(Vector2(x, z))
+			if _bay_line(slab):
+				out.append(Vector2(x, z))
 			continue
 		var step := float(slab["stripes"][0])
 		var half := float(slab["stripes"][1]) * 0.5
@@ -244,6 +246,11 @@ func _lines_drawn(block: Dictionary) -> Array:
 			if i * step >= half and i * step <= wide - half:
 				out.append(Vector2(x - wide * 0.5 + i * step, z))
 	return out
+
+
+## Is a plain rectangle of paint one bay's line: a hand wide and 5.4 m long?
+func _bay_line(slab: Dictionary) -> bool:
+	return absf(float(slab["size"][0]) - 0.12) < 0.01 and absf(float(slab["size"][2]) - 5.4) < 0.01
 
 
 ## How many squares of the game's map hold each Megacorp block (its grid's letters).
@@ -361,17 +368,18 @@ func _shots(mart: Dictionary, tower: Dictionary) -> void:
 		road.position = o + Vector3(0, 0.02, 52)
 		var white := StandardMaterial3D.new()
 		white.albedo_color = Color(0.9, 0.9, 0.86)
-		for p in pair[0].get("paint", []):
-			if not p is Dictionary:
-				continue
+		var strips: Array = _lines_drawn(pair[0]).map(func(l): return [l.x, l.y, 0.12, 5.4])      # (a striped rectangle is its lines, not a white sheet)
+		for p: Dictionary in pair[0].get("paint", []):
+			if not p.has("stripes") and not _bay_line(p):
+				strips.append([p["pos"][0], p["pos"][2], p["size"][0], p["size"][2]])
+		for st: Array in strips:
 			var line := MeshInstance3D.new()
 			var lm := BoxMesh.new()
-			var size: Array = p.get("size", [0.12, 0, 5.4])
-			lm.size = Vector3(float(size[0]), 0.02, float(size[2]))
+			lm.size = Vector3(float(st[2]), 0.02, float(st[3]))
 			lm.material = white
 			line.mesh = lm
 			holder.add_child(line)
-			line.position = o + Vector3(float(p["pos"][0]), 0.02, float(p["pos"][2]))
+			line.position = o + Vector3(float(st[0]), 0.02, float(st[1]))
 		for e in pair[0].get("entities", []):
 			var id := str(e["id"])
 			var model_path := "res://mods/base/models/%s.glb" % id.get_slice(":", 1)
