@@ -1,6 +1,6 @@
 # Score and busted
 
-**Decided.** Walaby wants a fine and a score hit. The brain chip comes on release from quarantine. Let players discover its effects. County jail for small crimes, exile for capital crimes. In No bull the city resets when the last player dies. See NAM-137, 138, 142 and 155, DEVLOG.md:94178 and docs/decisions.md:8–9.
+**Decided.** walaby wants a fine and a score hit. The score counts in No bull only; in Sandbox an arrest is just a fine (2027-01-01). The brain chip comes on release from quarantine. Let players discover its effects. County jail for small crimes, exile for capital crimes. In No bull the city resets when the last player dies. See NAM-137, 138, 142 and 155, DEVLOG.md:94178 and docs/decisions.md:8–9.
 
 **Documented.** The northwest spec names No bull. The county draft proposes visible gates and unrestricted Sandbox. The fines are guesses from docs/economy.md:278–280. With Money on, mods/base/economy/bank.json:9 takes the whole purse. The court screen gives months, then the player comes back. Cells, bail and exile need separate work.
 

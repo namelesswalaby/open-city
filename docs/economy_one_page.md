@@ -14,7 +14,7 @@ One through six stars cost $50, $150, $400, $900, $2,000 or $4,000. Those are gu
 
 You get it leaving quarantine. It’s tied to money, credit and how fast police identify you. You can see how people feel. The game never tells you everything it does.
 
-The northwest plan names No bull. The county draft leaves Sandbox open. **(new)** Keep score in No bull even with Money off. In Sandbox, Money turns on fines alone.
+It counts in No bull only. **(new)** It works there even with Money off. In Sandbox, Money turns on fines alone.
 
 **(new)** Start at 100. Below 90, Gully’s bags your lunch. On the local bus you sit behind the driver if there’s room. Port Accord’s gate turns you back. When you’re wanted, police recognize you a second sooner.
 
@@ -42,10 +42,6 @@ Money starts off in Sandbox. Today a new purse holds $50. You can’t see it, dr
 
 The first job is a bread run. The shop might pay $28. If there’s only $9, promise $9. Set it aside at pickup. Skip empty tills.
 
-## Settled
+## Settled by walaby
 
-The baker is the first counter. A broke player can walk in and come out with work.
-
-## For walaby
-
-**Where the score lives.** No bull only, or Sandbox too? I'd pick No bull only. Sandbox is the toybox, and getting busted there stays a fine.
+The baker is the first counter. A broke player can walk in and come out with work. The score lives in No bull only. In Sandbox, getting busted is just a fine.
