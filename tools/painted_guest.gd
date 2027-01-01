@@ -3,15 +3,17 @@ extends Node
 ## with a gun in the hand and the rest walking, and the guest looks at its own copy of them.
 ##     godot --headless --path . tools/painted_guest.tscn -- --host --draw-bodies --port=N          and, beside it,
 ##     godot --headless --path . tools/painted_guest.tscn -- --join=127.0.0.1 --draw-bodies --port=N
+##   G5  about a third of her carry that shotgun; nobody else does, nor one whose spawn data says unarmed
 ## With a window the guest takes pictures into .test/painted_guest/. Lines, each from both copies:
 ##   G1  every painted person is there, drawn by the painted skin of its own design
 ##   G2  their heads are as high as they should be
 ##   G3  who was given a gun holds it: its grip lies in the palm of the closed right hand
-##   G4  an armed older woman is set on the host, called off and set on them again: her line is said once, on both copies (with a window: and it is playing)
-## --no-painted on the guest must FAIL (G1, G4). --painted-guest-break=repeat on the host takes the wait off her line, and =silent takes the line away (as it was before she had one): each must FAIL (G4). --painted-guest-break=gun on the guest moves the guns 20 cm off: must FAIL (G3).
+##   G4  an armed older woman is set on the host, called off and set on them again: her line is said once, on both copies, and it is a shotgun (with a window: and it is playing)
+## --no-painted on the guest must FAIL (G1, G4). --painted-guest-break=repeat on the host takes the wait off her line, and =silent takes the line away (as it was before she had one): each must FAIL (G4); =pistol takes her shotgun away: must FAIL (G4, G5). --painted-guest-break=gun on the guest moves the guns 20 cm off: must FAIL (G3).
 
 const Figure := preload("res://core/figure.gd")
 const PaintedRig := preload("res://core/painted_rig.gd")
+const Npc := preload("res://core/npc.gd")
 const OUT := "res://.test/painted_guest"
 const IN_HAND := 0.03          # metres from the middle of what the closed fingers hold to the middle of the gun's grip
 
@@ -33,9 +35,32 @@ func _wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
 
-## A second older woman, not the one in the row, with a gun of her own.
+## G5: of a great many townspeople, who has a gun for being who they are.
+func count_guns() -> void:
+	var walker: Dictionary = Mods.data("npcs")["base:pedestrian"]
+	var her := 0
+	var hers := 0
+	var others := 0
+	var told := 0
+	for pick in range(1, 40001):
+		var gun := Npc.own_gun(walker, {}, pick)
+		if Figure.painted_for(Mods.data("figures")["base:person"]["human_rig"], pick).get("name", "") == "town_older_woman":
+			her += 1
+			hers += int(gun == "base:shotgun")
+			told += int(Npc.own_gun(walker, {"armed": false}, pick) != "")
+		else:
+			others += int(gun != "")
+	var share := float(hers) / maxf(1.0, her)
+	say(share > 0.27 and share < 0.39 and others == 0 and told == 0, "G5 %d of %d of her (%.2f) carry a shotgun, %d others do, %d who were to be unarmed" % [hers, her, share, others, told])
+
+
+## A second older woman, not the one in the row, one of those with the shotgun.
 func grandma() -> int:
 	var row := picks()
+	var walker: Dictionary = Mods.data("npcs")["base:pedestrian"]
+	for pick in range(1001, 40000):
+		if Npc.own_gun(walker, {}, pick) != "" and not pick in row:
+			return pick
 	for pick in range(1001, 9000):
 		if Figure.painted_for(Mods.data("figures")["base:person"]["human_rig"], pick).get("name", "") == "town_older_woman" and not pick in row:
 			return pick
@@ -47,6 +72,7 @@ func listen() -> void:
 	var her: Node = null
 	var outs := 0
 	var was := ""
+	var gun := ""
 	var waited := 0.0
 	var heard := DisplayServer.get_name() == "headless"          # (no speaker is made there)
 	while waited < 40.0 and outs < 2:
@@ -60,12 +86,13 @@ func listen() -> void:
 			continue
 		if was == "" and her.drawn != "":
 			outs += 1
+			gun = her.drawn
 			print("PAINTED_GUEST G4 the gun is out (%d), lines said %d" % [outs, her.figure.lines_said])
 		was = her.drawn
 		heard = heard or (is_instance_valid(her.figure._saying) and her.figure._saying.playing and her.figure._saying.stream.get_length() > 4.0)
 	await _wait(0.5)
 	var said: int = her.figure.lines_said if her != null and her.figure != null else -1
-	say(outs == 2 and said == 1 and heard, "G4 she took her gun out %d times and said her line %d times (wanted 2 and 1)%s" % [outs, said, "" if heard else ", and nothing was playing"])
+	say(outs == 2 and said == 1 and heard and gun == "base:shotgun", "G4 she took her gun (%s) out %d times and said her line %d times (wanted 2 and 1)%s" % [gun, outs, said, "" if heard else ", and nothing was playing"])
 
 
 ## The first pick whose street design each painted person has taken.
@@ -89,6 +116,8 @@ func run() -> void:
 		Mods.data("figures")["base:person"]["human_rig"]["painted"]["24"]["says"]["draws"]["gap"] = 0
 	if "--painted-guest-break=silent" in OS.get_cmdline_user_args():
 		Mods.data("figures")["base:person"]["human_rig"]["painted"]["24"].erase("says")
+	if "--painted-guest-break=pistol" in OS.get_cmdline_user_args():
+		Mods.data("figures")["base:person"]["human_rig"]["painted"]["24"].erase("carries")
 	if multiplayer.is_server():
 		await host()
 	else:
@@ -122,7 +151,8 @@ func host() -> void:
 	look()
 	who_talks = grandma()
 	var her: Node = main._server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(Vector3.UP, PI), main.ground(mid + Vector3(0, 0, 14)) + Vector3.UP * 0.95), "pick": who_talks,
-		"transient": true, "nerve": 0.9, "temper": 0.9, "fighter": true, "armed": true})
+		"transient": true, "nerve": 0.9, "temper": 0.9})
+	count_guns()
 	angers(her)
 	await listen()
 	waited = 0.0

@@ -534,10 +534,13 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	_mood_look = float(Figure.number_for(pick, "mood look") % 100) / 50.0      # (not all on the same step)
 	anger_time *= 0.5 + temper
 	strike_every *= 1.25 - 0.5 * temper
+	var own := own_gun(def, data, pick)
+	if own != "":
+		fights_with = own
 	var gun_kind := str(Mods.data("weapons").get(fights_with, {}).get("kind", "melee")) if fights_with != "" else "melee"
 	if gun_kind != "melee":
 		# (Spawn data that settles "fighter" for one person and says nothing of "armed" means their hands.)
-		var has_it: bool = bool(data["armed"]) if data.has("armed") else (not data.has("fighter") and Figure.number_for(pick, "armed") % 1000 < int(float(def.get("armed", 1.0)) * 1000.0))
+		var has_it: bool = bool(data["armed"]) if data.has("armed") else own != "" or (not data.has("fighter") and Figure.number_for(pick, "armed") % 1000 < int(float(def.get("armed", 1.0)) * 1000.0))
 		if has_it:
 			carries = fights_with
 			fighter = true
@@ -931,6 +934,17 @@ func _show_umbrella(on: bool) -> void:
 		add_child(_umbrella_node)
 	if _umbrella_node != null:
 		_umbrella_node.visible = on
+
+
+## The gun this person carries because of who they are ("carries" on a painted person's row in their figure's
+## human_rig.painted: {"gun", "share" of them who have it}), or "". Spawn data that settles who is armed or fights wins.
+static func own_gun(def: Dictionary, data: Dictionary, who: int) -> String:
+	if not bool(def.get("street_looks", false)) or not bool(data.get("armed", not data.has("fighter"))):
+		return ""
+	var rig: Dictionary = Mods.data("figures").get(str(def.get("figure", "")), {}).get("human_rig", {})
+	var one := Figure.painted_for(rig, who)
+	var has: Dictionary = {} if one.is_empty() else rig.painted["%02d" % int(one.style)].get("carries", {})
+	return str(has.get("gun", "")) if Figure.number_for(who, "own gun") % 1000 < int(float(has.get("share", 0.0)) * 1000.0) else ""
 
 
 ## Put the drawn weapon in the hand, or take it out (every machine, for looks).
