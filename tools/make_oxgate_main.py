@@ -454,6 +454,12 @@ def write(nm, q):
         n, shut = "Shop%d" % s["no"], s["trade"] == "empty"
         o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, model_of(s)), put(s["at"][2], s["at"][0], s["at"][1]),
               'metadata/pad = "shops"', 'metadata/height = %s' % TALL[s["model"][len(KIT):]], 'metadata/walk_in = %s' % str(not shut).lower(), 'metadata/front = %s' % (s["deep"] / 2), 'metadata/about = "%s"' % (s["name"] or "To let"), '']
+        guitar = BLOCKS[OF[mid]].get("GUITARS", {}).get(s["no"])
+        if guitar:
+            offer, x, z = guitar
+            o += ['[node name="Guitar" type="Node3D" parent="Buildings/%s" groups=["guitar_places"]]' % n,
+                  'transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, 0.08, %s)' % (x, z),
+                  'metadata/guitar = "test_guitar"', 'metadata/offer = "%s"' % offer, '']
         if shut and "vacant" not in s["model"]:                                              # a wide one's door stands open in the kit: boarded over
             o += ['[node name="Boards%d" parent="Buildings" instance=ExtResource("oxgate_main_boards")]' % s["no"], put(*((lambda f, x, z: (f, x + {"n": .75, "s": -.75}.get(f, 0.0), z + s["deep"] / 2 * {"s": 1, "n": -1}.get(f, 0)))(s["at"][2], s["at"][0], s["at"][1]))), 'metadata/pad = false', '']
         if shut:                                                                            # to let: nobody in, so dark

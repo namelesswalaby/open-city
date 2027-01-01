@@ -1,5 +1,7 @@
 """Main Street, Oxgate, block 8: The railroad to Sixth. The signal tower's yard on the north; the music shops and a tavern on the south, with the arena's plaza behind."""
 MID = -7300
+# Shop number -> guitar offer and the hook on its left wall, in the shop's own metres.
+GUITARS = {810: ("trial", -5.6, 6), 822: ("practice", -5.6, 8)}
 DEEP = {822: 20, 846: 20, 862: 25}
 TREES = {'n': (-13, 9, 33), 's': (-34, -3, 24)}
 N = {"streets": False,

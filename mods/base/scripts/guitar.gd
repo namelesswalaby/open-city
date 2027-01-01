@@ -9,6 +9,8 @@ extends Node
 ##     transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -6)
 ##     metadata/guitar = "test_guitar"
 ##
+## An optional "offer" selects a shop's terms from the guitar's offers. A trial is free.
+## A priced practice session ends when the player puts the guitar back or the clock runs out.
 ## The place's origin is the floor under the hook, the wall behind it (-Z), the player standing at "stand" in
 ## front. Use there picks it up (the host says yes: one holder at a time); held, the keys of "notes" (1 to 8 by
 ## base) each play one note, a sound file of its own; Use, Crouch or Pause (anything that closes the playing)
@@ -32,6 +34,7 @@ const EVERY := 0.25
 var guitars: Dictionary = {}
 var places: Dictionary = {}       # place key -> {"node", "conf", "xf", "holder", "body", "sound", "voice", "heard"}
 var broke := {}
+var cleared: Dictionary = {}    # the same room mesh can be used again when the square comes back
 var held := ""                    # this machine's player holds the guitar of this place key
 var heard_count: Dictionary = {}  # place key -> notes this machine has heard (for checks)
 const KEEP_PLAYED := 32           # how many of a guitar's last notes `played` keeps: it grew for as long as anybody played (Codex, 2026-12-23)
@@ -97,6 +100,15 @@ func _box(parent: Node3D, size: Vector3, at: Vector3, c: Color) -> MeshInstance3
 
 
 func _show(k: String, n: Node3D, conf: Dictionary) -> void:
+	var offer: Dictionary = conf.get("offers", {}).get(n.get_meta("offer", ""), {})
+	if n.has_meta("offer") and offer.is_empty():
+		push_error("Unknown guitar offer: " + str(n.get_meta("offer")))
+		return
+	if not offer.is_empty():
+		conf = conf.duplicate(true)
+		conf["offer"] = offer
+		conf["lines"]["take"] = offer["take"]
+		_clear_display(n.get_parent())
 	var xf := n.global_transform.orthonormalized()
 	var holder := Node3D.new()
 	holder.name = "Guitar_" + k.validate_node_name()
@@ -141,6 +153,39 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	_place_body(k)
 
 
+## The shop kit's window goods alone have alternate UVs (art/lib/oc_painter_main.py,
+## more_goods). Leave the shelves, walls and glass in place and draw only the room.
+func _clear_display(shop: Node) -> void:
+	var room := shop.get_node_or_null("inside") as MeshInstance3D
+	if room == null or room.mesh == null or room.mesh.get_surface_count() != 1:
+		return
+	var source := room.mesh
+	if source in cleared.values():
+		return
+	if not cleared.has(source):
+		var arrays := source.surface_get_arrays(0)
+		if arrays[Mesh.ARRAY_TEX_UV2] == null or arrays[Mesh.ARRAY_INDEX] == null:
+			return
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var alternate: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		if alternate.size() != uv.size():
+			return
+		var keep := PackedInt32Array()
+		for i in range(0, indices.size(), 3):
+			var a := indices[i]
+			if uv[a].is_equal_approx(alternate[a]):
+				keep.append_array(indices.slice(i, i + 3))
+		if keep.is_empty() or keep.size() == indices.size():
+			return
+		arrays[Mesh.ARRAY_INDEX] = keep
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, source.surface_get_material(0))
+		cleared[source] = mesh
+	room.mesh = cleared[source]
+
+
 func _near(k: String, p: Node3D, metres: float) -> bool:
 	var pl: Dictionary = places[k]
 	var at: Vector3 = pl["xf"] * _v(pl["conf"]["stand"])
@@ -155,7 +200,15 @@ func offers_for(player: Node3D) -> Array:
 		var conf: Dictionary = places[k]["conf"]
 		if int(record().get(k, {}).get("holder", 0)) != 0 or not _near(k, player, float(conf.get("reach", 1.3))):
 			continue
-		out.append({"verb": "guitar", "label": str(conf["lines"]["offer"]), "at": places[k]["xf"] * _v(conf["hook"]),
+		var label := str(conf["lines"]["offer"])
+		if conf.has("offer"):
+			var offer: Dictionary = conf["offer"]
+			label = str(offer["label"])
+			if offer.has("price"):
+				var economy = get_tree().current_scene.economy
+				var price := int(offer["price"])
+				label = label % (economy.shown(price) if economy != null else "$%d" % price)
+		out.append({"verb": "guitar", "label": label, "at": places[k]["xf"] * _v(conf["hook"]),
 			"thing": self, "do": _ask.bind(k)})
 	return out
 
@@ -189,6 +242,14 @@ func request_take(k: String) -> void:
 	var conf: Dictionary = places[k]["conf"]
 	if p == null or bool(p.get("dead")) or p.get("vehicle") != null or int(rec["holder"]) != 0 or not _near(k, p, float(conf.get("reach", 1.3))):
 		return
+	var offer: Dictionary = conf.get("offer", {})
+	if offer.has("price"):
+		var economy = get_tree().current_scene.economy
+		if economy == null or not economy.charge("peer %d" % id, int(offer["price"]), "town", str(offer["goods"])):
+			rec["line"] = offer["short"]
+			_put(k, rec)
+			return
+		rec["until"] = _hour() + float(offer["hours"])
 	rec["holder"] = id
 	rec["line"] = str(conf["lines"]["take"])
 	rec["listeners"] = []
@@ -304,7 +365,8 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		_host()
 	for k in places:
-		(places[k]["voice"] as Label3D).text = str(record().get(k, {}).get("line", ""))
+		var notice: String = places[k]["conf"].get("offer", {}).get("notice", "")
+		(places[k]["voice"] as Label3D).text = str(record().get(k, {}).get("line", notice))
 
 
 ## Where the guitar is drawn, on every machine: on its hook, or held up in front of whoever the host says holds it.
@@ -321,6 +383,10 @@ func _place_body(k: String) -> void:
 		body.transform = Transform3D(Basis(), _v(pl["conf"]["hook"]))
 
 
+func _hour() -> float:
+	return 24.0 * int(Net.shared.get("day", 0)) + float(Rules.get_value("base:time_of_day", 13.0))
+
+
 ## The host: a guitar is never left held by nobody, nor carried out of the shop.
 func _host() -> void:
 	for k in places:
@@ -330,6 +396,11 @@ func _host() -> void:
 			continue
 		var p := _player(id)
 		var conf: Dictionary = places[k]["conf"]
+		if rec.has("until") and _hour() >= float(rec["until"]):
+			rec["holder"] = 0
+			rec["line"] = conf["offer"]["expired"]
+			_put(k, rec)
+			continue
 		if p == null or bool(p.get("dead")) or not _near(k, p, float(conf.get("keep_near", 3.0))):
 			rec["holder"] = 0
 			rec["line"] = str(conf["lines"]["stays"])

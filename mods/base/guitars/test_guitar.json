@@ -22,6 +22,24 @@
     {"action": "menu_7", "sound": "sounds/guitar/n7.wav"},
     {"action": "menu_8", "sound": "sounds/guitar/n8.wav"}
   ],
+  "offers": {
+    "trial": {
+      "goods": "guitar trial",
+      "label": "Try the guitar (not for sale)",
+      "notice": "Try me here. Not for sale.",
+      "take": "Try keys 1 to 8. The guitar stays here."
+    },
+    "practice": {
+      "goods": "practice session",
+      "label": "Rehearse for an hour (%s)",
+      "notice": "One hour's rehearsal, guitar included.",
+      "price": 8,
+      "hours": 1,
+      "take": "Your hour starts now. Keys 1 to 8. Use to finish.",
+      "short": "You haven't got enough for an hour.",
+      "expired": "Time's up. Thanks for playing."
+    }
+  },
   "lines": {
     "offer": "Try the guitar",
     "take": "Go on, give it a go. Keys 1 to 8.",
