@@ -94647,6 +94647,27 @@ Notes only: no game file is changed and the version is the same.
 
 **Backlog.** The guest's car on the curves, on a quiet machine. The two square corners.
 
+## Windows 904 (2027-01-01 17:00): people can walk to the boiler house
+
+*Written by Claude, in a cloud session.* Built by ChatGPT (Codex) on a Mac; read, joined and checked here by Claude.
+
+**Version.** 0.1.1138.
+
+**What a player sees.** People can walk to and from Oxgate's boiler house. Its two squares had sidewalks that joined no others, so nobody on foot ever came there. Now they cross Mill Street on the painted stripes that were there already.
+
+**What changed.**
+- `core/walk_net.gd`, `core/city.gd`: where two sidewalks end across from each other just past a drawn junction, the walkers' network joins them, along the middle of the stripes. Only over two lanes, no median, at most 11 m/s (`sidewalk_crossing_speed` in `mods/base/people/errands.json`), on dry ground, clear of every other road, cut and rail. Today that is one place on the map, Mill Street.
+- Somebody on that strip is not counted as standing in the road's lanes, so drivers do not honk at them for being there.
+- `tools/walk_net.gd`: stricter. It names every such crossing, fails for one it does not know or cannot find, and asks that the way follows the stripes. A new piece of map that makes one must add it there. `tools/kerb_step.gd` still counts the lanes under the crossing.
+
+**Verified.**
+- Everybody's sidewalks join up, on `base:region`: WALKNET: PASS (run ef2a2bac28). With the crossing taken out: WALKNET: FAIL (run 899bb98f06, with --walknet-no-ways, the switch --walknet-no-ways), with the street made four lanes: WALKNET: FAIL (run a83e55a9d8, with --walknet-wide, the switch --walknet-wide), and with the way beside the stripes: WALKNET: FAIL (run c8d27b0986, with --walknet-off-stripes, the switch --walknet-off-stripes)
+- The same in the old town: WALKNET: PASS (run 56eddbd97e)
+- Somebody walks across at the boiler house and gets up the far curb, on `base:region`: KERBSTEP: PASS (run 52fb56cc81, with --kerbstep-at=-7459,7251 --map=base:region)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0f12a853f4)
+
+**Not verified.** Windows. ChatGPT reports that a host and a guest saw the same walker cross; that was not run again here. How cars behave toward somebody on the stripes was read in the code and not watched.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

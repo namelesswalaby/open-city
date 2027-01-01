@@ -70,11 +70,13 @@ func run(m: Node) -> void:
 			var mid: Vector3 = _floor(pa.lerp(pb, 0.5))
 			var length := Vector2(pb.x - pa.x, pb.z - pa.z).length()
 			var kerb := pb.y - mid.y
-			var lanes := false               # (any of the way through a road's lanes, a walker's lane offset to either side)
+			# A sidewalk link is clear for the horn check. Here we need to
+			# know whether the walk actually crosses the driving lanes.
+			var lanes := false
 			var side := Vector3(pb.z - pa.z, 0, pa.x - pb.x).normalized()
 			for k in int(length):
 				for off in [-1.0, 0.0, 1.0]:
-					lanes = lanes or (city.lane_guard and city.in_lanes(pa.lerp(pb, (k + 0.5) / length) + side * off + Vector3.UP * 0.1))
+					lanes = lanes or (city.lane_guard and city.in_lanes(pa.lerp(pb, (k + 0.5) / length) + side * off + Vector3.UP * 0.1, true))
 			if length < 6.0 or length > 26.0 or kerb > 0.4 or (kerb < RISE_LEAST and not lanes):
 				continue                  # (a crossing up a kerb, or across a road's driving lanes)
 			picks.append([Vector2(pa.x - NEAR.x, pa.z - NEAR.z).length(), pa, pb, kerb])
