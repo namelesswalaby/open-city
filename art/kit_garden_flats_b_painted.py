@@ -269,12 +269,12 @@ def balcony(k, p, x, y, far):
         return
     iron = p["trim"].uv()
     zf = Z + 1.33
-    k.south(x - 2.09, x + 2.09, y + 0.98, y + 1.06, zf, iron)
+    k.box(x - 2.09, x + 2.09, y + 0.98, y + 1.06, zf - 0.04, zf + 0.04, iron)
     for a in (-2.05, 0.0, 2.05):
-        k.south(x + a - 0.035, x + a + 0.035, y, y + 0.98, zf - 0.005, iron)
+        k.box(x + a - 0.035, x + a + 0.035, y, y + 0.98, zf - 0.035, zf + 0.035, iron, "SNEW")
     for s in (-1, 1):
         a = x + s * 2.06
-        twoway(k, [(a, y + 0.98, zf), (a, y + 0.98, Z), (a, y + 1.06, Z), (a, y + 1.06, zf)], iron)
+        k.box(a - 0.04, a + 0.04, y + 0.98, y + 1.06, Z, zf, iron)
 
 
 def entry(k, p, x, d, hits):

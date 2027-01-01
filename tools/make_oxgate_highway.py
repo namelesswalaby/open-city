@@ -368,7 +368,7 @@ def write(sq, S):
         c, s = round(math.cos(math.radians(deg)), 5), round(math.sin(math.radians(deg)), 5)
         out += ['[node name="Lamp%d" type="Node3D" parent="Lamps"]' % (k + 1), 'transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s)' % (c, s, -s, c, where(x, z)), 'script = ExtResource("lamp")', '']
     from oxgate_blocks import railings
-    text = railings.add_rails("\n".join(out), "oxgate_grain_elevator_painted", railings.gallery())
+    text = railings.add_guards("\n".join(out))
     open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
 
 

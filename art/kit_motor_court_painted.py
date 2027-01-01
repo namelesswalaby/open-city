@@ -371,15 +371,10 @@ def stairs(k, p, x_bot, x_top):
     q = [(a[0], a[1], z1), (b[0], b[1], z1), (b[0], b[1], z0), (a[0], a[1], z0)]
     k.quad(q if d < 0 else [q[1], q[0], q[3], q[2]], steel)
     teal = p["teal"].uv()
-    rail = [(x_bot, F1 + 0.92, z1), (x_top, F2 + 0.92, z1), (x_top, F2 + 1.02, z1), (x_bot, F1 + 1.02, z1)]
-    if d < 0:
-        rail = [rail[1], rail[0], rail[3], rail[2]]
-    k.quad(rail, teal)
-    k.quad([rail[1], rail[0], rail[3], rail[2]], teal)
+    k.rail_bar((x_bot, F1 + 0.97, z1), (x_top, F2 + 0.97, z1), (0, 1, 0), 0.10, teal)
     for f in (0.0, 0.33, 0.67, 1.0):
         x, y = x_bot + (x_top - x_bot) * f, F1 + (F2 - F1) * f
-        k.south(x - 0.03, x + 0.03, y, y + 0.96, z1, steel)
-        k.north(x - 0.03, x + 0.03, y, y + 0.96, z1 - 0.01, steel)
+        k.box(x - 0.03, x + 0.03, y, y + 0.96, z1 - 0.03, z1 + 0.03, steel, "SNEW")
 
 
 def post(k, uv, x, z, y0, y1, w=0.05):

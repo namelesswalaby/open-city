@@ -10,6 +10,114 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_b_painted.glb" id="kit_garden_flats_b_painted"]
 
+[sub_resource type="BoxShape3D" id="Rail0"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail1"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail2"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail3"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail4"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail5"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail6"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail7"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail8"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail9"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail10"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail11"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail12"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail13"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail14"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail15"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail16"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail17"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail18"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail19"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail20"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail21"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail22"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail23"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail24"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail25"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail26"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail27"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail28"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail29"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail30"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail31"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail32"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail33"]
+size = Vector3(4.2, 1.08, 0.08)
+
+[sub_resource type="BoxShape3D" id="Rail34"]
+size = Vector3(0.08, 1.08, 1.33)
+
+[sub_resource type="BoxShape3D" id="Rail35"]
+size = Vector3(0.08, 1.08, 1.33)
+
 [node name="oxgate_main_2s" type="Node3D"]
 script = ExtResource("block")
 title = "Main Street, Oxgate, Tenth to Eleventh"
@@ -239,3 +347,149 @@ script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.88, 0.86, 0.8, 1)
+
+[node name="Rails" type="StaticBody3D" parent="Buildings/Flats"]
+
+[node name="Rail0" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.2, 4.06, 6.93)
+shape = SubResource("Rail0")
+
+[node name="Rail1" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.26, 4.06, 6.265)
+shape = SubResource("Rail1")
+
+[node name="Rail2" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.14, 4.06, 6.265)
+shape = SubResource("Rail2")
+
+[node name="Rail3" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.2, 7.06, 6.93)
+shape = SubResource("Rail3")
+
+[node name="Rail4" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.26, 7.06, 6.265)
+shape = SubResource("Rail4")
+
+[node name="Rail5" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.14, 7.06, 6.265)
+shape = SubResource("Rail5")
+
+[node name="Rail6" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 4.06, 6.93)
+shape = SubResource("Rail6")
+
+[node name="Rail7" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.86, 4.06, 6.265)
+shape = SubResource("Rail7")
+
+[node name="Rail8" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.74, 4.06, 6.265)
+shape = SubResource("Rail8")
+
+[node name="Rail9" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 7.06, 6.93)
+shape = SubResource("Rail9")
+
+[node name="Rail10" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.86, 7.06, 6.265)
+shape = SubResource("Rail10")
+
+[node name="Rail11" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.74, 7.06, 6.265)
+shape = SubResource("Rail11")
+
+[node name="Rail12" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 4.06, 6.93)
+shape = SubResource("Rail12")
+
+[node name="Rail13" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.26, 4.06, 6.265)
+shape = SubResource("Rail13")
+
+[node name="Rail14" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 4.06, 6.265)
+shape = SubResource("Rail14")
+
+[node name="Rail15" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 7.06, 6.93)
+shape = SubResource("Rail15")
+
+[node name="Rail16" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.26, 7.06, 6.265)
+shape = SubResource("Rail16")
+
+[node name="Rail17" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.14, 7.06, 6.265)
+shape = SubResource("Rail17")
+
+[node name="Rail18" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 4.06, 6.93)
+shape = SubResource("Rail18")
+
+[node name="Rail19" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.14, 4.06, 6.265)
+shape = SubResource("Rail19")
+
+[node name="Rail20" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.26, 4.06, 6.265)
+shape = SubResource("Rail20")
+
+[node name="Rail21" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 7.06, 6.93)
+shape = SubResource("Rail21")
+
+[node name="Rail22" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.14, 7.06, 6.265)
+shape = SubResource("Rail22")
+
+[node name="Rail23" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.26, 7.06, 6.265)
+shape = SubResource("Rail23")
+
+[node name="Rail24" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 4.06, 6.93)
+shape = SubResource("Rail24")
+
+[node name="Rail25" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.74, 4.06, 6.265)
+shape = SubResource("Rail25")
+
+[node name="Rail26" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.86, 4.06, 6.265)
+shape = SubResource("Rail26")
+
+[node name="Rail27" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 7.06, 6.93)
+shape = SubResource("Rail27")
+
+[node name="Rail28" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.74, 7.06, 6.265)
+shape = SubResource("Rail28")
+
+[node name="Rail29" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.86, 7.06, 6.265)
+shape = SubResource("Rail29")
+
+[node name="Rail30" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, 4.06, 6.93)
+shape = SubResource("Rail30")
+
+[node name="Rail31" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.14, 4.06, 6.265)
+shape = SubResource("Rail31")
+
+[node name="Rail32" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.26, 4.06, 6.265)
+shape = SubResource("Rail32")
+
+[node name="Rail33" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.2, 7.06, 6.93)
+shape = SubResource("Rail33")
+
+[node name="Rail34" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.14, 7.06, 6.265)
+shape = SubResource("Rail34")
+
+[node name="Rail35" type="CollisionShape3D" parent="Buildings/Flats/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.26, 7.06, 6.265)
+shape = SubResource("Rail35")

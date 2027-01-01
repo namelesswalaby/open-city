@@ -36,9 +36,27 @@ def gallery():
         yield (26.2, 1.08, .10), (1, 0, 0, 0, 1, 0, 0, 0, 1, -22.1, 29.45, z)
 
 
-def park_rails(text):
-    text = add_rails(text, "kit_bandstand_painted", bandstand())
-    return add_rails(text, "kit_water_tower_painted", water_tower())
+def garden_flats():
+    for x in (-30.2, -17.8, -6.2, 6.2, 17.8, 30.2):
+        for y in (3.54, 6.54):
+            yield (4.2, 1.08, .08), (1, 0, 0, 0, 1, 0, 0, 0, 1, x, y + .52, 6.93)
+            for side in (-1, 1):
+                yield (.08, 1.08, 1.33), (1, 0, 0, 0, 1, 0, 0, 0, 1, x + side * 2.06, y + .52, 6.265)
+
+
+def motel():
+    length = math.hypot(4.8, 3.1)
+    c, s = 4.8 / length, 3.1 / length
+    for x, slope in ((-18.4, s), (26.8, -s)):
+        yield (length, 1.08, .10), (c, slope, 0, -slope, c, 0, 0, 0, 1, x, 2.13, 5.86)
+
+
+def add_guards(text):
+    for name, shapes in (("kit_bandstand_painted", bandstand), ("kit_water_tower_painted", water_tower),
+                         ("kit_garden_flats_b_painted", garden_flats), ("kit_motor_court_painted", motel),
+                         ("oxgate_grain_elevator_painted", gallery), ("oxgate_signal_tower_painted", signal_tower)):
+        text = add_rails(text, name, shapes())
+    return text
 
 
 def add_rails(text, model, shapes):

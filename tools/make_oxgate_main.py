@@ -488,7 +488,7 @@ def write(nm, q):
     o += ['[node name="Vehicles" type="Node3D" parent="."]', '']
     for k, (x, z, f, c) in enumerate(q["cars"]):
         o += ['[node name="Car%d" type="Node3D" parent="Vehicles"]' % (k + 1), put(f, x, z, 0.3), 'script = ExtResource("spawn")', 'thing = "%s"' % CARS[c % 3], 'use_color = true', 'color = %s' % COLOURS[c % 6], '']
-    text = railings.add_rails("\n".join(o), "oxgate_signal_tower_painted", railings.signal_tower())
+    text = railings.add_guards("\n".join(o))
     open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
 
 
