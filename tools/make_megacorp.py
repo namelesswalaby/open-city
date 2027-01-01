@@ -48,6 +48,7 @@ PYLON = (37, 0, 37)
 MART_BILLBOARD = (-36, 0, 38)
 VANS = [(37.5, 0, -35.0), (37.5, 0, -24.0)]
 BAY = 2.8
+LINE = 0.12                                             # a painted line's width
 ROWS = [(6.0, BACK), (20.0, BACK), (25.4, ID)]          # bay rows' middles; the cars' facing (BACK: nose to the store)
 WALK = (-3.0, 3.0)                                      # the walk from the street to the door, left clear
 MART_LAMPS = [(-40.5, 6), (-40.5, 22), (40.5, 6), (40.5, 22), (-18, 33), (18, 33)]
@@ -204,21 +205,28 @@ def mega_mart():
     lights(w, MART_LIGHTS)
     lamps(w, MART_LAMPS)
     w('[node name="Paint" type="Node3D" parent="."]\n')
+    # The ground draws 40 rectangles of paint a block (core/square.gd, MAX_PAINT), and a line for each was 78. So each run of
+    # bays is one striped rectangle, and its two end lines, which its edge would cut in half, are rectangles of their own.
     lines = bay_lines()
+    halves = [[x for x in lines if x < 0], [x for x in lines if x > 0]]
     n = 0
     for z, _ in ROWS:
-        for x in lines:
-            n += 1
-            w('[node name="Bay%d" type="Node3D" parent="Paint"]' % n)
-            w('transform = ' + ID % (x, 0, z))
-            w('script = ExtResource("paint")')
-            w('size = Vector2(0.12, 5.4)\n')
+        for half in halves:
+            west, east = half[0], half[-1]
+            for x, wide, striped in ((west, LINE, False), (east, LINE, False), ((west + east) / 2, east - west, True)):
+                n += 1
+                w('[node name="Bay%d" type="Node3D" parent="Paint"]' % n)
+                w('transform = ' + ID % (round(x, 2), 0, z))
+                w('script = ExtResource("paint")')
+                w('size = Vector2(%s, 5.4)' % round(wide, 2) + ('' if striped else '\n'))
+                if striped:
+                    w('stripes = %s\nstripe_width = %s\n' % (BAY, LINE))
     w('[node name="Vehicles" type="Node3D" parent="."]\n')
     for i, (row, bay, kind, colour) in enumerate(MART_CARS):
         z, turn = ROWS[row]
         car(w, "Car%d" % (i + 1), turn, (lines[bay] + BAY / 2, 0.3, z), kind, colour)
     things(w, MART_THINGS)
-    print("wrote %s (%d bay lines, %d cars, %d things)" % (save("mega_mart", s), n, len(MART_CARS), len(MART_THINGS)))
+    print("wrote %s (%d bay lines in %d rectangles of paint, %d cars, %d things)" % (save("mega_mart", s), len(lines) * len(ROWS), n, len(MART_CARS), len(MART_THINGS)))
 
 
 def megacorp_tower():
