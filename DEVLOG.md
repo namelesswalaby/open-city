@@ -93648,6 +93648,32 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Left.** In the whole check four changes of a whole car were seen in plain sight: two at 54 to 58 m, probably the swap to the far mesh falling in two looks, and two cars coming on over 330 m off, 12 to 14 pixels across. Not looked into. Shop signs come on at about 114 m, and the far view's boxes change at about 650 to 750 m.
 
+## Windows 875 (2027-01-01 06:52): a fist held back lets go when you look away
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1111.
+
+**What a player now has.** With the power fist wound up, switching to another window ends the charge with no blow. Before, the arm stayed back until the next click, or struck by itself. On a slow line, a friend's second charge is no longer wiped from your screen when word of their first blow comes late. The pad's hint names whatever button you gave to striking.
+
+**What changed.**
+- `core/player.gd`: the window losing the keyboard drops the charge. `mods/base/hints/wind_up.json`: the pad's line takes the button from the settings.
+- `core/combat.gd`: the host sends each blow with the number of the charge it let go and how far that was; a machine ends only that one. A click the host refuses as too soon is told to the guest, for a guest who does not show its own blows at once.
+- `core/main.gd`: `--fistcharge` leaves the real mouse alone, as the other checks do. In a window its first made-up click was swallowed: on Windows the last build's check failed C1 for that, not for the fist.
+- `tools/fist_charge.gd`: C10, C11 and C12 for the three faults above. C9 looks at the guest too, and a guest that does not answer is a failure. Stricter. `tools/talk.gd`: each line of "Wyn's your uncle" must be there with its own jobs. Stricter.
+
+**Verified.**
+- The charge, a host and a guest: FISTCHARGE: PASS (run 1a87cb31c2)
+- The last build's fist with the new check: FISTCHARGE: FAIL (4) (run 38dd91d53c, C10 for the host and for the guest, C11 and C12)
+- The charge in a window, the host alone: FISTCHARGE: PASS (run d50d893a0f)
+- Hints: HINTS: PASS (run 5a09780ba2). Talk, a host and a guest: TALK: PASS (run 2cb026dd6c). Heavy weapons: HEAVY: PASS (run 0f5f92dd7f)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 68bc3ef64d)
+
+**Not verified.** Windows. Really switching windows: the check sends the player the same notice the system would. The pad's hint by eye.
+
+**Falls short.** On a very slow line, a late word that an earlier charge has stopped could still end a guest's new one in its first moments, before the host has numbered it.
+
+**Backlog.** As before, for walaby to feel: how long the fist takes to fill (1.2 s) and how far a full one throws.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
