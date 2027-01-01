@@ -94384,6 +94384,31 @@ Also: a wave stops when a fight starts (it went on with the fists up), and `tool
 
 **Backlog.** The rest of `docs/sandbox_tools_plan.md` (branch `nam-151/sandbox-tools-plan`): a refused grab that lets go, a mark on a frozen thing, and a weld that says so only when it held.
 
+## Windows 899 (2027-01-01 12:24): money is not lost when a purse or a till is full
+
+*Written by Claude, in a cloud session.* The change was built by another Claude session, and joined and checked here.
+
+**Version.** 0.1.1131.
+
+**What a player now has.** With the Money rule on, every purse, till and vault holds only so much. What did not fit used to vanish. Now only what fits changes hands and the rest stays where it was, and a shop whose till cannot hold the price does not take it. With Money off, as the game ships, nothing changes.
+
+**What changed.**
+- `core/economy.gd`: `move()` takes no more than the other side has room for. `charge()` refuses a price the till cannot hold whole.
+- `tools/bank.gd`: four more checks, and a made fault, `--bank-break=full`, that puts the old loss back. Its row in `tools/sweep.json` runs that fault too. Stricter.
+
+**Verified.**
+- The bank's books: BANK: PASS (run 4431ad3aca)
+- The same with the fault: BANK: FAIL (a purse with room for 1 takes 1 of 5, and the payer keeps the 4, a full purse takes nothing, and the ledger has no line for it, a price a till has no room for is refused, and nothing is taken, nothing is lost at the limit) (run e3149efa8d, made fault --bank-break=full)
+- The same with the old money code: BANK: FAIL (a purse with room for 1 takes 1 of 5, and the payer keeps the 4, a full purse takes nothing, and the ledger has no line for it, a price a till has no room for is refused, and nothing is taken, nothing is lost at the limit) (run 311e368e86, money was lost at the limit)
+- Robbing the branches, a host and a guest, in the old town: BRANCHES: PASS (run 11bf369301)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 1d678763e0)
+
+**Not verified.** Windows; nothing here is drawn. No full till was met in play.
+
+**Falls short.** A player turned away by a full till hears the same words as one who is short of money.
+
+**Backlog.** A word from the shop when its till is full.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
