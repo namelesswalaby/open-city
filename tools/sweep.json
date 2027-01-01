@@ -6,6 +6,7 @@
     "core/title*.gd": ["titlerefused", "titlekept", "orbit", "desktop", "titlepad", "titlepad_join"],
     "core/howto.gd": ["titlepad"],
     "core/weather_keeper.gd": ["firstrain"],
+    "core/moves.gd": ["npc_anim_clips"], "mods/base/animations/*.json": ["npc_anim_clips"],
     "tools/make_oxgate_bigriver.py": ["oxgate_bigriver", "oxgate_bigriver_game", "bridge_opening"], "tools/oxgate_bigriver.gd": ["oxgate_bigriver", "oxgate_bigriver_game"], "tools/sweep.json": ["sweep_selftest", "sweepaudit_selftest", "sweep_order", "sweep_program", "sweep_match"]},
   "checks": [
     {"name": "load", "core": true, "args": ["--host", "--dump=8"], "pass": "^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ", "count": 1, "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
@@ -361,7 +362,8 @@
     {"name": "controlfeel_camera", "args": ["--host", "--controlfeel=camera"], "pass": "^CONTROLFEEL CAMERA: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--controlfeel-break=curve", "--controlfeel-break=weight", "--controlfeel-break=cine"]},
     {"name": "controlfeel_exit", "args": ["--host", "--controlfeel=exit"], "pass": "^CONTROLFEEL EXIT: PASS", "fail": "SCRIPT ERROR", "secs": 200, "break": ["--controlfeel-break=exit"]},
     {"name": "controlfeel_water", "args": ["--host", "--controlfeel=water"], "pass": "^CONTROLFEEL WATER: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--controlfeel-break=dive", "--controlfeel-break=plunge"]},
-    {"name": "regard", "args": ["--host", "--regard"], "pass": "^REGARD: PASS", "fail": "SCRIPT ERROR|REGARD: FAIL", "secs": 90, "break": ["--regard-break=off"]},
+    {"name": "npc_anim_clips", "godot": ["tools/check_npc_anim_clips.tscn"], "args": [], "pass": "^NPC_ANIM_CLIPS: PASS", "fail": "ERROR|Parse Error|NPC_ANIM_CLIPS: FAIL", "exit0": true, "secs": 60, "break": ["--break=interp", "--break=limit", "--break=feet", "--break=hold", "--break=clock", "--break=rest"]},
+    {"name": "regard", "args": ["--host", "--regard"], "pass": "^REGARD: PASS", "fail": "SCRIPT ERROR|REGARD: FAIL", "secs": 90, "break": ["--regard-break=off", "--regard-break=glance"]},
     {"name": "alive_wanted", "args": ["--host", "--alive=wanted"], "pass": "^ALIVE WANTED: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=wipe"]},
     {"name": "alive_siren", "args": ["--host", "--alive=siren"], "pass": "^ALIVE SIREN: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=tone"]},
     {"name": "alive_searchlight", "args": ["--host", "--alive=searchlight"], "pass": "^ALIVE SEARCHLIGHT: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=beam"]},
