@@ -42,7 +42,7 @@ func _run() -> void:
 		await get_tree().process_frame
 	var me: Node = main.local_player()
 	var city: Node = main.city
-	if "--road-stop" in OS.get_cmdline_user_args():
+	if "--road-stop" in OS.get_cmdline_user_args() or "--road-stop-lanes" in OS.get_cmdline_user_args():
 		await _road_stop(main, city, me)
 		print("ROAD_STOP: ", "PASS" if failures == 0 else "FAIL")
 		get_tree().quit(0 if failures == 0 else 2)
@@ -83,22 +83,101 @@ func _run() -> void:
 	get_tree().quit(0 if failures == 0 else 2)
 
 
-## Follow each ramp to or from the entry road. The southbound trips cross both rings.
+## --road-stop drives both round trips. The southbound trips cross both rings.
+## --road-stop-lanes starts on the entry and checks the pump aisles alone.
 func _road_stop(main: Node, city: Node, me: Node) -> void:
-	for need in STOP_RAMPS + ["north_south", "row_3_1_bridge", "row_3_1_east", "walabys_entry", "roundabout_road_stop_west", "roundabout_road_stop_east"]:
+	for need in STOP_RAMPS + ["north_south", "row_3_1_bridge", "row_3_1_east", "walabys_entry", "walabys_service", "col_1_2", "roundabout_road_stop_west", "roundabout_road_stop_east"]:
 		_check(not _way(city, need).is_empty(), "the map has %s" % need)
 	if failures:
+		return
+	# The lane check starts on the entry for a shorter run through the pumps.
+	if "--road-stop-lanes" in OS.get_cmdline_user_args():
+		await _trip(main, city, me, "Pump approach", "walabys_entry", Vector2(665, 4900), 1, Vector3(665, 0, 4982))
+		if failures == 0:
+			await _pump_lanes(me)
 		return
 	await _grades(main, city, me, STOP_RAMPS)
 	if "--road-stop-break" in OS.get_cmdline_user_args():
 		var keys: Array = _way(city, STOP_RAMPS[0])["keys"]
 		for i in keys.size() - 1:
 			city.traffic_closures[Vector4i(keys[i].x, keys[i].y, keys[i + 1].x, keys[i + 1].y)] = true
-	var entry := Vector3(765, 0, 4920)
-	await _trip(main, city, me, "Off northbound", "north_south", Vector2(325, 5800), -1, entry, STOP_RAMPS[0])
-	await _trip(main, city, me, "Off southbound", "north_south", Vector2(335, 3700), 1, entry, STOP_RAMPS[1])
-	await _trip(main, city, me, "On northbound", "walabys_entry", Vector2(765, 5040), -1, Vector3(345, 0, 3500), STOP_RAMPS[2])
-	await _trip(main, city, me, "On southbound", "walabys_entry", Vector2(765, 5040), -1, Vector3(315, 0, 6000), STOP_RAMPS[3])
+	var entry: Array = _way(city, "walabys_entry")["keys"]
+	var row: Array = _way(city, "row_3_1_east")["keys"]
+	var service: Array = _way(city, "walabys_service")["keys"]
+	var join: Vector3 = city.corner_pos(entry[0])
+	var pumps: Vector3 = city.corner_pos(entry[-1])
+	var land: float = city.graded_height(join.x, join.z)
+	var road: float = city.road_height(entry[0], entry[1], join.x, join.z)
+	_check(join.is_equal_approx(Vector3(665, 14.2, 4750)) and row.has(entry[0])
+			and not city.ways.is_deck(entry[0], entry[1]) and absf(land - road) < 0.05,
+			"entry on the land at %s, land %.2f m, road %.2f m, lot %.2f m" % [join, land, road, pumps.y])
+	_check(pumps.is_equal_approx(Vector3(665, 14.2, 4982)), "the road reaches the pumps at %s" % pumps)
+	var delivery: Vector3 = city.corner_pos(service[0])
+	var apron: Vector3 = city.corner_pos(service[-1])
+	_check(_way(city, "col_1_2")["keys"].has(service[0]) and Vector2(delivery.x, delivery.z) == Vector2(1550, 5200)
+			and Vector2(apron.x, apron.z) == Vector2(930, 5200),
+			"the rear drive joins col_1_2 and reaches the apron")
+	if failures:
+		return
+	for direction in [0, 1]:
+		var north: bool = direction == 0
+		var label := "northbound" if north else "southbound"
+		var start := Vector2(325, 5800) if north else Vector2(335, 3700)
+		var finish := Vector3(345, 0, 3500) if north else Vector3(315, 0, 6000)
+		var before := failures
+		await _trip(main, city, me, "Off " + label, "north_south", start, -1 if north else 1, pumps, STOP_RAMPS[direction])
+		if failures != before:
+			if "--road-stop-break" in OS.get_cmdline_user_args():
+				return
+			continue
+		if await _pump_lanes(me):
+			await _trip(main, city, me, "On " + label, "walabys_entry", Vector2(665, 4940), -1, finish, STOP_RAMPS[direction + 2], true)
+
+
+## Keep the same car. Pass the pumps between the islands, turn on the open
+## apron beyond the canopy, then come back up the third aisle east to the road.
+func _pump_lanes(me: Node) -> bool:
+	var car: Node3D = me.vehicle
+	var path := [Vector2(663.2, 4982), Vector2(663.2, 5038)]
+	for n in range(1, 13):
+		var angle := PI * n / 12.0
+		path.append(Vector2(677.0 - 13.8 * cos(angle), 5038 + 13.8 * sin(angle)))
+	path.append_array([Vector2(690.8, 4970), Vector2(666.75, 4940), Vector2(666.75, 4920)])
+	var next := 1
+	var hit := false
+	var still := 0.0
+	for frame in 60 * 90:
+		await get_tree().physics_frame
+		var at := Vector2(car.global_position.x, car.global_position.z)
+		# Aim along the curve as in tools/looks_robot.gd. Aiming at each
+		# point in isolation left the sedan wide of the aisle on the return.
+		while next < path.size() and (at - path[next]).dot(path[next] - path[next - 1]) >= 0:
+			next += 1
+		if next == path.size():
+			break
+		var aim: Vector2 = Geometry2D.get_closest_point_to_segment(at, path[next - 1], path[next])
+		var ahead := 4.5
+		for i in range(next, path.size()):
+			var room := aim.distance_to(path[i])
+			if room >= ahead or i == path.size() - 1:
+				aim += (path[i] - aim).normalized() * ahead
+				break
+			ahead -= room
+			aim = path[i]
+		var local := car.to_local(Vector3(aim.x, car.global_position.y, aim.y))
+		var turn := atan(5.2 * local.x / maxf(local.x * local.x + local.z * local.z, 0.5))
+		var speed: float = car.linear_velocity.dot(car.global_basis.z)
+		me.auto_drive = Vector3(clampf((3.0 - speed) * 0.55, 0.0, 0.65), clampf(turn / float(car.max_steer), -1.0, 1.0), clampf((speed - 3.25) * 0.6, 0.0, 1.0))
+		for body in car.get_colliding_bodies():
+			if body is RigidBody3D:
+				hit = true
+		still = still + get_physics_process_delta_time() if speed < 0.4 else 0.0
+		if hit or car.health < 300 or still > 8.0:
+			break
+	me.auto_drive = null
+	var ok: bool = next == path.size() and not hit and car.health >= 300 and car.global_basis.z.z < -0.9 and absf(car.global_position.x - 666.75) < 1.5
+	_check(ok, "through the pumps and back to the northbound lane, %d/%d places, at %s, health %.0f, hit %s, still %.1f s" % [next, path.size(), car.global_position, car.health, hit, still])
+	return ok
 
 
 ## How far (metres, in steps of 0.1, 2 at most) a place is from the nearest paving, road or shoulder; 0 on it.
@@ -115,41 +194,43 @@ func _off_paving(city: Node, x: float, z: float) -> float:
 
 ## A sedan on `way_name` at the stretch nearest `near`, heading along its keys (dir 1) or against them (-1),
 ## in the right-hand lane; N with a pin at `pin`; up to 150 s to stop near it (240 for the road stop's).
-func _trip(main: Node, city: Node, me: Node, label: String, way_name: String, near: Vector2, dir: int, pin: Vector3, ramp := "") -> void:
-	var w := _way(city, way_name)
-	var keys: Array = w["keys"]
-	var best := 0
-	for i in keys.size() - 1:
-		var p: Vector3 = city.corner_pos(keys[i])
-		if Vector2(p.x, p.z).distance_to(near) < Vector2(city.corner_pos(keys[best]).x, city.corner_pos(keys[best]).z).distance_to(near):
-			best = i
-	best = clampi(best, 1, keys.size() - 3)
-	var a: Vector3 = city.corner_pos(keys[best] if dir > 0 else keys[best + 1])
-	var b: Vector3 = city.corner_pos(keys[best + 1] if dir > 0 else keys[best])
-	var along := ((b - a) * Vector3(1, 0, 1)).normalized()
-	var side := along.cross(Vector3.UP)
-	var spawn := a.lerp(b, 0.4) + side * float(city.ways.lane_offset(w, 0))
-	if me.vehicle != null:          # out of the last trip's car, which is left where it stopped
-		me._use()
-		await get_tree().create_timer(0.8).timeout
-	me.global_position = spawn + side * 3.0 + Vector3(0, 2, 0)
-	city.refresh(true)
-	for frame in 2400:
-		if city.ground_ready(spawn):
-			break
-		await get_tree().physics_frame
-	await get_tree().create_timer(1.3).timeout
-	spawn.y = city.road_height(keys[best], keys[best + 1], spawn.x, spawn.z) + 0.9
-	var xf := Transform3D(Basis(Vector3.UP, atan2(along.x, along.z)), spawn)
-	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": xf, "transient": true})
-	await get_tree().create_timer(0.75).timeout
-	me.global_position = car.global_position + side * 2.3
-	me.pending_vehicle = car
-	car.rpc_id(1, "request_enter")
-	await get_tree().create_timer(0.5).timeout
-	if me.vehicle != car:
-		_check(false, "%s: driver in seat" % label)
-		return
+func _trip(main: Node, city: Node, me: Node, label: String, way_name: String, near: Vector2, dir: int, pin: Vector3, ramp := "", returning := false) -> void:
+	var car: Node3D = me.vehicle
+	if not returning:
+		var w := _way(city, way_name)
+		var keys: Array = w["keys"]
+		var best := 0
+		for i in keys.size() - 1:
+			var p: Vector3 = city.corner_pos(keys[i])
+			if Vector2(p.x, p.z).distance_to(near) < Vector2(city.corner_pos(keys[best]).x, city.corner_pos(keys[best]).z).distance_to(near):
+				best = i
+		best = clampi(best, 1, keys.size() - 3)
+		var a: Vector3 = city.corner_pos(keys[best] if dir > 0 else keys[best + 1])
+		var b: Vector3 = city.corner_pos(keys[best + 1] if dir > 0 else keys[best])
+		var along := ((b - a) * Vector3(1, 0, 1)).normalized()
+		var side := along.cross(Vector3.UP)
+		var spawn := a.lerp(b, 0.4) + side * float(city.ways.lane_offset(w, 0))
+		if me.vehicle != null:          # out of the last trip's car, which is left where it stopped
+			me._use()
+			await get_tree().create_timer(0.8).timeout
+		me.global_position = spawn + side * 3.0 + Vector3(0, 2, 0)
+		city.refresh(true)
+		for frame in 2400:
+			if city.ground_ready(spawn):
+				break
+			await get_tree().physics_frame
+		await get_tree().create_timer(1.3).timeout
+		spawn.y = city.road_height(keys[best], keys[best + 1], spawn.x, spawn.z) + 0.9
+		var xf := Transform3D(Basis(Vector3.UP, atan2(along.x, along.z)), spawn)
+		car = main.spawn_entity({"id": "base:sedan", "xform": xf, "transient": true})
+		await get_tree().create_timer(0.75).timeout
+		me.global_position = car.global_position + side * 2.3
+		me.pending_vehicle = car
+		car.rpc_id(1, "request_enter")
+		await get_tree().create_timer(0.5).timeout
+		if me.vehicle != car:
+			_check(false, "%s: driver in seat" % label)
+			return
 	if me.cam == null:
 		me.make_view()
 	main.map_view.set_waypoint(pin)

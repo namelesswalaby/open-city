@@ -32,10 +32,10 @@
       {"name": "Oxgate Main Street / Gully's", "xz": [-6425, 7788], "eye": [-21, 3.6, -13], "travel_m": 10, "look_height_m": 3.3, "curve_m": 1.5, "cast": [
         {"kind": "sedan", "xz": [-6444, 7788], "velocity": [0, -6], "color": "#923937", "at": 9}
       ]},
-      {"name": "Walaby\u2019s Road Stop", "eye": [12, 1.25, -26], "travel_m": 22, "look_height_m": 6, "curve_m": 4, "xz": [800, 5464], "cast": [
-        {"kind": "person", "xz": [818, 5456], "velocity": [0, 1.2], "color": "#b96638", "at": 10},
-        {"kind": "person", "xz": [782, 5456], "velocity": [0, -1.1], "color": "#335782", "at": 10},
-        {"kind": "sedan", "xz": [803, 5447], "velocity": [6, 0], "color": "#933739", "at": 10}
+      {"name": "Walaby\u2019s Road Stop", "eye": [12, 1.25, -26], "travel_m": 22, "look_height_m": 6, "curve_m": 4, "xz": [700, 5064], "cast": [
+        {"kind": "person", "xz": [718, 5056], "velocity": [0, 1.2], "color": "#b96638", "at": 10},
+        {"kind": "person", "xz": [682, 5056], "velocity": [0, -1.1], "color": "#335782", "at": 10},
+        {"kind": "sedan", "xz": [703, 5047], "velocity": [6, 0], "color": "#933739", "at": 10}
       ]},
       {"name": "Oxgate Cereal Works & Mill Street", "xz": [-7810, 7249], "eye": [-37, 7.8, -14], "travel_m": 11, "look_height_m": 10, "curve_m": 1.5, "cast": [
         {"kind": "person", "xz": [-7812, 7246.1], "velocity": [1.05, 0], "color": "#c77a37", "at": 10},

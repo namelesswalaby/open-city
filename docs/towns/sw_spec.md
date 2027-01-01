@@ -14,7 +14,7 @@
   - **Oxgate**: `town_extents.oxgate` `[-81, 59, -58, 78]` plus surrounding built Oxgate districts (`oxgate_lumber_yard` `[-6676..-6518, 5476..5568]`, `oxgate_truck_stop` `[-6349..-6251, 5168..5306]`, `oxgate_college` `[-3338..-2722, 7630..7933]`, `oxgate_gorge` `[-8448..-8063, 7452..10245]`, `oxgate_arm_north`, and south fairgrounds/lanes `z = 8950..9900`).
   - **MRMC Robot Works**: `i = -74..-64, j = 0..4` (`@ (-6950, 150)`).
   - **Port Accord / Ring SW arc**: `inside_ring` `[-26, -34, 25, 16]` (`ring` motorway + `east_west` / `north_south` interchanges).
-  - **Walaby's Road Stop (SE reference)**: Just across the N–S highway at `(765, 5382)` / `[800, 5464]` — **single Walaby's on the entire map**; never duplicate in SW.
+  - **Walaby's Road Stop (SE reference)**: Just across the N–S highway at `(665, 4982)` / `[700, 5064]` — **single Walaby's on the entire map**; never duplicate in SW.
 
 ### 1.2 Canon Corrections Locked by Owner (2026-12-25)
 1. **Zero active prisons in 2030**: Old Wyrlstone (`i = -82..-76, j = 0..4`) has **0 placed blocks** in `region.json` and stays decommissioned open ground/MRMC buffer. The former prison concept lives at **Site 1** as converted **low-income housing & social services** (no active cells, no inmates, no prison guards; law enforcement is `"the police"`).

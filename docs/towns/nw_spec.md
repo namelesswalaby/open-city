@@ -32,7 +32,7 @@
 1. **Strict American English & American units** in all player-facing signs, posters, UI, and dialogue (miles, feet, trucks, highways, parking lots, neighborhood, license—fix any British holdovers from `mods/base/lore/city.md` before text hits signs).
 2. **Zero cows / zero active dairies** (2030 canon: grain, orchards, row crops, and autonomous greenhouses only).
 3. **Zero active prisons or jail cells**; law enforcement is `"the police"` (no badges/ranks).
-4. **Zero real-world brands**; ubiquitous convenience stores are **Omni Mart** (Walaby's Road Stop exists once on the entire map, in SW—never duplicate in NW).
+4. **Zero real-world brands**; ubiquitous convenience stores are **Omni Mart** (Walaby's Road Stop exists once on the entire map, in SE—never duplicate in NW).
 5. **Independent Tolvermill Mill**: The grist mill and **Tolvermill Flour** belong to the miller's family, NOT Megacorp. Wendwater leases river water above the falls from the miller's family and sponsors festival tents.
 6. **No Dead Interiors & Gully's Benchmark**: Every named commercial, civic, and featured homestead/wharf building has a real walkable interior, interactive doors/props, and low-poly procedural pixel-art finish matching Gully's.
 7. **Privacy**: Never put real user/machine paths in tracked files; `walaby` / `namelesswalaby` only where explicitly authorized.

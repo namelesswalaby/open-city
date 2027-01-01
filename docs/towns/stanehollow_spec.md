@@ -12,7 +12,7 @@
 - **Historic Cross (`[70..73, 53..56]`, letter `q`):** `[71,54]` `base:stanehollow_pub` (**The Plug & Feather**), `[72,54]` `base:stanehollow_chapel`, `[71,55]` `base:stanehollow_works`, `[72,55]` `base:stanehollow_shops`, 7× `base:stone_row`, 1× `base:stone_farm`, 4× `base:walled_field`.
 - **The Old Hole (`OLD_HOLE`, `x: 7455..7845, z: 5265..5760`):** `[74,53]` `quarry_crusher`, `[74,54]` `quarry_gate`, `[74,55]` `quarry_yard`, `[75,53]` `quarry_bench`, `[77,53]` `quarry_crane`, `[76,55]` `quarry_slip`, `[78,56]` `quarry_leap`.
 - **The Old Pit (`OLD_PIT`, `(6000, 4565)`):** `[60,46]` `base:old_pit_track` (`carry_ways: true`), `old_pit_track` oval (`190 × 130 m`), `old_pit_lane` off `row_3_1` `(6050, 4750)`.
-- **Nearby SE anchors (do NOT disturb):** `quarry_road` end `(6350, 4300)` on `col_4_3`; `base:omni_mart_quarry_road` `[22,16]`; **Walaby's Road Stop** `[6..10, 52..56]` (single Walaby's on the entire map).
+- **Nearby SE anchors (do NOT disturb):** `quarry_road` end `(6350, 4300)` on `col_4_3`; `base:omni_mart_quarry_road` `[22,16]`; **Walaby's Road Stop** `[5..9, 48..52]` (single Walaby's on the entire map).
 
 ### 1.2 Hard Canon & 2030 Guardrails
 1. **Single passenger rail stop:** Keep **Stanehollow Station** (`(7167.6, 5008.7)`) as sole passenger stop; convert `stanehollow_quarry` ("Old Hole Halt", `(7614.9, 5293.9)`) into a **freight-only stone-loading siding**. Bundle generator + lore + ride/station check updates (`tools/make_region.py`, `tools/quarry_ride.gd`, `tools/quarry_station.gd`, `tools/try_list.gd`) together in one slice.

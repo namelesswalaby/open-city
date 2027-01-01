@@ -364,23 +364,23 @@ TOWN_PLANS = {
     },
 }
 # Exit 204. One forecourt north of the walk-in store, parking on either side. The forecourt (item 636:
-# art/walabys_forecourt.py, 156 x 44 m under one canopy) is the block on (8, 53), but its scene stands the
-# canopy 110 m south of that square's middle (walabys_forecourt.tscn, the Forecourt node), over (8, 54):
+# art/walabys_forecourt.py, 156 x 44 m under one canopy) is the block on (7, 49), but its scene stands the
+# canopy 110 m south of that square's middle (walabys_forecourt.tscn, the Forecourt node), over (7, 50):
 # its south edge 30 m from the store's veranda (walaby, 2026-12-19: "those gas pumps are like four business
 # days away from the store"; 140 m before). It reaches 28 m into the aprons east and west of it; until
 # Windows 516 six squares of separate canopies stood at x 7 to 9, z 52 and 53.
 WALABYS_CELLS = []
 if RING_1968:
-    for z in range(52, 57):
-        for x in range(6, 11):
+    for z in range(48, 53):
+        for x in range(5, 10):
             kind = "apron"
-            if (x, z) == (8, 55):
+            if (x, z) == (7, 51):
                 kind = "store"
-            elif x in (6, 10) and z in (52, 53, 54, 55):
+            elif x in (5, 9) and z in (48, 49, 50, 51):
                 kind = "parking"
-            elif (x, z) == (8, 53):
+            elif (x, z) == (7, 49):
                 kind = "forecourt"
-            elif z == 54 and x == 8:
+            elif z == 50 and x == 7:
                 kind = "crossing"
             WALABYS_CELLS.append({"at": [x, z], "block": "base:walabys_" + kind})
 
@@ -2414,11 +2414,11 @@ def build():
         junction = quarry.at(project(quarry, apron))
         way("omni_mart_access", Curve([junction, apron]),
             {"kind": "country", "lanes": 2, "speed": 6, "rank": 1}, 4)
-        # walabys_entry runs on across the apron to 6 m short of the canopy (its north edge at z 5388 since
-        # Windows 524), in the lane between the islands at x 758.6 and 767.8 (walaby, 2026-12-19: "Run the
-        # road to the pumps"); it stopped at z 5170 before, 218 m of bare apron short.
-        for name, run in [("walabys_entry", [(765., 4750.), (765., 5382.)]),
-                          ("walabys_service", [(1550., 5600.), (1030., 5600.)])]:
+        # walabys_entry runs on across the apron to 6 m short of the canopy (its north edge at z 4988 since
+        # Windows 524), in the lane between the islands at x 658.6 and 667.8 (walaby, 2026-12-19: "Run the
+        # road to the pumps"). The rear drive joins col_1_2 at the south edge of the lot.
+        for name, run in [("walabys_entry", [(665., 4750.), (665., 4982.)]),
+                          ("walabys_service", [(1550., 5200.), (930., 5200.)])]:
             drive = way(name, Curve(run), {"kind": "country", "lanes": 2, "speed": 9, "rank": 1}, 4)
             drive["most"] = 30.0
 
@@ -3167,6 +3167,13 @@ def build():
 
     # The country road gives way at each ring. Its middle piece carries the bridge,
     # and the ramps join the motorway by name without moving its places (items 647, 660, 707).
+    # The lot's north edge is the road's centre line. Set the pad before the
+    # bridge approaches take their heights, so the deck lands on the new grade.
+    if RING_1968:
+        for x in range(5, 11):
+            for z in range(48, 54):
+                H[x, z] = 14.2  # median of the 36 ungraded corners
+
     exit_earth = []
     for crossing, (upper, su) in roundabout_exits.items():
         east_end = crossing == EAST_END
@@ -3499,11 +3506,6 @@ def build():
         parts = int(math.ceil(c.length / STEP))
         out_rivers.append({"name": r["name"], "width": r["width"], "run": [[round(v, 1) for v in c.at(c.length * n / parts)] for n in range(parts + 1)]})
     hole, hole_water, hole_notes = old_hole(H, land)
-    # Shared grade across the forecourt and both door thresholds.
-    if RING_1968:
-        for x in range(6, 12):
-            for z in range(52, 58):
-                H[x, z] = 16.0
     make_oxgate_works_west.lower(H)
     make_oxgate_stadium.lower(H)  # (the university's grandstand lies across two squares, level from end to end)
     make_oxgate_cereal.lower(H)  # (Oxgate's cereal works stand on one level: tools/make_oxgate_cereal.py)
@@ -3640,7 +3642,7 @@ def map_places(pit, hole):
 PLAYER_PLACES = [
     {"name": "The Leap", "at": [7835.0, 5635.0], "kind": "leap"},            # the gap in the Old Hole's rim fence, 32 m down to the water
     {"name": "Gully's", "at": [-6400.0, 7800.0], "kind": "food"},            # Elm Street Center, Oxgate's strip, square (-64, 78)
-    {"name": "Walaby's Road Stop", "at": [800.0, 5400.0], "kind": "stop"},   # the middle of its 25 squares, (6, 52) to (10, 56)
+    {"name": "Walaby's Road Stop", "at": [700.0, 5000.0], "kind": "stop"},   # the middle of its 25 squares, (5, 48) to (9, 52)
     {"name": "The Branches", "at": [6500.0, -5050.0], "kind": "tower"},      # on the Damhead dam, squares (61, -53) to (69, -48)
     {"name": "The Plat race", "at": [219.0, -850.0], "kind": "race"},       # the start flags (mods/base/scripts/races.gd)
 ]
@@ -4005,10 +4007,12 @@ def check_walabys_site(cells):
     expected = {tuple(c["at"]): c["block"] for c in WALABYS_CELLS}
     for cell in cells:
         x, z = cell["at"]
-        if 5 <= x <= 14 and 51 <= z <= 62:
+        if cell["block"].startswith("base:walabys_") or (5 <= x <= 14 and 48 <= z <= 62):
             if expected.pop((x, z), None) == cell["block"]:
                 continue
             raise ValueError(f"Cell ({x}, {z}) is reserved for Walaby's Road Stop at Exit 204")
+    if expected:
+        raise ValueError(f"Missing Road Stop squares: {sorted(expected)}")
 
 
 def write():
