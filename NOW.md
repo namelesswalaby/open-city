@@ -43,7 +43,7 @@ No zip until he asks. The `approved` branch moves only on his word. When develop
 
 ## West Ox
 
-West Ox is its own town on the west bank of the Oxgate River, with FOB Toadhop behind it. Nothing of it is on main yet. Do not build from the older redraws, `west.py` or `west-ox.json`. The ground on `west-ox/terrain` (`b631632a8`) does not match version 4; nobody builds on it.
+West Ox is its own town on the west bank of the Oxgate River, with FOB Toadhop behind it. Its ground, levee, roads and the four-lane bridge are on main; no building of it is. Do not build from the older redraws, `west.py` or `west-ox.json`. The ground on `west-ox/terrain` (`b631632a8`) does not match version 4; nobody builds on it.
 
 ## Queue for the Mac (Claudia), in order
 

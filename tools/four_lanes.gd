@@ -1,0 +1,348 @@
+extends Node
+## Check: West Ox's bridge carries four lanes of traffic, two each way (NAM-174; walaby, 2026-12-27: "the one
+## bridge is four lanes wide"). On region.json, Main Street over the river, x -8550 to -8050 at z 7950.
+##     -- --host --fourlanes --map=base:region            (no window; a guest beside it: --fourlanes=guest)
+##     ... --fourlanes-break=two                          the bridge back to two lanes: must FAIL, the guest's log too
+##     ... --fourlanes-break=paint                        the lines between the lanes left out: must FAIL
+## It asks:
+##   road     the bridge's way has four lanes of 3.5 m from kerb to kerb with no shoulder left, a line painted
+##            between the two lanes each way, a sidewalk each side, and at its west end its lanes run on into
+##            West Ox's Main Street without a step to the side;
+##   east, west   two cars side by side are driven over the whole bridge by the town's own drivers while two more
+##            come the other way: both of the pair get PAST m past the far end within SECS, each in its own lane on
+##            the deck (LANE_OFF at most from its middle), at the deck's height, and no two cars touch;
+##   town     the town's own traffic, put on by the game, uses each of the four lanes of the deck, and nobody stands
+##            STUCK s on it;
+##   guest    (the guest's log) a guest on the bridge's sidewalk sees cars moving along each of the four lanes at the
+##            deck's height.
+## Ends FOURLANES: PASS or FAIL; the guest FOURLANES guest: PASS or FAIL.
+
+const WAY := "west_ox_bridge"
+const MAIN_STREET := "west_ox_main"
+const LANES := 4
+const MID := Vector3(-8250.0, 29.5, 7959.3)     # on the south sidewalk, over the river
+const PAST := 30.0
+const SECS := 150.0
+const LANE_OFF := 1.0             # a sedan is 1.8 m wide in a lane of 3.5: this far off it still does not reach the next lane
+const HEIGHT := 1.5
+const NEAR_ENDS := 12.0           # a stretch's first and last metres are not looked at (bridges.gd's own rule)
+const ONCOMING := 130.0           # the other pair is put down this far ahead
+const TOWN_SECS := 300.0
+const GUEST_SECS := 420.0
+const STUCK := 20.0
+
+var main: Node
+var me: Node3D
+var city: Node
+var ambient: Node
+var way: Dictionary = {}
+var clock := 0.0
+var fault := ""
+var _hold := Vector3.INF
+var _fails: Array = []
+
+
+func run(m: Node) -> void:
+	main = m
+	var guest := OS.get_cmdline_user_args().has("--fourlanes=guest")
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--fourlanes-break="):
+			fault = a.get_slice("=", 1)
+	while not main.in_game or main.local_player() == null or main.city == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	city = main.city
+	ambient = Hooks.get_node("base_ambient")
+	if main.map_id == "base:region" and city.ways != null:
+		for w: Dictionary in city.ways.list:
+			if w["name"] == WAY:
+				way = w
+		if way.is_empty():             # (the map before NAM-174, for this check to fail on: the bridge was the west end of Oxgate's two-lane road)
+			for w: Dictionary in city.ways.list:
+				if w["name"] == "row_5_1":
+					way = w.duplicate()
+					way["keys"] = w["keys"].filter(func(k: Vector2i) -> bool: return city.corner_flat(k).x < -8049.0)
+	if guest:
+		await _guest()
+		return
+	if way.is_empty():
+		print("FOURLANES road: FAIL: no such bridge on %s" % main.map_id)
+		print("FOURLANES: FAIL (road)")
+		get_tree().quit(1)
+		return
+	if fault == "two":
+		way["lanes"] = 2
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:time_of_day", 13.0)
+	_road()
+	await _pair("east", way["keys"])
+	var other: Array = way["keys"].duplicate()
+	other.reverse()
+	await _pair("west", other)
+	await _town()
+	print("FOURLANES: %s" % ("PASS" if _fails.is_empty() else "FAIL (%s)" % ", ".join(_fails)))
+	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+func _physics_process(delta: float) -> void:
+	clock += delta
+	if _hold != Vector3.INF and me != null:
+		me.global_position = _hold
+		if me.get("velocity") != null:
+			me.velocity = Vector3.ZERO
+
+
+func _say(name: String, ok: bool, what: String) -> void:
+	print("FOURLANES %s: %s: %s" % [name, "ok" if ok else "FAIL", what])
+	if not ok:
+		_fails.append(name)
+
+
+## The road as the map and its look give it.
+func _road() -> void:
+	var keys: Array = way["keys"]
+	var deck := 0
+	while deck < keys.size() - 2 and not city.ways.is_deck(keys[deck], keys[deck + 1]):
+		deck += 1
+	var look: Dictionary = city.ways.look_of(city.ways.look_name_at(keys[deck], keys[deck + 1]))
+	var shoulder: float = city.ways.shoulder_of(way, look)
+	var wide: float = float(way["width"]) + 2.0 * shoulder
+	var kerb: Dictionary = look.get("kerb", {})
+	var lines: Array = []
+	for paint: Dictionary in look.get("paint", []):
+		if paint.get("at") == "lanes" and fault != "paint":
+			lines = city.ways.paint_lines(way, paint)
+	lines.sort()
+	var step := INF                   # each lane's middle on the bridge and on Main Street west of it
+	for w: Dictionary in city.ways.list:
+		if w["name"] == MAIN_STREET and w["lanes"] == way["lanes"]:
+			step = 0.0
+			for lane in LANES / 2:
+				step = maxf(step, absf(city.ways.lane_offset(w, lane) - city.ways.lane_offset(way, lane)))
+	_say("road", way["lanes"] == LANES and absf(wide - 14.0) < 0.01 and shoulder < 0.01 and lines == [-3.5, 3.5] and float(kerb.get("pavement", 0.0)) >= 3.0 and step < 0.01,
+		"%d lanes in %.1f m from kerb to kerb, %.1f m of it shoulder; lines between lanes at %s; a sidewalk of %.1f m each side; its lanes are %.2f m aside of Main Street's" % [way["lanes"], wide, 2.0 * shoulder, lines, float(kerb.get("pavement", 0.0)), step])
+
+
+## The junctions a car passes along `keys`, with the road straight on before and after them.
+func _route(keys: Array) -> Array:
+	return [_straight(keys[1], keys[0])] + keys + [_straight(keys[-2], keys[-1])]
+
+
+func _straight(a: Vector2i, b: Vector2i) -> Vector2i:
+	var ahead: Vector2 = (city.corner_flat(b) - city.corner_flat(a)).normalized()
+	var best := a
+	var most := 0.5
+	for n: Vector2i in city.arms(b):
+		var dot: float = (city.corner_flat(n) - city.corner_flat(b)).normalized().dot(ahead)
+		if n != a and dot > most:
+			most = dot
+			best = n
+	return best
+
+
+## A car of the town's traffic, `at` metres along the route from its second place (the bridge's first), in `lane`.
+func _put(route: Array, at: float, lane: int, colour: String) -> Dictionary:
+	var n := 1
+	while n < route.size() - 2 and at > city.ways.length(route[n], route[n + 1]):
+		at -= city.ways.length(route[n], route[n + 1])
+		n += 1
+	var a: Vector2i = route[n]
+	var b: Vector2i = route[n + 1]
+	var flat: Vector3 = ((city.corner_pos(b) - city.corner_pos(a)) * Vector3(1, 0, 1)).normalized()
+	var spot: Vector3 = city.corner_pos(a) * Vector3(1, 0, 1) + flat * at + ambient._right(flat) * ambient._lane_off(city, a, b, lane)
+	spot.y = city.road_height(a, b, spot.x, spot.z) + 0.08
+	var node: Node = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis.looking_at(-flat, Vector3.UP), spot), "color": colour, "transient": true})
+	if node == null:
+		return {}
+	node.autopilot = true
+	node.linear_velocity = flat * ambient.CAR_STARTS_AT
+	var car := {"node": node, "a": a, "b": b, "next": route[mini(n + 2, route.size() - 1)], "from": spot, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": lane}
+	car.merge(ambient._new_driver(node))
+	ambient.cars.insert(0, car)
+	return car
+
+
+## Two cars side by side over the bridge along `keys`, two more coming the other way.
+func _pair(name: String, keys: Array) -> void:
+	for c: Dictionary in ambient.cars.duplicate():
+		if is_instance_valid(c["node"]):
+			c["node"].queue_free()
+	ambient.cars.clear()
+	var route := _route(keys)
+	var back := route.duplicate()
+	back.reverse()
+	var start: Vector2 = city.corner_flat(keys[0])
+	var along: Vector2 = (city.corner_flat(keys[-1]) - start).normalized()
+	var side := Vector2(-along.y, along.x)
+	var length: float = start.distance_to(city.corner_flat(keys[-1]))
+	_hold_over(start + along * 20.0 + side * 25.0)
+	await _settled()
+	var pair: Array = []
+	for lane in LANES / 2:
+		pair.append(_put(route, 15.0, lane, "#c04030"))
+	var others: Array = []
+	for lane in LANES / 2:
+		others.append(_put(back, length - ONCOMING, lane, "#3050c0"))
+	if pair.has({}) or others.has({}):
+		_say(name, false, "a car could not be put down")
+		return
+	# These four and no more, and no fewer: the town's count is the mean of what every player's district asks for, so a guest standing in a
+	# quiet one took a car off the bridge in the middle of this.
+	var crowd_was: bool = ambient.crowd_old
+	var hours_was: bool = ambient.hours_flat
+	ambient.crowd_old = true
+	ambient.hours_flat = true
+	Rules.set_value("base:traffic", 4)
+	var done := {}
+	var worst := 0.0
+	var off_deck := ""
+	var nearest := INF
+	var looks := 0
+	var lanes_seen := {}
+	var lost := ""
+	var t0 := clock
+	while clock - t0 < SECS and done.size() < pair.size() and lost == "":
+		await get_tree().physics_frame
+		var middle := Vector2.ZERO
+		for i in pair.size():
+			var c: Dictionary = pair[i]
+			if not is_instance_valid(c["node"]) or not ambient.cars.has(c):
+				if not done.has(i):
+					lost = "the car in lane %d was taken off the road %.0f s after (the last taken: %s; the town wanted %s cars)" % [i, clock - t0, ambient.gone_log.back(), ambient.stats.get("cars_wanted")]
+				continue
+			_steer(c, route)
+			var p: Vector3 = c["node"].global_position
+			var f := Vector2(p.x, p.z)
+			middle += f / pair.size()
+			if (f - start).dot(along) > length + PAST and not done.has(i):
+				done[i] = clock - t0
+		for c: Dictionary in others:
+			if is_instance_valid(c["node"]) and ambient.cars.has(c):
+				_steer(c, back)
+		if lost == "" and middle != Vector2.ZERO and done.is_empty():
+			_hold_over(middle + side * 25.0)
+		var bodies: Array = []
+		for c: Dictionary in pair + others:
+			if not is_instance_valid(c["node"]):
+				continue
+			var v: Node3D = c["node"]
+			bodies.append(v.global_position)
+			if c["a"] == c["b"] or not city.ways.is_deck(c["a"], c["b"]):
+				continue
+			var fa: Vector2 = city.corner_flat(c["a"])
+			var fb: Vector2 = city.corner_flat(c["b"])
+			var dn := (fb - fa).normalized()
+			var f := Vector2(v.global_position.x, v.global_position.z)
+			var on := (f - fa).dot(dn)
+			if on < 0.0 or on > fa.distance_to(fb):
+				continue
+			var up: float = v.global_position.y - city.ways.height_on(c["a"], c["b"], f.x, f.y)
+			if absf(up) > HEIGHT and off_deck == "":
+				off_deck = "%.1f m from the deck's height at %s" % [up, v.global_position.round()]
+			if on > NEAR_ENDS and on < fa.distance_to(fb) - NEAR_ENDS:
+				var across := (f - fa).dot(Vector2(-dn.y, dn.x))
+				worst = maxf(worst, absf(across - ambient._lane_off(city, c["a"], c["b"], c["lane"])))
+				lanes_seen[_lane_at(f)] = true
+				looks += 1
+		for i in bodies.size():
+			for j in range(i + 1, bodies.size()):
+				nearest = minf(nearest, bodies[i].distance_to(bodies[j]))
+	Rules.set_value("base:traffic", 0)
+	ambient.crowd_old = crowd_was
+	ambient.hours_flat = hours_was
+	_say(name, lost == "" and done.size() == pair.size() and looks > 0 and worst <= LANE_OFF and off_deck == "" and nearest > 2.0 and lanes_seen.size() == LANES,
+		"%d of 2 cars side by side got %.0f m past the far end (%s)%s; %d looks on the deck, %d of its 4 lanes driven, at most %.2f m from a lane's middle; %s; the nearest two cars came %.1f m, middle to middle" % [done.size(), PAST, ", ".join(done.values().map(func(s): return "%.0f s" % s)), "" if lost == "" else "; " + lost, looks, lanes_seen.size(), worst, "always at its height" if off_deck == "" else off_deck, nearest])
+
+
+## Keep a car to its route: ambient.gd chooses the road after next only at the junction before.
+func _steer(c: Dictionary, route: Array) -> void:
+	var n := route.find(c["b"])
+	if n >= 1 and n + 1 < route.size() and c["a"] == route[n - 1]:
+		c["next"] = route[n + 1]
+
+
+## Which of the four lanes a place on the bridge is in, from the north kerb (0) to the south (3); -1 for none.
+func _lane_at(f: Vector2) -> int:
+	var z := f.y - 7950.0
+	return -1 if absf(z) >= 7.0 else int(floorf((z + 7.0) / 3.5))
+
+
+## The game's own traffic.
+func _town() -> void:
+	_hold = MID
+	await _settled()
+	Rules.set_value("base:traffic", 30)
+	var got := _watch()
+	var still := {}
+	var stuck := ""
+	var guests: bool = main.players.get_child_count() > 1
+	var t0 := clock
+	while clock - t0 < TOWN_SECS and (_full(got).size() < LANES or guests or clock - t0 < 60.0):
+		await get_tree().physics_frame
+		_look(got)
+		for c: Dictionary in ambient.cars:
+			if not is_instance_valid(c["node"]) or not city.ways.is_deck(c["a"], c["b"]):
+				continue
+			var id: int = c["node"].get_instance_id()
+			still[id] = float(still.get(id, 0.0)) + 1.0 / 60.0 if c["node"].linear_velocity.length() < 0.5 else 0.0
+			if still[id] > STUCK and stuck == "":
+				stuck = "a car stood %.0f s at %s" % [STUCK, c["node"].global_position.round()]
+	_say("town", _full(got).size() == LANES and stuck == "", "the town's own cars drove %s in %.0f s; %s" % [_lanes_said(got), clock - t0, "none stood still" if stuck == "" else stuck])
+
+
+func _guest() -> void:
+	_hold = MID
+	var got := _watch()
+	var t0 := clock
+	while clock - t0 < GUEST_SECS and _full(got).size() < LANES:
+		await get_tree().physics_frame
+		_look(got)
+	var ok: bool = _full(got).size() == LANES and way.get("lanes", 0) == LANES and fault != "two"
+	print("FOURLANES guest saw: %s: cars at the deck's height moving along %s" % ["ok" if ok else "FAIL", _lanes_said(got)])
+	print("FOURLANES guest: %s" % ("PASS" if ok else "FAIL"))
+	get_tree().quit(0 if ok else 1)
+
+
+## Cars seen along each lane: a car counts once it has gone 20 m along the deck within one lane.
+func _watch() -> Dictionary:
+	return {"from": {}, "lanes": {}}
+
+
+func _look(got: Dictionary) -> void:
+	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
+		var p := v.global_position
+		if p.x < -8440.0 or p.x > -8070.0 or absf(p.z - 7950.0) > 7.0 or absf(p.y - 29.3) > HEIGHT:
+			continue
+		var lane := _lane_at(Vector2(p.x, p.z))
+		var id := v.get_instance_id()
+		var was: Array = got["from"].get(id, [-1, 0.0])
+		if was[0] != lane:
+			got["from"][id] = [lane, p.x]
+		elif (p.x - float(was[1])) * (1.0 if lane >= 2 else -1.0) > 20.0:      # (east on the south half, west on the north: nobody drives on the left)
+			got["lanes"].get_or_add(lane, {})[id] = true
+
+
+func _full(got: Dictionary) -> Array:
+	return got["lanes"].keys()
+
+
+func _lanes_said(got: Dictionary) -> String:
+	var out: Array = []
+	for lane in LANES:
+		out.append("%d" % (got["lanes"].get(lane, {}) as Dictionary).size())
+	return "its lanes, north to south: %s cars" % ", ".join(out)
+
+
+func _hold_over(at: Vector2) -> void:
+	_hold = Vector3(at.x, maxf(city.height(at.x, at.y), 20.0) + 25.0, at.y)
+	me.global_position = _hold
+
+
+func _settled() -> void:
+	var t := Time.get_ticks_msec()
+	await get_tree().create_timer(0.6).timeout
+	while (not city._to_build.is_empty() or not city._to_wake.is_empty()) and Time.get_ticks_msec() - t < 40000:
+		await get_tree().create_timer(0.25).timeout
+	await get_tree().create_timer(0.3).timeout

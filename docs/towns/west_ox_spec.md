@@ -40,7 +40,7 @@ West Ox was **already a weathered Midwest river-bottoms slum** before the 2030 P
 ### 3.1 Single River Crossing (Critical Tactical Choke Point)
 - **ONE bridge only:** The middle east–west causeway bridge from Oxgate is the **sole road crossing** over the Oxgate River into the entire western territory, choked by a fortified concrete **bridgehead checkpoint**.
 - **No north bridge, no south bridge:** Remove any north/south river crossings in this strip so the Oxgate River flows unbroken north and south. Every land vehicle entering or leaving West Ox and the western homesteads funnels through that one bridgehead; alternative entry is strictly by boat, swimming, or helicopter.
-- **The one bridge is four lanes wide (walaby, 2026-12-27).** The middle causeway bridge (`row_5_1` at z = 7950, look `main_street_bridge`) goes from two lanes to four (`lanes: 4`, a 14 m roadway and a sidewalk each side), from x = -8050 west into West Ox's main drag. The FOB Toadhop bridgehead checkpoint gets room for inspection lanes and chicanes. The north (`row_4_1`) and south (`row_6_1`) bridges are still removed.
+- **The one bridge is four lanes wide (walaby, 2026-12-27).** Built in NAM-174: the bridge is a way of its own, `west_ox_bridge`, and `row_5_1` now begins at Water Street. The middle causeway bridge (`row_5_1` at z = 7950, look `main_street_bridge`) goes from two lanes to four (`lanes: 4`, a 14 m roadway and a sidewalk each side), from x = -8050 west into West Ox's main drag. The FOB Toadhop bridgehead checkpoint gets room for inspection lanes and chicanes. The north (`row_4_1`) and south (`row_6_1`) bridges are still removed.
 
 ### 3.2 Unbroken Contiguous Town Core (`West Ox`)
 - **Single tight grid** straddling the middle east–west commercial drag (West Terre Haute layout DNA — **zero swamp cutting through town**).
@@ -107,5 +107,5 @@ West Ox was **already a weathered Midwest river-bottoms slum** before the 2030 P
    - Swamp/slough depressions surrounding the levee.
    - Organic spline/curved rural roads, rural homesteads, and the ~6-house southern Toad Hop hamlet.
    - FOB Toadhop compound footprint + cleared western Perimeter patrol strip along `x = -10050`.
-   - The four-lane bridge's east approach at `x = -8050`: 3.5 m more roadway on each side has to clear what stands there, before anything is built (3.1).
+   - The four-lane bridge's east approach at `x = -8050`: done in NAM-174 with nothing to clear: the deck was already 14 m from kerb to kerb, two lanes with a shoulder beside each, and the shoulders became the outer lanes.
 3. Author `tools/make_west_ox.py` in disjoint layers (terrain/levee/roads → West Ox core + rural homesteads → FOB Toadhop + Perimeter Wall + checkpoint) with full `1-mat` + `_far.glb` + D3D12 day/23:00 verification.

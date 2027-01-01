@@ -17,7 +17,7 @@ extends Node
 ##     ... --bridges-no-rails                          every built square's WayThings (the rails'
 ##                                                     bodies) taken away: the rail check must FAIL
 ##     ... --bridges-turn=left|on|right             the road the car takes at the deck's far end (it chooses by chance without)
-##     ... --bridges-old-end                        the end judged as Iteration 1162 judged it: with --bridges-turn=right row_5_1 must FAIL
+##     ... --bridges-old-end                        the end judged as Iteration 1162 judged it: with --bridges-turn=right west_ox_bridge must FAIL
 ##     ... --bridges-rails-only                        the rail check alone, no drive over
 ##     ... --bridges-crash-say                         every step of every crash printed
 ## And the rails (the bridge rule, B6, Iteration 135 Part 3): on each bridge a car with nobody
@@ -39,7 +39,7 @@ extends Node
 ## deck at speed, on their own road's height, and none stands still near it.
 ## One verdict for each bridge. Ends with BRIDGES: PASS or BRIDGES: FAIL, and exits 1 on FAIL.
 
-const BRIDGES := ["east_bridge", "south_bridge", "mill_town_bridge", "west_bridge", "north_west_bridge", "row_5_1", "row_6_1"]     # Windows 21 over the two motorways; Windows 30 and Windows 32 (the two to the west) over the main river; Main Street's and Bottom Road's over Oxgate's gorge
+const BRIDGES := ["east_bridge", "south_bridge", "mill_town_bridge", "west_bridge", "north_west_bridge", "west_ox_bridge", "row_6_1"]     # Windows 21 over the two motorways; Windows 30 and Windows 32 (the two to the west) over the main river; Main Street's and Bottom Road's over Oxgate's gorge
 const FOLLOW_LIMIT := 150.0      # seconds the car may take from being put down to leaving the deck
 const LOW := 1.5                 # metres below a deck's top that count as falling through
 const HIGH := 2.0                # metres above it that count as thrown

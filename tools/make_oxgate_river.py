@@ -91,6 +91,7 @@ BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=
 
 MAIN = 7950.0                                   # Main Street's middle line (row_5_1)
 WAY = "row_5_1"
+CROSSING = "west_ox_bridge"
 CELL = 100.0
 STREET = -8050.0                                # Water Street's middle line (col_-5_1): the bridge's east end
 TOP = -8063.0                                   # the top of the east bank: Water Street's walk and its rail stand east of this
@@ -177,12 +178,12 @@ BED_COLS, FOOT_COL = (-83, -82), -81            # the corners at x -8350 and -82
 PARK_Z = (7560.0, 8320.0)                       # the park, north to south (the signed drawing's)
 STEP = 20.0                                     # a line's places are this far apart
 DECK = [-8097.0, -8129.0, -8161.0, -8193.0, -8225.0, -8257.0, -8289.0, -8321.0, -8353.0, -8385.0, -8417.0]   # the bridge's places between its ends, 32 m apart (the slice's piers)
-OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bridge's east end: the cut is built for them
+OWN_WAYS = [WAY, CROSSING, "col_-5_1", "farm_town_link"]  # the roads that meet at the bridge's east end: the cut is built for them
 # The west bank's spurs: (middle z, half its length along the bank, how far east its nose comes, its top). Uneven on purpose:
 # a shoulder in the north, the bridge's own abutment, and a long low point in the south that pushes the water's edge out.
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
-LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
+LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 301.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
 TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "stairfoot", "deck6", "mouthrail", "offbank", "bar", "slab", "mound", "shoresteep", "shortleg", "nopiers", "midpier", "column", "short", "sill", "bared", "steepb", "fold", "noshelf", "even", "notch", "pond")
 MAP_FAULTS = ("prior", "pinched", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
@@ -608,11 +609,11 @@ def earthworks(road, land):
     return out
 
 
-def bridge(ways, land):
+def bridge(ways, land, way=WAY):
     """Main Street over the gorge: the places of row_5_1 between Water Street and the west bank become a deck.
     `land(p)` is the map's land at p. Its two ends are corners of the squares the gorge leaves alone, and carry
     the land's own height there (core/ways.gd)."""
-    w = next(v for v in ways if v["name"] == WAY)
+    w = next(v for v in ways if v["name"] == way)
     run = w["run"]
     y0, y1 = land((STREET, MAIN)), land((WEST_END, MAIN))
     keep_w = [p for p in run if p[0] < min(WEST_END, -8450.0) - 0.1]
@@ -940,7 +941,7 @@ def check():
     for k in keys:
         put(m2["heights"]["rows"], k, want[k])
     told = E.Land(m2)
-    bridge(m2["ways"], lambda p: told.at(p))
+    bridge(m2["ways"], lambda p: told.at(p), CROSSING)
     told_road = roads(m2["ways"], lambda p: told.at(p))
     bottom_bridge(m2["ways"], lambda p: told.at(p))
     own = earthworks(told_road["run"], lambda p: told.at(p))
@@ -956,7 +957,7 @@ def check():
         print("  (a fault made in the tool: the map is built from it, not read)")
     else:
         got = json.loads(json.dumps(m))
-        run = next(w for w in got["ways"] if w["name"] == WAY)["run"]
+        run = next(w for w in got["ways"] if w["name"] == CROSSING)["run"]
         if BREAK == "prior":
             for k in keys:
                 put(got["heights"]["rows"], k, at(old, k))
@@ -974,7 +975,7 @@ def check():
         elif BREAK == "nostair":
             got["cells"] = [c for c in got["cells"] if c["block"] != "base:oxgate_gorge_stair"]
         elif BREAK == "nolook":
-            next(v for v in got["ways"] if v["name"] == WAY)["look"] = [{"name": "main_street", "within": LOOK["within"]}]
+            next(v for v in got["ways"] if v["name"] == CROSSING)["look"] = [{"name": "main_street", "within": LOOK["within"]}]
         elif BREAK == "nowest":
             got["cells"] = [c for c in got["cells"] if c["block"] != "base:oxgate_gorge_bridge_west"]
         elif BREAK == "noroad":
@@ -1031,8 +1032,8 @@ def check():
     # 0. the map holds what this tool writes, to 5 cm: the corners, the earthworks, every place of the deck and its look
     if BREAK not in TOOL_FAULTS:
         off = [k for k in keys if abs(now[k] - want[k]) > 0.05]
-        told_w = next(w for w in m2["ways"] if w["name"] == WAY)
-        got_w = next(w for w in got["ways"] if w["name"] == WAY)
+        told_w = next(w for w in m2["ways"] if w["name"] == CROSSING)
+        got_w = next(w for w in got["ways"] if w["name"] == CROSSING)
         told_e = {e["name"]: e for e in m2["earthworks"] if e["name"].startswith("oxgate_gorge") or e["name"] == NORTH}
         got_e = {e["name"]: e for e in got.get("earthworks", []) if e["name"].startswith("oxgate_gorge") or e["name"] == NORTH}
         wrong = sorted(n for n in set(told_e) | set(got_e) if not same(told_e.get(n), got_e.get(n)))
@@ -1068,7 +1069,7 @@ def check():
         steep = max(steep, max(abs(a - b) for a, b in zip(hs, hs[1:])))
     ok("no bank of the straight part steeper than a climb", steep <= 1 / 1.2, "the steepest falls %.2f m in a metre" % steep)
     # 4. the bridge's ends are on ground the gorge leaves alone, and no place of the deck is on a corner of the squares
-    w = next(v for v in got["ways"] if v["name"] == WAY)
+    w = next(v for v in got["ways"] if v["name"] == CROSSING)
     over_gorge = [p for p in w["run"] if WEST_END - 0.1 <= p[0] <= STREET + 0.1]
     deck = [p for p in over_gorge if len(p) == 3]
     if len(deck) < 3 or len(deck) != len(over_gorge):
@@ -1211,7 +1212,7 @@ def check():
     painted = json.load(open(PAINTED, encoding="utf-8"))
     worn = [v.get("name") for v in (w.get("look") if isinstance(w.get("look"), list) else [w.get("look")]) if isinstance(v, dict) and v.get("within") == LOOK["within"]]
     lk = looks.get(worn[0], {}) if worn else {}
-    bare = lk.get("deck_rail") is False and "piers" not in lk and lk.get("kerb") == looks["main_street"].get("kerb") and lk.get("shoulder") == looks["main_street"].get("shoulder")
+    bare = lk.get("deck_rail") is False and "piers" not in lk and lk.get("kerb") == looks["main_street"].get("kerb") and lk.get("shoulder") == 0 and lk.get("lanes") == w["lanes"] == 4 and 3.5 * w["lanes"] == 7 + 2 * looks["main_street"]["shoulder"] == 14
     files = [n for n in ("oxgate_gorge_bridge.glb", "oxgate_gorge_bridge_far.glb") if not os.path.exists(os.path.join(MODELS, n))]
     far_at = float(painted.get("models", {}).get("oxgate_gorge_bridge", {}).get("far_at", painted.get("far", {}).get("at", 160)))
     reach = max(abs(BRIDGE_ENDS[0] - BRIDGE_AT[0]), abs(BRIDGE_ENDS[1] - BRIDGE_AT[0]))
@@ -1452,7 +1453,7 @@ def check():
     z_lo, z_hi = (REACH[0] - 1.5) * CELL, END_Z + END_DEEP
     over = []
     for v in got["ways"]:
-        if v["name"] in (WAY, ROAD, BOTTOM):
+        if v["name"] in (CROSSING, ROAD, BOTTOM):
             continue
         for a, b in zip(v["run"], v["run"][1:]):
             n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 5.0))

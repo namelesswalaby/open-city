@@ -1357,6 +1357,10 @@ func _ready() -> void:
 			var bridge_edges_tool: Node = load("res://tools/bridge_edges.gd").new()
 			add_child(bridge_edges_tool)
 			bridge_edges_tool.run(self)
+		elif arg == "--fourlanes" or arg == "--fourlanes=guest":   # check, both halves (host and a guest): West Ox's bridge carries four lanes of traffic, on region.json (tools/four_lanes.gd), then quit
+			var four_lanes_tool: Node = load("res://tools/four_lanes.gd").new()
+			add_child(four_lanes_tool)
+			four_lanes_tool.run(self)
 		elif arg == "--pavewalk":        # check: Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (tools/pave_walk.gd; item 249), then quit
 			var pave_walk_tool: Node = load("res://tools/pave_walk.gd").new()
 			add_child(pave_walk_tool)
