@@ -315,6 +315,8 @@ func install(f, config: Dictionary, _street: bool, _fixed: Dictionary) -> bool:
 	clock = (f.pick % 101) * 0.237
 	build_skin(skin_material(path, f._model))
 	for node in f._model.find_children("*", "MeshInstance3D", true, false):
+		if is_instance_valid(f.held) and (node == f.held or f.held.is_ancestor_of(node)):
+			continue                       # (this body came after the gun in its hand, which stays in sight)
 		original[node] = node.layers
 		_set_layers(node, 0)
 	fit_limp(f)
@@ -484,6 +486,8 @@ func ragdoll(f) -> void:
 	if gripped[0] != "":
 		gripped[0] = ""
 		_dress_hands()
+		if is_instance_valid(f.held) and not f.held_follows:
+			f.held.position = f.hand()     # (from the shoulder it was drawn back to)
 	super(f)
 
 
