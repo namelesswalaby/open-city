@@ -411,6 +411,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--farsky` (`farsky`, `farsky_guest`; `tools/far_sky.gd`): Far cars seen from the air do not blink out (item 266).
 - `--ferry` (`ferry`; `tools/ferry.gd`): The Wend ferry's route and landings (item 242; with --map=base:region).
 - `--firsthints` (`firsthints`; `tools/first_hints.gd`): A first play's hints, health always seen, a carried bed put down in a doorway (item 231).
+- `--firstrain` (`firstrain`; `tools/first_rain.gd`): the first rain of a session builds nothing in the middle of play (Windows 856). Headless it judges that the shaders are ready before any rain and that the keeper has no long step (`FIRSTRAIN_READY`); in a window on a graphics card also the pipelines built and the longest frame of the first drizzle beside a dry spell (`FIRSTRAIN`). `--firstrain-break=unready` must FAIL.
 - `--flybys` (`flybys`; `tools/flybys.gd`): 500 flybys over the city, the hills and the quarry with the wind on, judged against the map; the timer held indoors and kept; two cost little (item 300).
 - `--footsteps` (`footsteps`, `footsteps_region`; `tools/footsteps.gd`): A step for each surface, walking, running, landing, and on a guest (pool P91).
 - `--fxlook` (`fxlook`; `tools/fx_look.gd`): Fire, smoke, sparks, blood, spray and dust close and far (pool P85).

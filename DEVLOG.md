@@ -93207,6 +93207,48 @@ How long a player lives standing still, full health to dead:
 
 **Backlog.** The same placing for somebody lying loose from about half a metre. Show that blend's fault, or let it go.
 
+## Windows 856 (2027-01-01 02:50): the first rain of a session is ready before it falls
+
+*Written by Claude, in a cloud session (NAM-126).*
+
+**Version.** 0.1.1099.
+
+walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizzle began, and 23 pipelines built in that frame.
+
+**Why.** At the first wet ground the game rewrote the shader of all the ground and of all the buildings, laid the wet pass on the models' materials, and made the rain. The graphics card's driver had to build all of it before the next frame.
+
+**What changed.**
+- `core/wet_look.gd`: both shaders carry the wet before they are first drawn. With `oc_wet` 0 the wet's functions return at once. The walk over the whole scene that lays the wet pass takes 1.5 ms a frame until it is done; it was one step.
+- `core/weather_keeper.gd`: behind the title (or in the first seconds of a game begun without one) the wet passes lie on what wears them and the rain falls unseen. Both are put away when play begins.
+- `core/rain.gd`: `get_ready()`, the rain with an alpha of 0. Real rain ends it.
+- `core/weather_sound.gd`: the rain's, wind's and thunder's files are read one a frame from the start. They were read at the first drop.
+- `tools/first_rain.gd` is new: `--firstrain`. `tools/weather_look.gd` takes the walk to its end before it looks at the models; what it asks for is the same. The check leaves the real mouse alone, and a change to the keeper runs it (`tools/sweep.json`).
+
+**Verified.**
+- The first drizzle on the real map, without a window: FIRSTRAIN_READY: PASS (run 7eab578a9d). The keeper's longest step as it began was 122 ms before and 26 ms after, in the cloud.
+- Nothing readied, as before this entry: FIRSTRAIN_READY: FAIL S1, S2 (run 7b1b30fdd1, made fault --firstrain-break=unready)
+- The weather's looks: WEATHERLOOK: PASS (16 verdicts) (run 5589de78fd)
+- Rain on the buildings, the sheds and the gutters, and a new city after the title: RAINLOOK: PASS (run 135d8fd595)
+- Fog and storm: FOGSTORM: PASS (run d00076e66d)
+- The weather's sounds: WEATHERS: PASS (7 verdicts) (run d0ee68a597)
+- A guest who joins a storm, and a world read back in one: STORM: PASS (run 700b5a7f4a)
+- Leaving for the title and coming back: TITLE: PASS (run 706cd26148)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ff427003ce)
+- Looked at: a small scene with the game's own ground, buildings, wet layer, rain and keeper, drawn by software Vulkan in the cloud. The first drizzle's longest frame was 6,783 ms with 19 pipelines built before, and 41 ms with none after. Behind the title and in the dry, the two pictures are the same in every one of 172,800 values.
+- Joined with main 0.1.1098: FIRSTRAIN_READY: PASS (run 70e1cccb1a) and LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 94d94a2851)
+
+**Run on another machine.** The Windows PC, real map, in a window, Direct3D 12, 1920x1080, at f41d85d78, one run of each, the game's own shader store set aside before both:
+- Nothing readied: FIRSTRAIN: FAIL S1, S2, P1, P2 (run 65ad9930ba, made fault --firstrain-break=unready). The first drizzle's longest frame was 848.1 ms, with 38 pipelines built.
+- As it is now: FIRSTRAIN: PASS (run 8a22382722). The longest frame was 24.0 ms, with 1 built. Start to play took 137.0 s, against 140.0 s in the run before.
+
+**Red before and after.**
+- The keeper's cost in the weather's light: WEATHERS: FAIL (1 of 10) (run b97f172995). Red, and landed all the same: its average step is over the limit in the cloud; 487 us before this change and 444 us after
+- The looks' lessons: LOOKLESSONS: FAIL (1) (run 893f2b36a3). Red, and landed all the same: the map's north-west corner lies under water past its edge (L7); the same numbers without this change
+
+**Not verified.** The time the title takes: both Windows runs went straight into play. The cost of the longer shaders on a dry day: the middle frame was 16.7 ms in both, which is the screen's own pace and hides it. On that PC the longest frame without this was 0.8 s, not the 1.9 s of the report; the graphics driver's own store was left alone and may have kept part of it.
+
+**Falls short.** The title does more: what the first rain waited for is now waited for there. Some 16 ms of the first drizzle's step is the street lamps coming on under the cloud, as at any dusk.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

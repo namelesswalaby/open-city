@@ -50,6 +50,7 @@ var thunders: Array = []         # each strike asked for: {place, d, flash, due,
 var _voices: Array = []          # [AudioStreamPlayer3D, bus name]
 var _ask_since := INF
 var _made := false
+var _to_read: Array = []         # the sounds still to be read from disk, one a frame from the first step on
 
 
 func _ready() -> void:
@@ -188,6 +189,10 @@ func bed_db(b: String, rec: Dictionary) -> float:
 func step(delta: float, rec: Dictionary) -> void:
 	if conf.is_empty():
 		conf = read_conf()
+		if not "--firstrain-break=unready" in OS.get_cmdline_user_args():
+			_to_read = (conf.get("files", {}) as Dictionary).values()
+	if not _to_read.is_empty():
+		Mods.sound(Mods.dir_of("base").path_join(str(_to_read.pop_back())))     # (kept by Mods: 35 ms of files were read at the first drop, Windows 856)
 	if not _made:
 		# made when first wanted, so that clear adds not even a bus (W6)
 		if float(rec.get("rain", 0.0)) <= 0.0 and float(rec.get("wind", 0.0)) <= 0.0 and thunders.is_empty():
