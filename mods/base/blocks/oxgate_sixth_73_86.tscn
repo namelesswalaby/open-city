@@ -36,9 +36,9 @@ size = Vector2(14, 25)
 color = Color(0.52, 0.5, 0.44, 1)
 
 [node name="SurveyDrive" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -35.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -35.5)
 script = ExtResource("paint")
-size = Vector2(79, 13)
+size = Vector2(75, 13)
 color = Color(0.52, 0.5, 0.44, 1)
 
 [node name="RutsA" type="Node3D" parent="Paint"]

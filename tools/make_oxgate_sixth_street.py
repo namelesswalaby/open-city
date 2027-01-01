@@ -120,7 +120,7 @@ SITE = {
         ("NorthCinders", -7422, 8390, -7284, 8447, W.WEEDS),
         ("SouthCinders", -7426, 8553, -7280, 8615, W.WEEDS),
         ("GateApron", -7364, 8547.1, -7336, 8575, W.GRAVEL),
-        ("SurveyDrive", -7336, 8558, -7257, 8571, W.GRAVEL),
+        ("SurveyDrive", -7336, 8558, -7261, 8571, W.GRAVEL),
         ("RutsA", -7336, 8562.4, -7261, 8562.95, "Color(0.35, 0.33, 0.28, 1)"),
         ("RutsB", -7336, 8565.2, -7261, 8565.75, "Color(0.35, 0.33, 0.28, 1)"),
         ("GravelEdge", -7334, 8571, -7286, 8572.4, W.WEEDS),
@@ -255,10 +255,12 @@ def check():
     site = next(poly for name, _, poly in town.PLACES if name == "Coke works site")
     arena = W.box(W.MODEL["arena"][0], *ARENA["buildings"][0][2:5])
     coke = W.box(W.MODEL["site"][0], *SITE["buildings"][0][2:5])
+    if BREAK == "lot":
+        arena = W.box(W.MODEL["arena"][0], -7300, 8100, "n")
     for name, box, poly in (("arena", arena, lots["arena"]),
                             ("parking", PARKING, lots["arenaparking"]), ("coke works", coke, site)):
         bounds = (*map(min, zip(*poly)), *map(max, zip(*poly)))
-        if BREAK == "lot" or any(box[k] < bounds[k] - .65 or box[k+2] > bounds[k+2] + .65 for k in (0, 1)):
+        if any(box[k] < bounds[k] - .65 or box[k+2] > bounds[k+2] + .65 for k in (0, 1)):
             errors.append(name + " outside its lot")
     expected = [(-7306 + dx, 8063.8) for dx in (-16, -8, 0, 8, 16)]
     expected += [(-7306 + dx, 8138) for dx in (-22, -6, 6, 22)]
@@ -303,7 +305,8 @@ def check():
             if (int((x + 50) // 100), int((z + 50) // 100)) not in [at for at, _ in SQUARES.values()]:
                 errors.append(name + " outside the squares")
     if errors:
-        print(*errors, sep="\n")
+        for error in errors:
+            print("Sixth Street FAIL:", error)
         return False
     region = json.loads((HERE.parent / "mods/base/maps/region.json").read_text())
     claimed = [tuple(c["at"]) for c in region["cells"] if tuple(c["at"]) in [at for at, _ in SQUARES.values()]]
