@@ -1,0 +1,17 @@
+MAP base:city
+CHECK ok: L1 the sun turns smoothly: 69 frames, moved 1.12 deg, the biggest step 0.111 deg, 0.077 past its frame's share (want 0.1 or less), 8 frames still (want under a fifth)
+CHECK ok: L2 clear at 13:00 leaves the picture to the place's air alone: weather's grade (1.0, 1.0), adjustment true (saturation 0.95, the place's 0.95)
+CHECK ok: L2 overcast is dull and darker: saturation 0.78 (want 0.8 or less), contrast 0.92 (under 1), ambient 0.438 against clear's 0.557, adjustment true
+CHECK ok: L2 fog is duller still and pale: saturation 0.53 (under overcast's 0.78), its colour's luminance 0.76 at 13:00 (want 0.6 or more), 0.19 at 23:00 (0.12 or more)
+CHECK ok: L3 skin matte: 13 people's skin, least roughness 0.90 (want 0.8 or more)
+CHECK ok: L3 skin no yellower than at noon at any hour: noon 0.092, the yellowest 0.093 at 13:00 (want no more than 0.03 above noon)
+CHECK ok: L5 rain on a car: the car beside the eye carries beads true (2 cars carry them); beads up to 3.0 m/s against the road's 1.2 (want 1.5x or more), 0.05 m against the road's 0.09 (want smaller)
+CHECK ok: L5 rain falls the same way whichever way the camera looks: [(0.168097, -0.98387, -0.061182), (0.168097, -0.98387, -0.061182), (0.168097, -0.98387, -0.061182)]
+CHECK ok: L6 lightning in the sky: ambient 2.20 at the flash (at rest 1.00; want a jump of 2.5 or less), the sky's flash 1.00 (want 0.6 or more), aimed 0.1 deg off the strike (want 10 or less), flash_aim 0.85 (want 0.5 or more)
+CHECK ok: L8 thin wires do not flicker: 23 blocks' wires, 23 drawn by the wire shader (0.020 m thick, fading by 220 m); at 60 m a wire shows at 0.23 (want under 0.5)
+CHECK ok: L9 a rainbow when the rain stops: 0.00 in the storm (want 0), 0.22 once clear, the sky's 0.21 (want over 0.05), the sun 34.6 deg up
+CHECK ok: L12 the sun's glint goes with the cloud at 18:00: specular clear 1.000 (energy 0.35, lid 0.00, the sky's disc 1.00), overcast 0.001 (energy 0.12, lid 0.79, the sky's disc 0.00), rain 0.000 (energy 0.04, lid 1.00, the sky's disc 0.00), storm 0.000 (energy 0.00, lid 1.00, the sky's disc 0.00), clear again 1.000 (energy 0.35, lid 0.00, the sky's disc 1.00) (want clear's over 0.3 and back again, overcast's under a fifth of it, rain's and storm's under 0.01, the lid 0.99 or more in rain; the sky's disc whole when clear, under 0.01 overcast and in rain)
+CHECK ok: L10a base heat shimmer after 6 s at 14:30, clear: setting 0.00, strength 0.00, pass 0.00, shown false (want all 0 and hidden)
+CHECK ok: L10b heat shimmer with strength 1: 0.60 after 6 s at 14:30, clear, the sun 69.2 deg up (the pass's 0.60, shown true; want over 0.3 and visible); overcast 0.00, fog 0.00, rain 0.00, night 0.00, morning 0.00 (want each 0)
+CHECK ok: L11 poles do not crawl: the pole's shaft 0.140 m from its axis (the rule's 0.20); drawn 25.2 px wide at 10 m (its own 25.2) and 1.20 px at 400 m (want 1 or more, on 1080 lines)
+LOOKLESSONS: PASS
