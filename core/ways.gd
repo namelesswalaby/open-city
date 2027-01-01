@@ -222,6 +222,7 @@ func setup(c: Node, defs) -> void:
 			"rank": maxi(1, int(d.get("rank", 1))), "one_way": bool(d.get("one_way", false)), "closed": bool(d.get("closed", false)),
 			"width": lanes * wide + median + 2.0 * parking, "parking": parking, "keys": [], "segs": PackedInt32Array(),
 			"lane_width": wide,
+			"continues": str(d.get("continues", "")),
 			"look": d.get("look", ""),        # (item 282: a look of its own, over its district's: core/districts.gd look_name())
 		}
 		if d.has("shoulder"):
@@ -3717,6 +3718,21 @@ func _next_of_way(id: int, end: int) -> int:
 	return other if other != id and other >= 0 and seg_way[other] == seg_way[id] else -1
 
 
+# A straight road can change name at a bridge. Its two halves share a seam, so the
+# round end of one carriageway must not cut the other's paint or sidewalk.
+func _adjoining(own: int, id: int, keys: Array) -> bool:
+	if own < 0 or not (keys.has(seg_keys[id][0]) or keys.has(seg_keys[id][1])):
+		return false
+	if seg_way[id] == seg_way[own]:
+		return true
+	var a: Dictionary = list[seg_way[own]]
+	var b: Dictionary = list[seg_way[id]]
+	if a["continues"] != b["name"] and b["continues"] != a["name"]:
+		return false
+	var joint: Vector2i = seg_keys[id][0] if keys.has(seg_keys[id][0]) else seg_keys[id][1]
+	return city.arms(joint).size() == 2 and a["width"] == b["width"] and mouth(joint, keys[1] if joint == keys[0] else keys[0]) == 0.0
+
+
 # Whether a place lies on another way's paving or pavement, within 3 m of its height: any
 # stretch near it but `own` and the stretches of the same way that touch `own`.
 func _on_another(own: int, at: Vector3) -> bool:
@@ -3727,7 +3743,7 @@ func _on_another(own: int, at: Vector3) -> bool:
 			for id in in_cell.get(k + Vector2i(dx, dz), PackedInt32Array()):
 				if id == own:
 					continue
-				if own >= 0 and seg_way[id] == seg_way[own] and (keys.has(seg_keys[id][0]) or keys.has(seg_keys[id][1])):
+				if _adjoining(own, id, keys):
 					continue
 				var s := _ready_seg(id)
 				var a := Vector2(s[0], s[1])
@@ -3772,7 +3788,7 @@ func on_paving_of_another(own: int, at: Vector3) -> bool:
 			for id in in_cell.get(k + Vector2i(dx, dz), PackedInt32Array()):
 				if id == own:
 					continue
-				if own >= 0 and seg_way[id] == seg_way[own] and (keys.has(seg_keys[id][0]) or keys.has(seg_keys[id][1])):
+				if _adjoining(own, id, keys):
 					continue
 				var s := _ready_seg(id)
 				var a := Vector2(s[0], s[1])
@@ -4073,7 +4089,7 @@ func _carriageways_near(own: int, line: PackedVector3Array, outer: float) -> Dic
 				if id == own or seen.has(id):
 					continue
 				seen[id] = true
-				if own >= 0 and seg_way[id] == seg_way[own] and (keys.has(seg_keys[id][0]) or keys.has(seg_keys[id][1])):
+				if _adjoining(own, id, keys):
 					continue
 				var s := _ready_seg(id)
 				if maxf(s[0], s[2]) < lo.x or minf(s[0], s[2]) > hi.x or maxf(s[1], s[3]) < lo.y or minf(s[1], s[3]) > hi.y:

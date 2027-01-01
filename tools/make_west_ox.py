@@ -195,7 +195,8 @@ def ways():
     drawn = NORTH_ROAD[:-1] + RIM_ROAD[:1] + sorted(RIM_ROAD[1:-1] + [LEVEE[0], LEVEE[-1]], key=lambda p: p[1]) + SOUTH_ROAD
     lane = {"kind": "dirt_track", "lanes": 2, "speed": 8, "rank": 1}
     out = [{"name": OUR + "main", "kind": "main_street", "run": [[x, MAIN] for x in (WIDE, -8650.0, -8720.0, -8790.0, -8850.0)] + [[-8950.0 - 100 * k, MAIN] for k in range(8)],
-            "lanes": 4, "speed": 13, "rank": 2},
+            "lanes": 4, "speed": 13, "rank": 2, "shoulder": 0,
+            "look": "main_street_bridge", "continues": OUR + "bridge"},
            dict(road, name=OUR + "west_road", run=drawn)]
     out[1]["run"] = eased(out[1]["run"], RIM_ROAD + [LEVEE[0], LEVEE[-1]])
     laid = [(p, q) for p, q in zip(drawn, out[1]["run"])]                           # (where the picture has a place, and where it went when the bends were eased)
@@ -266,7 +267,7 @@ def apply(m):
     # Share Water Street's junction. Only the bridge side owns a height on the deck.
     east = byname["row_5_1"]
     split = next(i for i, p in enumerate(east["run"]) if p[0] == RIVER_ROAD)
-    bridge = dict(east, name="west_ox_bridge", lanes=4,
+    bridge = dict(east, name="west_ox_bridge", lanes=4, shoulder=0,
                   run=east["run"][:split+1], look=[v for v in east["look"] if v["name"] == "main_street_bridge"])
     east["run"] = [east["run"][split][:2]] + east["run"][split+1:]
     east["look"] = [v for v in east["look"] if v not in bridge["look"]]
