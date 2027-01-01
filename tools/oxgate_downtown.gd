@@ -11,6 +11,7 @@ extends "res://tools/oxgate_main.gd"
 ##   W10 a person walks every line a square lists as climbed ("climbs"): up steps or a ramp and in at a door that is not on the street's side.
 ##   W9 the place's name on the screen: Oxgate University on the campus, Oxgate downtown (mods/base/lore/city.json).
 ##   W8 a person walks in at each gate of the park, and nowhere through its fence between them.
+##   W11 Market Road's corners: no sidewalk there shows its back, which is drawn near black (--tighten-make=cornerback: it must fail).
 ##   W6 a pickup drives every line a square lists ("drives"): in at a garage door, a yard's gate, a fire house's bays.
 ##     godot --headless --path . tools/oxgate_downtown.tscn -- --solo --map=base:region      (--piece=big, porch, court, hall, county, campus or arena for one of them)
 ## Ends with OXGATE_DOWNTOWN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a front door, W1), --break=path (a
@@ -58,6 +59,24 @@ func _drive(middle: Vector3, line: Array) -> Array:
 	return met
 
 
+## Market Road's own junctions, drawn once more by themselves: how much of their ground shows its back to somebody standing on it.
+func _facing(city: Node) -> void:
+	var seen := 0
+	var backs := {}
+	for rec: Dictionary in city.ways.junctions.records.values():
+		if not rec.get("drawn", false) or not [Vector2(-7750, 7650), Vector2(-7850, 7750), Vector2(-7950, 7850)].any(func(c: Vector2): return c.distance_to(rec["at"]) < 1.0):
+			continue
+		seen += 1
+		var m := {"v": PackedVector3Array(), "c": PackedColorArray(), "n": PackedVector3Array()}
+		city.ways._draw_junction(rec, m, [], Vector3.ZERO, Color.GRAY)
+		var v: PackedVector3Array = m["v"]
+		for n in range(0, v.size(), 3):
+			var up := (v[n + 2] - v[n]).cross(v[n + 1] - v[n])      # (clockwise from above is the front)
+			if up.y < 0.0 and absf(up.y) > up.length() * 0.9:
+				backs[rec["at"]] = backs.get(rec["at"], 0.0) - up.y * 0.5
+	_say(seen == 3 and backs.is_empty(), "W11 %d of Market Road's 3 corners drawn, ground shown from its back (near black) in square metres: %s" % [seen, backs if not backs.is_empty() else "none"])
+
+
 func run() -> void:
 	main = get_parent()
 	for a in OS.get_cmdline_user_args():
@@ -75,6 +94,8 @@ func run() -> void:
 			if nm.begins_with("oxgate_%s_" % of) and piece in ["", of]:
 				squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
+	if piece == "market":
+		_facing(city)
 	var first := true
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]
@@ -257,7 +278,7 @@ func run() -> void:
 				_block(Transform3D(Basis.IDENTITY, main.ground(middle + at) + Vector3.UP), Vector3(6, 3, 6))
 				await get_tree().physics_frame
 				await get_tree().physics_frame
-			var got := _climb(middle, climbs[n])
+			var got := _climb_line(middle, climbs[n])
 			_say(got[0] == "" and got[1] > 4.0, "W10 %s: a person walks %.0f m from %s to %s, ending %.1f m up%s" % [nm, got[1], climbs[n][0], climbs[n][-1], got[2], "" if got[0] == "" else ": stopped by %s" % got[0]])
 		var held: Array = []
 		for i in gates.size():
@@ -289,7 +310,7 @@ func run() -> void:
 
 ## A person along a line of places (metres from a square's middle), a tenth of a metre at a time, the floor felt for under every step
 ## from the ground's own height on: [what stopped them, or "", how far they got, how high over where they began].
-func _climb(middle: Vector3, line: Array) -> Array:
+func _climb_line(middle: Vector3, line: Array) -> Array:
 	var body := CapsuleShape3D.new()
 	body.radius = 0.3
 	body.height = 1.4                                           # (its feet STEP up, its head at 1.7 m)

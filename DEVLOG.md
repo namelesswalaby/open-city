@@ -92951,13 +92951,16 @@ The version number is given when it lands.
 - `tools/make_oxgate_stadium.py`: the five squares, where the signed drawing has them (detail drawing 5), and their checks. `tools/make_region.py` puts them on the map; `tools/built_squares.json` and `tools/real_map.json` have them.
 - Two small models: a goalpost and a heap of coal. The three big buildings were already made and painted, and placed nowhere.
 - `tools/oxgate_stadium.gd`: the check in the real game. `tools/oxgate_stadium_views.json`: where its pictures are taken from, at street level.
+- Mended after the first Windows pictures: Station Street has its light curb on the college's side; the coal yard's asphalt fills its corner and reaches the plant's big doors, with no strip of grass between; the sidewalk no longer stops dead at the plant's west corner. About 25 people bunched between the plant and the fieldhouse: one long sidewalk was the only way to walk, so everyone was on it, going the same way. They now also walk to the yard, the court, the field and the lot.
 - The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
 
 **Verified.**
-- On foot: OXGATE_STADIUM_GAME: PASS (run 90dc9c0491). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
-- At the wheel: OXGATE_STADIUM_GAME: PASS (run 92d2e48aff). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 48f2127417)
-- The land check: LAND: PASS (13 verdicts) (run 8cbb4ec31f, history: on main 1e7fdda47, and since then: tools/land.gd)
+- On foot: OXGATE_STADIUM_GAME: PASS (run 8a52be1e5b). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run a3f70a4314). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run c3134be620)
+- The land check: LAND: PASS (13 verdicts) (run 1ca6adcf0a)
+- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run 59774b5330)
+- The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
 - A post on the sidewalk: OXGATE_STADIUM_GAME: FAIL (1) (run 61ec862841, made fault --break=post)
 - A building read as missing: OXGATE_STADIUM_GAME: FAIL (1) (run 59e90a4793, made fault --break=gone)
 - A box across the grandstand's stair: OXGATE_STADIUM_GAME: FAIL (1) (run eb881841ac, made fault --break=stair)
@@ -92982,24 +92985,27 @@ The version number is given when it lands.
 - `tools/oxgate_downtown.gd`: **an old check can do more.** It walks a line up steps or a ramp to a door that is not on the street's side (W10), walks in at doors that look east or west as well as north and south, and knows these six squares and the boat works.
 - `tools/oxgate_painted.py`: **two rules changed, both looser.** Solid things a painter added may lie inside the outline the old model was drawn in, not only inside its solid part. One model in the whole town changes by it, the 25 m wide shop, which was left plain because its painted counter is further forward than the old one. And the library's eaves may reach past the old model's at its two sharp corners, over its own lot.
 - In the market's own maker the clearance from the middle of Market Road is 8.3 m where it was 6.2 m, because there is a sidewalk now: stricter. Two trees moved for it.
+- Sidewalk corners where a road comes in slantwise looked like bare asphalt inside the curb, two of them at the library's crossing. The sidewalk was there, drawn with its back side up, so it took no light. `core/ways.gd` turns it over, everywhere on the map.
 
 **Verified.**
-- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run a82a5a029e, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5867083040)
-- The land check: LAND: PASS (13 verdicts) (run 0a3dd2a54f)
+- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run 91a848dc56, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 8e07b8a5a1)
+- The land check: LAND: PASS (13 verdicts) (run 077ac8b990)
 - A pane across a shop's door: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 3370e50fc9, with --piece=market, made fault --break=shut)
 - One window list in each square read as missing: OXGATE_DOWNTOWN_WALK: FAIL (6) (run a3dac1726a, with --piece=market, made fault --break=dark)
 - Something solid across two of the ways in: OXGATE_DOWNTOWN_WALK: FAIL (2) (run 4efaa7d48c, with --piece=market, made fault --break=drive)
 - Buildings read as missing: OXGATE_DOWNTOWN_WALK: FAIL (1) (run bb068eb448, with --piece=market, made fault --break=gone)
 - A block across the steps of the library and the chapel: OXGATE_DOWNTOWN_WALK: FAIL (2) (run e646ac3cd4, with --piece=market, made fault --break=bar)
 - The same check with the map as it was: OXGATE_DOWNTOWN_WALK: FAIL (1) (run b6e507b39a, with --piece=market, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
-- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run c594491f50)
+- The corners with their back sides up, as they were: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 078eb3b007, with --piece=market, made fault --tighten-make=cornerback)
+- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run 316b76039e)
+- The freight row's own check, which builds on the same script: OXGATE_FREIGHT_ROW_GAME: PASS (run 856bbd62ba). Two functions of one name had kept it from starting; the newer one is `_climb_line` now.
 - The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 7d3b2c77ea, made fault --break=country)
 - A tree set in the road: OXGATE_MARKET: FAIL (Market Road runs clear) (run ad270e5d92, made fault --break=road)
 
-**Not verified.** At Elm and Second, and at Cherry and First, the two sidewalks stop a step short of each other on the sharp side of the corner and leave a small wedge of asphalt: the game's corner pieces do that wherever a road comes in slantwise, and it is not mended here. Nobody works in the shops yet. What the squares cost to draw on the Windows PC.
+**Not verified.** Nobody works in the shops yet. What the squares cost to draw on the Windows PC.
 
-**Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. The wedge at a slantwise corner (`core/ways.gd`). Somebody useful behind every open door on Main (NAM-135).
+**Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. Somebody useful behind every open door on Main (NAM-135).
 
 ## Windows 850 (2027-01-01 01:27): the cereal works' boiler house and the east side of Mill Street stand in Oxgate
 
@@ -93012,6 +93018,8 @@ The version number is given when it lands.
 **What changed.**
 - `tools/make_oxgate_cereal.py`: the eight squares, from the signed drawing, every building a painted one already made.
 - `tools/oxgate_cereal.gd`: the check knows the new squares. New: it counts lit lamp posts along Mill Street and Oat Street at 23:00 (W8), and needs the gate's arm.
+- Mended after the first Windows pictures: the game's own ring of sidewalk ran through the staff's and the dealer's lots, with bays painted over it and cars parked on it; it is off there, and the sidewalks are the streets' own. The boiler house's arched windows light to the top. The works' name is on its long sign and on the gate's board. Two lamps stand at the works gate, and the walk from it reaches the road.
+- New in the check: no ring of sidewalk runs through the boiler house's lots (W9).
 - **An old check changed, and is looser.** A drawn lot counted as built with a quarter of it under a roof, and grain silos with 15%. The church's lot now counts at 15% too (it is 21%): the rest of it is churchyard.
 
 **Verified.**
@@ -93020,13 +93028,14 @@ The version number is given when it lands.
 - The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run 9a3c5980d7)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 926ad192e0)
 - The land check: LAND: PASS (13 verdicts) (run e2a7c0feec)
+- The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run RINGID, with --piece=boilers, made fault --break=ring)
 - The gate's arm down: OXGATE_CEREAL_WALK: FAIL (1) (run de9c5f5c76, made fault --break=arm)
 - The street lamps out: OXGATE_CEREAL_WALK: FAIL (6) (run 668b2d9500, made fault --break=lamps)
 - A post on the sidewalk: OXGATE_CEREAL_WALK: FAIL (1) (run f3ba85ac5e, made fault --break=walk)
 - A building read as missing: OXGATE_CEREAL_WALK: FAIL (1) (run 5e394feca7, made fault --break=gone)
 - The same check with the map as it was: OXGATE_CEREAL_WALK: FAIL (10) (run 6e2f6bb327, mods/base/maps/region.json as it was before this entry, so none of the eight squares is there)
 
-**Not verified.** There is no painted crosswalk from the yard gate over to the mills: Market Road is still a country road there, and that road has no crossings. Nobody works the boilers yet. What the squares cost to draw on the Windows PC.
+**Not verified.** There is no painted crosswalk from the yard gate over to the mills: Market Road is still a country road there, and that road has no crossings. Nobody works the boilers yet. The gatehouse clock is painted and always says the same: no clock in the game moves. What the squares cost to draw on the Windows PC.
 
 **Backlog.** The painted buildings for plain ones (858), then Sixth Street with the arena, the station quarter and the glass works' gate.
 

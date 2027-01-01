@@ -183,14 +183,16 @@ PIECES[24] = {
     "drives": LONG(7145) + [[(-7976.5, 7143), (-7976.5, 7111.5)], [(-7976.5, 7111.4), (-8014, 7111.4)], [(-7452, 7088), (-7500, 7088)]]}
 # The yard road, Water Street to Market Road, and the pavement along the mills' north doors: piece 19 lays them, and piece 22 has them when it takes the squares over.
 YARD = [("YardRoad", -8045.5, 7236.9, -7462, 7243.1, M.ASPHALT), ("YardCorner", -7850, 7243.1, -7846, 7247.1, M.ASPHALT), ("EastLaneTop", -7860.5, 7243.1, -7850, 7250, M.ASPHALT),
-        ("MillWalk", -7830, 7243.9, -7550, 7249.6, CONCRETE), ("MillWalkEast", -7550, 7244.6, -7464, 7247.6, M.WALK)]
+        ("MillWalk", -7830, 7243.9, -7550, 7249.6, CONCRETE), ("MillWalkEast", -7550, 7244.6, -7470, 7247.6, M.WALK),
+        ("MillWalkEnd", -7470, 7244.6, -7469.2, 7246.6, M.WALK), ("MillWalkTip", -7469.2, 7244.6, -7468.3, 7245.6, M.WALK)]   # (stepped, to the edge of a road that passes slantwise)
 YARD_PATHS = [[(-7470, 7246.1), (-7551, 7246.1)], [(-7551, 7246.1), (-7650, 7246.1)], [(-7650, 7246.1), (-7750, 7246.1)], [(-7750, 7246.1), (-7826, 7246.1)]]
 YARD_FOOT = {(-78, 72): [(-28, 46.5), (49, 46.5)], (-77, 72): [(-49, 46.5), (49, 46.5)], (-76, 72): [(-49, 46.5), (49, 46.5)], (-75, 72): [(-49, 46.1), (-24, 46.1)]}
 PIECES[22]["paint"] = YARD + PIECES[22]["paint"][1:]
 PIECES[22]["foot"].update({k: v for k, v in YARD_FOOT.items() if k not in PIECES[22]["foot"]})
 PIECES[22]["paths"] = YARD_PATHS
+GATE_LAMPS = [(-7481.0, 7248.6), (-7478.0, 7234.8)] if 20 in BUILT else []      # (one each side of the way in to the works gate)
 PIECES["yard"] = dict(PIECES[22], title="The works' yard road, Oxgate", lots=(W, ()), buildings=[], paint=YARD, props=[], cars=[], foot=YARD_FOOT,
-                      lamps=[(-7985.0, 7234.6), (-7858.0, 7234.8), (-7757.0, 7234.7), (-7655.0, 7234.8), (-7552.0, 7234.8)], drives=LONG(7240) + [[(-7854.4, 7240), (-7854.4, 7249)]])
+                      lamps=[(-7985.0, 7234.6), (-7858.0, 7234.8), (-7757.0, 7234.7), (-7655.0, 7234.8), (-7552.0, 7234.8)] + GATE_LAMPS, drives=LONG(7240) + [[(-7854.4, 7240), (-7854.4, 7249)]])
 # The works gate at the yard road's end, where Mill Street meets Market Road: the trucks' lane on the road, the turnstiles on the pavement and a fence along the entrance.
 # Its arm stands up (ARM): nothing in the game lifts it, and down it would shut the road.
 GATE = ("Gate", "gate", -7493.0, 7246.85, "e", "Beepis: the timekeeper, his cards and his coffee; the arm is up from the first shift to the last")
