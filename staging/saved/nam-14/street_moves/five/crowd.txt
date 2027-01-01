@@ -1,0 +1,21 @@
+STREET_MOVES: the one talking: talking
+STREET_MOVES: the one listening: no recorded move
+STREET_MOVES: the one on the phone: phone_call
+STREET_MOVES: the one leaning: fold_arms
+STREET_MOVES: the one waiting: fold_arms
+STREET_MOVES: the one in thick sleeves: no recorded move
+STREET_MOVES: the one with a watch: check_watch
+STREET_MOVES: the first walker: no recorded move
+STREET_MOVES: the walker on the phone: phone_call
+STREET_MOVES: the third walker: no recorded move
+STREET_MOVES: the fourth walker: no recorded move
+STREET_MOVES: crowd of 60, round 1, moves on: median 15.19 ms, 99 in 100 under 29.42 ms, 46 of them drawn afresh in a picture
+STREET_MOVES: crowd of 60, round 1, moves off: median 15.54 ms, 99 in 100 under 31.53 ms, 60 of them drawn afresh in a picture
+STREET_MOVES: crowd of 60, round 2, moves off: median 16.05 ms, 99 in 100 under 30.04 ms, 60 of them drawn afresh in a picture
+STREET_MOVES: crowd of 60, round 2, moves on: median 17.05 ms, 99 in 100 under 31.97 ms, 49 of them drawn afresh in a picture
+STREET_MOVES: crowd of 60, round 3, moves on: median 17.16 ms, 99 in 100 under 30.99 ms, 49 of them drawn afresh in a picture
+STREET_MOVES: crowd of 60, round 3, moves off: median 17.42 ms, 99 in 100 under 32.48 ms, 60 of them drawn afresh in a picture
+STREET_MOVES: crowd of 60, round 4, moves off: median 17.14 ms, 99 in 100 under 31.05 ms, 60 of them drawn afresh in a picture
+STREET_MOVES: crowd of 60, round 4, moves on: median 16.73 ms, 99 in 100 under 29.18 ms, 48 of them drawn afresh in a picture
+STREET_MOVES: crowd of 60, all rounds: 16.89 ms with the moves, 16.60 without: they cost 0.29 ms a frame
+STREET_MOVES: PASS

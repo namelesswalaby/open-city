@@ -1,0 +1,2 @@
+NPC_ANIM_CLIPS walking: lowest sole 0.0000 m, most slide 0.0096 m a frame of 1/30 s
+NPC_ANIM_CLIPS: PASS (118 checks, 0 wrong)
