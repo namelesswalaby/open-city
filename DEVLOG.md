@@ -92752,6 +92752,21 @@ No version: nothing in the game changes.
 
 **Backlog.** The Mega Mart's missing bays.
 
+## Windows 830 (2026-12-31 22:52): one page that says what already exists
+
+*Written by Claude, in a cloud session. No game file changed, so the version stays as it is.*
+
+**What changed.**
+- `docs/existing_work.md`: one index of the designs, writing, research, models and decisions the project already has, where each is, who made it, and whether it is in the game, approved, a draft or old. It says how to keep itself true.
+- `CONTRIBUTING.md` points to it at the top.
+- Eight pages that were on no GitHub branch are saved word for word: `docs/towns/stanehollow_spec.md`, `staging/gemini/design_stanehollow_vet.md`, and in `staging/gemini_desktop/` the second brand round, 48 more lines, two game studies, the county and credit note, and the shops under The Branches.
+
+**Verified.** Every path the index names is on `main` or on the branch it gives. The eight pages were compared by path with the tips of all 483 GitHub branches.
+
+**Not verified.** That the Stanehollow specification is approved: the page says so, and this log has no line of it. The long agent conversation logs were not read in full.
+
+**Backlog.** walaby confirms the Stanehollow specification before anybody builds from it.
+
 ## Windows 832 (2026-12-31 23:01): the next blast throws somebody already on the ground
 
 *Written by Claude, in a cloud session. The change was made on the Mac; it is checked and landed here.*
