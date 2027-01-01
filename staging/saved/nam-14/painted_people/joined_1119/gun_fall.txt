@@ -1,0 +1,145 @@
+LOOSE 03_shotgun went 0.00 m in 1.43 s, at 0.00 m/s at the end, holds 'base:shotgun', rig painted_rig.gd
+LOOSE 03_shotgun 0.25 s after the push: limp true, holds 'base:shotgun', grip 0.076 m from the hand
+LOOSE 03_shotgun 0.50 s after the push: limp true, holds 'base:shotgun', grip 0.056 m from the hand
+LOOSE 03_shotgun 0.79 s after the push: limp true, holds 'base:shotgun', grip 0.060 m from the hand
+LOOSE 03_shotgun 1.01 s after the push: limp true, holds 'base:shotgun', grip 0.054 m from the hand
+LOOSE 03_shotgun 1.09 s after the push: limp true, holds 'base:shotgun', grip 0.055 m from the hand
+LOOSE 03_shotgun 1.18 s after the push: limp true, holds 'base:shotgun', grip 0.060 m from the hand
+LOOSE 03_shotgun 1.25 s after the push: limp true, holds 'base:shotgun', grip 0.059 m from the hand
+LOOSE 03_shotgun 1.34 s after the push: limp true, holds 'base:shotgun', grip 0.058 m from the hand
+LOOSE 03_shotgun 1.42 s after the push: limp true, holds 'base:shotgun', grip 0.086 m from the hand
+LOOSE 03_shotgun 1.55 s after the push: limp true, holds 'base:shotgun', grip 0.057 m from the hand
+LOOSE 03_shotgun 1.71 s after the push: limp true, holds 'base:shotgun', grip 0.055 m from the hand
+LOOSE 03_shotgun 1.85 s after the push: limp true, holds 'base:shotgun', grip 0.098 m from the hand
+LOOSE 03_shotgun 2.00 s after the push: limp true, holds 'base:shotgun', grip 0.069 m from the hand
+LOOSE 03_shotgun 2.15 s after the push: limp true, holds 'base:shotgun', grip 0.082 m from the hand
+LOOSE 03_shotgun 2.32 s after the push: limp true, holds 'base:shotgun', grip 0.084 m from the hand
+LOOSE 03_shotgun 2.45 s after the push: limp true, holds 'base:shotgun', grip 0.082 m from the hand
+LOOSE 03_shotgun 2.60 s after the push: limp true, holds 'base:shotgun', grip 0.080 m from the hand
+LOOSE 03_shotgun 2.76 s after the push: limp true, holds 'base:shotgun', grip 0.088 m from the hand
+LOOSE 03_shotgun 2.91 s after the push: limp true, holds 'base:shotgun', grip 0.088 m from the hand
+LOOSE 03_shotgun 3.07 s after the push: limp true, holds 'base:shotgun', grip 0.089 m from the hand
+LOOSE 03_shotgun 3.19 s after the push: limp true, holds 'base:shotgun', grip 0.073 m from the hand
+LOOSE 03_shotgun 3.36 s after the push: limp false, holds 'base:shotgun', grip 0.184 m from the hand
+LOOSE 03_shotgun 3.51 s after the push: limp false, holds 'base:shotgun', grip 0.456 m from the hand
+LOOSE 03_shotgun 3.67 s after the push: limp false, holds 'base:shotgun', grip 0.725 m from the hand
+LOOSE 03_shotgun 3.83 s after the push: limp false, holds 'base:shotgun', grip 0.154 m from the hand
+LOOSE 03_shotgun 3.96 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 4.11 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 4.26 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 4.40 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 4.56 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 4.71 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 4.85 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 5.01 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 5.14 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 5.30 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 5.46 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 5.60 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 5.76 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 5.91 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 6.08 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 6.34 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 6.43 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 6.52 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun 6.64 s after the push: limp false, holds 'base:shotgun', grip 0.000 m from the hand
+LOOSE 03_shotgun walking: 66 frames, 0 with no gun in sight, grip at most 0.000 m from the middle of the closed hand
+LOOSE 03_shotgun falling and down: 73 frames, 0 with no gun in sight, grip at most 0.656 m from the middle of the closed hand
+LOOSE 03_shotgun getting up and after: 106 frames, 0 with no gun in sight, grip at most 0.725 m from the middle of the closed hand
+LOOSE 24_smg went 0.00 m in 1.50 s, at 0.00 m/s at the end, holds 'base:smg', rig painted_rig.gd
+LOOSE 24_smg 0.22 s after the push: limp true, holds 'base:smg', grip 0.050 m from the hand
+LOOSE 24_smg 0.38 s after the push: limp true, holds 'base:smg', grip 0.033 m from the hand
+LOOSE 24_smg 0.58 s after the push: limp true, holds 'base:smg', grip 0.031 m from the hand
+LOOSE 24_smg 0.66 s after the push: limp true, holds 'base:smg', grip 0.027 m from the hand
+LOOSE 24_smg 0.82 s after the push: limp true, holds 'base:smg', grip 0.025 m from the hand
+LOOSE 24_smg 0.95 s after the push: limp true, holds 'base:smg', grip 0.038 m from the hand
+LOOSE 24_smg 1.12 s after the push: limp true, holds 'base:smg', grip 0.070 m from the hand
+LOOSE 24_smg 1.26 s after the push: limp true, holds 'base:smg', grip 0.045 m from the hand
+LOOSE 24_smg 1.42 s after the push: limp true, holds 'base:smg', grip 0.023 m from the hand
+LOOSE 24_smg 1.54 s after the push: limp true, holds 'base:smg', grip 0.032 m from the hand
+LOOSE 24_smg 1.72 s after the push: limp true, holds 'base:smg', grip 0.035 m from the hand
+LOOSE 24_smg 1.84 s after the push: limp true, holds 'base:smg', grip 0.037 m from the hand
+LOOSE 24_smg 2.04 s after the push: limp true, holds 'base:smg', grip 0.038 m from the hand
+LOOSE 24_smg 2.14 s after the push: limp true, holds 'base:smg', grip 0.038 m from the hand
+LOOSE 24_smg 2.29 s after the push: limp true, holds 'base:smg', grip 0.039 m from the hand
+LOOSE 24_smg 2.48 s after the push: limp true, holds 'base:smg', grip 0.039 m from the hand
+LOOSE 24_smg 2.60 s after the push: limp true, holds 'base:smg', grip 0.039 m from the hand
+LOOSE 24_smg 2.77 s after the push: limp true, holds 'base:smg', grip 0.039 m from the hand
+LOOSE 24_smg 2.91 s after the push: limp false, holds 'base:smg', grip 0.045 m from the hand
+LOOSE 24_smg 3.06 s after the push: limp false, holds 'base:smg', grip 0.431 m from the hand
+LOOSE 24_smg 3.19 s after the push: limp false, holds 'base:smg', grip 0.482 m from the hand
+LOOSE 24_smg 3.36 s after the push: limp false, holds 'base:smg', grip 0.266 m from the hand
+LOOSE 24_smg 3.51 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 3.65 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 3.81 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 3.94 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 4.09 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 4.28 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 4.41 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 4.54 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 4.71 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 4.85 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 5.01 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 5.18 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 5.28 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 5.46 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 5.61 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 5.76 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 5.93 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 6.05 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 6.23 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 6.35 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 6.51 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg 6.65 s after the push: limp false, holds 'base:smg', grip 0.000 m from the hand
+LOOSE 24_smg walking: 77 frames, 0 with no gun in sight, grip at most 0.000 m from the middle of the closed hand
+LOOSE 24_smg falling and down: 101 frames, 0 with no gun in sight, grip at most 0.668 m from the middle of the closed hand
+LOOSE 24_smg getting up and after: 160 frames, 0 with no gun in sight, grip at most 0.670 m from the middle of the closed hand
+LOOSE 31_shotgun went 0.00 m in 1.43 s, at 0.00 m/s at the end, holds 'base:shotgun', rig human_rig.gd
+LOOSE 31_shotgun 0.21 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 0.36 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 0.51 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 0.66 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 0.81 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 0.96 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 1.11 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 1.26 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 1.41 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 1.56 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 1.71 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 1.86 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 2.01 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 2.16 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 2.31 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 2.46 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 2.61 s after the push: limp true, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 2.76 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 2.91 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 3.06 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 3.21 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 3.36 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 3.51 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 3.66 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 3.81 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 3.96 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 4.11 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 4.26 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 4.41 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 4.56 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 4.71 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 4.91 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 4.98 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 5.16 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 5.31 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 5.46 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 5.61 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 5.76 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 5.91 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 6.06 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 6.21 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 6.36 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 6.51 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun 6.66 s after the push: limp false, holds 'base:shotgun', grip -2.000 m from the hand
+LOOSE 31_shotgun walking: 79 frames, 79 with no gun in sight, grip at most 0.000 m from the middle of the closed hand
+LOOSE 31_shotgun falling and down: 132 frames, 132 with no gun in sight, grip at most 0.000 m from the middle of the closed hand
+LOOSE 31_shotgun getting up and after: 179 frames, 179 with no gun in sight, grip at most 0.000 m from the middle of the closed hand
+LOOSE GUN: DONE

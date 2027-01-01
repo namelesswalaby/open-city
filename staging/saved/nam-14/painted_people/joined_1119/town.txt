@@ -1,0 +1,4 @@
+LOOSE TOWN 0 at (-210.5208, 9.482852, -500.4728): 3 people in view, 1 painted: town_student 11 m; within 80 m of the player 9 people, 2 painted
+LOOSE TOWN 1 at (21.82263, 9.65, -390.6402): 3 people in view, 0 painted: ; within 80 m of the player 5 people, 0 painted
+LOOSE TOWN 2 at (-7644.888, 31.55, 7932.174): 3 people in view, 1 painted: town_woman 24 m; within 80 m of the player 12 people, 2 painted
+LOOSE TOWN: DONE
