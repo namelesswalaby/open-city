@@ -79,7 +79,7 @@
     "about": "how the weight is carried, core/gait.gd and mods/base/animations/README.md",
     "stand": { "every": 10.0, "takes": 1.1, "shift": 0.052, "tilt": 1.7, "quiet": 0.06 },
     "walk": { "uneven": 0.014, "tall": 0.85, "knee": 0.99, "fall": 0.022, "lean": 0.05, "arms": [0.78, 1.12], "vary": 0.14 },
-    "carriage": { "sad": { "speed": 0.8, "arms": 0.6, "head": 0.34, "chest": 0.13 }, "angry": { "speed": 1.15, "arms": 1.25, "head": 0.12, "chest": 0.1, "elbow": 0.55 } }
+    "carriage": { "sad": { "share": 0.08, "speed": 0.8, "arms": 0.6, "head": 0.34, "chest": 0.13 }, "angry": { "share": 0.05, "speed": 1.15, "arms": 1.25, "head": 0.12, "chest": 0.1, "elbow": 0.55 } }
   },
   "moves": {
     "about": "recorded moves, mods/base/animations/README.md",

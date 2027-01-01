@@ -460,13 +460,16 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	walk_speed = float(def.get("speed", 1.6))
 	walk_speed *= _between(def.get("pace_range"), pick, "walking pace")
 	# Use the same street design even when the host draws no bodies.
-	if bool(def.get("street_looks", false)) and def.has("older_pace"):
-		var rig: Dictionary = Mods.data("figures").get(def.get("figure", ""), {}).get("human_rig", {})
+	if bool(def.get("street_looks", false)):
+		var look: Dictionary = Mods.data("figures").get(def.get("figure", ""), {})
+		var carriage := Figure.carriage_for(look.get("gait", {}), pick)
+		walk_speed *= float(carriage.get("speed", 1.0))
+		var rig: Dictionary = look.get("human_rig", {})
 		var designs := int(rig.get("count", 0))
 		if designs > 0:
 			var style := Figure.street_style(pick, designs)
 			if style in def.get("older_styles", []):
-				walk_speed *= float(def.older_pace)
+				walk_speed *= float(def.get("older_pace", 1.0))
 	health = float(def.get("health", 100.0))
 	full_health = health
 	robot = Robot.of(def)

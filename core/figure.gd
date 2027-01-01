@@ -121,6 +121,18 @@ static func number_for(pick: int, what: String) -> int:
 static var drawn_here := DisplayServer.get_name() != "headless" or OS.get_cmdline_user_args().has("--draw-bodies")
 
 
+## The way a person carries themselves on the street is theirs on every machine.
+static func carriage_for(row: Dictionary, who: int) -> Dictionary:
+	var choices: Dictionary = row.get("carriage", {})
+	var draw := float(number_for(who, "carriage")) / 2147483648.0
+	for kind in ["sad", "angry"]:
+		var choice: Dictionary = choices.get(kind, {})
+		draw -= float(choice.get("share", 0.0))
+		if draw < 0.0:
+			return choice
+	return {}
+
+
 static func street_style(who: int, count: int) -> int:
 	return 1 + number_for(who, "street body") % count
 
@@ -235,6 +247,8 @@ func _put_on(how: Dictionary) -> void:
 	if human.install(self, def.human_rig, how.street, how.fixed):
 		human.gait_row = def.get("gait", {})
 		human.own = pick
+		if how.street:
+			human.carried = carriage_for(human.gait_row, pick)
 		human.moves.setup(def.get("moves", {}), mod_dir, pick, [human.design.bounds.get("hand_l", AABB()), human.design.bounds.get("hand_r", AABB())],
 			(human.design.bounds.get("fore_l", AABB()) as AABB).size.x)
 		add_child(human)
