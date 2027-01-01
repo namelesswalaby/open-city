@@ -219,7 +219,7 @@ func _host() -> void:
 	var home: Vector3 = me.global_position
 	var loose := {}
 	for which in ["carried", "knocked"]:
-		var spot: Vector3 = main.ground(home + Vector3(5.0, 1.0, 4.0 if which == "carried" else -4.0))
+		var spot: Vector3 = main.ground(Vector3(home.x + 5.0, 0.0, home.z + (4.0 if which == "carried" else -4.0)))
 		loose[which] = main._server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), spot + Vector3.UP * 0.95), "path": [spot], "pick": 1001, "transient": true})
 	await _wait(1.0)
 	_down(loose["carried"])
@@ -280,7 +280,7 @@ func _host() -> void:
 
 	for which in loose:
 		var n: Node3D = loose[which]
-		var to: Vector3 = main.ground(n.global_position + Vector3(-CARRIED, 1.0, 0.0))
+		var to: Vector3 = main.ground(Vector3(n.global_position.x - CARRIED, 0.0, n.global_position.z))
 		n.global_position = to + Vector3.UP * (0.5 if which == "carried" else 0.95)
 	_down(loose["knocked"])
 	await _wait(2.0)
