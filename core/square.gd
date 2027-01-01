@@ -47,6 +47,7 @@ const KEEP_OFF_WAY := 0.5       # J6: a block's things stand this far outside a 
 const SCATTER_DOOR := 3.0        # ...and this much ground outside a door is kept clear of them
 const STEP := 2.0                # size of one square of the ground mesh
 const MAX_PAINT := 40
+const MAX_FLOORS := 16           # buildings of one block with a way in, whose floors the streets' wear leaves alone (GROUND_SHADER, "floors")
 const WIRE_PIECES := 6           # a wire between two poles hangs in this many straight pieces
 var map: Dictionary = {}
 var cell_size := 100.0
@@ -1820,6 +1821,16 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	m["rects"] = (rects)
 	m["rect_cols"] = (colours)
 	m["rect_lines"] = (lines)
+	# Under a building people walk into, the block's own ground may be the floor: the streets' wear stays off it.
+	var floors := PackedVector4Array()
+	for b: Dictionary in block.get("buildings", []):
+		if (b.get("enterable", false) or b.get("walk_in", false)) and floors.size() < MAX_FLOORS:
+			var on: Array = b.get("pos", [0, 0, 0])
+			var wide: Array = b.get("size", [10, 4, 10])
+			floors.append(Vector4(on[0], on[2], wide[0] * 0.5, wide[2] * 0.5))
+	m["floor_count"] = (floors.size())
+	floors.resize(MAX_FLOORS)
+	m["floors"] = (floors)
 	return m
 
 
@@ -1853,6 +1864,8 @@ uniform vec4 rect_cols[40] : source_color;
 uniform sampler2D worn_image : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 worn = vec4(0.0);  // the streets' wear: the square's middle on the map (x, z), 1 worn or 0 clean
 uniform vec4 rect_lines[40];   // a slab's stripes: (period, line width, 1 along x / 0 along z, -); period 0 is a plain slab
+uniform int floor_count = 0;   // the buildings with a way in: middle x, z and half sizes, as rects
+uniform vec4 floors[16];
 varying vec3 lp;
 
 void vertex() {
@@ -1959,7 +1972,12 @@ void fragment() {
 		vec3 seen = OUTPUT_IS_SRGB ? col : pow(col, vec3(1.0 / 2.2));             // as the map's files write a color: what a thing is must not hang on the renderer
 		float bright = max(max(seen.r, seen.g), seen.b);
 		float grey = bright - min(min(seen.r, seen.g), seen.b);
-		if (street || (m < lot_half && beach < 0.5 && bright < 0.4 && grey < 0.04)) {            // a street, or a lot laid in asphalt
+		bool tarred = !street && m < lot_half && bright < 0.4 && grey < 0.04;     // a lot laid in asphalt...
+		for (int i = 0; tarred && i < floor_count; i++) {
+			tarred = abs(p.x - floors[i].x) > floors[i].z || abs(p.y - floors[i].y) > floors[i].w;   // ...out of doors
+		}
+		vec3 unworn = col;
+		if (street || tarred) {
 			col *= (1.0 + (wear.r - 0.5) * 2.4) * (1.0 + slow * 1.5) * (1.0 + (wear.b - 0.5) * 2.0);
 			if (street) {
 				// A hole dug and filled again, darker with a tarred edge, in about half the 12 m pieces of street.
@@ -1979,13 +1997,14 @@ void fragment() {
 			if (street && bright > 0.58) {
 				col = mix(asphalt, col, smoothstep(0.36, 0.47, wear.r + slow * 0.6));  // the paint is worn through in places
 			}
-		} else if (ring > 0.5 && beach < 0.5 && m >= lot_half && m < half_size - road_half) {
+		} else if (ring > 0.5 && m >= lot_half && m < half_size - road_half) {
 			float one = mix(fract(sin(dot(mod(floor(q / 2.0), 512.0), vec2(12.9898, 78.233))) * 43758.5453), 0.5, blur);   // every slab was poured on its own day
 			col *= (0.80 + 0.14 * one) * vec3(1.0, 0.985, 0.95);
 			col *= (1.0 + (wear.g - 0.5) * 2.6) * (1.0 + slow * 2.0) * (1.0 + (wear.b - 0.5) * (one > 0.6 ? 1.3 : 0.0));
 			col *= mix(0.72, 1.0, smoothstep(0.0, 0.9, m - lot_half));                  // dirt along the foot of the walls
-		} else if (m < lot_half && beach < 0.5 && bright < 0.65 && grey < 0.055) {                      // a lot laid in concrete: the same, with no slabs
-			col *= (1.0 + (wear.g - 0.5) * 2.2) * (1.0 + slow * 1.6) * (1.0 + (wear.b - 0.5) * 1.2);
+		}                                                                          // (a lot laid in concrete stays clean: such ground is the floor of Oxgate's mall and of other big rooms)
+		if (!street) {
+			col = mix(col, unworn, beach);                                              // sand lies over it, as much of it as there is
 		}
 	}
 	col *= mix(1.0, 0.5, clamp((water_y - world_y) / 4.0, 0.0, 1.0));
