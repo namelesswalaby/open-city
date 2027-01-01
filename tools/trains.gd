@@ -81,9 +81,11 @@ func _host() -> void:
 	var st := _station_spot()
 	_stand(me, st)
 	await _wait(1.0)
+	await _whole(c)
 	_near(c, me, "near")
 	_stand(me, _over_spot())
 	await _wait(1.0)
+	await _whole(c)
 	_above(c, me)
 	_stand(me, st + Vector3(0, 0, 3000))
 	await _wait(1.0)
@@ -132,6 +134,14 @@ func _over_spot() -> Vector3:
 func _stand(me: Node3D, at: Vector3) -> void:
 	me.global_position = at
 	me.velocity = Vector3.ZERO
+
+
+## A train that has just come within reach is made a car a step (core/trains.gd, _bring): it may have those steps, and no more.
+func _whole(c: Dictionary) -> void:
+	for i in int(c["cars"]) * maxi(trains._coming.size(), 1) + 1:      # (one car a step for all the trains that come together)
+		if trains._coming.is_empty():
+			return
+		await get_tree().physics_frame
 
 
 func _count_cars() -> int:
@@ -323,6 +333,7 @@ func _judge_guest() -> void:
 	var host_minus_unix: float = trains.now() - Time.get_unix_time_from_system()
 	var worst := {"speed": 0.0, "stopping": 0.0, "late": 0.0}
 	var count := {"speed": 0, "stopping": 0, "late": 0, "node": 0, "settling": 0}
+	var bad: Array = []            # looks over the limit: [metres, train, seconds after train 2 was made late]
 	for r: Array in chunks:
 		var n := int(r[1])
 		var ht := float(r[0]) + host_minus_unix
@@ -337,12 +348,20 @@ func _judge_guest() -> void:
 		var err := want.distance_to(r[2])
 		var kind := "speed" if absf(float(at["v"])) >= 20.0 else "stopping"
 		worst[kind] = maxf(worst[kind], err)
+		if err > BAR:
+			bad.append([err, n, ht - late_at, r[3]])
 		count[kind] += 1
 		if r[3]:
 			count["node"] += 1
 		if n == 1 or n == 2:
 			worst["late"] = maxf(worst["late"], err)
 			count["late"] += 1
+	# When the guest heard that train 2 is late, beside the looks that were out: before it heard, it runs train 2 to its old time.
+	var heard := float(report.get("heard", 0.0)) + host_minus_unix - late_at if float(report.get("heard", 0.0)) > 0.0 else INF
+	print("TRAINS late: the guest heard of train 2's %.2f s after it was made late; %d looks over %.1f m, %d of them train 2 before it heard" % [heard, bad.size(), BAR,
+		bad.filter(func(b: Array) -> bool: return b[1] == 2 and b[2] >= 0.0 and b[2] <= heard).size()])
+	for b: Array in bad.slice(0, 5):
+		print("TRAINS late: train %d %.2f m out, %.2f s after, cars made here: %s" % [b[1], b[0], b[2], b[3]])
 	var clock := "the guest's clock %d answers, round trip %.0f ms" % [report.get("words", 0), float(report.get("rtt", 0.0)) * 1000.0]
 	_verdict("speed", count["speed"] > 100 and worst["speed"] <= BAR, "%d looks at 20 m/s or more, the worst %.3f m from the host's (%.1f); %s; %d of all looks were the guest's cars" % [count["speed"], worst["speed"], BAR, clock, count["node"]])
 	_verdict("stopping", count["stopping"] > 100 and worst["stopping"] <= BAR, "%d looks under 20 m/s, the worst %.3f m (%.1f)" % [count["stopping"], worst["stopping"], BAR])
@@ -361,6 +380,10 @@ func _guest() -> void:
 		print("TRAINS guest: no lines or no clock (%d answers)" % trains.clock_words)
 		_send([], {"words": trains.clock_words})
 		return
+	var heard := [0.0]             # the clock on the wall as train 2's lateness came
+	Net.shared_changed.connect(func(key: String, value) -> void:
+		if key == "trains" and heard[0] == 0.0 and value is Dictionary and value.has(NAME) and (value[NAME] as Array).size() > 2 and float(value[NAME][2][0]) > 3.0:
+			heard[0] = Time.get_unix_time_from_system())
 	var me: Node3D = main.local_player()
 	_stand(me, _station_spot())
 	var rows: Array = []
@@ -375,10 +398,12 @@ func _guest() -> void:
 			if trains.shown.has(key):
 				rows.append([unix, n, (trains.shown[key][0] as Node3D).global_position, true])
 			else:
-				rows.append([unix, n, trains.car_transform(NAME, trains.train_at(NAME, n, trains.posed_t), 0).origin, false])
+				# (no cars: its place by the table, worked out and dated in the same instant. Dated by the last step, as until
+				# 2027-01-01, a lateness that came in between put the look before the change, 68 m out.)
+				rows.append([Time.get_unix_time_from_system(), n, trains.car_transform(NAME, trains.train_at(NAME, n), 0).origin, false])
 	var all: Dictionary = Net.shared.get("trains", {})
 	print("TRAINS guest: %d looks, clock %d answers, round trip %.0f ms" % [rows.size(), trains.clock_words, trains.clock_rtt * 1000.0])
-	_send(rows, {"words": trains.clock_words, "rtt": trains.clock_rtt, "lates": all.get(NAME, [])})
+	_send(rows, {"words": trains.clock_words, "rtt": trains.clock_rtt, "lates": all.get(NAME, []), "heard": heard[0]})
 
 
 func _send(rows: Array, info: Dictionary) -> void:
