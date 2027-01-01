@@ -53,9 +53,23 @@ func run(m: Node) -> void:
 		print("CARFIRE (hose only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 		get_tree().quit()
 		return
+	if only == "twiceguest":
+		await _twice_guest()
+		print("CARFIRE guest: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+		get_tree().quit()
+		return
 	if only == "twice":
 		await _make_stage()
+		if OS.get_cmdline_user_args().has("--carfire-guest"):
+			var waited := 0.0
+			while main.players.get_child_count() < 2 and waited < 120.0:
+				await _wait(0.5)
+				waited += 0.5
+			_say(main.players.get_child_count() >= 2, "a guest joined after %.0f s" % waited)
+			await _wait(6.0)                  # (the guest builds its own floor and walks onto it)
 		await _twice_part()
+		if OS.get_cmdline_user_args().has("--carfire-guest"):
+			await _wait(8.0)                  # (the guest counts, and says its own verdict, before the host goes)
 		print("CARFIRE (twice only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 		get_tree().quit()
 		return
@@ -483,6 +497,34 @@ func _twice_part() -> void:
 			for thing in [car, who]:
 				thing.queue_free()
 			await _wait(0.3)
+
+
+## The same, as a guest sees it (--join=127.0.0.1 --carfire=twiceguest, the host with --carfire=twice --carfire-guest):
+## how far its own copy of each of the six goes over the ground. A crawl is under half a metre in that time.
+func _twice_guest() -> void:
+	await _make_stage()
+	me.global_position = _on(Vector3(5, 0, 30), 0.05)
+	var from: Dictionary = {}
+	var most: Dictionary = {}
+	var quiet := 0.0
+	var all := 0.0
+	while all < 150.0 and not (from.size() >= 6 and quiet > 4.0):
+		await get_tree().physics_frame
+		var step := 1.0 / Engine.physics_ticks_per_second
+		all += step
+		quiet += step
+		for n in get_tree().get_nodes_in_group("npcs"):
+			if n.global_position.distance_to(_on(Vector3(0, 0, -40), 0.0)) > 25.0:
+				continue
+			quiet = 0.0
+			var flat := Vector2(n.global_position.x, n.global_position.z)
+			var id := n.get_instance_id()           # (each has the name of the one before)
+			if not from.has(id):
+				from[id] = flat
+				most[id] = 0.0
+			most[id] = maxf(most[id], flat.distance_to(from[id]))
+	var far: Array = most.values().map(func(v): return snappedf(v, 0.1))
+	_say(far.size() == 6 and far.all(func(v): return v > 1.5), "a guest sees all six thrown, the three on their feet and the three down for 2 s: %s m" % [far])
 
 
 ## A point on the stage: over (or under) `v`, `up` metres above the floor.

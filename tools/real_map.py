@@ -14,7 +14,7 @@ The ordinary load check builds the old test town, and --models builds the real m
     its pieces or its things left; a road, a line, a river gone. So a town that loads without a word, and is empty, is a fault.
     More than is written there is never one. When something is taken away on purpose, run --write and land the two together.
 
-Ends REALMAP: PASS or REALMAP: FAIL. Paint a block has too much of, and the ground leaves off, is said and not judged. It judges no look, no sound, and nothing that only happens as you play.
+Ends REALMAP: PASS or REALMAP: FAIL. It judges no look, no sound, and nothing that only happens as you play.
 """
 import argparse
 import json
@@ -31,7 +31,6 @@ ROOT = Path(__file__).resolve().parent.parent
 RECORD = "tools/real_map.json"
 WHAT = ("squares", "pieces", "buildings", "things")
 ERROR = re.compile(r"ERROR|Parse Error|IMPORT NEEDED|WARNING:|Mods: refused|REALMAP BAD")
-LOOK = re.compile(r"WARNING: City: block '[^']+' has more than \d+ paint slabs")     # paint left off the ground: a look, said and not judged
 PART = re.compile(r"^REALMAP PART (\d+)/(\d+): (\d+) of (\d+) squares built \((\d+) in all\), (\d+) pieces stand, (\d+) bad", re.M)
 
 
@@ -79,7 +78,7 @@ def play(root, a, tag, parts, only=()):
             cmd.append("--real-only=" + ",".join(only))
         with log.open("w") as f:
             jobs.append((i, log, subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)))
-    wrong, looks, holds, built, every = [], [], None, 0, None
+    wrong, holds, built, every = [], None, 0, None
     ends = time.time() + a.secs
     for i, log, job in jobs:
         try:
@@ -95,9 +94,7 @@ def play(root, a, tag, parts, only=()):
         if "MAP base:region" not in lines:
             wrong.append("share %d did not open the real map" % i)
         for n, line in enumerate(lines):
-            if LOOK.search(line):
-                looks.append(line)
-            elif ERROR.search(line):
+            if ERROR.search(line):
                 # (the line under one of Godot's own says where it came from)
                 at = lines[n + 1].strip() if n + 1 < len(lines) and lines[n + 1].lstrip().startswith("at:") else ""
                 wrong.append((line.replace("REALMAP BAD ", "") + " " + at).strip().replace(str(root), ""))
@@ -114,8 +111,6 @@ def play(root, a, tag, parts, only=()):
         built += int(m[3])
     if every is not None and built != every:
         wrong.append("the shares built %d squares between them, of %d" % (built, every))
-    for line in dict.fromkeys(looks):
-        print("REALMAP seen, and not judged here: %s" % line)
     return wrong, holds, built
 
 

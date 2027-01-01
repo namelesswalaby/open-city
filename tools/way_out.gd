@@ -1,6 +1,6 @@
 extends Node
 ## Check: getting out of a vehicle that is boxed in (core/player.gd exit_spot, _no_way_out).
-##     host:  -- --host --airseat=room [--port=N]                (--wayout-solo: no guest is waited for; --wayout-only=ring: W13 alone; =over: W10, W16 and W17)
+##     host:  -- --host --airseat=room [--port=N]                (--wayout-solo: no guest is waited for; --wayout-only=ring: W13 alone; =over: W10, W16, W17, W19 and W20)
 ##     guest: -- --join=127.0.0.1 --airseat=roomride [--port=N]
 ## A bus in a gap put its driver 3.2 m ahead of its own middle, inside the bus, and the bus's solid killed
 ## them (3 times of 3, Iteration 1150's bus lines looked into). On a floor high over the map, with walls 0.3 m
@@ -18,6 +18,8 @@ extends Node
 ##      over to the wheel; with one end open they drive it clear, and then they can get out
 ##   W16 the guest the same, and the host refuses them the wheel: still in the seat they had, never put out
 ##   W17 the same, and the host's yes comes 1.6 s late: they have the wheel, and never left the car
+##   W19, W20 the guest moves over with the host in another seat: a theft the host saw when nobody has driven the car yet, no
+##      crime when the host has
 ##   W12, W14 the same in a wreck, which nobody can drive clear, and in one in a low garage in solid ground: out all the
 ##      same, never into a wall or a ceiling
 ##   W18 the same as W12 in a flooded car
@@ -94,6 +96,8 @@ func run(m: Node, which: String) -> void:
 		await _over("W10", "base:sedan", guest)
 		await _refused("W16", false)
 		await _refused("W17", true)
+		await _swapped("W19", false)
+		await _swapped("W20", true)
 		await _finish()
 		return
 	await _case("W1", "base:bus", 1, false, 0)
@@ -112,6 +116,8 @@ func run(m: Node, which: String) -> void:
 		await _over("W10", "base:sedan", guest)
 		await _refused("W16", false)
 		await _refused("W17", true)
+		await _swapped("W19", false)
+		await _swapped("W20", true)
 		await _under()
 	await _over("W11", "base:sedan", 1)
 	await _wreck("W12", false)
@@ -377,6 +383,66 @@ func _refused(tag: String, late: bool) -> void:
 				tag, seat, v.seat_of(guest), _says.get("seat"), _says.get("off", INF), v.driver_id, _says.get("told")])
 	_build.rpc(AABB(), 0)                 # (the walls gone first, or they are still in the car as it is taken away)
 	await _wait(0.3)
+	_ashore.rpc_id(guest)
+	await _wait(0.6)
+	if is_instance_valid(v):
+		v.queue_free()
+	_build.rpc(AABB(), -1)
+	await _wait(0.4)
+
+
+## The guest and the host both passengers, every place blocked, and the guest moves over. Nobody has driven it yet: that is a theft the
+## host saw. The host has driven it: two friends swapping seats, and no crime (police.gd not_a_crime, the car's "drove"). In a bus:
+## a car has one seat beside the driver's.
+func _swapped(tag: String, driven: bool) -> void:
+	var cops: Node = Hooks.get_node("base_police")
+	main.combat.heal(guest)
+	_build.rpc(AABB(), 0)
+	await _wait(0.3)
+	var v: Node3D = main.spawn_entity({"id": "base:bus", "xform": Transform3D(Basis(), O + Vector3.UP * 0.4), "transient": true})
+	await get_tree().physics_frame
+	var box := _box(v)
+	var beside := O + Vector3(0, 0.7, box.end.z + 3.0)
+	me.teleport(beside)
+	await _wait(1.0)
+	if driven:
+		me.pending_vehicle = v
+		v.rpc_id(1, "request_enter")
+		await _until(func(): return me.vehicle == v, 5.0)
+		await _wait(0.5)
+		me._use()
+		await _until(func(): return v.driver_id == 0, 5.0)
+		me.teleport(beside)
+		await _wait(0.5)
+	me.pending_ride = v
+	v.rpc_id(1, "request_ride")
+	await _until(func(): return v.seat_of(1) >= 0, 5.0)
+	_get_in.rpc_id(guest, String(v.name), O + Vector3(2.0, 0.7, box.end.z + 3.0), true)
+	await _until(func(): return v.seat_of(guest) >= 0, 12.0)
+	var seated: bool = v.seat_of(1) >= 0 and v.seat_of(guest) >= 0 and v.driver_id == 0
+	await _wait(1.0)
+	_build.rpc(Transform3D(v.global_basis, v.global_position - O) * box, 9)
+	await _wait(0.6)
+	Rules.set_value("base:police", 1)
+	cops.heat.erase(guest)
+	cops._crime_at.clear()
+	cops._last_unit[guest] = cops._now() + 30.0      # (no unit is sent)
+	_says.clear()
+	_press_yours.rpc_id(guest, String(v.name))
+	var heat := 0.0
+	var t := 0.0
+	while t < 8.0 and not _says.has("in"):
+		await get_tree().physics_frame
+		t += 1.0 / Engine.physics_ticks_per_second
+		heat = maxf(heat, float(cops.heat.get(guest, 0.0)))
+	Rules.set_value("base:police", 0)
+	cops.heat.erase(guest)
+	_say(seated and v.driver_id == guest and v.seat_of(1) >= 0 and (heat == 0.0 if driven else heat == 2.0),
+		"%s a bus, the guest and the host both passengers (%s), every place blocked, %s: the guest at the wheel %s, heat %.1f" % [
+			tag, seated, "the host had driven it before" if driven else "nobody has driven it yet", v.driver_id == guest, heat])
+	_build.rpc(AABB(), 0)
+	await _wait(0.3)
+	me._use()
 	_ashore.rpc_id(guest)
 	await _wait(0.6)
 	if is_instance_valid(v):
