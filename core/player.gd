@@ -2088,6 +2088,8 @@ func _lets_go() -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		_focus_lost = held != null
+		if _winding != "":
+			_wind_drop()                   # (the button may be let go where this window does not hear it)
 
 
 func _release(freeze_it: bool) -> void:
