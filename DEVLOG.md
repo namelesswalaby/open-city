@@ -94141,6 +94141,35 @@ walaby's choice, as it was: we pick one set and put it in, and walaby says what 
 
 **Backlog.** `CLAUDE.md` still names Pixabay as an allowed source; only walaby can change that page.
 
+## Windows 888 (2027-01-01 10:52): Grandma says her line, and a third of her carry a shotgun
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1123.
+
+**What a player now has.** Make trouble near the painted older woman and about one in three of her pulls a shotgun and says: "Oh, dearie," sweetly, then after a pause, much lower, "don't make me blast you." walaby gave the line, chose this voice by ear from four, and chose how many of her carry the gun (2027-01-01). The other two thirds are armed as often as anybody, one in ten, with a pistol, and say it when they draw. Every player near her hears it. She does not say it again for 30 seconds, and she stops when she goes down.
+
+**What changed.**
+- `mods/base/figures/person.json`: on her row, `carries` (the gun, and the share of them who have it) and `says` (the sound, and how long before she says it again). A mod can give either to any painted person: `docs/people_painted.md`.
+- `core/npc.gd`: `own_gun()` decides who has the gun, by the person's own number. Somebody in a hat is drawn as another person, so has none. Spawn data that settles who is armed still wins. The line is asked for where the gun appears in the hand, on every machine, so nothing new is sent between players.
+- `core/figure.gd`: `say()` plays the line, `hush()` cuts it off.
+- `mods/base/sounds/voice/older_woman_draws.wav`: Piper's `en_US-ljspeech-high` (public domain, the metro's voice) made an older woman's by `tools/make_person_lines.py`. Piper's takes are random, so that tool leaves the chosen file alone unless told otherwise.
+- This replaces, for her line alone, the ruling of 2026-12-10 that people's lines are words over the head only.
+- `tools/painted_guest.gd` has three new parts, on the host and on a guest: G4 (two draws, one line, a shotgun), G5 (who carries it) and G6 (shot while she talks, she is quiet). Stricter.
+- `tools/sound_rates.py` lists the new folder among those kept at Piper's own rate, 22050 Hz, as the metro's is. Looser by that folder.
+
+**Verified.**
+- Two players, both copies: two draws, one line; 316 of 906 of her carry the shotgun and nobody else does; shot in the middle of her line she is quiet: PAINTED_GUEST host: PASS (run 0ea4aa9e18, with ...)
+- As it was before she had a line: PAINTED_GUEST FAIL G6 she never spoke: FAIL (run 096cb33c6f, with ..., made fault --painted-guest-break=silent --painted-guest-break=silent). Without her shotgun: PAINTED_GUEST FAIL G6 she never spoke: FAIL (run 1e21901df7, with ..., made fault --painted-guest-break=pistol --painted-guest-break=pistol). With the dead let talk on: PAINTED_GUEST FAIL G6 she was shot while she talked, and half a second later she is still talking: FAIL (run 4a0b983a4f, with ..., made fault --npc-break=chatter --npc-break=chatter)
+- The painted people are as they were: PAINTED_PEOPLE: PASS (run 50df659f2e)
+- Every sound has a use and a credit: SOUND_FILES: PASS (run 03e578dc64)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0ec4095cb4)
+
+**Not verified.** How loud she is in the street, to a person's ear: the runs have no speaker, and show that the line was played, not how it sounds. Windows. `sound_rates` is red on main with 28 old faults, none of them this file.
+
+**Falls short.** A guest who arrives while her gun is out hears the line late, and two of her who draw at the same shot say it in step (NAM-192). She says it as she starts to shoot, not as a warning before.
+
+**Backlog.** NAM-192. Lines for other painted people.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
