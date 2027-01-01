@@ -12,14 +12,14 @@ title = "West Ox Main Street"
 ground_color = Color(0.38, 0.4, 0.26, 1)
 
 [node name="Piece0" parent="." instance=ExtResource("west_ox_strip_boarded")]
-position = Vector3(-17, 0, 12.91)
+position = Vector3(-11, 0, 30.64)
 
 [node name="Piece1" parent="." instance=ExtResource("west_ox_street_pole_a")]
-position = Vector3(-12.87, 0, 35)
+position = Vector3(-35.87, 0, 35)
 
 [node name="Piece2" parent="." instance=ExtResource("west_ox_shops_garage")]
-position = Vector3(17, 0, 16.79)
+position = Vector3(4, 0, 30.48)
 metadata/walk_in = true
 
 [node name="Piece3" parent="." instance=ExtResource("west_ox_street_sodium")]
-position = Vector3(25.665, 0, 35)
+position = Vector3(13.665, 0, 35)

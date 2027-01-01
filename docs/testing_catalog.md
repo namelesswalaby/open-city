@@ -723,6 +723,7 @@ Named here first, so that a ticket's branch need not touch this page (its files 
 
 - `fob-toadhop-kit-1`: `check_fob_toadhop_kit.gd`, `check_fob_toadhop_kit.tscn`
 - `west-ox-slum-kit-1`: `check_west_ox_kit.gd`, `check_west_ox_kit.tscn`
+- `west-ox-main-street-1`: `west_ox_main_street.gd`, `west_ox_main_street.tscn`
 - `toss-skipping`: `toss.gd`, `toss.tscn`
 - `preset-life-v01`: `life.gd`, `life.tscn`
 - `npc-anim-clips`: `anim_preview.gd`, `anim_preview.tscn`, `check_npc_anim_clips.gd`, `check_npc_anim_clips.tscn`

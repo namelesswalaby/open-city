@@ -190,7 +190,7 @@ SLOUGHS = [
 OUR = "west_ox_"
 
 
-LAYOUT = "A"  # Set to B for the close shops, then run this tool with --main-street.
+LAYOUT = "B"  # Set to A for the original lots, then run this tool with --main-street.
 MAIN_BLOCK = (-9000, 7950)
 
 

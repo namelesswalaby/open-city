@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="PackedScene" path="res://mods/base/models/west_ox_shops_diner.glb" id="west_ox_shops_diner"]
 [ext_resource type="PackedScene" path="res://mods/base/models/west_ox_street_pole_a.glb" id="west_ox_street_pole_a"]
+[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_strip_market.glb" id="west_ox_strip_market"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 
 [node name="MainStreet" type="Node3D"]
 script = ExtResource("block")
@@ -10,10 +12,21 @@ title = "West Ox Main Street"
 ground_color = Color(0.38, 0.4, 0.26, 1)
 
 [node name="Piece0" parent="." instance=ExtResource("west_ox_shops_diner")]
-position = Vector3(-8, 0, -12.255)
+position = Vector3(-8, 0, -31.41)
 rotation = Vector3(0, 3.14159265, 0)
 metadata/walk_in = true
 
 [node name="Piece1" parent="." instance=ExtResource("west_ox_street_pole_a")]
-position = Vector3(7.87, 0, -35)
+position = Vector3(-21.13, 0, -35)
 rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Piece2" parent="." instance=ExtResource("west_ox_strip_market")]
+position = Vector3(6, 0, -29.675)
+rotation = Vector3(0, 3.14159265, 0)
+metadata/walk_in = true
+
+[node name="DirtLot" type="Node3D" parent="."]
+script = ExtResource("paint")
+position = Vector3(28, 0, -27)
+size = Vector2(16, 24)
+color = Color(0.53, 0.43, 0.31, 1)
