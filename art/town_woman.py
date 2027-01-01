@@ -169,12 +169,12 @@ TIP = (1.05, 1, .92, .66)                                             # how a fi
 THUMB = ((-.007, -.026, .019), (.028, .025, .019), (.0130, .0115, .0100, .0065))
 # What a hand closes on (core/painted_rig.gd wears them): how far each finger bends at its three joints, the first finger where it has its
 # own, which way the thumb goes and bends, and about what. "at": where the middle of the thing held lies, in the hand's own space; for
-# "fore" and "wide", which lie under a gun's front, where its underside rests on the palm.
+# "fore" and "wide", which lie under a gun's front, where it touches the palm.
 HOLDS = {
     "fist": {"fingers": (-45, -58, -50), "thumb": ((-.95, -.12, .30), (0, 24, 45), (0, 0, 1)), "at": (-.038, -.069, 0)},                        # a bat, a knife, an umbrella
     "trigger": {"fingers": (-45, -58, -50), "first": (-26, -34, -22), "thumb": ((-.95, -.12, .30), (0, 24, 45), (0, 0, 1)), "at": (-.038, -.069, 0)},      # a gun's grip
-    "fore": {"fingers": (-68, -20, -8), "thumb": ((-.88, -.42, .20), (0, 6, 8), (0, 0, 1)), "at": (-.018, -.073, 0)},                           # a slim fore-end
-    "wide": {"fingers": (-18, -58, -25), "thumb": ((-.12, -.55, .80), (0, 0, 0), (0, 0, 1)), "at": (-.018, -.050, 0)},                            # a thick one
+    "fore": {"fingers": (-42, -50, -36), "thumb": ((-.52, -.38, .76), (4, 8, 8), (0, 0, 1)), "at": (-.018, -.073, 0)},                          # a slim fore-end
+    "wide": {"fingers": (-46, -32, -24), "thumb": ((-.36, -.36, .86), (4, 6, 6), (0, 0, 1)), "at": (-.016, -.058, 0)},                          # a thick one
     "phone": {"fingers": (-58, -52, -32), "thumb": ((-.66, 0, .75), (5, 25, 25), (0, 0, 1)), "at": (-.026, -.060, 0)},                           # about 8 cm wide and 1.4 thick
 }
 #        z     half width  top   sole of it

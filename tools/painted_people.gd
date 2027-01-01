@@ -283,6 +283,7 @@ func grips() -> void:
 			arm_with(people[number], weapon)
 		for i in 60:
 			await get_tree().process_frame
+		var back := 0.0
 		var worst := [0.0, "", 0.0, "", 0.0, ""]       # the right fingers from the grip, the left palm from the front, the left fingers from it
 		for number in people:
 			var rig = people[number].human
@@ -293,16 +294,18 @@ func grips() -> void:
 			if spec.has("front"):
 				var front := Vector3(spec.front[0], spec.front[1], spec.front[2])
 				var h: Array = rig.design.closed.holds[spec.get("front_hold", "fore")].at
+				var half := float(spec.front_half)
 				var palm: Vector3 = gun.affine_inverse() * (rig.global_transform * rig.get_bone_global_pose(rig.find_bone("hand_l")) * Vector3(h[0], h[1], h[2])) - front
-				got[1] = Vector3(palm.x, palm.y, maxf(0.0, maxf(palm.z, -float(spec.along) - palm.z))).length()
-				got[2] = fingers_from(rig, "_l", gun, front + Vector3(0, 0.03, 0), Vector3.BACK)
+				back = minf(back, palm.z)
+				got[1] = absf(Vector2(palm.x, palm.y).length() - half) + maxf(0.0, maxf(palm.z - 0.005, -float(spec.along) - 0.005 - palm.z))
+				got[2] = fingers_from(rig, "_l", gun, front, Vector3.BACK) - half
 			for k in 3:
 				if got[k] >= worst[2 * k]:
 					worst[2 * k] = got[k]
 					worst[2 * k + 1] = number
 		say(worst[0] < 0.10, "P7 %s: the right fingers go round its grip, the furthest point %.3f m from the middle of it (%s)" % [weapon, worst[0], worst[1]])
 		if spec.has("front"):
-			say(worst[2] < 0.01 and worst[4] < 0.11, "P7 %s: the left palm is %.3f m from the underside of its front (%s), the fingers within %.3f m (%s)" % [weapon, worst[2], worst[3], worst[4], worst[5]])
+			say(worst[2] < 0.01 and worst[4] < 0.065, "P7 %s: the left palm is %.3f m from its front (%s), the fingers within %.3f m of it (%s); the shortest arm %.3f m behind the best place" % [weapon, worst[2], worst[3], worst[4], worst[5], -back])
 	for number in people:
 		var f: Figure = people[number]
 		var before: int = f.human.surface.mesh.surface_get_array_index_len(0)

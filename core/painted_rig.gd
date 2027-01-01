@@ -38,8 +38,9 @@ const PALM := 0.065             # metres from the wrist to the middle of the pal
 static var open_hands := false  # made fault (--painted-people-break=hands): what they hold lies in an open hand, as it did before they closed
 const ELBOW := Vector3(0.45, -1, -0.1)   # which way the left elbow points under a long gun (the right one the other way)
 const ACROSS := 0.70            # radians the fingers under a gun's front point forward of straight across it
-const TUCK := 0.10              # metres a long gun is drawn back with that turn, its butt to the shoulder that went back
-const BLADE := 0.75             # radians the chest turns behind a long gun, the left shoulder forward: without it the front hand comes short
+const TUCK := 0.13              # metres a long gun is drawn back with that turn, its butt to the shoulder that went back
+const UNDER := 0.60             # radians the front hand is rolled from flat under it toward its near side
+const BLADE := 0.82             # radians the chest turns behind a long gun, the left shoulder forward: without it the front hand comes short
 const REACH := 0.555            # metres from the shoulder the front hand goes out to
 var asked := ["", ""]           # the hold a move has asked of the left hand and the right (closed())
 var gripped := ["", ""]         # the hold what is in their hands asks for: it goes before a move's
@@ -450,10 +451,11 @@ func copy_action(f) -> void:
 	palm = hold_at(0)
 	if palm == Vector3.INF or not f.parts.has("forearm_l"):
 		return
-	# And its front lying in the left: palm up under it, the fingers up its far side. As far forward as the file says, or as the arm reaches.
+	# And its front lying in the left: the palm under it and a little to its near side, the fingers round its far side, the thumb along it. As far forward as the file says, or as the arm reaches.
 	var front := Vector3(spec.front[0], spec.front[1], spec.front[2])
-	var hand := level * Basis(Vector3.UP, ACROSS) * Basis(Vector3.DOWN, Vector3.RIGHT, Vector3.BACK)
+	var hand := level * Basis(Vector3.BACK, UNDER) * Basis(Vector3.UP, ACROSS) * Basis(Vector3.DOWN, Vector3.RIGHT, Vector3.BACK)
 	var along := float(spec.get("along", 0.0))
+	palm.x -= float(spec.get("front_half", 0.03)) / scale.x
 	var shoulder := pos("upper_l")
 	for step in 5:
 		var at: Vector3 = thing * (front + Vector3(0, 0, -along * step / 4.0))
