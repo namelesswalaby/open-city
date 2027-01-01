@@ -1,0 +1,25 @@
+{
+  "model": "town_man",
+  "file": "mods/base/models/town_man.glb",
+  "skin": "mods/base/models/people_painted/town_man.json",
+  "reads": "man",
+  "blender": "5.3.0",
+  "image": [
+    512,
+    512
+  ],
+  "near": {
+    "triangles": 3768,
+    "corners": 2397
+  },
+  "far": {
+    "triangles": 1278,
+    "corners": 927
+  },
+  "parts": {
+    "triangles": 4130,
+    "bytes": 427728
+  },
+  "skin_bytes": 379066,
+  "notes": "One man, modelled and painted by art/town_man.py: a smooth skin on the game's nineteen bones, one image."
+}

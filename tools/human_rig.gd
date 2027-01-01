@@ -268,8 +268,9 @@ func crowd(me: Node) -> void:
 		if ready_body(p):
 			check(p.figure.human.style == id, "stable look " + str(id))
 			var design: Dictionary = p.figure.human.design
-			check_neck(p.figure.human, design.near)
-			check_neck(p.figure.human, design.far)
+			if p.figure.painted.is_empty():      # (a painted person's neck and head are one skin: tools/painted_people.gd)
+				check_neck(p.figure.human, design.near)
+				check_neck(p.figure.human, design.far)
 			check(design.far.surface_get_array_len(0) < design.near.surface_get_array_len(0), "fewer distant vertices")
 		if people.size() == 23:
 			break

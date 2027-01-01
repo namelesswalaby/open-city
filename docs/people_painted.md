@@ -1,0 +1,35 @@
+# The painted people
+
+A second make of street person, chosen by walaby on 2026-12-31 to take over from today's: smoother bodies, painted
+faces and clothes, real proportions. They come in a few at a time. Each one takes the place of one of the 45 street
+designs, so names, voices and everything else a design carries stay as they were.
+
+In the game: `town_man` (03), `town_woman` (16), `town_older_woman` (24).
+
+## How one is made
+`python art/town_man.py` with Blender's Python module (`bpy`) writes everything; no hand work, nothing downloaded.
+
+- `art/town_woman.py` is the first woman and the kit the others use. A new person is a script that changes her tables:
+  the body's cross sections, hair, face, clothes, and the paint on a 512 by 512 picture.
+- `art/lib/oc_body.py` has the shapes; `art/lib/oc_person_out.py` writes the files. `READS` is "man" or "woman".
+- Out come `mods/base/models/<name>.glb` (eleven parts, for what falls off and what is held),
+  `mods/base/models/people_painted/<name>.json` (one skin near, one far) and `art/data/<name>.json` (counts).
+
+## How one gets on the street
+One line under `painted` in `human_rig`, in `mods/base/figures/person.json`: `"03": {"name": "town_man", "tall": 0.99}`.
+The number is the design it replaces, and must be one of the same sex (`reads` is checked). `tall` is its height beside
+the old model's. A mod can add its own the same way.
+
+- `core/painted_rig.gd` draws it. It moves on the same nineteen bones as everybody else, so any move made for one works on both.
+- All of them are read while the game loads (`Figure.warm()`), so nobody's first appearance stops the game.
+- A cut limb is cut from the painted skin itself.
+- `--no-painted` gives everybody the old body, to compare.
+
+## Checks
+`tools/painted_people.tscn`: each is found, ready before play, the right height, feet on the ground. With a window and
+`--painted-shots --painted-old` it pictures them beside the people they replace. `--limbmatch` takes one of each apart.
+
+## Known limits
+- Drivers, the player, officers and other uniforms still have the old bodies.
+- No children: the nineteen bones are an adult's, and a child needs a smaller set.
+- The crease between arm and body is paint and stays when the arm swings.

@@ -206,6 +206,7 @@ func _ready() -> void:
 	entity_spawner = _spawner("EntitySpawner", "../Entities", _spawn_entity)
 
 	_build_environment()
+	load("res://core/figure.gd").warm()      # the painted people are read before anybody meets one
 	city = City.new()
 	city.name = "City"
 	add_child(city)

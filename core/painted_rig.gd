@@ -1,0 +1,290 @@
+extends "res://core/human_rig.gd"
+## A painted person: one smooth skin on the same nineteen bones, each point tied to up to four of them,
+## drawn with one small image (art/town_woman.py is the first; walaby, 2026-12-22: "they dont look like
+## 2004 characters"). Each takes the place of one street design, by its number, in the figure's data:
+##
+##     "human_rig": {..., "painted": {"16": {"name": "town_woman", "tall": 0.94}}}
+##
+## with the skin in models/people_painted/<name>.json and the parts and the image in models/<name>.glb.
+## Everything a person does (walking, sitting, holding, falling, getting up) is human_rig.gd's own: this
+## script only loads the skin, binds it to where the body was modelled, and stands her feet under her hips.
+## The image is the one inside the figure's own model (the eleven parts a body is hit and cut by), so the
+## skin and a severed limb are painted alike.
+
+const SKIN_CODE := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D image : source_color, filter_linear_mipmap, repeat_disable;
+instance uniform bool hide_head = false;
+instance uniform float seat_plane = -5.0;
+varying float gone;
+void vertex(){
+	// COLOR.r: how much of the point rests on a seat (hips and thighs). COLOR.g: how much is head.
+	gone = hide_head ? COLOR.g : 0.0;
+	if (seat_plane > 0.0) {
+		VERTEX.y += max(0.0, seat_plane - VERTEX.y) * COLOR.r * (1.0 - smoothstep(0.265, 0.38, VERTEX.z));
+	}
+	//@snap
+}
+void fragment(){
+	if (gone > 0.5) discard;
+	ALBEDO = texture(image, UV).rgb;
+	ROUGHNESS = 0.91;
+}
+"""
+static var skin_shader: Shader
+static var materials := {}      # a skin's file -> the one material every copy draws with
+var stance := Vector2(0.145, 0.0983)     # metres from the middle to each ankle: standing, walking
+
+
+## What core/bodies.gd is asked for: a skin by its file, worked out on another thread when it can be waited for.
+static func _job(path: String) -> Dictionary:
+	return {"key": path, "path": path, "work": _work_out}
+
+
+static func path_of(f) -> String:
+	return f.mod_dir.path_join("models/people_painted/%s.json" % f.painted.name)
+
+
+static func to_come(f, _config: Dictionary, _street: bool) -> bool:
+	return ask(path_of(f))
+
+
+static func ask(path: String) -> bool:
+	return Geometry.Bodies.ask(_job(path)) if Geometry.Bodies.cache.has(path) or FileAccess.file_exists(path) else false
+
+
+## The work itself, on whichever thread: it reads the file and writes job.out (core/bodies.gd).
+static func _work_out(job: Dictionary) -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(job.path)) if FileAccess.file_exists(job.path) else null
+	if not d is Dictionary or not d.has("near"):
+		return
+	var body: Dictionary = d.body
+	var near := arrays_of(d.near)
+	var far := arrays_of(d.far)
+	var parts := {"near": sorted(near), "far": sorted(far)}
+	var out := {"near": near, "far": far, "parts": parts, "limb_arrays": limbs_of(near, parts.near), "bounds": {}, "rest": {},
+		"hips": float(body.hips), "span": float(body.span), "slope": float(body.slope), "leg": float(body.leg), "lean": float(body.lean),
+		"clearance": float(body.clearance), "stance": Vector2(float(body.stance[0]), float(body.stance[1]))}
+	for key in d.bounds:
+		var b: Array = d.bounds[key]
+		out.bounds[key] = AABB(Vector3(b[0], b[1], b[2]), Vector3(b[3], b[4], b[5]))
+	for key in d.rest:
+		var p: Array = d.rest[key][0]
+		var t: Array = d.rest[key][1]
+		# The file writes the turn a column at a time: x, then y, then z.
+		out.rest[key] = Transform3D(Basis(Vector3(t[0], t[1], t[2]), Vector3(t[3], t[4], t[5]), Vector3(t[6], t[7], t[8])), Vector3(p[0], p[1], p[2]))
+	job.out = out
+
+
+static func arrays_of(m: Dictionary) -> Array:
+	var n := int(m.points.size() / 3)
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var flags := PackedColorArray()
+	points.resize(n)
+	normals.resize(n)
+	uv.resize(n)
+	flags.resize(n)
+	for i in n:
+		points[i] = Vector3(m.points[3 * i], m.points[3 * i + 1], m.points[3 * i + 2])
+		normals[i] = Vector3(m.normals[3 * i], m.normals[3 * i + 1], m.normals[3 * i + 2])
+		uv[i] = Vector2(m.uv[2 * i], m.uv[2 * i + 1])
+		flags[i] = Color(m.flags[2 * i], m.flags[2 * i + 1], 0.0)
+	# The file's triangles wind the other way from the ones Godot draws as fronts.
+	var index := PackedInt32Array()
+	index.resize(m.triangles.size())
+	for i in range(0, m.triangles.size(), 3):
+		index[i] = int(m.triangles[i])
+		index[i + 1] = int(m.triangles[i + 2])
+		index[i + 2] = int(m.triangles[i + 1])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_COLOR] = flags
+	arrays[Mesh.ARRAY_BONES] = PackedInt32Array(m.bones)
+	arrays[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array(m.weights)
+	arrays[Mesh.ARRAY_INDEX] = index
+	return arrays
+
+
+## The corners of a skin's triangles, sorted by the part that comes off with them: the one whose bones they follow most
+## ("" for the trunk, which stays).
+static func sorted(whole: Array) -> Dictionary:
+	var part_of_bone := PackedStringArray()
+	part_of_bone.resize(Geometry.BONES.size())
+	for key in Geometry.LIMBS:
+		for bone in Geometry.LIMBS[key]:
+			part_of_bone[Geometry.BONES.find(bone)] = key
+	var bones: PackedInt32Array = whole[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = whole[Mesh.ARRAY_WEIGHTS]
+	var index: PackedInt32Array = whole[Mesh.ARRAY_INDEX]
+	var out := {}
+	for i in range(0, index.size(), 3):
+		var share := {}
+		var best := ""
+		for c in 3:
+			for j in range(index[i + c] * 4, index[i + c] * 4 + 4):
+				var key := part_of_bone[bones[j]]
+				share[key] = float(share.get(key, 0.0)) + weights[j]
+				if float(share[key]) > float(share.get(best, 0.0)):
+					best = key
+		if not out.has(best):
+			out[best] = []
+		out[best].append_array([index[i], index[i + 1], index[i + 2]])
+	for key in out:
+		out[key] = PackedInt32Array(out[key])
+	return out
+
+
+## Each part that comes off, as surface arrays of its own (human_geometry.gd's limb_meshes makes the meshes of them).
+static func limbs_of(whole: Array, parts: Dictionary) -> Dictionary:
+	var out := {}
+	for key in Geometry.LIMBS:
+		if not parts.has(key):
+			continue
+		var array := []
+		array.resize(Mesh.ARRAY_MAX)
+		for slot in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_COLOR, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_INDEX]:
+			array[slot] = whole[slot].slice(0, 0)
+		var at := {}
+		for v in parts[key]:
+			if not at.has(v):
+				at[v] = at.size()
+				for slot in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_COLOR]:
+					array[slot].append(whole[slot][v])
+				for slot in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+					array[slot].append_array(whole[slot].slice(v * 4, v * 4 + 4))
+			array[Mesh.ARRAY_INDEX].append(at[v])
+		out[key] = array
+	return out
+
+
+## A part comes off: what came off keeps the shape it had, and the body wears its skin without that part.
+func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3D:
+	var out := super(part_name, names, part, keep)
+	if blocks_again:
+		return out
+	var left := []                       # the parts still on
+	for key in Geometry.LIMBS:
+		if not gone.has(Geometry.BONES.find(Geometry.LIMBS[key][0])):
+			left.append(key)
+	var name_of := ",".join(PackedStringArray(left))
+	var whole: Dictionary = design.get("whole", design)
+	if not whole.has("left"):
+		whole.left = {}
+	if not whole.left.has(name_of):
+		var pair := {}
+		for level in ["near", "far"]:
+			var array: Array = whole[level].surface_get_arrays(0)
+			var index: PackedInt32Array = whole.parts[level].get("", PackedInt32Array()).duplicate()
+			for key in left:
+				index.append_array(whole.parts[level].get(key, PackedInt32Array()))
+			array[Mesh.ARRAY_INDEX] = index
+			pair[level] = ArrayMesh.new()
+			pair[level].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, array)
+		whole.left[name_of] = pair
+	design = whole.duplicate()           # (this one's own from now on; the shared one stays whole)
+	design.whole = whole
+	design.near = whole.left[name_of].near
+	design.far = whole.left[name_of].far
+	surface.mesh = design.far if distant else design.near
+	var now: Array = []
+	for i in BONE_COUNT:
+		now.append(get_bone_pose(i))
+	apply_pose(now)
+	return out
+
+
+## The skin round a cut follows the lost bone a little: that bone stays fast to the last one still there, as it was modelled.
+func gone_pose(i: int, values: Array) -> Transform3D:
+	var on := i
+	while gone.has(on):
+		on = Geometry.BONES.find(STUMP_ON[PART_OF[Geometry.BONES[on]]])
+	return values[on] * (design.rest[Geometry.BONES[on]] as Transform3D).affine_inverse() * (design.rest[Geometry.BONES[i]] as Transform3D)
+
+
+## The image the figure's own model was converted with (Look.convert keeps a painted model's image).
+static func image_of(model: Node3D) -> Texture2D:
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		for s in (mi.mesh.get_surface_count() if mi.mesh else 0):
+			var mat := mi.get_active_material(s) as ShaderMaterial
+			if mat != null and mat.get_shader_parameter("image") is Texture2D:
+				return mat.get_shader_parameter("image")
+	return null
+
+
+static func skin_material(path: String, model: Node3D) -> ShaderMaterial:
+	if materials.has(path):
+		return materials[path]
+	if skin_shader == null:
+		skin_shader = Shader.new()
+		skin_shader.code = Look.with_snap(SKIN_CODE)
+	var mat := ShaderMaterial.new()
+	mat.shader = skin_shader
+	mat.set_shader_parameter("image", image_of(model))
+	materials[path] = mat
+	return mat
+
+
+func install(f, config: Dictionary, _street: bool, _fixed: Dictionary) -> bool:
+	wardrobe = false
+	soft = true
+	style = int(f.painted.style)
+	blood = str(f.def.get("blood", "#8a0a0a"))
+	var path := path_of(f)
+	design = Geometry.Bodies.now(_job(path))
+	if design.is_empty():
+		surface.free()
+		return false
+	name = "HumanRig"
+	cutoff = float(config.distance)
+	leg = float(design.leg)
+	lean = deg_to_rad(design.lean)
+	stance = design.stance
+	step_length = float(config.step) * leg
+	var settings := Kinds.sit_conf()
+	seat_drop = float(settings.get("drop", 0.82))
+	seat_time = maxf(0.12, float(settings.get("time", 0.35)))
+	scale = f.size
+	clock = (f.pick % 101) * 0.237
+	build_skin(skin_material(path, f._model))
+	for node in f._model.find_children("*", "MeshInstance3D", true, false):
+		original[node] = node.layers
+		_set_layers(node, 0)
+	fit_limp(f)
+	f.process_priority = 1 # Read the part transforms after Limp has stepped this frame.
+	walk(0.0, 0.0, false)
+	apply_pose(frames)
+	return true
+
+
+## Each bone is bound where the body was modelled, so a pose the rig sets moves the skin from there.
+func build_skin(material: ShaderMaterial) -> void:
+	var bind := Skin.new()
+	for key in Geometry.BONES:
+		add_bone(key)
+		bind.add_bind(get_bone_count() - 1, (design.rest[key] as Transform3D).affine_inverse())
+		frames.append(Transform3D.IDENTITY)
+	surface.name = "Skin"
+	surface.mesh = design.near
+	surface.material_override = material
+	surface.skin = bind
+	surface.skeleton = NodePath("..")
+	surface.custom_aabb = AABB(Vector3(-1.1, -0.8, -1.1), Vector3(2.2, 3.4, 2.2))
+	add_child(surface)
+
+
+## The rig's own walk, with her feet as far apart as her data says and not the rig's 0.145 and 0.098.
+func walk(phase: float, moving: float, terrain: bool, individual := true) -> void:
+	super(phase, moving, terrain, individual)
+	for i in 2:
+		var shoe: Transform3D = frames[Geometry.BONES.find("shoe" + SIDES[i])]
+		shoe.origin.x = (1.0 if i == 0 else -1.0) * lerpf(stance.x, stance.y, moving)
+		frames[Geometry.BONES.find("shoe" + SIDES[i])] = shoe
+	var hips: Transform3D = frames[Geometry.BONES.find("hips")]
+	legs(hips.origin, hips.basis)
