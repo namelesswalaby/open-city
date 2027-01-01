@@ -5,6 +5,7 @@
     python tools/oxgate_painted.py NAME ... --not-its-makers      dresses such a block all the same: it is meant
     python tools/oxgate_painted.py --plain       does any plain model in PUT_IN below still stand in a block of Oxgate? OXGATE_PLAIN: PASS or FAIL; writes nothing
     python tools/oxgate_painted.py --lit         are enough windows alight at 23:00 in the buildings of LIT_LEAST below? OXGATE_LIT: PASS or FAIL; writes nothing
+    python tools/oxgate_painted.py --lit --break=empty | far      an empty list, or a far version without the mall's store entrances: it must FAIL
     python tools/oxgate_painted.py --look        says what fits and what does not, and writes nothing
     python tools/oxgate_painted.py --break=lost | moved | twin | missing | nofar | bare      spoils the result on purpose: the check must FAIL
 
@@ -583,7 +584,9 @@ def plain():
 
 # The share of its windows that must be alight on a full night where each stands: before Windows 858 both were lit, and its first pictures showed them
 # nearly dark: a show window with nobody in, and offices whose painter had lit half of 6 windows out of 40.
-LIT_LEAST = {"oxgate_implement_dealer_painted": 1.0, "oxgate_beepis_head_office_painted": 0.5}
+LIT_LEAST = {"oxgate_implement_dealer_painted": 1.0, "oxgate_beepis_head_office_painted": 0.5, "oxgate_mall_painted": 1.0}
+LISTED = {"oxgate_implement_dealer_painted": 3, "oxgate_beepis_head_office_painted": 35, "oxgate_mall_painted": 11}      # windows its list must hold: all of none is no light
+SAME_FAR = ("oxgate_mall_painted",)                         # its far version must light every one of them too: from two blocks off its store entrances were blank wall
 UPSTAIRS = 20                                               # (of the head office's 40 windows upstairs, how many whole ones its list must be able to light)
 
 
@@ -606,11 +609,13 @@ def night():
             for x, z, _, _ in stands(n, t) if g in LIT_LEAST and n in _at else []:
                 seen.add(g)
                 lit = lists[g]["lit"]
-                numbers = {int(q[4]) if len(q) > 4 else k + 1 for k, q in enumerate(lit["windows"])}
+                listed = lambda light: {int(q[4]) if len(q) > 4 else k + 1 for k, q in enumerate(light["windows"])}
+                numbers = listed(lit) if "--break=empty" not in sys.argv else set()
+                gone = numbers - (listed(lists[g + "_far"]["lit"]) if "--break=far" not in sys.argv else {1, 2, 5}) if g in SAME_FAR else ()
                 on = sum(alight(k, x, z, lit["share"]) for k in numbers)
                 up = sum(q[3] - q[1] < 30 <= q[2] - q[0] for q in lit["windows"])
-                ok = on >= LIT_LEAST[g] * len(numbers) and ("office" not in g or up >= UPSTAIRS)
-                print("%s at (%.0f, %.0f): %d of its %d windows alight at 23:00%s" % (g, x, z, on, len(numbers), "" if ok else ": too few"))
+                ok = on >= LIT_LEAST[g] * len(numbers) and len(numbers) >= LISTED[g] and not gone and ("office" not in g or up >= UPSTAIRS)
+                print("%s at (%.0f, %.0f): %d of its %d windows alight at 23:00%s" % (g, x, z, on, len(numbers), ("; %d of them not drawn from far off" % len(gone) if gone else "") + ("" if ok else ": too few")))
                 bad += [] if ok else [g]
     bad += ["%s stands nowhere" % g for g in LIT_LEAST if g not in seen]
     print("OXGATE_LIT: %s" % ("FAIL, " + "; ".join(bad) if bad else "PASS"))

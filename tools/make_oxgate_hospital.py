@@ -561,7 +561,8 @@ SIGN_POWER = round(_painted_sign_power() / (PANE_MOST * max(_rgb(SIGN_LAMP))), 2
 NIGHT_LIT = {"oxgate_mall": [("NightSign", "sign_panel", SIGN_DAY, SIGN_POWER if BREAK != "bright" else 1.4)]}
 
 
-PAINTED_LIGHTS = {"oxgate_mall": 7}                         # the painting's: a board on each anchor's front, over its doors and over the entrances, the store windows, the glass by the doors
+PAINTED_SHOPS = {"oxgate_mall": 30}                         # and inside, every night: the glass and boards of the 20 shops (15 in the picture), the food stalls' boards (5), the lamps over the shops (1) and the stores (9)
+PAINTED_LIGHTS = {"oxgate_mall": 11}                         # the painting's: a board on each anchor's front, over its doors and over the entrances, the store windows, the glass by the doors
 
 
 def materials(g):
@@ -588,6 +589,9 @@ def night_lit():
                 lit = {} if BREAK == "dark" else lists.get(g, {}).get("lit", {})
                 if lit.get("share") != 1.0 or len(lit.get("windows", [])) < PAINTED_LIGHTS[kit]:
                     bad.append("%s %s: %d of its %d painted lights, lit at %s" % (nm, path, len(lit.get("windows", [])), PAINTED_LIGHTS[kit], lit.get("share")))
+                shops = sum(len(room) for room in lit.get("rooms", [])) if BREAK != "shops" else 0
+                if lit.get("rooms_share") != 1.0 or shops < PAINTED_SHOPS[kit]:
+                    bad.append("%s %s: %d of the %d lights of its shops inside, lit at %s" % (nm, path, shops, PAINTED_SHOPS[kit], lit.get("rooms_share")))
             for node, role, _, _ in NIGHT_LIT.get(g, []):
                 seen += 1
                 part = re.search(r'\[node name="%s" type="Node3D" parent="%s"\]\n[^\[]*?role = "%s"' % (node, re.escape(path), role), text)

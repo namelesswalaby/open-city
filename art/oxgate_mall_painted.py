@@ -139,14 +139,15 @@ def paint(s, st):
     for x in (6.0, 18.0):
         r.shade(r.box(x, 0, x + 0.1, 12.6), "#8a7a68", 0.55)
     sign(r, 12.0, 8.6, 14.0, 1.6, lit=True)
-    r.fill("#3a332c", r.box(6.0, 0, 18.0, 5.2))                                  # the porch: cut away up close, seen far off
-    glazing(r, 9.6, F + 0.1, 14.4, 3.1, 1.2, lit=True)
+    r.fill("#3a332c", r.box(6.0, 0, 18.0, 5.2))                                  # the porch: cut away up close, and far off its doors are laid on it
     r.fill("#a3563c", r.box(0, 11.82, 24, 12.6))
     foot(r)
     p["bronze"] = r = ot.block(s, "entrance doors", 12.0, 5.2, 32)
     bronze_wall(r, 6.0, 4.8, 3.2, 5.2)
+    r.fill("#3a332c", r.box(3.6, 0, 8.4, F + 3.2))                                # the open doorway, as the store doors' below
     p["vestibule"] = r = ot.block(s, "store doors", 10.0, 5.4, 32)
     bronze_wall(r, 5.0, 4.2, 3.2, 4.4)
+    r.fill("#3a332c", r.box(2.9, 0, 7.1, F + 3.2))                                # the open doorway: cut away up close, seen far off
 
     p["roof"] = r = ot.strip(s, "roof", 40.0, 24.0, 7)
     mottled(r, "#494d52", 0.12, 4.0)
@@ -180,13 +181,14 @@ def paint(s, st):
             r.fill("#3e464e", r.box(x0, 0.7, x1, 2.8))
             goods(r, x0 + 0.1, 0.78, x1 - 0.1, 2.35, 2, 0.5)
             r.light(r.box(x0 + 0.1, 0.78, x1 - 0.1, 2.72), "#cfe6e6", 0.18)
+            op.glows(r, x0 + 0.1, 0.78, x1 - 0.1, 2.72)
             for x in (x0 + (x1 - x0) * 0.45, x0 + (x1 - x0) * 0.56):
                 r.light(r.line(x, 0.8, x + 0.5, 2.7, 0.12, 0.05) * r.box(x0, 0.78, x1, 2.72), "#ffffff", 0.3)
             r.fill(acc, r.box(x0 - 0.08, 0, x1 + 0.08, 0.7))
             r.raised(x0 + 0.1, 0.12, x1 - 0.1, 0.58, 0.05)
         r.fill(op.mix(acc, "#000000", 0.4), r.box(w / 2 - 1.72, 0, w / 2 + 1.72, 2.96))
         r.fill(acc, r.box(0.1, 3.02, w - 0.1, 4.17))
-        sign(r, w / 2, 3.59, min(w - 1.4, 6.2), 0.62, "#c29b48")
+        sign(r, w / 2, 3.59, min(w - 1.4, 6.2), 0.62, "#c29b48", lit=True)
         r.shade(r.box(0, 2.82, w, 3.02), "#3a2a20", 0.35)
         foot(r, 0.2)
     p["gallery"] = r = ot.strip(s, "upper gallery", 24.0, 6.0, 20)
@@ -249,6 +251,7 @@ def paint(s, st):
     mottled(r, "#d8d2c4", 0.04, 2.0)
     r.light(r.box(2.2, 5.6, 7.8, 12.4, 0.5), "#fff0c0", 0.5)
     r.fill("#fff4d0", r.box(2.75, 6.0, 7.25, 12.0))
+    op.glows(r, 2.75, 6.0, 7.25, 12.0)
     p["shelves"] = r = ot.block(s, "shop shelves", 10.5, 2.1, 28)
     goods(r, 0, 0, 10.5, 2.1, 4)
     for i in range(5):
@@ -270,7 +273,7 @@ def paint(s, st):
     for i, c in enumerate(ACCENTS):
         r = p["menu%d" % i] = ot.block(s, "food stall sign %d" % (i + 1), 4.8, 1.3, 40)
         mottled(r, c, 0.08, 0.6)
-        sign(r, 2.4, 0.65, 3.8, 0.72, "#c29b48")
+        sign(r, 2.4, 0.65, 3.8, 0.72, "#c29b48", lit=True)
     p["kitchen"] = r = ot.block(s, "stall kitchen", 4.8, 4.1, 32)
     mottled(r, "#ebe6dc", 0.04, 0.8)
     for i in range(20):
@@ -319,6 +322,7 @@ def paint(s, st):
         for dz in (-16.0, 0.0, 16.0):
             r.light(r.box(21 + dx, 52 + dz, 29 + dx, 58 + dz, 1.0), "#fff0c0", 0.4)
             r.fill("#fff4d0", r.box(22 + dx, 53.4 + dz, 28 + dx, 56.6 + dz))
+            op.glows(r, 22 + dx, 53.4 + dz, 28 + dx, 56.6 + dz)
     p["concrete"] = r = ot.strip(s, "concrete", 12.0, 4.6, 24)
     mottled(r, "#9a9791", 0.09, 1.0)
     r.fill("#d9a928", r.box(0, 0, 12, 0.16))
@@ -361,8 +365,18 @@ def anchor(t, p, a, far):
     t.face(inward, -55.0, 55.0, H - 0.2, top, inner, p[k + " side"], ground=False)
     if far:
         t.flat_up(x0, x1, -55, 55, top, p["roof"])
+        # the entrance, its board and the store windows, flat on the wall: this wall is a street's view from two blocks off
+        t.face(outward, -8.0, 8.0, 6.85, 8.75, out + sgn * 0.1, p["sign"], whole=True, ground=False)
+        t.face(outward, -5.0, 5.0, 0.0, F + 4.4, out + sgn * 0.1, p["vestibule"], whole=True)
+        for z in (-15.0, 15.0):
+            t.face(outward, z - 6, z + 6, F + 0.5, F + 3.5, out + sgn * 0.1, p["vitrine"], whole=True)
         return
-    t.flat_up(x0, x1, -55, 55, top - 0.02, p["roof"])
+    deck = top - 0.18                                         # the roof lies inside a low edge wall, and is what you stand on
+    t.flat_up(x0, x1, -55, 55, deck, p["roof"])
+    for a0, a1, b0, b1 in ((x0, x1, -55.0, -54.56), (x0, x1, 54.56, 55.0), (x0, x0 + 0.44, -54.56, 54.56), (x1 - 0.44, x1, -54.56, 54.56)):
+        t.flat_up(a0, a1, b0, b1, top, p["counter top"], whole=True)
+    for way, a0, a1, at in (("south", x0 + 0.44, x1 - 0.44, -54.56), ("north", x0 + 0.44, x1 - 0.44, 54.56), ("east", -54.56, 54.56, x0 + 0.44), ("west", -54.56, 54.56, x1 - 0.44)):
+        t.face(way, a0, a1, deck, top, at, p["counter top"], whole=True, ground=False)
     for hz in (-24.0, 24.0):
         t.box((cx, top + 0.85, hz), (14.0, 1.9, 10.0), p["plant room"])
     t.face(outward, -8.0, 8.0, 6.85, 8.75, out + sgn * 0.1, p["sign"], whole=True, ground=False)
@@ -434,12 +448,27 @@ def middle(t, p, far):
         hole = [] if far else [(0.0, 12.0, 0.0, 5.2)]
         t.wall(way, z, -12.0, 12.0, 0, 12.6, p["porch"], hole)
         za, zb = min(z, z - sgn * 2.8), max(z, z - sgn * 2.8)
-        t.face(back, -12.0, 12.0, H - 0.2, 12.6, z - sgn * 2.8, p["stucco"], ground=False)
         for ew, x in (() if far else (("east", 12.0), ("west", -12.0))):
             t.face(ew, za, zb, H - 0.2, 12.6, x, p["stucco"], ground=False)
-        t.flat_up(-12, 12, za, zb, 12.6, p["counter top"], whole=True)
         if far:
+            t.face(way, -6.0, 6.0, 0.0, 5.2, z + sgn * 0.1, p["bronze"], whole=True)
+            t.face(back, -12.0, 12.0, H - 0.2, 12.6, z - sgn * 2.8, p["stucco"], ground=False)
+            t.flat_up(-12, 12, za, zb, 12.6, p["counter top"], whole=True)
             continue
+        # two tall piers and a head between them; the entry's skylight runs in behind the head
+        zh = z - sgn * 0.8
+        for x0, x1, ew, x in ((-12.0, -6.0, "east", -6.0), (6.0, 12.0, "west", 6.0)):
+            t.flat_up(x0, x1, za, zb, 12.6, p["counter top"], whole=True)
+            t.face(back, x0, x1, H - 0.2, 12.6, z - sgn * 2.8, p["stucco"], ground=False)
+            t.face(ew, min(zh, z - sgn * 2.8), max(zh, z - sgn * 2.8), H - 0.2, 12.6, x, p["stucco"], ground=False)
+            t.face(ew, min(zh, z), max(zh, z), 12.4, 12.6, x, p["stucco"], ground=False)
+        t.face(back, -6.0, 6.0, H - 0.2, 12.4, zh, p["stucco"], ground=False)
+        t.flat_up(-6, 6, min(zh, z), max(zh, z), 12.4, p["counter top"], whole=True)
+        t.face(back, -6.0, 6.0, 12.4, 12.6, z - sgn * 0.02, p["counter top"], whole=True, ground=False)
+        t.flat_up(-6, 6, min(z - sgn * 2.6, zh), max(z - sgn * 2.6, zh), H - 0.12, p["roof"], whole=True)
+        for a0, a1 in ((-70.0, -63.0), (-49.0, -12.0), (12.0, 49.0), (63.0, 70.0)):       # the long walls' tops stand a hand above the roof
+            t.flat_up(a0, a1, min(z, z - sgn * 0.44), max(z, z - sgn * 0.44), H, p["counter top"], whole=True)
+            t.face(back, a0, a1, H - 0.12, H, z - sgn * 0.44, p["counter top"], whole=True, ground=False)
         for cx in (-56.0, 56.0):
             t.wall(way, z, cx - 7, cx + 7, 0, H, p["dock"], [(cx - sgn * 2.2, 4.6, 0.0, F + 4.2)])
             bay = cx - sgn * 2.2
@@ -467,10 +496,14 @@ def middle(t, p, far):
     for x0, x1 in ((-70.0, -22.0), (22.0, 70.0)):
         for y, h, d in (((1.6, 3.2, 10.4),) if far else ((0.65, 1.3, 15.6), (1.85, 1.1, 10.4), (2.80, 0.8, 5.2))):
             t.box(((x0 + x1) / 2, H + y, 0), (x1 - x0, h, d), p["glass roof"], sides="SNU" if far else "SNU" + ("E" if x0 < 0 else "W"))
+        if not far:
+            t.box(((x0 + x1) / 2, H + 3.28, 0), (x1 - x0 + 0.2, 0.2, 0.6), p["steel"], sides="SNU" + ("E" if x0 < 0 else "W"))
     for sz in (-1, 1):
         for y, h, w in (((1.0, 2.0, 9.6),) if far else ((0.65, 1.3, 12.0), (1.60, 0.8, 7.2))):
             t.box((0, H + y, sz * 37.0), (w, h, 33.6), p["glass roof"], sides="EWU" if far else "EWU" + ("S" if sz > 0 else "N"))
-    lantern = ((0.90, 1.8, 44, 40, "steel"), (2.55, 1.5, 36, 32, "glass roof"), (4.05, 1.5, 24, 20, "glass roof"), (5.55, 1.3, 12, 10, "glass roof"))
+        if not far:
+            t.box((0, H + 2.08, sz * 37.0), (0.5, 0.2, 33.6), p["steel"], sides="EWU" + ("S" if sz > 0 else "N"))
+    lantern = ((0.90, 1.8, 44, 40, "steel"), (2.55, 1.5, 36, 32, "glass roof"), (4.05, 1.5, 24, 20, "glass roof"), (5.25, 0.9, 12, 10, "glass roof"), (5.78, 0.18, 12.4, 10.4, "red seat"))
     for y, h, w, d, r in (((0.90, 1.8, 44, 40, "steel"), (3.9, 4.2, 26, 22, "glass roof")) if far else lantern):
         t.box((0, H + y, 0), (w, h, d), p[r])
     if not far:

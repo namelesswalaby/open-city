@@ -20,7 +20,9 @@ PANEL, CARPET = "#f2ecdc", "#7e2128"
 W, E, N, S, T = -16.0, 16.0, -17.5, 17.5, 0.44
 FL, FLOOR, CEIL, BACK, VES = 0.11, 0.08, 6.62, 5.4, 13.4
 FACADE, AUD, FLY, SKIN = 16.2, 15.6, 22.6, S - 0.17
+PARAPET = FACADE + 0.57                        # the top of the lobby block's side walls
 DOORS = [(-3.4, 2.4, FLOOR, FLOOR + 2.6), (3.4, 2.4, FLOOR, FLOOR + 2.6)]
+RIM = [(-7.18, S + 3.74), (7.18, S + 3.74), (9.6, S), (-9.6, S)]
 MARQ = [(-7.0, S + 3.6), (7.0, S + 3.6), (9.4, S), (-9.4, S)]
 
 
@@ -289,6 +291,11 @@ def paint(s, st):
         op.glows(r, 0.36, 0.44, long - 0.36, 1.68)
         bulbs(r, 0.0, long, 0.14, 0.34, 0.07)
         bulbs(r, 0.0, long, 2.01, 0.34, 0.07)
+    for name, long in (("rim front", 14.36), ("rim side", 4.46)):                 # the two brass rims, a row of bulbs on each
+        p[name] = r = ot.block(s, name, long, 0.34, 48)
+        r.fill(GOLD)
+        r.shade(r.box(0, 0, long, 0.04) + r.box(0, 0.3, long, 0.34), "#4a3410", 0.5)
+        bulbs(r, 0.0, long, 0.17, 0.34, 0.07)
     p["marq under"] = r = ot.block(s, "marquee soffit", 18.8, 3.6, 22)
     r.fill("#5c1a22")
     for y in (0.7, 1.7, 2.7):
@@ -440,9 +447,11 @@ def outside(t, p, far):
         t.flat_up(-7.6, 7.6, VES, S, 3.55, p["soffit"], down=True, whole=True)
     # the upper front
     t.face("south", W, E, 5.6, FACADE, SKIN, p["upper"], whole=True)
-    t.box((0, 16.4, S - 0.1), (32.3, 0.44, 0.52), p["cope"], sides="SEWU" if not far else "S")
+    t.box((0, 16.4, S - 0.05), (32.3, 0.44, 0.62), p["cope"], sides="SEWU" if not far else "S")
     for w, y, z in ((17.2, 17.05, S - 0.06), (9.4, 17.95, S - 0.05)):
         t.box((0, y, z), (w, 0.9, 0.58), p["crown"], sides="SNEWU", per={"E": p["cope"], "W": p["cope"], "U": p["cope"]})
+    for w, h, d, y in ((17.6, 0.18, 0.64, 17.56), (9.8, 0.24, 0.68, 18.48)):      # the two brass ledges: their tops are what you stand on
+        t.box((0, y, S - 0.02), (w, h, d), p["gold"], sides="S" if far else "SNEWU")
     for x, w, h in ((-15.3, 1.4, 16.5), (-11.6, 1.0, 16.5), (-7.9, 1.1, 16.8), (-3.8, 1.3, 17.6), (3.8, 1.3, 17.6),
                     (7.9, 1.1, 16.8), (11.6, 1.0, 16.5), (15.3, 1.4, 16.5)):
         if far and abs(x) > 8:
@@ -452,20 +461,24 @@ def outside(t, p, far):
     # lobby block flanks, its parapet and roof
     for way, x in (("west", W), ("east", E)):
         t.face(way, BACK, S, 0, FACADE + 0.45, x, p["flank"], BACK, S, 0)
-        t.face("east" if way == "west" else "west", BACK, S, FACADE, FACADE + 0.45, x + (T if way == "west" else -T), p["cope"], ground=False)
+        t.face(way, BACK, S, FACADE + 0.45, PARAPET, x, p["cope"], ground=False)
+        t.face("east" if way == "west" else "west", BACK, S, FACADE, PARAPET, x + (T if way == "west" else -T), p["cope"], ground=False)
     for a, b in ((W, W + T), (E - T, E)):
-        t.flat_up(a, b, BACK, S, FACADE + 0.45, p["cope"], whole=True)
-        t.face("south", a, b, FACADE, FACADE + 0.45, S, p["cope"], whole=True)
-        t.face("north", a, b, AUD, FACADE + 0.45, BACK, p["cope"], whole=True)
+        t.flat_up(a, b, BACK, S, PARAPET, p["cope"], whole=True)
+        t.face("south", a, b, FACADE, PARAPET, S, p["cope"], whole=True)
+        t.face("north", a, b, AUD, PARAPET, BACK, p["cope"], whole=True)
     t.face("north", W + T, E - T, AUD, FACADE + 0.2, BACK, p["cope"])
     t.flat_up(W + T, E - T, BACK, SKIN, FACADE + 0.2, p["roof"], whole=True)
     # the auditorium and the fly tower
     t.face("west", N, BACK, 0, AUD, W, p["brick w"], whole=True)
     t.face("east", N, BACK, 0, AUD, E, p["brick e"], whole=True)
     t.face("north", W, E, 0, AUD, N, p["rear"], whole=True)
-    t.flat_up(W, E, N, BACK, AUD + 0.02, p["roof"], whole=True)
-    if not far:
-        t.box((0, AUD + 0.14, N + 0.26), (32.2, 0.3, 0.56), p["cope"], sides="SNEWU")
+    if far:
+        t.flat_up(W, E, N, BACK, AUD + 0.26, p["roof"], whole=True)
+    else:                                                                         # the wall's top, and the roof a step up inside it
+        t.flat_up(W, E, N, BACK, AUD, p["cope"], whole=True)
+        t.box((0, AUD + 0.13, (N + BACK) / 2), (31.2, 0.26, BACK - N - 0.8), p["cope"], sides="SNEWU", per={"U": p["roof"]})
+        t.box((0, AUD + 0.12, N + 0.24), (32.16, 0.24, 0.56), p["cope"], sides="SNEWU")
     for way, at, a, b in (("south", -11.3, -10.8, 10.8), ("north", -17.3, -10.8, 10.8), ("east", 10.8, -17.3, -11.3), ("west", -10.8, -17.3, -11.3)):
         if way in ("south", "north"):
             t.face(way, a, b, AUD, FLY, at, p["fly"], whole=True, ground=False)
@@ -473,10 +486,14 @@ def outside(t, p, far):
             t.face(way, a, b, AUD, FLY, at, p["fly"], a, a + 21.6, AUD, ground=False)
     t.box((0, FLY + 0.14, -14.3), (22.0, 0.28, 6.4), p["cope"], sides="SNEWU", per={"U": p["roof"]})
     # the marquee
-    cv.prism(t, [p["marq front"], p["marq side"], None, p["marq side"]], MARQ, 3.45, 5.81, top=p["marq top"], under=p["marq under"])
+    cv.prism(t, [p["marq front"], p["marq side"], None, p["marq side"]], MARQ, 3.45, 5.81, top=p["marq top"], under=p["marq under"] if far else None)
+    if not far:
+        for y0, y1, under in ((3.45, 3.73, p["marq under"]), (5.27, 5.61, p["gold"])):
+            cv.prism(t, [p["rim front"], p["rim side"], None, p["rim side"]], RIM, y0, y1, top=p["gold"], under=under)
     # the blade and its finial
     t.box((0, 11.7, S + 1.1), (0.72, 12.0, 2.2), p["blade"], sides="EW" if far else "SEWN", per={"S": p["blade edge"], "N": p["blade edge"]})
-    t.box((0, 18.2, S + 1.05), (0.84, 1.0, 2.36), p["finial"], sides="SNEWU", per={"S": p["gold"], "N": p["gold"], "U": p["gold"]})
+    t.box((0, 17.85, S + 1.1), (0.84, 0.5, 2.36), p["gold"], sides="SNEWU")
+    t.box((0, 18.455, S + 0.95), (0.62, 0.71, 1.6), p["finial"], sides="SNEWU", per={"S": p["gold"], "N": p["gold"], "U": p["gold"]})
     # the ticket booth
     if far:
         return
