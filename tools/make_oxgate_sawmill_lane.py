@@ -213,9 +213,10 @@ def build():
                 ("box", (0, 1.17, .95), (.22, .13, .15), "564b42"),
                 *[("box", (x, .29, z), (.1, .58, .1), "baad93") for x in (-.16, .16) for z in (-.33, .33)],
                 *[("box", (x, 1.47, .54), (.07, .28, .08), "856f4c", x * 2) for x in (-.11, .11)]])
+        low, high = south.oxgate_painted.model(model)["box"]
+        bounds = [max(abs(a), abs(b), abs(start)) + 1 for a, b, start in zip(low[::2], high[::2], entry)]
         homes.append(dict(name=label, square=name(square(origin)), at=origin, front=front,
-                          entry=entry, walk=walk, drive=drive, rooms=rooms(model, i),
-                          bounds=[max(abs(x), abs(y)) + 1 for x, y in zip(*[v[::2] for v in south.oxgate_painted.model(model)["box"]])]))
+                          entry=entry, walk=walk, drive=drive, rooms=rooms(model, i), bounds=bounds))
         lit_floors = set()
         for j, (x, y, z) in enumerate(homes[-1]["rooms"].values()):
             if y not in lit_floors:
