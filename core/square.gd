@@ -935,6 +935,29 @@ func _side_has_road(k: Vector2i, side: int) -> bool:
 	return roads.has(ends[0]) and roads[ends[0]].has(ends[1])
 
 
+## Does open country paint a street's asphalt along this side? Not under a way: a way lays its own paving, and a country
+## road is narrower than a street, so the street's asphalt stood 3 m out on both sides of it and stopped short wherever
+## the road left the squares' lines for a curve.
+func _side_painted(k: Vector2i, side: int) -> bool:
+	if not _side_has_road(k, side):
+		return false
+	var ends := _side_ends(k, side)
+	return ways == null or not is_open_country(k) or not ways.has(ends[0], ends[1])
+
+
+## Does a square paint a crossing's asphalt at this corner? Not in open country where one way only runs on through it.
+func _corner_painted(k: Vector2i, n: Vector2i) -> bool:
+	if not roads.has(n):
+		return false
+	if ways == null or not is_open_country(k):
+		return true
+	var ends: Array = arms(n)
+	if ends.size() != 2 or not ways.has(n, ends[0]) or not ways.has(n, ends[1]):
+		return true
+	var at := corner_flat(n)
+	return at.direction_to(corner_flat(ends[0])).dot(at.direction_to(corner_flat(ends[1]))) > -0.9
+
+
 ## A block's data with every building and thing stood on the ground where it is. (A
 ## "level" block needs none of this: everything in it stands on its one pad.) Long thin
 ## things such as fences and hedges are cut into short pieces that step down a slope.
@@ -1781,7 +1804,7 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	m["water_y"] = (water_of(k))
 	var sides := Vector4()
 	for side in 4:
-		sides[side] = 1.0 if _side_has_road(k, side) else 0.0
+		sides[side] = 1.0 if _side_painted(k, side) else 0.0
 	m["sides"] = (sides)
 	var marked := Vector4()
 	var beside := [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]
@@ -1804,7 +1827,7 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 	var corners := Vector4()
 	var which := [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]
 	for c in 4:
-		corners[c] = 1.0 if roads.has(which[c]) else 0.0
+		corners[c] = 1.0 if _corner_painted(k, which[c]) else 0.0
 	m["junctions"] = (corners)
 	var owned := Vector4()
 	if ways != null and ways.junctions != null and ways.junction_paint:
