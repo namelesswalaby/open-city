@@ -126,7 +126,7 @@ func run() -> void:
 		await get_tree().physics_frame
 	cam.current = true
 	# The camera looks along +Z, so -X is on its right. Pose, place along the street, place back from it, the way they face.
-	var cast := [["talk", -3.1, 0.0, 105.0], ["talk", -2.2, 0.1, 235.0], ["phone", -0.7, 0.6, 195.0], ["lean", 0.7, 0.9, 170.0], ["", 1.9, 0.3, 210.0], ["lean", 3.0, 0.8, 145.0], ["", 1.2, -1.2, 165.0]]
+	var cast := [["talk", -3.1, 0.0, 105.0], ["talk", -2.2, 0.1, 235.0], ["phone", -0.7, 0.6, 195.0], ["lean", 0.7, 0.9, 170.0], ["", 1.9, 0.3, 210.0], ["lean", 3.0, 0.8, 145.0], ["", 0.0, -1.2, 165.0]]
 	var people := []
 	for i in cast.size():
 		var c: Array = cast[i]
@@ -153,6 +153,18 @@ func run() -> void:
 	elif arg("break", "") == "glance":
 		Moves.broke = "glance"
 	seconds = at - 6.0
+	var out := arg("out", "res://.test/street_moves")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
+	var film := int(float(arg("film", "0")) * 24.0)
+	if film > 0:                     # (from before the look at the watch to after it; nothing is checked)
+		while seconds < at - 4.0:
+			await get_tree().physics_frame
+		for i in film:
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(out.path_join("film_%04d.png" % i))
+		print("STREET_MOVES: filmed %d pictures" % film)
+		get_tree().quit()
+		return
 	while seconds < at:
 		await get_tree().physics_frame
 	await get_tree().process_frame
@@ -169,11 +181,6 @@ func run() -> void:
 		print("STREET_MOVES: FAIL %d of %d people are not in the move that is theirs" % [wrong, people.size()])
 		get_tree().quit(1)
 		return
-	var out := arg("out", "res://.test/street_moves")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
-	for i in int(float(arg("film", "0")) * 24.0):
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(out.path_join("film_%04d.png" % i))
 	for i in int(arg("pictures", "4")):
 		for k in 30:
 			await get_tree().physics_frame

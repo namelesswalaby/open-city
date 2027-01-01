@@ -9,7 +9,7 @@ over the body's own standing and walking, so a mod adds a move with a file and o
 | `talking` | talking with the hands | the same, `Idle_Talking_Loop` | CC0 1.0 |
 | `phone_call` | a call, the phone at the ear | Quaternius, Universal Animation Library 2 (Standard), `Idle_TalkingPhone_Loop` | CC0 1.0 |
 | `fold_arms` | standing with the arms folded | the same, `Idle_FoldArms_Loop` | CC0 1.0 |
-| `check_watch` | a look at the watch, done once (nobody does it yet) | made for this game: a Gemini video of one of our own people, read by `tools/move_from_video.py` | MIT, as the game |
+| `check_watch` | a look at the watch, done once | made for this game: a Gemini video of one of our own people, read by `tools/move_from_video.py` | MIT, as the game |
 
 The two Quaternius libraries are the free editions: the files that were downloaded are named Standard, and a `License.txt`
 in each says CC0 1.0. The moves were read from `Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb` and
@@ -33,8 +33,11 @@ Each file says the same of itself in `source` and `license`. A move whose maker 
 - `more`: a move, and how many times further its arms go about their middle place: 1.5 is livelier than it was recorded.
 - `rest`: metres from the camera, and seconds between two drawings of somebody standing in a move. Anything that happens to them is drawn at once.
 - `ease`: seconds into a move and out of it. `near`: metres from the camera; farther off people keep the held pose.
+- `glance`: a move done once, now and then, by somebody who stands waiting: about `every` so many seconds, each at their own time by the
+  city's clock, by a `share` of people, `after` seconds of standing. `left_hand`: not for somebody with a bag in that hand.
 - `phone`: for a move with a phone in it, the `hand` (`l` or `r`); where the phone is (`ear`) and the wrist (`wrist`), in metres
-  out, up and forward from the head's joint; and how far the phone leans from ear to mouth (`lean`, radians).
+  out, up and forward from the head's joint; how far the phone leans from ear to mouth (`lean`, radians);
+  and the colours of the phones (`cases`), one for each person.
 
 Everything here follows from what each machine knows already: the shared pose, each person's number and the city's clock. So a guest
 sees the same people in the same move at the same place in it. Only the easing in and the wait before standing about begin when
