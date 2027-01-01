@@ -215,7 +215,7 @@ func _begin_brace() -> void:
 		return
 	# A body already laid flat across a gap has no fall to brace for.
 	# Turning its legs into the edges can lever the trunk through the gap.
-	if core is RigidBody3D and absf(core.global_basis.y.y) < float(config["laid_down"]) and core.linear_velocity.is_zero_approx():
+	if core is RigidBody3D and absf(core.global_basis.y.y) < float(config["laid_down"]):
 		return
 	if OS.get_cmdline_user_args().has("--tumble-break=brace"):
 		return
@@ -434,8 +434,36 @@ func check_contact(_delta: float) -> void:
 				rig.frames[index] = world.affine_inverse() * pose
 				changed = true
 		_shown[key] = pose
+	if not active and core is RigidBody3D and not rig.rise_from.is_empty():
+		_plant_foot(rig, space, skip)
+		for key in ["thigh_l", "thigh_r", "shin_l", "shin_r", "shoe_l", "shoe_r"]:
+			_shown[key] = world * rig.frames[rig.find_bone(key)]
 	if changed:
 		rig.apply_pose(rig.frames)
+
+
+## As the trunk rights itself the ankle can be carried up before the
+## knee has tucked under it. Keep the nearer shoe on its own tread.
+func _plant_foot(rig: Node3D, space: PhysicsDirectSpaceState3D, skip: Array) -> void:
+	var low := INF
+	var foot := ""
+	for key in ["shoe_l", "shoe_r"]:
+		var at: Vector3 = rig.global_transform * rig.pos(key)
+		var ray := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN, 1, skip)
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty():
+			continue
+		var box: AABB = rig.design.bounds[key]
+		var gap := at.y - float(hit.position.y) + box.position.y
+		if gap < low:
+			low = gap
+			foot = key
+	if foot.is_empty() or low <= 0.0:
+		return
+	var index: int = rig.find_bone(foot)
+	rig.frames[index].origin -= rig.global_basis.inverse() * Vector3.UP * low
+	rig.legs(rig.pos("hips"), rig.frames[rig.find_bone("hips")].basis)
+	rig.apply_pose(rig.frames)
 
 
 ## A guest's core was put at a fresh network position, `before` being where it was (core/net_body.gd). The

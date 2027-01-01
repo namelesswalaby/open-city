@@ -385,6 +385,9 @@ func _spoil(r: Dictionary, n: Node) -> void:
 		n.figure.hold(null)
 	if broke.contains("shin") and (w == "shove" or w == "bench"):
 		r["shin"] = n._limp.bodies.get("shin_l")
+		# The fault holds the shin in world space. Detach it before
+		# moving it so the joint cannot fling the rest of the body.
+		(n._limp._joints["shin_l"] as Joint3D).node_b = NodePath("")
 	if broke.contains("drop") and w == "umbrella":
 		n.minds_rain = false
 
