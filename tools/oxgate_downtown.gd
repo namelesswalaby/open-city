@@ -281,8 +281,8 @@ func run() -> void:
 				await get_tree().physics_frame
 				await get_tree().physics_frame
 			var got := _climb_line(middle, climbs[n])
-			var least: float = (RISES.get(nm, []) as Array)[n] if n < (RISES.get(nm, []) as Array).size() else -INF
-			_say(got[0] == "" and got[1] > 4.0 and got[2] - (9.0 if broke == "flat" else 0.0) >= least, "W10 %s: a person walks %.0f m from %s to %s, ending %.1f m up%s" % [nm, got[1], climbs[n][0], climbs[n][-1], got[2], "" if got[0] == "" else ": stopped by %s" % got[0]])
+			var floor_up: float = (RISES.get(nm, []) as Array)[n] if n < (RISES.get(nm, []) as Array).size() else -INF
+			_say(got[0] == "" and got[1] > 4.0 and got[2] - (9.0 if broke == "flat" else 0.0) >= floor_up, "W10 %s: a person walks %.0f m from %s to %s, ending %.1f m up%s" % [nm, got[1], climbs[n][0], climbs[n][-1], got[2], "" if got[0] == "" else ": stopped by %s" % got[0]])
 		var held: Array = []
 		for i in gates.size():
 			var a: Vector3 = main.ground(middle + Vector3(gates[i][0], 0, gates[i][1])) + Vector3.UP * 1.2

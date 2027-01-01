@@ -92986,6 +92986,7 @@ The version number is given when it lands.
 - `tools/oxgate_painted.py`: **two rules changed, both looser.** Solid things a painter added may lie inside the outline the old model was drawn in, not only inside its solid part. One model in the whole town changes by it, the 25 m wide shop, which was left plain because its painted counter is further forward than the old one. And the library's eaves may reach past the old model's at its two sharp corners, over its own lot.
 - In the market's own maker the clearance from the middle of Market Road is 8.3 m where it was 6.2 m, because there is a sidewalk now: stricter. Two trees moved for it.
 - Sidewalk corners where a road comes in slantwise looked like bare asphalt inside the curb, two of them at the library's crossing. The sidewalk was there, drawn with its back side up, so it took no light. `core/ways.gd` turns it over, everywhere on the map.
+- A second reader's points, mended: the signs of the shops that face First, Second and Third (Fresh Eggs, Lunch Pails, Canning Jars, Polka & Waltz Lessons) hung at the middle of the square's north edge, 55 m from their shops; they hang over their own doors now, and the maker checks every row. The climb up to the library and the chapel must now end as high as their floors.
 
 **Verified.**
 - On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run b55925638f, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
@@ -92998,6 +92999,8 @@ The version number is given when it lands.
 - A block across the steps of the library and the chapel: OXGATE_DOWNTOWN_WALK: FAIL (2) (run e646ac3cd4, with --piece=market, made fault --break=bar)
 - The same check with the map as it was: OXGATE_DOWNTOWN_WALK: FAIL (1) (run b6e507b39a, with --piece=market, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
 - The corners with their back sides up, as they were: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 078eb3b007, with --piece=market, made fault --tighten-make=cornerback)
+- The climbs read as ending 9 m lower: OXGATE_DOWNTOWN_WALK: FAIL (KFLATN) (run KFLAT, with --piece=market, made fault --break=flat)
+- The signs as they first hung: OXGATE_MARKET: FAIL (the signs hang over their own shops) (run KSIGNS, made fault --break=signs)
 - The maker's own check: OXGATE_MARKET: PASS (6 squares) (run a78dd1fb39)
 - The freight row's own check, which builds on the same script: OXGATE_FREIGHT_ROW_GAME: PASS (run 856bbd62ba). Two functions of one name had kept it from starting; the newer one is `_climb_line` now.
 - The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 7d3b2c77ea, made fault --break=country)
