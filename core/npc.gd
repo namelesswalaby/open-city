@@ -1645,6 +1645,30 @@ func _traffic_at(a: Vector3, b: Vector3, delta: float) -> bool:
 	_kerb_seen = now
 	_kerb_t -= delta
 	kerb_waited += delta
+	# A light can hold them longer than a car. Check before the gridlock timeout,
+	# since a slow walker may need to wait through a whole turn of the lights.
+	var mid := (a + b) * 0.5
+	var city = get_tree().current_scene.get("city")
+	if city != null and city.has_method("light_for") and not city.signals.is_empty():
+		var road: Dictionary = city.on_road(mid)
+		if not road.is_empty():
+			var end := 0 if float(road.t) < 0.5 else 1
+			var junction: Vector2i = road.ends[end]
+			var arm: Vector2i = road.ends[1 - end]
+			var along: float = minf(road.t, 1.0 - road.t) * road.length
+			if along <= city.STOP_LINE_AT and city.signals.has(junction):
+				var times: Array = city.signal_times()
+				var step: int = city.signal_step
+				var remaining := 0.0
+				while city.light_for(arm, junction, step) == "red":
+					remaining += float(times[step % 3])
+					step += 1
+				var distance := Vector2(b.x - a.x, b.z - a.z).length()
+				if distance >= walk_pace() * (remaining - city._signal_time):
+					_kerb_busy = true
+					kerb_for = "the light"
+					_kerb_t = 0.0
+					return true
 	if kerb_waited > KERB_MOST:
 		kerb_waited = 0.0
 		_kerb_busy = false
@@ -1654,7 +1678,6 @@ func _traffic_at(a: Vector3, b: Vector3, delta: float) -> bool:
 	_kerb_t = 0.25
 	var was := _kerb_busy
 	_kerb_busy = false
-	var mid := (a + b) * 0.5
 	var across := Vector2(b.x - a.x, b.z - a.z).length() / maxf(0.5, walk_speed) + 1.5     # seconds they are on the road
 	var patient := kerb_waited > KERB_PATIENT
 	for v in get_tree().get_nodes_in_group("vehicles"):
