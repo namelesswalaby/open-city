@@ -93731,12 +93731,12 @@ No version: nothing in the game changes.
 - `tools/forest_plant.gd` was red on main: two of its four tiles hold no trees any more, and the other two fewer than the 300 it asks for. It now plants four full tiles of the same forest, 539 to 567 trees each. Its limits are as they were.
 
 **Verified.**
-- Every town street in the map, 529 squares: FOREST_STREETS: PASS (run 9ed75ab80c)
-- The same with no room kept: FOREST_STREETS: FAIL (2) (run e18001f2b6, made fault --streets-break)
-- The forest still plants quickly, and its trunks are solid: FOREST_PLANT: PASS (run 4e5c51786e)
-- The same with the trunks put into the world first: FOREST_PLANT: FAIL (4) (run 87bf691b75, made fault --plant-break)
-- The forest round the whole map, its river openings and its tiles as a player moves: FOREST: FAIL errors=86 (run e84a33e51d). Red, and landed all the same: the same 86 faults as on main, line for line: squares at the map's south-west edge without trees, which the check expects to have some. Why is not looked into. Its counts of trunks and tiles at ten places are the same as on main
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c4a1fa54a5)
+- Every town street in the map, 529 squares: FOREST_STREETS: PASS (run 5fef2a1f6c)
+- The same with no room kept: FOREST_STREETS: FAIL (2) (run 1e16a2e50e, made fault --streets-break)
+- The forest still plants quickly, and its trunks are solid: FOREST_PLANT: PASS (run 346a964bfd)
+- The same with the trunks put into the world first: FOREST_PLANT: FAIL (4) (run 52efe7d865, made fault --plant-break)
+- The forest round the whole map, its river openings and its tiles as a player moves: FOREST: FAIL errors=86 (run cf6647473c). Red, and landed all the same: the same 86 faults as on main, line for line: squares at the map's south-west edge without trees, which the check expects to have some. Why is not looked into. Its counts of trunks and tiles at ten places are the same as on main
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 87015e280b, on main f24ac28d4)
 
 **Run by hand.** The map robot drove a sedan along the street. Before: trees stopped it again and again, and it lost four cars. After: one car, end to end, nothing hit.
 
