@@ -253,6 +253,14 @@ func line_for(body: Node, peer: int, speaker: Node3D = null) -> Dictionary:
 		"text": "", "declined": false, "why": "", "line": "", "then": {}}
 	stats["asked"] += 1
 	var why := _why_not(body)
+	var staff: Dictionary = body.get_meta("data", {}).get("shopkeeper", {})
+	if not staff.is_empty() and speaker != null:
+		var shops: Node = Hooks.get_node_or_null("base_shopkeepers")
+		if shops != null:
+			shops.reply(body, speaker, peer, answer, why)
+			stats["declined" if answer["declined"] else "said"] += 1
+			Hooks.emit("person_talked", {"entity": body, "peer": peer, "line": answer["line"], "declined": answer["declined"]})
+			return answer
 	if body.has_meta("baker") and speaker != null:
 		var bakers: Node = Hooks.get_node_or_null("base_bakers")
 		if bakers != null:

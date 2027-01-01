@@ -507,6 +507,7 @@ This file was slimmed (item 447) to cut the builder's context cost; the text mov
 
 - `docs/testing_catalog.md`: **Checking a change** (every test command and the big test table) and **Every tool and check, in a line**.
 - `tools/bakers_run.gd` checks the bakery on `base:region`. Run `-- --host --map=base:region --bakers-run` with a `-- --join=127.0.0.1 --map=base:region --bakers-run` guest. Allow 120 seconds for the guest to join. See the testing catalog for the three faults and the windowed picture command.
+- `tools/oxgate_keepers.gd` checks Oxgate's 187 shops and the guest's haircut on `base:region`. Run the two copies with `--oxgate-keepers --draw-bodies`. See the testing catalog for both commands and the two faults.
 - `docs/watcher_ops.md`: **The watcher (`tools/watch.sh`)**.
 - `tools/check_contributing.py` reads this file and those two together.
 - `tools/board.py` is retired (the board is Linear, `docs/org/who.md`); it was the crew's job board (tickets in a private repository, no part of the game); `python3 tools/board_test.py` checks it and ends `BOARD: PASS`, and `--board-break=selfverify` must FAIL.

@@ -631,6 +631,14 @@ The other files in `tools/`:
 - `tools/plan_oxgate_university.py`: Oxgate's university (item 19 of docs/towns/oxgate.md), between the first railroad and Tenth Street, from the second railroad down to Main: detail drawing 5.
 - `tools/plan_oxgate_works.py`: Oxgate's cereal works (items 10 and 11 of docs/towns/oxgate.md), the second detail drawing.
 - `tools/bakers_run.gd` checks the baker with two copies. Start `godot --headless --path . -- --host --map=base:region --bakers-run --port=24601` and then `godot --headless --path . -- --join=127.0.0.1 --map=base:region --bakers-run --port=24601` within 120 seconds. Both sides allow 120 seconds for the guest to get in and 30 seconds per step after that. A timeout names the wait. Expect `BAKERS_RUN: PASS` and `BAKERS_RUN guest: PASS`. Add `--bakers-break=twice`, `--bakers-break=reserve` or `--bakers-break=guest` to the host, one at a time. Each must give `BAKERS_RUN: FAIL`. The save goes through JSON in memory. The baker opens at five and sends you back at eight when both shops open. For pictures, run `godot --path . -- --solo --map=base:region --bakers-picture` in a window. It saves `.test/tmp/baker_counter.png` and `.test/tmp/baker_crate.png` at nine under a clear sky.
+- `tools/oxgate_keepers.gd` checks all 187 shops on Oxgate's Main Street on both copies. The guest talks to Carl at Two Chairs, tries a short cut and pays. The host checks both purses and the look on both screens. Expect `OXGATE_KEEPERS: PASS` on each copy. Start the host, then the guest within 120 seconds.
+
+    ```sh
+    godot --headless --path . -- --host --map=base:region --oxgate-keepers --draw-bodies --port=24602
+    godot --headless --path . -- --join=127.0.0.1 --map=base:region --oxgate-keepers --draw-bodies --port=24602
+    ```
+
+    Repeat with `--keepers-break=missing` on the host for a missing shop. Repeat with `--keepers-break=guest` on the host for a guest who pays itself. Each must print `OXGATE_KEEPERS: FAIL`.
 - `tools/purse_loss.gd`: Check: what you carry is lost when you are caught or killed; the bank keeps the rest (item 497; core/purse_loss.gd, core/bank.gd, mods/base/economy/bank.json): `-- --host --purseloss`, a guest beside it.
 - `tools/rungseven.gd`: Check: rung seven, the Stewardship, has no arrest and never cools (item 484; mods/base/police/response.json's "no_arrest_from" and "never_cools_from"): `-- --host --rungseven`.
 - `tools/shootout.gd`: Check (item 483): a police shootout downtown, staged headless, and what it leaves round one player: `-- --host --shootout --shootout-steps=10`.

@@ -658,6 +658,10 @@ func card_for(body: Node, peer: int) -> Dictionary:
 	var def: Dictionary = Mods.defs.get(str(body.get("def_id")), {}) if body.get("def_id") != null else {}
 	var d := People.describe(who, str(def.get("job", "")))
 	var card := {"who": who, "name": d["name"], "job": d["job"], "dead": bool(body.dead), "lines": []}
+	var staff: Dictionary = body.get_meta("data", {}).get("shopkeeper", {})
+	if not staff.is_empty():
+		card["name"] = staff["name"]
+		card["job"] = staff["shop"]
 	var velocity: Vector3 = body.linear_velocity if body is RigidBody3D else Vector3.ZERO
 	var pace := Vector2(velocity.x, velocity.z).length()
 	card["speed"] = snappedf(pace, 0.1)

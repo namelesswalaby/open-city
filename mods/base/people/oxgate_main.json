@@ -1,0 +1,2833 @@
+{"map": "base:region",
+  "fronts": {
+    "kit_flatiron_painted_glass": {"door": [-10.7, 14.66, 2, 0], "post": [-11.73, 1.8], "counter": [-11.275, -10.325, -3.5, 4.5]},
+    "kit_shopfront_corner_b_k_painted_glass": {"door": [-5.6, 13.1, 2.3, -45], "post": [2, -2.9], "counter": [-1.6, 6, -2.025, -0.975]},
+    "kit_shopfront_corner_b_painted_glass": {"door": [5.6, 13.1, 2.3, 45], "post": [-2, -2.9], "counter": [-6, 1.6, -2.025, -0.975]},
+    "kit_shopfront_corner_k_painted_glass": {"door": [-6.1, 12.2, 2.1, 0], "post": [6.8, 3], "counter": [5.125, 6.075, 0.4, 8.6]},
+    "kit_shopfront_corner_painted_glass": {"door": [6.1, 12.2, 2.1, 0], "post": [-6.8, 3], "counter": [-6.075, -5.125, 0.4, 8.6]},
+    "kit_shopfront_narrow_20_painted_glass": {"door": [-0.55, 8.9, 1.28, 0], "post": [1, 4.5], "counter": [1.675, 2.525, 2.1, 6.9]},
+    "kit_shopfront_narrow_25_painted_glass": {"door": [-0.55, 11.4, 1.28, 0], "post": [1, 4.5], "counter": [1.675, 2.525, 2.1, 6.9]},
+    "kit_shopfront_narrow_b_20_painted_glass": {"door": [-0.55, 8.85, 1.25, 0], "post": [0.5, 2], "counter": [1.4, 2.8, -1.1, 5.1]},
+    "kit_shopfront_narrow_b_25_painted_glass": {"door": [-0.55, 11.35, 1.25, 0], "post": [0.5, 2], "counter": [1.4, 2.8, -1.1, 5.1]},
+    "kit_shopfront_narrow_b_painted_glass": {"door": [-0.55, 13.85, 1.25, 0], "post": [0.5, 2], "counter": [1.4, 2.8, -1.1, 5.1]},
+    "kit_shopfront_narrow_c_20_painted_glass": {"door": [-1.65, 8.65, 1.34, 0], "post": [0.45, 1.5], "counter": [1.3, 2.6, -1.4, 4.4]},
+    "kit_shopfront_narrow_c_25_painted_glass": {"door": [-1.65, 11.15, 1.34, 0], "post": [0.45, 1.5], "counter": [1.3, 2.6, -1.4, 4.4]},
+    "kit_shopfront_narrow_c_painted_glass": {"door": [-1.65, 13.65, 1.34, 0], "post": [0.45, 1.5], "counter": [1.3, 2.6, -1.4, 4.4]},
+    "kit_shopfront_narrow_d_20_painted_glass": {"door": [-1.65, 9.72, 1.3, 0], "post": [0.4, 3], "counter": [1.275, 2.625, 0.25, 5.75]},
+    "kit_shopfront_narrow_d_painted_glass": {"door": [-1.65, 14.72, 1.3, 0], "post": [0.4, 3], "counter": [1.275, 2.625, 0.25, 5.75]},
+    "kit_shopfront_narrow_painted_glass": {"door": [-0.55, 13.9, 1.28, 0], "post": [1, 4.5], "counter": [1.675, 2.525, 2.1, 6.9]},
+    "kit_shopfront_wide_20_painted_glass": {"door": [-0.75, 8.7, 2.0, 0], "post": [2.55, 2], "counter": [3.35, 4.25, -0.2, 6.2]},
+    "kit_shopfront_wide_25_painted_glass": {"door": [-0.75, 11.2, 2.0, 0], "post": [2.55, 2], "counter": [3.35, 4.25, -0.2, 6.2]},
+    "kit_shopfront_wide_b_20_painted_glass": {"door": [-0.75, 8.7, 2.0, 0], "post": [-2.8, -4.85], "counter": [-4.9, -0.7, -3.95, -3.05]},
+    "kit_shopfront_wide_b_25_painted_glass": {"door": [-0.75, 11.2, 2.0, 0], "post": [-2.8, -4.85], "counter": [-4.9, -0.7, -3.95, -3.05]},
+    "kit_shopfront_wide_b_painted_glass": {"door": [-0.75, 13.7, 2.0, 0], "post": [-2.8, -4.85], "counter": [-4.9, -0.7, -3.95, -3.05]},
+    "kit_shopfront_wide_painted_glass": {"door": [-0.75, 13.7, 2.0, 0], "post": [2.55, 2], "counter": [3.35, 4.25, -0.2, 6.2]}
+  },
+  "shops": [
+    {
+      "address": "147 Main", "shop": "Landing Outfitters",
+      "block": "base:oxgate_main_15n", "cell": [-80, 79], "building": "Shop147",
+      "front": "kit_shopfront_corner_b_k_painted_glass", "name": "Cap Ropemallow", "age": 31, "look": 6,
+      "hours": [8, 18], "sells": "rope, waders, life jackets",
+      "service": {"offer": "Buy a life jacket", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "Try the waders on over your jeans.",
+        "town": "Water Street's still wet from last night's rain.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Life jacket first, then the fancy hat."
+      }
+    },
+    {
+      "address": "161 Main", "shop": "Makhlouni's Lunch Counter",
+      "block": "base:oxgate_main_15n", "cell": [-80, 79], "building": "Shop161",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Nadia Maaloufan", "age": 44, "look": 18,
+      "hours": [7, 21], "sells": "lunch since 1919",
+      "service": {"offer": "Eat soup", "status": "later", "wait": "A lunch menu and seats"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "Soup comes with a roll.",
+        "town": "The boats are back at the landing.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "My grandfather's soup, my father's prices, almost."
+      }
+    },
+    {
+      "address": "173 Main", "shop": "Hopfenfass Print & Sign",
+      "block": "base:oxgate_main_15n", "cell": [-80, 79], "building": "Shop173",
+      "front": "kit_shopfront_corner_b_painted_glass", "name": "Mark Fennock", "age": 39, "look": 39,
+      "hours": [8, 18], "sells": "every sign on this street",
+      "service": {"offer": "Order a sign", "status": "later", "wait": "A sign order"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "Bring me the name and the size of the sign.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Spelled right is extra. I'm joking. Mostly I'm joking."
+      }
+    },
+    {
+      "address": "Cherry 110", "shop": "Riverside Rooms",
+      "block": "base:oxgate_main_15n", "cell": [-80, 79], "building": "Shop110",
+      "front": "kit_shopfront_corner_painted_glass", "name": "Bess Latchkettle", "age": 26, "look": 1,
+      "hours": [0, 24], "sells": "rooms by the week",
+      "service": {"offer": "Rent a room", "status": "later", "wait": "A room and a weekly rent"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "I have a room open for the week.",
+        "town": "Water Street's still wet from last night's rain.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Week's up Friday. River view is if you lean."
+      }
+    },
+    {
+      "address": "Cherry 126", "shop": "Nets & Trampolines",
+      "block": "base:oxgate_main_15n", "cell": [-80, 79], "building": "Shop126",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Duke Knotwell", "age": 39, "look": 28,
+      "hours": [8, 18], "sells": "mended, both",
+      "service": {"offer": "Mend a net", "status": "later", "wait": "A repair order and a way to return the net"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "I can patch that net by tonight.",
+        "town": "The boats are back at the landing.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Same knots. One you fall in and one you fall on."
+      }
+    },
+    {
+      "address": "Point of Market Road (Big1)", "shop": "The Flatiron Tap",
+      "block": "base:oxgate_main_15n", "cell": [-80, 79], "building": "Big1",
+      "front": "kit_flatiron_painted_glass", "name": "Rosie Wedgewater", "age": 52, "look": 24,
+      "hours": [11, 23], "sells": "beer",
+      "service": {"offer": "Buy a beer", "status": "later", "wait": "A bar menu and a place to order"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can pour you a beer.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Narrow end's for regulars. You'll get there."
+      }
+    },
+    {
+      "address": "110 Main", "shop": "Water Street Fish Fry",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop110",
+      "front": "kit_shopfront_corner_painted_glass", "name": "Gil Fryerson", "age": 65, "look": 6,
+      "hours": [11, 2], "sells": "the catch, and what they say is the catch",
+      "service": {"offer": "Order fried fish", "status": "later", "wait": "A fish fry menu"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "You want the fish on a bun or on a plate?",
+        "town": "Water Street's still wet from last night's rain.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "It was swimming this week. I won't say where."
+      }
+    },
+    {
+      "address": "126 Main", "shop": "Strathkerr Boat Supply",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop126",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Faye Orveld", "age": 34, "look": 9,
+      "hours": [8, 18], "sells": "boat props, plugs, gas cans",
+      "service": {"offer": "Buy a propeller", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "Bring me the old prop. I can match it.",
+        "town": "The boats are back at the landing.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Bent prop? Let me guess. It was the sandbar's fault."
+      }
+    },
+    {
+      "address": "138 Main", "shop": "Bait & Ice",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop138",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Ray Nolvik", "age": 62, "look": 39,
+      "hours": [5, 13], "sells": "worms in the fridge",
+      "service": {"offer": "Buy ice", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "Ice is by the door.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Worms on the left. I said the left. Put that down."
+      }
+    },
+    {
+      "address": "144 Main", "shop": "Zomanczi Glass",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop144",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Laszlo Uvegfalvi", "age": 60, "look": 6,
+      "hours": [8, 18], "sells": "windows, windshields",
+      "service": {"offer": "Replace a windshield", "status": "later", "wait": "A windshield and a repair order"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "I can get a windshield in by Friday.",
+        "town": "Water Street's still wet from last night's rain.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Baseball or brother-in-law? It's the same price."
+      }
+    },
+    {
+      "address": "152 Main", "shop": "Horneval Bakery",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop152",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Martha Sornock", "age": 54, "look": 28,
+      "hours": [5, 13], "sells": "bread from five",
+      "service": {"offer": "Buy rye bread", "status": "later", "wait": "A bread order and a bakery till"},
+      "lines": {
+        "greeting": "Morning. I'm getting the rye out.",
+        "selling": "I have two loaves of rye left.",
+        "town": "The boats are back at the landing.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Rye's gone by nine. I've been up since three, so hush."
+      }
+    },
+    {
+      "address": "164 Main", "shop": "Surplus",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop164",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Megan Dorvik", "age": 28, "look": 15,
+      "hours": [8, 18], "sells": "army coats, tents, radios",
+      "service": {"offer": "Buy coats", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "Try the coat over your sweater.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "That coat's been through a war. Or a warehouse."
+      }
+    },
+    {
+      "address": "176 Main", "shop": "Puusorva Cabinets",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop176",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Eino Niemasalo", "age": 55, "look": 6,
+      "hours": [8, 18], "sells": "kitchens",
+      "service": {"offer": "Order a cabinet", "status": "later", "wait": "A cabinet order"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "Bring me the width of the sink.",
+        "town": "Water Street's still wet from last night's rain.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Crooked house, straight cabinet. Somebody has to give."
+      }
+    },
+    {
+      "address": "Court 111", "shop": "Rope & Chain",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop111",
+      "front": "kit_shopfront_corner_b_k_painted_glass", "name": "Barney Cleatwell", "age": 24, "look": 28,
+      "hours": [8, 18], "sells": "by the foot",
+      "service": {"offer": "Buy chain by the foot", "status": "later", "wait": "A way to sell chain by the foot"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "How many feet of chain?",
+        "town": "The boats are back at the landing.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "How many feet, and do I want to know?"
+      }
+    },
+    {
+      "address": "Court 127", "shop": "Furrowick Taxidermy",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop127",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Silas Featherstitch", "age": 37, "look": 39,
+      "hours": [8, 18], "sells": "fish, mostly",
+      "service": {"offer": "Mount a fish", "status": "later", "wait": "A fish and a way to mount it"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "I can mount that fish for you.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "He looks surprised. In fairness, he was."
+      }
+    },
+    {
+      "address": "Court 139", "shop": "River Smokehouse",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop139",
+      "front": "kit_shopfront_corner_k_painted_glass", "name": "Otis Hickerby", "age": 50, "look": 6,
+      "hours": [7, 21], "sells": "smoked fish, picnic tables",
+      "service": {"offer": "Order smoked trout", "status": "later", "wait": "A smoked fish order"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "I've got smoked trout ready.",
+        "town": "Water Street's still wet from last night's rain.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Ready when it's ready. The smoke tells me."
+      }
+    },
+    {
+      "address": "Court 153", "shop": "Secondhand Canoes",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop153",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Wes Paddlemore", "age": 63, "look": 28,
+      "hours": [8, 18], "sells": "patched",
+      "service": {"offer": "Buy a canoe", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "I can patch that canoe again.",
+        "town": "The boats are back at the landing.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "That one leaks a little. Everybody does by July."
+      }
+    },
+    {
+      "address": "Court 165", "shop": "Supper At Five",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop165",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Sister Agnes Ladlesworth", "age": 32, "look": 7,
+      "hours": [16, 20], "sells": "a free kitchen; everyone sits down",
+      "service": {"offer": "Eat a free supper", "status": "later", "wait": "A free meal and seats"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "Grab a plate. Supper's free.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Nobody pays and nobody eats standing up."
+      }
+    },
+    {
+      "address": "Court 177", "shop": "Quilts",
+      "block": "base:oxgate_main_15s", "cell": [-80, 80], "building": "Shop177",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Beverly Cradveld", "age": 66, "look": 16,
+      "hours": [8, 18], "sells": "made, mended, judged",
+      "service": {"offer": "Mend a quilt", "status": "later", "wait": "A quilt and a way to mend it"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "Let me see the torn edge.",
+        "town": "Water Street's still wet from last night's rain.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Who sewed this corner? Never mind. I know who."
+      }
+    },
+    {
+      "address": "211 Main", "shop": "Mahlkranz Auto Parts",
+      "block": "base:oxgate_main_14n", "cell": [-79, 79], "building": "Shop211",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Greg Tolvik", "age": 35, "look": 28,
+      "hours": [8, 18], "sells": "parts, and advice about parts",
+      "service": {"offer": "Buy a car part", "status": "later", "wait": "A car and a replacement part"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "Let me see the old part.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "The part's nine dollars. The advice you get regardless."
+      }
+    },
+    {
+      "address": "223 Main", "shop": "Ambossner Hitch & Trailer",
+      "block": "base:oxgate_main_14n", "cell": [-79, 79], "building": "Shop223",
+      "front": "kit_shopfront_wide_b_20_painted_glass", "name": "Irma Mellock", "age": 27, "look": 44,
+      "hours": [8, 18], "sells": "trailers, plow mounts",
+      "service": {"offer": "Fit a plow mount", "status": "later", "wait": "A truck and a plow mount"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "I can put a plow mount on that truck.",
+        "town": "The freight train shook my windows again.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Two-inch ball or two and five-sixteenths? Measure it."
+      }
+    },
+    {
+      "address": "247 Main", "shop": "Wharfleigh Insurance",
+      "block": "base:oxgate_main_14n", "cell": [-79, 79], "building": "Shop247",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Martin Strelvik", "age": 54, "look": 6,
+      "hours": [8, 18], "sells": "cars, crops, robots",
+      "service": {"offer": "Insure a car", "status": "later", "wait": "A policy and a claim"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "How many cars do you want covered?",
+        "town": "The boats are back at the landing.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "We cover robots now. Same rate as teenagers."
+      }
+    },
+    {
+      "address": "259 Main", "shop": "Chmielwak Keys & Locks",
+      "block": "base:oxgate_main_14n", "cell": [-79, 79], "building": "Shop259",
+      "front": "kit_shopfront_narrow_c_painted_glass", "name": "Paul Dorvik", "age": 52, "look": 28,
+      "hours": [8, 18], "sells": "keys cut, no questions",
+      "service": {"offer": "Get a spare key", "status": "later", "wait": "A key and a lock it fits"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "I can cut a spare while you wait.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "I don't ask whose door. I do remember faces."
+      }
+    },
+    {
+      "address": "267 Main", "shop": "Phuoclam Nails",
+      "block": "base:oxgate_main_14n", "cell": [-79, 79], "building": "Shop267",
+      "front": "kit_shopfront_narrow_b_20_painted_glass", "name": "Kim Truynh", "age": 66, "look": 36,
+      "hours": [8, 18], "sells": "nails",
+      "service": {"offer": "Get a manicure", "status": "later", "wait": "A manicure and a choice of polish"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "Pick a color. I just opened the red.",
+        "town": "The freight train shook my windows again.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "You garden, you bite, and you lied about both."
+      }
+    },
+    {
+      "address": "275 Main", "shop": "Second Street Pharmacy",
+      "block": "base:oxgate_main_14n", "cell": [-79, 79], "building": "Shop275",
+      "front": "kit_shopfront_corner_painted_glass", "name": "Arjun Somavadia", "age": 35, "look": 6,
+      "hours": [8, 18], "sells": "pills, greeting cards",
+      "service": {"offer": "Fill a prescription", "status": "later", "wait": "A prescription and medicine"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "Cards are by the register.",
+        "town": "The boats are back at the landing.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Take with food. A doughnut isn't food. Fine, it's food."
+      }
+    },
+    {
+      "address": "210 Main", "shop": "Torraghan Taxi",
+      "block": "base:oxgate_main_14s", "cell": [-79, 80], "building": "Shop210",
+      "front": "kit_shopfront_narrow_c_painted_glass", "name": "Peg Strelvik", "age": 48, "look": 18,
+      "hours": [0, 24], "sells": "cab rides",
+      "service": {"offer": "Call a cab", "status": "later", "wait": "A dispatcher and a driver who can pick you up"},
+      "lines": {
+        "greeting": "Ten minutes. Five if Earl skips the railroad crossing.",
+        "selling": "Where to, and is anybody chasing you?",
+        "town": "Crossing's blocked. Add a train to that.",
+        "closing": "He's outside. He won't honk. He's shy.",
+        "rude": "Earl's out. Quit yelling and sit on the bench.",
+        "extra": "A person drives it. That's the whole business."
+      }
+    },
+    {
+      "address": "218 Main", "shop": "Market Laundry",
+      "block": "base:oxgate_main_14s", "cell": [-79, 80], "building": "Shop218",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Nell Sudsworthy", "age": 61, "look": 30,
+      "hours": [7, 21], "sells": "wash, fold",
+      "service": {"offer": "Drop off laundry", "status": "later", "wait": "A laundry order"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "Leave the wash and I'll fold it.",
+        "town": "The freight train shook my windows again.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Whose is this sock? It's been on the board since May."
+      }
+    },
+    {
+      "address": "230 Main", "shop": "Tobacconist",
+      "block": "base:oxgate_main_14s", "cell": [-79, 80], "building": "Shop230",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Irv Pellick", "age": 64, "look": 6,
+      "hours": [8, 18], "sells": "pipes, papers",
+      "service": {"offer": "Buy pipes", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "Pipes are on the top shelf.",
+        "town": "The boats are back at the landing.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "My doctor shops here. He says don't tell you that."
+      }
+    },
+    {
+      "address": "238 Main", "shop": "Brantshaw Roofing",
+      "block": "base:oxgate_main_14s", "cell": [-79, 80], "building": "Shop238",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Cliff Harnveld", "age": 43, "look": 28,
+      "hours": [8, 18], "sells": "slate, shingle",
+      "service": {"offer": "Match a shingle", "status": "later", "wait": "A shingle order"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "Bring me a shingle to match.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Slate outlives you. Shingle outlives the payments."
+      }
+    },
+    {
+      "address": "250 Main", "shop": "Bicycles",
+      "block": "base:oxgate_main_14s", "cell": [-79, 80], "building": "Shop250",
+      "front": "kit_shopfront_narrow_d_20_painted_glass", "name": "Jody Tarnveld", "age": 31, "look": 39,
+      "hours": [8, 18], "sells": "bicycles",
+      "service": {"offer": "Buy a bike", "status": "later", "wait": "A bike for sale and a way to own it"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "Take a bike around the block.",
+        "town": "The freight train shook my windows again.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Ring that bell. Good. Half the town never learns to."
+      }
+    },
+    {
+      "address": "256 Main", "shop": "Verdazco Hall",
+      "block": "base:oxgate_main_14s", "cell": [-79, 80], "building": "Shop256",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Alma Mendralvo", "age": 25, "look": 40,
+      "hours": [16, 1], "sells": "a wedding most nights; walk in",
+      "service": {"offer": "Book a wedding", "status": "later", "wait": "A hall booking"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can fit another table in the hall.",
+        "town": "The boats are back at the landing.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Bride's side, groom's side, or just here for the food?"
+      }
+    },
+    {
+      "address": "276 Main", "shop": "Havrekvist Seed Loans",
+      "block": "base:oxgate_main_14s", "cell": [-79, 80], "building": "Shop276",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Ned Drelsen", "age": 38, "look": 28,
+      "hours": [8, 18], "sells": "money until harvest",
+      "service": {"offer": "Borrow for seed", "status": "later", "wait": "A seed loan and a harvest date"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "How much seed do you need?",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Pay me when it's corn."
+      }
+    },
+    {
+      "address": "311 Main", "shop": "Late Slice",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop311",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Leo Traskel", "age": 28, "look": 39,
+      "hours": [11, 2], "sells": "pizza until two",
+      "service": {"offer": "Buy a slice", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "One slice or the whole pie?",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "It's yesterday's until midnight. Then it's today's."
+      }
+    },
+    {
+      "address": "351 Main", "shop": "Pennantby Records",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop351",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Simon Orveld", "age": 46, "look": 6,
+      "hours": [8, 18], "sells": "records, radios, repairs",
+      "service": {"offer": "Fix a radio", "status": "later", "wait": "A radio repair order"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "I can fix that radio.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Side two's better. Side two is always better."
+      }
+    },
+    {
+      "address": "359 Main", "shop": "The Understudy",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop359",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Viola Curtainwell", "age": 33, "look": 4,
+      "hours": [11, 2], "sells": "a bar the width of a hallway",
+      "service": {"offer": "Buy a drink", "status": "later", "wait": "A bar menu and a place to order"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "What can I pour you?",
+        "town": "The freight train shook my windows again.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Single file to the bar, folks. That's the whole room."
+      }
+    },
+    {
+      "address": "367 Main", "shop": "Marquee Candy",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop367",
+      "front": "kit_shopfront_narrow_c_25_painted_glass", "name": "Tootsie Gumbright", "age": 46, "look": 15,
+      "hours": [11, 2], "sells": "candy, cheaper than inside",
+      "service": {"offer": "Buy candy", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "The chocolate's half what they charge inside.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Hide it in your sleeve. The usher buys his here too."
+      }
+    },
+    {
+      "address": "375 Main", "shop": "Third Street Shoes",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop375",
+      "front": "kit_shopfront_corner_painted_glass", "name": "Alice Shoehorne", "age": 59, "look": 25,
+      "hours": [8, 18], "sells": "shoes, boots, resoling",
+      "service": {"offer": "Resole boots", "status": "later", "wait": "A boot repair order"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "I can put new soles on those boots.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Other foot. That one's been lying to you for years."
+      }
+    },
+    {
+      "address": "Cherry 310", "shop": "Stage Door Grill",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop310",
+      "front": "kit_shopfront_corner_b_painted_glass", "name": "Vic Gristlewood", "age": 28, "look": 28,
+      "hours": [17, 2], "sells": "opens when the show lets out",
+      "service": {"offer": "Order a burger", "status": "later", "wait": "A burger menu and a grill"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can get you a burger after the show.",
+        "town": "The freight train shook my windows again.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Kitchen's hot when the curtain's down. Listen for it."
+      }
+    },
+    {
+      "address": "Cherry 326", "shop": "Piano Tuner",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop326",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Ansel Pitchwick", "age": 41, "look": 39,
+      "hours": [8, 18], "sells": "by appointment, but the door is open",
+      "service": {"offer": "Tune a piano", "status": "later", "wait": "A piano and a tuning visit"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "I can tune your piano on Friday.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Middle C was fine. The other eighty-seven were not."
+      }
+    },
+    {
+      "address": "Cherry 332", "shop": "Second Street Lockers",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop332",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Gene Padlowe", "age": 54, "look": 6,
+      "hours": [0, 24], "sells": "storage by the month",
+      "service": {"offer": "Rent a locker", "status": "later", "wait": "A locker and a key"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "I have a locker open for the month.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Unit nine hums. I don't ask unit nine questions."
+      }
+    },
+    {
+      "address": "Cherry 344", "shop": "Shutter & Lens",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop344",
+      "front": "kit_shopfront_narrow_c_painted_glass", "name": "Mina Orveld", "age": 67, "look": 34,
+      "hours": [8, 18], "sells": "cameras, film",
+      "service": {"offer": "Buy film", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "I have film for that camera.",
+        "town": "The freight train shook my windows again.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Real film. You wait a week to find out you blinked."
+      }
+    },
+    {
+      "address": "Cherry 352", "shop": "Beepis Union Hall",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop352",
+      "front": "kit_shopfront_wide_b_20_painted_glass", "name": "Big Jan Krzemolski", "age": 36, "look": 39,
+      "hours": [8, 18], "sells": "coffee, grievances",
+      "service": {"offer": "File a grievance", "status": "later", "wait": "A way to file a grievance"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "I can help you file a grievance.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Coffee's free. Grievances take a number."
+      }
+    },
+    {
+      "address": "Cherry 364", "shop": "Typewriter Hospital",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop364",
+      "front": "kit_shopfront_narrow_painted_glass", "name": "Dr. Hal Ribbonby", "age": 49, "look": 6,
+      "hours": [8, 18], "sells": "typewriters",
+      "service": {"offer": "Fix a typewriter", "status": "later", "wait": "A typewriter and a way to fix it"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "Let me see the keys that stick.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "She'll pull through. She may never print a Q again."
+      }
+    },
+    {
+      "address": "Cherry 372", "shop": "Cherry Street Billiards",
+      "block": "base:oxgate_main_13n", "cell": [-78, 79], "building": "Shop372",
+      "front": "kit_shopfront_corner_k_painted_glass", "name": "Minnie Chalkwell", "age": 62, "look": 26,
+      "hours": [11, 2], "sells": "six tables, one of them level",
+      "service": {"offer": "Play pool", "status": "later", "wait": "A playable pool table"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I have a pool table open.",
+        "town": "The freight train shook my windows again.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Table four's level. That's why it costs more."
+      }
+    },
+    {
+      "address": "310 Main", "shop": "The Vault",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop310",
+      "front": "kit_shopfront_corner_painted_glass", "name": "Ziggy Tokenby", "age": 28, "look": 39,
+      "hours": [11, 2], "sells": "an arcade in the old savings bank",
+      "service": {"offer": "Play an arcade game", "status": "later", "wait": "A Cone Run cabinet and a score board"},
+      "lines": {
+        "greeting": "Change is where the tellers were. Mind the big door.",
+        "selling": "Dollar in the slot. The vault's only for looking.",
+        "town": "High score's been there since spring. It's my mom.",
+        "closing": "Two o'clock. The ghosts get the machines now.",
+        "rude": "Out of order means kick it once. I said once.",
+        "extra": "Don't shut the big door. We had a birthday in there."
+      }
+    },
+    {
+      "address": "326 Main", "shop": "Two Chairs",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop326",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Carl Veldren", "age": 73, "look": 14,
+      "hours": [8, 18], "sells": "haircuts and shaves",
+      "service": {"offer": "A haircut or a shave", "status": "working", "script": "core/wardrobe.gd", "fitting": "base:hairdresser", "chair": [-0.85, 3], "seat": "models/chair.glb"},
+      "lines": {
+        "greeting": "One chair's for cutting. The other's for talking.",
+        "selling": "Sit. Not that one, that one's for talking.",
+        "town": "I cut your sheriff's hair. He cries too.",
+        "closing": "Chair's swept, lights are going. Come back tomorrow.",
+        "rude": "Put it away. Your mother would know you now.",
+        "extra": "Little off the top, or a whole new fella?"
+      }
+    },
+    {
+      "address": "332 Main", "shop": "Tamales",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop332",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Lupita Velazcora", "age": 57, "look": 21,
+      "hours": [7, 21], "sells": "tamales until they run out",
+      "service": {"offer": "Buy tamales", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "How many tamales can you carry?",
+        "town": "The freight train shook my windows again.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Eleven left. Ten. Are you in line or just looking?"
+      }
+    },
+    {
+      "address": "340 Main", "shop": "Makhlouni Dental",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop340",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Dr. Samir Maaloufan", "age": 32, "look": 39,
+      "hours": [8, 18], "sells": "teeth",
+      "service": {"offer": "Get a tooth checked", "status": "later", "wait": "A dental exam"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "Let's see which tooth hurts.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "When did you last floss? I can see you deciding."
+      }
+    },
+    {
+      "address": "352 Main", "shop": "Bridal & Prom",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop352",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Greta Taffetine", "age": 39, "look": 8,
+      "hours": [8, 18], "sells": "gowns, tuxedos to rent",
+      "service": {"offer": "Try on a gown", "status": "later", "wait": "A fitting room and a list of clothes"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "I can take the hem up by Friday.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "White for her, rented for him. Back Monday, no cake on it."
+      }
+    },
+    {
+      "address": "364 Main", "shop": "Open Mic",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop364",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Randy Feedbacker", "age": 52, "look": 28,
+      "hours": [11, 2], "sells": "a stage, a bar, no refunds",
+      "service": {"offer": "Buy a drink", "status": "later", "wait": "A bar menu and a place to order"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "You want a drink or a turn onstage?",
+        "town": "The freight train shook my windows again.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Two songs each. We had to make it a rule."
+      }
+    },
+    {
+      "address": "Court 311", "shop": "Powelczyk Butcher",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop311",
+      "front": "kit_shopfront_corner_b_k_painted_glass", "name": "Victor Traskel", "age": 60, "look": 39,
+      "hours": [8, 18], "sells": "meat, soup bones",
+      "service": {"offer": "Buy ground beef", "status": "later", "wait": "A butcher order"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "How much ground beef?",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Soup bones are free if you say what the soup is."
+      }
+    },
+    {
+      "address": "Court 327", "shop": "Egg Store",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop327",
+      "front": "kit_shopfront_narrow_c_painted_glass", "name": "Henrietta Cluckaby", "age": 34, "look": 1,
+      "hours": [5, 13], "sells": "eggs",
+      "service": {"offer": "Buy eggs", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "Brown eggs or white?",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "We have eggs. We do not have anything else."
+      }
+    },
+    {
+      "address": "Court 333", "shop": "Wedding Cakes",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop333",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Erin Peldrik", "age": 24, "look": 12,
+      "hours": [8, 18], "sells": "and the ones nobody picked up",
+      "service": {"offer": "Order a cake", "status": "later", "wait": "A cake order"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "I have a cake you can pick up today.",
+        "town": "The freight train shook my windows again.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Three tiers, never picked up. Slices are two dollars."
+      }
+    },
+    {
+      "address": "Court 345", "shop": "Chess Repair",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop345",
+      "front": "kit_shopfront_narrow_painted_glass", "name": "Ivo Rookwarden", "age": 60, "look": 39,
+      "hours": [8, 18], "sells": "lost pieces matched",
+      "service": {"offer": "Replace a knight", "status": "later", "wait": "A missing piece and a way to replace it"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "Bring me the other knight.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "You need a bishop? I've got a drawer of widowed bishops."
+      }
+    },
+    {
+      "address": "Court 353", "shop": "Foam & Batting",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop353",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Arlene Cushwell", "age": 29, "look": 40,
+      "hours": [8, 18], "sells": "cushions cut to fit",
+      "service": {"offer": "Cut a cushion", "status": "later", "wait": "A way to cut a cushion to size"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "I can cut that cushion to size.",
+        "town": "They're patching the sidewalk by First.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Sit on this. Now this. Your back just voted."
+      }
+    },
+    {
+      "address": "Court 365", "shop": "Buttons",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop365",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Mabel Thimblegate", "age": 42, "look": 9,
+      "hours": [8, 18], "sells": "one of anything",
+      "service": {"offer": "Match a button", "status": "later", "wait": "A button to match"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "Let's match that button.",
+        "town": "The freight train shook my windows again.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Yes, just the one. That's how everybody buys them."
+      }
+    },
+    {
+      "address": "Court 373", "shop": "Third & Court",
+      "block": "base:oxgate_main_13s", "cell": [-78, 80], "building": "Shop373",
+      "front": "kit_shopfront_corner_b_painted_glass", "name": "Sully Nightsby", "age": 55, "look": 39,
+      "hours": [0, 24], "sells": "a tavern for the late shift's morning",
+      "service": {"offer": "Buy a beer", "status": "later", "wait": "A bar menu and a place to order"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "I've got a cold beer for you.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Good morning, or good night. I pour the same."
+      }
+    },
+    {
+      "address": "411 Main", "shop": "Drumkerrig Coins & Stamps",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop411",
+      "front": "kit_shopfront_narrow_b_25_painted_glass", "name": "Orrin Sornock", "age": 24, "look": 6,
+      "hours": [8, 18], "sells": "coins, stamps",
+      "service": {"offer": "Get a stamp appraised", "status": "later", "wait": "A coin or stamp appraisal"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "Let's see the stamps first.",
+        "town": "The freight train shook my windows again.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "It's worth a quarter. It's a quarter."
+      }
+    },
+    {
+      "address": "419 Main", "shop": "Parazsny Eyeglasses",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop419",
+      "front": "kit_shopfront_narrow_painted_glass", "name": "Dr. Neil Trelvik", "age": 51, "look": 28,
+      "hours": [8, 18], "sells": "glasses in an hour",
+      "service": {"offer": "Get glasses", "status": "later", "wait": "An eye exam and glasses"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "I can have your glasses ready in an hour.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Better one, or better two? Take your time. Most don't."
+      }
+    },
+    {
+      "address": "427 Main", "shop": "Stavecroft Hardware",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop427",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Edwin Brelk", "age": 70, "look": 14,
+      "hours": [8, 18], "sells": "nails by the pound",
+      "service": {"offer": "Buy nails by the pound", "status": "later", "wait": "A way to sell nails by the pound"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "How many pounds of nails?",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Third drawer, second row. No, the other second row."
+      }
+    },
+    {
+      "address": "439 Main", "shop": "Vancemoor Physical Therapy",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop439",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Carla Brindlock", "age": 63, "look": 25,
+      "hours": [8, 18], "sells": "knees, mostly",
+      "service": {"offer": "Treat a sore knee", "status": "later", "wait": "A way to treat a knee"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "Let me see how far that knee bends.",
+        "town": "The freight train shook my windows again.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Good. Now the other knee, and less swearing."
+      }
+    },
+    {
+      "address": "451 Main", "shop": "McCorveth Title & Tax",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop451",
+      "front": "kit_shopfront_narrow_d_20_painted_glass", "name": "Walter Lindrel", "age": 69, "look": 14,
+      "hours": [8, 18], "sells": "deeds, returns",
+      "service": {"offer": "File a tax return", "status": "later", "wait": "A deed and a tax filing"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "Bring me the deed and your last return.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Your fence is on his land. It has been since 1911."
+      }
+    },
+    {
+      "address": "457 Main", "shop": "Oarcombe Watches",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop457",
+      "front": "kit_shopfront_narrow_c_painted_glass", "name": "Arthur Marnveld", "age": 75, "look": 14,
+      "hours": [8, 18], "sells": "watches wound and mended",
+      "service": {"offer": "Fix a watch", "status": "later", "wait": "A watch repair order"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "Leave the watch with me.",
+        "town": "The marquee's out again on Third.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "It isn't broken. Nobody wound it since the funeral."
+      }
+    },
+    {
+      "address": "Cherry 410", "shop": "Permit Runners",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop410",
+      "front": "kit_shopfront_corner_b_painted_glass", "name": "Skip Queuebright", "age": 58, "look": 6,
+      "hours": [9, 17], "sells": "they stand in line at city hall for you",
+      "service": {"offer": "Pick up a permit", "status": "later", "wait": "A permit and a way to pick it up"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can get your permit for you.",
+        "town": "The freight train shook my windows again.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "I'm in line for six people. You'd be seven."
+      }
+    },
+    {
+      "address": "Cherry 426", "shop": "Aberclint Blueprints",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop426",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Janet Mellock", "age": 25, "look": 34,
+      "hours": [8, 18], "sells": "plans copied while you wait",
+      "service": {"offer": "Copy a plan", "status": "later", "wait": "A plan and a way to copy it"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "How many copies of the plans?",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "This porch was drawn by somebody who never met a stair."
+      }
+    },
+    {
+      "address": "Cherry 438", "shop": "Zoning Consultant",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop438",
+      "front": "kit_shopfront_narrow_c_25_painted_glass", "name": "Ellery Setbacker", "age": 40, "look": 39,
+      "hours": [8, 18], "sells": "he wrote the rules",
+      "service": {"offer": "Check a lot for a shed", "status": "later", "wait": "A plan and a zoning decision"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "Let's see where you want the shed.",
+        "town": "The marquee's out again on Third.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "You may not. But you may apply to be allowed to."
+      }
+    },
+    {
+      "address": "Cherry 444", "shop": "City Lunch",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop444",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Daniel Holvik", "age": 47, "look": 6,
+      "hours": [7, 21], "sells": "the mayor has a stool",
+      "service": {"offer": "Order lunch", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "I've got a hot lunch for you.",
+        "town": "The freight train shook my windows again.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "That stool's the mayor's. Sit anyway, he's late."
+      }
+    },
+    {
+      "address": "Cherry 456", "shop": "Safes Opened",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop456",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Wendell Harnveld", "age": 67, "look": 28,
+      "hours": [8, 18], "sells": "and sold",
+      "service": {"offer": "Open a safe", "status": "later", "wait": "A safe that can be opened"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "I can open that safe.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Bring the deed and I'll bring the drill."
+      }
+    },
+    {
+      "address": "Cherry 464", "shop": "Pinochle Club",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop464",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Lou Trumpkettle", "age": 35, "look": 39,
+      "hours": [8, 18], "sells": "cards, opinions on the council",
+      "service": {"offer": "Play pinochle", "status": "later", "wait": "A card game"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "You want a seat at the card table?",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "We settled the bridge question by lunch. Nobody asked."
+      }
+    },
+    {
+      "address": "Cherry 476", "shop": "Dispute-A-Ticket",
+      "block": "base:oxgate_main_12n", "cell": [-77, 79], "building": "Shop476",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Penny Curbright", "age": 48, "look": 11,
+      "hours": [8, 18], "sells": "parking fines, argued by a robot",
+      "service": {"offer": "Fight a ticket", "status": "later", "wait": "A way to dispute a ticket"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "Let's see the parking ticket.",
+        "town": "The freight train shook my windows again.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "The robot argues. I just wipe the screen and pray."
+      }
+    },
+    {
+      "address": "410 Main", "shop": "Hobby Trains",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop410",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Otto Brakewell", "age": 61, "look": 28,
+      "hours": [8, 18], "sells": "the town in the window, to scale",
+      "service": {"offer": "Buy a model train", "status": "later", "wait": "A model train and a track"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "I've got a little engine that fits that track.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Your house is on the layout. Third street, green roof."
+      }
+    },
+    {
+      "address": "422 Main", "shop": "Udekanma Pharmacy",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop422",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Rosalind Okanweze", "age": 32, "look": 36,
+      "hours": [0, 24], "sells": "medicine, day or night",
+      "service": {"offer": "Treat a hurt leg", "status": "later", "wait": "A remedy that treats a leg injury"},
+      "lines": {
+        "greeting": "Ring the night bell once. Twice is for emergencies.",
+        "selling": "That needs cleaning. So does your story.",
+        "town": "You again. Different leg, at least.",
+        "closing": "I'm off for the night. Ring the bell for the next shift.",
+        "rude": "Once is enough. I do hear that bell.",
+        "extra": "Nothing stronger without a doctor. I know them all."
+      }
+    },
+    {
+      "address": "434 Main", "shop": "Clonbrier Electric",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop434",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Hank Brecklin", "age": 43, "look": 6,
+      "hours": [8, 18], "sells": "lamps, fuses",
+      "service": {"offer": "Buy a fuse", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "I have the fuse you need.",
+        "town": "The freight train shook my windows again.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "If the lamp flickers, it's the cord. If you do, it's me."
+      }
+    },
+    {
+      "address": "446 Main", "shop": "Uniforms",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop446",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Henry Dorvik", "age": 55, "look": 3,
+      "hours": [8, 18], "sells": "uniforms for Beepis, the hospital and the police",
+      "service": {"offer": "Try on a uniform and buy it", "status": "later", "wait": "A fitting room and a list of uniforms"},
+      "lines": {
+        "greeting": "Nurse, mill hand or police? Shoes are the same aisle.",
+        "selling": "Steel toe or soft? Ask your foot.",
+        "town": "Which shift are you? I'll know your size from that.",
+        "closing": "Count's done. I'm locking up, friend.",
+        "rude": "Easy. It wears in by Thursday.",
+        "extra": "Curtain sticks. Lift it, then pull."
+      }
+    },
+    {
+      "address": "458 Main", "shop": "Havrekvist Crop Insurance",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop458",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Dan Marnveld", "age": 47, "look": 39,
+      "hours": [8, 18], "sells": "hail",
+      "service": {"offer": "Insure a crop", "status": "later", "wait": "A crop policy and a claim"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "How many acres got hit?",
+        "town": "The marquee's out again on Third.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Hail's an act of God. A drone in the corn is paperwork."
+      }
+    },
+    {
+      "address": "466 Main", "shop": "Shoe Shine",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop466",
+      "front": "kit_shopfront_narrow_c_25_painted_glass", "name": "Amos Gleamwell", "age": 38, "look": 6,
+      "hours": [8, 18], "sells": "shines, phones charged",
+      "service": {"offer": "Shine shoes", "status": "later", "wait": "A shoe shine and a phone charger"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "I'll shine those while your phone charges.",
+        "town": "The freight train shook my windows again.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Your phone's at sixty percent. Your left shoe's at ten."
+      }
+    },
+    {
+      "address": "474 Main", "shop": "Courthouse Drugs",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop474",
+      "front": "kit_shopfront_corner_k_painted_glass", "name": "Neil Calveld", "age": 48, "look": 28,
+      "hours": [11, 2], "sells": "a soda fountain on the green",
+      "service": {"offer": "Order a cherry soda", "status": "later", "wait": "A soda fountain and a menu"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can make you a cherry soda.",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Sit. Your pills take ten minutes and so does a lime soda."
+      }
+    },
+    {
+      "address": "Court 411", "shop": "Reasonable Doubt",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop411",
+      "front": "kit_shopfront_corner_b_k_painted_glass", "name": "Conrad Objectson", "age": 64, "look": 39,
+      "hours": [8, 18], "sells": "a law office; first hour free",
+      "service": {"offer": "Get legal advice", "status": "later", "wait": "A legal question and a reply"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "The first hour's free.",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "First hour's free. I'd talk fast if I were you."
+      }
+    },
+    {
+      "address": "Court 427", "shop": "Court Dates",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop427",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Trudy Heartsworn", "age": 33, "look": 40,
+      "hours": [8, 18], "sells": "a dating agency that gets the wrong calls",
+      "service": {"offer": "Set up a date", "status": "later", "wait": "A way to set up a date"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "I can set you up with someone.",
+        "town": "The freight train shook my windows again.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "No, honey, your hearing's across the street. Are you single?"
+      }
+    },
+    {
+      "address": "Court 439", "shop": "Process Servers",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop439",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Floyd Knocksby", "age": 46, "look": 28,
+      "hours": [8, 18], "sells": "they will find you",
+      "service": {"offer": "Serve papers", "status": "later", "wait": "A delivery address and a way to serve papers"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "Where can I find them?",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "You dropped this. Ha. You've been served."
+      }
+    },
+    {
+      "address": "Court 451", "shop": "Paralegals",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop451",
+      "front": "kit_shopfront_narrow_c_20_painted_glass", "name": "Nadine Briefly", "age": 59, "look": 19,
+      "hours": [8, 18], "sells": "half the price",
+      "service": {"offer": "Get papers drawn up", "status": "later", "wait": "A way to write and deliver papers"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "I can draw up the papers.",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Same forms, half the price, and no marble lobby."
+      }
+    },
+    {
+      "address": "Fourth 153", "shop": "Suits By The Hour",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop153",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Lionel Cufflin", "age": 28, "look": 6,
+      "hours": [8, 18], "sells": "for your hearing",
+      "service": {"offer": "Rent a suit", "status": "later", "wait": "A suit and a rental period"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "I have a suit you can rent for an hour.",
+        "town": "The freight train shook my windows again.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Have it back by four. The next fella's got arson."
+      }
+    },
+    {
+      "address": "Fourth 165", "shop": "The Hung Jury",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop165",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Moe Rindwick", "age": 41, "look": 28,
+      "hours": [7, 21], "sells": "sandwiches, twelve kinds",
+      "service": {"offer": "Order a sandwich", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "Ham or turkey on your sandwich?",
+        "town": "You can hear the show from Cherry Street.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Twelve sandwiches and nobody agrees on a single one."
+      }
+    },
+    {
+      "address": "Fourth 177", "shop": "Character Witnesses",
+      "block": "base:oxgate_main_12s", "cell": [-77, 80], "building": "Shop177",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Blanche Vouchsafe", "age": 54, "look": 15,
+      "hours": [8, 18], "sells": "references written to order",
+      "service": {"offer": "Get a reference", "status": "later", "wait": "A way to write and deliver papers"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "I can write that reference today.",
+        "town": "The marquee's out again on Third.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "I've known you for years. What was the name again?"
+      }
+    },
+    {
+      "address": "511 Main", "shop": "Bail Bonds",
+      "block": "base:oxgate_main_11n", "cell": [-76, 79], "building": "Shop511",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Sharon Pellick", "age": 50, "look": 25,
+      "hours": [0, 24], "sells": "bail bonds",
+      "service": {"offer": "Post bail for a friend", "status": "later", "wait": "A bail rule and a way to release a friend"},
+      "lines": {
+        "greeting": "Who are we springing, and does your mother know?",
+        "selling": "Name, charge, and how much you've got on you.",
+        "town": "First time? It shows. Sit down, hon.",
+        "closing": "We never close. Neither does trouble.",
+        "rude": "You run, I come. I'm old, but I'm patient.",
+        "extra": "He's out. He'd like a ride and a sandwich."
+      }
+    },
+    {
+      "address": "523 Main", "shop": "Judged By A Machine?",
+      "block": "base:oxgate_main_11n", "cell": [-76, 79], "building": "Shop523",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Rachel Durnock", "age": 36, "look": 42,
+      "hours": [11, 2], "sells": "appeals against the AI court",
+      "service": {"offer": "File an appeal", "status": "later", "wait": "A way to file an appeal"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "Let's get your appeal on paper.",
+        "town": "The marquee's out again on Third.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "It never sleeps, but it does make typos. That's my living."
+      }
+    },
+    {
+      "address": "531 Main", "shop": "Notary & Passport Photos",
+      "block": "base:oxgate_main_11n", "cell": [-76, 79], "building": "Shop531",
+      "front": "kit_shopfront_narrow_25_painted_glass", "name": "Vi Stampwhistle", "age": 49, "look": 10,
+      "hours": [8, 18], "sells": "stamps, sworn oaths",
+      "service": {"offer": "Get a passport photo", "status": "later", "wait": "A camera and a way to save the picture"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "I can take your picture right here.",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Raise your right hand. Your other right."
+      }
+    },
+    {
+      "address": "539 Main", "shop": "Courthouse Cafe",
+      "block": "base:oxgate_main_11n", "cell": [-76, 79], "building": "Shop539",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Dennis Stolver", "age": 48, "look": 23,
+      "hours": [7, 21], "sells": "pie and coffee. Jurors eat free.",
+      "service": {"offer": "Order pie and eat it here", "status": "later", "wait": "A diner menu and seats"},
+      "lines": {
+        "greeting": "Jurors sit by the window. They've looked at enough walls.",
+        "selling": "Pie's cherry. Yesterday it was also cherry.",
+        "town": "Judge takes the corner. Nobody told him he could.",
+        "closing": "Grill's off. I can offer coffee and sympathy.",
+        "rude": "Sit anywhere the lawyers aren't. Easy now.",
+        "extra": "Refill? You look like a long trial."
+      }
+    },
+    {
+      "address": "551 Main", "shop": "Quillworth Used Books",
+      "block": "base:oxgate_main_11n", "cell": [-76, 79], "building": "Shop551",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Judith Calveld", "age": 62, "look": 34,
+      "hours": [8, 18], "sells": "books by the yard",
+      "service": {"offer": "Buy books by the yard", "status": "later", "wait": "A way to sell books by the yard"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "How wide's the shelf?",
+        "town": "The marquee's out again on Third.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Three yards of blue ones went to a lawyer this morning."
+      }
+    },
+    {
+      "address": "653 Main", "shop": "The Beepis Shop",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop653",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Dottie Fennock", "age": 44, "look": 7,
+      "hours": [8, 18], "sells": "hats, mugs, cereal",
+      "service": {"offer": "Buy mugs", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "The mugs come in blue or white.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Mugs are free with a retirement. Otherwise nine dollars."
+      }
+    },
+    {
+      "address": "665 Main", "shop": "Halvord Plumbing",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop665",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Norm Halvord", "age": 57, "look": 6,
+      "hours": [0, 24], "sells": "the night line for burst pipes",
+      "service": {"offer": "Report a burst pipe", "status": "later", "wait": "A pipe repair call"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "Which pipe burst?",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Shut the valve first. Then call me. Always that order."
+      }
+    },
+    {
+      "address": "Cherry 610", "shop": "Second Shift Diner",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop610",
+      "front": "kit_shopfront_corner_painted_glass", "name": "Wanda Krzemolski", "age": 26, "look": 26,
+      "hours": [0, 24], "sells": "breakfast at any hour",
+      "service": {"offer": "Order breakfast", "status": "later", "wait": "A breakfast menu and seats"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "How do you want your eggs?",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "It's breakfast somewhere, and here it's breakfast always."
+      }
+    },
+    {
+      "address": "Cherry 626", "shop": "Dented Box",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop626",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Patricia Brecklin", "age": 57, "look": 44,
+      "hours": [8, 18], "sells": "Beepis cereal nobody else would sell",
+      "service": {"offer": "Buy cereal", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "Two boxes of cereal for a dollar.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Cereal doesn't know the box is crooked."
+      }
+    },
+    {
+      "address": "Cherry 638", "shop": "Office Chairs",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop638",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Milt Swivelton", "age": 52, "look": 6,
+      "hours": [8, 18], "sells": "used by one careful department",
+      "service": {"offer": "Buy a chair", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "Try this chair. It rolls.",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Forty chairs, one owner. They all lean left. So did he."
+      }
+    },
+    {
+      "address": "Cherry 650", "shop": "Resumes",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop650",
+      "front": "kit_shopfront_narrow_d_20_painted_glass", "name": "Opal Inkpenny", "age": 65, "look": 21,
+      "hours": [8, 18], "sells": "written, improved, invented",
+      "service": {"offer": "Get a resume typed", "status": "later", "wait": "A resume and a way to print it"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "I can type up your resume.",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "You didn't get fired. You completed a phase."
+      }
+    },
+    {
+      "address": "Cherry 656", "shop": "Goggles & Gloves",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop656",
+      "front": "kit_shopfront_narrow_c_painted_glass", "name": "Ruben Velazcora", "age": 34, "look": 39,
+      "hours": [8, 18], "sells": "for the works",
+      "service": {"offer": "Buy work gloves", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "Try these work gloves.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Left gloves go faster. Nobody at the works can say why."
+      }
+    },
+    {
+      "address": "Cherry 664", "shop": "Badge Photos",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop664",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Lorna Blinkworthy", "age": 47, "look": 8,
+      "hours": [8, 18], "sells": "every Beepis worker, every two years",
+      "service": {"offer": "Get a badge photo", "status": "later", "wait": "A camera and a way to save the picture"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "I can take your badge picture now.",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Chin up. You'll wear this face for two years."
+      }
+    },
+    {
+      "address": "Cherry 676", "shop": "Bramstolt Uniform Laundry",
+      "block": "base:oxgate_main_10n", "cell": [-75, 79], "building": "Shop676",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Hedda Starchwell", "age": 60, "look": 18,
+      "hours": [5, 13], "sells": "starch, name tags",
+      "service": {"offer": "Press a uniform", "status": "later", "wait": "A uniform and a press"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "I'll have your uniform pressed by noon.",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Oat dust comes out. Mustard is between you and heaven."
+      }
+    },
+    {
+      "address": "610 Main", "shop": "County Records",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop610",
+      "front": "kit_shopfront_corner_painted_glass", "name": "Sandra Mellock", "age": 55, "look": 30,
+      "hours": [9, 17], "sells": "deeds, births, marriages",
+      "service": {"offer": "Look up a deed", "status": "later", "wait": "A record to look up"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can get you a copy of the deed.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "You were born. It says so here. Anything else?"
+      }
+    },
+    {
+      "address": "626 Main", "shop": "Quaderbach Headstones",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop626",
+      "front": "kit_shopfront_narrow_d_20_painted_glass", "name": "Walt Veldren", "age": 42, "look": 6,
+      "hours": [8, 18], "sells": "carved to order",
+      "service": {"offer": "Order a headstone", "status": "later", "wait": "A headstone and an inscription"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "What do you want carved on the stone?",
+        "town": "The marquee's out again on Third.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Spell it out for me twice. There's no eraser."
+      }
+    },
+    {
+      "address": "632 Main", "shop": "Flowers For Both",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop632",
+      "front": "kit_shopfront_narrow_painted_glass", "name": "Teresa Koldrik", "age": 59, "look": 12,
+      "hours": [11, 2], "sells": "weddings, funerals, apologies",
+      "service": {"offer": "Send flowers", "status": "later", "wait": "A flower order and delivery"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can get a dozen roses out today.",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Which is it, sorry or congratulations? Same roses."
+      }
+    },
+    {
+      "address": "640 Main", "shop": "Bootmaker",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop640",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Emmett Lastwick", "age": 24, "look": 39,
+      "hours": [8, 18], "sells": "boots, hats, belts",
+      "service": {"offer": "Get fitted for boots", "status": "later", "wait": "A boot fitting"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "Let me measure your foot.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Walk to the door and back. Your heel tells on you."
+      }
+    },
+    {
+      "address": "652 Main", "shop": "Day Labor",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop652",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Gus Carranzola", "age": 37, "look": 6,
+      "hours": [6, 14], "sells": "day work from six",
+      "service": {"offer": "Work a shift", "status": "later", "wait": "A shift to work and a payday"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "Can you start at six?",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Two for the grain bins, one for a roof. Who's got boots?"
+      }
+    },
+    {
+      "address": "664 Main", "shop": "Church Thrift",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop664",
+      "front": "kit_shopfront_wide_b_20_painted_glass", "name": "Marge Almsworth", "age": 50, "look": 9,
+      "hours": [8, 18], "sells": "the church is behind",
+      "service": {"offer": "Try on a coat", "status": "later", "wait": "A fitting room and a list of clothes"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "I've got a coat in your size.",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "That coat's been to more funerals than the pastor."
+      }
+    },
+    {
+      "address": "676 Main", "shop": "Refrigerators",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop676",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Dale Cradveld", "age": 63, "look": 39,
+      "hours": [8, 18], "sells": "new, dented, used",
+      "service": {"offer": "Order a fridge", "status": "later", "wait": "A refrigerator and delivery"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "I can get that fridge to your house today.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "The dent goes against the wall. Everybody's does."
+      }
+    },
+    {
+      "address": "Court 675", "shop": "Boots & Belts",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop675",
+      "front": "kit_shopfront_corner_b_painted_glass", "name": "Ina Buckleby", "age": 32, "look": 32,
+      "hours": [8, 18], "sells": "for the police, across the street",
+      "service": {"offer": "Get fitted for a belt", "status": "later", "wait": "A belt fitting"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "I have a belt that'll fit those boots.",
+        "town": "The marquee's out again on Third.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Police get ten percent off and no opinions."
+      }
+    },
+    {
+      "address": "Fifth 152", "shop": "Green Side Ice Cream",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop152",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Laura Ostervel", "age": 37, "look": 4,
+      "hours": [11, 2], "sells": "scoops on the square",
+      "service": {"offer": "Buy ice cream", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "One scoop or two?",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Jury's out, so I'm out of butter pecan."
+      }
+    },
+    {
+      "address": "Fifth 164", "shop": "Sketch Artist",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop164",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Celia Corveld", "age": 34, "look": 15,
+      "hours": [8, 18], "sells": "court drawings, portraits",
+      "service": {"offer": "Get a portrait", "status": "later", "wait": "A way to draw the player"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "I can draw you in ten minutes.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Hold still. The machine gets you exact. I get you right."
+      }
+    },
+    {
+      "address": "Fifth 176", "shop": "Law Books",
+      "block": "base:oxgate_main_10s", "cell": [-75, 80], "building": "Shop176",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Enos Vellumby", "age": 27, "look": 6,
+      "hours": [8, 18], "sells": "and erasers",
+      "service": {"offer": "Buy a book", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "I have the new law book in stock.",
+        "town": "The marquee's out again on Third.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "That edition's wrong now, but it's wrong in leather."
+      }
+    },
+    {
+      "address": "711 Main", "shop": "Mill Street Doughnuts",
+      "block": "base:oxgate_main_9n", "cell": [-74, 79], "building": "Shop711",
+      "front": "kit_shopfront_corner_k_painted_glass", "name": "Laurel Sornock", "age": 22, "look": 16,
+      "hours": [5, 13], "sells": "doughnuts and coffee",
+      "service": {"offer": "Buy a doughnut and coffee", "status": "later", "wait": "A counter menu and standing service"},
+      "lines": {
+        "greeting": "Day shift gets glazed. Night shift gets whatever it wants.",
+        "selling": "Two to a bag. The second one's for the walk.",
+        "town": "Days or nights? Night shift gets the warm ones.",
+        "closing": "Racks are empty. Come at five and smell it.",
+        "rude": "That's the last jelly. Don't start a fight.",
+        "extra": "I've got a chemistry exam at nine. Don't rush me."
+      }
+    },
+    {
+      "address": "727 Main", "shop": "Balehurst Vacuums & Floor Bots",
+      "block": "base:oxgate_main_9n", "cell": [-74, 79], "building": "Shop727",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Leon Brecklin", "age": 65, "look": 39,
+      "hours": [8, 18], "sells": "sold, mended, buried",
+      "service": {"offer": "Fix a vacuum", "status": "later", "wait": "A vacuum and a repair order"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "Let me see the vacuum.",
+        "town": "There's a fresh coat of paint on the courthouse steps.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Bot ate a sock. They all do. Leave it overnight."
+      }
+    },
+    {
+      "address": "739 Main", "shop": "Ridgethorp Pawn",
+      "block": "base:oxgate_main_9n", "cell": [-74, 79], "building": "Shop739",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Burl Tolvik", "age": 66, "look": 6,
+      "hours": [8, 18], "sells": "guitars, drills, wedding rings",
+      "service": {"offer": "Pawn a drill", "status": "later", "wait": "A pawn ticket and a way to redeem it"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "I can give you cash for that drill.",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "She said no, huh. I'll give you forty for the ring."
+      }
+    },
+    {
+      "address": "751 Main", "shop": "Forjaleiro Upholstery",
+      "block": "base:oxgate_main_9n", "cell": [-74, 79], "building": "Shop751",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Lou Peldrin", "age": 58, "look": 28,
+      "hours": [8, 18], "sells": "booths, car seats",
+      "service": {"offer": "Recover car seats", "status": "later", "wait": "A seat and a new cover"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "I can put new covers on both seats.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "There's sixty years of crumbs in this booth."
+      }
+    },
+    {
+      "address": "763 Main", "shop": "The Red Signal",
+      "block": "base:oxgate_main_9n", "cell": [-74, 79], "building": "Shop763",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Peter Koldrik", "age": 56, "look": 39,
+      "hours": [11, 23], "sells": "beer at half price while a train blocks Main",
+      "service": {"offer": "Buy a half-price drink during a train stop", "status": "later", "wait": "A bar menu and a crossing signal for the price"},
+      "lines": {
+        "greeting": "Gates are down! Half-price till the caboose.",
+        "selling": "Gates are up. So are the prices. Sorry, Earl.",
+        "town": "You can hear how long it is. That's a long one.",
+        "closing": "Last call. The ten-forty won't save you.",
+        "rude": "Mind the glasses. Put that away.",
+        "extra": "She shakes the shelf. Hold on to your drink."
+      }
+    },
+    {
+      "address": "710 Main", "shop": "Mill Street Grocery",
+      "block": "base:oxgate_main_9s", "cell": [-74, 80], "building": "Shop710",
+      "front": "kit_shopfront_corner_b_painted_glass", "name": "Samira Veldren", "age": 40, "look": 16,
+      "hours": [11, 2], "sells": "groceries until late",
+      "service": {"offer": "Buy sweet corn", "status": "later", "wait": "A grocery order"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "Fresh sweet corn came in this morning.",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Milk's in back. Everybody forgets the milk."
+      }
+    },
+    {
+      "address": "726 Main", "shop": "Parazsny Welding Supply",
+      "block": "base:oxgate_main_9s", "cell": [-74, 80], "building": "Shop726",
+      "front": "kit_shopfront_wide_b_20_painted_glass", "name": "Bela Teglavari", "age": 30, "look": 28,
+      "hours": [8, 18], "sells": "gas, rods, masks",
+      "service": {"offer": "Buy a welding mask", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "You want rods or a new mask?",
+        "town": "The judge walked over for lunch today.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Buy the good mask. You only get the two eyes."
+      }
+    },
+    {
+      "address": "738 Main", "shop": "Plasma Center",
+      "block": "base:oxgate_main_9s", "cell": [-74, 80], "building": "Shop738",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Sharon Melveld", "age": 50, "look": 44,
+      "hours": [8, 18], "sells": "they pay you",
+      "service": {"offer": "Donate plasma for cash", "status": "later", "wait": "A blood draw and a payment"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "I can pay you for a pint of plasma.",
+        "town": "There's a fresh coat of paint on the courthouse steps.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Squeeze the ball. Think of the rent."
+      }
+    },
+    {
+      "address": "744 Main", "shop": "Payday Loans",
+      "block": "base:oxgate_main_9s", "cell": [-74, 80], "building": "Shop744",
+      "front": "kit_shopfront_narrow_c_20_painted_glass", "name": "Chip Duely", "age": 56, "look": 6,
+      "hours": [8, 18], "sells": "you pay them",
+      "service": {"offer": "Borrow until payday", "status": "later", "wait": "A loan and a due date"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "When's your next paycheck?",
+        "town": "City hall's got a line clear to Main.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Read that line again. No, the small one."
+      }
+    },
+    {
+      "address": "752 Main", "shop": "Crossing Coffee",
+      "block": "base:oxgate_main_9s", "cell": [-74, 80], "building": "Shop752",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Philip Ostervel", "age": 44, "look": 28,
+      "hours": [0, 24], "sells": "a window for stopped traffic",
+      "service": {"offer": "Fill a thermos", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "I can fill that thermos.",
+        "town": "The judge walked over for lunch today.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Pass it through the window, she's moving! Two sugars!"
+      }
+    },
+    {
+      "address": "810 Main", "shop": "Pennantby Guitars",
+      "block": "base:oxgate_main_8s", "cell": [-73, 80], "building": "Shop810",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Curtis Fennock", "age": 53, "look": 39,
+      "hours": [8, 18], "sells": "guitars, amps, a wall to try",
+      "service": {"offer": "Play a guitar", "status": "later", "wait": "A guitar on the wall"},
+      "lines": {
+        "greeting": "Play anything but that song. You know which one.",
+        "selling": "Go on, take it down. They hate the wall.",
+        "town": "That buzz is the amp. I like the buzz.",
+        "closing": "Last one, then I'm pulling the plug.",
+        "rude": "Not that song. There's a sign. I am the sign.",
+        "extra": "It's in tune. Whatever happens next is you."
+      }
+    },
+    {
+      "address": "822 Main", "shop": "Rehearsal Rooms",
+      "block": "base:oxgate_main_8s", "cell": [-73, 80], "building": "Shop822",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Dex Loudermoss", "age": 51, "look": 6,
+      "hours": [11, 2], "sells": "by the hour, thin walls",
+      "service": {"offer": "Book a rehearsal", "status": "later", "wait": "A practice room and a booking"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "How many hours does the band need?",
+        "town": "The judge walked over for lunch today.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Walls are thin. Consider it an audience."
+      }
+    },
+    {
+      "address": "834 Main", "shop": "Skates & Boards",
+      "block": "base:oxgate_main_8s", "cell": [-73, 80], "building": "Shop834",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Pogo Kerbstrom", "age": 64, "look": 28,
+      "hours": [8, 18], "sells": "boards, wheels",
+      "service": {"offer": "Replace board wheels", "status": "later", "wait": "A skateboard and new wheels"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "I can put new wheels on your board.",
+        "town": "There's a fresh coat of paint on the courthouse steps.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Helmet's free. Teeth are four thousand."
+      }
+    },
+    {
+      "address": "846 Main", "shop": "Ink",
+      "block": "base:oxgate_main_8s", "cell": [-73, 80], "building": "Shop846",
+      "front": "kit_shopfront_narrow_c_20_painted_glass", "name": "Marlow Needleby", "age": 33, "look": 39,
+      "hours": [11, 2], "sells": "tattoos",
+      "service": {"offer": "Get a tattoo", "status": "later", "wait": "A tattoo design and a way to wear it"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "Show me where you want the tattoo.",
+        "town": "The mill whistle beat my alarm again.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Spell her name for me. Slowly. Is that final?"
+      }
+    },
+    {
+      "address": "854 Main", "shop": "Ramen",
+      "block": "base:oxgate_main_8s", "cell": [-73, 80], "building": "Shop854",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Kenji Ishimarano", "age": 46, "look": 6,
+      "hours": [11, 2], "sells": "nine stools",
+      "service": {"offer": "Order ramen", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "You want an egg in your broth?",
+        "town": "The judge walked over for lunch today.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Nine stools. When a stool opens, be the stool."
+      }
+    },
+    {
+      "address": "862 Main", "shop": "Old Coats",
+      "block": "base:oxgate_main_8s", "cell": [-73, 80], "building": "Shop862",
+      "front": "kit_shopfront_narrow_b_25_painted_glass", "name": "Ida Lintwick", "age": 59, "look": 12,
+      "hours": [8, 18], "sells": "coats",
+      "service": {"offer": "Try on a coat", "status": "later", "wait": "A fitting room and a list of coats"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "This coat's got a good lining.",
+        "town": "There's a fresh coat of paint on the courthouse steps.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Found a love letter in one. It's still in the pocket."
+      }
+    },
+    {
+      "address": "868 Main", "shop": "The Crossing Tap",
+      "block": "base:oxgate_main_8s", "cell": [-73, 80], "building": "Shop868",
+      "front": "kit_shopfront_corner_k_painted_glass", "name": "Mick Gatesby", "age": 28, "look": 39,
+      "hours": [11, 23], "sells": "tavern, the last before the big houses",
+      "service": {"offer": "Buy a beer", "status": "later", "wait": "A bar menu and a place to order"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I've got a cold one for you.",
+        "town": "The mill whistle beat my alarm again.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Train's coming. Hold your glass."
+      }
+    },
+    {
+      "address": "911 Main", "shop": "Textbooks Bought Back",
+      "block": "base:oxgate_main_7n", "cell": [-72, 79], "building": "Shop911",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Miles Harnvik", "age": 60, "look": 6,
+      "hours": [8, 18], "sells": "for a tenth of what you paid",
+      "service": {"offer": "Sell a textbook", "status": "later", "wait": "A buyer who pays for used books"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "I'll buy that book if the cover's still on.",
+        "town": "There's a fresh coat of paint on the courthouse steps.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "New edition's out. Yours is a doorstop. Four dollars."
+      }
+    },
+    {
+      "address": "923 Main", "shop": "Old Main Copies",
+      "block": "base:oxgate_main_7n", "cell": [-72, 79], "building": "Shop923",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Glenn Harnvik", "age": 53, "look": 28,
+      "hours": [0, 24], "sells": "theses bound overnight",
+      "service": {"offer": "Bind a thesis", "status": "later", "wait": "A bookbinding order"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "I can bind that by morning.",
+        "town": "The mill whistle beat my alarm again.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Two hundred pages by morning? You had nine months."
+      }
+    },
+    {
+      "address": "935 Main", "shop": "Pizza By The Acre",
+      "block": "base:oxgate_main_7n", "cell": [-72, 79], "building": "Shop935",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Marco Holvik", "age": 36, "look": 39,
+      "hours": [11, 2], "sells": "sheet pizza",
+      "service": {"offer": "Order a sheet pizza", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "A whole sheet or a half?",
+        "town": "The crossing gates were down for half an hour.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "A quarter acre feeds four. An acre feeds a dorm."
+      }
+    },
+    {
+      "address": "947 Main", "shop": "Suds",
+      "block": "base:oxgate_main_7n", "cell": [-72, 79], "building": "Shop947",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Lou Melveld", "age": 71, "look": 14,
+      "hours": [11, 2], "sells": "a laundromat with a beer license",
+      "service": {"offer": "Get a beer during the wash", "status": "later", "wait": "A bar menu and a place to order"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "You want a beer while the wash runs?",
+        "town": "There's a fresh coat of paint on the courthouse steps.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Wash is forty minutes. That's two beers, or one slow one."
+      }
+    },
+    {
+      "address": "959 Main", "shop": "Pearl Tea",
+      "block": "base:oxgate_main_7n", "cell": [-72, 79], "building": "Shop959",
+      "front": "kit_shopfront_narrow_b_20_painted_glass", "name": "Grace Lorveld", "age": 25, "look": 4,
+      "hours": [7, 21], "sells": "bubble tea",
+      "service": {"offer": "Order bubble tea", "status": "later", "wait": "A tea menu"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "How sweet do you like your tea?",
+        "town": "The mill whistle beat my alarm again.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Big straw. Don't inhale. Everybody does once."
+      }
+    },
+    {
+      "address": "967 Main", "shop": "Bikes, Locks, Bolt Cutters",
+      "block": "base:oxgate_main_7n", "cell": [-72, 79], "building": "Shop967",
+      "front": "kit_shopfront_narrow_c_25_painted_glass", "name": "Sam Nolvik", "age": 29, "look": 39,
+      "hours": [8, 18], "sells": "all three, one counter",
+      "service": {"offer": "Buy a bike lock", "status": "later", "wait": "A lock and a key"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "That lock comes with two keys.",
+        "town": "The crossing gates were down for half an hour.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "I sell you the bike, the lock, and then the lesson."
+      }
+    },
+    {
+      "address": "975 Main", "shop": "College Avenue Books",
+      "block": "base:oxgate_main_7n", "cell": [-72, 79], "building": "Shop975",
+      "front": "kit_shopfront_corner_b_painted_glass", "name": "Winifred Peldrin", "age": 31, "look": 25,
+      "hours": [7, 21], "sells": "books, coffee, chess",
+      "service": {"offer": "Play chess", "status": "later", "wait": "A menu and a chessboard"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "I can get you coffee and a chessboard.",
+        "town": "There's a fresh coat of paint on the courthouse steps.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Your move, if you're the one playing black."
+      }
+    },
+    {
+      "address": "1011 Main", "shop": "The Dean's List",
+      "block": "base:oxgate_main_6n", "cell": [-71, 79], "building": "Shop1011",
+      "front": "kit_shopfront_corner_b_k_painted_glass", "name": "Hank Stolver", "age": 55, "look": 28,
+      "hours": [11, 2], "sells": "the students' bar",
+      "service": {"offer": "Buy a beer", "status": "later", "wait": "A bar menu and a place to order"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "You want a cold beer?",
+        "town": "The crossing gates were down for half an hour.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "ID. That's a library card. Nice try, Doctor."
+      }
+    },
+    {
+      "address": "1027 Main", "shop": "Ten Dollar Haircuts",
+      "block": "base:oxgate_main_6n", "cell": [-71, 79], "building": "Shop1027",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Kara Trelvik", "age": 33, "look": 10,
+      "hours": [8, 18], "sells": "haircuts for twenty-two dollars",
+      "service": {"offer": "Get a haircut", "status": "later", "wait": "A chair and a price list for this shop"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "A cut's twenty-two now.",
+        "town": "I saw a freight car full of new bikes today.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "The sign's old. The haircut's new. That's the difference."
+      }
+    },
+    {
+      "address": "1033 Main", "shop": "Hwanbo Phones & Drones",
+      "block": "base:oxgate_main_6n", "cell": [-71, 79], "building": "Shop1033",
+      "front": "kit_shopfront_narrow_c_25_painted_glass", "name": "Mitchell Haveld", "age": 34, "look": 6,
+      "hours": [8, 18], "sells": "screens while you wait",
+      "service": {"offer": "Replace a screen", "status": "later", "wait": "A phone and a screen repair"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "I can put a new screen on it today.",
+        "town": "The mill whistle beat my alarm again.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Found yours in the courthouse gutter. Third this week."
+      }
+    },
+    {
+      "address": "1041 Main", "shop": "Varsity Jackets",
+      "block": "base:oxgate_main_6n", "cell": [-71, 79], "building": "Shop1041",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Donna Halvord", "age": 46, "look": 34,
+      "hours": [8, 18], "sells": "letters sewn on",
+      "service": {"offer": "Try on a letter jacket", "status": "later", "wait": "A fitting room and a list of clothes"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "What letter goes on the jacket?",
+        "town": "The crossing gates were down for half an hour.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Chess counts. I'll sew it the same size as football."
+      }
+    },
+    {
+      "address": "1053 Main", "shop": "Costumes & Wigs",
+      "block": "base:oxgate_main_6n", "cell": [-71, 79], "building": "Shop1053",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Basil Greasepaint", "age": 52, "look": 39,
+      "hours": [8, 18], "sells": "rental, deposit required",
+      "service": {"offer": "Rent a wig", "status": "later", "wait": "A costume rental and a deposit"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "I'll need a deposit on the wig.",
+        "town": "I saw a freight car full of new bikes today.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Mustache back by Monday. It has another wedding."
+      }
+    },
+    {
+      "address": "1065 Main", "shop": "Burrito Science",
+      "block": "base:oxgate_main_6n", "cell": [-71, 79], "building": "Shop1065",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Javi Delgavora", "age": 65, "look": 6,
+      "hours": [11, 2], "sells": "burritos",
+      "service": {"offer": "Order a burrito", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "Beans or beef in your burrito?",
+        "town": "The mill whistle beat my alarm again.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "We tested it nine times. The tenth one's yours."
+      }
+    },
+    {
+      "address": "1077 Main", "shop": "Dice & Cardboard",
+      "block": "base:oxgate_main_6n", "cell": [-71, 79], "building": "Shop1077",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Jill Cradveld", "age": 27, "look": 26,
+      "hours": [11, 2], "sells": "board games, tables at the back",
+      "service": {"offer": "Play a board game", "status": "later", "wait": "A board game and a table"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I've got a table open in back.",
+        "town": "The crossing gates were down for half an hour.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Nobody reads the rules. I just sit near the yelling."
+      }
+    },
+    {
+      "address": "1111 Main", "shop": "Darmanawi Family Doctor",
+      "block": "base:oxgate_main_5n", "cell": [-70, 79], "building": "Shop1111",
+      "front": "kit_shopfront_narrow_b_20_painted_glass", "name": "Dr. Leila Nabulrani", "age": 47, "look": 44,
+      "hours": [8, 18], "sells": "walk-ins until six",
+      "service": {"offer": "See a doctor", "status": "later", "wait": "A doctor visit"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "How long have you had that cough?",
+        "town": "The college kids are back on Main.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "I delivered half this street. Sit down, say ah."
+      }
+    },
+    {
+      "address": "1119 Main", "shop": "Campus Credit Union",
+      "block": "base:oxgate_main_5n", "cell": [-70, 79], "building": "Shop1119",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Mona Pennywhist", "age": 60, "look": 11,
+      "hours": [9, 17], "sells": "student loans, regret",
+      "service": {"offer": "Borrow for tuition", "status": "later", "wait": "A student loan agreement"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "How much do you need for tuition?",
+        "town": "The crossing gates were down for half an hour.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "You'll have it paid off by the time you're fifty."
+      }
+    },
+    {
+      "address": "1131 Main", "shop": "The Poster Shop",
+      "block": "base:oxgate_main_5n", "cell": [-70, 79], "building": "Shop1131",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Ruth Veldren", "age": 41, "look": 21,
+      "hours": [8, 18], "sells": "posters, frames",
+      "service": {"offer": "Frame a poster", "status": "later", "wait": "A frame order"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "I can frame that poster today.",
+        "town": "I saw a freight car full of new bikes today.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Same poster every September. I order four hundred."
+      }
+    },
+    {
+      "address": "1139 Main", "shop": "Second Sun Vintage",
+      "block": "base:oxgate_main_5n", "cell": [-70, 79], "building": "Shop1139",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Gwen Marnock", "age": 54, "look": 36,
+      "hours": [8, 18], "sells": "clothes older than the students",
+      "service": {"offer": "Try on a dress", "status": "later", "wait": "A fitting room and a list of clothes"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "Try the blue dress.",
+        "town": "The college kids are back on Main.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Your grandfather wore that to work, not to parties."
+      }
+    },
+    {
+      "address": "1151 Main", "shop": "Falafel Window",
+      "block": "base:oxgate_main_5n", "cell": [-70, 79], "building": "Shop1151",
+      "front": "kit_shopfront_narrow_c_20_painted_glass", "name": "Jared Halvord", "age": 29, "look": 6,
+      "hours": [11, 2], "sells": "falafel, one stool",
+      "service": {"offer": "Order falafel", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "You want hot sauce on that falafel?",
+        "town": "The crossing gates were down for half an hour.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "One stool, no waiting, if you eat standing."
+      }
+    },
+    {
+      "address": "1157 Main", "shop": "Quiet Please",
+      "block": "base:oxgate_main_5n", "cell": [-70, 79], "building": "Shop1157",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Nadia Dorvik", "age": 31, "look": 18,
+      "hours": [0, 24], "sells": "a study hall that sells coffee",
+      "service": {"offer": "Get coffee at a desk", "status": "later", "wait": "A coffee menu and a desk"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "I'll bring coffee to your desk.",
+        "town": "I saw a freight car full of new bikes today.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "(whispers) The grinder's allowed. You are not."
+      }
+    },
+    {
+      "address": "1177 Main", "shop": "Student Union Tickets",
+      "block": "base:oxgate_main_5n", "cell": [-70, 79], "building": "Shop1177",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Brenda Trelvik", "age": 47, "look": 30,
+      "hours": [8, 18], "sells": "games, shows, buses home",
+      "service": {"offer": "Buy a bus ticket", "status": "later", "wait": "A bus route and tickets"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "How many seats on the bus?",
+        "town": "The college kids are back on Main.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Home game's sold out. The bus home isn't. Think about it."
+      }
+    },
+    {
+      "address": "1211 Main", "shop": "Krzembor Appliance",
+      "block": "base:oxgate_main_4n", "cell": [-69, 79], "building": "Shop1211",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Stan Krzemolski", "age": 50, "look": 6,
+      "hours": [8, 18], "sells": "washers, warranties",
+      "service": {"offer": "Buy a washer", "status": "later", "wait": "A washer and a warranty"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "This washer comes with a year of repairs.",
+        "town": "I saw a freight car full of new bikes today.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "It's the belt. It's always the belt."
+      }
+    },
+    {
+      "address": "1223 Main", "shop": "Lucky Noodle",
+      "block": "base:oxgate_main_4n", "cell": [-69, 79], "building": "Shop1223",
+      "front": "kit_shopfront_narrow_c_20_painted_glass", "name": "David Kolvik", "age": 42, "look": 28,
+      "hours": [11, 2], "sells": "noodles until late",
+      "service": {"offer": "Order noodles", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "You want noodles in broth or fried?",
+        "town": "The college kids are back on Main.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Chili oil's the small jar. Respect the small jar."
+      }
+    },
+    {
+      "address": "1231 Main", "shop": "Verdazco Apartments",
+      "block": "base:oxgate_main_4n", "cell": [-69, 79], "building": "Shop1231",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Grant Pellick", "age": 44, "look": 39,
+      "hours": [8, 18], "sells": "the office that has your deposit",
+      "service": {"offer": "Rent an apartment", "status": "later", "wait": "A lease and a room key"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "I can show you a place upstairs.",
+        "town": "There's a line at the bus stop by campus.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "About that deposit. Let's call it paint."
+      }
+    },
+    {
+      "address": "1243 Main", "shop": "Tattoo",
+      "block": "base:oxgate_main_4n", "cell": [-69, 79], "building": "Shop1243",
+      "front": "kit_shopfront_narrow_25_painted_glass", "name": "Roxanne Fennock", "age": 30, "look": 40,
+      "hours": [11, 2], "sells": "tattoos, and covering them",
+      "service": {"offer": "Cover a tattoo", "status": "later", "wait": "A tattoo design and a way to wear it"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can cover that tattoo with a rose.",
+        "town": "I saw a freight car full of new bikes today.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Sleep on it. If you still want the duck, come back."
+      }
+    },
+    {
+      "address": "1251 Main", "shop": "Strathkerr Music Lessons",
+      "block": "base:oxgate_main_4n", "cell": [-69, 79], "building": "Shop1251",
+      "front": "kit_shopfront_wide_20_painted_glass", "name": "Clara Orveld", "age": 58, "look": 9,
+      "hours": [8, 18], "sells": "piano upstairs, drums below",
+      "service": {"offer": "Take a piano lesson", "status": "later", "wait": "An instrument and a lesson"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "I've got a piano lesson open Tuesday.",
+        "town": "The college kids are back on Main.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Again, from the top, and this time with the left hand."
+      }
+    },
+    {
+      "address": "1263 Main", "shop": "Spectacle Repair",
+      "block": "base:oxgate_main_4n", "cell": [-69, 79], "building": "Shop1263",
+      "front": "kit_shopfront_narrow_b_20_painted_glass", "name": "Eric Calveld", "age": 45, "look": 39,
+      "hours": [8, 18], "sells": "screws, mostly",
+      "service": {"offer": "Fix glasses", "status": "later", "wait": "A pair of glasses and a repair order"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "I have a screw that'll fit those glasses.",
+        "town": "There's a line at the bus stop by campus.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "It's one tiny screw. I own nine thousand of them."
+      }
+    },
+    {
+      "address": "1269 Main", "shop": "Karate & Ballet",
+      "block": "base:oxgate_main_4n", "cell": [-69, 79], "building": "Shop1269",
+      "front": "kit_shopfront_wide_b_20_painted_glass", "name": "Sensei Yvonne Plieworth", "age": 40, "look": 32,
+      "hours": [7, 21], "sells": "alternate evenings",
+      "service": {"offer": "Take a ballet class", "status": "later", "wait": "A class and an instructor"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "Ballet tonight. Karate tomorrow.",
+        "town": "I saw a freight car full of new bikes today.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Point the toe. Good. Now kick him with it."
+      }
+    },
+    {
+      "address": "1281 Main", "shop": "Pressed",
+      "block": "base:oxgate_main_4n", "cell": [-69, 79], "building": "Shop1281",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Helen Dorvik", "age": 57, "look": 4,
+      "hours": [8, 18], "sells": "dry cleaning",
+      "service": {"offer": "Press a suit", "status": "later", "wait": "A dry cleaning order"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "I can press that suit by noon.",
+        "town": "The college kids are back on Main.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Gravy? It's always gravy. Thursday after four."
+      }
+    },
+    {
+      "address": "1311 Main", "shop": "Smoothies",
+      "block": "base:oxgate_main_3n", "cell": [-68, 79], "building": "Shop1311",
+      "front": "kit_shopfront_narrow_b_20_painted_glass", "name": "Kelsey Blendwell", "age": 66, "look": 15,
+      "hours": [11, 2], "sells": "smoothies",
+      "service": {"offer": "Order a smoothie", "status": "later", "wait": "A smoothie menu"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "Strawberry or peach?",
+        "town": "The dorms are quiet for once.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "It's green on purpose."
+      }
+    },
+    {
+      "address": "1319 Main", "shop": "Udekanma Physio & Sports",
+      "block": "base:oxgate_main_3n", "cell": [-68, 79], "building": "Shop1319",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Daniel Okanweze", "age": 35, "look": 6,
+      "hours": [8, 18], "sells": "braces, tape",
+      "service": {"offer": "Get fitted for a brace", "status": "later", "wait": "A brace and a fitting"},
+      "lines": {
+        "greeting": "Hi there. Give me a second to clear a spot.",
+        "selling": "Let's fit you with a brace.",
+        "town": "The college kids are back on Main.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "You ran on it, didn't you? I can tell you ran on it."
+      }
+    },
+    {
+      "address": "1331 Main", "shop": "Vinyl Siding Samples",
+      "block": "base:oxgate_main_3n", "cell": [-68, 79], "building": "Shop1331",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Chet Clapwood", "age": 48, "look": 28,
+      "hours": [8, 18], "sells": "a showroom for siding",
+      "service": {"offer": "Take a siding sample", "status": "later", "wait": "A siding sample"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "Take a siding sample home.",
+        "town": "There's a line at the bus stop by campus.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Looks like wood from a moving car."
+      }
+    },
+    {
+      "address": "1339 Main", "shop": "The Bowling Shirt",
+      "block": "base:oxgate_main_3n", "cell": [-68, 79], "building": "Shop1339",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Lanes Pinwhistle", "age": 61, "look": 39,
+      "hours": [11, 2], "sells": "a bar with one lane",
+      "service": {"offer": "Buy a beer", "status": "later", "wait": "A bar menu and a place to order"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "Want a beer while you wait for the lane?",
+        "town": "The dorms are quiet for once.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "One lane, one shirt in your size. It says Doug."
+      }
+    },
+    {
+      "address": "1351 Main", "shop": "Tarot & Tax Help",
+      "block": "base:oxgate_main_3n", "cell": [-68, 79], "building": "Shop1351",
+      "front": "kit_shopfront_narrow_c_25_painted_glass", "name": "Madame Doris Ledgerby", "age": 30, "look": 20,
+      "hours": [8, 18], "sells": "the same person",
+      "service": {"offer": "File a tax return", "status": "later", "wait": "A tax return and a filing service"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "Let's see your tax forms.",
+        "town": "The college kids are back on Main.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "The cards say refund. The form says you owe ninety."
+      }
+    },
+    {
+      "address": "1357 Main", "shop": "Deshvala Pharmacy",
+      "block": "base:oxgate_main_3n", "cell": [-68, 79], "building": "Shop1357",
+      "front": "kit_shopfront_wide_b_20_painted_glass", "name": "Meena Somavadia", "age": 43, "look": 34,
+      "hours": [7, 21], "sells": "pharmacy",
+      "service": {"offer": "Fill a prescription", "status": "later", "wait": "A prescription and medicine"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "I can fill that prescription today.",
+        "town": "There's a line at the bus stop by campus.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "I fill it, I check it, and then I ask about your mother."
+      }
+    },
+    {
+      "address": "1369 Main", "shop": "Pet Fish",
+      "block": "base:oxgate_main_3n", "cell": [-68, 79], "building": "Shop1369",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Wally Finnegarth", "age": 56, "look": 39,
+      "hours": [8, 18], "sells": "fish",
+      "service": {"offer": "Buy a fish", "status": "later", "wait": "A fish tank and a fish"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "How big is your tank?",
+        "town": "The dorms are quiet for once.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "That one's sleeping. They sleep like that."
+      }
+    },
+    {
+      "address": "1377 Main", "shop": "Sluiswaard Heating & Air",
+      "block": "base:oxgate_main_3n", "cell": [-68, 79], "building": "Shop1377",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Pam Cradveld", "age": 25, "look": 16,
+      "hours": [8, 18], "sells": "furnaces, coolers",
+      "service": {"offer": "Get a furnace checked", "status": "later", "wait": "A furnace and a service call"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "I can look at the furnace this afternoon.",
+        "town": "The college kids are back on Main.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Change your filter. Nobody does. It paid for my boat."
+      }
+    },
+    {
+      "address": "1411 Main", "shop": "Mattress Outlet",
+      "block": "base:oxgate_main_2n", "cell": [-67, 79], "building": "Shop1411",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Benny Springwater", "age": 38, "look": 28,
+      "hours": [8, 18], "sells": "closing down since 2019",
+      "service": {"offer": "Buy a mattress", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "Try the firm mattress first.",
+        "town": "The dorms are quiet for once.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Everything must go. It's been going since 2019."
+      }
+    },
+    {
+      "address": "1423 Main", "shop": "Vape & Lottery",
+      "block": "base:oxgate_main_2n", "cell": [-67, 79], "building": "Shop1423",
+      "front": "kit_shopfront_narrow_b_20_painted_glass", "name": "Duane Scratchley", "age": 51, "look": 39,
+      "hours": [0, 24], "sells": "both",
+      "service": {"offer": "Buy a lottery ticket", "status": "later", "wait": "A lottery ticket and a drawing"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "How many tickets?",
+        "town": "The wind blew a porch swing clear across Main.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Somebody has to win. It's never been anybody I know."
+      }
+    },
+    {
+      "address": "1431 Main", "shop": "Rodavalle Tire & Brake Desk",
+      "block": "base:oxgate_main_2n", "cell": [-67, 79], "building": "Shop1431",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Marisol Carranzola", "age": 64, "look": 11,
+      "hours": [8, 18], "sells": "the bays are on the alley",
+      "service": {"offer": "Get brakes checked", "status": "later", "wait": "A repair bay and a way to fix brakes"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "I can get your brakes checked in back.",
+        "town": "There's a line at the bus stop by campus.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "If it squeals, bring it. If it grinds, get it towed."
+      }
+    },
+    {
+      "address": "1443 Main", "shop": "Gold Bought",
+      "block": "base:oxgate_main_2n", "cell": [-67, 79], "building": "Shop1443",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Vernon Karatsby", "age": 33, "look": 28,
+      "hours": [8, 18], "sells": "gold",
+      "service": {"offer": "Sell gold", "status": "later", "wait": "A scale and a buyer who pays for gold"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "Let me weigh the gold.",
+        "town": "The dorms are quiet for once.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "It's plated. I'm sorry. She knew, though."
+      }
+    },
+    {
+      "address": "1451 Main", "shop": "Driving School",
+      "block": "base:oxgate_main_2n", "cell": [-67, 79], "building": "Shop1451",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Edna Clutchmore", "age": 46, "look": 36,
+      "hours": [8, 18], "sells": "two cars, one dented",
+      "service": {"offer": "Take a driving lesson", "status": "later", "wait": "A driving lesson and a car"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "I've got a driving lesson open Friday.",
+        "town": "The wind blew a porch swing clear across Main.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "You may laugh, but the robot won't parallel park on ice."
+      }
+    },
+    {
+      "address": "1463 Main", "shop": "Donut Robot",
+      "block": "base:oxgate_main_2n", "cell": [-67, 79], "building": "Shop1463",
+      "front": "kit_shopfront_narrow_c_25_painted_glass", "name": "Neil Lornveld", "age": 32, "look": 6,
+      "hours": [0, 24], "sells": "Doughnuts. Neil keeps the machine full.",
+      "service": {"offer": "Buy a doughnut", "status": "later", "wait": "A working doughnut machine"},
+      "lines": {
+        "greeting": "Hi. I'm filling the flour bin.",
+        "selling": "How many doughnuts do you want?",
+        "town": "There's a line at the bus stop by campus.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "I just feed it flour. It knows what it's doing."
+      }
+    },
+    {
+      "address": "1469 Main", "shop": "Karaoke Rooms",
+      "block": "base:oxgate_main_2n", "cell": [-67, 79], "building": "Shop1469",
+      "front": "kit_shopfront_wide_b_20_painted_glass", "name": "Joy Warbleton", "age": 28, "look": 18,
+      "hours": [11, 2], "sells": "by the hour",
+      "service": {"offer": "Book a karaoke room", "status": "later", "wait": "A room booking and a song list"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can get you a room for an hour.",
+        "town": "The dorms are quiet for once.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Room three again? You know we can hear you."
+      }
+    },
+    {
+      "address": "1481 Main", "shop": "Wigwam Bail & Cash",
+      "block": "base:oxgate_main_2n", "cell": [-67, 79], "building": "Shop1481",
+      "front": "kit_shopfront_narrow_d_painted_glass", "name": "Roy Seconby", "age": 41, "look": 39,
+      "hours": [8, 18], "sells": "the second best bail",
+      "service": {"offer": "Post bail", "status": "later", "wait": "A bail rule and a way to post bond"},
+      "lines": {
+        "greeting": "Come on over. I'm halfway through a count.",
+        "selling": "How much is the bond?",
+        "town": "The wind blew a porch swing clear across Main.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Second best bail in town. First best's always busy."
+      }
+    },
+    {
+      "address": "1511 Main", "shop": "Phone Shop",
+      "block": "base:oxgate_main_1n", "cell": [-66, 79], "building": "Shop1511",
+      "front": "kit_shopfront_narrow_painted_glass", "name": "Kirby Chargewell", "age": 54, "look": 6,
+      "hours": [8, 18], "sells": "this year's phones",
+      "service": {"offer": "Buy a phone", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Come on in. I was about to take a break.",
+        "selling": "This phone's got a bigger screen.",
+        "town": "The dorms are quiet for once.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "It's last year's phone with this year's box."
+      }
+    },
+    {
+      "address": "1519 Main", "shop": "Carpet Remnants",
+      "block": "base:oxgate_main_1n", "cell": [-66, 79], "building": "Shop1519",
+      "front": "kit_shopfront_wide_b_25_painted_glass", "name": "Sam Lindrel", "age": 63, "look": 28,
+      "hours": [8, 18], "sells": "carpet",
+      "service": {"offer": "Buy carpet", "status": "later", "wait": "A carpet order"},
+      "lines": {
+        "greeting": "Come in. I'm waiting on a delivery.",
+        "selling": "I have a piece of carpet that'll fit.",
+        "town": "The wind blew a porch swing clear across Main.",
+        "closing": "That's it for today. I need to get home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "How big's the room? Good, this is almost that."
+      }
+    },
+    {
+      "address": "1531 Main", "shop": "Tacos Rodavalle",
+      "block": "base:oxgate_main_1n", "cell": [-66, 79], "building": "Shop1531",
+      "front": "kit_shopfront_narrow_b_painted_glass", "name": "Nico Carranzola", "age": 36, "look": 39,
+      "hours": [11, 2], "sells": "a counter and a grill",
+      "service": {"offer": "Order tacos", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "How many tacos?",
+        "town": "The highway's backed up past the light.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Salsa's hot. No, hotter than that. I warned you."
+      }
+    },
+    {
+      "address": "1539 Main", "shop": "Urgent Care",
+      "block": "base:oxgate_main_1n", "cell": [-66, 79], "building": "Shop1539",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Dr. Priya Somavadia", "age": 49, "look": 40,
+      "hours": [0, 24], "sells": "stitches, X-rays",
+      "service": {"offer": "Get stitches", "status": "later", "wait": "A treatment for a cut"},
+      "lines": {
+        "greeting": "Come on in. I'm trying to get caught up.",
+        "selling": "Let me see if that needs stitches.",
+        "town": "The dorms are quiet for once.",
+        "closing": "I'm off for the night. Somebody's coming in.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "Scale of one to ten. Ten is you can't say ten."
+      }
+    },
+    {
+      "address": "1551 Main", "shop": "Mail & Parcels",
+      "block": "base:oxgate_main_1n", "cell": [-66, 79], "building": "Shop1551",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Bev Stringfellow", "age": 62, "look": 9,
+      "hours": [8, 18], "sells": "boxes to rent",
+      "service": {"offer": "Rent a mailbox", "status": "later", "wait": "A mailbox and a rental agreement"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "I have a mailbox open for rent.",
+        "town": "The wind blew a porch swing clear across Main.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "Drone's out back. Don't pet it, it's working."
+      }
+    },
+    {
+      "address": "1557 Main", "shop": "Party Supply",
+      "block": "base:oxgate_main_1n", "cell": [-66, 79], "building": "Shop1557",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Skippy Balloonby", "age": 31, "look": 39,
+      "hours": [8, 18], "sells": "balloons, helium",
+      "service": {"offer": "Order balloons", "status": "later", "wait": "A balloon order"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "How many balloons do you need filled?",
+        "town": "The highway's backed up past the light.",
+        "closing": "I'm closing up. I still have to sweep.",
+        "rude": "Take it outside. I've got work to finish.",
+        "extra": "Helium's for balloons. I mean that, Kevin."
+      }
+    },
+    {
+      "address": "1569 Main", "shop": "Checks Cashed",
+      "block": "base:oxgate_main_1n", "cell": [-66, 79], "building": "Shop1569",
+      "front": "kit_shopfront_narrow_b_25_painted_glass", "name": "Randall Coinsby", "age": 44, "look": 6,
+      "hours": [11, 2], "sells": "for a share of it",
+      "service": {"offer": "Cash a check", "status": "later", "wait": "A check and a way to cash it"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "I can cash that check right here.",
+        "town": "The dorms are quiet for once.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Hey, that's enough. Put it away.",
+        "extra": "I keep three percent and my opinions."
+      }
+    },
+    {
+      "address": "1577 Main", "shop": "University Plaza Annex",
+      "block": "base:oxgate_main_1n", "cell": [-66, 79], "building": "Shop1577",
+      "front": "kit_shopfront_wide_painted_glass", "name": "Gladys Spillwater", "age": 57, "look": 4,
+      "hours": [8, 18], "sells": "the shopping center's overflow",
+      "service": {"offer": "Buy a lamp", "status": "later", "wait": "An overstock sale"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "I've got a shelf of last year's lamps.",
+        "town": "The wind blew a porch swing clear across Main.",
+        "closing": "I'm done for the day. Come by tomorrow.",
+        "rude": "Easy. I'm trying to get some work done.",
+        "extra": "The plaza's full, so everything odd ends up with me."
+      }
+    },
+    {
+      "address": "1510 Main", "shop": "Futons",
+      "block": "base:oxgate_main_1s", "cell": [-66, 80], "building": "Shop1510",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Ross Strelvik", "age": 27, "look": 39,
+      "hours": [8, 18], "sells": "futons",
+      "service": {"offer": "Buy a futon", "status": "later", "wait": "A sale and a way to take the item home"},
+      "lines": {
+        "greeting": "Hey. I was just looking for my pencil.",
+        "selling": "You want the futon with the frame?",
+        "town": "The highway's backed up past the light.",
+        "closing": "We close in a minute. I owe my kid a ride.",
+        "rude": "I need you to step back from the counter.",
+        "extra": "Twenty in May, eighty in August. That's economics."
+      }
+    },
+    {
+      "address": "1522 Main", "shop": "Cell Repair",
+      "block": "base:oxgate_main_1s", "cell": [-66, 80], "building": "Shop1522",
+      "front": "kit_shopfront_narrow_painted_glass", "name": "Tyler Fennock", "age": 22, "look": 6,
+      "hours": [8, 18], "sells": "screens, batteries",
+      "service": {"offer": "Replace a battery", "status": "later", "wait": "A phone and a battery swap"},
+      "lines": {
+        "greeting": "Hey, come in. I'm just sorting this out.",
+        "selling": "I can change that battery in ten minutes.",
+        "town": "The dorms are quiet for once.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Back up a little. I need room to work.",
+        "extra": "Forty bucks. Yes, it's always the corner that hits."
+      }
+    },
+    {
+      "address": "1530 Main", "shop": "Buffet",
+      "block": "base:oxgate_main_1s", "cell": [-66, 80], "building": "Shop1530",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Hal Platterby", "age": 52, "look": 28,
+      "hours": [7, 21], "sells": "all you can eat, two hours",
+      "service": {"offer": "Eat at the buffet", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Hey there. I'm just putting the last one away.",
+        "selling": "The buffet's open for two hours.",
+        "town": "The wind blew a porch swing clear across Main.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Two hours, folks. Table six is going for the record."
+      }
+    },
+    {
+      "address": "1542 Main", "shop": "Bridal Alterations",
+      "block": "base:oxgate_main_1s", "cell": [-66, 80], "building": "Shop1542",
+      "front": "kit_shopfront_narrow_b_20_painted_glass", "name": "Phyllis Strelvik", "age": 68, "look": 24,
+      "hours": [8, 18], "sells": "let out, taken in",
+      "service": {"offer": "Alter a dress", "status": "later", "wait": "A dress and an alteration order"},
+      "lines": {
+        "greeting": "Hi. Let me get this off the counter.",
+        "selling": "I can let that dress out an inch.",
+        "town": "The highway's backed up past the light.",
+        "closing": "I'm locking up. See you tomorrow.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Breathe out. That's the real number."
+      }
+    },
+    {
+      "address": "1550 Main", "shop": "Hearing Aids",
+      "block": "base:oxgate_main_1s", "cell": [-66, 80], "building": "Shop1550",
+      "front": "kit_shopfront_wide_25_painted_glass", "name": "Gordon Whisperby", "age": 34, "look": 6,
+      "hours": [8, 18], "sells": "free test",
+      "service": {"offer": "Get a hearing test", "status": "later", "wait": "A hearing test"},
+      "lines": {
+        "greeting": "Come on in. I'm just finishing up.",
+        "selling": "I can test your hearing for free.",
+        "town": "The dorms are quiet for once.",
+        "closing": "One more, then I'm heading home.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "I said the test is free. I SAID IT'S FREE."
+      }
+    },
+    {
+      "address": "1562 Main", "shop": "Sub Shop",
+      "block": "base:oxgate_main_1s", "cell": [-66, 80], "building": "Shop1562",
+      "front": "kit_shopfront_narrow_20_painted_glass", "name": "Robin Melveld", "age": 39, "look": 34,
+      "hours": [11, 2], "sells": "subs",
+      "service": {"offer": "Order a sub", "status": "later", "wait": "A menu and seats for the diner"},
+      "lines": {
+        "greeting": "Come on in. I just opened up.",
+        "selling": "Hot peppers on your sub?",
+        "town": "The wind blew a porch swing clear across Main.",
+        "closing": "It's late. I'm locking up.",
+        "rude": "Watch it. I'm trying to help you.",
+        "extra": "Six inches or twelve? Nobody ever says nine."
+      }
+    },
+    {
+      "address": "1568 Main", "shop": "Fabric & Yarn",
+      "block": "base:oxgate_main_1s", "cell": [-66, 80], "building": "Shop1568",
+      "front": "kit_shopfront_wide_b_painted_glass", "name": "Winnie Skeinworth", "age": 60, "look": 7,
+      "hours": [8, 18], "sells": "cloth by the yard",
+      "service": {"offer": "Buy cloth by the yard", "status": "later", "wait": "A way to sell cloth by the yard"},
+      "lines": {
+        "greeting": "Morning. I'm getting an order ready.",
+        "selling": "How many yards of cloth?",
+        "town": "The highway's backed up past the light.",
+        "closing": "I'm closing up. Let me get the lights.",
+        "rude": "Set it down and keep your hands where I can see them.",
+        "extra": "Nobody finishes the sweater. That's the business."
+      }
+    },
+    {
+      "address": "1580 Main", "shop": "Tanning",
+      "block": "base:oxgate_main_1s", "cell": [-66, 80], "building": "Shop1580",
+      "front": "kit_shopfront_narrow_b_25_painted_glass", "name": "Crystal Bronzewick", "age": 29, "look": 16,
+      "hours": [7, 21], "sells": "beds",
+      "service": {"offer": "Use a tanning bed", "status": "later", "wait": "A tanning bed and a timer"},
+      "lines": {
+        "greeting": "Hi. Let me finish this ticket.",
+        "selling": "I have a tanning bed open now.",
+        "town": "The dorms are quiet for once.",
+        "closing": "That's the last one. I've got a bus to catch.",
+        "rude": "Put that away. There are folks outside.",
+        "extra": "Ten minutes. It's January, don't get ambitious."
+      }
+    }
+  ]
+}

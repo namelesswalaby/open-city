@@ -56,6 +56,7 @@ var _draft: Dictionary = {}                # the look on the screen, not yet kep
 var _rows: VBoxContainer
 var _tap := false
 var shop := ""                             # the shop whose screen is open here ("" = a home's wardrobe)
+var _screen_mark: Node3D                   # the staffed chair that opened this screen
 var _shop_mark: Node3D                     # the shop marker the prompt is at
 var _try_dirty := false                    # the draft changed and is not yet sent to the host
 var _try_in := 0.0
@@ -297,6 +298,8 @@ func _process(delta: float) -> void:
 			try_on.rpc_id(1, shop, _draft)
 	if linked and multiplayer.is_server():
 		_walked_off()
+	if shop != "" and is_instance_valid(_screen_mark) and _screen_mark.has_meta("staffed") and not _screen_mark.get_meta("staffed").call():
+		close_screen(false)
 	_dress_in -= delta
 	if _dress_in <= 0.0:
 		_dress_in = 0.25
@@ -339,7 +342,7 @@ func _wardrobe_prompt() -> void:
 		_prompt.show()
 		var pressed := InputMap.has_action("use") and Input.is_action_pressed("use")
 		if pressed and not _tap:
-			open_screen(_shop_mark.shop)
+			open_screen(_shop_mark.shop, _shop_mark)
 		_tap = pressed
 		return
 	if me != null and me.get("vehicle") == null and main.homes != null:
@@ -374,7 +377,8 @@ func _mark_of(pid: String) -> Node3D:
 
 # --- the screen (a first plain one; how it looks is the PC's, P4) ---
 
-func open_screen(at_shop := "") -> void:
+func open_screen(at_shop := "", mark: Node3D = null) -> void:
+	_screen_mark = mark
 	shop = at_shop if not shop_def(at_shop).is_empty() else ""
 	_draft = check(mine)                        # (what this game's data allows of what is kept)
 	_fill()
@@ -490,6 +494,8 @@ func shop_mark_near(at: Vector3, only: String, reach: float) -> Node3D:
 	for n in get_tree().get_nodes_in_group("wardrobe_marks"):
 		var m := n as Node3D
 		if m == null or not m.is_inside_tree() or str(m.get("shop")) == "" or (only != "" and str(m.get("shop")) != only):
+			continue
+		if m.has_meta("staffed") and not m.get_meta("staffed").call():
 			continue
 		var d := m.global_position.distance_to(at)
 		if d < best_d:
@@ -615,6 +621,8 @@ func _host_try(peer: int, id: String, look) -> void:
 	if mark == null:
 		return
 	trying[peer] = {"shop": id, "at": mark.global_position}
+	if mark.has_meta("staffed"):
+		trying[peer]["chair"] = mark
 	looks[peer] = tried_on(id, paid[peer], look)
 	Net.share("looks", looks.duplicate(true))
 
@@ -630,7 +638,7 @@ func _host_pay(peer: int, id: String, look: Dictionary) -> void:
 		return
 	var body := _body_of(peer)
 	var mark: Node3D = shop_mark_near(body.global_position, id, LEAVE) if body != null else null
-	if mark == null:
+	if mark == null or (trying.has(peer) and trying[peer].get("chair", mark) != mark):
 		if trying.has(peer):
 			_host_put_back(peer, "left")
 		else:
@@ -688,7 +696,9 @@ func _told(peer: int, words: String) -> void:
 func _walked_off() -> void:
 	for peer in trying.keys():
 		var body := _body_of(peer)
-		if body == null or body.global_position.distance_to(trying[peer]["at"]) > LEAVE:
+		var chair: Variant = trying[peer].get("chair")
+		var lost := trying[peer].has("chair") and (not is_instance_valid(chair) or not chair.get_meta("staffed").call())
+		if lost or body == null or body.global_position.distance_to(trying[peer]["at"]) > LEAVE:
 			_host_put_back(peer, "left")
 
 

@@ -48,6 +48,8 @@ const TRESPASS_EVERY := 1.0      # the host raises "trespass" this often for one
 const LET_OUT_PAST := 1.2        # a body let through is held so until it is this far outside the floor
 
 var main: Node
+var staffed_cells: Dictionary = {}
+var staffed: Dictionary = {}     # building key -> named shop and its scene placement
 var trades: Dictionary = {}      # trade -> {"open": [from, until], ...}
 var places: Dictionary = {}      # block id -> {building id or "*" -> trade}
 var near := 110.0
@@ -241,17 +243,25 @@ func _keepers() -> void:
 		if keepers.has(bk):
 			continue
 		var d: Dictionary = open_now[bk]
-		var at := behind_counter(d)
+		var shop: Dictionary = staffed.get(bk, {})
+		if not shop.is_empty() and not main.city.is_loaded(d["cell"]):
+			continue
+		var at: Vector3 = shop["post"] if not shop.is_empty() else behind_counter(d)
 		var baker: bool = bakers != null and bakers.serves(d)
 		if baker:
 			if not bakers.on_shift(bk):
 				continue
 			at = bakers.post(d)
 		var face := Vector3(d["door_at"].x, at.y, d["door_at"].z)
+		if not shop.is_empty():
+			face = shop["face"]
 		var xf := Transform3D(Basis(), at)
 		if face.distance_to(at) > 0.1:
 			xf = xf.looking_at(face, Vector3.UP, true)
-		var n: Node = main.spawn_entity({"id": npc, "xform": xf, "path": [at], "transient": true, "armed": false})
+		var spawn := {"id": npc, "xform": xf, "path": [at], "transient": true, "armed": false}
+		if not shop.is_empty():
+			spawn.merge({"pick": shop["pick"], "sits": 0.0, "shopkeeper": shop["row"]})
+		var n: Node = main.spawn_entity(spawn)
 		keepers[bk] = n
 		if n != null:
 			n.set_meta("keeper", bk)
@@ -426,19 +436,19 @@ func _stand(anchors: Array) -> void:
 		if cell == null:
 			continue
 		var block_id := str(cell.get("block_id", ""))
-		if not places.has(block_id):
+		if not places.has(block_id) and not staffed_cells.has(k):
 			continue
 		var bs: Array = cell["block"].get("buildings", [])
 		for i in bs.size():
 			var b: Dictionary = bs[i]
-			var trade := trade_of(block_id, b)
+			var key := "%d,%d:%d" % [k.x, k.y, i]
+			var trade := str(staffed[key]["trade"]) if staffed.has(key) else trade_of(block_id, b)
 			if trade == "":
 				continue
 			var p: Array = b.get("pos", [0, 0, 0])
 			var c := Vector2(k.x * cs + float(p[0]), k.y * cs + float(p[2]))
 			if _nearest(anchors, c) > near:
 				continue
-			var key := "%d,%d:%d" % [k.x, k.y, i]
 			if doors.has(key + ":0") or _doorless.has(key):
 				continue
 			_make(key, k, b, trade, c)
@@ -451,6 +461,8 @@ func _stand(anchors: Array) -> void:
 				((d["box"] as Dictionary)["body"] as Node).queue_free()
 			if is_instance_valid(d.get("sign")):
 				(d["sign"] as Node).queue_free()
+			elif staffed.has(building_key(key)) and is_instance_valid(d["box"]["body"]):
+				(d["box"]["body"] as Node).get_parent().queue_free()
 			doors.erase(key)
 
 
@@ -467,7 +479,7 @@ func _make(key: String, k: Vector2i, b: Dictionary, trade: String, c: Vector2) -
 	var floor_y: float = main.city.surface(c.x, c.y)
 	var origin := Vector3(c.x, floor_y + float(b.get("pos", [0, 0, 0])[1]), c.y)
 	var rect := Rect2(c.x - float(size[0]) * 0.5, c.y - float(size[2]) * 0.5, float(size[0]), float(size[2]))
-	var list := doors_of(b, origin)
+	var list := [staffed[key]["door"]] if staffed.has(key) else doors_of(b, origin)
 	if list.is_empty():
 		_doorless[key] = true          # (looked at once: a block's record does not change)
 		return
@@ -476,10 +488,11 @@ func _make(key: String, k: Vector2i, b: Dictionary, trade: String, c: Vector2) -
 		holder.name = "Shop_%s_%d" % [key.replace(",", "_").replace(":", "_").replace("-", "m"), j]
 		add_child(holder)
 		holder.global_position = list[j]["at"]
+		holder.rotation.y = float(list[j].get("yaw", 0.0))
 		var box := DoorBox.make(holder, list[j]["size"], _shutter_look(), "Shutter", ShopLock)
 		(box["body"] as Node).set("keeper", self)
 		(box["body"] as Node).set("key", "%s:%d" % [key, j])
-		var sign := _make_sign(holder, list[j]["size"], trade)
+		var sign: MeshInstance3D = _make_sign(holder, list[j]["size"], trade) if not staffed.has(key) else null
 		doors["%s:%d" % [key, j]] = {"key": "%s:%d" % [key, j], "cell": k, "building": str(b.get("id", "")), "trade": trade, "rect": rect,
 			"floor": origin.y, "top": origin.y + float(size[1]), "box": box, "sign": sign, "at": Vector2(list[j]["at"].x, list[j]["at"].z),
 			"door_at": list[j]["at"], "lit": null}
