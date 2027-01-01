@@ -1,0 +1,1662 @@
+DRIVECOMPARE made: --resolution 1920x1080 --host --longdrive --uncapped --map=base:region --secs=145 --longdrive-route=-1350,-450;-750,-450;-250,-450;-211,49;400,49;400,700 --longdrive-speed=20
+DRIVECOMPARE extra: 
+DRIVECOMPARE build: b57b561e2c
+DRIVECOMPARE before: processor 21.5%, disk 0.6%, another copy of Godot or Blender running
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 36288, debug build (Godot's editor program), switches: -- --host --longdrive --uncapped --map=base:region --secs=145 --longdrive-route=-1350,-450;-750,-450;-250,-450;-211,49;400,49;400,700 --longdrive-speed=20 --port=24617
+MAP base:region
+[example] player 1 joined
+HOSTING on port 24617, 129.9 s after the start
+LONGDRIVE: map Open City: the new map, motorway 2863 m from x -1350 to 400, 20.0 m/s for 145 s; traffic 16, people 60, police 1.0; kept city on; view 800.0 m, far crowd true, render scale 1.00
+TRAINS circuit ditch_line n=15 built in 91 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+LONGDRIVE OVER: city step 20.1 ms at 17 s (x -1006): lines 0, ground 19 (open country)
+LONGDRIVE OVER: city step 21.0 ms at 17 s (x -1006): solid 21 (open country)
+LONGDRIVE OVER: city step 39.7 ms at 18 s (x -984): trees 39 (open country)
+LONGDRIVE OVER: city step 23.1 ms at 24 s (x -871): lines 22 (base:warehouses)
+LONGDRIVE OVER: city step 14.0 ms at 27 s (x -810): street 14 (open country)
+LONGDRIVE OVER: city step 19.1 ms at 28 s (x -784): heights 1, heights 1, heights 17 (open country) [its stamp's files asked for]
+LONGDRIVE OVER: city step 16.2 ms at 32 s (x -711): street 16 (open country)
+LONGDRIVE OVER: city step 12.3 ms at 42 s (x -511): street 11 (open country)
+LONGDRIVE OVER: city step 16.3 ms at 42 s (x -500): street 16 (open country)
+LONGDRIVE OVER: city step 15.2 ms at 43 s (x -484): street 13 (open country)
+LONGDRIVE OVER: city step 15.5 ms at 45 s (x -460): street 15 (open country)
+LONGDRIVE OVER: city step 12.3 ms at 47 s (x -413): street 12 (open country)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _off (res://core/far_car.gd:109)
+   GDScript backtrace (most recent call first):
+       [0] _off (res://core/far_car.gd:109)
+       [1] step (res://core/far_car.gd:86)
+       [2] _process (res://core/vehicle.gd:1122)
+COMEBACK player 1 after dying, at (100.0, 9.0, -343.0) (hook)
+LONGDRIVE settings: window 1920x1080, drawn at 1.00, anti-aliasing 2/0, driver d3d12 forward_plus, card NVIDIA GeForce RTX 3060, cap 0, vsync 0, render cap 1080p, view 800.0 m, debug build true
+LONGDRIVE: 10672 frames in 145 s of game time, 73.6 frames a second
+LONGDRIVE worst 20 frames (ms):
+  377.2 at 1 s (x -1339, 15 cars): physics scripts 370.2, physics engine 0.4 (1 steps), scripts 2.4, tidying 0.4, drawing 3.6 | loader 4.0, city step 4.6, middle 0.0, traffic 21.4 (keeping the street full 21.0: walkers gone 0.1, pavement loops 0.3, errands 0.2, walkers due (15) 0.0, walkers owed (0) 0.0, cars gone 0.0, roads near (26) 0.2, cars put 20.1, queues, stats 0.0), far crowd 0.0 | lines 0, ground 0, solid 3
+  137.8 at 45 s (x -459, 35 cars): physics scripts 27.3, physics engine 3.9 (3 steps), scripts 99.2, tidying 0.7, drawing 5.5 | loader 6.3, city step 6.8, middle 0.0, traffic 6.4 (keeping the street full 0.0: ), far crowd 0.7 | street 6 (open country)
+  129.7 at 0 s (x -1349, 14 cars): physics scripts 90.8, physics engine 2.3 (1 steps), scripts 31.7, tidying 0.4, drawing 4.1 | loader 0.0, city step 0.2, middle 0.0, traffic 75.6 (keeping the street full 75.1: walkers gone 0.2, pavement loops 49.3, errands 0.1, walkers due (0) 0.0, walkers owed (12) 0.1, cars gone 2.5, roads near (10) 0.2, cars put 22.7, queues, stats 0.0), far crowd 0.0 | 
+  112.3 at 104 s (x 277, 26 cars): physics scripts 94.8, physics engine 4.6 (3 steps), scripts 6.5, tidying 0.5, drawing 4.9 | loader 0.0, city step 0.4, middle 0.0, traffic 4.6 (keeping the street full 0.0: ), far crowd 2.1 | 
+  102.0 at 12 s (x -1110, 14 cars): physics scripts 17.5, physics engine 73.9 (4 steps), scripts 4.4, tidying 0.5, drawing 4.7 | loader 0.0, city step 0.7, middle 0.0, traffic 3.4 (keeping the street full 0.0: ), far crowd 0.2 | heights 2 0, heights 2 0
+  99.3 at 106 s (x 318, 24 cars): physics scripts 83.2, physics engine 4.6 (1 steps), scripts 5.9, tidying 0.4, drawing 4.2 | loader 0.0, city step 0.1, middle 0.0, traffic 7.6 (keeping the street full 6.5: walkers gone 0.1, pavement loops 0.6, errands 0.2, walkers due (31) 0.0, walkers owed (4) 0.1, cars gone 0.1, roads near (28) 0.3, cars put 5.0, queues, stats 0.1), far crowd 2.0 | 
+  84.3 at 25 s (x -853, 16 cars): physics scripts 51.3, physics engine 4.7 (2 steps), scripts 6.6, tidying 0.6, drawing 5.1 | loader 3.1, city step 3.4, middle 0.0, traffic 23.1 (keeping the street full 21.1: walkers gone 0.1, pavement loops 9.3, errands 6.1, walkers due (34) 0.0, walkers owed (4) 0.1, cars gone 0.1, roads near (17) 0.2, cars put 5.2, queues, stats 0.1), far crowd 0.3 | trees 3
+  83.7 at 28 s (x -784, 25 cars): physics scripts 15.3, physics engine 2.3 (2 steps), scripts 58.1, tidying 0.7, drawing 5.9 | loader 0.7, city step 1.2, middle 0.0, traffic 2.8 (keeping the street full 0.0: ), far crowd 1.9 | heights 0, heights 2 0, keeping 0, keeping 0
+  82.0 at 28 s (x -781, 25 cars): physics scripts 61.3, physics engine 7.2 (4 steps), scripts 6.1, tidying 0.6, drawing 5.5 | loader 3.2, city step 3.8, middle 0.0, traffic 21.1 (keeping the street full 15.4: walkers gone 0.1, pavement loops 10.8, errands 1.2, walkers due (42) 0.0, walkers owed (3) 0.1, cars gone 0.1, roads near (23) 0.3, cars put 2.6, queues, stats 0.2), far crowd 1.9 | street 0, street things 3
+  79.4 at 56 s (x -248, 30 cars): physics scripts 60.8, physics engine 1.8 (1 steps), scripts 11.2, tidying 0.4, drawing 4.2 | loader 0.0, city step 0.2, middle 0.0, traffic 7.1 (keeping the street full 5.0: walkers gone 0.1, pavement loops 0.3, errands 0.2, walkers due (18) 0.0, walkers owed (0) 0.0, cars gone 0.1, roads near (57) 0.6, cars put 3.6, queues, stats 0.1), far crowd 0.0 | 
+  74.9 at 73 s (x -222, 57 cars): physics scripts 46.1, physics engine 8.5 (3 steps), scripts 12.3, tidying 0.5, drawing 5.3 | loader 5.6, city step 7.7, middle 0.0, traffic 22.7 (keeping the street full 18.0: walkers gone 0.1, pavement loops 0.3, errands 5.1, walkers due (15) 0.0, walkers owed (0) 0.0, cars gone 0.1, roads near (30) 0.3, cars put 12.0, queues, stats 0.1), far crowd 4.1 | street 6 (open country)
+  73.1 at 69 s (x -229, 50 cars): physics scripts 32.6, physics engine 9.8 (2 steps), scripts 13.9, tidying 0.6, drawing 4.0 | loader 5.1, city step 5.8, middle 0.0, traffic 15.9 (keeping the street full 13.1: walkers gone 0.1, pavement loops 0.3, errands 4.6, walkers due (13) 0.0, walkers owed (1) 0.1, cars gone 0.1, roads near (41) 0.3, cars put 7.5, queues, stats 0.1), far crowd 6.8 | street 1, street things 0, buildings 0, trees 0, trees 4
+  72.1 at 33 s (x -688, 26 cars): physics scripts 45.9, physics engine 10.5 (2 steps), scripts 4.3, tidying 0.5, drawing 5.6 | loader 0.2, city step 0.5, middle 0.0, traffic 22.4 (keeping the street full 20.6: walkers gone 0.2, pavement loops 11.7, errands 5.6, walkers due (55) 0.0, walkers owed (3) 0.1, cars gone 0.1, roads near (29) 0.3, cars put 2.5, queues, stats 0.1), far crowd 0.0 | keeping 0, keeping 0
+  71.9 at 138 s (x 400, 18 cars): physics scripts 4.4, physics engine 0.3 (1 steps), scripts 63.7, tidying 0.5, drawing 2.3 | loader 0.0, city step 0.2, middle 0.0, traffic 1.4 (keeping the street full 0.0: ), far crowd 0.0 | 
+  71.0 at 43 s (x -480, 31 cars): physics scripts 35.0, physics engine 20.2 (4 steps), scripts 3.6, tidying 0.7, drawing 5.7 | loader 9.7, city step 10.3, middle 0.0, traffic 6.8 (keeping the street full 0.0: ), far crowd 0.6 | street 10 (open country)
+  67.7 at 104 s (x 276, 26 cars): physics scripts 52.6, physics engine 4.8 (1 steps), scripts 4.6, tidying 0.4, drawing 4.4 | loader 0.0, city step 0.1, middle 0.0, traffic 9.1 (keeping the street full 7.5: walkers gone 0.1, pavement loops 0.4, errands 0.8, walkers due (24) 0.0, walkers owed (5) 0.1, cars gone 0.1, roads near (32) 0.4, cars put 5.4, queues, stats 0.1), far crowd 0.2 | 
+  67.0 at 25 s (x -852, 16 cars): physics scripts 41.9, physics engine 7.0 (4 steps), scripts 10.5, tidying 0.6, drawing 6.2 | loader 0.1, city step 2.2, middle 0.0, traffic 3.7 (keeping the street full 0.0: ), far crowd 1.9 | lines 0
+  66.6 at 40 s (x -554, 29 cars): physics scripts 47.1, physics engine 5.5 (2 steps), scripts 6.7, tidying 0.5, drawing 5.5 | loader 3.5, city step 3.9, middle 0.0, traffic 23.5 (keeping the street full 21.5: walkers gone 0.2, pavement loops 12.5, errands 0.4, walkers due (60) 0.0, walkers owed (3) 0.1, cars gone 0.1, roads near (37) 0.3, cars put 7.9, queues, stats 0.1), far crowd 0.6 | trees 4
+  65.4 at 44 s (x -479, 31 cars): physics scripts 33.5, physics engine 14.3 (4 steps), scripts 9.5, tidying 0.6, drawing 6.3 | loader 4.1, city step 6.3, middle 0.0, traffic 7.0 (keeping the street full 0.0: ), far crowd 6.3 | street 4
+  65.3 at 24 s (x -874, 14 cars): physics scripts 48.1, physics engine 4.5 (2 steps), scripts 5.9, tidying 0.5, drawing 5.5 | loader 2.7, city step 3.0, middle 0.0, traffic 14.2 (keeping the street full 12.6: walkers gone 0.1, pavement loops 0.3, errands 2.0, walkers due (34) 0.0, walkers owed (4) 0.1, cars gone 0.1, roads near (16) 0.2, cars put 9.6, queues, stats 0.1), far crowd 0.0 | street 0, street things 3
+LONGDRIVE where: 129.7 ms at 0 s, x -1349 z -450, base:industry
+LONGDRIVE where: 62.4 ms at 0 s, x -1348 z -450, base:industry
+LONGDRIVE where: 377.2 ms at 1 s, x -1339 z -450, base:industry
+LONGDRIVE where: 53.7 ms at 1 s, x -1329 z -450, base:industry
+LONGDRIVE where: 52.4 ms at 2 s, x -1318 z -450, base:industry
+LONGDRIVE where: 61.4 ms at 7 s, x -1205 z -450, base:industry
+LONGDRIVE where: 63.7 ms at 10 s, x -1142 z -450, open country
+LONGDRIVE where: 52.6 ms at 11 s, x -1131 z -450, open country
+LONGDRIVE where: 60.4 ms at 12 s, x -1111 z -450, open country
+LONGDRIVE where: 102.0 ms at 12 s, x -1110 z -450, open country
+LONGDRIVE where: 51.7 ms at 18 s, x -984 z -450, open country
+LONGDRIVE where: 58.4 ms at 20 s, x -956 z -450, open country
+LONGDRIVE where: 51.3 ms at 20 s, x -945 z -450, open country
+LONGDRIVE where: 53.1 ms at 21 s, x -935 z -450, open country
+LONGDRIVE where: 50.1 ms at 21 s, x -925 z -450, open country
+LONGDRIVE where: 56.7 ms at 22 s, x -905 z -450, open country
+LONGDRIVE where: 57.1 ms at 22 s, x -904 z -450, open country
+LONGDRIVE where: 61.1 ms at 23 s, x -884 z -450, open country
+LONGDRIVE where: 65.3 ms at 24 s, x -874 z -450, open country
+LONGDRIVE where: 57.0 ms at 24 s, x -873 z -450, open country
+LONGDRIVE where: 56.5 ms at 24 s, x -871 z -450, open country
+LONGDRIVE where: 58.8 ms at 24 s, x -863 z -450, open country
+LONGDRIVE where: 84.3 ms at 25 s, x -853 z -450, open country
+LONGDRIVE where: 67.0 ms at 25 s, x -852 z -450, open country
+LONGDRIVE where: 59.9 ms at 25 s, x -842 z -450, open country
+LONGDRIVE where: 55.3 ms at 27 s, x -812 z -450, open country
+LONGDRIVE where: 57.7 ms at 27 s, x -801 z -450, open country
+LONGDRIVE where: 83.7 ms at 28 s, x -784 z -450, open country
+LONGDRIVE where: 82.0 ms at 28 s, x -781 z -450, open country
+LONGDRIVE where: 51.5 ms at 29 s, x -780 z -450, open country
+LONGDRIVE where: 53.6 ms at 29 s, x -771 z -450, open country
+LONGDRIVE where: 53.8 ms at 30 s, x -750 z -450, base:capitol
+LONGDRIVE where: 57.7 ms at 31 s, x -739 z -450, base:capitol
+LONGDRIVE where: 72.1 ms at 33 s, x -688 z -450, base:capitol
+LONGDRIVE where: 65.2 ms at 33 s, x -686 z -450, base:capitol
+LONGDRIVE where: 50.7 ms at 34 s, x -677 z -450, base:capitol
+LONGDRIVE where: 53.8 ms at 35 s, x -657 z -450, base:capitol
+LONGDRIVE where: 58.9 ms at 35 s, x -647 z -450, base:capitol
+LONGDRIVE where: 54.1 ms at 37 s, x -605 z -450, base:capitol
+LONGDRIVE where: 54.9 ms at 38 s, x -585 z -450, base:capitol
+LONGDRIVE where: 55.0 ms at 39 s, x -574 z -450, base:capitol
+LONGDRIVE where: 52.4 ms at 39 s, x -564 z -450, base:capitol
+LONGDRIVE where: 66.6 ms at 40 s, x -554 z -450, base:capitol
+LONGDRIVE where: 50.1 ms at 42 s, x -502 z -450, base:downtown
+LONGDRIVE where: 56.9 ms at 43 s, x -481 z -450, base:downtown
+LONGDRIVE where: 71.0 ms at 43 s, x -480 z -450, base:downtown
+LONGDRIVE where: 65.4 ms at 44 s, x -479 z -450, base:downtown
+LONGDRIVE where: 50.9 ms at 44 s, x -471 z -450, base:downtown
+LONGDRIVE where: 137.8 ms at 45 s, x -459 z -450, base:downtown
+LONGDRIVE where: 53.3 ms at 45 s, x -457 z -450, base:downtown
+LONGDRIVE where: 52.5 ms at 45 s, x -450 z -450, base:downtown
+LONGDRIVE where: 51.6 ms at 45 s, x -446 z -450, base:downtown
+LONGDRIVE where: 51.6 ms at 47 s, x -412 z -450, base:downtown
+LONGDRIVE where: 50.5 ms at 48 s, x -399 z -450, base:downtown
+LONGDRIVE where: 61.4 ms at 48 s, x -388 z -450, base:downtown
+LONGDRIVE where: 54.2 ms at 49 s, x -372 z -450, base:downtown
+LONGDRIVE where: 51.9 ms at 50 s, x -357 z -450, base:downtown
+LONGDRIVE where: 79.4 ms at 56 s, x -248 z -423, base:downtown
+LONGDRIVE where: 64.0 ms at 56 s, x -248 z -422, base:downtown
+LONGDRIVE where: 56.4 ms at 65 s, x -234 z -248, base:downtown
+LONGDRIVE where: 73.1 ms at 69 s, x -229 z -176, base:downtown
+LONGDRIVE where: 51.4 ms at 69 s, x -228 z -165, base:downtown
+LONGDRIVE where: 54.8 ms at 70 s, x -226 z -145, base:downtown
+LONGDRIVE where: 59.5 ms at 72 s, x -223 z -104, base:downtown
+LONGDRIVE where: 51.1 ms at 72 s, x -223 z -103, base:downtown
+LONGDRIVE where: 74.9 ms at 73 s, x -222 z -93, base:downtown
+LONGDRIVE where: 52.8 ms at 73 s, x -221 z -83, base:downtown
+LONGDRIVE where: 57.6 ms at 75 s, x -218 z -46, base:downtown
+LONGDRIVE where: 54.7 ms at 75 s, x -218 z -42, base:downtown
+LONGDRIVE where: 64.7 ms at 76 s, x -216 z -21, base:downtown
+LONGDRIVE where: 58.3 ms at 77 s, x -216 z -20, base:downtown
+LONGDRIVE where: 51.0 ms at 77 s, x -216 z -19, base:downtown
+LONGDRIVE where: 51.7 ms at 78 s, x -215 z -0, base:downtown
+LONGDRIVE where: 50.9 ms at 79 s, x -213 z 20, base:downtown
+LONGDRIVE where: 50.1 ms at 86 s, x -88 z 49, base:downtown
+LONGDRIVE where: 56.5 ms at 86 s, x -85 z 49, base:downtown
+LONGDRIVE where: 55.9 ms at 96 s, x 111 z 49, base:downtown
+LONGDRIVE where: 67.7 ms at 104 s, x 276 z 49, open country
+LONGDRIVE where: 112.3 ms at 104 s, x 277 z 49, open country
+LONGDRIVE where: 99.3 ms at 106 s, x 318 z 49, open country
+LONGDRIVE where: 71.9 ms at 138 s, x 400 z 602, open country
+LONGDRIVE parts (worst frame ms at s, frames over 12 ms of 10672):
+  total             377.2 ms at    1 s, 5225 over, 365.2 ms over the ceiling
+  physics scripts   370.2 ms at    1 s, 1405 over, 358.2 ms over the ceiling
+  physics engine     73.9 ms at   12 s, 15 over, 61.9 ms over the ceiling
+  scripts            99.2 ms at   45 s, 14 over, 87.2 ms over the ceiling
+  tidying             2.0 ms at   83 s, 0 over
+  drawing            32.5 ms at   82 s, 8 over, 20.5 ms over the ceiling
+  loader             39.4 ms at   18 s, 14 over, 27.4 ms over the ceiling
+  city step          39.7 ms at   18 s, 16 over, 27.7 ms over the ceiling
+  middle              0.0 ms at    0 s, 0 over
+  traffic            75.6 ms at    0 s, 70 over, 63.6 ms over the ceiling
+  keeping            75.1 ms at    0 s, 43 over, 63.1 ms over the ceiling
+  far crowd           7.2 ms at   56 s, 0 over
+  walkers ahead       0.7 ms at   28 s, 0 over
+  lane looks          1.1 ms at   33 s, 0 over
+LONGDRIVE means (ms a frame): total 13.64, physics scripts 5.56, physics engine 0.61, scripts 2.89, tidying 0.48, drawing 3.49, loader 0.82, city step 1.05, middle 0.00, traffic 1.31, keeping 0.21, far crowd 0.38, walkers ahead 0.09, lane looks 0.08, physics steps 0.82
+LONGDRIVE frames: median 11.8 ms, 99th centile 46.0 ms, worst 377.2 ms, 2925 over 16.7 ms, 406 over 33.3 ms (render scale 1.00)
+LONGDRIVE squares read from their files: 0 frames, 0.0 ms on average, 99th centile 0.0 ms, worst 0.0 ms
+LONGDRIVE squares built live and kept: 248 frames, 27.8 ms on average, 99th centile 66.6 ms, worst 84.3 ms
+LONGDRIVE card: 3.95 ms a frame on average, 99th centile 9.65 ms, worst 10.70 ms (0: not measured, headless or a driver without the card's clock)
+LONGDRIVE memory: static 1961 MB at most (1961 MB at the end), video 3838 MB at most, 27130 nodes, 129489 objects
+LONGDRIVE D3 roads near, the same: ok (0 of 60 places differ from a look at every stretch; 1721 stretches found in all, within 223 m)
+LONGDRIVE D3 roads near, the cost: ok (the slowest ask 0.07 ms (at most 1.0))
+LONGDRIVE D5 pavement junctions in road order: ok (0 of 60 places differ, 962 junctions)
+LONGDRIVE D4 the route, block work: ok (the most in one frame 39.4 ms (at most 100))
+LONGDRIVE D4 the route, looks for walkers: ok (0.21 ms a physics step (at most 1.0): cars' 0.12, walkers' lane looks 0.09)
+LONGDRIVE D1 the city's step: ok (16 frames over 12 ms (at most 3), the worst 39.7 ms)
+LONGDRIVE D2 the whole way: ok (east end reached, 145 of 145 s)
+LONGDRIVE: PASS (7 verdicts)
+BAKE GROUNDS: 26 squares' heights read from their files (files opened in 876.0 ms in all); street things put back from 26 (30.8 ms in all); trees put back from 26 (10.9 ms in all); buildings put back from 24 (19.8 ms in all; the most in one frame 4.13, base:offices (-3, -8); at most 2 frames a square)
+BAKE STREETS: 26 read from their files in 56.8 ms (slowest 31.16 ms, base:avenue_square (0, -7)); 396 kept as built, written in 1734.3 ms (slowest 39.41 ms); 350 stale; refused: { "ground: a line\'s hole": 1, "buildings: a node of a kind not kept (Marker3D)": 1, "buildings: a node of a kind not kept (Label3D)": 1 }; stamps worked out 396 (1.28 ms each, most 7.78), index trusted; files refused and deleted: none
+BAKE HASHES: 54 model and scene files read for the stamps in 26.3 ms on the main thread (most 1.0 ms, police_station.glb); 22 on another in 16.5 ms (0 not given back); 248 squares waited for theirs; the wait given up 0 times
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 707.2 ms; title: 333 dear squares (2 baked, 7 fresh, 10 the loader's, 0 refused), 0 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 50 pieces, 0 squares baked, 0 checked fresh, 0 let go half built, 0 long pieces let through, 0 squares passed over, 13.6 ms (most 3.96, piece (-5, -7)); the stage at the end: dear
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

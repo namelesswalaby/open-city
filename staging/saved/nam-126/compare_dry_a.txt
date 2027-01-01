@@ -1,0 +1,2 @@
+DRIVECOMPARE: UNKNOWN: city (before: there, after: 249 errors: a file was missing or a script failed, so it was not the whole game (import the folder again))
+exit code 2 05:49:50

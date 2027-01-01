@@ -1,0 +1,28 @@
+NOT THE COMMITTED TOOL: a loose copy of tools/drive_compare.py (b57b561e2) that leaves out two things, the script error at core/far_car.gd:109 and the blender-mcp helpers' name.
+city (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  freezes (frames of 100 ms or more)                 3.0       3.0       4.0
+  the longest frame after the start, ms            111.6     149.0     217.4
+  time in frames of 50 ms or more, ms             3682.8    3538.1    5824.2
+  frames over 33.3 ms                              401.0     335.0     606.5
+  middle frame, ms                                  10.7      10.3      12.8
+  99th of 100 frames, ms                            44.6      42.6      57.8
+  the card's frame, ms                               4.0       3.8       5.4
+  game memory, MB                                 1953.0    1966.0    2295.9
+  card memory, MB                                 4084.0    3836.0    4796.6
+  before: the longest frame, the start counted, 391.0 ms
+  before: 108 ms at 13 s, x -1089 z -450, open country
+  before: 112 ms at 56 s, x -248 z -423, base:downtown
+  before: 102 ms at 104 s, x 267 z 49, open country
+  before: 154 ms at 0 s (the start, not counted)
+  before: 391 ms at 1 s (the start, not counted)
+  after: the longest frame, the start counted, 453.3 ms
+  after: 127 ms at 10 s, x -1141 z -450, open country
+  after: 149 ms at 20 s, x -955 z -450, open country
+  after: 117 ms at 106 s, x 318 z 49, open country
+  after: 136 ms at 0 s (the start, not counted)
+  after: 453 ms at 1 s (the start, not counted)
+NEW FREEZE: city, 149 ms at 20 s, x -955 z -450, open country
+(one earlier run only: how far that build wanders from itself is not known)
+DRIVECOMPARE: PASS WITH NEW FREEZES: 1, named above
+exit 3

@@ -1,0 +1,14 @@
+flight_clear (the run's own verdict: FAIL before, FAIL after)
+                                                  before     after   allowed
+  walls, roads or ground popping in, a minute       43.0      43.0      61.1
+  everything popping in, a minute                  126.0     138.0     177.5
+  before: a minute, by kind: car twin 73.0, car 62.0, far view 43.0, other 12.0, sign 7.0, person 2.0
+  after: a minute, by kind: car twin 80.0, car 74.0, far view 42.0, other 12.0, sign 7.0, person 2.0, ground, with its square 1.0
+flight_storm (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  walls, roads or ground popping in, a minute        1.0       1.0       4.3
+  everything popping in, a minute                   61.0      62.0      96.2
+  before: a minute, by kind: car twin 68.0, car 49.0, sign 7.0, person 2.0, other 2.0, street, square shown before 1.0
+  after: a minute, by kind: car twin 62.0, car 48.0, sign 7.0, other 4.0, person 2.0, street, square shown before 1.0
+DRIVECOMPARE: UNKNOWN: oxgate (the computer was busy: processor 21.1%, disk 6.2%, another copy of Godot or Blender running); city (before: 249 errors: a file was missing or a script failed, so it was not the whole game (import the folder again), after: there)
+exit code 2 05:37:12

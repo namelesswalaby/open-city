@@ -1,0 +1,57 @@
+NOT THE COMMITTED TOOL: a loose copy of tools/drive_compare.py (b57b561e2) that leaves out two things, the script error at core/far_car.gd:109 and the blender-mcp helpers' name.
+oxgate (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  freezes (frames of 100 ms or more)                 0.0       0.0       1.0
+  the longest frame after the start, ms             60.6      59.3     140.9
+  time in frames of 50 ms or more, ms              480.1     431.4    1020.2
+  frames over 33.3 ms                              143.0      99.0     219.5
+  middle frame, ms                                   8.2       8.2       9.9
+  99th of 100 frames, ms                            31.5      29.3      41.4
+  the card's frame, ms                               3.5       3.3       4.7
+  game memory, MB                                 2134.0    2126.0    2504.1
+  card memory, MB                                 6647.0    6498.0    7744.0
+  before: the longest frame, the start counted, 370.9 ms
+  before: 127 ms at 0 s (the start, not counted)
+  before: 371 ms at 1 s (the start, not counted)
+  after: the longest frame, the start counted, 365.3 ms
+  after: 114 ms at 0 s (the start, not counted)
+  after: 365 ms at 1 s (the start, not counted)
+city (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  freezes (frames of 100 ms or more)                 3.0       3.0       4.0
+  the longest frame after the start, ms            137.8     149.0     256.7
+  time in frames of 50 ms or more, ms             4686.5    3538.1    7329.8
+  frames over 33.3 ms                              406.0     335.0     614.0
+  middle frame, ms                                  11.8      10.3      14.1
+  99th of 100 frames, ms                            46.0      42.6      59.5
+  the card's frame, ms                               4.0       3.8       5.2
+  game memory, MB                                 1961.0    1966.0    2305.1
+  card memory, MB                                 3838.0    3836.0    4513.7
+  before: the longest frame, the start counted, 377.2 ms
+  before: 102 ms at 12 s, x -1110 z -450, open country
+  before: 138 ms at 45 s, x -459 z -450, base:downtown
+  before: 112 ms at 104 s, x 277 z 49, open country
+  before: 130 ms at 0 s (the start, not counted)
+  before: 377 ms at 1 s (the start, not counted)
+  after: the longest frame, the start counted, 453.3 ms
+  after: 127 ms at 10 s, x -1141 z -450, open country
+  after: 149 ms at 20 s, x -955 z -450, open country
+  after: 117 ms at 106 s, x 318 z 49, open country
+  after: 136 ms at 0 s (the start, not counted)
+  after: 453 ms at 1 s (the start, not counted)
+flight_clear (the run's own verdict: FAIL before, FAIL after)
+                                                  before     after   allowed
+  walls, roads or ground popping in, a minute       43.0      43.0      61.1
+  everything popping in, a minute                  126.0     138.0     177.5
+  before: a minute, by kind: car twin 73.0, car 62.0, far view 43.0, other 12.0, sign 7.0, person 2.0
+  after: a minute, by kind: car twin 80.0, car 74.0, far view 42.0, other 12.0, sign 7.0, person 2.0, ground, with its square 1.0
+flight_storm (the run's own verdict: PASS before, PASS after)
+                                                  before     after   allowed
+  walls, roads or ground popping in, a minute        1.0       1.0       4.3
+  everything popping in, a minute                   61.0      62.0      96.2
+  before: a minute, by kind: car twin 68.0, car 49.0, sign 7.0, person 2.0, other 2.0, street, square shown before 1.0
+  after: a minute, by kind: car twin 62.0, car 48.0, sign 7.0, other 4.0, person 2.0, street, square shown before 1.0
+NEW FREEZE: city, 149 ms at 20 s, x -955 z -450, open country
+(one earlier run only: how far that build wanders from itself is not known)
+DRIVECOMPARE: PASS WITH NEW FREEZES: 1, named above
+exit 3
