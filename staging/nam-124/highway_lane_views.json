@@ -1,0 +1,12 @@
+[
+  {"name": "lanes_open_drive_day", "from": [-7377.1, 1.5, -8167.5], "at": [-7472.2, 0.6, -8238.1], "hour": 13.0, "settle": 6.0},
+  {"name": "lanes_open_drive_night", "from": [-7377.1, 1.5, -8167.5], "at": [-7472.2, 0.6, -8238.1], "hour": 23.0, "settle": 6.0},
+  {"name": "lanes_open_above_day", "from": [-7355, 16, -8185], "at": [-7470, 0, -8236], "hour": 13.0, "settle": 6.0},
+  {"name": "lanes_open_above_night", "from": [-7355, 16, -8185], "at": [-7470, 0, -8236], "hour": 23.0, "settle": 6.0},
+  {"name": "lanes_ring_bridge_day", "from": [-1760, 16, -2700], "at": [-1845, 8, -2905], "hour": 13.0, "settle": 6.0},
+  {"name": "lanes_ring_bridge_night", "from": [-1760, 16, -2700], "at": [-1845, 8, -2905], "hour": 23.0, "settle": 6.0},
+  {"name": "lanes_city_end_day", "from": [-905, 14, -1265], "at": [-770, 0, -985], "hour": 13.0, "settle": 6.0},
+  {"name": "lanes_city_end_night", "from": [-905, 14, -1265], "at": [-770, 0, -985], "hour": 23.0, "settle": 6.0},
+  {"name": "lanes_junction_day", "from": [-5010, 16, -6480], "at": [-5060, 0, -6540], "hour": 13.0, "settle": 6.0},
+  {"name": "lanes_junction_night", "from": [-5010, 16, -6480], "at": [-5060, 0, -6540], "hour": 23.0, "settle": 6.0}
+]
