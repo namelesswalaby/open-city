@@ -27,6 +27,7 @@ Write a thing where its reader can open it. Point to it by its number or path; d
 | What | Where | Made by | State |
 |---|---|---|---|
 | Oxgate, the agreed brief. It wins over every other Oxgate page | `docs/towns/oxgate_brief.md` | walaby and Claude | Approved, partly in the game |
+| Oxgate's model edges and collision | `tools/oxgate_railings.py` | NAM-97 | Checks the placed GLBs and block boxes |
 | Oxgate: finished models placed nowhere, with the plot for each | `docs/towns/oxgate_unplaced.md` | Gemini | Draft list: check each row first |
 | Oxgate: what it still lacks, worst first | Linear NAM-97 | Gemini | Draft list |
 | Oxgate: seven finished buildings. The clinic and the school's square are now on the map | Linear NAM-94, branch `oxgate/town` | Claude | Partly in the game |
