@@ -85,7 +85,7 @@ func in_thick_sleeves(at: Vector3, facing: float, pose: String) -> Node3D:
 			if style != 22:                       # (they stand there already)
 				continue
 		var p := stand(at, facing, pick_of(style, true), pose)
-		if p.figure.human.moves._sleeve > most:
+		if p.figure.human.moves._sleeve > most and not true in p.figure.human.moves._full:       # (a bag or a stick in the hand stops the arms folding too)
 			print("STREET_MOVES: the one in thick sleeves is design %d, %.1f cm" % [style, p.figure.human.moves._sleeve * 100])
 			return p
 		p.free()

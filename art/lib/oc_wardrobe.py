@@ -255,7 +255,7 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
                 for row, height in ((3, .188), (4, .159), (5, (.159 + edge) / 2)):
                     roots = np.tile(J + V(0, 0, -.012), (count, 1))
                     roots[:, 1] += height
-                    points = ob.cast(K.f_hair, roots, directions, 0, .2)
+                    points = ob.cast(lambda p: trunk(p - J, K.HAIR), roots, directions, 0, .2)      # (the whole head, not only where hair grows: the band goes round the forehead too)
                     for i, point in enumerate(points):
                         b.p[start + row * count + i] = point + (.002 if row < 5 else 0) * directions[i]
             if hat:
@@ -505,7 +505,7 @@ def paint_top(c, P, N, isle, iu, iv, top, bare):
     if kind == "fleece":
         c.times(1 + .12 * off * ob.noise(P, .002, 8))
         c.lay(off * band(edge, 0, .028, .001), dark, .32)
-        c.lay(front * band(y, 1.265, 1.445, .001) * band(ax, 0, .005, .001), dark)
+        c.lay(front * off * band(y, 1.265, 1.445, .001) * band(ax, 0, .005, .001), dark)
         c.lay(front * oval(x, y, 0, 1.316, .005, .014), thread)
         c.lay(band(y, K.HEM, K.HEM + .035, .002), dark, .32)
     if top.get("reflective"):
@@ -652,7 +652,7 @@ def padded_sheet(b, ss):
     """Extend the nearest painted edges into gaps crossed by simplified far triangles."""
     img = HERS["paint"](b, ss)
     empty = np.all(img == ob.rgb("#6b5a4a"), axis=2)
-    while empty.any():
+    while empty.any() and not empty.all():
         for axis in (0, 1):
             for step in (-1, 1):
                 target = [slice(None)] * 2
