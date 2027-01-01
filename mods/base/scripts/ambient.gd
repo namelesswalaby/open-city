@@ -3520,7 +3520,9 @@ func _clear_to(space: PhysicsDirectSpaceState3D, p: Node, from: Vector3, to: Vec
 
 func _space_is_clear(at: Vector3, radius: float) -> bool:
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		if v.global_position.distance_to(at) < radius:
+		# A car at the curb in its bay (street_parking.gd) is no queue to keep back from: only its own room counts.
+		var room: float = minf(radius, 6.0) if v.get_meta("data", {}).has("street_parking") else radius
+		if v.global_position.distance_to(at) < room:
 			return false
 	return true
 
