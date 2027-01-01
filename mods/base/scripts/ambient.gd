@@ -173,6 +173,7 @@ var _timer := 0.0
 var _warmup := 1.0
 var draw_ignored := false       # tests only (tools/hours.gd --hours=where --hours-nodraw): pavements picked at random, the break
 const PUT_STEP_USEC := 8000       # item 653: what one physics step may spend putting walkers out
+var put_whole := OS.get_cmdline_user_args().has("--putwalkers-break=whole")     # (NAM-180's break: a walker's whole line worked out for every place tried, as before)
 var put_old := OS.get_cmdline_user_args().has("--walkers-put-old")     # (item 653's break: the whole batch in one step)
 var _owed := 0
 var _owed_ctx := {}
@@ -881,10 +882,12 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 		route.reverse()
 	# Each walker keeps its own line on the pavement so they do not share one track.
 	var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
-	route = city.walk_line(route, lane)
 	var k := randi() % route.size()
 	var next := (k + 1) % route.size()
-	var on: Vector3 = route[k].lerp(route[next], randf())
+	# Most places tried will not do, and a pavement is some 300 places long: only the two they would stand between are
+	# worked out until this one does (NAM-180: a step spent up to 62 ms on whole lines, nearly all of them thrown away).
+	var here: Array = city.walk_line([route[k], route[next]] if not put_whole else route, lane)
+	var on: Vector3 = (here[0] as Vector3).lerp(here[1], randf()) if not put_whole else (here[k] as Vector3).lerp(here[next], randf())
 	var at: Vector3 = city.walk_ground(Vector3(on.x, 0, on.z), on.y) + Vector3.UP * 0.95     # (on a bridge's deck where its footway is: item 807)
 	var d_walker := _nearest(at, anchors)
 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
@@ -901,6 +904,7 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			stats["walkers_not_shown"] = int(stats.get("walkers_not_shown", 0)) + 1      # (in plain view: another place)
 			return false
 		stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
+	route = city.walk_line(route, lane) if not put_whole else here
 	var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true, "body_later": true}      # (unseen, or see-through at first: core/figure.gd "later")
 	if float(city.stream.get("things_fade", 0.0)) > 0.0:
 		data["fade_in"] = float(city.stream["things_fade"])     # (comes in see-through, not snapping into sight: item 162)
