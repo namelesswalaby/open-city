@@ -95,6 +95,7 @@ The sign reads HOUGLE in tall cream block letters on dark brown.
 Beside the name is one copper front step: two stairs and no door.
 The page looks like the front of a phone book: the towns in a column, the clerk's little map in the corner.
 The question goes on a ruled line at the bottom. Paid listings say “Ad.”
+The pin on the clerk's map is a brass thumbtack stuck in paper. Never a colored teardrop, never a street map on a screen.
 
 ## Dates
 
