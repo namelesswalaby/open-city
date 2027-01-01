@@ -6,15 +6,15 @@ docs/towns/west_ox/west_ox_v4.webp. tools/make_region.py calls apply(m) last, on
     python3 tools/make_west_ox.py --audit        the squares and metres of every part, from the stored map
     python3 tools/make_west_ox.py --break=NAME   a made fault, which must FAIL: bridge (the north bridge still there),
                                                  gap (the levee opened at one place), dry (the sloughs' water taken out),
-                                                 loose (a lane that starts 30 m off its road), stale (one place moved in the map)
+                                                 loose (a lane that starts 30 m off its road), stale (one place moved in the map),
+                                                 narrow (the bridge back to two lanes)
 
 The picture is read at 2.93 m to its dot, with x -9650 (the town's west road) at dot 250 and z 7950 (Main Street) at dot 613:
 the town's streets then fall on the map's 100 m squares, so its blocks can be squares like every other town's.
 
   Crossings   One bridge, Main Street's. Bottom Road and the north mile road end on Oxgate's side where they meet the river
               road (x -8050), and the west road's own bridge to the north (x -9650, z 5600) goes too: it ends at z 4750.
-  Main Street west of the bridge: west_ox_main, four lanes from x -8550 to the west road. The bridge itself is
-              still two lanes: its steel is a Blender model (art/oxgate_gorge_bridge.py), widened on its own.
+  Main Street four lanes from Water Street to the west road. Split at Water Street so Oxgate keeps two lanes.
   Town        ten streets east and west and eight north and south, on the squares' corners (the map's "roads"). The land keeps
               its own gentle fall (24 to 28 m); `west_ox_town` only takes the open country's roll and fields off it.
   Levee       `west_ox_levee`: a bank round the north, east and south, 14 m across its top at 29.2 m, the height of the bridge,
@@ -34,9 +34,9 @@ MAP = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-FAULTS = ("bridge", "gap", "dry", "loose", "stale")
+FAULTS = ("bridge", "gap", "dry", "loose", "stale", "narrow")
 
-RIM, MAIN, WIDE, RIVER_ROAD = -9650.0, 7950.0, -8550.0, -8050.0       # (WIDE: the four lanes begin here until the bridge is widened)
+RIM, MAIN, WIDE, RIVER_ROAD = -9650.0, 7950.0, -8550.0, -8050.0
 CREST, CREST_HALF, LEVEE_FACE = 29.2, 7.0, 13.0
 FALL = 75.0                 # the levee comes down to the west road over this
 MARSH = 0.25                # a slough's floor stands this far over its water
@@ -214,7 +214,7 @@ def pools(s):
 
 def earthworks(land):
     """`land(p)`: the map's own height at p."""
-    own = [w["name"] for w in ways()] + ["row_5_1"]
+    own = [w["name"] for w in ways()] + ["row_5_1", "west_ox_bridge"]
     n = along(LEVEE)[-1]
     bank = between(LEVEE, FALL, n - FALL)
     lines = [band(bank, CREST_HALF + LEVEE_FACE)]
@@ -263,6 +263,14 @@ def apply(m):
         w["look"] = [v for v in w.get("look", []) if any(math.dist(p[:2], v["within"][:2]) <= v["within"][2] for p in w["run"][1:-1])]
         if not w["look"]:
             del w["look"]
+    # Share Water Street's junction. Only the bridge side owns a height on the deck.
+    east = byname["row_5_1"]
+    split = next(i for i, p in enumerate(east["run"]) if p[0] == RIVER_ROAD)
+    bridge = dict(east, name="west_ox_bridge", lanes=4,
+                  run=east["run"][:split+1], look=[v for v in east["look"] if v["name"] == "main_street_bridge"])
+    east["run"] = [east["run"][split][:2]] + east["run"][split+1:]
+    east["look"] = [v for v in east["look"] if v not in bridge["look"]]
+    m["ways"].append(bridge)
     m["earthworks"] += earthworks(land)
     for s in SLOUGHS:
         for i in range(-98, -83):
@@ -296,6 +304,8 @@ def check(m):
     want = json.loads(json.dumps(ways()))
     if BREAK == "stale":
         w[OUR + "main"]["run"][3][0] += 5.0
+    if BREAK == "narrow":
+        w[OUR + "bridge"]["lanes"] = 2
     say("the map holds this tool's roads and streets", all(w.get(v["name"]) == v for v in want) and all(s in m["roads"] for s in STREETS), "%d roads, %d streets" % (len(want), len(STREETS)))
     # one way over
     wet = [e[n]["levels"][0]["line"] for n in ("oxgate_bigriver", "oxgate_gorge", "oxgate_gorge_south")]
@@ -308,7 +318,13 @@ def check(m):
                 p = (a[0] + (b[0] - a[0]) * k / 10, a[1] + (b[1] - a[1]) * k / 10)
                 if any(deep_in(p, l) > 60 for l in wet):
                     over.add(v["name"])
-    say("one bridge crosses into the west", over <= {"row_5_1", "oxgate_park_road"} and "row_5_1" in over, "over the water: %s (the park's road goes down to it)" % sorted(over))
+    say("one bridge crosses into the west", over <= {"west_ox_bridge", "oxgate_park_road"} and OUR + "bridge" in over, "over the water: %s (the park's road goes down to it)" % sorted(over))
+    bridge, east = w["west_ox_bridge"], w["row_5_1"]
+    deck = bridge["run"]
+    say("four lanes up to Water Street", bridge["lanes"] == 4 and east["lanes"] == 2
+        and deck[0] == w[OUR + "main"]["run"][0] and deck[-1][:2] == east["run"][0] == [RIVER_ROAD, MAIN]
+        and deck[1][0] == -8450 and all(len(p) == 3 and p[1] == MAIN for p in deck[1:]),
+        "bridge %d, Oxgate %d" % (bridge["lanes"], east["lanes"]))
     # every road is on the network
     seen, places = set(), {}
     for v in m["ways"]:
@@ -366,6 +382,9 @@ if __name__ == "__main__":
         the_map = json.load(f)
     if BREAK in ("bridge", "gap", "dry", "loose"):              # (made in the tool: the map without West Ox, and it put in again wrong)
         good = json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8"))
+        whole = {v["name"]: v for v in the_map["ways"]}      # (the bridge back on the end of Oxgate's road, as make_region.py hands it over)
+        whole["row_5_1"]["run"] = whole[OUR + "bridge"]["run"] + whole["row_5_1"]["run"][1:]
+        whole["row_5_1"]["look"] = whole["row_5_1"]["look"] + whole[OUR + "bridge"]["look"]
         the_map["ways"] = [v for v in the_map["ways"] if not v["name"].startswith(OUR)]
         the_map["earthworks"] = [v for v in the_map["earthworks"] if not v["name"].startswith(OUR)]
         the_map["waters"] = [v for v in the_map["waters"] if not v["name"].endswith(" slough")]

@@ -1,0 +1,6 @@
+[
+ {"name":"deck_day","from":[-8215,36,7957],"abs_from":true,"at":[-8300,28.8,7949],"abs_at":true,"hour":13.0,"settle":10.0},
+ {"name":"deck_night","from":[-8215,36,7957],"abs_from":true,"at":[-8300,28.8,7949],"abs_at":true,"hour":23.0,"settle":8.0},
+ {"name":"east_end_day","from":[-8100,37,7956],"abs_from":true,"at":[-8035,28.5,7950],"abs_at":true,"hour":13.0,"settle":8.0},
+ {"name":"west_end_day","from":[-8475,37,7956],"abs_from":true,"at":[-8560,28,7950],"abs_at":true,"hour":13.0,"settle":8.0}
+]
