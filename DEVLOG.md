@@ -93068,20 +93068,27 @@ The version number is given when it lands.
 - New: `python3 tools/oxgate_painted.py --plain`. It fails when a plain model of these six stands anywhere in Oxgate, so that a maker run later cannot bring one back.
 - Mended after the first Windows pictures: at 23:00 the dealer's show windows were dark and nearly all of the head office's upstairs. The dealer's now light every night, and 27 of the head office's 40 windows upstairs can, by the same draw of lots every other building has. The palace's faded wall ad was a patch nobody could read; it says what it sells. The two sides of its marquee say what is on.
 - New: `python3 tools/oxgate_painted.py --lit` works out how many windows are alight in those two where they stand.
-- Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,624 in 18.
+- Mended after a second reader went through the files. You stood 24 cm above the movie palace's drawn roof and sank 16 cm into the mall's: both roofs, their edges, ridges, ledges and the marquee's two rims are now drawn where the solid is. The mall's 20 shops inside were dark at night; their glass and boards, the food stalls' boards and the ceiling lamps light every night. From two blocks off the mall's department stores had a blank wall for an entrance; the far version now has the doors, the board and the windows.
+- **Checks that changed, all stricter.** `tools/check_roof_solids.py` holds the painted palace, mall, head office and tractor dealer to its rules (it judged the plain ones by name). The dealer's sloped roof is on its list of things to mend: it is up to 0.3 m off the three solid steps, and 1.1 m in the last half metre at the east end. The mall's night check asks for 11 lights outside (it asked for 7) and 30 inside. `--lit` refuses an empty list and asks that the mall's far version has every outside light. One looser, for the mall alone: four lights at the back of its porches may see little sky and still count as outside (`tools/make_painted_json.py`).
+- Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,832 in 18.
 
 **Verified.**
-- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run eb678073e6)
-- The dealer's and the head office's windows at 23:00: OXGATE_LIT: PASS (run 1650e9f867)
+- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run 1516428a86)
+- The dealer's, the head office's and the mall's windows at 23:00: OXGATE_LIT: PASS (run a8716d9c32)
 - The same with the lists of windows as they were: OXGATE_LIT: FAIL, oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted (run 5e3ba231c6, mods/base/painted.json as it was)
 - The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
-- Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run 50b9b80dd9, with --blocks=1,8,10,13)
+- Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run c8cba8baa1, with --blocks=1,8,10,13)
 - A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)
-- As a second player, on a host with nobody out: OXGATE_MAIN_WALK: PASS (run e6b5559456, with --blocks=10,13)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0f9287fb63)
-- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 5b92f93178)
+- As a second player, on a host with nobody out: OXGATE_MAIN_WALK: PASS (run 666d43a3b3, with --blocks=10,13)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c1e203cdcf)
+- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run e0ca3790b0)
 - The mall's night lights taken away: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: dark) (run 17ec758fb9, made fault --break=dark)
-- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run 40e0945861)
+- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run 103672f770)
+- Every roof on the list stands where it is drawn: ROOF_SOLIDS: PASS (59 models, 333 pieces) (run dd6ed2d537)
+- The same with the palace and the mall as they were: ROOF_SOLIDS: FAIL (19) (59 models, 333 pieces) (run c17cd4c911, their models as they were)
+- The mall's lights with its list as it was: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (run 765ff2c011, mods/base/painted.json as it was)
+- The mall with its old far version: OXGATE_LIT: FAIL , oxgate_mall_painted (run 3e3f28d569, mods/base/models/oxgate_mall_painted_far.glb as it was)
+- Empty lists of windows: OXGATE_LIT: FAIL , oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted; oxgate_mall_painted (run 86169c8870, made fault --break=empty)
 
 **Not verified.** Nobody walked through the mall or the dealer in this run; their solid shapes are the plain ones', triangle for triangle. The gain in frames on the Windows PC.
 
