@@ -12,8 +12,8 @@
   the flights with --helipopin (tools/heli_popin.gd: what is drawn all at once in view of a helicopter), in a held clear sky and
   in a held storm. They count, they do not time, so they always run without a window.
 `compare` reads such folders and prints each number beside the other. Give it two runs of the earlier build, with a comma between:
-one build's numbers wander from run to run (in the cloud one drive had no freeze, the next had two just over the line), so the worse
-of the earlier runs is what the later one is held against. It ends with one line:
+one run can hold a long frame that is the computer's and not the build's, so the worse of the earlier runs is what the later one is
+held against. It ends with one line:
     DRIVECOMPARE: PASS            nothing is worse by more than LIMITS and FLIGHT_LIMITS allow
     DRIVECOMPARE: FAIL: ...       what got worse, in which run. Run that build's leg once more before believing it
     DRIVECOMPARE: UNKNOWN: ...    a run is missing or did not end, the two were not made the same way (window, settings, switches),
