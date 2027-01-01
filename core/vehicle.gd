@@ -2141,6 +2141,10 @@ static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 		here.position = toward + Vector3.UP * up
 		for h in space.intersect_point(here, 4):
 			own.append(h["rid"])
+	var feet := toward                               # (somebody in a seat is half a metre up: measured from there, a wall 0.62 m high was passed over)
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(toward + Vector3.UP * 0.3, toward + Vector3.DOWN * 1.5, 0xFFFFFFFF, own))
+	if not ground.is_empty() and not OS.get_cmdline_user_args().has("--spawn-break=seat"):     # (made fault: measured from the seat)
+		feet = ground["position"]
 	for turn in [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]:
 		var way := ahead.rotated(Vector3.UP, deg_to_rad(turn))
 		var off := body.z * 0.5 + 0.8                # the nearest its middle may be: find_spot's own margins
@@ -2156,7 +2160,7 @@ static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 			if hit.is_empty() or _loose(hit["collider"], small):
 				continue
 			at.y = hit["position"].y + 1.0
-			if not _way_clear(space, toward, hit["position"], step, own):
+			if not _way_clear(space, feet, hit["position"], step, own):
 				break                                    # (a wall that way: further out is behind it)
 			var there := Transform3D(xform.basis, at)
 			var spot = find_spot(space, def, there, toward, 0.0)

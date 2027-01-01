@@ -14,15 +14,15 @@ extends Node
 ##            both copies, and the guest is told it is behind them
 ##   menu     a helicopter asked for as the menu does with nothing aimed at, 4 m ahead: made once, the
 ##            blades clear of the guest on both copies, nobody told
-##   low      a sedan asked for 4 m ahead, a long wall 0.65 m high 2.3 m ahead: made once, on the guest's side of the wall on both
+##   low      a sedan asked for 4 m ahead, a long wall 0.62 m high 2.3 m ahead: made once, on the guest's side of the wall on both
 ##            copies, and the guest is told where
-##   seat     the same with the guest at the wheel of a sedan, the wall 3.3 m ahead of its middle
+##   seat     the same with the guest at the wheel of a sedan, the wall 3.1 m ahead of the seat
 ##   hill     a sedan along the hill and another across it, asked for by the guest: made, upright on
 ##            both copies 2 s after, nobody told
 ## Ends with GUESTSPOT: PASS or FAIL (n).
 ## Made faults, on the host: --spawn-break=anyway (refused, told, then made all the same) must FAIL
 ## "pen"; --spawn-break=near (no other place close by is looked for) must FAIL "feet" and "menu"; --spawn-break=level (only level ground at the height aimed at will do) must FAIL "hill";
-## --spawn-break=ray (the way there looked at with one ray 1.2 m up) must FAIL "low" and "seat";
+## --spawn-break=ray (the way there looked at with one ray 1.2 m up) must FAIL "low" and "seat"; --spawn-break=seat (from the seat, not from the ground) must FAIL "seat";
 ## --guestspot-break=lift on the guest alone (every car shown 3 m too high) must FAIL "open" and, on the hill, the same-place line.
 
 var main: Node
@@ -121,13 +121,14 @@ func run(m: Node) -> void:
 		var stand := yard + Vector3(0, 0.3, 0)
 		var own: Node3D = null
 		if seated:
-			own = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), yard + Vector3(0, 0.4, 1.0)), "transient": true})
+			own = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), yard + Vector3(0, 0.4, 0.8)), "transient": true})
 			stand = yard + Vector3(2.0, 0.3, 1.0)
 		await _stand(guest, gp, stand)
 		if seated:
 			_drive.rpc_id(guest, String(own.name))
 			await _wait(1.5)
-			_say(own.driver_id == guest, "seat: the guest is at the wheel (%s), %.2f m over the ground" % [own.driver_id == guest, gp.global_position.y - yard.y])
+			var up: float = gp.global_position.y - yard.y     # (from a seat this high the wall is passed over, if the way is not measured from the ground)
+			_say(own.driver_id == guest and up > 0.45, "seat: the guest is at the wheel (%s), %.2f m over the ground and %.2f m from the wall" % [own.driver_id == guest, up, gp.global_position.z - wall])
 		at = gp.global_position
 		var made4 := _made(guest)
 		await _ask(guest, "base:sedan", Vector3(at.x, yard.y + 1.5, at.z - (5.0 if seated else 4.0)), 0.0)
@@ -184,7 +185,7 @@ func _build(o: Vector3) -> void:
 		var turn := Basis(Vector3.UP, side * PI * 0.5)
 		_box(o + PEN + turn * Vector3(0, 2, -2.7), Vector3(5.8, 4, 0.4), turn)
 	_box(o + LOW + Vector3(0, -0.5, 0), Vector3(60, 1, 60), Basis())
-	_box(o + LOW + Vector3(0, 0.325, -2.5), Vector3(50, 0.65, 0.4), Basis())
+	_box(o + LOW + Vector3(0, 0.31, -2.4), Vector3(50, 0.62, 0.2), Basis())
 	var tilt := Basis(Vector3.RIGHT, deg_to_rad(15.0))
 	var top := o + Vector3(400, 0, 0)
 	_box(top - tilt.y * 0.5, Vector3(80, 1, 80), tilt)
