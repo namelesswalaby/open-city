@@ -12,7 +12,7 @@
 script = ExtResource("block")
 title = "The university's stadium, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-40.6, 9.9, -40.4, 10.1], "gap": 0.5, "seed": 3180, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-18.1, -30.1, -17.9, -29.9], "gap": 0.5, "seed": 3181, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12, 12.4], "kind": "tree", "count": 1, "area": [-24.1, -10.1, -23.9, -9.9], "gap": 0.5, "seed": 3182, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-20.1, 7.9, -19.9, 8.1], "gap": 0.5, "seed": 3183, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-36.1, -42.1, -35.9, -41.9], "gap": 0.5, "seed": 3184, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [49, 0, 41]]}}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-40.6, 9.9, -40.4, 10.1], "gap": 0.5, "seed": 3180, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-18.1, -30.1, -17.9, -29.9], "gap": 0.5, "seed": 3181, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12, 12.4], "kind": "tree", "count": 1, "area": [-24.1, -10.1, -23.9, -9.9], "gap": 0.5, "seed": 3182, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-20.1, 7.9, -19.9, 8.1], "gap": 0.5, "seed": 3183, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-36.1, -42.1, -35.9, -41.9], "gap": 0.5, "seed": 3184, "clear": [], "anywhere": true}], "paths": {"pavement": [[49, 0, 41], [-48, 0, 41], [-48, 0, 0], [-12, 0, 0], [-48, 0, 0], [-48, 0, 41]]}}
 metadata/_about = "A square of Oxgate University (tools/plan_oxgate_university.py). Written by tools/make_oxgate_stadium.py: do not edit by hand."
 metadata/holds = 0
 metadata/drives = []
@@ -25,10 +25,16 @@ script = ExtResource("paint")
 size = Vector2(100, 4)
 color = Color(0.553, 0.553, 0.533, 1)
 
-[node name="FieldWalk" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.0, 0, 17.5)
+[node name="Kerb" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 42.85)
 script = ExtResource("paint")
-size = Vector2(6, 51)
+size = Vector2(100, 0.3)
+color = Color(0.675, 0.675, 0.65, 1)
+
+[node name="FieldWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.0, 0, 15.5)
+script = ExtResource("paint")
+size = Vector2(6, 47)
 color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Turf" type="Node3D" parent="Paint"]
@@ -187,16 +193,4 @@ script = ExtResource("lamp")
 
 [node name="Lamp4" type="Node3D" parent="Lamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.0, 0, 26.0)
-script = ExtResource("lamp")
-
-[node name="Lamp5" type="Node3D" parent="Lamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.6, 0, 42.6)
-script = ExtResource("lamp")
-
-[node name="Lamp6" type="Node3D" parent="Lamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 42.6)
-script = ExtResource("lamp")
-
-[node name="Lamp7" type="Node3D" parent="Lamps"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.6, 0, 42.6)
 script = ExtResource("lamp")

@@ -170,6 +170,8 @@ def paint(s, st):
     r.mottle(0.6, 0.1, 0.1)
     p["sign"] = r = ot.block(s, "notice board", 2.8, 1.24, 80)
     ow.signboard(r)
+    r.letters("BEEPIS", 1.4, 0.60, 0.17, "#7a2f26", thick=0.24, thin=0.16, gap=0.26, serif=False)
+    r.letters("CEREAL WORKS", 1.4, 0.47, 0.09, "#3a2a22", thick=0.2, thin=0.15, gap=0.3, serif=False)
     p["floor"] = r = ot.block(s, "office floor", X1 - X0 - 2 * T, Z1 - Z0 - 2 * T, 48)
     r.fill("#8d8a80")
     for i in range(15):
@@ -349,4 +351,4 @@ def boom(name, png, s, p):
 
 ot.build(__file__, "oxgate_works_gate", {"": {"seed": 1919}}, paint, model,
          "Oxgate's works gate, painted: the brick time office with its works clock at five to seven, the canopy over four "
-         "turnstiles, the lifting arm (part `boom`, child `boom-colonly`) and the blank notice board.", parts=boom)
+         "turnstiles, the lifting arm (part `boom`, child `boom-colonly`) and the notice board.", parts=boom)

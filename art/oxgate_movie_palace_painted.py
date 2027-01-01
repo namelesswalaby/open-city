@@ -167,10 +167,19 @@ def paint(s, st):
             r.light(r.box(u - 0.14, 2.93, u + 0.14, 3.07), "#ff9060", 0.6)
         if name == "brick w":
             u = z_u(-3.75)
-            r.fill(PANEL, r.box(u - 3.4, 6.6, u + 3.4, 11.8), 0.55)
-            r.fill(TEAL, r.box(u - 3.4, 6.6, u + 3.4, 7.0), 0.5)
-            r.fill(CRIMSON, r.oval(u, 9.3, 1.6, 1.6), 0.45)
-            r.shade(r.box(u - 3.4, 6.6, u + 3.4, 11.8) * op.ramp(r.noise(0.6, 0.5), 0.5, 0.75), "#86453a", 0.6)
+            # the old painted ad: still readable, its paint thin and streaked, brick showing in the courses
+            r.fill(PANEL, r.box(u - 3.4, 6.6, u + 3.4, 11.8), 0.62)
+            for k in range(2):
+                r.fill(CRIMSON, r.box(u - 3.15 + k * .12, 6.85 + k * .12, u + 3.15 - k * .12, 11.55 - k * .12), 0.6 if k == 0 else 0.0)
+            r.fill(PANEL, r.box(u - 3.03, 6.97, u + 3.03, 11.43), 0.62)
+            r.fill(TEAL, r.box(u - 3.03, 6.97, u + 3.03, 8.0), 0.62)
+            r.letters("ALWAYS", u, 10.45, 0.62, CRIMSON, thick=0.2, thin=0.13, gap=0.25, serif=False)
+            r.letters("70 DEGREES", u, 9.45, 0.62, CRIMSON, thick=0.2, thin=0.13, gap=0.25, serif=False)
+            r.letters("INSIDE", u, 8.45, 0.62, CRIMSON, thick=0.2, thin=0.13, gap=0.25, serif=False)
+            r.letters("SHOW EXTRA", u, 7.28, 0.42, LIGHT, thick=0.2, thin=0.13, gap=0.25, serif=False)
+            r.shade(r.box(u - 3.4, 6.6, u + 3.4, 11.8) * op.ramp(r.noise(0.25, 1.6), 0.55, 0.8), BRICK, 0.45)
+            for k in range(66):                              # the courses
+                r.shade(r.box(u - 3.4, 6.6 + k * .079, u + 3.4, 6.612 + k * .079), BRICK, 0.35)
         else:
             u = z_u(-8.25)
             for y in (5.2, 9.4):

@@ -8,7 +8,7 @@ here: the yard's coal, the drive in, the walks from Station Street, the goalpost
 
     python tools/make_oxgate_stadium.py         writes the squares, the routes the game's check goes (tools/oxgate_stadium.gd)
                                                 and their checks: OXGATE_STADIUM: PASS or FAIL
-    --break=lot | rail | post | route | twice | paving | overlap | lane | cars | cell      made faults: each must FAIL, and nothing is written
+    --break=ground | lot | rail | post | route | twice | paving | overlap | lane | cars | cell      made faults: each must FAIL, and nothing is written
 
 New squares: tools/make_region.py first, then this. The squares are written by tools/make_oxgate_cereal.py's hand (a
 copy of it, holding this table in place of its own); everything in the table is in the map's own metres.
@@ -28,7 +28,7 @@ _spec = importlib.util.spec_from_file_location("oxgate_stadium_hand", os.path.jo
 W = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(W)
 M, BREAK = W.M, W.BREAK
-OURS = ("lot", "rail", "post", "route", "twice", "paving")    # the made faults that are this file's own; the rest are the other maker's
+OURS = ("lot", "rail", "post", "route", "twice", "paving", "ground")    # the made faults that are this file's own; the rest are the other maker's
 W.BREAK = "own" if BREAK in OURS else BREAK                   # (never empty in a made fault: the maker writes nothing then)
 
 ROUTES = os.path.join(HERE, "oxgate_stadium_routes.json")
@@ -54,6 +54,7 @@ W.oxgate_painted = Lit(W.oxgate_painted)
 
 PLANT, FIELDHOUSE, STAND = (-7209.3, 7619.0), (-7104.5, 7619.0), (-6949.5, 7633.3)
 CONCRETE, GRAVEL = W.CONCRETE, W.GRAVEL
+KERBSTONE = "Color(0.675, 0.675, 0.65, 1)"                   # (the light edge the campus has across the street: tools/make_oxgate_quad.py)
 CINDERS, COURT = "Color(0.23, 0.22, 0.21, 1)", "Color(0.24, 0.34, 0.3, 1)"
 TURF, TURF_END, TRACK, WHITE = "Color(0.25, 0.43, 0.18, 1)", "Color(0.45, 0.14, 0.14, 1)", "Color(0.55, 0.3, 0.22, 1)", "Color(0.86, 0.86, 0.82, 1)"
 RACK, TABLE, BAYS = "kit_bike_rack_painted", "oxgate_picnic_table", "kit_bay_row_single_12"
@@ -69,15 +70,17 @@ def line(name, x0, z0, x1, z1, c=WHITE):
 
 
 PAINT = [
+    # the sidewalk's edge along the street, under every way in; and the walk round the plant's west corner to the yard's own gate
+    ("Kerb", -7243, 7642.7, -6757, 7643, KERBSTONE), ("ShiftWalk", -7243, 7594, -7239, 7639, M.WALK),
     # the heating plant: coal yard behind it, the drive in from Station Street down its east side
-    ("CoalYard", -7239.0, 7556, -7173.5, 7598, CINDERS), ("CoalGate", -7173.5, 7560, -7164.5, 7598, CINDERS), ("CoalDrive", -7173.5, 7598, -7164.5, 7643, M.ASPHALT), ("CoalMouth", -7178, 7639, -7160, 7643, M.ASPHALT),
+    ("CoalYard", -7239.0, 7556, -7173.5, 7600, CINDERS), ("CoalGate", -7173.5, 7556, -7164.5, 7600, CINDERS), ("CoalDrive", -7173.5, 7600, -7164.5, 7643, M.ASPHALT), ("CoalMouth", -7178, 7639, -7160, 7643, M.ASPHALT),
     ("PlantStep", -7212, 7638.6, -7188, 7639, M.WALK),
     # the fieldhouse: its court behind, a back walk, and the walk to the field between it and the grandstand
     ("Court", -7140, 7562, -7112, 7588, COURT), ("CourtTop", -7138, 7564, -7114, 7564.2, WHITE), ("CourtFoot", -7138, 7585.8, -7114, 7586, WHITE),
     ("CourtLeft", -7138, 7564, -7137.8, 7586, WHITE), ("CourtRight", -7114.2, 7564, -7114, 7586, WHITE), ("CourtHalf", -7126.1, 7564, -7125.9, 7586, WHITE),
     ("KeyLeft", -7137.8, 7572, -7132, 7578, TURF_END), ("KeyRight", -7120, 7572, -7114.2, 7578, TURF_END),
     ("BackWalk", -7140, 7592, -7052, 7595, M.WALK), ("CourtWalk", -7127, 7588, -7123, 7592, M.WALK), ("NorthStep", -7106, 7595, -7103, 7599.4, M.WALK),
-    ("FieldWalk", -7052, 7592, -7044, 7643, M.WALK), ("EastDoorWalk", -7059.2, 7617.5, -7052, 7620.7, M.WALK),
+    ("FieldWalk", -7052, 7592, -7044, 7639, M.WALK), ("EastDoorWalk", -7059.2, 7617.5, -7052, 7620.7, M.WALK),
     # the field: turf, two end zones, a yard line every ten yards, the lines round it, and the sprint straight under the stand
     ("Turf", -7004.85, 7564.0, -6895.15, 7612.8, TURF), ("EndZoneWest", -7004.85, 7564.0, GOAL[0], 7612.8, TURF_END), ("EndZoneEast", GOAL[1], 7564.0, -6895.15, 7612.8, TURF_END)]
 PAINT += [line("Yard%d" % (k * 10), round(GOAL[0] + 9.14 * k - .12, 2), 7564.0, round(GOAL[0] + 9.14 * k + .12, 2), 7612.8) for k in range(11)]
@@ -85,12 +88,12 @@ PAINT += [line("SideNorth", -7004.85, 7563.7, -6895.15, 7564.0), line("SideSouth
           line("EndWest", -7005.15, 7563.7, -7004.85, 7613.1), line("EndEast", -6895.15, 7563.7, -6894.85, 7613.1),
           ("Straight", -7036, 7618, -6864, 7624, TRACK), line("Lane1", -7036, 7619.45, -6864, 7619.55), line("Lane2", -7036, 7620.95, -6864, 7621.05),
           line("Lane3", -7036, 7622.45, -6864, 7622.55), line("Finish", -6872, 7618, -6871.7, 7624),
-          ("EastWalk", -6854, 7592, -6846, 7643, M.WALK),
+          ("EastWalk", -6854, 7592, -6846, 7639, M.WALK),
           # the stadium's lot
           ("Lot", -6839, 7556, -6761, 7639, M.ASPHALT), ("LotMouthWest", -6841, 7639, -6821, 7643, M.ASPHALT), ("LotMouthEast", -6779, 7639, -6759, 7643, M.ASPHALT)]
 
 ROWS = (7580.0, 7585.4, 7603.0, 7608.4, 7626.0)               # the lot's rows of spaces (two pairs back to back, and one by the street)
-PROPS = (W.fence(-7238.9, 7553, -6846, 7553) + W.fence(-7238.9, 7553, -7238.9, 7598)
+PROPS = (W.fence(-7238.9, 7553, -6846, 7553) + W.fence(-7238.9, 7553, -7238.9, 7593)
          + [(COAL, -7232.5, 7565.0, "s"), (COAL, -7232.5, 7586.0, "n"), (COAL, -7208.0, 7579.0, "n"), (COAL, -7192.0, 7579.0, "s")]
          + [(RACK, -7090.0, 7596.5, "s"), (RACK, -7084.0, 7596.5, "s"), (RACK, -7078.0, 7596.5, "s"), (TABLE, -7092.0, 7580.0, "s"), (TABLE, -7080.0, 7574.0, "e"), (TABLE, -7069.0, 7582.0, "s")]
          + [(GOALPOST, -7004.85, FIELD_Z, "e"), (GOALPOST, -6895.15, FIELD_Z, "w"), (BOARD, -6876.0, 7574.0, "w")]
@@ -120,6 +123,19 @@ RAISE = {"Grandstand": 0.04}                                  # m: it stands acr
 BALLS = [("Football", -6950.0, FIELD_Z), ("Basketball", -7123.0, 7570.0)]
 # The drawing's rectangle each thing stands on, and ours: a building by its model's box, a yard or a lot by its paint.
 DRAWN = {"heating": "HeatingPlant", "fieldhouse": "Fieldhouse", "grandstand": "Grandstand", "coal": "CoalYard", "parking": "Lot"}
+# Where people walk, a round for each square from the west, in world metres, walked out and back. Along the street alone, everybody on
+# this side of it went in one long file; now they also go round to the yard, the court, the field and the lot.
+FOOT = {-72: [(-7151, 7641), (-7241, 7641), (-7241, 7596), (-7233, 7596)], -71: [(-7149, 7641), (-7051, 7641), (-7051, 7593.5), (-7125, 7593.5)],
+        -70: [(-6951, 7641), (-7048, 7641), (-7048, 7600), (-7012, 7600)], -69: [(-6949, 7641), (-6852, 7641), (-6852, 7599), (-6886, 7599)],
+        -68: [(-6761, 7641), (-6848, 7641), (-6848, 7594)]}
+
+
+def walk(P, i, j):
+    line = [(round(x - i * 100, 2), round(z - j * 100, 2)) for x, z in FOOT[i]]
+    return [[x, 0, z] for x, z in line + line[-2:0:-1]]
+
+
+W.walk = walk
 SQUARES = W.squares()
 cells, roads = W.cells, W.roads                               # (tools/make_region.py)
 
@@ -129,6 +145,7 @@ AISLES = (-83.91, -61.53, -39.16, -16.78, 16.78, 39.16, 61.53, 83.91)      # the
 PEOPLE = {
     "Station Street's sidewalk, Sixth to Tenth": [(-7241, WALK_Z), (-6759, WALK_Z)],
     "the heating plant, in at Station Street and through to the coal yard": [(PLANT[0], WALK_Z), (PLANT[0], 7592)],
+    "round the heating plant's west corner to the coal yard": [(-7241, WALK_Z), (-7241, 7596), (-7234, 7596)],
     "the heating plant's equipment bay": [(PLANT[0] + 18, WALK_Z), (PLANT[0] + 18, 7630)],
     "the plant's west coal bay, from the yard": [(PLANT[0] - 12, 7592), (PLANT[0] - 12, 7608)],
     "the plant's east coal bay, from the yard": [(PLANT[0] + 12, 7592), (PLANT[0] + 12, 7608)],
@@ -241,7 +258,7 @@ def check():
     if BREAK == "route":
         things.append(("a made post", (PLANT[0] - .1, 7596, PLANT[0] + .1, 7596.2)))
     met = {}
-    for name, way in PEOPLE.items():
+    for name, way in list(PEOPLE.items()) + [("the round of square %d" % i, way) for i, way in FOOT.items()]:
         for x, z in along(way):
             for a, b in things:
                 if W.from_line(b, [(x, z), (x, z)]) < .5:
@@ -255,6 +272,16 @@ def check():
     ground = [rect[n] for n in ("CoalYard", "CoalGate", "CoalDrive", "CoalMouth", "Lot", "LotMouthWest", "LotMouthEast") if BREAK != "paving" or n != "CoalDrive"] + STREETS
     bare = [(name, (x, z)) for name, way in TRUCKS.items() for x, z in way if not any(a - .01 <= x <= c + .01 and b - .01 <= z <= d + .01 for a, b, c, d in ground)]
     ok("the trucks' ways are paved all along", not bare, "yes" if not bare else "%s" % bare[:3])
+    # What the first pictures showed (2027-01-01): a bite out of the yard, grass before the big doors, no kerb, a walk that just stopped.
+    lies = [p for p in W.paint_of(P) if BREAK != "ground" or p[0] not in ("Kerb", "ShiftWalk")]
+    top = lambda x, z: next((p[5] for p in reversed(lies) if p[1] <= x <= p[3] and p[2] <= z <= p[4]), None)
+    plant = B["HeatingPlant"]
+    wrong = ["no kerb at %d" % x for x in range(-7242, -6757, 2) if top(x, 7642.85) not in (KERBSTONE, M.ASPHALT)]
+    wrong += ["grass at the plant's doors, %d" % x for x in range(int(plant[0]) + 1, int(plant[2])) if top(x, plant[1] - (.3 if BREAK != "ground" else -40)) != CINDERS]
+    wrong += ["a bite out of the yard at %d, %d" % (x, z) for x in range(-7238, -7164, 2) for z in range(7557, 7599, 2) if top(x, z) != CINDERS]
+    wrong += ["the sidewalk stops at the plant's corner"] if top(-7241, 7637) != M.WALK else []
+    wrong += ["a walker's round off the pavement at %s, %s" % (x, z) for way in FOOT.values() for x, z in way if top(x, z) is None and not rect["Turf"][1] < z < rect["Turf"][3]]
+    ok("kerb, yard and walks join up", not wrong, "yes" if not wrong else "%d: %s" % (len(wrong), wrong[:3]))
     blocks = os.path.join(HERE, "..", "mods", "base", "blocks")
     on_map = {str(c.get("block", ""))[5:] for c in region["cells"]} - set(SQUARES)
     again = [n for n in sorted(on_map) if os.path.isfile(os.path.join(blocks, n + ".tscn")) and re.search(r"models/oxgate_(heating_plant|fieldhouse|grandstand)(_painted)?\.glb", open(os.path.join(blocks, n + ".tscn"), encoding="utf-8").read())]

@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_works_gate_painted.glb" id="oxgate_works_gate_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="pharma_fence"]
 
 [node name="oxgate_mills_75_72" type="Node3D"]
 script = ExtResource("block")
@@ -11,8 +13,9 @@ title = "The works' yard road, Oxgate"
 ground_color = Color(0.4, 0.42, 0.3, 1)
 more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [-49.6, -10.1, -49.4, -9.9], "gap": 0.5, "seed": 3940, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [26.9, -37.1, 27.1, -36.9], "gap": 0.5, "seed": 3941, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 10, "area": [-40, -47, 12, -28], "gap": 2.6, "seed": 4110, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 46.1], [-24, 0, 46.1]]}}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."
-metadata/holds = 0
+metadata/holds = 1
 metadata/drives = [[[-60, 40], [37, 40]]]
+metadata/paths = [[[14.0, 52.65], [14.0, 46.1]]]
 
 [node name="Paint" type="Node3D" parent="."]
 
@@ -27,3 +30,49 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 46.1)
 script = ExtResource("paint")
 size = Vector2(80, 3)
 color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="MillWalkEnd" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.4, 0, 45.6)
+script = ExtResource("paint")
+size = Vector2(0.8, 2)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="MillWalkTip" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.25, 0, 45.1)
+script = ExtResource("paint")
+size = Vector2(0.9, 1)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Gate" parent="Buildings" instance=ExtResource("oxgate_works_gate_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.0, 0, 46.85)
+metadata/pad = false
+metadata/height = 6.1
+metadata/walk_in = true
+metadata/about = "Beepis: the timekeeper, his cards and his coffee; the arm is up from the first shift to the last"
+metadata/front = 3.4
+metadata/half = 1.5
+metadata/deep = 3.0
+metadata/door_x = -5.8
+[node name="boom" parent="Buildings/Gate" index="0"]
+transform = Transform3D(0.1736, -0.9848, 0, 0.9848, 0.1736, 0, 0, 0, 1, 4.2, 1.12, 1.4)
+
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, 35.6)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.6, 0, 35.6)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0, 0, 48.6)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.0, 0, 34.8)
+script = ExtResource("lamp")
