@@ -213,6 +213,10 @@ func _begin_brace() -> void:
 	var config: Dictionary = figure.def.get("brace", {})
 	if config.is_empty() or _bracing >= int(config["most"]) or _unconscious():
 		return
+	# A body already laid flat across a gap has no fall to brace for.
+	# Turning its legs into the edges can lever the trunk through the gap.
+	if core is RigidBody3D and absf(core.global_basis.y.y) < float(config["laid_down"]) and core.linear_velocity.is_zero_approx():
+		return
 	if OS.get_cmdline_user_args().has("--tumble-break=brace"):
 		return
 	var camera := get_viewport().get_camera_3d()
