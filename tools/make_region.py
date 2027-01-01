@@ -107,6 +107,7 @@ import make_oxgate_lakeside  # noqa: E402  (Oxgate's lake shore: the boat launch
 import make_oxgate_south  # noqa: E402  (Oxgate's south side and the fairgrounds, a piece at a time: docs/towns/oxgate_town.md)
 import make_oxgate_works_west  # noqa: E402  (Oxgate's glass works' way out and the dark mills: docs/towns/oxgate.md, detail drawings 2 and 3)
 import make_oxgate_cereal  # noqa: E402  (Oxgate's cereal works: docs/towns/oxgate.md, detail drawing 2)
+import make_oxgate_sawmill_lane  # noqa: E402  (Sawmill Lane, docs/towns/oxgate_town.md)
 import make_oxgate_freight_row  # noqa: E402  (Oxgate's freight row, north of Depot Street: docs/towns/oxgate.md, detail drawing 1)
 import make_oxgate_stadium  # noqa: E402  (Oxgate University north of Station Street: detail drawing 5)
 import make_oxgate_market  # noqa: E402  (Oxgate's library, Market Road and the shops round them: docs/towns/oxgate.md, detail drawing 1)
@@ -3499,6 +3500,7 @@ def build():
     squares += [tuple(c["at"]) for c in make_oxgate_campus.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_works_west.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_cereal.cells()]
+    squares += [tuple(c["at"]) for c in make_oxgate_sawmill_lane.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_freight_row.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_market.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_south.cells()]
@@ -3518,6 +3520,7 @@ def build():
     pit, pit_ways = old_pit(land, out_ways)
     out_ways += pit_ways + make_oxgate_east.ways(out_ways) + make_oxgate_south.ways(out_ways)
     make_sw_site1.join(out_ways)                        # (the housing quarter's street comes out on row_1_1)
+    out_ways += make_oxgate_sawmill_lane.ways()
     out_ways += make_oxgate_streets.ways(out_ways)      # (the school lane and its crossing on the mile road; then the bent streets)
     make_oxgate_cereal.ways(out_ways)                   # (Mill Street: it adds to the list itself, and needs the farm town link laid)
     make_oxgate_market.road(out_ways)                   # (Market Road is dressed as a town street between its corners there)
@@ -3572,7 +3575,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()] + make_oxgate_college.ways(),
         "lines": [line, q_line] + mega_lines,
-        "cells": HAND_CELLS + make_oxgate_works_west.cells() + make_oxgate_cereal.cells() + make_oxgate_freight_row.cells() + make_oxgate_market.cells() + make_oxgate_south.cells() + make_oxgate_lakeside.cells() + (make_oxgate_river.cells() + make_oxgate_park.cells() if river else []) + (make_oxgate_arm.cells() if arm else []) + (make_oxgate_arm_bridges.cells() if arm and make_oxgate_arm_bridges.IN_THE_MAP else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + make_oxgate_quad.cells() + make_oxgate_stadium.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_highway.cells() + make_oxgate_north.cells() + make_oxgate_main.cells() + make_oxgate_college.cells() + make_oxgate_east.cells() + make_oxgate_streets.cells() + make_sw_site1.cells() + make_sw_site2.cells() + make_sw_rural.cells() + make_sw_launches.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + make_oxgate_works_west.cells() + make_oxgate_cereal.cells() + make_oxgate_freight_row.cells() + make_oxgate_sawmill_lane.cells() + make_oxgate_market.cells() + make_oxgate_south.cells() + make_oxgate_lakeside.cells() + (make_oxgate_river.cells() + make_oxgate_park.cells() if river else []) + (make_oxgate_arm.cells() if arm else []) + (make_oxgate_arm_bridges.cells() if arm and make_oxgate_arm_bridges.IN_THE_MAP else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + make_oxgate_quad.cells() + make_oxgate_stadium.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_highway.cells() + make_oxgate_north.cells() + make_oxgate_main.cells() + make_oxgate_college.cells() + make_oxgate_east.cells() + make_oxgate_streets.cells() + make_sw_site1.cells() + make_sw_site2.cells() + make_sw_rural.cells() + make_sw_launches.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole) + [north_arrivals.PLACE], "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)

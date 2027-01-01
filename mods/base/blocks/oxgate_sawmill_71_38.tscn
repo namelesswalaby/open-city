@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[node name="oxgate_sawmill_71_38" type="Node3D"]
+script = ExtResource("block")
+title = "Sawmill Lane, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "land_ground": true, "scatter": [{"kind": "tree", "count": 1, "models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "area": [-33.99, -34.31, -33.79, -34.11], "seed": 6100, "height": [7, 12], "gap": 0.5, "clear": [], "anywhere": true}]}
+metadata/_about = "Written by tools/make_oxgate_sawmill_lane.py from the drawing. Do not edit by hand."
+metadata/holds = 0
