@@ -5,7 +5,11 @@ const Ui := preload("res://core/ui.gd")
 const Options := preload("res://core/options.gd")
 var main: Node
 var config: Dictionary
+var game_name: String
+var save_dir_before: String
+var save_dir_after: String
 var shortcuts := {}
+var _captions := {}
 var windows := {}
 var tasks := {}
 var active := ""
@@ -16,6 +20,9 @@ var column := VBoxContainer.new()
 var bar := PanelContainer.new()
 var tabs := HBoxContainer.new()
 var menu := PanelContainer.new()       # the Start menu: over the windows, and never a task on the bar
+var _start_click := false
+var _skip_release := false
+var _shut_down := func(): get_tree().quit()
 var clock := Label.new()
 var background := TextureRect.new()
 var _elapsed := 0.0
@@ -257,6 +264,15 @@ func setup(m: Node) -> void:
 			var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if data is Dictionary:
 				config.merge(data, true)
+	# The project name still selects the save folder. Only change the running window.
+	game_name = str(ProjectSettings.get_setting("application/config/name"))
+	for entry in config.get("start_menu", []):
+		if entry is Dictionary and entry.get("id") == "game":
+			game_name = str(entry.get("label", game_name))
+			break
+	save_dir_before = OS.get_user_data_dir()
+	get_window().title = game_name
+	save_dir_after = OS.get_user_data_dir()
 	if DisplayServer.get_name() != "headless":
 		main.ready.connect(_start_view)
 	hidden.connect(_stop_view)
@@ -274,12 +290,7 @@ func setup(m: Node) -> void:
 	area.add_child(column)
 	column.position = Vector2(8, 6)
 	column.add_theme_constant_override("separation", 4)
-	var entries: Array = config.get("icons", []).duplicate()
-	entries.sort_custom(func(a, b): return a.get("order", 0) < b.get("order", 0))
-	for entry in entries:
-		var id := str(entry.id)
-		if id in ["game", "servers", "mods", "court", "radio"] and not shortcuts.has(id):
-			_shortcut(id, str(entry.label), _picture(dir.path_join(entry.icon)))
+	_add_shortcuts(dir)
 	_taskbar(dir)
 	_applications()
 	if "--title-break" in OS.get_cmdline_user_args():
@@ -287,8 +298,16 @@ func setup(m: Node) -> void:
 	resized.connect(_layout)
 	bar.minimum_size_changed.connect(_layout)
 	_layout.call_deferred()
-	if shortcuts.has("game"):
-		shortcuts.game.call_deferred("grab_focus")
+	shortcuts.start.call_deferred("grab_focus")
+
+
+func _add_shortcuts(dir: String) -> void:
+	var entries: Array = config.get("icons", []).duplicate()
+	entries.sort_custom(func(a, b): return a.get("order", 0) < b.get("order", 0))
+	for entry in entries:
+		var id := str(entry.id)
+		if id in ["game", "servers", "mods", "court", "radio"] and not shortcuts.has(id):
+			_shortcut(id, str(entry.label), _picture(dir.path_join(entry.icon)))
 
 
 func _picture(path: String) -> Texture2D:
@@ -368,6 +387,7 @@ func _taskbar(dir: String) -> void:
 	start.custom_minimum_size = Vector2(94, 32)
 	row.add_child(start)
 	shortcuts.start = start
+	_link_tasks()
 	start.toggle_mode = true               # (held down for as long as its menu is up)
 	start.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	start.toggled.connect(func(on: bool):
@@ -467,9 +487,9 @@ func _line(body: Control, text: String) -> Label:
 
 
 func _applications() -> void:
-	var game := _window("game", "Open City " + main.version_text() + "  -  Sandbox Client", 410)
+	var game := _window("game", game_name + " " + main.version_text() + "  -  Sandbox Client", 410)
 	game.name = "Menu"
-	var title := _line(game, "OPEN CITY")
+	var title := _line(game, game_name)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 36)
 	title.add_theme_color_override("font_color", Color("ffdd90"))
@@ -497,7 +517,10 @@ func _applications() -> void:
 	main.address.text = "127.0.0.1"
 	main.address.placeholder_text = "Host's address"
 	server.add_child(main.address)
-	_button(server, "Join a game", func(): main._join(main.address.text.strip_edges()))
+	var join := _button(server, "Join a game", func(): main._join(main.address.text.strip_edges()))
+	# With no shortcuts above the port, Up needs a way out of the number box.
+	var field: LineEdit = main.port_box.get_line_edit()
+	field.focus_neighbor_top = field.get_path_to(join)
 	var how := _line(server, main._how_to_play_together())
 	how.add_theme_font_size_override("font_size", 14)
 	var mods := _window("mods", "Mod Folder", 400)
@@ -545,6 +568,10 @@ func _applications() -> void:
 	_start_menu()
 
 
+func _strip_title() -> String:
+	return str(config.get("taskbar_title", game_name)).replace("{game}", game_name)
+
+
 ## The Start menu: what ui/desktop_icons.json's "start_menu" lists, "-" being a line between two groups.
 func _start_menu() -> void:
 	menu.name = "StartMenu"
@@ -565,7 +592,7 @@ func _start_menu() -> void:
 		var ends := PackedVector2Array([Vector2.ZERO, Vector2(band.size.x, 0), band.size, Vector2(0, band.size.y)])
 		band.draw_polygon(ends, PackedColorArray([to, to, from, from]))
 		var font: Font = MT.font()
-		var said := str(config.get("taskbar_title", "Open City"))
+		var said := _strip_title()
 		var tall := 24                          # as large as the strip is wide and the words are long
 		while tall > 8 and (font.get_height(tall) > band.size.x or font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x > band.size.y - 16):
 			tall -= 1
@@ -577,7 +604,7 @@ func _start_menu() -> void:
 	list.add_theme_constant_override("separation", 0)
 	row.add_child(list)
 	var does := {"solo": main._host_solo, "options": _open_options, "help": func(): main.howto.show_card("title"),
-			"quit": func(): get_tree().quit()}
+			"quit": func(): _shut_down.call()}
 	var picked := StyleBoxFlat.new()
 	picked.bg_color = MT.colour("select")
 	var plain := StyleBoxEmpty.new()
@@ -596,6 +623,7 @@ func _start_menu() -> void:
 		var b := Button.new()
 		b.name = "Start" + id.capitalize()
 		b.text = str(entry.get("label", id))
+		_captions[id] = b.text
 		b.icon = _picture(Mods.dir_of("base").path_join(str(entry.get("icon", ""))))
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -630,6 +658,9 @@ func _open_options() -> void:
 
 
 func open_start() -> void:
+	# See the next click before the card can take it as a request to close.
+	if main.howto.get_index() > get_parent().get_index():
+		main.move_child(main.howto, get_parent().get_index())
 	shortcuts.start.set_pressed_no_signal(true)
 	menu.show()
 	menu.reset_size()
@@ -653,8 +684,29 @@ func close_start(back := false) -> void:
 		shortcuts.start.grab_focus()
 
 
-## A press anywhere but on the menu or its button puts it away, and still does what it was for.
 func _input(event: InputEvent) -> void:
+	if main.in_game:
+		return
+	# A field in Multiplayer can take Escape before unhandled input sees it.
+	if event.is_action_pressed("ui_cancel") and not main.options_panel.visible and not main.howto.visible_now():
+		if menu.visible:
+			close_start(true)
+		elif active != "":
+			close_app(active)
+		else:
+			return
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		# The first click may have put a different control under the pointer.
+		if event.pressed:
+			_skip_release = event.double_click and _start_click
+			_start_click = shortcuts.start.get_global_rect().has_point(event.position) \
+					or (menu.visible and menu.get_global_rect().has_point(event.position))
+		if _skip_release:
+			get_viewport().set_input_as_handled()
+			return
+	# A press outside the menu puts it away and still does what it was for.
 	if menu.visible and event is InputEventMouseButton and event.pressed \
 			and not menu.get_global_rect().has_point(event.position) and not shortcuts.start.get_global_rect().has_point(event.position):
 		close_start()
@@ -667,15 +719,17 @@ func open_app(id: String) -> void:
 	if not windows.has(id):
 		return
 	_openers.erase(id)
+	var from := get_viewport().gui_get_focus_owner()
 	if active != "" and active != id:
-		var from := get_viewport().gui_get_focus_owner()
 		if from != null and windows[active].is_ancestor_of(from):
 			_openers[id] = [active, from]
+	if from != null and from == shortcuts.get(id):
+		_openers[id] = ["", from]
 	if active != "":
 		windows[active].hide()
 	if not tasks.has(id):
 		var task := Button.new()
-		task.text = "Open City" if id == "game" else shortcuts[id].tooltip_text
+		task.text = _captions.get(id, shortcuts[id].tooltip_text if shortcuts.has(id) else id)
 		task.clip_text = true
 		task.tooltip_text = task.text
 		task.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -687,6 +741,7 @@ func open_app(id: String) -> void:
 				open_app(id))
 		tabs.add_child(task)
 		tasks[id] = task
+		_link_tasks()
 	active = id
 	for key in tasks:
 		tasks[key].set_pressed_no_signal(key == id)
@@ -694,6 +749,16 @@ func open_app(id: String) -> void:
 	win.show()
 	Ui.fit(win)
 	_focus_in(id)
+
+
+## Up and Down go round the bar and any shortcuts a mod put above it.
+func _link_tasks() -> void:
+	var start: Button = shortcuts.start
+	var row := [start] + tabs.get_children() + column.get_children()
+	for n in row.size():
+		var button: Button = row[n]
+		button.focus_neighbor_top = button.get_path_to(row[n - 1]) if row.size() > 1 else NodePath()
+		button.focus_neighbor_bottom = button.get_path_to(row[(n + 1) % row.size()]) if row.size() > 1 else NodePath()
 
 
 func _focus_in(id: String) -> void:
@@ -716,31 +781,33 @@ func minimize(id: String) -> void:
 	tasks[id].set_pressed_no_signal(false)
 	active = ""
 	if gives_back:
-		shortcuts[id].grab_focus()
+		# A Start menu line is hidden as soon as it opens a window.
+		var opener: Array = _openers.get(id, [])
+		if not opener.is_empty() and opener[1].is_visible_in_tree():
+			opener[1].grab_focus()
+		else:
+			shortcuts.start.grab_focus()
 
 
 func close_app(id: String) -> void:
+	var opener: Array = _openers.get(id, [])
 	minimize(id)
+	_openers.erase(id)
 	var task: Button = tasks[id]
 	tabs.remove_child(task)
 	task.queue_free()
 	tasks.erase(id)
+	_link_tasks()
+	if gives_back and not opener.is_empty() and tasks.has(opener[0]):
+		open_app(opener[0])
+		if opener[1].is_visible_in_tree():
+			opener[1].grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if main.in_game:
 		return
-	if menu.visible and event.is_action_pressed("ui_cancel"):
-		close_start(true)
-		get_viewport().set_input_as_handled()
-	elif active != "" and event.is_action_pressed("ui_cancel"):
-		var opener: Array = _openers.get(active, [])
-		close_app(active)
-		if gives_back and not opener.is_empty() and tasks.has(opener[0]):
-			open_app(opener[0])
-			opener[1].grab_focus()
-		get_viewport().set_input_as_handled()
-	elif get_viewport().gui_get_focus_owner() == null and _moves(event):
+	if get_viewport().gui_get_focus_owner() == null and _moves(event):
 		# (after a mouse nothing may hold the focus, and then Godot has nowhere to move it from)
 		if main.options_panel.visible:
 			main._focus_first(main.options_panel)
@@ -748,8 +815,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_start()
 		elif active != "":
 			_focus_in(active)
-		elif shortcuts.has("game"):
-			shortcuts.game.grab_focus()
+		else:
+			shortcuts.start.grab_focus()
 		get_viewport().set_input_as_handled()
 
 
