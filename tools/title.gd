@@ -16,7 +16,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 19, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 23, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
 
 
 func run(m: String) -> void:
@@ -141,9 +141,13 @@ func _refused() -> void:
 
 
 func _click(control: Control, twice := false) -> void:
+	await _click_at(control.get_global_rect().get_center(), twice)
+
+
+func _click_at(point: Vector2, twice: bool) -> void:
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.position = control.get_global_rect().get_center()
+		event.position = point
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = down
 		event.double_click = twice and down
@@ -406,25 +410,44 @@ func _start_menu(desk) -> bool:
 	var opens: Array = []
 	for id in APPS:
 		await _click(start)
-		await _click(_item(desk, id))
+		var item := _item(desk, id)
+		if id == "radio" and "--title-break=click" in OS.get_cmdline_user_args():
+			# Require a double-click here alone, then restore the normal handler for the keys.
+			var action: Callable = item.pressed.get_connections()[0].callable
+			var twice := func(event: InputEvent):
+				if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+					action.call()
+			item.pressed.disconnect(action)
+			item.gui_input.connect(twice)
+			desk.set_process_input(false)
+			await _click(item)
+			desk.set_process_input(true)
+			item.gui_input.disconnect(twice)
+			item.pressed.connect(action)
+		else:
+			await _click(item)
 		var inside := _inside(desk, id)
 		await _tap("b")
 		if inside and _back_on_start(desk, id):
 			opens.append(id)
 	await _click(start)
 	await _click(desk.menu.find_child("StartOptions", true, false))
-	if main.options_panel.visible:
+	if main.options_panel.visible and not desk.menu.visible:
 		opens.append("options")
 		main.options_panel.hide()
 	await _click(start)
 	await _click(desk.menu.find_child("StartHelp", true, false))
-	if main.howto.visible_now():
+	if main.howto.visible_now() and not desk.menu.visible:
 		opens.append("help")
 		main.howto.hide_card()
 	_say(opens.size() == 7, "one click opens each of its seven windows, the five tasks focused inside and back on Start after B (%s)" % ", ".join(opens))
-	var solo: Button = desk.menu.find_child("StartSolo", true, false)
-	var quit: Button = desk.menu.find_child("StartQuit", true, false)
-	_say(solo.pressed.get_connections().size() == 1 and quit.pressed.get_connections().size() == 1, "Single player and Shut Down are wired; neither is pressed here")
+	# Run the menu handler and catch the request that would end the test.
+	var quit := _item(desk, "quit")
+	var presses := []
+	desk._shut_down = func(): presses.append(true)
+	await _click(start)
+	await _click(quit)
+	_say(presses.size() == 1 and not desk.menu.visible, "one click presses Shut Down once (quit intercepted)")
 	return true
 
 
@@ -475,6 +498,42 @@ func _desktop() -> void:
 	desk.close_app("servers")
 	desk.close_app("game")
 	await _mod_shortcut(desk)
+	await _last_clicks(desk)
+
+
+func _last_clicks(desk) -> void:
+	var main: Node = get_tree().current_scene
+	desk.shortcuts.start.grab_focus()
+	await _choose(desk, "servers", false)
+	var inside := _inside(desk, "servers")
+	await _key(KEY_ESCAPE)
+	_say(inside and _back_on_start(desk, "servers"), "Escape closes Multiplayer and returns to Start")
+	if desk.tasks.has("servers"):
+		desk.close_app("servers")
+	if "--title-break=repeat" in OS.get_cmdline_user_args():
+		desk.set_process_input(false)
+	var start: Button = desk.shortcuts.start
+	await _click(start)
+	await _click(start, true)
+	var up: bool = desk.menu.visible
+	if not up:
+		await _click(start)
+	var help := _item(desk, "help")
+	var point := help.get_global_rect().get_center()
+	await _click(help)
+	await _click_at(point, true)
+	var card: bool = main.howto.visible_now()
+	_say(up and card, "a quick second click leaves Start and How to play open (Start %s, card %s)" % [up, card])
+	main.howto.hide_card()
+	desk.close_start(true)
+	await _click(start)
+	var solo := _item(desk, "solo")
+	point = solo.get_global_rect().get_center()
+	await _click(solo)
+	_say(main.in_game and Net.solo and not desk.menu.visible and not desk.visible and main.local_player() != null,
+			"one click on Single player starts an offline game and closes Start")
+	await _click_at(point, true)
+	_say(main.in_game and main.players.get_child_count() == 1, "a quick second click leaves one player in the game")
 
 
 func _mod_shortcut(desk) -> void:

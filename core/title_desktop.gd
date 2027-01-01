@@ -17,6 +17,9 @@ var column := VBoxContainer.new()
 var bar := PanelContainer.new()
 var tabs := HBoxContainer.new()
 var menu := PanelContainer.new()       # the Start menu: over the windows, and never a task on the bar
+var _start_click := false
+var _skip_release := false
+var _shut_down := func(): get_tree().quit()
 var clock := Label.new()
 var background := TextureRect.new()
 var _elapsed := 0.0
@@ -585,7 +588,7 @@ func _start_menu() -> void:
 	list.add_theme_constant_override("separation", 0)
 	row.add_child(list)
 	var does := {"solo": main._host_solo, "options": _open_options, "help": func(): main.howto.show_card("title"),
-			"quit": func(): get_tree().quit()}
+			"quit": func(): _shut_down.call()}
 	var picked := StyleBoxFlat.new()
 	picked.bg_color = MT.colour("select")
 	var plain := StyleBoxEmpty.new()
@@ -639,6 +642,9 @@ func _open_options() -> void:
 
 
 func open_start() -> void:
+	# See the next click before the card can take it as a request to close.
+	if main.howto.get_index() > get_parent().get_index():
+		main.move_child(main.howto, get_parent().get_index())
 	shortcuts.start.set_pressed_no_signal(true)
 	menu.show()
 	menu.reset_size()
@@ -662,8 +668,29 @@ func close_start(back := false) -> void:
 		shortcuts.start.grab_focus()
 
 
-## A press anywhere but on the menu or its button puts it away, and still does what it was for.
 func _input(event: InputEvent) -> void:
+	if main.in_game:
+		return
+	# A field in Multiplayer can take Escape before unhandled input sees it.
+	if event.is_action_pressed("ui_cancel") and not main.options_panel.visible and not main.howto.visible_now():
+		if menu.visible:
+			close_start(true)
+		elif active != "":
+			close_app(active)
+		else:
+			return
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		# The first click may have put a different control under the pointer.
+		if event.pressed:
+			_skip_release = event.double_click and _start_click
+			_start_click = shortcuts.start.get_global_rect().has_point(event.position) \
+					or (menu.visible and menu.get_global_rect().has_point(event.position))
+		if _skip_release:
+			get_viewport().set_input_as_handled()
+			return
+	# A press outside the menu puts it away and still does what it was for.
 	if menu.visible and event is InputEventMouseButton and event.pressed \
 			and not menu.get_global_rect().has_point(event.position) and not shortcuts.start.get_global_rect().has_point(event.position):
 		close_start()
@@ -764,13 +791,7 @@ func close_app(id: String) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if main.in_game:
 		return
-	if menu.visible and event.is_action_pressed("ui_cancel"):
-		close_start(true)
-		get_viewport().set_input_as_handled()
-	elif active != "" and event.is_action_pressed("ui_cancel"):
-		close_app(active)
-		get_viewport().set_input_as_handled()
-	elif get_viewport().gui_get_focus_owner() == null and _moves(event):
+	if get_viewport().gui_get_focus_owner() == null and _moves(event):
 		# (after a mouse nothing may hold the focus, and then Godot has nowhere to move it from)
 		if main.options_panel.visible:
 			main._focus_first(main.options_panel)
