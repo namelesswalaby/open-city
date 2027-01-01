@@ -61,6 +61,9 @@ static var _bracing := 0
 var _contact: Dictionary = {}
 var _travel := Vector3.ZERO
 var _shown := {}
+var _settled := false
+var _rest_at := Vector3.ZERO
+var _rest_up := Vector3.UP
 
 
 # The skin rebuilds the chains from their joint angles after the physics
@@ -97,6 +100,7 @@ func start(pose: Dictionary = {}, impact := 0.0) -> void:
 	_begin_brace()
 	_contact = figure.def.get("brace", {})
 	_shown.clear()
+	_settled = false
 	_travel = Vector3.ZERO
 	if core is RigidBody3D:
 		_travel = core.linear_velocity
@@ -255,6 +259,9 @@ func _brace_step(delta: float) -> void:
 	_still = _still + delta if travel < float(_brace["still"]) * delta else 0.0
 	var fade := 1.0 - smoothstep(float(_brace["hold"]), float(_brace["hold"]) + float(_brace["fade"]), _still)
 	if fade <= 0.0:
+		_settled = true
+		_rest_at = core.global_position
+		_rest_up = up
 		_release_brace()
 		return
 	for key in _targets:
@@ -290,6 +297,13 @@ func _brace_step(delta: float) -> void:
 ## The feet are still taking the weight. Keep the knees under the hips
 ## through the compression, then let the joints carry the rest of the fall.
 func _physics_process(delta: float) -> void:
+	if active and _settled:
+		var change := core.global_position.distance_to(_rest_at) + core.global_basis.y.distance_to(_rest_up)
+		if change > float(_contact["wake"]):
+			_settled = false
+		elif not OS.get_cmdline_user_args().has("--tumble-break=settle"):
+			for body: RigidBody3D in bodies.values():
+				body.sleeping = true
 	if active and not _brace.is_empty():
 		_brace_step(delta)
 	if not active or _fold <= 0.0 or _give >= float(_landing["give"]):
@@ -324,6 +338,11 @@ func check_contact(_delta: float) -> void:
 	for other in ignore:
 		skip.append(other.get_rid())
 	var world := rig.global_transform
+	if _settled and not _shown.is_empty() and not OS.get_cmdline_user_args().has("--tumble-break=settle"):
+		for key in _shown:
+			rig.frames[rig.find_bone(key)] = world.affine_inverse() * _shown[key]
+		rig.apply_pose(rig.frames)
+		return
 	var changed := false
 	for key in ["thigh_l", "thigh_r", "upper_l", "upper_r", "shin_l", "shin_r", "fore_l", "fore_r", "head"]:
 		var index: int = rig.find_bone(key)
@@ -418,6 +437,7 @@ func stop(blend: float = 0.35) -> void:
 	if not active:
 		return
 	active = false
+	_settled = false
 	_from.clear()
 	for part_name in _order:
 		if figure.parts.has(part_name):

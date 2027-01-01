@@ -27,6 +27,8 @@ var measure := false
 var measuring := false
 var deep_at := ""
 var jump_at := ""
+var resting := {}
+var drift := 0.0
 
 
 func run(m: Node, which: String) -> void:
@@ -192,6 +194,11 @@ func _process(delta: float) -> void:
 				deep_at = "%s %.3f s" % [key, seen.time]
 				buried = depth
 	previous = points
+	if seen.time >= 1.65 and me.stance == "bail":
+		if resting.is_empty():
+			resting = points
+		for key in points:
+			drift = maxf(drift, (points[key] as Vector3).distance_to(resting[key]))
 	if seen.time <= 0.2:
 		lowest = minf(lowest, points.hips.y - FLOOR.y)
 		var thigh: Basis = rig.frames[rig.find_bone("thigh_l")].basis
@@ -217,6 +224,7 @@ func _judge_pose() -> void:
 	_say(alike < 0.3, "T2 legs alike: %.3f s" % alike)
 	if OS.get_cmdline_user_args().has("--tumble-stage=2"):
 		return
+	_say(not resting.is_empty() and drift < 0.04, "T2 lying still: %.3f m" % drift)
 	_say(buried < 0.04, "T2 under ground: %.3f m" % buried)
 	_say(jump < 0.2, "T2 largest move: %.3f m" % jump)
 	_say(rising >= 0.9 and rising < 1.8, "T2 getting up: %.3f s" % rising)
