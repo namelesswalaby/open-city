@@ -94016,6 +94016,31 @@ No version: nothing in the game changes.
 
 **Backlog.** Thirty-six street designs still to be replaced. A second hand on the bat.
 
+## Windows 886 (2027-01-01 09:47): the privacy guard reads authors, pictures and posts, and GitHub looks a second time
+
+*Written by Claude, in a cloud session.*
+
+Tools only: the game's version is unchanged.
+
+**What changed.**
+- `tools/privacy.py` now also reads what is hidden in pictures, sounds, models, compiled files and zips (notes, file paths, the place a photo was taken), and looks for phone, card and social security numbers, keys, links to a private project thread and "Requested by" lines. A commit must be made as namelesswalaby, by name as well as by address. It says how many commits it read, so that an empty range no longer looks like a clean one.
+- It reads a pull request, comment or issue before it goes up: `text` by hand, and `gh` through a stand-in for that program.
+- `tools/privacy_setup.sh` turns the guard on for every copy of the game on a machine, later ones too, with the right author. Until now each copy had to be told, and one that was not let two commits through with a machine's own user as author.
+- `.github/workflows/privacy.yml` reads every pull request, issue, comment and review as it arrives, and once a day everything that went public the day before. It runs main's copy of the tool, never the pull request's.
+- Looser in one place: a merge made with GitHub's own button, whose committer is GitHub, is no longer refused. Stricter everywhere else.
+
+**Verified.**
+- Every kind of private detail as a made-up example, each refused, and an ordinary push, picture and comment let through: PRIVACY: PASS (run 161a4d7690)
+- The same with its switch: PRIVACY: FAIL : broken on purpose (OC_PRIVACY_BREAK) (run 767c54d59f, broken on purpose)
+- The guard comes on in a new folder with this remote and stays off in another project's: PRIVACY_SETUP: PASS (run 4e255d76e8)
+- The testing catalog names the new tool and its words: CONTRIBUTING: PASS (run fee591d910)
+- Looked at: a made-up repository with a folder in a picture's notes and a commit by "Some Body". The old tool called both clean; this one names both.
+- Counted: every file on main read with the general rules, with nothing found; 124 posts and 121 commits of two hours read by the daily look, with nothing found.
+
+**Not verified.** The GitHub check runs only once it is on main; its steps were run by hand in a cloud session. Nobody has run the setup on a Mac or the Windows PC.
+
+**Falls short.** It does not see what a picture shows. A branch is public from the moment it is pushed, so GitHub's check can only say so afterwards. A post made on GitHub's own page or through Linear is read only by that second check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

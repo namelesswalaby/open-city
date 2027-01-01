@@ -1,0 +1,60 @@
+# walaby's second net for private details (tools/privacy.py; the first is the push guard on each machine).
+# It reads the words of every pull request, issue, comment and review, and a pull request's commits, as they arrive, and once
+# a day everything that went public the day before. Red means something private may be public. The log never prints what was found.
+# "pull_request_target" runs main's copy of this file and of the tool: a pull request's own code is read, never run.
+# The private words themselves are the repository secret PRIVATE_WORDS, one a line. Never write them in a file here.
+name: Privacy
+
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created, edited]
+  pull_request_review:
+    types: [submitted, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  schedule:
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  privacy:
+    name: privacy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OC_PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Get the tool from main, and the history without its files (they are fetched as they are read)
+        run: |
+          git init -q oc
+          cd oc
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter blob:none
+          case "$GITHUB_EVENT_NAME" in
+            schedule|workflow_dispatch) git fetch -q --filter=blob:none --shallow-since="8 days ago" origin "+refs/heads/*:refs/remotes/origin/*" ;;
+            pull_request_target) git fetch -q --filter=blob:none origin main:refs/remotes/origin/main "+refs/pull/${{ github.event.number }}/head:refs/remotes/pr" ;;
+            *) git fetch -q --filter=blob:none --depth=1 origin main:refs/remotes/origin/main ;;
+          esac
+          git show origin/main:tools/privacy.py > "$RUNNER_TEMP/privacy.py"
+
+      - name: The check can fail (made-up examples)
+        run: python3 "$RUNNER_TEMP/privacy.py" selftest 2>/dev/null
+
+      - name: Look for private details
+        working-directory: oc
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            schedule|workflow_dispatch) python3 "$RUNNER_TEMP/privacy.py" public 26 ;;
+            *) python3 "$RUNNER_TEMP/privacy.py" event ;;
+          esac
