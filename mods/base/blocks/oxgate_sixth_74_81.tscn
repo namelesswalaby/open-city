@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
+
+[node name="oxgate_sixth_74_81" type="Node3D"]
+script = ExtResource("block")
+title = "Beepis Arena, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [16.9, -20.1, 17.1, -19.9], "gap": 0.5, "seed": 3100, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6, 6.4], "kind": "tree", "count": 1, "area": [17.9, -8.1, 18.1, -7.9], "gap": 0.5, "seed": 3101, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [33.9, 9.9, 34.1, 10.1], "gap": 0.5, "seed": 3102, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [18.9, 14.9, 19.1, 15.1], "gap": 0.5, "seed": 3103, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [11.9, 31.9, 12.1, 32.1], "gap": 0.5, "seed": 3104, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 3, "area": [10, 11, 14, 21], "gap": 2.6, "seed": 3900, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 2, "area": [5, 30, 8, 38], "gap": 2.6, "seed": 3901, "clear": [], "anywhere": true}], "paths": {"pavement": [[-41, 0, -43], [-41, 0, 49]]}}
+metadata/_about = "Sixth Street, Oxgate. Written by tools/make_oxgate_sixth_street.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="RailVerge" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(37, 86)
+color = Color(0.4, 0.42, 0.3, 1)
+
+[node name="WestDoor" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.0, 0, -26.0)
+script = ExtResource("paint")
+size = Vector2(8, 6)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WestWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4, 86)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="CyclePad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, -11.0)
+script = ExtResource("paint")
+size = Vector2(5, 18)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="CourtTurn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.0, 0, -39.5)
+script = ExtResource("paint")
+size = Vector2(26, 21)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CourtApron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, -24.0)
+script = ExtResource("paint")
+size = Vector2(13, 10)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CourtKerb" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, -33.0)
+script = ExtResource("paint")
+size = Vector2(3, 34)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="CourtBack" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.0, 0, -17.5)
+script = ExtResource("paint")
+size = Vector2(18, 3)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalnutTurn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(29, 13)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WalnutKerb" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(3, 13)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalnutBack" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, 35.5)
+script = ExtResource("paint")
+size = Vector2(21, 3)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="CycleCourt" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.5, 0, 14.0)
+script = ExtResource("paint")
+size = Vector2(5, 26)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Lunch" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.0, 0, -2.0)
+script = ExtResource("paint")
+size = Vector2(10, 14)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="MillWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.0, 0, 3.5)
+script = ExtResource("paint")
+size = Vector2(4, 93)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="MillEdge" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.85, 0, 3.5)
+script = ExtResource("paint")
+size = Vector2(0.3, 93)
+color = Color(0.675, 0.675, 0.65, 1)
+
+[node name="CourtCrossing" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.0, 0, -41.0)
+script = ExtResource("paint")
+size = Vector2(12, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalnutCrossing" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.0, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(12, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -17)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -11)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 44, 0, -5)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29, 0, -5)
+metadata/pad = false
+
+[node name="Prop5" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 29, 0, 1)
+metadata/pad = false
+
+[node name="Prop6" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 0, -46)
+metadata/pad = false
+
+[node name="Prop7" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 0, -41)
+metadata/pad = false
+
+[node name="Prop8" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 0, -36)
+metadata/pad = false
+
+[node name="Prop9" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 0, -31)
+metadata/pad = false
+
+[node name="Prop10" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4, 0, -25)
+metadata/pad = false
+
+[node name="Prop11" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.4, 0, 41)
+metadata/pad = false
+
+[node name="Prop12" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.4, 0, 46)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -22)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 42)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, -15)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 39)
+script = ExtResource("lamp")
+
+[node name="Lamp5" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -42.6, 0, -26)
+script = ExtResource("lamp")
+
+[node name="Lamp6" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -42.6, 0, 22)
+script = ExtResource("lamp")
