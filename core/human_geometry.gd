@@ -6,6 +6,8 @@ const Bodies := preload("res://core/bodies.gd")
 const BONES := ["hips", "waist", "chest", "neck", "head",
 	"collar_l", "upper_l", "fore_l", "hand_l", "thigh_l", "shin_l", "shoe_l",
 	"collar_r", "upper_r", "fore_r", "hand_r", "thigh_r", "shin_r", "shoe_r"]
+## Their places in it: looked up many times a frame for everybody.
+const AT := {"hips": 0, "waist": 1, "chest": 2, "neck": 3, "head": 4, "collar_l": 5, "upper_l": 6, "fore_l": 7, "hand_l": 8, "thigh_l": 9, "shin_l": 10, "shoe_l": 11, "collar_r": 12, "upper_r": 13, "fore_r": 14, "hand_r": 15, "thigh_r": 16, "shin_r": 17, "shoe_r": 18}
 const ROLES := ["", "skin", "shirt", "trousers", "shoes", "hair", "hat"]
 const HEAD_OFFSET := Vector3(0, 0.0667, 0.024)
 const AUTHORED := Vector2(-1, -1)
@@ -168,6 +170,7 @@ static func _work_out(job: Dictionary) -> void:
 	for level in ["near", "far"]:
 		var builder = new()
 		builder.ath = ath
+		builder.elbows = level == "near"
 		builder.span_ratio = span_ratio
 		builder.sleeve = sleeve
 		builder.shape = build
@@ -191,6 +194,7 @@ static func _work_out(job: Dictionary) -> void:
 
 const SHOULDERS_IN := 0.9
 const HIPS_OUT := 1.07
+var elbows := false               # the upper arm ends in a round elbow (elbow())
 var span_ratio := 1.0
 var sleeve := 1.0
 var form := 0.0
@@ -368,6 +372,51 @@ func join_neck(tone: Color, tag: Vector2) -> void:
 			bones.append_array(PackedInt32Array([BONES.find("head" if top else "neck"), 0, 0, 0]))
 			weights.append_array(PackedFloat32Array([1, 0, 0, 0]))
 
+const ELBOW := -0.31                # down the upper arm to the joint
+
+## The upper arms were drawn with a flat end 4 cm below the elbow, inside the forearm while it hangs: an arm folded up sharply showed
+## it as a disc. Here the end is a dome about the joint instead. `vertices` get a ring and a tip more; returns the triangles, the
+## dome's last. (The end's own triangles are left, with nothing in them, so that the others keep their places.)
+static func elbow(vertices: PackedVector3Array, triangles: Array) -> Array:
+	var low := INF
+	for v in vertices:
+		low = minf(low, v.y)
+	if low > ELBOW - 0.02:
+		return triangles
+	var end := func(j: int) -> bool: return vertices[int(triangles[j])].y < low + 0.003
+	var edges := {}                # of the flat end, those only one of its triangles has: the rim
+	var out := triangles.duplicate()
+	for j in range(0, triangles.size(), 4):
+		if end.call(j + 1) and end.call(j + 2) and end.call(j + 3):
+			for t in 3:
+				var a := int(triangles[j + 1 + t])
+				var b := int(triangles[j + 1 + (t + 1) % 3])
+				if not edges.erase(Vector2i(b, a)):
+					edges[Vector2i(a, b)] = int(triangles[j])
+			out[j + 2] = out[j + 1]
+			out[j + 3] = out[j + 1]
+	if edges.size() < 3:
+		return triangles
+	var rim := {}
+	var middle := Vector3.ZERO
+	for e: Vector2i in edges:
+		rim[e.x] = -1
+		middle += vertices[e.x] / edges.size()
+	for i in vertices.size():
+		if vertices[i].y < low + 0.003:
+			vertices[i].y = ELBOW - 0.015
+	for i in rim:
+		rim[i] = vertices.size()
+		vertices.append(Vector3(lerpf(middle.x, vertices[i].x, 0.72), ELBOW - 0.039, lerpf(middle.z, vertices[i].z, 0.72)))
+	var tip := vertices.size()
+	vertices.append(Vector3(middle.x, ELBOW - 0.05, middle.z))
+	for e: Vector2i in edges:
+		if not rim.has(e.y):
+			return triangles
+		out.append_array([edges[e], e.x, e.y, rim[e.y], edges[e], e.x, rim[e.y], rim[e.x], edges[e], rim[e.x], rim[e.y], tip])
+	return out
+
+
 func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 	var palette := []
 	var uv := []
@@ -412,6 +461,10 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 			vertices.append(v)
 			box = AABB(v, Vector3.ZERO) if i == 0 else box.expand(v)
 		bounds[name] = box
+		var dome := triangles.size()
+		if elbows and part == "upper":
+			triangles = elbow(vertices, triangles)
+			dome = dome if triangles.size() > dome else triangles.size()
 		var first := points.size()
 		var end := first + (triangles.size() >> 2) * 3
 		points.resize(end)
@@ -454,6 +507,10 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 					if normals[k].dot(avg) > 0.72 and (part != "head" or skin):
 						normals[k] = normals[k].lerp(avg, 0.85 if skin else 0.54).normalized()
 					k += 1
+		for j in range(dome, triangles.size(), 4):
+			for t in 3:
+				k = first + (j >> 2) * 3 + t
+				normals[k] = (points[k] - Vector3(box.get_center().x, ELBOW, box.get_center().z)).normalized()
 		if name == "neck" and mount < 0 and not triangles.is_empty():
 			var tone := int(triangles[0])
 			join_neck(palette[tone], uv[tone])

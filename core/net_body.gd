@@ -32,6 +32,7 @@ static var filter_off := OS.get_cmdline_user_args().has("--netinterest-break=all
 static var no_hide := OS.get_cmdline_user_args().has("--netinterest-break=draw")   # testing, the guest: far people drawn frozen (NETINTEREST N4 must FAIL)
 static var no_snap := OS.get_cmdline_user_args().has("--netinterest-break=snap")   # testing, the guest: glided back, not put there (NETINTEREST N3 must FAIL)
 static var locked := OS.get_cmdline_user_args().has("--npc-break=locked")   # testing, the guest: held upright as they were (tools/fall_cases.gd G4 must FAIL)
+static var sweeps := OS.get_cmdline_user_args().has("--limp-break=sweep")   # testing, the guest: a loose body is swept to its new place (NETINTEREST N5 must FAIL)
 var interest := false
 var move: MultiplayerSynchronizer
 var _near := {}               # host: peer id -> sent now
@@ -188,8 +189,20 @@ func _physics_process(delta: float) -> void:
 		if body.get("aboard") is String and body.get("aboard") != "":     # someone in a train's car: drawn in its space (core/npc.gd, the metro's L8)
 			return
 		if interest and not no_snap and body.position.distance_to(seen_pos) > SNAP:      # come near again after a walk not sent: put there, not glided through walls
+			var before := body.global_transform
+			# (held still while it is put there: a kinematic body is moved by sweeping, and in that one step the joints
+			# of a loose body's limbs felt hundreds of metres a second and flung them)
+			var mode: RigidBody3D.FreezeMode = body.freeze_mode if body is RigidBody3D else RigidBody3D.FREEZE_MODE_KINEMATIC
+			if body is RigidBody3D and not sweeps:
+				body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 			body.position = seen_pos
 			body.quaternion = seen_rot.normalized()
+			body.force_update_transform()
+			if body is RigidBody3D:
+				body.freeze_mode = mode
+			var limbs := body.get_node_or_null("Limp")
+			if limbs != null:
+				limbs.call("follow_snap", before)
 			return
 		var k := 1.0 - exp(-25.0 * delta)
 		body.position = body.position.lerp(seen_pos, k)

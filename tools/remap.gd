@@ -176,7 +176,7 @@ func _every_action(tab: Node) -> void:
 	var pool: Array = []
 	for n in ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z",
 			"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
-			"Kp 0", "Kp 1", "Kp 2", "Kp 3", "Kp 4", "Kp 5", "Kp 6", "Kp 7", "Kp 8", "Kp 9", "Kp Add", "Kp Subtract", "Kp Multiply", "Kp Divide",
+			"Kp 0", "Kp 1", "Kp 2", "Kp 3", "Kp 4", "Kp 5", "Kp 6", "Kp 7", "Kp 8", "Kp 9", "Kp Add", "Kp Subtract", "Kp Multiply", "Kp Divide", "Kp Period", "CapsLock",
 			"Insert", "Home", "End", "PageUp", "PageDown", "Delete", "Backspace", "Semicolon", "Apostrophe", "Slash", "Backslash",
 			"Comma", "Period", "Minus", "Equal", "BracketLeft", "BracketRight", "Tab", "Up", "Down", "Left", "Right", "Space", "Shift", "Ctrl", "Alt"]:
 		var code := OS.find_keycode_from_string(n)

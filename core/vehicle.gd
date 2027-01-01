@@ -2075,6 +2075,10 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 				q.shape = box
 				if not stands.is_empty():
 					continue
+			# Nor let down on a rail lower than that, a person, a car or an edge: the fall a car's place is judged by
+			# (a boat's deck stays ground for it). Made fault: what it comes down on is not looked at.
+			if not OS.get_cmdline_user_args().has("--spawn-break=onrail") and not falls_clear(space, comes_down(def), body_at, Transform3D(xform.basis, at), true):
+				continue
 			if OS.get_cmdline_user_args().has("--spawn-break=short"):    # made fault (tools/spawn_spot.gd): the aircraft's step falls 3 m short, back into the wall
 				at -= back * 3.0
 			return Transform3D(xform.basis, at)
@@ -2119,9 +2123,10 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 ## has no answer: the nearest clear ground round them, straight ahead first, then to either side, last
 ## behind. A helicopter asked for 4 m ahead had its blades over the asker, so it was refused in an empty
 ## street, and a car was for one lamp post. Each place is find_spot's own verdict on it, the ground there
-## within 1.5 m of the asker's, nothing between them and it (never through a wall). Null when none is.
+## within 1.5 m of the asker's, and nothing between them and it that is higher than they step over (`step`,
+## movement/on_foot.json): never beyond a wall, high or low. Null when none is.
 const NEAR := 12.0
-static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3):
+static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, step := 0.5):
 	var ahead := Vector3(xform.origin.x - toward.x, 0.0, xform.origin.z - toward.z)
 	if ahead.length() > NEAR or OS.get_cmdline_user_args().has("--spawn-break=near"):     # (made fault: refused at once, as before)
 		return null
@@ -2130,11 +2135,16 @@ static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
 	var small: bool = def.get("bike") is Dictionary and not (def["bike"] as Dictionary).is_empty()      # (a walkable boat's deck is ground for a bike: _loose)
 	var sweep := air_reach(def).grow(0.3)
-	var under := body                                # what comes down on the ground: the body, and an aircraft's skids or engines beside it
-	var hung := low_reach(def)
-	if flies and hung.has_volume() and not OS.get_cmdline_user_args().has("--spawn-break=skids"):
-		under.x = maxf(body.x, 2.0 * maxf(-hung.position.x, hung.end.x))
-		under.z = maxf(body.z, 2.0 * maxf(-hung.position.z, hung.end.z))
+	var own: Array[RID] = []                         # the asker's own body, and what they sit in
+	for up in [0.3, 1.0]:
+		var here := PhysicsPointQueryParameters3D.new()
+		here.position = toward + Vector3.UP * up
+		for h in space.intersect_point(here, 4):
+			own.append(h["rid"])
+	var feet := toward                               # (somebody in a seat is half a metre up: measured from there, a wall 0.62 m high was passed over)
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(toward + Vector3.UP * 0.3, toward + Vector3.DOWN * 1.5, 0xFFFFFFFF, own))
+	if not ground.is_empty() and not OS.get_cmdline_user_args().has("--spawn-break=seat"):     # (made fault: measured from the seat)
+		feet = ground["position"]
 	for turn in [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]:
 		var way := ahead.rotated(Vector3.UP, deg_to_rad(turn))
 		var off := body.z * 0.5 + 0.8                # the nearest its middle may be: find_spot's own margins
@@ -2150,16 +2160,35 @@ static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 			if hit.is_empty() or _loose(hit["collider"], small):
 				continue
 			at.y = hit["position"].y + 1.0
-			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(toward + Vector3.UP * 1.2, at + Vector3.UP * 0.2)).is_empty() \
-					and not OS.get_cmdline_user_args().has("--spawn-break=through"):     # (made fault: a wall between is not looked for)
+			if not _way_clear(space, feet, hit["position"], step, own):
 				break                                    # (a wall that way: further out is behind it)
 			var there := Transform3D(xform.basis, at)
-			if flies and not falls_clear(space, under, float(def.get("body_at", 0.25)), there):
-				continue
 			var spot = find_spot(space, def, there, toward, 0.0)
 			if spot != null:
 				return spot
 	return null
+
+
+## Is there nothing between someone standing at `from` and the ground at `to` that they could not step over?
+## A thin upright sheet along the way, from just over their step to 1.3 m up, meets a wall of any height,
+## and a rail (one ray 1.2 m up passed over a wall 1 m high). It leans with the ground.
+static func _way_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, step: float, own: Array[RID]) -> bool:
+	if OS.get_cmdline_user_args().has("--spawn-break=through"):     # (made fault: a wall between is not looked for)
+		return true
+	if OS.get_cmdline_user_args().has("--spawn-break=ray"):         # (made fault: the one ray, as Iteration 1049 had it)
+		return space.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP * 1.2, to + Vector3.UP * 1.2)).is_empty()
+	var way := to - from
+	if way.length() < 0.1:
+		return true
+	var sheet := BoxShape3D.new()
+	var least := minf(step + 0.05, 1.2)
+	sheet.size = Vector3(0.1, 1.3 - least, way.length())
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = sheet
+	q.transform = Transform3D(Basis.looking_at(way, Vector3.UP), (from + to) * 0.5 + Vector3.UP * (least + 1.3) * 0.5)
+	q.collision_mask = 0xFFFFFFFF
+	q.exclude = own
+	return space.intersect_shape(q, 1).is_empty()
 
 
 ## Not ground to set a vehicle down on: a person, a car (one held still for the network is a car all the
@@ -2251,6 +2280,17 @@ static func low_reach(def: Dictionary) -> AABB:
 			var one := AABB(_v3(sb.get("pos"), Vector3.ZERO) - sz * 0.5, sz)
 			if one.position.y < float(def.get("body_at", 0.25)):
 				out = out.merge(one) if out.has_volume() else one
+	return out
+
+
+## What comes down on the ground under a vehicle, seen from above: its body, and as wide and long as what
+## hangs beside it (low_reach).
+static func comes_down(def: Dictionary) -> Vector3:
+	var out := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
+	var hung := low_reach(def)
+	if hung.has_volume() and not OS.get_cmdline_user_args().has("--spawn-break=skids"):
+		out.x = maxf(out.x, 2.0 * maxf(-hung.position.x, hung.end.x))
+		out.z = maxf(out.z, 2.0 * maxf(-hung.position.z, hung.end.z))
 	return out
 
 
@@ -3344,6 +3384,11 @@ func request_enter() -> void:
 		# Item 640: a parked car is somebody's. Traffic and a crewed unit report their own theft
 		# (ambient.gd, police.gd); here is the rest, and every police car: a patrol's, a unit's with its
 		# crew aboard or on foot, a parked one. Whether anyone saw is the crime file's "seen".
+		# Every player who has had the wheel: once one has, those riding in it are no witnesses when another takes it
+		# (police.gd not_a_crime).
+		var drove: Array = get_meta("drove", [])
+		if not drove.has(driver_id):
+			set_meta("drove", drove + [driver_id])
 		if (not was_driven or is_police_car()) and home_place == "" and not has_meta("spawned_by") and int(get_meta("taken_by", -1)) != driver_id:
 			set_meta("taken_by", driver_id)
 			Hooks.emit("police_car_stolen" if is_police_car() else "vehicle_stolen", {"vehicle": self, "by": driver_id})
@@ -3553,6 +3598,19 @@ func request_ride(want: int = -1) -> void:
 func request_leave_seat() -> void:
 	if multiplayer.is_server():
 		drop_rider(Net.sender())
+
+
+## A passenger moves over to the empty wheel (core/player.gd _no_way_out). One request, so a refusal
+## (somebody else got there first, a home's own wheel) leaves them in the seat they had.
+@rpc("any_peer", "call_local", "reliable")
+func request_move_over() -> void:
+	var who := Net.sender()
+	if not multiplayer.is_server() or driver_id != 0 or autopilot or wrecked or flooded or seat_of(who) < 0 or not _may_board(who):
+		return
+	if home_place != "" and not _home_wheel(who):
+		return
+	drop_rider(who)
+	request_enter()
 
 
 ## Host: a player is no longer in a passenger seat (got out, died, left the game).

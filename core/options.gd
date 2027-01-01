@@ -118,6 +118,7 @@ static var path := PATH
 static var hints_on := true              # show the control hints (core/hints.gd)
 static var hints_seen: Dictionary = {}   # hint id -> times shown on this machine
 static var howto_seen := false           # the how-to-play card has come up on this machine (core/howto.gd)
+static var mouse_look := 1.0             # mouse turn speed, times LOOK in core/player.gd
 static var pad_look := 1.0               # right stick turn speed, times the controls file's
 static var pad_dead := 1.0               # right stick dead zone, times the controls file's
 static var pad_invert := false           # push up to look down
@@ -177,6 +178,7 @@ static func start(use_file: bool) -> void:
 	hints_on = true
 	hints_seen = {}
 	howto_seen = false
+	mouse_look = 1.0
 	pad_look = 1.0
 	pad_dead = 1.0
 	pad_invert = false
@@ -226,6 +228,7 @@ static func start(use_file: bool) -> void:
 			elif file.has_section_key("hints", "seen"):
 				_wrong.append("hints/seen")
 			howto_seen = _flag(file, "howto", "seen", false)
+			mouse_look = clampf(_num(file, "mouse", "look", 1.0), 0.25, 2.5)
 			pad_look = clampf(_num(file, "pad", "look", 1.0), 0.25, 2.5)
 			pad_dead = clampf(_num(file, "pad", "dead", 1.0), 0.5, 3.0)
 			pad_invert = _flag(file, "pad", "invert", false)
@@ -257,7 +260,7 @@ static func start(use_file: bool) -> void:
 			var text := FileAccess.get_file_as_string(path)
 			if text != "" and not text.ends_with("\n") and OS.get_environment("OC_FILES_FAULT") != "options":     # (the game writes whole lines: one not whole was cut short)
 				print("FILES dropped: options.cfg: its end (the last line is not whole, so it was cut short): what was read is used, the shipped value for the rest")
-			elif not file.has_section_key("debug", "play_log") and Array(file.get_sections()).all(func(s): return s in ["volume", "hints", "howto", "pad", "controls", "hud", "look"]) and OS.get_environment("OC_FILES_FAULT") != "options":     # (save() writes it last: a file cut on a line's end has whole lines but not it; item 216's two settings moved tools/files.py's cut onto one)
+			elif not file.has_section_key("debug", "play_log") and Array(file.get_sections()).all(func(s): return s in ["volume", "hints", "howto", "mouse", "pad", "controls", "hud", "look"]) and OS.get_environment("OC_FILES_FAULT") != "options":     # (save() writes it last: a file cut on a line's end has whole lines but not it; item 216's two settings moved tools/files.py's cut onto one)
 				print("FILES dropped: options.cfg: its end (the last setting the game writes is not there, so it was cut short): what was read is used, the shipped value for the rest")
 			if not _wrong.is_empty() and OS.get_environment("OC_FILES_FAULT") != "options":
 				print("FILES dropped: options.cfg: %d setting(s) of a kind this game does not read, the shipped value used: %s" % [_wrong.size(), ", ".join(_wrong)])
@@ -363,6 +366,7 @@ static func save() -> void:
 	file.set_value("hints", "on", hints_on)
 	file.set_value("hints", "seen", hints_seen)
 	file.set_value("howto", "seen", howto_seen)
+	file.set_value("mouse", "look", mouse_look)
 	file.set_value("pad", "look", pad_look)
 	file.set_value("pad", "dead", pad_dead)
 	file.set_value("pad", "invert", pad_invert)
@@ -419,6 +423,7 @@ static func _apply() -> void:
 ## "light" as 0 or 1) and keep it.
 static func set_pad(key: String, v: float, write: bool = true) -> void:
 	match key:
+		"mouse": mouse_look = clampf(v, 0.25, 2.5)
 		"look": pad_look = clampf(v, 0.25, 2.5)
 		"dead": pad_dead = clampf(v, 0.5, 3.0)
 		"invert": pad_invert = v >= 0.5
@@ -435,7 +440,7 @@ static func set_pad(key: String, v: float, write: bool = true) -> void:
 ## Hand the pad's numbers to the code that reads the sticks and drives the motors.
 ## One of the pad's numbers by its key.
 static func pad_value(key: String) -> float:
-	return {"look": pad_look, "dead": pad_dead, "curve": pad_curve, "rate": pad_rate, "rumble": pad_rumble}.get(key, 1.0)
+	return {"mouse": mouse_look, "look": pad_look, "dead": pad_dead, "curve": pad_curve, "rate": pad_rate, "rumble": pad_rumble}.get(key, 1.0)
 
 
 static func _pad_apply() -> void:
@@ -611,7 +616,7 @@ func _ready() -> void:
 	note.text = "This machine's own settings. They are remembered."
 	note.add_theme_font_size_override("font_size", 12)
 	all.add_child(note)
-	# Two tabs: the mixer, and the rest (hints on the left, the controls and the pad on the right).
+	# Two tabs: the mixer, and the rest (hints, the mouse and the pad on the left, the controls on the right).
 	tabs = TabContainer.new()
 	tabs.focus_mode = Control.FOCUS_ALL
 	all.add_child(tabs)
@@ -693,8 +698,63 @@ func _ready() -> void:
 	var every_row := HBoxContainer.new()
 	every_row.add_child(how)
 	every_row.add_child(every)
-	every_row.add_child(rules)
 	list.add_child(every_row)
+	rules.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	list.add_child(rules)
+	_section(list, "MOUSE")
+	for pad_def in [["mouse", "Look speed", 0.25, 2.5], ["look", "Look speed", 0.25, 2.5], ["dead", "Dead zone", 0.5, 3.0], ["curve", "Steering curve", 0.5, 2.0], ["rate", "Steering speed", 0.5, 2.0], ["rumble", "Rumble (0 off)", 0.0, 1.5]]:
+		var key: String = pad_def[0]
+		if key == "look":
+			_section(list, "PAD")
+		var row := HBoxContainer.new()
+		list.add_child(row)
+		var label := Label.new()
+		label.text = pad_def[1]
+		label.custom_minimum_size.x = LABEL_WIDE
+		row.add_child(label)
+		var slider := HSlider.new()
+		slider.min_value = pad_def[2]
+		slider.max_value = pad_def[3]
+		slider.step = 0.05
+		slider.custom_minimum_size.x = 200
+		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		slider.focus_mode = Control.FOCUS_ALL
+		row.add_child(slider)
+		var readout := Label.new()
+		readout.custom_minimum_size.x = 64
+		readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(readout)
+		_pad_sliders[key] = [slider, readout]
+		slider.value_changed.connect(func(v: float):
+			set_pad(key, v)
+			readout.text = "x%.2f" % v)
+	var light_box := CheckBox.new()
+	_light_box = light_box
+	light_box.text = "Light bar shows the wanted level (a pad that has one)"
+	light_box.focus_mode = Control.FOCUS_ALL
+	light_box.set_pressed_no_signal(pad_light)
+	light_box.toggled.connect(func(on: bool): set_pad("light", 1.0 if on else 0.0))
+	list.add_child(light_box)
+	_invert_box = CheckBox.new()
+	_invert_box.text = "Push up to look down"
+	_invert_box.focus_mode = Control.FOCUS_ALL
+	_invert_box.toggled.connect(func(on: bool): set_pad("invert", 1.0 if on else 0.0))
+	list.add_child(_invert_box)
+	var kind_row := HBoxContainer.new()
+	list.add_child(kind_row)
+	var kind_label := Label.new()
+	kind_label.text = "Buttons shown as"
+	kind_label.custom_minimum_size.x = LABEL_WIDE
+	kind_row.add_child(kind_label)
+	_kind_pick = OptionButton.new()
+	_kind_pick.focus_mode = Control.FOCUS_ALL
+	_kind_pick.add_item("The pad in use")
+	_kind_pick.set_item_metadata(0, "")
+	for k in Controls.kinds():
+		_kind_pick.add_item(str(Controls.pads[k].get("name", k)))
+		_kind_pick.set_item_metadata(_kind_pick.item_count - 1, k)
+	_kind_pick.item_selected.connect(func(i: int): set_pad_kind(str(_kind_pick.get_item_metadata(i))))
+	kind_row.add_child(_kind_pick)
 	list = VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)
 	columns.add_child(list)
@@ -746,58 +806,6 @@ func _ready() -> void:
 	auto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	auto.custom_minimum_size.x = WRAP_WIDE
 	list.add_child(auto)
-	_section(list, "PAD")
-	for pad_def in [["look", "Look speed", 0.25, 2.5], ["dead", "Dead zone", 0.5, 3.0], ["curve", "Steering curve", 0.5, 2.0], ["rate", "Steering speed", 0.5, 2.0], ["rumble", "Rumble (0 off)", 0.0, 1.5]]:
-		var key: String = pad_def[0]
-		var row := HBoxContainer.new()
-		list.add_child(row)
-		var label := Label.new()
-		label.text = pad_def[1]
-		label.custom_minimum_size.x = LABEL_WIDE
-		row.add_child(label)
-		var slider := HSlider.new()
-		slider.min_value = pad_def[2]
-		slider.max_value = pad_def[3]
-		slider.step = 0.05
-		slider.custom_minimum_size.x = 280
-		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		slider.focus_mode = Control.FOCUS_ALL
-		row.add_child(slider)
-		var readout := Label.new()
-		readout.custom_minimum_size.x = 64
-		readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(readout)
-		_pad_sliders[key] = [slider, readout]
-		slider.value_changed.connect(func(v: float):
-			set_pad(key, v)
-			readout.text = "x%.2f" % v)
-	var light_box := CheckBox.new()
-	_light_box = light_box
-	light_box.text = "Light bar shows the wanted level (a pad that has one)"
-	light_box.focus_mode = Control.FOCUS_ALL
-	light_box.set_pressed_no_signal(pad_light)
-	light_box.toggled.connect(func(on: bool): set_pad("light", 1.0 if on else 0.0))
-	list.add_child(light_box)
-	_invert_box = CheckBox.new()
-	_invert_box.text = "Push up to look down"
-	_invert_box.focus_mode = Control.FOCUS_ALL
-	_invert_box.toggled.connect(func(on: bool): set_pad("invert", 1.0 if on else 0.0))
-	list.add_child(_invert_box)
-	var kind_row := HBoxContainer.new()
-	list.add_child(kind_row)
-	var kind_label := Label.new()
-	kind_label.text = "Buttons shown as"
-	kind_label.custom_minimum_size.x = LABEL_WIDE
-	kind_row.add_child(kind_label)
-	_kind_pick = OptionButton.new()
-	_kind_pick.focus_mode = Control.FOCUS_ALL
-	_kind_pick.add_item("The pad in use")
-	_kind_pick.set_item_metadata(0, "")
-	for k in Controls.kinds():
-		_kind_pick.add_item(str(Controls.pads[k].get("name", k)))
-		_kind_pick.set_item_metadata(_kind_pick.item_count - 1, k)
-	_kind_pick.item_selected.connect(func(i: int): set_pad_kind(str(_kind_pick.get_item_metadata(i))))
-	kind_row.add_child(_kind_pick)
 	keys_tab = Remap.new()
 	tabs.add_child(keys_tab)
 	list = all
@@ -922,7 +930,7 @@ func set_title(on: bool) -> void:
 static func as_shipped() -> void:
 	for group in SHIPPED:
 		set_value(group, SHIPPED[group], false)
-	for key in ["look", "dead", "curve", "rate", "rumble"]:
+	for key in ["mouse", "look", "dead", "curve", "rate", "rumble"]:
 		set_pad(key, 1.0, false)
 	set_pad("invert", 0.0, false)
 	set_pad("light", 1.0, false)

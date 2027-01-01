@@ -55,6 +55,7 @@ extends Node
 ##   words only: no file or folder of the machine, no name.
 
 const Ui := preload("res://core/ui.gd")
+const Options := preload("res://core/options.gd")
 const Controls := preload("res://core/controls.gd")
 const Weather := preload("res://core/weather.gd")
 
@@ -485,8 +486,8 @@ func _input(event: InputEvent) -> void:
 		leave()
 	elif event is InputEventMouseMotion:
 		if Time.get_ticks_msec() >= Net.look_from:
-			_yaw -= event.screen_relative.x * LOOK
-			_pitch = clampf(_pitch - event.screen_relative.y * LOOK, -1.4, 1.4)
+			_yaw -= event.screen_relative.x * LOOK * Options.mouse_look
+			_pitch = clampf(_pitch - event.screen_relative.y * LOOK * Options.mouse_look, -1.4, 1.4)
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		set_fov(fov + (-1.0 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0) * float(conf["fov_step"]))
 	elif event.is_action_pressed("photo_zoom_in", true):

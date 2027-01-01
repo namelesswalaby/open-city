@@ -446,7 +446,7 @@ BAY_CLEAR = 4.0
 def circle_bays(out_ways, mid):
     circle = [w for w in out_ways if w["name"] == "circle"][0]
     run = [tuple(p[:2]) for p in circle["run"]]
-    half_lanes = circle["lanes"] * 3.5 / 2
+    half_lanes = circle["lanes"] * circle.get("lane_width", 3.5) / 2
     off = half_lanes + circle["parking"] / 2
     arms = {}                   # an index on the run -> the paved half of the way that joins there
     for w in out_ways:
@@ -455,7 +455,7 @@ def circle_bays(out_ways, mid):
         for end in (w["run"][0], w["run"][-1]):
             for n, p in enumerate(run):
                 if abs(p[0] - end[0]) < 0.2 and abs(p[1] - end[1]) < 0.2:
-                    arms[n] = max(arms.get(n, 0.0), w.get("lanes", 2) * 3.5 / 2 + w.get("median", 0.0) / 2 + 3.8)
+                    arms[n] = max(arms.get(n, 0.0), w.get("lanes", 2) * w.get("lane_width", 3.5) / 2 + w.get("median", 0.0) / 2 + 3.8)
     joins = sorted(arms)
     bays = []
     for k, a in enumerate(joins):
@@ -1469,8 +1469,8 @@ def ditch_line(land_of, natural, cut, out_ways, main_runs, squares, true_cut):
         k = look.get(str(w.get("look") or w["kind"]), look.get(w["kind"]))
         out = 1.0
         if isinstance(k, dict):
-            out = float(k.get("shoulder", 1.0)) + ((float(k["kerb"].get("width", 0.3)) + float(k["kerb"].get("pavement", 0.0))) if isinstance(k.get("kerb"), dict) else 0.0)
-        return (int(w.get("lanes", 2)) * 3.5 + float(w.get("median", 0)) + 2.0 * float(w.get("parking", 0))) / 2 + out
+            out = float(w.get("shoulder", k.get("shoulder", 1.0))) + ((float(k["kerb"].get("width", 0.3)) + float(k["kerb"].get("pavement", 0.0))) if isinstance(k.get("kerb"), dict) else 0.0)
+        return (int(w.get("lanes", 2)) * float(w.get("lane_width", 3.5)) + float(w.get("median", 0)) + 2.0 * float(w.get("parking", 0))) / 2 + out
     edges = set()                               # every side of every square, and the main roads' (a street may run on any)
     for i, j in squares:
         edges |= {((i, j), (i + 1, j)), ((i, j + 1), (i + 1, j + 1)), ((i, j), (i, j + 1)), ((i + 1, j), (i + 1, j + 1))}
@@ -2053,7 +2053,8 @@ def build():
         by_name[w["name"]] = w
     old = lay["old_highway"]
     start = by_name["avenue_north_west"]["curve"].p[-1]          # the old highway comes into town as the north-west avenue
-    highway = way(old["name"], Curve(through([start] + [tuple(p) for p in old["run"][1:]])), {"kind": "country", "lanes": old["lanes"], "speed": old["speed"], "rank": 2}, 3)
+    # NAM-124: it is driven fast, so it is wider than the country roads: 4.25 m lanes and 1.5 m of shoulder, its alone.
+    highway = way(old["name"], Curve(through([start] + [tuple(p) for p in old["run"][1:]])), {"kind": "country", "lanes": old["lanes"], "speed": old["speed"], "rank": 2, "lane_width": 4.25, "shoulder": 1.5}, 3)
     station(highway, 0.0, start)
     by_name[old["name"]] = highway
 
@@ -2969,7 +2970,7 @@ def build():
     for w in ways:
         if "fixed" in w:
             entry = {"name": w["name"], "kind": w["props"]["kind"], "run": w["fixed"]}
-            for key in ("closed", "lanes", "median", "parking", "speed", "rank", "one_way", "look"):
+            for key in ("closed", "lanes", "lane_width", "shoulder", "median", "parking", "speed", "rank", "one_way", "look"):
                 if key in w["props"]:
                     entry[key] = w["props"][key]
             out_ways.append(entry)
@@ -3039,7 +3040,7 @@ def build():
             while places and not inside(places[0]):
                 places.pop(0)
         entry = {"name": w["name"], "kind": w["props"]["kind"], "run": places}
-        for key in ("closed", "lanes", "median", "parking", "speed", "rank", "one_way", "look"):
+        for key in ("closed", "lanes", "lane_width", "shoulder", "median", "parking", "speed", "rank", "one_way", "look"):
             if key in w["props"]:
                 entry[key] = w["props"][key]
         if w["name"] == sunken["name"]:     # the true cut: heights on its places, and a "cut" span (core/ways.gd)

@@ -1,4 +1,6 @@
 { "name": "Power Fist", "slot": 7, "kind": "melee", "damage": 180, "range": 2.8, "rate": 1.0, "push": 16000, "throw": 13, "lift": 0.35, "floors": true, "puff": 0.4,
+  "charge": { "time": 1.2, "tap": 0.15, "damage": 1.5, "push": 2.2, "throw": 1.8, "wait": 1.4, "sound": "sounds/beam_hum.wav", "pitch": [0.6, 1.9], "pose": "wind_up",
+    "view": { "turn": [0, 0, 0], "move": [0.06, -0.04, 0.22], "shake": 0.006 } },
   "sound": "sounds/power_fist.wav", "loudness": 10, "noise": 30, "kick": 0,
   "model": "models/power_fist.glb", "muzzle": [0, 0, 0.19], "held_turn": [90, 0, 0],
   "pose": "guard", "strike_pose": "punch", "strike_time": 0.2,
