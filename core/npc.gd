@@ -458,6 +458,15 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	super.setup(def, data)
 	add_to_group("npcs")
 	walk_speed = float(def.get("speed", 1.6))
+	walk_speed *= _between(def.get("pace_range"), pick, "walking pace")
+	# Use the same street design even when the host draws no bodies.
+	if bool(def.get("street_looks", false)) and def.has("older_pace"):
+		var rig: Dictionary = Mods.data("figures").get(def.get("figure", ""), {}).get("human_rig", {})
+		var designs := int(rig.get("count", 0))
+		if designs > 0:
+			var style := Figure.street_style(pick, designs)
+			if style in def.get("older_styles", []):
+				walk_speed *= float(def.older_pace)
 	health = float(def.get("health", 100.0))
 	full_health = health
 	robot = Robot.of(def)

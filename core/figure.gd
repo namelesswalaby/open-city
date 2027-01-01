@@ -121,13 +121,17 @@ static func number_for(pick: int, what: String) -> int:
 static var drawn_here := DisplayServer.get_name() != "headless" or OS.get_cmdline_user_args().has("--draw-bodies")
 
 
+static func street_style(who: int, count: int) -> int:
+	return 1 + number_for(who, "street body") % count
+
+
 ## The painted person who has taken the place of this pick's street design (human_rig.painted in the figure's data,
 ## core/painted_rig.gd): {"name", "tall", "style"}, or {} while that design is still the old one.
 static func painted_for(config: Dictionary, who: int) -> Dictionary:
 	var cast: Dictionary = config.get("painted", {})
 	if cast.is_empty() or no_painted:
 		return {}
-	var number := 1 + number_for(who, "street body") % int(config.count)
+	var number := street_style(who, int(config.count))
 	var one: Dictionary = cast.get("%02d" % number, {})
 	return {} if one.is_empty() else {"name": str(one.name), "tall": float(one.get("tall", 1.0)), "style": number}
 

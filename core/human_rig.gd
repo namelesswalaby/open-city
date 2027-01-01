@@ -78,7 +78,7 @@ const LIMP_BONES := {
 ## What core/human_geometry.gd is asked for (the arguments of load_design) for this figure's shape: by its own number,
 ## the outfit, the build and, for a woman, the bust and seat.
 static func shape_of(f, config: Dictionary, street: bool) -> Array:
-	var style: int = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
+	var style: int = f.street_style(f.pick, int(config.count)) if street else 0
 	var fit: Array = config.get("shoulder_fit", {}).get("%02d" % style, [])
 	var builds: Array = config.get("builds", {}).get("%02d" % style, [])
 	var build := Geometry.AUTHORED
