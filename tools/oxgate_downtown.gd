@@ -18,7 +18,7 @@ extends "res://tools/oxgate_main.gd"
 ## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=turn (a post on the outside of its bend, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=name (downtown still called the Crossroads, W9), --break=gone (a house read as missing, W0).
 
 ## How far up each of those lines must end, in metres: the library's floor, the chapel's, and its fellowship hall on the ground.
-const RISES := {"oxgate_market_79_78": [1.5], "oxgate_market_80_77": [2.0, -0.2]}
+const RISES := {"oxgate_market_79_78": [1.3], "oxgate_market_80_77": [2.0, -0.2]}
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
 const CIVIC := ["Church", "County", "Police", "Fire", "OldMain", "President", "Chapel", "Union", "Agronomy", "Rhetoric", "Prairie", "Dining", "CityHall", "PostOffice", "Arena", "Boatyard"]      # one of each at most to a square, walked into as the churches are
