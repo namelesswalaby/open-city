@@ -94593,6 +94593,32 @@ Notes only: no game file is changed and the version is the same.
 - The manager, which reads that file, on local time: MANAGE: PASS (run 7a4e857345)
 - The guard's own test: PRIVACY: PASS (run 71e3356694)
 
+## Windows 903 (2027-01-01 15:44): the Mega Mart has a way in for cars, with a stoplight
+
+*Written by Claude, in a cloud session.* Made by Claude; joined with the newest game by ChatGPT (Codex) on a Mac.
+
+**Version.** 0.1.1136.
+
+**What a player sees.** The Mega Mart has a way in for cars: a stoplight on its south side and a road of its own. One lane goes in; two come out, left and right, each with its arrow and stop line. One opening leads into the parking lot and one to the yard by the goods door. The store's side has grass and hedges where a sidewalk was. At the far end stands a shut gate for trucks, and the cross street's sidewalk runs on past it. Town traffic keeps to the streets. walaby said yes to it from the pictures, 2027-01-01.
+
+**What changed.**
+- The map has `store_roads`: a street taken out of the grid and given to the store beside it (`core/city_shape.gd`; drawn in `core/square.gd`). `tools/make_region.py` writes it. A block can have ways in for cars, `core/blocks/driveway.gd`, and no lamp post or street thing stands in one.
+- The store's exit has its own light. It is green together with the street across from it (`core/city.gd`); before the join it had been left out of the turns.
+- The walk round the store's square turns back where its sidewalk ends. Footsteps, the map and the far view know the new road.
+- `tools/driveways.gd` is new and in the sweep. `tools/driveways_guest.gd` is run by hand. `tools/megacorp.gd` counts only bay lines as bay lines, since the driveway has paint too; every bay is still asked for.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f38273de00)
+- On `base:region`, as every run below: a sedan in from three sides and out to two, the bus in and out, a 16 m truck and trailer swept to the gate by sums, and no town traffic on the road: DRIVEWAYS: PASS (run e39a2b2c0f)
+- It fails with the lot's ways in taken out: DRIVEWAYS: FAIL (4) (run b7077c0b27, made fault --driveway-break=none), with something solid in the way in: DRIVEWAYS: FAIL (2) (run 1fbe86bc21, made fault --driveway-break=wall), and with the street left a street: DRIVEWAYS: FAIL (3) (run 31ce2c9686, made fault --driveway-break=open)
+- A second player drives in and out with their own hands, and both machines agree: DRIVEWAYS_GUEST: PASS (run 2d0a7f4186). With the guest's street still a street: DRIVEWAYS_GUEST: FAIL (1) (run dd8b871c1d, made fault --driveway-break=street)
+- The store, its bays and the tower: MEGACORP: PASS (run 8270314e2b, with --map=base:region)
+- The sidewalks' check: WALKNET: FAIL (run 419ee99ef1). Red, and landed all the same: the two boiler house squares in Oxgate are joined to no others, and the game without this change names the same two and no others; being mended as a piece of its own
+
+**Not verified.** Not seen on Windows. A self-driving car sent to the store was never tried. A 16 m truck turning in from the right would cut the corner, by the sums; the game has no such truck yet, and no deliveries are made. The wear of the road was looked at by ChatGPT and not again here.
+
+**Backlog.** Ways into the lots of the retail parks, filling stations, the Oxgate strip and Oxgate Motors, and then traffic that pulls in.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
