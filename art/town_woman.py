@@ -704,6 +704,7 @@ HAIR_C, HAIR_LIGHT = "#33201a", "#80563a"
 CLOTH, CLOTH_DARK, THREAD = "#a87642", "#74502c", "#d0a878"
 TEE, DENIM, DENIM_LIGHT, DENIM_DARK, GOLD = "#e6dfcc", "#3f5a86", "#7f9bbf", "#273a5c", "#b98b4c"
 LEATHER, SOLE, WELT, TOE = "#4b2e1f", "#1c1512", "#8a6a4a", "#7a5236"
+SCALP = .198                                                          # the height on the head where its hair begins in front
 SHADE = .36                                                           # the most a sleeve or a hem is darkened
 BARE = False                                                          # whether the arms are bare below a short sleeve
 NAIL = "#e3b7a2"
@@ -1004,7 +1005,7 @@ def paint_face(c, P, N, iu, iv):
     lim = np.array(EDGE.at(np.clip(hy, -.1, .26)))[0]
     c.lay(np.clip((ang - lim + 5) / 5, 0, 1) * (hy > -.02), HAIR_C)
     c.lay(np.clip((ang - lim + 14) / 9, 0, 1) * (hy > -.02), HAIR_C, .35)                    # a soft edge
-    c.lay((hy > .198) | ((fwd < -.03) & (hy > NAPE)), HAIR_C)
+    c.lay((hy > SCALP) | ((fwd < -.03) & (hy > NAPE)), HAIR_C)
     return c
 
 

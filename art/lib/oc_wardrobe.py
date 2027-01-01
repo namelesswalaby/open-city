@@ -350,6 +350,7 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
     if male:
         K.PALM, K.FINGERS, K.TIP, K.THUMB = HIS_HANDS
     K.SHADE, K.BARE = .36, bare
+    K.SCALP = .215 if style == "thin" and not hat else .198                # (thin hair begins higher: no band of hair colour across the forehead)
     K.OPEN = top.get("open", (9.0, .1, .0))                            # only what opens down the front has one
     K.CLOTH, K.DENIM, K.SKIN, K.SKIN_DARK, K.BLUSH, K.NAIL = top.get("colour", "#6d7b6e"), low.get("colour", "#3f5a86"), tone["skin"], tone["dark"], tone["blush"], tone["nail"]
     K.DENIM_DARK, K.DENIM_LIGHT = low.get("dark", shade(K.DENIM, .62)), low.get("light", shade(K.DENIM, 1.5, 1.45, 1.35))
