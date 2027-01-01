@@ -123,7 +123,7 @@ class Sections:
 
 
 def half_width(w, look):
-    return (w.get("lanes", 2) * LANE + w.get("median", 0.0)) / 2 + look.get(w["kind"], {}).get("shoulder", 0.0)
+    return (w.get("lanes", 2) * w.get("lane_width", LANE) + w.get("median", 0.0)) / 2 + w.get("shoulder", look.get(w["kind"], {}).get("shoulder", 0.0))
 
 
 def listed_squares(m):

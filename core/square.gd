@@ -1235,7 +1235,7 @@ func _way_bands(k: Vector2i) -> Array:
 				for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
 					var line: PackedVector3Array = st["line"]
 					var half := float(st["width"]) * 0.5
-					out.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, half + WAY_ROOM, half + maxf(WAY_ROOM, ways.outside(str(st["kind"])) + KEEP_OFF_WAY)])
+					out.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, half + WAY_ROOM, half + maxf(WAY_ROOM, ways.outside_of(st, str(st["kind"])) + KEEP_OFF_WAY)])
 	cell["taken_ways"] = out
 	return out
 
