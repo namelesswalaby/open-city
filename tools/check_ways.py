@@ -646,6 +646,9 @@ curves = country_curves.apply(json.load(open(path, encoding="utf-8"))) if "heigh
 left = [c for c in curves if c.startswith("curved")]
 check("a country road that only changes direction does it in a curve, wherever one has room (walaby, 2027-01-01)", not left,
       "%d still square: %s" % (len(left), few(left)) if left else "left square for want of room: %s" % (few([c[8:] for c in curves]) or "none"))
+off_end = ["%s: %s of %d places" % (w["name"], n, len(w["run"])) for w in ways for n in [n for pair in (w["cut"] if isinstance(w.get("cut"), list) else []) for n in pair] if not 0 <= n < len(w["run"])]
+off_end += ["%s joins %s at %s" % (w["name"], j["way"], j["place"]) for w in ways for j in w.get("joins", []) for o in ways if o["name"] == j["way"] and not 0 <= j["place"] < len(o["run"])]
+check("a cut or a join names places its road has", not off_end, few(off_end))
 check("lanes are even unless the way is one-way", not lanes_bad, few(lanes_bad))
 ways = [w for w in ways if w["name"] not in bad_place]
 

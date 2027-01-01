@@ -45,6 +45,7 @@ class Ground:
                 n = max(abs(b[0] - a[0]), abs(b[1] - a[1]), 1)
                 self.streets |= {(round(a[0] + (b[0] - a[0]) * t / n), round(a[1] + (b[1] - a[1]) * t / n)) for t in range(int(n) + 1)}
         self.works = [l["line"] for w in m["earthworks"] for l in w.get("levels", []) if l.get("line")]
+        self.slips = [r["run"][e][:2] for w in m["earthworks"] for r in w.get("ramps", []) for e in (0, -1)]     # a dug ramp's two ends
         self.lines = [l["run"] for l in m["lines"] if "run" in l]
 
     def corner(self, p):
@@ -121,6 +122,9 @@ def apply(m):
         label = "(%d, %d) %s and %s" % (key[0], key[1], names[0], names[1])
         others = [(w["name"], w["run"]) for w in m["ways"] if w["name"] not in names] + [("a railway", r) for r in ground.lines]
         others = [(n, r) for n, r in others if any(math.dist(p[:2], at) < 800.0 for p in r)]
+        if any(_off(q, at, (at[0] + d[0] * RADII[0], at[1] + d[1] * RADII[0])) < CLEAR_WORKS for q in ground.slips for d in ds):
+            said.append("SQUARE  %s: a ramp in the ground begins at the road" % label)     # (the way down to the lake at (-3250, 9550))
+            continue
         why = "its roads are too short"
         for radius in RADII + (TIGHT,):
             reach, arc = _arc(at, ds[0], ds[1], radius)
@@ -157,12 +161,23 @@ def apply(m):
             else:
                 new[0] = arc[::-1] + new[0][1:]
             for (w, end), run in zip(two, new):
-                w["run"][:] = run if end == 0 else run[::-1]
+                _renumber(m, w, run if end == 0 else run[::-1])
             said.append("curved  %s: radius %d m" % (label, radius))
             break
         else:
             said.append("SQUARE  %s: %s" % (label, why))
     return said + _streets(m, ground, ends, places)
+
+
+def _renumber(m, w, run):
+    """Gives a way its new places. A "cut" and a ramp's "joins" name places by number, so the numbers move with them."""
+    if isinstance(w.get("cut"), list):           # (true: the whole road is in a cut)
+        w["cut"] = [[run.index(w["run"][n]) for n in pair] for pair in w["cut"]]
+    for o in m["ways"]:
+        for j in o.get("joins", []):
+            if j["way"] == w["name"]:
+                j["place"] = run.index(w["run"][j["place"]])
+    w["run"][:] = run
 
 
 def _along(ground, arc, others):
@@ -216,7 +231,7 @@ def _streets(m, ground, ends, places):
                 continue
             arc = [[round(p[0], 1), round(p[1], 1)] for p in arc]
             arc[0] = list(run[1])
-            w["run"].pop(end)
+            _renumber(m, w, w["run"][1:] if end == 0 else w["run"][:-1])
             m["ways"].append(_bend(w, at, arc, min(TIGHT_SPEED, float(e.get("speed", TIGHT_SPEED)))))
             m["main_roads"].remove(e)
             said.append("curved  %s: radius %d m" % (label, TIGHT))
