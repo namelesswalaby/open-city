@@ -216,10 +216,10 @@ def near(k, p):
     step = math.tau / 16
     for i in range(16):
         a, b = on(i * step, BAL_R - 0.05, Y_BAL + 1.08), on((i + 1) * step, BAL_R - 0.05, Y_BAL + 1.08)
-        strip(k, a, b, unit(v(a[0] + b[0], 0, a[2] + b[2])), 0.045, steel)
+        k.rail_bar(a, b, (0, 1, 0), 0.09, steel)
         if i % 2 == 0:
             foot = on(i * step, BAL_R - 0.05, Y_BAL)
-            strip(k, foot, a, unit(v(a[0], 0, a[2])), 0.04, steel)
+            k.rail_bar(foot, a, (a[0], 0, a[2]), 0.08, steel)
     # the ladder up leg 0, then up the tank's side
     angle = math.pi / 6.0
     out, across = v(math.cos(angle), 0, math.sin(angle)), v(-math.sin(angle), 0, math.cos(angle))

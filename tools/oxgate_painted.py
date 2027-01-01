@@ -547,7 +547,8 @@ def dress(name, text):
     if picks and not cheaper(before, after):
         LEFT[name] = "its triangles would go from %d to %d and its surfaces from %d to %d" % (before[0], after[0], before[1], after[1])
         picks = {}
-    return swap(text, dict(plain, **picks))
+    from oxgate_blocks import railings
+    return railings.park_rails(swap(text, dict(plain, **picks)))
 
 
 NEEDS = ("numpy", "PIL.Image")                             # what the last step, tools/make_painted_json.py, wants of this same Python

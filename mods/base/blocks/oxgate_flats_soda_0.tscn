@@ -4,6 +4,12 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bandstand_painted.glb" id="kit_bandstand_painted"]
 
+[sub_resource type="BoxShape3D" id="Rail0"]
+size = Vector3(0.1, 0.92, 1.54)
+
+[sub_resource type="BoxShape3D" id="Rail1"]
+size = Vector3(0.1, 0.92, 1.54)
+
 [node name="oxgate_flats_soda_0" type="Node3D"]
 script = ExtResource("block")
 title = "Soda Street at Water Street, the flats, Oxgate"
@@ -44,3 +50,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 0, 0.0)
 script = ExtResource("paint")
 size = Vector2(34.4, 2.5)
 color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="Rails" type="StaticBody3D" parent="Buildings/Bandstand"]
+
+[node name="Rail0" type="CollisionShape3D" parent="Buildings/Bandstand/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 1.32, 4.55)
+shape = SubResource("Rail0")
+
+[node name="Rail1" type="CollisionShape3D" parent="Buildings/Bandstand/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 1.32, 4.55)
+shape = SubResource("Rail1")

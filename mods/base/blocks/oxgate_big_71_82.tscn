@@ -8,6 +8,12 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_iron_fence_5_painted.glb" id="kit_iron_fence_5_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_iron_gate_painted.glb" id="kit_iron_gate_painted"]
 
+[sub_resource type="BoxShape3D" id="Rail0"]
+size = Vector3(0.1, 0.92, 1.54)
+
+[sub_resource type="BoxShape3D" id="Rail1"]
+size = Vector3(0.1, 0.92, 1.54)
+
 [node name="oxgate_big_71_82" type="Node3D"]
 script = ExtResource("block")
 title = "Walnut Street, Oxgate, College to Seventh"
@@ -325,3 +331,13 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22.2, 0, -24.0)
 script = ExtResource("lamp")
 
 [node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Rails" type="StaticBody3D" parent="Buildings/Bandstand"]
+
+[node name="Rail0" type="CollisionShape3D" parent="Buildings/Bandstand/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 1.32, 4.55)
+shape = SubResource("Rail0")
+
+[node name="Rail1" type="CollisionShape3D" parent="Buildings/Bandstand/Rails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 1.32, 4.55)
+shape = SubResource("Rail1")

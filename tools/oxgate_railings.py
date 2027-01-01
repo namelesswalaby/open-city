@@ -188,6 +188,7 @@ def probes(visible):
     Weld the UV seams and pair opposite faces before testing the silhouette.
     """
     edges = defaultdict(list)
+    shared = defaultdict(int)
     for tri, cutout in visible:
         a, b, c = tri
         n = cross(sub(b, a), sub(c, a))
@@ -197,11 +198,14 @@ def probes(visible):
             d = sub(v,u)
             length = math.hypot(d[0],d[2])
             if length >= .35 and abs(d[1]) <= length:
+                shared[tuple(sorted((u,v)))] += 1
                 along = ((other[0]-u[0])*d[0] + (other[2]-u[2])*d[2]) / length**2
                 if other[1] > u[1] + along*d[1] - .005:
                     continue
                 edges[tuple(sorted((u,v)))].append((n, cutout, other))
     for (u,v), faces in edges.items():
+        if len(faces) == 1 and shared[u,v] > 1:
+            continue
         d = sub(v,u)
         length = math.hypot(d[0], d[2])
         normal = (-d[2]/length, 0, d[0]/length)
@@ -235,8 +239,7 @@ def audit(name, fault, extra):
                 continue
             opposite = floor(bins,add(p,direction,.355))
             drop = y - (opposite or 0)
-            if not paired and len(faces) == 1 and faces[0][1]:
-                continue
+
             # Look just inside the triangle, so a ray along a seam cannot miss both halves.
             target = add(p, sub(faces[0][2], p), .01)
             eye = (start[0], y + 1.6, start[2])

@@ -161,8 +161,7 @@ def near(k, p):
         k.box(x - 0.14, x + 0.14, -0.05, 0.90, APOTHEM, APOTHEM + 1.40, block.uv(), "SEWU", uvs={"S": block.uv(0, 0, 0.3, 0.9), "U": cap})
         k.box(x - 0.08, x + 0.08, 0.90, 1.83, APOTHEM + 1.24, APOTHEM + 1.40, wood, "NSEWU")
         a, b = v(x, FLOOR + 0.88, 3.78), v(x, 1.70, APOTHEM + 1.32)
-        for out in (v(1, 0, 0), v(0, 1, 0)):
-            strip(k, a, b, out, 0.045, wood)
+        k.rail_bar(a, b, (1, 0, 0), 0.09, wood)
     post = p["post"].uv()
     for i in range(8):
         c = corner(i, POSTS, 0)
@@ -173,12 +172,13 @@ def near(k, p):
             a, b = corner(i, POSTS, y), corner(i + 1, POSTS, y)
             strip(k, a + out * 0.05, b + out * 0.05, out, tall, wood, both=False)
             strip(k, a - out * 0.05, b - out * 0.05, -out, tall, wood, both=False)
-            up = v(0, tall, 0)
-            strip(k, a + up, b + up, v(0, 1, 0), 0.05, wood, both=False)
+            for lift, normal in ((tall, 1), (-tall, -1)):
+                up = v(0, lift, 0)
+                strip(k, a + up, b + up, v(0, normal, 0), 0.05, wood, both=False)
         a, b = corner(i, POSTS, 0), corner(i + 1, POSTS, 0)
         for n in range(1, 7):
             foot = a + (b - a) * (n / 7)
-            strip(k, foot + v(0, FLOOR + 0.14, 0), foot + v(0, FLOOR + 0.88, 0), out, 0.035, wood)
+            k.rail_bar(foot + v(0, FLOOR + 0.14, 0), foot + v(0, FLOOR + 0.88, 0), out, 0.07, wood)
     edge = 0.09 / math.cos(math.pi / 8)
     band(k, p["frieze"], POSTS + edge, EAVE - 0.29, POSTS + edge, EAVE + 0.16)
     band(k, p["frieze"], POSTS - edge, EAVE - 0.29, POSTS - edge, EAVE + 0.16, inward=True)

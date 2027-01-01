@@ -7,6 +7,54 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_water_tower_painted.glb" id="kit_water_tower_painted"]
 
+[sub_resource type="BoxShape3D" id="Rail0"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail1"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail2"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail3"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail4"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail5"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail6"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail7"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail8"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail9"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail10"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail11"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail12"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail13"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail14"]
+size = Vector3(0.06, 1.16, 2.00261)
+
+[sub_resource type="BoxShape3D" id="Rail15"]
+size = Vector3(0.06, 1.16, 2.00261)
+
 [node name="oxgate_mall_d4" type="Node3D"]
 script = ExtResource("block")
 title = "Oxgate Mall"
@@ -143,3 +191,69 @@ script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.2, 0.36, 0.22, 1)
+
+[node name="Rails" type="StaticBody3D" parent="Buildings/WaterTower"]
+
+[node name="Rail0" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(0.980785, 0, 0.19509, 0, 1, 0, -0.19509, 0, 0.980785, 4.86798, 18.84, 0.968302)
+shape = SubResource("Rail0")
+
+[node name="Rail1" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(0.83147, 0, 0.55557, 0, 1, 0, -0.55557, 0, 0.83147, 4.12687, 18.84, 2.75749)
+shape = SubResource("Rail1")
+
+[node name="Rail2" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(0.55557, 0, 0.83147, 0, 1, 0, -0.83147, 0, 0.55557, 2.75749, 18.84, 4.12687)
+shape = SubResource("Rail2")
+
+[node name="Rail3" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(0.19509, 0, 0.980785, 0, 1, 0, -0.980785, 0, 0.19509, 0.968302, 18.84, 4.86798)
+shape = SubResource("Rail3")
+
+[node name="Rail4" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(-0.19509, 0, 0.980785, 0, 1, 0, -0.980785, 0, -0.19509, -0.968302, 18.84, 4.86798)
+shape = SubResource("Rail4")
+
+[node name="Rail5" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(-0.55557, 0, 0.83147, 0, 1, 0, -0.83147, 0, -0.55557, -2.75749, 18.84, 4.12687)
+shape = SubResource("Rail5")
+
+[node name="Rail6" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(-0.83147, 0, 0.55557, 0, 1, 0, -0.55557, 0, -0.83147, -4.12687, 18.84, 2.75749)
+shape = SubResource("Rail6")
+
+[node name="Rail7" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(-0.980785, 0, 0.19509, 0, 1, 0, -0.19509, 0, -0.980785, -4.86798, 18.84, 0.968302)
+shape = SubResource("Rail7")
+
+[node name="Rail8" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(-0.980785, 0, -0.19509, 0, 1, 0, 0.19509, 0, -0.980785, -4.86798, 18.84, -0.968302)
+shape = SubResource("Rail8")
+
+[node name="Rail9" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(-0.83147, 0, -0.55557, 0, 1, 0, 0.55557, 0, -0.83147, -4.12687, 18.84, -2.75749)
+shape = SubResource("Rail9")
+
+[node name="Rail10" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(-0.55557, 0, -0.83147, 0, 1, 0, 0.83147, 0, -0.55557, -2.75749, 18.84, -4.12687)
+shape = SubResource("Rail10")
+
+[node name="Rail11" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(-0.19509, 0, -0.980785, 0, 1, 0, 0.980785, 0, -0.19509, -0.968302, 18.84, -4.86798)
+shape = SubResource("Rail11")
+
+[node name="Rail12" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(0.19509, 0, -0.980785, 0, 1, 0, 0.980785, 0, 0.19509, 0.968302, 18.84, -4.86798)
+shape = SubResource("Rail12")
+
+[node name="Rail13" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(0.55557, 0, -0.83147, 0, 1, 0, 0.83147, 0, 0.55557, 2.75749, 18.84, -4.12687)
+shape = SubResource("Rail13")
+
+[node name="Rail14" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(0.83147, 0, -0.55557, 0, 1, 0, 0.55557, 0, 0.83147, 4.12687, 18.84, -2.75749)
+shape = SubResource("Rail14")
+
+[node name="Rail15" type="CollisionShape3D" parent="Buildings/WaterTower/Rails"]
+transform = Transform3D(0.980785, 0, -0.19509, 0, 1, 0, 0.19509, 0, 0.980785, 4.86798, 18.84, -0.968302)
+shape = SubResource("Rail15")
