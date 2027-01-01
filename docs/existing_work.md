@@ -60,7 +60,7 @@ One index of the design, writing, research, art and decisions this project alrea
 | Real towns Oxgate is drawn from | `staging/chatgpt/`: `battle_creek`, `decatur`, `oxgate_research`, `oxgate_street_evidence` | Research |
 | How a detective city and a survival map game work | `reply_study_detective_city.md`, `reply_study_survival_map.md` | Research |
 | The HUD and person card | `staging/hud_and_npc_inspector_spec.md` | Approved target |
-| 126 sounds not installed | Linear NAM-102 | Made, not in the game |
+| 126 made sounds: doors, footsteps, impacts, engines, trains, weather | `mods/base/sounds/`, credited in `recordings.json` | In the game since Windows 821. walaby has not judged them by ear. Linear NAM-102 still says parked |
 | A park disc game | branch `save/1227/paul-disc-game` | Unfinished |
 | walaby's own ideas | `docs/org/ideas.md` | Ideas |
 | What walaby decided, and when | the decision log in `DEVLOG.md` | The record |
@@ -75,7 +75,7 @@ One index of the design, writing, research, art and decisions this project alrea
 
 - **Made or found something?** Add or change its one line here in the same change. One line a thing; detail stays in its own page.
 - **Put something in the game?** Change its State in the same change.
-- **Found a line that is wrong?** Mend it. A file that says it is approved is a claim: the decision log settles it.
+- **Found a line that is wrong?** Mend it. A Linear card can lag behind: check `main` and the DEVLOG before you believe one. A file that says it is approved is a claim: the decision log settles it.
 - Keep it under 120 lines. Saved branches are listed elsewhere: this page names only the ones worth opening.
 
 **Not read in full:** the long agent conversation logs in Drive, and one Mac Studio folder that belongs to another login.
