@@ -347,7 +347,7 @@ func wanted(f) -> String:
 
 ## Talk goes in turns: `bouts` seconds with the hands, then so many listening, each person at their own place in it by the city's clock.
 func speaks(bouts: Array, now: float) -> bool:
-	if is_nan(now):
+	if is_nan(now) or broke == "turns":
 		return true
 	var turn := float(bouts[0]) + float(bouts[1])
 	return fposmod(now + _own * 977.0, turn) < float(bouts[0])

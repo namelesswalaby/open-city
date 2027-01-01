@@ -1,8 +1,11 @@
 extends Node
 ## Recorded moves in the city itself, for the eye and the clock (core/moves.gd, Linear NAM-14). Needs a window.
 ##     godot --path . --resolution 1920x1080 res://tools/street_moves.tscn -- --solo --map=base:region
-##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off]
-## Six people stand on a sidewalk (two talking, one on the phone, three waiting) and four walk by: `pictures` pictures, half a
+##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off] [--break=pose | turns]
+## Six people stand on a sidewalk (one talking, one listening, one on the phone, three waiting, of whom the one in thick sleeves keeps
+## the arms down) and four walk by, one of them on the phone. Each must be in the move that is theirs, by name, at a set moment of the
+## city's clock. --break=pose (the one on the phone is told nothing) and --break=turns (nobody ever listens) must
+## print FAIL. Then `pictures` pictures, half a
 ## second apart, in DIR (.test/street_moves). Then `crowd` people within 15 m of the camera, half of them walking, are timed for
 ## 300 frames with the moves and 300 without, four times over in one run after a warm-up that is thrown away: each round is printed,
 ## then the middle one of each. Ends STREET_MOVES: PASS, or FAIL saying why.
@@ -15,6 +18,7 @@ var main: Node
 var cam := Camera3D.new()
 var walkers := []                 # [person, metres a second]
 var made := 0
+var seconds := -1.0                # the moves' clock while the ten are looked at: this check's own, a tick at a time
 
 
 func arg(key: String, fallback: String) -> String:
@@ -33,11 +37,21 @@ func _ready() -> void:
 	call_deferred("run")
 
 
-## Somebody of this street design who has arms folded among their moves, if `folds`.
-func pick_of(style: int, folds: bool) -> int:
+var first := 0                    # the number of the first one picked: the one who talks
+
+func turn_of(n: int) -> Moves:
+	var m := Moves.new()
+	m.setup(Mods.data("figures")["base:person"].moves, "res://mods/base", n)
+	return m
+
+
+## Somebody of this street design who has arms folded among their moves, if `folds`, and who listens while the first one talks, if `listens`.
+func pick_of(style: int, folds: bool, listens := false) -> int:
 	made += 1
 	for n in range(made * 1000, made * 1000 + 20000):
-		if 1 + Figure.number_for(n, "street body") % 45 == style and (not folds or float(posmod(n * 7919, 10007)) / 10007.0 < 0.34):
+		if 1 + Figure.number_for(n, "street body") % 45 == style and (not folds or float(posmod(n * 7919, 10007)) / 10007.0 < 0.34) and (not listens or moment(turn_of(first), turn_of(n)) > 0.0):
+			if first == 0:
+				first = n
 			return n
 	return made * 1000
 
@@ -56,10 +70,26 @@ func stand(at: Vector3, facing: float, pick: int, pose: String) -> Node3D:
 	return p
 
 
+func _physics_process(delta: float) -> void:
+	if seconds >= 0.0:
+		seconds += delta
+		Moves.told = seconds
+
+
+## A moment when the first has been speaking for a second and the second listening for one, and both have as long to go; or -1.
+func moment(speaker, listener) -> float:
+	var bouts: Array = Mods.data("figures")["base:person"].moves.poses.talk.bouts
+	for i in 1000:
+		var at := 1000.0 + i * 0.05
+		if range(-10, 11).all(func(k): return speaker.speaks(bouts, at + k * 0.1) and not listener.speaks(bouts, at + k * 0.1)):
+			return at
+	return -1.0
+
+
 func _process(delta: float) -> void:
 	for w in walkers:
 		w[0].global_position += w[0].global_basis.z * w[1] * delta
-		if w[0].global_position.distance_to(PLACE) > 40.0:
+		if w[0].global_position.distance_to(w[2]) > w[3]:
 			w[0].rotation.y += PI
 			w[0].global_position += w[0].global_basis.z * w[1] * delta * 2.0
 
@@ -91,14 +121,43 @@ func run() -> void:
 	var people := []
 	for i in cast.size():
 		var c: Array = cast[i]
-		people.append(stand(origin + Vector3(c[1], 0, c[2]), deg_to_rad(c[3]), pick_of(STYLES[i], true), c[0]))
+		people.append(stand(origin + Vector3(c[1], 0, c[2]), deg_to_rad(c[3]), pick_of(STYLES[i], true, i == 1), c[0]))
 	for i in 4:
 		var left := i % 2 == 0
 		var p := stand(origin + Vector3(-5.5 if left else 6.5, 0, -1.0 - 0.3 * i) + Vector3(0.0 if i < 2 else (-2.5 if left else 2.5), 0, 0), PI / 2 if left else -PI / 2, pick_of(STYLES[6 + i], false), "phone" if i == 1 else "")
 		people.append(p)
-		walkers.append([p, 1.35])
-	for i in 60:
+		walkers.append([p, 1.35, p.global_position, 40.0])
+	# What each of them should be doing, as the cast is written above: "" is no recorded move.
+	var due := [["the one talking", "talking"], ["the one listening", ""], ["the one on the phone", "phone_call"], ["the one leaning", "fold_arms"],
+		["the one waiting", "fold_arms"], ["the one in thick sleeves", ""], ["the first walker", ""], ["the walker on the phone", "phone_call"],
+		["the third walker", ""], ["the fourth walker", ""]]
+	if arg("break", "") == "pose":
+		people[2].pose = ""
+		people[2].figure.human.moves._own = 0.99        # (nor one of those who fold their arms)
+	var at := moment(people[0].figure.human.moves, people[1].figure.human.moves)
+	if at < 0.0:
+		print("STREET_MOVES: FAIL there is no moment when one of the two talks and the other listens")
+		get_tree().quit(1)
+		return
+	if arg("break", "") == "turns":
+		Moves.broke = "turns"
+	seconds = at - 6.0
+	while seconds < at:
 		await get_tree().physics_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var wrong := 0
+	for i in people.size():
+		var moves = people[i].figure.human.moves
+		var now: String = moves.name if moves.weight > 0.9 else "" if moves.weight < 0.1 else "half way into " + moves.name
+		print("STREET_MOVES: %s: %s" % [due[i][0], now if now != "" else "no recorded move"])
+		if now != due[i][1] and not Moves.off:
+			wrong += 1
+			print("STREET_MOVES: wrong, %s should be in %s" % [due[i][0], due[i][1] if due[i][1] != "" else "no recorded move"])
+	if wrong > 0:
+		print("STREET_MOVES: FAIL %d of %d people are not in the move that is theirs" % [wrong, people.size()])
+		get_tree().quit(1)
+		return
 	var out := arg("out", "res://.test/street_moves")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	for i in int(arg("pictures", "4")):
@@ -106,27 +165,23 @@ func run() -> void:
 			await get_tree().physics_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(out.path_join("street_%d%s.png" % [i, "_off" if Moves.off else ""]))
-	var moving := 0
-	for p in people:
-		if p.figure != null and p.figure.human != null and p.figure.human.moves.weight > 0.9:
-			moving += 1
-	print("STREET_MOVES: %d of %d people in a move" % [moving, people.size()])
-	if moving < 6 and not Moves.off:
-		print("STREET_MOVES: FAIL fewer than 6 of the people are in a move")
-		get_tree().quit(1)
-		return
-	await crowd(origin)
+	seconds = -1.0
+	Moves.told = NAN
+	if int(arg("crowd", "60")) > 0:
+		await crowd(origin)
 	print("STREET_MOVES: PASS")
 	get_tree().quit()
 
 
 func crowd(origin: Vector3) -> void:
 	var count := int(arg("crowd", "60"))
+	var everybody := []
 	for i in count:
 		var at := origin + Vector3(-5.0 + (i % 12) * 0.9, 0, -2.0 + (i / 12) * 1.0)
 		var p := stand(at, PI / 2 if i % 4 == 0 else -PI / 2, pick_of(1 + i % 45, i % 2 == 1), ["", "phone", "", "talk"][i % 4])
+		everybody.append(p)
 		if i % 2 == 0:
-			walkers.append([p, 0.6])
+			walkers.append([p, 0.6, p.global_position, 2.0])       # (to and fro, so that every round has the same crowd)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	for i in int(arg("frames", "300")):
@@ -145,7 +200,12 @@ func crowd(origin: Vector3) -> void:
 				times.append((Time.get_ticks_usec() - t) / 1000.0)
 			times.sort()
 			middles[off].append(times[times.size() / 2])
-			print("STREET_MOVES: crowd of %d, round %d, moves %s: median %.2f ms, 99 in 100 under %.2f ms" % [count, round_of + 1, "off" if off else "on", times[times.size() / 2], times[times.size() * 99 / 100]])
+			var drawn := 0                # (not timed: how many of them are worked out afresh in a picture)
+			for i in 60:
+				await get_tree().process_frame
+				for p in everybody:
+					drawn += 1 if p.figure._unseen == 0.0 else 0
+			print("STREET_MOVES: crowd of %d, round %d, moves %s: median %.2f ms, 99 in 100 under %.2f ms, %.0f of them drawn afresh in a picture" % [count, round_of + 1, "off" if off else "on", times[times.size() / 2], times[times.size() * 99 / 100], drawn / 60.0])
 	Moves.off = was
 	for off in middles:
 		middles[off].sort()

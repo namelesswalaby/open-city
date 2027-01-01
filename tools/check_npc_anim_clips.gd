@@ -430,7 +430,41 @@ func cost() -> void:
 		print("NPC_ANIM_CLIPS cost, %s: %.0f microseconds a person a frame, %.0f without" % [state[0], spent[false] / per, spent[true] / per])
 		for f in crowd:
 			f.get_parent().free()
+	mixed()
 	get_tree().quit()
+
+
+## The crowd tools/street_moves.gd times on a screen: 60 people 5 to 11 m off, half of them walking, a quarter on the phone and a quarter
+## talking, at 75 frames a second. What it all costs a frame, and how many of them are worked out afresh in one.
+func mixed() -> void:
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.fov = 110.0
+	cam.make_current()
+	cam.look_at_from_position(Vector3(0, 1.7, -7.6), Vector3(0, 1, 0))
+	var crowd := []
+	for i in 60:
+		var f := person(500 + i * 13, Vector3(-5.0 + (i % 12) * 0.9, 0, -2.0 + (i / 12)))
+		f.pose = ["", "phone", "", "talk"][i % 4]
+		crowd.append(f)
+	var spent := {false: 0, true: 0}
+	var drawn := {false: 0, true: 0}
+	for turn in 8:
+		Moves.off = turn % 2 == 1
+		for k in 150:
+			if k == 75:
+				spent[Moves.off] -= Time.get_ticks_usec()
+			for i in 60:
+				if i % 2 == 0:
+					crowd[i].get_parent().position.x += 0.6 / 75.0 * (1 if turn % 4 < 2 else -1)
+				crowd[i]._process(1.0 / 75.0)
+			if k == 149:
+				spent[Moves.off] += Time.get_ticks_usec()
+			if k >= 75:
+				drawn[Moves.off] += crowd.filter(func(f): return f._unseen == 0.0).size()
+	Moves.off = false
+	for off in [false, true]:
+		print("NPC_ANIM_CLIPS cost, a crowd of 60 %s the moves: %.2f ms a frame, %.0f of them worked out afresh in it" % ["without" if off else "with", spent[off] / 300000.0, drawn[off] / 300.0])
 
 
 ## Everybody in a row, walkers on the spot, for a video.
