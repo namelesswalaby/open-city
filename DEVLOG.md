@@ -93744,6 +93744,177 @@ No version: nothing in the game changes.
 
 **Backlog.** The lane where Axis West meets the Circle, beside a shop front's corner: mended on a branch, and lands after Oxgate's pieces, which change the same map file. The six small review notes on pull request 80.
 
+## Windows 848 (2027-01-01 07:31): Oxgate University's stadium, fieldhouse and heating plant stand on Station Street
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1113.
+
+**What you can see and do.** North of Station Street in Oxgate, between Sixth and Tenth, five empty squares are now the college's: a brick heating plant with its coal yard, a fieldhouse with a court behind it, the football field with its grandstand along the street, and the stadium's parking lot. You can walk in at every door of the plant and the fieldhouse, under the grandstand by each of its eight ways, up the rear stair to the top and down between the seats, and round to the field. A truck gets into the coal yard, round the heap and out, and through the lot.
+
+**What changed.**
+- `tools/make_oxgate_stadium.py`: the five squares, where the signed drawing has them (detail drawing 5), and their checks. `tools/make_region.py` puts them on the map; `tools/built_squares.json` and `tools/real_map.json` have them.
+- Two small models: a goalpost and a heap of coal. The three big buildings were already made and painted, and placed nowhere.
+- `tools/oxgate_stadium.gd`: the check in the real game. `tools/oxgate_stadium_views.json`: where its pictures are taken from, at street level.
+- Mended after the first Windows pictures: Station Street has its light curb on the college's side; the coal yard's asphalt fills its corner and reaches the plant's big doors, with no strip of grass between; the sidewalk no longer stops dead at the plant's west corner. About 25 people bunched between the plant and the fieldhouse: one long sidewalk was the only way to walk, so everyone was on it, going the same way. They now also walk to the yard, the court, the field and the lot.
+- A second reader's points, mended: the ground under the grandstand's west half ran downhill, up to 15 cm under its foot; it is level now from end to end (two corners of the map). A goalpost's crossbar and uprights are solid, so a ball comes back off them. The football starts inside one square.
+- The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
+
+**Verified.**
+- On foot: OXGATE_STADIUM_GAME: PASS (run 8907c4d39e, with --only=walk). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run c8181c6272, with --only=walk)
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run 69b62558ca, with --only=drive). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d33aa76b25)
+- The land check: LAND: PASS (13 verdicts) (run 16af1101b2)
+- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run 75d893749c)
+- The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
+- The ground under the stand on a slope: OXGATE_STADIUM_GAME: FAIL (1) (run 517e8983dc, with --only=small, made fault --break=slope)
+- A crossbar a ball goes through: OXGATE_STADIUM_GAME: FAIL (2) (run 47d2649d52, with --only=small, made fault --break=bar)
+- A post on the sidewalk: OXGATE_STADIUM_GAME: FAIL (1) (run 61ec862841, made fault --break=post)
+- A building read as missing: OXGATE_STADIUM_GAME: FAIL (1) (run 59e90a4793, made fault --break=gone)
+- A box across the grandstand's stair: OXGATE_STADIUM_GAME: FAIL (1) (run eb881841ac, made fault --break=stair)
+- A crate in the coal drive: OXGATE_STADIUM_GAME: FAIL (1) (run 44ff356058, made fault --break=lane)
+- The same check with main's map: OXGATE_STADIUM_GAME: FAIL (27) (run e6f0011a9a, mods/base/maps/region.json as on main before this entry, so none of the five squares is there)
+
+**Not verified.** No match is played and nobody sits in the stand. The field has no floodlights, so at 23:00 it is dark. What they cost to draw on the Windows PC.
+
+**Backlog.** Market Road and its shops (849), the cereal works' boiler house (850), then the painted buildings that still stand plain.
+
+## Windows 849 (2027-01-01 07:33): Market Road is a town street in Oxgate, with the library and 55 shops round it
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1114.
+
+**What you can see and do.** Where Market Road cuts slantwise through the middle of Oxgate there were six empty squares, and a country road ran through them. Now there is the public library, up its steps or its ramp, the wedding chapel, the boat works with its sheds, a car park, and 55 shops with their names painted on, every one of them open to walk into and lit at night. Market Road is a town street from Depot and Third to Water and Main: curbs, sidewalks both sides, a yellow line down the middle, crosswalks at the corners.
+
+**What changed.**
+- `tools/make_oxgate_market.py`: the six squares and their checks. `art/oxgate_market_signs.py`: the shops' signs. Every building is a painted one that was already made.
+- `mods/base/ways/ways_look.json`: a new dress, `market_road`. `tools/make_region.py` puts it on the country road inside the town only. Past the last corner each way it is the country road it was.
+- `tools/oxgate_downtown.gd`: **an old check can do more.** It walks a line up steps or a ramp to a door that is not on the street's side (W10), walks in at doors that look east or west as well as north and south, and knows these six squares and the boat works.
+- `tools/oxgate_painted.py`: **two rules changed, both looser.** Solid things a painter added may lie inside the outline the old model was drawn in, not only inside its solid part. One model in the whole town changes by it, the 25 m wide shop, which was left plain because its painted counter is further forward than the old one. And the library's eaves may reach past the old model's at its two sharp corners, over its own lot.
+- In the market's own maker the clearance from the middle of Market Road is 8.3 m where it was 6.2 m, because there is a sidewalk now: stricter. Two trees moved for it.
+- Sidewalk corners where a road comes in slantwise looked like bare asphalt inside the curb, two of them at the library's crossing. The sidewalk was there, drawn with its back side up, so it took no light. `core/ways.gd` turns it over at slip roads, at junctions with curb ramps and where a junction is marked for it.
+- A second reader's points, mended: the signs of the shops that face First, Second and Third (Fresh Eggs, Lunch Pails, Canning Jars, Polka & Waltz Lessons) hung at the middle of the square's north edge, 55 m from their shops; they hang over their own doors now, and the maker checks every row. The climb up to the library and the chapel must now end as high as their floors.
+
+**Verified.**
+- On foot and at the wheel, in the real game: OXGATE_DOWNTOWN_WALK: PASS (run 9428597ca7, with --piece=market). Every shop walked into, the library by its steps and its ramp, the boat works, a pickup down every alley and into the lots.
+- As a second player, on a host with nobody out: OXGATE_DOWNTOWN_WALK: PASS (run fbf0024ed0, with --piece=market)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2192ddef77)
+- The land check: LAND: PASS (13 verdicts) (run 53e7de8c47)
+- A pane across a shop's door: OXGATE_DOWNTOWN_WALK: FAIL (1) (run 3370e50fc9, with --piece=market, made fault --break=shut)
+- One window list in each square read as missing: OXGATE_DOWNTOWN_WALK: FAIL (6) (run a3dac1726a, with --piece=market, made fault --break=dark)
+- Something solid across two of the ways in: OXGATE_DOWNTOWN_WALK: FAIL (2) (run 4efaa7d48c, with --piece=market, made fault --break=drive)
+- Buildings read as missing: OXGATE_DOWNTOWN_WALK: FAIL (1) (run bb068eb448, with --piece=market, made fault --break=gone)
+- A block across the steps of the library and the chapel: OXGATE_DOWNTOWN_WALK: FAIL (2) (run e646ac3cd4, with --piece=market, made fault --break=bar)
+- The same check with the map as it was: OXGATE_DOWNTOWN_WALK: FAIL (1) (run b6e507b39a, with --piece=market, mods/base/maps/region.json as it was before this entry, so none of the six squares is there)
+- The corners with their back sides up, as they were: OXGATE_DOWNTOWN_WALK: FAIL (1) (run c9a50527d3, with --piece=market, made fault --tighten-make=cornerback)
+- The climbs read as ending 9 m lower: OXGATE_DOWNTOWN_WALK: FAIL (3) (run c284fedc09, with --piece=market, made fault --break=flat)
+- The signs as they first hung: OXGATE_MARKET: FAIL (the signs hang over their own shops) (run e08541ce8b, made fault --break=signs)
+- The maker's own check: OXGATE_MARKET: PASS (6 squares) (run 01d10ef8b1)
+- The freight row's own check, which builds on the same script: OXGATE_FREIGHT_ROW_GAME: PASS (run 7314f32d86). Two functions of one name had kept it from starting; the newer one is `_climb_line` now.
+- The road left in its country dress: OXGATE_MARKET: FAIL (in town it has curbs and sidewalks) (run 1aeeeefa93, made fault --break=country)
+- A tree set in the road: OXGATE_MARKET: FAIL (Market Road runs clear) (run 2e52e48b79, made fault --break=road)
+
+**Not verified.** Nobody works in the shops yet. What the squares cost to draw on the Windows PC.
+
+**Backlog.** The cereal works' boiler house (850). The painted buildings that still stand plain. Somebody useful behind every open door on Main (NAM-135).
+
+## Windows 850 (2027-01-01 07:36): the cereal works' boiler house and the east side of Mill Street stand in Oxgate
+
+*Built by Codex on one of walaby's Macs; checked, put on top of Market Road and written up by Claude, in a cloud session.*
+
+**Version.** 0.1.1115.
+
+**What you can see and do.** Across Mill Street from the cereal mills in Oxgate lay eight empty squares. Now there is the boiler house with its tall stack and the steam pipe over the street to the mills, the works' water tower, the yard gate with its arm up, a used car lot, the church that would not sell, and the two big parking lots the shifts park in. Mill Street and Oat Street have sidewalks and lit street lamps there. You can walk the sidewalks, go in at the church, the car office and the gatehouse, and drive in at the yard gate and through both lots.
+
+**What changed.**
+- `tools/make_oxgate_cereal.py`: the eight squares, from the signed drawing, every building a painted one already made.
+- `tools/oxgate_cereal.gd`: the check knows the new squares. New: it counts lit lamp posts along Mill Street and Oat Street at 23:00 (W8), and needs the gate's arm.
+- Mended after the first Windows pictures: the game's own ring of sidewalk ran through the staff's and the dealer's lots, with bays painted over it and cars parked on it; it is off there, and the sidewalks are the streets' own. The boiler house's arched windows light to the top. The works' name is on its long sign and on the gate's board. Two lamps stand at the works gate, and the walk from it reaches the road.
+- A second reader's points, mended: the lamp check asks for every post its squares were written with, where one on each square was enough, and the maker lets no more than 90 m pass between two; the church must itself stand on its lot. All three are stricter.
+- New in the check: no ring of sidewalk runs through the boiler house's lots (W9).
+- **An old check changed, and is looser.** A drawn lot counted as built with a quarter of it under a roof, and grain silos with 15%. The church's lot now counts at 15% too (it is 21%): the rest of it is churchyard.
+
+**Verified.**
+- On foot and at the wheel, in the real game: OXGATE_CEREAL_WALK: PASS (run c6cc37910b, with --piece=boilers)
+- The army truck on the works' streets and yard: OXGATE_CEREAL_WALK: PASS (run 0d1abe392d, with --piece=trucks)
+- The maker's own check: OXGATE_CEREAL: PASS (30 squares) (run 376d54794e)
+- As a second player, on a host with nobody out: OXGATE_CEREAL_WALK: PASS (run 9696eb40e2, with --piece=boilers)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 6c11e9d0be)
+- The land check: LAND: PASS (13 verdicts) (run def9954685)
+- The ring of sidewalk back in the lots: OXGATE_CEREAL_WALK: FAIL (8) (run e566b46261, with --piece=boilers, made fault --break=ring)
+- One street lamp out: OXGATE_CEREAL_WALK: FAIL (6) (run 84872e3010, with --piece=boilers, made fault --break=onelamp)
+- Every second lamp left out: OXGATE_CEREAL: FAIL (no more than 90 m between lamps along Mill Street) (run d2c7d4f2fb, made fault --break=halflamps)
+- The church gone: OXGATE_CEREAL: FAIL (the church stands on its lot) (run bc946285f5, made fault --break=nochurch)
+- The gate's arm down: OXGATE_CEREAL_WALK: FAIL (1) (run de9c5f5c76, made fault --break=arm)
+- The street lamps out: OXGATE_CEREAL_WALK: FAIL (6) (run 668b2d9500, made fault --break=lamps)
+- A post on the sidewalk: OXGATE_CEREAL_WALK: FAIL (1) (run f3ba85ac5e, made fault --break=walk)
+- A building read as missing: OXGATE_CEREAL_WALK: FAIL (1) (run 5e394feca7, made fault --break=gone)
+- The same check with the map as it was: OXGATE_CEREAL_WALK: FAIL (10) (run 6e2f6bb327, mods/base/maps/region.json as it was before this entry, so none of the eight squares is there)
+
+**Not verified.** There is no painted crosswalk from the yard gate over to the mills: Market Road is still a country road there, and that road has no crossings. Nobody works the boilers yet. The gatehouse clock is painted and always says the same: no clock in the game moves. What the squares cost to draw on the Windows PC.
+
+**Backlog.** The painted buildings for plain ones (858), then Sixth Street with the arena, the station quarter and the glass works' gate.
+
+## Windows 858 (2027-01-01 07:39): six buildings in Oxgate wear their finished paintings
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1116.
+
+**What you can see.** Beepis's head office, the movie palace, the signal tower, the mall, the tractor dealer out on the highway and the eight bus stops on Main stood in Oxgate as plain colored boxes, although painters had finished each of them on a branch. Now they look like the painted shops round them: brick, stone, stained signs, rust on the roof. Same places, same doors, same rooms. At night their own windows light, and the mall's store boards, doors and shop windows are all lit, as an open mall's are.
+
+**What changed.**
+- Six painted models with their scripts and far versions, brought over from `oxgate/town` and built again from their scripts on today's solid shapes. The movie palace's, the head office's and the mall's were older than the solid roofs and sign they have now.
+- The tractor dealer's roof was three flat slabs, one on the other. It is drawn as one low gable, never more than 0.4 m off what you stand on. Three stacks of parts behind the shop that you could walk through are gone.
+- `tools/make_oxgate_main.py`, `_edge.py` and `_hospital.py` place them.
+- **Rules that changed.** The mall may be drawn 0.33 m taller than the plain one, for the ridge of its middle skylight, and the bus stop needs no far version (60 triangles): both looser, each for that model alone (`tools/oxgate_painted.py`). The mall's night check knows a painted mall and asks for its seven kinds of light in its own list, all lit; without them it fails as it did before.
+- New: `python3 tools/oxgate_painted.py --plain`. It fails when a plain model of these six stands anywhere in Oxgate, so that a maker run later cannot bring one back.
+- Mended after the first Windows pictures: at 23:00 the dealer's show windows were dark and nearly all of the head office's upstairs. The dealer's now light every night, and 27 of the head office's 40 windows upstairs can, by the same draw of lots every other building has. The palace's faded wall ad was a patch nobody could read; it says what it sells. The two sides of its marquee say what is on.
+- New: `python3 tools/oxgate_painted.py --lit` works out how many windows are alight in those two where they stand.
+- Mended after a second reader went through the files. You stood 24 cm above the movie palace's drawn roof and sank 16 cm into the mall's: both roofs, their edges, ridges, ledges and the marquee's two rims are now drawn where the solid is. The mall's 20 shops inside were dark at night; their glass and boards, the food stalls' boards and the ceiling lamps light every night. From two blocks off the mall's department stores had a blank wall for an entrance; the far version now has the doors, the board and the windows.
+- **Checks that changed, all stricter.** `tools/check_roof_solids.py` holds the painted palace, mall, head office and tractor dealer to its rules (it judged the plain ones by name). The dealer's sloped roof is on its list of things to mend: it is up to 0.3 m off the three solid steps, and 1.1 m in the last half metre at the east end. The mall's night check asks for 11 lights outside (it asked for 7) and 30 inside. `--lit` refuses an empty list and asks that the mall's far version has every outside light. One looser, for the mall alone: four lights at the back of its porches may see little sky and still count as outside (`tools/make_painted_json.py`).
+- **Mended after the second Windows pictures**, in the squares round these six as well:
+  - A brown block lay over the middle of Third and Depot: the country road's last stretch runs on through the junction, whose ground is the town's gray. That one stretch wears the town's gray now (a new look, `country_mouth`), and the brown begins at the next bend, 84 m out.
+  - The walk from the mills to the works gate ended in two steps with grass beside them. It runs under the edge of Market Road and ends where the road does.
+  - People stood packed at the corner of the heating plant's coal yard. Each side of a round gets as many people as any other, and one side was 8 m. They now walk right round the plant, and no side of a stadium round is under 30 m. The tightest knot there, in the running game: 14 to 18 people within 8 m before, 7 to 10 after.
+  - A strip of daylight ran along the foot of the seats under the grandstand. The underside of the seats comes down to the floor.
+  - The mall's shop windows were lit at night and its hall was dark. Twelve real lamps burn inside, in the two wings, the court, the two entries and both department stores, day and night, while somebody is near.
+- Lighter to draw: all of them together were 23,576 triangles in 164 surfaces close by, and are 5,832 in 18.
+
+**Verified.**
+- No plain one is left: OXGATE_PLAIN: PASS , none of the 6 plain models stands in Oxgate (run 08b29b3a87)
+- The dealer's, the head office's and the mall's windows at 23:00: OXGATE_LIT: PASS (run 30020c73b5)
+- The same with the lists of windows as they were: OXGATE_LIT: FAIL, oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted (run 5e3ba231c6, mods/base/painted.json as it was)
+- The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
+- Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run 76e83316f8, with --blocks=1,8,10,13)
+- A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)
+- As a second player, on a host with nobody out: OXGATE_MAIN_WALK: PASS (run 0ce1ff3f58, with --blocks=10,13)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5ea5c172f1)
+- The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 25c618b587)
+- The mall's night lights taken away: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: dark) (run 17ec758fb9, made fault --break=dark)
+- Every painted building's list of windows is today's: PAINTED WINDOWS: PASS , 608 models' lists are the ones made today (run 697e480558)
+- Every roof on the list stands where it is drawn: ROOF_SOLIDS: PASS (59 models, 333 pieces) (run 3dcd96e58d)
+- The same with the palace and the mall as they were: ROOF_SOLIDS: FAIL (19) (59 models, 333 pieces) (run c17cd4c911, their models as they were)
+- The mall's lights with its list as it was: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (run 765ff2c011, mods/base/painted.json as it was)
+- The mall with its old far version: OXGATE_LIT: FAIL , oxgate_mall_painted (run 3e3f28d569, mods/base/models/oxgate_mall_painted_far.glb as it was)
+- Empty lists of windows: OXGATE_LIT: FAIL , oxgate_implement_dealer_painted; oxgate_beepis_head_office_painted; oxgate_mall_painted (run 86169c8870, made fault --break=empty)
+- After the second pictures, the gray at Third and Depot: OXGATE_MARKET: PASS (6 squares) (run 2d228424ba), and with the stretch brown again: OXGATE_MARKET: FAIL (no brown road over the middle of a gray junction) (run 3910dc956e, made fault --break=brown)
+- The heating plant's round: OXGATE_STADIUM: PASS (5 squares) (run 71296bd90e), and with its 8 m end again: OXGATE_STADIUM: FAIL (no short end for walkers to pack on) (run 49fa82acc8, made fault --break=knot)
+- The mall with no lamps inside: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: halls) (run 3502079ab8, made fault --break=halls)
+- The works' walks and yards: OXGATE_CEREAL: PASS (30 squares) (run 49dc93595e)
+- The looks of the roads: WAYS_LOOK: PASS (37 kinds, 0 faults) (run 28e13f2762)
+- Market Road walked and driven: OXGATE_DOWNTOWN_WALK: PASS (run bad46128f8, with --piece=market)
+- The stadium walked: OXGATE_STADIUM_GAME: PASS (run 3c65db4c73, with --only=walk), and as a second player: OXGATE_STADIUM_GAME: PASS (run b1d181fed6, with --only=walk, before this was joined with the four builds below it)
+- The boiler house walked, and the works' trucks: OXGATE_CEREAL_WALK: PASS (run 80110b7543, with --piece=boilers) and OXGATE_CEREAL_WALK: PASS (run d8d55d2f17, with --piece=trucks, before this was joined with the four builds below it)
+- The land: LAND: PASS (13 verdicts) (run b4311d2443)
+- Read once in the running game, before and after: the road over the junction's middle was #4a4943 and is #3a3a3d; lamps burning inside the mall were 0 and are 12.
+
+**Not verified.** The strip under the grandstand and the walk's end at the works gate have no check of their own; they are judged on the pictures. Nobody walked through the mall or the dealer in this run; their solid shapes are the plain ones', triangle for triangle. The gain in frames on the Windows PC.
+
+**Backlog.** Plain models with a finished painting still standing in Oxgate: the park shelter, the drive-in, six mailbox clusters, three yard sales.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
