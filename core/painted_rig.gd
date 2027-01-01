@@ -15,25 +15,26 @@ const SKIN_CODE := """
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D image : source_color, filter_linear_mipmap, repeat_disable;
-instance uniform bool hide_head = false;
 instance uniform float seat_plane = -5.0;
-varying float gone;
 void vertex(){
-	// COLOR.r: how much of the point rests on a seat (hips and thighs). COLOR.g: how much is head.
-	gone = hide_head ? COLOR.g : 0.0;
+	// COLOR.r: how much of the point rests on a seat (hips and thighs). COLOR.g, how much is head, is for a driver seen from
+	// their own seat; no painted person drives yet, and dropping points by it here would cost every one of them time.
 	if (seat_plane > 0.0) {
 		VERTEX.y += max(0.0, seat_plane - VERTEX.y) * COLOR.r * (1.0 - smoothstep(0.265, 0.38, VERTEX.z));
 	}
 	//@snap
 }
 void fragment(){
-	if (gone > 0.5) discard;
 	ALBEDO = texture(image, UV).rgb;
 	ROUGHNESS = 0.91;
 }
 """
 static var skin_shader: Shader
 static var materials := {}      # a skin's file -> the one material every copy draws with
+static var sound := {}          # a skin's file -> could it be read? asked once (works())
+static var trust_all := false   # made fault (tools/painted_people.gd, --painted-people-break=trust): every skin is taken for whole, every trunk for there
+const LEFT_KEPT := 12           # how many ways of having lost limbs are kept ready for the next to lose the same
+const PALM := 0.065             # metres from the wrist to the middle of the palm, where a held thing lies
 var stance := Vector2(0.145, 0.0983)     # metres from the middle to each ankle: standing, walking
 
 
@@ -54,10 +55,39 @@ static func ask(path: String) -> bool:
 	return Geometry.Bodies.ask(_job(path)) if Geometry.Bodies.cache.has(path) or FileAccess.file_exists(path) else false
 
 
+## Is there a skin to draw this painted person with? A file that is missing or damaged is read once, told of once, and that design
+## keeps its old body (core/figure.gd). (Waits for the skin if it is being read; they all are before play: Figure.warm().)
+static func works(dir: String, who: String) -> bool:
+	var path := dir.path_join("models/people_painted/%s.json" % who)
+	if not sound.has(path):
+		sound[path] = trust_all or Geometry.Bodies.cache.has(path) or not Geometry.Bodies.now(_job(path)).is_empty()
+		if not sound[path]:
+			push_warning("Figure: the skin of the painted person '%s' is missing or damaged: the old body is drawn" % who)
+	return sound[path]
+
+
+## Has the file all a skin needs, each list as long as the others ask?
+static func _whole(d) -> bool:
+	if not d is Dictionary or not d.get("body") is Dictionary or not d.get("bounds") is Dictionary or not d.get("rest") is Dictionary:
+		return false
+	if not d.body.has_all(["leg", "hips", "span", "slope", "lean", "clearance", "stance"]) or not d.rest.has_all(Geometry.BONES) or not d.bounds.has_all(Geometry.BONES):
+		return false
+	for level in ["near", "far"]:
+		var m = d.get(level)
+		if not m is Dictionary or not m.has_all(["points", "normals", "uv", "flags", "bones", "weights", "triangles"]):
+			return false
+		var n: int = m.points.size() / 3
+		if n == 0 or m.normals.size() != 3 * n or m.uv.size() != 2 * n or m.flags.size() != 2 * n or m.bones.size() != 4 * n or m.weights.size() != 4 * n:
+			return false
+		if m.triangles.is_empty() or m.triangles.size() % 3 != 0 or m.triangles.max() >= n or m.triangles.min() < 0 or m.bones.max() >= Geometry.BONES.size() or m.bones.min() < 0:
+			return false
+	return true
+
+
 ## The work itself, on whichever thread: it reads the file and writes job.out (core/bodies.gd).
 static func _work_out(job: Dictionary) -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(job.path)) if FileAccess.file_exists(job.path) else null
-	if not d is Dictionary or not d.has("near"):
+	if not _whole(d):
 		return
 	var body: Dictionary = d.body
 	var near := arrays_of(d.near)
@@ -177,6 +207,8 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 	if not whole.has("left"):
 		whole.left = {}
 	if not whole.left.has(name_of):
+		if whole.left.size() >= LEFT_KEPT:                     # (whoever wears that one keeps it)
+			whole.left.erase(whole.left.keys()[0])
 		var pair := {}
 		for level in ["near", "far"]:
 			var array: Array = whole[level].surface_get_arrays(0)
@@ -203,6 +235,8 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 func gone_pose(i: int, values: Array) -> Transform3D:
 	var on := i
 	while gone.has(on):
+		if not trust_all and not STUMP_ON.has(PART_OF[Geometry.BONES[on]]):          # the trunk itself is gone (a blast): nothing is left to stay fast to
+			return super(i, values)
 		on = Geometry.BONES.find(STUMP_ON[PART_OF[Geometry.BONES[on]]])
 	return values[on] * (design.rest[Geometry.BONES[on]] as Transform3D).affine_inverse() * (design.rest[Geometry.BONES[i]] as Transform3D)
 

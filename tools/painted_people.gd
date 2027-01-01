@@ -4,6 +4,8 @@ extends Node3D
 ## Check, headless:
 ##     godot --headless --path . res://tools/painted_people.tscn -- --draw-bodies
 ##   P1  each stands where a street design was, and reads as the same sex as the names that design is given
+##   P5  a skin that is missing or damaged leaves that design its old body, and is not asked for again
+##   P6  one blown apart leaves nothing of the trunk standing
 ##   P2  each is drawn on the nineteen bones with one image, in no more triangles than NEAR and FAR
 ##   P3  each stands on the floor, as tall as a grown person, with every part a body is hit and cut by
 ##   P4  after the game's own warm-up, putting each one down reads no model and works out no skin there and then
@@ -11,6 +13,7 @@ extends Node3D
 ## Pictures, in a window: --painted-shots (and --painted-street before the shop fronts of Main), and --painted-only=03,16 for some of them; --painted-old puts the design each
 ## replaced at their side. They go to .test/painted_people/. Ends PAINTED_PEOPLE: PASS or FAIL (n).
 const Figure := preload("res://core/figure.gd")
+const Umbrella := preload("res://core/umbrella.gd")
 const PaintedRig := preload("res://core/painted_rig.gd")
 const Bodies := preload("res://core/bodies.gd")
 const People := preload("res://core/people.gd")
@@ -58,6 +61,7 @@ func put(pick: int, at: Vector3, old := false) -> Figure:
 
 func _ready() -> void:
 	broken = arg("painted-people-break")
+	PaintedRig.trust_all = broken == "trust"
 	var conf: Dictionary = Mods.data("figures")["base:person"]["human_rig"]
 	cast = conf.get("painted", {})
 	count = int(conf.count)
@@ -77,6 +81,8 @@ func _ready() -> void:
 	else:
 		await check(conf)
 	Bodies.finish()
+	if not cam.is_inside_tree():
+		cam.free()
 	print("PAINTED_PEOPLE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
 
@@ -126,7 +132,37 @@ func check(conf: Dictionary) -> void:
 			high = maxf(high, y)
 		var parts: Array = conf_parts().filter(func(p): return not f.parts.has(p))
 		say(absf(low) < 0.03 and high > 1.45 and high < 2.05 and parts.is_empty(), "P3 %s: soles %.3f m, top of the head %.2f m, parts missing: %s" % [who, low, high, parts])
+		# P6: blown apart, trunk and all, and nothing of the skin is left standing.
+		f = put(pick, Vector3.ZERO)
+		await get_tree().process_frame
+		f.pulp(Vector3(0, 0.2, 0.6), 9.0, false)
+		await get_tree().process_frame
+		rig = f.human
+		var big := 0.0
+		if is_instance_valid(rig):
+			for b in 19:
+				big = maxf(big, absf(rig.get_bone_pose(b).basis.determinant()))
+		say(f.parts.is_empty() and big < 0.001, "P6 %s: blown apart, %d parts left on, the largest bone still drawn at %.3f" % [who, f.parts.size(), big])
 		f.free()
+	damaged(conf)
+
+
+## P5: a skin that is missing or damaged is read once, and that design keeps its old body.
+func damaged(conf: Dictionary) -> void:
+	var number: String = cast.keys()[0]
+	var was: Dictionary = cast[number]
+	var dir := Mods.dir_of("base")
+	var good := FileAccess.get_file_as_string(dir.path_join("models/people_painted/%s.json" % was.name))
+	var half = JSON.parse_string(good)
+	half.near.weights.resize(half.near.weights.size() / 2)
+	say(PaintedRig._whole(JSON.parse_string(good)) and not PaintedRig._whole(half) and not PaintedRig._whole(null) and not PaintedRig._whole({}), "P5 a whole skin is told from a damaged one")
+	conf.painted = cast.duplicate()
+	conf.painted[number] = {"name": "nobody_%d" % Time.get_ticks_usec(), "tall": 1.0}
+	var fs := [put(pick_for(number), Vector3.ZERO), put(pick_for(number), Vector3.ZERO)]
+	say(fs.all(func(f): return f.painted.is_empty() and f.human != null and not f.human is PaintedRig and not f.body_to_come()), "P5 a design whose skin cannot be read is drawn as the old one, at once and the next time")
+	for f in fs:
+		f.free()
+	conf.painted = cast
 
 
 func conf_parts() -> Array:
@@ -229,6 +265,31 @@ func shots() -> void:
 		await street(people)
 	for f in people:
 		f.rotation.y = PI * 0.5
+	# what they hold: a gun aimed, an umbrella up, a phone at the ear (--painted-old shows how the body before held it)
+	var each := 2 if "--painted-old" in OS.get_cmdline_user_args() else 1
+	for i in people.size():
+		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/weapons/%s.json" % ["pistol", "shotgun", "smg"][(i / each) % 3]))
+		var gun: Node3D = Mods.model("res://mods/base/" + str(file.model)).duplicate()
+		Look.convert(gun, {}, true)
+		people[i].hold(gun)
+		people[i].pose = str(file.get("pose", "aim"))
+		people[i].rotation.y = -0.9
+	await shot("held_gun", 40)
+	for i in people.size():
+		people[i].hold(null)
+		Umbrella.give(people[i], i + 1)
+		people[i].pose = str(Umbrella.data().get("pose", "umbrella"))
+		people[i].rotation.y = -0.6
+	await shot("held_umbrella", 40)
+	for f in people:
+		Umbrella.take(f)
+		f.pose = "phone"
+		f.rotation.y = 0.5
+	await shot("held_phone", 90)
+	for f in people:
+		f.pose = ""
+		f.rotation.y = PI * 0.5
+	await frames(40)
 	var left := 1.2                       # seconds of walking past, the camera beside them
 	while left > 0.0:
 		await get_tree().process_frame
