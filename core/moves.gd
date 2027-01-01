@@ -327,6 +327,9 @@ func swing(rig, phase: float, by: float) -> void:
 func wanted(f) -> String:
 	if off or far or _config.is_empty() or f.limp or f.under != "" or f._flinch_t >= 0.0 or is_instance_valid(f.held) or not f.lost.is_empty():
 		return ""
+	var at := glance(f)
+	if at >= 0.0:
+		return "" if at < _ease() else str(_config.glance.move)          # (first out of whatever they were in)
 	var row: Dictionary = _config.get("poses", {}).get(f.pose, {}) if f.pose != "" else _config.get("stand", {})
 	if row.is_empty() or _own >= float(row.get("share", 1.0)):
 		return ""
@@ -343,6 +346,33 @@ func wanted(f) -> String:
 	var list: Array = row.get("moves", [])
 	var which := "" if list.is_empty() else str(list[int(_own * 9973.0) % list.size()])
 	return "" if which == "" or find(which).is_empty() else which          # (none, or refused: the held pose, as before)
+
+
+func _ease() -> float:
+	return maxf(0.01, float(_config.get("ease", 0.35)))
+
+
+## Somebody left waiting does a thing now and then, such as a look at the watch ("glance" in the figure's file): how many seconds they are
+## into it, or -1. When is by the city's clock, each person at their own time, so everybody on every machine sees the same one.
+func glance(f) -> float:
+	var row: Dictionary = _config.get("glance", {})
+	if row.is_empty() or f.pose != "" or f.speed > 0.05 or still < float(row.get("after", 3.0)) or broke == "glance":
+		return -1.0
+	if f.get_parent() == null or not f.get_parent().is_in_group("npcs"):
+		return -1.0
+	return glance_at(city_clock(f))
+
+
+## The same at any time of the city's clock, for somebody who stands waiting all along.
+func glance_at(now: float) -> float:
+	var row: Dictionary = _config.get("glance", {})
+	if fposmod(_own * 7.3, 1.0) >= float(row.get("share", 1.0)) or (_full[0] and bool(row.get("left_hand", false))):
+		return -1.0
+	var move := find(str(row.get("move", "")))
+	if is_nan(now) or move.is_empty():
+		return -1.0
+	var at := fposmod(now + _own * 977.0, float(row.every) * (0.8 + 0.4 * _own))
+	return at if at < _ease() + move.length else -1.0
 
 
 ## Talk goes in turns: `bouts` seconds with the hands, then so many listening, each person at their own place in it by the city's clock.
@@ -394,9 +424,13 @@ func follow(f, delta: float, busy: bool) -> void:
 		name = want
 		time = 0.0
 	time += delta
+	if want != "" and want == name and f.pose == "":
+		var at := glance(f)
+		if at >= 0.0:
+			time = at - _ease()
 	var move := find(name) if name != "" else {}
 	var on: bool = want != "" and want == name and not move.is_empty() and (move.loop or time < move.length)
-	weight = move_toward(weight, 1.0 if on else 0.0, delta / maxf(0.01, float(_config.get("ease", 0.35))))
+	weight = move_toward(weight, 1.0 if on else 0.0, delta / _ease())
 	if weight <= 0.0 and want == "":
 		name = ""
 
@@ -473,6 +507,12 @@ func _to_ear(rig, side: String, by: float) -> void:
 	rig.arm(0 if side == "_l" else 1, rig.pos("hand" + side).lerp(ear, by), palm, rig.pos("fore" + side) - shoulder)
 
 
+## The colour of their phone's case: one of the "cases" in the figure's file, theirs on every machine.
+func case() -> Color:
+	var cases: Array = _config.get("phone", {}).get("cases", [])
+	return Color.html(str(cases[int(_own * 9973.0) % cases.size()])) if not cases.is_empty() else Color("202833")
+
+
 ## The phone at the ear, the one core/person_motion.gd draws for a look at a screen: its long side leans from ear to mouth.
 func _show_phone(rig, on: bool, hand := "") -> void:
 	if not on:
@@ -480,7 +520,7 @@ func _show_phone(rig, on: bool, hand := "") -> void:
 			phone.visible = false
 		return
 	if not is_instance_valid(phone):
-		phone = load("res://core/person_motion.gd").handset()
+		phone = load("res://core/person_motion.gd").handset(case())
 		rig.add_child(phone)
 	phone.visible = true
 	var out := 1.0 if hand == "l" else -1.0
