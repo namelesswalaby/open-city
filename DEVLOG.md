@@ -93052,6 +93052,56 @@ No version: nothing in the game changes.
 
 **Backlog.** The three gaps above. Two passengers and one wheel. The line in `core/lore.gd` (a mend is saved on `save/1227/sherry-fixes`).
 
+## Windows 854 (2027-01-01 02:05): the old highway gets wider lanes and a real shoulder
+
+*Written by Claude, in a cloud session. The lanes were built by Claude and reviewed and mended by Codex; this entry brings them onto the main with the bridge sidewalks. walaby reported the narrow lanes from play and chose these numbers from matched pictures (NAM-124).*
+
+**Version.** 0.1.1095.
+
+**What a player now has.** The old highway, about 13 km from the city out into the country, is wider: lanes of 4.25 m where they were 3.5 m, and a shoulder of 1.5 m where it was 0.3 m. That is 11.5 m of paved road against 7.6 m. Traffic and self drive keep to the middle of the new lanes, and the highway's bridge and its far view are as wide as the road. Every other road is as it was.
+
+**What changed.**
+- `core/ways.gd`: a way's record may carry `lane_width` and `shoulder`. Without them it is 3.5 m and its look's own shoulder. A zero or negative lane width or a negative shoulder in a mod's map is ignored with a warning.
+- `tools/make_region.py` gives both to `old_highway`, and `mods/base/maps/region.json` is written by it. No other way differs from main's.
+- `core/city.gd`, `core/square.gd`, `core/junctions.gd`, `core/far_view.gd`, `core/baked.gd` and `mods/base/scripts/ambient.gd` ask the way for its width where they used the one number for all.
+- `core/ways.gd` and `tools/bridge_edges.gd`: the new sidewalk rail and its check ask the way for its own shoulder too.
+- `tools/highway_lane.gd` (new): the lanes, shoulder, paint, paving, traffic's line and far view, read from the running city. Six made faults. `tools/sweep.json` and `docs/testing_catalog.md` name it.
+- Old checks that measure a way now read its own width: `check_circle`, `check_earth`, `check_lines`, `check_ramps`, `check_section`, `check_town`, `check_ways`, `bridges`, `kerbs`, `station_lanes`, `tighten`, `ways`. The same for every other road, stricter for the old highway. None got looser.
+
+**Verified.**
+- The old highway's lanes, and every other way still at 3.5 m: HIGHWAY_LANE: PASS (0 failed) (run 69248aa6a1)
+- The same seen by a guest who joined over the network, a plain host beside it: (run 82c1aafc2a, on main e4e638354). Its host judges nothing; the guest's own copy measured the same roads and its log ends with 0 failed
+- The highway's record without its new numbers, as on main: HIGHWAY_LANE: FAIL (22 failed) (run 84d1911f0c, made fault --highwaylane-break=nofield)
+- The edge lines gone: HIGHWAY_LANE: FAIL (1 failed) (run 0fb3a1924c, made fault --highwaylane-break=edge)
+- The middle line gone: HIGHWAY_LANE: FAIL (1 failed) (run 2d96a94c1d, made fault --highwaylane-break=centre)
+- A stretch with nothing drawn: HIGHWAY_LANE: FAIL (2 failed) (run b524aee0a4, made fault --highwaylane-break=bare)
+- A stretch with no paving: HIGHWAY_LANE: FAIL (1 failed) (run 1c24d0dff7, made fault --highwaylane-break=surface)
+- The far view at the old width: HIGHWAY_LANE: FAIL (1 failed) (run de302286c6, made fault --highwaylane-break=fade)
+- Every bridge and ramp, no grass, lamps in the wall, a whole rail: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run beee462529, on main e4e638354)
+- A traffic car over the highway's bridge, and cars sent into its sides, `--bridges-only=old_highway`: BRIDGES: PASS (2 verdicts) (run f4230bba25, with --bridges-only=old_highway, on main e4e638354)
+- The far view of the roads: FARWAYS: PASS (4 verdicts) (run 512ca6ebb7, on main e4e638354)
+- Curbs: KERBS: PASS (run 985a877d5a, on main e4e638354)
+- The bridges' legs stand clear of the roads under them: PIERS: PASS (run c577c01e63, on main e4e638354)
+- The roads of the real map: WAYS: PASS (11 verdicts) (run 353dbb17c9, on main e4e638354)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run f1beb5b337, with --fixed-fps 60, on main e4e638354)
+- The looks: WAYS_LOOK: PASS (35 kinds, 0 faults) (run b5f142d59b, on main e4e638354)
+- The ring: CIRCLE: PASS (run a99b106630, on main e4e638354)
+- Room under the bridges: BRIDGE_CLEAR: PASS (run 6f1c171e24, on main e4e638354)
+- The towns: TOWN: PASS (run 811bf2eb46, on main e4e638354)
+- The train lines: CHECK_LINES: PASS (3 lines on region.json, 0 failed) (run c940ec5a81, on main e4e638354)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7673146d48)
+- Looked at: pictures taken in the cloud by day, on the open highway and at its bridge over the ring. The paint, the paving and the cars sit where they should. Colors there are not the game's.
+- Traffic on the test map: WAYTRAFFIC: FAIL : lanes (run 424ad41432, on main e4e638354). Red, and landed all the same: it fails now and then on main as well, see Known
+- Ramps: RAMPS: FAIL (run b601773b28, on main e4e638354). Red, and landed all the same: 58 of 60 ramps are at fault on main too; that is the next piece of road work, NAM-128
+- The map's ways: WAYS: FAIL (run 8ac6e1de40, on main e4e638354). Red, and landed all the same: the same one fault as on main, a street corner too near a motorway
+
+**Known.**
+- `waytraffic` judges the luck of single cars and is not steady. Side by side in the cloud it failed 5 of 13 times with the lanes and 3 of 12 on main (at e4e63835), most often on "off the ring". "lanes" (a car 3 m out of its lane on the ring) failed twice and "one way" once, only with the lanes, which is too few to tell apart from chance. On its map no way carries the new numbers, and every width worked out there is the same to the last bit, so nothing was found by which the lanes could cause it. The cause is not known.
+
+**Not verified.** Windows: pictures, frame time and a drive by hand. The full sweep.
+
+**Backlog.** What makes `waytraffic` unsteady. The highway's worn surface, then its junctions, one at a time (NAM-128). Whether other fast country roads get wider lanes is walaby's, after driving this one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
