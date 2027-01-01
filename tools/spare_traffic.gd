@@ -8,12 +8,15 @@ extends Node
 ## T3 a car ahead doing 6 m/s between two walls, no room: not touched, and followed (the unit stays within 25 m behind it);
 ## T4 somebody on foot standing in its way: not touched, and passed;
 ## T5 nobody in its way: as quick as the chase speed allows;
-## T6 a car standing between two walls with the quarry on foot 40 m beyond it: not touched, and the crew get out and run.
+## T6 a car standing between two walls with the quarry on foot 22 m beyond it: not touched, and the crew get out, and stay out;
+## T7 the same with the quarry 50 m beyond: not touched, and the crew stay in rather than hop out and in;
+## T8 a wall ahead and an empty car parked close behind: it gets out of there all the same.
 ## With --spare-guest and a second copy of the game joined (-- --join=127.0.0.1 --spare-guest): G1 alone, as T4 with the guest,
 ##    who is not wanted, standing in the way.
 ## A chase of somebody else (chases.gd), a police car behind a driver of the city's:
 ## C1 they brake hard for a light from 14 m/s: not touched;
-## C2 another car, doing 4 m/s, between the two: not touched, and passed.
+## C2 another car, doing 4 m/s, between the two: not touched, and passed;
+## C3 they have pulled over, a car standing between two walls in the way: not touched, and given up, not waited at for ever.
 ##     godot --headless --path . tools/spare_traffic.tscn -- --host --map=base:city
 ## Ends with SPARE_TRAFFIC: PASS or FAIL. Made fault: --spare-break=ram (nobody seen, as before) must FAIL.
 ## --spare-street=SECS: the real streets with their traffic instead, the quarry going along a long road at three stars for that
@@ -85,32 +88,41 @@ func run() -> void:
 			await _wait(0.5)
 		await _wait(6.0)
 		r = await _chase("guest", 0.0, 0.0, false, 190.0)
-		_say(r.rams == 0 and r.passed < 20.0 and r.stood, "G1 another player on foot in the way, not wanted: touched %d times (hardest %.1f m/s), passed after %.1f s, they stood there %s" % [r.rams, r.hardest, r.passed, r.stood])
+		_say(r.rams == 0 and r.pushed < 0.3 and r.passed < 20.0 and r.stood, "G1 another player on foot in the way, not wanted: touched %d times (hardest %.1f m/s), passed after %.1f s, they stood there %s" % [r.rams, r.hardest, r.passed, r.stood])
 		print("SPARE_TRAFFIC: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 		get_tree().quit(0 if failed == 0 else 1)
 		return
+	if OS.get_cmdline_user_args().has("--spare-only=boxed"):
+		await _boxed()
+		get_tree().quit(0)
+		return
 	r = await _chase("car", 6.0, 0.0, false, 190.0)
-	_say(r.rams == 0 and r.passed < 20.0, "T1 a car ahead at 6 m/s: touched %d times (hardest %.1f m/s, pushed for %.1f s), passed after %.1f s" % [r.rams, r.hardest, r.pushed, r.passed])
+	_say(r.rams == 0 and r.pushed < 0.3 and r.passed < 20.0, "T1 a car ahead at 6 m/s: touched %d times (hardest %.1f m/s, pushed for %.1f s), passed after %.1f s" % [r.rams, r.hardest, r.pushed, r.passed])
 	r = await _chase("car", 0.0, 90.0, false, 190.0)
-	_say(r.rams == 0 and r.passed < 20.0, "T2 a car standing across the way: touched %d times (hardest %.1f m/s, pushed for %.1f s), passed after %.1f s" % [r.rams, r.hardest, r.pushed, r.passed])
+	_say(r.rams == 0 and r.pushed < 0.3 and r.passed < 20.0, "T2 a car standing across the way: touched %d times (hardest %.1f m/s, pushed for %.1f s), passed after %.1f s" % [r.rams, r.hardest, r.pushed, r.passed])
 	r = await _chase("car", 6.0, 0.0, true, 190.0)
-	_say(r.rams == 0 and r.gap < 25.0, "T3 a car ahead at 6 m/s, walls on both sides: touched %d times (hardest %.1f m/s, pushed for %.1f s), %.0f m behind it at the end" % [r.rams, r.hardest, r.pushed, r.gap])
+	_say(r.rams == 0 and r.pushed < 0.3 and r.gap < 25.0, "T3 a car ahead at 6 m/s, walls on both sides: touched %d times (hardest %.1f m/s, pushed for %.1f s), %.0f m behind it at the end" % [r.rams, r.hardest, r.pushed, r.gap])
 	r = await _chase("person", 0.0, 0.0, false, 190.0)
-	_say(r.rams == 0 and r.passed < 20.0, "T4 somebody on foot in the way: touched %d times (hardest %.1f m/s), passed after %.1f s" % [r.rams, r.hardest, r.passed])
+	_say(r.rams == 0 and r.pushed < 0.3 and r.passed < 20.0, "T4 somebody on foot in the way: touched %d times (hardest %.1f m/s), passed after %.1f s" % [r.rams, r.hardest, r.passed])
 	r = await _chase("", 0.0, 0.0, false, 190.0)
 	_say(r.passed < 9.0, "T5 nobody in the way: 100 m in %.1f s (within 9)" % r.passed)
-	r = await _chase("car", 0.0, 0.0, true, 80.0)
-	_say(r.rams == 0 and r.out < 16.0, "T6 a car standing between walls, the quarry 40 m beyond: touched %d times (hardest %.1f m/s, pushed for %.1f s), the crew out after %.1f s" % [r.rams, r.hardest, r.pushed, r.out])
+	r = await _chase("car", 0.0, 0.0, true, 62.0, true)
+	_say(r.rams == 0 and r.pushed < 0.3 and r.out < 16.0 and r.stayed, "T6 a car standing between walls, the quarry 22 m beyond: touched %d times (hardest %.1f m/s, pushed for %.1f s), the crew out after %.1f s, and out still 3 s on %s" % [r.rams, r.hardest, r.pushed, r.out, r.stayed])
+	r = await _chase("car", 0.0, 0.0, true, 90.0)
+	_say(r.rams == 0 and r.pushed < 0.3 and r.out == INF, "T7 the same, the quarry 50 m beyond: touched %d times, the crew in it %s" % [r.rams, r.out == INF])
+	await _boxed()
 	r = await _after_another(false)
-	_say(r.rams == 0 and r.near < 30.0, "C1 a chased driver brakes hard for a light: touched %d times (hardest %.1f m/s, pushed for %.1f s), the police car %.0f m behind" % [r.rams, r.hardest, r.pushed, r.near])
+	_say(r.rams == 0 and r.pushed < 0.3 and r.near < 30.0, "C1 a chased driver brakes hard for a light: touched %d times (hardest %.1f m/s, pushed for %.1f s), the police car %.0f m behind" % [r.rams, r.hardest, r.pushed, r.near])
+	r = await _after_another(true, true)
+	_say(r.rams == 0 and r.pushed < 0.3 and r.ended < 30.0, "C3 a chased driver pulled over, a car standing between walls in the way: touched %d times (hardest %.1f m/s, pushed for %.1f s), over after %.1f s (%s)" % [r.rams, r.hardest, r.pushed, r.ended, r.how])
 	r = await _after_another(true)
-	_say(r.rams == 0 and r.passed, "C2 another car between the police and a chased driver: touched %d times (hardest %.1f m/s, pushed for %.1f s), passed %s" % [r.rams, r.hardest, r.pushed, r.passed])
+	_say(r.rams == 0 and r.pushed < 0.3 and r.passed, "C2 another car between the police and a chased driver: touched %d times (hardest %.1f m/s, pushed for %.1f s), passed %s" % [r.rams, r.hardest, r.pushed, r.passed])
 	print("SPARE_TRAFFIC: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
 
 
 ## The police after a car of the city's on the pad, 14 m/s for 5 s, then standing; or going on, with another car put between.
-func _after_another(between: bool) -> Dictionary:
+func _after_another(between: bool, jam := false) -> Dictionary:
 	rams.clear()
 	touching.clear()
 	push_steps = 0
@@ -121,7 +133,7 @@ func _after_another(between: bool) -> Dictionary:
 	var q: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, 30.0)), "transient": true})
 	q.autopilot = true
 	await _wait(0.6)
-	var got := {"rams": 0, "hardest": 0.0, "pushed": 0.0, "near": INF, "passed": false}
+	var got := {"rams": 0, "hardest": 0.0, "pushed": 0.0, "near": INF, "passed": false, "ended": INF, "how": ""}
 	if not chases.start_on(q, "car"):
 		return got
 	var ch: Dictionary = chases.chases[-1]
@@ -131,9 +143,20 @@ func _after_another(between: bool) -> Dictionary:
 	if between:
 		o = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, 20.0)), "transient": true})
 		o.autopilot = true
+	var walls: Array = []
+	if jam:
+		for side in [1.0, -1.0]:
+			walls.append(_block(pad + Vector3(side * 2.6, 1.5, 60.0), Vector3(1, 3, 130)))
+		ch["lasts"] = 0.5
+		chases.conf["arrest_share"] = 1.0
+		q.global_position = pad + Vector3(0, 0.8, 60.0)
+		o.global_position = pad + Vector3(0, 0.8, 35.0)
 	var t := 0.0
-	while t < 14.0 and q.global_position.z - pad.z < ROAD - 20.0:
-		for x in [[q, 0.0 if t > 5.0 and not between else 14.0], [o, 4.0]]:
+	while t < (40.0 if jam else 14.0) and got.ended == INF and q.global_position.z - pad.z < ROAD - 20.0:
+		if ch["state"] == "done":
+			got.ended = t
+			got.how = ch["how"]
+		for x in [[q, 0.0 if jam or (t > 5.0 and not between) else 14.0], [o, 0.0 if jam else 4.0]]:
 			if x[0] != null:
 				x[0].in_steer = 0.0
 				x[0].in_throttle = clampf((x[1] - x[0].linear_velocity.length()) * 0.6, 0.0, 1.0)
@@ -148,11 +171,37 @@ func _after_another(between: bool) -> Dictionary:
 	got.near = car.global_position.distance_to(q.global_position)
 	got.passed = o != null and car.global_position.z > o.global_position.z + 3.0
 	chases.chases.clear()
-	for n in [car, q, o]:
+	for n in [car, q, o] + walls:
 		if is_instance_valid(n):
 			n.queue_free()
 	await _wait(0.5)
 	return got
+
+
+## T8: a unit with half its nose at the end of a wall, an empty car parked 1 m behind it, its quarry beyond the wall.
+func _boxed() -> void:
+	cops.units.clear()
+	var wall := _block(pad + Vector3(4.1, 1.5, 33.5), Vector3(8, 3, 1))
+	var v: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, 30.0)), "transient": true})
+	var o: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, 25.4)), "transient": true})
+	v.autopilot = true
+	await _wait(0.6)
+	var u := {"node": v, "target": 1, "row": cops.row_of(3), "crew_in": 2, "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0,
+		"path": PackedVector3Array(), "fire": 1.0, "born": cops._now(), "met": false}
+	cops.units.append(u)
+	var t := 0.0
+	while t < 40.0 and v.global_position.z - pad.z < 38.0:
+		_heat()
+		main.combat.heal(1)
+		me.global_position = pad + Vector3(-15.0, 1.0, 80.0)
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	_say(t < 12.0, "T8 a wall ahead and an empty car close behind: past the wall after %.1f s (within 12)" % t)
+	cops.units.clear()
+	for n in [wall, v, o]:
+		n.queue_free()
+	await _wait(0.5)
 
 
 func _others(secs: float) -> void:
@@ -165,6 +214,7 @@ func _others(secs: float) -> void:
 	chases._next = 0.5
 	var steps := 0
 	var going := 0
+	var longest := 0.0
 	while steps < secs * 60.0:
 		await get_tree().physics_frame
 		steps += 1
@@ -173,8 +223,9 @@ func _others(secs: float) -> void:
 			if is_instance_valid(ch["car"]) and ch["state"] != "done":
 				cars.append(ch["car"])
 				going += 1
+				longest = maxf(longest, float(ch["t"]))
 		_look(cars)
-	print("SPARE_TRAFFIC chases: %.0f s, %s, %.0f s of driving: drove into somebody %d times (%d at over 3 m/s), pushing for %.1f s; %s" % [secs, chases.stats, going / 60.0, rams.size(), rams.filter(func(x): return x[1] > 3.0).size(), push_steps / 60.0, rams.map(func(x): return "%s %.1f" % x)])
+	print("SPARE_TRAFFIC chases: %.0f s, %s, %.0f s of driving, the longest %.0f s: drove into somebody %d times (%d at over 3 m/s), pushing for %.1f s; %s" % [secs, chases.stats, going / 60.0, longest, rams.size(), rams.filter(func(x): return x[1] > 3.0).size(), push_steps / 60.0, rams.map(func(x): return "%s %.1f" % x)])
 
 
 func _block(at: Vector3, size: Vector3) -> StaticBody3D:
@@ -194,7 +245,7 @@ func _heat() -> void:
 
 
 ## One unit from the pad's near end, `what` 40 m ahead of it at `pace`, turned `yaw`; the quarry held `far` m on.
-func _chase(what: String, pace: float, yaw: float, walls: bool, far: float) -> Dictionary:
+func _chase(what: String, pace: float, yaw: float, walls: bool, far: float, stay := false) -> Dictionary:
 	cops.units.clear()
 	rams.clear()
 	touching.clear()
@@ -222,7 +273,7 @@ func _chase(what: String, pace: float, yaw: float, walls: bool, far: float) -> D
 		"path": PackedVector3Array(), "fire": 1.0, "born": cops._now(), "met": false}
 	cops.units.append(u)
 	v.linear_velocity = Vector3(0, 0, 20.0)
-	var got := {"rams": 0, "hardest": 0.0, "pushed": 0.0, "passed": INF, "gap": INF, "out": INF, "stood": what != "guest" or o.global_position.distance_to(at) < 2.0}
+	var got := {"rams": 0, "hardest": 0.0, "pushed": 0.0, "passed": INF, "gap": INF, "out": INF, "stayed": false, "stood": what != "guest" or o.global_position.distance_to(at) < 2.0}
 	var t := 0.0
 	while t < 20.0 and v.global_position.z - pad.z < ROAD - 50.0:
 		_heat()
@@ -243,6 +294,16 @@ func _chase(what: String, pace: float, yaw: float, walls: bool, far: float) -> D
 		got.gap = absf(ahead)
 		if int(u["crew_in"]) == 0:
 			got.out = t
+			if stay:          # (the police's own half-second step on: it is what puts a crew back in)
+				cops._last_unit[1] = 1e9
+				cops._tick = 0.0
+				for i in 180:
+					_heat()
+					me.global_position = pad + Vector3(0, 1.0, far)
+					me.velocity = Vector3.ZERO
+					await get_tree().physics_frame
+				cops._tick = 1e9
+				got.stayed = int(u["crew_in"]) == 0
 			break
 	got.rams = rams.size()
 	for x in rams:

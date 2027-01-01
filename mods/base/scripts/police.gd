@@ -1739,9 +1739,7 @@ func _drive(main: Node, delta: float) -> void:
 			v.in_throttle = -0.8
 			v.in_steer = float(u.get("back_steer", -signf(angle)))
 			v.in_brake = 0.0
-			if close_behind(u, v):
-				v.in_throttle = 0.0
-				v.in_brake = 1.0
+			back_out(u, v)
 			continue
 		# How fast a unit drives is the police's data ("chase", item 603): a speed for each level, a
 		# corner speed, and close to a car on the move it keeps pace with it (a little over) instead
@@ -1780,6 +1778,7 @@ func _drive(main: Node, delta: float) -> void:
 		if u["stuck"] > 1.5:
 			u["stuck"] = 0.0
 			u["reverse"] = 1.2
+			count_try(u, v)
 			u["back_steer"] = signf(angle) if _against(v, signf(angle)) else -signf(angle)      # (off what it is against)
 
 
@@ -1816,7 +1815,8 @@ func make_way(u: Dictionary, v: Node3D, aim: Vector3, angle: float, speed: float
 		if not is_instance_valid(o) or o.is_queued_for_deletion():
 			continue
 		var r: Vector3 = o.global_position - here
-		if absf(r.y) > 2.5:
+		var flat := Vector2(r.x, r.z).length()
+		if absf(r.y - v.global_basis.z.y * flat * signf(r.dot(nose))) > 2.5 + 0.05 * flat:      # (on the road's own slope, not on a deck over it)
 			continue
 		var on_foot: bool = not o.is_in_group("vehicles")
 		var vel: Vector3 = o.velocity if o is CharacterBody3D else o.linear_velocity
@@ -1874,8 +1874,8 @@ func make_way(u: Dictionary, v: Node3D, aim: Vector3, angle: float, speed: float
 			most = maxf(most, minf(float(conf["creep"]), gap * 1.5 - 1.0))
 		most = minf(most, maxf(limit, 1.0))
 		return [clampf(atan2(off, maxf(gap + half.y * 0.5, 2.5)), -0.7, 0.7), most, false]
-	var empty: bool = first[0].is_in_group("vehicles") and (first[0].wrecked or (not first[0].autopilot and first[0].driver_id == 0))
-	return [0.0, maxf(most, float(conf["creep"])) if empty else most, not empty]
+	var empty: bool = first[0].is_in_group("vehicles") and _empty(first[0])
+	return [0.0, maxf(most, float(conf["creep"])) if empty else minf(most, limit), not empty]
 
 
 ## The most a unit may do so as not to meet somebody ahead of it in the next second and a half, both going on as they
@@ -1891,20 +1891,40 @@ func _meets(r: Vector3, vel: Vector3, nose: Vector3, speed: float, turn: float, 
 	return INF
 
 
-## Whether somebody is close behind a unit that is backing out.
-func close_behind(u: Dictionary, v: Node3D) -> bool:
+## A unit backing out looks behind it: it stops for a person, and for a car with somebody in it until it has tried
+## TRIES times from the same place; an empty car, and after that any car, it pushes back slowly rather than stay stuck.
+const TRIES := 3
+func back_out(u: Dictionary, v: Node3D) -> void:
 	if ram_all:
-		return false
+		return
 	for o in _on_the_road(v, int(u.get("target", 0)), 9.0):
 		var l: Vector3 = v.global_basis.inverse() * (o.global_position - v.global_position)
 		var long := 0.35
 		var wide := 0.35
-		if o.is_in_group("vehicles"):
+		var car: bool = o.is_in_group("vehicles")
+		if car:
 			long = absf(o.global_basis.z.dot(v.global_basis.z)) * o.body_size.z * 0.5 + absf(o.global_basis.x.dot(v.global_basis.z)) * o.body_size.x * 0.5
 			wide = absf(o.global_basis.z.dot(v.global_basis.x)) * o.body_size.z * 0.5 + absf(o.global_basis.x.dot(v.global_basis.x)) * o.body_size.x * 0.5
-		if l.z < 0.0 and -l.z < v.body_size.z * 0.5 + long + 1.5 and absf(l.x) < v.body_size.x * 0.5 + wide + 0.2 and absf(l.y) < 2.5:
-			return true
-	return false
+		if l.z >= 0.0 or -l.z > v.body_size.z * 0.5 + long + 1.5 or absf(l.x) > v.body_size.x * 0.5 + wide + 0.2 or absf(l.y) > 2.5:
+			continue
+		if car and (_empty(o) or int(u.get("tries", 0)) >= TRIES):
+			v.in_throttle = maxf(v.in_throttle, -0.5) if v.linear_velocity.length() < 1.5 else 0.0
+			continue
+		v.in_throttle = 0.0
+		v.in_brake = 1.0
+		return
+
+
+## Counts how often in a row a unit has had to back out of one place.
+func count_try(u: Dictionary, v: Node3D) -> void:
+	var near: bool = u.has("tried_at") and (u["tried_at"] as Vector3).distance_to(v.global_position) < 6.0
+	u["tries"] = int(u.get("tries", 0)) + 1 if near else 1
+	if not near:
+		u["tried_at"] = v.global_position
+
+
+func _empty(o: Node) -> bool:
+	return o.wrecked or (not o.autopilot and o.driver_id == 0)
 
 
 ## Whether there is room to go by `first` with the unit's middle `to` metres left of its way: nothing solid there, and nobody

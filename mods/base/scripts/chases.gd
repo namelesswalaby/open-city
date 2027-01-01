@@ -21,7 +21,7 @@ extends Node
 
 const DEF := {"on": true, "every": [120.0, 300.0], "first_after": 60.0, "most": 1, "near": [60.0, 150.0],
 	"runner_share": 0.35, "flee_speed": 1.6, "behind": 26.0, "lasts": [25.0, 55.0], "arrest_share": 0.55,
-	"gives_up": 160.0, "stays": 25.0, "gone": 180.0, "vehicle": "base:police_car", "npc": "base:officer",
+	"gives_up": 160.0, "held_for": 12.0, "stop_for": 25.0, "stays": 25.0, "gone": 180.0, "vehicle": "base:police_car", "npc": "base:officer",
 	"car_speed": 24.0, "foot_speed": 9.0}
 
 var conf: Dictionary = DEF.duplicate(true)
@@ -246,6 +246,12 @@ func _step(main: Node, ch: Dictionary, delta: float) -> void:
 			return
 	var q_speed: float = q.linear_velocity.length() if q is RigidBody3D else 0.0
 	if ch["state"] == "stop":
+		ch["stopping"] = float(ch.get("stopping", 0.0)) + delta
+	# Stuck in a queue, or never able to get to somebody who has pulled over: it is given up, and they drive on.
+	if float(ch.get("held", 0.0)) > float(conf["held_for"]) or float(ch.get("stopping", 0.0)) > float(conf["stop_for"]):
+		_end(ch, "escape")
+		return
+	if ch["state"] == "stop":
 		if ch["kind"] == "car":         # pulls over: the driver brakes
 			q.in_throttle = 0.0
 			q.in_steer = 0.0
@@ -292,9 +298,8 @@ func _drive(ch: Dictionary, car: Node, q: Node3D, dist: float, q_speed: float, d
 		car.in_throttle = -0.8
 		car.in_steer = -signf(angle)
 		car.in_brake = 0.0
-		if cops != null and cops.close_behind(ch, car):
-			car.in_throttle = 0.0
-			car.in_brake = 1.0
+		if cops != null:
+			cops.back_out(ch, car)
 		return
 	var top := float(conf["car_speed"]) if ch["kind"] == "car" else float(conf["foot_speed"])
 	var want := top if absf(angle) < 0.45 else 6.0
@@ -309,6 +314,7 @@ func _drive(ch: Dictionary, car: Node, q: Node3D, dist: float, q_speed: float, d
 	if cops != null and not cops.ram_all:
 		var room: Array = cops.make_way(ch, car, aim, angle, speed, delta)
 		angle += float(room[0])
+		ch["held"] = float(ch.get("held", 0.0)) + delta if room[2] and speed < 1.0 and dist > keep + 1.0 else 0.0
 		most = minf(float(room[1]), sqrt(q_speed * q_speed + 2.0 * float(cops.BRAKING) * maxf(0.0, dist - keep - q_speed * 0.8)))
 		want = minf(want, most)
 	car.in_steer = clampf(angle * 1.6, -1.0, 1.0)
@@ -318,6 +324,8 @@ func _drive(ch: Dictionary, car: Node, q: Node3D, dist: float, q_speed: float, d
 	if float(ch["stuck"]) > 1.5:
 		ch["stuck"] = 0.0
 		ch["reverse"] = 1.2
+		if cops != null:
+			cops.count_try(ch, car)
 
 
 ## Has a player taken the car being chased, to drive or to ride in?
