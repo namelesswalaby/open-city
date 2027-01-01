@@ -17,6 +17,8 @@ extends "res://tools/oxgate_main.gd"
 ## Ends with OXGATE_DOWNTOWN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a front door, W1), --break=path (a
 ## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=turn (a post on the outside of its bend, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=name (downtown still called the Crossroads, W9), --break=gone (a house read as missing, W0).
 
+## How far up each of those lines must end, in metres: the library's floor, the chapel's, and its fellowship hall on the ground.
+const RISES := {"oxgate_market_79_78": [1.5], "oxgate_market_80_77": [2.0, -0.2]}
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
 const CIVIC := ["Church", "County", "Police", "Fire", "OldMain", "President", "Chapel", "Union", "Agronomy", "Rhetoric", "Prairie", "Dining", "CityHall", "PostOffice", "Arena", "Boatyard"]      # one of each at most to a square, walked into as the churches are
@@ -279,7 +281,8 @@ func run() -> void:
 				await get_tree().physics_frame
 				await get_tree().physics_frame
 			var got := _climb_line(middle, climbs[n])
-			_say(got[0] == "" and got[1] > 4.0, "W10 %s: a person walks %.0f m from %s to %s, ending %.1f m up%s" % [nm, got[1], climbs[n][0], climbs[n][-1], got[2], "" if got[0] == "" else ": stopped by %s" % got[0]])
+			var least: float = (RISES.get(nm, []) as Array)[n] if n < (RISES.get(nm, []) as Array).size() else -INF
+			_say(got[0] == "" and got[1] > 4.0 and got[2] - (9.0 if broke == "flat" else 0.0) >= least, "W10 %s: a person walks %.0f m from %s to %s, ending %.1f m up%s" % [nm, got[1], climbs[n][0], climbs[n][-1], got[2], "" if got[0] == "" else ": stopped by %s" % got[0]])
 		var held: Array = []
 		for i in gates.size():
 			var a: Vector3 = main.ground(middle + Vector3(gates[i][0], 0, gates[i][1])) + Vector3.UP * 1.2
