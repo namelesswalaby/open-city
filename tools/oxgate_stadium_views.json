@@ -1,0 +1,122 @@
+[
+ {
+  "name": "stadium_from_above",
+  "from": [
+   -6990,
+   200,
+   7830
+  ],
+  "at": [
+   -6990,
+   0,
+   7600
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "heating_plant_from_station_street",
+  "from": [
+   -7244,
+   12,
+   7680
+  ],
+  "at": [
+   -7200,
+   9,
+   7610
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "coal_yard",
+  "from": [
+   -7245,
+   16,
+   7548
+  ],
+  "at": [
+   -7195,
+   3,
+   7590
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "fieldhouse_front",
+  "from": [
+   -7130,
+   8,
+   7672
+  ],
+  "at": [
+   -7095,
+   6,
+   7620
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "field_from_the_west",
+  "from": [
+   -7032,
+   12,
+   7570
+  ],
+  "at": [
+   -6940,
+   3,
+   7600
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "grandstand_and_lot",
+  "from": [
+   -6762,
+   14,
+   7668
+  ],
+  "at": [
+   -6860,
+   3,
+   7600
+  ],
+  "hour": 13.0,
+  "settle": 12.0
+ },
+ {
+  "name": "stand_from_the_street_at_night",
+  "from": [
+   -7030,
+   6,
+   7668
+  ],
+  "at": [
+   -6950,
+   5,
+   7628
+  ],
+  "hour": 23.0,
+  "settle": 12.0
+ },
+ {
+  "name": "field_at_night",
+  "from": [
+   -6885,
+   9,
+   7575
+  ],
+  "at": [
+   -7000,
+   2,
+   7600
+  ],
+  "hour": 23.0,
+  "settle": 12.0
+ }
+]
