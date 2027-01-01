@@ -183,6 +183,34 @@ func holds(t: String, place: String, hour: float) -> int:
 	return maxi(0, int(trade(t).get("float", 0)) + takings(t, hour) - banked + balance(store))
 
 
+## Reserve a shop's money at pickup. Like a van round, bring the part still on
+## the town's books into this drawer first. Count it against today's takings
+## once. A refund goes straight back into the drawer as a positive note.
+func reserve_till(t: String, place: String, hour: float, held: String, amount: int) -> bool:
+	var till := "till:" + place
+	if not on() or amount <= 0 or amount > holds(t, place, hour):
+		return false
+	if balance(held) != 0 or room(held) < amount:
+		return false
+	var draw := maxi(0, amount - balance(till))
+	if room(till) < draw:
+		return false
+	if draw > 0:
+		var already: int = collected[till][0] if collected.has(till) and collected[till][1] == day else 0
+		var brought := move(TOWN, till, draw, "shop: cash on hand")
+		collected[till] = [already + brought, day]
+	return move(till, held, amount, "bread: set aside") == amount
+
+
+## The crate and its carrier belong to a live session. A saved reserve
+## remembers its own drawer, even if the route or the mod has gone away.
+func return_bread(held: String) -> void:
+	var till := "till:" + held.trim_prefix("bread:")
+	move(held, till, balance(held), "bread: returned")
+	# A full drawer sends the excess to town, as at the turn of the day.
+	move(held, TOWN, balance(held), "bread: drawer full")
+
+
 ## The share a van takes away at `hour`: today's takings so far less the night share and what it
 ## has already banked today.
 func bankable(t: String, place: String, hour: float) -> int:
@@ -241,6 +269,9 @@ func keep_from(d) -> bool:
 			var c = d["collected"][k]
 			if k is String and c is Array and c.size() == 2:
 				collected[k] = [int(c[0]), int(c[1])]
+	for k: String in stores.keys():
+		if k.begins_with("bread:") and balance(k) > 0:
+			return_bread(k)
 	return true
 
 

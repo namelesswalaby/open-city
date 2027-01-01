@@ -206,7 +206,7 @@ func talk_to(path: NodePath) -> void:
 		return
 	if fault == "off":
 		return
-	var answer := line_for(body, peer)
+	var answer := line_for(body, peer, player)
 	if not bool(answer["declined"]) and body.get("watching") != null:
 		body.set("watching", maxf(float(body.get("watching")), float(conf["stops_for"])))
 		body.set("_watch_at", player.global_position)
@@ -235,7 +235,7 @@ func said(path: NodePath, answer: Dictionary) -> void:
 
 
 ## What `body` says to `peer`, worked out here (the host).
-func line_for(body: Node, peer: int) -> Dictionary:
+func line_for(body: Node, peer: int, speaker: Node3D = null) -> Dictionary:
 	var who := _key(body)
 	var people: Node = Hooks.get_node_or_null("base_people")
 	var card: Dictionary = people.card_for(body, peer) if people != null else {"name": "", "job": ""}
@@ -253,6 +253,13 @@ func line_for(body: Node, peer: int) -> Dictionary:
 		"text": "", "declined": false, "why": "", "line": "", "then": {}}
 	stats["asked"] += 1
 	var why := _why_not(body)
+	if body.has_meta("baker") and speaker != null:
+		var bakers: Node = Hooks.get_node_or_null("base_bakers")
+		if bakers != null:
+			bakers.reply(body, speaker, peer, answer, why)
+			stats["declined" if answer["declined"] else "said"] += 1
+			Hooks.emit("person_talked", {"entity": body, "peer": peer, "line": answer["line"], "declined": answer["declined"]})
+			return answer
 	if why != "":
 		var say: Array = declines.get(why, ["..."])
 		answer["declined"] = true

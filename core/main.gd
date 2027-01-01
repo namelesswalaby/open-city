@@ -657,6 +657,11 @@ func _ready() -> void:
 			branch_tool.name = "BranchTool"
 			add_child(branch_tool)
 			branch_tool.run(self)
+		elif arg == "--bakers-run":
+			var bread_tool: Node = load("res://tools/bakers_run.gd").new()
+			bread_tool.name = "BreadTool"
+			add_child(bread_tool)
+			bread_tool.run(self)
 		elif arg == "--purseloss":      # check, both halves (host and a guest): the purse lost on a death and an arrest, the account kept (tools/purse_loss.gd; item 497), then quit
 			var purse_tool: Node = load("res://tools/purse_loss.gd").new()
 			purse_tool.name = "PurseLossTool"
