@@ -14,6 +14,23 @@ func _say(ok: bool, what: String) -> void:
 		failed += 1
 
 
+## A ray through the common vertex of the ground triangles can miss every
+## face. Require a floor on all four sides and check the highest step.
+func _near_floor(x: float, z: float, y: float) -> float:
+	var hit := super._near_floor(x, z, y)
+	if hit != -INF or fmod(x, 2.0) != 0 or fmod(z, 2.0) != 0:
+		return hit
+	var low := INF
+	var high := -INF
+	for dx in [-0.05, 0.05]:
+		for dz in [-0.05, 0.05]:
+			var side := super._near_floor(x + dx, z + dz, y)
+			low = minf(low, side)
+			high = maxf(high, side)
+	_say(low != -INF and high - low < 0.01, "F1 ground vertex at (%.1f, %.1f), four sides %.3f to %.3f m" % [x, z, low, high])
+	return high if low != -INF else -INF
+
+
 ## Read the ground shader's rectangles in drawing order. The crossing stripes are paint
 ## on the walk. A drive across it must also have a continuous paved crossing.
 func _paved(look: Dictionary, x: float, z: float) -> bool:
