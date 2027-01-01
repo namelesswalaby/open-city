@@ -538,6 +538,7 @@ The other files in `tools/`:
 - `tools/check_places.py`: Every place named exists (item 303, part 3).
 - `tools/check_platform_gap.py`: Is every metro platform's edge close to the cars, and has every platform under the land a way up?
 - `tools/check_signs.py`: Does every road sign's face say what the sign means?
+- `tools/check_lights.py`: Traffic lights on both maps: no two roads that cross are let go together, and every road gets its turn. It runs the game's own light rules in a small throwaway Godot project, not the game. `--break=keys` puts the old rule back.
 - `tools/check_streets.py`: The neighbourhoods' rules (mods/base/lore/README.md, "The rules a neighbourhood keeps"), and a brand's founding against the lore.
 - `tools/check_wake.py`: Wake from the Rounds (item 389, docs/org/plan.md section 5, row 3).
 - `tools/check_window_guard.py`: Item 200's check: a session cannot open a game window while a window that is not its own is open.
