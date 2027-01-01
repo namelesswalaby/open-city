@@ -93915,6 +93915,35 @@ No version: nothing in the game changes.
 
 **Backlog.** Plain models with a finished painting still standing in Oxgate: the park shelter, the drive-in, six mailbox clusters, three yard sales.
 
+## Windows 877 (2027-01-01 08:30): shop windows on Main break
+
+*Written by Claude, in a cloud session.*
+**Version.** 0.1.1117.
+
+**What a player now has.** Shoot a shop's front window on Main in Oxgate, or set off a blast near it, and that pane breaks: it falls as splinters with the sound of glass, and leaves a jagged hole with the room behind it seen clear. Bullets go on through the glass into the shop, to where the crosshair is. Everyone in the game sees the same panes broken. The way in is still the door: the hole keeps people out.
+
+**What changed.**
+- `core/windows.gd`: it broke only windows painted on a wall. Now also a painted shop's own glass: the pane is cut out of the model's glass and a clear one with a hole put there. All the painted fronts on Main are built alike (a marker for each pane), so this holds for all of them. Each such pane carries its own values, since the room for per-instance ones can be full in a street of painted shops, and then no hole shows. The falling glass, for every window, is now flat splinters of uneven sizes that tumble, in place of upright triangles.
+- `core/combat.gd` `ray`: one function for every line a gun's shot takes: the crosshair's aim, the mark that says a shot will be stopped (`core/player.gd`), a guest's own shot and the host's. A bullet goes on through a shop's pane, whole or broken. Only the shop's own wall counts as the pane: a door, a sign or a body stops it.
+- `tools/shop_glass.gd` (`--shopglass`), new, in the sweep and the catalog. `tools/fist_charge.gd`: C11 also asks that the guest was told of the late blow. Stricter.
+
+**Verified.**
+- At the Phone Shop, 1511 Main, a host and a guest: SHOPGLASS: PASS (run 7d963d88ca)
+- The same check with the last build's windows and weapons: SHOPGLASS: FAIL (6) (run 223d47584f, nothing breaks for either)
+- The same check with this change as first written, before its second read: SHOPGLASS: FAIL (3) (run 2212866033, G10, for the host and the guest: a shot aimed at a thing inside missed it, and the guest saw its own stop at the glass)
+- House windows: WINDOWS: PASS (run 6d059cd21a). Bullet marks: BULLETMARKS: PASS (run f173649e2d). Heavy weapons: HEAVY: PASS (run 40ce057ad8). Pistol aim, alone and with a guest: PISTOLAIM: PASS (40 verdicts) (run 3c45bb971a), PISTOLAIM_GUEST: PASS (28 verdicts) (run d7780ca73f). Sights: SIGHTS: PASS (15 verdicts) (run 69cfceb71a). The shop glass itself: CLEARGLASS: PASS (run 16af29b45a). The fist, a host and a guest: FISTCHARGE: PASS (run 671ddd2361)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 2b3995bf4f)
+- Looked at: pictures and a clip with sound, from a window on Linux: the hole, the splinters, a blast.
+
+**Run on another machine.**
+- The Windows PC, commit 51c2e2a82, the change as first written (the glass is drawn the same since; only the aim changed): the host alone, its own check passed (run 17f19a5ee6), and its pictures were looked at.
+
+**Not verified.** On Windows: aiming through the glass, a second player, and whether the picture hitches as a pane breaks. What it costs with every front on a street broken. Other shops than the Phone Shop, one by one.
+
+**Falls short.** No climbing through the hole. A front far off shows whole. Glass in other models (the strip mall, doors of other buildings) was not tried. Nobody in the shop minds: no alarm, no shopkeeper's word. Police and townspeople do not see you through it (NAM-185). The splinters are solid, not see-through, and none stay on the sidewalk.
+
+**Backlog.** An alarm or a shopkeeper who answers a broken front; then the other streets' shops.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
