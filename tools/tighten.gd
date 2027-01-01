@@ -251,7 +251,7 @@ func _square(k: Vector2i) -> void:
 			if cs is CollisionShape3D and cs.shape is BoxShape3D and absf(cs.shape.size.x - 0.22) < 0.01:
 				_way_lamps.append((root.transform * body.transform * cs.transform).origin - Vector3.UP * cs.shape.size.y * 0.5)
 	# Rails as built: their solid shapes (a multimesh keeps no copies' places in a run with
-	# no window, so the shapes are what can be read). A rail's shape is a box 4 m long; a
+	# no window, so the shapes are what can be read). A rail's shape is a box or lapped piece about 4 m long; a
 	# rail's place here is the middle of its box's top.
 	var rails := PackedVector3Array()
 	for body: Node in root.find_children("WayThings", "", true, false):
@@ -260,6 +260,13 @@ func _square(k: Vector2i) -> void:
 				if made.has("strip") and absf(cs.shape.size.y - 1.2) < 0.01:
 					continue             # (--tighten-make=strip: every parapet, 1.2 m high, taken away)
 				rails.append((root.transform * body.transform * cs.transform).origin + Vector3.UP * cs.shape.size.y * 0.5)
+			elif cs is CollisionShape3D and cs.shape is ConvexPolygonShape3D:      # (a piece that runs on into its neighbours: core/ways.gd _lapped)
+				var top := 0.0
+				for q: Vector3 in cs.shape.points:
+					top = maxf(top, q.y)
+				if made.has("strip") and absf(top - 0.6) < 0.01:
+					continue
+				rails.append((root.transform * body.transform * cs.transform).origin + Vector3.UP * top)
 	_rails_of[k] = rails
 	_pieces_of[k] = list
 	root.free()
