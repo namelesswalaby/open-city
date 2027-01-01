@@ -1,7 +1,7 @@
 extends Node3D
 ## Recorded moves on real people (core/moves.gd), on a plain floor without the city (Linear NAM-14).
 ##     godot --headless --path . res://tools/check_npc_anim_clips.tscn
-##     [-- --break=interp | limit | feet | hold | clock | rest | glance | gesture | sit | down | soles | prop | face | few]      each a made fault: must print FAIL. --break=each: all of them, one after another
+##     [-- --break=interp | limit | feet | hold | clock | rest | glance | gesture | sit | down | soles | prop | face | few | fists]      each a made fault: must print FAIL. --break=each: all of them, one after another
 ##     godot --path . --audio-driver Dummy res://tools/check_npc_anim_clips.tscn -- --show=DIR [--turn=35] [--seconds=6] [--near=1]
 ##                                                    films them instead
 ##     ... -- --time                                  what a person costs to draw, with the moves and without
@@ -10,7 +10,7 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const DIR := "res://mods/base/animations/"
 const TICK := 1.0 / 30.0
-const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture", "sit", "down", "soles", "prop", "face", "few"]
+const FAULTS := ["interp", "limit", "feet", "hold", "clock", "rest", "glance", "gesture", "sit", "down", "soles", "prop", "face", "few", "fists"]
 var wrong: Array[String] = []
 var count := 0
 
@@ -331,6 +331,15 @@ func gestures(config: Dictionary) -> void:
 			high = maxf(high, hand(f, "_r").y)
 	check(starts == 1 and not was, "with a greeting they wave %d times%s" % [starts, ", and never stop" if was else ""])
 	check(high > f.human.pos("chest").y + 0.2, "waving, the wrist comes no higher than %.2f m" % high)
+	moves.said("greeting")              # (a fight breaks out in the middle of a wave)
+	for i in 30:
+		live(f, TICK)
+	var waved: bool = moves.name == wave
+	f.pose = "guard"
+	for i in 30:
+		live(f, TICK)
+	check(waved and moves._asked == "" and moves.name != wave, "with their fists up they still wave")
+	f.pose = ""
 	moves._full = [false, true]
 	moves.said("greeting")
 	check(moves._asked == "", "somebody with a bag in that hand waves it")

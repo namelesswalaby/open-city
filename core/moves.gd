@@ -342,6 +342,8 @@ func swing(rig, phase: float, by: float) -> void:
 func wanted(f) -> String:
 	if off or far or _config.is_empty() or f.limp or f.under != "" or f._flinch_t >= 0.0 or is_instance_valid(f.held) or not f.lost.is_empty():
 		return ""
+	if _asked != "" and f.pose != "" and not (_config.get("poses", {}) as Dictionary).has(f.pose) and broke != "fists":
+		_asked = ""                      # (fists, hands up, a punch: nobody finishes a wave first)
 	if _asked != "":
 		return _asked
 	var at := glance(f)

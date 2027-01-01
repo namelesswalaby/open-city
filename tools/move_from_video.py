@@ -180,7 +180,7 @@ def read_stills(path):
         given = json.load(f)
     at = {name: i + 1 for i, name in enumerate(given["order"])}
     rows = given["rows"]
-    times = [rows[0][0] + i / 20 for i in range(int((rows[-1][0] - rows[0][0]) * 20) + 1)]
+    times = [rows[0][0] + i / 20 for i in range(math.ceil((rows[-1][0] - rows[0][0]) * 20 - 1e-6) + 1)]      # (the last still is always reached)
     def where(name, t):
         k = max(i for i in range(len(rows) - 1) if rows[i][0] <= t + 1e-6)
         u = min(1.0, (t - rows[k][0]) / (rows[k + 1][0] - rows[k][0])); u = u * u * (3 - 2 * u)
