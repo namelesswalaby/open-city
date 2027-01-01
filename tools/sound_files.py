@@ -98,6 +98,8 @@ MAKERS = [
     (r"mods/base/radio/[^/]+/story_\d{3}\.ogg$", "tools/make_story.py", STORY_VOICE),
     (r"mods/base/sounds/announce/[^/]+/[^/]+\.wav$", "tools/make_announcements.py",
      "Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)"),
+    (r"mods/base/sounds/voice/[a-z_]+\.wav$", "tools/make_person_lines.py",
+     "Piper's en_US-ljspeech-high, made an older woman's (public domain: tools/radio_talk/claudia.json)"),
     (r"mods/base/sounds/branches/branches_[a-z_0-9]+\.wav$", "tools/make_branches_sounds.py", "synthesised"),
     (r"mods/base/sounds/guitar/n\d\.wav$", "tools/make_play_sounds.py", "synthesised (Karplus-Strong)"),
     (r"mods/base/sounds/(armored_diesel|inboard_v8|tiller_skiff|vtol_ducted|siren_containment|m4|place_river_wharf)\.wav$",
