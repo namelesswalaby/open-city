@@ -1,0 +1,10 @@
+{
+  "id": "base:car_theft",
+  "on": true, "every": 30, "chance": 0.05, "cooldown": 300,
+  "mood_at_most": -12, "door_m": 12, "reach_m": 0.6,
+  "walk_secs": 10, "look_secs": 2, "call_secs": 4,
+  "head_start_m": 6, "dispatch_secs": 8, "retry_secs": 0.5,
+  "drive_away_secs": 15, "most": 1,
+  "witness_m": 25, "park_secs": 60, "ahead_m": 5,
+  "kerb_gap_m": 0.2, "door_gap_m": 0.75, "glance_degrees": 55
+}

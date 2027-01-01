@@ -4220,6 +4220,8 @@ func _break_step(delta: float, flat: Vector3) -> bool:
 		end_break()
 		return false
 	match breaking:
+		"go_to":
+			_go_to(_brk["to"], float(_brk["near"]), walk_pace(), flat, delta)
 		"sulk", "cry":
 			linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
 			_stuck = 0.0
