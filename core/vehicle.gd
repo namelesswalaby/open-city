@@ -3344,7 +3344,8 @@ func request_enter() -> void:
 		# Item 640: a parked car is somebody's. Traffic and a crewed unit report their own theft
 		# (ambient.gd, police.gd); here is the rest, and every police car: a patrol's, a unit's with its
 		# crew aboard or on foot, a parked one. Whether anyone saw is the crime file's "seen".
-		# Everybody who has had the wheel: none of them is a witness when another takes it in turn (police.gd not_a_crime).
+		# Every player who has had the wheel: once one has, those riding in it are no witnesses when another takes it
+		# (police.gd not_a_crime).
 		var drove: Array = get_meta("drove", [])
 		if not drove.has(driver_id):
 			set_meta("drove", drove + [driver_id])

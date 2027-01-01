@@ -9,7 +9,7 @@ extends Node
 ## guest then steals a sedan and a police car, watched, and says how many stars its own screen has. Then the guest
 ## sits in a parked car and the host takes it, nobody else about: the guest saw it (two stars, a police car three),
 ## and not when they only stand by it, nor when the two swap seats in it; and the other way about, the guest taking one
-## with the host in it. --parkedtheft-break=rider (on the host): must FAIL.
+## with the host in it. Last, a third player, a copy this check starts itself, rides in a bus the other two take in turn. --parkedtheft-break=rider (on the host): must FAIL.
 ## Prints PARKEDTHEFT: PASS or FAIL.
 var main: Node
 var failed := 0
@@ -55,14 +55,15 @@ func run(m: Node) -> void:
 		_say(not multiplayer.get_peers().is_empty(), "a guest joined")
 		if not multiplayer.get_peers().is_empty():
 			await _wait(3.0)
-			thief = multiplayer.get_peers()[0]
+			var gid := multiplayer.get_peers()[0]
+			thief = gid
+			var pid := _start_third()        # (some 20 s to come in: it is wanted at the end)
 			var them: Node3D = main.players.get_node(str(thief))
 			var car := await _take(cops, them, "base:sedan", true, false)
 			_say(car[1] == 2, "a guest seen taking a car: two stars on the guest's own screen (heat, stars: %s)" % str(car))
 			car = await _take(cops, them, "base:police_car", true, false)
 			_say(car[1] == 3, "a guest seen taking a police car: three stars on the guest's own screen (%s)" % str(car))
 			thief = 1
-			var gid := multiplayer.get_peers()[0]
 			var one := await _parked(cops, me, "base:sedan")
 			var got := await _ridden(cops, one, gid, 1, true)
 			_say(got == [true, true, 2.0, 2], "a parked car with the guest sitting in it taken by the host, nobody else near: the guest saw it, two stars (in the seat, at the wheel, heat, stars: %s)" % str(got))
@@ -83,6 +84,7 @@ func run(m: Node) -> void:
 			got = await _ridden(cops, one, gid, 1, false)
 			_say(got == [false, true, 0.0, 0], "the guest standing by, not in it: no star (%s)" % str(got))
 			await _put_away(one)
+			await _three(cops, me, gid, pid)
 			_end.rpc_id(gid)
 			await _wait(0.5)
 	print("PARKEDTHEFT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -92,7 +94,7 @@ func run(m: Node) -> void:
 ## The guest's half: takes the car it is told to, as its own key does, and says what its screen shows.
 func _guest_half() -> void:
 	print("PARKEDTHEFT guest: in")
-	await _wait(170.0)
+	await _wait(290.0)
 	get_tree().quit(1)
 
 
@@ -132,6 +134,48 @@ func _end() -> void:
 	get_tree().quit(0)
 
 
+## The third player's own copy of the game. Returns its process id.
+func _start_third() -> int:
+	var port := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--port="):
+			port = a
+	return OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--",
+		"--join=127.0.0.1", "--parkedtheft", "--player-secret=parkedtheft-third", "--bake=off"] + ([port] if port != "" else []))
+
+
+## Three friends: the third stays in the back while the other two take the wheel in turn. In a bus, since a car has one
+## seat beside the driver's.
+func _three(cops: Node, me: Node3D, gid: int, pid: int) -> void:
+	var third := 0
+	for i in 360:
+		await _wait(0.25)
+		for p in main.players.get_children():
+			if int(p.peer_id) != 1 and int(p.peer_id) != gid:
+				third = int(p.peer_id)
+		if third != 0:
+			break
+	if third == 0:
+		_say(false, "a third player joined")
+		OS.kill(pid)
+		return
+	await _wait(4.0)
+	var car := await _parked(cops, me, "base:bus")
+	_come(third, car, Vector3(-2.5, 0.5, -1.0), true)
+	for i in 50:
+		await _wait(0.1)
+		if car.seat_of(third) >= 0:
+			break
+	var got := [await _ridden(cops, car, gid, 1, true), await _ridden(cops, car, 1, gid, true), await _ridden(cops, car, gid, 1, true)]
+	_say(car.seat_of(third) >= 0 and got == [[true, true, 2.0, 2], [true, true, 0.0, 0], [true, true, 0.0, 0]],
+		"three friends, the third in the back all along (%s): two stars when it is first taken, none when the other two swap seats, there and back (%s)" % [car.seat_of(third) >= 0, str(got)])
+	await _put_away(car)
+	_end.rpc_id(third)
+	await _wait(1.0)
+	if OS.is_process_running(pid):
+		OS.kill(pid)
+
+
 ## A parked car with nobody else about.
 func _parked(cops: Node, me: Node3D, id: String) -> Node3D:
 	for n in get_tree().get_nodes_in_group("npcs"):
@@ -146,7 +190,11 @@ func _parked(cops: Node, me: Node3D, id: String) -> Node3D:
 ## other takes the wheel. Returns [whether the rider was in a seat, whether the other got the wheel, the heat it gave
 ## them, the most stars their own screen showed].
 func _ridden(cops: Node, car: Node3D, rider: int, driver: int, rides: bool) -> Array:
-	_tell_out()
+	for who in [rider, driver]:
+		if who == 1:
+			_get_out()
+		else:
+			_get_out.rpc_id(who)
 	for i in 30:
 		await _wait(0.1)
 		if car.driver_id == 0 and car.seat_of(rider) < 0 and car.seat_of(driver) < 0:
@@ -184,13 +232,9 @@ func _ridden(cops: Node, car: Node3D, rider: int, driver: int, rides: bool) -> A
 	return [sat, wheel, heat, stars]
 
 
-func _tell_out() -> void:
+func _put_away(car: Node3D) -> void:
 	_get_out.rpc()
 	_get_out()
-
-
-func _put_away(car: Node3D) -> void:
-	_tell_out()
 	await _wait(1.0)
 	if is_instance_valid(car):
 		car.queue_free()
