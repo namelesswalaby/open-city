@@ -10,6 +10,11 @@ over the body's own standing and walking, so a mod adds a move with a file and o
 | `phone_call` | a call, the phone at the ear | Quaternius, Universal Animation Library 2 (Standard), `Idle_TalkingPhone_Loop` | CC0 1.0 |
 | `fold_arms` | standing with the arms folded | the same, `Idle_FoldArms_Loop` | CC0 1.0 |
 | `check_watch` | a look at the watch, done once | made for this game: a Gemini video of one of our own people, read by `tools/move_from_video.py` | MIT, as the game |
+| `wave` | a wave hello, done once | the same way | MIT, as the game |
+| `shrug` | a shrug, done once | the same way | MIT, as the game |
+| `point_way` | pointing the way with the right arm, done once | the same way | MIT, as the game |
+| `stretch` | a stretch, hands behind the head, done once | the same way | MIT, as the game |
+| `scratch_head` | a puzzled scratch of the head, done once | the same way | MIT, as the game |
 
 The two Quaternius libraries are the free editions: the files that were downloaded are named Standard, and a `License.txt`
 in each says CC0 1.0. The moves were read from `Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb` and
@@ -33,8 +38,11 @@ Each file says the same of itself in `source` and `license`. A move whose maker 
 - `more`: a move, and how many times further its arms go about their middle place: 1.5 is livelier than it was recorded.
 - `rest`: metres from the camera, and seconds between two drawings of somebody standing in a move. Anything that happens to them is drawn at once.
 - `ease`: seconds into a move and out of it. `near`: metres from the camera; farther off people keep the held pose.
-- `glance`: a move done once, now and then, by somebody who stands waiting: about `every` so many seconds, each at their own time by the
-  city's clock, by a `share` of people, `after` seconds of standing. `left_hand`: not for somebody with a bag in that hand.
+- `glance`: things done once, now and then, by somebody who stands waiting: about `every` so many seconds, each at their own time by the
+  city's clock, by a `share` of people, `after` seconds of standing. `moves`: which, each in turn, and the hands it takes (`l`, `r` or
+  `lr`): somebody with a bag in that hand leaves it out.
+- `gestures` (in a pose with `bouts`): the same kind of list. Every `gesture_every` turns at talking, one of these in place of the talking move.
+- `said`: what somebody says aloud (an `event` of `mods/base/talk/`, such as `greeting`), the `move` that goes with it, once, and its `hands`.
 - `phone`: for a move with a phone in it, the `hand` (`l` or `r`); where the phone is (`ear`) and the wrist (`wrist`), in metres
   out, up and forward from the head's joint; how far the phone leans from ear to mouth (`lean`, radians);
   and the colours of the phones (`cases`), one for each person.

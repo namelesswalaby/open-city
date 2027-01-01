@@ -109,7 +109,10 @@ def turned_front(track):
     return [[[c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]] for p in f] for f in track]
 
 
-def joints(f):
+def joints(f, rolls=None):
+    """One picture's turns. `rolls`: each wrist's roll in the picture before, kept here from one to the next: a wrist at the far end of its roll
+    goes on from there, and does not spring to the other end."""
+    rolls = {} if rolls is None else rolls
     hip, neck = mid(f[HIP], f[HIP + 1]), mid(f[SHOULDER], f[SHOULDER + 1])
     back = sub(neck, hip)
     q = {"chest": basis(sub(f[SHOULDER], f[SHOULDER + 1]), back)}
@@ -127,7 +130,11 @@ def joints(f):
         hand = slerp(fore, hang(fore, sub(mid(f[PINKY + i], f[INDEX + i]), f[WRIST + i])), 0.5)
         # How the wrist is rolled: the first finger's side of a hand that hangs is ahead (+Z). The forearm takes half of it.
         over = rot(inv(hand), sub(f[INDEX + i], f[PINKY + i]))
-        roll = max(-2.4, min(2.4, math.atan2(over[0], over[2])))
+        roll = math.atan2(over[0], over[2])
+        if side in rolls:
+            roll += math.tau * round((rolls[side] - roll) / math.tau)
+        rolls[side] = roll
+        roll = max(-2.4, min(2.4, roll))
         q["fore" + side] = mul(fore, [0.0, math.sin(roll / 4), 0.0, math.cos(roll / 4)])
         q["hand" + side] = mul(hand, [0.0, math.sin(roll / 2), 0.0, math.cos(roll / 2)])
         q["thigh" + side] = hang(q["hips"], sub(f[KNEE + i], f[HIP + i]))
@@ -164,6 +171,53 @@ def read_points(path, film, times):
     return out
 
 
+def read_stills(path):
+    """The same, where the joints came with the way each palm faces ("palm_l", "palm_r"): no film is needed then. The legs stand."""
+    with open(path) as f:
+        given = json.load(f)
+    at = {name: i + 1 for i, name in enumerate(given["order"])}
+    rows = given["rows"]
+    times = [rows[0][0] + i / 20 for i in range(int((rows[-1][0] - rows[0][0]) * 20) + 1)]
+    def where(name, t):
+        k = max(i for i in range(len(rows) - 1) if rows[i][0] <= t + 1e-6)
+        u = min(1.0, (t - rows[k][0]) / (rows[k + 1][0] - rows[k][0])); u = u * u * (3 - 2 * u)
+        return [(a + (b - a) * u) / 100 for a, b in zip(rows[k][at[name]], rows[k + 1][at[name]])]
+    out = []
+    for t in times:
+        f = [[0.0, 0.0, 0.0]] * 33
+        f[NOSE] = where("nose", t)
+        for i, side in enumerate(("_l", "_r")):
+            for point, name in ((EAR, "ear"), (SHOULDER, "shoulder"), (ELBOW, "elbow"), (WRIST, "wrist")):
+                f[point + i] = where(name + side, t)
+            tips = where("fingers" + side, t); along = unit(sub(tips, f[WRIST + i])); palm = where("palm" + side, t)
+            palm = unit(sub(palm, [c * dot(palm, along) for c in along]))
+            thumb = cross(palm, along) if i == 0 else cross(along, palm)      # from the little finger to the first
+            f[INDEX + i] = [a + 0.04 * b for a, b in zip(tips, thumb)]
+            f[PINKY + i] = [a - 0.04 * b for a, b in zip(tips, thumb)]
+            x = 0.1 if i == 0 else -0.1
+            f[HIP + i] = [x, 0.0, 0.0]; f[KNEE + i] = [x, -0.42, 0.01]; f[ANKLE + i] = [x, -0.83, 0.0]
+            f[HEEL + i] = [x, -0.85, -0.05]; f[TOE + i] = [x, -0.85, 0.15]
+        out.append(f)
+    return out, times
+
+
+def within(move):
+    """No hand or forearm turned further on the one before it than the game allows (LIMITS in core/moves.gd)."""
+    turns = move["turns"]
+    for side in ("_l", "_r"):
+        for bone, on, most in (("fore", "upper", 168.0), ("hand", "fore", 113.0)):
+            worst = 0.0
+            for k, q in enumerate(turns[bone + side]):
+                own = mul(inv(turns[on + side][k]), q)
+                own = own if own[3] >= 0 else [-c for c in own]
+                bend = 2 * math.degrees(math.acos(min(1.0, own[3]))); worst = max(worst, bend)
+                if bend > most:
+                    turns[bone + side][k] = [round(c, 4) for c in mul(turns[on + side][k], slerp([0.0, 0.0, 0.0, 1.0], own, most / bend))]
+            if worst > most:
+                print("%s is turned %.0f degrees: held to %.0f" % (bone + side, worst, most))
+    return move
+
+
 def upright(frames, bows, sinks):
     """A film that begins with somebody standing straight and looking ahead: whatever lean or turn is read there is the
     reading's own mistake, so it is taken out of the whole film (the arms go with the chest). A head bent to look down is read much too level, but
@@ -183,7 +237,8 @@ def upright(frames, bows, sinks):
 
 
 def convert(track, times, loop, stands=False, sinks=True):
-    frames, bows = zip(*[joints(f) for f in turned_front(evened(track, times, 0.07))])
+    rolls = {}
+    frames, bows = zip(*[joints(f, rolls=rolls) for f in turned_front(evened(track, times, 0.07))])
     if stands:
         upright(frames, bows, sinks)
     for a, b in zip(frames, frames[1:]):
@@ -220,17 +275,20 @@ def convert(track, times, loop, stands=False, sinks=True):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("video"); ap.add_argument("--model", required=True); ap.add_argument("--out", required=True); ap.add_argument("--name", required=True)
+    ap.add_argument("video", help="the film, or \"stills\": all of it is in --points, palms too"); ap.add_argument("--model", default=""); ap.add_argument("--out", required=True); ap.add_argument("--name", required=True)
     ap.add_argument("--source", required=True); ap.add_argument("--license", required=True)
     ap.add_argument("--from", dest="start", type=float, default=0.0); ap.add_argument("--to", type=float, default=0.0)
     ap.add_argument("--once", action="store_true", help="done once, not over and over")
     ap.add_argument("--stands", action="store_true", help="it begins with the person standing straight, looking ahead")
     ap.add_argument("--points", default="", help="a .json of joints read from the same film by Gemini, used in place of MediaPipe's")
     args = ap.parse_args()
-    track, times = points(args.video, args.model, args.start, args.to)
-    if args.points:
+    if args.video == "stills":
+        track, times = read_stills(args.points)
+    else:
+        track, times = points(args.video, args.model, args.start, args.to)
+    if args.points and args.video != "stills":
         track = read_points(args.points, evened(track, times, 0.07), times)
-    move = {"source": args.source, "license": args.license, **convert(track, times, not args.once, args.stands, not args.points)}
+    move = {"source": args.source, "license": args.license, **within(convert(track, times, not args.once, args.stands, not args.points))}
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, args.name + ".json"), "w", newline="\n") as f:
         json.dump(move, f, separators=(",", ":")); f.write("\n")
