@@ -367,6 +367,6 @@
   }},
  {"models": ["oxgate_implement_dealer_painted"],
   "pieces": {
-   "the roof's top step, under the ridge": [-5.0, 7.2, 0.6]
+   "the solid close under the ridge": [-5.0, 7.61, 0.6]
   }}
 ]

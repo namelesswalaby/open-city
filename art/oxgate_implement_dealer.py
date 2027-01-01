@@ -131,8 +131,8 @@ def build():
     # Long Parts & Service Counter along North showroom wall (x = +6.0..+13.5, z = -0.20)
     b.box((9.75, FLOOR_Y + 0.50, 0.20), (7.20, 1.00, 0.90), m["ag_green"], solid=True)
     b.box((9.75, FLOOR_Y + 1.03, 0.20), (7.36, 0.06, 1.02), m["wood_oak"])
-    # Tool / parts wall racks along rear shop wall (z = -9.2, leaving 18.0 m deep clear bays!)
-    b.box((-5.00, FLOOR_Y + 1.20, N + 0.70), (16.00, 2.40, 0.70), m["steel_dark"], solid=True)
+    # Tool / parts wall racks along rear shop wall (z = -9.2, leaving 18.0 m deep clear bays and the back door free)
+    b.box((-3.90, FLOOR_Y + 1.20, N + 0.70), (13.80, 2.40, 0.70), m["steel_dark"], solid=True)
     # Shop & Showroom Ceiling Lighting
     for lx in (-9.0, -1.5):
         b.box((lx, EAVE_Y - 0.16, 0.0), (1.20, 0.08, 12.00), m["lamp_cool"])

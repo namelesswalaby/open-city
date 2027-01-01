@@ -48,6 +48,7 @@
     {"name": "playinfo_guest", "args": ["--host", "--map=base:region", "--host-until-alone"], "guest": ["--map=base:region", "--playinfo"], "pass": "^HOST: the last guest left", "guest_pass": "^PLAYINFO: PASS", "secs": 240, "guest_break": ["--playinfo-break=pos"]},
     {"name": "bridge_clear", "cmd": ["python3", "tools/check_bridge_clear.py"], "pass": "^BRIDGE_CLEAR: PASS", "secs": 60, "break": ["--break"]},
     {"name": "bridge_clear_prove", "cmd": ["python3", "tools/check_bridge_clear.py", "--prove"], "pass": "^BRIDGE_CLEAR: PASS", "secs": 60},
+    {"name": "see_through", "cmd": ["python3", "tools/see_through.py"], "pass": "^SEE_THROUGH: PASS", "secs": 120, "break": ["--break=wall", "--break=rack", "--break=picture"]},
     {"name": "roof_solids", "cmd": ["python3", "tools/check_roof_solids.py"], "pass": "^ROOF_SOLIDS: PASS", "secs": 60, "break": ["--break=low", "--break=near", "--break=crown", "--break=lantern", "--break=open"]},
     {"name": "roof_solids_prove", "cmd": ["python3", "tools/check_roof_solids.py", "--prove"], "pass": "^ROOF_SOLIDS prove: PASS", "secs": 120},
     {"name": "painted_yards", "cmd": ["python3", "tools/check_painted_yards.py"], "pass": "^PAINTED_YARDS: PASS", "secs": 60, "break": ["--break=bare", "--break=moved", "--break=gone"]},
