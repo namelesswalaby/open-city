@@ -93724,7 +93724,7 @@ No version: nothing in the game changes.
 
 **What changed.**
 - `tools/bridges.gd`: a bridge whose deck is not found fails the scrapes, a run that judged nothing fails, and a scraping car that has not stood still for half a second fails. Stricter in all three. Made fault `--bridges-break=rolling`: the car never brakes.
-- `tools/sweep.json`, `docs/testing_catalog.md`: that fault beside the other.
+- `tools/sweep.json`: that fault has a check of its own, `bridges_scrapes_rest`, on the west bridge alone: two faults in one check hide each other. `docs/testing_catalog.md`: the fault.
 
 **Verified.**
 - Forty-eight cars scrape along the four bridges' rails, and all come to rest: BRIDGES: PASS (4 verdicts) (run a8ff68971e)
