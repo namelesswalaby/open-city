@@ -23,6 +23,7 @@ extends Node
 ##   W12, W14 the same in a wreck, which nobody can drive clear, and in one in a low garage in solid ground: out all the
 ##      same, never into a wall or a ceiling
 ##   W18 the same as W12 in a flooded car
+##   W21 a wreck in solid ground further than is looked, all round and over it: still in the seat, and told so
 ##   W15 the guest a passenger in a flooded car hard against a wall under a bridge's deck, nobody at the wheel: out, and
 ##      somewhere they can walk off from
 ##   W13 put out by the host's word with room only further off, and a wall before some of it: never past the wall
@@ -35,7 +36,8 @@ extends Node
 ## refusal says nothing): W4 and W8 must FAIL; =stay (a passenger with nobody at the wheel is only refused, as in
 ## Iteration 1172): W10 and W11; on the guest,
 ## =twoasks (the seat is given up before the wheel is got): W16; =onfoot (on foot while they wait): W16 and W17;
-## =late (a yes after the first second is not heard): W17; =past (further off, a wall is not looked for, as there): W13.
+## =late (a yes after the first second is not heard): W17; =past (further off, a wall is not looked for, as there): W13;
+## =roof (out onto the roof, whatever is there, as in Windows 839): W21.
 ## Ends with WAYOUT: PASS or FAIL.
 
 const O := Vector3(0, 300, -600)
@@ -43,6 +45,7 @@ const LONG := "_test:long"
 const Buoyancy := preload("res://core/buoyancy.gd")
 const FAULTS := {
 	"inside": {"query.exclude = [get_rid()]\n": "query.exclude = [get_rid(), v.get_rid()]\n", "Vector2(box.end.z + clear, -box.position.z + clear)": "Vector2(3.2, 3.2)"},
+	"roof": {"(tall + 0.05) if at_last": "(tall + 0.05) if must"},
 	"mute": {"_main.tell(\"No room to get out\")": "pass"},
 	"onfoot": {"		elif riding >= 0 and vehicle.seat_of(peer_id) != riding and _over <= 0.0:\n": "		elif riding >= 0 and _over > 0.0:\n			pass\n		elif riding >= 0 and vehicle.seat_of(peer_id) != riding:\n"},
 	"late": {"if vehicle.driver_id == peer_id:          # moved": "if vehicle.driver_id == peer_id and _over > 4.0:          # moved"},
@@ -123,6 +126,7 @@ func run(m: Node, which: String) -> void:
 	await _wreck("W12", false)
 	await _wreck("W14", true)
 	await _wreck("W18", false, true)
+	await _wreck("W21", true, false, true)
 	await _ring()
 	await _case("W9", "base:helicopter", 1, false, 0)
 	await _case("W9", "base:plane", 1, false, 0)
@@ -458,7 +462,7 @@ func _gas(throttle: float) -> void:
 
 ## The host at the wheel of a wreck with no way out: nobody can drive it clear, so out they go, and never into a solid.
 ## W12 walls and a ceiling all round, open floor past them; W14 a low garage in solid ground: nothing free within 16 m but over it.
-func _wreck(tag: String, sealed: bool, wet := false) -> void:
+func _wreck(tag: String, sealed: bool, wet := false, buried := false) -> void:
 	me.auto_drive = null
 	main.combat.heal(1)
 	_build.rpc(AABB(), 0)
@@ -480,7 +484,7 @@ func _wreck(tag: String, sealed: bool, wet := false) -> void:
 			var end := (hull.end.z if way > 0.0 else -hull.position.z) + 0.3
 			_slab(Vector3(20, 6, 60), O + Vector3(way * (side + 10.0), 3, 0))
 			_slab(Vector3(8, 6, 20), O + Vector3(0, 3, way * (end + 10.0)))
-		_slab(Vector3(8, 5, 60), O + Vector3(0, hull.end.y + 3.0, 0))
+		_slab(Vector3(8, 45 if buried else 5, 60), O + Vector3(0, hull.end.y + (23.0 if buried else 3.0), 0))
 	else:
 		_build.rpc(hull, 9)
 	await _wait(0.3)
@@ -492,8 +496,18 @@ func _wreck(tag: String, sealed: bool, wet := false) -> void:
 	_says.clear()
 	_press(v)
 	await _until(func(): return _says.has("in"), 8.0)
-	_say(seated and me.vehicle == null and _says.get("in", -1) == 0 and main.combat.health_of(1) >= had, "%s a %s sedan, %s, the host at the wheel (%s): out %s, at %s in its space, inside a solid in %d of 120 steps, health %.0f of %.0f" % [
-		tag, "flooded" if wet else "wrecked", "a low garage in solid ground, nothing free within 16 m" if sealed else "every place blocked", seated, me.vehicle == null, _says.get("spot"), _says.get("in", -1), main.combat.health_of(1), had])
+	if buried:
+		_say(seated and me.vehicle == v and str(_says.get("told", "")).contains("No room to get out") and main.combat.health_of(1) >= had, "%s a wrecked sedan in solid ground, nothing free within 16 m or 45 m over it, the host at the wheel (%s): still in it %s, told %s, health %.0f of %.0f" % [
+			tag, seated, me.vehicle == v, _says.get("told"), main.combat.health_of(1), had])
+		_build.rpc(AABB(), 0)
+		await _wait(0.3)
+		_says.clear()
+		_press(v)      # (dug out: now they can)
+		await _until(func(): return _says.has("in"), 8.0)
+		_say(me.vehicle == null, "%s the ground round it gone: out %s" % [tag, me.vehicle == null])
+	else:
+		_say(seated and me.vehicle == null and _says.get("in", -1) == 0 and main.combat.health_of(1) >= had, "%s a %s sedan, %s, the host at the wheel (%s): out %s, at %s in its space, inside a solid in %d of 120 steps, health %.0f of %.0f" % [
+			tag, "flooded" if wet else "wrecked", "a low garage in solid ground, nothing free within 16 m" if sealed else "every place blocked", seated, me.vehicle == null, _says.get("spot"), _says.get("in", -1), main.combat.health_of(1), had])
 	me.teleport(main.ground(Vector3(0, 0, 150)) + Vector3.UP * 0.1)
 	await _wait(0.3)
 	if is_instance_valid(v):

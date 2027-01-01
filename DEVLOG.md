@@ -93207,6 +93207,35 @@ How long a player lives standing still, full health to dead:
 
 **Backlog.** The same placing for somebody lying loose from about half a metre. Show that blend's fault, or let it go.
 
+## Windows 865 (2027-01-01 03:04): in a wreck with solid ground all round, you keep your seat and are told there is no room
+
+*Written by Claude, in a cloud session.*
+
+**What a player now has.** The use key in a wreck or a flooded car looks for room up to 15 m round it and 30 m over it. With nothing free anywhere, it put the player on the roof without looking, inside whatever was there, and that hurt them. Now they stay in the seat and hear "No room to get out", and can get out once there is room.
+
+**What changed.**
+- `core/player.gd`: the unlooked-at roof is kept only for somebody who is put out and cannot keep the seat, such as by the host's word.
+- `mods/base/scripts/police.gd`: a police car that backs off a wall no longer goes on steering away from it afterwards. The half second now runs while it backs out too.
+- `tools/way_out.gd`: W21, and made fault `--wayout-break=roof`. Stricter.
+- `tools/wedged_unit.gd`: the crew count as arrived only by the player, and not out of a wreck. Stricter. Its heading names the map.
+- `tools/guest_spot.gd`: a sedan is measured at its real half length, 2.1 m. Stricter. `tools/net_interest.gd`: its two people start on the ground, not some metres over it.
+
+**Verified.**
+- Every way out, a host and a guest: WAYOUT: PASS (run 9614bd6cdd)
+- The game before this change, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 3820634dcb, with --wayout-solo, core/ and mods/ as in 0.1.1098). Both are W21.
+- The roof put back, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run f275dbf33e, with --wayout-solo, made fault --wayout-break=roof)
+- A police car against a wall: WEDGED_UNIT: PASS (run 1c6573077d)
+- The same with the older fault put in: WEDGED_UNIT: FAIL (4) (run fb86f6ecea, made fault --unit-break=wedged)
+- A guest asks for a car: GUESTSPOT: PASS (run dacf779fbc)
+- A guest comes back near people: NETINTEREST: PASS (run c443fc7171)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 408e5e236e)
+
+**Not verified.** Windows. No check fails without the police car's half second; it was found by reading, and its check only shows that nothing got worse. W21 has the host at the wheel; a guest's own machine runs the same code.
+
+**Falls short.** Somebody in a wreck that nothing ever frees stays in it. Putting the car menu's place on top of stairs 1.5 m high can count the stairs as a wall, and the car then goes to the nearest clear ground another way.
+
+**Backlog.** None new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

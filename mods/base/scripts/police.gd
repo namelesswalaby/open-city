@@ -1734,6 +1734,7 @@ func _drive(main: Node, delta: float) -> void:
 				break
 		var local: Vector3 = v.global_transform.affine_inverse() * Vector3(aim.x, here.y, aim.z)
 		var angle := atan2(local.x, local.z)
+		u["off_wall"] = float(u.get("off_wall", 0.0)) - delta      # (backing out counts too: no steering off a wall left behind)
 		if u["reverse"] > 0.0:           # backing out after getting stuck
 			u["reverse"] -= delta
 			v.in_throttle = -0.8
@@ -1761,8 +1762,7 @@ func _drive(main: Node, delta: float) -> void:
 		if speed < 3.0 and _against(v, signf(angle)):
 			u["off_wall"] = 0.5
 			u["wall_side"] = signf(angle)
-		if float(u.get("off_wall", 0.0)) > 0.0:      # straight on, a little away from it, until clear of it
-			u["off_wall"] = float(u["off_wall"]) - delta
+		if float(u["off_wall"]) > 0.0:      # straight on, a little away from it, until clear of it
 			v.in_steer = -0.3 * float(u["wall_side"])
 		v.in_throttle = clampf((want - speed) * 0.6, 0.0, 1.0)
 		v.in_brake = 1.0 if speed > want + 2.0 else 0.0
