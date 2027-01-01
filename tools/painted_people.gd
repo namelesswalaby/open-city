@@ -12,6 +12,7 @@ extends Node3D
 ##   P7  their fingers close round a gun's grip, and the left hand lies under the front of a long gun; one who loses that arm keeps the gun
 ##   P8  who gets a gun while their body is still being worked out holds one that is seen
 ##   P9  who gets up with something in the hand keeps it there on the way up, painted or not
+##   --painted-people-break=rise (what is held hangs on the arm that already stands) fails P9
 ##   --painted-people-break=hands (what they hold lies in an open hand, as it did) must FAIL P7
 ##   --painted-people-break=cold (no warm-up), =small (each at eight tenths), =none (the cast is ignored): each must FAIL
 ## --painted-hands with --painted-shots: the first of --painted-only with each weapon and an umbrella, whole and close to each hand.
@@ -381,6 +382,8 @@ func late() -> void:
 
 ## P9: somebody who lay on their back gets up. What they hold keeps its place in the right hand all the way, and is where it was after.
 func rises() -> void:
+	const Human := preload("res://core/human_rig.gd")
+	Human.stays_on_arm = broken == "rise"
 	var plain := ""
 	for k in range(1, count + 1):
 		if not "%02d" % k in cast:
@@ -411,8 +414,17 @@ func rises() -> void:
 				await get_tree().process_frame
 			say(rose > 10 and worst < 0.03, "P9 design %s gets up with a %s: it is at most %.2f m out of its place in the hand, over %d frames" % [number, weapon, worst, rose])
 			say(was.distance_to(held.call()) < 0.02 and home.origin.distance_to(f.held.position) < 0.02, "P9 design %s stands again, and the %s is where it was" % [number, weapon])
-			f.hold(null)
+			# And the arm shot off half way up takes the thing with it, at its own place on that arm.
+			var thing: Node3D = f.held
+			rig.last_down = rig.global_transform * Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.15, 0))
+			rig.was_down = true
+			for i in 30:
+				await get_tree().process_frame
+			var rising: bool = not rig.rise_from.is_empty()
+			f.sever("forearm_r", true)
+			say(rising and is_instance_valid(thing) and home.origin.distance_to(thing.position) < 0.15, "P9 design %s loses that arm on the way up, and the %s is %.2f m from its place on it" % [number, weapon, home.origin.distance_to(thing.position) if is_instance_valid(thing) else 9.0])
 			f.queue_free()
+	Human.stays_on_arm = false
 
 
 func hands(number: String) -> void:

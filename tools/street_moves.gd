@@ -15,7 +15,7 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const Weather := preload("res://core/weather.gd")
 const PLACE := Vector3(-213.0, 0.0, -539.5)
-var styles := [2, 16, 9, 5, 11, 22, 3, 13, 20, 31, 36]
+var styles := [2, 16, 9, 5, 11, 22, 3, 13, 17, 30, 36]
 var main: Node
 var cam := Camera3D.new()
 var walkers := []                 # [person, metres a second]
