@@ -513,6 +513,9 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 			_picks = picks
 			_pick_t = _span(picks.get("every", [60, 60]), randf())
 	_half = float(def.get("height", 1.7)) * 0.5
+	if data.has("aboard_seat_y"):      # (put down already seated, so a guest never has them in the aisle first: core/trains.gd _seat)
+		aboard_sit = float(data["aboard_seat_y"]) + _half
+		sitting = true
 	_round = float(def.get("radius", 0.3))
 	var sc := Seats.people_conf()
 	sits = float(data["sits"]) if data.has("sits") else (float(def["sits"]) if def.has("sits") else _span(sc.get("sits", 0.0), (Figure.number_for(pick, "sits") % 1000) / 999.0))

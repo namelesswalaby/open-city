@@ -13,7 +13,7 @@ extends Node
 ##
 ## Trains as numbers: a train nobody is near has no node at all. Its cars (AnimatableBody3D,
 ## moved by the clock, never by physics) are made when this machine's player comes within the
-## car file's `reach` and freed when they go beyond it (a train in its tunnel, for a player above the
+## car file's `reach`, a piece a step (_bring), and freed when they go beyond it (a train in its tunnel, for a player above the
 ## land: within `tunnel_reach`, item 160). Doors open and shut by the phase of a
 ## station's stop, on the right of the way the train goes (the platform side of a side
 ## platform; L4's stations decide where platforms are). A board at each station counts down to
@@ -33,6 +33,7 @@ extends Node
 ## The car's numbers are data: mods/<mod>/trains/<car>.json, named by the line's kind file.
 
 const Aboard := preload("res://core/aboard.gd")
+const Bodies := preload("res://core/bodies.gd")
 const Look := preload("res://core/look.gd")
 const RideLights := preload("res://core/ride_lights.gd")
 const FadeIn := preload("res://core/fade_in.gd")
@@ -51,6 +52,14 @@ var lines = null                    # core/lines.gd (the city's ways read it)
 ##   h (half a train), cars, car (the car file), apart (track to track), tail, z0, z1}
 var circuits: Dictionary = {}
 var shown: Dictionary = {}          # "line/n" -> [car bodies]
+## A train met far off is made a piece a step: its cars, then its people one by one. Until its last car is there it is
+## in _coming and not in `shown`, so nothing else meets half a train.
+var _coming: Dictionary = {}        # "line/n" -> [the car bodies made so far]
+var _to_seat: Array = []            # people still to be put aboard, the first first: [key, body, spawn data, seat name ("" stands)]
+var _piece_step := -1               # the physics step that made the last piece
+var break_whole := "--trainarrive-break=whole" in OS.get_cmdline_user_args()     # made fault: a train is made whole in the step it comes near, as before 2027-01-01 (tools/train_arrive.gd must FAIL)
+var made_log = null                 # tools/train_arrive.gd sets an Array: [physics step, key, "car" or "rider", usec, metres from the nearest player, bodies worked out on the spot for it]
+const NEAR_PLAYER := 120.0          # metres: a train this near any player (they came by helicopter, a jump, a game begun here) is made whole at once
 var boards: Array = []              # [Label3D, line, station name]
 var break_clock := 0.0              # made fault (--trains-break=clock): this machine's clock this far out
 var break_rows := false             # made fault (--trains-break=rows): the board's out and back rows swapped (tools/trains.gd's "board" must FAIL)
@@ -665,10 +674,13 @@ func _physics_process(delta: float) -> void:
 			if near and eye_up and d >= tunnel_reach and not lines.under_at(place + Vector3.UP * 1.5).is_empty():
 				near = false                      # (in its tunnel, and this eye is above the land)
 			if near and not shown.has(key):
-				shown[key] = _make_train(line, n)
-				if multiplayer.is_server():
-					_pose(line, at, shown[key])
-					riders[key] = _make_riders(line, n, shown[key])
+				if _bring(line, n, key, at, place):
+					shown[key] = _coming[key]
+					_coming.erase(key)
+			elif not near and _coming.has(key):
+				for body: Node in _coming[key]:
+					body.queue_free()
+				_coming.erase(key)
 			elif not near and shown.has(key):
 				for body: Node in shown[key]:
 					body.queue_free()
@@ -677,12 +689,14 @@ func _physics_process(delta: float) -> void:
 					if is_instance_valid(r):
 						r.queue_free()
 				riders.erase(key)
+				_to_seat = _to_seat.filter(func(s: Array) -> bool: return s[0] != key)
 			if multiplayer.is_server() and _meet(line, n, at):
 				at = train_at(line, n, posed_t)       # (held or let go this step: put where the word says)
 			if shown.has(key):
 				_pose(line, at, shown[key])
 				if multiplayer.is_server() and not break_board:
 					_board_loose(shown[key], absf(float(at["v"])) > 0.05)
+	_seat_next()
 	_step_on = false
 	_step_at.clear()
 	if multiplayer.is_server():
@@ -1258,27 +1272,65 @@ func _mat(color: String) -> StandardMaterial3D:
 	return _mats[color]
 
 
-func _make_train(line: String, n: int) -> Array:
+## A train within reach and not there yet: one more of its cars is made, or all that are wanting when a player is close.
+## True once its last car stands (its people follow: _seat_next). Made whole in one step, three cars and nine people
+## stopped the game for 86 to 188 ms on the PC each time a train came within reach (the lag report of 2026-12-31).
+func _bring(line: String, n: int, key: String, at: Dictionary, place: Vector3) -> bool:
+	var far := _from_players(place)
+	var at_once: bool = break_whole or far < NEAR_PLAYER
+	if not _coming.has(key):
+		_coming[key] = []
+	var cars: Array = _coming[key]
+	var count := int(circuits[line]["cars"])
+	while cars.size() < count and (at_once or _piece_step != Engine.get_physics_frames()):
+		_piece_step = Engine.get_physics_frames()
+		var t0 := Time.get_ticks_usec()
+		cars.append(_make_train_car(line, n, cars.size()))
+		_note_piece(key, "car", t0, far)
+	_pose(line, at, cars)
+	if cars.size() < count:
+		return false
+	if multiplayer.is_server():
+		riders[key] = []
+		_to_seat.append_array(_rider_plans(line, n, key, cars))
+		if at_once:
+			_seat_all(key)
+	return true
+
+
+## Metres from a place to the nearest player in the game: a guest may stand beside a train that is far from the host.
+func _from_players(place: Vector3) -> float:
+	var best := INF
+	for p: Node in main.players.get_children():
+		if p is Node3D and p.is_inside_tree():
+			best = minf(best, (p as Node3D).global_position.distance_to(place))
+	return best
+
+
+func _note_piece(key: String, what: String, t0: int, far: float, shapes := 0) -> void:
+	if made_log != null:
+		made_log.append([Engine.get_physics_frames(), key, what, Time.get_ticks_usec() - t0, far, shapes])
+
+
+## Car k of a train, in the tree and not yet posed.
+func _make_train_car(line: String, n: int, k: int) -> Node3D:
 	var c: Dictionary = circuits[line]
-	var out: Array = []
 	var count := int(c["cars"])
-	for k in count:
-		# Item 174: car k's -z end faces car k + 1 (car_transform: a car looks along the way, and
-		# car k + 1 is ahead of it), its +z end car k - 1. Those ends are open gangways, coupled;
-		# the train's two outer ends are shut.
-		var body := _make_car(c["car"], k < count - 1 and not break_cars, k > 0 and not break_cars)
-		body.name = "Train_%s_%d_%d" % [line, n, k]       # the same on every machine (aboard finds it by name)
-		add_child(body)
-		# Item 315: a car comes in see-through over the city's STREAM.things_fade seconds, as a block's
-		# things do: made whole within its reach (450 m), it was the second pop-in seen from the air.
-		var fade := float(main.city.stream.get("things_fade", 0.0)) if main != null and main.city != null and not break_train_fade else 0.0
-		if fade > 0.0:
-			var fader: Node = FadeIn.new()
-			fader.name = "FadeIn"
-			fader.secs = fade
-			body.add_child(fader)
-		out.append(body)
-	return out
+	# Item 174: car k's -z end faces car k + 1 (car_transform: a car looks along the way, and
+	# car k + 1 is ahead of it), its +z end car k - 1. Those ends are open gangways, coupled;
+	# the train's two outer ends are shut.
+	var body := _make_car(c["car"], k < count - 1 and not break_cars, k > 0 and not break_cars)
+	body.name = "Train_%s_%d_%d" % [line, n, k]       # the same on every machine (aboard finds it by name)
+	add_child(body)
+	# Item 315: a car comes in see-through over the city's STREAM.things_fade seconds, as a block's
+	# things do: made whole within its reach (450 m), it was the second pop-in seen from the air.
+	var fade := float(main.city.stream.get("things_fade", 0.0)) if main != null and main.city != null and not break_train_fade else 0.0
+	if fade > 0.0:
+		var fader: Node = FadeIn.new()
+		fader.name = "FadeIn"
+		fader.secs = fade
+		body.add_child(fader)
+	return body
 
 
 ## Item 174: where a car's side windows are open, in its own z: [[from, to], ...], between the
@@ -1535,7 +1587,8 @@ func _car_model(car: Dictionary, open_neg: bool, open_pos: bool) -> Node3D:
 # rider is within `set_on` metres. In this version they are put on the platform as if they
 # had come down its stair: nobody is seen walking down it.
 
-func _make_riders(line: String, n: int, bodies: Array) -> Array:
+## The people of a train just made, as _to_seat holds them: who they are and where they go, nobody made yet.
+func _rider_plans(line: String, n: int, key: String, bodies: Array) -> Array:
 	var form: Dictionary = lines.list[line]["form"]
 	var ab: Dictionary = form.get("aboard", {}) if form.get("aboard") is Dictionary else {}
 	var each := int(ab.get("each_car", 0))
@@ -1558,11 +1611,9 @@ func _make_riders(line: String, n: int, bodies: Array) -> Array:
 		var sat := rider_seats(seats.size(), each, k, n)
 		for i in sat.size():
 			var who_s := 700_000_000 + absi(hash("%s/%d/%d/%d" % [line, n, k, i])) % 100_000_000
-			var sat_npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(), Vector3(0, floor_y + 0.95, 0)),
-				"path": [], "pick": who_s, "aboard": String(body.name), "aboard_at": Vector3(0, floor_y, 0), "aboard_yaw": 0.0, "transient": not break_stash})
-			if sat_npc != null:
-				sat_npc.sit_aboard("t:%s:%d" % [body.name, int(sat[i])])
-				out.append(sat_npc)
+			out.append([key, body, {"id": kind, "xform": Transform3D(Basis(), Vector3(0, floor_y + 0.95, 0)),      # (in the car's space until they are made)
+				"path": [], "pick": who_s, "aboard": String(body.name), "aboard_at": Vector3(0, floor_y, 0), "aboard_yaw": 0.0, "transient": not break_stash},
+				"t:%s:%d" % [body.name, int(sat[i])]])
 		var here := rider_spots(car, each - sat.size(), k, break_stands)    # (item 204: a spot each; a full car takes no more)
 		for i0 in here.size():
 			var i: int = i0 + sat.size()
@@ -1570,11 +1621,66 @@ func _make_riders(line: String, n: int, bodies: Array) -> Array:
 			var at := Vector3(x, floor_y, here[i0].y)
 			var yaw := PI * 0.5 if x < 0.0 else -PI * 0.5        # (facing across the car, as people stand)
 			var who := 700_000_000 + absi(hash("%s/%d/%d/%d" % [line, n, k, i])) % 100_000_000
-			var npc: Node3D = main.spawn_entity({"id": kind, "xform": body.global_transform * Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * half),
-				"path": [], "pick": who, "aboard": String(body.name), "aboard_at": at, "aboard_yaw": yaw, "transient": not break_stash})
-			if npc != null:
-				out.append(npc)
+			out.append([key, body, {"id": kind, "xform": Transform3D(Basis(Vector3.UP, yaw), at + Vector3.UP * half),
+				"path": [], "pick": who, "aboard": String(body.name), "aboard_at": at, "aboard_yaw": yaw, "transient": not break_stash}, ""])
 	return out
+
+
+## A train's people made at once (tools/metro_riders.gd looks at every line's).
+func _make_riders(line: String, n: int, bodies: Array) -> Array:
+	var key := "%s/%d" % [line, n]
+	riders[key] = []
+	for s: Array in _rider_plans(line, n, key, bodies):
+		_seat(s)
+	return riders[key]
+
+
+## Host, each step: the next of the people still to be put aboard, unless this step has made something already. A player
+## close to their car by now: everybody of that train at once.
+func _seat_next() -> void:
+	if _to_seat.is_empty() or _piece_step == Engine.get_physics_frames():
+		return
+	var next: Array = _to_seat[0]
+	if is_instance_valid(next[1]) and _from_players((next[1] as Node3D).global_position) < NEAR_PLAYER:
+		_seat_all(next[0])
+	else:
+		_to_seat.remove_at(0)
+		_seat(next)
+
+
+func _seat_all(key: String) -> void:
+	var now_due := _to_seat.filter(func(s: Array) -> bool: return s[0] == key)
+	_to_seat = _to_seat.filter(func(s: Array) -> bool: return s[0] != key)
+	for s: Array in now_due:
+		_seat(s)
+
+
+func _seat(s: Array) -> void:
+	if not is_instance_valid(s[1]) or not riders.has(s[0]):
+		return
+	_piece_step = Engine.get_physics_frames()
+	var t0 := Time.get_ticks_usec()
+	var shapes := int(Bodies.told["made"])
+	var body: Node3D = s[1]
+	var data: Dictionary = s[2]
+	var far := _from_players(body.global_position)
+	data["xform"] = body.global_transform * (data["xform"] as Transform3D)
+	data["body_later"] = far >= NEAR_PLAYER and not break_whole      # (too far off to be seen without one: their shape is worked out on another thread, core/bodies.gd)
+	# Put down in their seat, not in the aisle and then moved: a guest who has the car already would see them cross it.
+	var stands_at: Vector3 = data["aboard_at"]
+	var seat_at = main.seats.place(str(s[3])) if str(s[3]) != "" and main.seats != null else null
+	if seat_at != null:
+		var local: Transform3D = body.global_transform.affine_inverse() * (seat_at as Transform3D)
+		data["aboard_at"] = Vector3(local.origin.x, stands_at.y, local.origin.z)
+		data["aboard_yaw"] = atan2(-local.basis.z.x, -local.basis.z.z)
+		data["aboard_seat_y"] = local.origin.y - float(main.seats.conf()["drop"]) - stands_at.y
+	var npc: Node3D = main.spawn_entity(data)
+	if npc != null:
+		if str(s[3]) != "" and not npc.sit_aboard(str(s[3])) and seat_at != null:
+			npc.sitting = false            # (somebody took the seat: they stand)
+			npc.aboard_at = stands_at
+		(riders[s[0]] as Array).append(npc)
+	_note_piece(s[0], "rider", t0, far, int(Bodies.told["made"]) - shapes)
 
 
 ## Item 208 (walaby, playing: "pedestrians are spawning in groups in the middle of the train
