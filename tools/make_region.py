@@ -744,6 +744,7 @@ PLAT_SLIP_RADIUS = 100.0    # ...and turns from the edge road onto it on one arc
 DIAMONDS = (3, 5)           # the country lines (counted from the middle) that are joined to a motorway they cross
 OWN_JUNCTIONS = {("col_-4_2", "east_west")}   # one more diamond (the way over, the way under): the robot works' own slips (item 320, tools/make_mrmc.py)
 NO_JUNCTIONS = {("col_-5_1", "east_west")}    # a diamond line's crossing left with none: the prison is reached from the robot works' junction instead (item 350, tools/make_prison.py ROAD)
+CIRCLE_WEST = 173.1         # where the west axis meets the circle (degrees from east, against the clock)
 CIRCLE_PARKING = 2.4        # metres of parking bays each side of the circle's two lanes, park side and shop side (item 285; core/ways.gd "parking")
 PLAT_DIAGONAL = 5           # corners an avenue runs through after leaving the circle
 GREENS = {"V": "base:avenue_square", "W": "base:circle_green", "N": "base:circle_monument"}     # block scenes by tools/make_green_blocks.py
@@ -2014,7 +2015,15 @@ def build():
     circle_mid = (cx, cz)                                         # (cx and cz are used again below, for the towns)
     places = 19
     radius = 62.0
-    round_pts = [(round(cx + radius * math.cos(-2 * math.pi * n / places), 1), round(cz + radius * math.sin(-2 * math.pi * n / places), 1)) for n in range(places)]
+    # Nineteen even places leave none nearer due west than 10.2 m, and the west axis ran to it past the corner of the
+    # Circle's shop front, 2 m from the corner to the road's middle line. So the ninth place stands nearer due west, those
+    # between it and the sixth and the eighteenth spread evenly, and the rest as they were.
+    even = 360.0 / places
+    round_at = [n * even for n in range(places)]
+    for n in range(6, 17):
+        round_at[n] = (5 * even + (n - 5) * (CIRCLE_WEST - 5 * even) / 4 if n <= 9 else
+                       CIRCLE_WEST + (n - 9) * (17 * even - CIRCLE_WEST) / 8)
+    round_pts = [(round(cx + radius * math.cos(math.radians(-a)), 1), round(cz + radius * math.sin(math.radians(-a)), 1)) for a in round_at]
     circle = way("circle", Curve(round_pts, True), {"kind": "avenue", "closed": True, "lanes": 2, "parking": CIRCLE_PARKING, "one_way": True, "speed": 8, "rank": 2}, 9)
     for n in range(places):
         station(circle, circle["curve"].s[n], round_pts[n])
