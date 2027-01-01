@@ -49,6 +49,15 @@ var _blend_time := 0.35
 var _fold := 0.0
 var _give := 0.0
 var _landing: Dictionary = {}
+var _brace: Dictionary = {}
+var _targets := {}
+var _strength := 0.0
+var _still := 0.0
+var _since_brace := 0.0
+var _brace_steps := 1
+var _last_at := Vector3.ZERO
+var _last_up := Vector3.UP
+static var _bracing := 0
 
 
 func setup(f: Node3D, body: PhysicsBody3D) -> void:
@@ -72,6 +81,7 @@ func start(pose: Dictionary = {}, impact := 0.0) -> void:
 	_fold = impact
 	_give = 0.0
 	_landing = preload("res://core/movement.gd").conf()["fall"].get("landing", {}) if impact > 0.0 else {}
+	_begin_brace()
 	preload("res://core/foley.gd").watch(core, "body")      # heard as it meets the ground (card S01), on every machine
 	_blend = 0.0
 	figure.limp = true
@@ -151,6 +161,11 @@ func start(pose: Dictionary = {}, impact := 0.0) -> void:
 		joint.node_a = joint.get_path_to(above)
 		joint.node_b = joint.get_path_to(body)
 		_joints[part_name] = joint
+		if _brace.has(part_name):
+			var angles: Array = _brace[part_name]
+			var turn := Basis.from_euler(Vector3(angles[0], angles[1], angles[2]) * (PI / 180.0))
+			var rest := above.global_basis.orthonormalized().transposed() * at.basis
+			_targets[part_name] = [above, rest * turn]
 	for part_name in pose:
 		if bodies.has(part_name):
 			var b: RigidBody3D = bodies[part_name]
@@ -159,9 +174,90 @@ func start(pose: Dictionary = {}, impact := 0.0) -> void:
 			b.angular_velocity = pose[part_name][2]
 
 
+## Only the nearby falls need a brace. A quiet body lets go, freeing a place
+## for the next person. The trunk and the joint limits still run as usual.
+func _begin_brace() -> void:
+	var config: Dictionary = figure.def.get("brace", {})
+	if config.is_empty() or _bracing >= int(config["most"]) or _unconscious():
+		return
+	if OS.get_cmdline_user_args().has("--tumble-break=brace"):
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera and camera.global_position.distance_to(core.global_position) > float(config["near"]):
+		return
+	var speed := 0.0
+	if core is RigidBody3D:
+		speed = core.linear_velocity.length()
+	elif not ignore.is_empty() and ignore[0] is CharacterBody3D:
+		speed = ignore[0].velocity.length()
+	_brace = config
+	_strength = float(config["strength"]) * (1.0 - clampf(maxf(_fold, speed / float(config["full_at"])), 0.0, 1.0))
+	_still = 0.0
+	_since_brace = 0.0
+	_brace_steps = maxi(1, int(config.get("street_steps", 1))) if core is RigidBody3D else 1
+	_last_at = core.global_position
+	_last_up = core.global_basis.y
+	_bracing += 1
+
+
+func _unconscious() -> bool:
+	var actor := get_parent()
+	return actor.get("dead") == true or actor.get("downed") == true or (actor.has_method("downed_now") and actor.downed_now())
+
+
+func _release_brace() -> void:
+	if not _brace.is_empty():
+		_bracing -= 1
+		_brace = {}
+		_targets.clear()
+
+
+func _exit_tree() -> void:
+	_release_brace()
+
+
+func _brace_step(delta: float) -> void:
+	if _unconscious():
+		_release_brace()
+		return
+	# Spread a crowd's turns over several steps. Between them Jolt
+	# carries on with the spin the last turn gave the limb.
+	_since_brace += delta
+	if (Engine.get_physics_frames() + figure.pick) % _brace_steps != 0:
+		return
+	delta = _since_brace
+	_since_brace = 0.0
+	var up := core.global_basis.y
+	var travel := core.global_position.distance_to(_last_at) + up.distance_to(_last_up)
+	_last_at = core.global_position
+	_last_up = up
+	_still = _still + delta if travel < float(_brace["still"]) * delta else 0.0
+	var fade := 1.0 - smoothstep(float(_brace["hold"]), float(_brace["hold"]) + float(_brace["fade"]), _still)
+	if fade <= 0.0:
+		_release_brace()
+		return
+	for key in _targets:
+		if not bodies.has(key) or (_give < float(_landing.get("give", 0.0)) and (key.begins_with("thigh") or key.begins_with("shin"))):
+			continue
+		var limb: RigidBody3D = bodies[key]
+		if not is_instance_valid(_targets[key][0]):
+			continue
+		var above: PhysicsBody3D = _targets[key][0]
+		var want: Basis = above.global_basis * _targets[key][1]
+		var error := (want * limb.global_basis.transposed()).get_rotation_quaternion()
+		if error.w < 0.0:
+			error = -error
+		var spin := Vector3(error.x, error.y, error.z) * (2.0 * _strength)
+		if above is RigidBody3D:
+			spin += above.angular_velocity
+		limb.angular_velocity = limb.angular_velocity.lerp(spin, fade * minf(1.0, _strength * delta))
+
+
 ## The feet are still taking the weight. Keep the knees under the hips
 ## through the compression, then let the joints carry the rest of the fall.
 func _physics_process(delta: float) -> void:
+	if active and not _brace.is_empty():
+		_brace_step(delta)
 	if not active or _fold <= 0.0 or _give >= float(_landing["give"]):
 		return
 	_give += delta
@@ -217,6 +313,7 @@ func stop(blend: float = 0.35) -> void:
 
 
 func _clear() -> void:
+	_release_brace()
 	for part_name in _joints:
 		_joints[part_name].queue_free()
 	for part_name in bodies:
