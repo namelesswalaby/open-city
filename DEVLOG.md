@@ -92717,9 +92717,11 @@ Both corners still get checked for changes to the ground.
 - The same drive with a bench put back: OXGATE_TRIP: FAIL (1) (run 111f07718e, made fault --oxgate-trip-break=bench)
 - What a driver sees along the strip: OXGATE_SIGHTLINES: PASS (run 246c452670)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 30aef8c7ab)
-- On Windows (Direct3D 12, RTX 3060): the same drive out, OXGATE_TRIP: PASS (run a88bdd2606, hardest knock 0.21 m/s, at the parking place).
-- Windows pictures before and after from four places, at 13:00 and 23:00 (branch `nam-46/motors-shelter-pictures`): the way out is clear, and the shelter stands on the pavement, clear of the road, the lot and the bin.
-- The 14 other street things round the lot stand within 1 cm of where they stood. Some bins changed colour.
+- Counted: the 14 other street things round the lot stand within 1 cm of where they stood. Some bins changed colour.
+
+**Run on another machine.**
+- The Windows PC (Direct3D 12), commit 84cd8b49b, run a88bdd2606: the same drive out was driven to its end, with the hardest knock 0.21 m/s, at the parking place.
+- The Windows PC, commits 0c6ff3673 and 84cd8b49b: pictures before and after from four places, at 13:00 and 23:00 (branch `nam-46/motors-shelter-pictures`). The way out is clear, and the shelter stands on the pavement, clear of the road, the lot and the bin.
 
 **Not verified.** A car leaving the southern bays on a slant. A guest's drive: the shelter is the same scene for host and guest.
 
