@@ -27,6 +27,7 @@ extends Node
 ## Only a real game keeps a file (main.plays_only()): a test or tool keeps its world in memory, unless
 ## it sets `folder` and `keep` itself (tools/world.gd writes under user://worlds/_test_<port>/).
 ## Read by later steps through `record(peer)` (a player's record, {} for a visitor) and `changed()`.
+## A resident's "come_back" keeps their last safe footing, weapon and driver's car (mods/base/scripts/come_back.gd).
 ## `--world-folder=<name>` keeps the world in user://worlds/<name>/ whatever the game is (a check that
 ## writes a world in one copy and reads it back in a fresh one: tools/world_keeps.py, pool P32).
 ##
@@ -51,7 +52,7 @@ extends Node
 ##    would misread the file: an older build puts a later form aside, never reads it.
 const FIELDS := {
 	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken", "money", "flybys", "broken_things"],
-	"record": ["seen", "home", "more", "door", "chest", "berths", "arrival"],
+	"record": ["seen", "home", "more", "door", "chest", "berths", "arrival", "come_back"],
 }
 const RENAMED := {"top": {}, "record": {}}
 const DROPPED := {"top": {}, "record": {}}
