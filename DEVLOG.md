@@ -93674,11 +93674,81 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** As before, for walaby to feel: how long the fist takes to fill (1.2 s) and how far a full one throws.
 
-## Windows 848 (2027-01-01 06:54): Oxgate University's stadium, fieldhouse and heating plant stand on Station Street
+## Windows 857 (2027-01-01 06:50): one drive and one helicopter flight, run on two builds, say whether a change made the game freeze or let walls come in late
+
+*Written by Claude, in a cloud session, for walaby's word to stay vigilant as the map grows in detail and size (NAM-126).*
+
+No version: nothing in the game changes.
+
+**What changed.**
+- `tools/drive_compare.py` is new. `run` makes two fixed drives (Oxgate's Main Street; from the west to downtown, under the west bridge at ground level, not over its deck) and two helicopter flights (a held clear sky, a held storm) and keeps their logs. `compare` sets two builds' logs side by side and says at the end whether anything got worse, what and where, or that it cannot tell. It refuses a log made in a copy with missing files or failed scripts. A freeze that no earlier run had near that place, or one grown to over 1.5 times as long, is named with its place, and then, if nothing else is over a limit, the last line says WITH NEW FREEZES and the exit code is 3, not 0. It also judges the time lost in all frames of 50 ms or more after the first five seconds. Given two runs of the earlier build, it holds the later one against the worse of them, so one bad earlier run loosens it. `film` flies both flights in a 1920x1080 window to be watched. Every copy it starts is silent.
+- It stands on what was here: `--longdrive` (pool P3) and `--helipopin` (item 315). Both still work.
+- It refuses to judge runs made in another window, with other settings or with other switches (unless one side is marked as a made fault), and drives that began while the computer was busy (it looks once, just before the run, not during it) or whose load Windows did not tell. Nothing it runs starts while another copy of Godot or Blender does, and it looks before each. Idle helpers such as "blender-mcp" are not counted as one. Each log carries the commit, the window, the card and what else was running.
+- `tools/longdrive.gd` prints its settings and where each frame of 50 ms or more fell, with the district, in order, up to 1,000 of them; a log with that many is refused, since a later freeze could be missing from it, and so is a log that does not place its own longest frame. `tools/heli_popin.gd` prints its settings, counts walls, roads and ground apart from cars and small things, and has `--helipopin-watch`. `tools/run_settings.gd` writes the settings line. No limit of either check changed.
+- `tools/sweep.json` runs the self-test as `drivecompare`.
+
+**Verified.**
+- The judge on made logs: DRIVECOMPARE_SELFTEST: PASS (33 cases) (run e93f2fdec9, on main 79e331a33)
+- The judge with its eyes shut: DRIVECOMPARE_SELFTEST: FAIL : freezes gave 0, not 1; freezes: its new freezes were not told, or some were made up; a freeze at the start gave 0, not 3; a freeze at the start: its new freezes were not told, or some were made up; [cut: 603 characters more in its log] (run 10e902c324, made fault --break=blind)
+- One build against itself, the drive to downtown, two earlier runs and a third: DRIVECOMPARE: PASS (run ef5bb6e497, on main 79e331a33)
+- One build against itself, both flights, one run each side: DRIVECOMPARE: PASS (run 27f192851d, on main 79e331a33)
+- The old train freeze put back, people's bodies worked out in both runs: DRIVECOMPARE: FAIL : city, freezes (frames of 100 ms or more): 8.0, was 1.0; city, the longest frame after the start, ms: 250.8, was 111.2; city, time in frames of 50 ms or more, ms: 2754.9, was 1556.1 (run d8987f3fca, the one side run with --trainarrive-break=whole)
+- Squares shown at once, as before they faded: DRIVECOMPARE: FAIL : flight_clear, walls, roads or ground popping in, a minute: 364.0, was 57.0; flight_clear, everything popping in, a minute: 467.0, was 138.0 (run 81dc567159, the one side flown with --square-fade-old)
+- The drive check itself, run alone in the cloud: LONGDRIVE: FAIL (1): D1 the city's step (run 20faa6b7bf, on main 79e331a33). Red, and landed all the same: four steps over 12 ms, three allowed: 32.7 ms as the building sw_h_35_12 is put up, and three pieces of street, 13 to 15 ms. Nothing this entry changes is in those steps.
+- Read: the same drive twice on the build without this tool: two and three such steps, the building in both, 33.0 ms once and 16.5 and 16.3 ms the other time. Eleven runs earlier in the night, in whole copies: nine had one to three, two had four and five. So it is at its edge. No limit was moved. The building's step is the check's own: without a window the game reads every model on the main thread unless told `--models=thread`, and a player's game reads them on others. With that switch the building is gone from the list and pieces of street take its place: five steps, 12 to 16 ms, one run.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3a5b8c4f84)
+- Read: where those comparisons' logs come from. All were made without a window in the cloud: the flights from main 0f8d3c50e, the drives from main 04ee2b394.
+
+- Read: both drives and both flights on the Windows PC, made at b57b561e2, an earlier state of this tool, each once on the same build, and the drive to downtown a third time with the first-rain fix undone on a dry day. Every number stayed inside its limit. The widest apart were frames over 33.3 ms on Oxgate's Main Street (143 and 99, 1.44 times, 1.5 allowed) and the time lost downtown (4,687 and 3,538 ms, 1.32 times). So no limit moved.
+- Read: those logs needed two things left out by hand before they could be judged. The tool took two idle helpers for a running game, mended since. And one drive held 249 script errors from `core/far_car.gd` line 109, which main had then: Windows 870 has mended it since.
+- Read: on that PC one build against itself still names one new freeze each time, 138 and 149 ms, in another place. The catalogue says to run again and believe the one that comes back.
+
+**Found by it.**
+- A copy of the game whose import is not whole still runs, with painted buildings missing, and freezes ten times as often: 42 and 27 freezes in a drive that has one in a whole copy. Nothing said so but the engine's own error lines. The tool now refuses such a log and says to import again.
+- In a held storm, no building or ground popped in nearer than the rain hides (320 m) in two flights of 40 s; in a third, one piece of street did. Looked at: 20 pictures from the air over the Circle, drawn with OpenGL in the cloud: the towers come through the rain little by little.
+- Under a clear sky the shorter flight was red on main before the bumpers' entry (Windows 873), which came of this: most of what it called cars, about 108 m off, were bumpers of cars already there. With that in: HELIPOPIN: PASS (run 94e46da2ea, on main 79e331a33). What is left there is the far view's boxes changing at 640 to 1,100 m, and the adverts.
+- On the Windows PC the drive to downtown froze three times in each of three runs (102 to 149 ms), each time at 10 to 13 s, west of the warehouses, and at 104 to 106 s, past downtown. The first is the physics engine itself, about 75 ms in all three runs; the second is scripts in the physics step, 82 to 96 ms. Neither is the city being put up. Not looked into.
+- In a lightning flash the sky goes white and the air below it stays grey, so the horizon shows as a hard straight line. Seen on the Windows PC too, clearest from 150 m up. Its film showed no tower or wall coming in all at once in the rain.
+
+**Not verified.** Nothing ran on Windows with the tool as it is now: its looks at what else runs there are read from the code and made logs. How busy the disk was is not measured off Windows.
+
+**Falls short.** Freezes in the flights are not judged, and walls that come in late during a drive are not counted. The flights count what comes in at once. They do not see a fade that is ugly, nor a wall that shows through the rain by its colour: that is for the film.
+
+## Windows 876 (2027-01-01 07:22): no tree stands in a town's street
 
 *Written by Claude, in a cloud session.*
 
 **Version.** 0.1.1112.
+
+**What a player now has.** Oxgate's southernmost street and the one up its south-east side are clear. Trees stood in a lane of each, for 180 m of the first, and a car stopped dead at them.
+
+**What was wrong.** The forest round the map keeps its trees 11 m off the edge of every highway and country road, which are the map's "ways". A town's own streets run on the squares' lines and are no ways, so it knew nothing of them. The map robot (pull request 25) found it on its drive.
+
+**What changed.**
+- `mods/base/ways/edge_forest.gd`: no trunk within 18 m of the middle of a town's street, which is the same 11 m from its edge. Trees along highways and country roads stand where they did.
+- `core/square.gd`: the country's own trees kept off a street along a square's side, but not off one that only turns or ends at its corner. Three trees in the whole map stood there, in three squares; the corner is kept clear now.
+- `tools/forest_streets.gd` (new): plants every open square beside a town's street with the game's own code and measures each trunk to the nearest street. `--streets-break` keeps no room, as it was: 61 trees too near in 5 squares of Oxgate, 42 of them in a lane, and the three on corners. A row in `tools/sweep.json`.
+- `tools/forest_plant.gd` was red on main: two of its four tiles hold no trees any more, and the other two fewer than the 300 it asks for. It now plants four full tiles of the same forest, 539 to 567 trees each. Its limits are as they were.
+
+**Verified.**
+- Every town street in the map, 529 squares: FOREST_STREETS: PASS (run 5fef2a1f6c)
+- The same with no room kept: FOREST_STREETS: FAIL (2) (run 1e16a2e50e, made fault --streets-break)
+- The forest still plants quickly, and its trunks are solid: FOREST_PLANT: PASS (run 346a964bfd)
+- The same with the trunks put into the world first: FOREST_PLANT: FAIL (4) (run 52efe7d865, made fault --plant-break)
+- The forest round the whole map, its river openings and its tiles as a player moves: FOREST: FAIL errors=86 (run cf6647473c). Red, and landed all the same: the same 86 faults as on main, line for line: squares at the map's south-west edge without trees, which the check expects to have some. Why is not looked into. Its counts of trunks and tiles at ten places are the same as on main
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 87015e280b, on main f24ac28d4)
+
+**Run by hand.** The map robot drove a sedan along the street. Before: trees stopped it again and again, and it lost four cars. After: one car, end to end, nothing hit.
+
+**Not verified.** Windows. Pictures before and after are from a cloud machine, whose colors are not the game's. A guest plants the same trees from the same numbers; not watched in a second game. The full sweep.
+
+**Backlog.** The lane where Axis West meets the Circle, beside a shop front's corner: mended on a branch, and lands after Oxgate's pieces, which change the same map file. The six small review notes on pull request 80.
+
+## Windows 848 (2027-01-01 07:31): Oxgate University's stadium, fieldhouse and heating plant stand on Station Street
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1113.
 
 **What you can see and do.** North of Station Street in Oxgate, between Sixth and Tenth, five empty squares are now the college's: a brick heating plant with its coal yard, a fieldhouse with a court behind it, the football field with its grandstand along the street, and the stadium's parking lot. You can walk in at every door of the plant and the fieldhouse, under the grandstand by each of its eight ways, up the rear stair to the top and down between the seats, and round to the field. A truck gets into the coal yard, round the heap and out, and through the lot.
 
@@ -93691,12 +93761,12 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 - The Oxgate plans said two things walaby has since ruled the other way: a bridge before its river cut (it is the cut first, 2026-12-23), and a raised median on the highway (no medians on the main ways, one scenic boulevard, 2026-12-21). `docs/towns/oxgate.md`, `oxgate_town.md` and `oxgate_brief.md` now say so.
 
 **Verified.**
-- On foot: OXGATE_STADIUM_GAME: PASS (run 0b82e2ce96). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
-- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run 7ccfe20fa2, with --only=walk)
-- At the wheel: OXGATE_STADIUM_GAME: PASS (run 85fb5357fa). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ce8fb808cf)
-- The land check: LAND: PASS (13 verdicts) (run 6c4b0c6a7b)
-- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run c7494186bd)
+- On foot: OXGATE_STADIUM_GAME: PASS (run cf7cc8f4fa, with --only=walk). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run 71e4a0ac3d, with --only=walk)
+- At the wheel: OXGATE_STADIUM_GAME: PASS (run 535f96f650, with --only=drive). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 9111978c06)
+- The land check: LAND: PASS (13 verdicts) (run e8df678287)
+- The squares themselves: OXGATE_STADIUM: PASS (5 squares) (run fc14fc075a)
 - The curb, yard and walks as they were: OXGATE_STADIUM: FAIL (kerb, yard and walks join up) (run fe42e35ef4, made fault --break=ground)
 - The ground under the stand on a slope: OXGATE_STADIUM_GAME: FAIL (1) (run 517e8983dc, with --only=small, made fault --break=slope)
 - A crossbar a ball goes through: OXGATE_STADIUM_GAME: FAIL (2) (run 47d2649d52, with --only=small, made fault --break=bar)
@@ -93710,11 +93780,11 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** Market Road and its shops (849), the cereal works' boiler house (850), then the painted buildings that still stand plain.
 
-## Windows 849 (2027-01-01 06:58): Market Road is a town street in Oxgate, with the library and 55 shops round it
+## Windows 849 (2027-01-01 07:33): Market Road is a town street in Oxgate, with the library and 55 shops round it
 
 *Written by Claude, in a cloud session.*
 
-**Version.** 0.1.1113.
+**Version.** 0.1.1114.
 
 **What you can see and do.** Where Market Road cuts slantwise through the middle of Oxgate there were six empty squares, and a country road ran through them. Now there is the public library, up its steps or its ramp, the wedding chapel, the boat works with its sheds, a car park, and 55 shops with their names painted on, every one of them open to walk into and lit at night. Market Road is a town street from Depot and Third to Water and Main: curbs, sidewalks both sides, a yellow line down the middle, crosswalks at the corners.
 
