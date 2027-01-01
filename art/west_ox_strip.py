@@ -4,6 +4,8 @@ Build with python3 art/build.py west_ox_strip.
 import math
 import os
 import sys
+import tempfile
+from types import SimpleNamespace
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
@@ -25,7 +27,8 @@ def build(part, seed, paint, model, boxes, notes, extra=None, parts=None, **styl
 
 ENTRY = [(0, 1.3, 0, 2.46)]
 COUNTER = (-1.4, 1.4, .025, 1, -.42, .42)
-SHELVES = [(-4.85, -4.15, .025, 1.9, z-1.3, z+1.3) for z in (-2.4, 1.2)]
+REGISTER = [(-1.09, -.61, 1, 1.18, -.21, .21), (-1.045, -.655, 1.18, 1.36, -.18, -.05)]
+SHELVES = [(-5.32, -4.15, .025, 1.9, z-1.3, z+1.3) for z in (-2.4, 1.2)]
 RACK = (-4.32, -4.05, .35, 2.85, -2, 2)
 FRIDGE = (2.55, 3.85, .025, 2.15, -5.82, -4.92)
 
@@ -36,26 +39,47 @@ def shop_solids(kind, w, h):
              (-x, x, 0, h, -6, -5.82), (-x, -.65, 0, h, 5.76, 6),
              (.65, x, 0, h, 5.76, 6), (-.65, .65, 2.46, h, 5.76, 6),
              (-x, -x+.18, 0, h, -5.82, 5.76), (x-.18, x, 0, h, -5.82, 5.76),
-             (-.67, -.62, .04, 2.4, 4.56, 5.76), COUNTER, FRIDGE]
+             (-.67, -.62, .04, 2.4, 4.56, 5.76), COUNTER, FRIDGE, *REGISTER]
     if kind == "market":
         boxes.extend(SHELVES)
     else:
         boxes.append(RACK)
+        boxes.append((3.85, 4.32, .025, 2.15, -5.82, -4.92))
     return boxes
 
 
-def room_lights(name, png, sheet, pieces):
-    # The painted-window maker reads this list for the near model's room.
-    import json
-    path = png.replace("_sheet.png", "_lit.json")
-    with open(path, encoding="utf-8") as f:
-        lit = json.load(f)["models"][name]["lit"]
+def windows(w):
+    # Inside the painted frame, from the sill to the head.
+    return [(-w/2+.62, -.92), (.92, w/2-.62)]
+
+
+def shop_parts(name, png, sheet, pieces):
+    # Keep the painted shop windows for the far save. Only the strip light
+    # belongs in the near window mask. The room has its own night mask.
     room = []
     for key, piece in pieces.items():
         if key.startswith("room_"):
             x, y, w, h = piece.rect
             room.append([x, y, x+w, y+h])
-    retail.write_lit(name, lit["image"], lit["windows"], [room])
+    lamp = pieces["room_lamp"]
+    a, b, c, d = lamp.uv(.02, .02, 1.58, .2)
+    retail.write_lit(name, (sheet.w, sheet.h), [[int(a), int(d), math.ceil(c), math.ceil(b)]], [room])
+    panes = []
+    for i, (a, b) in enumerate(windows(pieces["front"].mw), 1):
+        panes.append(("pane_front_%d" % i, [(a, .66, 5.88), (b, .66, 5.88),
+                                           (b, 2.59, 5.88), (a, 2.59, 5.88)]))
+    # The Main Street maker writes its shared picture before loading it.
+    # Keep that write local to this export, including on a desk build.
+    shared = retail.PANE
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(png)) as folder:
+        try:
+            retail.PANE = os.path.join(folder, os.path.basename(shared))
+            glass = retail.glass_make(SimpleNamespace(panes=panes))
+            for node in glass.active_material.node_tree.nodes:
+                if node.type == "TEX_IMAGE":
+                    node.image.pack()
+        finally:
+            retail.PANE = shared
 
 
 def paint_fridge(r, market):
@@ -172,7 +196,7 @@ def shop_paint(s, st):
                     mid = (x + end) / 2
                     r.fill(CREAM, r.box(mid-1, .82, mid+1, 1.36))
                     r.letters(label, mid, .96, .23, "#953722", serif=False)
-            op.door(r, w/2-.65, 0, w/2+.65, 2.46, trim, glass=not shut, lights=not shut)
+            op.door(r, w/2-.65, 0, w/2+.65, 2.46, trim, glass=not shut, lights=False)
             r.shade(r.box(.25, 2.65, w-.25, 3.2), IRON, .5)
         op.weather(r, runs=9)
     r = p["sign"] = ot.block(s, "old fascia", w-.6, 1.15, 70)
@@ -205,12 +229,30 @@ def shop_paint(s, st):
     return p
 
 
+def openings(w):
+    return ENTRY + [((a+b)/2, b-a, .66, 2.59) for a, b in windows(w)]
+
+
+def window_signs(t, p, w):
+    # Keep the little painted signs on the center posts, below eye level.
+    for a, b in windows(w):
+        mid = (a+b)/2
+        t.box((mid, 1.625, 5.93), (.07, 1.93, .08), p["trim"], "SNEW")
+        t.box((mid, 1.09, 5.99), (2, .54, .04), p["room_top"], "NEWUD")
+        t.face("south", mid-1, mid+1, .82, 1.36, 6.01, p["front"], -w/2, w/2, 0)
+
+
 def furnish(t, p, st):
     x, h = st["w"]/2, st["h"]
     wall, top = p["room_wall"], p["room_top"]
     t.flat_up(-x, x, -6, 6, .025, p["room_floor"])
     t.flat_up(-x, x, -6, 6, h-.08, p["room_ceiling"], down=True)
-    t.wall("north", 5.76, -x, x, 0, h, wall, ENTRY)
+    t.wall("north", 5.76, -x, x, 0, h, wall, openings(2*x))
+    for a, b in windows(2*x):
+        t.flat_up(a, b, 5.76, 6, .66, top)
+        t.flat_up(a, b, 5.76, 6, 2.59, p["trim"], down=True)
+        t.face("east", 5.76, 6, .66, 2.59, a, p["trim"], whole=True)
+        t.face("west", 5.76, 6, .66, 2.59, b, p["trim"], whole=True)
     t.wall("south", -5.82, -x, x, 0, h, wall)
     for d in (-1, 1):
         t.wall("west" if d > 0 else "east", d*(x-.18), -5.82, 5.76, 0, h, wall)
@@ -236,16 +278,17 @@ def furnish(t, p, st):
                   top, per={"E": p["room_stock"], "W": p["room_stock"]})
             for y in (.145, .723, 1.30):
                 t.box((b, y-.025, (near+far)/2), (.06, .05, far-near), top, "SEWUD")
-        t.box((0, 1.82, -5.79), (.88, .54, .04), top, per={"S": p["room_card"]})
+        t.box((0, 1.82, -5.79), (.88, .54, .04), top, "SEWUD", {"S": p["room_card"]})
     else:
-        t.box((0, 2.05, -5.75), (2.2, .8, .14), top, per={"S": p["room_fish"]})
+        t.box((4.085, 1.0875, -5.37), (.47, 2.125, .9), p["trim"], "SU")
+        t.box((0, 2.05, -5.75), (2.2, .8, .14), top, "SEWUD", {"S": p["room_fish"]})
         for y in (.38, 1.48):
-            t.box((-4.21, y, 0), (.22, .06, 4), top)
+            t.box((-4.21, y, 0), (.22, .06, 4), top, "SNEWUD")
         for i in range(8):
             z = -1.75 + .5*i
             t.box((-4.14, .72, z), (.055, .66, .055), top)
-            t.box((-4.1, .91, z), (.1, .12, .13), p["iron"])
-            sh.beam(t, p["iron"], (-4.14, 1.05, z), (-4.14, 2.62+.09*(i%3), z+.12), .026, .026)
+            t.box((-4.1, .91, z), (.1, .12, .13), p["iron"], "SNEWUD")
+            sh.beam(t, p["iron"], (-4.14, 1.05, z), (-4.14, 2.62+.09*(i%3), z+.12), .026, .026, ends=True)
 
 
 def shop(t, p, st, far):
@@ -254,7 +297,8 @@ def shop(t, p, st, far):
     t.box((0, h/2, 0), (w, h, 12), p["side"], "NEW" if opened else "SNEW",
           per={"S": p["front"], "N": p["back"]})
     if opened:
-        t.wall("south", 6, -w/2, w/2, 0, h, p["front"], ENTRY)
+        t.wall("south", 6, -w/2, w/2, 0, h, p["front"], openings(w))
+        window_signs(t, p, w)
     t.box((0, h, 0), (w+.14, .16, 12.16), p["iron"], "SNEWU", {"U": p["roof"]})
     t.box((0, 3.575, 6.1), (w-.6, 1.15, .2), p["trim"], "SEWUD", {"S": p["sign"]})
     if "cloth" in p:
@@ -299,7 +343,7 @@ for kind, w, h, trim, title in [
     if kind == "tackle":
         hits.append((-3.67, -3.53, 2.575, 4.125, 6.24, 7.64))
     build(kind, w+46, shop_paint, shop, hits, "West Ox storefront, " + title,
-          parts=room_lights if kind != "boarded" else None,
+          parts=shop_parts if kind != "boarded" else None,
           extra=canopy if kind == "market" else None, kind=kind, w=w, h=h, trim=trim, title=title)
 
 

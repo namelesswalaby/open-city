@@ -30,6 +30,8 @@ func inspect(part: String, far: bool) -> Node3D:
 		require(false, "Can't load " + path)
 		return null
 	var materials := {}
+	var panes := 0
+	var shop := part in ["market", "tackle"] and not far
 	var outside := 0
 	var inside := 0
 	for node in root.find_children("*", "MeshInstance3D", true, false):
@@ -44,7 +46,16 @@ func inspect(part: String, far: bool) -> Node3D:
 		for i in mesh.get_surface_count():
 			var mat := mesh.surface_get_material(i) as BaseMaterial3D
 			require(mat != null and mat.albedo_texture != null, path + " missing paint")
+			if shop and node.name == &"glass":
+				panes += count
+				require(mat != null and mat.resource_name == "glass_clear" and
+						mat.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]
+						and mat.cull_mode == BaseMaterial3D.CULL_DISABLED, path + " wrong glass")
+				continue
 			materials[mat] = true
+	if shop:
+		require(panes == 4, path + " expected two panes")
+		check_faces(part, root)
 	var limit := 100 if far else (300 if part == "tower" else 600)
 	require(materials.size() == 1 and outside > 0 and outside <= limit, path + " material or budget")
 	require((inside > 0) == (part in ["market", "tackle", "hall"] and not far), path + " interior")
@@ -52,6 +63,35 @@ func inspect(part: String, far: bool) -> Node3D:
 	require(shapes.is_empty() == far, path + " collision")
 	print(path, " exterior ", outside, " inside ", inside)
 	return root
+
+func hits(mesh: MeshInstance3D, point: Vector3, axis: Vector3, underside := false) -> bool:
+	if mesh == null:
+		return false
+	var faces := mesh.mesh.get_faces()
+	for i in range(0, faces.size(), 3):
+		var a := mesh.transform * faces[i]
+		var b := mesh.transform * faces[i+1]
+		var c := mesh.transform * faces[i+2]
+		if underside and (c-a).cross(b-a).y >= 0:
+			continue
+		if Geometry3D.segment_intersects_triangle(point - axis * 0.01, point + axis * 0.01, a, b, c) != null:
+			return true
+	return false
+
+func check_faces(part: String, root: Node3D) -> void:
+	var outside := root.find_child("west_ox_strip_" + part, true, false) as MeshInstance3D
+	var inside := root.find_child("inside", true, false) as MeshInstance3D
+	var glass := root.find_child("glass", true, false) as MeshInstance3D
+	for side in [-1, 1]:
+		var x: float = side * (3.25 if part == "market" else 2.75)
+		require(not hits(outside, Vector3(x, 1.65, 6), Vector3.BACK), part + " blocked street window " + str(x))
+		require(not hits(inside, Vector3(x, 1.65, 5.76), Vector3.BACK), part + " blocked room window " + str(x))
+		require(hits(glass, Vector3(x, 1.65, 5.88), Vector3.BACK), part + " missing pane " + str(x))
+	var bottoms := {"price card": Vector3(0, 1.55, -5.79)} if part == "market" else {
+		"fish plaque": Vector3(0, 1.65, -5.75), "lower rack": Vector3(-4.21, 0.35, 0),
+		"upper rack": Vector3(-4.21, 1.45, 0)}
+	for label in bottoms:
+		require(hits(inside, bottoms[label], Vector3.UP, true), part + " missing underside " + label)
 
 func walk(part: String, shop: Node3D) -> void:
 	add_child(shop)
@@ -93,6 +133,12 @@ func walk(part: String, shop: Node3D) -> void:
 		[Vector3(6, 1, 0), Vector3(3, 1, 0)],
 		[Vector3(0, 0.6, 2), Vector3(0, 0.6, 0)],
 	]
+	walls.append([Vector3(-0.85, 1.1, 0.6), Vector3(-0.85, 1.1, 0)])
+	if part == "market":
+		for z in [-2.4, 1.2]:
+			walls.append([Vector3(-5.1, 1, z+1.5), Vector3(-5.1, 1, z)])
+	else:
+		walls.append([Vector3(4.1, 1, -4.7), Vector3(4.1, 1, -5.3)])
 	for segment in walls:
 		var ray := PhysicsRayQueryParameters3D.create(segment[0], segment[1])
 		ray.exclude = clearance.exclude
@@ -127,6 +173,11 @@ func preview(part: String, shop: Node3D) -> void:
 	for rect in lit.windows:
 		mask.fill_rect(Rect2i(rect[0], rect[1], rect[2]-rect[0], rect[3]-rect[1]), Color.WHITE)
 	var window_mask := ImageTexture.create_from_image(mask)
+	mask.fill(Color.BLACK)
+	for room in lit.rooms:
+		for rect in room:
+			mask.fill_rect(Rect2i(rect[0], rect[1], rect[2]-rect[0], rect[3]-rect[1]), Color.WHITE)
+	var room_mask := ImageTexture.create_from_image(mask)
 	var rig := Node3D.new()
 	add_child(rig)
 	rig.add_child(shop)
@@ -155,13 +206,13 @@ func preview(part: String, shop: Node3D) -> void:
 		sky.environment.ambient_light_energy = 0.45 if night else 0.65
 		sun.light_energy = 0.14 if night else 0.95
 		for node in shop.find_children("*", "MeshInstance3D", true, false):
-			if node.name == "solid-colonly":
+			if node.name in ["solid-colonly", "glass"]:
 				continue
 			var mat: BaseMaterial3D = node.mesh.surface_get_material(0).duplicate()
 			mat.emission_enabled = night
-			mat.emission_texture = window_mask
+			mat.emission_texture = room_mask if node.name == "inside" else window_mask
 			mat.emission = Color(lit.lamp)
-			mat.emission_energy_multiplier = lit.power
+			mat.emission_energy_multiplier = lit.power * (0.55 if node.name == "inside" else 1.0)
 			node.material_override = mat
 		for view in ["street", "door"]:
 			camera.position = Vector3(2.6, 1.65, 15) if view == "street" else Vector3(0, 1.6, 6.7)

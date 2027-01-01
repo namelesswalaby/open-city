@@ -1,10 +1,19 @@
 {
-  "bytes": 242184,
-  "triangles_drawn": 278,
-  "surfaces_drawn": 2,
-  "triangles_solid": 168,
-  "vertices_drawn": 556,
+  "bytes": 290720,
+  "triangles_drawn": 362,
+  "surfaces_drawn": 3,
+  "triangles_solid": 192,
+  "vertices_drawn": 724,
   "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 38730,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
     {
       "size": [
         1024,
@@ -16,12 +25,16 @@
     }
   ],
   "attributes": [
-    "COLOR_0",
     "NORMAL",
     "POSITION",
     "TEXCOORD_0"
   ],
   "roles": {
+    "glass_clear": [
+      1,
+      1,
+      1
+    ],
     "painted": [
       1,
       1,

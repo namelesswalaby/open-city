@@ -34,6 +34,62 @@ def walk(triangles):
     return ""
 
 
+def covers(triangles, point, axis, direction=0):
+    """A face through the probe, with the requested winding if given."""
+    u, v = (axis + 1) % 3, (axis + 2) % 3
+    for a, b, c in triangles:
+        if any(abs(p[axis] - point[axis]) > .001 for p in (a, b, c)):
+            continue
+        edges = [(q[u]-p[u]) * (point[v]-p[v]) - (q[v]-p[v]) * (point[u]-p[u])
+                 for p, q in ((a, b), (b, c), (c, a))]
+        for sign in ([direction] if direction else [-1, 1]):
+            if min(sign * e for e in edges) >= -1e-6 and max(sign * e for e in edges) > 1e-6:
+                return True
+    return False
+
+
+def details(part, faces, errors):
+    outside, inside, solid = (faces[key] for key in ("west_ox_strip_" + part, "inside", "solid-colonly"))
+    glass = faces.get("glass", [])
+    for side, sign in (("left", -1), ("right", 1)):
+        x = sign * (3.25 if part == "market" else 2.75)
+        for label, mesh, z in (("street", outside, 6), ("room", inside, 5.76)):
+            if covers(mesh, (x, 1.65, z), 2):
+                errors.append(side + " window blocked on " + label)
+        if not covers(glass, (x, 1.65, 5.88), 2, 1):
+            errors.append(side + " missing glass")
+        if not covers(solid, (x, 1.65, 6), 2):
+            errors.append(side + " missing window collision")
+    bottoms = {"price card": (0, 1.55, -5.79)} if part == "market" else {
+        "fish plaque": (0, 1.65, -5.75), "lower rack": (-4.21, .35, 0), "upper rack": (-4.21, 1.45, 0)}
+    for label, point in bottoms.items():
+        if not covers(inside, point, 1, -1):
+            errors.append(label + " missing underside")
+    if not covers(solid, (-.85, 1.1, .21), 2, 1):
+        errors.append("register missing collision")
+    if part == "market":
+        for z in (-2.4, 1.2):
+            if not covers(solid, (-5.1, 1, z+1.3), 2, 1):
+                errors.append("gap behind shelf at %s" % z)
+    elif not covers(solid, (4.1, 1, -4.92), 2, 1):
+        errors.append("gap beside cooler")
+    axes = list(zip(*(p for tri in outside for p in tri)))
+    bounds = [(min(a), max(a)) for a in axes]
+    print(part, "bounds", bounds)
+    expected = (5.57, 4.73, 7.225) if part == "market" else (4.57, 4.4, 7.64)
+    if [(round(a, 5), round(b, 5)) for a, b in bounds] != [
+            (-expected[0], expected[0]), (0, expected[1]), (-6.08, expected[2])]:
+        errors.append("outside size changed")
+    # Read the opening from the two jambs, the soffit and the floor.
+    jambs = [tri for tri in inside if all(abs(p[0]) < .7 and p[2] > 5.75 for p in tri)
+             and max(p[1] for p in tri) > 2.45 and min(p[1] for p in tri) < .01]
+    door = [sorted({round(p[i], 5) for tri in jambs for p in tri}) for i in range(3)]
+    floor = [tri[0][1] for tri in inside if covers([tri], (0, .025, 0), 1, 1)]
+    print("door x, y, z", door, "floor", floor[:1])
+    if door != [[-.65, .65], [0, 2.46], [5.76, 6]] or not floor or not covers(inside, (0, 2.46, 5.88), 1, -1):
+        errors.append("door or floor moved")
+
+
 def check_shop(part):
     name = "west_ox_strip_" + part
     data = Path("mods/base/models", name + ".glb").read_bytes()
@@ -43,10 +99,18 @@ def check_shop(part):
     errors = []
     if "inside" not in nodes:
         errors.append("missing inside")
-    for node in (name, "solid-colonly"):
+    faces = {}
+    for node in (name, "solid-colonly", "inside", "glass"):
+        if node not in nodes:
+            continue
         mesh = scene["meshes"][nodes[node]]
-        triangles = []
+        triangles = faces[node] = []
         for primitive in mesh["primitives"]:
+            if node == "glass":
+                mat = scene["materials"][primitive["material"]]
+                if (mat["name"] != "glass_clear" or mat.get("alphaMode") != "BLEND"
+                        or not mat.get("doubleSided") or "baseColorTexture" not in mat["pbrMetallicRoughness"]):
+                    errors.append("wrong glass material")
             accessor = scene["accessors"][primitive["attributes"]["POSITION"]]
             view = scene["bufferViews"][accessor["bufferView"]]
             offset = end + 8 + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
@@ -60,7 +124,7 @@ def check_shop(part):
                 triangle = [vertices[i] for i in indices[start:start+3]]
                 triangles.append(triangle)
                 xs, ys, zs = zip(*triangle)
-                if (min(xs) < .5 and max(xs) > -.5 and min(ys) < 2.03 and max(ys) > .04
+                if (node in (name, "solid-colonly") and min(xs) < .5 and max(xs) > -.5 and min(ys) < 2.03 and max(ys) > .04
                         and min(zs) < 6.1 and max(zs) > 5.7):
                     if node + " spans doorway" not in errors:
                         errors.append(node + " spans doorway")
@@ -68,6 +132,11 @@ def check_shop(part):
             blocked = walk(triangles)
             if blocked:
                 errors.append(blocked)
+    if "inside" in faces:
+        details(part, faces, errors)
+    lit = json.loads(Path("art/data", name + "_lit.json").read_text())["models"][name]["lit"]
+    if len(lit["windows"]) != 1 or not lit.get("rooms"):
+        errors.append("expected just the lamp and a room mask")
     for suffix in ("", "_far"):
         record = json.loads(Path("art/data", name + suffix + ".json").read_text())
         print(name + suffix, record["triangles_drawn"], "triangles", record["bytes"], "bytes")
