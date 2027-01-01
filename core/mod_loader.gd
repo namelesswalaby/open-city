@@ -589,6 +589,8 @@ func replaced(path: String) -> String:
 ## Returns null if the file is missing or cannot be read. To change a sound, replace the file:
 ## or, without touching mods/base/, put a file of the same name in your own mod (base's
 ## sounds/horn.wav is replaced by <your mod>/sounds/horn.wav; see replaced()).
+## A .json is a list of takes, {"takes": ["sounds/punch.wav", "sounds/punch_2.wav"]}, from the same
+## mod: each play picks one, never the same entry twice running. A take listed twice is heard more often.
 func sound(path: String) -> AudioStream:
 	path = replaced(path)
 	if _sounds.has(path):
@@ -602,5 +604,20 @@ func sound(path: String) -> AudioStream:
 				stream = AudioStreamOggVorbis.load_from_file(path)
 			"mp3":
 				stream = AudioStreamMP3.load_from_file(path)
+			"json":
+				stream = _takes(path)
 	_sounds[path] = stream
 	return stream
+
+
+func _takes(path: String) -> AudioStream:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var out := AudioStreamRandomizer.new()
+	out.playback_mode = AudioStreamRandomizer.PLAYBACK_RANDOM_NO_REPEATS
+	out.random_pitch = 1.0
+	out.random_volume_offset_db = 0.0
+	for f in (d.get("takes", []) if d is Dictionary else []):
+		var take := sound(path.get_base_dir().get_base_dir().path_join(str(f))) if str(f).get_extension() != "json" else null
+		if take != null:
+			out.add_stream(-1, take)
+	return out if out.streams_count > 0 else null

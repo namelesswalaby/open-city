@@ -10,7 +10,7 @@
   "engine_reach": 10.0,
   "horn": "sounds/horn.wav",
   "horn_gain_db": -2,
-  "crash": ["sounds/crash_1.wav", "sounds/crash_2.wav"],
+  "crash": ["sounds/crash_1.wav", "sounds/crash_2.wav", "sounds/crash_4.wav", "sounds/crash_5.wav"],
   "crash_heavy": 10,
   "crash_gain_db": -2
 }

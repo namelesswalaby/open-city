@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Cuts and mixes the crash, glass, punch, splash, heartbeat and footstep sounds from the game's own foley.
+"""Cuts and mixes the crash, glass, punch, splash and footstep sounds from the game's own foley.
 
 Every take here is built only from files of the Open City foley set (Astra, OpenAI Sound, made for this game:
 mods/base/sounds/recordings.json, source "astra-foley-2026-12-26"): a piece is cut, its pitch moved, filtered,
 shaped and laid over others. Nothing is synthesised and nothing comes from outside the project, so the results
-are under the project's own licence. They take the place of cuts from Pixabay, whose licence does not allow
-passing a sound on as a file on its own.
+are under the project's own licence. They play in turn with the takes tools/make_codex_foley.py synthesises.
 
 Each take is set to LOUD's gated loudness (tools/sounds.py's "loud"), the level of the cut it replaces, so the
 game's gains still hold. The same bytes every time.
@@ -127,28 +126,26 @@ def splash():
 
 
 MAKE = {
-    "crash_1.wav": (-18.4, lambda: mix(0.6, (0, 1.0, cut("impacts/impact_car_3", 0.85)), (0, 0.6, cut("car_door_close", 1.0, 0, 3000, 0.25, 0.3)),
+    "crash_4.wav": (-18.4, lambda: mix(0.6, (0, 1.0, cut("impacts/impact_car_3", 0.85)), (0, 0.6, cut("car_door_close", 1.0, 0, 3000, 0.25, 0.3)),
                                        (0.01, 0.3, cut("impacts/impact_metal_2", 0.7, 150, 6000)), (0.16, 0.2, cut("impacts/impact_metal_1", 1.1, 400, 8000)))),
-    "crash_2.wav": (-22.1, lambda: mix(0.7, (0, 1.0, cut("impacts/impact_car_1", 0.72)), (0, 0.8, cut("bodyfall/bodyfall_metal_1", 0.9, 50, 5000)),
+    "crash_5.wav": (-22.1, lambda: mix(0.7, (0, 1.0, cut("impacts/impact_car_1", 0.72)), (0, 0.8, cut("bodyfall/bodyfall_metal_1", 0.9, 50, 5000)),
                                        (0.02, 0.4, cut("impacts/impact_metal_3", 0.6, 150, 5000)), (0.2, 0.25, cut("impacts/impact_car_2", 1.1, 200)))),
-    "crash_3.wav": (-22.4, lambda: mix(1.5, (0, 1.0, cut("bodyfall/bodyfall_metal_2", 0.62, 40, 6000)), (0, 1.0, cut("impacts/impact_car_2", 0.6)),
+    "crash_6.wav": (-22.4, lambda: mix(1.5, (0, 1.0, cut("bodyfall/bodyfall_metal_2", 0.62, 40, 6000)), (0, 1.0, cut("impacts/impact_car_2", 0.6)),
                                        (0.03, 0.5, cut("impacts/impact_metal_1", 0.5, 120, 6000)), (0.09, 0.45, cut("impacts/impact_glass_1", 0.9)),
                                        (0.22, 0.5, cut("impacts/impact_car_3", 0.75)), (0.38, 0.35, cut("bodyfall/bodyfall_metal_3", 0.8, 80, 6000)),
                                        (0.45, 0.3, cut("impacts/impact_glass_3", 1.1)), (0.75, 0.25, cut("impacts/impact_metal_2", 0.9, 300)),
                                        (0.95, 0.16, cut("impacts/impact_glass_2", 1.3)))),
-    "glass.wav": (-23.9, glass),
-    "heartbeat.wav": (-18.3, lambda: mix(0.52, (0.005, 1.0, cut("bodyfall/bodyfall_soft_2", 0.55, 30, 110, secs=0.16, decay=0.05)),
-                                         (0.255, 0.6, cut("bodyfall/bodyfall_soft_2", 0.68, 35, 130, secs=0.14, decay=0.04)))),
-    "punch.wav": (-15.3, lambda: mix(0.26, (0, 0.8, cut("impacts/impact_body_1", 0.9)), (0, 1.0, cut("bodyfall/bodyfall_soft_2", 0.9, 40, 900, decay=0.06)),
+    "glass_2.wav": (-23.9, glass),
+    "punch_2.wav": (-15.3, lambda: mix(0.26, (0, 0.8, cut("impacts/impact_body_1", 0.9)), (0, 1.0, cut("bodyfall/bodyfall_soft_2", 0.9, 40, 900, decay=0.06)),
                                      (0, 0.35, cut("bat", 0.8, 200, 3000, decay=0.03)))),
-    "splash.wav": (-23.0, splash),
-    "steps/step_grass_4.wav": (-21.6, lambda: mix(0.42, (0, 1.0, cut("steps/step_grass_2", 1.08, 150, start=0.02, secs=0.2)),
+    "splash_2.wav": (-23.0, splash),
+    "steps/step_grass_5.wav": (-21.6, lambda: mix(0.42, (0, 1.0, cut("steps/step_grass_2", 1.08, 150, start=0.02, secs=0.2)),
                                                   (0.13, 0.7, cut("steps/step_grass_3", 0.94, 200, start=0.24, secs=0.24)))),
 }
 for _i in range(6):
-    MAKE["steps/step_pavement_%d.wav" % (_i + 1)] = (-27.5, lambda k=_i: pavement(k))
-    MAKE["steps/step_stone_%d.wav" % (_i + 1)] = (-26.4, lambda k=_i: stone(k))
-    MAKE["steps/step_tiles_%d.wav" % (_i + 1)] = (-24.8, lambda k=_i: tiles(k))
+    MAKE["steps/step_pavement_%d.wav" % (_i + 7)] = (-27.5, lambda k=_i: pavement(k))
+    MAKE["steps/step_stone_%d.wav" % (_i + 7)] = (-26.4, lambda k=_i: stone(k))
+    MAKE["steps/step_tiles_%d.wav" % (_i + 7)] = (-24.8, lambda k=_i: tiles(k))
 
 
 def main():

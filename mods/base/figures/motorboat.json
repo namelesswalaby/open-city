@@ -2,7 +2,7 @@
   "name": "Motorboat",
   "model": "models/motorboat.glb",
   "blood": "",
-  "glass_sound": "sounds/glass.wav", "glass_gain_db": -3,
+  "glass_sound": "sounds/glass.json", "glass_gain_db": -3,
   "debris_time": 40,
   "debris_mass": 20,
   "crash": {

@@ -2,7 +2,7 @@
   "name": "City bus",
   "model": "models/bus.glb",
   "blood": "",
-  "glass_sound": "sounds/glass.wav", "glass_gain_db": -2, "dent_depth": 0.07, "dents_at": [300, 800],
+  "glass_sound": "sounds/glass.json", "glass_gain_db": -2, "dent_depth": 0.07, "dents_at": [300, 800],
   "debris_time": 40,
   "debris_mass": 18,
   "doors": ["door_f", "door_m"],

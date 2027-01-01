@@ -35,7 +35,7 @@
     "climb_out": 1.1,
     "tilt": 1.25,
     "body_at": 1.3,
-    "splash": "sounds/splash.wav",
+    "splash": "sounds/splash.json",
     "splash_gain_db": -6,
     "poses": { "swim": "swim", "dive": "dive" },
     "dive_look": 0.35

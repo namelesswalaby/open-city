@@ -2,7 +2,7 @@
   "name": "Pickup truck",
   "model": "models/pickup.glb",
   "blood": "",
-  "glass_sound": "sounds/glass.wav", "glass_gain_db": -3, "dent_depth": 0.06, "dents_at": [60, 160],
+  "glass_sound": "sounds/glass.json", "glass_gain_db": -3, "dent_depth": 0.06, "dents_at": [60, 160],
   "debris_time": 40,
   "debris_mass": 14,
   "crash": {

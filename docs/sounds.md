@@ -26,7 +26,6 @@ the data and the scripts, so a gain mended there moves it. A recording swapped i
 | gun | a Shotgun fired by you | sounds/shotgun.wav | -22.7 | +0.0 | Gunfire | +0.0 | reach 22.0 at 3.5 m | -19.9 |
 | gun | a M4 fired by you | sounds/m4.wav | -19.4 | +0.0 | Gunfire | +0.0 | reach 20.0 at 3.5 m | -16.5 |
 | foley | you land hard | sounds/land.wav | -19.6 | -5.0 | Foley | +0.0 | reach 4.0 at 3.5 m | -24.1 |
-| foley | you splash into water | sounds/splash.wav | -21.4 | -6.0 | Foley | +0.0 | reach 5.0 at 3.5 m | -24.7 |
 | foley | your round meets metal 10 m off | sounds/impacts/impact_metal_1.wav | -20.4 | -8.0 | Foley | +0.0 | reach 4.0 at 10.0 m | -37.9 |
 | foley | your round meets asphalt 10 m off | sounds/impacts/impact_asphalt_1.wav | -20.4 | -6.0 | Foley | +0.0 | reach 4.0 at 10.0 m | -35.9 |
 | foley | you are hurt (flat) | sounds/hurt.wav | -17.3 | -6.0 | Foley | +0.0 | flat | -23.3 |
@@ -52,10 +51,10 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | one-shot: arcade | -14.4 | 4 |
 | one-shot: guitar | -26.2 | 8 |
 | one-shot: gun | -20.2 | 6 |
-| one-shot: hit | -20.5 | 73 |
+| one-shot: hit | -20.5 | 79 |
 | one-shot: place | -23.7 | 5 |
 | one-shot: signal | -18.3 | 6 |
-| one-shot: step | -26.4 | 43 |
+| one-shot: step | -26.4 | 62 |
 | one-shot: voice | -14.6 | 6 |
 | place: bed | -24.0 | 12 |
 | radio: song | -16.0 | 90 |
@@ -78,6 +77,9 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | crash_1.wav | one-shot: hit | `tools/make_codex_foley.py` | -2.1 | -16.8 | -18.4 | +2.1 | 0 | 0.60 | 1 | 44100 |
 | crash_2.wav | one-shot: hit | `tools/make_codex_foley.py` | -3.0 | -19.9 | -22.1 | -1.6 | 0 | 0.61 | 1 | 44100 |
 | crash_3.wav | one-shot: hit | `tools/make_codex_foley.py` | -4.9 | -22.7 | -22.4 | -1.9 | 0 | 1.52 | 1 | 44100 |
+| crash_4.wav | one-shot: hit | a recording: credits.md | -1.8 | -18.1 | -18.4 | +2.1 | 0 | 0.60 | 1 | 44100 |
+| crash_5.wav | one-shot: hit | a recording: credits.md | -3.6 | -20.9 | -22.1 | -1.6 | 0 | 0.70 | 1 | 44100 |
+| crash_6.wav | one-shot: hit | a recording: credits.md | -3.1 | -21.7 | -22.4 | -1.9 | 0 | 1.50 | 1 | 44100 |
 | door_close.wav | one-shot: hit | a recording: credits.md | -1.0 | -23.1 | -21.8 | -1.3 | 0 | 0.74 | 1 | 44100 |
 | door_locked.wav | one-shot: hit | a recording: credits.md | -1.0 | -21.6 | -21.2 | -0.7 | 0 | 0.78 | 1 | 44100 |
 | door_open.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.5 | -18.5 | +2.0 | 0 | 0.38 | 1 | 44100 |
@@ -86,6 +88,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | explosion.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -20.8 | -19.2 | +1.0 | 0 | 1.90 | 1 | 44100 |
 | fire.wav | loop: vehicle | a recording: credits.md | -6.0 | -19.3 | -19.4 | -2.0 | 0 | 4.00 | 1 | 44100 |
 | glass.wav | one-shot: hit | `tools/make_codex_foley.py` | -1.9 | -22.8 | -23.9 | -3.4 | 0 | 1.24 | 1 | 44100 |
+| glass_2.wav | one-shot: hit | a recording: credits.md | -3.4 | -24.0 | -23.9 | -3.4 | 0 | 1.25 | 1 | 44100 |
 | heartbeat.wav | one-shot: signal | `tools/make_codex_foley.py` | -3.6 | -16.6 | -18.3 | -0.0 | 0 | 0.52 | 1 | 44100 |
 | home_hull_return.wav | one-shot: signal | `tools/make_home_hull_sound.py` | -6.0 | -17.9 | -18.3 | +0.0 | 0 | 1.60 | 1 | 44100 |
 | horn.wav | loop: vehicle | a recording: credits.md | -6.0 | -17.1 | -17.2 | +0.1 | 0 | 0.50 | 1 | 44100 |
@@ -120,6 +123,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | police_v8.wav | loop: vehicle | a recording: credits.md | -6.0 | -15.8 | -15.9 | +1.5 | 0 | 3.00 | 1 | 44100 |
 | power_fist.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.1 | -19.7 | +0.8 | 0 | 0.50 | 1 | 44100 |
 | punch.wav | one-shot: hit | `tools/make_codex_foley.py` | -1.2 | -15.3 | -15.3 | +5.2 | 0 | 0.25 | 1 | 44100 |
+| punch_2.wav | one-shot: hit | a recording: credits.md | -1.9 | -15.3 | -15.3 | +5.2 | 0 | 0.26 | 1 | 44100 |
 | quarry_belt.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -25.5 | -25.6 | -5.9 | 0 | 4.00 | 1 | 22050 |
 | quarry_crusher.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.1 | 0 | 4.00 | 1 | 22050 |
 | quarry_winch.wav | loop: place | `tools/make_quarry_drive_sounds.py` | -6.0 | -19.6 | -19.6 | +0.0 | 0 | 4.00 | 1 | 22050 |
@@ -139,6 +143,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | skid.wav | loop: vehicle | a recording: credits.md | -6.0 | -17.2 | -18.2 | -0.9 | 0 | 1.20 | 1 | 44100 |
 | smg.wav | one-shot: gun | `tools/make_sounds.py` | -1.0 | -21.3 | -21.3 | -1.0 | 0 | 0.22 | 1 | 44100 |
 | splash.wav | one-shot: hit | `tools/make_codex_foley.py` | -3.3 | -23.7 | -23.0 | -2.5 | 0 | 3.74 | 1 | 44100 |
+| splash_2.wav | one-shot: hit | a recording: credits.md | -6.6 | -24.6 | -23.0 | -2.5 | 0 | 2.00 | 1 | 44100 |
 | thunder_far.wav | weather: thunder | a recording: credits.md | -6.0 | -26.3 | -25.1 | +0.0 | 0 | 8.00 | 1 | 44100 |
 | thunder_mid.wav | weather: thunder | a recording: credits.md | -6.0 | -26.8 | -23.5 | +1.6 | 0 | 6.00 | 1 | 44100 |
 | thunder_near.wav | weather: thunder | a recording: credits.md | -6.0 | -28.3 | -25.4 | -0.3 | 0 | 4.00 | 1 | 44100 |
@@ -191,7 +196,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | bodyfall/bodyfall_hard_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -19.6 | -19.4 | +1.1 | 0 | 0.48 | 1 | 44100 |
 | bodyfall/bodyfall_hard_3.wav | one-shot: hit | a recording: credits.md | -2.5 | -19.6 | -20.4 | +0.1 | 0 | 0.48 | 1 | 44100 |
 | bodyfall/bodyfall_metal_1.wav | one-shot: hit | a recording: credits.md | -1.3 | -19.3 | -20.4 | +0.1 | 0 | 0.64 | 1 | 44100 |
-| bodyfall/bodyfall_metal_2.wav | one-shot: hit | a recording: credits.md | -2.6 | -20.3 | -20.5 | -0.0 | 0 | 0.64 | 1 | 44100 |
+| bodyfall/bodyfall_metal_2.wav | one-shot: hit | a recording: credits.md | -2.6 | -20.3 | -20.5 | +0.0 | 0 | 0.64 | 1 | 44100 |
 | bodyfall/bodyfall_metal_3.wav | one-shot: hit | a recording: credits.md | -1.0 | -22.2 | -20.9 | -0.4 | 0 | 0.64 | 1 | 44100 |
 | bodyfall/bodyfall_soft_1.wav | one-shot: hit | a recording: credits.md | -1.0 | -18.5 | -19.0 | +1.5 | 0 | 0.42 | 1 | 44100 |
 | bodyfall/bodyfall_soft_2.wav | one-shot: hit | a recording: credits.md | -1.0 | -16.9 | -18.6 | +1.9 | 0 | 0.42 | 1 | 44100 |
@@ -262,11 +267,12 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | materials/metal_break.wav | one-shot: hit | `tools/make_knock_sounds.py` | -6.0 | -25.3 | -26.0 | -5.5 | 0 | 0.90 | 1 | 44100 |
 | steps/step_asphalt_1.wav | one-shot: step | a recording: credits.md | -17.3 | -28.0 | -28.1 | -1.7 | 0 | 0.50 | 1 | 44100 |
 | steps/step_asphalt_2.wav | one-shot: step | a recording: credits.md | -16.3 | -25.5 | -25.5 | +0.9 | 0 | 0.50 | 1 | 44100 |
-| steps/step_asphalt_3.wav | one-shot: step | a recording: credits.md | -17.1 | -26.5 | -26.4 | +0.0 | 0 | 0.50 | 1 | 44100 |
+| steps/step_asphalt_3.wav | one-shot: step | a recording: credits.md | -17.1 | -26.5 | -26.4 | -0.0 | 0 | 0.50 | 1 | 44100 |
 | steps/step_grass_1.wav | one-shot: step | a recording: credits.md | -8.3 | -24.7 | -24.1 | +2.3 | 0 | 0.50 | 1 | 44100 |
 | steps/step_grass_2.wav | one-shot: step | a recording: credits.md | -1.2 | -24.2 | -24.1 | +2.3 | 0 | 0.50 | 1 | 44100 |
 | steps/step_grass_3.wav | one-shot: step | a recording: credits.md | -3.6 | -24.7 | -24.1 | +2.3 | 0 | 0.50 | 1 | 44100 |
 | steps/step_grass_4.wav | one-shot: step | `tools/make_codex_foley.py` | -5.8 | -21.6 | -21.6 | +4.8 | 0 | 0.38 | 1 | 44100 |
+| steps/step_grass_5.wav | one-shot: step | a recording: credits.md | -2.1 | -21.6 | -21.6 | +4.8 | 0 | 0.42 | 1 | 44100 |
 | steps/step_gravel_1.wav | one-shot: step | a recording: credits.md | -5.2 | -28.4 | -27.9 | -1.5 | 0 | 0.50 | 1 | 44100 |
 | steps/step_gravel_2.wav | one-shot: step | a recording: credits.md | -1.6 | -28.3 | -28.1 | -1.7 | 0 | 0.50 | 1 | 44100 |
 | steps/step_gravel_3.wav | one-shot: step | a recording: credits.md | -2.8 | -28.3 | -28.0 | -1.6 | 0 | 0.50 | 1 | 44100 |
@@ -274,23 +280,41 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 | steps/step_metal_2.wav | one-shot: step | a recording: credits.md | -4.8 | -23.0 | -24.1 | +2.3 | 0 | 0.50 | 1 | 44100 |
 | steps/step_metal_3.wav | one-shot: step | a recording: credits.md | -3.5 | -22.4 | -24.1 | +2.3 | 0 | 0.50 | 1 | 44100 |
 | steps/step_pavement_1.wav | one-shot: step | `tools/make_codex_foley.py` | -11.7 | -27.5 | -27.5 | -1.1 | 0 | 0.23 | 1 | 44100 |
+| steps/step_pavement_10.wav | one-shot: step | a recording: credits.md | -7.5 | -27.5 | -27.5 | -1.1 | 0 | 0.34 | 1 | 44100 |
+| steps/step_pavement_11.wav | one-shot: step | a recording: credits.md | -7.5 | -27.5 | -27.5 | -1.1 | 0 | 0.34 | 1 | 44100 |
+| steps/step_pavement_12.wav | one-shot: step | a recording: credits.md | -7.7 | -27.5 | -27.5 | -1.1 | 0 | 0.34 | 1 | 44100 |
 | steps/step_pavement_2.wav | one-shot: step | `tools/make_codex_foley.py` | -9.9 | -27.5 | -27.5 | -1.1 | 0 | 0.39 | 1 | 44100 |
 | steps/step_pavement_3.wav | one-shot: step | `tools/make_codex_foley.py` | -11.4 | -27.5 | -27.5 | -1.1 | 0 | 0.29 | 1 | 44100 |
 | steps/step_pavement_4.wav | one-shot: step | `tools/make_codex_foley.py` | -8.4 | -27.5 | -27.5 | -1.1 | 0 | 0.29 | 1 | 44100 |
 | steps/step_pavement_5.wav | one-shot: step | `tools/make_codex_foley.py` | -7.7 | -26.1 | -27.5 | -1.1 | 0 | 0.40 | 1 | 44100 |
 | steps/step_pavement_6.wav | one-shot: step | `tools/make_codex_foley.py` | -10.7 | -27.5 | -27.5 | -1.1 | 0 | 0.27 | 1 | 44100 |
+| steps/step_pavement_7.wav | one-shot: step | a recording: credits.md | -7.1 | -27.5 | -27.5 | -1.1 | 0 | 0.34 | 1 | 44100 |
+| steps/step_pavement_8.wav | one-shot: step | a recording: credits.md | -7.3 | -27.5 | -27.5 | -1.1 | 0 | 0.34 | 1 | 44100 |
+| steps/step_pavement_9.wav | one-shot: step | a recording: credits.md | -7.8 | -27.5 | -27.5 | -1.1 | 0 | 0.34 | 1 | 44100 |
 | steps/step_stone_1.wav | one-shot: step | `tools/make_codex_foley.py` | -11.0 | -26.4 | -26.4 | -0.0 | 0 | 0.16 | 1 | 44100 |
+| steps/step_stone_10.wav | one-shot: step | a recording: credits.md | -3.6 | -26.4 | -26.4 | +0.0 | 0 | 0.24 | 1 | 44100 |
+| steps/step_stone_11.wav | one-shot: step | a recording: credits.md | -3.4 | -26.4 | -26.4 | +0.0 | 0 | 0.24 | 1 | 44100 |
+| steps/step_stone_12.wav | one-shot: step | a recording: credits.md | -5.5 | -26.4 | -26.4 | -0.0 | 0 | 0.24 | 1 | 44100 |
 | steps/step_stone_2.wav | one-shot: step | `tools/make_codex_foley.py` | -11.7 | -26.4 | -26.4 | -0.0 | 0 | 0.15 | 1 | 44100 |
-| steps/step_stone_3.wav | one-shot: step | `tools/make_codex_foley.py` | -13.3 | -26.4 | -26.4 | +0.0 | 0 | 0.12 | 1 | 44100 |
+| steps/step_stone_3.wav | one-shot: step | `tools/make_codex_foley.py` | -13.3 | -26.4 | -26.4 | -0.0 | 0 | 0.12 | 1 | 44100 |
 | steps/step_stone_4.wav | one-shot: step | `tools/make_codex_foley.py` | -10.5 | -26.4 | -26.4 | -0.0 | 0 | 0.15 | 1 | 44100 |
 | steps/step_stone_5.wav | one-shot: step | `tools/make_codex_foley.py` | -9.4 | -26.4 | -26.4 | -0.0 | 0 | 0.18 | 1 | 44100 |
 | steps/step_stone_6.wav | one-shot: step | `tools/make_codex_foley.py` | -10.1 | -26.4 | -26.4 | -0.0 | 0 | 0.17 | 1 | 44100 |
+| steps/step_stone_7.wav | one-shot: step | a recording: credits.md | -3.7 | -26.4 | -26.4 | +0.0 | 0 | 0.24 | 1 | 44100 |
+| steps/step_stone_8.wav | one-shot: step | a recording: credits.md | -3.4 | -26.4 | -26.4 | +0.0 | 0 | 0.24 | 1 | 44100 |
+| steps/step_stone_9.wav | one-shot: step | a recording: credits.md | -5.4 | -26.4 | -26.4 | -0.0 | 0 | 0.24 | 1 | 44100 |
 | steps/step_tiles_1.wav | one-shot: step | `tools/make_codex_foley.py` | -7.5 | -24.8 | -24.8 | +1.6 | 0 | 0.20 | 1 | 44100 |
+| steps/step_tiles_10.wav | one-shot: step | a recording: credits.md | -3.3 | -24.8 | -24.8 | +1.6 | 0 | 0.26 | 1 | 44100 |
+| steps/step_tiles_11.wav | one-shot: step | a recording: credits.md | -3.5 | -24.8 | -24.8 | +1.6 | 0 | 0.26 | 1 | 44100 |
+| steps/step_tiles_12.wav | one-shot: step | a recording: credits.md | -4.4 | -24.8 | -24.8 | +1.6 | 0 | 0.26 | 1 | 44100 |
 | steps/step_tiles_2.wav | one-shot: step | `tools/make_codex_foley.py` | -7.9 | -24.8 | -24.8 | +1.6 | 0 | 0.13 | 1 | 44100 |
 | steps/step_tiles_3.wav | one-shot: step | `tools/make_codex_foley.py` | -8.0 | -24.8 | -24.8 | +1.6 | 0 | 0.28 | 1 | 44100 |
 | steps/step_tiles_4.wav | one-shot: step | `tools/make_codex_foley.py` | -8.5 | -24.8 | -24.8 | +1.6 | 0 | 0.23 | 1 | 44100 |
 | steps/step_tiles_5.wav | one-shot: step | `tools/make_codex_foley.py` | -4.2 | -24.8 | -24.8 | +1.6 | 0 | 0.28 | 1 | 44100 |
 | steps/step_tiles_6.wav | one-shot: step | `tools/make_codex_foley.py` | -8.9 | -24.8 | -24.8 | +1.6 | 0 | 0.16 | 1 | 44100 |
+| steps/step_tiles_7.wav | one-shot: step | a recording: credits.md | -3.1 | -24.8 | -24.8 | +1.6 | 0 | 0.26 | 1 | 44100 |
+| steps/step_tiles_8.wav | one-shot: step | a recording: credits.md | -3.5 | -24.8 | -24.8 | +1.6 | 0 | 0.26 | 1 | 44100 |
+| steps/step_tiles_9.wav | one-shot: step | a recording: credits.md | -4.4 | -24.8 | -24.8 | +1.6 | 0 | 0.26 | 1 | 44100 |
 | steps/step_water_1.wav | one-shot: step | a recording: credits.md | -6.9 | -24.2 | -24.1 | +2.3 | 0 | 0.54 | 1 | 44100 |
 | steps/step_water_2.wav | one-shot: step | a recording: credits.md | -6.9 | -23.9 | -24.1 | +2.3 | 0 | 0.54 | 1 | 44100 |
 | steps/step_water_3.wav | one-shot: step | a recording: credits.md | -7.6 | -23.5 | -24.1 | +2.3 | 0 | 0.54 | 1 | 44100 |
@@ -445,7 +469,7 @@ Each bus as shipped (dB, with the buses it sends through): Crashes -3.0, Engines
 
 ## Faults
 
-None.
+- M2 mix: mods/base/sounds/splash.json (you splash into water) could not be read
 
 ## Notes
 
@@ -540,4 +564,4 @@ None.
 - over the engine (reported): mods/namelesswalaby/radio/blue_current/green_wave.mp3 is heard 0.6 dB louder than the quietest engine
 - over the engine (reported): mods/namelesswalaby/radio/small_hours/almost.mp3 is heard 0.1 dB louder than the quietest engine
 
-369 files on disk, 388 names in the data and the core's defaults.
+394 files on disk, 413 names in the data and the core's defaults.
