@@ -1,11 +1,12 @@
 {
-  "_about": "The title desktop. Select a shortcut, then double-click or press Enter to open it.",
+  "_about": "The title desktop. Open a window from Start. Mods can add shortcuts.",
   "single_click": false,
   "taskbar_title": "Open City OS 98",
   "start_label": "Start",
   "start_menu": [
     {"id": "solo", "label": "Single player", "icon": "ui/icons/single_player.png"},
     {"id": "servers", "label": "Multiplayer", "icon": "ui/icons/join_game.png"},
+    {"id": "game", "label": "Open City", "icon": "ui/icons/single_player.png"},
     "-",
     {"id": "mods", "label": "Mod Folder", "icon": "ui/icons/mod_folder.png"},
     {"id": "radio", "label": "Radio Guide", "icon": "ui/icons/radio_guide.png"},
@@ -51,13 +52,7 @@
       ]}
     ]
   },
-  "icons": [
-    {"id": "game", "label": "Open City.exe", "icon": "ui/icons/single_player.png", "order": 10},
-    {"id": "mods", "label": "Mod Folder", "icon": "ui/icons/mod_folder.png", "order": 20},
-    {"id": "servers", "label": "Server Browser", "icon": "ui/icons/join_game.png", "order": 30},
-    {"id": "court", "label": "AI Court Records", "icon": "ui/icons/court_records.png", "order": 40},
-    {"id": "radio", "label": "Radio Guide", "icon": "ui/icons/radio_guide.png", "order": 50}
-  ],
+  "icons": [],
   "benchmark": {
     "settle_frames_after_stream": 90,
     "sample_seconds_per_shot": 6.0,

@@ -6,7 +6,7 @@ changing `wallpaper_camera`.
 
 - Each shortcut needs an `id` (game, servers, mods, court or radio), a `label`,
   an `icon` PNG path relative to the base mod, and a numeric `order` (lowest first).
-  Keep game in the list for keyboard access to Single player and Options.
+  The base game has no shortcuts. Start opens all five windows, including Open City.
 - `start_label` captions the taskbar button. One click opens its menu, and
   `taskbar_title` is written up the menu's side.
 - `start_menu` lists what the menu holds, from the top: `"-"` is a line between two

@@ -6,6 +6,7 @@ const Options := preload("res://core/options.gd")
 var main: Node
 var config: Dictionary
 var shortcuts := {}
+var _captions := {}
 var windows := {}
 var tasks := {}
 var active := ""
@@ -274,12 +275,7 @@ func setup(m: Node) -> void:
 	area.add_child(column)
 	column.position = Vector2(8, 6)
 	column.add_theme_constant_override("separation", 4)
-	var entries: Array = config.get("icons", []).duplicate()
-	entries.sort_custom(func(a, b): return a.get("order", 0) < b.get("order", 0))
-	for entry in entries:
-		var id := str(entry.id)
-		if id in ["game", "servers", "mods", "court", "radio"] and not shortcuts.has(id):
-			_shortcut(id, str(entry.label), _picture(dir.path_join(entry.icon)))
+	_add_shortcuts(dir)
 	_taskbar(dir)
 	_applications()
 	if "--title-break" in OS.get_cmdline_user_args():
@@ -287,8 +283,16 @@ func setup(m: Node) -> void:
 	resized.connect(_layout)
 	bar.minimum_size_changed.connect(_layout)
 	_layout.call_deferred()
-	if shortcuts.has("game"):
-		shortcuts.game.call_deferred("grab_focus")
+	shortcuts.start.call_deferred("grab_focus")
+
+
+func _add_shortcuts(dir: String) -> void:
+	var entries: Array = config.get("icons", []).duplicate()
+	entries.sort_custom(func(a, b): return a.get("order", 0) < b.get("order", 0))
+	for entry in entries:
+		var id := str(entry.id)
+		if id in ["game", "servers", "mods", "court", "radio"] and not shortcuts.has(id):
+			_shortcut(id, str(entry.label), _picture(dir.path_join(entry.icon)))
 
 
 func _picture(path: String) -> Texture2D:
@@ -368,6 +372,7 @@ func _taskbar(dir: String) -> void:
 	start.custom_minimum_size = Vector2(94, 32)
 	row.add_child(start)
 	shortcuts.start = start
+	_link_tasks()
 	start.toggle_mode = true               # (held down for as long as its menu is up)
 	start.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	start.toggled.connect(func(on: bool):
@@ -497,7 +502,10 @@ func _applications() -> void:
 	main.address.text = "127.0.0.1"
 	main.address.placeholder_text = "Host's address"
 	server.add_child(main.address)
-	_button(server, "Join a game", func(): main._join(main.address.text.strip_edges()))
+	var join := _button(server, "Join a game", func(): main._join(main.address.text.strip_edges()))
+	# With no shortcuts above the port, Up needs a way out of the number box.
+	var field: LineEdit = main.port_box.get_line_edit()
+	field.focus_neighbor_top = field.get_path_to(join)
 	var how := _line(server, main._how_to_play_together())
 	how.add_theme_font_size_override("font_size", 14)
 	var mods := _window("mods", "Mod Folder", 400)
@@ -596,6 +604,7 @@ func _start_menu() -> void:
 		var b := Button.new()
 		b.name = "Start" + id.capitalize()
 		b.text = str(entry.get("label", id))
+		_captions[id] = b.text
 		b.icon = _picture(Mods.dir_of("base").path_join(str(entry.get("icon", ""))))
 		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -667,15 +676,17 @@ func open_app(id: String) -> void:
 	if not windows.has(id):
 		return
 	_openers.erase(id)
+	var from := get_viewport().gui_get_focus_owner()
 	if active != "" and active != id:
-		var from := get_viewport().gui_get_focus_owner()
 		if from != null and windows[active].is_ancestor_of(from):
 			_openers[id] = [active, from]
+	if from != null and from == shortcuts.get(id):
+		_openers[id] = ["", from]
 	if active != "":
 		windows[active].hide()
 	if not tasks.has(id):
 		var task := Button.new()
-		task.text = "Open City" if id == "game" else shortcuts[id].tooltip_text
+		task.text = _captions.get(id, shortcuts[id].tooltip_text if shortcuts.has(id) else id)
 		task.clip_text = true
 		task.tooltip_text = task.text
 		task.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -687,6 +698,7 @@ func open_app(id: String) -> void:
 				open_app(id))
 		tabs.add_child(task)
 		tasks[id] = task
+		_link_tasks()
 	active = id
 	for key in tasks:
 		tasks[key].set_pressed_no_signal(key == id)
@@ -694,6 +706,16 @@ func open_app(id: String) -> void:
 	win.show()
 	Ui.fit(win)
 	_focus_in(id)
+
+
+## Up and Down go round the bar and any shortcuts a mod put above it.
+func _link_tasks() -> void:
+	var start: Button = shortcuts.start
+	var row := [start] + tabs.get_children() + column.get_children()
+	for n in row.size():
+		var button: Button = row[n]
+		button.focus_neighbor_top = button.get_path_to(row[n - 1]) if row.size() > 1 else NodePath()
+		button.focus_neighbor_bottom = button.get_path_to(row[(n + 1) % row.size()]) if row.size() > 1 else NodePath()
 
 
 func _focus_in(id: String) -> void:
@@ -716,15 +738,27 @@ func minimize(id: String) -> void:
 	tasks[id].set_pressed_no_signal(false)
 	active = ""
 	if gives_back:
-		shortcuts[id].grab_focus()
+		# A Start menu line is hidden as soon as it opens a window.
+		var opener: Array = _openers.get(id, [])
+		if not opener.is_empty() and opener[1].is_visible_in_tree():
+			opener[1].grab_focus()
+		else:
+			shortcuts.start.grab_focus()
 
 
 func close_app(id: String) -> void:
+	var opener: Array = _openers.get(id, [])
 	minimize(id)
+	_openers.erase(id)
 	var task: Button = tasks[id]
 	tabs.remove_child(task)
 	task.queue_free()
 	tasks.erase(id)
+	_link_tasks()
+	if gives_back and not opener.is_empty() and tasks.has(opener[0]):
+		open_app(opener[0])
+		if opener[1].is_visible_in_tree():
+			opener[1].grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -734,11 +768,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		close_start(true)
 		get_viewport().set_input_as_handled()
 	elif active != "" and event.is_action_pressed("ui_cancel"):
-		var opener: Array = _openers.get(active, [])
 		close_app(active)
-		if gives_back and not opener.is_empty() and tasks.has(opener[0]):
-			open_app(opener[0])
-			opener[1].grab_focus()
 		get_viewport().set_input_as_handled()
 	elif get_viewport().gui_get_focus_owner() == null and _moves(event):
 		# (after a mouse nothing may hold the focus, and then Godot has nowhere to move it from)
@@ -748,8 +778,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_start()
 		elif active != "":
 			_focus_in(active)
-		elif shortcuts.has("game"):
-			shortcuts.game.grab_focus()
+		else:
+			shortcuts.start.grab_focus()
 		get_viewport().set_input_as_handled()
 
 
