@@ -1,0 +1,45 @@
+{
+  "model": "carried_map",
+  "file": "mods/base/models/carried_map.glb",
+  "bytes": 38956,
+  "blender": "5.3.1",
+  "built": "2027-01-01",
+  "build_seconds": 0.02,
+  "triangles": 636,
+  "size_m": [
+    0.44,
+    0.016,
+    0.3
+  ],
+  "roles": [
+    "avenue",
+    "cover",
+    "paper",
+    "park",
+    "street",
+    "water"
+  ],
+  "notes": "A folding map of the city, 44 by 30 cm, in six folds, with a red cover.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "carried_map",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 636,
+      "roles": [
+        "paper",
+        "cover",
+        "park",
+        "water",
+        "street",
+        "avenue"
+      ]
+    }
+  ]
+}
