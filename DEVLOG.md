@@ -94668,6 +94668,37 @@ Notes only: no game file is changed and the version is the same.
 
 **Not verified.** Windows. ChatGPT reports that a host and a guest saw the same walker cross; that was not run again here. How cars behave toward somebody on the stripes was read in the code and not watched.
 
+## Windows 906 (2027-01-01 17:53): a real exit at Walaby's Road Stop
+
+*Written by Claude, in a cloud session.* Built by ChatGPT (Codex) and Claude.
+
+**Version.** 0.1.1139.
+
+**What a player sees.** The highway has a real exit at Walaby's Road Stop: two roundabouts on the bridge, one each side of the highway, and four ramps with lanes long enough to slow down and speed up in. The four old ramps, which met the highway at a slant, are gone. The country road comes down from the bridge gently on both sides.
+
+**What changed.**
+- `tools/make_region.py`: the maker of the East End's exit now makes this one as well. `row_3_1` is three roads now, `row_3_1`, `row_3_1_bridge` and `row_3_1_east`, with `roundabout_road_stop_west` and `roundabout_road_stop_east` between them. The map is its output, and the count of its roads in `tools/real_map.json` follows.
+- `tools/east_end.gd --road-stop`, new in the sweep: each ramp's slope every half metre, and the self-drive over all four. The East End's own drive measures as before.
+
+**Verified.**
+- A sedan over all four ramps and both rings, on `base:region`: no climb over 4.52%, no other vehicle hit, no wheel more than 0.9 m off the paving: ROAD_STOP: PASS (run cdc319149b, with --audio-driver Dummy). With a ramp closed: ROAD_STOP: FAIL (run 4b8870f831, with --audio-driver Dummy, made fault --road-stop-break)
+- The East End's exit, made by the same code: EASTEND: PASS (run 52ee8683b7, with --audio-driver Dummy)
+- No road goes up and down over and over: WAY_SMOOTH: PASS (run 5dc8dab086, with --audio-driver Dummy)
+- The roads of the real map, in the game: WAYS: PASS (11 verdicts) (run 3e28ebc45d, with --audio-driver Dummy)
+- Everybody's sidewalks still join up, on `base:region`: WALKNET: PASS (run a07017c6b3)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 15ab756581)
+- The four new ramps meet Indiana's rules for length and angle, in a check of all 60: RAMPS: FAIL (run 538b81bb42). Red, and landed all the same: 54 older ramps elsewhere still fail it, none of them at the Road Stop
+- The roads' written rules: WAYS: FAIL (run cb8fa9ac22). Red, and landed all the same: the same two street corners by the motorway as on main, [4, -6] and [4, -5], and nothing else
+
+**Run on another machine.**
+- On Mark, at 571de971e (these files but for the version), all 6427 squares of the real map built with no fault (run 510be408e8).
+
+**Known fault.** With town traffic on, cars in the roundabouts wait too long behind a van that is held up, or cut inside their lane. In traffic runs on a Mac the west ring failed 3 of 3 and the east ring 2 of 3. The East End's south ring, already in the game, failed 3 of 3 the same way. All roundabouts are to be mended as a job of their own.
+
+**Not verified.** Windows. The drive counts a hit with another vehicle or a loose thing, not a light scrape along a wall. Pictures were taken on the Mac by day on 0.1.1137 and nothing wrong was seen in them, but from the air the ramps still bend in straight pieces. The drives above were with town traffic off.
+
+**Backlog.** The roundabouts' traffic. The Road Stop itself moves up beside the exit; walaby picked that on 2027-01-01.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
