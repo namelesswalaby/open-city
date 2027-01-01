@@ -4,11 +4,15 @@ roads and the road just redirects its path it wouldnt be a straight 90 degree tu
 A country row and a country column end at one place with nothing else there. Both stop short of it instead, and an
 arc joins them: RADII's widest that has room. 200 m is a curve taken at the road's 45 mph with about 6% banking
 (217 m at 4%, 180 m at 8%: AASHTO's own sum). make_region.py applies it to the finished map, so nothing that is
-laid by a country road's name or corner sees it. A corner with no room for any is left square and said."""
+laid by a country road's name or corner sees it. Where a bridge's bank or a town leaves no room for those, a tight
+bend (TIGHT, about 35 mph) is a short road of its own with its own lower speed, which the town's cars and the
+self-drive read ahead. A corner with no room even for that is left square and said."""
 
 import math
 
 RADII = (200.0, 180.0, 150.0, 120.0)        # 120 m: about 35 mph, the least that still reads as a country curve
+TIGHT = 100.0               # 35 mph with about 6% banking, by the same sum, and it begins and ends on the squares' corners...
+TIGHT_SPEED = 15.0          # ...m/s
 STEP = 24.0                 # metres between places round the arc (the map's rule: 20 or more)
 SAME = 0.5
 CLEAR_SQUARE = 16.0         # from a built square
@@ -84,7 +88,7 @@ def _arc(at, da, db, radius):
     inward = (-da[1] * left, da[0] * left)
     mid = (a[0] + inward[0] * radius, a[1] + inward[1] * radius)
     start = math.atan2(a[1] - mid[1], a[0] - mid[0])
-    n = int(radius * turn // STEP)
+    n = max(int(radius * turn // STEP), math.ceil(math.degrees(turn) / 18.5))       # (no bend over 20 degrees at a place)
     return reach, [(mid[0] + radius * math.cos(start - left * turn * k / n), mid[1] + radius * math.sin(start - left * turn * k / n)) for k in range(n + 1)]
 
 
@@ -118,7 +122,7 @@ def apply(m):
         others = [(w["name"], w["run"]) for w in m["ways"] if w["name"] not in names] + [("a railway", r) for r in ground.lines]
         others = [(n, r) for n, r in others if any(math.dist(p[:2], at) < 800.0 for p in r)]
         why = "its roads are too short"
-        for radius in RADII:
+        for radius in RADII + (TIGHT,):
             reach, arc = _arc(at, ds[0], ds[1], radius)
             kept = [_cut(r, reach) for r in runs]
             if any(len(k[0]) < 2 for k in kept):
@@ -128,35 +132,93 @@ def apply(m):
             if any(_off(p, at, (at[0] + d[0] * 1e4, at[1] + d[1] * 1e4)) > SAME for k, d in zip(kept, ds) for p in k[1] + k[0][:1]):
                 why = "a road bends before the curve would begin"
                 continue
-            if any(len(p) > 2 for k in kept for p in k[1] + k[0][:1]):
+            # (a place at the very tip of the arc keeps its height: a bridge's bank may end there)
+            if any(len(p) > 2 for k in kept for p in k[1] + [q for q in k[0][:1] if SAME < math.dist(q[:2], at) - reach < 20.0]):
                 why = "a bridge or its bank"
                 continue
             if any(len(places[(round(p[0]), round(p[1]))]) > 1 for p in gone if p[:2] != at) or any(ground.corner(p) in ground.streets for p in gone):
                 why = "another road joins there"
                 continue
-            no = None
-            for n, p in enumerate(arc):
-                q, r = arc[max(0, n - 1)], arc[min(len(arc) - 1, n + 1)]
-                long = math.dist(q, r)
-                no = no or ground.refuses(p, (-(r[1] - q[1]) / long, (r[0] - q[0]) / long), others)
-                if n and abs(ground.land(p) - ground.land(q)) / math.dist(p, q) > CLIMB:
-                    no = no or "a steep slope"
-                if 0 < n < len(arc) - 1 and ground.corner(p):
-                    no = no or "a corner of the squares"        # (the game would take the place as that corner)
+            no = _along(ground, arc, others)
             if no:
                 why = no
                 continue
             # The first road takes the arc as its own; the second begins where it ends.
             arc = [[round(p[0], 1), round(p[1], 1)] for p in arc]
+            for i, k in zip((0, -1), kept):
+                if math.dist(k[0][0][:2], arc[i]) < SAME:
+                    arc[i] = list(k[0][0])
             new = [[], []]
             for i, (k, tip) in enumerate(zip(kept, (arc[0], arc[-1]))):
-                rest = k[0][1:] if math.dist(k[0][0][:2], tip) < 20.0 else k[0]
+                rest = k[0][1:] if math.dist(k[0][0][:2], tip[:2]) < 20.0 else k[0]
                 new[i] = [tip] + rest
-            new[0] = arc[::-1] + new[0][1:]
+            if radius == TIGHT:
+                m["ways"].append(_bend(two[0][0], at, arc, TIGHT_SPEED))
+            else:
+                new[0] = arc[::-1] + new[0][1:]
             for (w, end), run in zip(two, new):
                 w["run"][:] = run if end == 0 else run[::-1]
             said.append("curved  %s: radius %d m" % (label, radius))
             break
         else:
             said.append("SQUARE  %s: %s" % (label, why))
+    return said + _streets(m, ground, ends, places)
+
+
+def _along(ground, arc, others):
+    """Why an arc can't be laid, or None."""
+    for n, p in enumerate(arc):
+        if n in (0, len(arc) - 1):
+            continue                                # (on the road that is there already)
+        q, r = arc[max(0, n - 1)], arc[min(len(arc) - 1, n + 1)]
+        long = math.dist(q, r)
+        no = ground.refuses(p, (-(r[1] - q[1]) / long, (r[0] - q[0]) / long), others)
+        if no:
+            return no
+        if max(abs(ground.land(p) - ground.land(o)) / math.dist(p, o) for o in (q, r)) > CLIMB:
+            return "a steep slope"
+        if ground.corner(p):
+            return "a corner of the squares"        # (the game would take the place as that corner)
+    return None
+
+
+def _bend(like, at, run, speed):
+    """A tight bend's own short road, with the lanes and the rank of the road it is cut from."""
+    way = {k: v for k, v in like.items() if k in ("kind", "lanes", "lane_width", "shoulder", "rank")}
+    return dict({"name": "bend_%d_%d" % (round(at[0]), round(at[1])), "run": run, "speed": speed}, **way)
+
+
+def _streets(m, ground, ends, places):
+    """A country road that ends on the end of a town's way out (a main road one square long, with nothing else at
+    that corner): the way out goes, and a tight bend carries the country road round to where it began."""
+    said = []
+    for e in list(m["main_roads"]):
+        if len(e["run"]) != 2:
+            continue
+        for tip, root in (e["run"], e["run"][::-1]):
+            at, back = [[(c - 0.5) * ground.cell for c in k] for k in (tip, root)]
+            key = (round(at[0]), round(at[1]))
+            others = [k for o in m["main_roads"] + m["roads"] if o is not e for k in (o["run"] if isinstance(o, dict) else o)]
+            beside = [(tip[0] + a, tip[1] + b) for a in (-1, 0) for b in (-1, 0)]
+            if len(ends.get(key, [])) != 1 or len(places[key]) != 1 or tip in others or any(k in ground.taken for k in beside):
+                continue
+            w, end = ends[key][0]
+            run = w["run"] if end == 0 else w["run"][::-1]
+            ds = [((q[0] - at[0]) / math.dist(q[:2], at), (q[1] - at[1]) / math.dist(q[:2], at)) for q in (run[1], back)]
+            if abs(ds[0][0] * ds[1][0] + ds[0][1] * ds[1][1]) > 0.1:
+                continue
+            label = "(%d, %d) %s and a town's way out" % (key[0], key[1], w["name"])
+            reach, arc = _arc(at, ds[0], ds[1], TIGHT)
+            near = [(o["name"], o["run"]) for o in m["ways"] if o is not w and any(math.dist(p[:2], at) < 800.0 for p in o["run"])]
+            no = _along(ground, arc, near + [("a railway", r) for r in ground.lines])
+            if no or abs(math.dist(run[1][:2], at) - reach) > SAME or abs(math.dist(back, at) - reach) > SAME:
+                said.append("SQUARE  %s: %s" % (label, no or "the bend would not meet the squares' corners"))
+                continue
+            arc = [[round(p[0], 1), round(p[1], 1)] for p in arc]
+            arc[0] = list(run[1])
+            w["run"].pop(end)
+            m["ways"].append(_bend(w, at, arc, min(TIGHT_SPEED, float(e.get("speed", TIGHT_SPEED)))))
+            m["main_roads"].remove(e)
+            said.append("curved  %s: radius %d m" % (label, TIGHT))
+            break
     return said
