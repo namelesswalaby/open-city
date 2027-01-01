@@ -33,6 +33,9 @@ land) as well as the layout's stretches; the other lines still read the layout.
 """
 import json, math, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import country_curves  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -639,6 +642,10 @@ check("every run is places of two or three numbers", not bad_place, few(bad_plac
 check("every place is inside the extent", not outside, few(outside))
 check("places are 20 to 150 m apart", not apart, few(apart) if apart else "%d places, %.1f to %.1f m" % (count, shortest, longest))
 check("no bend of more than 20 degrees at one place", not bends, few(bends) if bends else "sharpest %.1f" % sharpest)
+curves = country_curves.apply(json.load(open(path, encoding="utf-8"))) if "heights" in m and "grid" in m else []     # (the curves' own rule, run over the written map: it must find nothing left to do)
+left = [c for c in curves if c.startswith("curved")]
+check("a country road that only changes direction does it in a curve, wherever one has room (walaby, 2027-01-01)", not left,
+      "%d still square: %s" % (len(left), few(left)) if left else "left square for want of room: %s" % (few([c[8:] for c in curves]) or "none"))
 check("lanes are even unless the way is one-way", not lanes_bad, few(lanes_bad))
 ways = [w for w in ways if w["name"] not in bad_place]
 
