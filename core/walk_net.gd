@@ -15,7 +15,8 @@ var adj: Array = []                    # point -> PackedInt32Array of neighbours
 var loops_n := 0
 var crossings := 0                     # joins made between loops (for the check)
 var _ends := {}                        # ends of open sidewalks, where a crossing can start
-var way_crossings: Array = []          # [point, point, junction] for the whole-map check
+var way_crossings: Array = []          # [crossing ends, junction, original sidewalk ends] for the check
+var follow_paint := not OS.get_cmdline_user_args().has("--walknet-off-stripes")
 var way_crossings_on := not OS.get_cmdline_user_args().has("--walknet-no-ways")
 var _grid := {}                        # Vector2i -> PackedInt32Array, buckets of `join` metres
 var _bucket := 26.0
@@ -104,7 +105,7 @@ func build(city: Node, loops: Array, budget_usec: int = 0) -> void:
 		if not only.is_empty():
 			_bucket = reach
 			_grid.clear()
-			for i in points.size():
+			for i in loop_first[-1]:
 				var key := _key(points[i])
 				if not _grid.has(key):
 					_grid[key] = PackedInt32Array()
@@ -125,7 +126,9 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 	var lane_most := float(c["lane_most"])
 	var apart := float(c.get("second_apart", 40.0))
 	var pairs := {}                         # Vector2i(loop, loop) -> [[distance, i, j], ...]
-	for i in points.size():
+	# The two points on a painted crossing belong only to its sidewalk
+	# approaches. Don't offer them as new starts for the longer joins.
+	for i in loop_first[-1]:
 		if _budget > 0 and i % 64 == 0:
 			await _pause(city)
 		var li := loop_of[i]
@@ -179,13 +182,29 @@ func _join_ends(city: Node, join: float, lane_most: float, speed_limit: float) -
 			var b := points[j]
 			if a.distance_to(b) > join or _can_cross(city, a, b, lane_most):
 				continue
-			var junction = city.sidewalk_crossing(a, b, speed_limit)
-			if junction == null or not _wall_clear(city, a, b):
+			var line: Array = []
+			var junction = city.sidewalk_crossing(a, b, speed_limit, line)
+			if junction == null:
 				continue
-			_link(i, j)
+			var first := i
+			var last := j
+			if follow_paint and not line.is_empty():
+				if not _wall_clear(city, a, line[0]) or not _wall_clear(city, line[0], line[1]) or not _wall_clear(city, line[1], b):
+					continue
+				# Keep the existing sidewalk ends and their other joins. Only
+				# the stretch across the street changes loops on an errand.
+				first = points.size()
+				_add(line[0], loop_of[i])
+				last = points.size()
+				_add(line[1], loop_of[j])
+				_link(i, first)
+				_link(last, j)
+			elif not _wall_clear(city, a, b):
+				continue
+			_link(first, last)
 			if walls:
-				city.mark_sidewalk_crossing(a, b)
-			way_crossings.append([i, j, junction])
+				city.mark_sidewalk_crossing(points[first], points[last])
+			way_crossings.append([first, last, junction, i, j])
 			crossings += 1
 
 

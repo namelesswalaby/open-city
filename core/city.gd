@@ -3421,7 +3421,7 @@ func _lane_bands(k: Vector2i) -> Dictionary:
 
 ## Ends of two sidewalks can face each other just past a junction's drawn ground.
 ## Check the arm they face across without opening its lanes to walks along the road.
-func sidewalk_crossing(a: Vector3, b: Vector3, speed_limit: float):
+func sidewalk_crossing(a: Vector3, b: Vector3, speed_limit: float, line: Array = []):
 	if ways == null or no_foot_between(a, b):
 		return null
 	var p := Vector2(a.x, a.z)
@@ -3462,8 +3462,32 @@ func sidewalk_crossing(a: Vector3, b: Vector3, speed_limit: float):
 			if maxf(absf(side_a), absf(side_b)) > arm["outer"]:
 				continue
 			if _clear_sidewalk_crossing(p, q, k, arm["way"]):
+				if rec["drawn"] and ways.junction_paint:
+					line.append_array(_painted_walk(rec, arm, p, q, k))
 				return j
 	return null
+
+
+## The stripes share a depth along the arm. Keep the sidewalk's distance
+## from the road, and follow it to the middle of the paint on each side.
+func _painted_walk(rec: Dictionary, arm: Dictionary, p: Vector2, q: Vector2, k: Vector2i) -> Array:
+	var dir: Vector2 = arm["dir"]
+	for mark: Dictionary in ways.junction_paint_of(rec):
+		if mark["what"] != "crossing" or rec["arms"][mark["arm"]] != arm:
+			continue
+		var poly: PackedVector2Array = mark["poly"]
+		var center := (poly[0] + poly[2]) * 0.5
+		var half_depth := absf((poly[2] - poly[0]).dot(dir)) * 0.5
+		var shift_p := (center - p).dot(dir)
+		var shift_q := (center - q).dot(dir)
+		if maxf(absf(shift_p), absf(shift_q)) > half_depth + JUNCTION_ROOM:
+			return []
+		var left := p + dir * shift_p
+		var right := q + dir * shift_q
+		if not _clear_sidewalk_crossing(left, right, k, arm["way"]):
+			return []
+		return [ground(Vector3(left.x, 0, left.y)), ground(Vector3(right.x, 0, right.y))]
+	return []
 
 
 ## The whole crossing must stay on dry ground and clear of every other road and rail bed.

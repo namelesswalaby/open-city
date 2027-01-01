@@ -109,7 +109,7 @@ func _check_mill(city: Node, net, crossing: Array) -> bool:
 	var a: Vector3 = net.points[crossing[0]]
 	var b: Vector3 = net.points[crossing[1]]
 	var mid := a.lerp(b, 0.5)
-	if absf(mid.x - MILL.x) > 0.1 or absf(mid.z - 7251.0) > 0.1 or absf(a.x - b.x) < 17.0 or not net.adj[crossing[0]].has(crossing[1]) or not net.adj[crossing[1]].has(crossing[0]):
+	if absf(mid.x - MILL.x) > 0.1 or absf(a.x - b.x) < 17.0 or not net.adj[crossing[0]].has(crossing[1]) or not net.adj[crossing[1]].has(crossing[0]):
 		print("WALKNET FAIL wrong link at Mill Street")
 		return false
 	for n in city.arms(crossing[2]):
@@ -120,18 +120,25 @@ func _check_mill(city: Node, net, crossing: Array) -> bool:
 			print("WALKNET FAIL crossing over ", road["lanes"], " lanes at Mill Street")
 			return false
 		var limit := float(WalkNet.conf()["sidewalk_crossing_speed"])
-		var ok := true
+		var ok := _on_stripes(city, crossing[2], road, a, b)
+		var start: Vector3 = net.points[crossing[3]]
+		var end: Vector3 = net.points[crossing[4]]
+		var route: PackedInt32Array = net.route(crossing[3], crossing[4])
+		var step := route.find(crossing[0])
+		if step < 0 or step + 1 >= route.size() or route[step + 1] != crossing[1]:
+			print("WALKNET FAIL Mill Street route bypasses the crossing")
+			ok = false
 		for change in [["lanes", 4], ["median", 1.0], ["speed", limit + 1.0]]:
 			var old = road[change[0]]
 			road[change[0]] = change[1]
-			var opened = city.sidewalk_crossing(a, b, limit)
+			var opened = city.sidewalk_crossing(start, end, limit)
 			road[change[0]] = old
 			if opened != null:
 				print("WALKNET FAIL Mill Street crossing with ", change[0], " ", change[1])
 				ok = false
 		var stretch: int = city.ways.edges[city._road_key(crossing[2], n)]
 		city.ways.cut_seg[stretch] = true
-		var opened = city.sidewalk_crossing(a, b, limit)
+		var opened = city.sidewalk_crossing(start, end, limit)
 		city.ways.cut_seg.erase(stretch)
 		if opened != null:
 			print("WALKNET FAIL Mill Street crossing over a cut")
@@ -139,6 +146,35 @@ func _check_mill(city: Node, net, crossing: Array) -> bool:
 		return ok
 	print("WALKNET FAIL no Mill Street arm")
 	return false
+
+
+## Read the painted rectangles independently of the route. Both sidewalk ends
+## must line up with the middle of every stripe, even with a walker's offset.
+func _on_stripes(city: Node, junction: Vector2i, road: Dictionary, a: Vector3, b: Vector3) -> bool:
+	var rec: Dictionary = city.ways.junction_records().records[junction]
+	var count := 0
+	var ok := true
+	for mark: Dictionary in city.ways.junction_paint_of(rec):
+		if mark["what"] != "crossing" or rec["arms"][mark["arm"]]["way"] != road["index"]:
+			continue
+		var poly: PackedVector2Array = mark["poly"]
+		var low := poly[0].y
+		var high := poly[2].y
+		var center := (low + high) * 0.5
+		if count == 0:
+			print("WALKNET Mill Street stripes z %.3f to %.3f, line %.3f to %.3f" % [low, high, a.z, b.z])
+		count += 1
+		for p in [a, b]:
+			if absf(p.z - center) > 0.01:
+				ok = false
+		for offset in [-0.9, 0.9]:
+			for p in city.walk_line([a, b], Vector3(0, 0, offset)):
+				if p.z < low or p.z > high:
+					ok = false
+	if not ok or count == 0 or not rec["drawn"] or not city.ways.junction_paint:
+		print("WALKNET FAIL Mill Street link off the painted crossing")
+		return false
+	return true
 
 
 ## Why a small group joins nothing: its point nearest another group's, how far, and what stopped the join.
