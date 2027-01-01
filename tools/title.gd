@@ -16,7 +16,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 23, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 26, "orbit": 6, "tour": 12, "pad": 9, "padjoin": 1}
 
 
 func run(m: String) -> void:
@@ -395,6 +395,18 @@ func _start_menu(desk) -> bool:
 	var items: Array = desk.menu.find_children("Start*", "Button", true, false)
 	var wanted: Array = desk.config.start_menu.filter(func(e): return e is Dictionary).map(func(e): return e.label)
 	_say(items.map(func(b): return b.text) == wanted and wanted.size() >= 9 and items.all(func(b): return b.icon != null), "it holds %s, each with its picture" % ", ".join(wanted))
+	var pictures := {}
+	var shared := []
+	if "--title-break=shared" in OS.get_cmdline_user_args():
+		_item(desk, "game").icon = _item(desk, "solo").icon
+	for item in items:
+		if item.icon == null:
+			continue
+		var pixels: PackedByteArray = item.icon.get_image().get_data()
+		if pictures.has(pixels):
+			shared.append("%s and %s" % [pictures[pixels], item.text])
+		pictures[pixels] = item.text
+	_say(shared.is_empty(), "each Start entry has its own picture (shared: %s)" % ", ".join(shared))
 	await _click(start)
 	var shut: bool = not desk.menu.visible and not start.button_pressed
 	# A click outside the menu must still reach the task under it.
@@ -455,6 +467,12 @@ func _desktop() -> void:
 	if DisplayServer.get_name() != "headless":
 		await _wait(7.0)
 	var desk = get_tree().current_scene.start_menu
+	print("TITLE save folder before: ", desk.save_dir_before)
+	print("TITLE save folder after: ", desk.save_dir_after)
+	_say(desk.save_dir_before == desk.save_dir_after and desk.save_dir_after == OS.get_user_data_dir()
+			and ProjectSettings.get_setting("application/config/name") == "Open City", "save folder stays with the original project name")
+	if "--title-break=name" in OS.get_cmdline_user_args():
+		_item(desk, "game").text = "Open City"
 	_say(desk.config.icons.is_empty() and desk.column.get_child_count() == 0 and desk.shortcuts.size() == 1 and desk.shortcuts.has("start"),
 			"no desktop icons at boot (shortcuts: %s)" % [desk.shortcuts.keys()])
 	_say(desk.active == "" and desk.tabs.get_child_count() == 0 and desk.shortcuts.start.has_focus()
@@ -482,9 +500,15 @@ func _desktop() -> void:
 	_say(returned == APPS, "B closes each window back onto Start (%s)" % [returned])
 	await _click(desk.shortcuts.start)
 	await _click(_item(desk, "game"))
-	_say(_inside(desk, "game") and desk.tabs.get_child_count() == 1, "one click opens only Open City")
+	_say(_inside(desk, "game") and desk.tabs.get_child_count() == 1, "one click opens only open-city")
 	if desk.active != "game":
 		return
+	var words := _all_text(desk.windows.game).split("\n")
+	var caption: String = _item(desk, "game").text
+	_say(caption == "open-city" and desk.tasks.game.text == caption and caption in words
+			and caption + " " + desk.main.version_text() + "  -  Sandbox Client" in words
+			and desk._strip_title() == caption + " OS 98" and get_window().title == caption,
+			"open-city on Start, the task, the game heading, the version bar and the window (Start: %s)" % caption)
 	await _picture("game")
 	await _click(desk.windows.game.find_child("Minimize", true, false))
 	_say(desk.active == "" and not desk.windows.game.visible and desk.tasks.size() == 1, "minimize leaves a task")
@@ -802,7 +826,7 @@ func _pad() -> void:
 	var early: bool = main.in_game
 	await _tap("a")
 	await _wait(4.0)
-	_say(not early and main.in_game and Net.solo and main.local_player() != null, "P7 Start, Open City, then A on Single player: in the game (%s), alone (%s)" % [main.in_game, Net.solo])
+	_say(not early and main.in_game and Net.solo and main.local_player() != null, "P7 Start, open-city, then A on Single player: in the game (%s), alone (%s)" % [main.in_game, Net.solo])
 
 
 ## Q3, the guest: from the desktop to another copy's game by the pad alone, the address already in its box.

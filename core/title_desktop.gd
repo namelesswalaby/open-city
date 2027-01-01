@@ -5,6 +5,9 @@ const Ui := preload("res://core/ui.gd")
 const Options := preload("res://core/options.gd")
 var main: Node
 var config: Dictionary
+var game_name: String
+var save_dir_before: String
+var save_dir_after: String
 var shortcuts := {}
 var _captions := {}
 var windows := {}
@@ -261,6 +264,15 @@ func setup(m: Node) -> void:
 			var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if data is Dictionary:
 				config.merge(data, true)
+	# The project name still selects the save folder. Only change the running window.
+	game_name = str(ProjectSettings.get_setting("application/config/name"))
+	for entry in config.get("start_menu", []):
+		if entry is Dictionary and entry.get("id") == "game":
+			game_name = str(entry.get("label", game_name))
+			break
+	save_dir_before = OS.get_user_data_dir()
+	get_window().title = game_name
+	save_dir_after = OS.get_user_data_dir()
 	if DisplayServer.get_name() != "headless":
 		main.ready.connect(_start_view)
 	hidden.connect(_stop_view)
@@ -475,9 +487,9 @@ func _line(body: Control, text: String) -> Label:
 
 
 func _applications() -> void:
-	var game := _window("game", "Open City " + main.version_text() + "  -  Sandbox Client", 410)
+	var game := _window("game", game_name + " " + main.version_text() + "  -  Sandbox Client", 410)
 	game.name = "Menu"
-	var title := _line(game, "OPEN CITY")
+	var title := _line(game, game_name)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 36)
 	title.add_theme_color_override("font_color", Color("ffdd90"))
@@ -556,6 +568,10 @@ func _applications() -> void:
 	_start_menu()
 
 
+func _strip_title() -> String:
+	return str(config.get("taskbar_title", game_name)).replace("{game}", game_name)
+
+
 ## The Start menu: what ui/desktop_icons.json's "start_menu" lists, "-" being a line between two groups.
 func _start_menu() -> void:
 	menu.name = "StartMenu"
@@ -576,7 +592,7 @@ func _start_menu() -> void:
 		var ends := PackedVector2Array([Vector2.ZERO, Vector2(band.size.x, 0), band.size, Vector2(0, band.size.y)])
 		band.draw_polygon(ends, PackedColorArray([to, to, from, from]))
 		var font: Font = MT.font()
-		var said := str(config.get("taskbar_title", "Open City"))
+		var said := _strip_title()
 		var tall := 24                          # as large as the strip is wide and the words are long
 		while tall > 8 and (font.get_height(tall) > band.size.x or font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, tall).x > band.size.y - 16):
 			tall -= 1

@@ -1,12 +1,12 @@
 {
   "_about": "The title desktop. Open a window from Start. Mods can add shortcuts.",
   "single_click": false,
-  "taskbar_title": "Open City OS 98",
+  "taskbar_title": "{game} OS 98",
   "start_label": "Start",
   "start_menu": [
     {"id": "solo", "label": "Single player", "icon": "ui/icons/single_player.png"},
     {"id": "servers", "label": "Multiplayer", "icon": "ui/icons/join_game.png"},
-    {"id": "game", "label": "Open City", "icon": "ui/icons/single_player.png"},
+    {"id": "game", "label": "open-city", "icon": "ui/icons/open_city.png"},
     "-",
     {"id": "mods", "label": "Mod Folder", "icon": "ui/icons/mod_folder.png"},
     {"id": "radio", "label": "Radio Guide", "icon": "ui/icons/radio_guide.png"},

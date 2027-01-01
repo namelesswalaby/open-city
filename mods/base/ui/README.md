@@ -6,13 +6,15 @@ changing `wallpaper_camera`.
 
 - Each shortcut needs an `id` (game, servers, mods, court or radio), a `label`,
   an `icon` PNG path relative to the base mod, and a numeric `order` (lowest first).
-  The base game has no shortcuts. Start opens all five windows, including Open City.
+  The base game has no shortcuts. Start opens all five windows, including open-city.
 - `start_label` captions the taskbar button. One click opens its menu, and
-  `taskbar_title` is written up the menu's side.
+  `taskbar_title` is written up the menu's side. The `game` entry's label names the
+  running window and the game window and replaces `{game}` on the menu's side.
 - `start_menu` lists what the menu holds, from the top: `"-"` is a line between two
   groups, and an item has a `label`, an `icon` and an `id`: solo, options, help, quit,
   or a window's (game, servers, mods, court, radio). Supply the whole array.
-  With `single_click` false, a click selects and a double-click opens.
+  Start entries open with one click. For mod shortcuts, `single_click` false
+  means a click selects and a double-click opens.
   Keyboard and controller users can activate the focused shortcut directly.
   Minimize preserves its task button. Close removes it.
 - Camera mode `spawn_orbit` uses `radius_m`, `height_m` above the ground at
