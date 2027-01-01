@@ -1,0 +1,39 @@
+{
+  "model": "carried_coffee_cup",
+  "file": "mods/base/models/carried_coffee_cup.glb",
+  "bytes": 13700,
+  "blender": "5.3.1",
+  "built": "2027-01-01",
+  "build_seconds": 0.05,
+  "triangles": 220,
+  "size_m": [
+    0.091,
+    0.087,
+    0.135
+  ],
+  "roles": [
+    "lid",
+    "paper",
+    "sleeve"
+  ],
+  "notes": "A paper cup of coffee with a card sleeve and a dark lid, 13 cm high.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "carried_coffee_cup",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 220,
+      "roles": [
+        "paper",
+        "sleeve",
+        "lid"
+      ]
+    }
+  ]
+}

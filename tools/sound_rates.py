@@ -42,7 +42,7 @@ train_brake train_chime train_roar train_squeal
 # Whole folders listed the same way: the metro's spoken announcements (tools/make_announcements.py, item 366)
 # are Piper's voice at its own rate, 22050 Hz; stretching them to 44100 would only make R2's cliff. A
 # 44100 Hz recording may replace any of them. A listed folder with no low-rate file left is a fault.
-LOW_DIRS = ["mods/base/sounds/announce/"]
+LOW_DIRS = ["mods/base/sounds/announce/", "mods/base/sounds/voice/"]
 
 
 def read(path):
