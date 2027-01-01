@@ -3,6 +3,7 @@
     python tools/make_painted_json.py --break=color finds no model's color: it must FAIL
     python tools/make_painted_json.py --break=rooms leaves the glass works' furnaces among the windows: it must FAIL
     python tools/make_painted_json.py --break=sort  files a window of the glass works among its rooms' lights: it must FAIL
+    python tools/make_painted_json.py --lights-only   refresh the lights, keeping existing far colors without numpy or Pillow
     python tools/make_painted_json.py --check       writes nothing: is every list in painted.json the one made today? (the colors are not looked at: they want numpy)
     python tools/make_painted_json.py --check --break=stale     one light missing from the file: it must FAIL
     python tools/make_painted_json.py               reads art/data/windows/, what art/painted_windows.py wrote, one .json a script
@@ -200,6 +201,7 @@ def skies(name, lit):
 
 
 data = json.load(open(OUT, encoding="utf-8"))
+colors = {k: v["color"] for k, v in data["models"].items() if "color" in v}
 was = {k: json.loads(json.dumps(m.get("lit"))) for k, m in data["models"].items()}
 for m in data["models"].values():                           # (nothing is kept from the last time: a list nobody made again is an old one)
     m.pop("lit", None)
@@ -287,17 +289,21 @@ if "--check" in sys.argv:
     stale = sorted(k for k in set(was) | set(now) if was.get(k) != json.loads(json.dumps(now.get(k))))
     print("PAINTED WINDOWS: %s" % ("PASS, %d models' lists are the ones made today" % n if not stale else "FAIL, painted.json is not what is made today: %s" % ", ".join(stale)))
     raise SystemExit(1 if stale else 0)
-for f in sorted(set(glob.glob(os.path.join(ROOT, "mods", "base", "models", "*_painted*.glb")) + glob.glob(os.path.join(ROOT, "mods", "base", "models", "oxgate_pylon_*.glb"))
-                   + [os.path.join(ROOT, "mods", "base", "models", g + ".glb") for g in pictured])):
-    name = os.path.basename(f)[:-4]
-    if not name.endswith("_far"):                            # (what it looks like as a box in the far view and on the paper map)
-        got = outside(name)
-        if got and "--break=color" not in sys.argv:
-            data["models"].setdefault(name, {})["color"] = got
-white = sorted(g for g in placed | pictured if "color" not in data["models"].get(g, {}))
-if white:
-    print("PAINTED WINDOWS: FAIL, nothing written: placed in a block, and white from far off (no color could be worked out): %s" % ", ".join(white))
-    raise SystemExit(1)
+if "--lights-only" in sys.argv:
+    for name, color in colors.items():
+        data["models"].setdefault(name, {})["color"] = color
+else:
+    for f in sorted(set(glob.glob(os.path.join(ROOT, "mods", "base", "models", "*_painted*.glb")) + glob.glob(os.path.join(ROOT, "mods", "base", "models", "oxgate_pylon_*.glb"))
+                       + [os.path.join(ROOT, "mods", "base", "models", g + ".glb") for g in pictured])):
+        name = os.path.basename(f)[:-4]
+        if not name.endswith("_far"):                            # (what it looks like as a box in the far view and on the paper map)
+            got = outside(name)
+            if got and "--break=color" not in sys.argv:
+                data["models"].setdefault(name, {})["color"] = got
+    white = sorted(g for g in placed | pictured if "color" not in data["models"].get(g, {}))
+    if white:
+        print("PAINTED WINDOWS: FAIL, nothing written: placed in a block, and white from far off (no color could be worked out): %s" % ", ".join(white))
+        raise SystemExit(1)
 rows = lambda v: json.dumps(v, ensure_ascii=False)
 o = ["{", '  "_doc": %s,' % rows(data["_doc"]), '  "far": %s,' % rows(data["far"]), '  "models": {']
 o += [",\n".join('    "%s": %s' % (k, rows(v)) for k, v in sorted(data["models"].items())), "  }", "}"]
