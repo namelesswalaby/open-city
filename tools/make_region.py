@@ -442,6 +442,17 @@ BAY_LONG = 6.0
 BAY_CLEAR = 4.0
 
 
+def off_run(q, run):
+    """Metres from q to the nearest piece of a closed run."""
+    best = math.inf
+    for n, a in enumerate(run):
+        b = run[(n + 1) % len(run)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        t = max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / max(dx * dx + dz * dz, 1e-9)))
+        best = min(best, math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dz * t))
+    return best
+
+
 def circle_bays(out_ways, mid):
     circle = [w for w in out_ways if w["name"] == "circle"][0]
     run = [tuple(p[:2]) for p in circle["run"]]
@@ -478,6 +489,11 @@ def circle_bays(out_ways, mid):
                     for side in (1, -1):
                         bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
                         out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
+                        # (on the inside of a bend a bay's end can reach into the next piece's lanes: none there)
+                        ends = [(bx + ux * e * BAY_LONG / 2 - uz * c * circle["parking"] / 2, bz + uz * e * BAY_LONG / 2 + ux * c * circle["parking"] / 2)
+                                for e in (1, -1) for c in (1, -1)]
+                        if min(off_run(q, run) for q in ends) < half_lanes - 0.05:
+                            continue
                         bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
                 d += BAY_LONG
             gone += long
