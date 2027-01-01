@@ -94553,6 +94553,34 @@ walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the thir
 
 **Backlog.** Parked cars round the Circle (NAM-187) can now use the bays.
 
+## Windows 897 (2027-01-01 13:45): the title screen has no icons, and Start opens everything with one click
+
+*Written by Claude, in a cloud session.* The change was built by ChatGPT (Codex) from a brief, and joined and checked here.
+
+**Version.** 0.1.1135.
+
+**What a player now sees.** The title screen has no icons on its desktop. Start opens everything, each line with one click and its own picture. The game's line is called open-city, with a small skyline of its own, and the running window, the taskbar and the game's heading take their name from that line. Saves stay in the folder they were in. Escape closes Multiplayer too. A quick second click no longer reaches what the first one opened.
+
+**What changed.**
+- `mods/base/ui/desktop_icons.json`: no shortcuts, and the game's line in the Start menu. A mod can still put shortcuts on the desktop; `mods/base/ui/README.md` says how.
+- `core/title_desktop.gd`: the keys start on Start and go round the bar, a closed window gives them back, and the second click of a double one is held back.
+- `tools/make_open_city_icon.py` draws the skyline, `mods/base/ui/icons/open_city.png`.
+- `tools/title.gd`: the desktop check has 26 parts where it had 15, with new made faults. Stricter.
+- `tools/title.gd`, `--title=solo`: it pressed Enter and looked at the game's window, which the desktop's shortcut used to open. Enter now raises the Start menu, so it looks at that menu's first line: Single player, then Multiplayer, in sight and with the focus. As strict as before.
+
+**Verified.**
+- The desktop and the Start menu, `--title=desktop` on `base:region`: TITLE: PASS (run 41b8c7023e, with --map=base:region), and with two lines sharing one picture: TITLE: FAIL (1) (run e15716cd9e, with --map=base:region, made fault --title-break=shared)
+- By a controller alone, `--title=pad` on `base:region`: TITLE: PASS (run 2567a4f57e, with --map=base:region)
+- Single player with the port taken, `--title=solo`, in the old town: TITLE: PASS (run 81aca63847, on main 816eb4fb6)
+- Saves, `--title=refused` and `--title=kept`, in the old town: TITLE: PASS (run fa9268c371), TITLE: PASS (run 966bab6f87)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 00aafc9031)
+
+**Not verified.** Here: the camera, a guest who joins by the pad and thirteen more made faults. They ran on a Mac on this change at 0.1.1127 and came out right, with no run numbers kept. The title bar of the real window, and Windows. Pictures of the finished menu were taken on a Mac and looked at there.
+
+**Falls short.** In the game itself, the updater, the map names and the posters still say Open City.
+
+**Backlog.** The `desktop` row in `tools/sweep.json` still opens the old town.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

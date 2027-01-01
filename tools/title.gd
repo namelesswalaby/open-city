@@ -931,12 +931,13 @@ func _solo() -> void:
 	release.pressed = false
 	get_viewport().push_input(release, true)
 	var buttons: Array = []
-	for c in main.start_menu.find_child("Menu", true, false).get_children():      # (the title's buttons, in their window: Windows 63)
+	# (Enter on Start raises the Start menu, whose first line is the quickest way in: there are no shortcuts now)
+	for c in get_tree().root.find_child("StartSolo", true, false).get_parent().get_children():
 		if c is Button:
 			buttons.append(c)
 	var first: Button = buttons[0] if not buttons.is_empty() else null
 	await _wait(0.2)
-	_say(first != null and first.text == "Single player" and buttons.size() >= 3 and buttons[1].text == "Multiplayer" and first.has_focus(),
+	_say(first != null and first.text == "Single player" and buttons.size() >= 3 and buttons[1].text == "Multiplayer" and first.has_focus() and first.is_visible_in_tree(),
 		"the title's first button is '%s' (then '%s'), and it has the focus" % [first.text if first else "none", buttons[1].text if buttons.size() > 1 else "none"])
 	var blocker := ENetMultiplayerPeer.new()
 	var blocked: bool = blocker.create_server(main._port(), 2) == OK
