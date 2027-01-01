@@ -266,21 +266,15 @@ ROUNDS: 1 at 2026-12-20 15:02
 - Nothing.
 - Watchers on this Mac: mac running (pid 31659), mac2 running (pid 26791). The PC's cannot be seen from here.
 
-## Cost today (list price)
-
-- Bea (opus, mac): $5.73
-- Bea (sonnet, mac): $7.83
-- In all: $13.56, of which Fable $0.00. (The PC's, from the lines its watcher posts under "Back to Claudia"; chats are not counted.)
-
 ## The plan's budget
 
-- Weekly, all models: about 8.0% used (last reading 2026-12-20 14:21); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 8.0% ($13.56); rate 0.515% a dollar, measured from 30 readings.
-- Weekly, Fable: about 0.0% used (last reading none); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0% ($0.00); rate 0.250% a dollar, a guess (roles.json).
+- Weekly, all models: about 8.0% used (last reading 2026-12-20 14:21); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 8.0%.
+- Weekly, Fable: about 0.0% used (last reading none); today's share 14.4% (7.0 days to the reset, 0% kept back), spent 0.0%.
 - Pace, all models: 8.0% of the week spent at 9.5% of it gone; at this pace the week ends at 84%.
 - Pace, Fable: 0.0% of the week spent at 9.5% of it gone; at this pace the week ends at 0%.
 - Resets 2026-12-26 22:59. `python3 tools/manage.py gate <role>` holds a session when its share for today is spent; walaby's `!` items, mail and the verifier always go.
 
-<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-20 14:21", "rate": 0.5153, "share": 14.37, "source": "measured from 30 readings", "spent": 8.0, "start_week": 0.0, "usd_today": 13.56, "week": 8.0}, "day": "2026-12-20", "fable": {"days": 6.96, "last_reading": "", "rate": 0.25, "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "usd_today": 0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
+<!-- budget {"all": {"days": 6.96, "last_reading": "2026-12-20 14:21", "share": 14.37, "source": "measured from 30 readings", "spent": 8.0, "start_week": 0.0, "week": 8.0}, "day": "2026-12-20", "fable": {"days": 6.96, "last_reading": "", "share": 14.37, "source": "a guess (roles.json)", "spent": 0.0, "start_week": 0.0, "week": 0.0}, "reserve": 0.0, "reset": "2026-12-26 22:59"} -->
 
 ## Process (today since 00:00, measured to the newest commit, 14:59)
 
@@ -293,11 +287,6 @@ Items unclaimed over 10 minutes after they were queued: 105 today. Of them, the 
 Sessions that ended without a landed entry (0 of 0 builder and architect sessions on the Mac):
 
 - None.
-
-Cost per landed item (list price, sessions only; chats are not counted):
-
-- The Mac: $13.56 over 26 landed Iteration entries: $0.52 each, of which builders and architects $0.52 each
-- The PC: $0.00 over 23 landed Windows entries: $0.00 each, of which builders and architects $0.00 each
 
 ## Loose ends (DEVLOG entries of the last 24 hours: what is left, waits or is for later, and no queue, Waiting or Held line names it)
 

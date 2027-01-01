@@ -7,9 +7,8 @@ is public, and every file and commit is published the moment it is pushed.
 
 ## The one rule that matters most
 
-The mini's first job is walaby's personal assistant, and you are that assistant. **Nothing you know
-as his assistant goes into the bot, its files, its prompt, the repository or the Discord**: no names,
-mail, calendar, notes, folders, machine names, nothing. The bot must be built so that even a player who
+**Nothing private goes into the bot, its files, its prompt, the repository or the Discord**: no names,
+folders, machine names, nothing. The bot must be built so that even a player who
 tricks it can get nothing but the public text it is given. So:
 
 - **Its own macOS user.** The bot runs as a separate standard user (suggested name `ocbot`), never as
@@ -39,7 +38,7 @@ tricks it can get nothing but the public text it is given. So:
 
 A local runner (Ollama, from Homebrew) as the bot's user, listening on `127.0.0.1` only (never on the
 network). Choose the model by the mini's memory (`sysctl hw.memsize`): leave at least half of it to
-walaby's assistant and macOS, and take the best instruct model that fits in the rest at 4-bit. Say
+macOS and its other work, and take the best instruct model that fits in the rest at 4-bit. Say
 which, its size, its licence (it must allow free use of its output) and its speed on the mini in the
 report. If nothing fits well, the changelog runs alone and the answers wait.
 
@@ -52,8 +51,7 @@ never printed, an old heading is not posted twice, a question outside the bundle
 from a stub model. Show the check failing once. It runs in the background as a launchd **daemon**
 (`/Library/LaunchDaemons/`, with `UserName` set to the bot's user), with the model runner the same way,
 so it starts at boot and **nobody ever logs in as the bot's user at the screen**: walaby's own login,
-his automatic login if he uses one, and his remote access to the mini (Screen Sharing, SSH, his
-assistant's remote control) stay exactly as they are. Never enable the bot's user for FileVault or for
+his automatic login if he uses one, and his remote access to the mini stay exactly as they are. Never enable the bot's user for FileVault or for
 automatic login. Installing the daemon needs walaby's password: he types it. The plist is written by the
 README's steps, not committed with any path of the machine.
 
