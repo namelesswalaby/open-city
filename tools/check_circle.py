@@ -13,10 +13,12 @@ parking on both sides"). Reads what tools/make_region.py and tools/make_green_bl
       a shop front's footprint.
 
   C6  the mitred edges stay within 5 cm of their circles and turn at most 3 degrees.
+  C7  the park walk and kerb follow every chord, including the mouths and the closing joint.
 
-    python tools/check_circle.py [--break=round|--break=bays|--break=trees|--break=fronts|--break=reach]
+    python tools/check_circle.py [--break=gaps|--break=round|--break=bays|--break=trees|--break=fronts|--break=reach]
 
---break shows that each check can fail: "bays" moves every bay 1.5 m towards the lanes (C2 must fail),
+--break shows that each check can fail: "gaps" restores the cuts opposite the avenues (C7),
+"bays" moves every bay 1.5 m towards the lanes (C2 must fail),
 "trees" plants a tree in the middle of the avenue's path (C4), "fronts" one in a shop front (C5),
 "reach" judges the paths against the ground's usual paint reach of 39 m (C4: the fountain's square and
 the paths' ends lie past it, and were not drawn until the park's blocks set "paint_reach").
@@ -26,6 +28,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -33,6 +36,7 @@ REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 BLOCKS = os.path.join(ROOT, "mods", "base", "blocks")
 LANE = 3.5                      # core/ways.gd LANE
 BAY_LONG = 6.0                  # tools/make_region.py BAY_LONG
+BAY_CLEAR = 4.0                 # tools/make_region.py BAY_CLEAR
 TREE_CLEAR = 1.5                # a trunk this far from a path's paint, at least
 BENCH_CLEAR = 0.3
 FRONT_SIZE = (36.3, 14.8)       # art/data/city_fronts_36_*.json
@@ -166,6 +170,7 @@ def check_mouths():
               "avenue_north_east": (-201.1, -488.1), "avenue_south_east": (-201.1, -411.9),
               "avenue_north_west": (-293, -494.7), "avenue_south_west": (-290.7, -403.2)}
     gaps = {}
+    bay_clearance = math.inf
     for w in others:
         if w["name"] not in mouths:
             continue
@@ -174,11 +179,33 @@ def check_mouths():
             "%s: fixed mouth and crossing" % w["name"])
         width = w["lanes"] * LANE / 2 + 3.8
         gaps[w["name"]] = min(line_dist(p, path) for p in corners) - width
+        # Measure along the shorter park-side arc, including the bay's ends.
+        mouth = complex(*path[0]) - complex(*mid)
+        for bay in bays:
+            delta = (complex(*bay[:2]) - complex(*mid)) / mouth
+            angle = abs(math.atan2(delta.imag, delta.real))
+            arc = angle * (62 - half_lanes - circle["parking"] / 2)
+            bay_clearance = min(bay_clearance, arc - BAY_LONG / 2 - width)
+    say(bay_clearance >= BAY_CLEAR, "bays clear all mouths on both sides by %.2f m" % bay_clearance)
     say(len(gaps) == 8 and min(gaps.values()) >= 1.2,
         "shop clearance by approach (m): " + ", ".join("%s %.3f" % item for item in gaps.items()))
 
 
 check_mouths()
+if BREAK in ("", "gaps"):
+    # Use the game's actual cuts, including its treatment of the ends of the joining roads.
+    command = [os.environ.get("OC_GODOT", "godot"), "--headless", "--audio-driver", "Dummy",
+               "--path", ".", "--script", "tools/check_circle.gd",
+               "--", "--bake=off"]
+    if BREAK == "gaps":
+        command.append("--break=gaps")
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=25)
+    print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, end="")
+    if result.returncode or "CIRCLE: ok park walk" not in result.stdout:
+        faults.append("park walk and kerb")
+
 for name in ("circle_green", "circle_monument"):
     more, fronts, text = more_of(name)
     park = more.get("park", {})

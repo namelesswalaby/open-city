@@ -174,6 +174,7 @@ var deck_lift := 0.0 if _made("decklow") else LIFT * 1.5 if _made("deckhigh") el
 var pier_lift := deck_lift - (0.01 if _made("piergap") else 0.0)   # (--tighten-make=piergap: every pier 1 cm short of its deck, tools/piers.gd must fail)
 static var deck_ceiling := not _made("deckland")   # the land held under a deck's road (_under_decks; --tighten-make=deckland: not)
 var _approaches: Dictionary = {}     # stretch -> approach()
+var _mouth_sides := {}               # short, undrawn junction -> side of the continuing way that opens
 var _spans: Dictionary = {}          # a stretch's two keys -> mouth_span()
 const APPROACH_MIN := 8.0           # a deck's rail carries on at least this far off the deck (the bridge rule, B7)
 const LAMP_REACH := 10.0             # a lamp's height and a little: none stands where a line's deck is lower than this over its foot (L10)
@@ -1767,6 +1768,13 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			var side := signf(c) if paint.get("at") == "outer" else 0.0
 			var start := inner0 if inside or (side != 0.0 and side == edge0) else m0
 			var finish := inner1 if inside or (side != 0.0 and side == edge1) else m1
+			var continuous := false
+			if side != 0.0 and cut_junctions and road.has("sampled") and road.closed:
+				# Follow the cut past intermediate samples on the joining side only.
+				start = maxf(d0, _cut_from(own, p.ends[0], 0, side))
+				finish = minf(d1, stretch_len - _cut_from(own, p.ends[1], 0, side))
+				continuous = road.has("bay_marks") and _mouth_sides.values().any(
+					func(m): return m.road == p.way and m.side == -side)
 			at_n += 1
 			# Bay ends are set out between crossings. Split each mark on
 			# the very same stations as the road, even across a joint.
@@ -1777,12 +1785,12 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 					if hi > lo:
 						_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, lo, hi)
 				continue
-			var s := floorf((d0 + origin) / period) * period - origin
+			var s := d0 if continuous else floorf((d0 + origin) / period) * period - origin
 			while s < d1:
 				var n_dash := roundi(s / period)
 				if wear <= 0.0 or _hash01(int(p["way"]), n_dash * 31 + at_n, p["ends"][0].x * 7 + p["ends"][0].y) >= wear:
 					var from := maxf(s, start)
-					var to := minf(s + on, finish)
+					var to := finish if continuous else minf(s + on, finish)
 					# A slip leaves the through lanes' paint on, but not where the ramp's own
 					# lanes lie across it (J5: a dash's ends and middle in another road's lanes).
 					if to > from and slip_near and (cut_all or _dash_in_carriageway(roads_near, st, c, from, to, off)):
@@ -1797,6 +1805,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 							trace["paint"].append({"span": [from, to], "vertices": mesh["v"].slice(first_vertex)})
 						if keep_drawn:
 							_keep_line(st, c, from, to, p, off)
+				if continuous:
+					break
 				s += period
 	# Part 4 (d): rails let into the road, two steel lines a track, each track centred "at"
 	# metres across (+ right of the way's middle), the whole length of the piece.
@@ -2531,6 +2541,8 @@ func junction_records():
 			rec["drawn"] = draw_junctions and _drawable(rec)
 			rec["n"] = n
 			n += 1
+			if not rec["drawn"] and draw_junctions:
+				_record_mouth_side(rec)
 			if rec["drawn"]:
 				var k := Vector2i(roundi(rec["at"].x / city.cell_size), roundi(rec["at"].y / city.cell_size))
 				if not in_cell.has(k):       # (a place on a squares' corner: drawn with a square its ways cross, which every tool builds)
@@ -2564,6 +2576,49 @@ func junction_records():
 						at = on
 						steps += 1
 	return junctions
+
+
+# Short curves keep their mitres instead of drawing a straight junction wedge.
+# Find the joining arm's side in run order, even at an equal-priority meeting.
+func _record_mouth_side(rec: Dictionary) -> void:
+	if rec.arms.size() != 3:
+		return
+	for arm: Dictionary in rec.arms:
+		if arm.way < 0 or not _kerbed(arm):
+			continue
+		var road: Dictionary = list[arm.way]
+		if not road.closed or not road.has("sampled"):
+			continue
+		var id: int = edges[city._road_key(rec.key, arm.to)]
+		if seg_keys[id][0] != rec.key:
+			continue
+		var across := _across(id, 0.0)
+		for branch: Dictionary in rec.arms:
+			if branch.way == arm.way or branch.way < 0:
+				continue
+			var joining: Dictionary = list[branch.way]
+			if joining.closed or (joining["keys"][0] != rec.key and joining["keys"][-1] != rec.key):
+				continue
+			var side := signf(Vector2(across.x, across.z).dot(branch.dir))
+			if side != 0.0:
+				_mouth_sides[rec.key] = {"road": arm.way, "branch": branch.way, "side": side}
+
+
+# A joining stretch's round end must not eat the far shoulder of the through road.
+func _mouth_side(own: int, other: int) -> float:
+	if own >= 0 and not _mouth_sides.is_empty() and list[seg_way[own]].closed:
+		var branch: Dictionary = list[seg_way[other]]
+		var keys: Array = branch["keys"]
+		# A curved approach can have several samples inside its mouth.
+		for key: Vector2i in [keys[0], keys[-1]]:
+			var mouth: Dictionary = _mouth_sides.get(key, {})
+			if not mouth.is_empty() and mouth.road == seg_way[own] and mouth.branch == seg_way[other]:
+				var at := flat(key)
+				var a := flat(seg_keys[other][0])
+				var b := flat(seg_keys[other][1])
+				if minf(at.distance_to(a), at.distance_to(b)) <= branch.width:
+					return mouth.side
+	return 0.0
 
 
 # Does a deck that leaves a junction lie level with the land there, as far as the junction's ground goes (a town's bridge
@@ -3821,7 +3876,7 @@ func _near_carriageway(near: Dictionary, at: Vector3, side: Vector3) -> bool:
 ## Whether a place lies on another way's paving (its lanes and shoulders, not its kerb or
 ## pavement), within 3 m of that way's height there: any stretch near it but `own` and the
 ## stretches of the same way that touch `own`. A kerb's solid there would stand in its lanes.
-func on_paving_of_another(own: int, at: Vector3) -> bool:
+func on_paving_of_another(own: int, at: Vector3, side := 0.0) -> bool:
 	var k := Vector2i(roundi(at.x / city.cell_size), roundi(at.z / city.cell_size))
 	var keys: Array = seg_keys[own] if own >= 0 else []
 	for dx in [-1, 0, 1]:
@@ -3841,6 +3896,8 @@ func on_paving_of_another(own: int, at: Vector3) -> bool:
 				var paved: float = float(w["width"]) * 0.5 + shoulder_of(w, look)
 				if Vector2(at.x, at.z).distance_to(a + ab * t) >= paved:
 					continue             # (item 39: the land's height only for a stretch near enough; worked out first, it was most of the circle's 300 ms)
+				if side != 0.0 and _mouth_side(own, id) == -side:
+					continue
 				var y: float = lerpf(s[4], s[5], t) if s[7] > 0.5 else city.height(a.lerp(b, t).x, a.lerp(b, t).y)
 				if absf(y - at.y) < 3.0:
 					return true
@@ -3890,7 +3947,7 @@ func _kerb_solid(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float
 		if not near_meeting and own != -2:
 			for m in [n - 1, n]:
 				for o: float in [paved + kerb_w * 0.5, (paved + kerb_w + outer) * 0.5, outer]:
-					if not near_meeting and on_paving_of_another(own, st[m][0] + st[m][1] * (s * o) + off):
+					if not near_meeting and on_paving_of_another(own, st[m][0] + st[m][1] * (s * o) + off, s):
 						near_meeting = true
 		if near_meeting or (st[n].size() > 4 and st[n][4] < -LIFT and st[n - 1][4] < -LIFT and absf(st[n][4] - st[n - 1][4]) < 0.001):
 			continue                         # (level with the road, at a crossing: a person walks on the land there)
@@ -4075,12 +4132,15 @@ func mouth_span(p: Dictionary) -> Vector2:
 # How far from its end at junction j a stretch lies inside a mouth: the mouth itself where
 # the stretch meets another road at j; where its own way only bends on at j, what is left of
 # a mouth further along (a slip road's nose can be longer than its last stretch).
-func _cut_from(id: int, j: Vector2i, depth: int) -> float:
+func _cut_from(id: int, j: Vector2i, depth: int, side := 0.0) -> float:
 	var o: Vector2i = seg_keys[id][1] if seg_keys[id][0] == j else seg_keys[id][0]
 	var arms: Array = city.arms(j)
 	if arms.size() < 2:
 		return 0.0
 	if meets(j):
+		var opening: Dictionary = _mouth_sides.get(j, {})
+		if side != 0.0 and not opening.is_empty() and opening.road == seg_way[id] and opening.side == -side:
+			return 0.0
 		return mouth(j, o)
 	if depth > 8 and (not list[seg_way[id]].has("sampled") or depth > 32):
 		return 0.0
@@ -4090,7 +4150,7 @@ func _cut_from(id: int, j: Vector2i, depth: int) -> float:
 		var next: int = edges.get(city._road_key(j, n), -1)
 		if next < 0 or next == id:
 			continue
-		return maxf(0.0, _cut_from(next, n, depth + 1) - flat(j).distance_to(flat(n)))
+		return maxf(0.0, _cut_from(next, n, depth + 1, side) - flat(j).distance_to(flat(n)))
 	return 0.0
 
 
@@ -4098,7 +4158,7 @@ func _cut_from(id: int, j: Vector2i, depth: int) -> float:
 func _dash_in_carriageway(near: Dictionary, st: Array, c: float, from: float, to: float, off: Vector3) -> bool:
 	for d: float in [from, (from + to) * 0.5, to]:
 		var at := _station(st, d)
-		if in_carriageway(near, at[0] + at[1] * c + off, true):
+		if in_carriageway(near, at[0] + at[1] * c + off, true, signf(c)):
 			return true
 	return false
 
@@ -4135,7 +4195,7 @@ func _carriageways_near(own: int, line: PackedVector3Array, outer: float) -> Dic
 				var s := _ready_seg(id)
 				if maxf(s[0], s[2]) < lo.x or minf(s[0], s[2]) > hi.x or maxf(s[1], s[3]) < lo.y or minf(s[1], s[3]) > hi.y:
 					continue
-				ways_near.append([Vector2(s[0], s[1]), Vector2(s[2], s[3]), paved_of(list[seg_way[id]]), s[7] > 0.5, s[4], s[5], float(list[seg_way[id]]["width"]) * 0.5])
+				ways_near.append([Vector2(s[0], s[1]), Vector2(s[2], s[3]), paved_of(list[seg_way[id]]), s[7] > 0.5, s[4], s[5], float(list[seg_way[id]]["width"]) * 0.5, float(list[seg_way[id]]["width"]) * 0.5 + outside_of(list[seg_way[id]], str(list[seg_way[id]]["kind"])) + 0.3, _mouth_side(own, id)])
 	var streets: Array = []
 	var corners: Array = []
 	var done: Dictionary = {}
@@ -4159,9 +4219,11 @@ func _carriageways_near(own: int, line: PackedVector3Array, outer: float) -> Dic
 
 
 ## Does a place in the world lie in one of these carriageways, within 3 m of its height?
-func in_carriageway(near: Dictionary, at: Vector3, lanes_only := false) -> bool:
+func in_carriageway(near: Dictionary, at: Vector3, lanes_only := false, side := 0.0) -> bool:
 	var p := Vector2(at.x, at.z)
 	for w: Array in near.get("ways", []):
+		if side != 0.0 and w.size() > 8 and w[8] == -side:
+			continue
 		var a: Vector2 = w[0]
 		var ab: Vector2 = w[1] - a
 		var t := clampf((p - a).dot(ab) / maxf(0.0001, ab.length_squared()), 0.0, 1.0)
@@ -4191,7 +4253,7 @@ func _kerb_cut_at(st: Array, s: float, paved: float, kerb_w: float, kerb_h: floa
 	var side: Vector3 = at[1]
 	for o: float in [paved, paved + kerb_w, (paved + kerb_w + outer) * 0.5, outer]:
 		var q := mid + side * (s * o)
-		if in_carriageway(near, Vector3(q.x, mid.y + kerb_h, q.z)):
+		if in_carriageway(near, Vector3(q.x, mid.y + kerb_h, q.z), false, s):
 			return true
 	return false
 
