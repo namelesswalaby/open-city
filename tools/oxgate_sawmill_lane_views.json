@@ -1,6 +1,6 @@
 [
-  {"name": "farm_and_long_house", "from": [-7158, 22, 3321], "at": [-7149, 3, 3355], "hour": 13.0, "settle": 12.0},
-  {"name": "farm_and_long_house_night", "from": [-7158, 22, 3321], "at": [-7149, 3, 3355], "hour": 23.0, "settle": 12.0},
+  {"name": "farm_and_long_house", "from": [-7158, 22, 3321], "at": [-7149, 3, 3355], "hour": 13.0, "settle": 60.0},
+  {"name": "farm_and_long_house_night", "from": [-7158, 22, 3321], "at": [-7149, 3, 3355], "hour": 23.0, "settle": 30.0},
   {"name": "pilot_and_teacher", "from": [-7122, 14, 3523], "at": [-7179, 3, 3527], "hour": 13.0, "settle": 12.0},
   {"name": "pilot_and_teacher_night", "from": [-7122, 14, 3523], "at": [-7179, 3, 3527], "hour": 23.0, "settle": 12.0},
   {"name": "shed_and_barn", "from": [-7220, 19, 3705], "at": [-7151, 3, 3702], "hour": 13.0, "settle": 12.0},
