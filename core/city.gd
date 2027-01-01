@@ -3407,7 +3407,9 @@ func sidewalk_crossing(a: Vector3, b: Vector3, speed_limit: float):
 			var along_a := (p - at).dot(dir)
 			var along_b := (q - at).dot(dir)
 			var reach := minf(arm["reach"], arm["join"] + JUNCTION_ROOM)
-			if minf(along_a, along_b) < arm["mouth"] or maxf(along_a, along_b) > reach:
+			# Inside the drawn junction, the ordinary joins serve the corners.
+			# The extra link is for sidewalk ends beyond that ground.
+			if minf(along_a, along_b) < arm["join"] or maxf(along_a, along_b) > reach:
 				continue
 			if absf(along_a - along_b) > JUNCTION_ROOM:
 				continue
