@@ -5,7 +5,7 @@ What stands where is the signed drawing's (tools/plan_oxgate_downtown.py), with 
 runs at 45 degrees instead, through three corners (IN_TOWN), and there it is dressed as a town street (LOOK).
 
     python tools/make_oxgate_market.py          writes the squares and their checks: OXGATE_MARKET: PASS or FAIL
-    --break=corner | bend | cell | mouth | overlap | road | door | lamp | dark | name | country       made faults: each must FAIL, and nothing is written
+    --break=corner | bend | cell | mouth | overlap | road | door | lamp | dark | name | signs | country       made faults: each must FAIL, and nothing is written
 
 The names over the shops, and on the boatyard's and the chapel's own blank boards, are art/oxgate_market_signs.py's, from ROWS
 and BOARDS here.
@@ -265,6 +265,18 @@ def check():
     on_map = {(str(c["block"])[5:], tuple(c["at"])) for c in region["cells"] if str(c.get("block", "")).startswith("base:" + OWN)}
     ours = set(SQUARES.items()) - ({(OWN + "79_78", (-79, 78))} if BREAK == "cell" else set())
     ok("these squares and the map's are the same", on_map == ours, "%d" % len(ours) if on_map == ours else "%s: run tools/make_region.py" % sorted(n for n, _ in on_map ^ ours))
+    hung = []                                               # the names over each row lie along its own shops' fronts
+    for at, side in sorted(ROWS):
+        g = "oxgate_market_signs_%d_%d%s" % (-at[0], at[1], side)
+        q = D.sign_spot(side) if BREAK != "signs" else (0, LOT if side == "s" else -LOT)      # (as they first hung, 55 m off on First, Second and Third)
+        t = [float(v) for v in D.M.put(side, *q).split("(")[1].split(")")[0].split(",")]
+        lo, hi = D.oxgate_painted.model(g)["box"]
+        ends = [(x * t[0] + z * t[2] + t[9], x * t[6] + z * t[8] + t[11]) for x in (lo[0], hi[0]) for z in (0.0, 0.3)]
+        for r in shops(at, side):
+            x, z = spot(side, (r["x0"] + r["x1"]) / 2, LOT)
+            if not (min(e[0] for e in ends) - .6 <= x <= max(e[0] for e in ends) + .6 and min(e[1] for e in ends) - .6 <= z <= max(e[1] for e in ends) + .6):
+                hung.append("%s not over %s" % (g, r["name"]))
+    ok("the signs hang over their own shops", not hung, "%d rows" % len(ROWS) if not hung else "%s" % hung[:4])
     wide = [c["at"] for c in region["cells"] if isinstance(c, dict) and "at" in c and tuple(c["at"]) in SQUARES.values() and str(c.get("block"))[5:] not in SQUARES]
     ok("nobody else's block on one of them", not wide, "%s" % (wide or "none"))
     run = [list(p) for p in next(w["run"] for w in region["ways"] if w["name"] == "farm_town_link")]
