@@ -7,7 +7,7 @@ extends Node
 ## as they were, with no room kept for streets, and must FAIL. Ends with FOREST_STREETS: PASS or FAIL.
 
 const LANE := 7.0        # half a street's width
-const CLEAR := 11.0      # a trunk's least distance to its middle: off the lanes and the pavement
+const CLEAR := {"forest": 18.0, "country": 11.0}      # a trunk's least distance to its middle: what the forest promises (edge_forest.gd, street_room), and off the lanes and the pavement
 
 var main: Node
 var failed := 0
@@ -76,13 +76,13 @@ func _look(forest: Node, city: Node) -> void:
 					continue                 # a way is nearer: tools/forest_edge.gd
 				count[who] += 1
 				near[who] = minf(near[who], d)
-				if d < CLEAR:
+				if d < CLEAR[who] - 0.01:
 					var was: Array = bad[who].get(k, [0, 0])
 					bad[who][k] = [was[0] + 1, was[1] + (1 if d < LANE else 0)]
 		n_done += 1
 		if n_done % 20 == 0:
 			await get_tree().physics_frame
 	print("FOREST_STREETS: %d open squares beside a town's streets, %d of them in the forest" % [squares.size(), wooded])
-	_say(wooded > 0 and count.forest > 0, "the forest reaches a town's street somewhere, so there is something to measure")
+	_say(wooded > 0 and count.forest > 0 and count.country > 0, "the forest and the country's trees both reach a town's street somewhere, so there is something to measure")
 	for who in count:
 		_say(bad[who].is_empty(), "%s: %d trees, the nearest %.1f m from a street's middle; too near in %d squares %s" % [who, count[who], near[who], bad[who].size(), str(bad[who]).left(600)])

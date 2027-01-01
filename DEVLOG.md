@@ -94409,6 +94409,178 @@ Also: a wave stops when a fight starts (it went on with the fists up), and `tool
 
 **Backlog.** A word from the shop when its till is full.
 
+## Windows 860 (2027-01-01 16:53): the scraping-car check wants something to look at, and a car that has come to rest
+
+*Written by Claude, in a cloud session.*
+
+No version: nothing in the game changes.
+
+**What was wrong.** Both were found in review of Windows 866. Given a place with no bridge near it, `--bridges-scrape-only` looked at nothing and was content. And a car still rolling after seven seconds was judged as if it had come to rest.
+
+**What changed.**
+- `tools/bridges.gd`: a bridge whose deck is not found fails the scrapes, a run that judged nothing fails, and a scraping car that has not stood still for half a second fails. Stricter in all three. Made fault `--bridges-break=rolling`: the car never brakes.
+- `docs/testing_catalog.md`: the fault.
+- `tools/sweep.json`: a new row, `bridges_scrapes_rest`, the scrapes on the west bridge alone with that fault. Stricter.
+
+**Verified.**
+- Joined with 0.1.1131, the scrapes on the west bridge, `bridges_scrapes_rest` in `tools/sweep.json`: BRIDGES: PASS (1 verdicts) (run 61ccca3c8c), and with a car that never brakes: BRIDGES: FAIL : west_bridge scrapes (run 5881de2fb5, made fault --bridges-break=rolling)
+- The load check on that join: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run d3088766f9)
+- Before that join:
+- Forty-eight cars scrape along the four bridges' rails, and all come to rest: BRIDGES: PASS (4 verdicts) (run 20731e33f3)
+- A car that never brakes, on the west bridge, `--bridges-only=west_bridge`: BRIDGES: FAIL : west_bridge scrapes (run 3198714536, with --bridges-only=west_bridge --bridges-scrape-only, made fault --bridges-break=rolling)
+- A place with no bridge near it, `--bridges-at=99999,99999`: BRIDGES: FAIL : west_bridge scrapes (run 9740c41a93, with --bridges-at=99999,99999 --bridges-only=west_bridge --bridges-scrape-only, the place given has no deck near it)
+- A bridge with no rail on its kerb, asked for the scrapes alone, `--bridges-only=old_highway`: BRIDGES: FAIL : nothing judged (run 5dee151c90, with --bridges-scrape-only, there is nothing for it to look at)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c53007d853)
+
+**Not verified.** The rest of the bridge check, the drive over and the crashes, was not run again: its code is not touched. Windows.
+
+**Decided.** The steel post that was to close the end of the rail (the number this entry first had) is not built in: walaby keeps the sloped end as it looks now.
+
+**Falls short.** A car driven dead straight at the sloped tip of the rail can climb it and hang there. That is known and stays.
+
+**Backlog.** The driver who is put on the ground under a bridge (Windows 836).
+
+## Windows 901 (2027-01-01 12:56): six more painted townspeople, and a gun stays in the hand while somebody gets up
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1132.
+
+**What a player now has.** Six more of the new painted people on the streets: a bank man in shirt and tie, a grocery worker, a mechanic in coveralls, a man in a sport coat, an older woman in a fleece, and a mail carrier. Fifteen of the 45 street designs are now painted, all with hands that close on what they hold.
+
+And for everybody, old bodies too: who gets up with a gun, a bat or a knife keeps it in the hand on the way up. Before, it hung in the air in front of the face for over half a second.
+
+**What changed.**
+- `art/town_bank.py`, `town_grocery.py`, `town_mechanic.py`, `town_sport.py`, `town_fleece.py`, `town_mail.py`, and new pieces in `art/lib/oc_wardrobe.py`: a tie with a shut collar, coveralls, a visor, soft curls, a shirt under a coat, a reflective band, room at the hem. Everything is modelled and painted by these scripts: no download, scan or photograph.
+- On a slight person the first ring of cloth over the shoulders stood out from the chest as a ledge, painted as a dark smudge. It now starts nearer the neck. This touches the sport coat man and the student; the other thirteen keep their shape.
+- `mods/base/figures/person.json`: designs 05, 08, 17, 22, 25 and 30. 
+- `core/human_rig.gd`: getting up moved the drawn hands, while the thing held hung on an arm that already stood. Now it goes where the hand is until they are up (`get_up`).
+- `tools/painted_people.gd`: P9, a painted and an old body get up with four different things; on the code before, all eight fail, 2 m out (the made fault `--painted-people-break=rise`; not in the sweep yet). The arm shot off on the way up takes the gun along. `tools/painted_guest.gd`: every gun handed out must be seen, not one of them: stricter, with a made fault. `tools/sweep.json` asks that the guest's own copy passes too.
+- `tools/sweep.json`: the limb check's third share, since there are now fifteen. `tools/limb_match.gd` also asks that each wears their own painted skin and not the old body: stricter.
+- `tools/street_moves.gd`: its "one in thick sleeves" was design 22, now a slim sport coat who may fold his arms. It now measures the sleeves and takes the first who cannot: as strict as before. Its listener is no longer one who would be shrugging, which hid the made fault `turns`. Judging who is in which move runs with no window too, and is in the sweep.
+
+walaby said yes to the changed rows in `tools/sweep.json` (2027-01-01): the third limb share and the street moves are new, the guest's check is stricter.
+
+**Verified.**
+- PAINTED_PEOPLE again, joined with 0.1.1131: PAINTED_PEOPLE: PASS (run 7403332037, on main 16603abc0)
+- STREET_MOVES again, joined with 0.1.1131: STREET_MOVES: PASS (run 4045d95099, on main 16603abc0)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 3e16f528bf, on main 16603abc0)
+- Each of the fifteen is found, read before play, the right height and on the ground, holds what is in the hand, and keeps it while getting up: PAINTED_PEOPLE: PASS (run 1017b5a74e, history: on main c5fd2dd41, and since then: core/city.gd)
+- Made faults: PAINTED_PEOPLE: FAIL (15) (run 81953cfc10, made fault --painted-people-break=cold), PAINTED_PEOPLE: FAIL (13) (run 1c29b6ffae, made fault --painted-people-break=small), PAINTED_PEOPLE: FAIL (46) (run 3ff1cc45a6, made fault --painted-people-break=none), PAINTED_PEOPLE: FAIL (16) (run b8c7671c81, made fault --painted-people-break=trust), PAINTED_PEOPLE: FAIL (8) (run 1d52444719, made fault --painted-people-break=hands), PAINTED_PEOPLE: FAIL (8) (run fc68d82198, made fault --painted-people-break=rise)
+- `body_sizes`: their sizes lie in the usual range for their height: BODY_SIZES: PASS (run 1de72309df, history: on main c5fd2dd41, and since then: core/city.gd), and with narrowed shoulders BODY_SIZES: FAIL (27) (run 5efd1bd2ca, made fault --break)
+- `limbmatch`: a limb that comes off is the limb they had, on the host and on a guest, for all fifteen: LIMBMATCH: PASS (run 8d2fac6983, history: on main c5fd2dd41, and since then: core/city.gd), LIMBMATCH: PASS (run 6c228885ec, history: on main c5fd2dd41, and since then: core/city.gd), LIMBMATCH: PASS (run 7ee454ed2d, history: on main c5fd2dd41, and since then: core/city.gd)
+- A guest sees all fifteen in their own skin, and every gun handed out in the closed hand: PAINTED_GUEST host: PASS (run da079c13b9, with --map=base:region ..., history: on main c5fd2dd41, and since then: core/city.gd), and without the painted skins PAINTED_GUEST FAIL G6 she never spoke: FAIL (run 47e5765c67, with --map=base:region ..., made fault --no-painted), and with one gun handed out of eight PAINTED_GUEST FAIL G3 town_mail should have base: FAIL (run b98ce8eb1c, with --map=base:region ..., made fault --painted-guest-break=one)
+- `street_moves`: eleven people on a street, most of them painted, each in the move that is theirs: STREET_MOVES: PASS (run 8c9de25d64, history: on main c5fd2dd41, and since then: tools/street_moves.gd), and STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 8b9ef5b7a3, made fault --break=pose), STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 6a72d19a8a, made fault --break=turns), STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 995cdadfd4, made fault --break=glance)
+- Two copies side by side, the whole test: RESULT: PASS (run e6c1637374, history: on main ad44f48d1, and since then: core/city.gd)
+- The recorded moves still hold: NPC_ANIM_CLIPS: PASS (288 checks, 0 wrong) (run 21c46562cb, history: on main ad44f48d1, and since then: core/city.gd)
+- Looked at, in a window in the cloud on `base:region` (OpenGL, in software): the six in daylight on a street; and a painted body and an old one with a shotgun, and the sport coat man with an smg, thrown to the ground by the game's own fall and getting up. The gun lies in the hand on the ground and on the whole way up, 4 to 9 cm from the wrist.
+
+**Not verified.** The runs not marked as joined are of these same people on 0.1.1127. Not seen on Windows, cost of the crowd not measured. The limb check on the region map: it does not end there within its 400 seconds, so it ran on the old town's. A guest who watches somebody get up with a gun. P9 starts the getting up on a standing body and measures where the gun is, not how it is turned.
+
+**Falls short.** In the first frame of a fall the gun is about half a metre off the hand, old bodies and new; it is back by the next. The closed front hand braces on the ground as a fist. Bats are held in one hand. No drivers, player, uniforms or children yet.
+
+**Backlog.** Eighteen more are built; twelve of the 45 designs are still to be made.
+
+## Windows 879 (2027-01-01 13:10): Oxgate's see-through walls are drawn, and the mall's big stores are lit at night
+
+*Written by Claude, in a cloud session.* The join, the shorter lamp reach and these runs were made by ChatGPT (Codex) on the Mac and checked there by Claude.
+
+**Version.** 0.1.1133.
+
+**What you can see.** From inside Oxgate's tractor dealer you no longer look out through its solid east wall, and from inside the mall's two department stores the walls round the doors are there. The mall's two north truck docks are painted where the openings are. The dealer's back door, which its own parts racks stood across, can be walked through, and its roof is solid where it is drawn. The movie palace's lobby picture is whole: its window and clock are back over the middle. Station Street has street lamps along the stadium, where there were none. At night the mall's two big stores are lit: they had glowing panels over a floor and shelves nobody could see.
+
+**What changed.**
+- `art/oxgate_implement_dealer_painted.py`, `art/oxgate_mall_painted.py`, `art/oxgate_movie_palace_painted.py`: the missing faces, also ones the review had not named (the kitchens' recess in the food court, the shop doorways' heads, the backs of the stall signs, the corner beside the lobby's doors). The dealer's roof has its own solid slope in place of an allowance in `tools/roof_known.json`, which is gone; it is drawn up to 0.5 m higher at the ridge, so that today's steps never stand out of it.
+- `art/oxgate_implement_dealer.py`: the parts racks end 1.2 m short of the back door.
+- `tools/make_oxgate_cereal.py`: a curb drawn along a street no longer keeps every lamp off it.
+- `tools/make_oxgate_hospital.py` gives each big store eleven lamps. Eight reach 14 m and three down the middle reach 24 m. The hall's eight lamps go from strength 2 to 3. Trees stay clear of the walls and four docks.
+- On the Mac at night on `base:region`, light fell on the grass beside the store's blank wall. The shorter reach and the maker’s zero-spill check keep the store lights inside.
+- `tools/make_oxgate_market.py`: the library is marked as a building you walk into. `art/oxgate_main_signs.py` no longer paints Main Street again when Market Road's signs borrow from it.
+- New check `tools/see_through.py`, with a proposed sweep row. Stricter: the stadium's `--break=bar` now takes the goalposts' solid away where it had only forced a failure; the maker asks for lamps and for both posts off the field; `tools/oxgate_downtown.gd` runs W11 in its full run too; the mall's night check asks that no spot on a big store's floor is over 24 m from a lamp.
+
+**The goalposts.** F8 checks that both posts stand behind their end lines.
+
+**Pictures.** On the Mac, the six views on `base:region` showed the store doors aligned, the dock clear, the neighboring shop dark, no treetop through the wall and no white patch on the ceiling. After the lamp change two were taken again at night: the grass outside the blank wall is dark, and the store's floor is lit, its walls dimmer than before.
+
+**Verified.**
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 5d2f1271a2)
+- No wall you can look out through in the three big buildings: SEE_THROUGH: PASS (3 models) (run e97333f824, on main cbf7dbf8b). With a wall's lining taken out SEE_THROUGH: FAIL (1 of 1 models) (run 214dc7a097, made fault --break=wall), with the racks across the back door SEE_THROUGH: FAIL (1 of 1 models) (run da2d3d22c2, made fault --break=rack), and with the lobby's picture moved along SEE_THROUGH: FAIL (1 of 1 models) (run ca8912912d, made fault --break=picture)
+- Roofs are solid where they are drawn, the dealer's with no allowance: ROOF_SOLIDS: PASS (59 models, 333 pieces) (run 36e7e87638, on main cbf7dbf8b)
+- The stadium's squares: OXGATE_STADIUM: PASS (5 squares) (run 57ac047112, on main cbf7dbf8b). With its street's lamps gone OXGATE_STADIUM: FAIL (Station Street has its lamps) (run 7957661b6a, made fault --break=lamps), and with the goals turned OXGATE_STADIUM: FAIL (both goalposts stand off the field) (run b840a91fff, made fault --break=goals)
+- The stadium in the game, `--only=walk` OXGATE_STADIUM_GAME: PASS (run c0d763a9af, on main cbf7dbf8b), `--only=drive` OXGATE_STADIUM_GAME: PASS (run 3861056d98, on main cbf7dbf8b), `--only=small` OXGATE_STADIUM_GAME: PASS (run 5e129faac7, on main cbf7dbf8b). With the goals' solid taken away OXGATE_STADIUM_GAME: FAIL (2) (run de694dbf8c, made fault --break=bar)
+- The mall's lamps and trees: OXGATE_HOSPITAL: PASS (run 9bf5963ce0, on main cbf7dbf8b). With two lamps a store as before OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: stores) (run 050a808b70, made fault --break=stores), with lamps that fade as the engine's own do OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: glare) (run 6b0abee2f8, made fault --break=glare), with trees let back to the walls OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: trees) (run 96008e1bdb, made fault --break=trees), and with lamps that reach 26 m OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: spill) (run 2d813c3d9d, made fault --break=spill)
+- Market Road's squares: OXGATE_MARKET: PASS (6 squares) (run 0b6fbcad83, on main cbf7dbf8b)
+- No built square lost: BUILT_SQUARES: PASS (run 21ca8d89fc, on main cbf7dbf8b)
+- The ground across the map: LAND: PASS (13 verdicts) (run 80eb53eef0, on main cbf7dbf8b)
+
+**Run on another machine.**
+- On Mark, at 65b89e6e6 (the join with 0.1.1131), a host and a guest together in the mall, the strip, the hospital and the clinics: 313 painted buildings, 471 doors with 466 open on both copies, a walk in and a car through each lot. It ended clean (run 0173127fb7).
+
+**Long frames.** The land check and the stadium drive each had one long frame on the Mac (45.6 and 13 seconds) and in the cloud (24.2 and 12.7). In the cloud it was the city building its streets for the first time, at the start; the walk and the small run after them, with the streets saved, had none.
+
+**Not verified.** Windows has yet to show the final mall and dealer repairs, including the shorter lamp reach. Frame rate on the Windows PC. The mall's 20 small shops are dim at night. Seen on Windows and left: at the tractor dealer the back door cuts through the painted tool board and the showroom door through a painted shelf, and its roof sign has two gears and no name; grass runs up to the mall's docks. The sidewalks at the boiler house are joined to no others (`--walknet --map=base:region` fails on them, on main too), so nobody walks there yet.
+
+**Backlog.** Five of Market Road's shopfront kits have no entry in `art/oxgate_main_signs.py`, so its signs cannot be painted again until they are measured (the signs in the game are whole). `tools/make_oxgate_market.py` writes its squares before it checks their night windows. Somebody useful behind every open door on Main (NAM-135).
+
+## Windows 902 (2027-01-01 13:25): cars round the Circle no longer hit the corner shop
+
+*Written by Claude, in a cloud session.* The change was made by Claude and joined first on a Mac; the test drive is Codex's.
+
+**Version.** 0.1.1134.
+
+**What a player sees.** The Circle's lane ran into the corner of the shop where Axis West meets it, so a car keeping its lane hit the building. The lane moved; the building did not. The Circle's 28 parking bays now lie on the marks painted for them, and none reaches into a lane. Nothing parks in them yet.
+
+**What changed.**
+- `tools/make_region.py` and `mods/base/maps/region.json`: the lane of `circle`, its bays, and the ends of the four roads that meet it there (`axis_west`, `axis_south`, `avenue_north_west`, `avenue_south_west`). Nothing else in the map differs.
+- `core/ways.gd`: a fence or rail piece that stands turned, or that breaks away piece by piece, keeps its own solids. That is a note from the rails' review (0.1.1108).
+- Checks, all stricter: `tools/forest_streets.gd` keeps the forest 18 m from a street's middle where it asked 11, `tools/rail_scrape.gd` fails for a place it cannot find and measures a full tenth of a second. `tools/tighten.gd` no longer counts a road's own kerb as a rail.
+
+**Verified.**
+- The Circle's lanes and bays: CIRCLE: PASS (run 53bd42e798, on main be87588db), and with the bays as they were: CIRCLE: FAIL (1: no bay reaches into the driving lanes: the nearest bay corner 1.99 m from the middle line, the lanes end 3.50 m out) (run 574c89f9a1, made fault --break=bays)
+- Trees off the streets: FOREST_STREETS: PASS (run 69c921a680, on main be87588db), and with no room kept for streets: FOREST_STREETS: FAIL (2) (run 7cd0e4d9c0, made fault --streets-break)
+- Cars slide along the rails of the highways and the ring: RAIL_SCRAPE: PASS (run 2597952a80, on main be87588db), and with the seams back: RAIL_SCRAPE: FAIL : motorway, ring_bend, median, ring_median (run 2e8164755c, made fault --scrape-break=seams)
+- The same on the ramps: RAIL_SCRAPE: PASS (run b5dcc1136f, on main be87588db), and on the bridges: RAIL_SCRAPE: PASS (run a8de17bec1, on main be87588db)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run e20347d764)
+- Looked at, in pictures from a Mac on `base:region`: Axis West's mouth from above and from two driver's seats, before and after.
+
+**Run on another machine.**
+- On Sherry, at 29e783eac (the lane on 0.1.1129), every square of the real map was built with no fault (run 745d1fbaf5).
+- On Sherry, at 29e783eac, `--tighten` is red as it was before, with 1315 faults where main had 1673; most are bridges in Oxgate whose own models have the rails it looks for (run b39a661f93).
+
+**Not verified.** Windows. A sedan was moved along both of the Circle's lanes and both turns of Axis West on the Mac by a script that is not kept: it touched the shop before and nothing after, with 1.23 m to spare.
+
+**Falls short.** The shop's corner still stands on the kerb and blocks the sidewalk. Eight painted parking spaces on the park side never get a car.
+
+**Backlog.** Parked cars round the Circle (NAM-187) can now use the bays.
+
+## Windows 897 (2027-01-01 13:45): the title screen has no icons, and Start opens everything with one click
+
+*Written by Claude, in a cloud session.* The change was built by ChatGPT (Codex) from a brief, and joined and checked here.
+
+**Version.** 0.1.1135.
+
+**What a player now sees.** The title screen has no icons on its desktop. Start opens everything, each line with one click and its own picture. The game's line is called open-city, with a small skyline of its own, and the running window, the taskbar and the game's heading take their name from that line. Saves stay in the folder they were in. Escape closes Multiplayer too. A quick second click no longer reaches what the first one opened.
+
+**What changed.**
+- `mods/base/ui/desktop_icons.json`: no shortcuts, and the game's line in the Start menu. A mod can still put shortcuts on the desktop; `mods/base/ui/README.md` says how.
+- `core/title_desktop.gd`: the keys start on Start and go round the bar, a closed window gives them back, and the second click of a double one is held back.
+- `tools/make_open_city_icon.py` draws the skyline, `mods/base/ui/icons/open_city.png`.
+- `tools/title.gd`: the desktop check has 26 parts where it had 15, with new made faults. Stricter.
+- `tools/title.gd`, `--title=solo`: it pressed Enter and looked at the game's window, which the desktop's shortcut used to open. Enter now raises the Start menu, so it looks at that menu's first line: Single player, then Multiplayer, in sight and with the focus. As strict as before.
+
+**Verified.**
+- The desktop and the Start menu, `--title=desktop` on `base:region`: TITLE: PASS (run 41b8c7023e, with --map=base:region), and with two lines sharing one picture: TITLE: FAIL (1) (run e15716cd9e, with --map=base:region, made fault --title-break=shared)
+- By a controller alone, `--title=pad` on `base:region`: TITLE: PASS (run 2567a4f57e, with --map=base:region)
+- Single player with the port taken, `--title=solo`, in the old town: TITLE: PASS (run 81aca63847, on main 816eb4fb6)
+- Saves, `--title=refused` and `--title=kept`, in the old town: TITLE: PASS (run fa9268c371), TITLE: PASS (run 966bab6f87)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 00aafc9031)
+
+**Not verified.** Here: the camera, a guest who joins by the pad and thirteen more made faults. They ran on a Mac on this change at 0.1.1127 and came out right, with no run numbers kept. The title bar of the real window, and Windows. Pictures of the finished menu were taken on a Mac and looked at there.
+
+**Falls short.** In the game itself, the updater, the map names and the posters still say Open City.
+
+**Backlog.** The `desktop` row in `tools/sweep.json` still opens the old town.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
