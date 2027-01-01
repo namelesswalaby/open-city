@@ -1,0 +1,21 @@
+{"size": [1024, 832], "pieces": [
+{"name": "red paint", "rect": [1008, 744, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "First & Elm Cleaners sign", "rect": [8, 160, 1008, 82], "wrap": false, "metres": [10.623, 0.86]},
+{"name": "gold paint", "rect": [960, 768, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "iron paint", "rect": [1008, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [936, 768, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [984, 744, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Ham Radio Exchange sign", "rect": [8, 608, 1008, 89], "wrap": false, "metres": [9.688, 0.86]},
+{"name": "brown paint", "rect": [984, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Quilts & Batting sign", "rect": [8, 264, 910, 102], "wrap": false, "metres": [8.753, 0.98]},
+{"name": "navy paint", "rect": [936, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Globes & Maps sign", "rect": [216, 8, 764, 112], "wrap": false, "metres": [7.35, 1.08]},
+{"name": "lamp glass, out", "rect": [936, 744, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "plum paint", "rect": [960, 744, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Spectacle Frames sign", "rect": [8, 496, 572, 89], "wrap": false, "metres": [5.5, 0.86]},
+{"name": "Popcorn sign", "rect": [8, 384, 473, 89], "wrap": false, "metres": [4.545, 0.86]},
+{"name": "zinc paint", "rect": [960, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Elm Street Drums sign", "rect": [8, 720, 910, 89], "wrap": false, "metres": [8.753, 0.86]},
+{"name": "side window, blind down", "rect": [8, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window", "rect": [112, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]}
+]}

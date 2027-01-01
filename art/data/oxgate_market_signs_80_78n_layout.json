@@ -1,0 +1,22 @@
+{"size": [1024, 832], "pieces": [
+{"name": "navy paint", "rect": [624, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Canoes By the Hour sign", "rect": [8, 488, 749, 89], "wrap": false, "metres": [7.2, 0.86]},
+{"name": "back board paint", "rect": [576, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "iron paint", "rect": [744, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [552, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "plum paint", "rect": [792, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "River Insurance sign", "rect": [112, 8, 862, 112], "wrap": false, "metres": [8.285, 1.08]},
+{"name": "red paint", "rect": [768, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Sausage House sign", "rect": [216, 136, 764, 89], "wrap": false, "metres": [7.35, 0.86]},
+{"name": "lamp glass, out", "rect": [720, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [600, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Pawn to King sign", "rect": [216, 248, 582, 112], "wrap": false, "metres": [5.6, 1.08]},
+{"name": "brown paint", "rect": [696, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Linoleum sign", "rect": [8, 720, 521, 89], "wrap": false, "metres": [5.013, 0.86]},
+{"name": "Practice Pianos sign", "rect": [8, 376, 862, 89], "wrap": false, "metres": [8.285, 0.86]},
+{"name": "gold paint", "rect": [672, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Elm Street Fountain sign", "rect": [8, 600, 1008, 97], "wrap": false, "metres": [10.155, 0.98]},
+{"name": "neon tube, plum", "rect": [648, 720, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "side window, blind down", "rect": [112, 136, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window", "rect": [8, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]}
+]}

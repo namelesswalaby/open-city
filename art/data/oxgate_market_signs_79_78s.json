@@ -1,0 +1,44 @@
+{
+  "bytes": 90024,
+  "triangles_drawn": 166,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 340,
+  "images": [
+    {
+      "size": [
+        256,
+        80
+      ],
+      "png_bytes": 12592,
+      "video_memory_rgba8_kb": 107,
+      "video_memory_bc1_kb": 13
+    },
+    {
+      "size": [
+        1024,
+        320
+      ],
+      "png_bytes": 61043,
+      "video_memory_rgba8_kb": 1707,
+      "video_memory_bc1_kb": 213
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_market_signs_79_78s",
+  "file": "mods/base/models/oxgate_market_signs_79_78s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Cherry Street, First to Second, 78s: the names over its shops, west to east: Bookmarks & Cards, Used Paperbacks. Painted: art/lib/oc_painter_signs.py."
+}

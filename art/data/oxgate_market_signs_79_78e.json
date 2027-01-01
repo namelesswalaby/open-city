@@ -1,0 +1,44 @@
+{
+  "bytes": 39968,
+  "triangles_drawn": 20,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 40,
+  "images": [
+    {
+      "size": [
+        256,
+        48
+      ],
+      "png_bytes": 1055,
+      "video_memory_rgba8_kb": 64,
+      "video_memory_bc1_kb": 8
+    },
+    {
+      "size": [
+        1024,
+        192
+      ],
+      "png_bytes": 35415,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_market_signs_79_78e",
+  "file": "mods/base/models/oxgate_market_signs_79_78e.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Second Street, 78e: the names over its shops, west to east: Lunch Pails. Painted: art/lib/oc_painter_signs.py."
+}
