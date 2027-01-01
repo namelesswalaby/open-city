@@ -121,10 +121,16 @@ func _at_once(peer: int) -> int:
 	for one in fired.get(peer, []):
 		var n := 0
 		for other in fired[peer]:
-			if float(other[2]) <= float(one[2]) and float(other[3]) >= float(one[2]):
+			if _over(other, one):
 				n += 1
 		most = maxi(most, n)
 	return most
+
+
+## Whether `other` was firing when `one` began. Not if their last shot was in that same tick: that is the turn passing
+## from one to the other (seen once in some four runs at level two).
+func _over(other: Array, one: Array) -> bool:
+	return float(other[2]) == float(one[2]) or (float(other[2]) < float(one[2]) and float(other[3]) > float(one[2]))
 
 
 func _fresh() -> void:
@@ -190,6 +196,11 @@ func _street() -> void:
 	await _wait(STREET_S)
 	var allowed := int(cops.row_of(level).get("fire_at_once", {2: 2, 3: 2, 4: 3, 5: 4, 6: 6, 7: 8}[level]))
 	var n := _at_once(1)
+	if n > allowed:          # which stretches lay over one another: [who, their turn's beginning, first shot, last shot]
+		for one in fired[1]:
+			var over: Array = fired[1].filter(func(other): return _over(other, one))
+			if over.size() > allowed:
+				print("FIRE_TURNS more than allowed at %.3f: %s" % [float(one[2]), over])
 	_say(not shots.is_empty() and n <= allowed and bare == 0 and (level < 3 or n >= 2), "S level %d in the street: at most %d fired at once (allowed %d), %d took a part, %d shots, %d of them without a turn; %d units sent" % [level, n, allowed, shots.size(), _total(), bare, cops.units.size()])
 
 
