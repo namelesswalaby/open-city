@@ -1949,6 +1949,15 @@ void fragment() {
 		if (street || (m < lot_half && bright < 0.14 && grey < 0.03)) {            // a street, or a lot laid in asphalt
 			col *= (1.0 + (wear.r - 0.5) * 2.4) * (1.0 + slow * 1.5) * (1.0 + (wear.b - 0.5) * 2.0);
 			if (street) {
+				// A hole dug and filled again, darker with a tarred edge, in about one 12 m piece of street in three.
+				vec2 piece = floor(q / 12.0);
+				vec4 luck = fract(sin(vec4(dot(piece, vec2(12.9898, 78.233)), dot(piece, vec2(39.346, 11.135)), dot(piece, vec2(73.156, 52.235)), dot(piece, vec2(26.651, 91.17)))) * 43758.5453);
+				vec2 half_hole = vec2(0.5 + 1.3 * luck.y, 0.4 + 1.3 * luck.z);
+				vec2 in_hole = half_hole - abs(q - piece * 12.0 - mix(half_hole, 12.0 - half_hole, luck.zw));
+				float hole = min(in_hole.x, in_hole.y);
+				float soft = 0.02 + max(fwidth(q.x), fwidth(q.y)) * 0.7;
+				float dug = smoothstep(-soft, soft, hole) * step(luck.x, 0.35);
+				col *= 1.0 - dug * (0.13 + 0.16 * (1.0 - smoothstep(0.03, 0.03 + soft * 2.0, hole)));
 				float off = half_size - m;             // metres from the road's middle: two paler wheel tracks a lane, oil between them, dirt at the curb
 				float tracks = corner ? smoothstep(4.0, 7.0, half_size - min(abs(p.x), abs(p.y))) : 1.0;   // they fade out across a junction
 				col *= 1.0 + tracks * (0.10 * (exp(-pow((off - 2.3) / 0.45, 2.0)) + exp(-pow((off - 4.1) / 0.45, 2.0))) - 0.12 * exp(-pow((off - 3.2) / 0.40, 2.0)));

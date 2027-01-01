@@ -3,7 +3,7 @@
 Run with:  python3 art/ground_worn.py        (numpy and Pillow; no Blender) writes mods/base/textures/ground_worn.png
 
 core/square.gd multiplies the road's and the sidewalk's own colours by it, so 0.5 is "as it was". It repeats on every side.
-    red    asphalt: stones, sealed patches, faded wheel marks
+    red    asphalt: stones and slow stains (the dug and filled patches are the shader's: in the picture they came back every 8 m)
     green  concrete: trowel marks, damp, gum
     blue   cracks and tar lines: 0.5 none, dark a crack, light a pale joint
 """
@@ -47,12 +47,6 @@ def crack(x, y, turn, steps, step=17):
 
 stones = soft(330, 1) * .5 + soft(170, 2) * .5
 road = .5 + stones * .035 + soft(5, 3) * .012 + soft(28, 4) * .006
-patch = Image.new("L", (N, N), 0)
-d = ImageDraw.Draw(patch)
-for x, y, w, h in ((130, 560, 300, 150), (690, 120, 130, 250)):       # two holes dug and filled again, darker and newer
-    d.rectangle((x, y, x + w, y + h), fill=255)
-m = np.asarray(patch.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255
-road = road * (1 - m) + (.43 + stones * .022) * m
 walk = .5 + soft(240, 5) * .014 + soft(60, 6) * .010 + soft(7, 7) * .022
 for _ in range(46):                                                   # old gum
     x, y, r = rng.integers(0, N), rng.integers(0, N), rng.uniform(2.0, 4.2)
@@ -60,8 +54,7 @@ for _ in range(46):                                                   # old gum
     walk -= .13 * np.clip(1.4 - np.hypot(xx - x, yy - y) / r, 0, 1).clip(0, 1)
 thin = lines([(crack(rng.uniform(0, N), rng.uniform(0, N), rng.uniform(0, 6.3), rng.integers(10, 26)), 1) for _ in range(7)], 2, .7)
 tar = lines([(crack(rng.uniform(0, N), rng.uniform(0, N), rng.uniform(0, 6.3), rng.integers(22, 40)), 1) for _ in range(3)], 7, 1.1)
-edge = lines([([(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], 1) for x, y, w, h in ((130, 560, 300, 150), (690, 120, 130, 250))], 5, 1.0)
-marks = .5 - .20 * thin - .17 * np.maximum(tar, edge * .8)
+marks = .5 - .20 * thin - .17 * tar
 out = np.stack([road, walk, marks], -1)
 path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mods", "base", "textures", "ground_worn.png")
 os.makedirs(os.path.dirname(path), exist_ok=True)
