@@ -6,6 +6,8 @@ One index of the design, writing, research, art and decisions this project alrea
 
 ## Where each kind of thing lives
 
+- Oxgate's Main Street signs and planned trades are in [the frontage list](towns/oxgate_slice_fronts.md). The [shop audit](towns/shop_goods_mismatch.md) compares them with the shop kits' displays. The two music shops use the guitar in `mods/base/scripts/guitar.gd`.
+
 | Kind of thing | Its one home |
 |---|---|
 | The game, its designs, and this list | This repository |
