@@ -6,7 +6,9 @@ extends Node
 ## moreso"). A police car, watched: three, whether it is parked, a patrol's among the traffic, or a
 ## unit's with its crew aboard or out on foot. A car the player spawned: none. Stars are read where the screen reads them (Net.shared "heat").
 ## With --parkedtheft-guest on the host and a guest beside it (-- --join=127.0.0.1 --parkedtheft), the
-## guest then steals a sedan and a police car, watched, and says how many stars its own screen has.
+## guest then steals a sedan and a police car, watched, and says how many stars its own screen has. Then the guest
+## sits in a parked car and the host takes it, nobody else about: the guest saw it (two stars, a police car three),
+## and not when they only stand by it. --parkedtheft-break=rider (on the host): must FAIL.
 ## Prints PARKEDTHEFT: PASS or FAIL.
 var main: Node
 var failed := 0
@@ -58,7 +60,15 @@ func run(m: Node) -> void:
 			_say(car[1] == 2, "a guest seen taking a car: two stars on the guest's own screen (heat, stars: %s)" % str(car))
 			car = await _take(cops, them, "base:police_car", true, false)
 			_say(car[1] == 3, "a guest seen taking a police car: three stars on the guest's own screen (%s)" % str(car))
-			_end.rpc_id(thief)
+			thief = 1
+			var gid := multiplayer.get_peers()[0]
+			var ridden := await _ridden(cops, me, gid, "base:sedan", true)
+			_say(ridden[0] and ridden[2] == 2, "a parked car with the guest sitting in it taken by the host, nobody else near: the guest saw it, two stars (in the seat, heat, stars: %s)" % str(ridden))
+			ridden = await _ridden(cops, me, gid, "base:police_car", true)
+			_say(ridden[0] and ridden[2] == 3, "a police car with the guest sitting in it: three stars (%s)" % str(ridden))
+			ridden = await _ridden(cops, me, gid, "base:sedan", false)
+			_say(not ridden[0] and ridden[2] == 0, "the guest standing by, not in it: no star (%s)" % str(ridden))
+			_end.rpc_id(gid)
 			await _wait(0.5)
 	print("PARKEDTHEFT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
@@ -105,6 +115,60 @@ func _saw(stars: int) -> void:
 func _end() -> void:
 	print("PARKEDTHEFT guest: done")
 	get_tree().quit(0)
+
+
+## The guest gets into a parked car's passenger seat by their own key's way, or stands by it; then the host takes the
+## wheel, with nobody else about. Returns [whether the guest was in a seat, the heat it gave, the most stars shown].
+func _ridden(cops: Node, me: Node3D, gid: int, id: String, rides: bool) -> Array:
+	for n in get_tree().get_nodes_in_group("npcs"):
+		n.queue_free()
+	cops.heat.erase(1)
+	cops._crime_at.clear()
+	var at: Vector3 = main.ground(me.global_position + Vector3(0, 0, 8))
+	var car: Node3D = main.spawn_entity({"id": id, "xform": Transform3D(Basis(), at), "transient": true})
+	await _wait(1.5)
+	me.global_position = at + Vector3(0, 1.5, -4.0)
+	_come_and_ride.rpc_id(gid, str(car.name), car.global_position + Vector3(-2.5, 0.5, 0.0), rides)
+	for i in 50:
+		await _wait(0.1)
+		if car.seat_of(gid) >= 0:
+			break
+	var sat: bool = car.seat_of(gid) >= 0
+	cops.heat.erase(1)
+	cops._last_unit[1] = cops._now() + 5.0      # (no unit is sent for the moment the stars are read)
+	me.pending_vehicle = car
+	car.request_enter()
+	var stars := 0
+	var heat := 0.0
+	for i in 12:
+		await _wait(0.1)
+		heat = maxf(heat, float(cops.heat.get(1, 0.0)))
+		stars = maxi(stars, int((Net.shared.get("heat", {}) as Dictionary).get(1, 0)))
+	_get_out.rpc_id(gid)
+	me._use()
+	await _wait(1.0)
+	cops.heat.erase(1)
+	for u in cops.units.duplicate():
+		for o in u["crew"]:
+			if is_instance_valid(o):
+				o.queue_free()
+		if is_instance_valid(u["node"]) and u["node"] != car:
+			u["node"].queue_free()
+		cops.units.erase(u)
+	if is_instance_valid(car):
+		car.queue_free()
+	await _wait(0.5)
+	return [sat, heat, stars]
+
+
+@rpc("authority", "reliable")
+func _come_and_ride(car_name: String, at: Vector3, rides: bool) -> void:
+	var me: Node = main.local_player()
+	me.teleport(at)
+	await _wait(0.8)
+	var car: Node = main.entities.get_node_or_null(car_name)
+	if rides and car != null:
+		me._get_in(car, true)
 
 
 ## Take one. Returns [the heat it gave, the most stars shown in the second after].
