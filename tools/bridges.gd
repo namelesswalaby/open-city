@@ -19,12 +19,18 @@ extends Node
 ##     ... --bridges-turn=left|on|right             the road the car takes at the deck's far end (it chooses by chance without)
 ##     ... --bridges-old-end                        the end judged as Iteration 1162 judged it: with --bridges-turn=right row_5_1 must FAIL
 ##     ... --bridges-rails-only                        the rail check alone, no drive over
+##     ... --bridges-scrape-only                      the cars that scrape along the kerb's rail alone (_scrapes)
+##     ... --bridges-break=seams                       that rail's solids square boxes end to end, as first built: the scrapes must FAIL
 ##     ... --bridges-crash-say                         every step of every crash printed
 ## And the rails (the bridge rule, B6, Iteration 135 Part 3): on each bridge a car with nobody
 ## in it is sent at CRASH_SPEED m/s into the rail at CRASH_ANGLE degrees, at the middle of
 ## the deck and RAIL_END m from each end, on both sides (six crashes): it must stay on the
 ## deck, never LOW m under its top, for CRASH_WATCH seconds. At an end that lies on the land a car may
 ## leave it for the land beside; the rail itself must stop one on each side where there is a drop.
+## And where a rail stands on the deck's kerb (_scrapes): near each end of the deck, on both sides, cars are sent off the bridge at
+## CRASH_SPEED, SCRAPE_ANGLE degrees off the rail's line, and slide along it past the deck's end. They touch it at the places of
+## SCRAPE_FROM, so that one of them comes to a joint of its solids. None may be caught on the rail, lose more than SCRAPE_JOLT m/s in one step, rise more than SCRAPE_CLIMB m over the deck, go over the side or
+## come to rest off its wheels, and each must then drive away. The bridges of KERB_RAILED must have that rail at both ends.
 ## For each bridge a traffic car is put on the road before its deck, given the bridge's
 ## next stretch at every junction, and followed (the player is held 25 m above and beside
 ## it, so the traffic round it lives on and nothing of the player's touches a road). It
@@ -58,6 +64,15 @@ const CRASH_WATCH := 3.0         # seconds watched after it is sent
 const TOUCH := 2.3                 # a sedan's middle within this of the rail's line has touched it: its corner is 1.9 m ahead of its middle at CRASH_ANGLE, and the rail's face stands up to TOUCH_IN inside the line
 const TOUCH_IN := 0.4              # a rail whose face stands further in than this (the bridge's look says where: _rail_in) is touched from that much further off
 const RAIL_END := 2.0            # metres from each end of the deck for the end crashes
+const KERB_RAILED := ["west_bridge", "north_west_bridge", "east_bridge", "south_bridge"]
+const SCRAPE_ANGLE := 10.0       # degrees off the rail's line for a car that scrapes along it
+const SCRAPE_FROM := [11.8, 13.1, 14.4]      # metres before the deck's end where its corner comes to the rail, a car for each: a third of a piece apart
+const SCRAPE_PAST := 3.0         # metres past the deck's end its middle must get
+const SCRAPE_NEAR := 1.08        # its middle this near the rail's line has touched it (its side is 0.9 m out and the rail's face 0.1 m inside the line)
+const SCRAPE_JOLT := 4.0         # m/s it may lose in one step of the physics
+const SCRAPE_CLIMB := 0.5        # metres over the deck its middle may rise
+const SCRAPE_LEVEL := 0.94       # how upright it must rest (20 degrees)
+const SCRAPE_AWAY := 4.0         # metres it must then drive, in reverse or forwards
 const TRAFFIC := 12
 const UNDER_TRAFFIC := 20         # the crowd while the way underneath is watched
 
@@ -74,6 +89,7 @@ var stop_short := false
 var touch := TOUCH                # how near the rail's line a car's middle counts as touching, on the bridge of the last crash
 var end_gone := false            # --bridges-break=end: the car falls through the road from where it turns to its next road, 9 m or less before the deck's end
 var rails_only := false
+var scrape_only := false
 var angle := CRASH_ANGLE          # --bridges-angle=N: the rail crashes at N degrees off the road's line (a harder one: 45)
 var back := false                # the car over each bridge driven against the way's order of places
 var _stripped_rails := 0
@@ -97,6 +113,7 @@ func run(m: Node) -> void:
 	no_rails = OS.get_cmdline_user_args().has("--bridges-no-rails")
 	stop_short = OS.get_cmdline_user_args().has("--bridges-stop-short")
 	end_gone = OS.get_cmdline_user_args().has("--bridges-break=end")
+	scrape_only = OS.get_cmdline_user_args().has("--bridges-scrape-only")
 	rails_only = OS.get_cmdline_user_args().has("--bridges-rails-only")
 	back = OS.get_cmdline_user_args().has("--bridges-back")
 	for arg in OS.get_cmdline_user_args():
@@ -124,9 +141,11 @@ func run(m: Node) -> void:
 		if not by_name.has(name):
 			_verdict(name, false, "no way of that name on the map")
 			continue
-		if not rails_only:
+		if not rails_only and not scrape_only:
 			await _bridge(by_name[name])
-		await _rails(by_name[name])
+		if not scrape_only:
+			await _rails(by_name[name])
+		await _scrapes(by_name[name])
 	print("BRIDGES took %.0f s (%.0f s of game time)%s" % [(Time.get_ticks_msec() - began) / 1000.0, clock, "; --bridges-no-deck: %d deck bodies taken away" % _stripped if no_deck else ""])
 	print("BRIDGES: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit(0 if failed.is_empty() else 1)
@@ -521,6 +540,124 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % [("left it for the land beside it, %.2f m down at most (no rail there, and no drop: the land %.2f m under the deck's top at the rail's line)" % [drop, land_gap]) if beside else "stayed on" if ok else ("NEVER REACHED THE RAIL AT SPEED" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
 	node.queue_free()
 	return [ok, "%s (at %.0f m along the deck)" % [said_it, at_d], reached, ok and not beside and land_gap >= BESIDE]
+
+
+## The cars that scrape along the rail on a deck's kerb and off the bridge. Nothing is asked of a bridge that has none and need not.
+func _scrapes(way: Dictionary) -> void:
+	Rules.set_value("base:traffic", 0)
+	var keys: Array = way["keys"]
+	var decks: Array = _deck_run(keys)
+	if decks.is_empty():
+		return
+	var kept: Array = []
+	var bad := 0
+	for e in 2:
+		var end: String = ["start", "end"][e]
+		var a: Vector2i = keys[decks[0]] if e == 0 else keys[decks[-1] + 1]
+		var b: Vector2i = keys[decks[0] + 1] if e == 0 else keys[decks[-1]]
+		var own: String = city.ways.look_name_at(a, b)
+		if own == "":
+			own = str(way["kind"])
+		var guard := _guard_in(own)
+		if guard <= 0.0:
+			if KERB_RAILED.has(way["name"]):
+				bad += 1
+				kept.append("%s: FAULT: no rail on its kerb" % end)
+			continue
+		var line: float = float(way["width"]) * 0.5 + city.ways.outside(own) - guard
+		for side: float in [-1.0, 1.0]:
+			for from: float in SCRAPE_FROM:
+				var r: Array = await _scrape(a, b, side, line, line + guard, from)
+				kept.append("%s %s from %.1f m: %s" % [end, "left" if side < 0.0 else "right", from, r[1]])
+				print("BRIDGES %s, scraping off the %s" % [way["name"], kept[-1]])
+				if not r[0]:
+					bad += 1
+	if kept.is_empty():
+		return
+	_verdict(way["name"] + " scrapes", bad == 0, "%d of %d cars scraping along the kerb's rail at %.0f m/s and %.0f degrees slid past the bridge's end, came to rest on their wheels and drove away: %s" % [kept.size() - bad, kept.size(), CRASH_SPEED, SCRAPE_ANGLE, "; ".join(kept)])
+
+
+## One of them, off the deck that runs from place a towards b: [whether it did as asked, what was seen].
+func _scrape(a: Vector2i, b: Vector2i, side: float, line: float, edge: float, from: float) -> Array:
+	var fa: Vector2 = city.ways.flat(a)
+	var dn: Vector2 = (city.ways.flat(b) - fa).normalized()
+	var right := Vector2(-dn.y, dn.x)
+	var lean := deg_to_rad(SCRAPE_ANGLE)
+	var go := -dn * cos(lean) + right * side * sin(lean)
+	# (its front corner is 2.1 m ahead of its middle and 0.9 m out, and the rail's face 0.1 m inside its line; 5 m to run)
+	var start: Vector2 = fa + dn * (from + 2.0) + right * side * (line - 0.1 - 0.9 - 2.1 * sin(lean)) - go * 5.0
+	_hold_at(Vector3(fa.x, 0.0, fa.y) - Vector3(right.x, 0.0, right.y) * side * 25.0)
+	await _settled(40.0)
+	var dir3 := Vector3(go.x, 0.0, go.y)
+	var node: Node = main.spawn_entity({"id": "base:sedan" if Mods.defs.has("base:sedan") else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-dir3, Vector3.UP), Vector3(start.x, city.ways.height_on(a, b, start.x, start.y) + 0.6, start.y)), "color": "#3070c0", "transient": true})
+	if node == null:
+		return [false, "FAULT: no car could be put down"]
+	node.autopilot = true
+	node.in_brake = 1.0
+	await get_tree().create_timer(0.8).timeout      # (down on its wheels first)
+	node.linear_velocity = dir3 * CRASH_SPEED
+	var v: Node3D = node
+	var met := -1.0                  # its speed as it came to the rail
+	var left := INF                  # metres of deck its middle still had before it at the last (less than nothing: past the end)
+	var high := 0.0                  # how far over the deck its middle rose
+	var near := -INF                 # how near the rail's line its middle came on the deck (less than nothing: this far inside it)
+	var over := false                # past the deck's outer edge, or under its top
+	var jolt := 0.0                  # the most speed it lost in one step
+	var speed := CRASH_SPEED
+	var t0 := clock
+	var still := 0.0
+	while clock - t0 < 7.0 and still < 0.5:
+		await get_tree().physics_frame
+		if not is_instance_valid(node):
+			return [false, "FAULT: the car was taken away"]
+		var rel := Vector2(v.global_position.x, v.global_position.z) - fa
+		var on := rel.dot(dn)
+		var out := rel.dot(right) * side
+		var up: float = v.global_position.y - city.ways.height_on(a, b, v.global_position.x, v.global_position.z)
+		left = minf(left, on)
+		jolt = maxf(jolt, speed - node.linear_velocity.length())
+		speed = node.linear_velocity.length()
+		if on > 0.0:
+			near = maxf(near, out - line)
+			if met >= 0.0:
+				high = maxf(high, up)
+			over = over or out > edge or up < -LOW
+		if OS.get_cmdline_user_args().has("--bridges-crash-say"):
+			print("BRIDGES scrape t %.2f on %.2f out %.2f up %.2f v %s level %.2f" % [clock - t0, on, out - line, up, node.linear_velocity.snapped(Vector3.ONE * 0.1), v.global_basis.y.y])
+		if met < 0.0 and on < from + 2.6:
+			met = node.linear_velocity.length()
+		node.in_steer = 0.0
+		node.in_throttle = 0.5 if met < 0.0 else 0.0
+		node.in_brake = 0.0 if met < 0.0 or clock - t0 < 2.0 else 1.0      # (let go at the rail, and the brake on once the crash is over)
+		still = still + get_physics_process_delta_time() if node.linear_velocity.length() < 0.2 and met >= 0.0 else 0.0
+	var level: float = v.global_basis.y.y
+	var went := 0.0
+	for way: float in [-1.0, 1.0]:      # in reverse first, as anybody would, then forwards
+		t0 = clock
+		var was := v.global_position
+		while clock - t0 < 3.0 and went < SCRAPE_AWAY:
+			node.in_brake = 0.0
+			node.in_throttle = way
+			await get_tree().physics_frame
+			went = maxf(went, Vector2(v.global_position.x - was.x, v.global_position.z - was.z).length())
+	var faults: Array = []
+	if met < CRASH_SPEED * 0.5 or near < -SCRAPE_NEAR:
+		faults.append("never touched the rail")
+	if left > -SCRAPE_PAST:
+		faults.append("caught on the rail")
+	if jolt > SCRAPE_JOLT:
+		faults.append("jolted")
+	if over:
+		faults.append("off the bridge")
+	if high > SCRAPE_CLIMB:
+		faults.append("climbed")
+	if level < SCRAPE_LEVEL or v.global_basis.y.y < SCRAPE_LEVEL:
+		faults.append("not on its wheels")
+	if went < SCRAPE_AWAY:
+		faults.append("could not drive away")
+	var said_it := "%s%.1f m/s at the rail, its middle %.2f m inside its line at the nearest and %.2f m up at most, %.1f m/s lost in one step at most, %.1f m past the end, at rest leaning %.0f degrees, then drove %.1f m" % ["" if faults.is_empty() else "FAULT (%s): " % ", ".join(faults), maxf(met, 0.0), -near, high, jolt, -left, rad_to_deg(acos(clampf(level, -1.0, 1.0))), went]
+	node.queue_free()
+	return [faults.is_empty(), said_it]
 
 
 ## How far inside the rail's line the face of a deck's own rail stands, from its look and the rail's solid (0 where its look has none:
