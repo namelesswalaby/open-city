@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_sixth_73_84" type="Node3D"]
+script = ExtResource("block")
+title = "The old coke works, Oxgate"
+ground_color = Color(0.34, 0.36, 0.24, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-18.1, -25.1, -17.9, -24.9], "gap": 0.5, "seed": 3300, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [3.9, -6.1, 4.1, -5.9], "gap": 0.5, "seed": 3301, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [17.9, 17.9, 18.1, 18.1], "gap": 0.5, "seed": 3302, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6, 6.4], "kind": "tree", "count": 1, "area": [-31.1, 24.9, -30.9, 25.1], "gap": 0.5, "seed": 3303, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 4, "area": [-20, 5, -5, 24], "gap": 2.6, "seed": 3950, "clear": [], "anywhere": true}], "paths": {"pavement": [[41, 0, -49], [41, 0, 49]]}}
+metadata/_about = "Sixth Street, Oxgate. Written by tools/make_oxgate_sixth_street.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementE" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4, 100)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="NorthCinders" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.0, 0, 18.5)
+script = ExtResource("paint")
+size = Vector2(66, 57)
+color = Color(0.4, 0.42, 0.3, 1)
+
+[node name="SixthEdgeNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.85, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(0.3, 100)
+color = Color(0.675, 0.675, 0.65, 1)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, -27)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, 14)
+script = ExtResource("lamp")
