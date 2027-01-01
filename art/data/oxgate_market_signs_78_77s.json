@@ -1,0 +1,44 @@
+{
+  "bytes": 111860,
+  "triangles_drawn": 266,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 540,
+  "images": [
+    {
+      "size": [
+        256,
+        112
+      ],
+      "png_bytes": 19478,
+      "video_memory_rgba8_kb": 149,
+      "video_memory_bc1_kb": 19
+    },
+    {
+      "size": [
+        1024,
+        448
+      ],
+      "png_bytes": 67373,
+      "video_memory_rgba8_kb": 2389,
+      "video_memory_bc1_kb": 299
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_market_signs_78_77s",
+  "file": "mods/base/models/oxgate_market_signs_78_77s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Elm Street, Second to Third, 77s: the names over its shops, west to east: Honey, Tractor Parts, Overalls, Elm Street Barber. Painted: art/lib/oc_painter_signs.py."
+}

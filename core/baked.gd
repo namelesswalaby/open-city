@@ -634,7 +634,9 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 				var said: Array = [wi, way.get("name"), way.get("kind"), way.get("lanes"), way.get("median"), way.get("speed"), way.get("rank"),
 					way.get("one_way"), way.get("closed"), way.get("width"), _plain(look)]
 				if way.has("shoulder"):
-					said.append(way["shoulder"])      # (a way's own shoulder; its lane width shows in "width")
+					said.append(way["shoulder"])
+				if float(way.get("lane_width", w.LANE)) != w.LANE or float(way.get("parking", 0.0)) > 0.0:
+					said.append([way.get("lane_width"), way.get("parking")])      # (the same width over all can be wide lanes, or plain ones and parking)
 				_cache_way[wi] = [_sha(said), found]
 			ways.append(_cache_way[wi][0])
 			models.merge(_cache_way[wi][1])

@@ -1,0 +1,13 @@
+{"size": [256, 384], "pieces": [
+{"name": "post", "rect": [8, 8, 12, 196], "wrap": false, "metres": [0.08, 2.8]},
+{"name": "sign", "rect": [40, 8, 87, 108], "wrap": false, "metres": [0.58, 0.72]},
+{"name": "timetable", "rect": [112, 200, 39, 57], "wrap": false, "metres": [0.26, 0.38]},
+{"name": "seat slats", "rect": [40, 136, 160, 42], "wrap": false, "metres": [1.6, 0.42]},
+{"name": "seat edge", "rect": [8, 336, 160, 8], "wrap": false, "metres": [1.6, 0.06]},
+{"name": "backrest", "rect": [8, 280, 160, 40], "wrap": false, "metres": [1.6, 0.4]},
+{"name": "leg frame", "rect": [40, 200, 56, 48], "wrap": false, "metres": [0.56, 0.48]},
+{"name": "iron", "rect": [184, 288, 12, 12], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "litter bin", "rect": [144, 8, 52, 100], "wrap": false, "metres": [0.52, 1.01]},
+{"name": "bin lid", "rect": [184, 232, 40, 40], "wrap": false, "metres": [0.54, 0.54]},
+{"name": "bin hood", "rect": [184, 200, 50, 16], "wrap": false, "metres": [0.5, 0.16]}
+]}

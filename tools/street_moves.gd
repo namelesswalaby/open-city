@@ -2,10 +2,10 @@ extends Node
 ## Recorded moves in the city itself, for the eye and the clock (core/moves.gd, Linear NAM-14). Needs a window,
 ## but for who is in which move alone: --headless, with --draw-bodies --pictures=0 --crowd=0 (the sweep runs that).
 ##     godot --path . --resolution 1920x1080 res://tools/street_moves.tscn -- --solo --map=base:region
-##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off] [--styles=2,3,6] [--break=pose | turns]
-## Six people stand on a sidewalk (one talking, one listening, one on the phone, three waiting, of whom the one in thick sleeves keeps
+##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off] [--styles=2,3,6] [--break=pose | turns | glance] [--film=SECONDS, with --fixed-fps 24]
+## Seven people stand on a sidewalk (one talking, one listening, one on the phone, four waiting, of whom one looks at a watch and the one in thick sleeves keeps
 ## the arms down) and four walk by, one of them on the phone. Each must be in the move that is theirs, by name, at a set moment of the
-## city's clock. --break=pose (the one on the phone is told nothing) and --break=turns (nobody ever listens) must
+## city's clock. --break=pose (the one on the phone is told nothing) and --break=turns (nobody ever listens) and --break=glance (nobody looks at a watch) must
 ## print FAIL. Then `pictures` pictures, half a
 ## --styles: only these of the 45 street designs, in the pictures and in the crowd (the painted people: docs/people_painted.md).
 ## second apart, in DIR (.test/street_moves). Then `crowd` people within 15 m of the camera, half of them walking, are timed for
@@ -15,12 +15,12 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const Weather := preload("res://core/weather.gd")
 const PLACE := Vector3(-213.0, 0.0, -539.5)
-var styles := [2, 16, 9, 5, 11, 22, 13, 20, 31, 36]
+var styles := [2, 16, 9, 5, 11, 22, 3, 13, 20, 31, 36]
 var main: Node
 var cam := Camera3D.new()
 var walkers := []                 # [person, metres a second]
 var made := 0
-var seconds := -1.0                # the moves' clock while the ten are looked at: this check's own, a tick at a time
+var seconds := -1.0                # the moves' clock while the people are looked at: this check's own, a tick at a time
 var crowd_of := range(1, 46)
 
 
@@ -43,7 +43,13 @@ func _ready() -> void:
 	call_deferred("run")
 
 
+var second := 0                   # and of the one who listens
 var first := 0                    # the number of the first one picked: the one who talks
+
+func has_watch(n: int) -> bool:
+	var m := turn_of(n)
+	return fposmod(m._own * 7.3, 1.0) < float(m._config.glance.share)
+
 
 func turn_of(n: int) -> Moves:
 	var m := Moves.new()
@@ -52,12 +58,15 @@ func turn_of(n: int) -> Moves:
 
 
 ## Somebody of this street design who has arms folded among their moves, if `folds`, and who listens while the first one talks, if `listens`.
-func pick_of(style: int, folds: bool, listens := false) -> int:
+## `watch`: whether they are one who looks at a watch now and then, and at a moment when the first one talks.
+func pick_of(style: int, folds: bool, listens := false, watch := false) -> int:
 	made += 1
 	for n in range(made * 1000, made * 1000 + 20000):
-		if 1 + Figure.number_for(n, "street body") % 45 == style and (not folds or float(posmod(n * 7919, 10007)) / 10007.0 < 0.34) and (not listens or moment(turn_of(first), turn_of(n)) > 0.0):
+		if 1 + Figure.number_for(n, "street body") % 45 == style and (not folds or float(posmod(n * 7919, 10007)) / 10007.0 < 0.34) and (not listens or moment(turn_of(first), turn_of(n)) > 0.0) and has_watch(n) == watch and (not watch or moment(turn_of(first), turn_of(second), turn_of(n)) > 0.0):
 			if first == 0:
 				first = n
+			if listens:
+				second = n
 			return n
 	return made * 1000
 
@@ -99,11 +108,12 @@ func _physics_process(delta: float) -> void:
 
 
 ## A moment when the first has been speaking for a second and the second listening for one, and both have as long to go; or -1.
-func moment(speaker, listener) -> float:
-	var bouts: Array = Mods.data("figures")["base:person"].moves.poses.talk.bouts
-	for i in 1000:
+func moment(speaker, listener, watcher = null) -> float:
+	var talk: Dictionary = Mods.data("figures")["base:person"].moves.poses.talk
+	var bouts: Array = talk.bouts
+	for i in (1000 if watcher == null else 4000):
 		var at := 1000.0 + i * 0.05
-		if range(-10, 11).all(func(k): return speaker.speaks(bouts, at + k * 0.1) and not listener.speaks(bouts, at + k * 0.1)):
+		if speaker.gesture(talk, at) == "" and listener.gesture(talk, at) == "" and range(-10, 11).all(func(k): return speaker.speaks(bouts, at + k * 0.1) and not listener.speaks(bouts, at + k * 0.1)) and (watcher == null or (watcher.glance_move(at) == "check_watch" and watcher.glance_at(at) > 2.0 and watcher.glance_at(at) < 3.0)):
 			return at
 	return -1.0
 
@@ -139,7 +149,7 @@ func run() -> void:
 		await get_tree().physics_frame
 	cam.current = true
 	# The camera looks along +Z, so -X is on its right. Pose, place along the street, place back from it, the way they face.
-	var cast := [["talk", -3.1, 0.0, 105.0], ["talk", -2.2, 0.1, 235.0], ["phone", -0.7, 0.6, 195.0], ["lean", 0.7, 0.9, 170.0], ["", 1.9, 0.3, 210.0], ["lean", 3.0, 0.8, 145.0]]
+	var cast := [["talk", -3.1, 0.0, 105.0], ["talk", -2.2, 0.1, 235.0], ["phone", -0.7, 0.6, 195.0], ["lean", 0.7, 0.9, 170.0], ["", 1.9, 0.3, 210.0], ["lean", 3.0, 0.8, 145.0], ["", 0.0, -1.2, 165.0]]
 	var people := []
 	for i in cast.size():
 		var c: Array = cast[i]
@@ -152,27 +162,41 @@ func run() -> void:
 				return
 			people.append(padded)
 			continue
-		people.append(stand(spot, deg_to_rad(c[3]), pick_of(styles[i % styles.size()], true, i == 1), c[0]))
+		people.append(stand(spot, deg_to_rad(c[3]), pick_of(styles[i % styles.size()], true, i == 1, i == 6), c[0]))
 	for i in 4:
 		var left := i % 2 == 0
-		var p := stand(origin + Vector3(-5.5 if left else 6.5, 0, -1.0 - 0.3 * i) + Vector3(0.0 if i < 2 else (-2.5 if left else 2.5), 0, 0), PI / 2 if left else -PI / 2, pick_of(styles[(6 + i) % styles.size()], false), "phone" if i == 1 else "")
+		var p := stand(origin + Vector3(-5.5 if left else 6.5, 0, -1.0 - 0.3 * i) + Vector3(0.0 if i < 2 else (-2.5 if left else 2.5), 0, 0), PI / 2 if left else -PI / 2, pick_of(styles[(7 + i) % styles.size()], false), "phone" if i == 1 else "")
 		people.append(p)
 		walkers.append([p, 1.35, p.global_position, 40.0])
 	# What each of them should be doing, as the cast is written above: "" is no recorded move.
 	var due := [["the one talking", "talking"], ["the one listening", ""], ["the one on the phone", "phone_call"], ["the one leaning", "fold_arms"],
-		["the one waiting", "fold_arms"], ["the one in thick sleeves", ""], ["the first walker", ""], ["the walker on the phone", "phone_call"],
+		["the one waiting", "fold_arms"], ["the one in thick sleeves", ""], ["the one with a watch", "check_watch"], ["the first walker", ""], ["the walker on the phone", "phone_call"],
 		["the third walker", ""], ["the fourth walker", ""]]
 	if arg("break", "") == "pose":
 		people[2].pose = ""
 		people[2].figure.human.moves._own = 0.99        # (nor one of those who fold their arms)
-	var at := moment(people[0].figure.human.moves, people[1].figure.human.moves)
+	var at := moment(people[0].figure.human.moves, people[1].figure.human.moves, people[6].figure.human.moves)
 	if at < 0.0:
 		print("STREET_MOVES: FAIL there is no moment when one of the two talks and the other listens")
 		get_tree().quit(1)
 		return
 	if arg("break", "") == "turns":
 		Moves.broke = "turns"
+	elif arg("break", "") == "glance":
+		Moves.broke = "glance"
 	seconds = at - 6.0
+	var out := arg("out", "res://.test/street_moves")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
+	var film := int(float(arg("film", "0")) * 24.0)
+	if film > 0:                     # (from before the look at the watch to after it; nothing is checked)
+		while seconds < at - 4.0:
+			await get_tree().physics_frame
+		for i in film:
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(out.path_join("film_%04d.png" % i))
+		print("STREET_MOVES: filmed %d pictures" % film)
+		get_tree().quit()
+		return
 	while seconds < at:
 		await get_tree().physics_frame
 	await get_tree().process_frame
@@ -191,8 +215,6 @@ func run() -> void:
 		print("STREET_MOVES: FAIL %d of %d people are not in the move that is theirs" % [wrong, people.size()])
 		get_tree().quit(1)
 		return
-	var out := arg("out", "res://.test/street_moves")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(out))
 	for i in int(arg("pictures", "4")):
 		for k in 30:
 			await get_tree().physics_frame

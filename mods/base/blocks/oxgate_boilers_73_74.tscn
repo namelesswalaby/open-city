@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_smokestack.glb" id="kit_smokestack"]
+
+[node name="oxgate_boilers_73_74" type="Node3D"]
+script = ExtResource("block")
+title = "The cereal works' boiler house and Mill Street, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [-44.1, 28.9, -43.9, 29.1], "gap": 0.5, "seed": 4260, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [4.9, 1.9, 5.1, 2.1], "gap": 0.5, "seed": 4261, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [28.9, 23.9, 29.1, 24.1], "gap": 0.5, "seed": 4262, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [20.9, 40.9, 21.1, 41.1], "gap": 0.5, "seed": 4263, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 12, "area": [-4, -16, 38, 46], "gap": 2.6, "seed": 4190, "clear": [], "anywhere": true}]}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."
+metadata/holds = 1
+metadata/drives = [[[-52, -25], [-3, -25]], [[-14, -36], [-46, -36]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="StaffEnd" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.0, 0, -42.0)
+script = ExtResource("paint")
+size = Vector2(32, 16)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="StaffWay" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, -39.05)
+script = ExtResource("paint")
+size = Vector2(7, 21.9)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="BoilerLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.0, 0, -25.0)
+script = ExtResource("paint")
+size = Vector2(50, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CoalYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 0, -19.15)
+script = ExtResource("paint")
+size = Vector2(21, 5.5)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="StackYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0, 0, -3.95)
+script = ExtResource("paint")
+size = Vector2(20, 35.9)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="Island7356" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.0, 0, -44.0)
+script = ExtResource("paint")
+size = Vector2(2, 10)
+color = Color(0.4, 0.42, 0.3, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Stack" parent="Buildings" instance=ExtResource("kit_smokestack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35.9, 0, 1.5)
+metadata/pad = false
+metadata/height = 60.4
+metadata/walk_in = false
+metadata/about = "the boilers' smokestack"
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_bay_rows_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0, -44)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.8, 0, -44.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0, -19.5)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -35.55, 0.3, -46.6)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.45, 0.3, -41.4)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.95, 0.3, -41.4)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22.05, 0.3, -46.6)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car5" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.85, 0.3, -41.4)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
+
+[node name="Car6" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -45.0, 0.3, -19.0)
+script = ExtResource("spawn")
+thing = "base:van"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
