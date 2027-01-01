@@ -134,7 +134,7 @@ static var flashes := "full"             # lightning's flash: "full", "soft", "o
 static var play_log := OS.is_debug_build()   # write the play log (core/play_info.gd)
 static var text_size := "normal"         # TEXT_SIZES: how big menus, cards and the HUD are drawn
 static var window := "maximized"         # WINDOWS: how the window opens, as it was last left
-static var render_cap := "1080p"         # RENDER_CAPS: tallest 3D view drawn (2D menus and HUD stay sharp at window size)
+static var render_cap := "native"        # RENDER_CAPS: tallest 3D view drawn (2D menus and HUD stay sharp at window size)
 static var fault_render_cap := false     # tools/text_size.gd --textsize-break=cap: the setting is kept but never drawn
 static var fault_text_scale := false     # tools/text_size.gd --textsize-break=scale: the setting is kept but never drawn (as before item 216)
 static var _window_watched := false
@@ -194,7 +194,7 @@ static func start(use_file: bool) -> void:
 	play_log = OS.is_debug_build()
 	text_size = "normal"
 	window = "maximized"
-	render_cap = "1080p"
+	render_cap = "native"
 	keep = use_file
 	if use_file:
 		var file := ConfigFile.new()
@@ -254,9 +254,9 @@ static func start(use_file: bool) -> void:
 			window = _text(file, "look", "window", "maximized")
 			if not window in WINDOWS:
 				window = "maximized"
-			render_cap = _text(file, "look", "render_cap", "1080p")
+			render_cap = _text(file, "look", "render_cap", "native")
 			if not render_cap in RENDER_CAPS:
-				render_cap = "1080p"
+				render_cap = "native"
 			var text := FileAccess.get_file_as_string(path)
 			if text != "" and not text.ends_with("\n") and OS.get_environment("OC_FILES_FAULT") != "options":     # (the game writes whole lines: one not whole was cut short)
 				print("FILES dropped: options.cfg: its end (the last line is not whole, so it was cut short): what was read is used, the shipped value for the rest")
@@ -528,7 +528,7 @@ static func set_text_size(setting: String, write: bool = true) -> void:
 
 ## The scale of the 3D view in a window of `screen` pixels, under a 3D resolution setting.
 static func render_scale(screen: Vector2, setting: String = "") -> float:
-	var cap := int(RENDER_HEIGHTS.get(setting if setting != "" else render_cap, 1080))
+	var cap := int(RENDER_HEIGHTS.get(setting if setting != "" else render_cap, 0))
 	if fault_render_cap or cap <= 0 or screen.y <= float(cap):
 		return 1.0
 	return clampf(float(cap) / screen.y, 0.25, 1.0)
@@ -542,9 +542,9 @@ static func apply_render_cap() -> void:
 		root.scaling_3d_scale = render_scale(Vector2(root.size))
 
 
-## Tallest 3D view drawn: "720p", "1080p" (as shipped) or "native".
+## Tallest 3D view drawn: "720p", "1080p" or "native" (as shipped).
 static func set_render_cap(setting: String, write: bool = true) -> void:
-	render_cap = setting if setting in RENDER_CAPS else "1080p"
+	render_cap = setting if setting in RENDER_CAPS else "native"
 	apply_render_cap()
 	if write:
 		save()
@@ -941,7 +941,7 @@ static func as_shipped() -> void:
 	set_hud_bars("auto", false)
 	set_play_log(OS.is_debug_build(), false)
 	set_text_size("normal", false)
-	set_render_cap("1080p", false)
+	set_render_cap("native", false)
 	hints_on = true
 	save()
 

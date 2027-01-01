@@ -18,7 +18,7 @@ extends Node
 ## and back. Ends with TEXTSIZE: PASS or FAIL.
 ##
 ## Also the "3D resolution" setting (RENDER_CAPS), which shrinks the 3D view only: kept through
-## a file and back, a word it does not know read as 1080p, and the scale right for several
+## a file and back, native with no file or a bad value, and the scale right for several
 ## window heights. In a window (no --headless) two more: the root's 3D scale follows the
 ## setting and a resize, with the window's size and the 2D content scale left alone.
 ##     -- --host --textsize-break=cap       the setting kept but never drawn: must FAIL
@@ -34,7 +34,7 @@ const SCREENS := [Vector2(1280, 720), Vector2(1920, 1080), Vector2(3840, 2160)]
 const FLOOR := 12.0
 const FLOOR_NORMAL := 13.0
 const SOFA := 24.0
-const EXPECT := 9                # checks said: a script error stops one part way, and that must not pass
+const EXPECT := 10               # checks said: a script error stops one part way, and that must not pass
 const EXPECT_WINDOW := 2         # and these more in a window
 ## [window height, the 3D scale at "720p", at "1080p", at "native"]
 const SCALES := [[600, 1.0, 1.0, 1.0], [720, 1.0, 1.0, 1.0], [900, 0.8, 1.0, 1.0], [1080, 0.6667, 1.0, 1.0],
@@ -179,7 +179,7 @@ func _cap_alone() -> void:
 	Options.path = file
 	_cap_kept(file)
 	_cap_scales()
-	var expect := 2
+	var expect := 3
 	if DisplayServer.get_name() != "headless":
 		expect += EXPECT_WINDOW
 		await _cap_drawn()
@@ -198,12 +198,14 @@ func _cap_alone() -> void:
 func _cap_kept(file: String) -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	Options.start(true)
-	var fresh: bool = str(opts.get("render_cap")) == "1080p"
+	var fresh: bool = str(opts.get("render_cap")) == "native"
 	var back := true
 	for setting: String in ["720p", "native", "1080p", "720p"]:
 		opts.call("set_render_cap", setting)
 		opts.set("render_cap", "")            # (so only the file can bring it back)
 		Options.start(true)
+		if setting == "1080p":
+			_say(str(opts.get("render_cap")) == "1080p", "3D resolution: a saved 1080p stays at 1080p")
 		back = back and str(opts.get("render_cap")) == setting
 	var odd := true
 	for bad in ["enormous", 5]:
@@ -212,8 +214,8 @@ func _cap_kept(file: String) -> void:
 		cfg.set_value("look", "render_cap", bad)
 		cfg.save(file)
 		Options.start(true)
-		odd = odd and str(opts.get("render_cap")) == "1080p"
-	_say(fresh and back and odd, "3D resolution: 1080p with no file (%s); each choice kept and read back (%s); a bad value in the file is 1080p (%s)" % [fresh, back, odd])
+		odd = odd and str(opts.get("render_cap")) == "native"
+	_say(fresh and back and odd, "3D resolution: native with no file (%s); each choice kept and read back (%s); a bad value in the file is native (%s)" % [fresh, back, odd])
 
 
 func _cap_scales() -> void:
