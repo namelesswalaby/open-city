@@ -92957,6 +92957,7 @@ The version number is given when it lands.
 
 **Verified.**
 - On foot: OXGATE_STADIUM_GAME: PASS (run 0b82e2ce96). 482 m of Station Street's sidewalk, highest step 0.02 m, and every door.
+- As a second player, on a host with nobody out: OXGATE_STADIUM_GAME: PASS (run 7ccfe20fa2, with --only=walk)
 - At the wheel: OXGATE_STADIUM_GAME: PASS (run 85fb5357fa). An army truck through the coal yard (329 m) and the lot (279 m), no wheel off the paving.
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ce8fb808cf)
 - The land check: LAND: PASS (13 verdicts) (run 6c4b0c6a7b)
