@@ -77,6 +77,7 @@ func run(m: Node) -> void:
 		return
 	var stage := [["street 1", "base:pedestrian", 1001], ["street 2", "base:pedestrian", 1007], ["street 3", "base:pedestrian", 1012], ["street 4", "base:pedestrian", 1020],
 		["resident", "base:branches_resident", 1003], ["officer", "base:officer", 1004], ["android", "base:android_officer", 1005]]
+	stage.append_array(_painted())
 	var i := 0
 	for loose in [false, true]:
 		for s in stage:
@@ -103,6 +104,19 @@ func run(m: Node) -> void:
 		await _take_apart("no new skin", plain, 0, 0, loose)
 	await _six(at)
 	_finish(guest)
+
+
+## One of each painted person (human_rig.painted): the first pick whose street design they have taken.
+func _painted() -> Array:
+	var out := []
+	var conf: Dictionary = Mods.data("figures")["base:person"]["human_rig"]
+	var figure: GDScript = load("res://core/figure.gd")
+	for number in conf.get("painted", {}):
+		for pick in range(1001, 9000):
+			if "%02d" % (1 + figure.number_for(pick, "street body") % int(conf.count)) == number:
+				out.append(["painted " + str(conf.painted[number].name), "base:pedestrian", pick])
+				break
+	return out
 
 
 func _finish(guest: int) -> void:
@@ -421,7 +435,9 @@ func _drawn(root: Node) -> Array:
 			var index = a[Mesh.ARRAY_INDEX]
 			var n: int = index.size() if index != null and index.size() > 0 else v.size()
 			var mat = mi.get_active_material(s)
-			if bones != null and a[Mesh.ARRAY_BONES] != null:
+			if bones != null and a[Mesh.ARRAY_BONES] != null and index != null and index.size() > 0:
+				_drawn_soft(out, mi, bones, a)
+			elif bones != null and a[Mesh.ARRAY_BONES] != null:
 				var of: PackedInt32Array = a[Mesh.ARRAY_BONES]
 				var per := of.size() / v.size()
 				var place: Array = []
@@ -450,6 +466,41 @@ func _drawn(root: Node) -> Array:
 					if area > 1e-9:
 						out.append([part, p, q, area, c, false, r])
 	return out
+
+
+## The same for a smooth skin, each point tied to up to four bones (a painted person, core/painted_rig.gd): a triangle is
+## of the part its corners follow most, and its "colour" is where on the one image it is painted.
+func _drawn_soft(out: Array, mi: MeshInstance3D, bones: Skeleton3D, a: Array) -> void:
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	var of: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var by: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var place: Array = []
+	for b in bones.get_bone_count():
+		place.append(bones.global_transform * bones.get_bone_pose(b) * mi.skin.get_bind_pose(b))
+	var at := PackedVector3Array()
+	for i in v.size():
+		var p := Vector3.ZERO
+		for j in range(4 * i, 4 * i + 4):
+			if by[j] > 0.0:
+				p += (place[of[j]] as Transform3D) * v[i] * by[j]
+		at.append(p)
+	for i in range(0, index.size(), 3):
+		var share := {}
+		for c in 3:
+			for j in range(4 * index[i + c], 4 * index[i + c] + 4):
+				var bone := bones.get_bone_name(of[j])
+				var part: String = OF.get(bone, bone)
+				share[part] = float(share.get(part, 0.0)) + by[j]
+		var best: String = share.keys()[0]
+		for part in share:
+			if share[part] > share[best]:
+				best = part
+		var area := (at[index[i + 1]] - at[index[i]]).cross(at[index[i + 2]] - at[index[i]]).length() * 0.5
+		if area > 1e-9:
+			var m := (uv[index[i]] + uv[index[i + 1]] + uv[index[i + 2]]) / 3.0
+			out.append([best, at[index[i]], at[index[i + 1]], area, Vector3(m.x, m.y, 0), true, at[index[i + 2]]])
 
 
 func _dump(root: Node, file: String) -> void:

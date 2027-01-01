@@ -1,11 +1,12 @@
 extends Node
 ## Recorded moves in the city itself, for the eye and the clock (core/moves.gd, Linear NAM-14). Needs a window.
 ##     godot --path . --resolution 1920x1080 res://tools/street_moves.tscn -- --solo --map=base:region
-##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off] [--break=pose | turns]
+##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off] [--styles=2,3,6] [--break=pose | turns]
 ## Six people stand on a sidewalk (one talking, one listening, one on the phone, three waiting, of whom the one in thick sleeves keeps
 ## the arms down) and four walk by, one of them on the phone. Each must be in the move that is theirs, by name, at a set moment of the
 ## city's clock. --break=pose (the one on the phone is told nothing) and --break=turns (nobody ever listens) must
 ## print FAIL. Then `pictures` pictures, half a
+## --styles: only these of the 45 street designs, in the pictures and in the crowd (the painted people: docs/people_painted.md).
 ## second apart, in DIR (.test/street_moves). Then `crowd` people within 15 m of the camera, half of them walking, are timed for
 ## 300 frames with the moves and 300 without, four times over in one run after a warm-up that is thrown away: each round is printed,
 ## then the middle one of each. Ends STREET_MOVES: PASS, or FAIL saying why.
@@ -13,12 +14,13 @@ const Figure := preload("res://core/figure.gd")
 const Moves := preload("res://core/moves.gd")
 const Weather := preload("res://core/weather.gd")
 const PLACE := Vector3(-213.0, 0.0, -539.5)
-const STYLES := [2, 16, 9, 5, 11, 22, 13, 20, 31, 36]
+var styles := [2, 16, 9, 5, 11, 22, 13, 20, 31, 36]
 var main: Node
 var cam := Camera3D.new()
 var walkers := []                 # [person, metres a second]
 var made := 0
 var seconds := -1.0                # the moves' clock while the ten are looked at: this check's own, a tick at a time
+var crowd_of := range(1, 46)
 
 
 func arg(key: String, fallback: String) -> String:
@@ -34,6 +36,9 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	Net.no_capture = true
+	if arg("styles", "") != "":
+		styles = Array(arg("styles", "").split(",")).map(func(s): return int(s))
+		crowd_of = styles
 	call_deferred("run")
 
 
@@ -121,10 +126,10 @@ func run() -> void:
 	var people := []
 	for i in cast.size():
 		var c: Array = cast[i]
-		people.append(stand(origin + Vector3(c[1], 0, c[2]), deg_to_rad(c[3]), pick_of(STYLES[i], true, i == 1), c[0]))
+		people.append(stand(origin + Vector3(c[1], 0, c[2]), deg_to_rad(c[3]), pick_of(styles[i % styles.size()], true, i == 1), c[0]))
 	for i in 4:
 		var left := i % 2 == 0
-		var p := stand(origin + Vector3(-5.5 if left else 6.5, 0, -1.0 - 0.3 * i) + Vector3(0.0 if i < 2 else (-2.5 if left else 2.5), 0, 0), PI / 2 if left else -PI / 2, pick_of(STYLES[6 + i], false), "phone" if i == 1 else "")
+		var p := stand(origin + Vector3(-5.5 if left else 6.5, 0, -1.0 - 0.3 * i) + Vector3(0.0 if i < 2 else (-2.5 if left else 2.5), 0, 0), PI / 2 if left else -PI / 2, pick_of(styles[(6 + i) % styles.size()], false), "phone" if i == 1 else "")
 		people.append(p)
 		walkers.append([p, 1.35, p.global_position, 40.0])
 	# What each of them should be doing, as the cast is written above: "" is no recorded move.
@@ -151,6 +156,8 @@ func run() -> void:
 		var moves = people[i].figure.human.moves
 		var now: String = moves.name if moves.weight > 0.9 else "" if moves.weight < 0.1 else "half way into " + moves.name
 		print("STREET_MOVES: %s: %s" % [due[i][0], now if now != "" else "no recorded move"])
+		if i in [3, 4, 5] and arg("styles", "") != "" and now in ["", "fold_arms"]:
+			continue                                     # (other designs stand there: whose sleeves are thick is not known here)
 		if now != due[i][1] and not Moves.off:
 			wrong += 1
 			print("STREET_MOVES: wrong, %s should be in %s" % [due[i][0], due[i][1] if due[i][1] != "" else "no recorded move"])
@@ -178,7 +185,7 @@ func crowd(origin: Vector3) -> void:
 	var everybody := []
 	for i in count:
 		var at := origin + Vector3(-5.0 + (i % 12) * 0.9, 0, -2.0 + (i / 12) * 1.0)
-		var p := stand(at, PI / 2 if i % 4 == 0 else -PI / 2, pick_of(1 + i % 45, i % 2 == 1), ["", "phone", "", "talk"][i % 4])
+		var p := stand(at, PI / 2 if i % 4 == 0 else -PI / 2, pick_of(crowd_of[i % crowd_of.size()], i % 2 == 1), ["", "phone", "", "talk"][i % 4])
 		everybody.append(p)
 		if i % 2 == 0:
 			walkers.append([p, 0.6, p.global_position, 2.0])       # (to and fro, so that every round has the same crowd)

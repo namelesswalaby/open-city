@@ -1,0 +1,346 @@
+extends Node3D
+## The painted people (core/painted_rig.gd; who they are: human_rig.painted in mods/base/figures/person.json), on a bare
+## floor with no city, so it runs on any machine in under a minute.
+## Check, headless:
+##     godot --headless --path . res://tools/painted_people.tscn -- --draw-bodies
+##   P1  each stands where a street design was, and reads as the same sex as the names that design is given
+##   P5  a skin that is missing or damaged leaves that design its old body, and is not asked for again
+##   P6  one blown apart leaves nothing of the trunk standing
+##   P2  each is drawn on the nineteen bones with one image, in no more triangles than NEAR and FAR
+##   P3  each stands on the floor, as tall as a grown person, with every part a body is hit and cut by
+##   P4  after the game's own warm-up, putting each one down reads no model and works out no skin there and then
+##   --painted-people-break=cold (no warm-up), =small (each at eight tenths), =none (the cast is ignored): each must FAIL
+## Pictures, in a window: --painted-shots (and --painted-street before the shop fronts of Main), and --painted-only=03,16 for some of them; --painted-old puts the design each
+## replaced at their side. They go to .test/painted_people/. Ends PAINTED_PEOPLE: PASS or FAIL (n).
+const Figure := preload("res://core/figure.gd")
+const Umbrella := preload("res://core/umbrella.gd")
+const PaintedRig := preload("res://core/painted_rig.gd")
+const Bodies := preload("res://core/bodies.gd")
+const People := preload("res://core/people.gd")
+const NEAR := 8200            # (4,200 until their heads were rounded off for 4K screens; today's 45 are 6,200 on average, 22,300 at most)
+const FAR := 1450
+const Look := preload("res://core/look.gd")
+const MAIN := [["kit_shopfront_narrow", 7.5], ["kit_shopfront_wide", 12.0], ["kit_shopfront_narrow_b", 7.5], ["kit_shopfront_narrow_c", 7.5]]
+const OUT := "res://.test/painted_people/"
+var failed := 0
+var broken := ""
+var cast := {}
+var count := 0
+var cam := Camera3D.new()
+
+
+func arg(name: String, fallback := "") -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name):
+			return a.get_slice("=", 1)
+	return fallback
+
+
+func say(good: bool, what: String) -> void:
+	print("PAINTED_PEOPLE %s %s" % ["ok" if good else "FAIL", what])
+	failed += int(not good)
+
+
+## The first pick whose street design is this one.
+func pick_for(number: String) -> int:
+	for pick in range(1, 20000):
+		if "%02d" % (1 + Figure.number_for(pick, "street body") % count) == number:
+			return pick
+	return -1
+
+
+func put(pick: int, at: Vector3, old := false) -> Figure:
+	Figure.no_painted = old or broken == "none"
+	var f := Figure.new()
+	f.build("base:person", {}, {"pick": pick, "street_looks": true})
+	Figure.no_painted = false
+	add_child(f)
+	f.position = at
+	return f
+
+
+func _ready() -> void:
+	broken = arg("painted-people-break")
+	PaintedRig.trust_all = broken == "trust"
+	var conf: Dictionary = Mods.data("figures")["base:person"]["human_rig"]
+	cast = conf.get("painted", {})
+	count = int(conf.count)
+	var floor_ := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = WorldBoundaryShape3D.new()
+	floor_.add_child(shape)
+	add_child(floor_)
+	if broken != "cold":
+		Figure.warm()
+	for i in 600:
+		if Bodies.making.is_empty():
+			break
+		await get_tree().process_frame
+	if "--painted-shots" in OS.get_cmdline_user_args():
+		await shots()
+	else:
+		await check(conf)
+	Bodies.finish()
+	if not cam.is_inside_tree():
+		cam.free()
+	print("PAINTED_PEOPLE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	get_tree().quit(0 if failed == 0 else 1)
+
+
+func check(conf: Dictionary) -> void:
+	if not Figure.drawn_here:
+		say(false, "no body is drawn on this machine: --draw-bodies is missing")
+		return
+	say(not cast.is_empty(), "%d painted people of %d street designs" % [cast.size(), count])
+	People.learn_map({})
+	for number in cast:
+		var who: String = cast[number].name
+		var pick := pick_for(number)
+		var sheet = JSON.parse_string(FileAccess.get_file_as_string("res://art/data/%s.json" % who))
+		var sex := str(sheet.get("reads", "")) if sheet is Dictionary else ""
+		say(pick > 0 and sex != "" and People.body_of(pick) == sex, "P1 %s, in place of design %s: a %s, named as a %s" % [who, number, sex, People.body_of(pick)])
+		var models := int(Mods.model_stats.main)
+		var made := int(Bodies.told.made)
+		var f := put(pick, Vector3.ZERO)
+		say(Mods.model_stats.main == models and Bodies.told.made == made, "P4 %s: put down with everything read before" % who)
+		var rig = f.human
+		if not rig is PaintedRig:
+			say(false, "P2 %s is not drawn by the painted rig" % who)
+			f.free()
+			continue
+		var image = rig.surface.material_override.get_shader_parameter("image")
+		var near: int = rig.design.near.surface_get_array_index_len(0) / 3
+		var far: int = rig.design.far.surface_get_array_index_len(0) / 3
+		say(rig.get_bone_count() == 19 and image is Texture2D and image.get_width() <= 1024 and near <= NEAR and far <= FAR,
+			"P2 %s: %d bones, %d triangles near and %d far, image %s" % [who, rig.get_bone_count(), near, far, image.get_size() if image is Texture2D else "none"])
+		if broken == "small":
+			rig.scale *= 0.8
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var low := 9.0
+		var high := -9.0
+		var array: Array = rig.design.near.surface_get_arrays(0)
+		var place := []
+		for b in 19:
+			place.append(rig.global_transform * rig.get_bone_pose(b) * rig.surface.skin.get_bind_pose(b))
+		for i in array[Mesh.ARRAY_VERTEX].size():
+			var y := 0.0
+			for j in range(4 * i, 4 * i + 4):
+				y += ((place[array[Mesh.ARRAY_BONES][j]] as Transform3D) * array[Mesh.ARRAY_VERTEX][i]).y * array[Mesh.ARRAY_WEIGHTS][j]
+			low = minf(low, y)
+			high = maxf(high, y)
+		var parts: Array = conf_parts().filter(func(p): return not f.parts.has(p))
+		say(absf(low) < 0.03 and high > 1.45 and high < 2.05 and parts.is_empty(), "P3 %s: soles %.3f m, top of the head %.2f m, parts missing: %s" % [who, low, high, parts])
+		# P6: blown apart, trunk and all, and nothing of the skin is left standing.
+		f = put(pick, Vector3.ZERO)
+		await get_tree().process_frame
+		f.pulp(Vector3(0, 0.2, 0.6), 9.0, false)
+		await get_tree().process_frame
+		rig = f.human
+		var big := 0.0
+		if is_instance_valid(rig):
+			for b in 19:
+				big = maxf(big, absf(rig.get_bone_pose(b).basis.determinant()))
+		var skin := drawn(rig) if is_instance_valid(rig) else 0.0
+		say(f.parts.is_empty() and big < 0.001 and skin < 0.0001, "P6 %s: blown apart, %d parts left on, the largest bone still drawn at %.3f, %.0f square cm of skin still drawn" % [who, f.parts.size(), big, skin * 10000.0])
+		f.free()
+	damaged(conf)
+
+
+## How much skin is drawn, in square metres: every triangle of the surface where its bones put it. (Bones drawn as nothing are not
+## enough: a triangle between two of them is stretched from joint to joint.)
+func drawn(rig: Node3D) -> float:
+	if not rig.surface.visible or rig.surface.mesh == null or rig.surface.mesh.get_surface_count() == 0:
+		return 0.0
+	var a: Array = rig.surface.mesh.surface_get_arrays(0)
+	var bones = a[Mesh.ARRAY_BONES]
+	var weights = a[Mesh.ARRAY_WEIGHTS]
+	var each: int = bones.size() / a[Mesh.ARRAY_VERTEX].size()
+	var to := []
+	for i in rig.surface.skin.get_bind_count():
+		to.append(rig.get_bone_global_pose(i) * rig.surface.skin.get_bind_pose(i))
+	var at := PackedVector3Array()
+	for v in a[Mesh.ARRAY_VERTEX].size():
+		var p := Vector3.ZERO
+		for k in each:
+			p += (to[bones[v * each + k]] * a[Mesh.ARRAY_VERTEX][v]) * weights[v * each + k]
+		at.append(p)
+	var sum := 0.0
+	var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for t in range(0, index.size(), 3):
+		sum += (at[index[t + 1]] - at[index[t]]).cross(at[index[t + 2]] - at[index[t]]).length() * 0.5
+	return sum
+
+
+## P5: a skin that is missing or damaged is read once, and that design keeps its old body.
+func damaged(conf: Dictionary) -> void:
+	var number: String = cast.keys()[0]
+	var was: Dictionary = cast[number]
+	var dir := Mods.dir_of("base")
+	var good := FileAccess.get_file_as_string(dir.path_join("models/people_painted/%s.json" % was.name))
+	var half = JSON.parse_string(good)
+	half.near.weights.resize(half.near.weights.size() / 2)
+	say(PaintedRig._whole(JSON.parse_string(good)) and not PaintedRig._whole(half) and not PaintedRig._whole(null) and not PaintedRig._whole({}), "P5 a whole skin is told from a damaged one")
+	conf.painted = cast.duplicate()
+	conf.painted[number] = {"name": "nobody_%d" % Time.get_ticks_usec(), "tall": 1.0}
+	var fs := [put(pick_for(number), Vector3.ZERO), put(pick_for(number), Vector3.ZERO)]
+	say(fs.all(func(f): return f.painted.is_empty() and f.human != null and not f.human is PaintedRig and not f.body_to_come()), "P5 a design whose skin cannot be read is drawn as the old one, at once and the next time")
+	for f in fs:
+		f.free()
+	conf.painted = cast
+
+
+func conf_parts() -> Array:
+	return ["hips", "torso", "head", "upper_arm_l", "upper_arm_r", "forearm_l", "forearm_r", "thigh_l", "thigh_r", "shin_l", "shin_r"]
+
+
+func frames(n: int) -> void:
+	for i in n:
+		await RenderingServer.frame_post_draw
+
+
+func shot(name_: String, wait := 3) -> void:
+	await frames(wait)
+	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT + name_ + ".png"))
+	print("PAINTED_PEOPLE picture ", name_)
+
+
+## The same people on the pavement before the painted shop fronts of Oxgate's Main (the picture art/ART_DIRECTION.md holds things to).
+func street(people: Array) -> void:
+	var x := -17.25
+	var fronts := []
+	for m in MAIN:
+		var b: Node3D = Mods.model("res://mods/base/models/%s_painted.glb" % m[0]).duplicate()
+		Look.convert(b, {})
+		for solid in b.find_children("solid*", "", true, false):       # (what a player bumps into is not drawn)
+			solid.visible = false
+		b.position = Vector3(x + m[1] * 0.5, 0, -16.9)
+		x += m[1]
+		add_child(b)
+		fronts.append(b)
+	var was := cam.global_transform
+	var fov := cam.fov
+	var spots := []
+	for i in people.size():
+		spots.append(people[i].position)
+		people[i].position = Vector3(people[i].position.x * 1.25 - 2.6, 0, [0.0, -0.9, 0.3, -0.5, 0.2, -0.8][i % 6])
+		people[i].rotation.y = [0.5, -0.6, 0.25, -0.3, 0.7, -0.45][i % 6]
+	cam.fov = 40.0
+	cam.look_at_from_position(Vector3(-2.2, 1.6, 6.6), Vector3(-2.5, 1.25, 0))
+	await shot("street", 12)
+	cam.look_at_from_position(Vector3(-2.0, 1.7, 15.0), Vector3(-2.4, 2.6, 0))
+	await shot("street_wide", 6)
+	for b in fronts:
+		b.queue_free()
+	for i in people.size():
+		people[i].position = spots[i]
+	cam.global_transform = was
+	cam.fov = fov
+
+
+func shots() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-42, 32, 0)
+	sun.light_color = Color(1.0, 0.95, 0.86)
+	sun.light_energy = 1.25
+	sun.shadow_enabled = true
+	add_child(sun)
+	var we := WorldEnvironment.new()
+	we.environment = Environment.new()
+	we.environment.background_mode = Environment.BG_COLOR
+	we.environment.background_color = Color(0.62, 0.68, 0.74)
+	we.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	we.environment.ambient_light_color = Color(0.62, 0.66, 0.74)
+	we.environment.ambient_light_energy = 0.8
+	add_child(we)
+	var ground := MeshInstance3D.new()
+	ground.mesh = PlaneMesh.new()
+	ground.mesh.size = Vector2(60, 60)
+	var grey := StandardMaterial3D.new()
+	grey.albedo_color = Color(0.47, 0.47, 0.46)
+	ground.material_override = grey
+	add_child(ground)
+	add_child(cam)
+	cam.current = true
+	var only := arg("painted-only").split(",", false)
+	var row := []
+	for number in cast:
+		if only.is_empty() or number in only:
+			if "--painted-old" in OS.get_cmdline_user_args():
+				row.append([number, true])
+			row.append([number, false])
+	var gap := 0.95
+	var people := []
+	for i in row.size():
+		people.append(put(pick_for(row[i][0]), Vector3((i - (row.size() - 1) * 0.5) * gap, 0, 0), row[i][1]))
+	var wide := maxf(row.size() * gap, 1.6)
+	var aspect := float(get_viewport().get_visible_rect().size.x) / get_viewport().get_visible_rect().size.y
+	cam.fov = 30.0
+	var back := maxf(wide / aspect, 2.05) * 0.5 / tan(deg_to_rad(15.0)) + 0.3
+	cam.look_at_from_position(Vector3(0, 1.25, back), Vector3(0, 0.93, 0))
+	await frames(8)
+	for turn in [["front", 0.0], ["quarter", -0.7], ["side", PI * 0.5], ["back", PI]]:
+		for f in people:
+			f.rotation.y = turn[1]
+		await shot(turn[0])
+	for f in people:
+		f.rotation.y = PI * 0.5
+	if "--painted-street" in OS.get_cmdline_user_args():
+		await street(people)
+	for f in people:
+		f.rotation.y = PI * 0.5
+	# what they hold: a gun aimed, an umbrella up, a phone at the ear (--painted-old shows how the body before held it)
+	var each := 2 if "--painted-old" in OS.get_cmdline_user_args() else 1
+	for i in people.size():
+		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/weapons/%s.json" % ["pistol", "shotgun", "smg"][(i / each) % 3]))
+		var gun: Node3D = Mods.model("res://mods/base/" + str(file.model)).duplicate()
+		Look.convert(gun, {}, true)
+		people[i].hold(gun)
+		people[i].pose = str(file.get("pose", "aim"))
+		people[i].rotation.y = -0.9
+	await shot("held_gun", 40)
+	for i in people.size():
+		people[i].hold(null)
+		Umbrella.give(people[i], i + 1)
+		people[i].pose = str(Umbrella.data().get("pose", "umbrella"))
+		people[i].rotation.y = -0.6
+	await shot("held_umbrella", 40)
+	for f in people:
+		Umbrella.take(f)
+		f.pose = "phone"
+		f.rotation.y = 0.5
+	await shot("held_phone", 90)
+	for f in people:
+		f.pose = ""
+		f.rotation.y = PI * 0.5
+	await frames(40)
+	var left := 1.2                       # seconds of walking past, the camera beside them
+	while left > 0.0:
+		await get_tree().process_frame
+		var step := minf(get_process_delta_time(), 0.05)
+		left -= step
+		for f in people:
+			f.position.x += 1.5 * step
+		cam.position.x += 1.5 * step
+	await shot("walk", 1)          # (standing still for longer ends the stride)
+	for i in people.size():
+		people[i].rotation.y = -0.35
+	await frames(4)
+	cam.fov = 24.0
+	for i in people.size():
+		if not row[i][1]:
+			var h: Vector3 = people[i].human.global_transform * people[i].human.get_bone_pose(4).origin + Vector3.UP * 0.07
+			cam.look_at_from_position(h + Vector3(0.05, 0.03, 1.15), h)
+			await shot("face_" + str(cast[row[i][0]].name))
+	# the moment after a grenade at the feet of the first of them, then a second later: pieces, and nobody standing
+	cam.fov = 45.0
+	var spot: Vector3 = people[0].global_position
+	for p in people:
+		p.visible = p == people[0]
+	people[0].pulp(spot + Vector3(0, 0.2, 0.6), 5.0, false)
+	cam.look_at_from_position(spot + Vector3(0.6, 1.5, 3.6), spot + Vector3.UP * 0.8)
+	await shot("grenade", 3)
+	await frames(45)
+	await shot("grenade_after", 1)

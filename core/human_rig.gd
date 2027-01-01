@@ -52,6 +52,7 @@ const STUMP_ON := {"head": "chest", "upper_arm_l": "collar_l", "upper_arm_r": "c
 	"thigh_l": "hips", "thigh_r": "hips", "shin_l": "thigh_l", "shin_r": "thigh_r"}
 const NOTHING := Basis(Vector3(0.0001, 0, 0), Vector3(0, 0.0001, 0), Vector3(0, 0, 0.0001))    # (a bone drawn at this size is not seen)
 var gone := {}                    # bones cut off -> true: drawn as nothing from then on
+var soft := false                 # a skin whose points follow more than one bone (core/painted_rig.gd)
 var stumps := {}                  # part -> the node on the stump it left (the raw end)
 var blood := "#8a0a0a"
 static var blocks_again := false  # made fault (tools/limb_match.gd, --limbmatch-break=blocks): what was drawn before 2026-12-23
@@ -221,7 +222,11 @@ func show_original(show_body: bool) -> void:
 
 func apply_pose(values: Array) -> void:
 	for i in values.size():
-		set_bone_pose(i, values[i] if not gone.has(i) else Transform3D(NOTHING, values[i].origin))
+		set_bone_pose(i, values[i] if not gone.has(i) else gone_pose(i, values))
+
+## Where a bone that is cut off is put: drawn as nothing at its joint. (A smooth skin does otherwise: core/painted_rig.gd.)
+func gone_pose(i: int, values: Array) -> Transform3D:
+	return Transform3D(NOTHING, values[i].origin)
 
 # The existing nine local bodies still solve contacts. Fit their joints to
 # this skin, with hands and shoes included in the lower limb collision boxes.
@@ -285,7 +290,7 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 			var xf := get_bone_pose(i)
 			if bones.has(i):
 				box = box.merge(xf * (design.bounds[Geometry.BONES[i]] as AABB))
-			else:
+			elif not soft:
 				xf = Transform3D(NOTHING, at)
 			out.set_bone_pose(i, xf)
 		out.set_meta("box", box)

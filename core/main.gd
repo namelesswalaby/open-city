@@ -206,6 +206,7 @@ func _ready() -> void:
 	entity_spawner = _spawner("EntitySpawner", "../Entities", _spawn_entity)
 
 	_build_environment()
+	load("res://core/figure.gd").warm()      # the painted people are read before anybody meets one
 	city = City.new()
 	city.name = "City"
 	add_child(city)
@@ -3645,7 +3646,7 @@ func _autotest() -> void:
 	Rules.set_value("base:traffic", 0)
 	# Combat. Damage with nobody to blame, so the police stay out of it.
 	var victim: Node = _server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), ground(Vector3(40, 1, 36))), "transient": true})
-	combat_test["npc_has_figure"] = victim.figure != null and victim.figure.parts.size() >= 11 and victim.figure.roles.has("trousers")
+	combat_test["npc_has_figure"] = victim.figure != null and victim.figure.parts.size() >= 11 and (victim.figure.roles.has("trousers") if victim.figure.painted.is_empty() else load("res://core/painted_rig.gd").image_of(victim.figure._model) != null)      # (a painted person wears their picture: no role to colour)
 	combat.damage(victim, 40.0)
 	combat_test["npc_hurt"] = is_equal_approx(victim.health, 60.0) and not victim.dead
 	combat.damage(victim, 100.0)
@@ -4819,6 +4820,7 @@ func _take_car_test() -> void:
 	var info: Dictionary = combat_test.get("put_out_info", {})
 	var person: Node3D = info.get("driver")
 	var out := {"found": person != null, "by": info.get("by", -1), "at_wheel": car.driver_seen()["who"], "before": before, "now": _person_colours(person)}
+	out["same"] = _same_driver(person, car, out["now"], before)
 	if person:
 		Net.share("test_put_out", str(person.name))
 		var from_car: Vector3 = person.global_position - car.global_position
@@ -4875,6 +4877,14 @@ func _watch_put_out(info: Dictionary) -> void:
 		seen["health"] = person.health
 		seen["dead"] = person.dead
 	combat_test["bot_put_out"] = seen
+
+
+## Is this person on the road the driver who sat in that car? By what they wear, role by role. A painted person wears their own
+## picture (docs/people_painted.md), so they are asked for who they are: the car's own number, which picked the driver.
+func _same_driver(person: Node, car: Node, wears: Dictionary, wore: Dictionary) -> bool:
+	if person != null and is_instance_valid(person) and person.get("figure") != null and not person.figure.painted.is_empty():
+		return person.figure.pick == car._pick and wears.is_empty()
+	return wears.size() == 3 and ["shirt", "skin", "hair"].all(func(r): return wears[r] == wore.get(r))
 
 
 ## The colours someone on foot is wearing, by role, as a driver's are reported.
@@ -5465,7 +5475,7 @@ func _checks() -> void:
 	var po: Dictionary = combat_test.get("put_out", {})
 	_check("taking a car the game is driving puts its driver out on the road: the same person (at the wheel %s, on the road %s), %.1f m from the car on the driver's side, down and limp, then up and %.1f m away, with a pavement of %d corners to walk once calm; the taker is at the wheel (%s)" % [
 			po.get("before", "?"), po.get("now", "?"), po.get("beside", -1.0), po.get("ran", -1.0), po.get("path", 0), po.get("at_wheel", "?")],
-		po.get("found", false) and int(po["by"]) == 1 and int(po["at_wheel"]) == 1 and po["now"].size() == 3 and ["shirt", "skin", "hair"].all(func(r): return po["now"][r] == po["before"].get(r))
+		po.get("found", false) and int(po["by"]) == 1 and int(po["at_wheel"]) == 1 and po["same"]
 		and po["beside"] < 2.6 and po["side"] > 0.8 and po["down"] and po["limp"] and po["up"] and po["ran"] > 6.0 and int(po["path"]) >= 3)
 	var bpo: Dictionary = combat_test.get("bot_put_out", {})
 	_check("a guest standing at the driver's door takes a driven car, and the driver lands there unhurt and is not flung: put out by player %s, %.1f m from the car on the driver's side, never faster than %.1f m/s or higher than %.1f m, health %s" % [
@@ -5745,9 +5755,11 @@ func _people_differ() -> Dictionary:
 			if hair.has(str(n.name)):
 				pieces += 1
 		var kept := str(fig.look.get("hair", ""))
-		out["one_piece"] = pieces == (0 if kept == "" else 1)
+		out["one_piece"] = pieces == (0 if kept == "" or not fig.painted.is_empty() else 1)      # (a painted person's hair is their own, no piece)
 		out["not_a_part"] = fig.parts.size() == 11 and not fig.parts.has(kept)
-		out["sized"] = fig.size.y >= float(build["height"][0]) - 0.001 and fig.size.y <= float(build["height"][1]) + 0.001 and is_equal_approx(fig.size.y, fig.size.z)
+		var own: float = float(fig.painted.get("tall", 1.0))             # (painted: their own height, and four tenths of what a pick adds or takes: core/figure.gd)
+		var part := 1.0 if fig.painted.is_empty() else 0.4
+		out["sized"] = fig.size.y >= own * lerpf(1.0, float(build["height"][0]), part) - 0.001 and fig.size.y <= own * lerpf(1.0, float(build["height"][1]), part) + 0.001 and is_equal_approx(fig.size.y, fig.size.z)
 	return out
 
 

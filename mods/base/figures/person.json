@@ -3,6 +3,18 @@
   "model": "models/person.glb",
   "stride": 0.75,
   "human_rig": {"folder": "models/people", "count": 45, "distance": 15.0, "step": 0.635,
+    "painted_about": "street designs whose place a painted person has taken (core/painted_rig.gd): models/<name>.glb and models/people_painted/<name>.json; tall is their height against the model",
+    "painted": {
+      "02": {"name": "town_road_worker", "tall": 1.0},
+      "03": {"name": "town_man", "tall": 0.99},
+      "06": {"name": "town_student", "tall": 0.975},
+      "11": {"name": "town_clerk", "tall": 0.925},
+      "12": {"name": "town_nurse", "tall": 0.95},
+      "14": {"name": "town_grandfather", "tall": 0.96},
+      "16": {"name": "town_woman", "tall": 0.94},
+      "23": {"name": "town_cook", "tall": 0.97},
+      "24": {"name": "town_older_woman", "tall": 0.905}
+    },
     "keep_shapes": 120, "keep_shapes_about": "how many worked out bodies are kept for the next person of the same shape: about 1.1 MB on the card each, so 120 are 135 MB; the longest unused goes first, never one being worn",
     "builds": {
       "01": [[0.04, 0.1], [0.22, 0.94], [0.42, 0.16], [1.0, 0.15]],
