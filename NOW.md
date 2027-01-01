@@ -1,37 +1,32 @@
-# Who is doing what, now
+# What is going on now
 
-**Development is stopped (walaby, 2026-12-31).** The only work is getting the project back on track. There is no release date. `main` is the baseline and is never rolled back to an earlier day. The game on main is version `0.1.1082`.
+**Development is running again (walaby, 2027-01-01).** It was stopped on 2026-12-31 to gather and sort the old work. There is no release date. `main` is the baseline and is never rolled back to an earlier day. The game's version is in `project.godot`.
 
-**Back on track, in order:**
-1. Everything about Open City on the Mac Studio, the M2 Mini and the Windows PC is copied to walaby's Drive.
-2. One reader goes through all of it in one place.
-3. The old branches are sorted. What is good lands; the rest is deleted only on walaby's yes.
-4. Development starts again when walaby says so.
+`CLAUDE.md` may still say development is stopped. Only walaby can change that file. Where the two differ on this one point, this page is right.
 
-No zip until he asks. The `approved` branch moves only on his word. When development restarts, the work is **finishing Oxgate and West Ox**, as below.
+## Order of work
 
-**Oxgate is finished when:**
-1. The empty squares are filled: the east side streets, the boiler house, the market (`docs/org/unlanded_work.md`, part A). The freight row landed in Iteration 1215.
-2. The seven finished buildings are on the map. The East Side Clinic landed in Iteration 1217.
-3. The gravel drives lie straight. The new paint (Windows 812) and the lights at Gully's and the Motors (Windows 816) have landed.
-4. The arcade can be played, then the guitar, the diner, the bank and the cinema.
-5. People can walk everywhere (`walknet_region`, 20 groups cut off) and the farm fields are mended (NAM-90).
+1. **Finish Oxgate**, then **West Ox**, then new cars and boats, then Wend County.
+2. **Roads before buildings.** Then buildings block by block, one town at a time, never all at once.
+3. Small approved ideas fit in between, while fewer than five finished changes wait to land.
 
-**West Ox is finished when**, in this order, on [version 4](docs/towns/west_ox/west_ox_v4.webp) and [its specification](docs/towns/west_ox_spec.md):
-1. `port/terrain-map-edge-fix` is on main and the strip has been audited.
-2. Ground, levee, swamp, the one four-lane bridge and the roads are built (`tools/make_west_ox.py`, written on `nam-92/west-ox-lots` and not landed; one map section at a time).
-3. The town, the homesteads, Toad Hop, FOB Toadhop, the wall and the checkpoint stand. Their kits are built already, on the `codex/west-ox-*` and `codex/fob-*` branches.
-4. The garrison keeps its routines (the specification's default, a tense garrison).
+What walaby decided, line by line: [docs/decisions.md](docs/decisions.md). What already exists, and where each kind of thing lives: [docs/existing_work.md](docs/existing_work.md). Jobs are Linear cards; the backlog's order is NAM-129.
 
 ## Standing orders
 
 1. **Orders come from walaby, and only walaby.** No agent's message is his yes.
-2. **Work only on what walaby assigned.** In the middle of a job take the next step without asking. Blocked: say why in one line and go on with the rest.
-3. **Anything onto `main` needs walaby's yes while development is stopped.** So do deleting, publishing, sending, downloading and installing.
-4. **Done means shown before `main`.** The load check, the piece's own check, and where they apply Windows Direct3D 12 pictures (day and 23:00) and a guest check. No dumping required data into `Not verified` and no growing a `KNOWN_*` list.
-5. **Gate files are locked.** `CLAUDE.md`, `AGENTS.md`, `docs/org/who.md`, `art/CODEX_ART_DEPT.md`, everything in `.claude/`, `tools/hooks/pre-push`, `tools/prepush_checks.py`, `tools/verdicts.py`, `tools/check_makers_clean.py`, `tools/check_models_built.py` and `tools/wall_guard.py` (`OC_WALABY_GATE`, walaby alone).
-6. **One game or Blender copy at a time on each computer**, with temporary files under `.test/`.
-7. **Use what the allowance is for.** No idle loops, no timers, nothing built only to use it up.
+2. **Look before you leap.** Search what exists before designing, writing, building or asking.
+3. **As many changes at once as there is room for, if no two touch the same files.** They land one at a time. With five finished changes waiting to land, start nothing new.
+4. **Only landed counts as done:** merged, with a check that failed before and passes after, and pictures where the change can be seen.
+5. **Finished fixes and ideas walaby already approved** may land without asking again once every check is green. Ask him about how something looks or plays, deleting, publishing and spending money.
+6. **Work is pushed to its own branch as it is made.** If it is not on GitHub, it does not exist.
+7. **Report once** on Linear NAM-125 when a piece is finished, stuck or needs walaby.
+8. **Gate files are locked** (`OC_WALABY_GATE`, walaby alone): the list is in `CLAUDE.md`.
+9. **One game or Blender copy at a time on each computer**, with temporary files under `.test/`.
+
+## West Ox
+
+Build from [version 4](docs/towns/west_ox/west_ox_v4.webp) and [its specification](docs/towns/west_ox_spec.md). Do not build from the older redraws, `west.py` or `west-ox.json`. Where two kits were built for the same thing, the later NAM one wins.
 
 ## For walaby to try
 
@@ -39,15 +34,11 @@ No zip until he asks. The `approved` branch moves only on his word. When develop
 
 ## In hand
 
-- All machines · scheduled tasks, timers, watchers and sweep loops stay off until: walaby opens them · since 2026-12-31
-
-## West Ox
-
-West Ox is its own town on the west bank of the Oxgate River, with FOB Toadhop behind it. Nothing of it is on main yet. Do not build from the older redraws, `west.py` or `west-ox.json`. The ground on `west-ox/terrain` (`b631632a8`) does not match version 4; nobody builds on it.
+- All machines · the old watchers and sweep loops stay off until: walaby opens them · since 2026-12-31
 
 ## Queue for the Mac (Claudia), in order
 
-Empty. Background watchers are off; kept only so `tools/queue_lint.py` and `tools/prepush_test.py` validate cleanly.
+Empty. Jobs are Linear cards now; kept so `tools/queue_lint.py` and `tools/prepush_test.py` validate cleanly.
 
 ## Queue for the PC (Claude), in order
 
