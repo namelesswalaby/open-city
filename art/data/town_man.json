@@ -2,7 +2,11 @@
   "model": "town_man",
   "file": "mods/base/models/town_man.glb",
   "skin": "mods/base/models/people_painted/town_man.json",
-  "reads": "woman",
+  "reads": "man",
+  "head": [
+    0.151,
+    0.1981
+  ],
   "blender": "5.3.0",
   "image": [
     1024,
@@ -14,12 +18,12 @@
   },
   "far": {
     "triangles": 1278,
-    "corners": 927
+    "corners": 923
   },
   "parts": {
     "triangles": 4130,
-    "bytes": 1007552
+    "bytes": 1006452
   },
-  "skin_bytes": 615246,
-  "notes": "One woman, modelled and painted by art/town_man.py: a smooth skin on the game's nineteen bones, one image."
+  "skin_bytes": 614945,
+  "notes": "One man, modelled and painted by art/town_man.py: a smooth skin on the game's nineteen bones, one image."
 }

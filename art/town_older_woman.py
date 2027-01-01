@@ -24,7 +24,7 @@ TALL = 0.905                # the game draws her at this size (human_rig.painted
 LEAN = 4.0                  # a little bent forward from the waist
 CLEARANCE = 0.0
 STANCE = [0.108, 0.084]
-R = ob.Rest(leg=1.03, hips=1.04, span=0.90, slope=0.24)
+R = ob.Rest(leg=1.03, hips=1.04, span=0.94, slope=0.24)
 S, E, W = R.at["upper_l"], R.at["fore_l"], R.at["hand_l"]
 HIP, KNEE, ANKLE = R.at["thigh_l"], R.at["shin_l"], R.at["shoe_l"]
 J = R.at["head"]
@@ -296,7 +296,7 @@ kit.HEM, kit.ROWS = HEM, [HEM, .892, .945, 1.000, 1.058, 1.116, 1.172, 1.225, 1.
 kit.NECK, kit.DIP = ((.160, .060, -.114, 0), (.114, .053, -.106, 0), (.074, .045, -.096, .006)), .018
 kit.LAID, kit.HANG, kit.ARMPIT = .010, .15, .003
 kit.SEAT, kit.TUCK, kit.BUTTOCK = (.888, .868, .853, .840, .828), (.850, .880), ((.080, .880, -.056), (.086, .086, .066))
-kit.BOOT, kit.HAND = (1, 1, 0), 1.0
+kit.BOOT, kit.HAND, kit.LONG = (1, 1, 0), 1.0, 1.11
 kit.PALM = [(.041, .0215, .0245, 0, -.002), (-.019, .0225, .0325, .001, .000), (-.052, .0225, .0425, .003, .002), (-.086, .0190, .0450, .001, .001), (-.103, .0155, .0435, -.002, .000)]
 kit.FINGERS = ((.0325, .072, .0113, .06), (.0110, .079, .0117, .01), (-.0106, .074, .0113, -.03), (-.0312, .058, .0102, -.08))
 kit.TIP = (1.10, 1, .96, .74)
