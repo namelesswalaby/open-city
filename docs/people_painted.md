@@ -10,7 +10,7 @@ In the game: `town_man` (03), `town_woman` (16), `town_older_woman` (24).
 `python art/town_man.py` with Blender's Python module (`bpy`) writes everything; no hand work, nothing downloaded.
 
 - `art/town_woman.py` is the first woman and the kit the others use. A new person is a script that changes her tables:
-  the body's cross sections, hair, face, clothes, and the paint on a 512 by 512 picture.
+  the body's cross sections, hair, face, clothes, and the paint on one picture (drawn at 512, saved at 1,024 so faces hold up in 4K).
 - `art/lib/oc_body.py` has the shapes; `art/lib/oc_person_out.py` writes the files. `READS` is "man" or "woman".
 - Out come `mods/base/models/<name>.glb` (eleven parts, for what falls off and what is held),
   `mods/base/models/people_painted/<name>.json` (one skin near, one far) and `art/data/<name>.json` (counts).
@@ -33,3 +33,10 @@ the old model's. A mod can add its own the same way.
 - Drivers, the player, officers and other uniforms still have the old bodies.
 - No children: the nineteen bones are an adult's, and a child needs a smaller set.
 - The crease between arm and body is paint and stays when the arm swings.
+
+## Proportions
+
+`python3 tools/body_sizes.py` measures every painted person against the US Army's 2012 body survey (`art/data/body_sizes.json`
+says where the numbers come from and why they may be used). Run it after building anybody new. What sets the sizes: `span`
+(shoulders), `wide`, `deep` and `belly` (trunk), `HAND` (the whole hand), `LONG` (its length alone). The survey covers soldiers of 17
+to 58; for people past 60 only height and waist are known here, so an older body's other sizes rest on the same range.

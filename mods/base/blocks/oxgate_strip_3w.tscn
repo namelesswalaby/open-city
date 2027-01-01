@@ -13,6 +13,7 @@ script = ExtResource("block")
 title = "The car dealer, the highway strip, Oxgate"
 ground_color = Color(0.36, 0.4, 0.26, 1)
 street_fill = 0.3
+more = {"street_mix": false, "street_things": [["base:sign", -42.35, 13.04, 0], ["base:hydrant", -42.35, -9.65, -90], ["base:bin", -42.35, -23.9, -90], ["base:sign", -42.35, -33.04, 0], ["base:hydrant", 42.35, -31.38, 90], ["base:sign", 42.35, -24.21, 180], ["base:post_box", 42.35, -11.39, -90], ["base:post_box", 42.35, 13.09, -90], ["base:bus_shelter", 42.35, 29.5, 90], ["base:bin", 42.35, 33.96, 90], ["base:hydrant", 22.4, -42.35, 180], ["base:bench", 31.78, -39.55, 180], ["base:bin", 33.17, 42.35, 0], ["base:hydrant", 20.43, 42.35, 0], ["base:sign", -11.89, 42.35, 90]]}
 metadata/_about = "A pad of Oxgate's highway strip (docs/towns/oxgate.md, detail drawing 6): the car dealer on its own lot, its forecourt to the highway. Written by tools/make_oxgate_crossroads.py: do not edit by hand."
 
 [node name="Pad" type="Node3D" parent="."]
