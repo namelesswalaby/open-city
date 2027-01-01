@@ -1069,6 +1069,7 @@ var winding: Dictionary = {}         # peer id -> [weapon id, when it began, its
 var _wind_wish: Dictionary = {}      # host: peer id -> [weapon id, until when]: asked a moment too early (the weapon not in the hand yet, the last blow not over); it begins as soon as it may
 var _wind_ends: Dictionary = {}      # host: peer id -> [the charge's number, when]: a blow made; everyone is told it is over, for whoever lost the message of the blow itself
 var _wind_count := 0                 # host: every charge has a number, so that a late end never ends the next one (0: a guest's own, the host's word not here yet)
+var _blow: Array = [0, 0.0]          # host: the charge the shot being made now lets go (its number, 0 for none, and how far it was): told with the shot
 var lose_fired := false              # (a check: this machine hears of nobody's shots, as if the messages were lost. tools/fist_charge.gd)
 var charge_last: Dictionary = {}     # peer id -> how far the last blow of theirs was wound up (0 to 1), as this machine had it
 var fault_no_charge := "--heavy-break=charge" in OS.get_cmdline_user_args()      # (made fault: a blow held is no more than a tap. tools/heavy.gd must FAIL)
@@ -1414,13 +1415,17 @@ func file_of(def: Dictionary, key: String) -> String:
 
 ## Host only. Returns true if the shot was allowed. A blow that was being wound up is over either way.
 func fire(peer: int, weapon_id: String, aim: Vector3, number: int = 0) -> bool:
-	_wind_wish.erase(peer)
+	var wished := _wind_wish.erase(peer)
 	var wound_up := int(winding[peer][3]) if winding.has(peer) else 0
+	_blow = [wound_up, charge_of(peer, weapon_id)]
 	var made := _fire_for(peer, weapon_id, aim, number)
+	_blow = [0, 0.0]
 	if winding.has(peer):
 		_wind_over(peer)                     # (refused, or it showed nothing)
 	elif wound_up != 0:
 		_wind_ends[peer] = [wound_up, _now() + 0.4]      # (the blow's own message ends it; this is for whoever lost that, and comes after it)
+	elif wished and peer != 1 and peer in multiplayer.get_peers():
+		_wind_told.rpc_id(peer, peer, "", 0)      # (it never began here: what the guest shows of its own stops)
 	return made
 
 
@@ -1477,7 +1482,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 		if by != 0:
 			last_move[by] = ""
 		Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": 0, "from": from, "move": ""})
-		_fired.rpc(weapon_id, from, PackedVector3Array([from + way]), by, number, "")
+		_fired.rpc(weapon_id, from, PackedVector3Array([from + way]), by, number, "", _blow[0], _blow[1])
 		return 0
 	var reach := float(def.get("range", 60.0))
 	var more: Dictionary = def["charge"] if wound > 0.0 and def.get("charge") is Dictionary else {}
@@ -1569,7 +1574,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	if by != 0:
 		last_move[by] = move
 	Hooks.emit("weapon_fired", {"by": by, "weapon": weapon_id, "hits": hits, "from": from, "move": move, "ends": ends, "number": number})
-	_fired.rpc(weapon_id, from, ends, by, number, move)
+	_fired.rpc(weapon_id, from, ends, by, number, move, _blow[0], _blow[1])
 	return hits
 
 
@@ -1666,23 +1671,23 @@ func _wounded(peer: int, entity: String, part: String, kind: String, at: Vector3
 ## The host's word that a shot was fired, on every machine. A guest that has already
 ## shown this shot of its own lets it go by.
 @rpc("authority", "call_local", "unreliable")
-func _fired(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, number: int = 0, move: String = "") -> void:
+func _fired(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, number: int = 0, move: String = "", ended: int = 0, wound: float = 0.0) -> void:
 	if lose_fired:
 		return
 	if Net.lag > 0.0 and not multiplayer.is_server():
-		_later.append([Time.get_ticks_msec() + Net.lag * 500.0, func(): _fired_now(weapon_id, from, ends, by, number, move)])
+		_later.append([Time.get_ticks_msec() + Net.lag * 500.0, func(): _fired_now(weapon_id, from, ends, by, number, move, ended, wound)])
 	else:
-		_fired_now(weapon_id, from, ends, by, number, move)
+		_fired_now(weapon_id, from, ends, by, number, move, ended, wound)
 
 
-func _fired_now(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int, number: int, move: String = "") -> void:
+func _fired_now(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int, number: int, move: String = "", ended: int = 0, wound: float = 0.0) -> void:
 	if number != 0 and _mine.has(number):
 		_mine.erase(number)
 		stats["own_echoes"] += 1
 		return
 	if by != 0 and by == multiplayer.get_unique_id() and not multiplayer.is_server():
 		stats["own_late"] += 1         # a shot of this guest's own that it only sees now (the old way, or one it wrongly thought would be refused)
-	_show_shot(weapon_id, from, ends, by, move)
+	_show_shot(weapon_id, from, ends, by, move, ended, wound)
 
 
 ## A busy frame can skip the extra light. The visible effect still plays.
@@ -1713,15 +1718,18 @@ func _flash(at: Vector3, reach: float, energy: float, tint: Color, seconds: floa
 	life.tween_callback(lamp.hide)
 
 
-## The flash, the tracer, the dust and the bang, on this machine.
-func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, move: String = "") -> void:
+## The flash, the tracer, the dust and the bang, on this machine. `ended`: the number of the charge this
+## blow let go and `wound` how far it was, as the host tells it (a late word of one blow leaves the next
+## charge alone); -1 for a guest's own, shown at once: whatever it was winding up.
+func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: int = 0, move: String = "", ended: int = -1, wound: float = 0.0) -> void:
 	stats["seen"] += 1
 	if by != 0 and by == multiplayer.get_unique_id():
 		last_own_shown = Time.get_ticks_msec()
 	var def: Dictionary = weapons.get(weapon_id, {})
-	var wound := charge_of(by, weapon_id)
+	if ended < 0:
+		wound = charge_of(by, weapon_id)
 	charge_last[by] = wound
-	if winding.has(by):
+	if winding.has(by) and (ended < 0 or int(winding[by][3]) == ended):
 		_wind_shown(by, "")
 	var launcher := str(def.get("kind", "hitscan")) == "launcher"
 	if launcher and not ends.is_empty():
