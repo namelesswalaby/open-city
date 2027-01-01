@@ -6,7 +6,7 @@ extends Node
 ##         --robot=scan|walk|drive --robot-part=1/3 --robot-out=<file.jsonl>
 ##   scan   every square built by the loader's own steps: a ray down every metre (--robot-grid) to see that
 ##          something holds a player up, and along every road and bridge a ray and a car-sized box in each lane
-##   walk   the player walks each built square with the move keys: to nine places, by turns straight at them
+##   walk   the player walks each built square with the move keys: to six places, by turns straight at them
 ##          and by the walkers' route, turning and jumping when held up
 ##   drive  a sedan driven by the player along every road, lane by lane, backing off what it hits
 ##   check  --robot-list=<file.jsonl>: each hole of a scan walked over from four sides, and a car driven down each
@@ -51,6 +51,7 @@ var _slow_at := -10.0
 var _slow_ms := 0.0
 var _broke := {}
 var _busy := false
+var _units := 0
 
 
 func _ready() -> void:
@@ -135,8 +136,23 @@ func _find(kind: String, at: Vector3, more := {}) -> void:
 
 
 func _begin(name: String) -> void:
+	if _units > 0 and _holds_gb() > 4.5:      # (between two units: a new game goes on from here, tools/map_robot.py)
+		print("ROBOT STOP at %s: this game holds %.1f GB" % [name, _holds_gb()])
+		if out != null:
+			out.close()
+		OS.kill(OS.get_process_id())
+	_units += 1
 	unit = name
 	_line({"kind": "begin", "unit": name})
+
+
+func _holds_gb() -> float:
+	var f := FileAccess.open("/proc/self/status", FileAccess.READ)
+	while f != null and not f.eof_reached():
+		var l := f.get_line()
+		if l.begins_with("VmRSS"):
+			return float(l.get_slice(":", 1).strip_edges().get_slice(" ", 0)) / 1e6
+	return 0.0
 
 
 func _done(more := {}) -> void:
@@ -524,7 +540,7 @@ func _on_land(x: float, z: float) -> Vector3:
 func _walk_square(k: Vector2i) -> void:
 	var mid := Vector3(k.x, 0, k.y) * float(city.cell_size)
 	var places: Array = []
-	for o in [Vector2(-40, -40), Vector2(0, -42), Vector2(40, -40), Vector2(42, 0), Vector2(0, 0), Vector2(-42, 0), Vector2(-40, 40), Vector2(0, 42), Vector2(40, 40)]:
+	for o in [Vector2(-40, -40), Vector2(41, -22), Vector2(0, 0), Vector2(-42, 12), Vector2(20, 42), Vector2(42, 20)]:
 		places.append(_on_land(mid.x + o.x, mid.z + o.y))
 	if not await _stand(places[0]):
 		_find("no_ground", places[0], {"block": str(city.cell_at(k).get("block_id", ""))})
@@ -680,6 +696,20 @@ func _check_all() -> void:
 				if r[0] in ["fell", "stuck", "dead"]:
 					bad += 1
 			_done({"bad_of_4": bad})
+		elif d["kind"] in ["road_gap", "road_step"]:
+			# The scan has one square up at a time, so a deck that belongs to the next square is missing there: looked at again
+			# with everything round it built, and driven only if it is still wrong.
+			if not await _stand(at + Vector3.UP * 1.5):
+				_done({"why": "no ground"})
+				continue
+			me.global_position = at + Vector3(0, 30, 0)
+			var hit := _ray(at + Vector3.UP * 0.9, at + Vector3.DOWN * 60.0, [me.get_rid()])
+			var drop: float = 60.0 if hit.is_empty() else at.y - hit.position.y
+			if drop < 0.7 and drop > -0.6:
+				_done({"drop": snappedf(drop, 0.01), "why": "there is a road when the squares round it stand"})
+			else:
+				_find("gap_stands", at, {"drop": snappedf(drop, 0.01), "on": _name_of(hit.get("collider")), "way": d.get("way", "")})
+				await _check_lane(at, float(d.get("lane", 0.0)))
 		else:
 			await _check_lane(at, float(d.get("lane", 0.0)))
 

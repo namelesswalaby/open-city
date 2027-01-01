@@ -18,8 +18,9 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PARTS = {"scan": 24, "drive": 24, "walk": 40, "check": 3}
+PARTS = {"scan": 24, "drive": 24, "walk": 60, "check": 3}
 LIMIT = 2400           # seconds a part's game may run
+LEAST_GB = 2.0         # with less than this free on the computer one game is stopped, and goes on in a new one
 QUIET = 420            # seconds without a line written, once it has begun, is a hang
 
 
@@ -33,6 +34,25 @@ def records(path):
         except ValueError:
             pass                      # (the line a crash cut short)
     return out
+
+
+def gigabytes(pid):
+    """What a game holds in memory (0 where the computer has no /proc to say)."""
+    return proc(f"/proc/{pid}/status", "VmRSS", 0.0)
+
+
+def free_gb():
+    return proc("/proc/meminfo", "MemAvailable", 1e9)
+
+
+def proc(path, key, other):
+    try:
+        for line in Path(path).read_text().splitlines():
+            if line.startswith(key):
+                return int(line.split()[1]) / 1e6
+    except OSError:
+        pass
+    return other
 
 
 def give_up(path, kind, more):
@@ -72,6 +92,16 @@ def main():
             if one:
                 jobs.append(one.pop(0))
     lock = threading.Lock()
+    running = {}                      # worker -> [its game's pid, its file, units closed in it when the game began]
+
+    def fattest():
+        """The worker to stop: the one holding most of those that have closed a unit since they began, else the one holding least."""
+        held = {w: gigabytes(r[0]) for w, r in list(running.items())}
+        got = [w for w, r in list(running.items()) if closed(r[1]) > r[2]]
+        return max(got, key=held.get) if got else min(held, key=held.get)
+
+    def closed(path):
+        return sum(r["kind"] == "done" for r in records(path))
 
     def finished(path):
         return any(r["kind"] == "end" for r in records(path))
@@ -83,7 +113,7 @@ def main():
                     return
                 mode, i, parts = jobs.pop(0)
             path = out / f"{mode}_{i:02d}.jsonl"
-            for _ in range(12):
+            for _ in range(40):
                 if finished(path) or time.time() >= end:
                     break
                 cmd = [a.godot, "--headless"] + ([] if a.clock else ["--fixed-fps", "60"]) + ["--path", str(ROOT), "tools/map_robot.tscn", "--",
@@ -92,6 +122,7 @@ def main():
                 began = time.time()
                 with (out / f"{mode}_{i:02d}.log").open("a") as log:
                     game = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+                    running[n] = [game.pid, path, closed(path)]
                     why = ""
                     while game.poll() is None:
                         time.sleep(2)
@@ -101,13 +132,16 @@ def main():
                             why = "time"
                         elif now - last > QUIET:
                             why = "hang"
+                        elif free_gb() < LEAST_GB and n == fattest():
+                            why = "big"
                         elif now - began > LIMIT:
                             why = "long"
                         if why:
                             game.kill()
                             game.wait()
-                if finished(path) or why in ("time", "long"):
-                    continue
+                running.pop(n, None)
+                if finished(path) or why in ("time", "long", "big") or (not why and game.returncode == -9):
+                    continue          # (-9 and not by us: the computer ran out of memory, which says nothing of the unit)
                 give_up(path, why or "crash", {"code": game.returncode})
 
     threads = [threading.Thread(target=work, args=(n,)) for n in range(a.workers)]
