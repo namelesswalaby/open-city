@@ -1,5 +1,7 @@
 extends "res://tools/oxgate_freight_row.gd"
 ## Walk the actual sidewalks and shop floors on both peers. The host also drives a pickup.
+## Run with --bake=off so the road builder records its paint and the pieces
+## retain their scene_file_path. A kept square restores geometry from its cache.
 ## --west-ox-faults repeats the sweeps with each obstruction in turn.
 ## --break=post, door, room and lot put a solid in the way of the same sweeps.
 ## --break=dark hides the window masks. --break=paint removes a crossing from the check.
@@ -45,7 +47,6 @@ func _visit(at: Vector2) -> bool:
 
 func _corner() -> void:
 	var ways: RefCounted = main.city.ways
-	ways.keep_drawn = true
 	if not await _visit(corner):
 		_say(false, "bridge did not load")
 		return
@@ -64,7 +65,6 @@ func _corner() -> void:
 	for side in [-1, 1]:
 		var mid := corner + Vector2(0, side * 9)
 		_walk("bridge sidewalk", mid - Vector2(12, 0), mid + Vector2(12, 0), true)
-	ways.keep_drawn = false
 
 
 func _walk(label: String, start: Vector2, end: Vector2, sidewalk := false) -> void:
@@ -405,6 +405,22 @@ func _frames(pos: Vector2) -> void:
 	print("WEST_OX_MAIN frames %s: 120 mean %.2f ms worst %.2f ms" % [pos, samples.reduce(func(a, b): return a + b) / 120.0, samples.max()])
 
 
+var guest_result := ""
+var acknowledged := false
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func guest_finished(result: String) -> void:
+	if multiplayer.is_server() and multiplayer.get_remote_sender_id() != 0:
+		guest_result = result
+		acknowledge.rpc_id(multiplayer.get_remote_sender_id())
+
+
+@rpc("authority", "call_remote", "reliable")
+func acknowledge() -> void:
+	acknowledged = true
+
+
 func run() -> void:
 	main = get_parent()
 	while not main.in_game or main.local_player() == null or main.city == null:
@@ -414,12 +430,22 @@ func run() -> void:
 		for r in ["base:police", "base:pedestrians", "base:traffic"]:
 			Rules.set_value(r, 0)
 		Rules.set_value("base:time_of_day", 23.0)
+	# A guest can bring the bridge into range before the host visits it.
+	main.city.ways.keep_drawn = true
 	if "--west-ox-pair" in OS.get_cmdline_user_args():
 		for i in 180:
 			if not multiplayer.get_peers().is_empty():
 				break
 			await get_tree().create_timer(0.5).timeout
 		_say(not multiplayer.get_peers().is_empty(), "guest joined")
+		# The two bodies and the pickup count in the sweeps. Give the guest
+		# the street first, then drive once the guest has left it.
+		for i in 360:
+			if not guest_result.is_empty() and multiplayer.get_peers().is_empty():
+				break
+			await get_tree().create_timer(0.5).timeout
+		_say(guest_result == "PASS" and multiplayer.get_peers().is_empty(),
+			"guest finished both blocks: " + guest_result)
 	main.local_player().set_physics_process(false)
 	if "--west-ox-frames" in OS.get_cmdline_user_args():
 		for pos: Vector2 in [block, east - Vector2(50, 0)]:
@@ -434,13 +460,11 @@ func run() -> void:
 	var west := block
 	for center: Vector2 in [west, east]:
 		block = center
-		main.city.ways.keep_drawn = true
 		if not await _visit(block):
 			_say(false, "block did not load")
 			continue
 		if block == east:
 			_join()
-		main.city.ways.keep_drawn = false
 		if broke == "post":
 			_obstruction(Transform3D(Basis.IDENTITY, main.ground(Vector3(block.x, 0, block.y - 9)) + Vector3.UP), Vector3(0.4, 2, 0.4))
 			await get_tree().physics_frame
@@ -455,5 +479,16 @@ func run() -> void:
 		if "--west-ox-faults" in OS.get_cmdline_user_args():
 			await _faults()
 		main.local_player().set_physics_process(false)
-	print("WEST_OX_MAIN%s: %s" % [" guest" if guest else "", "PASS" if failed == 0 else "FAIL (%d)" % failed])
+	main.city.ways.keep_drawn = false
+	var result := "PASS" if failed == 0 else "FAIL (%d)" % failed
+	if guest:
+		guest_finished.rpc_id(1, result)
+		for i in 120:
+			if acknowledged:
+				break
+			await get_tree().create_timer(0.5).timeout
+		_say(acknowledged, "host received guest result")
+		if not acknowledged:
+			result = "FAIL (%d)" % failed
+	print("WEST_OX_MAIN%s: %s" % [" guest" if guest else "", result])
 	main.quit_quietly(0 if failed == 0 else 1)
