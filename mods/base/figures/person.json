@@ -161,6 +161,7 @@
     "shin_r": { "scale": 0.6, "health": 40, "bleed": 4, "falls": true, "slow": 0.6 }
   },
   "brace": {
+    "reach": 0.9, "wall": 1.1, "clearance": 0.012, "speed": 8.0,
     "near": 22, "most": 3, "full_at": 23, "strength": 32, "hold": 0.8, "fade": 0.4, "still": 0.5,
     "street_steps": 4,
     "head": [18, 0, 0],

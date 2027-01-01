@@ -25,10 +25,12 @@ var alike := 0.0
 var rising := 0.0
 var measure := false
 var measuring := false
+var deep_at := ""
+var jump_at := ""
 
 
 func run(m: Node, which: String) -> void:
-	process_priority = 2
+	process_priority = 3
 	measure = OS.get_cmdline_user_args().has("--draw-bodies")
 	main = m
 	while not main.in_game or main.local_player() == null:
@@ -79,11 +81,11 @@ func _other_drops() -> void:
 		camera = null
 	var city: Node = main.city
 	var water := Vector3.ZERO
-	for ring in range(1, 600):
+	for ring in range(1, 1400):
 		for way in 16:
 			var at := Vector3(sin(way * PI / 8.0), 0, cos(way * PI / 8.0)) * ring * 12.0
 			var level: float = city.water_at(at.x, at.z)
-			if level - city.height(at.x, at.z) > 6.0:
+			if level - city.height(at.x, at.z) >= 6.0:
 				water = Vector3(at.x, level, at.z)
 				break
 		if water != Vector3.ZERO:
@@ -180,9 +182,15 @@ func _process(delta: float) -> void:
 		var at := frame * box.get_center()
 		points[key] = at
 		if previous.has(key):
-			jump = maxf(jump, at.distance_to(previous[key]))
+			var step := at.distance_to(previous[key])
+			if step > jump:
+				jump_at = "%s %.3f s" % [key, seen.time]
+				jump = step
 		for corner in 8:
-			buried = maxf(buried, FLOOR.y - (frame * box.get_endpoint(corner)).y)
+			var depth := FLOOR.y - (frame * box.get_endpoint(corner)).y
+			if depth > buried:
+				deep_at = "%s %.3f s" % [key, seen.time]
+				buried = depth
 	previous = points
 	if seen.time <= 0.2:
 		lowest = minf(lowest, points.hips.y - FLOOR.y)
@@ -201,6 +209,7 @@ func _process(delta: float) -> void:
 
 
 func _judge_pose() -> void:
+	print("TUMBLE deepest %s, fastest %s" % [deep_at, jump_at])
 	_say(lowest < 0.58 and knee > 55.0, "T2 fold in 0.2 s: hips %.3f m knee %.1f degrees" % [lowest, knee])
 	if OS.get_cmdline_user_args().has("--tumble-stage=1"):
 		return

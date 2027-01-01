@@ -58,12 +58,25 @@ var _brace_steps := 1
 var _last_at := Vector3.ZERO
 var _last_up := Vector3.UP
 static var _bracing := 0
+var _contact: Dictionary = {}
+var _travel := Vector3.ZERO
+var _shown := {}
+
+
+# The skin rebuilds the chains from their joint angles after the physics
+# bodies have moved. Check the rebuilt ends before they reach the screen.
+class Contact extends Node:
+	func _process(delta: float) -> void:
+		get_parent().check_contact(delta)
 
 
 func setup(f: Node3D, body: PhysicsBody3D) -> void:
 	figure = f
 	core = body
 	name = "Limp"
+	var contact := Contact.new()
+	contact.process_priority = 2
+	add_child(contact)
 
 
 ## True if this figure's file describes any limp parts.
@@ -82,6 +95,14 @@ func start(pose: Dictionary = {}, impact := 0.0) -> void:
 	_give = 0.0
 	_landing = preload("res://core/movement.gd").conf()["fall"].get("landing", {}) if impact > 0.0 else {}
 	_begin_brace()
+	_contact = figure.def.get("brace", {})
+	_shown.clear()
+	_travel = Vector3.ZERO
+	if core is RigidBody3D:
+		_travel = core.linear_velocity
+	elif not ignore.is_empty() and ignore[0] is CharacterBody3D:
+		_travel = ignore[0].velocity
+	_travel.y = 0.0
 	preload("res://core/foley.gd").watch(core, "body")      # heard as it meets the ground (card S01), on every machine
 	_blend = 0.0
 	figure.limp = true
@@ -244,6 +265,19 @@ func _brace_step(delta: float) -> void:
 			continue
 		var above: PhysicsBody3D = _targets[key][0]
 		var want: Basis = above.global_basis * _targets[key][1]
+		if key.begins_with("upper_arm") and _travel.length_squared() > 0.0:
+			var aim := _travel.normalized()
+			var shoulder := limb.global_position
+			var query := PhysicsRayQueryParameters3D.create(shoulder, shoulder + aim * float(_brace["wall"]), 1, [core.get_rid()])
+			var hit := core.get_world_3d().direct_space_state.intersect_ray(query)
+			if not hit.is_empty():
+				aim = -hit.normal
+			var reach := (want * Vector3.DOWN).lerp(aim, float(_brace["reach"])).normalized()
+			var rest := above.global_basis * Vector3.DOWN
+			var limit := deg_to_rad(float(figure.def["limp"][key]["swing"]))
+			var axis := rest.cross(reach).normalized()
+			if not axis.is_zero_approx():
+				want = Basis(axis, minf(limit, rest.angle_to(reach))) * above.global_basis
 		var error := (want * limb.global_basis.transposed()).get_rotation_quaternion()
 		if error.w < 0.0:
 			error = -error
@@ -277,6 +311,87 @@ func _physics_process(delta: float) -> void:
 			shin.global_transform = Transform3D(Basis(axis, bend) * thigh.global_basis, knee)
 			thigh.angular_velocity = Vector3.ZERO
 			shin.angular_velocity = Vector3.ZERO
+
+
+func check_contact(_delta: float) -> void:
+	if _contact.is_empty() or not active or figure == null or not figure.is_visible_in_tree() or not figure._coming.is_empty():
+		return
+	var rig: Node3D = figure.human
+	if rig == null or rig.pose_only or not figure.lost.is_empty():
+		return
+	var space := core.get_world_3d().direct_space_state
+	var skip := [core.get_rid()]
+	for other in ignore:
+		skip.append(other.get_rid())
+	var world := rig.global_transform
+	var changed := false
+	for key in ["thigh_l", "thigh_r", "upper_l", "upper_r", "shin_l", "shin_r", "fore_l", "fore_r", "head"]:
+		var index: int = rig.find_bone(key)
+		var bone: Transform3D = world * rig.frames[index]
+		var box: AABB = rig.design.bounds[key]
+		var end: String = key
+		if key.begins_with("thigh") or key.begins_with("upper"):
+			end = ("shin" if key.begins_with("thigh") else "fore") + key.right(2)
+		elif key != "head":
+			end = ("shoe" if key.begins_with("shin") else "hand") + key.right(2)
+		var tip: Transform3D = world * rig.frames[rig.find_bone(end)]
+		var end_box: AABB = rig.design.bounds[end]
+		var point := tip * end_box.get_center()
+		var ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP, point - Vector3.UP, 1, skip)
+		var hit := space.intersect_ray(ray)
+		var wall := PhysicsRayQueryParameters3D.create(bone.origin, point + (point - bone.origin).normalized() * end_box.size.length(), 1, skip)
+		var side := space.intersect_ray(wall)
+		if not side.is_empty() and absf(side.normal.y) < 0.5:
+			hit = side
+		if hit.is_empty():
+			continue
+		var normal: Vector3 = hit.normal
+		var base: Vector3 = hit.position
+		var low := INF
+		for corner in 8:
+			low = minf(low, normal.dot(bone * box.get_endpoint(corner) - base))
+			low = minf(low, normal.dot(tip * end_box.get_endpoint(corner) - base))
+		var depth := float(_contact["clearance"]) - low
+		if depth <= 0.0:
+			continue
+		var along := point - bone.origin
+		var axis := along.cross(normal).normalized()
+		var turn := Basis.IDENTITY
+		if not axis.is_zero_approx():
+			var angle := asin(clampf(normal.dot(along.normalized()), -1.0, 1.0))
+			var goal := asin(clampf((normal.dot(along) + depth) / along.length(), -1.0, 1.0))
+			turn = Basis(axis, goal - angle)
+		var shift := Transform3D(turn, bone.origin - turn * bone.origin)
+		var corrected := shift * bone
+		var corrected_tip := shift * tip
+		var left := 0.0
+		for corner in 8:
+			left = maxf(left, -normal.dot(corrected * box.get_endpoint(corner) - base))
+			left = maxf(left, -normal.dot(corrected_tip * end_box.get_endpoint(corner) - base))
+		shift.origin += normal * left
+		rig.frames[index] = world.affine_inverse() * shift * bone
+		rig.frames[rig.find_bone(end)] = world.affine_inverse() * shift * tip
+		if end.begins_with("shin") or end.begins_with("fore"):
+			var last: int = rig.find_bone(("shoe" if end.begins_with("shin") else "hand") + key.right(2))
+			rig.frames[last] = world.affine_inverse() * shift * world * rig.frames[last]
+		changed = true
+	# A joint can change contact faces in a single step. Carry its last
+	# drawn orientation into the new one instead of snapping to the face.
+	for key in rig.design.bounds:
+		var index: int = rig.find_bone(key)
+		var pose: Transform3D = world * rig.frames[index]
+		if _shown.has(key):
+			var old: Transform3D = _shown[key]
+			var centre: Vector3 = rig.design.bounds[key].get_center()
+			var move := (pose * centre).distance_to(old * centre)
+			var travel := float(_contact["speed"]) * _delta
+			if move > travel:
+				pose = old.interpolate_with(pose, travel / move)
+				rig.frames[index] = world.affine_inverse() * pose
+				changed = true
+		_shown[key] = pose
+	if changed:
+		rig.apply_pose(rig.frames)
 
 
 ## A guest's core was put at a fresh network position, `before` being where it was (core/net_body.gd). The
