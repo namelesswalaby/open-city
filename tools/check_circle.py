@@ -12,7 +12,9 @@ parking on both sides"). Reads what tools/make_region.py and tools/make_green_bl
   C5  the fountain stands on the circle's middle, its rim clear of every tree, and no tree stands in
       a shop front's footprint.
 
-    python tools/check_circle.py [--break=bays|--break=trees|--break=fronts|--break=reach]
+  C6  the mitred edges stay within 5 cm of their circles and turn at most 3 degrees.
+
+    python tools/check_circle.py [--break=round|--break=bays|--break=trees|--break=fronts|--break=reach]
 
 --break shows that each check can fail: "bays" moves every bay 1.5 m towards the lanes (C2 must fail),
 "trees" plants a tree in the middle of the avenue's path (C4), "fronts" one in a shop front (C5),
@@ -70,7 +72,43 @@ say(park_n >= 10 and shop_n >= 10,     # (a bay never spans a bend of the 19-pla
 
 half_lanes = circle["lanes"] * circle.get("lane_width", LANE) / 2 + circle.get("median", 0.0) / 2
 half_width = half_lanes + circle.get("parking", 0.0)
-mid = (sum(p[0] for p in run) / len(run), sum(p[1] for p in run) / len(run))
+mid = (-250, -450)
+
+
+def roundness(points):
+    # Same bisector and width correction as Ways.mitre. Check the closest point
+    # on each chord as well as both ends, including the closing joint.
+    pts = [complex(x - mid[0], z - mid[1]) for x, z in points]
+    directions = [(b - a) / abs(b - a) for a, b in zip(pts, pts[1:] + pts[:1])]
+    normals = [1j * (u + v) / (1 + (u.conjugate() * v).real)
+               for u, v in zip(directions[-1:] + directions[:-1], directions)]
+    look = json.load(open(os.path.join(ROOT, "mods/base/ways/ways_look.json")))["avenue"]
+    kerb = look["kerb"]
+    paved = half_width + look["shoulder"]
+    offsets = {0, paved, paved + kerb["width"], paved + kerb["width"] + kerb["pavement"]}
+    for paint in look["paint"]:
+        if paint["at"] == "centre":
+            continue
+        width = paint["width"]
+        at = {"lanes": 0, "outer": half_width - width / 2,
+              "parking": half_lanes + width / 2, "bays": (half_lanes + half_width) / 2}[paint["at"]]
+        offsets.update((at - width / 2, at + width / 2))
+    worst_turn = worst_error = 0
+    for offset in offsets | {-o for o in offsets}:
+        edge = [p + offset * n for p, n in zip(pts, normals)]
+        for i, a in enumerate(edge):
+            b = edge[(i + 1) % len(edge)]
+            turn = abs(math.degrees(math.atan2(((b - a) / (a - edge[i - 1])).imag,
+                                               ((b - a) / (a - edge[i - 1])).real)))
+            worst_turn = max(worst_turn, turn)
+            for dist in (abs(a), seg_dist((0, 0), (a.real, a.imag), (b.real, b.imag))):
+                worst_error = max(worst_error, abs(dist - (62 + offset)))
+    say(worst_turn <= 3 and worst_error <= 0.05,
+        "roundness: %d chords, worst turn %.3f degrees, worst error %.3f cm" %
+        (len(points), worst_turn, worst_error * 100))
+
+
+roundness([run[i] for i in circle.get("survey", range(len(run)))] if BREAK == "round" else run)
 worst_in, worst_out, on_other = 99.0, -99.0, []
 others = [w for w in ways if w is not circle and w.get("kind") != "rail"]
 for b in bays:
@@ -110,6 +148,37 @@ def more_of(name):
     return more, fronts, text
 
 
+def check_mouths():
+    # The arms' first surveyed places are fixed. Measure from the actual
+    # scene transforms in all four turns, including the arcade's end posts.
+    corners = []
+    for turn in range(4):
+        name = "circle_monument" if turn == 0 else "circle_green"
+        for _, at, d in more_of(name)[1]:
+            front = complex(*d)
+            for side in (-1, 1):
+                for depth in (0, FRONT_SIZE[1]):
+                    point = complex(*at) - complex(50, 50) - front * (depth + 1j * side * FRONT_SIZE[0] / 2)
+                    p = complex(*mid) + point * 1j ** turn
+                    corners.append((p.real, p.imag))
+    mouths = {"axis_east": (-188, -450), "axis_north": (-255.1, -511.8),
+              "axis_west": (-311.6, -457.4), "axis_south": (-254.1, -388.1),
+              "avenue_north_east": (-201.1, -488.1), "avenue_south_east": (-201.1, -411.9),
+              "avenue_north_west": (-293, -494.7), "avenue_south_west": (-290.7, -403.2)}
+    gaps = {}
+    for w in others:
+        if w["name"] not in mouths:
+            continue
+        path = [tuple(p[:2]) for p in w["run"]]
+        say(path[0] == mouths[w["name"]] and path[0] in run and "crossing" in w,
+            "%s: fixed mouth and crossing" % w["name"])
+        width = w["lanes"] * LANE / 2 + 3.8
+        gaps[w["name"]] = min(line_dist(p, path) for p in corners) - width
+    say(len(gaps) == 8 and min(gaps.values()) >= 1.2,
+        "shop clearance by approach (m): " + ", ".join("%s %.3f" % item for item in gaps.items()))
+
+
+check_mouths()
 for name in ("circle_green", "circle_monument"):
     more, fronts, text = more_of(name)
     park = more.get("park", {})
@@ -123,7 +192,14 @@ for name in ("circle_green", "circle_monument"):
         "%s: %d path pieces, %d trees, %d benches" % (name, len(paths), len(trees), len(park.get("benches", []))))
 
     def on_path(p, clear):
-        return [r for r in paths if r[0] - clear <= p[0] <= r[2] + clear and r[1] - clear <= p[1] <= r[3] + clear]
+        for r in paths:
+            x, z = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
+            angle = math.radians(r[4] if len(r) == 5 else 0)
+            u = (p[0] - x) * math.cos(angle) + (p[1] - z) * math.sin(angle)
+            v = (p[1] - z) * math.cos(angle) - (p[0] - x) * math.sin(angle)
+            if abs(u) <= (r[2] - r[0]) / 2 + clear and abs(v) <= (r[3] - r[1]) / 2 + clear:
+                return True
+        return False
 
     crossed = [t for t in trees if on_path(t, TREE_CLEAR)]
     say(not crossed, "%s: no path crosses a tree%s" % (name, ": a tree at (%.1f, %.1f)" % crossed[0] if crossed else ""))
@@ -136,7 +212,13 @@ for name in ("circle_green", "circle_monument"):
     reach = float(more.get("paint_reach", 39.0))
     if BREAK == "reach":
         reach = 39.0
-    beyond = [q for q in paint if max(abs(q["pos"][0]) + q["size"][0] / 2, abs(q["pos"][2]) + q["size"][2] / 2) > reach + 0.01]
+    def extends_past(q):
+        a = math.radians(q.get("angle", 0))
+        c, s = abs(math.cos(a)), abs(math.sin(a))
+        x, z = q["size"][0] / 2, q["size"][2] / 2
+        return max(abs(q["pos"][0]) + x * c + z * s, abs(q["pos"][2]) + x * s + z * c) > reach + 0.01
+
+    beyond = [q for q in paint if extends_past(q)]
     say(not beyond, "%s: every path is drawn: none past the block's paint reach (%.0f m)%s" % (name, reach, ": %d past it" % len(beyond) if beyond else ""))
     f = park.get("fountain", [0, 0, 0, 0])
     say(abs(f[0] - 50) < 0.01 and abs(f[1] - 50) < 0.01 and f[3] >= 0.4 and f[3] <= 0.55,

@@ -233,11 +233,19 @@ func setup(c: Node, defs) -> void:
 				push_warning("Ways: %s has an invalid shoulder, using the look's default." % w["name"])
 		var keys: Array = []
 		var high: Array = []
+		# A sampled run lists the surveyed indices separately. As with a ramp's
+		# shape, its intermediate keys must never snap to nearby roads.
+		var survey := PackedInt32Array(d.get("survey", []))
 		for p in d["run"]:
 			if not p is Array or p.size() < 2:
 				faults.append("%s: a place that is not [x, z] or [x, z, y]" % w["name"])
 				continue
-			var key := _key_at(float(p[0]), float(p[1]), found, float(p[2]) if p.size() >= 3 else NAN)
+			var key: Vector2i
+			if not survey.is_empty() and not survey.has(keys.size()):
+				key = Vector2i(place.size(), ROW)
+				place[key] = Vector3(p[0], NAN, p[1])
+			else:
+				key = _key_at(float(p[0]), float(p[1]), found, float(p[2]) if p.size() >= 3 else NAN)
 			if p.size() >= 3 and key.y == ROW:
 				if not given.has(key):
 					given[key] = float(p[2])
@@ -278,6 +286,15 @@ func setup(c: Node, defs) -> void:
 		var d: Dictionary = run[3]
 		var keys: Array = w["keys"]
 		w["places"] = keys
+		if d.has("survey") or d.has("crossing"):
+			w["sampled"] = true
+			if d.has("crossing"):
+				w["crossing"] = float(d["crossing"])
+			w["stations"] = [0.0]
+			for i in keys.size() - 1:
+				w["stations"].append(float(w["stations"][-1]) + flat(keys[i]).distance_to(flat(keys[i + 1])))
+			if d.has("bay_marks"):
+				w["bay_marks"] = d["bay_marks"]
 		var spans: Array = []
 		if w["kind"] == "ramp" and not w["closed"] and keys.size() > 2 and not "--break=straight" in OS.get_cmdline_user_args():
 			spans = _ramp_shape(w, d, shared) if d.has("shape") else _round_ramp(w, high, shared)
@@ -1903,6 +1920,25 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var cut_all := OS.get_cmdline_user_args().has("--tighten-overcut")     # (--tighten-overcut: every dash beside another road cut, whether or not it meets that road's lanes: the finder's "cut_stray" must come back)
 	var edge0 := _intact_shoulder(p["ends"][0], p["ends"][1]) if inner0 != m0 else 0.0
 	var edge1 := -_intact_shoulder(p["ends"][1], p["ends"][0]) if inner1 != m1 else 0.0
+	var road: Dictionary = list[p["way"]]
+	var origin := 0.0
+	if road.has("sampled"):
+		origin = road["stations"][seg_at[own]]
+	if road.has("crossing") and junction_paint:
+		var crossing: Dictionary = look.get("crossings", {})
+		if not crossing.is_empty():
+			var start: float = road["crossing"] + float(crossing["back"]) - origin
+			var finish := start + float(crossing["depth"])
+			if finish > d0 and start < d1:
+				var col := Color(str(crossing["color"]))
+				var gap := float(crossing["gap"])
+				var stripe := float(crossing["stripe"])
+				var x := -paved + gap * 0.5
+				while x < paved:
+					_ribbon(mesh, st, x, minf(x + stripe, paved), 0.025, col, maxf(start, d0), minf(finish, d1))
+					x += stripe + gap
+			m0 = maxf(m0, finish)
+			inner0 = maxf(inner0, finish)
 	for paint in look.get("paint", []):
 		if not paint is Dictionary:
 			continue
@@ -1919,7 +1955,16 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			var start := inner0 if inside or (side != 0.0 and side == edge0) else m0
 			var finish := inner1 if inside or (side != 0.0 and side == edge1) else m1
 			at_n += 1
-			var s := floorf(d0 / period) * period
+			# Bay ends are set out between crossings. Split each mark on
+			# the very same stations as the road, even across a joint.
+			if paint.get("at") == "bays" and road.has("bay_marks"):
+				for mark: float in road["bay_marks"]:
+					var lo := maxf(start, mark - origin - on * 0.5)
+					var hi := minf(finish, mark - origin + on * 0.5)
+					if hi > lo:
+						_ribbon(mesh, st, c - wide * 0.5, c + wide * 0.5, 0.02, col, lo, hi)
+				continue
+			var s := floorf((d0 + origin) / period) * period - origin
 			while s < d1:
 				var n_dash := roundi(s / period)
 				if wear <= 0.0 or _hash01(int(p["way"]), n_dash * 31 + at_n, p["ends"][0].x * 7 + p["ends"][0].y) >= wear:
@@ -4295,7 +4340,7 @@ func _cut_from(id: int, j: Vector2i, depth: int) -> float:
 		return 0.0
 	if meets(j):
 		return mouth(j, o)
-	if depth > 8:
+	if depth > 8 and (not list[seg_way[id]].has("sampled") or depth > 32):
 		return 0.0
 	for n: Vector2i in arms:
 		if n == o:
