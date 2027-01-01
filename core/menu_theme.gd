@@ -54,7 +54,7 @@ static func _mod_dirs() -> Array:
 	# Where base is: in the project when run from the editor, loose beside the program in a
 	# build (as the mod loader looks: core/mod_loader.gd, mod_roots). Not through the loader
 	# itself, so the updater's box, which comes up before it, is dressed the same.
-	var base := "res://mods/base" if OS.has_feature("editor") else OS.get_executable_path().get_base_dir().path_join("mods/base")
+	var base := preload("res://core/install.gd").mods_dir().path_join("base")
 	var dirs := [base]
 	var loop := Engine.get_main_loop()
 	var mods: Node = (loop as SceneTree).root.get_node_or_null("Mods") if loop is SceneTree else null

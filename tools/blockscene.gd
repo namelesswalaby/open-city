@@ -163,7 +163,8 @@ func run(m: Node) -> void:
 		if stopped != bool(line[3]):
 			wrong.append("%s %s" % [line[0], "stops nothing" if line[3] else "is shut"])
 	var wall_piece := root.get_node_or_null("North") as Node3D
-	var wall_stops := wall_piece != null and _stops(wall_piece, wall_piece.global_position + Vector3(0, 1, 3), wall_piece.global_position + Vector3(0, 1, -3))
+	# Cross the wall in its own frame. The region turns the station three quarter-turns.
+	var wall_stops := wall_piece != null and _stops(wall_piece, wall_piece.to_global(Vector3(0, 1, 3)), wall_piece.to_global(Vector3(0, 1, -3)))
 	_say(wrong.is_empty() and wall_stops, "%d lines through the station and the garage: walls, bars and sills stop them, the doorways, the corridor, the cells' gateways and a garage bay do not%s; a length of yard wall stops one (%s)" % [
 		lines.size(), "" if wrong.is_empty() else " (WRONG: %s)" % ", ".join(wrong), wall_stops])
 

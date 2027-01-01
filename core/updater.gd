@@ -59,6 +59,8 @@ var _missing := 0            # ...and how many of its models have no import
 ## The game's folder, if this copy was put there for a player; else "".
 static func installed_at() -> String:
 	var dir := ProjectSettings.globalize_path("res://").trim_suffix("/")
+	if ProjectSettings.get_setting("open_city/packaged", false):
+		return ""
 	if OS.has_feature("editor") and (FileAccess.file_exists(dir.path_join("install.json")) or _sha(_read(dir.path_join("../version.txt")))):
 		return dir
 	return ""

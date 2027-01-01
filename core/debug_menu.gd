@@ -110,7 +110,8 @@ static func scan() -> Array:
 		var da := DirAccess.open(d)
 		if da == null:
 			continue
-		for f in da.get_files():
+		for file in da.get_files():
+			var f := file.trim_suffix(".remap") if d == DIR else file
 			if f.ends_with(".gd"):
 				var path := d.path_join(f)
 				var script = load(path)
