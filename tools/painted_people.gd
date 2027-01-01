@@ -277,7 +277,20 @@ func grips() -> void:
 		if not people[number].human is PaintedRig or not people[number].human.design.has("closed"):
 			say(false, "P7 %s has no closed hands" % number)
 			people.erase(number)
-	for weapon in ["pistol", "shotgun", "smg", "grenade_launcher"]:
+	# The frame a gun is put in the hand, before any pose has begun, the other hand is still where it hung.
+	var hung := {}
+	for number in people:
+		hung[number] = people[number].human.frames[8].origin
+		arm_with(people[number], "shotgun")
+		people[number].pose = ""
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var jumped := 0.0
+	for number in people:
+		jumped = maxf(jumped, people[number].human.frames[8].origin.distance_to(hung[number]))
+	# (0.13 m of it is the step everybody makes from the walk to a pose; a hand already at the gun is 0.38 m away.)
+	say(jumped < 0.2, "P7 a gun just put in the hand: the front hand has moved %.3f m in that frame" % jumped)
+	for weapon in ["pistol", "shotgun", "smg", "grenade_launcher", "pistol"]:          # (the pistol again: the long guns must not have left the empty hand shut)
 		var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/weapons/%s.json" % weapon)).get("hands", {})
 		for number in people:
 			arm_with(people[number], weapon)
@@ -304,15 +317,28 @@ func grips() -> void:
 					worst[2 * k] = got[k]
 					worst[2 * k + 1] = number
 		say(worst[0] < 0.10, "P7 %s: the right fingers go round its grip, the furthest point %.3f m from the middle of it (%s)" % [weapon, worst[0], worst[1]])
+		if not spec.has("front"):
+			var shut := []
+			for number in people:
+				var rig = people[number].human
+				var now: PackedVector3Array = rig.surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				var open: PackedVector3Array = rig.design.near.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				if rig.design.closed.left.any(func(i): return now[i] != open[i]):
+					shut.append(number)
+			say(shut.is_empty(), "P7 %s: the empty left hand hangs open (shut: %s)" % [weapon, shut])
 		if spec.has("front"):
 			say(worst[2] < 0.01 and worst[4] < 0.065, "P7 %s: the left palm is %.3f m from its front (%s), the fingers within %.3f m of it (%s); the shortest arm %.3f m behind the best place" % [weapon, worst[2], worst[3], worst[4], worst[5], -back])
+	for number in people:
+		arm_with(people[number], "shotgun")
+	for i in 60:
+		await get_tree().process_frame
 	for number in people:
 		var f: Figure = people[number]
 		var before: int = f.human.surface.mesh.surface_get_array_index_len(0)
 		f.sever("forearm_l", true)
 		for i in 2:
 			await get_tree().process_frame
-		say(is_instance_valid(f.held) and f.human.surface.mesh.surface_get_array_index_len(0) < before and (broken == "hands" or f.human.gripped[1] == "trigger"), "P7 %s loses the left arm and keeps the gun in the right" % number)
+		say(is_instance_valid(f.held) and f.held.position.distance_to(f.hand()) < 0.001 and f.human.surface.mesh.surface_get_array_index_len(0) < before and (broken == "hands" or f.human.gripped[1] == "trigger"), "P7 %s loses the left arm and keeps the gun in the right, where one hand holds it" % number)
 		f.hold(null)
 		f.queue_free()
 	for i in 4:
