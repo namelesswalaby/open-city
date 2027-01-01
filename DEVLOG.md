@@ -93074,6 +93074,7 @@ The version number is given when it lands.
 - The same with the squares as they were: OXGATE_PLAIN: FAIL , 19: oxgate_edge_n2 Buildings/Dealer (oxgate_implement_dealer); oxgate_main_10n Buildings/Big1 (oxgate_beepis_head_office); oxgate_main_13n Buildings/Big1 (oxgate_movie_palace); oxgate_main_13n Build [cut: 846 characters more in its log] (run 79824fdd4d, the twelve squares in mods/base/blocks/ as they were before this entry)
 - Main Street's first, eighth, tenth and thirteenth blocks in the real game, every building walked into and a pickup down each alley: OXGATE_MAIN_WALK: PASS (run 50b9b80dd9, with --blocks=1,8,10,13)
 - A pane across a shop's door: OXGATE_MAIN_WALK: FAIL (1) (run 34ccc04f44, with --blocks=1, made fault --break=shut)
+- As a second player, on a host with nobody out: OXGATE_MAIN_WALK: PASS (run e6b5559456, with --blocks=10,13)
 - The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0f9287fb63)
 - The mall, its night lights among them: OXGATE_HOSPITAL: PASS (run 5b92f93178)
 - The mall's night lights taken away: OXGATE_HOSPITAL: FAIL , nothing written: a layout check above failed (broken on purpose: dark) (run 17ec758fb9, made fault --break=dark)
