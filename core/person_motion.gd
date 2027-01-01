@@ -249,23 +249,28 @@ func sample(f: Node3D, delta: float, now: float, weight: float) -> void:
 
 ## Shared geometry, made only for an actual gesture, with no lights, shadows or physics.
 func _make_phone(palm: Vector3) -> void:
+	phone = handset()
+	phone.position = palm + Vector3(0.015, -0.070, -0.030)
+	phone.rotation.x = 2.62
+	bones[5].add_child(phone)
+
+
+static func handset() -> MeshInstance3D:
 	if case_mesh == null:
 		case_mesh = _box(Vector3(0.083, 0.16, 0.014), Color("202833"))
 		screen_mesh = _box(Vector3(0.072, 0.136, 0.002), Color("77b6cb"))
-	phone = MeshInstance3D.new()
-	phone.mesh = case_mesh
-	phone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	phone.position = palm + Vector3(0.015, -0.070, -0.030)
-	phone.rotation.x = 2.62
+	var out := MeshInstance3D.new()
+	out.mesh = case_mesh
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var screen := MeshInstance3D.new()
 	screen.mesh = screen_mesh
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	screen.position.z = -0.008
-	phone.add_child(screen)
-	bones[5].add_child(phone)
+	out.add_child(screen)
+	return out
 
 
-func _box(size: Vector3, color: Color) -> BoxMesh:
+static func _box(size: Vector3, color: Color) -> BoxMesh:
 	var box := BoxMesh.new()
 	box.size = size
 	var mat := StandardMaterial3D.new()

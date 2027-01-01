@@ -93207,30 +93207,180 @@ How long a player lives standing still, full health to dead:
 
 **Backlog.** The same placing for somebody lying loose from about half a metre. Show that blend's fault, or let it go.
 
+## Windows 856 (2027-01-01 02:50): the first rain of a session is ready before it falls
+
+*Written by Claude, in a cloud session (NAM-126).*
+
+**Version.** 0.1.1099.
+
+walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizzle began, and 23 pipelines built in that frame.
+
+**Why.** At the first wet ground the game rewrote the shader of all the ground and of all the buildings, laid the wet pass on the models' materials, and made the rain. The graphics card's driver had to build all of it before the next frame.
+
+**What changed.**
+- `core/wet_look.gd`: both shaders carry the wet before they are first drawn. With `oc_wet` 0 the wet's functions return at once. The walk over the whole scene that lays the wet pass takes 1.5 ms a frame until it is done; it was one step.
+- `core/weather_keeper.gd`: behind the title (or in the first seconds of a game begun without one) the wet passes lie on what wears them and the rain falls unseen. Both are put away when play begins.
+- `core/rain.gd`: `get_ready()`, the rain with an alpha of 0. Real rain ends it.
+- `core/weather_sound.gd`: the rain's, wind's and thunder's files are read one a frame from the start. They were read at the first drop.
+- `tools/first_rain.gd` is new: `--firstrain`. `tools/weather_look.gd` takes the walk to its end before it looks at the models; what it asks for is the same. The check leaves the real mouse alone, and a change to the keeper runs it (`tools/sweep.json`).
+
+**Verified.**
+- The first drizzle on the real map, without a window: FIRSTRAIN_READY: PASS (run 7eab578a9d). The keeper's longest step as it began was 122 ms before and 26 ms after, in the cloud.
+- Nothing readied, as before this entry: FIRSTRAIN_READY: FAIL S1, S2 (run 7b1b30fdd1, made fault --firstrain-break=unready)
+- The weather's looks: WEATHERLOOK: PASS (16 verdicts) (run 5589de78fd)
+- Rain on the buildings, the sheds and the gutters, and a new city after the title: RAINLOOK: PASS (run 135d8fd595)
+- Fog and storm: FOGSTORM: PASS (run d00076e66d)
+- The weather's sounds: WEATHERS: PASS (7 verdicts) (run d0ee68a597)
+- A guest who joins a storm, and a world read back in one: STORM: PASS (run 700b5a7f4a)
+- Leaving for the title and coming back: TITLE: PASS (run 706cd26148)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ff427003ce)
+- Looked at: a small scene with the game's own ground, buildings, wet layer, rain and keeper, drawn by software Vulkan in the cloud. The first drizzle's longest frame was 6,783 ms with 19 pipelines built before, and 41 ms with none after. Behind the title and in the dry, the two pictures are the same in every one of 172,800 values.
+- Joined with main 0.1.1098: FIRSTRAIN_READY: PASS (run 70e1cccb1a) and LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 94d94a2851)
+
+**Run on another machine.** The Windows PC, real map, in a window, Direct3D 12, 1920x1080, at f41d85d78, one run of each, the game's own shader store set aside before both:
+- Nothing readied: FIRSTRAIN: FAIL S1, S2, P1, P2 (run 65ad9930ba, made fault --firstrain-break=unready). The first drizzle's longest frame was 848.1 ms, with 38 pipelines built.
+- As it is now: FIRSTRAIN: PASS (run 8a22382722). The longest frame was 24.0 ms, with 1 built. Start to play took 137.0 s, against 140.0 s in the run before.
+
+**Red before and after.**
+- The keeper's cost in the weather's light: WEATHERS: FAIL (1 of 10) (run b97f172995). Red, and landed all the same: its average step is over the limit in the cloud; 487 us before this change and 444 us after
+- The looks' lessons: LOOKLESSONS: FAIL (1) (run 893f2b36a3). Red, and landed all the same: the map's north-west corner lies under water past its edge (L7); the same numbers without this change
+
+**Not verified.** The time the title takes: both Windows runs went straight into play. The cost of the longer shaders on a dry day: the middle frame was 16.7 ms in both, which is the screen's own pace and hides it. On that PC the longest frame without this was 0.8 s, not the 1.9 s of the report; the graphics driver's own store was left alone and may have kept part of it.
+
+**Falls short.** The title does more: what the first rain waited for is now waited for there. Some 16 ms of the first drizzle's step is the street lamps coming on under the cloud, as at any dusk.
+
+## Windows 854 (2027-01-01 03:32): the old highway gets wider lanes and a real shoulder
+
+*Written by Claude, in a cloud session. The lanes were built by Claude and reviewed and mended by Codex; this entry brings them onto the newest main. walaby reported the narrow lanes from play and chose these numbers from matched pictures (NAM-124).*
+
+**Version.** 0.1.1100.
+
+**What a player now has.** The old highway, about 13 km from the city out into the country, is wider: lanes of 4.25 m where they were 3.5 m, and a shoulder of 1.5 m where it was 0.3 m. That is 11.5 m of paved road against 7.6 m. Traffic and self drive keep to the middle of the new lanes, and the highway's bridge and its far view are as wide as the road. Every other road is as it was.
+
+**What changed.**
+- `core/ways.gd`: a way's record may carry `lane_width` and `shoulder`. Without them it is 3.5 m and its look's own shoulder. A zero or negative lane width or a negative shoulder in a mod's map is ignored with a warning.
+- `tools/make_region.py` gives both to `old_highway`, and `mods/base/maps/region.json` is written by it. No other way differs from main's.
+- `core/city.gd`, `core/square.gd`, `core/junctions.gd`, `core/far_view.gd`, `core/baked.gd` and `mods/base/scripts/ambient.gd` ask the way for its width where they used the one number for all.
+- `core/ways.gd` and `tools/bridge_edges.gd`: the new sidewalk rail and its check ask the way for its own shoulder too.
+- `core/square.gd`: hedges, field walls and scattered trees keep as far from this highway's paving as from any other country road's. They kept off the lanes only, so the wider shoulder came within 0.5 m of a hedge's middle, and its end stood over the paving.
+- `tools/highway_lane.gd` (new): the lanes, shoulder, paint, paving, traffic's line, far view and hedges, read from the running city. Six made faults. `tools/sweep.json` and `docs/testing_catalog.md` name it.
+- Old checks that measure a way now read its own width: `check_circle`, `check_earth`, `check_lines`, `check_ramps`, `check_section`, `check_town`, `check_ways`, `bridges`, `kerbs`, `station_lanes`, `tighten`, `ways`. The same for every other road, stricter for the old highway. None got looser. The highway's bridge, which the sweep did not drive over, has a row of its own there, `bridges_old_highway`.
+
+**Verified.**
+- The old highway's lanes, and every other way still at 3.5 m: HIGHWAY_LANE: PASS (0 failed) (run 1469c1c987)
+- The same seen by a guest who joined over the network, a plain host beside it: (run 95b4b5b1e6, on main 746116bfc). Its host judges nothing; the guest's own copy measured the same roads and its log ends with 0 failed
+- The highway's record without its new numbers, as on main: HIGHWAY_LANE: FAIL (22 failed) (run 1d45f3180c, made fault --highwaylane-break=nofield)
+- The edge lines gone: HIGHWAY_LANE: FAIL (1 failed) (run fecb2996c6, made fault --highwaylane-break=edge)
+- The middle line gone: HIGHWAY_LANE: FAIL (1 failed) (run 39aba63943, made fault --highwaylane-break=centre)
+- A stretch with nothing drawn: HIGHWAY_LANE: FAIL (2 failed) (run 88d02f5db7, made fault --highwaylane-break=bare)
+- A stretch with no paving: HIGHWAY_LANE: FAIL (1 failed) (run a84456daf7, made fault --highwaylane-break=surface)
+- The far view at the old width: HIGHWAY_LANE: FAIL (1 failed) (run 493a1b051a, made fault --highwaylane-break=fade)
+- The hedges where they stood before: HIGHWAY_LANE: FAIL (1 failed) (run 4ea8013124, core/square.gd as on main, hedges 0.50 m from the paving)
+- The open country's fields, hedges and woods: LAND: PASS (13 verdicts) (run ae0d3c1d5a, on main 746116bfc)
+- Every bridge and ramp, no grass, lamps in the wall, a whole rail: BRIDGEEDGES: PASS (34 bridges and ramps, 0 at fault) (run 5bf229b5db, on main 746116bfc)
+- A traffic car over the highway's bridge, and cars sent into its sides, `--bridges-only=old_highway`: BRIDGES: PASS (2 verdicts) (run 55b7756c4d, on main 746116bfc)
+- The same with no deck: BRIDGES: FAIL : old_highway; old_highway rails (run 03763cd377, made fault --bridges-no-deck)
+- The far view of the roads: FARWAYS: PASS (4 verdicts) (run 90f147efa4, on main 746116bfc)
+- Curbs: KERBS: PASS (run 3178d7d03c, on main 746116bfc)
+- The bridges' legs stand clear of the roads under them: PIERS: PASS (run 69902f6852, on main 746116bfc)
+- The roads of the real map: WAYS: PASS (11 verdicts) (run d71371a245, on main 746116bfc)
+- People cross the west bridge and nobody falls, host and guest: BRIDGEWALK: PASS (run 99f8b683ae, with --fixed-fps 60, on main 746116bfc)
+- The looks: WAYS_LOOK: PASS (35 kinds, 0 faults) (run 46d9a970fc, on main 746116bfc)
+- The ring: CIRCLE: PASS (run 3e6f0977e5, on main 746116bfc)
+- Room under the bridges: BRIDGE_CLEAR: PASS (run 33730aa9c8, on main 746116bfc)
+- The towns: TOWN: PASS (run b6dda23da7, on main 746116bfc)
+- The train lines: CHECK_LINES: PASS (3 lines on region.json, 0 failed) (run 793cf7ec60, on main 746116bfc)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 00efc1d7c3)
+- Ramps: RAMPS: FAIL (run 924fb05e91, on main 746116bfc). Red, and landed all the same: 58 of 60 ramps are at fault on main too; that is the next piece of road work, NAM-128
+- The map's ways: WAYS: FAIL (run 296b8ce0ed, on main 746116bfc). Red, and landed all the same: the same one fault as on main, a street corner too near a motorway
+- Looked at: pictures from the Windows PC (Direct3D 12) at a5cc64c05, before and after, five places at 13:00 and 23:00, and a drive: branch `nam-124/highway-lanes-pictures`, commit 516ab9aec. The lines run on without jumps, the bridge's rails stand at the wider edge and nothing stands in the road. Two hedge ends touched the paving; that is mended above, after those pictures.
+
+**Known.**
+- `waytraffic` judges the luck of single cars and is red about one time in three, with or without this. Counted in the cloud, 60 runs each: 17 failed with the lanes (at a5cc64c05) and 19 on main (at f518fb4a8), of the same kinds. Its map has no way with the new numbers.
+- Where the two ramps meet the highway there are slivers of grass and a dark gap beside the ramp. They were there before, and go when that junction is rebuilt (NAM-128).
+
+**Not verified.** Windows pictures of the mended hedges, the two ramp places and a country crossing (the views are in `staging/nam-124/`). The last 3.6 km of the highway on Windows, a car driven by hand, frame time. The full sweep. The landing session also ran the lane check and a 10.6 km drive among traffic on the Windows PC (at a5cc64c05) and saw nothing wrong but the hedges; no run number for them reached this entry, so they are not counted here.
+
+**Backlog.** What makes `waytraffic` unsteady. The highway's worn surface, then its junctions, one at a time (NAM-128). Whether other fast country roads get wider lanes is walaby's, after driving this one.
+
+## Windows 855 (2027-01-01 03:57): townspeople fold their arms, talk with their hands, hold a phone and walk by recorded moves
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1101.
+
+**What a player now has.** People waiting about fold their arms. Two people talking use their hands by turns: one speaks while the other listens. Somebody on a call holds a phone to the ear, also while walking. Everybody walks with a heel-to-toe step. Linear NAM-14.
+
+**What changed.**
+- `core/moves.gd` is new. It lays a recorded move over the body `core/human_rig.gd` works out, keeps the feet on the ground, and lets go in the same frame when the person is hit, falls or is given something to hold.
+- Who does which is data: `"moves"` in `mods/base/figures/person.json`. A mod adds a move with a file and one line (`mods/base/animations/README.md`).
+- Nothing new is sent to guests. The move follows from the shared pose, each person's number and the city's clock.
+- The four moves are from Quaternius's Universal Animation Library 1 and 2, free editions, CC0 1.0. walaby agreed to this exception to the rule against downloaded packs, for these two only. `docs/credits.md` lists them.
+- `core/human_geometry.gd`: a sharply bent elbow ends round. It was a flat disc.
+- People whose forearm is thicker than 14.5 cm, such as the suit's, do not fold their arms. The arms went through each other. Nobody folds their arms round a stick or a bag.
+- `core/figure.gd`: somebody standing in a move is redrawn about 30 times a second from 5 m away, about 15 from 15 m and about 8 from 30 m. Anything that happens to them is drawn at once. Past 60 m nobody is in a move.
+- `tools/regard.gd`: the check is now set between two idle glances. It failed on and off when a glance fell inside its run. It measures the same things as before.
+- New: `tools/check_npc_anim_clips.gd`, in the sweep; `tools/street_moves.gd`, which needs a window; `tools/move_from_glb.py` and `tools/move_from_video.py`, which make a move from a file or a video; `tools/move_show.gd`, which films one.
+
+**Verified.**
+- Joints between two frames, feet on the ground, a guest in the same move as the host, a blow ends it, turns at talking, sleeves, how often they are redrawn: NPC_ANIM_CLIPS: PASS (86 checks, 0 wrong) (run df5f716d71)
+- Made faults in the same check: everybody redrawn in every frame, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run fa2280904f, made fault --break=rest); joints not worked out between two frames, NPC_ANIM_CLIPS: FAIL (86 checks, 5 wrong) (run a87e6d55b4, made fault --break=interp); joints turned further than allowed, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run e6cfab8abc, made fault --break=limit); feet pushed into the ground, NPC_ANIM_CLIPS: FAIL (86 checks, 2 wrong) (run 9b89ca503f, made fault --break=feet); a move that goes on after a blow, NPC_ANIM_CLIPS: FAIL (86 checks, 4 wrong) (run ea99f422b8, made fault --break=hold); a guest with a clock of its own, NPC_ANIM_CLIPS: FAIL (86 checks, 1 wrong) (run 5d5d73f442, made fault --break=clock)
+- The neighbours: LIMP: PASS (run 1d86f65a90, on main 04ee2b394), REGARD: PASS (run 115d45f0c5, on main 04ee2b394), BADDAYPOSE: PASS (run f415ea4e8c, on main 04ee2b394), ERRANDS: PASS (run 3b2e634d4d, on main 04ee2b394)
+- With a guest: LIMBMATCH: PASS (run 81b6b9b0be, on main 04ee2b394), SITPEOPLE: PASS (run df5874535b, on main 04ee2b394), BODYSHAPES: PASS (run ee303efe90, history: on main 04ee2b394, and since then: tools/ways.gd)
+- The glance that used to upset `regard`, put back: REGARD: FAIL (run 278115b2f9, made fault --regard-break=glance)
+- The load check: LOAD fixed=311 roaming=76 (walkers 61, cars 15, other 0) players=1: PASS (run e70e0c7588)
+
+**Run on another machine.**
+- Windows PC, commit 1ad22fc43, `street_moves` in a window with the crowd (run 633bf27ddd): it ended well, all ten people in the moves that are theirs.
+- Windows PC, commit 1ad22fc43, `street_moves --crowd=0` nine times (run ecad96a92c, run 929d97e117, run 59bf620c8b, run 499bc2af2c, run 5c34f2d5e2, run 02d484c904, run 136ce2752d, run 8e5cc4c62d, run 2dc9b4e287): all nine ended the same way.
+- Windows PC, commit 1ad22fc43, `street_moves --break=pose` (run 947091d9c8): it stopped on the caller, who had been told nothing, as it should.
+- Windows PC, commit 1ad22fc43, `street_moves --break=turns` (run 84603dc451): it stopped on the listener, who never listened, as it should.
+- Windows PC, commit 1ad22fc43, `figure_cull` (run 40b9306e23): it ended well. Somebody out of view is left unposed and the time is given back.
+
+**Pictures.** On that same Windows run: branch `nam-14/street-moves-pictures`, `staging/saved/nam-14/street_moves/joined/`. The caller's phone is dark and seen edge-on between the hand and the hair, in front of a dark window, so it is easy to miss there. The city's callers hold the same one.
+
+**What it costs.** Nothing that shows. The Windows PC drew a crowd of 60 in 16.27 ms a frame with the moves and 16.18 ms without, over four rounds each, with another program busy. 46 to 48 of the 60 were worked out afresh in a frame with the moves and all 60 without, because people standing in a move are redrawn less often. That pays for the moves. For one person redrawn once they do cost more, on a cloud machine: 101 against 76 microseconds walking, 160 against 100 on the phone.
+
+**Not verified.**
+- Nobody is walked across the 15 m and 60 m lines by a check.
+- A guest's hands may skip once when the city's clock first reaches them.
+- A mod's walk with a broken foot point may give a script error and not a plain refusal.
+- `bad_day_poses` failed once in an earlier run beside three other checks, with no pose on two people. Why is not known. It has passed each time since.
+
+**Falls short.**
+- People standing in a move are redrawn about 12 to 15 times a second at 15 to 25 m, and 7 to 9 past 30 m. Somebody who looks closely may see it.
+- The phone is dark and hard to see from the front.
+- Talkers hold loose fists, and some gestures are small.
+- There is one talking move, one on the phone and one for waiting, so a crowd repeats itself.
+- Past 15 m a walker changes to the run's steps at once, at 2.4 m/s. Nearer, feet may slide a little between 2.2 and 2.6 m/s.
+
+**Backlog.** Open hands for talkers. A look at a wristwatch, made from a generated video, is ready as the next move.
+
 ## Windows 865 (2027-01-01 03:04): in a wreck with solid ground all round, you keep your seat and are told there is no room
 
 *Written by Claude, in a cloud session.*
+**Version.** 0.1.1102.
 
 **What a player now has.** The use key in a wreck or a flooded car looks for room up to 15 m round it and 30 m over it. With nothing free anywhere, it put the player on the roof without looking, inside whatever was there, and that hurt them. Now they stay in the seat and hear "No room to get out", and can get out once there is room.
 
 **What changed.**
-- `core/player.gd`: the unlooked-at roof is kept only for somebody who is put out and cannot keep the seat, such as by the host's word. A passenger with no way out of a wreck or a flooded car is no longer moved over to its wheel.
+- `core/player.gd`: the unlooked-at roof is kept only for somebody who is put out and cannot keep the seat, such as by the host's word. A passenger with no way out of a wreck or a flooded car no longer asks for its wheel, which the host never gave.
 - `tools/way_out.gd`: W21, and made fault `--wayout-break=roof`. Stricter. W2 failed once by chance in 120 steps: a police car somebody had driven is kept when its square is put away, and came back under the next test car. The test now takes it away, and fails if anything else stands in its yard. `--wayout-only=ends` runs those cases alone, in a minute.
 - `tools/wedged_unit.gd`: the crew count as arrived only by the player, and not out of a wreck. Stricter. Its heading names the map.
 - `tools/guest_spot.gd`: a sedan is measured at its real half length, 2.1 m. Stricter. `tools/net_interest.gd`: its two people start on the ground, not some metres over it.
 
 **Verified.**
-- Every way out, a host and a guest: WAYOUT: PASS (run 37b0276f38)
+- Every way out, a host and a guest: WAYOUT: PASS (run 27d431902d)
 - The game before this change, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 41eb59571f, with --wayout-solo, core/ and mods/ as in 0.1.1098). Both are W21.
 - The roof put back, the host alone: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run 6062009c87, with --wayout-solo, made fault --wayout-break=roof)
 - The yard with the older car left in it: WAYOUT: FAIL (2), and wayout wants a guest: none was started (run b2324f436d, with --wayout-only=ends --wayout-solo, the test before it cleared its yard), both the car left there. Cleared, it is in the first line
-- A police car against a wall: WEDGED_UNIT: PASS (run 929e0201ae)
+- A police car against a wall: WEDGED_UNIT: PASS (run f48a28af6c)
 - The same with the older fault put in: WEDGED_UNIT: FAIL (4) (run 66ebd595f0, made fault --unit-break=wedged)
-- A guest asks for a car: GUESTSPOT: PASS (run d3fad8d3f1)
-- A guest comes back near people: NETINTEREST: PASS (run 55bb4a3780)
-- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 30bcd90ee5)
+- A guest asks for a car: GUESTSPOT: PASS (run a61f9d9da7)
+- A guest comes back near people: NETINTEREST: PASS (run c892b2beff)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run f3549fd316)
 
-**Not verified.** Windows. W21 has the host at the wheel; a guest's own machine runs the same code. No check has a passenger in a wreck with no way out.
+**Not verified.** Windows. The made faults and the older game were run on this change alone, before it joined 0.1.1101. W21 has the host at the wheel; a guest's own machine runs the same code. No check has a passenger in a wreck with no way out.
 
 **Falls short.** Somebody in a wreck that nothing ever frees stays in it. Putting the car menu's place on top of stairs 1.5 m high can count the stairs as a wall, and the car then goes to the nearest clear ground another way.
 
