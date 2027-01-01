@@ -14,5 +14,7 @@
 {"name": "lanes_ramps_north_end_day", "from": [-2000.1, 12, -3152.3], "at": [-1939.7, 3, -3071.7], "hour": 13.0, "settle": 6.0},
 {"name": "lanes_ramps_north_end_night", "from": [-2000.1, 12, -3152.3], "at": [-1939.7, 3, -3071.7], "hour": 23.0, "settle": 6.0},
 {"name": "lanes_crossing_day", "from": [-3031.4, 12, -4822.3], "at": [-3075.6, 0, -4858.0], "hour": 13.0, "settle": 6.0},
-{"name": "lanes_crossing_night", "from": [-3031.4, 12, -4822.3], "at": [-3075.6, 0, -4858.0], "hour": 23.0, "settle": 6.0}
+{"name": "lanes_crossing_night", "from": [-3031.4, 12, -4822.3], "at": [-3075.6, 0, -4858.0], "hour": 23.0, "settle": 6.0},
+{"name": "lanes_hedge_day", "from": [-2225, 6, -3558], "at": [-2245, 0, -3595], "hour": 13.0, "settle": 6.0},
+{"name": "lanes_hedge_night", "from": [-2225, 6, -3558], "at": [-2245, 0, -3595], "hour": 23.0, "settle": 6.0}
 ]
