@@ -1,0 +1,30 @@
+{
+  "model": "town_college",
+  "file": "mods/base/models/town_college.glb",
+  "skin": "mods/base/models/people_painted/town_college.json",
+  "reads": "woman",
+  "head": [
+    0.1486,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7026,
+    "corners": 4161
+  },
+  "far": {
+    "triangles": 1248,
+    "corners": 913
+  },
+  "parts": {
+    "triangles": 4061,
+    "bytes": 908524
+  },
+  "skin_bytes": 592444,
+  "notes": "One college student, modelled and painted by art/town_college.py: a smooth skin on the game's nineteen bones, one image."
+}

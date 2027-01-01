@@ -1,0 +1,30 @@
+{
+  "model": "town_utility",
+  "file": "mods/base/models/town_utility.glb",
+  "skin": "mods/base/models/people_painted/town_utility.json",
+  "reads": "woman",
+  "head": [
+    0.1516,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7524,
+    "corners": 4421
+  },
+  "far": {
+    "triangles": 1288,
+    "corners": 930
+  },
+  "parts": {
+    "triangles": 4146,
+    "bytes": 872276
+  },
+  "skin_bytes": 624466,
+  "notes": "One woman in a utility jacket, modelled and painted by art/town_utility.py: a smooth skin on the game's nineteen bones, one image."
+}

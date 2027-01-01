@@ -1,0 +1,30 @@
+{
+  "model": "town_flannel",
+  "file": "mods/base/models/town_flannel.glb",
+  "skin": "mods/base/models/people_painted/town_flannel.json",
+  "reads": "man",
+  "head": [
+    0.1488,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7662,
+    "corners": 4464
+  },
+  "far": {
+    "triangles": 1302,
+    "corners": 935
+  },
+  "parts": {
+    "triangles": 4205,
+    "bytes": 1043580
+  },
+  "skin_bytes": 631490,
+  "notes": "One young man in flannel, modelled and painted by art/town_flannel.py: a smooth skin on the game's nineteen bones, one image."
+}

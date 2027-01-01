@@ -206,7 +206,7 @@ def dress(name, who, reads="woman", lean=1.0, skin="#cc9773", body=None, face=No
         d = smin(d, egg(h, (0, .0562, .0780), (.0222, .0070 * lips, .0105 * (1 + .25 * (lips - 1)))), .008)
         d = smin(d, egg(h, (0, .0470, .0775), (.0195, .0075 * lips, .0104 * (1 + .25 * (lips - 1)))), .007)
         if face.get("white_beard"):
-            d = smin(d, egg(h, (0, -.004, .051), (.058, .050, .049)), .018)
+            d = smin(d, egg(h, (0, .000, .050), (.047, .046, .043)), .022)
         elif face.get("beard"):                                          # a beard has some body to it
             d = smin(d, egg(h, (0, .008, .052), (.052, .034, .046)), .016)
         return smax(d, -egg(h, (0, .0355, .0945), (.0175, .0045, .0065)), .010)
@@ -662,6 +662,9 @@ def paint_layers(c, P, isle, iu, iv, top, kind, dark, thread):
         broad, fine = top["plaid"]
         # Run the check around the sleeve, and around the sides of the shirt.
         across = iu * .32 if sleeve else np.arctan2(x, z + .008) * .14
+        if not sleeve:                                              # over the shoulders the check hangs straight, or it runs together at the neck
+            over = ease(y, 1.36, 1.43)
+            across = across * (1 - over) + np.where(front, x, .44 - x) * over
         down = iv * .60 if sleeve else y
         for coord in (across, down):
             c.lay(band(np.mod(coord, .040), 0, .016, .001), broad, .54)
@@ -683,7 +686,7 @@ def paint_layers(c, P, isle, iu, iv, top, kind, dark, thread):
     neck = (.067 if K.HAND >= 1 else .058) - ring
     neck = np.where(y > 1.40, neck, -1)
     if kind in ("track", "utility", "fishing", "college"):
-        neck = np.minimum(neck, y - 1.487)
+        neck = np.minimum(neck, y - 1.530)                          # shut at the throat
     if kind in ("flannel", "canvas"):
         foot, slope, width = top["open"]
         opening = np.clip((y - foot) * slope, 0, width) - ax
@@ -706,9 +709,13 @@ def paint_layers(c, P, isle, iu, iv, top, kind, dark, thread):
             c.lay(front * band(ax, 0, .003, .001), thread)
             c.lay(front * oval(x, y, 0, 1.403, .005, .014), thread)
     if kind in ("flannel", "fishing", "utility", "canvas"):
-        point = band(ax, .025, .095, .002) * band(y, 1.35 + (ax - .025) * 1.4, 1.462, .002)
-        c.lay(front * point, base, .78)
-        c.lay(front * point * band(y - 1.35 - (ax - .025) * 1.4, 0, .004, .001), dark)
+        # The collar's two points: beside the opening, or either side of the button.
+        near, tip, far = ((.066, 1.500), (.088, 1.392), (.124, 1.462)) if kind in ("flannel", "canvas") else ((.016, 1.520), (.050, 1.440), (.084, 1.500))
+        flat = np.stack([ax, y, 0 * y], 1)
+        side = lambda p, q: ((ax - p[0]) * (q[1] - p[1]) - (y - p[1]) * (q[0] - p[0])) / math.dist(p, q)
+        leaf = np.clip(.5 - side(near, tip) / .0015, 0, 1) * np.clip(.5 - side(tip, far) / .0015, 0, 1) * (y > 1.38)
+        c.lay(front * leaf, base, .55)
+        c.lay(front * lines(flat, [V(*near, 0), V(*tip, 0), V(*far, 0)], .0018, .0008), dark, .9)
     if kind == "college":
         # Two block letters in an arch, sewn across the chest.
         h = y - 1.24 + 2.3 * x * x
@@ -730,7 +737,6 @@ def paint_layers(c, P, isle, iu, iv, top, kind, dark, thread):
         dark, thread = shade(vest_colour, .65), shade(vest_colour, 1.18)
         c.lay(band(on, -.014, 0, .001), dark, .65)
         c.lay(front * band(ax, .033, .037, .001) * (y < 1.28), thread)
-        c.lay(front * oval(x, y, -.121, 1.335, .017, .022), thread)
     if kind in ("utility", "fishing"):
         for centre, bottom, height in ((-.102, .96, 1.112), (.102, .96, 1.112), (.101, 1.192, 1.298)):
             px = x - centre
@@ -964,11 +970,13 @@ def paint_bits(isle, P, N, iu, iv, hair, face):
 def white_beard(c, P, colour):
     x, y, z = (P - kit.J).T
     edge = .074 + .65 * np.maximum(np.abs(x) - .028, 0)
-    beard = np.clip((edge - y) / .006, 0, 1) * np.clip((z + .012) / .014, 0, 1)
+    beard = np.clip((edge - y) / .006, 0, 1) * np.clip((z - .004) / .022, 0, 1)
     beard *= np.clip((y + .058) / .012, 0, 1)
     beard *= 1 - oval(x, y, 0, .052, .026, .011, .25)
     c.lay(beard, colour)
-    c.lay(beard * (.5 + .5 * np.sin(590 * x + 3 * np.sin(51 * y))), "#fffdf6", .45)
+    hairs = ob.noise(np.stack([x, y * .22, z], 1), .0022, 17)        # strands that hang, no two alike
+    c.lay(beard * np.clip(.5 + .8 * hairs, 0, 1), "#fffdf6", .55)
+    c.lay(beard * np.clip(-.9 * hairs, 0, 1), "#8f8a80", .55)
     return c
 
 

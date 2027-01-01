@@ -1,0 +1,30 @@
+{
+  "model": "town_track",
+  "file": "mods/base/models/town_track.glb",
+  "skin": "mods/base/models/people_painted/town_track.json",
+  "reads": "woman",
+  "head": [
+    0.1497,
+    0.1946
+  ],
+  "hand": 0.191,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7828,
+    "corners": 4581
+  },
+  "far": {
+    "triangles": 1314,
+    "corners": 944
+  },
+  "parts": {
+    "triangles": 4228,
+    "bytes": 1050100
+  },
+  "skin_bytes": 645821,
+  "notes": "One woman in a tracksuit, modelled and painted by art/town_track.py: a smooth skin on the game's nineteen bones, one image."
+}

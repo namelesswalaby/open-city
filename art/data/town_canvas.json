@@ -1,0 +1,30 @@
+{
+  "model": "town_canvas",
+  "file": "mods/base/models/town_canvas.glb",
+  "skin": "mods/base/models/people_painted/town_canvas.json",
+  "reads": "man",
+  "head": [
+    0.1587,
+    0.1981
+  ],
+  "hand": 0.1926,
+  "blender": "5.3.0",
+  "image": [
+    1024,
+    1024
+  ],
+  "near": {
+    "triangles": 7828,
+    "corners": 4581
+  },
+  "far": {
+    "triangles": 1314,
+    "corners": 953
+  },
+  "parts": {
+    "triangles": 4224,
+    "bytes": 799288
+  },
+  "skin_bytes": 645864,
+  "notes": "One man in a canvas jacket, modelled and painted by art/town_canvas.py: a smooth skin on the game's nineteen bones, one image."
+}
