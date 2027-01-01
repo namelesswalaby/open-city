@@ -5,24 +5,33 @@ extends Node
 ##     ... --bridgeedges-break=grass                   a look's verge lies on its decks again: must FAIL
 ##     ... --bridgeedges-break=lamps                   the decks' lamps stand on the sidewalk again: must FAIL
 ##     ... --bridgeedges-break=barrier                 the barriers on the decks' kerbs left out: must FAIL
+##     ... --bridgeedges-break=gaps                    the barriers' solids as first built, every 4 m of each stretch, with
+##                                                     holes at the joints that look like solid rail: must FAIL
 ## Each square with a deck in it has its ways built as the game builds them (core/ways.gd build_begin, build_more) and
 ## what came out is looked at, over each deck stretch:
 ##   grass     no triangle drawn on the deck is green;
 ##   lamps     on a deck with a sidewalk, no lamp stands between the kerb and the parapet;
-##   barrier   on a deck whose look has a sidewalk and rails of its own, solid pieces of a barrier stand on the kerb
-##             all along both sides, no gap over GAP_MOST (a bridge railed by a model, "deck_rail": false, is its model's:
-##             Oxgate's at Main Street);
-##   looks     every look with a sidewalk, laid in turn on one bridge, has no grass there either: a bridge yet to come.
+##   barrier   on a deck whose look has a sidewalk and rails of its own, a barrier is drawn on the kerb all along both
+##             sides, and a place every STEP m of its line lies in one of the solid boxes as built, across the joints of
+##             stretches and squares: no hole over HOLE_MOST; and no box goes on over PAST_MOST past the deck's own end
+##             (a bridge railed by a model, "deck_rail": false, is its model's: Oxgate's at Main Street);
+##   looks     every look with a sidewalk, laid in turn on one bridge, has no grass there either, nor between its two
+##             directions if it draws a median: a bridge yet to come.
 ## Ends BRIDGEEDGES: PASS or FAIL.
 
 const PARAPET := 0.6             # the parapet's inner face lies at most this far in from the deck's edge
-const GAP_MOST := 4.5            # pieces are 4 m long
+const BACK := -0.2                # a barrier's middle from the kerb's back edge (ways_look.json)
+const STEP := 0.05               # metres between the places asked along a barrier
+const HOLE_MOST := 0.12          # the longest part of a barrier that may be drawn and not solid, or not drawn
+const PAST_MOST := 0.3           # a solid may go on this far past a deck's end
 const ON_DECK := 0.6             # a triangle this near the deck's top is on it (not the river bank under it)
 
 var main: Node
 var city: Node
 var ways: RefCounted
 var fault := ""
+var _lines: Array = []           # each side of each deck piece a barrier is asked of: [key, from, to, its end is the deck's own: [at from, at to]]
+var _boxes := {}                 # the ways' solid boxes as built, by 10 m squares: [inverse of its place, half its size]
 
 
 func run(m: Node) -> void:
@@ -42,6 +51,8 @@ func run(m: Node) -> void:
 	var table: Dictionary = ways._looks
 	if fault == "lamps" or fault == "barrier":
 		_break(table)
+	ways.keep_sweeps = true
+	ways.sweeps_made.clear()
 	var seen := {}               # a way's name -> {look, metres, green, lamps, bare}
 	var suburb := Vector2i.ZERO  # a square with a deck of the grassy look, for the last part
 	var suburb_at := ""
@@ -59,12 +70,16 @@ func run(m: Node) -> void:
 				sum[what] += one[what]
 			sum["walk"] = one["walk"]
 			sum["asked"] = one["asked"]
-			(sum["bare"] as Array).append_array(one["bare"])
+			for l: Array in one["lines"]:
+				_lines.append([key] + l)
 			if look_name == "avenue_suburb" and one["metres"] > 30.0:
 				suburb = k
 				suburb_at = look_name
+		_keep_boxes(job)
 		_drop(job)
 		await get_tree().process_frame
+	_barriers(seen)
+	ways.keep_sweeps = false
 	var fails := 0
 	for key: String in seen:
 		var s: Dictionary = seen[key]
@@ -73,7 +88,7 @@ func run(m: Node) -> void:
 			fails += 1
 		print("BRIDGEEDGES %s: %s: %.0f m of deck, %s, %d triangles of grass on it; %s%s" % [key, "ok" if ok else "FAIL", s["metres"], "drawn" if s["drawn"] > 0 else "NOT DRAWN", s["green"],
 			"a sidewalk, %d lamps, %d of them standing on it" % [s["lamps"], s["on_walk"]] if s["walk"] else "no sidewalk",
-			("; the barrier on its kerb: %s" % ("whole" if (s["bare"] as Array).is_empty() else "MISSING at %s" % [(s["bare"] as Array).slice(0, 3)])) if s["asked"] else ""])
+			("; the barrier on its kerb: %s" % ("whole" if (s["bare"] as Array).is_empty() else "%d FAULTS: %s" % [(s["bare"] as Array).size(), "; ".join((s["bare"] as Array).slice(0, 12))])) if s["asked"] else ""])
 	var laid := 0
 	var grassy: Array = []
 	if suburb_at != "":
@@ -83,10 +98,19 @@ func run(m: Node) -> void:
 				continue
 			var look: Dictionary = table[name]
 			table[suburb_at] = look
+			var was := {}            # (the bridge's own way given a median for a look that paints one)
+			if look.has("median_color"):
+				for p: Dictionary in ways.strips(suburb):
+					if p["deck"] and city.districts.look_name(p) == suburb_at:
+						was[p["way"]] = ways.list[p["way"]]["median"]
+				for w: int in was:
+					ways.list[w]["median"] = 4.0
 			var job := _built(suburb)
 			for p: Dictionary in ways.strips(suburb):
 				if p["deck"] and city.districts.look_name(p) == suburb_at and _look_at(job, p, look)["green"] > 0 and not grassy.has(name):
 					grassy.append(name)
+			for w: int in was:
+				ways.list[w]["median"] = was[w]
 			table[suburb_at] = own
 			_drop(job)
 			laid += 1
@@ -126,7 +150,7 @@ func _look_at(job: Dictionary, p: Dictionary, look: Dictionary) -> Dictionary:
 	var outer := paved
 	if kerb is Dictionary:
 		outer += float(kerb.get("width", 0.3)) + float(kerb.get("pavement", 0.0))
-	var out := {"metres": long, "drawn": 0, "green": 0, "lamps": 0, "on_walk": 0, "walk": kerb is Dictionary, "asked": false, "bare": []}
+	var out := {"metres": long, "drawn": 0, "green": 0, "lamps": 0, "on_walk": 0, "walk": kerb is Dictionary, "asked": false, "lines": []}
 	# (where v is along the piece, across it and over its top)
 	var place := func(v: Vector3) -> Vector3:
 		var q := Vector2(v.x - a.x, v.z - a.z)
@@ -166,17 +190,80 @@ func _look_at(job: Dictionary, p: Dictionary, look: Dictionary) -> Dictionary:
 				out["on_walk"] += 1
 	out["asked"] = not (look.get("deck_rail", true) is bool and not look.get("deck_rail", true))
 	if out["asked"]:
+		var reach := paved + float(kerb.get("width", 0.3)) + BACK
 		for s: float in [-1.0, 1.0]:
-			var stands: Array = [-0.5, long + 0.5]      # (pieces stand every 4 m of the stretch, so the first is at most 4 m in from this part's end)
-			for r: Array in job["rail_solids"]:
-				var at: Vector3 = place.call(r[1].origin)
-				if at.x >= 0.0 and at.x <= long and absf(at.y) < 1.0 and at.z * s > paved - 0.3 and at.z * s < paved + 0.6:
-					stands.append(at.x)
-			stands.sort()
-			for i in range(1, stands.size()):
-				if stands[i] - stands[i - 1] > GAP_MOST:
-					(out["bare"] as Array).append("%s, %.1f m" % [(Vector3(a.x, a.y, a.z) + off + Vector3(d.x, 0, d.y) * clampf(stands[i - 1], 0.0, long)).round(), stands[i] - stands[i - 1]])
+			var ends: Array = []
+			for e in 2:
+				ends.append((p["line"][e] as Vector3) + (p["across"][e] as Vector3) * reach * s + Vector3.UP * (float(kerb.get("height", 0.15)) + 0.35))
+			(out["lines"] as Array).append([ends[0], ends[1], land_ends])
 	return out
+
+
+## The solid boxes of a built square's ways' things, kept in the world's places.
+func _keep_boxes(job: Dictionary) -> void:
+	var body: Node = (job["root"] as Node).get_node_or_null("WayThings") if not job.is_empty() else null
+	if body == null:
+		return
+	for cs: Node in body.get_children():
+		if not (cs is CollisionShape3D and cs.shape is BoxShape3D):
+			continue
+		var xf: Transform3D = (body.get_parent() as Node3D).transform * (body as Node3D).transform * (cs as Node3D).transform
+		var half: Vector3 = (cs.shape as BoxShape3D).size * 0.5
+		var box := [xf.affine_inverse(), half]
+		var far := half.length()
+		for x in range(floori((xf.origin.x - far) / 10.0), floori((xf.origin.x + far) / 10.0) + 1):
+			for z in range(floori((xf.origin.z - far) / 10.0), floori((xf.origin.z + far) / 10.0) + 1):
+				(_boxes.get_or_add(Vector2i(x, z), []) as Array).append(box)
+
+
+func _solid_at(q: Vector3) -> bool:
+	for box: Array in _boxes.get(Vector2i(floori(q.x / 10.0), floori(q.z / 10.0)), []):
+		var l: Vector3 = (box[0] as Transform3D) * q
+		if absf(l.x) <= box[1].x + 0.01 and absf(l.y) <= box[1].y and absf(l.z) <= box[1].z + 0.15:
+			return true
+	return false
+
+
+## Every asked line walked: drawn, solid, and not solid past a deck's own end.
+func _barriers(seen: Dictionary) -> void:
+	for l: Array in _lines:
+		var bare: Array = seen[l[0]]["bare"]
+		var from: Vector3 = l[1]
+		var to: Vector3 = l[2]
+		var long := from.distance_to(to)
+		if long < 0.01:
+			continue
+		var dir := (to - from) / long
+		var runs: Array = []         # the swept rail's drawn parts along this line: [from, to] in metres
+		for sw: Dictionary in ways.sweeps_made:
+			var a: float = ((sw["a"] as Vector3) - from).dot(dir)
+			var b: float = ((sw["b"] as Vector3) - from).dot(dir)
+			if maxf(a, b) < 0.0 or minf(a, b) > long:
+				continue
+			if ((sw["a"] as Vector3) - from - dir * a).length() < 1.0 and ((sw["b"] as Vector3) - from - dir * b).length() < 1.0:
+				runs.append([minf(a, b), maxf(a, b)])
+		for what in ["not solid", "not drawn"]:
+			var open := -1.0
+			var n := ceili(long / STEP)
+			for i in n + 1:
+				var x := minf(i * STEP, long)
+				var there: bool = _solid_at(from + dir * x) if what == "not solid" else runs.any(func(r: Array) -> bool: return x >= r[0] - 0.05 and x <= r[1] + 0.05)
+				if not there and open < 0.0:
+					open = x
+				if open >= 0.0 and (there or i == n):
+					if x - open > HOLE_MOST:
+						bare.append("%s, %.1f m %s" % [(from + dir * open).snapped(Vector3.ONE * 0.1), x - open, what])
+					open = -1.0
+		for e in 2:
+			if not l[3][e]:
+				continue
+			var out := -dir if e == 0 else dir
+			var far := 0.0
+			for i in range(1, 61):
+				if _solid_at((from if e == 0 else to) + out * i * STEP):
+					far = i * STEP
+			if far > PAST_MOST:
+				bare.append("%s, solid %.1f m on past the deck's end" % [(from if e == 0 else to).snapped(Vector3.ONE * 0.1), far])
 
 
 ## The made faults: the lamps of every look back on its decks' sidewalks, or its barriers on the kerb gone.
