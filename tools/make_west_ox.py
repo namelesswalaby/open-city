@@ -7,7 +7,7 @@ docs/towns/west_ox/west_ox_v4.webp. tools/make_region.py calls apply(m) last, on
     python3 tools/make_west_ox.py --break=NAME   a made fault, which must FAIL: bridge (the north bridge still there),
                                                  gap (the levee opened at one place), dry (the sloughs' water taken out),
                                                  loose (a lane that starts 30 m off its road), stale (one place moved in the map),
-                                                 narrow (the bridge back to two lanes)
+                                                 narrow (the bridge back to two lanes), missing (the east block loses a side)
 
 The picture is read at 2.93 m to its dot, with x -9650 (the town's west road) at dot 250 and z 7950 (Main Street) at dot 613:
 the town's streets then fall on the map's 100 m squares, so its blocks can be squares like every other town's.
@@ -34,7 +34,7 @@ MAP = os.path.join(HERE, "..", "mods", "base", "maps", "region.json")
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-FAULTS = ("bridge", "gap", "dry", "loose", "stale", "narrow")
+FAULTS = ("bridge", "gap", "dry", "loose", "stale", "narrow", "missing")
 
 RIM, MAIN, WIDE, RIVER_ROAD = -9650.0, 7950.0, -8550.0, -8050.0
 CREST, CREST_HALF, LEVEE_FACE = 29.2, 7.0, 13.0
@@ -192,6 +192,39 @@ OUR = "west_ox_"
 
 LAYOUT = "B"  # Set to A for the original lots, then run this tool with --main-street.
 MAIN_BLOCK = (-9000, 7950)
+EAST_BLOCK = (-8900, 7950)
+
+
+def main_cells():
+    for column, suffix in [(-90, ""), (-89, "_east")]:
+        for side, row in [("s", 79), ("n", 80)]:
+            yield {"at": [column, row], "block": "base:west_ox_main" + suffix + "_" + side}
+
+
+# Local metres from the east block's road centre. The ten shop fronts are all
+# spoken for on the first block. Leave the west half of the hall site open
+# for the fish fry, with the entrance off the side street.
+EAST_FRONTAGE = [
+    ("Bend Church Hall", "strip_hall", "S", 12, -27),
+    ("Shotgun house", "shotgun_house", "S", 32, -20),
+    ("Double-wide", "doublewide", "N", -24, 23),
+    ("Lean-to", "corrugated_leanto", "N", 17, 32),
+]
+
+
+def east_lots(plan, lots):
+    x, z = EAST_BLOCK
+    lots[:] = [lot for lot in lots if not (lot["zone"] == "Main Street"
+               and abs(lot["parts"][0]["x"] - x) < 50)]
+    east = []
+    for kind, name, facing, dx, dz in EAST_FRONTAGE:
+        model = OUR + name
+        width, depth = plan["models"][model]["size"]
+        part = dict(kind=kind, model=model, facing=facing, footprint=[width, depth + 2],
+                    x=x + dx, z=z + dz)
+        east.append(dict(zone="Main Street", road=OUR + "main", parts=[part]))
+    lots.extend(east)
+    return east
 
 
 def main_lots(plan):
@@ -230,29 +263,38 @@ def main_lots(plan):
         for lot, east in zip(row, (-8, 15, -33)):
             lot["parts"][1]["x"] = x + east
             lot["parts"][1]["z"] = z + (-40 if lot["parts"][1]["facing"] == "S" else 26)
-    return lots, row
+    return lots, row, east_lots(plan, lots)
 
 
 def main_scenes():
     root = os.path.join(HERE, "..")
     with open(os.path.join(root, "docs/towns/west_ox/lots.json")) as f:
         plan = json.load(f)
-    _, row = main_lots(plan)
+    _, row, east = main_lots(plan)
+    write_frontage(root, plan, row, MAIN_BLOCK, "")
+    write_frontage(root, plan, east, EAST_BLOCK, "_east")
+
+
+def write_frontage(root, plan, row, center, suffix):
     for side, facing in [(-1, "S"), (1, "N")]:
         parts = [p for lot in row for p in lot["parts"] if p["facing"] == facing]
         lines = ['[gd_scene format=3]', '',
                  '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]']
         for model in sorted({p["model"] for p in parts}):
             lines.append(f'[ext_resource type="PackedScene" path="res://mods/base/models/{model}.glb" id="{model}"]')
-        if LAYOUT == "B":
+        if LAYOUT == "B" or suffix:
             lines.append('[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]')
             lines += ['[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]',
                       '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
-            if side == -1:
+            if side == -1 and not suffix:
                 lines += ['[ext_resource type="PackedScene" path="res://mods/base/models/west_ox_shops_parking.glb" id="parking"]']
         lines += ['', '[node name="MainStreet" type="Node3D"]', 'script = ExtResource("block")',
                   'title = "West Ox Main Street"', 'ground_color = Color(0.38, 0.4, 0.26, 1)']
-        if side == 1 and LAYOUT == "B":
+        if suffix:
+            lines.append('level = true')
+            if side == -1:
+                lines.append('more = {"lamps_out": ["w"]}')
+        elif side == 1 and LAYOUT == "B":
             # The shop floors sit just above grade. A single level keeps the land out of the doors.
             lines.append('level = true')
             # The mid-block post would stand across the market's exit.
@@ -261,8 +303,8 @@ def main_scenes():
             model = p["model"]
             # Lots mark the bounds center, which can be well away from a pole's foot.
             cx, cz = plan["models"][model]["center"]
-            dx = p["x"] - MAIN_BLOCK[0] + side * cx
-            dz = p["z"] - MAIN_BLOCK[1] - side * 50 + side * cz
+            dx = p["x"] - center[0] + side * cx
+            dz = p["z"] - center[1] - side * 50 + side * cz
             # The road lifts the ground at the market door above the south block's pad.
             lift = 0.068 if model == "west_ox_strip_market" else 0
             lines += ['', f'[node name="Piece{i}" parent="." instance=ExtResource("{model}")]',
@@ -271,7 +313,7 @@ def main_scenes():
                 lines.append('rotation = Vector3(0, 3.14159265, 0)')
             if p["kind"] not in ("Boarded storefront", "Utility pole", "Street light"):
                 lines.append('metadata/walk_in = true')
-        if LAYOUT == "B":
+        if LAYOUT == "B" or suffix:
             def paint(name, east, north, width, depth, color, stripes=0, feather=0):
                 lines.extend(['', f'[node name="{name}" type="Node3D" parent="."]',
                               'script = ExtResource("paint")', f'position = Vector3({east}, 0, {north})',
@@ -283,15 +325,34 @@ def main_scenes():
 
             dirt = "0.53, 0.43, 0.31"
             gravel = "0.46, 0.43, 0.38"
-            paint("Frontage", 0, -side * 32, 85, 22, "0.54, 0.52, 0.47")
-            if side == 1:
+            if suffix and side == -1:
+                paint("HallApron", 12, 34, 19, 17, "0.54, 0.52, 0.47")
+                paint("HouseWalk", 31, 33, 3, 18, gravel, feather=0.5)
+                paint("FishFryLot", -19, 20, 46, 37, dirt, feather=2)
+                paint("Footpath", -5, 35, 16, 7, gravel, feather=1)
+                cars = [("sedan", -9, 34, 0), ("borg_220", -15, 34, 0),
+                        ("van", -10, 6, 0)]
+                lamps = [-33, -7, 24]
+            elif suffix:
+                paint("TrailerApron", -24, -31, 12, 23, gravel, feather=1)
+                paint("Yard", 13, -20, 46, 38, dirt, feather=2)
+                paint("YardTrack", 2, -33, 7, 16, gravel, feather=1)
+                cars = [("pickup", -34, -29, 0), ("sedan", 27, -23, 0)]
+                lamps = [-37, -12, 19]
+            else:
+                paint("Frontage", 0, -side * 32, 85, 22, "0.54, 0.52, 0.47")
+            if suffix and side == 1:
+                lines += ['', '[node name="ProjectTruck" type="Node3D" parent="."]',
+                          'script = ExtResource("spawn")', 'thing = "base:west_ox_pickup_on_blocks"',
+                          'position = Vector3(7, 0.85, -16)', 'frozen = true']
+            if not suffix and side == 1:
                 paint("DirtLot", 33, -16, 18, 42, dirt, feather=1.7)
                 paint("WornEdge", 33, -33, 18, 0.6, gravel, feather=0.5)
                 paint("DinerPullIn", -19, -16, 46, 20, gravel, feather=1.5)
                 paint("Bays", -10, -22, 12, 5, "0.76, 0.72, 0.6", 3)
                 cars = [("sedan", -9, -22, 0), ("borg_220", -24, -21, 0), ("van", 34, -31, 90)]
                 lamps = [-28, 0, 13.6]
-            else:
+            elif not suffix:
                 paint("SharedStrip", 0, 14, 84, 20, gravel, feather=1.5)
                 paint("GarageApron", 4, 35, 12, 6, gravel)
                 lines += ['', '[node name="TruckParking" parent="." instance=ExtResource("parking")]',
@@ -307,7 +368,7 @@ def main_scenes():
                 lines += ['', f'[node name="Lamp{i}" type="Node3D" parent="."]',
                           'script = ExtResource("lamp")', f'position = Vector3({x}, 0, {-side * 38})',
                           f'rotation_degrees = Vector3(0, {180 if side == 1 else 0}, 0)']
-        with open(os.path.join(root, "mods/base/blocks", f"west_ox_main_{facing.lower()}.tscn"), "w") as f:
+        with open(os.path.join(root, "mods/base/blocks", f"west_ox_main{suffix}_{facing.lower()}.tscn"), "w") as f:
             f.write("\n".join(lines) + "\n")
 
 
@@ -410,8 +471,7 @@ def apply(m):
         new[2]["run"][0][0] += 30.0
     m["ways"] += new
     m["roads"] = m["roads"] + copy.deepcopy(STREETS)
-    for side, row in [("s", 79), ("n", 80)]:
-        m["cells"].append({"at": [-90, row], "block": "base:west_ox_main_" + side})
+    m["cells"].extend(main_cells())
     return m
 
 
@@ -423,6 +483,12 @@ def check(m):
         print("%-5s %s: %s" % ("ok" if ok else "FAIL", name, detail))
         if not ok:
             bad.append(name)
+    expected = list(main_cells())
+    squares = [e["at"] for e in expected]
+    actual = [c for c in m["cells"] if c["at"] in squares]
+    if BREAK == "missing":
+        actual = [c for c in actual if c["at"] != [-89, 80]]
+    say("both sides of both Main Street blocks", len(actual) == len(expected) and all(c in actual for c in expected), str(actual))
     w = {v["name"]: v for v in m["ways"]}
     e = {v["name"]: v for v in m["earthworks"]}
     want = json.loads(json.dumps(ways()))
@@ -518,6 +584,7 @@ if __name__ == "__main__":
         the_map["waters"] = [v for v in the_map["waters"] if not v["name"].endswith(" slough")]
         if BREAK == "bridge":
             next(v for v in the_map["ways"] if v["name"] == "row_4_1")["run"][:0] = [[-9650.0, 6350.0], [-8950.0, 6350.0], [-8700.0, 6350.0], [-8450.0, 6350.0]]
+        the_map["cells"] = [c for c in the_map["cells"] if not c["block"].startswith("base:west_ox_main_")]
         apply(the_map)
         the_map["roads"] = good["roads"]
     if "--audit" in sys.argv:

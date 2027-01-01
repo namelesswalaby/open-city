@@ -469,7 +469,7 @@ def check(lots, wall):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--break", dest="fault", choices=["road", "levee", "slough", "overlap", "frontage", "fit", "beacon", "run"])
+    parser.add_argument("--break", dest="fault", choices=["road", "levee", "slough", "overlap", "frontage", "fit", "beacon", "run", "repeat"])
     parser.add_argument("--check", action="store_true", help="Validate saved lots against GLBs when available")
     args = parser.parse_args()
     fault = args.fault
@@ -477,13 +477,17 @@ def main():
         plan = json.loads((OUT / "lots.json").read_text())
         MODELS.update(plan["models"])
     if args.check:
-        lots, _ = ground.main_lots(plan)
+        lots, west, east = ground.main_lots(plan)
         wall = plan["perimeter"]
     else:
         lots = [*town(), *country(), *military()]
         wall = list(perimeter())
     first = lots[0]["parts"][0]
-    if fault == "overlap":
+    if fault == "repeat":
+        if not args.check:
+            parser.error("--break=repeat needs --check")
+        east[0]["parts"][0] = dict(west[0]["parts"][0])
+    elif fault == "overlap":
         lots[0]["parts"].append(first.copy())
     elif fault == "fit":
         first["footprint"][0] = 1
@@ -500,6 +504,15 @@ def main():
         first["x"], first["z"] = {"road": (-9600, 7950), "levee": (-8790, 7790),
                                   "slough": (-9150, 8850)}[fault]
     errors = check(lots, wall)
+    if args.check:
+        names = [site["parts"][0]["model"] for site in west + east]
+        if len(names) != len(set(names)):
+            errors.append("Repeated frontage on Main Street")
+        for site in east:
+            part = site["parts"][0]
+            built = OUT.parents[2] / "mods/base/models" / (part["model"] + ".glb")
+            if built.exists() and measure(built.read_bytes()) != MODELS[part["model"]]:
+                errors.append(f"{part['model']} saved bounds differ from built GLB")
     if errors:
         print(*errors, sep="\n")
         print("WEST_OX_LOTS: FAIL")
