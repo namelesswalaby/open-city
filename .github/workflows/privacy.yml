@@ -1,6 +1,7 @@
 # walaby's second net for private details (tools/privacy.py; the first is the push guard on each machine).
-# It reads the words of every pull request, issue, comment and review, and a pull request's commits, as they arrive, and once
-# a day everything that went public the day before. Red means something private may be public. The log never prints what was found.
+# It reads the words of every pull request, issue and comment, and a pull request's commits, as they arrive, and once a day
+# everything that went public the day before, reviews too. Red means something private may be public. The log is public, so it
+# holds only a count: for the rest, run `python3 tools/privacy.py public 26` on a machine of walaby's.
 # "pull_request_target" runs main's copy of this file and of the tool: a pull request's own code is read, never run.
 # The private words themselves are the repository secret PRIVATE_WORDS, one a line. Never write them in a file here.
 name: Privacy
@@ -11,10 +12,6 @@ on:
   issues:
     types: [opened, edited]
   issue_comment:
-    types: [created, edited]
-  pull_request_review:
-    types: [submitted, edited]
-  pull_request_review_comment:
     types: [created, edited]
   schedule:
     - cron: "17 10 * * *"
