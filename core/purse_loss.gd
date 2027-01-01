@@ -16,6 +16,9 @@ var _drawn: Dictionary = {}         # store -> MeshInstance3D  (every machine)
 var _tick := 0.0
 var _purses_sent: Dictionary = {}
 var _last_bust: Dictionary = {}
+var _visitors: Dictionary = {}
+var _credit_sent: Dictionary = {}
+const NO_BULL := "base:no_bull"
 var _guest_look: Dictionary = {}
 const Economy := preload("res://core/economy.gd")
 ## Tests only (tools/purse_loss.gd): "calls" leaves the purse alone on a death or an arrest.
@@ -29,6 +32,7 @@ func setup(m: Node) -> void:
 	Hooks.on("player_busted", _on_busted)
 	Hooks.on("player_joined", _joined)
 	Hooks.on("player_left", _left)
+	Modes.mode_changed.connect(_mode_changed)
 
 
 func _joined(info: Dictionary) -> void:
@@ -50,6 +54,8 @@ func _identified(peer: int, key: String) -> void:
 func _left(info: Dictionary) -> void:
 	var peer := int(info.id)
 	_last_bust.erase(peer)
+	_visitors.erase(peer)
+	_credit_sent.erase(peer)
 	_purses_sent.erase(str(peer))
 	if multiplayer.is_server() and main.economy != null:
 		main.economy.unbind_player(peer)
@@ -99,17 +105,32 @@ func _on_busted(info: Dictionary) -> void:
 	if n <= int(_last_bust.get(peer, 0)):
 		return
 	_last_bust[peer] = n
+	var receipt := ""
+	if Modes.current_id == NO_BULL:
+		var credit := _credit(peer, cops)
+		if not credit.is_empty():
+			var before := int(credit.points)
+			credit.points = maxi(0, before - int(cops.row_of(peak).get("credit_loss", 0)))
+			if not main.world_save.is_visitor(peer):
+				main.world_save.changed()
+			_send_credit(peer, credit.points)
+			receipt = "Social credit %d   (-%d)" % [credit.points, before - int(credit.points)]
 	if not _live():
+		if receipt != "":
+			_tell(peer, receipt, true)
 		return
 	var key := "peer %d" % peer
 	var lost: int = main.bank.busted(key, int(cops.row_of(peak).get("fine", 0)))
-	_tell(peer, _words("busted", {"lost": main.economy.shown(lost), "left": main.economy.shown(main.economy.purse(key))}), true)
+	var fine := _words("busted", {"lost": main.economy.shown(lost), "left": main.economy.shown(main.economy.purse(key))})
+	_tell(peer, fine + ("\n" + receipt if receipt != "" else ""), true)
 	_share_purses()
 
 
 func _physics_process(delta: float) -> void:
 	if not multiplayer.has_multiplayer_peer() or not multiplayer.is_server() or main == null:
 		return
+	if Modes.current_id == NO_BULL and main.in_game:
+		_recover(delta)
 	_tick += delta
 	if _tick < 0.25:
 		return
@@ -163,6 +184,70 @@ func _share_purses() -> void:
 @rpc("authority", "call_remote", "reliable")
 func _balance(amounts: Array) -> void:
 	Net.shared["purses"] = {str(multiplayer.get_unique_id()): amounts}
+
+
+func _mode_changed(_id: String) -> void:
+	_credit_sent.clear()
+	if main._status_lines.has("social_credit"):
+		main.status_line("social_credit", "")
+
+
+func _credit(peer: int, cops: Node) -> Dictionary:
+	var ws: Node = main.world_save
+	if not ws.keys.has(peer):
+		return {}
+	var record: Dictionary = _visitors if ws.is_visitor(peer) else ws.record(peer)
+	var field = peer if ws.is_visitor(peer) else "social_credit"
+	var cfg: Dictionary = cops.response.get("credit", {})
+	if float(cfg.get("seconds", 0)) <= 0 or int(cfg.get("recover", 0)) <= 0 or not cfg.has("start"):
+		return {}
+	var credit = record.get(field)
+	if not credit is Dictionary or not Net.finite(credit.get("points")) or not Net.finite(credit.get("seconds")):
+		credit = {"points": int(cfg.start), "seconds": 0.0}
+		record[field] = credit
+		if not ws.is_visitor(peer):
+			ws.changed()
+	credit.points = clampi(int(credit.points), 0, int(cfg.start))
+	credit.seconds = maxf(float(credit.seconds), 0.0)
+	return credit
+
+
+func _recover(delta: float) -> void:
+	var cops: Node = Hooks.get_node("base_police")
+	if cops == null:
+		return
+	var cfg: Dictionary = cops.response.get("credit", {})
+	for player in main.players.get_children():
+		var peer := int(player.peer_id)
+		var credit := _credit(peer, cops)
+		if credit.is_empty():
+			continue
+		if int(credit.points) < int(cfg.start) and cops._stars(peer) == 0 and not main.combat.is_dead(peer):
+			credit.seconds += delta
+			var periods := floori(float(credit.seconds) / float(cfg.seconds))
+			credit.seconds -= periods * float(cfg.seconds)
+			credit.points = mini(int(cfg.start), int(credit.points) + periods * int(cfg.recover))
+			if credit.points == cfg.start:
+				credit.seconds = 0.0
+			if not main.world_save.is_visitor(peer):
+				main.world_save.changed()
+		_send_credit(peer, credit.points)
+
+
+func _send_credit(peer: int, points: int) -> void:
+	if _credit_sent.get(peer) == points:
+		return
+	_credit_sent[peer] = points
+	if peer == multiplayer.get_unique_id():
+		_show_credit(points)
+	elif multiplayer.get_peers().has(peer):
+		_show_credit.rpc_id(peer, points)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _show_credit(points: int) -> void:
+	if Modes.current_id == NO_BULL:
+		main.status_line("social_credit", "Social credit  %d" % points)
 
 
 func _tell(peer: int, text: String, arrest := false) -> void:

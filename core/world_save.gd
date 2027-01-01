@@ -51,7 +51,7 @@ extends Node
 ##    would misread the file: an older build puts a later form aside, never reads it.
 const FIELDS := {
 	"top": ["form", "id_form", "world", "map", "players", "clock", "trains", "hours_broken", "money", "flybys", "broken_things"],
-	"record": ["seen", "home", "more", "door", "chest", "berths", "arrival"],
+	"record": ["seen", "home", "more", "door", "chest", "berths", "arrival", "social_credit"],
 }
 const RENAMED := {"top": {}, "record": {}}
 const DROPPED := {"top": {}, "record": {}}

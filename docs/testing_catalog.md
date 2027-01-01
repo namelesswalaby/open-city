@@ -629,7 +629,7 @@ The other files in `tools/`:
 - `tools/plan_oxgate_quarter.py`: Oxgate's Victorian quarter and the arena (items 21 and 24 of docs/towns/oxgate.md), east of the first railroad from Main Street down to Viaduct Street: detail drawing 4.
 - `tools/plan_oxgate_university.py`: Oxgate's university (item 19 of docs/towns/oxgate.md), between the first railroad and Tenth Street, from the second railroad down to Main: detail drawing 5.
 - `tools/plan_oxgate_works.py`: Oxgate's cereal works (items 10 and 11 of docs/towns/oxgate.md), the second detail drawing.
-- `tools/purse_loss.gd`: Check: death drops cash and arrest takes a peak fine (core/purse_loss.gd, core/bank.gd, mods/base/police/response.json). Made faults `--busted-break=current`, `twice` and `total` must FAIL. `-- --host --purseloss`, a guest beside it.
+- `tools/purse_loss.gd`: Check: death drops cash and arrest takes a peak fine (core/purse_loss.gd, core/bank.gd, mods/base/police/response.json). No bull adds private social credit, including with Money off. Check recovery, saving and Sandbox. Made faults `--busted-break=current`, `twice`, `total`, `sandbox`, `save`, `money` and `all` must FAIL. `-- --host --purseloss`, a guest beside it.
 - `tools/rungseven.gd`: Check: rung seven, the Stewardship, has no arrest and never cools (item 484; mods/base/police/response.json's "no_arrest_from" and "never_cools_from"): `-- --host --rungseven`.
 - `tools/shootout.gd`: Check (item 483): a police shootout downtown, staged headless, and what it leaves round one player: `-- --host --shootout --shootout-steps=10`.
 - `tools/spike.gd`: Check: nothing of a damaged car reaches further than the car is long (item 489): `-- --host --spike`.
