@@ -1665,7 +1665,7 @@ func _drive(main: Node, delta: float) -> void:
 		if u["reverse"] > 0.0:           # backing out after getting stuck
 			u["reverse"] -= delta
 			v.in_throttle = -0.8
-			v.in_steer = -signf(angle)
+			v.in_steer = float(u.get("back_steer", -signf(angle)))
 			v.in_brake = 0.0
 			continue
 		# How fast a unit drives is the police's data ("chase", item 603): a speed for each level, a
@@ -1686,12 +1686,33 @@ func _drive(main: Node, delta: float) -> void:
 		if quarry_car == null:
 			want = minf(want, 2.0 + sqrt(2.0 * BRAKING * maxf(0.0, dist - float(response["dismount_at"]) - 3.0)))
 		v.in_steer = clampf(angle * 1.6, -1.0, 1.0)
+		if speed < 3.0 and _against(v, signf(angle)):
+			u["off_wall"] = 0.5
+			u["wall_side"] = signf(angle)
+		if float(u.get("off_wall", 0.0)) > 0.0:      # straight on, a little away from it, until clear of it
+			u["off_wall"] = float(u["off_wall"]) - delta
+			v.in_steer = -0.3 * float(u["wall_side"])
 		v.in_throttle = clampf((want - speed) * 0.6, 0.0, 1.0)
 		v.in_brake = 1.0 if speed > want + 2.0 else 0.0
 		u["stuck"] = u["stuck"] + delta if speed < 0.5 else 0.0
 		if u["stuck"] > 1.5:
 			u["stuck"] = 0.0
 			u["reverse"] = 1.2
+			u["back_steer"] = signf(angle) if _against(v, signf(angle)) else -signf(angle)      # (off what it is against)
+
+
+## Whether a unit is against something upright on the side it is turning to (+1 its left, -1 its right): a building's
+## corner it cut too close, most often. Turning on only presses it there, and it grinds back and forth in one place.
+## --unit-break=wedged: never seen, as before (tools/wedged_unit.gd must FAIL).
+var wedge_blind := OS.get_cmdline_user_args().has("--unit-break=wedged")
+func _against(v: Node3D, side: float) -> bool:
+	if wedge_blind or side == 0.0:
+		return false
+	var body := PhysicsServer3D.body_get_direct_state(v.get_rid())
+	for i in body.get_contact_count():
+		if (v.global_basis.inverse() * body.get_contact_local_normal(i)).x * side < -0.7:
+			return true
+	return false
 
 
 ## How fast a unit wants to go (item 603, tools/pursuit.gd): its level's chase speed on the
