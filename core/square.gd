@@ -74,6 +74,7 @@ var ways: RefCounted             # the map's "ways": roads that lie anywhere (co
 var stats := {"loads": 0, "unloads": 0, "wakes": 0, "sleeps": 0, "stashed": 0, "restored": 0}
 var lamps_lit := false
 var keep_off_ways := true        # J6 (on_way_strip); tools/tighten.gd's --tighten-make=lamps turns it off
+var street_corners_kept := not "--streets-break" in OS.get_cmdline_user_args()      # (the flag: tools/forest_streets.gd's fault, trees on a street's corner as before)
 var fault_heights := false       # --heights-fault: a made fault, a heights job is handed its squares without the ways (tools/heights.gd must FAIL)
 var _lamp_mat: ShaderMaterial
 var _flat: Dictionary = {}       # model file -> the model flattened for drawing in batches (null if missing)
@@ -1189,6 +1190,14 @@ func _taken(k: Vector2i) -> Array:
 			1: out.append(Rect2(edge, -far, far - edge, far * 2.0))
 			2: out.append(Rect2(-far, -far, far * 2.0, far - edge))
 			3: out.append(Rect2(-far, edge, far * 2.0, far - edge))
+	if street_corners_kept:
+		for corner in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:      # a street that turns or ends at the cell's corner, along none of its sides
+			if _side_has_road(k, corner.x) or _side_has_road(k, 2 + corner.y):
+				continue
+			if roads.get(k + corner, []).any(func(n: Vector2i): return n.y != Ways.ROW and not is_way(k + corner, n)):      # (a way keeps its own room: on_way_strip)
+				var at := (Vector2(corner) - Vector2(0.5, 0.5)) * cell_size
+				var room := cell_size * 0.5 - edge
+				out.append(Rect2(at - Vector2(room, room), Vector2(room, room) * 2.0))
 	cell["taken"] = out
 	return out
 

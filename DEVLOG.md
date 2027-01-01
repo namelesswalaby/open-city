@@ -93674,6 +93674,36 @@ walaby's lag report of 0.1.1084 had 1.9 s with nothing moving as the first drizz
 
 **Backlog.** As before, for walaby to feel: how long the fist takes to fill (1.2 s) and how far a full one throws.
 
+## Windows 876 (2027-01-01 07:22): no tree stands in a town's street
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1112.
+
+**What a player now has.** Oxgate's southernmost street and the one up its south-east side are clear. Trees stood in a lane of each, for 180 m of the first, and a car stopped dead at them.
+
+**What was wrong.** The forest round the map keeps its trees 11 m off the edge of every highway and country road, which are the map's "ways". A town's own streets run on the squares' lines and are no ways, so it knew nothing of them. The map robot (pull request 25) found it on its drive.
+
+**What changed.**
+- `mods/base/ways/edge_forest.gd`: no trunk within 18 m of the middle of a town's street, which is the same 11 m from its edge. Trees along highways and country roads stand where they did.
+- `core/square.gd`: the country's own trees kept off a street along a square's side, but not off one that only turns or ends at its corner. Three trees in the whole map stood there, in three squares; the corner is kept clear now.
+- `tools/forest_streets.gd` (new): plants every open square beside a town's street with the game's own code and measures each trunk to the nearest street. `--streets-break` keeps no room, as it was: 61 trees too near in 5 squares of Oxgate, 42 of them in a lane, and the three on corners. A row in `tools/sweep.json`.
+- `tools/forest_plant.gd` was red on main: two of its four tiles hold no trees any more, and the other two fewer than the 300 it asks for. It now plants four full tiles of the same forest, 539 to 567 trees each. Its limits are as they were.
+
+**Verified.**
+- Every town street in the map, 529 squares: FOREST_STREETS: PASS (run 9ed75ab80c)
+- The same with no room kept: FOREST_STREETS: FAIL (2) (run e18001f2b6, made fault --streets-break)
+- The forest still plants quickly, and its trunks are solid: FOREST_PLANT: PASS (run 4e5c51786e)
+- The same with the trunks put into the world first: FOREST_PLANT: FAIL (4) (run 87bf691b75, made fault --plant-break)
+- The forest round the whole map, its river openings and its tiles as a player moves: FOREST: FAIL errors=86 (run e84a33e51d). Red, and landed all the same: the same 86 faults as on main, line for line: squares at the map's south-west edge without trees, which the check expects to have some. Why is not looked into. Its counts of trunks and tiles at ten places are the same as on main
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run c4a1fa54a5)
+
+**Run by hand.** The map robot drove a sedan along the street. Before: trees stopped it again and again, and it lost four cars. After: one car, end to end, nothing hit.
+
+**Not verified.** Windows. Pictures before and after are from a cloud machine, whose colors are not the game's. A guest plants the same trees from the same numbers; not watched in a second game. The full sweep.
+
+**Backlog.** The lane where Axis West meets the Circle, beside a shop front's corner: mended on a branch, and lands after Oxgate's pieces, which change the same map file. The six small review notes on pull request 80.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
