@@ -1,0 +1,41 @@
+{
+  "model": "carried_cigarette",
+  "file": "mods/base/models/carried_cigarette.glb",
+  "bytes": 6592,
+  "blender": "5.3.1",
+  "built": "2027-01-01",
+  "build_seconds": 0.01,
+  "triangles": 80,
+  "size_m": [
+    0.009,
+    0.008,
+    0.083
+  ],
+  "roles": [
+    "ash",
+    "filter",
+    "lit",
+    "paper"
+  ],
+  "notes": "A cigarette, 8 cm long, lit.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "carried_cigarette",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 80,
+      "roles": [
+        "filter",
+        "paper",
+        "lit",
+        "ash"
+      ]
+    }
+  ]
+}

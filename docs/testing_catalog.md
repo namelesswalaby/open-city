@@ -759,7 +759,7 @@ Landed after that list (item 825, run 2), one line each:
 - `tools/clear_generated.sh`: clears Godot's untracked `.uid` and `.import` files that would stop a slot's rebase; sweep check `cleargen`.
 - `tools/cutout.gd`: a painted face with holes (a fence's bars, a tree's leaves) keeps its holes in the game; sweep check `cutout` (`--cutout-break` must FAIL).
 - `tools/cops_panic.gd`: cops can panic when a partner is maimed in front of them; sweep check `cops_panic` (`--copspanic`).
-- `tools/check_npc_anim_clips.gd` and `.tscn`: the recorded moves (`core/moves.gd`) on people without the city: between two frames, a loop's ends, feet on the ground, a guest the same as the host, a blow ends it, a bad file refused by name; `--show=DIR` films them; sweep check `npc_anim_clips`.
+- `tools/check_npc_anim_clips.gd` and `.tscn`: the recorded moves (`core/moves.gd`) on people without the city: between two frames, a loop's ends, feet on the ground, a guest the same as the host, a blow ends it, a bad file refused by name, the ways to sit on a seat and getting down onto it, a cup, cigarette or map in the hand, kneeling, the face; `--show=DIR` films them; sweep check `npc_anim_clips`.
 - `tools/street_moves.gd` and `tools/street_moves.tscn`: recorded moves on a street of the city, with a window: pictures, then a crowd of 60 timed with the moves and without.
 - `tools/eastfield_walk.gd` (`tools/eastfield_walk.tscn`): Eastfield Row's shops walked into, its court driven through, its trees solid; sweep check `eastfield_walk` (`--break=shut`, `post` and `ghost` must FAIL).
 - `tools/regard.gd`: a passer-by within a few metres turns the head to the player and holds it by nerve; sweep check `regard` (`--regard`).

@@ -94264,6 +94264,43 @@ Tools only: the game's version is unchanged.
 
 **Falls short.** GitHub does not run it on a pull request that clashes with main. The daily look reads those.
 
+## Windows 889 (2027-01-01 11:47): people drink coffee, smoke, read a map, laugh and argue, and sit in ways of their own
+
+*Written by Claude, in a cloud session.*
+
+**Version.** 0.1.1127.
+
+Fifteen more moves, on the people in the city (Linear NAM-14). walaby saw them on the painted people, asked for weight and feeling ("the way humans walk is more of a constantly controlled gambit with reality"), saw them again, and on 2027-01-01 said yes to all of them, faces included.
+
+**What a player sees.** People waiting drink coffee, smoke, pat their pockets, unfold a map, shade their eyes, stand with their hands on their hips or go down on a knee to tie a shoe. Not everybody does everything: about one in five smokes, one in eight has a map. People in a talk sometimes laugh until they bend, or argue, and a painted face laughs, shouts or frowns with it. Somebody who takes a bench lets themselves down onto it in two seconds, where it took a third of one, then sits leaned back, elbows on the knees, legs crossed, an arm along the back or, rarely, bolt upright, and changes after a while. They lean back only where there is a back, and put an arm out only where nobody sits.
+
+**How.** `core/moves.gd` plays moves with the legs and hips in them (`whole`), lays the ways to sit over the rig's own sitting body (`sit`), and shows what is in the hand (`props`) and the face (`core/painted_rig.gd`, `feel`). Who does what is data, in `mods/base/figures/person.json`; the README beside the moves says what each key means. The cup, the cigarette and the map are built by `art/carried_things.py`. All of it goes by the city's clock and each person's number, so a guest sees the same and nothing new is sent. A player sits as before.
+
+After the first Windows pictures: the cigarette floated behind the fingers and now sits between the first two, and a cup or a cigarette comes all the way to the lips, on any body (`at_mouth` and `lip` in the move's row). The check for both fails on the old numbers.
+
+Also: a wave stops when a fight starts (it went on with the fists up), and `tools/move_from_video.py` always reaches the last still. Both came from the review of the five moves (PR 116).
+
+**Verified.**
+- The moves on people without the city, a guest the same as the host: NPC_ANIM_CLIPS: PASS (288 checks, 0 wrong) (run 0ef94c2e37)
+- Sixteen made faults, each found: NPC_ANIM_CLIPS: FAIL , as it must: each of the 16 made faults is found (run be61dfa9f4, made fault --break=each)
+- Eleven people on a street in the city, each in their own move: STREET_MOVES: PASS (run ff3f0b34b8)
+- Nobody glances: STREET_MOVES: FAIL 1 of 11 people are not in the move that is theirs (run 09bb7c0a11, made fault --break=glance)
+- People sit on benches, with a second player: SITPEOPLE: PASS (run fa4a6be2b4). It failed once before this, on a loaded machine: the second player had joined a moment before and still saw one person 9.9 m from the seat.
+- What is said in the street, alone and with a second player: BARKS: PASS (run c3c08f12ae), BARKS_GUEST: PASS (run fae9822eb8, with --player-secret=barks_guest-guest)
+- A limb that comes off is the limb they had, on a host and a guest: LIMBMATCH: PASS (run cce18d4bfa), LIMBMATCH: PASS (run e1ef3eed38, with --limbmatch-share=2 --player-secret=limbmatch_2-guest)
+- No drawn body is worked out while the game stands still for it: BODYSHAPES: PASS (run 421bfdf27c)
+- Looking at the player, limping, a bad day, errands: REGARD: PASS (run f4213cb089), LIMP: PASS (run 64e537c8bf), BADDAYPOSE: PASS (run 865051997c), ERRANDS: PASS (run ddd3f97592)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 565b6a8f5b)
+- Counted: on the Windows PC at 8b7f854f2, a crowd of 60 in eight rounds. Middle frame 17.44 ms with the moves and 16.89 without, with rounds from 15.8 to 18.0.
+- Looked at: on the Windows PC at 8b7f854f2, every move and all five ways to sit, on a painted and an old-style man.
+- Looked at: on the Windows PC at ff0e56729, the mended cup and cigarette in ten steps through each move: the cup 8 mm and the cigarette 11 mm from the lips, and nothing floats.
+
+**Not verified.** On Windows: the joined commit, and women and other builds in these moves. Every one of the nine painted people in every one of the fifteen moves. What the ways to sit look like on trains and buses.
+
+**Falls short.** On a drag the cigarette points steeply up past the nose. Tying a shoe, the hands work in the air a little in front of it. On the end seat of a bench the arm over the back sticks out past it. Getting up from a seat is still the quick way. The cigarette has no smoke. Only three moves have a face: the laugh, the argument and the hands on the hips. Old bodies have the moves and no faces. People on trains and buses only lean back or sit upright. In the base game few people look for a seat; the Living Street mod is what has walkers sit.
+
+**Backlog.** The walk: slower, uneven, with a sad and an angry one, and a stand that shifts its weight now and then. walaby has seen it and said yes (branch `nam-14/uneven-walk`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
