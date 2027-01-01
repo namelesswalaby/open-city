@@ -1778,7 +1778,8 @@ func _drive(main: Node, delta: float) -> void:
 		if u["stuck"] > 1.5:
 			u["stuck"] = 0.0
 			u["reverse"] = 1.2
-			count_try(u, v)
+			if float(u["held"]) <= 0.0:      # (held up in a queue, it does not come to pushing the one behind)
+				count_try(u, v)
 			u["back_steer"] = signf(angle) if _against(v, signf(angle)) else -signf(angle)      # (off what it is against)
 
 
@@ -1905,10 +1906,12 @@ func back_out(u: Dictionary, v: Node3D) -> void:
 		if car:
 			long = absf(o.global_basis.z.dot(v.global_basis.z)) * o.body_size.z * 0.5 + absf(o.global_basis.x.dot(v.global_basis.z)) * o.body_size.x * 0.5
 			wide = absf(o.global_basis.z.dot(v.global_basis.x)) * o.body_size.z * 0.5 + absf(o.global_basis.x.dot(v.global_basis.x)) * o.body_size.x * 0.5
-		if l.z >= 0.0 or -l.z > v.body_size.z * 0.5 + long + 1.5 or absf(l.x) > v.body_size.x * 0.5 + wide + 0.2 or absf(l.y) > 2.5:
+		if l.z >= 0.0 or -l.z > v.body_size.z * 0.5 + long + 2.5 or absf(l.x) > v.body_size.x * 0.5 + wide + 0.2 or absf(l.y) > 2.5:
 			continue
 		if car and (_empty(o) or int(u.get("tries", 0)) >= TRIES):
-			v.in_throttle = maxf(v.in_throttle, -0.5) if v.linear_velocity.length() < 1.5 else 0.0
+			var fast: bool = v.linear_velocity.length() > 1.2
+			v.in_throttle = 0.0 if fast else maxf(v.in_throttle, -0.5)
+			v.in_brake = 1.0 if fast else 0.0
 			continue
 		v.in_throttle = 0.0
 		v.in_brake = 1.0

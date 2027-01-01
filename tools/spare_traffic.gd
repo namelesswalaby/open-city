@@ -10,7 +10,9 @@ extends Node
 ## T5 nobody in its way: as quick as the chase speed allows;
 ## T6 a car standing between two walls with the quarry on foot 22 m beyond it: not touched, and the crew get out, and stay out;
 ## T7 the same with the quarry 50 m beyond: not touched, and the crew stay in rather than hop out and in;
-## T8 a wall ahead and an empty car parked close behind: it gets out of there all the same.
+## T8 a wall ahead and an empty car parked close behind, then 1.8 m behind: it gets out of there all the same, and touches the car
+##    at no more than 1.5 m/s;
+## T9 stood between two cars with drivers, walls on both sides, for 30 s: it touches neither.
 ## With --spare-guest and a second copy of the game joined (-- --join=127.0.0.1 --spare-guest): G1 alone, as T4 with the guest,
 ##    who is not wanted, standing in the way.
 ## A chase of somebody else (chases.gd), a police car behind a driver of the city's:
@@ -93,7 +95,9 @@ func run() -> void:
 		get_tree().quit(0 if failed == 0 else 1)
 		return
 	if OS.get_cmdline_user_args().has("--spare-only=boxed"):
-		await _boxed()
+		await _boxed(0.4)
+		await _boxed(1.8)
+		await _queued()
 		get_tree().quit(0)
 		return
 	r = await _chase("car", 6.0, 0.0, false, 190.0)
@@ -110,7 +114,9 @@ func run() -> void:
 	_say(r.rams == 0 and r.pushed < 0.3 and r.out < 16.0 and r.stayed, "T6 a car standing between walls, the quarry 22 m beyond: touched %d times (hardest %.1f m/s, pushed for %.1f s), the crew out after %.1f s, and out still 3 s on %s" % [r.rams, r.hardest, r.pushed, r.out, r.stayed])
 	r = await _chase("car", 0.0, 0.0, true, 90.0)
 	_say(r.rams == 0 and r.pushed < 0.3 and r.out == INF, "T7 the same, the quarry 50 m beyond: touched %d times, the crew in it %s" % [r.rams, r.out == INF])
-	await _boxed()
+	await _boxed(0.4)
+	await _boxed(1.8)
+	await _queued()
 	r = await _after_another(false)
 	_say(r.rams == 0 and r.pushed < 0.3 and r.near < 30.0, "C1 a chased driver brakes hard for a light: touched %d times (hardest %.1f m/s, pushed for %.1f s), the police car %.0f m behind" % [r.rams, r.hardest, r.pushed, r.near])
 	r = await _after_another(true, true)
@@ -178,12 +184,15 @@ func _after_another(between: bool, jam := false) -> Dictionary:
 	return got
 
 
-## T8: a unit with half its nose at the end of a wall, an empty car parked 1 m behind it, its quarry beyond the wall.
-func _boxed() -> void:
+## T8: a unit with half its nose at the end of a wall, an empty car parked `room` m behind it, its quarry beyond the wall.
+func _boxed(room: float) -> void:
 	cops.units.clear()
+	rams.clear()
+	touching.clear()
+	var hardest := 0.0
 	var wall := _block(pad + Vector3(4.1, 1.5, 33.5), Vector3(8, 3, 1))
 	var v: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, 30.0)), "transient": true})
-	var o: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, 25.4)), "transient": true})
+	var o: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, 30.0 - 4.2 - room)), "transient": true})
 	v.autopilot = true
 	await _wait(0.6)
 	var u := {"node": v, "target": 1, "row": cops.row_of(3), "crew_in": 2, "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0,
@@ -196,10 +205,49 @@ func _boxed() -> void:
 		me.global_position = pad + Vector3(-15.0, 1.0, 80.0)
 		me.velocity = Vector3.ZERO
 		await get_tree().physics_frame
+		var first := touching.is_empty()
+		var came: float = (was.get(v, Vector3.ZERO) - was.get(o, Vector3.ZERO)).length()
+		_look([v])
+		if first and not touching.is_empty():
+			hardest = came
 		t += get_physics_process_delta_time()
-	_say(t < 12.0, "T8 a wall ahead and an empty car close behind: past the wall after %.1f s (within 12)" % t)
+	_say(t < 12.0 and hardest <= 1.5, "T8 a wall ahead and an empty car %.1f m behind: past the wall after %.1f s (within 12), touched it at %.1f m/s (at most 1.5)" % [room, t, hardest])
 	cops.units.clear()
 	for n in [wall, v, o]:
+		n.queue_free()
+	await _wait(0.5)
+
+
+func _queued() -> void:
+	cops.units.clear()
+	touching.clear()
+	rams.clear()
+	var made: Array = []
+	for side in [1.0, -1.0]:
+		made.append(_block(pad + Vector3(side * 2.6, 1.5, 30.0), Vector3(1, 3, 60)))
+	var v: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, 30.0)), "transient": true})
+	v.autopilot = true
+	for z in [37.0, 24.3]:
+		var o: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), pad + Vector3(0, 0.8, z)), "transient": true})
+		o.autopilot = true
+		o.in_brake = 1.0
+		made.append(o)
+	await _wait(0.6)
+	var u := {"node": v, "target": 1, "row": cops.row_of(3), "crew_in": 2, "crew": [], "stuck": 0.0, "reverse": 0.0, "idle": 0.0,
+		"path": PackedVector3Array(), "fire": 1.0, "born": cops._now(), "met": false}
+	cops.units.append(u)
+	var t := 0.0
+	while t < 30.0:
+		_heat()
+		main.combat.heal(1)
+		me.global_position = pad + Vector3(0, 1.0, 190.0)
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		_look([v])
+		t += get_physics_process_delta_time()
+	_say(touching.is_empty(), "T9 stood between two cars with drivers for 30 s: touched %d of them" % touching.size())
+	cops.units.clear()
+	for n in made + [v]:
 		n.queue_free()
 	await _wait(0.5)
 

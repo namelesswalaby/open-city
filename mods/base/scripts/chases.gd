@@ -324,7 +324,7 @@ func _drive(ch: Dictionary, car: Node, q: Node3D, dist: float, q_speed: float, d
 	if float(ch["stuck"]) > 1.5:
 		ch["stuck"] = 0.0
 		ch["reverse"] = 1.2
-		if cops != null:
+		if cops != null and float(ch.get("held", 0.0)) <= 0.0:
 			cops.count_try(ch, car)
 
 
