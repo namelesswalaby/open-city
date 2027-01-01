@@ -23,7 +23,7 @@ const MOST := 240            # panes kept; the oldest is mended when another bre
 const MOST_PER_BLAST := 24
 const KEY := "windows"
 const SHOP_GLASS := Color(0.55, 0.66, 0.68)      # what a shop's broken glass looks like: clear, a little green
-const SHOP_DEPTH := 0.45     # a shot this near a shop's pane, in front or behind, has hit it (the model's solid is a plain wall, not the glass)
+const SHOP_DEPTH := 0.2      # a shot this near a shop's pane, in front or behind, has hit it (the models' solid is a plain skin, at most 0.13 m from the glass)
 
 const SHADER := """
 shader_type spatial;
@@ -165,10 +165,23 @@ func mend() -> void:
 		_send()
 
 
-## Is this place on a shop's broken pane? A bullet goes through the hole: what is behind is hit too.
-func lets_through(point: Vector3) -> bool:
-	for found in _lookup(point, 0.0, 1):
-		return found.has("glass_of") and is_broken(found["world"])
+## Does a bullet that has met `body` at `point` go on through (core/combat.gd ray)? Yes where `body` is a shop's own
+## solid and the place is on one of its panes, broken or about to be. On every machine, and nothing is broken by it.
+func lets_through(point: Vector3, body: Object) -> bool:
+	var city = main.get("city")
+	if city == null or not body is StaticBody3D:
+		return false
+	var c: Vector2i = city.cell_of(point)
+	if not city.is_loaded(c):
+		return false
+	var breaks := bool(Rules.get_value("base:windows_break", true))
+	for pane: Dictionary in _shop_panes(c):
+		if not is_instance_valid(pane["on"]) or not pane["on"].is_ancestor_of(body):
+			continue
+		var off: Vector3 = pane["on"].global_transform.affine_inverse() * point - pane["mid"]
+		if absf(off.dot(pane["n"])) <= SHOP_DEPTH and absf(off.dot(pane["u"])) <= pane["u"].length_squared() * 0.5 \
+				and absf(off.dot(pane["v"])) <= pane["v"].length_squared() * 0.5:
+			return breaks or is_broken(pane["on"].global_transform * pane["mid"])
 	return false
 
 

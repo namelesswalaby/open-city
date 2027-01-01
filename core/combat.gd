@@ -1342,17 +1342,14 @@ func _fire_here(weapon_id: String, aim: Vector3, number: int, move: String = "")
 	var from: Vector3 = p.global_position + Vector3.UP * p.shot_height()
 	if (aim - from).length() < 0.05:
 		return false
-	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var reach := float(def.get("range", 60.0))
 	var ends := PackedVector3Array()
 	if str(def.get("kind", "hitscan")) == "launcher":
 		ends.append(from + _launch_push(def, from, aim))       # (the shell is made where the shot is shown)
 	else:
 		for d: Vector3 in _spray(def, from, aim, (-float(def.get("spread", 0.0)) * (1.0 - p.steadiness()) + _hand_spread(def, multiplayer.get_unique_id())), number):
-			var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
-			q.exclude = [p.get_rid()]
-			var hit: Dictionary = space.intersect_ray(q)
-			ends.append(hit.position if not hit.is_empty() else from + d * reach)
+			var hit: Dictionary = ray(def, from, from + d * reach, [p.get_rid()])
+			ends.append(hit.position if hit.has("position") else from + d * reach)
 	stats["own_at_once"] += 1
 	last_own_shot = {"number": number, "from": from, "ends": ends, "steady": p.steadiness()}
 	_show_shot(weapon_id, from, ends, multiplayer.get_unique_id(), move)
@@ -1393,14 +1390,36 @@ func _spray(def: Dictionary, from: Vector3, aim: Vector3, extra_spread: float, n
 	return out
 
 
+## What a weapon's shot from `from` to `to` meets first. A bullet goes on through a shop's window (core/windows.gd):
+## "through" holds the places where it did. No "position": it met nothing. Every line a gun's shot is tried or made
+## along uses this, on every machine, so the crosshair, a guest's own shot and the host's agree.
+func ray(def: Dictionary, from: Vector3, to: Vector3, exclude: Array = []) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = exclude
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var hit: Dictionary = space.intersect_ray(q)
+	var panes = main.get("windows")
+	if panes == null or str(def.get("kind", "hitscan")) != "hitscan":
+		return hit
+	var through: Array = []
+	while not hit.is_empty() and through.size() < 8 and panes.lets_through(hit.position, hit.collider):
+		through.append(hit.position)
+		if (hit.position as Vector3).distance_to(to) <= 0.01:
+			hit = {}
+			break
+		q.from = hit.position + (to - from).normalized() * 0.01
+		hit = space.intersect_ray(q)
+	if not through.is_empty():
+		hit["through"] = through
+	return hit
+
+
 ## What a shot along `look` from `start` (on the line of the player's view) is aimed at: the
 ## ray's hit, with "at" its position, or with only "at", the point the weapon's range away
 ## when the ray meets nothing. (core/player.gd fires with it; tools/heavy.gd checks it.)
 func aim_along(def: Dictionary, start: Vector3, look: Vector3, exclude: Array = []) -> Dictionary:
 	var far := start + look.normalized() * maxf(20.0, float(def.get("range", 60.0)))
-	var q := PhysicsRayQueryParameters3D.create(start, far)
-	q.exclude = exclude
-	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+	var hit := ray(def, start, far, exclude)
 	hit["at"] = hit["position"] if hit.has("position") else far
 	return hit
 
@@ -1489,13 +1508,11 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	var amount := float(def.get("damage", 10.0)) * damage_scale * lerpf(1.0, float(more.get("damage", 1.0)), wound)
 	var push := float(def.get("push", 100.0)) * lerpf(1.0, float(more.get("push", 1.0)), wound)
 	var throw := float(def.get("throw", 0.0)) * lerpf(1.0, float(more.get("throw", 1.0)), wound)
-	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var ends := PackedVector3Array()
 	var hits := 0
 	var wounds: Dictionary = def["wounds"] if def.get("wounds") is Dictionary else {}
 	var blows: Dictionary = {}           # body -> {part: harm}: this one shot's harm to each body (see figure.hit_part, "opens")
 	var burning := str(def.get("kind", "")) == "flame"
-	var gun := not burning and str(def.get("kind", "hitscan")) == "hitscan"
 	for d: Vector3 in _spray(def, from, aim, extra_spread, number):
 		var start := from
 		var skip: Array = exclude.duplicate()
@@ -1503,10 +1520,10 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 		var keep := 1.0                                    # the share of its harm it still has
 		var end := from + d * reach
 		for passed in 4:                                   # (through one body into the next, a few at most)
-			var q := PhysicsRayQueryParameters3D.create(start, from + d * reach)
-			q.exclude = skip
-			var hit: Dictionary = space.intersect_ray(q)
-			if hit.is_empty():
+			var hit: Dictionary = ray(def, start, from + d * reach, skip)
+			for pane: Vector3 in hit.get("through", []):       # (a shop's window on the way: it breaks)
+				main.windows.shot(pane)
+			if not hit.has("position"):
 				end = from + d * reach
 				break
 			if passed == 0:
@@ -1555,11 +1572,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
 			damage(target, amount * float(how.get("damage", 1.0)) * keep * _falloff(wounds, gap), by, details)
 			if not burning and target is StaticBody3D and main.get("windows") != null:      # a building: the window there breaks (core/windows.gd)
-				var broke: bool = main.windows.shot(hit.position)
-				if gun and main.windows.lets_through(hit.position):      # a shop's glass, gone: the round goes on into the room
-					start = hit.position + d * 0.3
-					continue
-				if not broke and main.get("bullet_marks") != null and not hit.normal.is_zero_approx():
+				if not main.windows.shot(hit.position) and main.get("bullet_marks") != null and not hit.normal.is_zero_approx():
 					main.bullet_marks.shot(hit.position, hit.normal)      # (a wall that was not a pane, the road, the ground: it keeps the mark)
 			if not through:
 				break

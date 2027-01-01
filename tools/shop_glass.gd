@@ -4,14 +4,17 @@ extends Node
 ##     -- --host --shopglass --map=base:region                     the host alone
 ##     -- --host --shopglass=guest --map=base:region --port=N      the host, and then a guest beside it
 ##     -- --join=127.0.0.1 --shopglass --map=base:region --port=N  that guest
+##   G0  a pane broken before the guest came, and before its square was built, is broken for it too
 ##   G1  both machines have the shop, its glass whole, every pane of it marked
 ##   G2  the host shoots a pane: that one is out of the glass on both machines, and no other
 ##   G3  a shot at the wall under it breaks nothing, nor does the same pane again
-##   G4  a guest shoots another pane: gone on both
+##   G4  a guest shoots another pane: gone on both, and every look finds the same panes broken on each
 ##   G5  a blast breaks those near it, on both
-##   G6  the broken front still keeps people out: nobody walks in through the hole
+##   G6  the broken front still keeps people out: a walker gets to it, and not in through the hole
 ##   G7  with the rule "Windows break" off nothing breaks
 ##   G9  a bullet goes on through the hole into the shop, and stops in there (the shop is 31 m deep); the wall under it still stops one
+##   G10 somebody aims, as a player does (the view beside the body), at a thing 5 m inside: hit, through the hole and
+##       through glass still whole. The shooter's own machine shows the shot ending there too
 ##   G8  mended, the glass is the model's own again on both
 ## In a window it saves pictures in .test/shop_glass/. Ends with SHOPGLASS: PASS or FAIL (n).
 
@@ -27,6 +30,7 @@ var failed := 0
 var dir := ""
 var _there := false
 var _said = null
+var _own: Array = []          # where the guest's own machine showed its last shot ending
 
 
 func run(m: Node, which: String) -> void:
@@ -45,10 +49,16 @@ func run(m: Node, which: String) -> void:
 	Rules.set_value("base:time_of_day", 13.0)
 	await _stand(at)
 	if which == "guest":
+		var early: Vector3 = _fronts()[0].global_position
+		windows.shot(early)
 		await _until(func(): return _there, 150.0)
 		if _there:
 			guest = multiplayer.get_peers()[0]
 		_say(_there, "a guest joined and stands by the shop")
+		var both := await _both()
+		_say(both.all(func(s): return s["holes"] == 1 and s["which"] == both[0]["which"]), "G0 a pane broken before it came: %s" % [both])
+		windows.mend()
+		await _wait(1.0)
 	if DisplayServer.get_name() != "headless":
 		dir = ProjectSettings.globalize_path("res://.test/shop_glass")
 		DirAccess.make_dir_recursive_absolute(dir)
@@ -66,7 +76,7 @@ func _check() -> void:
 	_say(panes.size() > 0 and seen.all(func(s): return s["panes"] == panes.size() and s["left"] == panes.size() and s["holes"] == 0), "G1 the shop's glass is whole: %s" % [seen])
 	if panes.is_empty():
 		return
-	var fronts := panes.filter(func(p): return str(p.name).begins_with("pane_front"))
+	var fronts := _fronts()
 	var first: Node3D = fronts[0]
 	var n: Vector3 = first.global_basis.z.normalized()
 	var mid := first.global_position
@@ -91,15 +101,31 @@ func _check() -> void:
 	_say(seen.all(func(s): return s["left"] == panes.size() - 1 and s["holes"] == 1), "G3 the wall under it, and the same pane again: %s" % [seen])
 	_say(deep.size() == 2 and deep[0] < 0.5 and deep[1] > 1.0 and deep[1] < 31.0, "G9 the shot at the wall ended %s m behind the glass, the one through the hole %s m" % [deep[0] if deep.size() > 0 else "?", deep[1] if deep.size() > 1 else "?"])
 	var broken := 1
+	var t := Time.get_ticks_usec()
+	var body: Object = fronts[0].get_parent().get_node("solid")
+	for i in 1000:
+		windows.lets_through(mid, body)
+	print("SHOPGLASS a bullet's question to a shop front costs %.3f ms" % ((Time.get_ticks_usec() - t) / 1000000.0))
+	_thing(mid - n * 5.0, n)
+	ends.clear()
+	_aimed(mid, n)
+	await _until(func(): return not ends.is_empty(), 5.0)
+	_say(_on_thing(ends, mid, n), "G10 the host aims through the hole at a thing 5 m inside: the shot ended %s m behind the glass" % [_behind(ends, mid, n)])
 	if guest != 0 and fronts.size() > 1:
 		var to: Vector3 = fronts[1].global_position
-		_shoot.rpc_id(guest, to + n * 5.0 - Vector3.UP * (to.y - _floor(to + n * 5.0)), to)
-		await _wait(4.0)
+		_thing(to - n * 5.0, n)
+		for how: String in ["whole glass", "the hole"]:
+			ends.clear()
+			_own = []
+			_shoot.rpc_id(guest, to, n)
+			await _until(func(): return not ends.is_empty() and not _own.is_empty(), 10.0)
+			_say(_on_thing(ends, to, n) and _on_thing(_own, to, n), "G10 the guest aims through %s at a thing 5 m inside: the host's shot ended %s m behind the glass, its own %s m" % [how, _behind(ends, to, n), _behind(_own, to, n)])
+			await _wait(1.0)
 		broken += 1
 		seen = await _both()
-		_say(seen.all(func(s): return s["left"] == panes.size() - broken and s["holes"] == broken), "G4 the guest shoots another: %s" % [seen])
+		_say(seen.all(func(s): return s["left"] == panes.size() - broken and s["holes"] == broken), "G4 that other pane is broken: %s" % [seen])
 	var hole := await _walk_in(mid, n)
-	_say(hole > 0.2, "G6 somebody who walks at the hole is stopped %.2f m outside the glass" % hole)
+	_say(hole > 0.2 and hole < 1.0, "G6 somebody who walks at the hole is stopped %.2f m outside the glass" % hole)
 	# a blast
 	Rules.set_value("base:windows_break", false)
 	var off: int = windows.blast(mid + n, 8.0)
@@ -150,14 +176,15 @@ func _panes() -> Array:
 func _look() -> Dictionary:
 	var panes := _panes()
 	if panes.is_empty():
-		return {"panes": 0, "left": 0, "holes": 0, "own": false}
+		return {"panes": 0, "left": 0, "holes": 0, "own": false, "which": []}
 	var shop: Node = panes[0].get_parent()
 	var glass: MeshInstance3D = shop.get_node("glass")
 	var faces := 0
 	for i in range(0, glass.mesh.get_faces().size(), 3):
 		var f := glass.mesh.get_faces()
 		faces += int((f[i + 1] - f[i]).cross(f[i + 2] - f[i]).length() > 0.0001)
-	return {"panes": panes.size(), "left": faces / 2, "holes": shop.get_children().filter(func(c): return c.is_in_group("broken_windows")).size(), "own": glass.mesh.resource_path != ""}
+	return {"panes": panes.size(), "left": faces / 2, "holes": shop.get_children().filter(func(c): return c.is_in_group("broken_windows")).size(), "own": glass.mesh.resource_path != "",
+		"which": panes.filter(func(p): return windows.is_broken(p.global_position)).map(func(p): return str(p.name))}
 
 
 func _both() -> Array:
@@ -166,7 +193,8 @@ func _both() -> Array:
 		_said = null
 		_asked.rpc_id(guest)
 		await _until(func(): return _said != null, 8.0)
-		out.append(_said if _said != null else {"panes": -1, "left": -1, "holes": -1, "own": false})
+		out.append(_said if _said != null else {"panes": -1, "left": -1, "holes": -1, "own": false, "which": null})
+	_say(out.all(func(s): return s["which"] == out[0]["which"]), "the same panes are broken on each machine: %s" % [out.map(func(s): return s["which"])])
 	return out
 
 
@@ -190,14 +218,66 @@ func _end() -> void:
 	get_tree().quit()
 
 
-## The guest's own shot, as its trigger makes it.
+## The guest's own shot through the pane at `mid`, and where its own machine showed it ending.
 @rpc("authority", "call_remote", "reliable")
-func _shoot(from: Vector3, at: Vector3) -> void:
-	me.teleport(from + Vector3.UP * 0.1)
+func _shoot(mid: Vector3, n: Vector3) -> void:
+	_thing(mid - n * 5.0, n)
+	await _aimed(mid, n)
+	_shown.rpc_id(1, main.combat.last_own_shot.get("ends", PackedVector3Array()))
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _shown(ends: PackedVector3Array) -> void:
+	_own = Array(ends)
+
+
+## This machine's player stands 5 m before the pane at `mid`, its crosshair on the middle of the thing 5 m
+## behind it, and fires where a player's shot goes (core/player.gd _aim_shot: core/combat.gd aim_along, pull_trigger).
+func _aimed(mid: Vector3, n: Vector3) -> void:
+	var from := mid + n * 5.0
+	from.y = _floor(from) + 0.1
+	if multiplayer.is_server():
+		me.teleport(from)
+	else:
+		me.global_position = from
+		me.velocity = Vector3.ZERO
 	me.weapon = PISTOL
 	me.set_hands(true)
-	await _wait(1.5)
-	main.combat.pull_trigger(PISTOL, at)
+	await _wait(1.0)
+	# Where the view is: 0.55 m to the side of the body and above it, as with the sights up (weapons/pistol.json "shoulder").
+	# There is no camera without a window, so the line is made here in both, and goes the way a player's does.
+	var eye: Vector3 = me.global_position + Vector3.UP * 1.75 + n.cross(Vector3.UP).normalized() * 0.55
+	var look := (mid - n * 5.0 - eye).normalized()
+	main.combat.pull_trigger(PISTOL, main.combat.aim_along(main.combat.weapons[PISTOL], eye, look, [me.get_rid()])["at"])
+
+
+## A thing the size of a person, its middle at `at`, on this machine.
+func _thing(at: Vector3, n: Vector3) -> void:
+	var had := get_node_or_null("Thing")
+	if had != null:
+		had.name = "Old"
+		had.free()
+	var body := StaticBody3D.new()
+	body.name = "Thing"
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.5, 1.8, 0.3)
+	shape.shape = box
+	body.add_child(shape)
+	add_child(body)
+	body.look_at_from_position(at, at + n)
+
+
+func _behind(ends: Array, mid: Vector3, n: Vector3) -> Array:
+	return ends.map(func(e: Vector3) -> float: return snappedf((mid - e).dot(n), 0.01))
+
+
+func _on_thing(ends: Array, mid: Vector3, n: Vector3) -> bool:
+	return ends.size() == 1 and absf(_behind(ends, mid, n)[0] - 4.85) < 0.1
+
+
+func _fronts() -> Array:
+	return _panes().filter(func(p): return str(p.name).begins_with("pane_front"))
 
 
 func _floor(at: Vector3) -> float:
