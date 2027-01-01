@@ -59,6 +59,7 @@ func _listen(id: int) -> void:
 const AGREE := 1.5                 # s the host has to say so
 var _own: RigidBody3D = null
 var _own_vel := Vector3.ZERO       # the car's speed the step before
+var _own_spin := Vector3.ZERO
 var _let := {}                     # "x,z,n" -> [its box, until when (ms)]
 
 func _physics_process(_delta: float) -> void:
@@ -84,6 +85,7 @@ func _physics_process(_delta: float) -> void:
 			car.body_shape_entered.connect(_own_met)
 	if car != null:
 		_own_vel = car.linear_velocity
+		_own_spin = car.angular_velocity
 
 
 func _own_met(_rid: RID, other: Node, shape: int, _ours: int) -> void:
@@ -93,6 +95,7 @@ func _own_met(_rid: RID, other: Node, shape: int, _ours: int) -> void:
 		var speed = _tree_hit(_own, other, shape, _own_vel, true)
 		if speed != null:
 			_own.linear_velocity = speed
+			_own.angular_velocity = _own_spin
 		return
 	if not String(other.name).begins_with("Street"):
 		return
@@ -117,6 +120,10 @@ func _met(car: Node, other: Node, shape: int) -> void:
 	var kept
 	if String(other.name).begins_with("Trees"):
 		kept = _tree_hit(car, other, shape, car._last_vel, false)
+		if kept != null:
+			# The contact signal comes after the solid trunk's impulse. Keep the car's
+			# own turn, without the pitch that impulse adds at the front bumper.
+			car.angular_velocity = car._last_spin
 	elif String(other.name).begins_with("Street"):
 		kept = touched(car, other, shape, car._last_vel, int(car.driver_id))
 	if kept == null:
@@ -506,6 +513,7 @@ func _finish_top(top: Node3D) -> void:
 
 
 func _tree_sound(rule: Dictionary, at: Vector3) -> void:
+	var began := Time.get_ticks_usec()
 	var takes: Array = rule["sound"].duplicate()
 	takes.erase(_last_take)
 	takes.shuffle()
@@ -519,6 +527,8 @@ func _tree_sound(rule: Dictionary, at: Vector3) -> void:
 			if stream != null:
 				_last_take = file
 				_play_sound(stream, at)
+				if "--knock-tree-cost" in OS.get_cmdline_user_args():
+					print("KNOCK TREES snap_ms=%.3f" % ((Time.get_ticks_usec() - began) / 1000.0))
 				return
 
 
@@ -526,6 +536,7 @@ func _tree_sound(rule: Dictionary, at: Vector3) -> void:
 func _split(mesh: ArrayMesh, cut: float) -> Array:
 	if _halves.has(mesh):
 		return _halves[mesh]
+	var began := Time.get_ticks_usec()
 	var src := mesh.surface_get_arrays(0)
 	var verts: PackedVector3Array = src[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = src[Mesh.ARRAY_NORMAL]
@@ -584,4 +595,6 @@ func _split(mesh: ArrayMesh, cut: float) -> Array:
 		out.append(part)
 	out.append(Color(bark.r, bark.g, bark.b))
 	_halves[mesh] = out
+	if "--knock-tree-cost" in OS.get_cmdline_user_args():
+		print("KNOCK TREES cut_ms=%.3f height=%.2f" % [(Time.get_ticks_usec() - began) / 1000.0, cut])
 	return out

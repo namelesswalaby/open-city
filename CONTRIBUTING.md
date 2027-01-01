@@ -451,6 +451,11 @@ building that names its own `"facade"` or says `"keep": true`, a scene's pieces,
 that says `"dress": false` keep what they have. Check it with `python3 tools/dress.py`.
 
 Run `python3 tools/make_tree_snap_sounds.py` to make three young pine breaks in `mods/base/sounds/trees/`.
+Use `tools/knock.gd` with `--knock --knock-alone --knock-trees --map=base:region` on the host to
+check the break and the stump. Add `--knock-tree-cost` for the cut at load and the drive through
+50 trees, or `--knock-pine-picture` in a 1920×1080 window at 30 fps to film a pine on the moor.
+For the guest and rejoin check, add `--knock-pair` on both copies and use `--knock=guest` in
+place of `--knock` on the guest. Start the guest again with `--knock-rejoin` after it leaves.
 
 ### Add or change a model
 

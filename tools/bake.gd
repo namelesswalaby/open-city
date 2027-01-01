@@ -111,6 +111,7 @@ func run(m: Node) -> void:
 		while not main.in_game or main.local_player() == null:
 			await get_tree().physics_frame
 	city = main.city
+	# _unload(..., false) also prevents immediate reuse from the free queue while the loader is paused.
 	city.stream["keep_mb"] = 0.0         # (item 381: these checks take squares down to build them again from their files; kept in memory, they would come back without either)
 	if part != "":
 		await _bake_part()
@@ -205,7 +206,7 @@ func _make_free(k: Vector2i) -> bool:
 	if cell == null or cell.has("building") or cell.has("waking"):
 		return false
 	if cell["root"] != null:
-		city._unload(k)
+		city._unload(k, false)
 	return true
 
 
@@ -320,7 +321,7 @@ func _k0() -> void:
 		l[1] += sq_ms
 		l[2] = maxf(float(l[2]), sq_most)
 		live_sq[kd] = l
-		city._unload(k)
+		city._unload(k, false)
 		await get_tree().process_frame
 	for kd in live_sq:
 		var l: Array = live_sq[kd]
@@ -494,7 +495,7 @@ func _k1() -> void:
 		var data = city._read_square(k, root, street, things, trees)
 		if data is String:
 			refused[data] = int(refused.get(data, 0)) + 1
-			city._unload(k)
+			city._unload(k, false)
 			continue
 		if not buildings.is_empty():      # (as the loader: a refused buildings piece leaves the rest kept, and is counted against K2)
 			var why_k := Baked.read_buildings(city, k, root, buildings, data)
@@ -506,7 +507,7 @@ func _k1() -> void:
 		if err != OK:
 			var why := "could not be written (error %d)" % err
 			refused[why] = int(refused.get(why, 0)) + 1
-			city._unload(k)
+			city._unload(k, false)
 			continue
 		if fault and not faulted and not street.is_empty():
 			faulted = Baked.make_fault(path)
@@ -515,7 +516,7 @@ func _k1() -> void:
 		var back = Baked.load_file(path)
 		if back == null:
 			refused["could not be read"] = int(refused.get("could not be read", 0)) + 1
-			city._unload(k)
+			city._unload(k, false)
 			continue
 		kept += 1
 		var live_sig := Baked.signature(street) if not street.is_empty() else []
@@ -549,7 +550,7 @@ func _k1() -> void:
 		root = city.cell_at(k)["root"]
 		if street.is_empty():
 			empty += 1
-			city._unload(k)
+			city._unload(k, false)
 			continue
 		var holder := Node3D.new()
 		var a := Time.get_ticks_usec()
@@ -565,7 +566,7 @@ func _k1() -> void:
 		if d != "":
 			differ.append("%s: %s" % [k, d])
 		holder.free()
-		city._unload(k)
+		city._unload(k, false)
 		if compared % 20 == 0:
 			await get_tree().process_frame
 	print("BAKE K1 squares: %d tried, %d compared, %d with no street piece; roundabouts' streets put back in %.2f ms on average (most %.2f, %d)" % [squares.size(), compared, empty, float(round_ms[1]) / maxi(1, round_ms[0]), round_ms[2], round_ms[0]])
@@ -700,7 +701,7 @@ func _ground_again(k: Vector2i, root: Node3D, things: Array, trees: Array, build
 	var live_trees := Baked.signature(trees)
 	var had := root.get_child_count()
 	var had_names := _names(root)
-	city._unload(k)
+	city._unload(k, false)
 	var cell: Dictionary = city.cell_at(k)
 	cell.erase("heights")
 	cell.erase("heights_half")
@@ -1158,7 +1159,7 @@ func _k5() -> void:
 	var s1: Dictionary = city.bake_stats.duplicate(true)
 	var kept_out := int(s1["kept"]) - int(s0["kept"])
 	for k: Vector2i in line:
-		city._unload(k)
+		city._unload(k, false)
 	Baked.write_index(city)
 	Baked.forget()
 	var st0: int = Baked.stamp_stats()[0]
@@ -1170,7 +1171,7 @@ func _k5() -> void:
 	var worked := int(Baked.stamp_stats()[0]) - st0
 	var trusted := Baked.index_trusted()
 	for k: Vector2i in line:
-		city._unload(k)
+		city._unload(k, false)
 	_verdict("K5 kept as built", kept_out >= 10 and read_back == kept_out and kept_back == 0 and int(s2["stale"]) == int(s0["stale"]),
 		"%d squares with streets flown cold: %d kept as built; the way back: %d read from their files, %d built" % [line.size(), kept_out, read_back, kept_back])
 	_verdict("K5 the index", trusted and worked == 0, "read again %s, %d stamps worked out on the way back" % ["trusted" if trusted else "NOT trusted", worked])
@@ -1199,8 +1200,8 @@ func _k5() -> void:
 	_build(cut_k)
 	_build(part_k)
 	var s4: Dictionary = city.bake_stats.duplicate(true)
-	city._unload(cut_k)
-	city._unload(part_k)
+	city._unload(cut_k, false)
+	city._unload(part_k, false)
 	var cut_ok: bool = int(s4["kept"]) - int(s3["kept"]) == 1 and int(s4["read"]) - int(s3["read"]) == 1 and Baked.load_file(path) != null
 	_verdict("K5 a file cut short", cut_ok, "the cut file built live and kept again, the one beside a half .part read from its file (%d kept, %d read; %d errors the engine logged reading the cut one)" % [int(s4["kept"]) - int(s3["kept"]), int(s4["read"]) - int(s3["read"]), _logger.n - e0])
 	# Tidy: this check's own cache taken away.

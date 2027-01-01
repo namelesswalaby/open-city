@@ -62,6 +62,12 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
+	if "--knock-pair" in OS.get_cmdline_user_args():
+		name = "PineCheck"
+		who = "KNOCK TREES host" if multiplayer.is_server() else "KNOCK TREES guest"
+		await _watch_pine()
+		_end()
+		return
 	if OS.get_cmdline_user_args().has("--knock=guest"):
 		who = "KNOCK guest"
 		await _guest()
@@ -71,7 +77,10 @@ func run(m: Node) -> void:
 	await _wait(1.0)
 	if "--knock-trees" in OS.get_cmdline_user_args():
 		who = "KNOCK TREES"
-		await _trees()
+		if "--knock-pine-picture" in OS.get_cmdline_user_args():
+			await _pine_picture()
+		else:
+			await _trees()
 		_end()
 		return
 	var rec: Dictionary = Kinds.of("street/" + kind)
@@ -786,9 +795,14 @@ var strip: Node3D
 var scatter := {"models": [PINE], "leaves": ["#3a5238", "#44583a"]}
 
 
-func _trees() -> void:
+func _prepare_strip() -> void:
 	Batch.keep_places = true
-	strip_at = me.global_position + Vector3.UP * 200.0
+	# The idle baker can stamp neighboring squares while this one is up.
+	city.cells[STRIP] = {"block_id": "strip", "block": {"scatter": [scatter]}, "pad": strip_at.y,
+		"level": true, "rough": 0.0, "turn": 0, "root": null, "live": false, "stash": [], "visited": false}
+
+
+func _strip_floor() -> StaticBody3D:
 	var floor_body := StaticBody3D.new()
 	var floor_box := CollisionShape3D.new()
 	var floor_shape := BoxShape3D.new()
@@ -797,8 +811,13 @@ func _trees() -> void:
 	floor_body.add_child(floor_box)
 	floor_body.position = strip_at - Vector3.UP * 0.5
 	main.world.add_child(floor_body)
-	city.cells[STRIP] = {"block_id": "strip", "block": {"scatter": [scatter]}, "pad": strip_at.y,
-		"root": null, "live": false, "stash": [], "visited": false}
+	return floor_body
+
+
+func _trees() -> void:
+	strip_at = me.global_position + Vector3.UP * 200.0
+	_prepare_strip()
+	var floor_body := _strip_floor()
 	if "--knock-tree-cost" in OS.get_cmdline_user_args():
 		await _pine_line()
 	else:
@@ -956,12 +975,187 @@ func _pine_drive(lane: int, speed: float) -> Dictionary:
 	return result
 
 
+# The guest builds the same strip locally. Only the host drives and sends the fall.
+const WATCH_KEY := "201,0,0,0"
+var reports := {}
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func pine_report(step: String, ok: bool) -> void:
+	if multiplayer.is_server():
+		reports[step] = [multiplayer.get_remote_sender_id(), ok]
+
+
+func _until_pine(test: Callable, seconds: float, step: String) -> bool:
+	var deadline := Time.get_ticks_msec() + int(seconds * 1000)
+	while not test.call():
+		if Time.get_ticks_msec() >= deadline:
+			return _say(false, "timed out waiting for " + step)
+		await get_tree().physics_frame
+	return true
+
+
+func _watch_pine() -> void:
+	var host := multiplayer.is_server()
+	var back := "--knock-rejoin" in OS.get_cmdline_user_args()
+	if host:
+		for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+			Rules.set_value(rule, 0)
+		strip_at = me.global_position + Vector3.UP * 200.0
+		Net.share("pine_strip", strip_at)
+	elif not await _until_pine(func(): return Net.shared.has("pine_strip"), 200, "strip position"):
+		return
+	strip_at = Net.shared["pine_strip"]
+	_prepare_strip()
+	_new_strip()
+	city._plant_trees(STRIP, strip, [[Vector3.ZERO, 4.0, 0.4], [Vector3(3, 0, 0), 4.0, 0.9]], scatter)
+	var original: PackedFloat32Array = strip.get_node("Trees/Kind0").get_meta("places")
+	if host:
+		var floor_body := _strip_floor()
+		await _host_pine(original)
+		floor_body.queue_free()
+	else:
+		city.restore_trees(STRIP, strip)
+		await _guest_pine(original, back)
+	strip.queue_free()
+	city.cells.erase(STRIP)
+
+
+func _host_pine(original: PackedFloat32Array) -> void:
+	if not await _until_pine(func(): return reports.has("ready"), 200, "guest at the standing pine"):
+		return
+	if not _say(reports.ready[1], "guest saw the standing pine"):
+		return
+	var drive := await _pine_drive(0, 10.0)
+	_say(drive.cross > 0.0 and _down(WATCH_KEY, original, 0, 1), "sedan crossed and host has one stump")
+	if not await _until_pine(func(): return reports.has("fall"), 30, "guest's fall report"):
+		return
+	_say(reports.fall[1], "guest saw the fall and stump")
+	var peer: int = reports.fall[0]
+	if not await _until_pine(func(): return not multiplayer.get_peers().has(peer), 30, "guest leaving"):
+		return
+	var falls: Dictionary = Net.shared["broken_trees"]
+	if "--knock-break=tree-join" in OS.get_cmdline_user_args():
+		Net.shared["broken_trees"] = {}
+	var got := await _until_pine(func(): return reports.has("back"), 200, "returning guest's report")
+	Net.shared["broken_trees"] = falls
+	if got:
+		_say(reports.back[0] != peer and reports.back[1] and _down(WATCH_KEY, original, 0, 1),
+			"guest rejoined with one stump and no replay")
+		await _until_pine(func(): return not multiplayer.get_peers().has(reports.back[0]), 30, "returning guest leaving")
+
+
+func _guest_pine(original: PackedFloat32Array, back: bool) -> void:
+	var tops: Array = city.knock.tops
+	if back:
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		_say(_down(WATCH_KEY, original, 0, 1) and tops.is_empty() and city.knock.told.get("heard", 0) == 0,
+			"rejoined with one stump and no replay")
+		pine_report.rpc_id(1, "back", failed == 0)
+	else:
+		_say(_standing_slot(0, original) and not strip.get_node("Trees").get_child(0).disabled, "pine standing before impact")
+		pine_report.rpc_id(1, "ready", failed == 0)
+		var tipped := await _until_pine(func(): return tops.size() == 1 and _tree_pose(tops[0], 0).basis.y.z > 0.0,
+			30, "top tipping forward")
+		if tipped:
+			_say(_down(WATCH_KEY, original, 0, 1) and city.knock.told.get("heard", 0) == 1, "top tipped forward, one stump and one snap")
+			# The fall and fade run on physics ticks, even when rendering falls behind.
+			var life: float = strip.get_meta("tree_links")[WATCH_KEY]["rule"]["life_s"]
+			await get_tree().create_timer(life, true, true).timeout
+			var stump := _down(WATCH_KEY, original, 0, 1)
+			_say(tops.is_empty() and stump, "top gone, stump stayed (tops %d, stump %s)" % [tops.size(), stump])
+		pine_report.rpc_id(1, "fall", failed == 0)
+	await _wait(0.5)
+
+
+# Find a real pine with a clear run on the region, then film the same drive as the check.
+func _pine_picture() -> void:
+	Rules.set_value("base:time_of_day", 13.0)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:weather", 0.0)
+	main.hud.hide()
+	me.hide()
+	var entry: Dictionary = {}
+	for s: Dictionary in city.country["scatter"]:
+		if s.get("seed") == 14:
+			entry = s
+	var start: Vector2i = city.cell_of(me.global_position)
+	var places := []
+	for x in range(-15, 16):
+		for z in range(-15, 16):
+			var k := start + Vector2i(x, z)
+			if not city.is_open_country(k):
+				continue
+			for spot in city.scatter_spots(k, entry):
+				if spot[1] <= 4.0:
+					places.append(k)
+					break
+	places.sort_custom(func(a, b): return (a - start).length_squared() < (b - start).length_squared())
+	for k: Vector2i in places:
+		await _be(city.origin(k), k)
+		await _wait(2.0)
+		var root: Node3D = city.cell_at(k)["root"]
+		if root == null:
+			continue
+		for key: String in root.get_meta("tree_links", {}):
+			var link: Dictionary = root.get_meta("tree_links")[key]
+			var at: Vector3 = root.global_transform * link.xf.origin
+			var way := _clear_way([key, kind, Transform3D(Basis(), at)])
+			if way != Vector3.ZERO:
+				await _film_pine(key, at, way)
+				return
+	_say(false, "no clear run to a young pine")
+
+
+func _film_pine(key: String, at: Vector3, way: Vector3) -> void:
+	var side := Vector3.UP.cross(way)
+	me.global_position = _land(at - side * 6.0) + Vector3.UP
+	var car: RigidBody3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(
+		Basis(Vector3.UP, atan2(way.x, way.z)), _land(at - way * 8.0) + Vector3.UP * 0.6), "transient": true})
+	var cam := Camera3D.new()
+	main.add_child(cam)
+	cam.fov = 49.0
+	cam.current = true
+	cam.look_at_from_position(at + side * 7.8 - way * 1.1 + Vector3.UP * 2.2, at - way * 1.2 + Vector3.UP * 1.75)
+	await _wait(2.0)
+	print("KNOCK TREES film %s at %s, frame %d" % [key, at, Engine.get_process_frames()])
+	var hit := -1
+	var before := false
+	for frame in 300:
+		await get_tree().process_frame
+		if frame == 45:
+			car.sleeping = false
+			car.linear_velocity = way * 10.0
+			car.set("_last_vel", car.linear_velocity)
+		if hit < 0 and city.broken_trees.has(key):
+			hit = frame
+		var nose: float = (car.global_position - at).dot(way) + car.body_size.z * 0.5
+		if hit < 0 and nose > -1.0 and not before:
+			before = true
+			await _pine_shot("before")
+		if hit >= 0 and frame == hit + 10:
+			await _pine_shot("during")
+		if hit >= 0 and frame == hit + 95:
+			await _pine_shot("after")
+	_say(hit > 0 and before and city.knock.tops.is_empty(), "filmed the break at frame %d" % hit)
+
+
+func _pine_shot(shot: String) -> void:
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	_say(image.get_size() == Vector2i(1920, 1080) and image.save_png("res://.test/pictures/" + shot + ".png") == OK,
+		"saved " + shot)
+
+
 func _pine_line() -> void:
 	_new_strip()
 	var spots := []
 	for i in 50:
 		spots.append([Vector3(0, 0, (i - 25) * 3.048), 4.0, 0.0])
+	var began := Time.get_ticks_usec()
 	city._plant_trees(STRIP, strip, spots, scatter)
+	print("KNOCK TREES planted 50 in %.3f ms" % ((Time.get_ticks_usec() - began) / 1000.0))
 	if not _say(strip.has_node("Trees/Kind0") and city.has_method("tree_rules")
 		and city.tree_rules().has(city.model_path(PINE, Mods.dir_of("base"))), "pine model and break rule"):
 		return
@@ -1025,9 +1219,10 @@ func _line_drive(spots: Array, lane: float, off: bool, reverse := false) -> Dict
 	var gap := 0.0
 	for i in 900:
 		await get_tree().physics_frame
-		# Hands on the wheel: the car is held on the row.
-		car.linear_velocity.x = clampf(start.x - car.global_position.x, -1.0, 1.0)
-		car.angular_velocity.y = clampf(wrapf(turn.get_euler().y - car.global_rotation.y, -PI, PI) * 2.0, -1.0, 1.0)
+		# Writing the velocity each frame also overwrites the wheels' impulses.
+		var aim := way * 12.0 + Vector3.RIGHT * (start.x - car.global_position.x)
+		var angle := wrapf(atan2(aim.x, aim.z) - car.global_rotation.y, -PI, PI)
+		car.set("in_steer", clampf(angle * 1.6, -1.0, 1.0))
 		if Engine.get_process_frames() != frame:
 			var now := Time.get_ticks_usec()
 			gap = maxf(gap, (now - stamp) / 1000.0)
@@ -1043,6 +1238,11 @@ func _line_drive(spots: Array, lane: float, off: bool, reverse := false) -> Dict
 		worst = maxf(worst, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 		var count: int = Net.shared.get("broken_trees", {}).size() - before
 		var speed := car.linear_velocity.dot(way)
+		if i % 120 == 0 or speed < 0.6:
+			print("KNOCK TREES step %d lane %.1f along %.2f speed %.2f pedal %s force %s brake %s wheels %d y %.2f pitch %.2f health %s" %
+				[i, lane, (car.global_position - start).dot(way), speed, car.in_throttle, car.engine_force, car.brake,
+				(car._rear + car._steered).filter(func(w): return w.is_in_contact()).size(),
+				car.global_position.y - strip_at.y, car.global_rotation.x, car.health])
 		if count > hits:
 			if hits == 0:
 				entry = speed
@@ -1052,6 +1252,8 @@ func _line_drive(spots: Array, lane: float, off: bool, reverse := false) -> Dict
 			exit = speed
 			break
 		if speed < 0.6:
+			print("KNOCK TREES stopped after %d hits, next tree %d, speed %.3f m/s, offset %.2f m" %
+				[hits, hits + 1, speed, car.global_position.x - start.x])
 			stops += 1
 			break
 	car.queue_free()

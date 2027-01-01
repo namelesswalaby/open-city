@@ -417,6 +417,7 @@ var _steered: Array = []          # the wheels that steer
 var _kerb_turn := 0.0             # radians a kerb has turned the steered wheels by (_kerb_kick)
 var _kerb_given := 0.0            # ...of which this much is in `steering` now
 var _last_vel := Vector3.ZERO
+var _last_spin := Vector3.ZERO      # with _last_vel, before a breakable trunk pushes the bonnet up
 var stats_rammed := 0             # wooden fences this car has driven through (host; the tests read it)
 var _older_vel := Vector3.ZERO     # the speed two steps ago (kept for mods; the crash measure uses _vel_ring)
 var _vel_ring: Array = []          # host: the speed at each of the last LOOK_BACK steps, oldest first, since the last blow measured
@@ -2505,6 +2506,7 @@ func _physics_process(delta: float) -> void:
 			_land_speed = 0.0
 	_older_vel = _last_vel
 	_last_vel = linear_velocity
+	_last_spin = angular_velocity
 	if _touch_from == null:
 		_vel_ring.append(linear_velocity)
 		if _vel_ring.size() > LOOK_BACK:
