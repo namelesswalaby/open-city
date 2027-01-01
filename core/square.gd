@@ -1235,7 +1235,9 @@ func _way_bands(k: Vector2i) -> Array:
 				for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
 					var line: PackedVector3Array = st["line"]
 					var half := float(st["width"]) * 0.5
-					out.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, half + WAY_ROOM, half + maxf(WAY_ROOM, ways.outside(str(st["kind"])) + KEEP_OFF_WAY)])
+					var look: Dictionary = ways.look_of(str(st["kind"]))
+					var wider: float = ways.shoulder_of(st, look) - ways.shoulder_of({}, look)      # (a way's own shoulder over its look's: a hedge keeps as far from its paving as from any other way's)
+					out.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, half + wider + WAY_ROOM, half + maxf(wider + WAY_ROOM, ways.outside_of(st, str(st["kind"])) + KEEP_OFF_WAY)])
 	cell["taken_ways"] = out
 	return out
 
@@ -2561,8 +2563,10 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 		if broken_things.has(key):
 			continue                     # broken earlier this game
 		if not by_kind.has(t["id"]):
-			by_kind[t["id"]] = [[], []]
+			by_kind[t["id"]] = [[], [], []]
 		by_kind[t["id"]][0].append(t["xform"])
+		if not t.get("bare", false):     # (a "bare" one brings its solid another way: a bridge's rail, core/ways.gd _fitted_solids)
+			by_kind[t["id"]][2].append(t["xform"])
 		if kinds[t["id"]].has("breaks"):
 			breakable.append([key, t["id"], by_kind[t["id"]][0].size() - 1, t["xform"]])
 		var tints: Array = kinds[t["id"]].get("tints", [])
@@ -2591,7 +2595,7 @@ func _stand_street_things(k: Vector2i, root: Node3D, given = null, label := "Str
 			_solid_shapes[id] = made
 		if def.has("breaks"):
 			continue                         # each has a body of its own, below
-		for xf: Transform3D in by_kind[id][0]:
+		for xf: Transform3D in by_kind[id][2]:
 			for pair in _solid_shapes[id]:
 				var cs := CollisionShape3D.new()
 				cs.shape = pair[0]
