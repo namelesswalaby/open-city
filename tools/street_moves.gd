@@ -1,5 +1,6 @@
 extends Node
-## Recorded moves in the city itself, for the eye and the clock (core/moves.gd, Linear NAM-14). Needs a window.
+## Recorded moves in the city itself, for the eye and the clock (core/moves.gd, Linear NAM-14). Needs a window,
+## but for who is in which move alone: --headless, with --draw-bodies --pictures=0 --crowd=0 (the sweep runs that).
 ##     godot --path . --resolution 1920x1080 res://tools/street_moves.tscn -- --solo --map=base:region
 ##         [--out=DIR] [--pictures=4] [--crowd=60] [--moves-off] [--styles=2,3,6] [--break=pose | turns]
 ## Six people stand on a sidewalk (one talking, one listening, one on the phone, three waiting, of whom the one in thick sleeves keeps
@@ -31,7 +32,7 @@ func arg(key: String, fallback: String) -> String:
 
 
 func _ready() -> void:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" and (int(arg("pictures", "4")) > 0 or int(arg("crowd", "60")) > 0):
 		print("STREET_MOVES: FAIL it needs a window")
 		get_tree().quit(1)
 		return
@@ -73,6 +74,22 @@ func stand(at: Vector3, facing: float, pick: int, pose: String) -> Node3D:
 	if p.figure != null and p.figure.motion != null:
 		p.figure.motion.check_every = 0.0          # (no look at a phone of their own meanwhile: that is by the clock)
 	return p
+
+
+## Somebody whose forearm, sleeve and all, is too thick to fold: measured, since which designs those are changes as they are replaced.
+func in_thick_sleeves(at: Vector3, facing: float, pose: String) -> Node3D:
+	var most := float(Mods.data("figures")["base:person"].moves.poses.lean.sleeve)
+	for k in 45:
+		var style := 1 + (21 + k) % 45
+		if style in styles:
+			if style != 22:                       # (they stand there already)
+				continue
+		var p := stand(at, facing, pick_of(style, true), pose)
+		if p.figure.human.moves._sleeve > most:
+			print("STREET_MOVES: the one in thick sleeves is design %d, %.1f cm" % [style, p.figure.human.moves._sleeve * 100])
+			return p
+		p.free()
+	return null
 
 
 func _physics_process(delta: float) -> void:
@@ -126,7 +143,16 @@ func run() -> void:
 	var people := []
 	for i in cast.size():
 		var c: Array = cast[i]
-		people.append(stand(origin + Vector3(c[1], 0, c[2]), deg_to_rad(c[3]), pick_of(styles[i % styles.size()], true, i == 1), c[0]))
+		var spot := origin + Vector3(c[1], 0, c[2])
+		if i == 5 and arg("styles", "") == "":
+			var padded := in_thick_sleeves(spot, deg_to_rad(c[3]), c[0])
+			if padded == null:
+				print("STREET_MOVES: FAIL nobody of the 45 designs has sleeves too thick to fold")
+				get_tree().quit(1)
+				return
+			people.append(padded)
+			continue
+		people.append(stand(spot, deg_to_rad(c[3]), pick_of(styles[i % styles.size()], true, i == 1), c[0]))
 	for i in 4:
 		var left := i % 2 == 0
 		var p := stand(origin + Vector3(-5.5 if left else 6.5, 0, -1.0 - 0.3 * i) + Vector3(0.0 if i < 2 else (-2.5 if left else 2.5), 0, 0), PI / 2 if left else -PI / 2, pick_of(styles[(6 + i) % styles.size()], false), "phone" if i == 1 else "")
