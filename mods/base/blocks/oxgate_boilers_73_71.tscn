@@ -9,25 +9,13 @@
 script = ExtResource("block")
 title = "The cereal works' boiler house and Mill Street, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [1.9, -22.1, 2.1, -21.9], "gap": 0.5, "seed": 4020, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-4.1, 17.9, -3.9, 18.1], "gap": 0.5, "seed": 4021, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-30.1, 30.9, -29.9, 31.1], "gap": 0.5, "seed": 4022, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [31.9, 0.9, 32.1, 1.1], "gap": 0.5, "seed": 4023, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [35.9, 43.9, 36.1, 44.1], "gap": 0.5, "seed": 4024, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, -41], [-22, 0, -41]]}}
+more = {"roads": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [1.9, -22.1, 2.1, -21.9], "gap": 0.5, "seed": 4020, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-4.1, 17.9, -3.9, 18.1], "gap": 0.5, "seed": 4021, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-30.1, 30.9, -29.9, 31.1], "gap": 0.5, "seed": 4022, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [31.9, 0.9, 32.1, 1.1], "gap": 0.5, "seed": 4023, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [35.9, 43.9, 36.1, 44.1], "gap": 0.5, "seed": 4024, "clear": [], "anywhere": true}], "street_mix": false, "lamps_out": ["n", "ne", "e", "se", "s", "sw", "w", "nw"], "verge_color": "#3d3d40", "paths": {"pavement": [[-49, 0, -41], [-22, 0, -41]]}}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."
 metadata/holds = 0
 metadata/drives = []
 metadata/paths = [[[-49, -41], [-23, -41]]]
 
 [node name="Paint" type="Node3D" parent="."]
-
-[node name="PavementN" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 0, -41.0)
-script = ExtResource("paint")
-size = Vector2(29, 4)
-color = Color(0.553, 0.553, 0.533, 1)
-
-[node name="PavementN1" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 0, -41.0)
-script = ExtResource("paint")
-size = Vector2(10.5, 4)
-color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="TriangleWay" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, 3.5)
@@ -42,9 +30,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 19.0)
 script = ExtResource("lamp")
 
 [node name="Lamp2" type="Node3D" parent="Lamps"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -21.5, 0, -42.6)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32, 0, -38.2)
 script = ExtResource("lamp")
 
 [node name="Lamp3" type="Node3D" parent="Lamps"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.5, 0, -42.6)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, 0, -38.2)
 script = ExtResource("lamp")

@@ -22,7 +22,7 @@ everything in a table is in the map's own metres. To add a piece: its table, and
       Street, the lane between the rows, and Mill Street from Oat Street down to Market Road.
 
     python tools/make_oxgate_cereal.py      writes the squares and their checks: OXGATE_CEREAL: PASS or FAIL
-    --break=lot | twin | overlap | lane | door | landing | rail | cars | street | cell | market | gate | siding | walk | mouth | route | across      made faults: each must
+    --break=lamps | lot | twin | overlap | lane | door | landing | rail | cars | street | cell | market | gate | siding | walk | mouth | route | across      made faults: each must
                                                 FAIL, and nothing is written (--piece=15: in that piece, not the first)
 
 tools/make_region.py puts the squares, their streets and their level ground on the map. A model with no painting yet is named once,
@@ -42,7 +42,7 @@ import plan_oxgate_works as W                               # noqa: E402
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
-FAULT_IN = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--piece=")), 20 if BREAK in ("door", "overlap", "lane", "cars", "lot") else 15)
+FAULT_IN = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--piece=")), 20 if BREAK in ("lamps", "door", "overlap", "lane", "cars", "lot") else 15)
 BUILT = (15, 16, 19, 20)                                              # (22 and 24, the mills, have their tables here and are not built yet: add their numbers, and call ways() in tools/make_region.py)
 # (11, the glass works' way out, is left out on this branch: the glass works land on their own first, and their maker is merged with this one then)
 # A model: its file, how tall its far stand-in is, from its middle to its front, to its back door (None: none), half its width, how deep to walk in.
@@ -59,8 +59,8 @@ MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("
          "stack": ("kit_smokestack", 60.4, None, None, 5.0, 0)}
 DOOR_X = {"works_mill": (-2.5, 2.5), "works_mill_wing": (-2.5, None), "gate": (-5.8, None), "clapboard": (-0.8, None)}      # where a bay's doorways are along it, front and back, for the ways people walk
 LEFT = {"finished": 60.8}                                   # a door on its left side too: that far from its middle (the drivers' way into the dispatch office)
-FENCE, TRUCK, CRATE, BAYS, ROWS = "pharma_fence", "pharma_trailer", "crate", "kit_bay_row_single_12", "kit_bay_rows"
-FLAT = {BAYS: 12, ROWS: 24}                                 # paint on the ground, and how many cars it marks out
+FENCE, TRUCK, CRATE, BAYS, ROWS, SHORT = "pharma_fence", "pharma_trailer", "crate", "kit_bay_row_single_12", "kit_bay_rows", "kit_bay_rows_6"
+FLAT = {BAYS: 12, ROWS: 24, SHORT: 12}                                 # paint on the ground, and how many cars it marks out
 CONCRETE, GRAVEL, WEEDS = "Color(0.6, 0.59, 0.55, 1)", "Color(0.52, 0.5, 0.44, 1)", "Color(0.4, 0.42, 0.3, 1)"
 CARS_MOST = 6
 LANDING = (-7869.0, 8583.0, -7855.0, 8597.0)                # nothing stands here: the conveyor's end, a later piece's
@@ -202,30 +202,52 @@ if 20 in BUILT:
         P.update(buildings=P["buildings"] + [GATE], props=P["props"] + GATE_FENCE, paths=YARD_PATHS + GATE_PATHS)
 PIECES[20] = {
     "title": "The cereal works' boiler house and Mill Street, Oxgate", "key": "boilers", "cols": (-74, -73), "rows": (71, 72, 73, 74), "ground": M.GRASS, "streets": [], "walks": {"w": -7450, "n": 7050},
-    "cuts": {"n": [(-7321, -7294), (-7283.5, -7257)], "w": [(7203, 7235.5)]},      # (Market Road crosses both; Oat Street ends at the way in to the staff's lot)
     "lots": (W, ("church", "boiler", "tower")),
     "buildings": [("Church", "clapboard", -7423.6, 7270.5, "w", "the church that would not sell: older than the works, and its Wednesday pantry feeds half the second shift"),
                   ("CarOffice", "car_office", -7399.5, 7332.0, "w", "used cars, across from the gate: paydays are the busy weekends"),
                   ("Boilers", "boilers", -7389.5, 7400.75, "s", "Beepis: steam for the ovens; a fireman and an oiler, day and night"), ("Stack", "stack", -7335.9, 7401.5, "e", "the boilers' smokestack"),
                   ("WaterTower", "tower", -7420.0, 7443.5, "s", "the works' own water, and its name over the town")],
-    "paint": [("CarLot", -7436, 7301, -7392, 7364.6, M.ASPHALT), ("CarLotMouth", -7443, 7328, -7436, 7336, M.ASPHALT), ("StaffLot", -7390, 7245.4, -7309, 7342, M.ASPHALT), ("StaffWay", -7316, 7342, -7309, 7371.9, M.ASPHALT),
+    "paint": [("CarLot", -7436, 7301, -7392, 7364.6, M.ASPHALT), ("NorthBed", -7405, 7311, -7395, 7321, WEEDS), ("SouthBed", -7405, 7343, -7395, 7353, WEEDS),
+              ("FrontBed", -7436, 7310, -7431, 7316, WEEDS), ("RearBed", -7436, 7348, -7431, 7354, WEEDS),
+              ("CarLotMouth", -7443, 7328, -7436, 7336, M.ASPHALT), ("StaffLot", -7390, 7245.4, -7309, 7342, M.ASPHALT), ("StaffEnd", -7348, 7342, -7316, 7366, M.ASPHALT), ("StaffWay", -7316, 7342, -7309, 7371.9, M.ASPHALT),
               ("BoilerLane", -7443, 7371.9, -7300, 7378.1, M.ASPHALT), ("BoilerDoor", -7439, 7388.05, -7433.2, 7392.45, CONCRETE), ("CoalYard", -7364, 7378.1, -7329, 7383.6, CONCRETE), ("StackYard", -7329, 7378.1, -7309, 7414, GRAVEL),
               ("TowerBed", -7427, 7437.5, -7413, 7449.5, GRAVEL), ("TowerPath", -7439, 7442, -7427, 7444.5, GRAVEL), ("ChurchWalk", -7439, 7268, -7434.7, 7271.4, M.WALK), ("ChurchRampWalk", -7439, 7274.2, -7433.4, 7276.6, M.WALK),
               ("CutThrough", -7439, 7294.6, -7390, 7296.6, M.WALK), ("ShiftWalk", -7439, 7238.4, -7386.2, 7240.6, M.WALK), ("ShiftWalkNorth", -7388.4, 7234, -7386.2, 7238.4, M.WALK), ("ShiftWalkSouth", -7388.4, 7240.6, -7386.2, 7245.4, M.WALK),
-              ("TriangleLot", -7389.8, 7173.8, -7310, 7234, M.ASPHALT), ("TriangleCross", -7310, 7173.8, -7276.5, 7180.6, M.ASPHALT), ("TriangleWay", -7283.5, 7057, -7276.5, 7173.8, M.ASPHALT)],
-    "props": [(ROWS, x, z, "s") for x in (-7366.5, -7333.0) for z in (7258, 7276, 7294, 7312, 7330)] + [(ROWS, x, z, "s") for x in (-7367.0, -7333.0) for z in (7186, 7204, 7222)]
-    + [(BAYS, -7419.0, 7304.2, "s"), (BAYS, -7419.0, 7361.4, "s"), ("kit_bus_stop_post", -7437.9, 7096.0, "w")],
-    "cars": [("sedan", -7431.15, 7304.4, "s", 1), ("pickup", -7425.75, 7304.4, "s", 4), ("sedan", -7417.65, 7304.4, "s", 0), ("van", -7406.85, 7304.4, "s", 3), ("sedan", -7428.45, 7361.2, "n", 5), ("pickup", -7420.35, 7361.2, "n", 2), ("sedan", -7412.25, 7361.2, "n", 3),
-             ("sedan", -7373.25, 7273.4, "n", 2), ("pickup", -7359.75, 7278.6, "s", 0), ("sedan", -7342.45, 7255.4, "n", 4), ("sedan", -7328.95, 7260.6, "s", 1), ("pickup", -7337.05, 7291.4, "n", 5), ("sedan", -7323.55, 7309.4, "n", 3),
-             ("sedan", -7334.35, 7188.6, "s", 2), ("pickup", -7365.65, 7224.6, "s", 1), ("sedan", -7379.15, 7206.6, "n", 5), ("van", -7345.0, 7381.0, "e", 0)],
-    "lamps": [(-7349.75, 7258.0), (-7349.75, 7294.0), (-7349.75, 7330.0), (-7349.9, 7186.0), (-7349.9, 7222.0), (-7316.4, 7204.0), (-7286.0, 7119.0), (-7409.0, 7314.0), (-7409.0, 7351.0), (-7380.0, 7379.6), (-7306.0, 7380.5)],
+              ("TriangleLot", -7389.8, 7173.8, -7310, 7234, M.ASPHALT), ("TriangleCross", -7310, 7173.8, -7276.5, 7180.6, M.ASPHALT), ("TriangleWay", -7283.5, 7057, -7276.5, 7173.8, M.ASPHALT)]
+    + [("Island%d" % z, -7352, z - 5, -7348, z + 5, WEEDS) for z in (7186, 7204, 7222, 7258, 7276, 7294, 7312, 7330, 7356)],
+    "props": [(ROWS, x, z, "s") for x in (-7368.5, -7331.5) for z in (7258, 7276, 7294, 7312, 7330)]
+    + [(ROWS, x, z, "s") for x in (-7368.5, -7331.5) for z in (7186, 7204, 7222)]
+    + [(ROWS, -7331.5, 7356, "s"), (BAYS, -7419.0, 7304.2, "s"), (BAYS, -7419.0, 7361.4, "s"),
+       (SHORT, -7417.5, 7319, "s"), (SHORT, -7424, 7345, "s"), ("kit_bus_stop_post", -7437.9, 7096.0, "w")],
+    "cars": [# The dealer's short rows flank the office drive. Its last rank is across the square line.
+             ("sedan", -7431.15, 7304.4, "s", 1), ("pickup", -7425.75, 7304.4, "s", 4),
+             ("sedan", -7413.45, 7321.6, "s", 2), ("van", -7425.35, 7342.4, "n", 3),
+             ("sedan", -7422.65, 7347.6, "s", 5), ("pickup", -7428.45, 7361.2, "n", 2),
+             ("sedan", -7423.05, 7361.2, "n", 3), ("sedan", -7417.65, 7361.2, "n", 0),
+             ("van", -7412.25, 7361.2, "n", 4), ("sedan", -7406.85, 7361.2, "n", 1),
+             ("pickup", -7409.55, 7361.2, "n", 0),
+             # Staff, north of Market Road.
+             ("sedan", -7332.85, 7188.6, "s", 2), ("pickup", -7367.15, 7224.6, "s", 1), ("sedan", -7380.65, 7201.4, "n", 5),
+             ("sedan", -7372.55, 7183.4, "n", 4), ("pickup", -7340.95, 7206.6, "s", 0), ("sedan", -7322.05, 7219.4, "n", 1),
+             ("pickup", -7375.25, 7188.6, "s", 0), ("sedan", -7361.75, 7201.4, "n", 2), ("sedan", -7377.95, 7224.6, "s", 4),
+             ("sedan", -7343.65, 7183.4, "n", 3), ("pickup", -7327.45, 7201.4, "n", 5), ("sedan", -7335.55, 7224.6, "s", 3),
+             # Staff, south of Market Road.
+             ("sedan", -7375.25, 7273.4, "n", 2), ("sedan", -7340.95, 7255.4, "n", 4), ("sedan", -7327.45, 7260.6, "s", 1),
+             ("pickup", -7335.55, 7291.4, "n", 5), ("sedan", -7322.05, 7309.4, "n", 3), ("pickup", -7338.25, 7314.6, "s", 0),
+             ("sedan", -7324.75, 7332.6, "s", 2), ("sedan", -7335.55, 7353.4, "n", 4), ("pickup", -7327.45, 7358.6, "s", 3),
+             ("sedan", -7340.95, 7358.6, "s", 1), ("sedan", -7322.05, 7353.4, "n", 0), ("pickup", -7332.85, 7358.6, "s", 2),
+             ("van", -7345.0, 7381.0, "e", 0)],
+    "lamps": [(-7349.75, 7258.0), (-7349.75, 7294.0), (-7349.75, 7330.0), (-7349.9, 7186.0), (-7349.9, 7222.0), (-7316.4, 7204.0), (-7286.0, 7119.0), (-7408.0, 7317.0), (-7409.0, 7346.0), (-7433.5, 7320.0), (-7434.0, 7346.0), (-7349.8, 7356.0), (-7380.0, 7379.6), (-7306.0, 7380.5)],
     "trees": [(-7428, 7074, 9.5), (-7402, 7069, 7), (-7371, 7083, 11), (-7413, 7097, 8), (-7392, 7118, 10), (-7430, 7131, 8.5), (-7430, 7160, 9), (-7418, 7176, 7), (-7298, 7078, 9), (-7304, 7118, 11), (-7330, 7131, 8), (-7268, 7101, 7), (-7264, 7144, 9.5),
               (-7362, 7162, 9), (-7322, 7165, 6.5), (-7294, 7203, 10), (-7272, 7232, 8), (-7290, 7268, 11), (-7270, 7301, 7.5), (-7296, 7333, 9), (-7280, 7349, 10.5), (-7406, 7256, 11), (-7429, 7286, 9), (-7402, 7284, 8),
-              (-7404, 7431, 8), (-7371, 7437, 10), (-7344, 7429, 6.5), (-7295, 7402, 9), (-7271, 7424, 11), (-7279, 7441, 7)],
-    "brush": [(-7398, 7064, -7366, 7076, 5), (-7403, 7424, -7356, 7446, 9), (-7304, 7384, -7262, 7446, 12)],
+              (-7401, 7316, 6.5), (-7401, 7348, 7), (-7433.5, 7313, 6), (-7433.5, 7351, 6.5),
+              (-7349.8, 7276, 7), (-7349.8, 7312, 7.5), (-7349.8, 7204, 7), (-7404, 7431, 8), (-7371, 7437, 10), (-7344, 7429, 6.5), (-7295, 7402, 9), (-7271, 7424, 11), (-7279, 7441, 7)],
+    "brush": [(-7404, 7312, -7396, 7319, 4), (-7404, 7344, -7396, 7350, 4),
+              (-7351.5, 7272, -7348.5, 7280, 2), (-7351.5, 7308, -7348.5, 7316, 2), (-7351.5, 7200, -7348.5, 7208, 2),
+              (-7398, 7064, -7366, 7076, 5), (-7403, 7424, -7356, 7446, 9), (-7304, 7384, -7262, 7446, 12)],
     "foot": {(-73, 71): [(-49, -41), (-22, -41)], (-74, 72): [(-41, -49), (-41, 2)]},
     "drives": [[(-7448, 7375), (-7352, 7375)], [(-7352, 7375), (-7303, 7375)], [(-7312.5, 7374), (-7312.5, 7340)], [(-7312.5, 7340), (-7312.5, 7249)], [(-7312.5, 7249), (-7386.5, 7249)], [(-7386.5, 7249), (-7386.5, 7338.7)], [(-7386, 7338.7), (-7313, 7338.7)],
-               [(-7314, 7267), (-7385, 7267)], [(-7314, 7285), (-7385, 7285)], [(-7314, 7303), (-7385, 7303)], [(-7314, 7321), (-7385, 7321)], [(-7280, 7052), (-7280, 7177.2)], [(-7280, 7177.2), (-7313.4, 7177.2)], [(-7313.4, 7177.2), (-7313.4, 7230.7)],
+               [(-7314, 7267), (-7385, 7267)], [(-7314, 7285), (-7385, 7285)], [(-7314, 7303), (-7385, 7303)], [(-7314, 7321), (-7385, 7321)], [(-7314, 7348), (-7346, 7348)], [(-7314, 7364), (-7346, 7364)], [(-7280, 7052), (-7280, 7177.2)], [(-7280, 7177.2), (-7313.4, 7177.2)], [(-7313.4, 7177.2), (-7313.4, 7230.7)],
                [(-7313.4, 7230.7), (-7386.4, 7230.7)], [(-7386.4, 7230.7), (-7386.4, 7177.2)], [(-7386.4, 7177.2), (-7313.4, 7177.2)], [(-7314, 7195), (-7385, 7195)], [(-7314, 7213), (-7385, 7213)], [(-7448, 7332), (-7409, 7332)], [(-7430, 7332), (-7430, 7311)], [(-7414, 7332), (-7414, 7354)]],
     "paths": [[(-7441, 7060), (-7441, 7100)], [(-7441, 7100), (-7441, 7201)], [(-7441, 7237), (-7441, 7249)], [(-7441, 7251), (-7441, 7349)], [(-7441, 7351), (-7441, 7448)], [(-7441, 7059), (-7351, 7059)], [(-7349, 7059), (-7323, 7059)], [(-7472, 7246.95), (-7441, 7246.95)],
               [(-7441, 7269.7), (-7436.4, 7269.7)], [(-7441, 7275.4), (-7435.7, 7275.4)], [(-7441, 7332), (-7406.5, 7332)], [(-7441, 7295.6), (-7387, 7295.6)], [(-7441, 7239.5), (-7387.3, 7239.5)], [(-7387.3, 7239.5), (-7387.3, 7231)], [(-7387.3, 7239.5), (-7387.3, 7248)], [(-7441, 7390.25), (-7433.1, 7390.25)]]}
@@ -348,6 +370,8 @@ def outlines(b, walking=False):
 
 def paint_of(P):
     """A piece's paint: the pavement along its streets first, then its own, so a way in lies over the pavement."""
+    if P["key"] == "boilers":  # Both ways already draw their own kerbs and sidewalks.
+        return list(P["paint"])
     x0, x1 = min(P["cols"]) * 100 - 50, max(P["cols"]) * 100 + 50
     z0, z1 = min(P["rows"]) * 100 - 50, max(P["rows"]) * 100 + 50
     band = {"n": (x0 + 7, z0 + 7, x1 - 7, z0 + 11), "s": (x0 + 7, z1 - 11, x1 - 7, z1 - 7), "w": (x0 + 7, z0 + 7, x0 + 11, z1 - 7), "e": (x1 - 11, z0 + 7, x1 - 7, z1 - 7)}
@@ -365,6 +389,11 @@ def paint_of(P):
 def street_lamps(P):
     """The lamps along its pavements, about every 50 m, each looking at its street and clear of every way in: [(x, z, faces)]. The game's own ring
     of lamps and walkers would run through buildings longer than a square, so these squares have no ring ("pavement_ring")."""
+    if P["key"] == "boilers":
+        # The main street pavement ends 11 m from its centre. The city keeps
+        # block fixtures another half metre back (core/square.gd, lamp_spots).
+        return [(-7438.2, z, "w") for z in (7074, 7124, 7173, 7259, 7301, 7355, 7410, 7440)] + [
+            (x, 7061.8, "n") for x in (-7417, -7371, -7332, -7291)]
     out = []
     for name, x0, z0, x1, z1, _ in paint_of(P)[:-len(P["paint"])]:
         f, along = name.rstrip("0123456789")[-1].lower(), x1 - x0 > z1 - z0
@@ -418,10 +447,18 @@ def write(nm):
     grow = [dict(M.TREES, kind="tree", count=1, height=[h, h + .4], area=[round(x - .1, 2), round(z - .1, 2), round(x + .1, 2), round(z + .1, 2)], gap=.5, seed=3100 + 40 * no + k, clear=[], anywhere=True) for k, (x, z, h) in enumerate(q["trees"])]
     grow += [dict(M.TREES, kind="tree", count=k, height=[2.2, 5.5], area=[a, b, c, d], gap=2.6, seed=3900 + 10 * no + m, clear=[], anywhere=True) for m, (a, b, c, d, k) in enumerate(q["brush"])]
     glbs = sorted({MODEL[b[1]][0] for b in q["buildings"]} | {p[0] for p in q["props"]})
+    more = {"roads": False, "pavement_ring": False, "paint_reach": 50, "scatter": grow}
+    if n == 20 and (at[0] == -74 or at[1] == 71):
+        # Keep the pavement ring. Posts and street furniture inside the
+        # lots would block the aisles, so use the frontage positions above.
+        more = {"roads": False, "scatter": grow, "street_mix": False,
+                "lamps_out": ["n", "ne", "e", "se", "s", "sw", "w", "nw"]}
+        if at in ((-74, 73), (-73, 71)):
+            more["verge_color"] = "#3d3d40"
     o = ['[gd_scene format=3]', ''] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (s, s) for s in ("block", "paint", "spawn", "lamp")]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in glbs]
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % P["title"], 'ground_color = %s' % P["ground"],
-          'more = ' + json.dumps(dict({"roads": False, "pavement_ring": False, "paint_reach": 50, "scatter": grow}, **({"paths": {"pavement": walk(P, *at)}} if walk(P, *at) else {}))),
+          'more = ' + json.dumps(dict(more, **({"paths": {"pavement": walk(P, *at)}} if walk(P, *at) else {}))),
           'metadata/_about = "A square of Oxgate\'s works (docs/towns/oxgate.md). Written by tools/make_oxgate_cereal.py: do not edit by hand."',
           'metadata/holds = %d' % len(q["buildings"]), 'metadata/drives = %s' % json.dumps(q["drives"])] + (['metadata/paths = %s' % json.dumps(q["paths"])] if q["paths"] else []) + ['', '[node name="Paint" type="Node3D" parent="."]', '']
     for name, a, b, c, d, colour in q["paint"]:
@@ -689,6 +726,13 @@ def check():
             laid = [a for a, b in all_ if from_line(b, W.SPUR) < W.SPUR_HALF]
             ok("the siding's bed is bare", not laid, "yes" if not laid else "%s" % laid[:4])
         if n == 20:
+            frontage = street_lamps(P)
+            if BREAK == "lamps" and n == FAULT_IN:
+                frontage = []
+            for face, street, squares_along in (("w", "Mill Street", P["rows"]), ("n", "Oat Street", P["cols"])):
+                posts_along = [round((z if face == "w" else x) / 100) for x, z, f in frontage
+                               if f == face and 11.5 < (x + 7450 if face == "w" else z - 7050) <= 14]
+                ok("lamps beside every square along " + street, set(squares_along) <= set(posts_along), "%d posts" % len(posts_along))
             near = [(a, round(q, 1)) for a, b in all_ + kerb for q in [from_line(b, [(W.market_x(z), z) for z in (7000, 7300)])] if q < W.D.W_MARKET / 2]
             ok("clear of Market Road", not near, "yes" if not near else "%s" % near[:4])
         if n == 11:

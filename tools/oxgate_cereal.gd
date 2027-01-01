@@ -9,6 +9,8 @@ extends "res://tools/oxgate_downtown.gd"
 ##   W7 the game's longest truck (base:army_truck), somebody at its wheel, is driven by the pedals along each of ROUTES in
 ##      tools/make_oxgate_cereal.py: its wheels on the paving, meeting nothing solid, unhurt;
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version.
+##   W8 Mill Street and Oat Street have working posts at 23:00 beside each boiler square they serve.
+##      --break=lamps reads the street lights as out.
 ##     godot --headless --path . tools/oxgate_cereal.tscn -- --solo --map=base:region      (--piece=glass, packing, cereal, mill, mills or boilers for one of them; --piece=trucks: only W7)
 ## Ends with OXGATE_CEREAL_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a door, W1), --break=path (a box
 ## before a door, W2), --break=post (a post in a way in, W4), --break=gone (a building read as missing, W0),
@@ -16,6 +18,30 @@ extends "res://tools/oxgate_downtown.gd"
 
 const ROUTES := "res://tools/oxgate_cereal_routes.json"
 const TRUCK := "army_truck"
+
+
+func _street_lights(root: Node3D, k: Vector2i) -> void:
+	var lamps := root.get_node_or_null("Lamps")
+	var posts: Array[Vector3] = []
+	var lights: Array[Vector3] = []
+	if lamps:
+		for child in lamps.get_children():
+			if child is CollisionShape3D:
+				posts.append(child.global_position)
+			elif child is OmniLight3D and child.is_visible_in_tree() and child.light_energy > 0 and broke != "lamps":
+				lights.append(child.global_position)
+	for street in ["Mill Street", "Oat Street"]:
+		var mill: bool = street == "Mill Street"
+		if (mill and k.x != -74) or (not mill and k.y != 71):
+			continue
+		var count := 0
+		for p in posts:
+			var offset := p.x + 7450.0 if mill else p.z - 7050.0
+			if offset < 7.0 or offset > 14.0:
+				continue
+			if lights.any(func(l: Vector3): return l.y > p.y and Vector2(l.x, l.z).distance_to(Vector2(p.x, p.z)) < 3.0):
+				count += 1
+		_say(count > 0, "W8 %s beside %s at 23:00: %d lit posts" % [street, k, count])
 
 
 func _say(ok: bool, what: String) -> void:
@@ -207,6 +233,9 @@ func run() -> void:
 		if root == null:
 			_say(false, "W0 %s was not built" % nm)
 			continue
+		if nm.begins_with("oxgate_boilers_"):
+			main.apply_light(23.0)
+			_street_lights(root, k)
 		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
 		var drives: Array = scene.get_meta("drives", [])
 		var holds: int = scene.get_meta("holds", 0)
