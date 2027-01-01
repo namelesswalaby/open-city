@@ -18,6 +18,13 @@ var attempts := 0
 var entries := 0
 var sent := 0
 var worst_us := 0
+var counts := {"poll": 0, "room": 0, "chance": 0, "walkers": 0, "person": 0, "traits": 0, "mood": 0,
+	"road": 0, "view": 0, "space": 0, "both": 0, "near": 0, "watched": 0}
+var spawn_us := 0
+var sampling := false
+var samples := {}
+var scans := 0
+var watching := false
 var args := OS.get_cmdline_user_args()
 
 
@@ -62,8 +69,27 @@ func _step(main: Node, delta: float) -> void:
 		walker = null
 		if wait <= 0.0 and not conf.is_empty():
 			wait = float(conf.every)
-			if _room() and randf() < float(conf.chance):
+			counts.poll += 1
+			if not _room():
+				counts.room += 1
+			elif randf() >= float(conf.chance):
+				counts.chance += 1
+			else:
+				scans += 1
 				_pick(main)
+				return
+			# Measure the missed searches without changing the roll or the game.
+			if args.has("--carthief-rate"):
+				if samples.is_empty():
+					samples = counts.duplicate()
+					for key in samples:
+						samples[key] = 0
+				var actual := counts
+				counts = samples
+				sampling = true
+				_pick(main)
+				sampling = false
+				counts = actual
 		return
 	age += delta
 	if car.driver_id != 0 or car.riders.count(0) != car.riders.size():
@@ -73,6 +99,7 @@ func _step(main: Node, delta: float) -> void:
 	elif car.health < car.full_health or car._bumped_by != 0:
 		_release()
 	elif is_instance_valid(walker):
+		watching = watching and amb._in_view(main, door) <= 60.0
 		_approach(main, delta)
 	elif age >= float(conf.park_secs) and amb._in_view(main, car.global_position) == INF:
 		car.queue_free()
@@ -88,15 +115,24 @@ func _free(n: Node) -> bool:
 
 func _pick(main: Node) -> void:
 	for row in amb.walkers:
+		counts.walkers += 1
 		var n: Node3D = row.node
 		if not is_instance_valid(n) or n.def_id != "base:pedestrian" or row.get("who", 0) != 0 or people.cast.has(n.person):
+			counts.person += 1
 			continue
 		if not _free(n) or n.breaking != "" or n.watching > 0.0 or n.pose != "" or n.path.is_empty():
-			continue
-		if (n.mood if n.mood_on else n.mood_base) > float(conf.mood_at_most):
+			counts.person += 1
 			continue
 		var traits: Array = n.traits()
-		if traits.has("brave") and traits.has("opportunist") and _park(main, n):
+		if traits.has("brave") and traits.has("opportunist"):
+			counts.both += 1
+		if (n.mood if n.mood_on else n.mood_base) > float(conf.mood_at_most):
+			counts.mood += 1
+			continue
+		if not traits.has("brave") or not traits.has("opportunist"):
+			counts.traits += 1
+			continue
+		if _park(main, n):
 			return
 
 
@@ -106,6 +142,7 @@ func _park(main: Node, n: Node3D) -> bool:
 	var half := float(sedan.body[0]) * 0.5
 	var out := half + float(conf.door_gap_m)
 	var at := n.global_position
+	var reason := "road"
 	# The road index measures from the middle of each stretch.
 	for seg in city.road_segments_near([at], city.cell_size):
 		if city.is_way(seg[0], seg[1]):
@@ -129,17 +166,29 @@ func _park(main: Node, n: Node3D) -> bool:
 		var target := spot + right * out + along * float(sedan.driver.seat[2])
 		if at.distance_to(target) > float(conf.door_m) or not city.is_live(city.cell_of(spot)) or not city.ground_ready(spot):
 			continue
-		if amb._road_at(city, spot, along).is_empty() or not amb._space_is_clear(spot, float(conf.ahead_m)):
+		if amb._road_at(city, spot, along).is_empty():
 			continue
-		if amb._in_view(main, spot) != INF or not _clear(n, spot, target, along):
+		reason = "space"
+		if not amb._space_is_clear(spot, float(conf.ahead_m)):
 			continue
+		if amb._in_view(main, spot) != INF:
+			reason = "view"
+			continue
+		if not _clear(n, spot, target, along):
+			continue
+		if sampling:
+			counts.near += 1
+			return false
 		var xform := Transform3D(Basis.looking_at(-along), spot)
 		origin = spot
+		var began := Time.get_ticks_usec()
 		car = main.spawn_entity({"id": "base:sedan", "xform": xform, "transient": true})
+		spawn_us = maxi(spawn_us, Time.get_ticks_usec() - began)
 		if car == null:
 			return false
 		walker = n
 		door = target
+		watching = true
 		age = 0.0
 		looking = 0.0
 		wait = float(conf.cooldown)
@@ -147,6 +196,7 @@ func _park(main: Node, n: Node3D) -> bool:
 		n.start_break({"do": "go_to", "to": door, "near": conf.reach_m,
 			"secs": float(conf.walk_secs) + float(conf.look_secs) + 1.0})
 		return true
+	counts[reason] += 1
 	return false
 
 
@@ -209,6 +259,11 @@ func _enter(city: Node) -> void:
 	traffic["temper"] = 0.0
 	amb.cars.append(traffic)
 	entries += 1
+	var main := get_tree().current_scene
+	if main.local_player().global_position.distance_to(door) <= 60.0:
+		counts.near += 1
+	if watching:
+		counts.watched += 1
 	age = 0.0
 	retry = float(conf.call_secs)
 	if not seen:

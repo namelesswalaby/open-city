@@ -2,6 +2,7 @@ extends Node
 ## A real walker, a real street and the traffic driver's own controls.
 const People := preload("res://core/people.gd")
 const Square := preload("res://core/square.gd")
+const Made := preload("res://core/made_clock.gd")
 
 var main: Node
 var amb: Node
@@ -27,6 +28,14 @@ var stolen := 0
 var gone := 0
 var watching := false
 var entry := Vector3.ZERO
+var noticed := false
+var chase_tick := 0
+var gap := INF
+var police_start := Vector3.ZERO
+var clip_start := -1
+var clip_end := -1
+var both_in_frame := 0
+var chase_frames := 0
 
 
 func _ready() -> void:
@@ -61,13 +70,11 @@ func run() -> void:
 		await _guest()
 		return
 	if args.has("--carthief-rate"):
-		var began := Time.get_ticks_msec()
-		await get_tree().create_timer(600.0, false, true).timeout
-		print("CARTHIEF rate game_s=600 wall_s=%.1f attempts=%d entries=%d chases=%d worst_ms=%.3f" % [
-			(Time.get_ticks_msec() - began) / 1000.0, theft.attempts, theft.entries, theft.sent, theft.worst_us / 1000.0])
+		await _rate()
 		_finish()
 		return
 	seed(157)
+	Made.on = true
 	Rules.set_value("base:time_of_day", 13.0)
 	main.debug_menu.god[1] = true
 	chases._next = 1e9
@@ -100,16 +107,26 @@ func run() -> void:
 		_say(false, "T1 no clear street")
 		_finish()
 		return
-	for test in ([2] if clip else [1, 2, 3, 4]):
+	for test in ([2] if clip else [1, 2, 3, 4, 5, 6, 7]):
 		await _case(test)
 	_say(clean and stolen == (0 if clip else 1), "T5 heat and charges steady, player theft reports %d" % stolen)
 	print("CARTHIEF worst_ms=%.3f" % (theft.worst_us / 1000.0))
+	for made in Made.made:
+		if made[0] == "base:sedan":
+			print("SEDAN us=", made[1], " ", made[2])
 	_finish()
 
 
 func _physics_process(_delta: float) -> void:
 	if not multiplayer.is_server() or not is_instance_valid(cops) or args.has("--carthief-rate"):
 		return
+	if is_instance_valid(cruiser) and is_instance_valid(car):
+		var separation := cruiser.global_position.distance_to(car.global_position)
+		gap = minf(gap, separation)
+		if chase_tick % 60 == 0:
+			print("CHASE s=%d gap=%.1f police=%s sedan=%s drove=%.1f siren=%s" % [chase_tick / 60, separation,
+				cruiser.global_position, car.global_position, cruiser.global_position.distance_to(police_start), cruiser.siren])
+		chase_tick += 1
 	if watching and (cops.heat != heat or cops.ledger != charges):
 		clean = false
 
@@ -118,6 +135,9 @@ func _chase(info: Dictionary) -> void:
 	if info.quarry == car:
 		calls += 1
 		cruiser = info.vehicle
+		police_start = cruiser.global_position
+		chase_tick = 0
+		gap = INF
 		distance = car.global_position.distance_to(entry)
 
 
@@ -182,6 +202,7 @@ func _case(test: int) -> void:
 		witness.path = []
 		if test == 3:
 			wall = _wall(start - forward * 3.0)
+	noticed = false
 	calls = 0
 	cruiser = null
 	distance = 0.0
@@ -195,12 +216,23 @@ func _case(test: int) -> void:
 		if test == 4:
 			wall = _wall(start + forward * 2.0)
 			await get_tree().physics_frame
-		await _watch(test)
-	var clear: bool = theft.car == null and theft.walker == null and amb.walkers.size() == (1 if test == 4 else 0)
+		if test >= 5:
+			await _cleanup(test)
+		else:
+			await _watch(test)
+		if test == 2:
+			_say(noticed, "T2 witness noticed=%s" % noticed)
+			_say(gap < 20.0, "T2 closest police=%.1f m" % gap)
+			for chase in chases.chases.duplicate():
+				if chase.quarry == car:
+					chases._forget(chase)
+	var clear: bool = theft.car == null and theft.walker == null and amb.walkers.size() == (1 if test in [4, 5, 7] else 0)
 	for n in get_tree().get_nodes_in_group("npcs"):
 		clear = clear and n.breaking != "go_to"
 	if test == 4 and me.vehicle == car:
 		me._use(true)
+		me.global_position = start - forward * 25.0 + Vector3.UP
+		me.rotation.y = atan2(forward.x, forward.z)
 	for n in [walker, witness, wall, car, cruiser]:
 		if is_instance_valid(n):
 			n.queue_free()
@@ -222,10 +254,14 @@ func _watch(test: int) -> void:
 	if test == 4:
 		me.global_position = car.global_position + forward * 2.5 + Vector3.UP
 		me._get_in(car, false)
-	for tick in (1260 if clip else 1200):
+	for tick in (2100 if clip else 1200):
 		await get_tree().physics_frame
 		if not is_instance_valid(car):
 			break
+		if test == 2:
+			for n in get_tree().get_nodes_in_group("npcs"):
+				if n != walker and n.watching > 0.0 and n._watch_at.distance_to(theft.door) < 1.0:
+					noticed = true
 		if is_instance_valid(walker):
 			reached = reached or walker.global_position.distance_to(theft.door) < 1.0
 		elif not driven:
@@ -236,9 +272,14 @@ func _watch(test: int) -> void:
 			break
 		if clip:
 			_frame(tick)
+			if clip_end >= 0:
+				break
 		elif travel >= 30 and tick >= 540:
 			break
 	var left := reached and gone == 1 and driven and travel >= 30.0
+	if clip:
+		_say(clip_end - clip_start == 1499 and chase_frames > 0 and both_in_frame * 2 > chase_frames,
+			"clip both cars in frame %d/%d" % [both_in_frame, chase_frames])
 	var line := "door=%s gone=%d traffic=%s travel=%.1f chases=%d start=%.1f" % [reached, gone, driven, travel, calls, distance]
 	match test:
 		1: _say(left and calls == 0, "T1 " + line)
@@ -247,6 +288,48 @@ func _watch(test: int) -> void:
 		4: _say(is_instance_valid(car) and me.vehicle == car and car.driver_id == 1 and not car.autopilot and is_instance_valid(walker)
 			and walker.breaking == "" and walker.walked > walked, "T4 player kept the car and the walker resumed, walked %.1f m" % [
 				walker.walked - walked if is_instance_valid(walker) else 0.0])
+
+
+func _cleanup(test: int) -> void:
+	var origin := car.global_position
+	var old := me.global_position
+	if test == 5:
+		walker.end_break()
+		await get_tree().create_timer(59.0, false, true).timeout
+		var parked: bool = is_instance_valid(car) and theft.car == car and not car.autopilot
+		await get_tree().create_timer(2.0, false, true).timeout
+		_say(parked and not is_instance_valid(car), "unused sedan through 59 s=%s gone by 61 s=%s" % [
+			parked, not is_instance_valid(car)])
+	elif test == 6:
+		var drove := false
+		for tick in 3600:
+			await get_tree().physics_frame
+			if not is_instance_valid(car):
+				break
+			if car.autopilot and chases._traffic_of(car) != null and car.global_position.distance_to(origin) >= 30.0:
+				drove = true
+				me.global_position = start - forward * 160.0 + Vector3.UP
+				me.rotation.y = atan2(forward.x, forward.z)
+		_say(drove and not is_instance_valid(car) and amb.cars.is_empty(), "traffic drove=%s gone=%s last=%s" % [
+			drove, not is_instance_valid(car), amb.gone_log[-1] if not amb.gone_log.is_empty() else "none"])
+		me.global_position = old
+	else:
+		var spot := origin - forward * 7.0
+		var hitter: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(car.global_basis, spot), "transient": true})
+		hitter.set_meta("spawned_by", 1)
+		me.global_position = spot + Vector3.UP
+		me._get_in(hitter, false)
+		await get_tree().physics_frame
+		hitter.linear_velocity = forward * 9.0
+		var hit := false
+		for tick in 120:
+			await get_tree().physics_frame
+			hit = hit or car._bumped_by == 1
+		_say(hit and theft.car == null and not car.autopilot and is_instance_valid(walker) and walker.breaking == "",
+			"player hit=%s released=%s" % [hit, theft.car == null])
+		me._use(true)
+		hitter.queue_free()
+		me.global_position = old
 
 
 func _guest() -> void:
@@ -272,11 +355,106 @@ func _frame(tick: int) -> void:
 		add_child(camera)
 		camera.make_current()
 		main.hud.hide()
+	var frame := Engine.get_process_frames()
+	if clip_start < 0 and theft.looking > 0:
+		clip_start = frame - 180
+		print("CLIP START ", clip_start)
+	if clip_start >= 0 and frame >= clip_start + 1499:
+		clip_end = frame
+		print("CLIP END ", clip_end)
 	var target := car.global_position
 	var side := forward.cross(Vector3.UP)
-	if tick < 330:
+	if not is_instance_valid(cruiser):
 		camera.global_position = target + side * 6.0 - forward * 4.0 + Vector3.UP * 2.5
 		camera.look_at(target + side + Vector3.UP)
 	else:
-		camera.global_position = target + side * 5.0 - forward * 10.0 + Vector3.UP * 4.0
-		camera.look_at(target - forward * 6.0 + Vector3.UP)
+		var back := cruiser.global_position - target
+		back.y = 0.0
+		var span := back.length()
+		var along := back.normalized()
+		var center := target + back * 0.5
+		camera.global_position = center - along * (span * 0.5 + 7.0) - along.cross(Vector3.UP) * 6.0 + Vector3.UP * (6.0 + span * 0.3)
+		camera.look_at(center + Vector3.UP)
+	if is_instance_valid(cruiser):
+		chase_frames += 1
+		if camera.is_position_in_frustum(target) and camera.is_position_in_frustum(cruiser.global_position):
+			both_in_frame += 1
+
+
+func _rate() -> void:
+	var mode := "stand"
+	var number := 157
+	for arg in args:
+		if arg.begins_with("--route="):
+			mode = arg.get_slice("=", 1)
+		if arg.begins_with("--seed="):
+			number = int(arg.get_slice("=", 1))
+	seed(number)
+	var began := Time.get_ticks_msec()
+	var route := _route(mode)
+	var index := 0
+	var traveled := 0.0
+	var last := me.global_position
+	var laps := 0
+	for tick in 36000:
+		await get_tree().physics_frame
+		var at := me.global_position
+		traveled += at.distance_to(last)
+		last = at
+		if mode == "stand":
+			continue
+		var goal: Vector3 = route[index]
+		var to := (goal - at) * Vector3(1, 0, 1)
+		if to.length() < (6.0 if mode == "drive" else 1.5):
+			index = (index + 1) % route.size()
+			if index == 0:
+				laps += 1
+			to = (route[index] - at) * Vector3(1, 0, 1)
+		if mode == "walk":
+			me.rotation.y = atan2(-to.x, -to.z)
+			me.auto_move = true
+		elif is_instance_valid(me.vehicle):
+			var local: Vector3 = me.vehicle.global_basis.inverse() * to
+			var turn := atan2(local.x, local.z)
+			var speed: float = me.vehicle.linear_velocity.length()
+			var want := 7.0 if absf(turn) < 0.35 else 4.0
+			me.auto_drive = Vector3(clampf((want - speed) * 0.5, 0.0, 1.0), clampf(turn * 2.0, -1.0, 1.0),
+				clampf((speed - want) * 0.5, 0.0, 1.0))
+		if tick % 3600 == 3599:
+			print("RATE minute=%d at=%s m=%.0f laps=%d %s" % [(tick + 1) / 3600, at, traveled, laps, theft.counts])
+	print("CARTHIEF rate %s %d game_s=600 wall_s=%.1f m=%.0f laps=%d attempts=%d entries=%d chases=%d worst_ms=%.3f spawn_ms=%.3f %s" % [
+		mode, number, (Time.get_ticks_msec() - began) / 1000.0, traveled, laps, theft.attempts, theft.entries,
+		theft.sent, theft.worst_us / 1000.0, theft.spawn_us / 1000.0, theft.counts])
+	print("RATE scans=%d missed polls %s" % [theft.scans, theft.samples])
+	_say(mode == "stand" or laps > 0, "rate route " + mode)
+
+
+func _route(mode: String) -> Array:
+	var city: Node = main.city
+	var cell: Vector2i = city.cell_of(me.global_position)
+	var corners := [cell, cell + Vector2i.RIGHT, cell + Vector2i.ONE, cell + Vector2i.DOWN]
+	var route := []
+	var a: Vector3 = city.corner_pos(corners[0])
+	var b: Vector3 = city.corner_pos(corners[1])
+	var along := (b - a).normalized()
+	var side := along.cross(Vector3.UP)
+	if mode == "walk":
+		var edge := side * (Square.ROAD_HALF + 2.0)
+		route = [b - along * 12.0 + edge, a + along * 12.0 + edge]
+		me.global_position = main.ground(route[1] + Vector3.UP)
+	elif mode == "drive":
+		for i in 4:
+			var pt: Vector3 = city.corner_pos(corners[i])
+			var dir: Vector3 = (city.corner_pos(corners[(i + 1) % 4]) - pt).normalized()
+			var lane := dir.cross(Vector3.UP) * 2.5
+			route.append(pt + dir * 8.0 + lane)
+			route.append(city.corner_pos(corners[(i + 1) % 4]) - dir * 8.0 + lane)
+		var spot := a.lerp(b, 0.3) + side * 2.5
+		spot.y = city.height(spot.x, spot.z) + 0.1
+		car = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis.looking_at(-along), spot), "transient": true})
+		me.global_position = spot + side * 2.0 + Vector3.UP
+		car.set_meta("spawned_by", 1)
+		me._get_in(car, false)
+		route = route.slice(1) + [route[0]]
+	print("RATE route ", mode, " ", me.global_position, " ", route)
+	return route
