@@ -44,7 +44,7 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	var waited := 0.0
-	while main.players.get_child_count() < 2 and waited < 60.0:
+	while main.players.get_child_count() < 2 and waited < 200.0:
 		await _wait(0.25)
 		waited += 0.25
 	var guest: Node = null
@@ -52,7 +52,7 @@ func run(m: Node) -> void:
 		if not p.is_local:
 			guest = p
 	if guest == null:
-		_check(false, "a guest joined (none in 60 s)")
+		_check(false, "a guest joined (none in 200 s)")
 		_end()
 		return
 	var gid: int = guest.peer_id
@@ -185,7 +185,6 @@ func _guest() -> void:
 
 # NAM-140. The two starts share only the world and the check's own measurements.
 const ROAD := Vector3(0, 0, 48)
-const GUEST_ROAD := Vector3(0, 0, 30)
 const GUN := "base:pistol"
 const CAR := "base:sedan"
 const PAINT := "#276fb1"
@@ -213,19 +212,22 @@ func _return_check(step: String) -> void:
 			await _wait(2.0)
 			var car: Node = main.spawn_entity({"id": CAR, "color": PAINT,
 				"xform": Transform3D(Basis(), me.global_position + Vector3.UP)})
+			car.set_meta("spawned_by", 1)
 			me._get_in(car, false)
 			await _wait(2.0)
 			var at: Vector3 = car.global_position
 			var ok: bool = me.vehicle == car and car.driver_id == 1 and me.weapon == GUN
 			ok = ok and save.finish_for_title()
+			var saved_car: Dictionary = save.record(1).get("come_back", {}).get("car", {})
+			print("RETURN saved sedan ", saved_car)
 			var file := FileAccess.open(path, FileAccess.WRITE)
 			if file != null:
-				file.store_string(JSON.stringify([at.x, at.y, at.z]))
+				file.store_string(JSON.stringify([at.x, at.y, at.z, saved_car.get("own")]))
 				file.close()
 			_finish_return(step, ok and file != null, "at the wheel at %s" % at)
 		"load":
 			var coords = JSON.parse_string(FileAccess.get_file_as_string(path))
-			if not coords is Array or coords.size() != 3:
+			if not coords is Array or coords.size() != 4:
 				_finish_return(step, false, "missing the first start's measurements")
 				return
 			var at := Vector3(coords[0], coords[1], coords[2])
@@ -235,10 +237,12 @@ func _return_check(step: String) -> void:
 			var ok: bool = distance < 1.0 and me.is_on_floor() and me.weapon == GUN
 			ok = ok and cars.size() == 1 and cars[0].get_meta("data").get("color") == PAINT
 			if ok:
-				ok = await _car_checks(me, cars[0], at)
+				ok = await _car_checks(me, cars[0], at, coords[3] == true)
 				ok = await _fallback_checks(me) and ok
 				ok = await _home_check(me) and ok
 				ok = await _late_check(me) and ok
+				ok = await _stolen_check(me) and ok
+				ok = await _edge_check(me) and ok
 				ok = await _dead_check(me) and ok
 			save.keep = false
 			_finish_return(step, ok, "%.2f m from the car's place, floor %s, hand %s, nearby sedans %d" %
@@ -256,13 +260,15 @@ func _result(label: String, ok: bool) -> bool:
 	return ok
 
 
-func _car_checks(me: Node, car: Node, at: Vector3) -> bool:
+func _car_checks(me: Node, car: Node, at: Vector3, saved_own: bool) -> bool:
 	var rec: Dictionary = main.world_save.record(1)
 	var existing := get_tree().get_nodes_in_group("vehicles")
 	# A save on foot clears both the record and the host's link to the car.
+	# The regular save may already have recorded the player standing beside the car.
+	var restored_own: bool = car.get_meta("spawned_by", 0) == 1
 	var rule: Node = Hooks.get_node("base_come_back")
 	rule.cars[main.world_save.keys[1]] = weakref(car)
-	var original := {"at": [at.x, me.global_position.y, at.z], "car": {"id": CAR, "color": PAINT}, "weapon": GUN}
+	var original := {"at": [at.x, me.global_position.y, at.z], "car": {"id": CAR, "color": PAINT, "own": true}, "weapon": GUN}
 	rec["come_back"] = original
 	main.come_back_at(1, "join")
 	await _wait(0.5)
@@ -271,7 +277,9 @@ func _car_checks(me: Node, car: Node, at: Vector3) -> bool:
 	var stolen: int = Hooks.counts.get("vehicle_stolen", 0)
 	me._get_in(car, false)
 	await _wait(1.0)
-	ok = _result("own car", car.driver_id == 1 and car.get_meta("spawned_by", 0) == 1
+	print("RETURN ownership saved ", saved_own, " restored ", restored_own, " driver ", car.driver_id,
+		" owner ", car.get_meta("spawned_by", 0), " thefts ", Hooks.counts.get("vehicle_stolen", 0) - stolen)
+	ok = _result("own car", saved_own and restored_own and car.driver_id == 1 and car.get_meta("spawned_by", 0) == 1
 		and Hooks.counts.get("vehicle_stolen", 0) == stolen) and ok
 	# Move the car while driving, then replay the earlier record.
 	car.global_position += Vector3.FORWARD * 12.0
@@ -292,20 +300,30 @@ func _car_checks(me: Node, car: Node, at: Vector3) -> bool:
 	ok = _result("wreck", saved and car.wrecked and cleared) and ok
 	existing.erase(car)
 	await _clear_extra_sedans(existing)
-	# Put a shallow sheet just under the first parking spot, clear of the feet.
-	var sheet := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(5, 0.1, 4)
-	sheet.mesh = box
-	add_child(sheet)
+	# A parked vehicle can make find_near try another direction. Cover the
+	# whole parking radius, leaving a dry metre square for the player's feet.
 	at.y = original.at[1]
-	sheet.global_position = at + Vector3.FORWARD * 3.5 + Vector3.UP * 0.15
-	HeldWater.hold(sheet)
+	var sheets: Array[MeshInstance3D] = []
+	for side in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+		var sheet := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(14, 0.1, 6.5) if side.x == 0 else Vector3(6.5, 0.1, 1)
+		sheet.mesh = box
+		add_child(sheet)
+		sheet.global_position = at + side * 3.75 + Vector3.UP * 0.15
+		HeldWater.hold(sheet)
+		sheets.append(sheet)
 	rec["come_back"] = original
 	me.teleport(main.come_back_at(1, "join"))
 	await _wait(1.0)
-	ok = _result("shallow water", _flat(me.global_position, at) < 1.0 and _return_cars(me).is_empty()) and ok
-	sheet.queue_free()
+	var nearby := _return_cars(me)
+	var depth: float = main.city.water_depth_at(at + Vector3.FORWARD * 3.5)
+	print("RETURN shallow target ", at, " player ", me.global_position, " depth ", depth,
+		" nearby ", nearby.size(), " answer ", main.last_come_back.by)
+	ok = _result("shallow water", depth > 0.0 and depth < 0.3 and _flat(me.global_position, at) < 1.0
+		and nearby.is_empty()) and ok
+	for sheet in sheets:
+		sheet.queue_free()
 	await _clear_extra_sedans(existing)
 	return ok
 
@@ -314,12 +332,22 @@ func _fallback_checks(me: Node) -> bool:
 	var rec: Dictionary = main.world_save.record(1)
 	var original: Dictionary = rec.get("come_back", {})
 	var ok := true
-	for bad in [[1000000, 0, 0], [1200, 50, -3000], ["bad", 0, 0]]:
+	for bad in [[1000000, 0, 0], ["bad", 0, 0]]:
 		rec["come_back"] = {"at": bad}
 		main.come_back_at(1, "join")
 		var fallback: bool = main.last_come_back.by == "map"
 		print("RETURN fallback ", bad, ": ", main.last_come_back.by)
 		ok = ok and fallback
+	# A point high above the region is inside its bounds. The landing search
+	# must reject it once the square is ready, just as it rejects a blocked floor.
+	var high := Vector3(1200, 50, -3000)
+	rec["come_back"] = {"at": [high.x, high.y, high.z]}
+	me.teleport(main.come_back_at(1, "join"))
+	await _until(func(): return main.last_come_back.by == "map", 15.0)
+	var rejected: bool = main.last_come_back.by == "map" and _flat(me.global_position, _place(Vector3.ZERO)) < 4.0
+	ok = _result("high place", rejected) and ok
+	me.teleport(main.ground(ROAD))
+	await _until(func(): return main.city.ground_ready(ROAD) and me.is_on_floor(), 15.0)
 	rec["come_back"] = original
 	Rules.set_value("base:come_back", false)
 	main.come_back_at(1, "join")
@@ -348,7 +376,7 @@ func _fallback_checks(me: Node) -> bool:
 	me.teleport(main.come_back_at(1, "join"))
 	await _wait(1.0)
 	print("RETURN blocked: ", main.last_come_back.by)
-	ok = ok and main.last_come_back.by == "map" and _flat(me.global_position, Vector3(0, 0, 6)) < 4.0
+	ok = ok and main.last_come_back.by == "map" and _flat(me.global_position, _place(Vector3.ZERO)) < 4.0
 	wall.queue_free()
 	return ok
 
@@ -373,18 +401,23 @@ func _home_check(me: Node) -> bool:
 	var save: Node = main.world_save
 	var rec: Dictionary = save.record(1)
 	var home := "_return_home"
-	var place := {"id": home, "home": "base:houseboat", "at": [18, 6], "height": main.ground(Vector3(18, 0, 6)).y + 0.65}
+	# The region's works occupy (18, 6). Keep the berth on the loaded street.
+	var site: Vector3 = main.ground(ROAD + Vector3.BACK * 18.0 + Vector3.RIGHT * 5.5)
+	var place := {"id": home, "home": "base:houseboat", "at": [site.x, site.z], "height": site.y + 0.65}
 	if main.homes.place(place) != "":
 		return _result("home", false)
 	rec.home = home
 	rec.berths = {"bay": {"id": CAR, "color": PAINT.trim_prefix("#")}}
 	main.home_berth._on_joined(1, save.keys[1])
 	var car: Node = main.home_berth.stood.get(home + "/bay")
-	var at: Vector3 = main.ground(GUEST_ROAD)
+	var at: Vector3 = main.ground(ROAD)
 	# An older file can also name this car at the last driving spot.
 	rec["come_back"] = {"at": [at.x, at.y, at.z], "car": {"id": CAR, "color": PAINT}}
 	me.teleport(main.come_back_at(1, "join"))
 	await _wait(1.0)
+	print("RETURN home site ", site, " berth ", car.global_position if is_instance_valid(car) else "missing",
+		" wake ", main.homes.wake_of(1), " target ", at, " player ", me.global_position,
+		" nearby ", _return_cars(me).size(), " answer ", main.last_come_back.by)
 	var ok: bool = is_instance_valid(car) and main.homes.wake_of(1) != null
 	ok = ok and _flat(car.global_position, at) > 7.0
 	ok = ok and _flat(me.global_position, at) < 1.0 and _return_cars(me).is_empty()
@@ -420,6 +453,70 @@ func _late_check(me: Node) -> bool:
 	return _result("late ground", ok)
 
 
+func _stolen_check(me: Node) -> bool:
+	var save: Node = main.world_save
+	var rec: Dictionary = save.record(1)
+	var patrol := "base:police_car"
+	var car: Node = main.spawn_entity({"id": patrol, "xform": Transform3D(Basis(), me.global_position + Vector3.UP)})
+	var thefts: int = Hooks.counts.get("police_car_stolen", 0)
+	me._get_in(car, false)
+	await _wait(1.0)
+	var saved: bool = car.driver_id == 1 and save.save()
+	var place: Dictionary = rec.get("come_back", {}).duplicate(true)
+	var entry: Dictionary = place.get("car", {})
+	var stolen: bool = saved and entry.get("id") == patrol and entry.get("own") == false
+	stolen = stolen and Hooks.counts.get("police_car_stolen", 0) == thefts + 1
+	car.queue_free()
+	await _wait(0.5)
+	rec["come_back"] = place
+	me.teleport(main.come_back_at(1, "join"))
+	await _wait(1.0)
+	var returned: Node = main.find_entity(patrol, me.global_position, 7.0)
+	if returned == null:
+		return _result("stolen car", false)
+	me._get_in(returned, false)
+	await _wait(1.0)
+	print("RETURN patrol record ", entry, " owner ", returned.get_meta("spawned_by", 0),
+		" taken by ", returned.get_meta("taken_by", 0))
+	stolen = stolen and returned.driver_id == 1 and not returned.has_meta("spawned_by")
+	stolen = stolen and returned.get_meta("taken_by", 0) == 1 and Hooks.counts.get("police_car_stolen", 0) == thefts + 1
+	_result("stolen car", stolen)
+	# Drown the engine between looks. The flood signal must clear the saved car.
+	var sheet := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(8, 0.1, 8)
+	sheet.mesh = box
+	add_child(sheet)
+	sheet.global_position = returned.global_position + Vector3.UP * (returned.wade + 0.5)
+	HeldWater.hold(sheet)
+	await _until(func(): return returned.flooded, 2.0)
+	var flooded: bool = returned.flooded and rec.get("come_back", {}).get("car", {}).is_empty()
+	sheet.queue_free()
+	returned.queue_free()
+	await _wait(0.5)
+	return _result("flooding", flooded) and stolen
+
+
+func _edge_check(me: Node) -> bool:
+	var city: Node = main.city
+	var rec: Dictionary = main.world_save.record(1)
+	var road: Vector3 = main.ground(ROAD)
+	# One metre inside the last eastern square, with two search corners outside.
+	var at: Vector3 = main.ground(Vector3((city.hi.x + 0.5) * city.cell_size - 1.0, 0, 0))
+	rec["come_back"] = {"at": [at.x, at.y, at.z], "weapon": GUN, "car": {}}
+	me.weapon = ""
+	me.teleport(main.come_back_at(1, "join"))
+	await _until(func(): return me.is_on_floor() and me.weapon == GUN, 15.0)
+	var ok: bool = city.in_map(city.cell_of(at)) and not city.in_map(city.cell_of(at + Vector3.RIGHT * 2.0))
+	ok = ok and not city.ground_ready(at) and me.is_on_floor() and me.weapon == GUN
+	ok = ok and me.global_position.distance_to(at) < 1.0
+	print("RETURN edge target ", at, " player ", me.global_position, " hand ", me.weapon)
+	me.teleport(road)
+	await _until(func(): return city.ground_ready(road) and me.is_on_floor(), 15.0)
+	await _wait(0.5)
+	return _result("map edge", ok)
+
+
 func _dead_check(me: Node) -> bool:
 	var save: Node = main.world_save
 	var rec: Dictionary = save.record(1)
@@ -438,28 +535,42 @@ func _dead_check(me: Node) -> bool:
 
 func _return_host() -> void:
 	var save: Node = main.world_save
-	await _until(func(): return save.keys.size() == 2, 60.0)
+	# The mark can arrive before the guest has finished loading the region.
+	await _until(func(): return save.keys.size() == 2 and _from_guest.has("leave"), 200.0)
 	var first: Array = save.keys.keys()
 	first.erase(1)
-	if first.size() != 1:
-		_finish_return("host", false, "no guest")
+	if first.size() != 1 or not _from_guest.has("leave"):
+		_finish_return("host", false, "guest did not finish loading in 200 s")
 		return
 	var id: int = first[0]
 	var key: String = save.keys[id]
 	var visitor: Node = main.players.get_node(str(id))
 	var me: Node = main.local_player()
-	var at: Vector3 = main.ground(GUEST_ROAD)
+	var at: Vector3 = main.ground(ROAD)
 	visitor.teleport.rpc_id(id, at)
 	me.teleport(at + Vector3.RIGHT * 2.0)
 	var car: Node = main.spawn_entity({"id": CAR, "color": PAINT, "xform": Transform3D(Basis(), at + Vector3.UP)})
+	car.set_meta("spawned_by", 1)
 	Net.share("return_car", str(car.name))
 	me._get_in(car, true)
 	await _until(func(): return car.driver_id == id and visitor.in_car and visitor.weapon == GUN, 10.0)
+	if car.driver_id != id or not visitor.in_car or visitor.weapon != GUN:
+		_finish_return("host", false, "waiting for the guest at the wheel, driver %s, seated %s, hand %s" %
+			[car.driver_id == id, visitor.in_car, visitor.weapon])
+		return
 	await _wait(1.0)
 	var saved: bool = save.save()
 	var passenger: Dictionary = save.record(1).get("come_back", {}).duplicate(true)
 	var driver: Dictionary = save.record(id).get("come_back", {}).duplicate(true)
-	var together: bool = saved and car.seat_of(1) >= 0 and car.driver_id == id and driver.get("at") == passenger.get("at")
+	var driver_at: Array = driver.get("at", [])
+	var passenger_at: Array = passenger.get("at", [])
+	var together: bool = saved and car.seat_of(1) >= 0 and car.driver_id == id
+	together = together and driver_at.size() == 3 and passenger_at.size() == 3
+	if together:
+		var a := Vector3(driver_at[0], driver_at[1], driver_at[2])
+		var b := Vector3(passenger_at[0], passenger_at[1], passenger_at[2])
+		together = a.distance_to(b) < 0.1
+	print("RETURN passenger ", passenger, " driver ", driver, " together ", together)
 	together = together and passenger.get("car", {}).is_empty() and driver.get("car", {}).get("id") == CAR
 	Net.share("return_leave", true)
 	await _until(func(): return not save.keys.has(id), 15.0)
@@ -473,19 +584,22 @@ func _return_host() -> void:
 	await _wait(1.0)
 	Net.share("return_at", passenger.get("at", []))
 	print("RETURN guest left")
-	await _until(func(): return save.keys.size() == 2, 60.0)
+	await _until(func(): return save.keys.size() == 2 and _from_guest.has("rejoin"), 200.0)
 	var peer = save.keys.find_key(key)
-	if peer == null:
-		_finish_return("host", false, "the guest did not return")
+	if peer == null or not _from_guest.has("rejoin"):
+		_finish_return("host", false, "guest did not finish rejoining in 200 s")
 		return
 	await _wait(4.0)
 	var p: Node = main.players.get_node_or_null(str(peer))
 	var cars := _return_cars(me)
 	var ok := _result("guest car", kept and peer != id and cars.size() == 1
-		and cars[0].get_meta("spawned_by", 0) == peer and cars[0].get_meta("data").color == PAINT)
+		and not cars[0].has_meta("spawned_by") and cars[0].get_meta("taken_by", 0) == peer
+		and cars[0].get_meta("data").color == PAINT)
 	var gap := _flat(p.global_position, me.global_position) if p != null else 0.0
+	print("RETURN shared passenger ", me.global_position, " driver ", p.global_position if p != null else "missing",
+		" hand ", p.weapon if p != null else "missing")
 	ok = _result("shared spot", together and gap >= 0.9 and gap <= 2.1
-		and p.weapon == GUN and record.has("come_back")) and ok
+		and p != null and p.weapon == GUN and record.has("come_back")) and ok
 	Net.share("return_checked", true)
 	await _wait(0.5)
 	save.keep = false
@@ -493,6 +607,7 @@ func _return_host() -> void:
 
 
 func _return_guest(step: String, me: Node) -> void:
+	guest_says.rpc_id(1, step, {})
 	if step == "leave":
 		await _until(func(): return Net.shared.has("return_car"), 10.0)
 		var name: String = Net.shared.get("return_car", "")
