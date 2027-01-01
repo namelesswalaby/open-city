@@ -94025,14 +94025,14 @@ Tools only: the game's version is unchanged.
 - `tools/privacy.py` now also reads what is hidden in pictures, sounds, models, compiled files and zips (notes, file paths, the place a photo was taken), and looks for phone, card and social security numbers, keys, links to a private project thread and "Requested by" lines. A commit must be made as namelesswalaby, by name as well as by address. It says how many commits it read, so that an empty range no longer looks like a clean one.
 - It reads a pull request, comment or issue before it goes up: `text` by hand, and `gh` through a stand-in for that program.
 - `tools/privacy_setup.sh` turns the guard on for every copy of the game on a machine, later ones too, with the right author. Until now each copy had to be told, and one that was not let two commits through with a machine's own user as author.
-- `.github/workflows/privacy.yml` reads every pull request, issue, comment and review as it arrives, and once a day everything that went public the day before. It runs main's copy of the tool, never the pull request's.
+- `.github/workflows/privacy.yml` reads every pull request, issue and comment as it arrives, and once a day everything that went public the day before, reviews too. Its log is public, so it holds only a count. It runs main's copy of the tool, never the pull request's.
 - Looser in one place: a merge made with GitHub's own button, whose committer is GitHub, is no longer refused. Stricter everywhere else.
 
 **Verified.**
-- Every kind of private detail as a made-up example, each refused, and an ordinary push, picture and comment let through: PRIVACY: PASS (run 161a4d7690)
-- The same with its switch: PRIVACY: FAIL : broken on purpose (OC_PRIVACY_BREAK) (run 767c54d59f, broken on purpose)
-- The guard comes on in a new folder with this remote and stays off in another project's: PRIVACY_SETUP: PASS (run 4e255d76e8)
-- The testing catalog names the new tool and its words: CONTRIBUTING: PASS (run fee591d910)
+- Every kind of private detail as a made-up example, each refused, and an ordinary push, picture and comment let through: PRIVACY: PASS (run 7b89d468e1)
+- The same with its switch: PRIVACY: FAIL : broken on purpose (OC_PRIVACY_BREAK) (run e451fb0b60, broken on purpose)
+- The guard comes on in a new folder with this remote and stays off in another project's: PRIVACY_SETUP: PASS (run 7c13e40df6)
+- The testing catalog names the new tool and its words: CONTRIBUTING: PASS (run c02eef7a75)
 - Looked at: a made-up repository with a folder in a picture's notes and a commit by "Some Body". The old tool called both clean; this one names both.
 - Counted: every file on main read with the general rules, with nothing found; 124 posts and 121 commits of two hours read by the daily look, with nothing found.
 

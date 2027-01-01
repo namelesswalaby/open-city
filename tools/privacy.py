@@ -105,12 +105,14 @@ def findings_in_text(text, f, words, folders=True):
 
 
 def scan_diff(diff, words):
-    out, f = [], "?"
+    """The lines a diff adds. Only the head of a file's part names the file: a line that itself begins with "++ " is a line."""
+    out, f, head = [], "?", True
     for line in diff.splitlines():
-        if line.startswith("+++ "):
-            f = line[6:] if line.startswith("+++ b/") else line[4:]
-            out += findings_in_text(f, f, words)   # a file's own name
-        elif line.startswith("+") and not line.startswith("+++"):
+        if line.startswith("diff --"):
+            head = True
+        elif head and line.startswith("+++ "):
+            f, head = (line[6:] if line.startswith("+++ b/") else line[4:]), False
+        elif line.startswith("+"):
             out += findings_in_text(line, f, words, folders=f not in PATTERN_FILES)
     return out
 
@@ -271,7 +273,9 @@ def check(rng, words=None):
                 found.append((h[:7], "(commit)", "the %s's name is not %s" % (who, OWNER)))
             found += [(h[:7], "(commit)", w + " in the author's name") for _, w in findings_in_text(name, "", words, folders=False)]
         found += [(h[:7], "(message)", w) for _, w in findings_in_text(read("show", "-s", "--format=%B", h), "", words)]
-        found += [(h[:7], f, w) for f, w in scan_diff(read("show", "--format=", "-U0", "--no-color", "--no-ext-diff", h), words)]
+        found += [(h[:7], f, w) for f, w in scan_diff(read("-c", "core.quotePath=false", "show", "--format=", "-U0", "--no-color", "--no-ext-diff", "--no-renames", h), words)]
+        for f in read("show", "--format=", "--name-only", "-z", "--no-renames", "--diff-filter=d", h).split("\0"):
+            found += [(h[:7], f.strip("\n"), w + ", in the file's name") for _, w in findings_in_text(f, f, words)]
     found += [("(files)", f, w) for f, w in scan_blobs(rng, words)]
     return sorted(set(found))
 
@@ -284,8 +288,20 @@ def refuse_text(text, where, words):
     """Prints what is private in some words that are about to be posted; how many things were found."""
     found = sorted(set(w for _, w in findings_in_text(text, where, words)))
     for w in found:
-        print("PRIVACY: %s: %s" % (where, w), file=sys.stderr)
+        tell("%s: %s" % (where, w))
     return len(found)
+
+
+def tell(what):
+    """One finding. On GitHub the log is public, so there only the count is printed: run the same check at home for the rest."""
+    if not os.environ.get("GITHUB_ACTIONS"):
+        print("PRIVACY: " + what, file=sys.stderr)
+
+
+def words_for(x, words):
+    """The private words are looked for only in what the repository's own people post. In a stranger's post a red mark would
+    tell the stranger that a guess was right, so those get the general rules alone."""
+    return words if x.get("author_association") in ("OWNER", "MEMBER", "COLLABORATOR") else []
 
 
 def gh(real, args):
@@ -347,12 +363,12 @@ def event(path, words=None):
     bad = 0
     for kind in ("pull_request", "issue", "comment", "review"):
         x = e.get(kind) or {}
-        bad += refuse_text("%s\n%s\n%s" % (x.get("title") or "", x.get("body") or "", (x.get("head") or {}).get("ref") or ""), "the " + kind.replace("_", " ") + "'s words", words)
+        bad += refuse_text("%s\n%s\n%s" % (x.get("title") or "", x.get("body") or "", (x.get("head") or {}).get("ref") or ""), "the " + kind.replace("_", " ") + "'s words", words_for(x, words))
     pr = e.get("pull_request")
     if pr and "comment" not in e and "review" not in e:
-        found = check(pr["base"]["sha"] + ".." + pr["head"]["sha"], words)
+        found = check(pr["base"]["sha"] + ".." + pr["head"]["sha"], words_for(pr, words))
         for h, f, w in found:
-            print("PRIVACY: commit %s, %s: %s" % (h, f, w), file=sys.stderr)
+            tell("commit %s, %s: %s" % (h, f, w))
         bad += len(found)
     return bad
 
@@ -382,13 +398,13 @@ def public(hours, words=None):
             posts += [(r["html_url"].split("/")[-1], r) for r in ask("pulls/%d/reviews" % x["number"])]
     for where, x in posts:
         seen += 1
-        bad += refuse_text("%s\n%s" % (x.get("title") or "", x.get("body") or ""), where, words)
+        bad += refuse_text("%s\n%s" % (x.get("title") or "", x.get("body") or ""), where, words_for(x, words))
     new = read("rev-list", "--remotes=origin", "--since=" + since).split()
     with ThreadPoolExecutor(4) as pool:      # (git does the work, and on GitHub's machine waits for the files)
         for h, found in zip(new, pool.map(lambda h: check(h + "^!", words), new)):
             for c, f, w in found:
                 bad += 1
-                print("PRIVACY: commit %s, %s: %s" % (h[:7], f, w), file=sys.stderr)
+                tell("commit %s, %s: %s" % (h[:7], f, w))
     return bad, "%d posts and %d commits since %s" % (seen, len(new), since)
 
 
@@ -444,7 +460,8 @@ def selftest():
     ok("the pattern files may hold folders", scan_diff("+++ b/tools/privacy.py\n+r'/Users/zz'\n", w) == [])
     ok("but not a private word", scan_diff("+++ b/tools/privacy.py\n+Zebedee\n", w) != [])
     ok("a removed line is not a finding", scan_diff("+++ b/n.md\n-at /Users/zz/x\n", w) == [])
-    ok("a file's name counts", scan_diff("+++ b/art/zebedee.png\n", w) != [])
+    got = scan_diff("diff --git a/a.md b/a.md\n+++ b/a.md\n@@ -0,0 +1 @@\n+++ zebedee\n", w)
+    ok("a line that looks like a file's name is read as a line, and not repeated", got == [("a.md", "a private word (<git dir>/info/private_words)")])
     # Every example is made up, and put together at run time where the guard would find it in this file.
     def says(text, what):
         return ("x", what) in findings_in_text(text, "x", w)
@@ -502,6 +519,11 @@ def selftest():
         run("reset", "-q", "--hard", "HEAD~1")
         run("commit", "-q", "--allow-empty", "-m", "seven", env=dict(env, GIT_COMMITTER_NAME="GitHub", GIT_COMMITTER_EMAIL="noreply@" + "github.com"))
         ok("a merge by GitHub's own button passes", check("HEAD~1..HEAD", w) == [])
+        run("mv", "a.md", "zebedee.md"); run("commit", "-q", "-m", "eight")
+        ok("a file renamed to a private name is refused", any(x[1] == "zebedee.md" and "in the file's name" in x[2] for x in check("HEAD~1..HEAD", w)))
+        run("mv", "zebedee.md", "a.md"); run("commit", "-q", "-m", "nine")
+        ok("and taking the name away again is not", not any("name" in x[2] for x in check("HEAD~1..HEAD", w)))
+        run("reset", "-q", "--hard", "HEAD~2")
         run("reset", "-q", "--hard", "HEAD~2")
         # Posts: the real gh is never started, so nothing leaves this machine
         from unittest import mock
@@ -518,9 +540,20 @@ def selftest():
         ok("so does a question", guarded(["api", "-X", "GET", "search/code", "-f", "q=Zebedee repo:" + REPO]) == 0 and len(sent) == 2)
         ok("another repository is left alone", guarded(["api", "repos/a/b/issues", "-f", "body=Zebedee"]) == 0 and len(sent) == 3)
         ev = lambda **k: (open("e.json", "w").write(json.dumps(k)), event("e.json", w))[1]
-        ok("GitHub's check finds a word in a comment", ev(comment={"body": "by Zebedee"}) == 1)
+        ok("GitHub's check finds a word in a comment", ev(comment={"body": "by Zebedee", "author_association": "OWNER"}) == 1)
         ok("and passes an ordinary one", ev(comment={"body": "Looks right."}, issue={"title": "Bus stop", "body": None}) == 0)
-        sides = lambda a, b: {"title": "x", "body": "y", "base": {"sha": a}, "head": {"sha": b, "ref": "nam-1/x"}}
+        mine = {"author_association": "OWNER"}
+        ok("a stranger's post is not held to the private words", ev(comment={"body": "is it Zebedee?", "author_association": "NONE"}) == 0
+           and ev(comment={"body": "is it Zebedee?"}) == 0)
+        ok("but it is to the general rules", ev(comment={"body": "at /Users/" + "zz", "author_association": "NONE"}) == 1)
+        import contextlib
+        err, out = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "GITHUB_EVENT_PATH": "e.json", "OC_PRIVATE_WORDS": "Zebedee"}), \
+                contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            json.dump({"comment": dict(mine, body="by Zebedee")}, open("e.json", "w"))
+            code = main(["privacy.py", "event"])
+        ok("on GitHub only the count is printed", code == 1 and err.getvalue() == "" and out.getvalue().startswith("PRIVACY: 1 findings (this event;"))
+        sides = lambda a, b: {"title": "x", "body": "y", "base": {"sha": a}, "head": {"sha": b, "ref": "nam-1/x"}, **mine}
         ok("it reads a pull request's commits", ev(pull_request=sides(base, "HEAD")) > 0 and ev(pull_request=sides(base, "HEAD~2")) == 0)
         for f in ("body.md", "e.json"):
             os.remove(f)
@@ -596,7 +629,10 @@ def main(argv):
         except Unread as e:
             print("PRIVACY: not checked: %s" % e)
             return 1
-        print("PRIVACY: %s (%s; %s)" % ("clean" if not n else "%d findings" % n, what, "with the private words" if private_words() else "NO private words here, the general rules only"))
+        except Exception as e:           # its words could hold what was being read
+            print("PRIVACY: not checked: it stopped with %s" % type(e).__name__)
+            return 1
+        print("PRIVACY: %s (%s; %s)" % ("clean" if not n else "%d findings" % n, what, "the private words are known here" if private_words() else "NO private words here, the general rules only"))
         return 1 if n else 0
     if cmd == "check" and len(argv) > 2:
         try:
