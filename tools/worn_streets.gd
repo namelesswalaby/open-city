@@ -123,6 +123,17 @@ func _picture(city: Node, look: Dictionary, name_: String) -> Image:
 	return image
 
 
+func _grounds(city: Node) -> Array:
+	var mats: Array = []
+	for k in city.cells:
+		var root = city.cells[k].get("root")
+		for mi: MeshInstance3D in (root.get_node("Ground").find_children("*", "MeshInstance3D", true, false) if root is Node and root.has_node("Ground") else []):
+			var m := mi.material_override as ShaderMaterial
+			if m != null and m.shader == city._ground_shader and not mats.has(m):
+				mats.append(m)
+	return mats
+
+
 func _cost(city: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
@@ -140,12 +151,6 @@ func _cost(city: Node) -> void:
 			if city._to_build.size() == 0 and Time.get_ticks_msec() - t0 > 4000:
 				break
 		var mats: Array = []
-		for k in city.cells:
-			var root = city.cells[k].get("root")
-			for mi: MeshInstance3D in (root.get_node("Ground").find_children("*", "MeshInstance3D", true, false) if root is Node and root.has_node("Ground") else []):
-				var m := mi.material_override as ShaderMaterial
-				if m != null and m.shader == city._ground_shader and not mats.has(m):
-					mats.append(m)
 		for size: Vector2i in [Vector2i(1920, 1080), Vector2i(3840, 2160)]:
 			var view := SubViewport.new()
 			view.world_3d = main.get_world_3d()
@@ -162,6 +167,7 @@ func _cost(city: Node) -> void:
 			var got := [[], []]
 			for turn in TURNS * 2:
 				var on: int = [0, 1, 1, 0][turn % 4]          # clean, worn, worn, clean: a machine that warms up favours neither
+				mats = _grounds(city)                         # (asked again each time: a square can be built or swapped while this runs)
 				for m: ShaderMaterial in mats:
 					var w: Vector4 = m.get_shader_parameter("worn")
 					w.z = on
