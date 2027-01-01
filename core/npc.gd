@@ -3619,9 +3619,10 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 	Hooks.emit("npc_fired", {"entity": self, "at": foe, "hits": hits})
 
 
-## Of the police: sent by them (meta police_unit) or of a kind whose name has "officer" in it (the metro's own).
+## Of the police: sent by them (meta police_unit), or of a kind with "officer" in its name or "roster": "police" in
+## its file (whoever a metro line names as its own).
 func is_officer() -> bool:
-	return has_meta("police_unit") or str(def_id).contains("officer")
+	return has_meta("police_unit") or str(def_id).contains("officer") or str(Mods.defs.get(str(def_id), {}).get("roster", "")) == "police"
 
 
 ## Where they aim at somebody, and whether nothing is in the way of it (the one they are after, or the vehicle
@@ -3640,7 +3641,7 @@ func _clear_shot(who: Node3D) -> bool:
 ## Host: whether they could fire at this player now: after them with a gun, on their feet, in range, in a clear line
 ## (police.gd fire_turn asks it of everyone who has a turn, so that one who cannot use it gives it up).
 func could_fire(who: Node3D) -> bool:
-	if who == null or dead or downed or legless or limp or knocked > 0.0 or holder != 0 or _stun > 0.0 or angry <= 0.0 or foe_body != null \
+	if who == null or dead or downed or legless or limp or knocked > 0.0 or _rise_left > 0.0 or holder != 0 or _stun > 0.0 or angry <= 0.0 or foe_body != null \
 			or str(foe) != str(who.name) or hold_fire or drawn == "" or has_lost_hand() or _routed:
 		return false
 	var off := who.global_position - global_position

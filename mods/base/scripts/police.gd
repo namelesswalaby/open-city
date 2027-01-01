@@ -579,7 +579,8 @@ func fire_turn(o: Node3D, peer: int) -> bool:
 	for other in asking.keys():
 		if now - float(asking[other][0]) > 30.0:
 			asking.erase(other)
-		elif other != id and not have.has(other) and now - float(asking[other][0]) < 0.35 and float(asking[other][1]) < float(mine[1]):
+		elif other != id and not have.has(other) and now - float(asking[other][0]) < 0.35 and float(asking[other][1]) < float(mine[1]) \
+				and _can_fire(instance_from_id(other) as Node3D, peer):      # (one shot down while they waited holds nobody up)
 			return false
 	mine[1] = now
 	have[id] = now
@@ -594,9 +595,12 @@ func _can_fire(o: Node3D, peer: int) -> bool:
 		return false
 	if o.has_method("could_fire"):
 		return o.could_fire(p)
+	var car := _car_of(p)
+	var far: float = Vector2(o.global_position.x - p.global_position.x, o.global_position.z - p.global_position.z).length()
+	if car == null or (car.linear_velocity.length() < 2.0 and far < 9.0) or float(o.health) / _full_health(o) < float(response["bail_at"]):
+		return false                       # (it pulls up and its crew get out: _drive)
 	return units.any(func(u): return is_instance_valid(u["node"]) and u["node"] == o and int(u["target"]) == peer and int(u["crew_in"]) > 0) \
-		and not o.wrecked and int(o.driver_id) == 0 and _car_of(p) != null \
-		and o.global_position.distance_to(p.global_position) < float(response["fire_range"]) and _clear_from(o, p)
+		and not o.wrecked and int(o.driver_id) == 0 and far < float(response["fire_range"]) and _clear_from(o, p)
 
 
 ## How much heat a second drains at this heat, out of sight: a level's worth in 1 / cool seconds.
