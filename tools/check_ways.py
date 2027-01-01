@@ -600,10 +600,19 @@ for w in ways:
     if len(run) < 2 or any(not isinstance(p, list) or len(p) not in (2, 3) or not all(isinstance(v, (int, float)) for v in p) for p in run):
         bad_place.append(w["name"])
         continue
-    count += len(run)
+    # A sampled way keeps its surveyed places for the spacing and bend
+    # rules. The crossing, land and route checks below use every chord.
+    survey = w.get("survey", list(range(len(run))))
+    if (not isinstance(survey, list) or len(survey) < (3 if w.get("closed") else 2) or survey[0] != 0
+            or any(type(i) is not int or not 0 <= i < len(run) for i in survey)
+            or survey != sorted(set(survey))):
+        bad_place.append(w["name"])
+        continue
+    count += len(survey)
     for p in run:
         if not (ext["x"][0] <= p[0] <= ext["x"][1] and ext["z"][0] <= p[1] <= ext["z"][1]):
             outside.append("%s %s" % (w["name"], p))
+    run = [run[i] for i in survey]
     loop = run + ([run[0], run[1]] if w.get("closed") else [])
     small = is_roundabout(w)            # (item 647) a ramp-top roundabout is judged by its own rule, below
     for n in range(len(loop) - 1 - (1 if w.get("closed") else 0)):
@@ -662,7 +671,8 @@ def half_width(w):
 # --- where runs meet ---
 spots = {}          # a place, to 2 m -> [(way number, place number)]
 for wn, w in enumerate(ways):
-    for pn, p in enumerate(w["run"]):
+    for pn in w.get("survey", range(len(w["run"]))):
+        p = w["run"][pn]
         spots.setdefault((int(math.floor(p[0] / 2.0)), int(math.floor(p[1] / 2.0))), []).append((wn, pn))
 joins = {}          # (way, place) -> the others' (way, place) there
 near_miss = []

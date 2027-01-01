@@ -71,8 +71,6 @@ PLAZA = 12.0                    # the paved square round the fountain: 24 m acro
 PATH_W = 3.0                    # the paths' width
 STREET_PAVE = (39.0, 43.0)      # the street sides' pavement, from the block's middle (core/square.gd: its back line to the kerb)
 PAVEMENT = "#8d8d88"            # its colour (the map's pavement_color)
-DIAG_STEP = 1.0               # the avenue's path is laid as overlapping squares along the diagonal (paint lies square to the block)
-DIAG_SIDE = PATH_W / math.sqrt(2) + DIAG_STEP * 0.5   # each square's side: the path is PATH_W across the diagonal
 BENCHES_DIAG = [20.0, 30.0]     # metres out from the middle along the avenue's path, a bench each side
 BENCH_BACK = PATH_W / 2 + 0.9   # a bench's middle from the path's middle line
 FOUNTAIN = {"model": "fountain", "rim_r": 7.0, "rim_h": 0.48, "water": 0.36, "top": 4.5,
@@ -125,12 +123,11 @@ def park_paths():
     reach = ISLAND_EDGE + 1.0          # under the island's pavement by a metre, so no lawn shows between
     out.append([M[0] - PATH_W / 2, M[1] - reach, M[0], M[1] - PLAZA])     # the north axis's path (the east edge), its west half
     out.append([M[0] - reach, M[1] - PATH_W / 2, M[0] - PLAZA, M[1]])     # the west axis's, its north half
-    t = PLAZA - DIAG_SIDE / 2
-    end = (ISLAND_EDGE + 1.0) / math.sqrt(2)
-    while t <= end:
-        h = DIAG_SIDE / 2
-        out.append([M[0] - t - h, M[1] - t - h, M[0] - t + h, M[1] - t + h])
-        t += DIAG_STEP
+    # One turned slab, tucked under the plaza and the inner walk at its ends.
+    start = PLAZA * math.sqrt(2) - PATH_W / 2
+    x, z = polar((start + reach) / 2, 225)
+    h = (reach - start) / 2
+    out.append([x - h, z - PATH_W / 2, x + h, z + PATH_W / 2, 45])
     return [[round(v, 3) for v in r] for r in out]
 
 
@@ -352,7 +349,7 @@ def park_more():
               {"pos": [-(lo + hi) / 2, 0, (50.0 - hi) / 2], "size": [hi - lo, 0, along], "color": PAVEMENT}]       # the west street's
     return {"roads": False, "ways_through": True, "paint_reach": 50.0, "scatter": circle_trees(),
             "paint": strips + [{"pos": [round((r[0] + r[2]) / 2, 3), 0, round((r[1] + r[3]) / 2, 3)], "size": [round(r[2] - r[0], 3), 0, round(r[3] - r[1], 3)],
-                               "color": PATH_COLOUR} for r in paths],
+                               "color": PATH_COLOUR, **({"angle": r[4]} if len(r) == 5 else {})} for r in paths],
             "park": {"benches": benches(), "fountain": [M[0], M[1], FOUNTAIN["rim_r"], FOUNTAIN["rim_h"]], "paths": paths}}
 
 

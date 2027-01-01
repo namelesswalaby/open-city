@@ -1868,6 +1868,7 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 		colours.append(_rgb(slab.get("color", "#8d8d88")))
 		var st = slab.get("stripes")       # [period, line width]: lines across the slab's longer side, one every period, from its first edge (core/blocks/paint.gd)
 		lines.append(Vector4(float(st[0]), float(st[1]), 1.0 if float(size[0]) >= float(size[2]) else 0.0, 0.0) if st is Array and st.size() >= 2 and float(st[0]) > 0.0 else Vector4())
+		lines[-1].w = deg_to_rad(float(slab.get("angle", 0.0)))
 	m["rect_count"] = (rects.size())
 	rects.resize(MAX_PAINT)
 	colours.resize(MAX_PAINT)
@@ -1987,7 +1988,7 @@ uniform int driveway_count = 0;
 uniform vec4 driveways[8];     // a way in for cars: its place on the kerb (x, z), half its width, how far its corners open out
 uniform sampler2D worn_image : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 worn = vec4(0.0);  // the streets' wear: the square's middle on the map (x, z), 1 worn or 0 clean
-uniform vec4 rect_lines[40];   // a slab's stripes: (period, line width, 1 along x / 0 along z, -); period 0 is a plain slab
+uniform vec4 rect_lines[40];   // period, line width, 1 along x / 0 along z, rotation in radians
 uniform int floor_count = 0;   // the buildings with a way in: middle x, z and half sizes, as rects
 uniform vec4 floors[16];
 varying vec3 lp;
@@ -2008,11 +2009,17 @@ void fragment() {
 		col = lot;
 		for (int i = 0; i < rect_count; i++) {
 			vec4 r = rects[i];
-			if (abs(p.x - r.x) < r.z && abs(p.y - r.y) < r.w) {
-				vec4 stripe = rect_lines[i];
+			vec4 stripe = rect_lines[i];
+			vec2 local = p - r.xy;
+			if (stripe.w != 0.0) {
+				float c = cos(stripe.w);
+				float s = sin(stripe.w);
+				local = vec2(c * local.x + s * local.y, c * local.y - s * local.x);
+			}
+			if (abs(local.x) < r.z && abs(local.y) < r.w) {
 				if (stripe.x > 0.0) {
 					// stripes: a line stripe.y wide every stripe.x metres from the slab's first edge, and what is under it between them
-					float t = stripe.z > 0.5 ? p.x - (r.x - r.z) : p.y - (r.y - r.w);
+					float t = stripe.z > 0.5 ? local.x + r.z : local.y + r.w;
 					if (abs(t - stripe.x * round(t / stripe.x)) < stripe.y * 0.5) {
 						col = rect_cols[i].rgb;
 					}

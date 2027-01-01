@@ -437,70 +437,106 @@ HOME_PLOTS = [
 HOME_PLOT_BLOCK = "base:home_plot"
 HOUSEBOAT = {"id": "wend_houseboat", "vehicle": "base:houseboat", "river": "main", "clear": 40.0, "in": 14.0}
 
-# The Circle's parking bays (the PC's item 285), written on the circle way as "bays" for the Mac's
-# item 286 (cars parked in them): [x, z, heading in degrees (0 south, 90 east: the way's direction),
-# "park" or "shop"]. They match the marks core/ways.gd paints ("bays" in mods/base/ways/ways_look.json,
-# a mark every BAY_LONG m from each point of the run, which starts them afresh), and stop
-# BAY_CLEAR m (plus the arm's paved half) short of each joining way's middle.
+# Keep the surveyed places for joins. Traffic, paving and parked cars all use
+# the same short chords. Ease the survey's rounding error out between places.
 BAY_LONG = 6.0
 BAY_CLEAR = 4.0
+CIRCLE_STEP = 2.3
 
 
-def off_run(q, run):
-    """Metres from q to the nearest piece of a closed run."""
-    best = math.inf
-    for n, a in enumerate(run):
-        b = run[(n + 1) % len(run)]
-        dx, dz = b[0] - a[0], b[1] - a[1]
-        t = max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dz) / max(dx * dx + dz * dz, 1e-9)))
-        best = min(best, math.hypot(q[0] - a[0] - dx * t, q[1] - a[1] - dz * t))
-    return best
+def circle_approach(w, mid):
+    # The surveyed mouths are off the axes. Bring each arm back to its
+    # diagonal or axis between the two shop corners, tangent to the street.
+    path = w["run"]
+    a, b = (complex(x - mid[0], z - mid[1]) for x, z in path[:2])
+    axis = b / abs(b)
+    local = a / axis
+    if abs(local.imag) < 0.5:
+        return
+    # Leave at least 30 degrees to the ring. The arc finishes where its
+    # tangent reaches the street, clear of the fronts at 74 m.
+    turn = min(2 * math.atan2(abs(local.imag), 74 - local.real),
+               math.radians(59.2) - abs(math.atan2(local.imag, local.real)))
+    radius = abs(local.imag) / (1 - math.cos(turn))
+    finish = local.real + radius * math.sin(turn)
+    count = math.ceil(math.degrees(turn) / 2.6)
+    samples = []
+    for n in range(1, count + 1):
+        t = turn * (1 - n / count)
+        p = axis * complex(finish - radius * math.sin(t), math.copysign(radius * (1 - math.cos(t)), local.imag))
+        samples.append([round(mid[0] + p.real, 5), round(mid[1] + p.imag, 5)])
+    w["survey"] = [0] + list(range(len(samples) + 1, len(path) + len(samples)))
+    w["run"] = path[:1] + samples + path[1:]
 
 
 def circle_bays(out_ways, mid):
-    circle = [w for w in out_ways if w["name"] == "circle"][0]
-    run = [tuple(p[:2]) for p in circle["run"]]
+    circle = next(w for w in out_ways if w["name"] == "circle")
+    places = circle["run"]
+    ends = {tuple(p) for w in out_ways if w is not circle for p in (w["run"][0], w["run"][-1])}
+    radius = 62.0
+    angles = [math.atan2(mid[1] - z, x - mid[0]) % math.tau for x, z in places]
+    angles.append(math.tau)
+    run, survey = [], []
+    for i, p in enumerate(places):
+        survey.append(len(run))
+        if tuple(p) not in ends:
+            p = [round(mid[0] + radius * math.cos(angles[i]), 5),
+                 round(mid[1] - radius * math.sin(angles[i]), 5)]
+        run.append(p)
+        span = angles[i + 1] - angles[i]
+        pieces = math.ceil(math.degrees(span) / CIRCLE_STEP)
+        err = math.dist(p, mid) - radius
+        end = places[(i + 1) % len(places)]
+        end_err = math.dist(end, mid) - radius if tuple(end) in ends else 0
+        for j in range(1, pieces):
+            t = j / pieces
+            a = angles[i] + t * span
+            r = radius + err * (1 - t) ** 3 + end_err * t ** 3
+            run.append([round(mid[0] + r * math.cos(a), 5), round(mid[1] - r * math.sin(a), 5)])
+    circle.update(run=run, survey=survey)
     half_lanes = circle["lanes"] * circle.get("lane_width", 3.5) / 2
     off = half_lanes + circle["parking"] / 2
-    arms = {}                   # an index on the run -> the paved half of the way that joins there
+    arms = {}
     for w in out_ways:
         if w is circle:
             continue
         for end in (w["run"][0], w["run"][-1]):
-            for n, p in enumerate(run):
-                if abs(p[0] - end[0]) < 0.2 and abs(p[1] - end[1]) < 0.2:
-                    arms[n] = max(arms.get(n, 0.0), w.get("lanes", 2) * w.get("lane_width", 3.5) / 2 + w.get("median", 0.0) / 2 + 3.8)
+            if end in places:
+                circle_approach(w, mid)
+                # Set the crossing on the arm where it clears the ring's
+                # outer kerb. Distances here follow the bends of the arm.
+                s = 0.0
+                for a, b in zip(w["run"], w["run"][1:]):
+                    length = math.dist(a, b)
+                    if math.dist(b, mid) >= radius + half_lanes + circle["parking"] + 0.5:
+                        t = (radius + half_lanes + circle["parking"] + 0.5 - math.dist(a, mid)) / (math.dist(b, mid) - math.dist(a, mid))
+                        w["crossing"] = round(s + length * t, 3)
+                        break
+                    s += length
+                arms[places.index(end)] = w.get("lanes", 2) * w.get("lane_width", 3.5) / 2 + w.get("median", 0.0) / 2 + 3.8
     joins = sorted(arms)
     bays = []
+    marks = []
+    # Space the marks on the shorter, park-side arc. Leave the same clear
+    # space for the crossings on both sides. A straight car sits on the
+    # tangent, with its ends a little further out than its middle.
     for k, a in enumerate(joins):
         b = joins[(k + 1) % len(joins)]
-        idx = [a]
-        while idx[-1] != b:
-            idx.append((idx[-1] + 1) % len(run))
-        pts = [run[n] for n in idx]
-        lens = [math.hypot(pts[n + 1][0] - pts[n][0], pts[n + 1][1] - pts[n][1]) for n in range(len(pts) - 1)]
-        total = sum(lens)
-        lo, hi = arms[a] + BAY_CLEAR, total - arms[b] - BAY_CLEAR
-        gone = 0.0              # metres from the joining road to the start of this straight piece
-        for n, long in enumerate(lens):
-            # The game starts its bay marks afresh at every point of the run (core/ways.gd, a stretch's own
-            # metres), so the bays are counted from there too; and one never lies across a bend.
-            d = BAY_LONG * 0.5 + 0.06
-            while d + BAY_LONG / 2 <= long:
-                if gone + d - BAY_LONG / 2 >= lo and gone + d + BAY_LONG / 2 <= hi:
-                    ux, uz = (pts[n + 1][0] - pts[n][0]) / long, (pts[n + 1][1] - pts[n][1]) / long
-                    x, z = pts[n][0] + ux * d, pts[n][1] + uz * d
-                    for side in (1, -1):
-                        bx, bz = x - uz * off * side, z + ux * off * side        # right of the way's direction, then left
-                        out_r = math.hypot(bx - mid[0], bz - mid[1]) > math.hypot(x - mid[0], z - mid[1])
-                        # (on the inside of a bend a bay's end can reach into the next piece's lanes: none there)
-                        ends = [(bx + ux * e * BAY_LONG / 2 - uz * c * circle["parking"] / 2, bz + uz * e * BAY_LONG / 2 + ux * c * circle["parking"] / 2)
-                                for e in (1, -1) for c in (1, -1)]
-                        if min(off_run(q, run) for q in ends) < half_lanes - 0.05:
-                            continue
-                        bays.append([round(bx, 2), round(bz, 2), round(math.degrees(math.atan2(ux, uz)), 1), "shop" if out_r else "park"])
-                d += BAY_LONG
-            gone += long
+        start = angles[a] + (arms[a] + BAY_CLEAR) / (radius - off)
+        stop = angles[b] + (math.tau if b == 0 else 0) - (arms[b] + BAY_CLEAR) / (radius - off)
+        step = (BAY_LONG + 0.1) / (radius - off)
+        count = min(3, int((stop - start) / step))
+        for side, name in ((1, "shop"), (-1, "park")):
+            r = radius + side * off - BAY_LONG ** 2 / (8 * radius)
+            for n in range(count):
+                angle = (start + stop) / 2 + (n - (count - 1) / 2) * step
+                bays.append([round(mid[0] + r * math.cos(angle), 3), round(mid[1] - r * math.sin(angle), 3),
+                             round(math.degrees(angle) + 180, 2) % 360, name])
+        if count:
+            for n in range(count + 1):
+                angle = (start + stop) / 2 + (n - count / 2) * step
+                marks.append(round(angle * radius, 4))
+    circle["bay_marks"] = marks
     circle["bays"] = bays
 
 
