@@ -86,6 +86,10 @@ func build(city: Node, loops: Array, budget_usec: int = 0) -> void:
 			_grid[key] = PackedInt32Array()
 		_grid[key].append(i)
 	await _join(city, join, {})
+	# A crossing between sidewalk ends belongs to the junction. Which other
+	# blocks are awake must not decide whether the crossing is there.
+	if city != null and way_crossings_on:
+		await _join_ends(city, join, float(c["lane_most"]), float(c.get("sidewalk_crossing_speed", 11.0)))
 	# A second, longer reach for loops still nearly alone.
 	var reach := float(c.get("reach_alone", 50.0))
 	if reach > join:
@@ -156,16 +160,30 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 				continue
 			tries += 1
 			if city != null and not _can_cross(city, a, b, lane_most):
-				# A short sidewalk may end just beyond the junction's ground. Try its
-				# opposite end when looking again for a way out of a small group.
-				if not way_crossings_on or only.is_empty() or cand[0] > c["join"] or not _ends.has(cand[1]) or not _ends.has(cand[2]):
-					continue
-				var junction = city.sidewalk_crossing(a, b, float(c.get("sidewalk_crossing_speed", 11.0)))
-				if junction == null or not _wall_clear(city, a, b):
-					continue
-				way_crossings.append([cand[1], cand[2], junction])
+				continue
 			_link(cand[1], cand[2])
 			made.append(a)
+			crossings += 1
+
+
+func _join_ends(city: Node, join: float, lane_most: float, speed_limit: float) -> void:
+	for i: int in _ends:
+		if _budget > 0:
+			await _pause(city)
+		if _city_gone:
+			return
+		var a := points[i]
+		for j in _near(a):
+			if j <= i or not _ends.has(j) or loop_of[i] == loop_of[j] or adj[i].has(j):
+				continue
+			var b := points[j]
+			if a.distance_to(b) > join or _can_cross(city, a, b, lane_most):
+				continue
+			var junction = city.sidewalk_crossing(a, b, speed_limit)
+			if junction == null or not _wall_clear(city, a, b):
+				continue
+			_link(i, j)
+			way_crossings.append([i, j, junction])
 			crossings += 1
 
 
