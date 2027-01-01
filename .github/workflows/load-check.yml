@@ -1,0 +1,86 @@
+# GitHub's own machine runs the load check (NAM-123), so a pass is a mark no agent can type.
+# It runs on every pull request to main and on every push to main. walaby said yes to this on 2026-12-31.
+# GitHub's machines have no graphics card: this judges whether the city loads, never how it looks.
+# The LOAD line it expects is the one in CLAUDE.md ("The load check"); change both together.
+name: Load check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: load-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    name: load-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Godot 4.7.2 (the engine's own release)
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/g"
+          mv "$RUNNER_TEMP/g/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot"
+          "$RUNNER_TEMP/godot" --version
+
+      - name: Import the models and sounds (a fresh copy has none imported)
+        run: |
+          start=$(date +%s)
+          set +e
+          timeout 4800 "$RUNNER_TEMP/godot" --headless --path . --import > "$RUNNER_TEMP/import.log" 2>&1
+          echo "import ended with exit code $? after $(( $(date +%s) - start )) s"
+          set -e
+          echo "lines in the import log: $(wc -l < "$RUNNER_TEMP/import.log"); lines with ERROR: $(grep -c 'ERROR' "$RUNNER_TEMP/import.log" || true)"
+          tail -n 5 "$RUNNER_TEMP/import.log"
+
+      - name: The load check
+        run: |
+          start=$(date +%s)
+          set +e
+          timeout 900 "$RUNNER_TEMP/godot" --headless --path . -- --host --dump=8 > "$RUNNER_TEMP/load.log" 2>&1
+          code=$?
+          set -e
+          echo "the game ended with exit code $code after $(( $(date +%s) - start )) s"
+          grep -E '^LOAD ' "$RUNNER_TEMP/load.log" || echo "no LOAD line"
+          good=$(grep -c -E '^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ' "$RUNNER_TEMP/load.log" || true)
+          bad=$(grep -c -E 'ERROR|Parse Error' "$RUNNER_TEMP/load.log" || true)
+          echo "LOAD lines that pass: $good; lines with ERROR or Parse Error: $bad"
+          grep -E 'ERROR|Parse Error' "$RUNNER_TEMP/load.log" | head -n 20 || true
+          if [ "$code" = 0 ] && [ "$good" = 1 ] && [ "$bad" = 0 ]; then echo "LOAD_CHECK: PASS"; else echo "LOAD_CHECK: FAIL"; exit 1; fi
+
+      - name: The same check with a made fault (no walkers), which must fail
+        run: |
+          set +e
+          timeout 900 "$RUNNER_TEMP/godot" --headless --path . -- --host --dump=8 --rule=base:pedestrians=0 > "$RUNNER_TEMP/load_broken.log" 2>&1
+          code=$?
+          set -e
+          grep -E '^LOAD ' "$RUNNER_TEMP/load_broken.log" || echo "no LOAD line"
+          good=$(grep -c -E '^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ' "$RUNNER_TEMP/load_broken.log" || true)
+          bad=$(grep -c -E 'ERROR|Parse Error' "$RUNNER_TEMP/load_broken.log" || true)
+          lines=$(grep -c -E '^LOAD fixed=311 roaming=[0-9]+ ' "$RUNNER_TEMP/load_broken.log" || true)
+          echo "exit code $code; lines with ERROR or Parse Error: $bad; LOAD lines: $lines; of them passing: $good"
+          # It must fail for the reason that was made: a clean run whose one LOAD line counts too few people.
+          # A crash, a timeout, a missing LOAD line or an unrelated ERROR proves nothing about the check, so each is a fail here.
+          if [ "$code" = 0 ] && [ "$bad" = 0 ] && [ "$lines" = 1 ] && [ "$good" = 0 ]; then echo "CAN_FAIL: PASS (the broken game ran clean and was judged a fail on its count alone)"; else echo "CAN_FAIL: FAIL (the made fault was not shown: see the line above)"; exit 1; fi
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: load-check-logs
+          path: |
+            ${{ runner.temp }}/import.log
+            ${{ runner.temp }}/load.log
+            ${{ runner.temp }}/load_broken.log
+          retention-days: 7
